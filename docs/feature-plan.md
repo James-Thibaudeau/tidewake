@@ -16,7 +16,7 @@ Decisions already made:
 - Customization is available **on a new voyage and at a port Tailor**.
 
 This file holds the designs for phases that **haven't shipped yet** (4, 6,
-7, 9, 10, 11 and 12),
+7, 9, 10, 11, 12 and 13),
 possible improvements to the platforming feel,
 plus what is left of one piece of tooling, the look-dev gallery.
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -1322,6 +1322,390 @@ it runs on Low with no drop in frame rate.
 
 ---
 
+## Phase 13: The mountain wakes (the eruption)
+
+A mid-game set piece. The mountain behind a port town turns out to be a
+volcano. You answer the town's call, and so does Sable: for once you sail
+on the same side. Between you, you carry the town to the next island in
+three trips, each under heavier fire and on a rougher sea. Afterwards the
+town rebuilds there, the old island becomes a volcanic level, and the
+refugees ask you to fetch what they left behind.
+
+It is the first thing in the game that changes the world for good.
+
+Decisions (open to change):
+- **The town is Saltmarsh Harbor**, and it moves to **Saffron Reach**.
+  See *Where* below.
+- **It belongs to Sable's story**, between the relic scramble and
+  *Dismasted*. It is the first time Sable drops the rivalry, and the
+  reason the next chapters make sense.
+- **Nobody is lost, and the run can't be failed.** The danger is to your
+  hull, not to the townsfolk. Sinking costs you the trip, not the town.
+- **Damage is a share of the hull**, as rogue waves are, so it is fair at
+  the hull you are expected to have and still bites on a better one.
+- **The town repairs your ship for free at the end**, as thanks, so the
+  run never costs gold on top of hull.
+
+### Where
+
+| | Saltmarsh Harbor (island 6) | Saffron Reach (island 71) |
+| --- | --- | --- |
+| Position | 3300, 1100 | 3951, 744 |
+| Radius, peak | 177u, 31u today | 139u, 97u |
+| Biome | Temperate | Tropical |
+| From Port Haven | 3,480u | 4,020u |
+| From Mount Cinderhorn | 2,420u | 2,240u |
+
+- They are 742u apart, centre to centre: about 430u of open channel, and
+  a crossing of about 600u from dock to jetty. Short enough for three
+  round trips, long enough for things to go wrong.
+- Saltmarsh is in Mount Cinderhorn's part of the sea, with small volcanic
+  islands round it (Willow Rest is 1,070u off). The town calls it
+  *"Cinderhorn's little sister"* afterwards.
+- It sits on the way to chapter VI, so the eruption happens where the
+  story is already sending you.
+- Neither island is in rough water or home waters, and no race course or
+  landmark is near.
+
+**The mountain has to be there first.** Saltmarsh's hill is 31u high
+today: nobody would call it a mountain. Raise the island's `peak` to
+about 95u in `world.js`, keeping the `rng()` call so nothing else in the
+world shifts. An island's coast comes from its radius, not its peak, so
+the shore and the dock should stay put: check that they do, and look at
+where the town's houses land.
+
+**Omens**, so the eruption is a surprise but not a cheat. All small:
+- a wisp of "cloud" that always sits on the summit;
+- harbour talk at Saltmarsh: warm springs, the well tasting of matches,
+  goats that won't graze the top;
+- from Journal IV on, a low rumble now and then while docked there.
+
+### When
+
+It opens when all of these hold:
+- the relic scramble is over (`rival.chapter >= 5`), which means Journal V
+  is found and the hull is at least 2;
+- a new day has started since the last meeting with Sable;
+- nothing else of Sable's is live.
+
+*Dismasted* (chapter 5's encounter) then waits until the eruption is done.
+`rival.chapter` is **not** renumbered, so saves stay as they are; the
+eruption keeps its own state (see *Saves*).
+
+| chapter | Next encounter | Opens when |
+| --- | --- | --- |
+| 4 | 5 Relic scramble | Journal V |
+| 5 | **The mountain wakes** | A new day |
+| 5 | 6 Dismasted | Journal VI, Hull 2, **the eruption done** |
+
+An old save that is already past chapter 5 gets the eruption at the next
+chance. Sable's lines have a second set for when you are already friends.
+
+### The call
+
+1. **Smoke.** Within about 2,500u of Saltmarsh, or at the next port you
+   dock at: a boom from over the horizon, a column of smoke that wasn't
+   there, the town's bell. A tracked quest appears, *"Smoke over
+   Saltmarsh"*, with a mark on the chart. At ports it is the top card on
+   the Quest Board.
+2. **No clock.** The mountain smokes and rumbles until you come. Nothing
+   is lost by finishing what you were doing first.
+3. **Arrival.** Within about 500u, the run begins. The Redwing comes in
+   from the other side under full sail. Sable hails you: no race today,
+   there are people on that dock. Sable's theme plays, then gives way.
+
+### The evacuation
+
+Three trips. A trip is: take townsfolk aboard at Saltmarsh's dock, cross
+to a jetty of fishing boats on Saffron Reach's near shore, put them
+ashore, come back. Sable does the same, half a trip out of step, so you
+pass the Redwing in mid-channel each way.
+
+- **Boarding and landing:** come alongside under 6 kn and hold the prompt
+  (*"Take townsfolk aboard"*, *"Put them ashore"*) for about 4 s. The port
+  menu does not open. Nothing is aimed at a boat while it is alongside.
+- **A loaded boat is heavier:** about 10% slower and slower to turn, so
+  the loaded crossings are the hard ones and the empty runs back are a
+  breather.
+- **The HUD** shows the count in the race panel (`ui.setRace`): *"Safe
+  ashore: 24 of 90. You 14, Sable 10."* The numbers always work out: what
+  you don't carry on a trip, Sable does.
+- **Each trip is worse than the last:**
+
+| | Trip 1 | Trip 2 | Trip 3 |
+| --- | --- | --- | --- |
+| The mountain | Smoke and sparks | Lava on the flank, the town's edge alight | The summit goes; ash turns day to dusk |
+| Fireballs aimed at you | One every 9–12 s | One every 6–8 s, sometimes a pair | A volley of three every 5–6 s |
+| Warning before each lands | 3.5 s | 3.0 s | 2.5 s |
+| Stray fireballs in the channel | Few | Some | Many |
+| The sea | Severity 1: a heavy swell | Severity 2: steep chop | Severity 3: as bad as the Reach |
+| Seeing | Clear | Haze | Ashfall: about 250u |
+| Set piece | — | — | The flank slides into the sea: one great wave |
+
+The empty run back after a trip already has the next trip's sea and fire,
+so the step up is felt before the boat is full again.
+
+**Fireballs.** Built like rogue waves: announced, then dodged or paid for.
+- Each one shows where it will land before it does: a glowing ring on the
+  water that tightens, a streak across the sky and a falling whistle.
+- **Aimed** ones lead the boat: they land where you will be if you hold
+  your course and speed. Turning, reefing or letting the sails out all
+  work. **Strays** fall at random in the channel so the sea looks under
+  fire; they hurt the same if you sail into one.
+- **A direct hit** (within about 6u of the hull) costs a share of the
+  hull and starts a small fire on deck for show. **A near miss** (out to
+  about 14u) costs a little, shoves the boat and throws spray over the
+  camera. Outside that: a column of steam.
+- **Always a way out.** A volley lands in a line across your course with
+  one gap wide enough for the slowest rudder to reach in the warning
+  time. The rules are a pure module, so the check proves the gap exists.
+- Fireballs are pooled, with glow meshes and bloom, and **no lights
+  added at runtime** (that recompiles every shader).
+
+**The sea.** A new zone, `ashfall`, in `sea-zones.js`: a disc over both
+islands and the channel, with a strength the game sets (0 at rest, rising
+by trip, fading over about 20 s so the boat's motion never jumps). It
+reuses rough water's swell floor and battering. Both docks get a small
+calm, like the calm in a moat (`uCalm`). At strength 0 it is not there,
+which is how it passes the check that no rough zone covers a port.
+
+**The great wave**, once, on the last loaded crossing. The mountain's
+flank goes into the sea behind you: a warning, Sable shouting to turn
+into it, and one rogue wave (`rogue.js`) from astern. Run before it and
+it costs double, as any rogue wave does. Turn, meet it bow-on with the
+sails reefed, then turn back for the jetty. This is the moment the run
+is remembered for.
+
+**Sable in the run.** The Redwing is sailed by `AutoHelm` between the two
+landings. Fireballs fall round her but don't damage her, except once, by
+script: on trip 3 one clips her mainmast. She carries on. That is the
+mast that comes down in the next chapter. Each pass in mid-channel has a
+short hail: a boast on trip 1, a warning on trip 2, on trip 3 only *"Go!"*
+On the last trip Sable waits at the dock for the harbourmaster, who won't
+leave the bell, and is the last ship out of the ash.
+
+**If the hull runs out.** No wreck: your last port may be the one on
+fire. The screen fades; the Redwing or a fishing boat pulls everyone out
+of the water; you come to at the jetty on Saffron Reach with the hull
+patched to 30%. The people aboard count as Sable's, the trip is sailed
+again, and no gold or cargo is lost.
+
+**A floor between trips.** Each time you put people ashore, the town's
+fishermen patch a hull that is under 25% back up to 25%. It keeps trip 3
+possible after a bad trip 2 without making damage free.
+
+**Quitting mid-run** saves the trip number. Loading puts you at the
+landing you last touched, at the start of that trip.
+
+**Everything else waits.** The sea events director sends nothing. The
+weather is the eruption's own: no storm or fog starts. Parcels and other
+cargo in the hold are untouched.
+
+### Damage by hull
+
+The quest is meant for Hull 2 with the first keel. Damage is a share of
+the hull's full strength, so a stronger hull doesn't simply shrug it off,
+but upgrades past the expected ones still buy something:
+
+- **Hull:** the share falls by a tenth for each hull tier above 2, and by
+  no more than 30%. Below Hull 2 can't happen: the gate needs it.
+- **Keel:** counts for `keel × 0.3`. Less than in rough water (`× 0.6`),
+  because this is the hull's test.
+- **Rudder and sails** help the honest way: a boat that turns faster
+  dodges more.
+
+| Hull | Direct hit, no keel | Near miss |
+| --- | --- | --- |
+| 2 (the expected boat) | 14% | 4% |
+| 3 | 12.6% | 3.6% |
+| 4 | 11.2% | 3.2% |
+| 5 and up | 9.8% | 2.8% |
+
+**Targets for the whole run**: three trips, the sea's battering and the
+great wave included, the patch between trips not. A test pilot tunes to
+these, as `debug.cross()` does for the Reach.
+
+| Boat | Sailed well (dodging, reefed when it's rough, bow-on to the wave) | Sailed badly (straight lines, full sail, wave from astern) |
+| --- | --- | --- |
+| Hull 2, keel 1 (expected) | 30–45% of the hull | Sunk once, on trip 3 |
+| Hull 3, keel 2 | 25–35% | 75–90% |
+| Max hull and keel | 15–25% | 55–70% |
+
+So the expected boat finishes shaken but afloat if sailed with care, and
+a maxed boat sailed carelessly still loses more than half. All the
+numbers are `ERUPTION` in `config.js`. The channel is short, so most of
+the cost should come from fireballs and the wave, not the battering: if
+the steady wear alone passes about 10% for the expected boat, turn the
+zone's wear down and keep its swell.
+
+### Afterwards
+
+- **On the beach.** A story card on Saffron Reach: the town counted and
+  whole, the mountain burning across the water. Sable, sooty, reads out
+  the tally. If you carried more, they say so, grudgingly. It goes in
+  the journal's Captain Sable tab, and what you learn about them is the
+  point: Sable turns toward smoke, not away from it.
+- **Thanks.** The hull is repaired in full, free, there and then
+  (*"Hull repaired: the town's thanks"*). You also get a keepsake to
+  wear (suggested: an ash-grey neckerchief). No gold: nobody there has
+  any.
+- **The friendship.** `rival.flags.eruption = { you, sable }` is kept,
+  and later text can lean on it: *Dismasted* (you stop for Sable because
+  Sable stopped for Saltmarsh), the letter, and the Deep.
+
+**The world changes**, and stays changed:
+
+| | Before | After |
+| --- | --- | --- |
+| Saltmarsh's island | A port, temperate, a green mountain | Not a port. Volcanic, a crater, lava to the sea, a plume you can see for miles. Suggested name: **Old Saltmarsh** |
+| Saffron Reach | A tropical island you could land on | The port. Suggested name: **New Saltmarsh** |
+| The chart | A port mark at Saltmarsh | A volcano mark there; the port mark on Saffron Reach |
+| The channel | Plain sea | Plain sea again, with pumice and steam near the old shore |
+
+- **The new port works from the first day**: Quest Board, repairs,
+  shipwright, tailor. Ports are menus, so nothing is held back. What
+  grows is the look: a camp of tents and a jetty at first, frames and
+  first houses after two of the refugees' quests, a town with its bell
+  hung after all of them.
+- **The old island at sea** uses the parts built for Mount Cinderhorn
+  (`sea-volcano.js`, 4.9) at a smaller size: the crater's rim, the lava
+  river, the smoke. The old dock and a few roofs still show through the
+  ash on the harbour side.
+- **How it is done:** the world is still generated from its seed. Both
+  islands get a dock at generation (the second placed with its own RNG,
+  like the wreck, so nothing else moves), and `world.applyEruption()`
+  swaps the two islands' roles when the save says the eruption is done.
+- **Everything keyed to the port follows it** from island 6 to island
+  71: the Quest Board, parcels addressed to Saltmarsh, the last port for
+  wrecks, the discovered set, the ports that have cheered a firework,
+  where Sable refits and visits, where a sighting is reported. One
+  helper does the mapping; about ten loops over `world.ports` and thirty
+  uses of `.port` need a look.
+
+### Old Saltmarsh, the level
+
+Once the old island is volcanic, it is landed on like any volcanic
+island: with the **tempered chain** (refit 3). That is the refit of
+chapter VI, so the eruption gives a second reason to earn it, and the
+refugees' quests open at the same time as Mount Cinderhorn.
+
+- It is a **generated volcanic level** (4.8: lava, crumbling basalt,
+  steam vents), not a hand-built landmark, with a few pieces of its own
+  in `ashore/modules.js`: the old dock as the landing, roofs half under
+  ash to hop across, the stump of the bell tower, the market square
+  split by a lava stream.
+- Before the tempered chain, the landing line is its own: *"Still too
+  hot to land. The shipwright may know a way."*
+- The test climber walks it to the top, like every other level.
+
+### The refugees' quests
+
+Retrieve quests (built in 4.0) on New Saltmarsh's board, under their own
+heading. The item is only on the island while its quest is active, rides
+in the hold, and goes back to the island if you are wrecked. One at a
+time, each further up the level than the last.
+
+| # | Quest | Where on Old Saltmarsh | Needs | Reward |
+| --- | --- | --- | --- | --- |
+| 1 | **What floats**: fish the town's crates out of the channel | At sea, five pickups | Nothing: open the day after | Gold |
+| 2 | **The seed box**, for the new gardens | The first houses above the dock | Tempered chain | Gold; gardens at the new port |
+| 3 | **The harbourmaster's charts** | The harbour office, across the lava stream | Quest 2 | Gold; an uncharted island is revealed (the map-fragment variant); the town grows |
+| 4 | **The shipwright's tools** | The yard, along the crumbling basalt | Quest 3 | Gold; a paint for the paint yard (suggested: cinder black) |
+| 5 | **The bell** | The tower's stump, near the top, by steam vent | Quest 4 | No gold. The bell is hung; the port rings it when you dock; the town is finished |
+
+- Quest 1 needs no landing, so there is something to do for the town on
+  day one, before the tempered chain.
+- **Later, maybe:** Sable is on the island for the bell and you bring it
+  down together (`LandRace` with a new kind where finds are shared, not
+  raced). Not needed for the phase to be done.
+
+### Music and sound
+
+- A cue of its own in `music-cues.js`, above the weather and below the
+  title: urgent, like the storm's (the 1.5 s hold), rising a layer each
+  trip, with Sable's theme in it once the Redwing is in sight. A quiet,
+  warm version on the beach afterwards.
+- New sounds: the first boom, the whistle and splash of a fireball, a
+  hit on the hull, the flank coming down, the town's bell.
+- Nobody can hear them from here: measure them offline and in the
+  jukebox, say so in the PR, and they need the user's ears before they
+  count as done.
+
+### Saves
+
+`state.eruption = { stage, trip, you, sable, quests }`:
+- `stage`: `none` → `omen` → `called` → `run` → `done`;
+- `trip`: 1–3 during the run;
+- `you`, `sable`: how many each carried;
+- `quests`: how many of the refugees' quests are done (the town's look).
+
+Added in `freshState()`, defaulted in `migrate()`, copied in
+`continueGame()` and written at ports, as usual. The run itself is
+remembered by `saveVoyage()`. `applyEruption()` runs on load, before
+anything asks the world for its ports.
+
+### Modules
+
+```
+src/
+  eruption-rules.js   pure: the trips, where fireballs are aimed, the gap in a
+                      volley, what a hit costs by hull and keel
+  eruption.js         the event: stages, boarding, the count, fireballs, the
+                      great wave, the fade if the hull runs out, the free repair
+  eruption-text.js    every line: the call, the town, the beach, the quests
+  rival.js            the gate before Dismasted; the Redwing's shuttle; the mast
+  rival-text.js       Sable's hails, in a rival set and a friend set
+  sea-zones.js        the `ashfall` zone and its strength
+  world.js            Saltmarsh's peak, both docks, applyEruption(), the camp
+  config.js           ERUPTION
+```
+
+`eruption-rules.js` and `eruption-text.js` join the list of pure modules.
+
+### Checks and tools
+
+- **`tools/check.mjs`** gets an `eruption` group:
+  - every volley, at every trip, leaves a gap the slowest rudder can
+    reach in the warning time, loaded;
+  - the damage table: shares fall with hull tier, never by more than 30%;
+  - the two islands are where this plan says, far enough apart, and
+    clear of rough water, home waters and the landmarks;
+  - Saffron Reach is not the relic scramble's island, a refit fitting's
+    island or an active quest's target when the eruption opens (or the
+    event waits);
+  - a save from before loads with `eruption.stage === 'none'`, and a
+    `done` save has its port-keyed state on island 71;
+  - the `seazones` rule "every rough zone has a port within 2,000u"
+    still holds for the Cinder Rip with the port moved (it is nearer).
+- **Debug:** `tidewake.debug.eruption('omen' | 'call' | 1 | 2 | 3 |
+  'done')` jumps to a stage beside the dock; `debug.evacuate({ badly:
+  true })` is the test pilot: it sails the whole run and says what each
+  trip cost and to what.
+- **Gallery:** a subject `eruption` (`trip: 0–3`, and `after: true` for
+  Old Saltmarsh), the new port's three looks, and a sheet of all of them
+  under each light. The ash sky is judged there, not in the game.
+
+### Phase 13 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 13.1 | `feature/saltmarsh-mountain` | Saltmarsh's mountain and its omens; both docks; `eruption-rules.js`, `ERUPTION` and the `eruption` check. Nothing erupts yet | — |
+| 13.2 | `feature/eruption` | The call, Sable, the three trips, fireballs, the `ashfall` zone, the great wave, the damage targets and the test pilot, the beach, the free repair, the port moved to a camp on Saffron Reach, the old island burning at sea (not yet landable), the music and sounds | 13.1, 4.9 (the volcano's sea art), the text written and approved |
+| 13.3 | `feature/old-saltmarsh` | Old Saltmarsh as a level with its town pieces; the five refugees' quests; the new town growing | 13.2 |
+
+13.2 is the big one and can't sensibly be split: a run without its
+aftermath leaves the world half changed.
+
+**Done when:** the call reaches a player wherever they are and waits for
+them; the three trips feel worse each time and the test pilot hits the
+damage targets; sinking never loses the town, gold or cargo; the hull is
+repaired free at the end; the port is on Saffron Reach in every system
+that knows about ports, in new saves and old; Old Saltmarsh can be landed
+on with the tempered chain and climbed; the refugees' quests can all be
+finished and the town shows it; and Sable's later chapters remember it.
+
+---
+
 ## Platforming feel: possible improvements
 
 Ideas, not decisions. The on-foot controller already has coyote time, jump
@@ -1435,6 +1819,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P10 | Four smaller PRs: see *Phase 10 in smaller PRs* | P2b's epilogue (done); landmark items as Phase 4 ships them |
 | P11 | Four smaller PRs: see *Phase 11 in smaller PRs* | — |
 | P12 | Four smaller PRs: see *Phase 12 in smaller PRs* | — (12.2 uses Phase 9's zones; landmark themes ashore come with each landmark) |
+| P13 | Three smaller PRs: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 (volcanic islands), all done; 4.9 for the volcano's sea art |
 
 **Verification each phase:** there's no test suite, so each PR is checked in
 the browser preview (`tidewake-dev` in `.claude/launch.json`):
@@ -1497,6 +1882,21 @@ the browser preview (`tidewake-dev` in `.claude/launch.json`):
   theme.
 - **Music that wears thin:** long sails hear the same cue for minutes. If
   it starts to grate, add more rest (bed only) before adding more tunes.
+- **A port that moves:** the eruption (Phase 13) is the first change to the
+  world that a save has to carry. Anything that remembers a port by its
+  island can be left pointing at a volcano. Find them all before building
+  the run, and test with a save that has a parcel for Saltmarsh, a wreck
+  whose last port was Saltmarsh, and Sable refitting there.
+- **Saltmarsh's skyline:** giving the island a mountain changes a port
+  players already know. That is the price of the omen being honest. If it
+  moves the dock or the houses badly, a lower peak (about 70u) still reads
+  as a mountain.
+- **An eruption that punishes more than it thrills:** three trips under
+  fire is long. If playtests find it a slog, cut the empty run back short
+  (start the next trip's boarding from mid-channel) before cutting a trip,
+  and lower what a direct hit costs before lowering how many fall.
+- **Names:** Old Saltmarsh, New Saltmarsh and the `ashfall` zone are
+  working names.
 - **Retiring the walkable wreck:** it is the first ashore level. Raising her
   removes it, so make sure nothing after the epilogue still points there
   (quests, hints, the chart's markers).

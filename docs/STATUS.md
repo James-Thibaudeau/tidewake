@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-11-27.
+Updated 2026-11-28.
 
 ## Done
 
@@ -1764,6 +1764,12 @@ Updated 2026-11-27.
   - [x] 12.4 listened to in `jukebox.html` (2026-11-27): "sounds good",
     no changes asked for. Still to hear in the game: the horn before the
     crimson sails come into sight.
+- [ ] **Phase 13, the mountain wakes:** Saltmarsh Harbor's mountain turns
+  out to be a volcano. You and Sable carry the town to Saffron Reach in
+  three trips under falling fire on a rising sea; the port moves there, the
+  old island becomes a volcanic level, and the refugees send you back for
+  what they left. Designed 2026-11-28, not started. Three PRs, 13.1–13.3:
+  see *Phase 13* in [feature-plan.md](feature-plan.md).
 
 ## Known issues
 
