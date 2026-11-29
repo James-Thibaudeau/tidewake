@@ -374,6 +374,12 @@ Updated 2026-11-29.
   - [ ] Only a person can do: play it by hand, on a keyboard and on a
     phone. Is the jump better? Is a tap too high now? Is the spot easy to
     see on sand, and is it too dark next to the sun's shadow?
+- [x] **Bigger salvage adrift:** the barrels and crates you sail over for
+  gold are 1.8× the size of the ones ashore and ride a little higher, so
+  they can be seen from the helm (about twice as wide on screen at 140 m).
+  The boat hauls one in from 6.5 m (was 5.5 m) to match. Numbers in
+  `FLOTSAM` in `config.js`
+  ([#73](https://github.com/James-Thibaudeau/tidewake/pull/73)).
 
 ## Next up
 

@@ -1,7 +1,7 @@
 // Game rules: sailing loop, economy, discovery, treasure, docking/saving,
 // storms and shipwrecks, camera.
 import * as THREE from 'three';
-import { UPGRADES, REFITS, upgradeValue, MAP_RES, MAP_CELL, WORLD_HALF, DAY_LENGTH, ROUGH, isTouch } from './config.js';
+import { UPGRADES, REFITS, upgradeValue, MAP_RES, MAP_CELL, WORLD_HALF, DAY_LENGTH, ROUGH, FLOTSAM, isTouch } from './config.js';
 import { clamp, damp, dampAngle, smoothstep, lerp, wrapAngle, bearingDeg, TAU } from './util.js';
 import { updateWaves, waveHeight } from './waves.js';
 import { bandAt, seaAt, swellAt, roughWear, goldBonus, zoneWeather } from './sea-zones.js';
@@ -446,6 +446,7 @@ export class Game {
       if (Math.abs(x) < WORLD_HALF - 300 && Math.abs(z) < WORLD_HALF - 300 && this.world.heightAt(x, z) < -5 && !this.world.rockHit(x, z, 10)) {
         const kind = Math.random() < 0.5 ? 'barrel' : 'crate';
         const mesh = propMesh(kind);
+        mesh.scale.setScalar(FLOTSAM.scale);
         mesh.rotation.set(Math.random() * 0.5, Math.random() * TAU, Math.random() * 0.5);
         this.scene.add(mesh);
         // (salvage adrift in rough water is worth more, like the treasure sunk there)
@@ -455,14 +456,14 @@ export class Game {
     for (let i = this.flotsam.length - 1; i >= 0; i--) {
       const f = this.flotsam[i];
       const d = Math.hypot(f.x - b.x, f.z - b.z);
-      f.mesh.position.set(f.x, waveHeight(f.x, f.z) + 0.15 + Math.sin(this.elapsed * 2 + f.phase) * 0.1, f.z);
+      f.mesh.position.set(f.x, waveHeight(f.x, f.z) + FLOTSAM.ride + Math.sin(this.elapsed * 2 + f.phase) * FLOTSAM.bob, f.z);
       f.mesh.rotation.y += dt * 0.2;
-      if (this.mode === 'sailing' && d < 5.5) {
+      if (this.mode === 'sailing' && d < FLOTSAM.pickup) {
         this.state.cargo += f.value;
         this.ui.toast(`+${f.value} gold (salvage)`, 'gold');
         this.audio.play('coin');
       }
-      if ((this.mode === 'sailing' && d < 5.5) || d > 1600) {
+      if ((this.mode === 'sailing' && d < FLOTSAM.pickup) || d > 1600) {
         this.scene.remove(f.mesh);
         this.flotsam.splice(i, 1);
       }
