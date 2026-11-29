@@ -41,9 +41,12 @@ colours, which cue each situation gets, no flip-flopping at a band's edge,
 to the crown), Archway Isle (its limits, and the climber from the cove
 over the arch and up the stack), Mount Cinderhorn (its limits and its
 vents' throws, and the climber from the beach down into the crater, out by
-the chimney and up the Horn, `cinderhorn`) and Frostspire (its limits, the
+the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, and the climber from the beach to the summit and
-over the bridge of ice up the Tooth, `frostspire`). One group at a time:
+over the bridge of ice up the Tooth, `frostspire`) and the mountain behind Saltmarsh
+(every volley leaves the slowest rudder a way out, what a hit costs, the two
+islands and their docks in the game's own world, nothing else moved, saves,
+`eruption`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -64,6 +67,7 @@ tidewake.debug.sea('whale')               // a sea event now: whale | dolphins |
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
 tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
+tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
 tidewake.debug.step(30)                   // 30 s of game time in well under a second
@@ -118,14 +122,14 @@ gallery.frame()                            // draw before a screenshot when the 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
+- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top`, and a cold one
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `islands`, `island-places`, `cold-places`, `volcano`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -174,7 +178,7 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rough  .paintYard  .fireworks  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rough  .paintYard  .fireworks  .eruption  .debug
 game.state     everything that is saved (see below)
 game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
@@ -193,6 +197,10 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`cueFor`, from `game.musicNow()`), `music/score.js` turns the cue into bars of notes,
   `audio/music.js` writes them onto the audio clock and
   `audio/instruments.js` plays them. The game never plays a note itself.
+- **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
+  with a way out, what a hit costs) and `eruption.js` is the game's side, so far only the omens.
+  `world.js` keeps the layout half (everything above its `rendering` line) free of three.js at run time,
+  because `tools/check.mjs` loads that half in Node to build the real world (`realWorld()`).
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
@@ -204,7 +212,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `collide.js`,
-  `controller.js`, `shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`,
+  `controller.js`, `shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,

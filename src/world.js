@@ -1,7 +1,7 @@
 // Procedural archipelago: island layout, terrain height function, and a
 // streamer that builds/destroys island meshes around the player.
 import * as THREE from 'three';
-import { WORLD_HALF } from './config.js';
+import { WORLD_HALF, ERUPTION } from './config.js';
 import { mulberry32, noise2, fbm2, clamp, smoothstep, lerp, TAU, headingOf } from './util.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
@@ -12,6 +12,7 @@ import { buildSeaArch, ARCH } from './sea-arch.js';
 import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js';
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
 import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
+import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
 
 const PREFIX = ['Gull', 'Coral', 'Ember', 'Whale', 'Mist', 'Thorn', 'Kelp', 'Sable', 'Amber', 'Moss',
   'Drift', 'Shell', 'Pebble', 'Storm', 'Sun', 'Moon', 'Star', 'Otter', 'Heron', 'Crab', 'Pelican',
@@ -110,6 +111,23 @@ export function islandHeight(I, x, z) {
   return h;
 }
 
+/**
+ * A dock on island I's shore at angle `a`: a pier from the coast out to water 4 deep,
+ * and where a boat lies beside its end ({ angle, coastR, endR, x, z, heading }).
+ */
+function dockFor(I, a) {
+  const dir = [Math.cos(a), Math.sin(a)], perp = [-dir[1], dir[0]];
+  const coastR = I.r * edgeFactor(I, a);
+  let d = coastR;
+  while (islandHeight(I, I.x + dir[0] * d, I.z + dir[1] * d) > -4 && d < I.bound * 2) d += 2;
+  const endR = Math.max(coastR + 30, d + 10);
+  return {
+    angle: a, coastR, endR,
+    x: I.x + dir[0] * (endR - 6) + perp[0] * 6, z: I.z + dir[1] * (endR - 6) + perp[1] * 6,
+    heading: headingOf(dir[0], dir[1]),
+  };
+}
+
 export class World {
   constructor(seed) {
     this.seed = seed;
@@ -186,7 +204,11 @@ export class World {
     for (const [x, z, name] of ports) {
       let px = x, pz = z;
       for (let t = 0; t < 40 && !fits(px, pz, 150); t++) { px = x + (rng() - 0.5) * 900; pz = z + (rng() - 0.5) * 900; }
-      add({ x: px, z: pz, r: 120 + rng() * 60, port: true, name, peak: 20 + rng() * 25, exp: 1.4 });
+      const I = add({ x: px, z: pz, r: 120 + rng() * 60, port: true, name, peak: 20 + rng() * 25, exp: 1.4 });
+      // Saltmarsh's hill is a mountain (Phase 13). It is raised after the rng() calls above,
+      // so nothing else in the world moves; an island's coast comes from its radius, not
+      // its peak, so its shore and its dock stay where they were.
+      if (I.id === ERUPTION.from) { I.peak = ERUPTION.peak; I.exp = ERUPTION.exp; I.rough = 2 + I.peak * 0.12; I.mountain = true; }
     }
     // Random fill
     let tries = 0;
@@ -221,6 +243,7 @@ export class World {
     // everything else so the islands, reefs and treasure of existing saves
     // stay exactly where they were.
     this.wreck = this.placeWreck();
+    this.placeJetty();
 
     this.all = [...this.islands, ...this.reefs, ...(this.wreck ? [this.wreck] : [])];
     for (const F of this.all) {
@@ -270,6 +293,25 @@ export class World {
     return null;
   }
 
+  /**
+   * A fishing jetty on Saffron Reach's near shore, facing Saltmarsh Harbor's dock (Phase
+   * 13: where the town will be put ashore). It is a dock like a port's, but the island is
+   * not a port: nothing docks there yet. Placed after everything else and with no rng()
+   * at all, so nothing in the world moves; turned a little if the island's sunken
+   * treasure or a sea stack lies that way.
+   */
+  placeJetty() {
+    const A = this.islands[ERUPTION.from], B = this.islands[ERUPTION.to];
+    if (!A?.dock || !B || B.port || B.dock) return;
+    const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    const taken = [B.treasureAngle, ...B.rocks.map((R) => Math.atan2(R.z - B.z, R.x - B.x))];
+    const near = Math.atan2(A.dock.z - B.z, A.dock.x - B.x);
+    let a = near;
+    for (const c of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) if (!taken.some((t) => off(near + c, t) < 0.5)) { a = near + c; break; }
+    B.dock = dockFor(B, a);
+    B.jetty = true;
+  }
+
   finishIsland(I, rng) {
     I.coast = [];
     for (let k = 0; k < 72; k++) {
@@ -288,15 +330,7 @@ export class World {
     if (I.port) {
       const a = I.dockAngle ?? rng() * TAU;
       I.dockAngle = a;
-      const dir = [Math.cos(a), Math.sin(a)];
-      const perp = [-dir[1], dir[0]];
-      const coastR = I.r * edgeFactor(I, a);
-      const endR = Math.max(coastR + 30, marchOut(a, -4, 10));
-      I.dock = {
-        angle: a, coastR, endR,
-        x: I.x + dir[0] * (endR - 6) + perp[0] * 6, z: I.z + dir[1] * (endR - 6) + perp[1] * 6,
-        heading: headingOf(dir[0], dir[1]),
-      };
+      I.dock = dockFor(I, a);
     }
     // Treasure in the shallows, away from the dock
     let ta = rng() * TAU;
@@ -739,6 +773,8 @@ export class IslandStreamer {
       foam.renderOrder = 2; foam.userData.own = true; foam.frustumCulled = false;
       group.add(shallow, foam);
       if (F.port) this.buildPort(F, group, exclusions);
+      if (F.jetty) this.buildJetty(F, group, exclusions);
+      if (F.mountain) this.buildWisp(F, group);
       if (F.landmark) this.buildLandmark(F, group, exclusions);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
@@ -839,7 +875,27 @@ export class IslandStreamer {
     return o;
   }
 
-  buildPort(I, group, exclusions) {
+  /** The wisp of "cloud" that always sits on the summit of Saltmarsh's mountain (sea-saltmarsh.js): an omen. */
+  buildWisp(I, group) {
+    let top = { h: -Infinity };
+    for (let x = -40; x <= 40; x += 4) for (let z = -40; z <= 40; z += 4) { const h = islandHeight(I, I.x + x, I.z + z); if (h > top.h) top = { x, z, h }; }
+    const M = buildSummitWisp();
+    M.group.position.set(top.x, top.h, top.z);
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+  }
+
+  /** Saffron Reach's fishing jetty (sea-saltmarsh.js): a pier, the boats tied up to it and the nets drying ashore. */
+  buildJetty(I, group, exclusions) {
+    const dir = this.buildPier(I, group, exclusions), D = I.dock;
+    const M = buildFishingJetty({ len: D.endR - D.coastR * 0.9, ground: (x, z) => islandHeight(I, I.x + x, I.z + z), at: [dir.x * D.coastR * 0.9, dir.y * D.coastR * 0.9], yaw: headingOf(dir.x, dir.y), glowMap: glowTexture() });
+    for (const o of M.outlines) o.userData.lod = 'outline';
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+  }
+
+  /** A pier out along an island's dock, with its cargo. Returns the way it runs. */
+  buildPier(I, group, exclusions) {
     const D = I.dock;
     const a = D.angle;
     const dir = new THREE.Vector2(Math.cos(a), Math.sin(a));
@@ -867,6 +923,11 @@ export class IslandStreamer {
     const barrel = propMesh('barrel'); barrel.position.set(endX + dir.y * 1.4, 2.3, endZ - dir.x * 1.4); group.add(barrel);
     const crate = propMesh('crate'); crate.position.set(endX - dir.y * 1.2, 2.4, endZ + dir.x * 1.2); crate.rotation.y = 0.4; group.add(crate);
     exclusions.push([dir.x * D.coastR * 0.85, dir.y * D.coastR * 0.85, 30]);
+    return dir;
+  }
+
+  buildPort(I, group, exclusions) {
+    const D = I.dock, a = D.angle, dir = this.buildPier(I, group, exclusions);
 
     // lighthouse on the shore next to the pier
     for (const off of [0.22, -0.22, 0.4, -0.4]) {

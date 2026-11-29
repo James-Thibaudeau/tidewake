@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | frostspire
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | frostspire | eruption
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -15,8 +15,9 @@
 // out, put rough water over a port or a landing, or disagree between the CPU
 // and the shaders, a rogue wave that the boat and the shaders see differently,
 // that never arrives or costs the wrong share of the hull, ice outside the
-// Reach, a wave set the boat rides too hard or too gently, and an ashore
-// layout that fails its own validation.
+// Reach, a wave set the boat rides too hard or too gently, an ashore
+// layout that fails its own validation, a volley of fireballs with no way
+// out, and a world that moved when Saltmarsh's mountain was raised.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -135,6 +136,31 @@ function importsOf(text) {
     out.push({ spec: m[2], names, index: m.index });
   }
   return out;
+}
+
+/**
+ * The game's own world, built in Node. world.js needs three.js for what it draws, but
+ * the half that lays the archipelago out (everything above its "rendering" line) only
+ * needs config.js, util.js and numbers from the art files; so that half is loaded on
+ * its own, with the art's names stood in for (they only move a landmark's own rocks).
+ * Returns { World, islandHeight, edgeFactor, world }.
+ */
+let builtWorld = null;
+async function realWorld() {
+  if (builtWorld) return builtWorld;
+  let text = source[join(SRC, 'world.js')];
+  const cut = text.indexOf('// ---------------------------------------------------------------- rendering');
+  if (cut < 0) throw new Error('world.js: the "rendering" line that ends its layout half has gone (update realWorld in tools/check.mjs)');
+  const stubs = [];
+  text = text.slice(0, cut).replace(/^import (.*) from '(.*)';$/gm, (m, clause, spec) => {
+    if (/^\.\/(config|util)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
+    for (const n of clause.replace(/\* as /, '').replace(/[{}]/g, '').split(',')) if (n.trim()) stubs.push(n.trim());
+    return '';
+  });
+  const head = `const __stub = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 1 : k === Symbol.iterator ? function* () {} : __stub), apply: () => __stub });\nconst ${stubs.map((n) => `${n} = __stub`).join(', ')};\n`;
+  const M = await import('data:text/javascript;base64,' + Buffer.from(head + text).toString('base64'));
+  const { WORLD_SEED } = await load('config.js');
+  return (builtWorld = { ...M, world: new M.World(WORLD_SEED) });
 }
 
 // ------------------------------------------------------------------- checks
@@ -1700,6 +1726,232 @@ const checks = {
     const s = v.stats;
     if (climber.stats.launches - before < s.launches + s.outLaunches) errors.push(`the climber was thrown ${climber.stats.launches - before} times, but the routes have ${s.launches + s.outLaunches} vents`);
     return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.crumbles} that crumble; beach to the knoll in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.launches} throws), out by the chimney in ${out.toFixed(0)} s (${s.outLaunches} throws), the Horn in ${horn.toFixed(0)} s (${s.hornJumps} jumps); ${climber.stats.retries} hops needed a second try` };
+  },
+  // The mountain wakes (eruption-rules.js, Phase 13): every volley leaves a way out for
+  // the slowest rudder, loaded; a hit costs what the plan's table says; the two islands
+  // are where the plan says, with a dock each, a clear channel between and plain sea all
+  // round; raising Saltmarsh's mountain moved nothing else in the world; the eruption
+  // waits while something else needs either island; and saves load asleep.
+  async eruption() {
+    const errors = [];
+    const expect = (ok, msg) => { if (!ok) errors.push(msg); };
+    const R = await load('eruption-rules.js');
+    const { OMENS } = await load('eruption-text.js');
+    const { ERUPTION, UPGRADES, ROUGH, LAND_RANGE } = await load('config.js');
+    const Z = await load('sea-zones.js');
+    const { migrate } = await load('save.js');
+    const { mulberry32 } = await load('util.js');
+    const { createHash } = await import('node:crypto');
+
+    // ---- the helm is boat.js's own (the rules sail a boat on paper to prove the way out)
+    const boatSrc = source[join(SRC, 'boat.js')];
+    const turn = boatSrc.match(/const turnRate = \(([\d.]+) \+ ([\d.]+) \* Math\.min\(1, Math\.abs\(this\.speed\) \/ (\d+)\)\) \* ([\d.]+) \* up\.rudder;/);
+    const lag = boatSrc.match(/this\.rudder = damp\(this\.rudder, ctl\.steer, (\d+), dt\);/), drag = boatSrc.match(/this\.speed \*= 1 - Math\.abs\(this\.rudder\) \* ([\d.]+) \* dt;/);
+    const ease = boatSrc.match(/const rate = target > this\.speed \? [\d.]+ : ([\d.]+) \+ Math\.abs\(this\.speed\) \* ([\d.]+);/);
+    if (!turn || !lag || !drag || !ease) errors.push("boat.js: can't find how the boat turns and slows (update this check and HELM in eruption-rules.js)");
+    else {
+      const H = R.HELM, theirs = [+turn[1], +turn[2], +turn[3], +turn[4], +lag[1], +drag[1], +ease[1], +ease[2]], ours = [H.slow, H.fast, H.at, H.rate, H.lag, H.drag, H.ease, H.easeV];
+      expect(theirs.join() === ours.join(), `HELM in eruption-rules.js (${ours.join(', ')}) is not how boat.js turns a boat (${theirs.join(', ')})`);
+    }
+    const slowest = Math.min(...UPGRADES.find((U) => U.key === 'rudder').tiers.map((T) => T.value));
+    expect(R.slowestRudder() === slowest && UPGRADES.find((U) => U.key === 'rudder').tiers[0].value === slowest, 'the slowest rudder should be the first tier');
+
+    // ---- the trips: three, each worse than the last
+    expect(R.TRIPS === 3 && ERUPTION.people % R.TRIPS === 0 && ERUPTION.carry <= R.perTrip(), 'three trips, the town shared evenly between them, and a boatload no more than a trip\'s share');
+    for (let t = 2; t <= R.TRIPS; t++) {
+      const a = R.tripFacts(t - 1), b = R.tripFacts(t);
+      expect(b.every[1] <= a.every[0] && b.every[0] < a.every[0] && b.warn < a.warn && b.stray[1] < a.stray[0] && b.severity > a.severity, `trip ${t} should be worse than trip ${t - 1}: sooner volleys, less warning, more strays, a rougher sea`);
+    }
+    for (let t = 1; t <= R.TRIPS; t++) {
+      const T = R.tripFacts(t);
+      expect(Math.abs(T.shots.reduce((s, p) => s + p, 0) - 1) < 1e-9, `trip ${t}: the odds of a volley's size should add up to 1`);
+      expect(ROUGH.floor[T.severity] > 0, `trip ${t}: severity ${T.severity} has no swell in ROUGH`);
+    }
+    expect(R.tripFacts(0).every === null && R.volleyGap(0, Math.random) === Infinity && R.strayGap(0, Math.random) === Infinity, 'at rest nothing should fall');
+    expect(R.tripFacts(3).wave && !R.tripFacts(1).wave && !R.tripFacts(2).wave, 'the great wave belongs to trip 3 alone');
+    expect(ERUPTION.direct < ERUPTION.near && ERUPTION.wall < 2 * ERUPTION.near && ERUPTION.gap > 0, 'a volley\'s wall should have no hole in it, and its gap should be open water');
+    const count = (list) => JSON.stringify(R.tally(list));
+    expect(count([true, true, true]) === JSON.stringify({ you: 3 * ERUPTION.carry, sable: ERUPTION.people - 3 * ERUPTION.carry, safe: ERUPTION.people, of: ERUPTION.people }), `three trips landed should bring everyone ashore: ${count([true, true, true])}`);
+    expect(R.tally([true, false]).you === ERUPTION.carry && R.tally([true, false]).safe === 2 * R.perTrip() && R.tally([false, false, false]).sable === ERUPTION.people, 'a boatload pulled out of the water should count as Sable\'s, and nobody should be lost');
+
+    // ---- always a way out. A second pilot, written here and stepped as the game steps
+    // (60 a second), sails the slowest rudder, loaded, out of every volley: with the speed
+    // held, with the wind spilled, and with the boat picking speed up through the turn.
+    const pilot = (boat, steer, seconds, how) => {
+      let { x, z, heading: h, speed: v } = boat, r = 0;
+      const k = slowest * ERUPTION.loaded.turn, dt = 1 / 60, top = boat.speed * 1.3 + 2;
+      for (let t = 0; t < seconds - 1e-9; t += dt) {
+        r = steer + (r - steer) * Math.exp(-(+lag?.[1] || 6) * dt);
+        if (how === 'slack') v += (0 - v) * (1 - Math.exp(-(0.1 + Math.abs(v) * 0.011) * dt));
+        if (how === 'gain') v += (top - v) * (1 - Math.exp(-0.45 * dt));
+        h -= r * (0.35 + 0.65 * Math.min(1, Math.abs(v) / 8)) * 0.85 * k * dt;
+        v *= 1 - Math.abs(r) * 0.08 * dt;
+        x += Math.sin(h) * v * dt; z += Math.cos(h) * v * dt;
+      }
+      return { x, z };
+    };
+    const clearance = (boat, shots, steer, how) => Math.min(...shots.map((S) => { const p = pilot(boat, steer, S.t, how); return Math.hypot(p.x - S.x, p.z - S.z); }));
+    const rng = mulberry32(1313);
+    let volleys = 0, tightest = Infinity, gained = 0;
+    const aimedFrom = [0, 0, 0, 0];
+    for (let trip = 1; trip <= R.TRIPS; trip++) {
+      for (let speed = 0; speed <= 36; speed += 1.5) {
+        let laidOff = false;
+        for (let n = 0; n < 24; n++) {
+          const boat = { x: 3500 + rng() * 200, z: 900 + rng() * 200, heading: rng() * Math.PI * 2, speed };
+          const V = R.volley(boat, trip, rng);
+          volleys++;
+          const T = R.tripFacts(trip);
+          expect(V.shots.length >= 1 && V.shots.length <= T.shots.length && V.warn === T.warn && V.shots.every((S) => S.t >= T.warn), `trip ${trip}: a volley of ${V.shots.length} with ${V.warn} s of warning is not what the trip has`);
+          const out = R.wayOut(boat, V.shots, slowest, true, V.side);
+          const worst = out === null ? -1 : Math.min(clearance(boat, V.shots, out, 'held'), clearance(boat, V.shots, out, 'slack'));
+          if (!(worst > ERUPTION.near)) { errors.push(`trip ${trip}, ${speed} m/s: a volley of ${V.shots.length} leaves no way out for the slowest rudder (the best helm ends ${worst.toFixed(1)} m from a fireball; a near miss reaches ${ERUPTION.near} m)`); continue; }
+          tightest = Math.min(tightest, worst);
+          if (clearance(boat, V.shots, out, 'gain') > ERUPTION.near) gained++;
+          if (V.off > 0) laidOff = true;
+          else {
+            // truly aimed: hold the course and it lands on the hull; a volley of three has its gap on the side it says
+            const held = pilot(boat, 0, V.shots[0].t, 'held');
+            expect(R.hitKind(Math.hypot(held.x - V.shots[0].x, held.z - V.shots[0].z)) === 'direct', `trip ${trip}, ${speed} m/s: an aimed fireball should land on a boat that holds its course`);
+            if (V.shots.length === 3) expect(out === V.side, `trip ${trip}, ${speed} m/s: the way out of a volley of three should be through its gap (helm ${V.side}), not helm ${out}`);
+          }
+          const S = R.stray(boat, trip, rng);
+          expect(Math.hypot(S.x - boat.x, S.z - boat.z) <= ERUPTION.reach && R.wayOut(boat, [S]) !== null && !S.aimed, `trip ${trip}, ${speed} m/s: a stray should fall in sight of the boat and leave it a way out`);
+        }
+        if (laidOff) aimedFrom[trip] = speed + 1.5;
+      }
+      expect(aimedFrom[trip] <= 12, `trip ${trip}: fireballs are only truly aimed at a boat making ${aimedFrom[trip]} m/s or more; the expected boat should be in danger at an ordinary 12 m/s`);
+    }
+    expect(gained > volleys * 0.9, `only ${gained} of ${volleys} ways out still work if the boat picks up speed in the turn`);
+    // a boat lying still is never trapped, and a made-up trap is seen for what it is
+    const still = { x: 0, z: 0, heading: 1, speed: 0 };
+    expect(R.wayOut(still, [{ x: 3, z: 3, t: 2.5 }]) === null, 'wayOut should say there is none for a boat lying still under a fireball');
+    expect(R.volley(still, 3, rng).off > 0, 'a volley should be laid off a boat that is lying still');
+
+    // ---- what a hit costs: the plan's table, by hull tier, and never more than 30% off
+    const table = [[2, 14, 4], [3, 12.6, 3.6], [4, 11.2, 3.2], [5, 9.8, 2.8]];
+    for (const [hull, direct, near] of table) {
+      const d = R.hitShare('direct', hull) * 100, n = R.hitShare('near', hull) * 100;
+      expect(Math.abs(d - direct) < 1e-9 && Math.abs(n - near) < 1e-9, `hull ${hull}: a direct hit should cost ${direct}% and a near miss ${near}%, not ${d.toFixed(2)}% and ${n.toFixed(2)}%`);
+    }
+    const top = UPGRADES.find((U) => U.key === 'hull').tiers.length - 1;
+    for (let hull = 0; hull <= top + 3; hull++) {
+      const s = R.hitShare('direct', hull), base = ERUPTION.share.direct;
+      expect(s <= base + 1e-12 && s >= base * (1 - ERUPTION.hull.most) - 1e-12 && (hull === 0 || s <= R.hitShare('direct', hull - 1) + 1e-12), `hull ${hull}: the share should fall with the hull's tier, and by no more than ${ERUPTION.hull.most * 100}%`);
+    }
+    const keels = UPGRADES.find((U) => U.key === 'keel').tiers.map((T) => T.value);
+    expect(ERUPTION.keel < ROUGH.keel && keels.every((k, i) => Math.abs(R.hitShare('direct', 2, k) - 0.14 * (1 - k * 0.3)) < 1e-9 && (i === 0 || R.hitShare('direct', 2, k) < R.hitShare('direct', 2, keels[i - 1]))), 'the keel should count for 0.3 of itself: less than in rough water, and more keel should still cost less');
+    expect(R.hitShare('direct', top, keels[keels.length - 1]) > 0.06, 'the best boat should still feel a direct hit');
+    expect(R.hitKind(0) === 'direct' && R.hitKind(ERUPTION.direct) === 'direct' && R.hitKind(ERUPTION.direct + 0.1) === 'near' && R.hitKind(ERUPTION.near) === 'near' && R.hitKind(ERUPTION.near + 0.1) === null && R.hitShare(null, 2) === 0, 'a hit is direct, near or a column of steam, by how far off it lands');
+    expect(R.patched(10, 220) === 220 * ERUPTION.patch && R.patched(200, 220) === 200 && ERUPTION.rescue > ERUPTION.patch, 'a hull under the patch line is patched up to it, a sounder one left alone, and a rescue leaves a little more');
+
+    // ---- the two islands, in the world as the game builds it
+    const { world, islandHeight, edgeFactor } = await realWorld();
+    const A = world.islands[ERUPTION.from], B = world.islands[ERUPTION.to];
+    const near = (v, want, by) => Math.abs(v - want) <= by;
+    expect(A?.name === 'Saltmarsh Harbor' && A.port && A.biome === 'temperate' && near(A.x, 3300, 1) && near(A.z, 1100, 1) && near(A.r, 177, 2), `island ${ERUPTION.from} should be Saltmarsh Harbor, a temperate port at 3300, 1100: it is ${A?.name} at ${Math.round(A?.x)}, ${Math.round(A?.z)}`);
+    expect(B?.name === 'Saffron Reach' && !B.port && B.biome === 'tropical' && near(B.x, 3951, 1) && near(B.z, 744, 1) && near(B.r, 139, 2), `island ${ERUPTION.to} should be Saffron Reach, a tropical island at 3951, 744: it is ${B?.name} at ${Math.round(B?.x)}, ${Math.round(B?.z)}`);
+    let note = 'no islands';
+    if (A?.dock && B) {
+      // the mountain: as tall as the plan says, on the shore, the dock and the town it had as a hill
+      let peak = -Infinity;
+      for (let x = -40; x <= 40; x += 2) for (let z = -40; z <= 40; z += 2) peak = Math.max(peak, islandHeight(A, A.x + x, A.z + z));
+      expect(A.peak === ERUPTION.peak && A.mountain && peak > 85 && peak < 105, `Saltmarsh's mountain should stand about 95 m: it stands ${peak.toFixed(0)} m`);
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * Math.PI * 2, re = A.r * edgeFactor(A, a), at = (d) => islandHeight(A, A.x + Math.cos(a) * d, A.z + Math.sin(a) * d);
+        if (!(at(re + 0.5) < 0 && at(re - 0.5) > 0)) { errors.push(`Saltmarsh's shore has moved at ${Math.round((a * 180) / Math.PI)}°`); break; }
+      }
+      let pond = Infinity;
+      for (let k = 0; k < 6000; k++) { const a = k * 2.399, d = A.r * edgeFactor(A, a) * (0.05 + 0.9 * ((k * 0.618) % 1)); pond = Math.min(pond, islandHeight(A, A.x + Math.cos(a) * d, A.z + Math.sin(a) * d)); }
+      expect(pond > 0.5, `Saltmarsh's mountain has a hollow that goes down to ${pond.toFixed(1)} m: the sea would show through the land`);
+      expect(near(A.dock.x, 3356.54, 0.01) && near(A.dock.z, 924.16, 0.01) && near(A.treasure.x, 3294.55, 0.01) && near(A.treasure.z, 1240.87, 0.01), `Saltmarsh's dock and treasure should be where they were before the mountain: ${A.dock.x.toFixed(2)}, ${A.dock.z.toFixed(2)} and ${A.treasure.x.toFixed(2)}, ${A.treasure.z.toFixed(2)}`);
+      // the town's houses (world.js, buildPort, which can't run here): the same search, on the mountain
+      const huts = [], ex = [[Math.cos(A.dock.angle) * A.dock.coastR * 0.85, Math.sin(A.dock.angle) * A.dock.coastR * 0.85, 30]];
+      const hutRule = source[join(SRC, 'world.js')].match(/for \(let t = 0; t < 30 && placed < 5; t\+\+\) \{\s*const ha = a \+ \(t % 2 \? 1 : -1\) \* \(0\.3 \+ \(t \* 0\.137\) % 0\.9\);\s*const hr = I\.r \* edgeFactor\(I, ha\) \* \(0\.55 \+ \(\(t \* 0\.31\) % 0\.3\)\);[\s\S]*?if \(h < 1\.5 \|\| h > 20\) continue;[\s\S]*?if \(slope > 2\.2\) continue;/);
+      if (!hutRule) errors.push("world.js: can't find how a port's houses are placed (update this check)");
+      for (let t = 0; t < 30 && huts.length < 5; t++) {
+        const ha = A.dock.angle + (t % 2 ? 1 : -1) * (0.3 + (t * 0.137) % 0.9), hr = A.r * edgeFactor(A, ha) * (0.55 + ((t * 0.31) % 0.3));
+        const hx = Math.cos(ha) * hr, hz = Math.sin(ha) * hr, h = islandHeight(A, A.x + hx, A.z + hz);
+        if (h < 1.5 || h > 20 || ex.some(([x, z, r]) => Math.hypot(x - hx, z - hz) < r + 3)) continue;
+        if (Math.abs(islandHeight(A, A.x + hx + 2, A.z + hz) - h) + Math.abs(islandHeight(A, A.x + hx, A.z + hz + 2) - h) > 2.2) continue;
+        ex.push([hx, hz, 7]); huts.push(h);
+      }
+      expect(huts.length === 5, `only ${huts.length} of the town's 5 houses find level ground on the mountain's foot`);
+
+      // nothing else in the world moved (the list is main's, from before the mountain was raised)
+      const r2 = (v) => Math.round(v * 100) / 100;
+      const rows = [...world.islands.map((I) => [I.id, I.name, r2(I.x), r2(I.z), r2(I.r), I.id === ERUPTION.from ? 0 : r2(I.peak), r2(I.exp), I.biome, I.seed, r2(I.treasureAngle), r2(I.treasure.x), r2(I.treasure.z), I.treasure.value, I.port && I.id !== ERUPTION.from ? r2(I.dock.x) : 0, I.rocks.filter((K) => K.type !== 'hidden').length]),
+        ...world.reefs.map((K) => [K.id, r2(K.x), r2(K.z), K.rocks.length]), [r2(world.wreck.x), r2(world.wreck.z), r2(world.wreck.heading)]];
+      rows[ERUPTION.from][6] = 1.4; // (its steepness is the mountain's now; it was this)
+      const hash = createHash('sha1').update(JSON.stringify(rows)).digest('hex').slice(0, 12);
+      expect(hash === 'f49d7f361352', `the world has moved: its islands, reefs, treasure and wreck no longer match the list taken before the mountain (${hash}). If that was meant, put the new value here`);
+
+      // the jetty: a dock on Saffron Reach's near shore, in water a boat can lie in, clear of its treasure and stacks
+      const D = A.dock, J = B.dock;
+      expect(!!J && B.jetty === true && world.ports.every((P) => P !== B), 'Saffron Reach should have a jetty, and still not be a port');
+      if (J) {
+        const depth = (x, z) => Math.max(...world.islands.map((I) => islandHeight(I, x, z)));
+        const facing = Math.cos(J.angle - Math.atan2(D.z - B.z, D.x - B.x));
+        expect(facing > 0.8, 'the jetty should be on the shore that faces Saltmarsh\'s dock');
+        expect(depth(J.x, J.z) < -4 && depth(D.x, D.z) < -4, `a boat should float beside both docks: the water is ${(-depth(D.x, D.z)).toFixed(1)} m and ${(-depth(J.x, J.z)).toFixed(1)} m deep`);
+        expect(Math.hypot(B.treasure.x - J.x, B.treasure.z - J.z) > 80 && [...B.rocks, ...A.rocks].every((K) => Math.hypot(K.x - J.x, K.z - J.z) > 40 + K.r), 'the jetty should be clear of Saffron Reach\'s treasure and of every sea stack');
+        // the channel: far enough apart for three round trips to mean something, and a straight run of deep water
+        const cross = Math.hypot(D.x - J.x, D.z - J.z), apart = Math.hypot(A.x - B.x, A.z - B.z);
+        expect(near(apart, 742, 3) && cross > 400 && cross < 700, `the islands should be 742 m apart and the crossing 400-700 m: they are ${apart.toFixed(0)} m and ${cross.toFixed(0)} m`);
+        let shallowest = -Infinity, rock = false;
+        for (let k = 0; k <= 60; k++) {
+          const x = D.x + (J.x - D.x) * (k / 60), z = D.z + (J.z - D.z) * (k / 60);
+          shallowest = Math.max(shallowest, depth(x, z));
+          if (k > 2 && k < 58 && world.rockHit(x, z, 12)) rock = true;
+        }
+        expect(shallowest < -4 && !rock, `the straight run from dock to jetty should be deep and clear: it shoals to ${(-shallowest).toFixed(1)} m${rock ? ' and meets a rock' : ''}`);
+        expect(world.reefs.every((K) => Math.hypot(K.x - (D.x + J.x) / 2, K.z - (D.z + J.z) / 2) > cross / 2 + K.bound + 60), 'no reef should lie in the channel');
+        // plain sea: no rough water, no home waters, over both islands, both docks and the channel
+        Z.placeSeaZones(world.islands);
+        const pts = [[D.x, D.z], [J.x, J.z]];
+        for (const I of [A, B]) for (let k = 0; k < 24; k++) pts.push([I.x + Math.cos(k) * (I.bound + LAND_RANGE + 100), I.z + Math.sin(k) * (I.bound + LAND_RANGE + 100)]);
+        for (let k = 0; k <= 20; k++) pts.push([D.x + (J.x - D.x) * (k / 20), D.z + (J.z - D.z) * (k / 20)]);
+        const odd = pts.map(([x, z]) => Z.seaAt(x, z)).find((S) => S.rough || S.shallow || S.zone || S.floor);
+        expect(!odd && Z.bandAt(A.x, A.z) !== 'home' && Z.bandAt(B.x, B.z) !== 'home', `the two islands and the channel should be in plain sea: ${JSON.stringify(odd)}`);
+        // no landmark near; and the rule that every rough zone has a port within 2,000 m holds for the Cinder Rip with the port moved
+        const marks = world.islands.filter((I) => I.landmark);
+        for (const M of marks) for (const I of [A, B]) expect(Math.hypot(M.x - I.x, M.z - I.z) > 1500, `${M.name} is within 1,500 m of ${I.name}`);
+        const rip = Z.SEA_ZONES.find((K) => K.id === 'rip'), toRip = (I) => Math.hypot(I.x - rip.x, I.z - rip.z) - (rip.outer + rip.fade);
+        expect(rip && toRip(B) < toRip(A) && toRip(B) <= 2000, `with the port moved to Saffron Reach the Cinder Rip should still have it within 2,000 m (it is ${Math.round(toRip(B))} m; Saltmarsh is ${Math.round(toRip(A))} m)`);
+        note = `Saltmarsh's mountain ${peak.toFixed(0)} m, its 5 houses at ${Math.min(...huts).toFixed(0)}-${Math.max(...huts).toFixed(0)} m; dock to jetty ${cross.toFixed(0)} m of water at least ${(-shallowest).toFixed(0)} m deep; ${world.islands.length} islands unmoved`;
+      }
+    }
+
+    // ---- when it opens: after the relic scramble, on a new day, with nothing of Sable's live and both islands free
+    const ready = { stage: 'none', chapter: 5, day: 9, metDay: 8, live: false, busy: [3, 40] };
+    const waits = (o) => R.waitsFor({ ...ready, ...o });
+    expect(waits({}) === null && R.canOpen(ready) && R.canOpen({ ...ready, stage: 'omen' }) && R.canOpen({ ...ready, chapter: 8 }), 'the eruption should open when everything holds, in a save that has heard the rumble, and in an old save already past chapter 5');
+    expect(waits({ chapter: 4 }) === 'scramble' && waits({ metDay: 9 }) === 'day' && waits({ live: true }) === 'sable', 'the eruption should wait for the relic scramble, for a new day and for Sable to be free');
+    expect(waits({ busy: [ERUPTION.to] }) === 'island' && waits({ busy: [1, ERUPTION.from] }) === 'island', 'the eruption should wait while the relic scramble, a refit fitting or a quest needs either island');
+    expect(['called', 'run', 'done'].every((stage) => waits({ stage }) === 'opened'), 'the eruption should open only once');
+    expect(!R.dismastedCanOpen({ stage: 'run' }) && !R.dismastedCanOpen(null) && R.dismastedCanOpen({ stage: 'done' }), 'Dismasted should wait until the eruption is done');
+
+    // ---- saves: one from before loads asleep; whatever is saved comes back whole; the port follows the town
+    const blank = JSON.stringify(R.blankEruption());
+    for (const old of [{}, { v: 1, banked: 40 }, { eruption: null }, { eruption: 'x' }, { eruption: { stage: 'boiling', trip: 9, you: -4, sable: 'many' } }]) {
+      const e = migrate(structuredClone(old)).eruption;
+      expect(e.stage === 'none' && JSON.stringify(e) === blank, `a save with eruption ${JSON.stringify(old.eruption)} should load with the mountain asleep: ${JSON.stringify(e)}`);
+    }
+    const mid = { stage: 'run', trip: 2, you: 15, sable: 30, quests: 0 }, twice = migrate(migrate({ eruption: structuredClone(mid) })).eruption;
+    expect(JSON.stringify(twice) === JSON.stringify(mid), `a save in the middle of the run should come back as it was: ${JSON.stringify(twice)}`);
+    expect(R.STAGES.join() === 'none,omen,called,run,done' && R.reached({ stage: 'run' }, 'called') && !R.reached({ stage: 'omen' }, 'called'), 'the stages should run none, omen, called, run, done');
+    for (const stage of R.STAGES) {
+      const want = stage === 'done' ? ERUPTION.to : ERUPTION.from;
+      expect(R.portNow(ERUPTION.from, { stage }) === want && R.portNow(0, { stage }) === 0 && R.portNow(ERUPTION.to, { stage }) === ERUPTION.to, `at stage ${stage}, what is keyed to Saltmarsh's port should be on island ${want}`);
+    }
+    const gameSrc = source[join(SRC, 'game.js')];
+    expect(/eruption: blankEruption\(\)/.test(gameSrc) && /d\.eruption = s\.eruption/.test(gameSrc) && /s\.eruption = d\.eruption/.test(gameSrc), 'game.js should start, save and load state.eruption (freshState, knowledge, continueGame)');
+
+    // ---- the omens' words
+    expect(OMENS.talk.length >= 3 && OMENS.talk.every((T) => T.title && T.text) && OMENS.rumble.length >= 1 && OMENS.eyebrow, 'the omens need their harbor talk (three pieces) and a line for the rumble');
+    const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');
+    expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
+    return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), truly aimed from ${aimedFrom.slice(1).join(', ')} m/s; a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
   },
   // Frostspire: the layout keeps its design limits (those for ice and for
   // gusts among them), and a test climber gets from the beach to the summit,

@@ -24,12 +24,12 @@ import { Boat, pointOfSail } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { LIVERY_PARTS, paintsOf, paintInfo, liveryFor } from '../paints.js';
 import { PAINT_PARAMS } from './sheets.js';
-import { UPGRADES, ASHORE_BIOMES, FIREWORKS, upgradeValue } from '../config.js';
+import { UPGRADES, ASHORE_BIOMES, FIREWORKS, ERUPTION, WORLD_SEED, upgradeValue } from '../config.js';
 import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
-import { glowTexture } from '../world.js';
+import { glowTexture, World, IslandStreamer, islandHeight } from '../world.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
 import { buildGroveLayout } from '../ashore/grove-layout.js';
@@ -502,6 +502,50 @@ function volcano(q, stage) {
   };
 }
 
+// Saltmarsh Harbor and Saffron Reach before anything erupts (Phase 13): the two real
+// islands, built by the game's own world and streamer, so the mountain, its wisp of
+// cloud, the town, the dock and the fishing jetty are what the game draws. `at` picks
+// what to look at; `trip` is 0 (the mountain at rest) until there is an eruption to show.
+const ERUPTION_PLACES = ['mountain', 'summit', 'town', 'dock', 'reach', 'jetty', 'channel'];
+let galleryWorld = null;
+function eruption(q, stage) {
+  initProps();
+  const warnings = [];
+  if (q.trip != null && q.trip !== '0') warnings.push(`trip=${q.trip}: nothing erupts yet, so only trip=0 can be shown`);
+  galleryWorld ||= new World(WORLD_SEED);
+  const W = galleryWorld, A = W.islands[ERUPTION.from], B = W.islands[ERUPTION.to];
+  let at = q.at || 'mountain';
+  if (!ERUPTION_PLACES.includes(at)) { warnings.push(`at=${at} is not a place here (${ERUPTION_PLACES.join(', ')})`); at = 'mountain'; }
+  // the island being looked at stands in the middle; the channel view has the water between them there
+  const mid = { x: (A.dock.x + B.dock.x) / 2, z: (A.dock.z + B.dock.z) / 2 };
+  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' ? B : A;
+  const root = new THREE.Group(), holder = new THREE.Group();
+  holder.position.set(-c.x, 0, -c.z);
+  root.add(holder);
+  stage.add(root);
+  const S = new IslandStreamer(holder, W, 'high');
+  for (const I of at === 'channel' ? [A, B] : [c]) S.build(I);
+  const P = (x, z, y = 0) => ({ x: x - c.x, y, z: z - c.z });
+  const from = (p, q2) => Math.atan2(q2.x - p.x, q2.z - p.z); // the yaw that looks at p from q2's side
+  let top = { h: -Infinity };
+  for (let x = -40; x <= 40; x += 4) for (let z = -40; z <= 40; z += 4) { const h = islandHeight(A, A.x + x, A.z + z); if (h > top.h) top = { x: A.x + x, z: A.z + z, h }; }
+  const dockRoot = (I) => ({ x: I.x + Math.cos(I.dock.angle) * I.dock.coastR, z: I.z + Math.sin(I.dock.angle) * I.dock.coastR });
+  const PLACES = {
+    mountain: { ...P(A.x, A.z, 40), span: 470, yaw: from(A, B.dock), pitch: 0.1 },          // as the jetty sees it
+    summit: { ...P(top.x, top.z, top.h + 8), span: 90, yaw: from(A, A.dock) + 0.5, pitch: 0.18 },
+    town: { ...P(dockRoot(A).x, dockRoot(A).z, 14), span: 190, yaw: from(A, A.dock) - 0.25, pitch: 0.22 },
+    dock: { ...P(A.dock.x, A.dock.z, 3), span: 60, yaw: from(A, A.dock) + 0.9, pitch: 0.3 },
+    reach: { ...P(B.x, B.z, 40), span: 380, yaw: from(B, A.dock), pitch: 0.1 },             // as Saltmarsh's dock sees it
+    jetty: { ...P(B.dock.x, B.dock.z, 3), span: 64, yaw: from(B, B.dock) + 0.9, pitch: 0.32 },
+    channel: { ...P(mid.x, mid.z, 20), span: 640, yaw: from(A, B) + Math.PI / 2, pitch: 0.2 },
+  };
+  return {
+    group: root, ground: 'sea', warnings, spot: PLACES[at], note: q.at ? at : undefined,
+    update(dt, t, env) { S.animate(t, env.night, null); },
+    dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); },
+  };
+}
+
 // Frostspire as seen from the sea (sea-spire.js), on a plain cone that stands
 // in for the island. `at` picks a close look for the `spot` view.
 const SPIRE_SEA_PLACES = ['island', 'spire', 'tooth', 'glacier', 'cliff', 'aurora'];
@@ -718,7 +762,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -733,6 +777,7 @@ const PARAMS = {
   temple: ['at'],
   volcano: ['at'],
   spire: ['at'],
+  eruption: ['at', 'trip'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -763,6 +808,7 @@ export function controlsFor(show) {
     case 'temple': return [['at', TEMPLE_SEA_PLACES]];
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
+    case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
