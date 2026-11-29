@@ -1874,8 +1874,9 @@ Updated 2026-11-29.
   old island becomes a volcanic level, and the refugees send you back for
   what they left. Designed 2026-11-28. Three PRs, 13.1–13.3: see *Phase 13*
   in [feature-plan.md](feature-plan.md).
-  - [x] 13.1 Saltmarsh's mountain (branch `feature/saltmarsh-mountain`,
-    built 2026-11-29, PR not opened yet). Nothing erupts yet.
+  - [x] 13.1 Saltmarsh's mountain
+    ([#75](https://github.com/James-Thibaudeau/tidewake/pull/75), built
+    2026-11-29). Nothing erupts yet.
     - **The mountain.** Saltmarsh's hill (31 m) is a mountain of 95 m
       (`ERUPTION.peak`, `exp` 1.8), raised after the world's `rng()` calls
       so nothing else moves. The check holds the shore, the dock, the
