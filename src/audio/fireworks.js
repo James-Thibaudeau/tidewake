@@ -10,7 +10,7 @@ export class FireworkSounds {
    * about two thirds every `fade` seconds until `dur` is up. (noise() in audio.js drops
    * off much faster, which suits a splash and leaves a boom with no tail.)
    */
-  rumble(t, dur, { type = 'lowpass', freq = 400, sweep = null, q = 0.7, vol = 0.3, attack = 0.02, fade = dur / 4, buf = this.white, dest = this.sfx } = {}) {
+  slowNoise(t, dur, { type = 'lowpass', freq = 400, sweep = null, q = 0.7, vol = 0.3, attack = 0.02, fade = dur / 4, buf = this.white, dest = this.sfx } = {}) {
     const c = this.ctx;
     const s = c.createBufferSource(); s.buffer = buf; s.loop = true;
     const f = c.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q;
@@ -55,19 +55,19 @@ export class FireworkSounds {
         // opts.soft: a willow or a crackle opens with less of a bang
         // (the limiter evens out what goes into it, so distance is squared to still be heard as distance)
         const k = opts.soft ? 0.55 : 1, far = v * v, dest = this.boomBus();
-        this.rumble(tt, 0.16, { type: 'lowpass', freq: 6000, sweep: 700, vol: 1.1 * far * k, attack: 0.001, fade: 0.035, dest });
+        this.slowNoise(tt, 0.16, { type: 'lowpass', freq: 6000, sweep: 700, vol: 1.1 * far * k, attack: 0.001, fade: 0.035, dest });
         this.tone(170, tt, 0.9, { type: 'triangle', vol: 0.75 * far * k, attack: 0.003, glide: 48, dest });
         this.tone(250, tt, 0.45, { type: 'triangle', vol: 0.4 * far * k, attack: 0.002, glide: 85, dest });
         this.tone(72, tt, 1.3, { type: 'sine', vol: 0.7 * far * k, attack: 0.004, glide: 30, dest });
-        this.rumble(tt, 1.0, { type: 'lowpass', freq: 1100, sweep: 160, vol: 1.0 * far * k, attack: 0.003, fade: 0.2, dest });
+        this.slowNoise(tt, 1.0, { type: 'lowpass', freq: 1100, sweep: 160, vol: 1.0 * far * k, attack: 0.003, fade: 0.2, dest });
         // rolling away…
-        this.rumble(tt + 0.04, 3.4, { type: 'lowpass', freq: 420, sweep: 80, vol: 0.9 * far, attack: 0.05, fade: 0.8, buf: this.brown, dest });
-        this.rumble(tt + 0.08, 2.8, { type: 'bandpass', freq: 520, sweep: 220, q: 0.5, vol: 0.3 * far, attack: 0.06, fade: 0.65, dest });
+        this.slowNoise(tt + 0.04, 3.4, { type: 'lowpass', freq: 420, sweep: 80, vol: 0.9 * far, attack: 0.05, fade: 0.8, buf: this.brown, dest });
+        this.slowNoise(tt + 0.08, 2.8, { type: 'bandpass', freq: 520, sweep: 220, q: 0.5, vol: 0.3 * far, attack: 0.06, fade: 0.65, dest });
         // …and back off the water
-        this.rumble(tt + 0.36, 1.2, { type: 'lowpass', freq: 650, sweep: 140, vol: 0.34 * far, attack: 0.02, fade: 0.28, dest });
-        this.rumble(tt + 0.8, 1.6, { type: 'lowpass', freq: 420, sweep: 100, vol: 0.2 * far, attack: 0.05, fade: 0.4, dest });
+        this.slowNoise(tt + 0.36, 1.2, { type: 'lowpass', freq: 650, sweep: 140, vol: 0.34 * far, attack: 0.02, fade: 0.28, dest });
+        this.slowNoise(tt + 0.8, 1.6, { type: 'lowpass', freq: 420, sweep: 100, vol: 0.2 * far, attack: 0.05, fade: 0.4, dest });
         // the sparks themselves
-        this.rumble(tt + 0.08, 1.5, { type: 'highpass', freq: 4200, vol: 0.03 * far * k, attack: 0.12, fade: 0.45, dest });
+        this.slowNoise(tt + 0.08, 1.5, { type: 'highpass', freq: 4200, vol: 0.03 * far * k, attack: 0.12, fade: 0.45, dest });
         return true;
       }
       case 'crackle':

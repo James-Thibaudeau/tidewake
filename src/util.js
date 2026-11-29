@@ -64,11 +64,16 @@ export const bearingDeg = (h) => {
  * Copy the methods and getters of each part class onto `target`. The big
  * classes (UI, Boat) are written as several part classes in their own files
  * and joined here, so every method is still called as this.method().
+ * Two parts (or a part and the core) may not share a name: the later one
+ * would quietly replace the other, so that throws instead.
  */
 export function mixin(target, ...parts) {
   for (const part of parts) {
     const props = Object.getOwnPropertyDescriptors(part.prototype);
     delete props.constructor;
+    for (const name of Object.keys(props)) {
+      if (Object.hasOwn(target.prototype, name)) throw new Error(`mixin: ${part.name}.${name} would replace ${target.name}.${name}`);
+    }
     Object.defineProperties(target.prototype, props);
   }
 }
