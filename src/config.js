@@ -109,6 +109,12 @@ export const ROGUE = {
 // an island than this.
 export const GROWLERS = { zone: 'reach', cell: 60, chance: 0.5, from: 0.3, r: [1.8, 3.2], drift: 14, period: [90, 160], see: 380, shore: 70 };
 
+// Salvage adrift (barrels and crates the boat sails over for gold). `scale`: how much
+// bigger than the props of the same name ashore, so they can be seen from the helm;
+// `ride`: how high their middle floats above the wave, `bob` how far it rises and falls;
+// `pickup`: how close (m) the boat must pass to haul one in.
+export const FLOTSAM = { scale: 1.8, ride: 0.35, bob: 0.15, pickup: 6.5 };
+
 export const UPGRADES = [
   {
     key: 'sail', name: 'Sails', stat: 'Top speed', icon: 'sail',
