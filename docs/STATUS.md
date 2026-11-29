@@ -1087,7 +1087,8 @@ Updated 2026-11-29.
       300 volcanic islands laid out as *easy* fail their vent's reach (no
       volcanic island in this world is near enough to be easy); and
       `modules.js` is now 1,100 lines, due a split.
-  - [x] 4.11 Frostspire (design in [frostspire-level.md](frostspire-level.md)):
+  - [x] 4.11 Frostspire ([#77](https://github.com/James-Thibaudeau/tidewake/pull/77); design in
+    [frostspire-level.md](frostspire-level.md)):
     the vertical climb, Journal VII, the fur hood, the spire rebuilt at sea.
     One PR, sea view, level and story together. Nothing about the island's
     coast or the landing changed, so the Reach's calm pocket is as it was.

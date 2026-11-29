@@ -9,7 +9,7 @@ standard. It follows the template set by
 [sunken-temple-level.md](sunken-temple-level.md) and
 [mount-cinderhorn-level.md](mount-cinderhorn-level.md).
 
-Status: **built** (4.11, 2026-11-29; see [STATUS.md](STATUS.md)). The plan
+Status: **built** (4.11, #77, 2026-11-29; see [STATUS.md](STATUS.md)). The plan
 carried one line for this level ("Frostspire: a vertical climb"), so the
 design below was written with the build, by the session that built it. The
 choices a person may want to change are under *Decisions*.
