@@ -4,6 +4,7 @@ import { SAVE_KEY, SETTINGS_KEY, SAVE_VERSION, isTouch } from './config.js';
 import { ENCOUNTERS, CARDS } from './rival-text.js';
 import { normalizeLivery } from './paints.js';
 import { normalizeStock } from './fireworks/shells.js';
+import { normalizeEruption } from './eruption-rules.js';
 
 export function loadSave() {
   try {
@@ -47,6 +48,8 @@ export function migrate(d) {
   }
   // fireworks in the hold and the ports that have cheered one (fireworks.js): none, before there were any
   d.fireworks = normalizeStock(d.fireworks);
+  // the mountain behind Saltmarsh Harbor (eruption-rules.js): asleep, before there was anything to save
+  d.eruption = normalizeEruption(d.eruption);
   d.v = SAVE_VERSION;
   return d;
 }

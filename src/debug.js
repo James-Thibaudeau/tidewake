@@ -42,6 +42,10 @@ const HELP = `tidewake.debug
   refit(tier, { open })    grandfather's anchor at refit tier 0-4 (fits the anchor too); open: biomes to
                            treat as having levels, e.g. ['rocky'], so their refit is offered (until reload)
   rival(chapter)           the rival captain: jump to a chapter (same as tidewake.rival.debug)
+  eruption(what?)          the mountain behind Saltmarsh Harbor (nothing erupts yet): 'omen' = Journal IV found and the
+                           boat at Saltmarsh's dock, ready to dock and wait for a rumble; 'rumble' = one now (docked
+                           there); 'jetty' = the boat at Saffron Reach's fishing jetty; 'none' = the stage reset;
+                           no argument = the saved stage, whether it rumbles, the next rumble, both docks, the crossing
   rogue(from?, { severity })  send a rogue wave at the boat now, anywhere: from = degrees off the bow it comes
                            from (negative = port; none = picked), severity 1-3 = how big. rogue('state') =
                            the wave out there, the clock, what the last one cost, growlers in sight
@@ -230,6 +234,25 @@ export function installDebug(game) {
     },
 
     rival(chapter) { return g.rival.debug(chapter); },
+
+    /** The mountain behind Saltmarsh Harbor (eruption.js): its omens and its two docks. Nothing erupts yet. */
+    eruption(what) {
+      const E = g.eruption, A = E.from, B = E.to;
+      const put = (I) => { g.placeAtDock(I); g.boat.speed = 0; g.dockCooldown = 0; if (g.mode === 'title') g.beginSailing(); };
+      if (what === 'omen') {
+        if (!E.rumbling) api.journals(Math.max(4, g.state.story.journals.length));
+        put(A);
+      } else if (what === 'rumble') {
+        if (g.mode !== 'docked' || g.dockedIsland !== A) throw new Error(`Dock at ${A.name} first: eruption('omen'), then dock.`);
+        E.rumble();
+      } else if (what === 'jetty') put(B);
+      else if (what === 'none') { Object.assign(E.E, { stage: 'none', trip: 0, you: 0, sable: 0, quests: 0 }); E.timer = null; }
+      else if (what != null) throw new Error("eruption('omen' | 'rumble' | 'jetty' | 'none'), or no argument for where it stands.");
+      const at = (D) => ({ x: round(D.x), z: round(D.z) });
+      return { ...E.E, rumbling: E.rumbling, nextRumble: E.timer == null ? null : round(E.timer), talk: E.portNote(A)?.title || null,
+        dock: { island: `${A.name} (${A.id})`, ...at(A.dock) }, jetty: { island: `${B.name} (${B.id})`, ...at(B.dock) },
+        crossing: Math.round(Math.hypot(A.dock.x - B.dock.x, A.dock.z - B.dock.z)) };
+    },
 
     /** Fireworks (fireworks.js): set one off without spending a shell, or say what is aboard. */
     fireworks(what) {

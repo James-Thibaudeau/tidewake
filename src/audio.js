@@ -289,6 +289,14 @@ export class SoundSystem {
         this.noise(tt + 0.6, 2.2, { type: 'lowpass', freq: 160, vol: 0.4 * v, attack: 0.2, buf: this.brown });
         break;
       }
+      case 'rumble': {
+        // the mountain behind Saltmarsh, far underfoot: lower and longer than thunder, with no crack in it
+        const v = opts.volume ?? 1;
+        this.noise(t, 4.6, { type: 'lowpass', freq: 95, sweep: 45, vol: 0.3 * v, attack: 1.2, buf: this.brown });
+        this.noise(t + 0.9, 3.2, { type: 'lowpass', freq: 170, vol: 0.14 * v, attack: 0.9, buf: this.brown });
+        this.tone(38, t + 0.3, 3.8, { type: 'sine', vol: 0.07 * v, attack: 1.0, glide: 31 });
+        break;
+      }
       case 'slam': {
         // the bow punching into a wall of water: deep thump + heavy splash
         const v = Math.min(1, opts.volume ?? 1);
