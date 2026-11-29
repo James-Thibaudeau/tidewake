@@ -142,6 +142,7 @@ src/
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
+  sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,
@@ -157,6 +158,9 @@ src/
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather (pure)
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
+  eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs (pure)
+  eruption.js     the mountain behind Saltmarsh Harbor in the game: so far only its omens (harbor talk, the rumble while docked)
+  eruption-text.js  its lines: so far the omens (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens

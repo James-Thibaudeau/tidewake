@@ -23,6 +23,7 @@ import { Ashore } from './ashore/ashore.js';
 import { Rival } from './rival.js';
 import { PaintYard } from './paint-yard.js';
 import { Fireworks } from './fireworks.js';
+import { Eruption } from './eruption.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { installDebug } from './debug.js';
@@ -86,6 +87,7 @@ async function boot() {
   game.rough = new RoughWater(game);
   game.paintYard = new PaintYard(game);
   game.fireworks = new Fireworks(game);
+  game.eruption = new Eruption(game);
 
   loadingText('Raising the sails…');
   await nextFrame();

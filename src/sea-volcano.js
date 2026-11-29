@@ -212,7 +212,7 @@ function ribbon(pts, cols, width, y, uv = 0) {
 }
 
 /** A soft round clump (spherical normals), paler on top: smoke, steam and cloud. */
-function puffGeometry() {
+export function puffGeometry() {
   const lumps = [[0, 0, 0, 1], [0.95, -0.15, 0.2, 0.7], [-0.9, -0.1, -0.15, 0.76], [0.3, 0.5, -0.1, 0.72], [-0.4, 0.4, 0.35, 0.6], [0.2, -0.1, 0.75, 0.62], [-0.2, -0.15, -0.75, 0.6]];
   return merge(lumps.map(([x, y, z, r]) => {
     const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();

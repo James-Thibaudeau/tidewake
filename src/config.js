@@ -184,6 +184,61 @@ export const UPGRADES = [
   },
 ];
 
+// The mountain wakes (docs/feature-plan.md, Phase 13): Saltmarsh Harbor's mountain turns out
+// to be a volcano, and the town is carried to Saffron Reach in three trips. eruption-rules.js
+// has the rules; eruption.js runs them (so far only the omens: nothing erupts yet).
+//   from, to   the two islands' ids: the port that burns and the island the town moves to
+//   peak, exp  the mountain's height and how steeply it stands (world.js); the coast, the
+//              dock and the town's houses stay where they were
+//   omen       the low rumble while docked at `from`: once this journal is found, every so
+//              many seconds (game time)
+//   call       the smoke is seen from within this many metres, or at the next port;
+//   arrive     the run begins this close
+//   people     the town, and how many a boat carries a trip (Sable takes the rest)
+//   board      come alongside under `speed` m/s (6 kn) and hold for `hold` seconds
+//   loaded     a boat with townsfolk aboard: this much of its speed and of its turning
+//   trips      index 1-3 (0 is the mountain at rest). `every`: seconds from one aimed
+//              volley to the next; `shots`: how many in a volley, and the chance of each
+//              count; `warn`: seconds from the ring on the water to the fireball; `stray`:
+//              seconds between fireballs that fall at random in the channel; `severity`:
+//              the sea, as rough water counts it (ROUGH); `seeing`: how far you can see,
+//              in metres (0 = clear); `wave`: the flank slides into the sea
+//   direct     a fireball this close to the hull is a direct hit; out to `near` a near
+//              miss; `clear`: the rules leave this much more than `near` for a way out
+//   wall, gap  a volley lands in a line across the course: shots `wall` metres apart,
+//              with one stretch of clear water `gap` metres wide; `stagger`: seconds
+//              between one shot of a volley and the next
+//   reach      strays fall within this many metres of the boat, so they are seen
+//   share      what a hit costs, as a share of the hull's full strength, at hull tier
+//              `hull.from` with no keel. It falls by `hull.step` for each tier above, and
+//              by no more than `hull.most`; the keel counts for `keel` of itself (less
+//              than in rough water, ROUGH.keel: this is the hull's test)
+//   patch      putting people ashore, a hull under this share is patched up to it;
+//   rescue     if the hull runs out, you come to at the jetty with this much
+// The damage targets these are to be tuned to are in docs/feature-plan.md (Phase 13).
+export const ERUPTION = {
+  from: 6, to: 71,
+  peak: 95, exp: 1.8,
+  omen: { journal: 'IV', every: [40, 110], first: [8, 20] },
+  call: 2500, arrive: 500,
+  people: 90, carry: 15,
+  board: { speed: 5, hold: 4 },
+  loaded: { speed: 0.9, turn: 0.9 },
+  trips: [
+    { every: null, shots: [], warn: 0, stray: null, severity: 0, seeing: 0 },
+    { every: [9, 12], shots: [1], warn: 3.5, stray: [14, 22], severity: 1, seeing: 0 },
+    { every: [6, 8], shots: [0.65, 0.35], warn: 3.0, stray: [7, 12], severity: 2, seeing: 900 },
+    { every: [5, 6], shots: [0, 0, 1], warn: 2.5, stray: [3, 6], severity: 3, seeing: 250, wave: true },
+  ],
+  direct: 6, near: 14, clear: 2,
+  wall: 20, gap: 18, stagger: 0.25,
+  reach: 220,
+  share: { direct: 0.14, near: 0.04 },
+  hull: { from: 2, step: 0.1, most: 0.3 },
+  keel: 0.3,
+  patch: 0.25, rescue: 0.3,
+};
+
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,
 // 0-4). Each tier opens one more biome to going ashore. The shipwright offers
 // a tier once you own `needs`; its fitting waits in a vault on an island of
