@@ -1794,7 +1794,7 @@ Updated 2026-11-29.
     `home`: are the colours a change of mood, or just wrong notes? Is
     the ghost's music box eerie, and is the whale's phrase too much? In
     the game: does the storm's music now arrive with the storm?
-  - [x] **12.3 Island music** (PR to come):
+  - [x] **12.3 Island music** ([#76](https://github.com/James-Thibaudeau/tidewake/pull/76)):
     - **Ten more themes** (`src/music/island-themes.js`, merged into the
       score by `themes.js`), sixteen in all. One for each biome:
       - `meadow` (temperate): D major, a walk over the downs. Each bar
