@@ -7,7 +7,7 @@
 // at sea. Mixed in from audio/:
 //   fireworks.js    a rocket's whoosh, a shell's boom and crackle, a port's cheer
 //   ashore.js       footsteps, jump and land, the coin chime, the chest
-//                   fanfare, an island's ambience and the on-foot score
+//                   fanfare and an island's ambience
 //   instruments.js  the score's instruments (this.voice) and its reverb
 //   music.js        the score's player: bars written onto the audio clock
 import { mixin } from './util.js';
@@ -26,8 +26,6 @@ export class SoundSystem {
     this.musicOn = true;
     this.musicVol = 1;
     this.time = 0;
-    this.nextNote = 2;
-    this.melody = 2;
     this.night = 0;
     this.musicLow = false; // Low quality: the score drops its counter-melody and rhythm
   }
@@ -150,14 +148,8 @@ export class SoundSystem {
     this.windFilter.frequency.setTargetAtTime(500 + wind * 400 + gust * 300 + storm * 500, t, 0.5);
     this.updateRain(dt, t, rain, wind, storm, p.inPort);
 
-    // music: the score (audio/music.js) gives way on foot to the old wandering line on
-    // a mallet (audio/ashore.js), until the islands have their cues
+    // music: the score (audio/music.js), at sea and ashore
     this.updateMusic(dt, t, p.music || null);
-    this.nextNote -= dt;
-    if (this.nextNote <= 0) {
-      this.nextNote = (0.8 + Math.random() * 1.7) * (this.night > 0.5 ? 1.5 : 1);
-      if (this.musicOn && this.landMix > 0.5 && !this.score.want) this.landNote(storm);
-    }
   }
 
   updateRain(dt, t, rain, wind, storm, inPort) {

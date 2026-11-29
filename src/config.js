@@ -277,10 +277,16 @@ export const ASHORE = {
 //   ahead    seconds ahead of the audio clock that the next bar is written out
 //   level    the score's own level on the music bus, under the sea
 //   sableLead   metres Sable has to lead a race by before its music holds back a layer
+//   islandNear  metres from an island's shore inside which its biome colours the sea's cue
+//   landmarkNear   metres from a landmark's shore inside which its theme plays at sea;
+//            nearLevels: how far in (0-1) it plays its second and third levels
+//   climbLevels    ashore: how far up a level (0 the beach, 1 the summit) the island's
+//            cue plays its second and third levels
 export const MUSIC = {
   hold: 8, urgentHold: 1.5, brisk: 7, fast: 14,
   storm: 0.3, stormLevels: [0.6, 0.85], roughLevels: [0.7, 0.9], fog: 0.4, rain: 0.3,
   ahead: 0.25, level: 1, sableLead: 30,
+  islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
 };
 
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it

@@ -3,9 +3,9 @@
 // themselves are in music/themes.js; the player is audio/music.js.
 //
 // RULES is in priority order and the first row that applies wins ("Cues at
-// sea" in docs/feature-plan.md). Still to come: a landmark in sight just
-// under the fog.
-import { MUSIC } from './config.js';
+// sea" in docs/feature-plan.md).
+import { MUSIC, WORLD_HALF } from './config.js';
+import { CUES } from './music/themes.js';
 
 // How much of a cue plays, 1-3, from a number and the two marks it has to pass.
 const level = (x, [two, three]) => (x >= three ? 3 : x >= two ? 2 : 1);
@@ -23,12 +23,23 @@ const sableLevel = ({ kind, start, lead = 0 }) => {
   return 2;
 };
 
+// The landmarks (an island's `landmark`, world.js) and what their cues are called:
+// `grove` ashore, `grove-sea` from the sea.
+const LANDMARKS = { grove: 'grove', arch: 'archway', ruins: 'temple', volcano: 'cinderhorn', frost: 'frostspire' };
+// Ashore: the wreck's, the landmark's own if it has one yet, or the island's biome's.
+const ashoreCue = (s) => (s.wreck ? 'wreck' : CUES[LANDMARKS[s.landmark]] ? LANDMARKS[s.landmark] : CUES[s.biome] ? s.biome : 'temperate');
+// It follows the climb: the tune on the beach, more on the way up, everything at
+// the top. In a storm cave it drops to the bed alone.
+const ashoreLevel = (s) => (s.cave ? 0 : s.wreck ? 1 : level(s.climb || 0, MUSIC.climbLevels));
+// Plain sea in the colours of the region's biome, where the band has them.
+const coloured = (band, region) => (CUES[`${band}-${region}`] ? `${band}-${region}` : band);
+
 const RULES = [
   { cue: () => 'title', when: (s) => s.title, intensity: () => 2 },
   // Sable, wherever they turn up: at sea above any weather, and ashore for the foot race.
   { cue: (s) => SABLE[s.sable.kind], when: (s) => SABLE[s.sable?.kind], intensity: (s) => sableLevel(s.sable), urgent: (s) => s.sable.kind !== 'meet' && s.sable.kind !== 'tow' },
-  // Ashore still has the old on-foot line (audio/ashore.js), so the sea's score stops there.
-  { cue: () => null, when: (s) => s.ashore },
+  // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
+  { cue: ashoreCue, when: (s) => s.ashore, intensity: ashoreLevel, urgent: true },
   // In port the weather is outside: Port Haven's own tune, or the harbour's.
   { cue: (s) => (s.homePort ? 'haven' : 'harbour'), when: (s) => s.docked, intensity: () => 2 },
   // The ghost ship: the score falls silent but for a music box, far off.
@@ -38,14 +49,42 @@ const RULES = [
   { cue: () => 'storm', when: inStorm, intensity: (s) => level(s.storm, MUSIC.stormLevels), urgent: true },
   { cue: (s) => s.zone, when: (s) => s.zone, intensity: (s) => level(s.rough ?? 1, MUSIC.roughLevels) },
   { cue: () => 'fog', when: (s) => (s.fog ?? 1) < MUSIC.fog && !(s.rain > 0.2), intensity: () => 1 },
+  // A landmark near by: its theme as heard from the sea, more of it the nearer she sails.
+  { cue: (s) => LANDMARKS[s.landmark] + '-sea', when: (s) => LANDMARKS[s.landmark], intensity: (s) => level(s.near ?? 1, MUSIC.nearLevels) },
   { cue: () => 'home', when: (s) => s.band === 'home' },
-  { cue: () => 'coastal', when: (s) => s.band === 'coastal' },
-  { cue: () => 'open', when: (s) => s.band === 'open' },
+  { cue: (s) => coloured(s.band, s.region), when: (s) => s.band === 'coastal' || s.band === 'open' },
 ];
+
+// The biome that colours plain sea far from any island: cold in the far north,
+// tropical in the far south (the latitudes world.js gives those islands).
+const regionAt = (z) => (-z / WORLD_HALF > 0.55 ? 'cold' : -z / WORLD_HALF < -0.45 ? 'tropical' : 'temperate');
+
+/**
+ * Where the boat is among the islands, as the director reads it:
+ *   region    the biome that colours the sea: the nearest island's within
+ *             MUSIC.islandNear of its shore, else the latitude's
+ *   landmark  the landmark island within MUSIC.landmarkNear of its shore (its
+ *             `landmark`), or null; `near` 0 at that distance to 1 at the shore
+ * `islands` are the world's ({ x, z, r, biome, landmark, isReef }).
+ */
+export function seaPlace(x, z, islands) {
+  let region = null, best = MUSIC.islandNear, landmark = null, near = 0;
+  for (const I of islands) {
+    if (I.isReef || !I.biome) continue;
+    const d = Math.max(0, Math.hypot(I.x - x, I.z - z) - I.r);
+    if (d < best) { best = d; region = I.biome; }
+    if (I.landmark && d < MUSIC.landmarkNear && 1 - d / MUSIC.landmarkNear > near) { landmark = I.landmark; near = 1 - d / MUSIC.landmarkNear; }
+  }
+  return { region: region || regionAt(z), landmark, near };
+}
 
 /**
  * What should be playing. `s` is the situation:
  *   title, ashore, docked, homePort   where the player is (true or not)
+ *   biome, landmark, wreck, climb, cave   ashore: the island's biome and landmark, aboard the
+ *               wreck or not, how far up the level the player is (0 the beach, 1 the
+ *               summit), and whether they are in a storm cave
+ *   region, landmark, near   at sea: seaPlace() below
  *   sable       what Sable is up to, or null: { kind: meet | race | fog | pacer | tow | kraken,
  *               start: true before the off (a countdown, or adrift before the tow),
  *               lead: metres Sable leads a race by (negative: behind) }
@@ -58,7 +97,8 @@ const RULES = [
  * Returns { cue, intensity, rain, night, urgent }: a name from CUES (or null for no
  * score), 0-3 from a bed only up to every layer, and the colours of the
  * moment (a cue that has no such colour ignores them). On plain sea, the
- * faster she sails the more plays; a storm and rough water go by how bad it is.
+ * faster she sails the more plays; a storm and rough water go by how bad it
+ * is, a landmark by how near, an island underfoot by how high.
  */
 export function cueFor(s) {
   const rule = RULES.find((r) => r.when(s));

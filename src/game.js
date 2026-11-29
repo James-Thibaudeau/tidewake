@@ -5,7 +5,7 @@ import { UPGRADES, REFITS, upgradeValue, MAP_RES, MAP_CELL, WORLD_HALF, DAY_LENG
 import { clamp, damp, dampAngle, smoothstep, lerp, wrapAngle, bearingDeg, TAU } from './util.js';
 import { updateWaves, waveHeight } from './waves.js';
 import { bandAt, seaAt, swellAt, roughWear, goldBonus, zoneWeather } from './sea-zones.js';
-import { cueFor } from './music-cues.js';
+import { cueFor, seaPlace } from './music-cues.js';
 import { ringUniforms } from './world.js';
 import { propMesh } from './props.js';
 import { pointOfSailName } from './boat.js';
@@ -678,12 +678,18 @@ export class Game {
   /** Where the player is and what the sea and sky are doing, as the music's director reads it (cueFor in music-cues.js). */
   musicNow() {
     const b = this.boat.pos, w = this.weather.p, sea = seaAt(b.x, b.z, this._musicSea ||= {});
+    const ashore = this.mode === 'ashore';
+    // which islands are near changes slowly: look twice a second
+    const P = this._musicPlace ||= { at: -1 };
+    if (!ashore && Math.abs(this.elapsed - P.at) >= 0.5) Object.assign(P, seaPlace(b.x, b.z, this.world.islands), { at: this.elapsed });
     return {
-      title: this.mode === 'title', ashore: this.mode === 'ashore',
+      title: this.mode === 'title', ashore,
       docked: this.mode === 'docked', homePort: this.dockedIsland === this.world.home,
       sable: this.rival?.musicMoment() ?? null,
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
       band: bandAt(b.x, b.z), zone: sea.rough >= 0.5 ? sea.roughZone : null, rough: sea.rough,
+      region: P.region, landmark: P.landmark, near: P.near,
+      ...(ashore ? this.ashore.musicPlace() : null),
       storm: w.storm, rain: w.rain, fog: w.fog, night: this.env.night, speed: this.boat.speed,
     };
   }

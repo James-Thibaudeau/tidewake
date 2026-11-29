@@ -786,8 +786,9 @@ Updated 2026-11-28.
       the gable's edge), a listen to the wading steps and the turtles'
       splash, frame time on Low, the wording of the new lines (first drafts,
       see *Open questions* in the design), the pacing check (chapter V now
-      needs Hull 2 and the coral flukes), and the temple's music (it waits
-      for the landmark themes, Phase 12).
+      needs Hull 2 and the coral flukes), and the temple's music (12.3 wrote
+      its theme and plays it at sea; ashore it still has the tropical
+      islands' cue).
   - [x] 4.8 Volcanic islands ([#67](https://github.com/James-Thibaudeau/tidewake/pull/67)). `volcanic` is in `ASHORE_BIOMES`, so the
     tempered chain refit (tier 3) is live: it's offered once you own Keel 2,
     and its fitting, old chain links, waits on a tropical island (Tern Crag
@@ -968,8 +969,8 @@ Updated 2026-11-28.
       round the Horn, how the vents feel one after another up the chimney,
       and whether the Horn's widest jumps are fair), a look on a phone, frame
       time on Low, the pacing check (chapter VI needs Keel 2 and the tempered
-      chain), and Cinderhorn's music (it waits for the landmark themes, Phase
-      12). No new sounds; 4.8's vent, crumbling rock, hiss, bubbles and
+      chain), and Cinderhorn's music (12.3 wrote its theme and plays it at
+      sea; ashore it still has the volcanic islands' cue). No new sounds; 4.8's vent, crumbling rock, hiss, bubbles and
       rumble are still waiting for a listen. The ice spikes' offer says its
       fitting is "at the top of" an island, but here it waits at the forge on
       the beach (the temple's shrine has the same mismatch with the chain's
@@ -1787,7 +1788,136 @@ Updated 2026-11-28.
     `home`: are the colours a change of mood, or just wrong notes? Is
     the ghost's music box eerie, and is the whale's phrase too much? In
     the game: does the storm's music now arrive with the storm?
-  - [ ] 12.3 island music.
+  - [x] **12.3 Island music** (PR to come):
+    - **Ten more themes** (`src/music/island-themes.js`, merged into the
+      score by `themes.js`), sixteen in all. One for each biome:
+      - `meadow` (temperate): D major, a walk over the downs. Each bar
+        steps up a chord and skips back down it.
+      - `crag` (rocky): E Dorian, a march in six along a clifftop, all of
+        it high enough for the tin whistle.
+      - `palm` (tropical): G Mixolydian, off the beat.
+      - `ember` (volcanic): C Phrygian, low and prowling, leaning on the
+        note a half step over the first.
+      - `rime` (cold): B minor in three, sparkling; its middle rests on G
+        and reaches for the sharp fourth (the Lydian's note).
+
+      And one for each landmark, each opening on the first bar of
+      grandfather's tune in its own key:
+      - `eldertree` (the Elder Grove): G major, warm and low. The owl's
+        two hoots answer at the end of each bar (a `hoot` layer, a low
+        flute).
+      - `keystone` (Archway Isle): E Dorian. A phrase that searches, then
+        one that strides out on long notes and wide leaps.
+      - `sunken` (the Sunken Temple): D Dorian (the tropical islands'
+        notes). Every other bar waits, then answers from higher up.
+      - `cinder` (Mount Cinderhorn): C Phrygian in six, plain and low so
+        the drums lead.
+      - `spire` (Frostspire): B minor. Three phrases, each starting
+        higher than the last.
+    - **Twenty-one more cues**, forty-two in all:
+      - Ashore by biome, named after it: `temperate` (flute over harp),
+        `rocky` (tin whistle over a drone and a guitar), `tropical`
+        (steel drum over marimba and ukulele), `volcanic` (low marimbas
+        and hand drums), `cold` (celesta over harp and strings).
+      - Landmarks ashore: `grove` (a low fiddle over harp; the harp rolls
+        and the owl hoots on the trunk's spiral; a flute an octave up and
+        a soft drum in the crown) and `archway` (whistle and drone in the
+        cove; a bodhrán and guitar on the cliffs; a horn and drums on top
+        of the arch).
+      - `wreck`: grandfather's tune, slowly, on one guitar and nothing
+        else.
+      - Landmarks from the sea: `grove-sea`, `archway-sea`, `temple-sea`,
+        `cinderhorn-sea`, `frostspire-sea`. Fewer layers than ashore.
+      - The sea's colour: `coastal-` and `open-` with `rocky`,
+        `tropical`, `volcanic` or `cold`. The band's own tune and key
+        with some instruments changed (a whistle, a steel drum, marimbas,
+        a celesta and music box), so one colour gives way to another over
+        two bars with no break. Temperate is the sea as it was.
+    - **The director** (`src/music-cues.js`):
+      - Ashore now has a cue: the wreck's, the landmark's own if there is
+        a cue with its name, else the biome's. **It follows the climb**:
+        intensity 1 on the beach, 2 from a fifth of the way to the
+        level's summit, 3 from 85% (`MUSIC.climbLevels`). In Archway
+        Isle's storm cave it drops to 0, the drone alone. Stepping ashore
+        takes the short hold (1.5 s), not 8.
+      - At sea, within 800 m of a landmark's shore its theme plays, under
+        fog, storms and rough water and over the bands (home waters
+        included). More of it the nearer: the second level from 35% of
+        the way in, the third from 70%.
+      - Plain coastal and open sea take the colour of the nearest island
+        within 600 m of its shore; far from any island the far north is
+        cold and the far south tropical (`seaPlace`, pure, looked up
+        twice a second). Home waters keep their own cue.
+    - **Retired:** the old wandering line on a mallet that played on foot
+      (`landNote`), and the score ducking under it.
+    - **Sunken Temple, Cinderhorn and Frostspire ashore** play their
+      biome's cue for now. A cue called `temple`, `cinderhorn` or
+      `frostspire` is all the director needs to play a landmark's own.
+    - **Check:** the `music` group now also holds every walkable biome to
+      a theme of its own ashore and a colour at sea in the band's key,
+      every landmark in `world.js` to a theme at sea that opens on
+      grandfather's first bar and sits in the right place in the
+      priorities, every cue ashore to a layer more on the way up and
+      another at the top, the cave to the bed alone, the wreck to one
+      instrument, `seaPlace` in a toy sea, and ten minutes back and
+      forth across the edge of an island's colour, a landmark's theme
+      and the cold north to 15 changes in 16 crossings each. 25,200 bars
+      on paper.
+    - **Measured**, 60 s of each new cue at full intensity, after setting
+      the gains: all twenty-one between −40.3 and −41.0 dB (RMS), beside
+      home at −40.5, coastal −41.0 and open −40.6 in the same run. None
+      clips; peaks −20.5 dB (the wreck's guitar) or lower. Ashore a cue
+      is quieter than that on the beach, where only its first layers
+      play: not measured.
+    - **In the game** (preview, clear weather): the director asked for
+      the right cue 60, 350, 700 and 900 m off each landmark
+      (`grove-sea` at 2 then 3, `temple-sea`, `archway-sea`; nothing at
+      900 m), off an island of each biome (`coastal-rocky`,
+      `open-tropical`, `open-cold`), and ashore on one island of every
+      biome and on all five landmarks: 1 on the beach, 2 half way up, 3
+      at the summit, 0 in Archway's cave. Ashore on the Elder Grove the
+      score was seen to change to `grove` in G major and to play all
+      seven layers at the crown; aboard the wreck, `wreck` with its one
+      layer. No console errors.
+    - Found on the way: Mount Cinderhorn stands in the Cinder Rip and
+      Frostspire in the Reach, and rough water comes above a landmark in
+      the plan's priorities. So their themes are only heard from the sea
+      within about 100 m of the shore, where the water has calmed; the
+      rest of the way in it is the zone's cue. Left as the plan has it.
+    - Not done: the Sunken Temple's and Cinderhorn's own cues ashore
+      (their PRs left the music for this phase, and this PR did only
+      what its row in the plan says), the temple's low-pass in a flooded
+      room, Cinderhorn's drums on the way down into the crater. Not
+      measured on Low quality.
+  - [ ] Only a person can do, 12.3: **listen to it.** Nobody has heard a
+    note of the new themes or cues. In `jukebox.html`:
+    - `temperate`: is it a cheerful walk, or twee? Too close to the main
+      theme to tell apart?
+    - `rocky`: does the whistle over the drone sound windswept, or
+      shrill? Is the six-eight march too like Sable's jig?
+    - `tropical`: does it bounce? Does the steel drum sound like one?
+    - `volcanic`: tense and prowling, or gloomy? (Sad was wrong before.)
+      Is the marimba too low to carry a tune?
+    - `cold`: sparkling, or thin and sleepy? Is three-in-a-bar right?
+    - `grove`: at intensity 2, do the two low flute notes at the end of
+      each bar sound like an owl, or like a mistake? Go 1, 2, 3: does it
+      grow like a climb?
+    - `archway`: 0 is the storm cave (the drone alone), 1 the cove, 3
+      the top of the arch. Is the horn heroic, or a honk?
+    - `wreck`: is one guitar enough, and is it too quiet or too bare?
+    - The five `…-sea` cues: can you tell each landmark's tune from its
+      biome's? Can you hear grandfather's first bar at the start of each?
+    - `cinderhorn-sea`: ominous and exciting, or just heavy?
+    - The colours: play `coastal`, then `coastal-cold`, `coastal-tropical`,
+      `coastal-rocky`, `coastal-volcanic` (the change comes on the next
+      bar). Is each a different place, and is the change smooth? The same
+      for `open`. The steel drum plays the open sea's tune an octave down:
+      is that muddy?
+    - In the game: sail past an island and into a landmark's waters. Does
+      the music change too often on a coast with many islands? Should a
+      landmark's theme be heard through rough water (Cinderhorn and
+      Frostspire are almost never heard from the sea as it is)? Step
+      ashore: is 1.5 s and a couple of bars the right wait?
   - [x] **12.4 Sable's theme** ([#64](https://github.com/James-Thibaudeau/tidewake/pull/64)):
     - **The theme** (`sable` in `src/music/themes.js`): a rakish jig in
       A Dorian, in six. A long note and a quick three, a climb to a
