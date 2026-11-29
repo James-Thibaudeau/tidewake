@@ -14,6 +14,7 @@ import { Emitter } from './events.js';
 import { STYLES, normalizeProfile } from './cosmetics.js';
 import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
+import { blankEruption } from './eruption-rules.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 
 const SPYGLASS_HINT = LINES.spyglassHint;
@@ -90,6 +91,8 @@ export class Game {
       paints: [], livery: blankLivery(),
       // fireworks in the hold, and the ports that have cheered one (fireworks.js)
       fireworks: blankStock(),
+      // the mountain behind Saltmarsh Harbor (eruption.js): how far its story has got
+      eruption: blankEruption(),
     };
   }
 
@@ -124,7 +127,7 @@ export class Game {
     // Things that persist the moment they happen (not banked like gold)
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
-    d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks;
+    d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption;
     migrate(d); // stamps the current version
     return d;
   }
@@ -195,7 +198,7 @@ export class Game {
     s.tutorial = d.tutorial ?? 5;
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
-    s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks;
+    s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption;
     this.state = s;
     this.saveData = d;
     this.paintYard?.apply();
@@ -637,7 +640,7 @@ export class Game {
       this.pointOfSail = pointOfSailName(boat.relWind);
       if (this.mode !== 'title') this.updateFlotsam(dt);
       this.updateEffects(dt);
-      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); }
+      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       this.updateCamera(dt);
     }

@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-11-28.
+Updated 2026-11-29.
 
 ## Done
 
@@ -1866,8 +1866,86 @@ Updated 2026-11-28.
   out to be a volcano. You and Sable carry the town to Saffron Reach in
   three trips under falling fire on a rising sea; the port moves there, the
   old island becomes a volcanic level, and the refugees send you back for
-  what they left. Designed 2026-11-28, not started. Three PRs, 13.1–13.3:
-  see *Phase 13* in [feature-plan.md](feature-plan.md).
+  what they left. Designed 2026-11-28. Three PRs, 13.1–13.3: see *Phase 13*
+  in [feature-plan.md](feature-plan.md).
+  - [x] 13.1 Saltmarsh's mountain (branch `feature/saltmarsh-mountain`,
+    built 2026-11-29, PR not opened yet). Nothing erupts yet.
+    - **The mountain.** Saltmarsh's hill (31 m) is a mountain of 95 m
+      (`ERUPTION.peak`, `exp` 1.8), raised after the world's `rng()` calls
+      so nothing else moves. The check holds the shore, the dock, the
+      treasure and all five houses where they were, and every other
+      island, reef, treasure and the wreck to a list taken from `main`
+      first. A steeper foot (`exp` 2.2 and up) was tried and dropped: its
+      bigger lumps dig ponds through the land.
+    - **The omens.** A wisp of cloud that never leaves the summit
+      (`sea-saltmarsh.js`); harbor talk on Saltmarsh's Quest Board, one
+      piece a day (warm springs, the well, the goats); and once Journal
+      IV is found, a low rumble every 40–110 s while docked there, with a
+      line each time. The first one takes `state.eruption.stage` from
+      `none` to `omen`. All of it stops at the call (stage `called`).
+    - **Both docks.** Saffron Reach has a fishing jetty on the shore
+      facing Saltmarsh's dock (`world.placeJetty`, no `rng()`): a pier,
+      four fishing boats riding the swell, nets drying, a lamp that shows
+      after dark. It is `I.dock` like a port's, but the island is not a
+      port: nothing offers to dock there, and you can still go ashore.
+      Dock to jetty is 496 m of water at least 6 m deep (the plan guessed
+      about 600 m).
+    - **The rules** (`eruption-rules.js`, pure; tuning in `ERUPTION`): the
+      saved state and its stages, when the eruption may open, the three
+      trips, the count, volleys with a gap, strays, what a hit costs by
+      hull and keel, the patch between trips. Nothing runs them yet.
+    - **Saved:** `state.eruption = { stage, trip, you, sable, quests }`,
+      through `freshState()`, `migrate()`, `continueGame()` and
+      `knowledge()`.
+    - **Check:** `node tools/check.mjs eruption`. It builds the game's own
+      world in Node (the layout half of `world.js`, with the art stood in
+      for), which no check could do before.
+    - **Tools:** `tidewake.debug.eruption()`; the gallery's `eruption`
+      subject (the two real islands, `at=mountain|summit|town|dock|reach|
+      jetty|channel`) and the `saltmarsh` sheet.
+    - Looked at in the gallery (all 21 cells of the sheet, one at a time)
+      and driven in the game: docking at Saltmarsh with and without
+      Journal IV, the talk card, four rumbles in four minutes docked and
+      none after setting sail, the stage saved and loaded again; the boat
+      lying at the jetty for 20 s with no damage and no dock prompt.
+    - **How the rules differ from the plan, for 13.2 to decide:**
+      - A fireball can only be fair to a boat that is moving. Under about
+        7.5 m/s on trip 1 and 10.5 m/s on trip 3 the slowest rudder can't
+        get clear of an aimed shot in the warning time, so the rules lay
+        the volley further ahead, where it costs nothing. That makes
+        crawling across safe from aimed fire. 13.2 needs an answer:
+        longer warnings at low speed, wear by the second in the ashfall
+        (as `ROUGH.drift` does), or strays that find a slow boat.
+      - "Clear" means outside the near-miss ring (14 m) with 2 m to
+        spare, with the speed held and with the wind spilled.
+      - A boatload is 15 of a trip's 30 (`ERUPTION.carry`); the plan's
+        example (14 and 10) is mid-trip.
+    - **Not done:**
+      - `portNow()` maps Saltmarsh's island to Saffron Reach's once the
+        stage is `done`, but nothing moves a save's port-keyed state yet:
+        that is 13.2's (`applyEruption`, and about forty uses of ports).
+      - The check doesn't cover race courses near the channel (`race.js`
+        needs three.js), or Saffron Reach being a refit fitting's island
+        or a quest's target: the rule for it is there (`waitsFor`,
+        `busy`), and 13.2 has to hand it the ids. In this world the relic
+        scramble is on island 34, not 71.
+      - No `ashfall` zone, no calm at the docks, no chart mark for the
+        jetty.
+      - The damage numbers are the plan's table; none of the targets for
+        a whole run has been measured (there is no run).
+    - **Only a person can do:**
+      - Read the omens' lines (`eruption-text.js`): they are first
+        drafts, and the plan wants the text approved before 13.2.
+      - Listen to the rumble. Measured offline it peaks at −21 dB (thunder
+        −19) and lasts 3.8 s, but most of it is under 100 Hz: nobody has
+        heard it, and small speakers may not play it at all.
+      - Judge the mountain from the deck: it is a plain cone with a bare
+        rock face, 92 m against Saffron Reach's 97 m across the channel,
+        and whether it reads as "the mountain behind the town".
+      - Judge whether a rumble every minute or so is too often while
+        shopping in port.
+      - The drying nets read more like boards than nets from a distance.
+  - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started.
 
 ## Known issues
 

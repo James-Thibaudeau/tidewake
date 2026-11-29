@@ -236,6 +236,12 @@ export class PortUI {
     if (!box) return;
     const n = rv && port ? rv.portNotes(port) : null;
     let html = '';
+    // what the harbor is saying about its mountain (eruption.js): only at Saltmarsh, and only talk
+    const talk = this.game.eruption?.portNote(port);
+    if (talk) {
+      html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#7d8a6a">…</span><span><b>${esc(talk.eyebrow)}</b></span></div>
+        <div class="qTitle">${esc(talk.title)}</div><div class="qText">${esc(talk.text)}</div></div>`;
+    }
     if (n?.rumour) {
       html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#e8413a">!</span><span><b>${esc(n.rumour.eyebrow)}</b></span></div>
         <div class="qTitle">${esc(n.rumour.title)}</div><div class="qText">${esc(n.rumour.text)}</div></div>`;
