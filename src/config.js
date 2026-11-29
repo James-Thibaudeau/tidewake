@@ -321,6 +321,12 @@ export const ASHORE = {
   // you are in the air; on your feet you feel `ground` of it, on ice `ice`
   // of it. It builds and dies away over `ramp` s
   gust: { rest: 3.6, warn: 0.9, blow: 2.2, push: 3.2, ground: 0.35, ice: 0.8, ramp: 0.25 },
+  // Ice slides (ashore/slide.js): you set off at `push` m/s; `gravity` pulls
+  // you down the slope (m/s², by how steep it is), less `grip` of it on the
+  // flat and `drag` × speed² of air; never slower than `min` (so every ride
+  // ends) nor faster than `max`; once it is on the ground, a ride slower than
+  // `stall` is over; at the bottom you keep at most `exit` m/s
+  slide: { push: 2.5, gravity: 13, grip: 0.04, drag: 0.033, min: 3, max: 20, stall: 5, exit: 6.5 },
 };
 
 // The score (music-cues.js, audio/music.js).

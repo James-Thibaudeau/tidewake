@@ -1187,6 +1187,77 @@ Updated 2026-11-29.
       summit) for that theme to follow, and the sea version is still to be
       tuned with it. No new sounds. Phase 10's "logbook's last page" can
       wait in the ice cave; nothing for it is built.
+  - [x] 4.11b Frostspire: the ice slide, and two fixes (design in
+    [frostspire-level.md](frostspire-level.md), *The ice slide*). From a play
+    by hand: the ice cave's back wall could be walked through, the snowshoes
+    at the camp hung in the air, and "an ice slide to get down from the top
+    would be very cool".
+    - **The ice cave is shut on three sides.** Only its two pillars were
+      solid; the wall of ice behind them and the slab across the top are now
+      too. Its gold sat outside, against a pillar (the spot was worked out
+      in the wrong frame); it is inside now, at the back, with whatever a
+      quest leaves just inside the mouth. `check.mjs frostspire` walks a
+      controller straight at the gold from sixteen sides: it arrives by the
+      mouth and never from behind.
+    - **The snowshoes are planted.** They were two bare hoops drawn 10 cm
+      over the camp's height, not the snow's where they stand. Now a pair of
+      laced snowshoes driven into a drift by their tails, leaning together
+      at the top (`at=snowshoes` in the gallery).
+    - **The ice slide** (`ashore/slide.js`, new; `level.slide`): a frozen
+      fall off the summit's south side, the quick way down. A tongue of
+      packed snow reaches out from the summit between two horns of ice;
+      step off its end, or press the prompt on it ("Slide down the ice"),
+      and you are away: over the lip, 30 m down ice as steep as 71°, round
+      onto the pool's bank, across the frozen pool and down the glacier to
+      the beach. 63 m in 5.4 s, 18 m/s at its fastest, eight coins worth 2
+      on the way, and you stand up near the rowboat (the beach is then
+      where a fall would return you to).
+      - It is a ride on rails, not physics: the colliders are flat-topped,
+        so nothing can be stood on at 70°. The rule that keeps it honest:
+        the fall can't be stood on anywhere, and touching it anywhere sets
+        you off from where you touched it. Under its low end is a heap of
+        fallen ice (solid) so nobody walks in beneath it; its last 2.4 m,
+        knee high and less, are low blocks you step over, so brushing its
+        toe as you cross the pool doesn't carry you off.
+      - Why it isn't a helter-skelter round the spire: anything hugging the
+        wall sits where a missed jump lands, so every miss would be a ride
+        to the bottom instead of a lantern; anything standing off the wall
+        all the way round sits between the camera and the climb. One fall
+        on one bearing does neither. It leaves 0.36 rad east of south,
+        where the last turn's ledges are furthest below the summit, and
+        stands 1.9 m or more clear of every ledge that isn't well over or
+        under it (`validateFrostspire` measures that, that it only goes
+        down, that no gust blows across it and that it lands on the ground).
+      - The camera (`camera.js`, `ctrl.ride`) follows from behind over the
+        lip, swings out to one side and a little ahead for the plunge
+        (behind would be inside the ice), and comes round behind again for
+        the run-out. Seen from the climb the fall stands in front of two
+        stretches of ledge, so it is drawn see-through and thins to a ghost
+        while it is between the eye and you, or right beside the eye.
+      - The explorer has no sliding pose: they ride in the falling pose,
+        tipped back against the ice.
+      - Moved to make room: the summit's gold cache, from the south rim to
+        between the cairn and the block.
+    - Gallery: `frostspire` gains `at=snowshoes|slide|tongue|landing`, and
+      the two sheets carry them; `at=half` looks from the other side (the
+      fall stood in front of it).
+    - `check.mjs frostspire` also rides the slide: it ends, in 4-9 s, picks
+      up all its coins at 30 frames a second, leaves a controller standing
+      on the beach near the rowboat with nothing in its run; walking off
+      the tongue's end sets you off and standing at the mouth doesn't;
+      nothing on either climb touches it; and it knows when it hides
+      someone and when it doesn't.
+    - In the preview, through the real game: walked off the tongue with the
+      W key and rode to the beach (17 gold, standing, 5.4 s); the prompt
+      shows on the tongue; from the ledges behind the fall the explorer
+      shows through it; every `frostspire-places` cell the fall is in was
+      read at full size, and the slide at noon, sunset and night.
+    - Not done, only a person can: ride it by hand (is the camera's swing
+      out to the side too quick, is 5 s too short); the look of the
+      explorer on the steep part, where they are nearly upright; a phone;
+      Low quality. No new sound: it borrows the gust's rush at the top and
+      the landing thud at the bottom, and nobody has listened to either
+      there. The sea view of the spire doesn't show the fall.
   - [x] Retrieve quests, including "Find the lost map fragment": offered by
     Harbormasters (Cartographers for the fragment) once the anchor is fitted.
     The item waits at the level's vault (on generated islands, by the summit)

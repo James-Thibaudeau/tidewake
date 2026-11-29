@@ -27,6 +27,7 @@
 //   vault: { x, y, z } | null,          // where a quest item waits while a quest targets
 //                                       // this island (generated levels: by the summit)
 //   shoal: { x, z, r, fade } | absent,  // the sea's shallows round the island (see shoalOf)
+//   slide: { path, half, from, until, land, mouth, prompt } | absent,   // an ice slide, ridden on rails (slide.js)
 //   dispose(),
 // }
 // Positions are where the pickup/marker sits (its base), in level space.

@@ -14,6 +14,9 @@
 //
 // Under a bough or a ledge it ducks: it looks along more level, from below
 // the thing overhead, instead of rising into it.
+//
+// Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
+// above, and where the ice is steep it swings out to one side of it.
 import { raycast } from './collide.js';
 
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
@@ -45,6 +48,8 @@ export class FollowCamera {
     this.faceIn = 0;       // on a cliff face: the eased way in at the rock
     this.duck = 0;         // 0..1: how far the view has dropped to get under something overhead
     this.solid = null;     // the level minus thin things, for pull-in checks
+    this.rideSide = 0;     // down an ice slide: 0..1, how far the view has swung out to the side of it
+    this.rideHead = null;  // …and the way the slide runs, smoothed
   }
 
   /**
@@ -158,8 +163,24 @@ export class FollowCamera {
       const d = Math.hypot(h.x - p.x, h.z - p.z);
       if (d < (h.orbit || 2.5) + 2.2 && p.y > h.base + 0.6 && !(p.y > h.top) && d < hd) { hub = h; hd = d; }
     }
-    const face = hub ? null : this.faceAt(p);
-    if (hub && hd > 0.8) {
+    // on an ice slide (slide.js): from behind and above, looking down the way it runs
+    const ride = ctrl.ride;
+    if (ride) hub = null;
+    else { this.rideSide = 0; this.rideHead = null; }
+    const face = hub || ride ? null : this.faceAt(p);
+    if (ride) {
+      // Where the ice is steep, "behind" is inside it: swing out to one side and a little ahead, and look
+      // back across the fall. As it runs out, come round behind again, unhurried: the view follows the way
+      // the slide runs on the whole (rideHead), not each bend of it
+      const u = Math.min(1, Math.max(0, (ride.steep - 0.5) / 0.35));
+      this.rideSide = Math.max(u * u * (3 - 2 * u), this.rideSide - dt * 0.8);
+      this.rideHead = this.rideHead == null ? ride.heading : this.rideHead + wrap(ride.heading - this.rideHead) * (1 - Math.exp(-2.5 * dt));
+      if (idle > 0.6) {
+        this.yaw += wrap(this.rideHead - 1.7 * this.rideSide - this.yaw) * (1 - Math.exp(-4.5 * dt));
+        this.pitch = damp(this.pitch, 0.5 + 0.3 * ride.steep * (1 - this.rideSide), 5, dt);
+      }
+      pitchT = this.pitch; extraT = 1.5 + 3 * this.rideSide;
+    } else if (hub && hd > 0.8) {
       const inward = Math.atan2(hub.x - p.x, hub.z - p.z);
       // arriving: start from the view we had and ease round; a drag is kept
       if (this.hub !== hub) { this.hub = hub; this.hubOff = wrap(this.yaw - inward); this.hubManual = false; this.lead = 0; }
@@ -193,7 +214,7 @@ export class FollowCamera {
     }
     if (!hub && !face) this.hub = null;
     if (idle > 1.2) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
-    this.extra = damp(this.extra, extraT, 1.5, dt);
+    this.extra = damp(this.extra, extraT, ride ? 4 : 1.5, dt);
 
     // ---- follow target: head height plus a little look-ahead
     const ax = ctrl.vel.x * 0.22, az = ctrl.vel.z * 0.22;
@@ -204,7 +225,7 @@ export class FollowCamera {
     t.x = damp(t.x, at.x + this.ahead.x, 14, dt);
     t.z = damp(t.z, at.z + this.ahead.z, 14, dt);
     // vertical follows a bit softer, so jumps don't bob the whole view
-    t.y = damp(t.y, at.y + this.headHeight, ctrl.grounded ? 8 : 3.5, dt);
+    t.y = damp(t.y, at.y + this.headHeight, ctrl.grounded || ride ? 8 : 3.5, dt);
 
     // ---- pull in when something solid blocks the view (thin things don't count)
     const full = this.dist + this.extra;

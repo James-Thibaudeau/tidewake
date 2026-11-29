@@ -133,6 +133,8 @@ src/
                   hand-built) + cinderhorn-life.js (its lava lake, sparks and steam),
                   frostspire.js + frostspire-layout.js + frostspire-art.js (Frostspire,
                   hand-built; its ice, pennants and snow are cold-life.js),
+                  slide.js (ice slides: a level's `slide`, ridden on rails; Frostspire's
+                  frozen fall off the summit),
                   controller.js + collide.js (movement), camera.js, ground-shadow.js (the
                   spot under the explorer), pacer.js (races on foot),
                   shapes.js (the collider shapes they all share)

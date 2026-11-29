@@ -59,6 +59,7 @@ export class CharacterController {
     this.jump = null;         // the jump in progress: 'held', 'cut', 'launch' (from a vent) or null (gravityScale)
     this.groundOn = null;     // the collider we stand on (null on the terrain or in the air)
     this.wind = { x: 0, z: 0 }; // the air's own speed here (m/s): a gust, set each frame by hazards.js
+    this.ride = null;         // on an ice slide: { heading, steep }, set by slide.js, which moves us then (the camera reads it)
     this.splashed = false;    // fired once per fall into the water
     this.acc = 0;
     this.prev = { x: 0, y: 0, z: 0 }; // where the step before the last one left us (drawn)

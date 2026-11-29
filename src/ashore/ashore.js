@@ -13,8 +13,8 @@
 // will hold at, and from how far out, is refits.js. Steam vents, crumbling
 // basalt and gusts of wind (level.vents, level.crumbles, level.gusts) are run
 // by hazards.js; a level with `lava` has lava for water; ice slides because
-// its surface is tagged 'ice' (controller.js). The anchor dragging in a storm
-// is anchor-drag.js.
+// its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
+// ridden down by slide.js. The anchor dragging in a storm is anchor-drag.js.
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
 import { ASHORE, ASHORE_BIOMES } from '../config.js';
@@ -39,6 +39,7 @@ import { GroundShadow } from './ground-shadow.js';
 import { LandRace } from './pacer.js';
 import { Hazards } from './hazards.js';
 import { AnchorDrag } from './anchor-drag.js';
+import { Sliding } from './slide.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -106,6 +107,7 @@ export class Ashore {
     this.island = null;
     this._v = new THREE.Vector3();
     this.drag = new AnchorDrag(this);
+    this.sliding = new Sliding(this);
   }
 
   // ----------------------------------------------------------- at sea
@@ -238,6 +240,7 @@ export class Ashore {
     this.prompt = null;
     g.ui.setPrompt(null);
     this.drag.stop();
+    this.sliding.stop();
     g.events.emit('ashore:leave', this.island);
     await g.ui.fade(1, 0.5);
     this.borrowSky(false);
@@ -383,7 +386,10 @@ export class Ashore {
     const mv = g.input.move;
     const hold = !!this.race?.hold; // a race's countdown: stay on the start line
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
-    const ev = ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld }) || {};
+    // (on an ice slide the slide carries you, and the controller rests: slide.js)
+    const riding = this.sliding.update(dt);
+    const ev = riding ? {} : ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld }) || {};
+    if (!riding) this.sliding.watch();
 
     // keep within the island
     const r = Math.hypot(ctl.pos.x, ctl.pos.z), R = L.bounds.r;
@@ -403,7 +409,7 @@ export class Ashore {
     // the first time: what ice does, and what the pennant is for
     const tips = g.state.story.flags;
     if (ctl.onIce && !tips.iceTip) { tips.iceTip = true; g.ui.toast(LINES.ice, 'info'); }
-    if (hz.gust && hz.gust.far < 14 && !tips.gustTip) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
+    if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
     if ((ev.splashed || hz.burned) && this.splashT <= 0) this.splash(false, hz.burned);
     else if (ev.landed && this.splashT <= 0 && this.fellFromLantern(this.lastGroundY - ctl.pos.y)) this.splash(true);
     if (ctl.grounded) this.lastGroundY = ctl.pos.y;
@@ -420,13 +426,17 @@ export class Ashore {
     const hs = Math.hypot(ctl.vel.x, ctl.vel.z);
     // (in a gust the scarf and hair fly with it, whichever way you face)
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
-    ex.update(dt, t, { footSpeed: hs, grounded: ctl.grounded, vy: ctl.vel.y, turn, ...blown });
+    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown });
+    // sliding: lying back against the ice, feet first
+    const lean = this.sliding.lean, back = Math.abs(lean) > 1e-3;
+    ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
+    if (back) { ex.root.rotation.x = lean; ex.root.rotation.z = 0; }
     // a footfall each time a foot comes down: twice a stride (explorer.js, gait)
     const foot = Math.floor(ex.gait * 2);
     if (foot !== this.lastFoot && ctl.grounded && hs > 0.8 && !ev.landed) g.audio.play('step', { surface: ctl.groundTag, volume: 0.75 + 0.45 * Math.min(1, hs / ASHORE.run) });
     this.lastFoot = foot;
     this.race?.update(dt, t, acts);
-    L.update?.(dt, t, { pos: ctl.pos, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards });
+    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards });
     if (this.active) this.drag.update(dt);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
@@ -584,6 +594,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
+    if (this.sliding.active) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r) { prompt = 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
@@ -594,6 +605,8 @@ export class Ashore {
     if (fb?.down && this.splashT <= 0 && this.lanterns.some((c) => c.lit && high(c) && Math.hypot(c.x - p.x, c.z - p.z) < 2 && Math.abs(c.y - p.y) < 1.2)) {
       prompt = fb.label || 'Climb down to the roots'; action = () => this.climbDown();
     }
+    // the top of an ice slide
+    if (near(L.slide?.mouth)) { prompt = L.slide.prompt || 'Slide down the ice'; action = () => this.sliding.begin(0); }
     if (L.spots && st) {
       if (near(L.spots.table)) {
         if (!st.has('I')) { prompt = 'Search the chart table'; action = () => { st.findJournal('I'); this.syncStory(); }; }
@@ -671,6 +684,7 @@ export class Ashore {
     const g = this.game, d = this.level.fallBack.down;
     this.splashT = 2;
     await g.ui.fade(1, 0.35);
+    this.sliding.stop();
     this.ctl?.teleport(d.x, d.y, d.z, d.yaw);
     this.cam?.snap(this.ctl, d.yaw);
     // the ground is where you'd return to now, so the next drop isn't a "fall"
@@ -693,6 +707,7 @@ export class Ashore {
     await g.ui.fade(1, 0.35);
     const c = this.checkpoint;
     this.hazards?.reset(); // what crumbled is back
+    this.sliding.stop();
     this.ctl?.teleport(c.x, c.y, c.z, c.yaw);
     this.cam?.snap(this.ctl, c.yaw);
     this.lastGroundY = c.y;

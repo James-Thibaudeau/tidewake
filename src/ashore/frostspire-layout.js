@@ -14,7 +14,9 @@
 // and ledges turn about, two hops in a gust) → the shoulder → the needle (a
 // last gust) → the summit, where the journal is. Optional: from the balcony
 // out along a bridge of ice to the Tooth, and up the column tops round it to
-// the chest. The ice cave (the vault) opens off the pool.
+// the chest. The ice cave (the vault) opens off the pool. And the quick way
+// down: an ice slide, a frozen fall off the summit's south side that lands by
+// the pool and runs out across it and down the glacier (slide.js rides it).
 //
 // Ice slides because its colliders are tagged 'ice' (controller.js); the
 // gusts are run by hazards.js from `gusts`.
@@ -24,6 +26,7 @@ import { obox, cyl } from './shapes.js';
 import { footGap, nodeFoot, supportAt } from './grove-layout.js';
 import { inGust } from './hazards.js';
 import { gustOver } from './stairs.js';
+import { slidePath, slideAt } from './slide.js';
 
 const SOUTH = -Math.PI / 2;
 export const FROST = {
@@ -35,13 +38,23 @@ export const FROST = {
   start: SOUTH + 0.62,                     // where the climb leaves the ground
   pool: { x: 0, z: -26, r: 3.6 },          // the frozen pool, across the way up the glacier
   tooth: { r: 3.0, top: 25.3, bridge: 12 },
+  // the ice slide: it leaves the summit `bearing` east of south and is `half` m to each side of its middle.
+  // `fall`: [metres out from the spire's middle, height] down that bearing, clear of the ledges of all three
+  // turns; `foot`: [x, y, z] where it swings in to land on the pool's bank; `run`: [x, z] on over the pool
+  // and down the glacier to the beach
+  slide: {
+    bearing: 0.36, half: 1.0,
+    fall: [[3.4, 38], [4.15, 38], [5.3, 37.6], [6.9, 36.9], [8.6, 35.2], [10.3, 31.6], [12.1, 27], [13.9, 22.1], [15.6, 17.4], [17.2, 13]],
+    foot: [[6.2, 9.3, -17.9], [5.6, 6.6, -19.7], [4.6, 4.9, -21.2], [3.6, 4.0, -22.5], [2.7, 3.6, -23.5]],
+    run: [[1.6, -25.2], [0.7, -27.5], [0.4, -30.2], [0.6, -33], [1.0, -36.5], [1.4, -40], [1.7, -42.8]],
+  },
 };
 // Limits for required moves (the hardest of the five landmarks, by a little) and for the Tooth (optional, hardest).
 export const FROST_LIMITS = {
   main: { up: 1.1, gap: 1.8 },
   tooth: { up: ASHORE.design.jumpUp, gap: 2.6 },
 };
-const THICK = { tread: 0.5, cut: 0.5, frost: 0.5, rest: 0.7, ice: 0.5, pillar: 1.0, balcony: 0.9, shoulder: 0.8, summit: 1.0, bridge: 0.7, landing: 0.7, cap: 0.5, tip: 0.8 };
+const THICK = { tread: 0.5, cut: 0.5, frost: 0.5, rest: 0.7, ice: 0.5, pillar: 1.0, balcony: 0.9, shoulder: 0.8, summit: 1.0, bridge: 0.7, landing: 0.7, cap: 0.5, tip: 0.8, tongue: 0.5 };
 const TAG = { ice: 'ice', bridge: 'ice' };
 const SLICE = 0.35;   // how tall each slice of the spire's own collider is (m)
 
@@ -155,6 +168,8 @@ export function buildFrostspireLayout() {
   camp.y = groundH(camp.x, camp.z);
   const sledge = { x: camp.x + 3.1, z: camp.z + 1.2, rot: -0.5 };
   sledge.y = groundH(sledge.x, sledge.z);
+  const snowshoes = { x: camp.x + 2.0, z: camp.z - 1.3, rot: 0.5 };   // (planted in a drift, on the snow where they stand)
+  snowshoes.y = groundH(snowshoes.x, snowshoes.z);
   walkTo(route, spawn.x, spawn.z);
   walkTo(route, 2.5, -45);
   for (const [x, z] of [[8, -49], [5.2, -47]]) coin(x, groundH(x, z), z);
@@ -171,8 +186,13 @@ export function buildFrostspireLayout() {
   const pool = { x: P0.x, z: P0.z, r: P0.r, y: F.bench };
   // the ice cave (the vault): a hollow in the glacier's side, off the pool's east bank
   const cave = { x: 9.6, z: -23.4, rot: -1.25, y: F.bench };
-  const vault = { x: 8.3, z: -24.2, y: groundH(8.3, -24.2) };
-  caches.push({ id: 'g0', x: 9.3, y: groundH(9.3, -24.9), z: -24.9, value: 30 });
+  /** A point in the cave: `lx` m along its mouth, `lz` m in from it (the pillars stand at lz 0.6, the back wall at 2.3). */
+  const inCave = (lx, lz) => [cave.x + lx * Math.cos(cave.rot) + lz * Math.sin(cave.rot), cave.z - lx * Math.sin(cave.rot) + lz * Math.cos(cave.rot)];
+  // (both under its roof: what a quest leaves just inside the mouth, the gold at the back)
+  const vault = { ...xz(inCave(-0.4, 0.3)) };
+  vault.y = groundH(vault.x, vault.z);
+  const hoard = xz(inCave(0.3, 1.2));
+  caches.push({ id: 'g0', ...hoard, y: groundH(hoard.x, hoard.z), value: 30 });
 
   // ---- the spire: round and round. `a` is the bearing the last piece ends at, `y` its top
   let a = F.start, y = F.apron, n = 0;
@@ -255,7 +275,7 @@ export function buildFrostspireLayout() {
   const block = { ...xz(pol(1.6, aTop + 4.0)), y: F.summit, rot: aTop + 0.6 };
   const journal = { id: 'VII', x: block.x, y: F.summit, z: block.z, r: 1.2 };
   node(route, top, ...pol(0.8, aTop + 4.0));
-  caches.push({ id: 'g2', ...xz(pol(1.9, aTop + 1.1)), y: F.summit, value: 60 });
+  caches.push({ id: 'g2', ...xz(pol(1.9, aTop + 3.15)), y: F.summit, value: 60 });   // (between the cairn and the block, clear of the slide's mouth)
   for (const k of [0.4, 5.3]) coinAt(pol(2.0, aTop + k), F.summit, 2);
 
   // ---- the Tooth (optional): out from the balcony along a bridge of ice, then up the column tops round it
@@ -295,8 +315,31 @@ export function buildFrostspireLayout() {
   const chest = { id: 'chest', x: tc[0] + Math.cos(lastPhi + 2.2) * 1.5, y: TT.top, z: tc[1] + Math.sin(lastPhi + 2.2) * 1.5, yaw: lastPhi + 2.2 + Math.PI / 2, cosmetic: 'hat:furHood' };
   caches.push({ id: 'g3', x: tc[0] + Math.cos(lastPhi - 2.0) * 1.7, y: TT.top, z: tc[1] + Math.sin(lastPhi - 2.0) * 1.7, value: 40 });
 
+  // ---- the ice slide (the quick way down): a tongue of packed snow out from the summit's south side, and from
+  // its end the fall: out and down past all three turns, in to land on the pool's bank, then its run across
+  // the pool and down the glacier. The fall can't be stood on: touch it and you are away (slide.js)
+  const aS = SOUTH + F.slide.bearing, SL = F.slide;
+  const tongue = add(rect('tongue', ...pol(3.25, aS), F.summit, 0.85, SL.half, -aS, { a: aS }));
+  const fall = SL.fall.map(([r, yy]) => [pol(r, aS)[0], yy, pol(r, aS)[1]]), landAt = fall.length + SL.foot.length - 1;
+  const path = slidePath([...fall, ...SL.foot, ...SL.run.map(([x, z]) => [x, 0, z])], { step: 0.4, groundFrom: landAt, ground: (x, z) => groundH(x, z) + 0.03 });
+  const slide = { path, half: SL.half, from: path.at[1], until: 0, land: path.at[landAt], mouth: { ...xz(pol(3.3, aS)), y: F.summit, r: 1.1 }, a: aS };
+  // Under its low end a heap of fallen ice, so nobody walks in beneath the last of it; and under its toe, where
+  // it comes down to the pool's bank, low blocks you can step up: the ice carries you off from `until` up, knee
+  // high and more, so brushing its toe as you cross the pool doesn't
+  const heap = [], over = (d) => { const q = slideAt(path, d); return q.y - groundH(q.x, q.z); };
+  for (let d = slide.land - 0.3; d > slide.from && over(d) < 3.5; d -= over(d) < 0.9 ? 0.6 : 1.3) {
+    const q = slideAt(path, d), g = groundH(q.x, q.z), toe = q.y - g < 0.9;
+    if (toe) slide.until = d;
+    if (q.y - g > 0.2) heap.push({ x: q.x, z: q.z, rot: Math.atan2(-q.tz, q.tx), y0: g - 0.5, y1: q.y - (toe ? 0.08 : 0.55), hx: toe ? 0.34 : 0.7, hz: SL.half + 0.15, toe });
+  }
+  slide.until -= 0.3;
+  // (gold down the fall, for whoever rides it; added last, so the other coins keep their ids)
+  for (let d = slide.from + 5; d < slide.land - 2; d += 5.5) { const q = slideAt(path, d); coins.push({ id: 'c' + coins.length, x: q.x, y: q.y, z: q.z, value: 2, slide: true }); }
+
   // ---- colliders
   const colliders = pieces.map(colliderOf);
+  for (const s of [-1, 1]) colliders.push(cyl(...on(tongue, tongue.hx - 0.14, s * (tongue.hz + 0.06)), 0.15, F.summit, F.summit + 0.95, 'ice'));   // (the horns at its end)
+  for (const h of heap) colliders.push(obox(h.x, (h.y0 + h.y1) / 2, h.z, h.hx, (h.y1 - h.y0) / 2, h.hz, h.rot, 'ice'));
   // the spire itself, a thin slice at a time (each as wide as its foot), up to under the summit: thin enough
   // that the lip each one leaves round the next is too narrow to stand on (SLICE); and the Tooth
   for (let y0 = -2; y0 < F.summit - THICK.summit - 1e-6; y0 += SLICE) colliders.push({ ...cyl(0, 0, spireR(Math.max(0, y0)), y0, Math.min(y0 + SLICE, F.summit - THICK.summit), 'stone'), spire: true });
@@ -308,7 +351,10 @@ export function buildFrostspireLayout() {
   colliders.push(obox(wb[0], balcony.top + 0.45, wb[1], 0.3, 0.45, 0.65, balcony.rot, 'snow'));
   colliders.push(cyl(camp.x, camp.z, 1.3, camp.y - 1, camp.y + 1.3, 'snow'));
   colliders.push(obox(sledge.x, sledge.y + 0.25, sledge.z, 0.95, 0.25, 0.4, sledge.rot, 'wood'));
-  for (const s of [-1, 1]) colliders.push(cyl(cave.x + Math.cos(cave.rot) * 1.9 * s + Math.sin(cave.rot) * 0.6, cave.z - Math.sin(cave.rot) * 1.9 * s + Math.cos(cave.rot) * 0.6, 0.8, cave.y - 1, cave.y + 2.4, 'ice'));
+  // (the cave is shut on three sides: its two pillars, the wall of ice behind them, and the slab across the top)
+  for (const s of [-1, 1]) colliders.push(cyl(...inCave(1.9 * s, 0.6), 0.8, cave.y - 1, cave.y + 2.4, 'ice'));
+  colliders.push(obox(inCave(0, 2.3)[0], cave.y + 0.8, inCave(0, 2.3)[1], 2.5, 1.8, 0.4, cave.rot, 'ice'));
+  colliders.push(obox(inCave(0, 1.1)[0], cave.y + 2.75, inCave(0, 1.1)[1], 2.7, 0.35, 1.3, cave.rot, 'ice'));
   colliders.push(obox(rowboat.x, rowboat.y + 0.2, rowboat.z, 1.7, 0.25, 0.7, rowboat.rot, 'wood'));
 
   const checkpoints = [
@@ -340,16 +386,17 @@ export function buildFrostspireLayout() {
     if (Math.abs(x) < 6 + pad && z < 0) return false;                                  // the glacier
     if (Math.hypot(x - tc[0], z - tc[1]) < TT.r + 2.5 + pad) return false;
     if (Math.hypot(x - camp.x, z - camp.z) < 5.5 || Math.hypot(x - cave.x, z - cave.z) < 6 || Math.hypot(x - rowboat.x, z - rowboat.z) < 5.5) return false;
+    if (heap.some((h) => Math.hypot(x - h.x, z - h.z) < 3 + pad)) return false;
     return !route.some((q) => !q.piece && Math.hypot(q.x - x, q.z - z) < 2.6 + pad);
   };
 
   return {
     pieces, colliders, route, tooth, groundAt, groundTag, waterY: 0,
     bounds: { r: 62 },
-    spawn, exit, rowboat, camp, sledge, cave, pool, highCamp, checkpoints, coins, caches,
+    spawn, exit, rowboat, camp, sledge, snowshoes, cave, pool, highCamp, checkpoints, coins, caches,
     chests: [chest],
     summit: { x: journal.x, y: journal.y, z: journal.z }, vault,
-    spots, cairn, block, ropes, gusts, clear, shoreR,
+    spots, cairn, block, ropes, gusts, clear, shoreR, slide, heap, tongue,
     balcony, shoulder, top, bridge, landing, tip, caps, rests: [R0, R1, R2, R3, RT], toothAt: { x: tc[0], z: tc[1] },
     // how high you are, for the music: 0 at the spire's foot, 1 on the summit
     altitude: { base: F.apron, top: F.summit },
@@ -423,6 +470,7 @@ export function validateFrostspire(L) {
   }
   if (L.coins.length < 40 || L.coins.length > 80) errors.push(`coins ${L.coins.length} not in 40..80`);
   for (const c of [...L.coins, ...L.caches, ...L.checkpoints, L.vault, L.spots.note, L.spots.journal, ...L.spots.looks, ...L.chests]) {
+    if (c.slide) continue;   // (gold down the slide hangs over its ice: checked with the slide)
     const sup = supportAt(L, c.x, c.z, c.y + 0.05);
     if (Math.abs(sup - c.y) > 0.3) errors.push(`${c.id || 'vault'}: floating or buried (${c.y.toFixed(2)} vs ${sup.toFixed(2)})`);
   }
@@ -461,6 +509,33 @@ export function validateFrostspire(L) {
     if (Math.hypot(T.x - q.x, T.z - q.z) < far) errors.push(`the Tooth stands ${Math.hypot(T.x - q.x, T.z - q.z).toFixed(1)} m from ${what} (at least ${far})`);
   }
   if (Math.abs(T.x) < 9 && T.z < 0) errors.push('the Tooth stands on the way up the glacier');
-  const stats = { pieces: L.pieces.length, colliders: L.colliders.length, coins: L.coins.length, jumps: main.jumps, ice: main.ice, gusts: L.gusts.length, toothJumps: tooth.jumps, toothAt: Math.atan2(T.z, T.x) };
+  // the ice slide: its fall only ever goes down, stands clear of everything you climb (over a ledge by more than
+  // a jump reaches, or well out from it), with no gust across it, and meets the ground where it says it lands
+  const S = L.slide, slideStats = { length: S.path.length, steepest: 0, clear: Infinity };
+  const bad = new Set();
+  for (const q of S.path.pts) {
+    if (q.s < S.from || q.s > S.land) continue;
+    const high = q.y - L.groundAt(q.x, q.z);
+    slideStats.steepest = Math.max(slideStats.steepest, Math.asin(Math.min(1, -q.ty)));
+    if (q.ty > 0.02) bad.add('the ice slide climbs on its way down');
+    if (q.s < S.land - 1.5 && high < 0.3) bad.add(`the ice slide meets the ground ${(S.land - q.s).toFixed(1)} m before it lands`);
+    if (L.gusts.some((g) => inGust(g, q.x, q.y + 0.9, q.z))) bad.add('a gust blows across the ice slide');
+    for (const p of L.pieces) {
+      if (p.kind === 'tongue' || p.kind === 'summit') continue;
+      const d = footGap([[q.x, q.z]], p.foot) - S.half;
+      if (q.y >= p.top + 3.3 || q.y + HEAD + 0.3 <= p.top - p.thick) continue;   // well over it, or well under
+      slideStats.clear = Math.min(slideStats.clear, d);
+      if (d < 1.5) bad.add(`the ice slide passes ${Math.max(0, d).toFixed(1)} m from ${p.id} ${p.kind} at ${q.y.toFixed(1)} m (at least 1.5)`);
+    }
+  }
+  const landed = S.path.pts[Math.round(S.land / S.path.step)];
+  if (Math.abs(landed.y - L.groundAt(landed.x, landed.z)) > 0.15) bad.add('the ice slide lands above or below the ground');
+  if (slideStats.steepest > 1.3) bad.add(`the ice slide is ${(slideStats.steepest * 57.3).toFixed(0)}° at its steepest (at most 75°)`);
+  if (supportAt(L, S.mouth.x, S.mouth.z, S.mouth.y + 0.05) !== FROST.summit) bad.add("the ice slide's mouth is not on the summit");
+  for (const c of L.coins) if (c.slide && !S.path.pts.some((q) => Math.hypot(q.x - c.x, q.y - c.y, q.z - c.z) < 0.3)) bad.add(`${c.id}: not on the ice slide`);
+  if (L.heap.filter((h) => !h.toe).length < 2) bad.add('nothing stands under the low end of the ice slide');
+  if (!(S.until > S.from && S.until < S.land) || S.land - S.until > 5) bad.add(`the ice slide carries you off as far down as ${S.until.toFixed(1)} m of ${S.land.toFixed(1)}`);
+  errors.push(...bad);
+  const stats = { slide: slideStats, pieces: L.pieces.length, colliders: L.colliders.length, coins: L.coins.length, jumps: main.jumps, ice: main.ice, gusts: L.gusts.length, toothJumps: tooth.jumps, toothAt: Math.atan2(T.z, T.x) };
   return { ok: errors.length === 0, errors, stats };
 }

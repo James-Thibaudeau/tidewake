@@ -393,6 +393,7 @@ function frostspire(q, stage) {
   const [R0, R1, R2, R3, RT] = L.rests, T = L.toothAt, G = L.gusts;
   const PLACES = {
     beach: { x: L.camp.x + 2, y: L.camp.y + 1, z: L.camp.z, span: 11, yaw: Math.PI + 0.4, pitch: 0.3 },
+    snowshoes: { x: L.snowshoes.x, y: L.snowshoes.y + 0.55, z: L.snowshoes.z, span: 3.4, yaw: Math.PI + 0.9, pitch: 0.22 },
     glacier: { x: 0, y: 3, z: -30, span: 30, yaw: Math.PI + 0.45, pitch: 0.45 },
     pool: { x: L.pool.x, y: L.pool.y + 0.5, z: L.pool.z, span: 13, yaw: Math.PI - 0.5, pitch: 0.6 },
     cave: { x: L.cave.x, y: L.cave.y + 1.2, z: L.cave.z, span: 9, yaw: L.cave.rot + Math.PI, pitch: 0.2 },
@@ -404,9 +405,13 @@ function frostspire(q, stage) {
     camp: out({ x: L.highCamp.x, y: L.highCamp.y, z: L.highCamp.z }, 6, 0.3, -0.5),
     pillars: out(byKind('pillar', 2), 14, 0.25),
     upper: out(byKind('ice', 4), 14, 0.3, 0.2),
-    half: out(R2, 13, 0.3, 0.25),
+    half: out(R2, 13, 0.3, -0.55),
     shoulder: out(L.shoulder, 12, 0.35, 0.3),
     needle: { x: 0, y: 34, z: 0, span: 22, yaw: Math.atan2(Math.cos(R3.a), Math.sin(R3.a)), pitch: 0.2 },
+    // the ice slide: the whole fall from out to the side of it, the tongue it leaves from, where it lands by the pool
+    slide: { x: 4.5, y: 21, z: -12, span: 44, yaw: Math.PI + 1.25, pitch: 0.12 },
+    tongue: { x: L.slide.mouth.x, y: FROST.summit + 0.6, z: L.slide.mouth.z, span: 7, yaw: Math.PI - 0.75, pitch: 0.45 },
+    landing: { x: 4.4, y: 5.4, z: -21.6, span: 14, yaw: -2.0, pitch: 0.22 },
     summit: { x: 0, y: FROST.summit + 0.8, z: 0, span: 9, yaw: Math.atan2(Math.cos(L.top.a ?? 0), Math.sin(L.top.a ?? 0)) + 2.2, pitch: 0.45 },
     block: { x: L.block.x, y: L.block.y + 0.4, z: L.block.z, span: 3, yaw: Math.atan2(L.block.x, L.block.z) + 0.6, pitch: 0.35 },
     bridge: { x: L.bridge.cx, y: FROST.balcony, z: L.bridge.cz, span: 26, yaw: Math.atan2(Math.cos(L.bridge.a + 1.3), Math.sin(L.bridge.a + 1.3)), pitch: 0.25 },
@@ -426,7 +431,7 @@ function frostspire(q, stage) {
     dispose() { level.dispose(); },
   };
 }
-const FROST_PLACES = ['overview', 'sea', 'beach', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'bridge', 'tooth', 'tip', 'lantern'];
+const FROST_PLACES = ['overview', 'sea', 'beach', 'snowshoes', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'slide', 'tongue', 'landing', 'bridge', 'tooth', 'tip', 'lantern'];
 
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
