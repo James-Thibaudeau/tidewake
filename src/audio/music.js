@@ -37,8 +37,6 @@ export class MusicPlayer {
     this.score.setCue(F ? F.cue : held);
     this.intensity = F?.intensity ?? want?.intensity ?? 1;
     this.colour = { rain: F?.rain ?? !!want?.rain, night: F?.night ?? !!want?.night };
-    // the on-foot line takes over from it for now, except when the score has a cue ashore (Sable's foot race)
-    this.scoreBus.gain.setTargetAtTime(F || held ? MUSIC.level : MUSIC.level * (1 - this.landMix), t, 0.6);
     if (this.musicOn) this.writeMusic(t, t + MUSIC.ahead);
   }
 

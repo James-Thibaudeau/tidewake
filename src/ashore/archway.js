@@ -224,6 +224,7 @@ export function buildArchwayLevel(I, opts = {}) {
     chests: L.chests.map((c) => ({ ...c, text: LINES.souwester })),
     summit: L.summit,
     vault: L.vault,
+    cave: L.cave, // the storm cave: the score drops to its drone in here (ashore.js, musicPlace)
     spots: {
       note: { ...L.spots.note, prompt: 'Read the note on the weather board', title: 'A note on the weather board', line: LINES.archNote, text: LINES.archNoteText },
       journal: { ...L.spots.journal, take: 'Take the journal from under the stone', read: "Read grandfather's journal at the keystone", look: 'Look at the marks in the rock', lookText: LINES.keystone },

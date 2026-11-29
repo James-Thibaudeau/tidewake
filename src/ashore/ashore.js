@@ -31,6 +31,7 @@ import { buildTempleLevel } from './temple.js';
 import { buildCinderhornLevel } from './cinderhorn.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
+import { clamp } from '../util.js';
 import { CharacterController } from './controller.js';
 import { FollowCamera } from './camera.js';
 import { GroundShadow } from './ground-shadow.js';
@@ -353,6 +354,23 @@ export class Ashore {
 
   remaining() {
     return { coins: (this.coins || []).filter((c) => !c.taken).length, chest: (this.chests || []).length > 0 };
+  }
+
+  /**
+   * Where the player is on the island, as the music's director reads it
+   * (cueFor in music-cues.js): the island's biome and landmark, aboard the
+   * wreck or not, how far up the level they are (0 the beach, 1 the summit)
+   * and whether they are in Archway Isle's storm cave.
+   */
+  musicPlace() {
+    const I = this.island, L = this.level, p = this.ctl?.pos;
+    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, wreck: !!I?.wreck, climb: 0, cave: false };
+    const top = L.summit?.y || 0, C = L.cave; // { x, z, r }: only Archway Isle has one
+    return {
+      biome: I.biome || null, landmark: I.landmark || null, wreck: !!I.wreck,
+      climb: top > 0 ? clamp(p.y / top, 0, 1) : 0,
+      cave: !!C && Math.hypot(p.x - C.x, p.z - C.z) < C.r,
+    };
   }
 
   // --------------------------------------------------------------- update

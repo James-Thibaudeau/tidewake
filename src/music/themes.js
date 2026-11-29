@@ -4,6 +4,10 @@
 //
 // Nobody has heard a note of this until it has been played in jukebox.html:
 // a session can measure a cue but not listen to it.
+//
+// The islands' themes and cues (a biome's, a landmark's, the sea's colour
+// near one) are in music/island-themes.js and are merged in below.
+import { ISLAND_THEMES, ISLAND_CUES, SEA_COLOURS } from './island-themes.js';
 
 // The lowest and highest note each instrument is written for (the voices
 // themselves are in audio/instruments.js). `node tools/check.mjs music` holds
@@ -462,6 +466,20 @@ for (const zone of ['reach', 'rip', 'swell']) {
     ...Z, tempo: Math.round(Z.tempo * 1.2), plain: true, urgent: true,
     layers: { ...Z.layers, rhythm: { vol: 0.42, from: 0, pattern: 'd . b d . b' }, drums: { vol: 0.34, from: 0, pattern: '. s s . s s' } },
   };
+}
+
+// The islands: a theme for each biome and landmark, and their cues.
+Object.assign(THEMES, ISLAND_THEMES);
+Object.assign(CUES, ISLAND_CUES);
+
+// The sea's colour near an island of a biome: `coastal-cold`, `open-tropical`.
+// The band's cue with some layers changed, so the tune and the key are the same.
+for (const [biome, bands] of Object.entries(SEA_COLOURS)) {
+  for (const [band, X] of Object.entries(bands)) {
+    const layers = { ...CUES[band].layers };
+    for (const [id, L] of Object.entries(X.layers)) layers[id] = { ...layers[id], ...L };
+    CUES[`${band}-${biome}`] = { ...CUES[band], gain: X.gain, layers };
+  }
 }
 
 // A phrase played once over whatever cue is on, in its key. Either `steps`

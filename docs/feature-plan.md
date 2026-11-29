@@ -1315,6 +1315,22 @@ and also plays while Sable is adrift. A race goes up to every layer while
 you lead or it's close, and down one while Sable leads by 30 m. What was
 measured is under 12.4 in [STATUS.md](STATUS.md).)
 
+(As built in 12.3: the islands' themes and cues are in
+`src/music/island-themes.js`. A biome's cue is named after the biome and a
+landmark's after the landmark, so the director plays a landmark's own cue
+ashore as soon as one with its name exists, and the biome's until then: the
+Sunken Temple and Cinderhorn were walkable before this and still wait for
+theirs. Ashore the intensity is how far up the level you are, for every
+island, not only the landmarks. The sea's colour is the band's own tune and
+key with some instruments changed, so it crossfades; it goes by the nearest
+island within 600 m, and by latitude only where there is none, since rocky
+and volcanic islands have no latitude of their own. A landmark's theme at
+sea plays more the nearer you are, not the faster. Rough water comes above
+a landmark, as the table says, which hides Cinderhorn's and Frostspire's
+themes at sea almost to the shore: a question for a listen. The wreck's
+single guitar has no bed. Stepping ashore takes the short hold. What was
+measured is under 12.3 in [STATUS.md](STATUS.md).)
+
 **Done when:** each band, weather and rough zone at sea has its own music,
 and you can hear where you are; every biome and landmark has a theme you
 could hum; Sable's theme comes before their sails; music changes on the bar

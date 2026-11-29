@@ -168,7 +168,7 @@ function build() {
   measureBtn.addEventListener('click', async () => {
     report.textContent = 'Measuring…';
     const rows = await measure();
-    report.textContent = rows.map((r) => `${r.cue.padEnd(12)} loudness ${String(r.rms).padStart(6)} dB   peak ${String(r.peak).padStart(6)} dB${r.clipped ? '   CLIPPED' : ''}${r.quiet ? '   (meant to be faint)' : ''}`).join('\n');
+    report.textContent = rows.map((r) => `${r.cue.padEnd(16)} loudness ${String(r.rms).padStart(6)} dB   peak ${String(r.peak).padStart(6)} dB${r.clipped ? '   CLIPPED' : ''}${r.quiet ? '   (meant to be faint)' : ''}`).join('\n');
   });
   main.append(
     el('h1', { textContent: 'Tidewake jukebox' }),

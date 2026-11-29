@@ -2,9 +2,9 @@
 // and land, the coin chime, the chest fanfare, what an island sounds like
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
-// a volcano's steam vents, crumbling rock and the hiss of lava, a gust of wind
-// on a cold island, and the on-foot turn of the score. Made from the same
-// oscillators and noise as the rest; no samples.
+// a volcano's steam vents, crumbling rock and the hiss of lava, and a gust of
+// wind on a cold island. Made from the same oscillators and noise as the rest;
+// no samples. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
 
@@ -53,7 +53,6 @@ export class AshoreSounds {
     });
     this.landMix = 0;   // 0 at sea → 1 ashore, eased
     this.ambT = {};     // seconds until each ambience voice next sounds
-    this.landBeat = 0;  // notes since the on-foot score's last bass note
   }
 
   /**
@@ -177,35 +176,6 @@ export class AshoreSounds {
       this.tone(f, at, 0.06, { type: 'sine', vol: 0.035, attack: 0.005, glide: f * 1.1, dest });
       this.tone(f * 1.55, at + 0.09, 0.11, { type: 'sine', vol: 0.04, attack: 0.005, glide: f * 1.75, dest });
     }
-  }
-
-  // ---------------------------------------------------------------- music
-  /**
-   * The score on foot: the same wandering pentatonic line as at sea
-   * (musicNote), a fourth lower on a soft mallet, with a bass note under
-   * every few so it walks along with you.
-   */
-  landNote(storm) {
-    const t = this.ctx.currentTime + 0.02;
-    this.melody += Math.floor(Math.random() * 5) - 2;
-    if (this.melody < 0) this.melody = 1;
-    if (this.melody > 11) this.melody = 9;
-    const deg = PENTA[this.melody % 5], oct = Math.floor(this.melody / 5);
-    const root = storm > 0.5 ? 52 : 57; // E (moody) or A: a fourth under the sea's A and D
-    const vol = this.night > 0.5 ? 0.036 : 0.052;
-    this.mallet(midi(root + deg + oct * 12), t, vol);
-    if (Math.random() < 0.3) this.mallet(midi(root + PENTA[(this.melody + 2) % 5] + oct * 12), t + 0.16, vol * 0.6);
-    if (++this.landBeat >= 3) {
-      this.landBeat = Math.random() < 0.4 ? 1 : 0;
-      this.tone(midi(root - 12 + (Math.random() < 0.35 ? 7 : 0)), t, 1.4, { type: 'sine', vol: vol * 1.1, attack: 0.02, dest: this.musicIn });
-    }
-  }
-
-  /** A soft mallet note (a thumb piano, near enough): a round tone with a quick, bright knock on top. */
-  mallet(freq, t, vol) {
-    this.tone(freq, t, 1.1, { type: 'sine', vol, attack: 0.006, dest: this.musicIn });
-    this.tone(freq * 2, t, 0.5, { type: 'triangle', vol: vol * 0.22, attack: 0.004, dest: this.musicIn });
-    this.tone(freq * 3.93, t, 0.09, { type: 'sine', vol: vol * 0.3, attack: 0.002, dest: this.musicIn });
   }
 
   // ------------------------------------------------------------- one-shots

@@ -35,7 +35,9 @@ walks 12 generated islands per biome to the summit, how high a vent's throw
 really goes, the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
-colours, which cue each situation gets, no flip-flopping at a band's edge,
+colours, which cue each situation gets at sea and ashore, a theme for every
+biome and landmark, more of it the higher you climb, no flip-flopping at a
+band's, an island's or a landmark's edge,
 `music`), the Elder Grove (its limits, and the climber from the beach
 to the crown), Archway Isle (its limits, and the climber from the cove
 over the arch and up the stack), Mount Cinderhorn (its limits and its
@@ -91,7 +93,8 @@ tidewake.debug.restoreSave()              // when you're done: real save back, r
 - The score is written onto the audio clock, which runs in real time: after
   `step()`, `await` a few real seconds before reading `debug.music()`. A
   change of cue takes the 8 s hold (game time), then up to three bars; a
-  storm's takes 1.5 s and up to two.
+  storm's takes 1.5 s and up to two. An island's as you step ashore takes
+  1.5 s, then up to three bars.
 - Sound can't be heard from here. `SoundSystem` builds on any audio context,
   so render a sound through an `OfflineAudioContext` (`A.ctx = ctx;
   A.build(); A._play(name, opts)`) and measure it against one that exists;
@@ -150,6 +153,7 @@ the same dev server plays one cue at a time and never touches the save.
 ```js
 jukebox.help()
 jukebox.play('home', 3)                    // a cue at intensity 0-3; another play() changes on the next bar line
+jukebox.play('grove', 1)                   // an island's cue: 1 is the beach, 2 the way up, 3 the top (0: Archway's storm cave)
 jukebox.set({ rests: true, low: true })    // the long rests between statements, as in the game; the Low quality score
 jukebox.set({ rain: true, night: true })   // a cue's colours (a cue without one plays as it is)
 jukebox.sting('whale')                     // a one-off phrase over whatever is on
@@ -164,8 +168,9 @@ await jukebox.measure(30, ['storm', 'fog'])   // those cues (default: all, 60 s 
   `jukebox.measure()` and keep the cues within about 2 dB of each other
   with no clipping, then say in the PR that nobody has listened. Every
   theme needs the user's ears before it counts as done.
-- Tunes and cues are data in `src/music/themes.js`; the notation is
-  explained at the top of `src/music/notation.js`. `node tools/check.mjs
+- Tunes and cues are data in `src/music/themes.js` (the sea, the weather,
+  Sable) and `src/music/island-themes.js` (biomes and landmarks); the
+  notation is explained at the top of `src/music/notation.js`. `node tools/check.mjs
   music` plays every cue through on paper.
 
 ## How the code is wired
@@ -194,6 +199,10 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`cueFor`, from `game.musicNow()`), `music/score.js` turns the cue into bars of notes,
   `audio/music.js` writes them onto the audio clock and
   `audio/instruments.js` plays them. The game never plays a note itself.
+  An island's cue is named after its biome, a landmark's after the landmark
+  (`music/island-themes.js` says how): a landmark that becomes walkable only
+  needs a cue with its name, and `layers` with `from: 1 | 2 | 3` for the
+  beach, the way up and the top.
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
   with a way out, what a hit costs) and `eruption.js` is the game's side, so far only the omens.
   `world.js` keeps the layout half (everything above its `rendering` line) free of three.js at run time,
@@ -210,7 +219,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   find it. New methods go in the part file that fits.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `collide.js`,
   `controller.js`, `shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
-  `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
+  `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,
   and ashore levels must keep required jumps inside `ASHORE.design`.

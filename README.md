@@ -78,6 +78,9 @@ it to close. Everything is in the URL, so a view can be reloaded or linked.
 `jukebox.html` plays the score a cue at a time, without playing the game:
 `http://localhost:8767/jukebox.html`. Choose another cue while one plays and
 it comes in on the next bar line. Each instrument has a button of its own.
+A biome's cue is named after it (`cold`), a landmark's after the landmark
+(`grove`, and `grove-sea` as it is heard from a boat), and the sea near an
+island of a biome is `coastal-cold` or `open-cold`.
 
 ## Deploy to GitHub Pages
 
@@ -171,14 +174,16 @@ src/
   input.js        keyboard, mouse and touch controls
   audio.js        procedural WebAudio sound and music: the buses, the sea's beds, one-shots
   audio/          the rest of the sound: ashore.js (footsteps, jump and land, coin chime, chest fanfare,
-                  island ambience, the on-foot score), fireworks.js (a rocket's whoosh, a shell's boom and crackle,
+                  island ambience), fireworks.js (a rocket's whoosh, a shell's boom and crackle,
                   a port's cheer), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
-                  themes.js (the tunes and the cues that play them), score.js (the sequencer: what the next
-                  bar holds, and changes of cue on the bar) (all pure); jukebox.js (the jukebox page)
-  music-cues.js   the music's director: which cue the game wants and how much of it, and the hold that
-                  stops it flipping at a zone's edge (pure)
+                  themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
+                  landmarks' themes, their cues ashore and at sea, and the sea's colour near an island),
+                  score.js (the sequencer: what the next bar holds, and changes of cue on the bar) (all pure);
+                  jukebox.js (the jukebox page)
+  music-cues.js   the music's director: which cue the game wants and how much of it, where the boat is
+                  among the islands, and the hold that stops it flipping at a zone's edge (pure)
   save.js         localStorage save/load and save-version migration
   config.js       tuning constants and upgrade catalogue
   util.js         math and noise helpers

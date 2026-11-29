@@ -699,7 +699,9 @@ const checks = {
   // instrument's range, the layers come in by intensity, a statement is
   // followed by a rest on the bed, changes of cue happen as designed (in the
   // same key, to another key, to silence), each band of the sea gets its cue,
-  // and sailing back and forth across a band's edge never makes the music
+  // every biome and landmark has a theme of its own (ashore, where it grows
+  // with the climb, and at sea), and sailing back and forth across the edge
+  // of a band, an island's colour or a landmark's theme never makes the music
   // flip more than once a crossing. It can't hear any of it.
   async music() {
     const errors = [];
@@ -707,9 +709,9 @@ const checks = {
     const N = await load('music/notation.js');
     const { THEMES, CUES, RANGES, DRUMS, STINGS } = await load('music/themes.js');
     const { Score, compileCue, EXTRAS, stingNotes } = await load('music/score.js');
-    const { cueFor, CueHold } = await load('music-cues.js');
+    const { cueFor, CueHold, seaPlace } = await load('music-cues.js');
     const { VOICES } = await load('audio/instruments.js');
-    const { MUSIC } = await load('config.js');
+    const { MUSIC, ASHORE_BIOMES, WORLD_HALF } = await load('config.js');
     const Z = await load('sea-zones.js');
     const throws = (fn) => { try { fn(); return false; } catch { return true; } };
 
@@ -898,7 +900,7 @@ const checks = {
       [{ band: 'coastal', speed: MUSIC.brisk + 1 }, 'coastal', 2],
       [{ band: 'open', speed: MUSIC.fast + 1 }, 'open', 3],
       [{ band: 'open', speed: -(MUSIC.fast + 1) }, 'open', 3],
-      [{ band: 'home', ashore: true, speed: 0 }, null, 1],
+      [{ band: 'home', ashore: true, speed: 0 }, 'temperate', 1],
       [{ ...clear, band: 'home' }, 'home', 1],
       [{ ...clear, storm: MUSIC.storm - 0.01 }, 'coastal', 1],
       [{ ...clear, storm: MUSIC.storm + 0.05, rain: 0.6, fog: 0.5 }, 'storm', 1],
@@ -914,7 +916,8 @@ const checks = {
       [{ ...clear, storm: 1, docked: true }, 'harbour', 2],
       [{ ...clear, band: 'home', docked: true, homePort: true }, 'haven', 2],
       [{ ...clear, band: 'home', title: true, docked: false }, 'title', 2],
-      [{ ...clear, storm: 1, ashore: true }, null, 1],
+      [{ ...clear, storm: 1, ashore: true, biome: 'volcanic', climb: 0.5 }, 'volcanic', 2],
+      [{ ...clear, fog: 0.18, ashore: true, biome: 'cold', climb: 1 }, 'cold', 3],
       // Sable: above every weather, and ashore for the foot race
       [{ ...clear, sable: { kind: 'meet' } }, 'sable', 2],
       [{ ...clear, sable: { kind: 'race', start: true, lead: 0 } }, 'sable-race', 1],
@@ -961,6 +964,84 @@ const checks = {
     for (let i = 0; i < 60; i++) if (!hush.nextBar(1).events.length) silent++;
     expect(CUES.ghost && !CUES.ghost.layers.bed && silent > 10, `the ghost ship's cue should rest in silence (${silent} silent bars in 60)`);
 
+    // The islands. Every biome that can be walked has a theme of its own ashore and
+    // colours the sea near it (the band's tune and key, in other instruments); every
+    // landmark in the world has a theme at sea that opens on grandfather's first bar,
+    // under the weather and over the band; ashore the music grows with the climb.
+    const biomes = [...ASHORE_BIOMES];
+    const landmarks = [...new Set([...source[join(SRC, 'world.js')].matchAll(/landmark: '(\w+)'/g)].map((m) => m[1]))];
+    expect(landmarks.length >= 5, `only ${landmarks.length} landmarks found in world.js`);
+    const soundOf = (name) => JSON.stringify(Object.values(CUES[name].layers).map((L) => [L.voice, L.pattern, L.shift]));
+    const own = new Map();
+    const itsOwn = (what, theme) => { expect(!own.has(theme), `${what} has the same theme ("${theme}") as ${own.get(theme)}`); own.set(theme, what); };
+    for (const biome of biomes) {
+      const got = cueFor({ ...clear, ashore: true, biome, climb: 0 });
+      expect(got.cue === biome && CUES[biome] && got.urgent, `ashore on a ${biome} island: cueFor gives "${got.cue}", urgent ${got.urgent}; it should be the cue "${biome}", without the long hold`);
+      if (CUES[biome]) itsOwn(`the ${biome} biome`, CUES[biome].theme);
+      for (const band of ['coastal', 'open']) {
+        const sea = cueFor({ ...clear, band, region: biome }).cue;
+        expect(CUES[sea] && CUES[sea].theme === CUES[band].theme && keyOf(sea) === keyOf(band), `the ${band} sea near a ${biome} island ("${sea}") should be the ${band} cue's tune in its key, so the change is a crossfade`);
+        if (CUES[sea] && biome !== 'temperate') expect(sea !== band && soundOf(sea) !== soundOf(band), `the ${band} sea near a ${biome} island sounds the same as anywhere else`);
+      }
+      expect(cueFor({ ...clear, band: 'home', region: biome }).cue === 'home', `home waters should keep their own cue with a ${biome} island near`);
+    }
+    for (const id of landmarks) {
+      const sea = cueFor({ ...clear, landmark: id, near: 1 }), Q = CUES[sea.cue];
+      expect(Q && sea.cue.endsWith('-sea') && sea.intensity === 3, `the landmark "${id}" from the sea: cueFor gives "${sea.cue}" at ${sea.intensity}`);
+      if (!Q) continue;
+      itsOwn(`the landmark "${id}"`, Q.theme);
+      const T = THEMES[Q.theme], K = N.parseKey(T.key), first = N.parseTune(T.phrases[Q.form[0]].tune, T.steps)[0].slice(0, 4);
+      expect(first.map((n) => K.scale.indexOf(n.midi % 12)).join() === '0,1,2,4' && first.every((n, i) => !i || n.midi > first[i - 1].midi), `theme ${Q.theme}: it should open on the first bar of grandfather's tune (up the first, second, third and fifth notes of its key)`);
+      expect(cueFor({ ...clear, landmark: id, near: 0.05 }).intensity === 1 && cueFor({ ...clear, landmark: id, near: (MUSIC.nearLevels[0] + MUSIC.nearLevels[1]) / 2 }).intensity === 2, `the landmark "${id}" from the sea: more should play the nearer she sails`);
+      expect(cueFor({ ...clear, landmark: id, near: 1, fog: 0.18 }).cue === 'fog' && cueFor({ ...clear, landmark: id, near: 1, storm: 1 }).cue === 'storm' && cueFor({ ...clear, band: 'open', zone: 'reach', rough: 1, landmark: id, near: 1 }).cue === 'reach' && cueFor({ ...clear, band: 'home', landmark: id, near: 1 }).cue === sea.cue,
+        `the landmark "${id}" from the sea should give way to fog, a storm and rough water, and to nothing else at sea`);
+      const name = sea.cue.slice(0, -4), ashore = cueFor({ ...clear, ashore: true, biome: 'rocky', landmark: id, climb: 1 });
+      expect(ashore.cue === (CUES[name] ? name : 'rocky') && ashore.intensity === 3, `ashore on the landmark "${id}": cueFor gives "${ashore.cue}" at ${ashore.intensity}; expected ${CUES[name] ? `its own cue "${name}"` : 'its biome\'s, until it has one'} at 3`);
+      if (CUES[name]) expect(CUES[name].theme === Q.theme, `the landmark "${id}" plays "${CUES[name].theme}" ashore but "${Q.theme}" from the sea`);
+    }
+    for (const id of ['grove', 'arch']) expect(cueFor({ ...clear, ashore: true, biome: 'cold', landmark: id }).cue !== 'cold', `the landmark "${id}" has no cue of its own ashore`);
+    // ashore, the climb: the tune on the beach, more on the way up, everything at the top
+    const ashoreCues = [...new Set([...biomes, ...landmarks.map((id) => cueFor({ ...clear, ashore: true, landmark: id, biome: 'rocky' }).cue)])].filter((c) => CUES[c]);
+    for (const name of ashoreCues) {
+      const L = CUES[name].layers, upTo = (n) => Object.keys(L).filter((id) => (L[id].from || 0) <= n).length;
+      expect(L.bed && (L.bed.from || 0) === 0 && L.melody?.from === 1, `cue ${name}: ashore a cue needs a bed that is always there and a tune from the beach up`);
+      expect(upTo(0) === 1 && upTo(1) < upTo(2) && upTo(2) < upTo(3), `cue ${name}: it should add a layer on the way up and another at the top (${[0, 1, 2, 3].map(upTo).join(', ')} layers at intensity 0 to 3)`);
+    }
+    const [two, three] = MUSIC.climbLevels;
+    for (const [climb, want] of [[0, 1], [two - 0.01, 1], [two, 2], [three - 0.01, 2], [three, 3], [1, 3]]) {
+      const got = cueFor({ ...clear, ashore: true, biome: 'tropical', climb }).intensity;
+      expect(got === want, `ashore ${climb} of the way up: intensity ${got}, not ${want}`);
+    }
+    expect(cueFor({ ...clear, ashore: true, biome: 'rocky', landmark: 'arch', climb: 0.5, cave: true }).intensity === 0, 'in the storm cave the music should drop to its bed alone');
+    const aboard = cueFor({ ...clear, ashore: true, wreck: true, biome: null, climb: 1 });
+    expect(aboard.cue === 'wreck' && aboard.intensity === 1 && CUES.wreck?.theme === 'tidewake' && new Set(Object.values(CUES.wreck.layers).map((L) => L.voice)).size === 1, `aboard the wreck: cueFor gives "${aboard.cue}" at ${aboard.intensity}; it should be grandfather's tune on one instrument`);
+    // where the boat is among the islands (seaPlace), in a toy sea
+    const isles = [{ x: 0, z: 0, r: 100, biome: 'rocky' }, { x: 3000, z: 0, r: 200, biome: 'cold', landmark: 'frost' }, { x: 0, z: 300, r: 50, isReef: true, biome: 'volcanic' }];
+    const shore = 100 + MUSIC.islandNear, sight = 3000 - 200 - MUSIC.landmarkNear;
+    expect(seaPlace(0, shore - 1, isles).region === 'rocky' && seaPlace(0, shore + 1, isles).region === 'temperate', 'seaPlace: an island should colour the sea to MUSIC.islandNear from its shore, and a reef not at all');
+    expect(seaPlace(-2000, -0.8 * WORLD_HALF, isles).region === 'cold' && seaPlace(-2000, 0.8 * WORLD_HALF, isles).region === 'tropical', 'seaPlace: far from any island the far north is cold and the far south tropical');
+    const off = seaPlace(sight - 1, 0, isles), close = seaPlace(2800, 0, isles), on = seaPlace(sight + 1, 0, isles);
+    expect(off.landmark === null && on.landmark === 'frost' && on.near < 0.01 && close.near === 1 && close.region === 'cold', `seaPlace: a landmark should be heard from MUSIC.landmarkNear off its shore (near 0) to the shore itself (near 1); got ${JSON.stringify([off, on, close])}`);
+    // ten minutes back and forth across each of those edges
+    const edges = [];
+    for (const [what, at] of [
+      ['an island\'s colour', (d) => seaPlace(shore + d, 0, isles)],
+      ['a landmark\'s theme', (d) => seaPlace(sight - d, 0, isles)],
+      ['the cold north', (d) => seaPlace(-2000, -0.55 * WORLD_HALF + d, isles)],
+    ]) {
+      const H = new CueHold(), step = 0.1, len = 37.5, n = Math.round(600 / len);
+      let flips = 0, moves = 0, lastWant = null, lastCue = null;
+      for (let t = 0; t < 600; t += step) {
+        const want = cueFor({ ...clear, ...at(300 * Math.sin((Math.PI * t) / len) + 25 * Math.sin(t * 5.65)) }).cue, cue = H.update(step, want);
+        if (lastWant && want !== lastWant) flips++;
+        if (lastCue && cue !== lastCue) moves++;
+        lastWant = want; lastCue = cue;
+      }
+      expect(flips > n, `the sail across the edge of ${what} only crossed it ${flips} times in ${n} legs: it isn't testing the hold`);
+      expect(moves <= n && moves >= n - 2, `the music changed ${moves} times in ${n} crossings of the edge of ${what} (what it wanted flipped ${flips} times)`);
+      edges.push(moves);
+    }
+
     // ten minutes back and forth across the edge of home waters, yawing as she goes
     let edge = 0;
     while (Z.bandAt(edge, 0) === 'home' && edge < 1e5) edge += 5;
@@ -981,7 +1062,7 @@ const checks = {
     quick.update(0.1, 'home');
     expect(quick.update(0.1, null) === null && quick.update(0.1, 'open') === 'open', 'CueHold: silence (going ashore) and the first cue after it are taken at once');
 
-    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times` };
+    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${biomes.length} biomes and ${landmarks.length} landmarks with themes of their own, ${ashoreCues.length} cues that follow the climb; ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times, and ${edges.join(', ')} across an island's, a landmark's and the north's` };
   },
 
   // The sea zones (sea-zones.js): home waters hold Port Haven and grandfather's
