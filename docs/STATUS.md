@@ -1991,3 +1991,9 @@ General:
   (treasure, salvage, a dock, a story spot, or slowing by a shore to land)
   and comes back when you move on
   ([#41](https://github.com/James-Thibaudeau/tidewake/pull/41)).
+- [x] On a volcanic island the console showed "setTargetAtTime … non-finite"
+  every 8-20 s, and the mountain's rumble never played. Since fireworks
+  (10.2), `audio/fireworks.js` and `audio/ashore.js` both had a `rumble()`,
+  and the fireworks one, mixed in later, replaced the volcano's. Its helper
+  is now `slowNoise()`; `mixin()` throws if two parts share a name, and
+  `node tools/check.mjs mixins` catches it without a browser.
