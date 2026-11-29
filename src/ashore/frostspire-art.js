@@ -4,14 +4,16 @@
 // shelves of ice, plus the steps cut in the snow, the ice pillars, the bridge
 // and the caps round the Tooth), grandfather's camp on the beach and his high
 // camp on the balcony, the ice cave, his fixed ropes, and on the summit the
-// block of clear ice with the journal in it. Everything is built straight
+// block of clear ice with the journal in it, and the ice slide (the tongue
+// it leaves from, the frozen fall, the heap it lands on). Everything is built straight
 // into spire space as vertex-coloured parts, to be merged into a few meshes by
 // frostspire.js. The layout is frostspire-layout.js.
 import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { noise2, lerp, TAU } from '../util.js';
-import { FROST, spireR } from './frostspire-layout.js';
+import { FROST, spireR, groundH } from './frostspire-layout.js';
 import { frostLedgeParts, iceShelfParts } from './cold-art.js';
+import { slideAt } from './slide.js';
 
 export const C = {
   shingle: '#cfd2d2', shingle2: '#b9bfc2', wet: '#a7afb4', seabed: '#8a9aa6',
@@ -114,6 +116,17 @@ function topParts(p) {
   ];
 }
 
+/** The tongue the ice slide leaves from: a slab of ice out from the summit, snow trodden on it, a horn of ice at each outer corner. */
+function tongueParts(p) {
+  const w = p.hx * 2, d = p.hz * 2;
+  return [
+    placed(jitter(box(w, 0.5, d, 2, 1, 2), 0.04, 71), C.ice, p, { y: p.top - 0.27 }, { c2: C.iceDeep, split: 0.5 }),
+    placed(box(w * 0.98, 0.07, d * 0.95), C.snow, p, { y: p.top - 0.03 }, { c2: C.snowShade, split: 0.3 }),
+    placed(new THREE.ConeGeometry(0.8, 2.1, 5), C.iceDeep, p, { x: -0.1, y: p.top - 1.5, rx: Math.PI, sz: 1.2 }, { c2: C.ice, split: 0.5, soft: 0.4 }),
+    ...[-1, 1].map((s) => placed(new THREE.ConeGeometry(0.17, 1.05, 5), C.iceLight, p, { x: p.hx - 0.14, y: p.top + 0.5, z: s * (p.hz + 0.06) }, { c2: C.ice, split: 0.4, soft: 0.3 })),
+  ];
+}
+
 /** The parts of one of the layout's pieces. */
 export function pieceArt(p) {
   switch (p.kind) {
@@ -125,6 +138,7 @@ export function pieceArt(p) {
     case 'bridge': return bridgeParts(p);
     case 'cap': return capParts(p);
     case 'summit': case 'tip': return topParts(p);
+    case 'tongue': return tongueParts(p);
     default: return [];
   }
 }
@@ -186,13 +200,28 @@ export function campParts(L) {
   P.push(part(box(0.05, 0.36, 0.66), C.rope, { ...at(-0.5, 0, 0.44), ry: S.rot }));
   P.push(part(box(0.05, 0.36, 0.66), C.rope, { ...at(0.1, 0, 0.44), ry: S.rot }));
   P.push(part(box(0.32, 0.012, 0.24), C.paper, { ...at(-0.2, 0.05, 0.61), ry: S.rot + 0.3 }));
-  // snowshoes, stuck in the snow by their tails
-  for (const s of [0, 1]) {
-    const q = { x: K.x + 2.0 + s * 0.42, y: y + 0.62, z: K.z - 1.3 + s * 0.12 };
-    P.push(part(new THREE.TorusGeometry(0.2, 0.025, 4, 12), C.plank, { ...q, sy: 2.6, ry: 0.5 + s * 0.3, rx: 0.12 }));
-    P.push(part(box(0.3, 0.02, 0.02), C.rope, { ...q, ry: 0.5 + s * 0.3 }));
+  // his snowshoes: driven into a drift by their tails, leaning together at the top
+  const W = L.snowshoes;
+  P.push(part(mound(0.62, 0.45), C.snow, { x: W.x, y: W.y - 0.04, z: W.z, sx: 1.25, c2: C.snowShade, split: 0.25 }));
+  for (const s of [-1, 1]) {
+    for (const g of snowshoeParts()) {
+      g.rotateZ(s * 0.2).translate(s * 0.25, -0.2, s * 0.035).rotateY(W.rot).translate(W.x, W.y, W.z);
+      P.push(g);
+    }
   }
   return P;
+}
+/** One snowshoe standing on its tail at the origin, flat to +z: a hoop of bent wood, laced across, its two ends bound into the tail. */
+function snowshoeParts() {
+  return [
+    part(new THREE.TorusGeometry(0.2, 0.022, 5, 14), C.plank, { y: 0.8, sy: 2.1 }),
+    part(box(0.05, 0.46, 0.035), C.plank2, { y: 0.21 }),
+    part(box(0.33, 0.028, 0.02), C.rope, { y: 0.6 }),
+    part(box(0.39, 0.028, 0.02), C.rope, { y: 0.95 }),
+    part(box(0.028, 0.66, 0.02), C.rope, { y: 0.8, rz: 0.48 }),
+    part(box(0.028, 0.66, 0.02), C.rope, { y: 0.8, rz: -0.48 }),
+    part(box(0.2, 0.08, 0.035), C.leather, { y: 0.76 }),
+  ];
 }
 /** His high camp on the balcony: a windbreak of snow blocks, his ice axe driven in beside it, a tin mug on the wall. */
 export function highCampParts(L) {
@@ -270,4 +299,64 @@ export function journalParts(L) {
 export function hollowParts(L) {
   const B = L.block;
   return [part(box(0.44, 0.1, 0.32), C.iceDeep, { x: B.x, y: B.y + 0.3, z: B.z, ry: B.rot + 0.4, rz: 0.25 })];
+}
+
+// ---------------------------------------------------------- the ice slide
+// The trough's shape across: [metres to the side, metres above the line you slide down, colour]
+const TROUGH = [[-1.22, -0.42, C.iceDeep], [-1.28, 0.26, C.ice], [-1.05, 0.36, C.snow], [-0.78, 0.04, C.iceLight], [0, -0.05, C.iceLight],
+  [0.78, 0.04, C.iceLight], [1.05, 0.36, C.snow], [1.28, 0.26, C.ice], [1.22, -0.42, C.iceDeep], [0, -0.62, C.iceDeep]];
+/**
+ * The frozen fall (L.slide): a trough of ice down the slide's path from the tongue to where it lands, pale
+ * where it has been polished, snow along both rims, a keel of blue ice under it and icicles from its edges
+ * (longest where it is steepest); past its landing it sinks into the pool's bank. `ice` is drawn see-through,
+ * on its own, so it never hides someone climbing behind it; `solid` is the heap of fallen ice under its low end.
+ */
+export function slideParts(L) {
+  const S = L.slide, pts = S.path.pts, st = S.path.step, ice = [], solid = [];
+  const pos = [], col = [], c = new THREE.Color(), q = {};
+  const ring = (d, n) => {
+    slideAt(S.path, d, q);
+    const f = Math.hypot(q.tx, q.tz) || 1, sink = Math.max(0, d - S.land) * 0.3;
+    // across: level, to the right of the way down; up: square to the ice
+    const R = [-q.tz / f, 0, q.tx / f], N = [(-q.tx * q.ty) / f, f, (-q.tz * q.ty) / f];
+    return TROUGH.map(([u, w, tone], j) => {
+      const deep = j === 9 ? -0.22 * Math.abs(Math.sin(n * 0.9)) : 0, wide = j === 0 || j === 8 ? 1 + 0.05 * Math.sin(n * 1.7 + j) : 1;
+      const uu = u * wide, ww = w + deep;
+      return { x: q.x + R[0] * uu + N[0] * ww, y: q.y + N[1] * ww - sink, z: q.z + R[2] * uu + N[2] * ww, tone: j === 4 && n % 3 === 0 ? C.ice : tone };
+    });
+  };
+  const tri = (a, b, d) => { for (const v of [a, b, d]) { pos.push(v.x, v.y, v.z); c.set(v.tone); col.push(c.r, c.g, c.b); } };
+  const rings = [];
+  for (let d = S.from - 0.8, n = 0; d < S.land + 1.7; d += st * 2, n++) rings.push(ring(d, n));
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const A = rings[i], B = rings[i + 1];
+    for (let j = 0; j < TROUGH.length; j++) { const k = (j + 1) % TROUGH.length; tri(A[j], A[k], B[j]); tri(A[k], B[k], B[j]); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  ice.push(g);
+  // icicles from both edges and the keel, hanging straight down, clear of the ground
+  for (let i = 1; i < rings.length - 2; i++) {
+    const steep = Math.max(0, -pts[Math.min(pts.length - 1, Math.round((S.from - 0.8) / st) + i * 2)].ty);
+    for (const j of [0, 8, 9]) {
+      const v = rings[i][j], k = Math.abs(Math.sin(i * 2.3 + j * 1.7));
+      const len = (0.3 + 0.5 * k) * (1 + 3.2 * steep * steep * (j === 9 ? 1 : 0.6));
+      if (k < 0.25 || v.y - len - groundH(v.x, v.z) < 0.4) continue;
+      ice.push(part(new THREE.ConeGeometry(0.07 + len * 0.045, len, 5), (i + j) % 3 ? C.ice : C.iceLight, { x: v.x, y: v.y - len / 2 + 0.05, z: v.z, rx: Math.PI }));
+    }
+  }
+  // the heap under its low end: blocks of fallen ice, snow drifted against them
+  L.heap.forEach((h, i) => {
+    const tall = h.y1 - h.y0;
+    if (h.toe) return;   // (under its toe the ice itself is what you see)
+    solid.push(part(jitter(box(h.hx * 2 + 0.25, tall, h.hz * 2 + 0.2, 1, 2, 2), 0.14, 80 + i), C.ice, { x: h.x, y: (h.y0 + h.y1) / 2, z: h.z, ry: h.rot, c2: C.iceDeep, split: 0.45, soft: 0.3 }));
+    for (const s of [-1, 1]) {
+      const bx = h.x + Math.sin(h.rot) * s * (h.hz + 0.5), bz = h.z + Math.cos(h.rot) * s * (h.hz + 0.5), by = groundH(bx, bz);
+      solid.push(part(jitter(box(0.9, 0.7, 0.8), 0.1, 90 + i * 2 + s), i % 2 ? C.iceLight : C.ice, { x: bx, y: by + 0.22, z: bz, ry: h.rot + i * 0.9 + s, rz: 0.25 * s, c2: C.iceDeep, split: 0.4 }));
+      solid.push(part(mound(0.8, 0.4), C.snow, { x: bx + 0.3 * s, y: by - 0.04, z: bz + 0.3, c2: C.snowShade, split: 0.2 }));
+    }
+  });
+  return { ice, solid };
 }

@@ -4,7 +4,8 @@
 // frostspire-layout.js decides where everything stands (and is checked in
 // Node); this file assembles it: the shingle beach and the glacier, the
 // spire and the ledges round it, the balcony and the shoulder, the summit,
-// the bridge of ice and the Tooth. The look is frostspire-art.js (and
+// the bridge of ice and the Tooth, and the ice slide off the summit (ridden
+// by slide.js). The look is frostspire-art.js (and
 // cold-art.js); the pool's ice, the pennants, the gusts' streaks and the
 // falling snow are cold-life.js, as on generated cold islands.
 //
@@ -15,7 +16,9 @@
 // Follows the level contract in shapes.js, plus:
 //   spots: { note, journal, looks }   story interactions ({ x, y, z, r } and their wording; looks show a line)
 //   syncStory({ journal })            show the journal in the ice while it waits to be found
-//   update(dt, t, { pos, night, hazards })  the pennants, the wind's streaks and the snow in the air
+//   update(dt, t, { pos, eye, night, hazards })  the pennants, the wind's streaks and the snow in the air;
+//                                     the ice slide thins to a ghost while it is between the eye and you
+//   slide                             the ice slide off the summit (slide.js)
 //   gusts                             what hazards.js runs on
 //   hubs                              where the camera orbits: the spire, and the Tooth
 //   altitude: { base, top }           how high the climb runs, for the music (the summit is its peak)
@@ -28,9 +31,10 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatParts } from './pieces.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
-import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, groundColour } from './frostspire-art.js';
+import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour } from './frostspire-art.js';
 import { buildColdLife } from './cold-life.js';
 import { LINES } from '../story-text.js';
+import { slideBetween } from './slide.js';
 
 function merged(parts) {
   const g = mergeGeometries(parts);
@@ -135,7 +139,8 @@ export function buildFrostspireLevel(I, opts = {}) {
   const rockParts = [...spireParts(), ...toothParts(L)];
   for (const p of L.pieces) rockParts.push(...pieceArt(p));
   const rock = merged(rockParts);
-  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...highCampParts(L), ...caveParts(L), ...ropeParts(L)]);
+  const fall = slideParts(L);
+  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...highCampParts(L), ...caveParts(L), ...ropeParts(L), ...fall.solid]);
   own.push(rock, things);
   for (const [geo, name] of [[rock, 'frostspire:rock'], [things, 'frostspire:things']]) {
     const mesh = new THREE.Mesh(geo, propMaterial);
@@ -153,6 +158,17 @@ export function buildFrostspireLevel(I, opts = {}) {
   block.name = 'frostspire:block';
   block.renderOrder = 2;
   group.add(book, hollow, block, new THREE.Mesh(blockGeo, thinOutline));
+  // the ice slide's frozen fall: see-through too, a little; and nearly clear while it stands between the eye
+  // and you, so it never hides someone on a ledge behind it (update)
+  const FALL = { solid: 0.86, ghost: 0.18 };
+  const fallGeo = merged(fall.ice), fallMat = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), transparent: true, opacity: FALL.solid });
+  const head = { x: 0, y: 0, z: 0 };
+  own.push(fallGeo, fallMat);
+  const fallMesh = new THREE.Mesh(fallGeo, fallMat);
+  fallMesh.name = 'frostspire:slide';
+  fallMesh.renderOrder = 2;
+  const fallEdge = new THREE.Mesh(fallGeo, thinOutline);   // (its ink goes when it thins: an outline is drawn behind its mesh, and would show through)
+  group.add(fallMesh, fallEdge);
 
   const colliders = [...L.colliders];
   const decor = buildDecor(L, group, colliders, opts.quality);
@@ -183,9 +199,17 @@ export function buildFrostspireLevel(I, opts = {}) {
       looks: L.spots.looks.map((s) => ({ ...s, line: LINES[`frost${cap(s.text)}`] })),
     },
     syncStory({ journal = false } = {}) { book.visible = journal; hollow.visible = !journal; },
-    update(dt, t, { pos = null, night = 0, hazards = null } = {}) { life.update(dt, t, hazards, { pos, night }); },
+    update(dt, t, { pos = null, eye = null, night = 0, hazards = null } = {}) {
+      life.update(dt, t, hazards, { pos, night });
+      if (pos) { head.x = pos.x; head.y = pos.y + 1.1; head.z = pos.z; }
+      const hides = !!(pos && eye) && slideBetween(L.slide, eye, head, 5.5);
+      fallMat.opacity += ((hides ? FALL.ghost : FALL.solid) - fallMat.opacity) * (1 - Math.exp(-9 * dt));
+      fallEdge.visible = fallMat.opacity > 0.6;
+    },
     // hazards (hazards.js): the gusts
     gusts: L.gusts,
+    // the ice slide off the summit (slide.js rides it)
+    slide: { ...L.slide, prompt: 'Slide down the ice' },
     hubs: L.hubs,
     altitude: L.altitude,
     fallBack: L.fallBack,

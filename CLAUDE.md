@@ -44,8 +44,9 @@ to the crown), Archway Isle (its limits, and the climber from the cove
 over the arch and up the stack), Mount Cinderhorn (its limits and its
 vents' throws, and the climber from the beach down into the crater, out by
 the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
-rules for ice and gusts, and the climber from the beach to the summit and
-over the bridge of ice up the Tooth, `frostspire`) and the mountain behind Saltmarsh
+rules for ice and gusts, the climber from the beach to the summit and
+over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
+the ice slide from the summit to the beach, `frostspire`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, saves,
 `eruption`). One group at a time:
@@ -221,7 +222,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `collide.js`,
-  `controller.js`, `shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,

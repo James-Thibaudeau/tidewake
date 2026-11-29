@@ -2036,7 +2036,9 @@ const checks = {
   },
   // Frostspire: the layout keeps its design limits (those for ice and for
   // gusts among them), and a test climber gets from the beach to the summit,
-  // and from the balcony over the bridge of ice and up the Tooth.
+  // and from the balcony over the bridge of ice and up the Tooth. The ice
+  // cave is shut on three sides, and the ice slide is ridden from the summit
+  // to the beach.
   async frostspire() {
     const { buildFrostspireLayout, validateFrostspire } = await load('ashore/frostspire-layout.js');
     const L = buildFrostspireLayout();
@@ -2053,8 +2055,63 @@ const checks = {
     const main = climber(L, L.route, 'main', errors, 2);
     const tooth = climber(L, L.tooth, 'tooth', errors, 2);
     const s = v.stats, c = climber.stats;
+    // the ice cave is shut behind and at the sides: walking straight at its gold gets you there by the mouth and no other way
+    const { CharacterController } = await load('ashore/controller.js');
+    const { ASHORE } = await load('config.js');
+    const gold = L.caches.find((g) => g.id === 'g0'), mouth = L.cave.rot + Math.PI, ways = [];
+    for (let k = 0; k < 16; k++) {
+      const a = mouth + (k / 16) * Math.PI * 2, ctl = new CharacterController(L, ASHORE);
+      ctl.teleport(gold.x + Math.sin(a) * 5, L.groundAt(gold.x + Math.sin(a) * 5, gold.z + Math.cos(a) * 5) + 0.05, gold.z + Math.cos(a) * 5, 0);
+      let near = Infinity;
+      for (let i = 0; i < 240; i++) { ctl.update(1 / 60, { wishX: -Math.sin(a), wishZ: -Math.cos(a), run: true }); near = Math.min(near, Math.hypot(ctl.pos.x - gold.x, ctl.pos.z - gold.z)); }
+      if (near < 1.1) ways.push(k);
+    }
+    if (!ways.includes(0)) errors.push("the ice cave: walking in by its mouth doesn't reach the gold");
+    if (ways.some((k) => k > 3 && k < 13)) errors.push(`the ice cave: its gold can be reached through a wall (from ${ways.filter((k) => k > 3 && k < 13).map((k) => `${Math.round((k / 16) * 360)}°`).join(', ')} round from the mouth)`);
+    // the ice slide: a ride from the top always ends, quickly but not too quickly, picking up the gold on the
+    // way at any frame rate, and leaves you standing on the beach; stepping off the tongue's end sets you
+    // off, and nothing on the climb does
+    const { SlideRide, slideTouch } = await load('ashore/slide.js');
+    const { overlaps } = await load('ashore/collide.js');
+    const S = L.slide, slideGold = L.coins.filter((q) => q.slide), got = new Set();
+    const ride = new SlideRide(S.path, ASHORE.slide, S.land).start(0, 0);
+    for (let n = 0; n < 2400 && ride.step(1 / 30); n++) for (const q of slideGold) if (Math.abs(q.x - ride.at.x) < 0.75 && Math.abs(q.z - ride.at.z) < 0.75 && Math.abs(q.y - ride.at.y) < 1) got.add(q.id);
+    if (ride.on || ride.s < S.path.length - 0.5) errors.push(`the ice slide: a ride from the top ends ${(S.path.length - ride.s).toFixed(1)} m short of the beach`);
+    // getting on at the bottom is a short slide onto the pool, not a crawl down the whole run
+    const late = new SlideRide(S.path, ASHORE.slide, S.land).start(S.until - 0.5, 0);
+    for (let n = 0; n < 2400 && late.step(1 / 60); n++);
+    if (late.on || late.t > 2.5 || late.s > S.land + 6) errors.push(`the ice slide: getting on at its foot is a ride of ${late.t.toFixed(1)} s and ${(late.s - S.until).toFixed(1)} m (a moment, onto the pool)`);
+    if (ride.t < 4 || ride.t > 9) errors.push(`the ice slide: the ride takes ${ride.t.toFixed(1)} s (4 to 9)`);
+    if (ride.top < 12 || ride.top > ASHORE.slide.max) errors.push(`the ice slide: ${ride.top.toFixed(1)} m/s at its fastest (12 to ${ASHORE.slide.max})`);
+    if (got.size < slideGold.length || slideGold.length < 5) errors.push(`the ice slide: a ride picks up ${got.size} of its ${slideGold.length} coins (all, and at least 5)`);
+    for (const q of S.path.pts) if (q.s > S.land + 0.5 && overlaps(L, { x: q.x, y: q.y + 0.03, z: q.z }, ASHORE.radius, ASHORE.height)) { errors.push(`the ice slide: something stands in its run at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); break; }
+    const rider = new CharacterController(L, ASHORE), end = ride.at;
+    rider.teleport(end.x, end.y + 0.05, end.z, 0);
+    rider.vel.x = end.tx * ASHORE.slide.exit; rider.vel.z = end.tz * ASHORE.slide.exit;
+    for (let i = 0; i < 120; i++) rider.update(1 / 60, {});
+    if (!rider.grounded || rider.pos.y < 0.5 || Math.hypot(rider.pos.x - L.spawn.x, rider.pos.z - L.spawn.z) > 20) errors.push('the ice slide: the ride should leave you standing on the beach, near the rowboat');
+    const walker = new CharacterController(L, ASHORE);
+    walker.teleport(S.mouth.x, S.mouth.y + 0.05, S.mouth.z, 0);
+    let off = -1;
+    if (slideTouch(S, walker.pos.x, walker.pos.y, walker.pos.z) >= 0) errors.push('the ice slide: standing at its mouth sets you off before you choose to');
+    for (let i = 0; i < 90 && off < 0; i++) { walker.update(1 / 60, { wishX: Math.cos(S.a), wishZ: Math.sin(S.a) }); off = slideTouch(S, walker.pos.x, walker.pos.y, walker.pos.z); }
+    if (off < 0 || off > S.from + 2 || walker.pos.y < S.mouth.y - 1) errors.push("the ice slide: walking off the end of its tongue doesn't set you off down it");
+    for (const way of [L.route, L.tooth]) {
+      for (let i = 1; i < way.length; i++) {
+        const A = way[i - 1], B = way[i];
+        for (let k = 0; k <= 8; k++) for (const up of [0, 0.8, 1.56]) if (slideTouch(S, A.x + (B.x - A.x) * (k / 8), A.y + (B.y - A.y) * (k / 8) + up, A.z + (B.z - A.z) * (k / 8)) >= 0) errors.push(`the ice slide: the climb touches it between ${A.x.toFixed(1)}, ${A.z.toFixed(1)} and ${B.x.toFixed(1)}, ${B.z.toFixed(1)}`);
+      }
+    }
+    // it thins to a ghost when it would hide you (seen from outside, behind it), not while you ride it
+    const { slideBetween, slideAt } = await load('ashore/slide.js');
+    for (const d of [S.from + 6, (S.from + S.land) / 2, S.land - 8]) {
+      const q = slideAt(S.path, d), f = Math.hypot(q.tx, q.tz), hx = q.tx / f, hz = q.tz / f;
+      if (!slideBetween(S, { x: q.x + hx * 8, y: q.y + 2, z: q.z + hz * 8 }, { x: q.x - hx * 3, y: q.y, z: q.z - hz * 3 })) errors.push(`the ice slide: it doesn't know it hides someone behind it, ${d.toFixed(0)} m down`);
+      if (slideBetween(S, { x: q.x - hz * 10 + hx * 2, y: q.y + 4, z: q.z + hx * 10 + hz * 2 }, { x: q.x, y: q.y + 1.1, z: q.z }, 3)) errors.push(`the ice slide: it thinks it hides someone riding it, ${d.toFixed(0)} m down`);
+    }
+    const slideNote = `the ice slide ${S.path.length.toFixed(0)} m in ${ride.t.toFixed(1)} s, ${ride.top.toFixed(0)} m/s at its fastest, ${(s.slide.steepest * 57.3).toFixed(0)}° at its steepest, ${s.slide.clear.toFixed(1)} m clear of the climb`;
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
-    return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try` };
+    return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
   },
 };
 

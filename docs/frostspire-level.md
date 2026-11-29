@@ -137,12 +137,46 @@ Tooth.
    ice, **Journal VII**: *"for the ice to keep"*. You chip it out. Reading
    it here, with nothing above you and nothing north of you, is the payoff.
    Lantern here; it offers **"Climb down to the beach"**, as the shoulder's
-   and the balcony's do.
+   and the balcony's do. Off the south side, **the ice slide** (below).
 9. **The Tooth (optional).** From the balcony, out along a **bridge of
    ice**: 12 m long, 2 m wide, nothing either side. No gust blows on it
    (never over ice), but it slides. Then up the Tooth's own pillars, with
    the widest jumps in the level and a gust across two of them. On top: the
    **cosmetic chest** and a gold cache. Lanterns at its foot and its top.
+
+## The ice slide (added after the first play by hand)
+
+The quick way down, and the level's one ride: a **frozen fall** off the
+summit's south side. A tongue of packed snow reaches out from the summit
+between two horns of ice. Step off its end, or use the prompt on it, and
+you slide: over the lip, down 30 m of ice as steep as 71°, round onto the
+pool's bank, across the frozen pool and down the glacier to the beach.
+About five seconds, 18 m/s at its fastest, coins on the way down.
+
+- **On rails.** The colliders are flat-topped boxes and cylinders, so
+  nothing can be stood on at 70°. `ashore/slide.js` carries a point down a
+  path instead, faster the steeper it is (`ASHORE.slide`), and holds the
+  controller to it. You get your feet and some of your speed back on the
+  beach, and the beach becomes where a fall would return you to.
+- **It can't be stood on, anywhere.** Touching the fall sets you off from
+  where you touched it, so it never has to be a wall you could walk
+  through. Under its low end is a heap of fallen ice; its toe, knee high
+  and less, is low blocks you can step over, so crossing the pool beside it
+  is safe.
+- **Why one fall and not a spiral.** A chute hugging the wall sits exactly
+  where a missed jump lands: every miss would be a ride to the bottom
+  instead of a trip back to a lantern. A chute standing off the wall all
+  the way round sits between the camera and the climb. One fall on one
+  bearing does neither: it leaves 0.36 rad east of south, where the last
+  turn's ledges are furthest below the summit, and stands 1.9 m or more
+  clear of the climb.
+- **The camera** follows from behind over the lip, swings out to one side
+  and a little ahead for the plunge (behind would be inside the ice), and
+  comes round behind again for the run-out.
+- **Seen from the climb** it stands in front of two stretches of ledge, so
+  it is drawn see-through, and thins to a ghost while it is between the
+  eye and you.
+- The summit's lantern still offers "Climb down to the beach".
 
 ## Pickups and rewards
 
@@ -150,9 +184,9 @@ Tooth.
 - **Cosmetic chest:** the **fur hood**, on the Tooth. It already exists
   (`hat:furHood`, "Found in the frozen north") but nothing gave it out; now
   this chest does, and its hint reads "On the Tooth, beside Frostspire".
-- **Coins** along the route, and **gold caches**: the summit holds the
-  biggest, the balcony and the Tooth smaller ones, and the ice cave one on a
-  normal visit.
+- **Coins** along the route and down the ice slide, and **gold caches**:
+  the summit holds the biggest, the balcony and the Tooth smaller ones, and
+  the ice cave one on a normal visit (at the back of it, under the roof).
 - **Lanterns:** the spire's foot, low on the lower turn (before the first
   ice), the balcony, half way up the upper turn, the shoulder, the summit;
   the Tooth's foot and top.
