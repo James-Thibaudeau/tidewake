@@ -378,7 +378,8 @@ Updated 2026-11-29.
   gold are 1.8× the size of the ones ashore and ride a little higher, so
   they can be seen from the helm (about twice as wide on screen at 140 m).
   The boat hauls one in from 6.5 m (was 5.5 m) to match. Numbers in
-  `FLOTSAM` in `config.js`.
+  `FLOTSAM` in `config.js`
+  ([#73](https://github.com/James-Thibaudeau/tidewake/pull/73)).
 
 ## Next up
 
