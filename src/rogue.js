@@ -1,4 +1,4 @@
-// Rough water's two hazards, as rules (docs/feature-plan.md, Phase 9.3): rogue waves and
+// Rough water's two hazards, as rules (docs/shipped-plans.md, Phase 9.3): rogue waves and
 // ice growlers. rough-water.js runs them in the game; this file only says when a wave
 // comes, where from, when it strikes and what it costs, and where the ice lies.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node. Nothing here

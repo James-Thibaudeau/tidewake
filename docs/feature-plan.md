@@ -1,520 +1,30 @@
 # Tidewake feature plan
 
-Three big features, built in an order where each one ships on its own and
-the later ones build on the earlier ones:
+Designs for work that **hasn't shipped yet**:
+- Phase 4.12: crabs and gulls ashore;
+- Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
+- Phase 11: islands with shapes (11.1 to 11.3);
+- Phase 13: the mountain wakes (13.2 and 13.3);
+- the platforming ideas not yet tried, and what is left of the look-dev
+  gallery.
 
-1. **Character customization**: a creator when you start a voyage, plus a
-   Tailor at every port.
-2. **Quest system**: a quest board at each port. Quests send you to chart
-   islands, carry cargo between ports and fetch items from islands.
-3. **Going ashore**: drop anchor at an island and explore it as a separate 3D
-   platforming level, looking for gold, cosmetics and quest items.
-
-Decisions already made:
-- Ashore levels are **3D, in a separate scene**. They are generated from the
-  island, not walked on the real heightfield.
-- Customization is available **on a new voyage and at a port Tailor**.
-
-This file holds the designs for phases that **haven't shipped yet** (4, 6,
-7, 9, 10, 11, 12 and 13),
-possible improvements to the platforming feel,
-plus what is left of one piece of tooling, the look-dev gallery.
-What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of shipped phases (0-3, 5 and 8) moved to
-[shipped-plans.md](shipped-plans.md).
+What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
+of everything that has shipped (phases 0–9 and 12, the paint yard and
+fireworks, the landmarks on the chart, the first platforming improvements
+and the gallery) are in [shipped-plans.md](shipped-plans.md). When a piece
+ships, move its design there in the same PR.
 
 ---
 
-## Phase 4: Ashore content and retrieval quests
-
-- **Biomes:**
-  - Tropical: palm-top hops, tide pools, rope bridges.
-  - Cold: ice that slides, snow pines, wind gusts.
-  - Volcanic: lava, crumbling basalt, steam vents that launch you (the
-    launch mechanic is built here, not in the Elder Grove).
-  - Rocky: sheer ledges, arches, sea-stack hops.
-- **Landmark levels:** bigger, partly hand-authored set pieces, each holding
-  a unique cosmetic and one of the grandfather's journals (III–VII move here
-  from the beach camps).
-  - Sunken Temple: flooded ruins.
-  - Frostspire: a vertical climb.
-  - Mount Cinderhorn: a crater descent.
-  - Elder Grove: the canopy.
-  - Archway Isle: a cliff traverse.
-- **Retrieve quests:** the quest item spawns at the vault or end of a branch
-  only while the quest is active. It's carried in the hold, and a wreck
-  returns it to the island. A variant, *"Find the lost map fragment"*,
-  reveals an uncharted island when you hand it in, which links ashore play
-  back to charting.
-- **Gentle obstacles:** crabs that bump you back and gulls that swoop, but no
-  combat.
-
-### Phase 4 in smaller PRs
-
-Phase 4 is too big for one PR. It ships as the pieces below, in this order.
-Each one is playable on its own and leaves `main` working.
-
-Two rules hold for every piece:
-- **A biome PR ships with its anchor refit** (Phase 6), so the biome is
-  gated the moment it can be landed on.
-- **A landmark PR also rebuilds that landmark's sea view** to the standard
-  of the Elder Tree (`src/elder-tree.js`): a detailed, hand-built model that
-  reads from far off and has life in it (movement, weather of its own,
-  something at night). Today the other four are a few props: ten pillars, one
-  arch, some smoke puffs and extra ice.
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 4.0 | (done, #20 and the retrieve quests) | The Elder Tree at sea; the vault; retrieve quests and the map fragment | P3 |
-| 4.1 | (done, #33) | The Elder Grove as a walkable level: beach, old wood, roots and vault, the trunk spiral, the owl hollow, the owl bough, the crown. No story yet: Journal III stays at the camp | 4.0 |
-| 4.2 | (done, #34) | The note in the tent, Journal III at the carving, the flower crown in the crown chest, the owl guide and its hoot, fireflies at night. Chapter III points at the level | 4.1 |
-| 4.3 | (done, #35) | The refit system (Phase 6): `upgrades.anchor`, the shipwright's refit quest, the fitting at a vault, the anchor model per tier, the per-biome "can't land" lines. No new biome yet | 4.0 |
-| 4.4 | (done, #37) | Rocky islands (sheer ledges, arches, sea-stack hops) and the grapnel refit, tier 1 | 4.3 |
-| 4.5a | (done, #39) | Archway Isle as a walkable level: the U-shaped island, the cliff traverse round the bay, the storm cave vault, the seaward stack; the great arch rebuilt at sea. No story yet | 4.4 |
-| 4.5b | (done, #45) | Archway Isle's story: Journal IV at the keystone, the sou'wester, the storm lantern; the crab report quest and the crab pin | 4.5a |
-| 4.6 | (done, #57) | Tropical islands (palm-top hops, tide pools, rope bridges) and the coral flukes, tier 2. Sable's relic scramble moves here | 4.3 |
-| 4.7 | (done) | The Sunken Temple: flooded ruins, Journal V, the gold circlet; the temple rebuilt at sea | 4.6 |
-| 4.8 | (done, #67) | Volcanic islands (lava, crumbling basalt) with the steam-vent launch, and the tempered chain, tier 3 | 4.3 |
-| 4.9 | (done, #71) | Mount Cinderhorn: the crater descent, Journal VI, the smoked goggles; the volcano rebuilt at sea | 4.8 |
-| 4.10 | (done, #70) | Cold islands (ice that slides, snow pines, wind gusts), with the slide and the gust built for any level, and the ice spikes, tier 4. Until 4.11 Frostspire is a generated cold island | 4.3 |
-| 4.11 | (done, #77) | Frostspire: the vertical climb, Journal VII, the fur hood; the spire rebuilt at sea | 4.10 |
-| 4.12 | `feature/ashore-critters` | Crabs that bump you back and gulls that swoop, on every biome | any biome |
-
-Notes:
-- 4.1 and 4.3 don't touch the same files, so they can be built side by side.
-- Which cosmetic goes with which landmark (after the flower crown) is a
-  suggestion, to be settled in each landmark's design.
-- Each landmark gets a short design file like
-  [elder-grove-level.md](elder-grove-level.md) before it is built:
-  [archway-isle-level.md](archway-isle-level.md),
-  [sunken-temple-level.md](sunken-temple-level.md),
-  [mount-cinderhorn-level.md](mount-cinderhorn-level.md),
-  [frostspire-level.md](frostspire-level.md).
-- 4.12 can land any time after 4.4; it is last because nothing waits on it.
-
----
-
-## Phase 6: Anchor refits (biome gates)
-
-Grandfather's anchor is the key to going ashore, so it also becomes the key
-to each new biome. Instead of the shipwright selling new anchors, they
-**refit grandfather's anchor** a piece at a time. That keeps the story thread:
-by the end it is still his anchor, just one that has been everywhere.
-
-This replaces the Phase 3 placeholder (*"too treacherous to land on (yet)"*).
-When a biome ships in Phase 4, it ships with its refit, so the two phases
-interleave: each Phase 4 biome PR adds one refit tier.
-
-### Tiers
-
-The order follows the main story: each refit opens the biome of the next
-journal's landmark, so the refits and the journals move outward together.
-The upgrade each tier needs matches that chapter's soft gate.
-
-| Tier | Refit | Unlocks | Next journal | Shipwright needs | Small perk |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Grandfather's anchor (as found) | Temperate | III, The Elder Grove | The anchor quest (done) | — |
-| 1 | Grapnel arms | Rocky | IV, Archway Isle | Gold + Rudder 1 + a fitting from a temperate vault | Landing range grows from ~40u to ~55u from shore |
-| 2 | Coral flukes | Tropical | V, Sunken Temple Isle | Gold + Hull 2 + a fitting from a rocky vault | Drop anchor at up to 8 kn instead of 6 |
-| 3 | Tempered chain | Volcanic | VI, Mount Cinderhorn | Gold + Keel 2 + a fitting from a tropical vault | Anchor holds in storms (see *Sea time while ashore* under Risks) |
-| 4 | Ice spikes | Cold | VII, Frostspire | Gold + Hull 3 + a fitting from a volcanic vault | Anchor art becomes gilded, a visible trophy |
-
-- **The loop:** exploring a biome turns up the fitting that opens the next
-  one. The fitting spawns in the vault of the nearest island of the right
-  biome only while the refit quest is active, using the Phase 4 retrieve
-  mechanic. It is **never lost** in a wreck, like story items.
-- **Refit quest:** works like the anchor quest. It is always tracked, takes
-  no side-quest slot, and puts a search circle on the chart. The shipwright
-  explains it when you can afford the hull or keel the tier needs.
-- **On the boat:** each tier changes the anchor model at the bow, so you can
-  see your progress.
-- **Locked biomes** show *"Your anchor won't grip bare rock. Ask the
-  shipwright."* (wording per biome) instead of the generic line.
-- **Save:** `upgrades.anchor = 0–4`. `story.flags.anchor` stays as the
-  original quest flag.
-
-**Interplay with the main story:** Phase 4 moves journals III–VII into
-landmark levels, so refit tiers become story gates too. That is deliberate:
-finding a journal and refitting the anchor are the two halves of each
-chapter. Difficulty still rises within a biome by distance from Port Haven,
-so Archway Isle, the first rocky level most players reach, should be tuned
-gentler than the rocky islands further out.
-
-**Done when:** each landable biome needs its refit, refits are fitted at any
-port, the anchor model changes per tier, and an old save with anchor `fitted`
-starts at tier 0.
-
----
-
-## Phase 7: A living sea (random ocean events)
-
-The ocean should feel inhabited between islands. A small **event director**
-rolls for an encounter every few minutes of sailing and places it ahead of
-the ship, close enough to see but not in your path.
-
-**Shipped** (see [STATUS.md](STATUS.md)): all of it. What was built differs
-from the text below in a few places: bounties need the kind's own hour and
-weather; a bottle's first message is a letter to carry, then charts and
-notes; the ghost ship's chain leads to an island you can already land on
-(there is no hand-built cove); and Sable's encounters keep their places and
-only take their moment from the director. The link to Phase 9's sea zones
-waits for Phase 9.
-
-### Event director (`src/sea-events.js`)
-
-- **Rolls** about every 3–6 minutes of sailing time, never while docking, in
-  a race or during the rival's scenes. There's a cooldown so two events never
-  overlap.
-- **Weighting** by region (latitude, like `biomeFor`), time of day, weather
-  and story progress. Rare events have a pity timer so everyone sees them
-  eventually.
-- **Placement:** 150–300u away, off the bow quarter, and never on an
-  island. Events last 30–120 seconds, then dive, sail off or fade.
-- **Seeded RNG of its own**, so it never touches the world's `rng()` stream
-  (same rule as the wreck and camps).
-- **"Witnessed"** means it came within ~80u, or you held it in the spyglass
-  for 2 seconds. Better spyglasses can witness events from further away,
-  which gives spyglass upgrades a second job.
-- Emits `game.emit('sighting', { kind, x, z, day })` for quests and the log.
-
-### Events
-
-| Event | Where and when | What happens | Interaction |
-| --- | --- | --- | --- |
-| **Whale** | Temperate and cold, any weather but storms | Spout visible from far away, then a slow breach with a big splash | Sail alongside slowly to stay with it; it sounds with a tail-flip |
-| **Dolphin pod** | Tropical and temperate, clear or breezy | 4–8 dolphins leaping in arcs | Sail fast (>12 kn) and they ride your bow wave, giving a small speed boost while they stay |
-| **Ghost ship** | Any region, **night only**, likelier in fog, rare | A pale, see-through ship with green lanterns sails silently past | Follow it and it leads you somewhere (a hidden salvage spot); it fades at dawn or if you get too close |
-| **Sea turtles** | Tropical, daytime | A slow line of turtles surfacing | Sail slowly through them without touching any |
-| **Glowing bloom** | Warm waters, night | The sea glows blue around you, and your wake glows too | Visual only, a reward for sailing at night |
-| **Waterspout** | Storms | A spinning column that drifts across the sea | A hazard to steer around; hull damage if you sail into it |
-| **Iceberg calving** | Cold | A berg sheds a slab and leaves new floating ice | Visual, plus a short-lived collision hazard |
-| **Message in a bottle** | Anywhere, uncommon | A glinting bottle bobbing on the swell | Haul it up: lore, a treasure hint, or a report quest |
-
-Start with **whale, dolphins and ghost ship**. The rest can follow one at a
-time.
-
-### Sightings log
-
-- A third Journal tab, **Sightings**, with a card per event kind: a drawing,
-  how many times you've seen it and where you first did. Unseen kinds show as
-  silhouettes with a hint (*"Seen on foggy nights"*).
-- Milestones give cosmetics, e.g. a whale-tail pendant for five whales, or a
-  lantern hat for the ghost ship.
-
-### Report quests (new quest type `report`)
-
-Seeing an event can start a quest to tell someone about it:
-
-- **On first sighting** of a kind, or on any sighting a port has asked for,
-  you get *"Report the whale sighting to the Cartographer at [port]. They're
-  charting the migration."* Each event kind has a giver role that cares:
-  - Cartographer: whales, turtles (migration routes)
-  - Harbormaster: waterspouts, icebergs (hazard warnings)
-  - Old Salt: the ghost ship (*"So she's sailing again…"*)
-  - Merchant: dolphins (good luck for a trade run, so they pay for the news)
-- **Which port:** the nearest port with that giver, so the reward depends on
-  sailing there rather than on luck.
-- **Stale news:** a report expires after a few in-game days. It takes no side
-  quest slot, so it never crowds out board work.
-- **Bounties:** boards can also post *"Sighting wanted: whales in the northern
-  waters"*. While one is active, the director weights that event up in that
-  area, and the map shows a search circle.
-- **Hand-in** happens on docking, like other quests.
-- **The first one has shipped:** Archway Isle (4.5b) has a one-off report
-  quest, the upside-down crabs under the arch, reported to a naturalist (see
-  [archway-isle-level.md](archway-isle-level.md)). It lives in
-  `src/reports.js`: `sight(kind, at)` starts a report, kept in
-  `state.quests.reports`, and it emits `sighting`. Phase 7 builds on that
-  instead of starting it.
-
-### Ghost ship side chain (later)
-
-The ghost ship is a natural fit for the *"small authored side chains"* idea
-in Phase 2. Seeing it three times unlocks a short chain: follow it to a hidden
-cove, find the captain's log ashore, and learn why it can't make port. It can
-use the same story engine as the journals.
-
-### Ambient life
-
-Cheap, always-on touches that don't count as events: gulls that follow the
-boat near land, fish jumping in calm water, and seabirds circling over reefs.
-
-**Done when:** whales, dolphins and the ghost ship appear with the right
-weighting, the Sightings tab records them, a first sighting starts a report
-quest that pays out at the right port, and events never stack up or appear
-inside islands.
-
----
-
-## Phase 9: Sea zones (calm home waters, rough far waters)
-
-Today the sea is the same everywhere. There is one weather for the whole
-world, and the waves only change with it, so reaching Frostspire feels like
-reaching anywhere else. This phase gives the map a shape you can feel at the
-helm:
-- **home waters** that are clear, shallow and safe;
-- **open sea** further out, where storms come more often;
-- **rough water** round the hardest places to reach, rough even under a
-  clear sky.
-
-Goals:
-- Leaving home feels like leaving home: first the water changes colour, then
-  the weather gets worse.
-- Reaching Frostspire is an event. You see the white water from far off, you
-  get ready, and you're relieved to come through it.
-- Rough water tests how you sail, not only what you've bought. A starting
-  hull can cross the Frostspire Reach if it is sailed well. A maxed hull
-  still takes real damage if it is sailed carelessly.
-
-### Bands and zones
-
-Distances are from Port Haven (0, 0). Every landmark is 5,000–6,000u out,
-so all of them sit in the open sea.
-
-| Where | Water | Storms |
-| --- | --- | --- |
-| **Home waters**: within ~1,000u, fading out over ~400u | Clear and shallow: turquoise, with sand and ripples showing below. Waves half as big | Never start here. A storm that is already blowing breaks up soon after you arrive |
-| **Coastal sea**: ~1,000–3,500u | As today | As today |
-| **Open sea**: beyond ~3,500u | As today, a shade darker | Rain and storms come about twice as often and last longer |
-| **Rough water**: named zones round the far landmarks | Tall swells and heavy chop in any weather, and rogue waves | As open sea. A storm on top makes it the worst water in the game |
-
-### Home waters (the shallows)
-
-- **Look, shader only** (`ocean.js`). A `shallowK` factor (1 inside, 0
-  past the fade) mixes the deep colours (`uDeep`, `uMid`, `uTrough`)
-  towards turquoise and draws a fake seabed under the surface: sand, ripple
-  bands and slow caustic lines. The seabed pattern is offset by the view
-  direction times a pretend depth, so it slides under the water like real
-  depth. No seabed geometry. Foam and wave faces stay on top, so it is still
-  the same cel-shaded sea. The effect fades with distance from the camera:
-  far water stays opaque.
-- The edge is a lumpy bank, not a perfect circle.
-- **Waves** are half as big inside (wave scale and swell × 0.5, on the CPU
-  and the GPU; see *Waves that change by place*).
-- **No grounding:** the shallows are only a look. Ground stays where the
-  terrain is.
-- Grandfather's wreck sits near Port Haven, so it is inside the shallows.
-  Check it still reads well there.
-- Phase 5 built the weaker version of this for every shore: paler water
-  over the shallows round each island and reef, from a map of the world's
-  shores (`shoreMap` in `ocean.js`). Home waters are the stronger,
-  see-through version, and should start from that map and its `shoal`
-  factor rather than add a second one.
-
-### Storms by distance
-
-The weather stays one state machine for the whole world (`Weather` in
-`weather.js`): the sky, rain and light are one scene. What changes is how it
-picks the next state. The pick is weighted by the band the boat is in when
-the timer runs out.
-
-- **Home waters:** never pick `storm`; rain is half as likely. This is the
-  general version of today's `calmTimer`, which keeps the first 5 minutes of
-  a new voyage calm. Keep `calmTimer` for the prologue.
-- **Coastal sea:** today's table (`NEXT`).
-- **Open sea and rough water:** storm and rain weights × 1.5; a storm lasts
-  120–220 s instead of 80–170 s. Fog is likelier in the Frostspire Reach.
-  (As built in 9.1. The first plan was × 2, but with the longer storms that
-  measured 21% of the time in a storm against the coast's 7.7%, nearer
-  three times than the "about double" below; × 1.5 gives 16%. The numbers
-  are `BANDS` in `sea-zones.js`.)
-- **Storms blow out at home:** sail into home waters during a storm and its
-  timer drops to at most 40 s, then it eases to rain or overcast. The swell
-  there is already halved, so the relief is immediate. Running for home in a
-  storm becomes a real choice.
-- **Targets**, measured by a test pilot sailing for a long time in each
-  band: the share of time spent in a storm is about 0% at home, today's
-  rate on the coast (measure it first), and about double that in the open.
-
-### Rough water
-
-Named zones round the hardest landmarks to reach. Each is a ring: rough
-water in a band, with a calmer pocket round the island so you can land,
-anchor and catch your breath.
-
-| Zone | Round | Severity | Ring, from the island's centre | Character |
-| --- | --- | --- | --- | --- |
-| **The Frostspire Reach** | Frostspire (radius 300) | 3 | Rough from 600u to 1,500u, worst near 900u | Tall cold swells, rogue waves, ice growlers, fog more often |
-| **The Cinder Rip** | Mount Cinderhorn (radius 330) | 2 | Rough from 600u to 1,200u | Steep chop, gusts that swing the wind, steam on the water |
-| **The Outer Swell** | The last ~600u before the world-edge current | 1 | A band along the edge | Long heavy swells: a sign you are near the edge |
-
-(As built in 9.2: the Outer Swell starts 100u further out, filling in from
-6,250u and full from 6,450u, to stay clear of Windrest's dock. It is not a
-ring, so its row is marked `edge` and measured along the further axis; it
-gives way inside a ring's calm pocket, because Frostspire's north shore lies
-in the band.)
-
-- **Danger follows the story**, like the refits: the Reach guards the last
-  chapter (VII), the Rip the one before it (VI).
-- **No zone** at Archway Isle (the first rocky level, tuned gentle), the
-  Elder Grove or the Sunken Temple, for now. Adding a zone is one row in the
-  table.
-- **Severity** scales every effect below: the wave and swell boost, the
-  damage and how often rogue waves come.
-
-**From outside, you can see it.** The band shows as a pale, broken line on
-the horizon: whitecaps, darker water and flying spray, well before you reach
-it. Once charted, the chart draws the band hatched, with its name. Sailing
-in shows the name like a discovery: *"The Frostspire Reach"*.
-
-**At the helm:**
-- **Swell in any weather.** The swell inside is at least a floor set by
-  severity (about 0.5, 0.8 and 1.1, where a full storm is 1.0), so the
-  existing bow slams (`checkBowSlam`) fire under a clear sky.
-- **A steady battering**, like a storm's, and less with the sails reefed.
-  It is resisted differently, though. Storms use `1 - keel`, so a max keel
-  (0.93) makes storms almost harmless. Rough water uses `1 - keel × 0.5`, so
-  a max keel only halves it and the hull's strength does the rest. That is
-  what keeps it treacherous for a maxed ship. The hull becomes the rough
-  water stat; the keel stays the storm stat.
-  (As built in 9.3: the battering goes by the metre sailed and as a share of
-  the hull, 21% of it for each kilometre through the Reach's worst with bare
-  poles, and the keel takes off `keel × 0.6`. Counted in hull points a second
-  it weighed on a slow small boat and hardly at all on a fast big one, and
-  the targets below could not be reached. So a bigger hull no longer buys a
-  smaller share: it buys more points to lose, and the keel and how you sail
-  decide the share.)
-- **Rogue waves** (9.3): one every 20–40 s in the Reach, rarer at lower
-  severity. Each is announced: a warning (*"Big wave off the port bow!"*), a
-  sound, and a tall dark crest rising for about 4 s before it arrives. Meet
-  it bow-on with reefed sails and it costs a little. Take it side-on or
-  under full sail and it costs a lot, shoves you sideways and rolls the
-  camera. This is where skill beats upgrades. The wave is one moving ridge
-  added to `waveHeight`, so the boat rides it like any other wave.
-  (As built: a strike costs a share of the hull, 1.5% bow-on and reefed, 55%
-  side-on under full sail with no keel. The first comes 10–18 s after you
-  are well in. A wave can't be outrun: it closes on a boat running before
-  it, which costs twice what meeting it does, and keeps its crest on a boat
-  running along it. The warning follows the wave as you turn. The Rip and
-  the Outer Swell have them too, rarer and smaller. `ROGUE` in `config.js`.)
-- **Ice growlers** (9.3, the Reach only): small chunks of floating ice
-  drifting in the band. Hitting one is a rock strike (the existing collision
-  damage). Easy to steer round in clear weather, hard in fog.
-  (As built: Phase 7's loose ice, about 40 in sight, placed by hashing so
-  nothing is saved; none in the calm pocket or within 70 m of a shore. Fog
-  is three times as likely to come next while you are in the Reach.)
-- **Warnings:** *"Rough water: reef your sails"* under full sail, *"Rough
-  water: hull taking a beating"* otherwise.
-- **Wrecking** there works as anywhere else: back to your last port, cargo
-  lost. The calm pocket doesn't repair the hull; ports do.
-
-**Damage targets**, for one crossing of the Reach straight through its worst
-part, in clear weather. The test pilot tunes to these.
-
-| Boat | Sailed well (reefed, bow-on to rogue waves) | Sailed badly (full sail, side-on) |
-| --- | --- | --- |
-| Starting hull, no keel (100) | 35–50% of the hull | Wrecked |
-| Hull 3 and keel 2 (about what landing at Frostspire needs) | 20–30% | 60–80% |
-| Max hull and keel (600) | 10–15% | 35–50% |
-
-(As measured in 9.2, with the steady battering and bow slams but no rogue
-waves yet: 25–35% and 50–59% for the starting hull, 4–5% and 7–9% for hull 3
-and keel 2, 1% and 2% for the best of everything. The battering is in hull
-points, the same for every boat, and a fast boat is through in a third of
-the time, so the two bigger boats cannot reach their rows by tuning it.
-9.3's rogue waves need to cost a share of the hull, or the battering needs
-to go by the metre sailed. The numbers are `ROUGH` in `config.js`; the full
-table is under 9.2 in [STATUS.md](STATUS.md).)
-
-(As measured in 9.3, which did both: 37–51% and wrecked for the starting
-hull, 20–26% and 68–71% for hull 3 and keel 2, 13–14% and 47–48% for the
-best of everything. The test pilot is `tidewake.debug.cross()`; the table
-and where each share went are under 9.3 in [STATUS.md](STATUS.md).)
-
-So a starting boat can get in, chart Frostspire and get out again only with
-no mistakes and no storm. A maxed boat gets through comfortably if sailed
-well, but a careless run still costs half the hull.
-
-### Waves that change by place
-
-- **A new pure module, `src/sea-zones.js`** (no three.js, no DOM): the zone
-  table, `bandAt(x, z)` (home, coastal or open) and `seaAt(x, z)` → `{
-  shallow, rough, severity, zone }`, with smooth fades. Zone centres come
-  from the landmark islands, looked up by their `landmark` key after the
-  world is built. Nothing draws from the world's `rng()`, so the world
-  doesn't change.
-- **`waveHeight` gets a factor per point** in `waves.js`: the wave scale and
-  swell are multiplied, and the swell floored, by what the zones say at that
-  point. The CPU and GLSL versions are generated from the same table, as the
-  waves already are. The zones reach the GPU as a small uniform array (up to
-  8). This is the same idea as `uCalm` in `ocean.js` (still water in a
-  moat).
-- **Wide fades** (at least 200u), so the boat's motion never jumps and the
-  water shows no seam.
-- **Cost:** the ocean samples the waves five times a pixel. Work out the
-  zone factor once per pixel and once per vertex and pass it in, rather
-  than once per sample. Measure on Low. The CPU only asks at the boat, the
-  Redwing and floating props, so its cost is tiny.
-- Shore foam and the other wave-aware materials include `WAVE_GLSL`, so they
-  follow along. Check the shore foam round Frostspire.
-
-### How it fits with the rest
-
-- **Refits:** the ice spikes (tier 4) need Hull 3, so a player who can land
-  at Frostspire has a boat that can cross the Reach with care. Going earlier
-  just to chart it is possible, at real risk. That's the point.
-- **Story:** chapter VII can mention the Reach (*"the water round the spire
-  never sleeps"*). Text goes in `story-text.js`, reviewed like the journals.
-  The shipwright gets a line about it when you buy Hull 3.
-- **Rival:** race courses (`race.js`) and the kraken trench stay out of
-  rough water and home waters; add that to the course planner's checks.
-  Sable could later race you *through* the Reach, as a written encounter.
-- **Phase 7 events:** the director reads `seaAt`. Waterspouts are likelier
-  in rough water; turtles and the glowing bloom look best in the clear home
-  shallows.
-- **Treasure** and salvage inside rough water are worth more (× 1.5), so
-  there's a reason to go in besides the landmark. Optional; tune after.
-  (Built in 9.2: up to × 1.5 by how far in the find lies, the same in every
-  zone. `ROUGH.gold` in `config.js`.)
-- **Ashore:** the anchored ship stays safe, as today. You land from the calm
-  pocket.
-- **Save:** nothing new. The chart's hatching comes from the fog-of-war
-  cells you've already charted.
-
-### Checks and tools
-
-- **`tools/check.mjs`** gets a `seazones` group (the module is pure):
-  - home waters contain Port Haven and grandfather's wreck;
-  - every rough zone's calm pocket holds its whole island plus landing
-    range;
-  - no rough zone covers a port;
-  - every rough zone has a port within ~2,000u of its outer edge, so you
-    can repair before and after the run. If one doesn't, move the zone,
-    never a port: moving islands changes the world;
-  - the generated GLSL includes the zone code, and the CPU and GLSL tables
-    match.
-- **`tidewake.debug.zone()`** reports the band, the zone and the factors at
-  the boat (built in 9.1; `debug.sea()` is Phase 7's, for spawning sea
-  events). `debug.teleport('Frostspire')` and `debug.weather('storm')`
-  already exist. `debug.rogue()` sends a rogue wave now and `debug.cross()`
-  is the test pilot (built in 9.3, with the `rogue` group in
-  `tools/check.mjs` and the gallery's `rogue` parameter and sheet).
-- **Gallery:** a `zone` parameter for any subject at sea, `zone: 'shallows'
-  | 'bank' | 'coastal'` (built in 9.1, with the `shallows` and `sea-zones`
-  sheets), then `'open'`, `'rough'` and `'offing'` with `severity` (built in
-  9.2, with the `rough` sheet), and a sheet of all of them under every light
-  (`sea-zones`). The shallows are judged there, not in the game.
-
-### Phase 9 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 9.1 | `feature/home-waters` | `sea-zones.js` with the bands; storms by distance; storms blow out at home; the clear shallows and calmer waves at home, judged on the gallery's `sea` sheets | — |
-| 9.2 | `feature/rough-water` | The Reach, the Rip and the Outer Swell: waves by place, swell floor, damage, warnings, the name on entering, chart hatching; races and the kraken kept out | 9.1 |
-| 9.3 | `feature/rogue-waves` | Rogue waves, ice growlers in the Reach, and tuning to the damage targets | 9.2 |
-
-- Phase 5 retuned the wave set (`WAVE_DEFS`) and measured how the boat
-  rides it. Waves by place start from that table; `node tools/check.mjs
-  ride` holds pitch and bow slams to today's numbers, so extend it with a
-  case for each zone.
-- 9.1 is worth doing early: it makes the first minutes of the game prettier
-  and safer.
-
-**Done when:** home waters are clear and calm, and storms neither start nor
-last there; storms are measurably more common far out; the Frostspire Reach
-can be seen from outside it, a starting boat sailed well can cross it, and it
-still costs a maxed boat real hull; the test pilot hits the damage targets;
-and the world itself hasn't moved.
+## Phase 4.12: Crabs and gulls
+
+The last piece of Phase 4 (ashore content). The rest has shipped; its
+design and PR table are in [shipped-plans.md](shipped-plans.md).
+
+- **Gentle obstacles:** crabs that bump you back and gulls that swoop, on
+  every biome, but no combat.
+- Branch `feature/ashore-critters`. Every biome has shipped, so it can land
+  any time; nothing waits on it.
 
 ---
 
@@ -530,6 +40,11 @@ This phase adds three things to spend on, each a different size:
   a story ending.
 - **The paint yard:** your ship's look, bought a piece at a time.
 - **Fireworks:** small, repeatable fun.
+
+The paint yard (10.1, [#65](https://github.com/James-Thibaudeau/tidewake/pull/65))
+and fireworks (10.2, [#69](https://github.com/James-Thibaudeau/tidewake/pull/69))
+have shipped; their designs are in [shipped-plans.md](shipped-plans.md).
+What is left is the restoration and his ship.
 
 Rules for all three:
 - **Nothing makes the ship stronger.** Upgrades stay the only stats, so the
@@ -591,7 +106,8 @@ only.
 
 **The launch:** with stage 6 paid for, the next dock at Port Haven plays a
 scene: the harbor gathers, Grandma breaks a bottle on the bow, she slides
-down the slipway, and the town sets off fireworks (see below). Then you sail
+down the slipway, and the town sets off fireworks (*Fireworks* in
+[shipped-plans.md](shipped-plans.md)). Then you sail
 her once round the point at sunset with Grandma aboard, past the rock where
 she lay.
 
@@ -646,138 +162,14 @@ itself. Check:
 three ways (`freshState()`, `migrate()`, `continueGame()` /
 `savePortState()`). Stage 7 means launched.
 
-### The paint yard
-
-A **Paint yard** section on the shipwright's tab, with a side view of your
-ship that updates as you pick. The ship can already be repainted: Sable's
-Redwing uses `setLivery({ hull, trim, deck, sail, flag, pennant, emblem })`
-in `boat/rig.js`, and Sable's reward, the crimson sail dye, is one use of
-it. The paint yard turns that into a shop.
-
-**What you buy:**
-
-| Kind | Examples | Price each |
-| --- | --- | --- |
-| **Paints** for hull, trim and deck | Harbor blue, sea green, mustard, whitewash, tar black, cherry red | 200–600 |
-| **Sail cloth** | Cream, sky blue, rose, sunset orange, striped | 400–1,000 |
-| **Sail emblems** | Compass rose, anchor, owl, crab, wave, star | 500–1,200 |
-| **Flags and pennants** | Plain colours, chequered, swallowtail | 150–400 |
-| **Figureheads** | Mermaid, dolphin, owl, sea serpent, the gilded eagle (today's) | 1,500–3,000 |
-
-- **Bought once, used for good:** like the Tailor, you buy a paint or an
-  emblem once, then put it on any part as often as you like for free. That
-  keeps trying looks fun.
-- **"Tier default"** stays as a choice for every part, so a painted ship
-  can go back to its tier's look. Parts you never touch keep following the
-  tier, as `applyColors()` does now.
-- **Earned paints:** a few can't be bought, only unlocked, then they're
-  free:
-  - **crimson** sail cloth (Sable's reward, already in the game);
-  - **gold leaf** trim, for charting every island;
-  - **kraken ink** hull, for the tow out of the Deep;
-  - the **owl** emblem, from the Elder Grove's owl.
-
-  Their tiles show how to earn them, like locked clothes do.
-- **Figureheads** sit where today's gilded eagle goes at hull 2 and up.
-  Below hull 2 there's no bow to put one on, so the shop says so.
-- **The crimson dye moves here.** Today it is a toggle in `rival.js`
-  (`flags.dye`, `flags.dyeOn`). It becomes an owned sail cloth in the
-  paint yard; `migrate()` turns `dyeOn` into a crimson sail.
-
-**Save:** `paints: []` (owned ids) and `livery: { hull, trim, deck, sail,
-flag, pennant, emblem, figurehead }` (each a paint id or null), added the
-usual three ways. With grandfather's ship, each ship keeps its own livery.
-
-**Gallery:** the `ship` subject takes the livery parameters
-(`gallery.show({ show: 'ship', tier: 4, hull: 'harbor-blue', emblem: 'owl' })`),
-plus two sheets: `paints` (every hull paint on tiers 0, 2 and 4) and
-`figureheads` (every figurehead, bow view).
-
-### Fireworks
-
-Something to set off from your ship, for no reason except that it's fun,
-and best at night.
-
-**Buying:** a **Stores** section on the shipwright's tab.
-
-| Item | What you get | Price |
-| --- | --- | --- |
-| Box of rockets | 6 single bursts in mixed colours | 120 |
-| Festival crate | 20 rockets and 4 specials | 450 |
-| Grand finale | One long show: about 30 seconds, 40 shells | 1,500 |
-
-**Shells:**
-- **Kinds:** peony (a round burst), willow (gold trails that droop),
-  crossette (splits in four), ring, and crackle (glitter and pops).
-- **Specials:** a heart, a star, an owl's face, and Sable's crimson wing
-  (earned with the crimson dye).
-
-**Setting them off:**
-- Press **F** while sailing or anchored (a button on touch). The rocket goes
-  up from the stern and bursts about 60 m up.
-- The **Grand finale** runs by itself once lit. You can keep steering.
-- **Carrying:** you hold up to 40 shells. They aren't lost in a wreck.
-  Ruining something fun as a punishment isn't worth it.
-
-**How it looks and sounds:**
-- **Look:** GPU point sprites, additive, bright enough to bloom (use
-  `glowBoost` as Sable's flare in `rival.js` does). The burst briefly
-  colours the sea below it, the way lightning flashes it now. The trails
-  drift with the wind.
-- **Sound:** procedural, in `audio.js`: a whoosh going up, then the boom
-  late by the distance, as the thunder is.
-- **Daytime:** they still work, just paler. Smoke puffs read better than
-  sparks then.
-- **Low quality:** fewer sparks per shell, and one show at a time.
-
-**Who notices:**
-- **Sable:** if she's in sight, she sometimes answers with one of her own.
-  That's a few lines in `rival-text.js`.
-- **Ports:** set one off by a port at night and you get a cheer, and a one-time toast
-  per port.
-- **The launch** of grandfather's ship ends with the town's own show: a
-  free Grand finale that doesn't come out of your hold.
-
-**Save:** `fireworks: { rocket, special, finale }`, counts, added the usual
-three ways.
-
-**New file:** `src/fireworks.js` (shells, sparks, the finale's timing),
-hanging off `game.fireworks`. The gallery gets a `fireworks` subject that
-holds each shell at its peak, so they can be judged one at a time.
-
-**Shipped** (10.2; see [STATUS.md](STATUS.md)). What was built differs from
-the above in these ways:
-- **Stores is a tab of its own** at every port, as the paint yard became,
-  not a section on the shipwright's tab.
-- **F sets off what is loaded; G changes it** (rockets, specials, the grand
-  finale). The finale has to be loaded on purpose, so nobody burns 1,500
-  gold by pressing F once too often.
-- **The hold takes 40 rockets and specials together**, and up to 3 grand
-  finales crated apart.
-- **"Anchored" means stopped, not ashore.** F works whenever you are
-  sailing, under way or lying still. On an island the sea isn't drawn, so
-  there is nothing to set off there.
-- **The camera looks up** while one of yours is in the air: a burst 60 m
-  over the ship is out of the chase camera's picture otherwise.
-- **By day the smoke takes the shell's colour**, as daytime fireworks do.
-- **The code is three files:** `fireworks.js` (the game's side),
-  `fireworks/shells.js` (the shells and the finale's order, pure) and
-  `fireworks/sky.js` (the sparks). The sounds are `audio/fireworks.js`.
-- **For 10.4:** `game.fireworks.finale({ free: true, from: { x, z, heading } })`
-  runs the town's show from a fixed place without touching the hold.
-
 ### Phase 10 in smaller PRs
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 10.1 | `feature/paint-yard` | The paint yard: paints, cloth, emblems, flags, figureheads, earned paints; the crimson dye moved in; gallery sheets | — |
+| 10.1 | (done, #65) | The paint yard: paints, cloth, emblems, flags, figureheads, earned paints; the crimson dye moved in; gallery sheets | — |
 | 10.2 | (done, #69) | Stores, rockets, specials and the finale; the sea flash; Sable's answer | — |
-| 10.3 | `feature/restore-ship` | The restoration quest and its six stages at the slipway; the wreck site retired; the stage cards | The epilogue (done); landmark items as each landmark ships |
-| 10.4 | `feature/his-ship` | His ship as a hull style (bigger and more ornate than any tier); the launch scene with the town's fireworks; the sail with Grandma; switching ships at Port Haven | 10.2, 10.3 |
-
-- 10.1 and 10.2 touch different files and can be built side by side. Both
-  add a section to the shipwright's tab, so agree on its layout first.
-- 10.1 is the quickest win: most of the parts already exist.
+| 10.3 | `feature/restore-ship` | The restoration quest and its six stages at the slipway; the wreck site retired; the stage cards | The epilogue and the five landmarks (all done) |
+| 10.4 | `feature/his-ship` | His ship as a hull style (bigger and more ornate than any tier); the launch scene with the town's fireworks; the sail with Grandma; switching ships at Port Haven | 10.2 (done), 10.3 |
 
 **Done when:** a late-game captain has something worth saving up for; the
 paint yard's choices show on every hull tier and on his ship; fireworks
@@ -937,51 +329,6 @@ enough to read, close enough to visit early, and its name fits.
 - **Later, maybe:** calmer waves in the bowl, as a small `lee` row in
   `sea-zones.js`. Not in 11.1.
 
-### Landmarks on the chart
-
-Once you have found a landmark island, the chart and the minimap draw its
-landmark on it: the Elder Tree at the Elder Grove, the arch at Archway Isle,
-and so on. Today a landmark shows on the chart as a plain island with a
-name, like any other. The only picture is grandfather's wreck
-(`drawWreck`).
-
-- **When:** from the moment the island is discovered (`state.discovered`),
-  which is also when its name appears. Before that it is a plain island
-  under the fog, so the picture is a reward for finding it.
-- **The pictures**, drawn in the chart's own style like `drawWreck`: canvas
-  paths, flat fills and a dark ink outline, readable at a glance.
-
-  | Landmark | Picture | Where it is drawn |
-  | --- | --- | --- |
-  | The Elder Grove | The Elder Tree: a broad round canopy over a thick trunk and spreading roots | The hilltop, where the sea view stands it (the island's centre) |
-  | Archway Isle | The arch, its two legs on the arms of the bay | `I.archPos`, turned to span the bay's mouth as it does at sea |
-  | Sunken Temple Isle | A few columns under a broken pediment, with a line of water at their feet | The temple's spot at sea |
-  | Mount Cinderhorn | A cone with a glowing orange crater and a puff of smoke | The crater |
-  | Frostspire | A tall white needle shaded ice-blue | The spire's peak |
-
-- **One spot for each, shared with the sea view.** `finishIsland` sets
-  `I.landmarkAt = { x, z, rot }`, and `buildLandmark` and the chart both
-  use it, so the picture is always where the thing is. Archway Isle's is
-  `archPos`.
-- **Size:** a fixed size on screen, like the port anchors: about 22 px on
-  the chart (times `dpr`), whatever the zoom, so a landmark still reads
-  zoomed right out. When zoomed in far enough that the island is bigger
-  than the picture, it grows with the zoom, up to about half the island's
-  width. On the minimap it is the size of a port anchor.
-- **Order:** above the island and the fog, below the name, quest markers
-  and the boat. The name moves up to clear the picture.
-- **Code:** a new UI part, `src/ui/landmarks.js` (`chart.js` is 550 lines),
-  with one drawing function per landmark, keyed by `I.landmark` (`grove`,
-  `arch`, `ruins`, `volcano`, `frost`). A landmark with no function draws
-  nothing, so a new one can't break the chart.
-- **When a landmark's sea view is rebuilt** (4.7, 4.9, 4.11), that PR checks
-  that the picture still matches it, and changes the drawing if it doesn't.
-- **Checking it:** in the game. `debug.teleport` to each landmark until it
-  is discovered, then open the chart zoomed out and zoomed in, at desktop
-  and phone sizes, and look at the minimap beside it. Load an old save that
-  has already found some landmarks: their pictures appear with nothing
-  new saved.
-
 ### Not in this phase
 
 - **Ports** keep their shape: docks, towns and Port Haven's home waters
@@ -1038,16 +385,14 @@ coasts. Two things can be caught out by a coast that moved:
 | 11.1 | `feature/island-forms` | The form system: `island-layout.js` and `island-forms.js` out of `world.js`; heights by inland depth; traced coasts, with the shallows and foam along them; landing, treasure, stacks, camps and props placed from the coast; Archway Isle moved onto it unchanged; Moon Island; the gallery's `island` subject and the `forms` check | — |
 | 11.2 | `feature/island-water` | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
 | 11.3 | `feature/island-variety` | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
-| 11.4 | `feature/chart-landmarks` | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
+| 11.4 | (done, #56) | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
 
 - 11.2 gives its forms only to a handful of islands picked by hand, to judge
   them. 11.3 then runs the spread over the whole world once every form
   exists.
-- A landmark PR (4.7, 4.9, 4.11) that wants a shaped coast comes after
-  11.1. None has to have one.
-- 11.4 needs none of the forms. It is small and can be built first, or
-  alongside any of the others: it touches the chart's drawing, not the
-  island code.
+- The landmark PRs (4.7, 4.9, 4.11) shipped without shaped coasts.
+- 11.4 needed none of the forms, so it was built first. Its design
+  (*Landmarks on the chart*) is in [shipped-plans.md](shipped-plans.md).
 
 **Done when:** wherever you sail, the islands in sight look different from
 one another; Moon Island is a crescent you can sail into by moonlight;
@@ -1055,288 +400,6 @@ rings, coves and crescents have water you can reach; every landmark you
 have found shows its picture on the chart and the minimap; landmarks, round
 islands and ports haven't changed by a point; and every island, port and
 treasure angle is where it was.
-
----
-
-## Phase 12: Music that knows where you are
-
-Today the score is two things in `audio.js`: a wandering pentatonic pluck
-line (`musicNote`, in D, or A when it's stormy) that plays a note every
-second or two, and a storm score (`updateStormScore`: a drone, low hits and
-slow notes) that fades in with the weather. On foot the same line plays a
-fourth lower on a mallet (`landNote` in `audio/ashore.js`). The notes are a
-random walk, so there are no tunes, and it sounds the same everywhere.
-
-This phase gives the game a score: real tunes, a theme for each part of the
-sea, each biome, each landmark and Sable, and changes that follow you.
-
-Goals:
-- **You can tell where you are with your eyes shut:** the home shallows,
-  the open sea, fog, a storm, the Frostspire Reach, an island's biome.
-- **Tunes you'd hum.** Each biome and landmark has a melody of its own,
-  and Sable has a theme you hear before you see the crimson sails.
-- **Changes never jar.** Music moves on the next bar, with crossfades, and
-  never flips back and forth at the edge of a zone.
-- **It stays under the sea.** Quiet, with room to breathe: long stretches
-  of only a bed, like today's sparse plucks. The sea is still the main
-  sound.
-
-All of it is written in code, as the sound is today: no recorded tracks
-and no audio files. That keeps the game free of assets and lets the music
-follow the game bar by bar. A Claude session composes and builds it. It
-can't hear the result, only measure it (levels, clipping), so you listen
-and say what's wrong; the jukebox (below) makes that quick.
-
-Most of the gap between today's music and a real score is the instruments,
-not the notes, so 12.1 replaces today's few voices with better ones
-(below).
-
-### How the music is made
-
-- **A score is data.** Each theme has a key and mode, a tempo, a time
-  signature, chords bar by bar, a few melodic phrases and its layers. It is
-  written in a small text notation (`'D4 . F#4 A4 | B4 - A4 .'`) that a
-  pure parser reads. Themes live in `src/music/themes.js`, kept apart from
-  the player the same way `story-text.js` keeps the writing apart.
-- **Layers by intensity.** Every cue has a bed (pad or drone), bass, rhythm,
-  melody and counter-melody. The director sets an intensity from 0 to 3
-  (a bed only, up to everything), from speed, wind, a race or how high you
-  are on Frostspire.
-- **Variation, not a loop.** Phrases are picked, moved onto the chord and
-  sometimes ornamented, using a seeded RNG of the music's own (it never
-  touches the world's `rng()`). A theme plays a full statement, then 30–90 s
-  of bed only. That keeps today's sparseness, and long sails don't wear the
-  tune out.
-- **A real clock.** Notes are scheduled about 0.2 s ahead on the audio
-  context's clock (the usual look-ahead scheduler), so timing holds even
-  when a frame is slow. The game clock only tells the player which cue and
-  intensity it wants.
-- **Changes on the bar.** A new cue starts on the next bar line. Cues in
-  the same key share the bed and crossfade over two bars. Between keys, the
-  melody drops out first, and the bed moves through a note both keys share.
-- **No flip-flopping.** A wanted cue must hold for about 8 s before the
-  music follows it. Zone edges already fade over 200u or more, so this is
-  just a guard.
-- **One-shots in key.** `discover`, `treasure`, `dock` and the other musical
-  one-shots are played in the current cue's key, so they sit in the music
-  instead of on top of it.
-- **Instruments.** New voices, all made from oscillators and noise as
-  today, with no samples:
-  - plucked string (Karplus–Strong: guitar, harp, a ukulele);
-  - FM bells and mallets (celesta, music box, marimba, a steel drum);
-  - squeezebox (detuned reeds through a formant filter);
-  - flute and tin whistle (sine plus breath noise);
-  - fiddle (a bowed saw with vibrato);
-  - a low strings pad;
-  - frame drum, bodhrán and shaker.
-
-  A reverb from a generated impulse (decaying noise) replaces the feedback
-  echo on the music bus. Voices are built at `unlock()`; if any are costly,
-  their notes can be pre-rendered through an `OfflineAudioContext`.
-- **Where it lives:** the director's rules go in a pure
-  `src/music-cues.js` (`cueFor(situation)` → `{ cue, intensity }`), so
-  `tools/check.mjs` can test it. The player and instruments are mixed into
-  `SoundSystem` from `src/audio/music.js` and `src/audio/instruments.js`,
-  like `audio/ashore.js`. Today's `musicNote`, `landNote` and storm score
-  are retired once their cues replace them.
-
-### The main theme
-
-One tune that the rest of the score borrows from: **the Tidewake theme**,
-grandfather's tune. It plays in full on the title screen and in the home
-shallows, in fragments on the coastal sea, and it's quoted inside each
-landmark's theme, because he went there first. The journals' story cards
-and the epilogue can use it too.
-
-### Cues at sea
-
-Which cue plays at sea, in priority order. The first that applies wins.
-
-| Priority | Cue | When | Feel | Instruments |
-| --- | --- | --- | --- | --- |
-| 1 | **Sable** | An encounter, race, tow or the kraken (below) | Sable's theme | — |
-| 2 | **Rough water in a storm** | In a zone (`seaAt().rough`) and the weather is `storm` | The worst water in the game: the zone's theme over the storm's drums | Both |
-| 3 | **Storm** | `storm` above ~0.4 | Driving and dark, with a pulse. Today's storm score, rewritten with real tunes | Low drums, low strings, squeezebox stabs |
-| 4 | **Rough water** | In a zone | Heavy and rolling, in 6/8. Each zone has its own colour: the Reach glassy and cold, the Rip hot and low, the Outer Swell wide and slow | The zone's biome instruments over a heavy bass |
-| 5 | **Fog** | Thick fog (`weather.p.fog` under ~0.4) | Still and uncertain. No pulse, whole-tone hints, a far-off bell | Bells, a bowed drone |
-| 6 | **Near a landmark** | Within ~800u of a landmark island | That landmark's theme, as heard from the sea (quieter, fewer layers) | The landmark's |
-| 7 | **Home waters** | `bandAt()` is home | Warm and bright: the main theme in full | Guitar, flute, light shaker |
-| 8 | **Coastal sea** | `bandAt()` is coastal | Today's mood, but with tunes: sparse, wandering, main-theme fragments | Harp, squeezebox bed |
-| 9 | **Open sea** | `bandAt()` is open | Wider and lonelier: long notes, lower, more space | Low strings, a solo fiddle |
-
-- **Rain** is not a cue of its own. It turns the cue playing to its minor
-  colour and drops the rhythm.
-- **Night** is a colour too, as today: any calm cue slows, loses its
-  rhythm and gains a celesta.
-- **The region colours the sea.** The coastal and open cues take their
-  instruments from the region's biome (the latitude `biomeFor` uses). Sail
-  north and the marimba gives way to bells, before you see any ice.
-- **In port** a harbour tune plays: the main theme, slow, on squeezebox.
-  Port Haven plays it on guitar, as home.
-- **Silence counts.** The ghost ship fades the score to nothing and plays
-  a detuned music box in the distance. A whale breaching gets a long, low
-  phrase. Other sea events leave the music alone.
-
-### Biomes and landmarks
-
-Each biome has a theme. It plays in full ashore and colours the sea of its
-region. Each landmark has a theme in its biome's palette that quotes the
-main theme. The keys and instruments are a starting point for each theme's
-design.
-
-| Biome | Feel | Key | Instruments |
-| --- | --- | --- | --- |
-| Temperate | Pastoral, gentle, the home key | D major | Harp, flute, fiddle |
-| Rocky | Windswept and stoic | E Dorian | Tin whistle, bodhrán, a drone |
-| Tropical | Bright and bouncy, syncopated | G Mixolydian | Marimba, steel drum, shaker, ukulele |
-| Volcanic | Hot, low and tense | C Phrygian | Hand drums, bass marimba, a bowed drone |
-| Cold | Sparse, glassy and slow | B minor, Lydian for wonder | Celesta, music box, bowed glass, strings |
-
-| Landmark | Feel | Follows |
-| --- | --- | --- |
-| The Elder Grove | Old, warm and woody; the owl's hoot is part of the tune | Layers add as you climb the trunk spiral; the crown gets the full theme |
-| Archway Isle | Wind, then something heroic on the traverse | The storm cave drops to a drone; the arch top gets the full theme |
-| Sunken Temple | Watery, mysterious, echoing | Muffled (a low-pass) when you're in a flooded room |
-| Mount Cinderhorn | Ominous ritual drums | Louder drums as you descend into the crater |
-| Frostspire | A slow build | Height sets the intensity, so the summit is the peak of the music |
-
-- **At sea**, every landmark has its theme from the start (cue 6 above),
-  whether or not it is walkable yet.
-- **Ashore**, the Elder Grove and Archway Isle get theirs in 12.3. The
-  Sunken Temple, Cinderhorn and Frostspire get theirs in their own landmark
-  PRs (4.7, 4.9, 4.11), which then also tune the sea version.
-- **Ordinary islands** play their biome theme, a little thinner than at a
-  landmark.
-- **The walkable wreck** plays the main theme, slowly, on one instrument.
-
-### Sable's theme
-
-A rakish minor jig (A Dorian, 6/8) on the fiddle, with a swagger. It is
-written once and turns up in these forms:
-
-| Moment | Version |
-| --- | --- |
-| Crimson sails sighted | Two bars on a horn, faint, as if carried on the wind, before Sable is in view |
-| A race | The full jig at tempo, with drums. Intensity follows who is ahead |
-| The fog run | Only the bass line and a heartbeat drum |
-| The foot race ashore (the pacer) | Quick and light, on whistle |
-| The tow | Slow, tired and kind, in a major key |
-| The kraken | Sable's theme in the bass, under the storm score, huge and slow |
-| Won or lost | A short phrase that ends up or down |
-
-The director reads `rival.act?.type` and `rival.racing`. Where each version
-goes in the story follows [rival-captain.md](rival-captain.md).
-
-### Settings and saves
-
-- **A music volume** slider beside the music on/off setting. It is saved
-  with the other settings, not in the save.
-- **Low quality** plays fewer layers and fewer voices at once.
-- **Saves:** nothing new.
-
-### Checks and tools
-
-- **`tools/check.mjs`** gets a `music` group (the themes and
-  `music-cues.js` are pure):
-  - every theme parses, its phrases fit their bars, and every note is in
-    its instrument's range;
-  - every biome, landmark, sea cue and Sable moment has a theme;
-  - `cueFor` picks the right cue for a table of situations (home and clear
-    → home; a storm in the Reach → rough water in a storm; a race anywhere
-    → Sable);
-  - a simulated ten-minute sail back and forth across a band edge changes
-    cue no more than once each crossing.
-- **`jukebox.html`** on the same dev server, like the gallery: every cue
-  as a button, with sliders for intensity, night and rain, and a button
-  that changes cue on the next bar so a transition can be heard. This is
-  where music is judged, as the gallery is for looks. You do the listening;
-  every theme needs your ears before it ships.
-- **`tidewake.debug.music()`** says what's playing (cue, intensity, layers,
-  key, bar); `debug.music('sable-race')` forces a cue.
-- **Measuring:** render each cue for 60 s through an `OfflineAudioContext`
-  (as the sound effects are checked now) and hold every cue to the same
-  loudness within about 2 dB, with no clipping. Measure `debug.bench()` on
-  Low while a full-intensity cue plays.
-
-### Phase 12 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 12.1 | `feature/music-engine` | The score player (clock, bars, notation, layers, changes on the bar), the new instruments and reverb, the main theme, the home, coastal and open cues, one-shots in key, `jukebox.html`, the `music` check | — |
-| 12.2 | `feature/sea-music` | Storm (rewritten), fog, rough water per zone, rain and night colours, the harbour tune, the title screen; the director's priorities and the 8 s hold; the ghost ship's silence and the whale's phrase | 12.1, Phase 9.2 (done) |
-| 12.3 | `feature/island-music` | The five biome themes, ashore and as the sea's colour; the five landmark themes at sea; the Elder Grove and Archway Isle ashore, following the climb | 12.1 |
-| 12.4 | `feature/sable-theme` | Sable's theme and its versions | 12.1 |
-
-- 12.2, 12.3 and 12.4 only add themes and rules, so after 12.1 they can be
-  built side by side. They all add rows to `music-cues.js`, so agree on its
-  table first.
-- 12.1 is the one to get right: if the instruments sound good in the
-  jukebox, the rest is composing.
-
-(As built in 12.1: the sequencer is a fourth pure module,
-`src/music/score.js`, beside the notation and the themes, so the check can
-play every cue through on paper. Intensity comes from the boat's speed
-alone so far. The plucked strings are worked out in plain code, a note at a
-time, and kept: an audio graph can't loop a delay as short as a string's
-period. The open sea's theme is in E Dorian, which has D major's notes but is
-another key to the player, so it also exercises the change between keys.
-The "wider and lonelier" of the table above is dropped (decided
-2026-11-26): the open sea is the most exciting of the three bands, a
-journey into the unknown, fast and driving. The first version, slow and
-in B minor, was judged too sad. After a listen the cues were
-made livelier than the tables above describe: quicker, with a rolling
-accompaniment from the start, and rests of 20–60 s rather than 30–90. The
-title screen and the ports
-play the cue of the band they are in until 12.2 gives them their own. The
-old storm score and the on-foot line still play, with the new score
-giving way to them, until 12.2 and 12.3. The jukebox has intensity, volume,
-the rests, Low quality and each instrument by itself; its night and rain
-sliders come with those colours in 12.2, and so should the music volume
-setting, which has no PR of its own above. What was measured is under 12.1
-in [STATUS.md](STATUS.md).)
-
-(As built in 12.2: the three rough zones share one theme, each in its own
-key and on its own instruments, so a cue can now name a key. The rain
-colour is the Dorian on the same note, not the plain minor: after the
-listening on 12.1, sad was the wrong direction. Night only colours the
-cues marked calm (home, coastal and the ports); the open sea keeps its
-pace. Docked comes above the weather in the priorities, and the title
-above everything. The ghost ship's cue has no bed, so its rests are
-silence. Fog also needs no rain, or the tail of a storm would bring it
-on. The whale's phrase is a one-off played over the cue, not a cue. A
-storm's cues are urgent: a 1.5 s hold instead of 8, and one bar between
-keys instead of two, so the music arrives with the storm.)
-
-(As built in 12.4: Sable comes second, under the title only, and above
-being ashore, so the foot race has its music. The horn plays the first two
-bars in the key of the cue that is on, 450 m before the Redwing can appear;
-crossing bows, where Sable used to appear at once, now waits 5 s after it.
-The tow is in A Mixolydian, the major mode that keeps the theme's G chord,
-and also plays while Sable is adrift. A race goes up to every layer while
-you lead or it's close, and down one while Sable leads by 30 m. What was
-measured is under 12.4 in [STATUS.md](STATUS.md).)
-
-(As built in 12.3: the islands' themes and cues are in
-`src/music/island-themes.js`. A biome's cue is named after the biome and a
-landmark's after the landmark, so the director plays a landmark's own cue
-ashore as soon as one with its name exists, and the biome's until then: the
-Sunken Temple and Cinderhorn were walkable before this and still wait for
-theirs. Ashore the intensity is how far up the level you are, for every
-island, not only the landmarks. The sea's colour is the band's own tune and
-key with some instruments changed, so it crossfades; it goes by the nearest
-island within 600 m, and by latitude only where there is none, since rocky
-and volcanic islands have no latitude of their own. A landmark's theme at
-sea plays more the nearer you are, not the faster. Rough water comes above
-a landmark, as the table says, which hides Cinderhorn's and Frostspire's
-themes at sea almost to the shore: a question for a listen. The wreck's
-single guitar has no bed. Stepping ashore takes the short hold. What was
-measured is under 12.3 in [STATUS.md](STATUS.md).)
-
-**Done when:** each band, weather and rough zone at sea has its own music,
-and you can hear where you are; every biome and landmark has a theme you
-could hum; Sable's theme comes before their sails; music changes on the bar
-and never flip-flops; every cue has been listened to on real speakers; and
-it runs on Low with no drop in frame rate.
 
 ---
 
@@ -1707,7 +770,7 @@ src/
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 13.1 | `feature/saltmarsh-mountain` | Saltmarsh's mountain and its omens; both docks; `eruption-rules.js`, `ERUPTION` and the `eruption` check. Nothing erupts yet | — |
+| 13.1 | (done, #75) | Saltmarsh's mountain and its omens; both docks; `eruption-rules.js`, `ERUPTION` and the `eruption` check. Nothing erupts yet | — |
 | 13.2 | `feature/eruption` | The call, Sable, the three trips, fireballs, the `ashfall` zone, the great wave, the damage targets and the test pilot, the beach, the free repair, the port moved to a camp on Saffron Reach, the old island burning at sea (not yet landable), the music and sounds | 13.1, 4.9 (the volcano's sea art), the text written and approved |
 | 13.3 | `feature/old-saltmarsh` | Old Saltmarsh as a level with its town pieces; the five refugees' quests; the new town growing | 13.2 |
 
@@ -1733,36 +796,10 @@ depth, and forgiveness at ledges. Each one can be tried on its own; the
 first three are the likeliest wins. Only playing them can say whether they
 help.
 
-(As built: 1–3 are done; what was built is in [STATUS.md](STATUS.md).
-The jump uses the numbers below. Generated islands keep the old jump's
-numbers for their optional climbs, so no island changes. 4–7 are not
-started.)
+Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
+physics steps) have shipped; their design is in
+[shipped-plans.md](shipped-plans.md). These are the rest, not started.
 
-1. **A shadow straight down under the explorer.** The biggest depth cue in
-   a 3D platformer. Today the only shadow is the `shadows` effect
-   (`fx.js`): cast at the sun's angle, gone with `?fx=0` and maybe on Low.
-   A dark disc projected straight down onto whatever is below, shrinking
-   and fading with height, shows where you'll land at every quality. It
-   matters most on a phone.
-2. **A better jump arc.** Gravity is the same up and down
-   (`ashore/controller.js`, `step`), so the fall is floaty, and letting go
-   of jump early cuts upward speed to 0.45 at once, a kink in the arc.
-   - Fall faster: about 1.6× gravity once the explorer stops rising.
-   - Hang at the top: about 0.6× gravity while jump is held and vertical
-     speed is within ±1.5 m/s, so the apex is easy to steer.
-   - Smoother cut: letting go early doubles gravity while still rising,
-     instead of the one-off `jumpCut`.
-   - There is room. A run-jump covers about 4.5 m on the flat today against
-     `ASHORE.design.gapRun` of 3.4 m. With 1.6× fall gravity and the same
-     `jumpVel` the apex stays 1.54 m, the jump takes about 0.57 s and a
-     run-jump covers about 4.0 m. `node tools/check.mjs` (the climbers)
-     says whether every required jump still makes it.
-3. **Draw between physics steps.** Physics runs at a fixed 1/120 s and the
-   explorer and camera are drawn exactly where the last step left them
-   (`ashore/ashore.js`, `update`). At 60 or 120 Hz that lines up; at 90,
-   100 or 144 Hz some frames get two steps and some none, a slight stutter
-   when running. Keep the previous step's position and draw the blend
-   (`acc / STEP`).
 4. **Forgiveness at ledges.**
    - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
      few centimetres short catches the feet on the lip and slides down the
@@ -1823,24 +860,16 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P0 | `feature/foundations-v2` | — |
-| P1 | `feature/character-creator` | P0 |
-| P2a | `feature/quest-board` | P0 (can run in parallel with P1, but both touch the port sheet tabs; land P1 first or agree on the tab markup up front) |
-| P2b | `feature/main-story` | P2a (story quests reuse the quest engine, tracker and map markers), plus the journal text written and approved |
-| P3 | `feature/ashore-core` | P0, and P1's articulated explorer |
-| P4 | Fourteen smaller PRs: see *Phase 4 in smaller PRs* | P2, P3 |
-| P5 | (done: one PR, with the water work) | P4 |
-| P6 | One refit per Phase 4 biome PR | P3, and that biome's Phase 4 work |
-| P7 | `feature/living-sea` | P2a (report quests) |
-| P8 | `feature/rival-captain` | P3, P7 (encounters come through the director), the epilogue letters, and the rival's text written and approved |
-| P9 | Three smaller PRs: see *Phase 9 in smaller PRs* | — (builds on Phase 5's wave set and shore map) |
-| P10 | Four smaller PRs: see *Phase 10 in smaller PRs* | P2b's epilogue (done); landmark items as Phase 4 ships them |
-| P11 | Four smaller PRs: see *Phase 11 in smaller PRs* | — |
-| P12 | Four smaller PRs: see *Phase 12 in smaller PRs* | — (12.2 uses Phase 9's zones; landmark themes ashore come with each landmark) |
-| P13 | Three smaller PRs: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 (volcanic islands), all done; 4.9 for the volcano's sea art |
+| 4.12 | `feature/ashore-critters` | Any biome (all done) |
+| P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
+| P11 | 11.1 to 11.3: see *Phase 11 in smaller PRs* | — |
+| P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
 
-**Verification each phase:** there's no test suite, so each PR is checked in
-the browser preview (`tidewake-dev` in `.claude/launch.json`):
+Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
+
+**Verification each PR:** `node tools/check.mjs`, then the browser preview
+(the `tidewake` entry in `.claude/launch.json`; how to drive it is in
+`CLAUDE.md`):
 - Load a pre-change save.
 - Play the new loop end to end at desktop and phone sizes.
 - Check the console for errors.
@@ -1848,9 +877,6 @@ the browser preview (`tidewake-dev` in `.claude/launch.json`):
 
 ## Risks and open questions
 
-- **Explorer refactor:** the helm IK, spyglass eye position and per-tier
-  positioning all depend on today's rig. Phase 0 has to keep the helm pose
-  pixel-identical before anything new is added.
 - **Controller feel** decides whether the platforming is fun. Budget time to
   tune it, and expose the constants in `config.js` (`ASHORE`) so they're easy
   to adjust.
@@ -1861,22 +887,6 @@ the browser preview (`tidewake-dev` in `.claude/launch.json`):
   chapter's upgrades by doing side quests, without grinding.
 - **Port islands:** should ports be explorable towns later? That's out of
   scope here. Ports stay menus.
-- **Sea time while ashore (settled in 4.8):** the day/night clock and the
-  weather keep running. Before refit 3 a storm drags the anchor: you have
-  90 s to get back aboard, or she takes a fifth of her hull on the rocks and
-  you row out after her. The tempered chain holds. If playtests find the
-  timer stressful, lengthen it before taking it away.
-- **Refit order (decided 2026-11-23):** refits follow the story (rocky →
-  tropical → volcanic → cold), so each one unlocks the next journal. The
-  cost is that rocky, with its sheer ledges, comes before the gentler
-  tropical biome, so the early rocky levels need tuning down.
-- **Rival name and look (decided 2026-11-25, open to change):** Sable keeps
-  the working name and is "they". Dark tricorn with a plume, crimson coat,
-  black ship with crimson sails. The grandmother is "the captain of the
-  crimson sails" and is never named.
-- **AI boats (done):** `Boat` now takes options, so the Redwing is a
-  second boat with its own livery and no lights, sailed by `AutoHelm` in
-  `race.js`.
 - **Event frequency:** too many events make them wallpaper. Start rare,
   then tune from playtests.
 - **Rough water that punishes more than it thrills:** a wreck in the Reach
@@ -1905,10 +915,6 @@ the browser preview (`tidewake-dev` in `.claude/launch.json`):
   island can be left pointing at a volcano. Find them all before building
   the run, and test with a save that has a parcel for Saltmarsh, a wreck
   whose last port was Saltmarsh, and Sable refitting there.
-- **Saltmarsh's skyline:** giving the island a mountain changes a port
-  players already know. That is the price of the omen being honest. If it
-  moves the dock or the houses badly, a lower peak (about 70u) still reads
-  as a mountain.
 - **An eruption that punishes more than it thrills:** three trips under
   fire is long. If playtests find it a slog, cut the empty run back short
   (start the next trip's boarding from mid-channel) before cutting a trip,
@@ -1918,3 +924,5 @@ the browser preview (`tidewake-dev` in `.claude/launch.json`):
 - **Retiring the walkable wreck:** it is the first ashore level. Raising her
   removes it, so make sure nothing after the epilogue still points there
   (quests, hints, the chart's markers).
+
+Risks the work has since settled are in [shipped-plans.md](shipped-plans.md).

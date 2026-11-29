@@ -1,4 +1,4 @@
-// Sea zones: how the sea changes with where you are (docs/feature-plan.md, Phase 9).
+// Sea zones: how the sea changes with where you are (docs/shipped-plans.md, Phase 9).
 //
 // Two things, both measured in world metres with Port Haven at (0, 0):
 //   bands   home waters, the coastal sea and the open sea, by distance from Port Haven.

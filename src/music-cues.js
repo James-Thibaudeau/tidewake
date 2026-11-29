@@ -3,7 +3,7 @@
 // themselves are in music/themes.js; the player is audio/music.js.
 //
 // RULES is in priority order and the first row that applies wins ("Cues at
-// sea" in docs/feature-plan.md).
+// sea" in docs/shipped-plans.md).
 import { MUSIC, WORLD_HALF } from './config.js';
 import { CUES } from './music/themes.js';
 
