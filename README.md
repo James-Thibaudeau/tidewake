@@ -127,6 +127,8 @@ src/
                   + archway-life.js (its gulls),
                   cinderhorn.js + cinderhorn-layout.js + cinderhorn-art.js (Mount Cinderhorn,
                   hand-built) + cinderhorn-life.js (its lava lake, sparks and steam),
+                  frostspire.js + frostspire-layout.js + frostspire-art.js (Frostspire,
+                  hand-built; its ice, pennants and snow are cold-life.js),
                   controller.js + collide.js (movement), camera.js, ground-shadow.js (the
                   spot under the explorer), pacer.js (races on foot),
                   shapes.js (the collider shapes they all share)
@@ -142,6 +144,7 @@ src/
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
+  sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,

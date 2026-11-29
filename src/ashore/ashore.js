@@ -7,7 +7,7 @@
 // state.ashore[islandId] = { visited, coins: [id], caches: [id], chest: bool }
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic) and life of its
-// own (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js.
+// own (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js.
 // Quest items (retrieve quests, an anchor refit's fitting) wait at the level's
 // vault; their state lives in the quest, not here. Which islands the anchor
 // will hold at, and from how far out, is refits.js. Steam vents, crumbling
@@ -29,6 +29,7 @@ import { buildGroveLevel } from './grove.js';
 import { buildArchwayLevel } from './archway.js';
 import { buildTempleLevel } from './temple.js';
 import { buildCinderhornLevel } from './cinderhorn.js';
+import { buildFrostspireLevel } from './frostspire.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
 import { CharacterController } from './controller.js';
@@ -39,7 +40,7 @@ import { Hazards } from './hazards.js';
 import { AnchorDrag } from './anchor-drag.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
-const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel };
+const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, handGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;

@@ -40,12 +40,16 @@ import { pieceArt as archwayPieceArt } from '../ashore/archway-art.js';
 import { buildSeaArch, ARCH } from '../sea-arch.js';
 import { buildSeaTemple, TEMPLE_SEA } from '../sea-temple.js';
 import { buildSeaVolcano, VOLCANO_SEA } from '../sea-volcano.js';
+import { buildSeaSpire, SPIRE_SEA } from '../sea-spire.js';
 import { buildTempleLevel } from '../ashore/temple.js';
 import { buildTempleLayout } from '../ashore/temple-layout.js';
 import { pieceArt as templePieceArt } from '../ashore/temple-art.js';
 import { buildCinderhornLevel } from '../ashore/cinderhorn.js';
 import { buildCinderhornLayout, CINDER } from '../ashore/cinderhorn-layout.js';
 import { pieceArt as cinderPieceArt } from '../ashore/cinderhorn-art.js';
+import { buildFrostspireLevel } from '../ashore/frostspire.js';
+import { buildFrostspireLayout, FROST } from '../ashore/frostspire-layout.js';
+import { pieceArt as frostPieceArt } from '../ashore/frostspire-art.js';
 import { buildWhale, buildDolphin, buildTurtle } from '../sea-life.js';
 import { buildWaterspout, buildIceberg, buildBottle } from '../sea-wonders.js';
 import { buildGull, buildFish } from '../sea-ambient.js';
@@ -367,6 +371,63 @@ function cinderhorn(q, stage) {
 }
 const CINDER_PLACES = ['overview', 'sea', 'beach', 'forge', 'flow', 'wall', 'vent', 'shoulder', 'crater', 'descent', 'fall', 'ridge', 'knoll', 'tally', 'chimney', 'rim', 'horn', 'tip', 'lantern'];
 
+// Frostspire: the whole level, or `kind=pillar&n=2` for one of its pieces.
+// `at` picks a place for the `spot` view, and `journal=0` shows the summit
+// after Journal VII has been chipped out of the ice.
+function frostspire(q, stage) {
+  initProps();
+  const warnings = [];
+  const L = buildFrostspireLayout();
+  if (q.kind) {
+    const { holder, geo } = onePiece(L.pieces, q, (p) => frostPieceArt(p), warnings);
+    stage.add(holder);
+    return { group: holder, ground: 'floor', warnings, note: holder.userData.note, dispose() { geo.dispose(); } };
+  }
+  const level = buildFrostspireLevel({ name: 'Frostspire' }, { quality: 'high' });
+  level.syncStory({ journal: q.journal !== '0' });
+  stage.add(level.group);
+  const lamp = (id) => L.checkpoints.find((c) => c.id === id);
+  // (yaw: where the camera stands, as a heading from the spot; `out`: looking in at the wall from outside it)
+  const out = (p, span, pitch = 0.3, turn = 0, up = 0.8) => ({ x: p.cx ?? p.x, y: (p.top ?? p.y) + up, z: p.cz ?? p.z, span, yaw: Math.atan2(Math.cos(Math.atan2(p.cz ?? p.z, p.cx ?? p.x) + turn), Math.sin(Math.atan2(p.cz ?? p.z, p.cx ?? p.x) + turn)), pitch });
+  const byKind = (kind, k = 0) => L.pieces.filter((p) => p.kind === kind)[k];
+  const [R0, R1, R2, R3, RT] = L.rests, T = L.toothAt, G = L.gusts;
+  const PLACES = {
+    beach: { x: L.camp.x + 2, y: L.camp.y + 1, z: L.camp.z, span: 11, yaw: Math.PI + 0.4, pitch: 0.3 },
+    glacier: { x: 0, y: 3, z: -30, span: 30, yaw: Math.PI + 0.45, pitch: 0.45 },
+    pool: { x: L.pool.x, y: L.pool.y + 0.5, z: L.pool.z, span: 13, yaw: Math.PI - 0.5, pitch: 0.6 },
+    cave: { x: L.cave.x, y: L.cave.y + 1.2, z: L.cave.z, span: 9, yaw: L.cave.rot + Math.PI, pitch: 0.2 },
+    foot: { x: 0, y: 8, z: -9, span: 26, yaw: Math.PI + 0.5, pitch: 0.3 },
+    ice: out(byKind('ice', 1), 15, 0.35),
+    low: out(R0, 12, 0.3, 0.3),
+    gust: out({ x: G[0].x, y: G[0].y, z: G[0].z }, 13, 0.3, 0.2, 1.2),
+    balcony: out(L.balcony, 14, 0.35, 0.3),
+    camp: out({ x: L.highCamp.x, y: L.highCamp.y, z: L.highCamp.z }, 6, 0.3, -0.5),
+    pillars: out(byKind('pillar', 2), 14, 0.25),
+    upper: out(byKind('ice', 4), 14, 0.3, 0.2),
+    half: out(R2, 13, 0.3, 0.25),
+    shoulder: out(L.shoulder, 12, 0.35, 0.3),
+    needle: { x: 0, y: 34, z: 0, span: 22, yaw: Math.atan2(Math.cos(R3.a), Math.sin(R3.a)), pitch: 0.2 },
+    summit: { x: 0, y: FROST.summit + 0.8, z: 0, span: 9, yaw: Math.atan2(Math.cos(L.top.a ?? 0), Math.sin(L.top.a ?? 0)) + 2.2, pitch: 0.45 },
+    block: { x: L.block.x, y: L.block.y + 0.4, z: L.block.z, span: 3, yaw: Math.atan2(L.block.x, L.block.z) + 0.6, pitch: 0.35 },
+    bridge: { x: L.bridge.cx, y: FROST.balcony, z: L.bridge.cz, span: 26, yaw: Math.atan2(Math.cos(L.bridge.a + 1.3), Math.sin(L.bridge.a + 1.3)), pitch: 0.25 },
+    tooth: { x: T.x, y: 21, z: T.z, span: 20, yaw: Math.atan2(RT.cx - T.x, RT.cz - T.z), pitch: 0.2 },
+    tip: { x: L.chests[0].x, y: L.chests[0].y + 1, z: L.chests[0].z, span: 9, yaw: Math.atan2(T.x, T.z), pitch: 0.4 },
+    lantern: { ...lamp('half'), y: lamp('half').y + 1.3, span: 6, yaw: Math.atan2(lamp('half').x, lamp('half').z), pitch: 0.3 },
+    // the whole of it: from above the beach, and from the sea as the rowboat comes in
+    overview: { x: 4, y: 17, z: -4, span: 100, yaw: Math.PI + 0.55, pitch: 0.5 },
+    sea: { x: 3, y: 18, z: -10, span: 92, yaw: Math.PI + 0.3, pitch: 0.12 },
+  };
+  let at = q.at || 'overview';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = 'overview'; }
+  const pos = { x: PLACES[at].x, y: PLACES[at].y, z: PLACES[at].z };
+  return {
+    group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], note: q.at ? at : undefined,
+    update(dt, t, env) { level.update(dt, t, { pos, night: env.night }); },
+    dispose() { level.dispose(); },
+  };
+}
+const FROST_PLACES = ['overview', 'sea', 'beach', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'bridge', 'tooth', 'tip', 'lantern'];
+
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
 function arch(q, stage) {
@@ -434,6 +495,39 @@ function volcano(q, stage) {
   };
   let at = q.at || 'mountain';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = 'mountain'; }
+  return {
+    group: M.group, ground: 'sea', warnings, spot: PLACES[at], note: q.at ? at : undefined,
+    update(dt, t, env) { M.update(t, env.night); },
+    dispose() { M.dispose(); cone.dispose(); coneMat.dispose(); },
+  };
+}
+
+// Frostspire as seen from the sea (sea-spire.js), on a plain cone that stands
+// in for the island. `at` picks a close look for the `spot` view.
+const SPIRE_SEA_PLACES = ['island', 'spire', 'tooth', 'glacier', 'cliff', 'aurora'];
+function spire(q, stage) {
+  initProps();
+  const warnings = [], R = 300, PEAK = 300;
+  // the island's own shape (world.js, islandHeight), without its lumps
+  const ground = (x, z) => { const s = 1 - Math.hypot(x, z) / R; return s <= 0 ? Math.max(-40, s * 43) : PEAK * Math.pow(s, 2.4) + 1.3 * Math.min(1, s * 10); };
+  const M = buildSeaSpire({ ground, peak: ground(0, 0), glowMap: glowTexture() });
+  const cone = new THREE.PlaneGeometry(R * 2.2, R * 2.2, 120, 120).rotateX(-Math.PI / 2);
+  { const p = cone.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.max(-8, ground(p.getX(i), p.getZ(i)))); }
+  cone.computeVertexNormals();
+  const coneMat = new THREE.MeshLambertMaterial({ color: '#e6edf7' });
+  M.group.add(new THREE.Mesh(cone, coneMat));
+  stage.add(M.group);
+  const tx = Math.cos(SPIRE_SEA.toothA) * SPIRE_SEA.toothR, tz = Math.sin(SPIRE_SEA.toothA) * SPIRE_SEA.toothR, mid = M.glacier[Math.floor(M.glacier.length / 2)];
+  const PLACES = {
+    island: { x: 0, y: 210, z: 0, span: 760, yaw: Math.PI + 0.5, pitch: 0.1 },   // as you come from Port Haven
+    spire: { x: 8, y: PEAK + 30, z: 0, span: 330, yaw: Math.PI + 0.35, pitch: 0.12 },
+    tooth: { x: tx, y: ground(tx, tz) + 50, z: tz, span: 170, yaw: Math.PI + 0.9, pitch: 0.2 },
+    glacier: { x: mid.x, y: mid.y, z: mid.z, span: 260, yaw: Math.PI + 0.7, pitch: 0.45 },
+    cliff: { x: M.mouth.x, y: 10, z: M.mouth.z, span: 110, yaw: Math.PI + 0.5, pitch: 0.18 },
+    aurora: { x: 0, y: PEAK + 130, z: 0, span: 1150, yaw: Math.PI + 0.5, pitch: 0.03 },
+  };
+  let at = q.at || 'island';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = 'island'; }
   return {
     group: M.group, ground: 'sea', warnings, spot: PLACES[at], note: q.at ? at : undefined,
     update(dt, t, env) { M.update(t, env.night); },
@@ -624,7 +718,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, wreck, grove, archway, ruins, cinderhorn, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -638,9 +732,11 @@ const PARAMS = {
   arch: [],
   temple: ['at'],
   volcano: ['at'],
+  spire: ['at'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
+  frostspire: ['kind', 'n', 'at', 'journal'],
   level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust'],
   sealife: ['kind'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
@@ -666,8 +762,10 @@ export function controlsFor(show) {
     case 'archway': return [['at', ARCHWAY_PLACES], ['journal', ['0']], ['kind', [...new Set(buildArchwayLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'temple': return [['at', TEMPLE_SEA_PLACES]];
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
+    case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
+    case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
