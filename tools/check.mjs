@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | eruption
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | frostspire | eruption
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -2033,6 +2033,28 @@ const checks = {
     const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');
     expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
     return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), truly aimed from ${aimedFrom.slice(1).join(', ')} m/s; a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
+  },
+  // Frostspire: the layout keeps its design limits (those for ice and for
+  // gusts among them), and a test climber gets from the beach to the summit,
+  // and from the balcony over the bridge of ice and up the Tooth.
+  async frostspire() {
+    const { buildFrostspireLayout, validateFrostspire } = await load('ashore/frostspire-layout.js');
+    const L = buildFrostspireLayout();
+    const v = validateFrostspire(L);
+    const errors = [...v.errors];
+    const { STYLES } = await load('cosmetics.js');
+    const { STEPS, LINES } = await load('story-text.js');
+    for (const c of L.chests) if (c.cosmetic && !STYLES.some((s) => s.id === c.cosmetic)) errors.push(`chest: no cosmetic "${c.cosmetic}"`);
+    const step = STEPS.ashore[L.spots.journal?.id];
+    if (!step?.text || !step.noAnchor || !step.noRefit || !step.where) errors.push(`story: STEPS.ashore.${L.spots.journal?.id} needs text, noAnchor, noRefit and where`);
+    for (const s of L.spots.looks) if (!LINES[`frost${s.text[0].toUpperCase()}${s.text.slice(1)}`]) errors.push(`story: no line for the ${s.id} spot`);
+    const climber = await testClimber();
+    const was = { ...climber.stats };
+    const main = climber(L, L.route, 'main', errors, 2);
+    const tooth = climber(L, L.tooth, 'tooth', errors, 2);
+    const s = v.stats, c = climber.stats;
+    if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
+    return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try` };
   },
 };
 

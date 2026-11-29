@@ -132,6 +132,12 @@ export const STEPS = {
       noRefit: "Grandpa's sixth journal is ashore at Mount Cinderhorn. The heat there would soften your anchor chain. Ask the shipwright about a refit.",
       where: 'the crater',
     },
+    VII: {
+      text: 'Go ashore at Frostspire. He went up for one last look.',
+      noAnchor: "Grandpa's last journal is ashore at Frostspire. You'll need an anchor to land there, and a refit that bites into ice.",
+      noRefit: "Grandpa's last journal is ashore at Frostspire. Your anchor would skid on the ice there. Ask the shipwright about a refit.",
+      where: 'the summit',
+    },
   },
   searchChest: { title: 'The chest under the bunk', text: "Return to Grandpa's wreck near Port Haven, climb aboard and open the old chest under his bunk." },
   letterHome: { title: 'The letter home', text: "Bring Grandpa's letters home to Grandma in Port Haven." },
@@ -197,6 +203,12 @@ export const LINES = {
   cinderView: 'The whole sea on one side, and the fire on the other. Worth a pair of singed eyebrows.',
   cinderTally: 'Tally marks scratched in the rock, in fives. Rows and rows of them. One mark near the end has a ring round it.',
   cinderBedroll: 'A bedroll, laid out where the rock is warm.',
+  frostNote: '"One more climb. Then home."',
+  frostNoteText: 'Tied to his sledge, the ink gone pale. The tent is half under the snow. An old rope, pegged to the rock, runs up towards the spire.',
+  frostView: 'Every island he ever named, all at once, and small.',
+  frostCairn: 'His cairn, and a red flag worn to a ribbon. Nothing north of here except more north.',
+  frostBlock: 'Something dark, set deep in a block of clear ice.',
+  furHood: "A hood lined with fur, stiff with frost. Somebody went home without it. Try it on at any port's Tailor.",
   goggles: "Brass goggles with smoked glass, for looking into craters. Somebody liked their eyebrows. Try them on at any port's Tailor.",
 };
 

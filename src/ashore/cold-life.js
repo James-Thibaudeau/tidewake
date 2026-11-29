@@ -5,7 +5,9 @@
 // gust carries through its box, and the snow drifting down round you.
 // levelgen.js builds it for a level with `snow`; the gusts' rules are
 // hazards.js, passed in each frame (the gallery has none, so there they keep
-// their own time).
+// their own time). A hand-built level (frostspire.js) uses it too, handing
+// over just what is read of a layout here: T { Rt, Sm, groundAt, summit },
+// pieces, gusts, ponds, frozen, cairn.
 import * as THREE from 'three';
 import { propMaterial, thinOutline, merge } from '../props.js';
 import { toonMaterial, toonGradient } from '../toon.js';

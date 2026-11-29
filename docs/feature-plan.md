@@ -77,7 +77,7 @@ Two rules hold for every piece:
 | 4.8 | (done, #67) | Volcanic islands (lava, crumbling basalt) with the steam-vent launch, and the tempered chain, tier 3 | 4.3 |
 | 4.9 | (done, #71) | Mount Cinderhorn: the crater descent, Journal VI, the smoked goggles; the volcano rebuilt at sea | 4.8 |
 | 4.10 | (done, #70) | Cold islands (ice that slides, snow pines, wind gusts), with the slide and the gust built for any level, and the ice spikes, tier 4. Until 4.11 Frostspire is a generated cold island | 4.3 |
-| 4.11 | `feature/frostspire` | Frostspire: the vertical climb, Journal VII, the fur hood; the spire rebuilt at sea | 4.10 |
+| 4.11 | (done, #77) | Frostspire: the vertical climb, Journal VII, the fur hood; the spire rebuilt at sea | 4.10 |
 | 4.12 | `feature/ashore-critters` | Crabs that bump you back and gulls that swoop, on every biome | any biome |
 
 Notes:
@@ -88,7 +88,8 @@ Notes:
   [elder-grove-level.md](elder-grove-level.md) before it is built:
   [archway-isle-level.md](archway-isle-level.md),
   [sunken-temple-level.md](sunken-temple-level.md),
-  [mount-cinderhorn-level.md](mount-cinderhorn-level.md).
+  [mount-cinderhorn-level.md](mount-cinderhorn-level.md),
+  [frostspire-level.md](frostspire-level.md).
 - 4.12 can land any time after 4.4; it is last because nothing waits on it.
 
 ---

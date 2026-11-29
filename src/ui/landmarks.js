@@ -88,8 +88,10 @@ const PICTURES = {
     blobs(g, lw, [[-0.1, -0.6, 0.15], [-0.32, -0.74, 0.17], [-0.58, -0.84, 0.12]], '#d8d2cc');
   },
 
-  /** A tall white needle of ice, shaded ice-blue. */
+  /** A tall white needle of ice, shaded ice-blue, with the Tooth at its side. */
   frost(g, lw) {
+    g.beginPath(); g.moveTo(-0.5, -0.12); g.lineTo(-0.34, 0.5); g.lineTo(-0.3, 0.84); g.lineTo(-0.74, 0.84); g.lineTo(-0.62, 0.36); g.closePath();
+    g.fillStyle = '#cfe6f5'; g.fill(); g.stroke();
     const spire = () => {
       g.beginPath(); g.moveTo(0, -1); g.lineTo(0.13, -0.32); g.lineTo(0.3, 0.02); g.lineTo(0.46, 0.84);
       g.lineTo(-0.46, 0.84); g.lineTo(-0.3, 0.14); g.lineTo(-0.13, -0.32); g.closePath();

@@ -11,6 +11,7 @@ import { buildElderTree } from './elder-tree.js';
 import { buildSeaArch, ARCH } from './sea-arch.js';
 import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js';
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
+import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
 import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
 
 const PREFIX = ['Gull', 'Coral', 'Ember', 'Whale', 'Mist', 'Thorn', 'Kelp', 'Sable', 'Amber', 'Moss',
@@ -378,6 +379,7 @@ export class World {
       }
     }
     if (I.landmark === 'volcano') this.placeVolcano(I);
+    if (I.landmark === 'frost') this.placeSpire(I);
     // Where the landmark stands, for the sea view (buildLandmark) and the chart
     // (ui/landmarks.js) alike: the arch at the bay's mouth, the rest at the
     // island's heart (the grove's tree faces Port Haven). No rng() here, so
@@ -431,6 +433,26 @@ export class World {
       if (Math.hypot(x, z) < VOLCANO_SEA.rimR) high = Math.max(high, islandHeight(I, I.x + x, I.z + z));
     }
     I.volcano = { a, rot, lake: Math.ceil(high + 4) };
+  }
+
+  /**
+   * How Frostspire's glacier lies (sea-spire.js): down the flank facing Port
+   * Haven, a little to one side, clear of the island's sunken treasure and of
+   * the ice standing off its shore (grandfather's camp is on the beach that
+   * faces home). Nothing about the coast changes. (No rng() here, so nothing
+   * else in the world moves.)
+   */
+  placeSpire(I) {
+    const H = this.islands[0], home = Math.atan2(H.z - I.z, H.x - I.x);
+    const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+    const taken = [I.treasureAngle, ...I.rocks.map((R) => Math.atan2(R.z - I.z, R.x - I.x))];
+    let a = home + 0.5, best = -1;
+    for (const c of [0.5, -0.5, 0.7, -0.7, 0.9, -0.9, 1.1, -1.1]) {
+      const clear = Math.min(...taken.map((t) => off(home + c, t)));
+      if (clear > 0.16) { a = home + c; break; }
+      if (clear > best) { best = clear; a = home + c; }
+    }
+    I.spire = { a, rot: Math.atan2(-Math.cos(a), -Math.sin(a)) };   // spire space -z runs down the glacier
   }
 
   key(cx, cz) { return (cx + 1000) * 4096 + (cz + 1000); }
@@ -955,7 +977,23 @@ export class IslandStreamer {
       this.buildArch(I, group);
     } else if (I.landmark === 'volcano' && I.volcano) {
       this.buildVolcano(I, group, exclusions);
+    } else if (I.landmark === 'frost' && I.spire) {
+      this.buildSpire(I, group, exclusions);
     }
+  }
+
+  /** Frostspire's spire (sea-spire.js): the needle and the Tooth, the glacier and its ice cliff, the blown snow, the cloud and the aurora. */
+  buildSpire(I, group, exclusions) {
+    const Sp = I.spire, drawn = drawnHeight(I), cr = Math.cos(Sp.rot), sr = Math.sin(Sp.rot);
+    const local = (x, z) => [x * cr + z * sr, -x * sr + z * cr];   // spire space → island space
+    const M = buildSeaSpire({ ground: (x, z) => drawn(...local(x, z)), peak: drawn(0, 0), glowMap: glowTexture() });
+    M.group.rotation.y = Sp.rot;
+    for (const o of M.outlines) o.userData.lod = 'outline';
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    // no pines or boulders standing in the spire or on the glacier
+    exclusions.push([0, 0, SPIRE_SEA.skirtR + 6]);
+    for (const p of M.glacier) if (Math.round(p.d / 7) % 4 === 0) exclusions.push([...local(p.x, p.z), p.w + 14]);
   }
 
   /** Mount Cinderhorn's top and its fire (sea-volcano.js): the rim and the Horn, the lake, the river of lava, its smoke, steam and sparks. */

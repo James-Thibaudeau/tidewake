@@ -987,8 +987,8 @@ Updated 2026-11-29.
     its fitting, fire-forged spikes, waits on a volcanic island (Star Cay
     from Whisper Island). Until it's fitted, cold shores say "Your anchor
     would skid on the ice. Ask the shipwright." Frostspire can be landed on
-    too: until 4.11 it is a generated cold island (hard), and Journal VII
-    stays at the camp.
+    too: until 4.11 it was a generated cold island (hard), with Journal VII
+    at the camp.
     - Cold levels (`modules.js` `POOLS.cold`; art in the new
       `ashore/cold-art.js`): grey shingle, a meadow of frosted grass with
       drifts of snow, and snow from cliff 1 up; snow pines, snowy boulders,
@@ -1088,7 +1088,97 @@ Updated 2026-11-29.
       300 volcanic islands laid out as *easy* fail their vent's reach (no
       volcanic island in this world is near enough to be easy); and
       `modules.js` is now 1,100 lines, due a split.
-  - [ ] 4.11 Frostspire
+  - [x] 4.11 Frostspire ([#77](https://github.com/James-Thibaudeau/tidewake/pull/77); design in
+    [frostspire-level.md](frostspire-level.md)):
+    the vertical climb, Journal VII, the fur hood, the spire rebuilt at sea.
+    One PR, sea view, level and story together. Nothing about the island's
+    coast or the landing changed, so the Reach's calm pocket is as it was.
+    The plan carried one line for this level, so the design was written
+    with the build; the choices a person may want to change are listed in
+    it under *Decisions*.
+    - The walkable level (`frostspire-layout.js`, `frostspire.js`,
+      `frostspire-art.js`): a tower of rock and ice, 38 m tall, climbed
+      three and three-quarter times round the outside. The beach and
+      grandfather's camp → up the glacier and across a frozen pool (where
+      you learn what ice does, with nothing to fall off) → the lower turn
+      (steps cut in the snow, frost ledges, three shelves of ice low over
+      the snow, the first gust) → the balcony and his high camp (17 m) →
+      the upper turn (ice pillars, ice and ledges turn about, two hops in a
+      gust) → the shoulder (29 m) → the needle (a last gust) → the summit,
+      where Journal VII is set in a block of clear ice by his cairn ("for
+      the ice to keep"): you chip it out. Optional: from the balcony along
+      a bridge of ice, 12 m long and 2 m wide, to the Tooth, a second
+      pinnacle, and up the column tops round it to the chest with the fur
+      hood. The ice cave by the pool is the vault. His trail markers here
+      are fixed ropes pegged to the rock.
+    - No new mechanics: the ice and the gusts are 4.10's (`hazards.js`, a
+      surface tagged `ice`), and the pool's ice, the pennants, the wind's
+      streaks and the falling snow are `cold-life.js`, handed the few things
+      it reads of a layout. What is new is having them high up, so: ice only
+      on shelves at least 2 m deep with hops of 1.1 m or less, never two
+      shelves in a row above the balcony, a rest with a pennant before every
+      gust (across one, two and one hops; two on the Tooth), and seven
+      lanterns, so a long fall never costs more than 9 m of climbing.
+    - The spire's own collider is a stack of thin slices, each too little
+      wider than the next to stand on. With slices a metre tall the scripted
+      pilot fell off the balcony and stood on the wall; the check now
+      measures the lip.
+    - Story: `IN_LEVEL` has `'VII'`; the step reads "Go ashore at Frostspire.
+      He went up for one last look.", with its own lines for no anchor and
+      no ice spikes. The note is on his sledge: "One more climb. Then home."
+      Saves that already found VII at the camp keep it. The fur hood
+      (`hat:furHood`) was modelled long ago but nothing gave it out; the
+      Tooth's chest does now, and its hint says where.
+    - The sea view (`sea-spire.js`, placed by `placeSpire` in `world.js`): a
+      faceted needle of ice over dark rock, standing 135 m over the island's
+      peak and leaning a little; the Tooth beside it and lesser shards round
+      its foot; a glacier down the flank facing Port Haven, cracked with
+      crevasses, ending in an ice cliff. A banner of blown snow streams off
+      the tip, the ice glints, a ring of cloud turns round it, and every 37 s
+      a block falls off the ice cliff with a splash of spray. At night the
+      aurora hangs over it: three curtains of green light edged with violet,
+      drawn without fog. The chart's picture has the Tooth at its side.
+      12,700 triangles in six draws.
+    - Gallery: subjects `spire` (the sea view; `at=island|spire|tooth|glacier|cliff|aurora`)
+      and `frostspire` (the level; `at=overview|sea|beach|glacier|pool|cave|foot|ice|low|gust|balcony|camp|pillars|upper|half|shoulder|needle|summit|block|bridge|tooth|tip|lantern`,
+      `journal=0`, `kind=…&n=…`); sheets `spire`, `frostspire-places` and
+      `frostspire-night`. Every place was looked at one at a time at full
+      size, and the night sheet cell by cell.
+    - `node tools/check.mjs frostspire`: the layout's limits (jumps, the
+      rules for ice and for gusts, headroom, the lip, lanterns, the story's
+      spots) and the test climber from the beach to the summit (48 s, 39
+      jumps, 5 onto ice, 4 s waiting for lulls) and out to the Tooth (11 s,
+      8 jumps).
+    - Played in the preview through the real game: Frostspire refused at
+      tier 3 with the ice line and the story's "would skid" step; with the
+      spikes, a scripted pilot driving the game's own stick, run and jump
+      climbed from the beach to the summit in 48 s with no misses and all
+      six lanterns on the way lit, chipped Journal VII out (chapter 8, "The
+      last of his journals"), crossed the bridge and climbed the Tooth (19 s,
+      one hop tried twice) and opened the chest (the fur hood); a walk off
+      the bridge is a long fall back to the last lantern; letting go on the
+      pool slides 3.7 m; a save that already has all seven journals reads
+      VII at the block. The spire was looked at from 1.3 km and 500 m by
+      day and by night, and on the chart. On High at 2048×1536 the level
+      takes 2.9 ms a frame from the beach and from the shoulder.
+    - Not done, only a person can: a play by hand, above all the bridge and
+      the shelves of ice on a phone's stick, whether the gusts' lull is long
+      enough this high up, and the camera round the needle, where the spire
+      is thin and the view is mostly sky; a look on a phone; frame time on
+      Low; whether the aurora is too bright or too high from the helm (it
+      was only seen with the camera tilted up), and how it looks in a storm
+      (the sea view isn't told the weather, so it doesn't fade); the pacing
+      check (chapter VII needs Hull 3 and the ice spikes); the wording of
+      the note, the two spots, the block of ice and the hood. The fur hood
+      itself wasn't looked at again (it was modelled in Phase 1), and the
+      three sheets were checked for warnings but only `frostspire-night`
+      was read as a sheet: the rest was read a place at a time.
+    - Not built: Frostspire's music. The plan gives it "a slow build, height
+      sets the intensity", but the score has no ashore cues until 12.3. The
+      level carries `altitude: { base, top }` (the spire's foot and the
+      summit) for that theme to follow, and the sea version is still to be
+      tuned with it. No new sounds. Phase 10's "logbook's last page" can
+      wait in the ice cave; nothing for it is built.
   - [x] Retrieve quests, including "Find the lost map fragment": offered by
     Harbormasters (Cartographers for the fragment) once the anchor is fitted.
     The item waits at the level's vault (on generated islands, by the summit)

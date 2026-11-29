@@ -1,0 +1,199 @@
+// Frostspire as a walkable level: the fifth and last landmark level,
+// hand-built like the other four, and made of cold islands' mechanics: ice
+// that slides (anything tagged 'ice') and gusts of wind (hazards.js), high up.
+// frostspire-layout.js decides where everything stands (and is checked in
+// Node); this file assembles it: the shingle beach and the glacier, the
+// spire and the ledges round it, the balcony and the shoulder, the summit,
+// the bridge of ice and the Tooth. The look is frostspire-art.js (and
+// cold-art.js); the pool's ice, the pennants, the gusts' streaks and the
+// falling snow are cold-life.js, as on generated cold islands.
+//
+// Like the last three it doesn't turn to face your ship: the rowboat always
+// comes in on the beach at the glacier's snout. The story lives here too:
+// the note on grandfather's sledge, Journal VII in a block of ice on the
+// summit, the view from the shoulder and his cairn.
+// Follows the level contract in shapes.js, plus:
+//   spots: { note, journal, looks }   story interactions ({ x, y, z, r } and their wording; looks show a line)
+//   syncStory({ journal })            show the journal in the ice while it waits to be found
+//   update(dt, t, { pos, night, hazards })  the pennants, the wind's streaks and the snow in the air
+//   gusts                             what hazards.js runs on
+//   hubs                              where the camera orbits: the spire, and the Tooth
+//   altitude: { base, top }           how high the climb runs, for the music (the summit is its peak)
+//   fallBack: { drop, below, safe, down }  a long fall puts you back at your last lantern
+//       (ashore.js); the balcony's, the shoulder's, the summit's and the Tooth's lanterns offer to climb down
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { propMaterial, thinOutline, PROPS } from '../props.js';
+import { toonGradient, toonMaterial } from '../toon.js';
+import { mulberry32, noise2, TAU } from '../util.js';
+import { rowboatParts } from './pieces.js';
+import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
+import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, groundColour } from './frostspire-art.js';
+import { buildColdLife } from './cold-life.js';
+import { LINES } from '../story-text.js';
+
+function merged(parts) {
+  const g = mergeGeometries(parts);
+  for (const p of parts) p.dispose();
+  g.computeBoundingSphere();
+  return g;
+}
+
+// ------------------------------------------------------------------ ground
+let terrainMat = null;
+function terrainMesh() {
+  // the same grid you walk on (frostspire-layout.js, groundH)
+  const { E, S, n, hs, tags } = frostGrid();
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), c = new THREE.Color();
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const k = j * n + i, x = -E + i * S, z = -E + j * S, h = hs[k];
+    pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
+    const hx = hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)];
+    const hz = hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i];
+    groundColour(c, x, z, h, Math.hypot(hx, hz) / (2 * S), tags[k]);
+    const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.02;
+    col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
+  }
+  const idx = [];
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    const a = j * n + i, b = a + 1, cc = a + n, d = cc + 1;
+    if (hs[a] < -3.5 && hs[b] < -3.5 && hs[cc] < -3.5 && hs[d] < -3.5) continue;
+    idx.push(a, cc, b, b, cc, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
+  const mesh = new THREE.Mesh(g, terrainMat);
+  mesh.name = 'frostspire:ground';
+  return mesh;
+}
+
+// ------------------------------------------------------------------- decor
+/** Snow pines and snowy boulders on the snow round the spire, and ice standing off the shore. */
+function buildDecor(L, group, colliders, quality) {
+  const rng = mulberry32(4411), low = quality === 'low';
+  const buckets = {};
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  const put = (type, x, y, z, s, sy = s * (0.85 + rng() * 0.3)) => {
+    q.setFromAxisAngle(up, rng() * TAU);
+    m.compose(v.set(x, y, z), q, sc.set(s, sy, s));
+    (buckets[type] ||= []).push(m.clone());
+  };
+  const stood = [];
+  for (let n = 0, done = 0; n < 1600 && done < (low ? 34 : 64); n++) {
+    const a = rng() * TAU, r = 14 + rng() * 36, x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (!L.clear(x, z, 0.3)) continue;
+    const roll = rng(), y = groundH(x, z);
+    if (roll < 0.5 && r > 20) {
+      if (stood.some(([tx, tz]) => Math.hypot(tx - x, tz - z) < 3.6)) continue;
+      const s = 0.9 + rng() * 0.6;
+      put('snowPine', x, y - 0.15, z, s);
+      colliders.push({ type: 'cyl', x, z, r: 0.22 * s, y0: y - 0.5, y1: y + 3 * s, tag: 'wood' });
+      stood.push([x, z]);
+    } else {
+      const s = 0.7 + rng() * 1.0;
+      put('snowRock', x, y - 0.12, z, s);
+      if (s > 1.2) colliders.push({ type: 'cyl', x, z, r: 0.55 * s, y0: y - 0.5, y1: y + 0.7 * s, tag: 'stone' });
+    }
+    done++;
+  }
+  // ice standing in the sea, clear of where the rowboat lands
+  for (let k = 0; k < (low ? 7 : 12); k++) {
+    const a = FROST.south + 0.7 + (k / 12) * (TAU - 1.4) + (rng() - 0.5) * 0.25, r = L.shoreR(a) + 6 + rng() * 9, s = 2.2 + rng() * 2.6;
+    put('snowRock', Math.cos(a) * r, -0.6, Math.sin(a) * r, s, s * (1.3 + rng() * 1.2));
+  }
+  const made = [];
+  for (const [type, mats] of Object.entries(buckets)) {
+    if (!PROPS[type]) continue;
+    for (const mat of [propMaterial, thinOutline]) {
+      const mesh = new THREE.InstancedMesh(PROPS[type], mat, mats.length);
+      mats.forEach((mm, i) => mesh.setMatrixAt(i, mm));
+      mesh.computeBoundingSphere();
+      group.add(mesh);
+      made.push(mesh);
+    }
+  }
+  return made;
+}
+
+// ------------------------------------------------------------------- level
+/** Build the walkable Frostspire for island I. opts: { quality }. */
+export function buildFrostspireLevel(I, opts = {}) {
+  const L = buildFrostspireLayout();
+  const group = new THREE.Group();
+  group.name = `ashore:${I.name || 'frostspire'}`;
+  const own = [];
+  const terrain = terrainMesh();
+  group.add(terrain);
+  own.push(terrain.geometry);
+
+  // the rock and the ice: the two towers and every piece; and the things people left
+  const rockParts = [...spireParts(), ...toothParts(L)];
+  for (const p of L.pieces) rockParts.push(...pieceArt(p));
+  const rock = merged(rockParts);
+  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...highCampParts(L), ...caveParts(L), ...ropeParts(L)]);
+  own.push(rock, things);
+  for (const [geo, name] of [[rock, 'frostspire:rock'], [things, 'frostspire:things']]) {
+    const mesh = new THREE.Mesh(geo, propMaterial);
+    mesh.name = name;
+    group.add(mesh, new THREE.Mesh(geo, thinOutline));
+  }
+  // Journal VII in its block of clear ice, until it's found (then the hollow it left)
+  const bookGeo = merged(journalParts(L)), hollowGeo = merged(hollowParts(L)), blockGeo = merged(blockParts(L));
+  const iceMat = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), transparent: true, opacity: 0.62, depthWrite: false });
+  own.push(bookGeo, hollowGeo, blockGeo, iceMat);
+  const book = new THREE.Group(), hollow = new THREE.Mesh(hollowGeo, propMaterial);
+  book.add(new THREE.Mesh(bookGeo, propMaterial), new THREE.Mesh(bookGeo, thinOutline));
+  book.visible = false;
+  const block = new THREE.Mesh(blockGeo, iceMat);
+  block.name = 'frostspire:block';
+  block.renderOrder = 2;
+  group.add(book, hollow, block, new THREE.Mesh(blockGeo, thinOutline));
+
+  const colliders = [...L.colliders];
+  const decor = buildDecor(L, group, colliders, opts.quality);
+  // the pool's ice, a pennant by each gust and on the cairn, the wind's streaks, the snow in the air:
+  // cold-life.js, handed just what it reads of a generated island's layout
+  const life = buildColdLife({ T: { Rt: 3.1, Sm: 0.7, groundAt: L.groundAt, summit: FROST.summit }, pieces: L.pieces, gusts: L.gusts, ponds: [L.pool], frozen: false, cairn: L.cairn }, opts.quality);
+  group.add(life.group);
+
+  const cap = (s) => s[0].toUpperCase() + s.slice(1);
+  return {
+    group,
+    colliders,
+    groundAt: L.groundAt,
+    groundTag: L.groundTag,
+    waterY: 0,
+    bounds: L.bounds,
+    spawn: L.spawn,
+    exit: L.exit,
+    checkpoints: L.checkpoints,
+    coins: L.coins,
+    caches: L.caches,
+    chests: L.chests.map((c) => ({ ...c, text: LINES.furHood })),
+    summit: L.summit,
+    vault: L.vault,
+    spots: {
+      note: { ...L.spots.note, prompt: 'Read the note on the sledge', title: 'A note on the sledge', line: LINES.frostNote, text: LINES.frostNoteText },
+      journal: { ...L.spots.journal, take: 'Chip the journal out of the ice', read: "Read grandfather's last journal", look: 'Look at the block of ice', lookText: LINES.frostBlock },
+      looks: L.spots.looks.map((s) => ({ ...s, line: LINES[`frost${cap(s.text)}`] })),
+    },
+    syncStory({ journal = false } = {}) { book.visible = journal; hollow.visible = !journal; },
+    update(dt, t, { pos = null, night = 0, hazards = null } = {}) { life.update(dt, t, hazards, { pos, night }); },
+    // hazards (hazards.js): the gusts
+    gusts: L.gusts,
+    hubs: L.hubs,
+    altitude: L.altitude,
+    fallBack: L.fallBack,
+    dispose() {
+      group.removeFromParent();
+      for (const o of own) o.dispose();
+      for (const d of decor) d.dispose();
+      life.dispose();
+    },
+  };
+}
