@@ -54,7 +54,7 @@ export const WAVE_DEFS = [
 //            two thirds and how you sail has to do the rest
 //   gold     what sunken treasure and salvage are worth at a zone's worst, against the
 //            same find in plain sea: it costs hull to reach, so it pays more
-// The damage targets these are tuned to are in docs/feature-plan.md (Phase 9), with the
+// The damage targets these are tuned to are in docs/shipped-plans.md (Phase 9), with the
 // test pilot that measures them (tidewake.debug.cross).
 export const ROUGH = {
   floor: [0, 0.5, 0.8, 1.1],

@@ -1,7 +1,7 @@
 // A test pilot for rough water: `tidewake.debug.cross()` (debug.js). It sails the real
 // boat through the real game, one crossing of a rough zone from outside to its calm
 // pocket, straight through the worst of it, and says what that cost the hull. The damage
-// targets in docs/feature-plan.md (Phase 9) are tuned with it.
+// targets in docs/shipped-plans.md (Phase 9) are tuned with it.
 //
 // It is sailed one of two ways:
 //   well    reefed; when a rogue wave is called it turns the bow into it, then back on course

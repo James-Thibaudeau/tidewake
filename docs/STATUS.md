@@ -211,7 +211,7 @@ Updated 2026-11-29.
       explorer's and the platforms' stay.
 
 - [x] **Phase 7, a living sea** (design in
-  [feature-plan.md](feature-plan.md);
+  [shipped-plans.md](shipped-plans.md);
   [#46](https://github.com/James-Thibaudeau/tidewake/pull/46)): every three
   to six minutes of sailing something turns up off the bow quarter, in open
   water, one at a time.
@@ -344,9 +344,12 @@ Updated 2026-11-29.
   - Left for later: the plan's link between events and Phase 9's sea
     zones (waterspouts likelier in rough water, turtles and the bloom in
     the home shallows), which waits for Phase 9.
+- [x] **Phase 6, anchor refits:** refit grandfather's anchor tier by tier
+  to unlock each biome. Shipped alongside the Phase 4 biomes: 4.3 built the
+  system, and 4.4, 4.6, 4.8 and 4.10 each added a tier (see 4.3 under Phase 4).
 - [x] **Platforming feel, items 1–3**
   ([#63](https://github.com/James-Thibaudeau/tidewake/pull/63); see
-  *Platforming feel* in [feature-plan.md](feature-plan.md)):
+  *Platforming feel* in [shipped-plans.md](shipped-plans.md)):
   - A shadow straight down under the explorer
     (`src/ashore/ground-shadow.js`): a soft dark spot on whatever is right
     below, smaller and fainter the higher up, gone over the sea. It shows
@@ -392,7 +395,8 @@ Updated 2026-11-29.
     an owl hollow, drifting clouds, birds and fireflies
     ([#20](https://github.com/James-Thibaudeau/tidewake/pull/20))
   Phase 4 is split into fourteen smaller PRs, 4.0 to 4.12: see *Phase 4 in
-  smaller PRs* in [feature-plan.md](feature-plan.md). Every landmark PR also
+  smaller PRs* in [shipped-plans.md](shipped-plans.md); 4.12 is in
+  [feature-plan.md](feature-plan.md). Every landmark PR also
   rebuilds that landmark's sea view to the Elder Tree's standard.
   - [x] 4.1 The Elder Grove as a walkable level (design in
     [elder-grove-level.md](elder-grove-level.md)): the beach camp, a log
@@ -1190,7 +1194,7 @@ Updated 2026-11-29.
   - [ ] 4.12 Harmless obstacles (crabs, gulls)
 - [x] **Phase 9, sea zones:** the map gets a shape you can feel at the
   helm. Three PRs, 9.1 to 9.3: see *Phase 9* in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md).
   - [x] **9.1 Home waters**
     ([#48](https://github.com/James-Thibaudeau/tidewake/pull/48)):
     - **`src/sea-zones.js`** (pure): the zone table (`SEA_ZONES`, one row
@@ -1513,107 +1517,12 @@ Updated 2026-11-29.
   - [ ] Only a person can do: judge the shallows on a real screen and
     sailing (so far: the gallery's sheets and stills from the game); run
     for home in a storm by hand; frame times on a real phone.
-- [ ] **Phase 11, islands with shapes:** four PRs, 11.1–11.4: see
-  *Phase 11* in [feature-plan.md](feature-plan.md). 11.4 is built; 11.1–11.3
-  are not started.
-  - [x] **11.4 Landmarks on the chart**
-    ([#56](https://github.com/James-Thibaudeau/tidewake/pull/56)):
-    - **A picture for each landmark you have found**, on the sea chart and
-      the minimap, from the moment it is discovered (`state.discovered`;
-      nothing new is saved, so an old save shows the ones it has found).
-      The Elder Tree (canopy, trunk, arching roots); the arch, its legs on
-      the arms of the bay and its feet in the water, turned to span the
-      mouth as it does at sea but kept the right way up; columns under a
-      broken pediment with water at their feet; a cone with a glowing
-      crater, a lava run and smoke; a white needle shaded ice-blue.
-    - **`src/ui/landmarks.js`**, a new UI part: one drawing function per
-      `I.landmark` key in the chart's style (flat fills, dark ink), each
-      drawn in a box from -1 to 1. A key with no function draws nothing.
-      `chart.js` grew by four lines.
-    - **One spot, `I.landmarkAt = { x, z, rot }`**, set at the end of
-      `finishIsland` (Archway Isle's is `archPos`; the rest stand at the
-      island's heart, the Elder Tree turned to Port Haven). `buildLandmark`,
-      `buildGrove` and `buildArch` now build from it. It draws nothing from
-      `rng()`: a fingerprint of every island, coast, rock, dock, treasure,
-      reef and the wreck is the same before and after.
-    - **Size:** 22 px across (times `dpr`) on the chart at any zoom,
-      growing with the island once it is bigger than that, to 0.9 of its
-      radius. On the minimap, a port anchor's size. Drawn over the island
-      and the fog, under the name (which moves up to clear it), the
-      treasure cross, quest markers and the boat.
-    - **Checked** in the game (`debug.start()`, `teleport` to each of the
-      five): the chart zoomed right out, at the opening zoom and right in,
-      at 1280×800 and phone size; the minimap by each one; an island
-      charted but not discovered shows no picture; a save made before the
-      change with two landmarks found shows those two and no others.
-  - [ ] Only a person can do, 11.4: judge the pictures on a real screen
-    and phone, at a glance, beside the islands' colours (the spire on the
-    cold islands' white is the weakest); whether the treasure cross over
-    a picture zoomed out bothers anyone.
-- [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
-  with the game in front of them can do):
-  - [ ] Listen to the new sounds on real speakers and set their levels
-    (`STEPS` and the voices in `src/audio/ashore.js`). They have only been
-    rendered offline and measured, never heard.
-  - [ ] Tune the joystick on a real phone (`TOUCH` in `config.js`; or set
-    `tidewake.input.deadZone` on a running game). It is still 12%.
-  - [ ] Sail a storm by hand. The bow slams about a fifth less often than
-    before on average (see the ride numbers under Phase 5 above); if storms
-    feel too easy, raise the damage in `checkBowSlam` (`game.js`), not the
-    waves.
-  - [ ] Frame times on a real phone. Every number so far is from a desktop.
-- [ ] **Visual effects follow-ups** (after #17; `src/fx.js`, `src/toon.js`):
-  - [ ] Test High quality on real phones (touch uses 2 shadow cascades,
-    1024 maps, medium SMAA). Phones default to Low, which has no effects;
-    decide whether High on touch should drop edges or shadows.
-  - [x] Measure frame time on desktop with effects on and off:
-    `tidewake.debug.bench()` times frames with the graphics card's work
-    included, in a hidden tab too. At sea off Port Haven, High, 2048×1536
-    on the development Mac: about 5 ms a frame with effects and 4 ms
-    without; the sea's own shader is about 3 ms of either.
-  - [ ] Shadows on the ocean: the boat and cliffs cast none on the water
-    (the custom water shader needs the shadow chunks and the cel band).
-  - [ ] Shadows stop at 220 m (140 m on touch); check whether the cut-off
-    line shows while sailing and tune `maxFar` or the fade.
-  - [ ] Ink edges: check storm swells for stray lines on wave crests.
-  - [x] Thinner, lighter ink lines in the creator close-up.
-    Also the sunset sun now stays gold, and freckles are bigger
-    ([#24](https://github.com/James-Thibaudeau/tidewake/pull/24)).
-  - [ ] Rim light: check hair, hats and coats from all angles, and under
-    moonlight; consider a per-material strength.
-  - [x] Sunset sun disc reads near-white (neutral tone mapping compresses
-    it): the disc drops its white lift and most of `uSunHDR` in golden hour.
-  - [x] An "Effects" switch in the pause menu, separate from Quality
-    ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
-  - [x] Ashore lantern glow takes its bloom boost once at start-up, so
-    `tidewake.fx.setEnabled()` doesn't change it. It now follows the boost.
-
-- [ ] **Rival captain follow-ups** (after #28; `src/rival.js`, `src/race.js`,
-  `src/kraken.js`, `src/ashore/pacer.js`):
-  - [ ] Play every race by hand and tune the pace. So far the races have
-    been run by a test pilot in the console, not by a person: `pace` and the
-    rubber band in `race.js`, `PACE` in `pacer.js`, the tentacle timings at
-    the top of `kraken.js`.
-  - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like
-    the journals were.
-  - [x] Move the relic scramble to a tropical island when that biome can be
-    landed on (Phase 4.6, [#57](https://github.com/James-Thibaudeau/tidewake/pull/57)).
-  - [x] Hand encounter delivery to the Phase 7 event director
-    ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
-  - [ ] Sounds for the kraken, the buoys' bells and the flare (they reuse
-    existing sounds).
-  - [ ] The towed Redwing has no collision with land, and Sable carries no
-    lantern ashore at night.
-  - [ ] In the fog run the panel shows the bearing but not who's ahead.
-
-## Ideas (planned, not started)
-
-- [ ] **Phase 6, anchor refits:** refit grandfather's anchor tier by tier
-  to unlock each biome. Ships alongside the Phase 4 biomes.
 - [ ] **Phase 10, things worth buying at the end:** restore grandfather's
   ship stage by stage at Port Haven and sail her; a paint yard for the
   ship (paints, sail cloth, emblems, figureheads); fireworks. Nothing adds
-  stats. Four PRs, 10.1–10.4.
+  stats. Four PRs, 10.1–10.4: see *Phase 10* in
+  [feature-plan.md](feature-plan.md). 10.1 and 10.2 are built; 10.3 and
+  10.4 are not started.
   - [x] **10.1 The paint yard** ([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)):
     - **A Paint Yard tab at every port** (its own tab since
       [#66](https://github.com/James-Thibaudeau/tidewake/pull/66); it began below the upgrades). Pick a part
@@ -1717,12 +1626,49 @@ Updated 2026-11-29.
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
-  don't move or change. Found landmarks show their picture on the chart
-  (the Elder Tree, the arch…). Four PRs, 11.1–11.4.
-- [ ] **Phase 12, music that knows where you are:** a score written in
+  don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
+  [feature-plan.md](feature-plan.md). 11.4 is built; 11.1–11.3 are not
+  started.
+  - [x] **11.4 Landmarks on the chart**
+    ([#56](https://github.com/James-Thibaudeau/tidewake/pull/56)):
+    - **A picture for each landmark you have found**, on the sea chart and
+      the minimap, from the moment it is discovered (`state.discovered`;
+      nothing new is saved, so an old save shows the ones it has found).
+      The Elder Tree (canopy, trunk, arching roots); the arch, its legs on
+      the arms of the bay and its feet in the water, turned to span the
+      mouth as it does at sea but kept the right way up; columns under a
+      broken pediment with water at their feet; a cone with a glowing
+      crater, a lava run and smoke; a white needle shaded ice-blue.
+    - **`src/ui/landmarks.js`**, a new UI part: one drawing function per
+      `I.landmark` key in the chart's style (flat fills, dark ink), each
+      drawn in a box from -1 to 1. A key with no function draws nothing.
+      `chart.js` grew by four lines.
+    - **One spot, `I.landmarkAt = { x, z, rot }`**, set at the end of
+      `finishIsland` (Archway Isle's is `archPos`; the rest stand at the
+      island's heart, the Elder Tree turned to Port Haven). `buildLandmark`,
+      `buildGrove` and `buildArch` now build from it. It draws nothing from
+      `rng()`: a fingerprint of every island, coast, rock, dock, treasure,
+      reef and the wreck is the same before and after.
+    - **Size:** 22 px across (times `dpr`) on the chart at any zoom,
+      growing with the island once it is bigger than that, to 0.9 of its
+      radius. On the minimap, a port anchor's size. Drawn over the island
+      and the fog, under the name (which moves up to clear it), the
+      treasure cross, quest markers and the boat.
+    - **Checked** in the game (`debug.start()`, `teleport` to each of the
+      five): the chart zoomed right out, at the opening zoom and right in,
+      at 1280×800 and phone size; the minimap by each one; an island
+      charted but not discovered shows no picture; a save made before the
+      change with two landmarks found shows those two and no others.
+  - [ ] Only a person can do, 11.4: judge the pictures on a real screen
+    and phone, at a glance, beside the islands' colours (the spire on the
+    cold islands' white is the weakest); whether the treasure cross over
+    a picture zoomed out bothers anyone.
+- [x] **Phase 12, music that knows where you are:** a score written in
   code, with real tunes: the main theme, a cue for each band, the weather
   and each rough zone at sea, a theme per biome and landmark, and Sable's
-  theme. A `jukebox.html` to listen to it. Four PRs, 12.1–12.4.
+  theme. A `jukebox.html` to listen to it. Four PRs, 12.1–12.4,
+  all built: see *Phase 12* in [shipped-plans.md](shipped-plans.md). What
+  is left is listening to it.
   - [x] **12.1 The music engine** ([#59](https://github.com/James-Thibaudeau/tidewake/pull/59)):
     - **A score is data.** Tunes are written in a small text notation
       (`src/music/notation.js`) in `src/music/themes.js`: the Tidewake
@@ -2177,6 +2123,61 @@ Updated 2026-11-29.
         shopping in port.
       - The drying nets read more like boards than nets from a distance.
   - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started.
+- [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
+  with the game in front of them can do):
+  - [ ] Listen to the new sounds on real speakers and set their levels
+    (`STEPS` and the voices in `src/audio/ashore.js`). They have only been
+    rendered offline and measured, never heard.
+  - [ ] Tune the joystick on a real phone (`TOUCH` in `config.js`; or set
+    `tidewake.input.deadZone` on a running game). It is still 12%.
+  - [ ] Sail a storm by hand. The bow slams about a fifth less often than
+    before on average (see the ride numbers under Phase 5 above); if storms
+    feel too easy, raise the damage in `checkBowSlam` (`game.js`), not the
+    waves.
+  - [ ] Frame times on a real phone. Every number so far is from a desktop.
+- [ ] **Visual effects follow-ups** (after #17; `src/fx.js`, `src/toon.js`):
+  - [ ] Test High quality on real phones (touch uses 2 shadow cascades,
+    1024 maps, medium SMAA). Phones default to Low, which has no effects;
+    decide whether High on touch should drop edges or shadows.
+  - [x] Measure frame time on desktop with effects on and off:
+    `tidewake.debug.bench()` times frames with the graphics card's work
+    included, in a hidden tab too. At sea off Port Haven, High, 2048×1536
+    on the development Mac: about 5 ms a frame with effects and 4 ms
+    without; the sea's own shader is about 3 ms of either.
+  - [ ] Shadows on the ocean: the boat and cliffs cast none on the water
+    (the custom water shader needs the shadow chunks and the cel band).
+  - [ ] Shadows stop at 220 m (140 m on touch); check whether the cut-off
+    line shows while sailing and tune `maxFar` or the fade.
+  - [ ] Ink edges: check storm swells for stray lines on wave crests.
+  - [x] Thinner, lighter ink lines in the creator close-up.
+    Also the sunset sun now stays gold, and freckles are bigger
+    ([#24](https://github.com/James-Thibaudeau/tidewake/pull/24)).
+  - [ ] Rim light: check hair, hats and coats from all angles, and under
+    moonlight; consider a per-material strength.
+  - [x] Sunset sun disc reads near-white (neutral tone mapping compresses
+    it): the disc drops its white lift and most of `uSunHDR` in golden hour.
+  - [x] An "Effects" switch in the pause menu, separate from Quality
+    ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
+  - [x] Ashore lantern glow takes its bloom boost once at start-up, so
+    `tidewake.fx.setEnabled()` doesn't change it. It now follows the boost.
+
+- [ ] **Rival captain follow-ups** (after #28; `src/rival.js`, `src/race.js`,
+  `src/kraken.js`, `src/ashore/pacer.js`):
+  - [ ] Play every race by hand and tune the pace. So far the races have
+    been run by a test pilot in the console, not by a person: `pace` and the
+    rubber band in `race.js`, `PACE` in `pacer.js`, the tentacle timings at
+    the top of `kraken.js`.
+  - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like
+    the journals were.
+  - [x] Move the relic scramble to a tropical island when that biome can be
+    landed on (Phase 4.6, [#57](https://github.com/James-Thibaudeau/tidewake/pull/57)).
+  - [x] Hand encounter delivery to the Phase 7 event director
+    ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
+  - [ ] Sounds for the kraken, the buoys' bells and the flare (they reuse
+    existing sounds).
+  - [ ] The towed Redwing has no collision with land, and Sable carries no
+    lantern ashore at night.
+  - [ ] In the fog run the panel shows the bearing but not who's ahead.
 
 ## Known issues
 
