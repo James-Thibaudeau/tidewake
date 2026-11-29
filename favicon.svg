@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tidewake's icon: a little sloop under a gold sun on the open sea, in the game's
+       flat cel-shaded colours with ink outlines. Used by index.html, gallery.html and
+       jukebox.html; apple-touch-icon.png is this drawing at 180 px. -->
+  <defs>
+    <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)" stroke="#0b1830" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect width="64" height="64" fill="#5fb4f0" stroke="none"/>
+    <rect y="28" width="64" height="20" fill="#86cbf6" stroke="none"/>
+    <circle cx="51" cy="14" r="8" fill="#ffd54a" stroke="none"/>
+    <rect y="45" width="64" height="19" fill="#1856c4" stroke="none"/>
+    <rect y="58" width="64" height="6" fill="#12284a" stroke="none"/>
+    <!-- jib, mainsail with its shaded band, mast -->
+    <path d="M27 11C20 19 14 29 11 39h16z" fill="#fff8e7"/>
+    <path d="M31 6c9 7 15 19 16 33H31z" fill="#fff8e7"/>
+    <path d="M31 24h13.3c1.2 5 1.7 10 1.7 14H31z" fill="#f4d58d" stroke="none"/>
+    <path d="M31 6c9 7 15 19 16 33H31z" fill="none"/>
+    <path d="M29 4v37" stroke-width="3"/>
+    <!-- hull and its gold rail -->
+    <path d="M6 40h52l-7 12H14z" fill="#e0573a"/>
+    <path d="M8.5 44.5h47" stroke="#ffd54a" stroke-width="2.5"/>
+    <!-- wake -->
+    <path d="M-2 57c4-3 8-3 12 0s8 3 12 0M42 57c4-3 8-3 12 0s8 3 12 0" fill="none" stroke="#fff8e7" stroke-width="3"/>
+  </g>
+</svg>

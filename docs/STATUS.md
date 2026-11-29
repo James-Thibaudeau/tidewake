@@ -380,6 +380,10 @@ Updated 2026-11-29.
   The boat hauls one in from 6.5 m (was 5.5 m) to match. Numbers in
   `FLOTSAM` in `config.js`
   ([#73](https://github.com/James-Thibaudeau/tidewake/pull/73)).
+- [x] **Favicon:** a little sloop under a gold sun, in the game's flat
+  colours with ink outlines (`favicon.svg`), on the game, the gallery and
+  the jukebox; `apple-touch-icon.png` is the same drawing at 180 px for a
+  phone's home screen.
 
 ## Next up
 

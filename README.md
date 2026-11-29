@@ -96,6 +96,7 @@ index.html        page shell, HUD markup, import map (three.js and libraries fro
 gallery.html      look-dev gallery: a page for looking at the art (not part of the game)
 jukebox.html      the jukebox: a page for listening to the score (not part of the game)
 style.css         all UI styling
+favicon.svg       the icon in the browser tab (apple-touch-icon.png: the same at 180 px)
 src/
   main.js         bootstrap: renderer, scene, main loop
   game.js         game state & rules: sailing, docking, discovery, treasure, shipwrecks
