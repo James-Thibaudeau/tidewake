@@ -57,9 +57,11 @@ atoll, cove and hook, every treasure within reach, and the spread of forms over
 the sea, `forms`) and port towns (every port a style and a feature of its own; each
 town that is built on ground that takes it, clear of the pier and the slipway, its
 feature seen from the way in, its windows lighting one at a time, and its draws and
-triangles counted against the budget, `towns`) and the ridge walk's baked data (one
+triangles counted against the budget, `towns`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
-going down, the credits, `ridge`). One group at a time:
+going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
+and hops within the plan's limits, and the climber from the beach to Pico Ruivo on foot,
+`ridge`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -139,14 +141,14 @@ gallery.frame()                            // draw before a screenshot when the 
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
 - Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
-  `archway`, `cinderhorn`, `frostspire`, `ridge` (the ridge walk's baked data, before any level: the real ground with the real path on it, `show=ridge&at=data|areeiro|nest|stairway|foot|rija|tunnel|torres|saddle|abrigo|ruivo&view=spot`; `deck=0` takes the cloud away), `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
+  `archway`, `cinderhorn`, `frostspire`, `ridge` (the ridge walk: `show=ridge&at=overview|beach|zigzag|corner|areeiro|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|boulder|torres|saddle|abrigo|ruivo|back&view=spot`; `at=data`, or `data=1` with a place, shows the baked data it stands on instead), `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top|crab|gull`, with
   `critter=alert|snap|sulk|hang|dive` to hold its first crab or gull at one moment, and a cold one
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-data`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-places`, `ridge-data`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -260,9 +262,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
-- **The ridge walk** (an easter egg, not built yet): `ashore/ridge-data.js` is generated by
+- **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in
+  `ashore.js`, and nothing in the game may point to it): `ashore/ridge-data.js` is generated by
   `tools/bake-ridge.mjs` from a real path and real heights. Never edit it by hand: change the
   bake's dials and run it again (it needs the network only when `tools/ridge-raw/` is empty).
+  `ridge-layout.js` lays the level on it (paving in slabs, the ground's cuts, railings, tunnels),
+  `ridge.js` builds it and `ridge-art.js` draws it. Its pickups' ids start with `r-`.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,
   and ashore levels must keep required jumps inside `ASHORE.design`.
 

@@ -1198,6 +1198,41 @@ Low at Areeiro, where the whole ridge is in view.
   the heights, 12 m below it; and the grid's edge shows above the cloud at
   both ends, where the ridge runs on.
 
+**What Ridge 2 built** (`ridge-layout.js`, `ridge.js`, `ridge-art.js`), and
+where it differs from the plan above:
+- **The path is paving, not ground.** Slabs a metre long or less, each a
+  step of at most 0.3 m from the last, laid no steeper than 0.58 (so the
+  steepest of it is exactly the plan's stairs: 0.3 m risers on half-metre
+  treads). You walk on the slabs; the ground is cut to just under them.
+- **Hairpins get landings.** The real switchbacks are tighter here than
+  the path is wide (ten of them), so each has a level round landing, as a
+  corner of the zigzag does.
+- **The ground is the baked grid with four cuts:** the level's edges fall
+  away into the cloud; a south face and a beach stand in for the plateau
+  behind Pico do Areeiro; the crest and the Stairway are cut to a blade
+  (sheer on both sides along 87% of the Stairway); and a bench under the
+  path.
+- **Four tunnels, not five:** two that all but touch are one, and the
+  12 m one is run out to 6 m. Their rock is built (the data has none).
+- **The cloud:** fall or walk 2.5 m down into it anywhere on the ridge and
+  you are back at your last lantern ("Lost in the cloud!"); under it on the
+  beach and the zigzag you are not. The level's `waterY` is the sea there
+  and the cloud on the ridge. Over the beach a tongue of mist lies up the
+  face, so you come out of it just under the summit though the deck is at
+  14 m.
+- **Nine lanterns, not five:** five can't be 70 m apart over 420 m.
+- **The Ninho da Manta is a pinnacle** 6 m off the path with one stepping
+  stone out to it; the scramble below Pico das Torres is two ledges down
+  the low side.
+- **Two things ashore.js learned:** a look spot with `once` shows its line
+  by itself the first time you pass (the sign, the head of the Stairway),
+  and a level with `lost` says that instead of splashing.
+- **Not built:** the fork round Pico das Torres (OSM has one way), the
+  camera looking down the Stairway from its head, darkness in the tunnels.
+- **Length:** 417 m from the beach (114 of zigzag), about 100 s at a walk;
+  the test climber, who runs where it is wide, takes 73 s. Short of the
+  three to four minutes hoped for.
+
 Ridge 1 is the cheap way to find out whether this works. If the real
 ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the
 Stairway to Heaven doesn't read as itself, change the scales and stretches

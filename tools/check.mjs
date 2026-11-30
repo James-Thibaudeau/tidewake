@@ -2784,7 +2784,24 @@ const checks = {
       expect(P.dome.off <= 6 && P.dome.at <= 6, "the radar dome should stand by the path's start, on Pico do Areeiro");
       if (star) expect(P.nest.at < star.from && P.rija.at >= star.to - 2, 'the Stairway to Heaven should run from after the Ninho da Manta to Pedra Rija');
     }
-    return { errors, note: `${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km (${Math.round(RIDGE.length / ASHORE.walk)} s at a walk), ${RIDGE.stairs.length} flights of stairs, ${RIDGE.tunnels.length} tunnels; ${stairNote}; ground ${G.nx} × ${G.nz} within ${off.toFixed(1)} m of the path, ${cover.toFixed(1)} m of it over a tunnel at most; ${kb.toFixed(0)} KB` };
+
+    // the level on it (ridge-layout.js): its limits, and a test climber from the beach to Pico Ruivo
+    const { buildRidgeLayout, validateRidge } = await load('ashore/ridge-layout.js');
+    const { LINES } = await load('story-text.js');
+    const L = buildRidgeLayout(), v = validateRidge(L), st = v.stats;
+    errors.push(...v.errors);
+    for (const sp of L.spots.looks) if (!LINES[`ridge${sp.text[0].toUpperCase()}${sp.text.slice(1)}`]) errors.push(`story: no line for the ${sp.id} spot (LINES.ridge${sp.text[0].toUpperCase()}${sp.text.slice(1)})`);
+    const climber = await testClimber();
+    const was = { ...climber.stats };
+    const walked = climber(L, L.route, 'the walk', errors, 2);
+    const jumps = climber.stats.jumps - was.jumps;
+    expect(jumps <= 3, `the climber jumped ${jumps} times between the beach and Pico Ruivo (a walk: at most 3)`);
+    climber(L, L.nestWay, 'the spur to the nest', errors, 2);
+    climber(L, L.scramble, 'the scramble', errors, 2);
+    climber(L, [...L.scramble].reverse(), 'the scramble, back up', errors, 2);
+    climber(L, [...L.nestWay].reverse(), 'the spur, back', errors, 2);
+    const levelNote = `the level: ${st.treads} slabs, ${st.rails} lengths of railing, ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
+    return { errors, note: `${levelNote}; ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km (${Math.round(RIDGE.length / ASHORE.walk)} s at a walk), ${RIDGE.stairs.length} flights of stairs, ${RIDGE.tunnels.length} tunnels; ${stairNote}; ground ${G.nx} × ${G.nz} within ${off.toFixed(1)} m of the path, ${cover.toFixed(1)} m of it over a tunnel at most; ${kb.toFixed(0)} KB` };
   },
 };
 
@@ -2917,7 +2934,7 @@ async function testClimber() {
           // the footing ends if both looks ahead find nothing near (one alone may fall in a seam between joined steps)
           const ahead = Math.max(...[0.45, 0.65].map((s) => supportAt(L, p.x + (dx / dl) * s, p.z + (dz / dl) * s, p.y + 0.4)));
           const wall = B.y > p.y + ASHORE.stepUp && (B.piece ? footGap(B.piece.foot, [[p.x, p.z]]) < 0.75 : d < 1.2);
-          const jump = !launch && ctl.grounded && (wall || ahead < p.y - 0.5);
+          const jump = !launch && ctl.grounded && !B.walk && (wall || ahead < p.y - 0.5); // (`walk`: a level says this stretch needs no jump, and the climber holds it to that)
           if (jump) held = 30;
           const near = launch && to === A && dl < 0.15; // (stand still in the mouth)
           // caught on a rail or a corner (no nearer for half a second on the ground): step
@@ -2925,7 +2942,7 @@ async function testClimber() {
           if (d < best - 0.03) { best = d; still = 0; } else if (ctl.grounded && !launch && (still += 1 / 60) > 0.5) { still = 0; dodge = 0.35; side = side > 0 ? -1 : 1; climb.stats.dodges++; }
           let wx = dx / dl, wz = dz / dl;
           if (dodge > 0) { dodge -= 1 / 60; wx = 0.5 * dx / dl - side * 0.85 * dz / dl; wz = 0.5 * dz / dl + side * 0.85 * dx / dl; }
-          ctl.update(1 / 60, { wishX: near ? 0 : wx, wishZ: near ? 0 : wz, run, jumpPressed: jump, jumpHeld: held-- > 0 });
+          if (ctl.update(1 / 60, { wishX: near ? 0 : wx, wishZ: near ? 0 : wz, run, jumpPressed: jump, jumpHeld: held-- > 0 })?.jumped) climb.stats.jumps++;
           if (hz.update(1 / 60, ctl).launched) {
             climb.stats.launches++;
             if (B.piece?.kind === 'vent') break; // (hopped into the mouth on the way to the vent: thrown already)
@@ -2939,7 +2956,7 @@ async function testClimber() {
     }
     return t;
   };
-  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0 };
+  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0 };
   return climb;
 }
 

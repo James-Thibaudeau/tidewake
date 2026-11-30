@@ -2761,7 +2761,7 @@ Updated 2026-11-30.
   at Port Haven that puts it on the chart. Secret until found. Designed
   2026-11-30. Four PRs, Ridge 1–4: see *The ridge walk* in
   [feature-plan.md](feature-plan.md).
-  - [x] **Ridge 1, the data** (`feature/ridge-data`): `tools/bake-ridge.mjs`
+  - [x] **Ridge 1, the data** (#93): `tools/bake-ridge.mjs`
     fetches the real route (OpenStreetMap relation 2235102) and the heights
     round it (Terrain Tiles) and writes `src/ashore/ridge-data.js`;
     `ridge-layout.js` reads it; `node tools/check.mjs ridge` holds it to the
@@ -2773,8 +2773,28 @@ Updated 2026-11-30.
       PR1, and is the yellow stretch the Stairway to Heaven? The heights
       are 30 m a sample, so the path's short climbs come from mappers' step
       counts, and which flight is the Stairway is a reading of the map.
-  - [ ] Ridge 2 (the level), Ridge 3 (the hat, the report, the chart),
-    Ridge 4 (polish): not started.
+  - [x] **Ridge 2, the level** (`feature/ridge-walk`): landing on Spindle
+    Highlands is now the walk. `ashore/ridge-layout.js` (pure) lays it out
+    on the data, `ridge.js` builds it and `ridge-art.js` draws it;
+    `ashore.js` picks it by the island's name (`SECRET_LEVELS`). From the
+    beach under the cloud: a zigzag up the south face, the welcome sign on
+    Pico do Areeiro, the Ninho da Manta on a spur (the chest), the Stairway
+    to Heaven (61 steps on a blade, railings both sides), Pedra Rija's
+    stepping stone, four tunnels, a fallen boulder, a scramble to gold
+    below Pico das Torres, the Casa de Abrigo, Pico Ruivo (gold, and
+    "Climb down to the beach"). 417 m from the beach, about 100 s at a
+    walk. `node tools/check.mjs ridge` holds the layout to the plan's
+    limits and walks a test climber the whole way, the spur and the
+    scramble. Gallery: `show=ridge&at=<place>`, sheet `ridge-places`.
+    *What Ridge 2 built* in the plan says where it differs from the plan.
+    - **Needs a person:** walk it by hand at desktop and phone sizes and
+      time it; nobody has, only the test climber and the gallery.
+    - **Rough, for Ridge 4:** the mist over the zigzag is flat sheets you
+      can see the edges of; a tunnel is not dark inside and its rock is
+      blocky; the walk is short of the plan's three to four minutes.
+    - The chest gives what any island's chest gives until Ridge 3.
+  - [ ] Ridge 3 (the hat, the report, the chart), Ridge 4 (polish): not
+    started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
