@@ -1,4 +1,4 @@
-// Island shapes (docs/feature-plan.md, Phase 11): where an island's coast runs and how
+// Island shapes (docs/shipped-plans.md, Phase 11): where an island's coast runs and how
 // high its ground is at any point.
 //
 // A plain island is `round`: a lumpy circle, a radius for each angle (edgeFactor). It
