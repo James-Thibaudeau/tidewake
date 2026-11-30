@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF } from './config.js';
 import { mulberry32, headingOf, bearingDeg, clamp, TAU } from './util.js';
+import { sheltered } from './island-forms.js';
 import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
 import { AutoHelm, planCourse, raceWater, SeaRace } from './race.js';
@@ -601,6 +602,8 @@ export class Rival {
       for (let d = I.r * 0.9; d < I.bound * 2.2; d += 4) {
         const x = I.x + Math.cos(a) * d, z = I.z + Math.sin(a) * d;
         if (W.heightAt(x, z) > -5) continue;
+        // not in the island's own water (a bowl, a lagoon, a cove) or across the way into it
+        if (sheltered(I, x, z, 30) || sheltered(I, x + Math.cos(a) * 14, z + Math.sin(a) * 14, 30)) continue;
         if (W.rockHit(x + Math.cos(a) * 14, z + Math.sin(a) * 14, 12)) break;
         this.showRedwing(x + Math.cos(a) * 14, z + Math.sin(a) * 14, headingOf(-Math.sin(a), Math.cos(a)), { crew: false });
         this.act = { type: 'waiting', x: I.x, z: I.z, island: I.id };

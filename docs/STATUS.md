@@ -1752,11 +1752,29 @@ Updated 2026-11-29.
       with both moved to deep water; the boat lies at Saffron Reach's
       jetty in 7 m; the chart across two regions. A frame costs the same as
       on `main` (about 5 ms on High, measured back to back).
-    - **Not checked:** nobody has sailed the new sea by hand; Sable's
-      routes and anchorages were not watched round the new shapes
-      (`rival.anchorOff` still looks for deep water along a ray, which
-      works on any shape but may leave the Redwing further off a long
-      island); a ridge can show as a crease along a long hill.
+    - **Sailed on the game's own controls** (key events for sail, rudder
+      and action, the real physics): Port Haven to Tern Crag (1.7 km), into
+      the bight, the treasure hauled with E; on to Pumice Atoll (1.8 km), in
+      through the pass, the treasure hauled in the lagoon, ashore from
+      there with E and back aboard. No hull lost on any leg. With the wind
+      held dead ahead, a boat still gets in through every pass and cove
+      mouth (four atolls, four coves): slowly, 35 to 150 s, never stuck.
+    - **Sable** (`rival.anchorOff`) was tried on every free island from 16
+      sides, 1,536 approaches: the Redwing always found room, in at least
+      5 m of water, clear of rocks, 34 m off the shore at the median. At
+      first 16 of 768 put her inside an island's own water, twice in a
+      cove's mouth and once in an atoll's pass, where she would block the
+      way in; she now anchors outside it. Her story's islands are a hook
+      (Wren Island, the summit race) and a bar (Thorn Cove, the relic
+      scramble); the levels ashore are still made from biome and seed.
+    - **Ridges** were looked at on Saffron Reach, Whale Spire and Wren
+      Island at noon and at sunset: the lumps in the ground break the
+      crest up, and no crease shows from the deck or the crow's nest.
+    - **Still not checked:** a person at the keyboard (the pilot only does
+      what it is told); Sable racing or sailing a course past the new
+      shapes (her routes keep clear of an island's bound, which no shape
+      leaves); off a pass that points out to sea she can anchor far out
+      (507 m at the worst).
     - **Left over:** the `World` class is still in `world.js` (no pure
       `island-layout.js`); ashore levels are still round whatever the
       island's shape.
