@@ -18,21 +18,21 @@ Sable has two sets: **rival** (the eruption comes right after the relic
 scramble, or between *Dismasted* and the Deep on an old save) and **friend**
 (an old save already past the Deep).
 
-## Questions for you
+## Decided (2026-11-30)
 
-1. **"You carried more" can't happen with today's numbers.** Each boat holds
-   15 and a trip moves 30, so a full run is 45 each; you can only fall behind
-   by sinking. The beach has a line for it anyway (64), in case the rules
-   change. Keep it, or should your ship hold more than half a trip?
-2. **The harbormaster has no gender**, like the omens' harbormaster. The plan
-   spells it "harbourmaster"; the game's text says "harbor", so these do too.
-3. **Quest givers are roles, not names** (the quartermaster, the gardener,
-   the harbormaster, the shipwright), so they can't clash with the random
-   names on other boards. Would you rather they had names?
-4. **Story card pictures** use the ones that exist (`sunset`, `redwing`). A
-   new picture of the beach with the mountain burning across the water would
-   suit the first card better. Worth drawing in 13.2?
-5. **The keepsake** is an ash-grey neckerchief, as the plan suggests (68-69).
+1. **"You carried more" stays** (64), although it can't happen with today's
+   numbers: each boat holds 15 and a trip moves 30, so a full run is 45 each
+   and you only fall behind by sinking. The line is there if the rules change.
+2. **"Harbor", not "harbour"**, as in the rest of the game. The harbormaster
+   is never given a gender.
+3. **Quest givers are roles, not names**: the quartermaster, the gardener,
+   the harbormaster, the shipwright.
+4. **A new story picture is drawn in 13.2**: the beach at Saffron Reach with
+   the mountain burning across the water, for the first beach card (61).
+   Until then the cards use `sunset` and `redwing`.
+5. **The keepsake is the ash-grey neckerchief** (68-69).
+
+The lines themselves still want a read; mark any by number.
 
 ---
 
@@ -187,7 +187,7 @@ wakes**, with the line *"Sable turns toward smoke, not away from it."*
 > them. Every last one. {sable} on mine, {you} on yours." A pause. "I am not
 > counting the ones I fished out of the water as a win. Much."
 
-> 64 · **You carried more** (see question 1): Sable walks up the beach, black
+> 64 · **You carried more** (see decision 1): Sable walks up the beach, black
 > with soot, reading from the back of a chart. "All of them. Every last one.
 > {you} on yours, {sable} on mine." A long pause. "Fine. You carried more.
 > Write it down, because I won't say it twice."

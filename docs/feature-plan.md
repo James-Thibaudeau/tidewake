@@ -628,6 +628,8 @@ zone's wear down and keep its swell.
   the tally. If you carried more, they say so, grudgingly. It goes in
   the journal's Captain Sable tab, and what you learn about them is the
   point: Sable turns toward smoke, not away from it.
+  The first card gets a picture of its own (`STORY_ART`): the beach,
+  the town on it, the mountain burning across the water.
 - **Thanks.** The hull is repaired in full, free, there and then
   (*"Hull repaired: the town's thanks"*). You also get a keepsake to
   wear (suggested: an ash-grey neckerchief). No gold: nobody there has

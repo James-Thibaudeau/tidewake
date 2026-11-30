@@ -122,7 +122,8 @@ export const RESCUE = {
 };
 
 // On the beach at Saffron Reach, afterwards: a story card, then the town's thanks.
-// art: one of STORY_ART in ui/icons.js. `tally` picks one deck by who carried more:
+// art: one of STORY_ART in ui/icons.js (13.2 draws a new one, the beach with the
+// mountain burning across the water, for `first`). `tally` picks one deck by who carried more:
 // `even` (each carried a full share), `sable` (Sable carried yours after you went
 // down), `you` (only if the rules ever let you carry more than half). `rival` and
 // `friend` are the last card, by whether you were friends before the mountain woke.
