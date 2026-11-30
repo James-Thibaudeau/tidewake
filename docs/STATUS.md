@@ -347,7 +347,8 @@ Updated 2026-11-30.
 - [x] **Phase 6, anchor refits:** refit grandfather's anchor tier by tier
   to unlock each biome. Shipped alongside the Phase 4 biomes: 4.3 built the
   system, and 4.4, 4.6, 4.8 and 4.10 each added a tier (see 4.3 under Phase 4).
-- [x] **Platforming feel, item 4: forgiveness at ledges** (see
+- [x] **Platforming feel, item 4: forgiveness at ledges**
+  ([#92](https://github.com/James-Thibaudeau/tidewake/pull/92); see
   *Platforming feel: forgiveness at ledges and smaller things* in
   [shipped-plans.md](shipped-plans.md)):
   - Step up in the air (`ashore/controller.js`): near the top of a jump or
@@ -366,7 +367,8 @@ Updated 2026-11-30.
   - [ ] Only a person can do: play it. Does a jump that comes up short
     now feel caught, or like a cheat? Is 0.15 m too much or too little?
 - [x] **Platforming feel, item 7: touch timers, keyboard running, a
-  gamepad** (see *Platforming feel: forgiveness at ledges and smaller
+  gamepad** ([#92](https://github.com/James-Thibaudeau/tidewake/pull/92);
+  see *Platforming feel: forgiveness at ledges and smaller
   things* in [shipped-plans.md](shipped-plans.md)):
   - On a touch screen coyote time is 0.13 s and the jump buffer 0.15 s
     (`ASHORE.touch`); a keyboard or a pad keeps 0.1 s and 0.12 s.
