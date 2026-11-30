@@ -5,7 +5,7 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the town system
-and Port Haven from Phase 14), five of the platforming improvements and
+and Port Haven from Phase 14), all seven platforming improvements and
 the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
@@ -31,6 +31,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
+[Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
 [Delivery](#delivery) ·
 [Risks that were settled](#risks-that-were-settled) ·
 [File plan](#file-plan)
@@ -2081,7 +2082,8 @@ help.
 what was built is in [STATUS.md](STATUS.md). The jump uses the numbers
 below. Generated islands keep the old jump's numbers for their optional
 climbs, so no island changes. Ideas 5 and 6 followed; their as-built
-note is under them. Ideas 4 and 7 are in [feature-plan.md](feature-plan.md).)
+note is under them. Ideas 4 and 7 are in
+[their own section](#platforming-feel-forgiveness-at-ledges-and-smaller-things).)
 
 1. **A shadow straight down under the explorer.** The biggest depth cue in
    a 3D platformer. Today the only shadow is the `shadows` effect
@@ -2192,6 +2194,65 @@ still no build step.
 
 What is left (live sliders, a shot list, before/after in one image) is in
 [feature-plan.md](feature-plan.md).
+
+---
+
+## Platforming feel: forgiveness at ledges and smaller things
+
+Ideas 4 and 7 of *Platforming feel: possible improvements*, as they were
+planned, each with how it was built (ideas 1–3, 5 and 6 are above).
+
+4. **Forgiveness at ledges.**
+   - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
+     few centimetres short catches the feet on the lip and slides down the
+     wall. Allow a small one (about 0.25 m) near the apex or falling, while
+     pushing into the wall. It may be why Archway's climber has three hops
+     that need a second try.
+   - Corner correction: a head that clips the edge of a ceiling or the
+     underside of a ledge is nudged a few centimetres aside instead of the
+     jump ending.
+
+   *As built:* the step in the air is `ASHORE.airStep`, 0.15 m, not 0.25.
+   The plan's premise was only half right: the capsule's rounded feet
+   already ride over a lip up to about 0.18 m above a jump's height. On
+   top of that, 0.15 m gets a held jump onto a lip 0.31 m above its
+   height, and 0.25 m would have made it 0.36 m, a quarter of the jump;
+   both clear the same climber hops. It runs when the explorer is in the
+   air, rising slower than `hangSpeed` or falling, and steering into the
+   wall (not drifting into it). The corner correction is `ASHORE.corner`,
+   0.12 m: the head is moved at most that far along the sideways part of
+   the ceiling's push (`ceilX`, `ceilZ` from `collide.js`), so a head
+   mostly under a ceiling still stops. Of Archway's three hops, one now
+   makes it; the other two were real misses, the feet half a metre or more
+   below the lip or past the ledge, which no small step should save.
+
+7. **Smaller things.**
+   - Timers: coyote 0.1 s and buffer 0.12 s suit a keyboard; about 0.13 s
+     and 0.15 s forgive a touch screen's extra lag.
+   - Running: holding Shift the whole way is a chore. On a keyboard, run
+     after about 0.5 s of steady walking, or make Shift a toggle. (Touch
+     already runs with the stick at its rim.)
+   - Gamepad: `input.js` reads none. An analog stick changes 3D platforming
+     more than any tuning number.
+
+   *As built:* the touch timers are `ASHORE.touch` (0.13 s and 0.15 s),
+   used while the page is in touch mode (`body.touch`, the same switch that
+   shows the touch controls); a keyboard or a pad keeps 0.1 s and 0.12 s.
+   Running is a toggle, not a run after steady walking: how far a jump
+   carries depends on the pace (a walking jump about 2.8 m, a running one
+   about 4.5 m), and walking slowly along a narrow ledge or round a trunk
+   is exactly when half a second of steady walking happens, so a run that
+   starts by itself would lengthen the next jump unasked. A tap of Shift
+   (let go within 0.3 s, nothing else pressed) runs until you stand still
+   for 0.4 s or tap again; holding Shift still runs only while held, so
+   the old habit works. The numbers, and `toggle: false` for hold-only,
+   are `KEYBOARD` in `config.js`. The gamepad is `src/gamepad.js`: polled
+   once a frame from `input.consumeActions(dt)`, and only while a pad is
+   connected. Left stick to move (analog: a half tilt walks slowly), right
+   stick to look, A to jump, X to act, either trigger to run; at sea the
+   left stick steers, the D-pad works the sail, A or X acts, RB and LB are
+   the fireworks; Start, Back and Y are pause, chart and journal. The
+   pause screen lists them once a pad is connected. Numbers in `PAD`.
 
 ---
 

@@ -1,6 +1,8 @@
 // The on-foot character controller: a kinematic capsule with a cozy-platformer
 // feel (snappy acceleration, coyote time, jump buffering, variable jump height,
 // a jump that hangs at the top and falls quickly, step-up and ground snapping,
+// forgiveness at ledges (a jump a little short steps up onto the lip, a head
+// that clips a ceiling's edge slides past it),
 // a launch from a steam vent: launch(), a bump from a crab or a gull: knock(),
 // ice that slides underfoot: a surface tagged 'ice', and wind that carries
 // you: `wind`).
@@ -130,12 +132,13 @@ export class CharacterController {
   }
 
   /**
-   * input: { wishX, wishZ, run, jumpPressed, jumpHeld }
+   * input: { wishX, wishZ, run, jumpPressed, jumpHeld, touch } (touch: on a
+   * touch screen, where coyote time and the jump buffer are longer: ASHORE.touch)
    * returns { jumped, landed, splashed, tag }
    */
   update(dt, input) {
     const ev = { jumped: false, landed: 0, splashed: false, tag: this.groundTag };
-    if (input.jumpPressed) this.buffer = this.P.buffer;
+    if (input.jumpPressed) this.buffer = (input.touch ? this.P.touch : this.P).buffer;
     this.acc += Math.min(dt, 0.1);
     let steps = 0;
     while (this.acc >= STEP && steps < 24) {
@@ -178,7 +181,7 @@ export class CharacterController {
     v.x += dvx; v.z += dvz;
 
     // ---- timers, jump
-    if (this.grounded) this.coyote = P.coyote; else this.coyote -= dt;
+    if (this.grounded) this.coyote = (input.touch ? P.touch : P).coyote; else this.coyote -= dt;
     this.buffer -= dt;
     if (reeling) { this.reel -= dt; this.buffer = 0; } // …and no jumping
     if (this.buffer > 0 && this.coyote > 0) {
@@ -217,7 +220,17 @@ export class CharacterController {
         this.tryStepUp(x0, y0, z0, d);
         res = this._res;
       }
+    } else if (!wasGrounded && res.walls.length && amt > 0.05 && v.y < P.hangSpeed &&
+      res.walls.some((w) => w.nx * tx + w.nz * tz < -0.3 * top)) {
+      // ---- …and in the air: a jump a few centimetres short, near its top or
+      // falling, steps up onto the lip it is pushed into instead of sliding
+      // down its face
+      if (this.tryStepUp(x0, y0, z0, { x: tx * dt, y: 0, z: tz * dt }, P.airStep, 0)) { res = this._res; v.y = Math.min(v.y, 0); }
     }
+
+    // ---- a head that clips the edge of a ceiling (or a ledge's underside)
+    // while rising is nudged aside and rises on, instead of the jump ending
+    if (res.ceiling && v.y > 0 && this.clearHead(x0, y0, z0, d, res)) res = this._res;
 
     // ---- velocity response to contacts
     for (const w of res.walls) {
@@ -262,33 +275,57 @@ export class CharacterController {
   }
 
   /**
-   * Lift by stepUp, retry the move, then settle down. Keeps it only if we got
-   * further and higher. A short reach is tried first, so a low step is taken
-   * almost in stride (no lurch forward); a tall one needs the longer reach to
-   * land the capsule's rounded bottom on the flat top rather than the corner.
+   * Lift by `up`, retry the move, then settle down. Keeps it only if we got
+   * further and at least `rise` higher; returns whether it did. A short reach
+   * is tried first, so a low step is taken almost in stride (no lurch
+   * forward); a tall one needs the longer reach to land the capsule's rounded
+   * bottom on the flat top rather than the corner.
    */
-  tryStepUp(x0, y0, z0, d) {
-    const P = this.P, p = this.pos;
+  tryStepUp(x0, y0, z0, d, up = this.P.stepUp, rise = 0.02) {
+    const p = this.pos;
     const bx = p.x, by = p.y, bz = p.z;
     const len = Math.hypot(d.x, d.z);
-    const lifted = { x: x0, y: y0 + P.stepUp, z: z0 };
+    const lifted = { x: x0, y: y0 + up, z: z0 };
     if (overlaps(this.level, lifted, this.opts.r, this.opts.h)) return;
     for (const f of [0.2, 0.6]) {
       const trial = { x: lifted.x, y: lifted.y, z: lifted.z };
       const reach = Math.max(len, this.opts.r * f);
       moveCapsule(this.level, trial, { x: (d.x / len) * reach, y: 0, z: (d.z / len) * reach }, this.opts, this._probe);
       // settle back down onto the ledge
-      const down = moveCapsule(this.level, trial, { x: 0, y: -(P.stepUp + 0.02), z: 0 }, this.opts, this._probe);
+      const down = moveCapsule(this.level, trial, { x: 0, y: -(up + 0.02), z: 0 }, this.opts, this._probe);
       const progressed = Math.hypot(trial.x - x0, trial.z - z0) > Math.hypot(bx - x0, bz - z0) + 1e-3;
       // it must be a real step up: on the flat beside a wall this would otherwise
       // succeed every tick and carry the player forward `reach` at a time
-      if (down.grounded && down.normalY >= this.opts.cosSlope && progressed && trial.y >= y0 + 0.02) {
+      if (down.grounded && down.normalY >= this.opts.cosSlope && progressed && trial.y >= y0 + rise) {
         p.x = trial.x; p.y = trial.y; p.z = trial.z;
         Object.assign(this._res, down, { walls: [], ceiling: false });
-        return;
+        return true;
       }
     }
     p.x = bx; p.y = by; p.z = bz;
+    return false;
+  }
+
+  /**
+   * The head met a ceiling while rising. If it only clipped an edge (the push
+   * has a sideways part), try the step again from up to P.corner further out
+   * that way; keep the first that rises without touching it. Under a flat
+   * ceiling, or one too far over the head, the jump ends as before.
+   */
+  clearHead(x0, y0, z0, d, res) {
+    const nl = Math.hypot(res.ceilX, res.ceilZ);
+    if (nl < 0.3) return false;
+    const ux = res.ceilX / nl, uz = res.ceilZ / nl, p = this.pos, o = this.opts;
+    for (let s = 0.03; s <= this.P.corner + 1e-6; s += 0.03) {
+      const trial = { x: x0 + ux * s, y: y0, z: z0 + uz * s };
+      if (overlaps(this.level, trial, o.r, o.h)) return false; // (something there: no room to slide aside)
+      const m = moveCapsule(this.level, trial, d, o, this._probe);
+      if (m.ceiling) continue;
+      p.x = trial.x; p.y = trial.y; p.z = trial.z;
+      Object.assign(this._res, m);
+      return true;
+    }
+    return false;
   }
 
   /**

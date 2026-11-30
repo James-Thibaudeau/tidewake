@@ -234,7 +234,7 @@ export class UI {
     ];
     const foot = [
       ['<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows', 'Walk', 'Joystick'],
-      ['Hold <kbd>Shift</kbd>', 'Run', 'Push the joystick to its edge'],
+      ['<kbd>Shift</kbd>', 'Run: tap to run until you stop, or hold', 'Push the joystick to its edge'],
       ['<kbd>Space</kbd>', 'Jump (hold for higher)', 'Jump button ▲'],
       ['<kbd>E</kbd>', 'Open chests, row back to the ship', 'Gold action button'],
     ];
@@ -244,13 +244,25 @@ export class UI {
       ['<kbd>J</kbd>', 'Journal &amp; quests', 'Journal button'],
       ['<kbd>Esc</kbd>', 'Pause', 'Pause button'],
     ];
-    const rows = (list) => list.map(([k, what, t]) => `<div class="k">${this.touch ? t : k}</div><div>${what}</div>`).join('');
+    // with a gamepad connected (gamepad.js), its buttons too
+    const pad = [
+      ['Left stick', 'Walk &middot; steer at sea'],
+      ['Right stick', 'Look around'],
+      ['<kbd>A</kbd>', 'Jump &middot; at sea, dock, haul, go ashore'],
+      ['<kbd>X</kbd>', 'Open chests, row back to the ship'],
+      ['Hold a trigger', 'Run'],
+      ['D-pad &uarr;&darr;', 'Raise / lower sail'],
+      ['<kbd>RB</kbd> &middot; <kbd>LB</kbd>', 'Set off a firework &middot; change which'],
+      ['<kbd>Start</kbd> &middot; <kbd>Back</kbd> &middot; <kbd>Y</kbd>', 'Pause &middot; Sea chart &middot; Journal'],
+    ];
+    const rows = (list) => list.map(([k, what, t = k]) => `<div class="k">${this.touch ? t : k}</div><div>${what}</div>`).join('');
     const group = (title, list) => `<div class="ctlSub">${title}</div>${rows(list)}`;
     // the section you're using right now comes first
     const ashore = document.body.classList.contains('ashore');
-    el.innerHTML = ashore
+    el.innerHTML = (ashore
       ? group('On foot', foot) + group('Sailing', sea) + group('Anywhere', both)
-      : group('Sailing', sea) + group('On foot', foot) + group('Anywhere', both);
+      : group('Sailing', sea) + group('On foot', foot) + group('Anywhere', both)) +
+      (document.body.classList.contains('pad') ? group('Gamepad', pad) : '');
     if (this.el.titleHint) {
       this.el.titleHint.innerHTML = this.touch
         ? 'Drag the tiller to steer &middot; ▲▼ raise and lower the sail &middot; drag to look, pinch to zoom'

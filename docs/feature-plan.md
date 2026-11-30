@@ -1202,35 +1202,11 @@ and a quest's top pay), and whether the barrete's colours are fixed
 
 ## Platforming feel: possible improvements
 
-Ideas, not decisions. The on-foot controller already has coyote time, jump
-buffering, variable jump height, step-up, ground snapping and a hard brake
-on reversals. What's left is the shape of the jump, how easy it is to judge
-depth, and forgiveness at ledges. Each one can be tried on its own; the
-first three are the likeliest wins. Only playing them can say whether they
-help.
-
-Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
-physics steps), 5 (a steadier camera in jumps) and 6 (dust, a squash on
-every landing, a buzz on a phone) have shipped; their design is in
-[shipped-plans.md](shipped-plans.md). These are the rest, not started.
-
-4. **Forgiveness at ledges.**
-   - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
-     few centimetres short catches the feet on the lip and slides down the
-     wall. Allow a small one (about 0.25 m) near the apex or falling, while
-     pushing into the wall. It may be why Archway's climber has three hops
-     that need a second try.
-   - Corner correction: a head that clips the edge of a ceiling or the
-     underside of a ledge is nudged a few centimetres aside instead of the
-     jump ending.
-7. **Smaller things.**
-   - Timers: coyote 0.1 s and buffer 0.12 s suit a keyboard; about 0.13 s
-     and 0.15 s forgive a touch screen's extra lag.
-   - Running: holding Shift the whole way is a chore. On a keyboard, run
-     after about 0.5 s of steady walking, or make Shift a toggle. (Touch
-     already runs with the stick at its rim.)
-   - Gamepad: `input.js` reads none. An analog stick changes 3D platforming
-     more than any tuning number.
+All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
+arc, drawing between physics steps), 4 (forgiveness at ledges), 5 (a
+steadier camera in jumps), 6 (dust, a squash on every landing, a buzz on a
+phone) and 7 (touch timers, keyboard running, a gamepad). Their design is
+in [shipped-plans.md](shipped-plans.md).
 
 ---
 

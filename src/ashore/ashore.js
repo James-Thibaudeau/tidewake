@@ -395,7 +395,7 @@ export class Ashore {
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
     const riding = this.sliding.update(dt);
     const wasGrounded = ctl.grounded;
-    const ev = riding ? {} : ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld }) || {};
+    const ev = riding ? {} : ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch }) || {};
     if (!riding) this.sliding.watch();
 
     // keep within the island

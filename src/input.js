@@ -1,11 +1,13 @@
-// Keyboard, mouse and touch input. Exposes held state (steer, spyHeld, move,
-// run) and edge-triggered action counts that the game consumes once per frame.
+// Keyboard, mouse, touch and gamepad input. Exposes held state (steer,
+// spyHeld, move, run) and edge-triggered action counts that the game consumes
+// once per frame. A gamepad is read in gamepad.js (its buttons are there).
 //
 // Bindings depend on the control scheme:
 //   'sea'  – sailing: W/S trim the sail, A/D steer, E/Space act, F lights a firework, G changes which
-//   'land' – on foot: WASD move, Space jumps, E acts, Shift runs
+//   'land' – on foot: WASD move, Space jumps, E acts, Shift runs (a tap: until you stop, KEYBOARD)
 //   'menu' – nothing but map/pause
-import { TOUCH } from './config.js';
+import { TOUCH, KEYBOARD } from './config.js';
+import { Pad } from './gamepad.js';
 
 const COMMON_KEYS = { KeyM: 'map', KeyJ: 'journal', Escape: 'pause', KeyP: 'pause' };
 const KEYMAPS = {
@@ -26,6 +28,7 @@ const KEYMAPS = {
 const ACTIONS = ['sailUp', 'sailDown', 'action', 'map', 'pause', 'jump', 'journal', 'firework', 'fireworkNext'];
 const ALWAYS = new Set(['map', 'pause', 'journal']);
 const PREVENT = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const SHIFT = new Set(['ShiftLeft', 'ShiftRight']);
 
 export class Input {
   constructor(canvas) {
@@ -42,12 +45,17 @@ export class Input {
     this.pointers = new Map();
     this.pinchDist = 0;
     this.deadZone = TOUCH.deadZone;
+    this.runOn = false;      // running after a tap of Shift (onKeyUp), until you stand still (tick)
+    this.shiftAt = -Infinity; // when Shift went down, if nothing else has been pressed since
+    this.still = 0;          // seconds stood still since running on, once you have moved
+    this.runMoved = false;   // moved since the tap (a tap before you set off waits for you)
+    this.pad = new Pad();
 
     if (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) this.markTouch();
     window.addEventListener('touchstart', () => this.markTouch(), { passive: true, once: true });
 
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
-    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('keyup', (e) => this.onKeyUp(e));
     window.addEventListener('blur', () => this.clearHeld());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.clearHeld(); });
 
@@ -71,10 +79,21 @@ export class Input {
 
   markTouch() { document.body.classList.add('touch'); }
 
+  /** Playing on a touch screen (coyote time and the jump buffer are longer there: ASHORE.touch). */
+  get touch() { return document.body.classList.contains('touch'); }
+
+  /** Count an action, as a key would: only while input is enabled, except the ones that always work. */
+  press(act) {
+    if (this.enabled || ALWAYS.has(act)) this.actions[act]++;
+  }
+
   clearHeld() {
     this.keys.clear();
     this.spyButton = false;
     this.runButton = false;
+    this.runOn = false;
+    this.shiftAt = -Infinity;
+    this.pad.clear();
     this.setTiller(0);
     this.setStick(0, 0);
   }
@@ -101,6 +120,21 @@ export class Input {
     if ((e.code === 'Space' || e.code === 'Enter') && t && t.tagName === 'BUTTON') return;
     this.keys.add(e.code);
     if (act && !e.repeat) this.actions[act]++;
+    // Shift on its own may be a tap (onKeyUp); with Cmd, Ctrl or Alt, or with
+    // another key pressed while it is down, it is part of a shortcut or a hold
+    if (SHIFT.has(e.code)) { if (!e.repeat) this.shiftAt = e.metaKey || e.ctrlKey || e.altKey ? -Infinity : performance.now(); }
+    else this.shiftAt = -Infinity;
+  }
+
+  onKeyUp(e) {
+    const had = this.keys.delete(e.code);
+    // a tap of Shift turns running on or off; a hold runs only while it is held (run)
+    if (had && SHIFT.has(e.code) && KEYBOARD.toggle && this.scheme === 'land' && this.enabled &&
+      performance.now() - this.shiftAt < KEYBOARD.tap * 1000) {
+      this.runOn = !this.runOn;
+      this.still = 0; this.runMoved = false;
+    }
+    if (SHIFT.has(e.code)) this.shiftAt = -Infinity;
   }
 
   get steer() {
@@ -109,7 +143,7 @@ export class Input {
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) k += 1;
       if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) k -= 1;
     }
-    const v = k + (this.enabled && this.scheme === 'sea' ? this.tiller : 0);
+    const v = k + (this.enabled && this.scheme === 'sea' ? this.tiller + this.pad.x : 0);
     return v < -1 ? -1 : v > 1 ? 1 : v;
   }
 
@@ -122,7 +156,7 @@ export class Input {
   /**
    * On-foot movement intent, before camera rotation: x = right, y = forward,
    * length 0..1. Keyboard gives full-strength diagonals normalised to 1;
-   * the touch stick is analogue.
+   * the touch stick and a gamepad's left stick are analogue.
    */
   get move() {
     const out = { x: 0, y: 0 };
@@ -132,25 +166,38 @@ export class Input {
     if (K.has('KeyA') || K.has('ArrowLeft')) out.x -= 1;
     if (K.has('KeyW') || K.has('ArrowUp')) out.y += 1;
     if (K.has('KeyS') || K.has('ArrowDown')) out.y -= 1;
-    out.x += this.stick.x; out.y += this.stick.y;
+    out.x += this.stick.x + this.pad.x; out.y += this.stick.y + this.pad.y;
     const len = Math.hypot(out.x, out.y);
     if (len > 1) { out.x /= len; out.y /= len; }
     return out;
   }
 
-  /** Held run (Shift on keyboard, or the stick pushed to its rim on touch). */
+  /** Running: Shift held or tapped on keyboard, the stick pushed to its rim on touch, a trigger on a gamepad. */
   get run() {
     if (!this.enabled || this.scheme !== 'land') return false;
-    return this.runButton || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
-      Math.hypot(this.stick.x, this.stick.y) > TOUCH.runAt;
+    return this.runOn || this.runButton || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
+      Math.hypot(this.stick.x, this.stick.y) > TOUCH.runAt || this.pad.run;
   }
 
   /** Held jump (for variable jump height); the jump action is the edge. */
   get jumpHeld() {
-    return this.enabled && this.scheme === 'land' && (this.keys.has('Space') || this.jumpButton === true);
+    return this.enabled && this.scheme === 'land' && (this.keys.has('Space') || this.jumpButton === true || this.pad.jump);
   }
 
-  consumeActions() {
+  /** Once a frame (dt s), before the actions are read: poll a gamepad, and end a tapped run once you have stood still. */
+  tick(dt) {
+    dt = Math.min(0.1, dt);
+    if (this.pad.count) this.pad.poll(this, dt);
+    if (this.runOn) {
+      const m = this.move;
+      if (m.x || m.y) { this.still = 0; this.runMoved = true; }
+      else if (this.runMoved && (this.still += dt) > KEYBOARD.stop) this.runOn = false;
+    }
+  }
+
+  /** The actions since the last call. The game passes the frame's dt, which first reads a gamepad (tick); without one, only clears them. */
+  consumeActions(dt) {
+    if (dt != null) this.tick(dt);
     const a = this.actions;
     const out = { ...a };
     for (const k of ACTIONS) a[k] = 0;
@@ -230,7 +277,7 @@ export class Input {
       if (!el) return;
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation();
-        if (this.enabled || ALWAYS.has(act)) this.actions[act]++;
+        this.press(act);
       });
       el.addEventListener('click', (e) => e.preventDefault());
     };

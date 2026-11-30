@@ -21,11 +21,16 @@ On foot (once grandfather's anchor is fitted):
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
-| Walk / run | `WASD` or arrows / hold `Shift` | Joystick (push to the rim to run) |
+| Walk / run | `WASD` or arrows / tap `Shift` (runs until you stop) or hold it | Joystick (push to the rim to run) |
 | Jump (hold for higher) | `Space` | ▲ button |
 | Open chests, row back to the ship | `E` | Gold action button |
 | Look around / zoom | Drag mouse / wheel | Drag / pinch |
 | Pause | `Esc` | Pause button |
+
+A gamepad works too: left stick to walk (or steer at sea), right stick to
+look, `A` to jump, `X` to act, a trigger to run, the D-pad for the sail,
+`RB` / `LB` for fireworks, `Start` to pause, `Back` for the chart and `Y`
+for the journal. The pause screen lists them once a pad is connected.
 
 ### Sailing tips
 - **Watch the wind.** The flag on your mast and the wind dial show where the wind is blowing.
@@ -188,6 +193,7 @@ src/
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
+  gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected
   audio.js        procedural WebAudio sound and music: the buses, the sea's beds, one-shots
   audio/          the rest of the sound: ashore.js (footsteps, jump and land, coin chime, chest fanfare,
                   island ambience), fireworks.js (a rocket's whoosh, a shell's boom and crackle,
