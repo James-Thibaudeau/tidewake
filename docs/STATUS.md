@@ -2194,6 +2194,13 @@ Updated 2026-11-29.
         shopping in port.
       - The drying nets read more like boards than nets from a distance.
   - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started.
+- [ ] **Phase 14, port towns:** every port becomes a full town seen from
+  the sea, in the style of its part of the world (British in the north,
+  Spanish Caribbean in the south, a fishing village in between), each with
+  one feature of its own (a clock tower, a lantern stair, a bull ring,
+  windmills…), and windows and lanterns that light at dusk. Designed
+  2026-11-29. Four PRs, 14.1–14.4: see *Phase 14* in
+  [feature-plan.md](feature-plan.md). Not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

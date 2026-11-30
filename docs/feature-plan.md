@@ -5,6 +5,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 11: islands with shapes (11.1 to 11.3);
 - Phase 13: the mountain wakes (13.2 and 13.3);
+- Phase 14: port towns (14.1 to 14.4);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -645,9 +646,20 @@ zone's wear down and keep its swell.
 
 - **The new port works from the first day**: Quest Board, repairs,
   shipwright, tailor. Ports are menus, so nothing is held back. What
-  grows is the look: a camp of tents and a jetty at first, frames and
-  first houses after two of the refugees' quests, a town with its bell
-  hung after all of them.
+  grows is the look, and **it is never finished**: New Saltmarsh is a
+  town going up for as long as the game lasts.
+
+  | Refugees' quests done | What you see from the sea |
+  | --- | --- |
+  | 0–1 | A camp: tents, cook fires, the fishing jetty, stacks of salvaged timber. Four posts mark where the bell tower will stand |
+  | 2 | Gardens dug behind the camp; the first house frames; the tower's first stage, in scaffolding |
+  | 3–4 | The first finished houses among the frames; a crane on the quay; the tower at its full height, scaffolded, its belfry empty |
+  | 5 | The bell hangs in the tower, **still in its scaffolding**, and rings when you dock. About half the houses are finished; the rest are frames, with ladders, timber and a few tents still standing |
+
+  - The last look is where it stays. No quest and no passing of days
+    takes the scaffolding down.
+  - At night: lit windows in the finished houses, lanterns hung on the
+    scaffolding, and the camp's fires.
 - **The old island at sea** uses the parts built for Mount Cinderhorn
   (`sea-volcano.js`, 4.9) at a smaller size: the crater's rim, the lava
   river, the smoke. The old dock and a few roofs still show through the
@@ -692,7 +704,7 @@ time, each further up the level than the last.
 | 2 | **The seed box**, for the new gardens | The first houses above the dock | Tempered chain | Gold; gardens at the new port |
 | 3 | **The harbourmaster's charts** | The harbour office, across the lava stream | Quest 2 | Gold; an uncharted island is revealed (the map-fragment variant); the town grows |
 | 4 | **The shipwright's tools** | The yard, along the crumbling basalt | Quest 3 | Gold; a paint for the paint yard (suggested: cinder black) |
-| 5 | **The bell** | The tower's stump, near the top, by steam vent | Quest 4 | No gold. The bell is hung; the port rings it when you dock; the town is finished |
+| 5 | **The bell** | The tower's stump, near the top, by steam vent | Quest 4 | No gold. The bell is hung in the scaffolded tower; the port rings it when you dock. The town has its voice back, and goes on building |
 
 - Quest 1 needs no landing, so there is something to do for the town on
   day one, before the tempered chain.
@@ -763,7 +775,7 @@ src/
   true })` is the test pilot: it sails the whole run and says what each
   trip cost and to what.
 - **Gallery:** a subject `eruption` (`trip: 0–3`, and `after: true` for
-  Old Saltmarsh), the new port's three looks, and a sheet of all of them
+  Old Saltmarsh), the new port's four looks, and a sheet of all of them
   under each light. The ash sky is judged there, not in the game.
 
 ### Phase 13 in smaller PRs
@@ -784,6 +796,274 @@ repaired free at the end; the port is on Saffron Reach in every system
 that knows about ports, in new saves and old; Old Saltmarsh can be landed
 on with the tempered chain and climbed; the refugees' quests can all be
 finished and the town shows it; and Sable's later chapters remember it.
+
+---
+
+## Phase 14: Port towns
+
+Today every port looks the same from the sea: a pier, a lighthouse and up
+to five identical huts (`buildPort` in `world.js`). You can't tell
+Lanternfall from Frostharbor without reading the name. This phase gives
+each of the nine ports a real town, in the style of its part of the sea,
+with one feature nobody else has, and lights that come on at dusk.
+
+Goals:
+- **A town, not a camp.** A quay, streets, a square and 35–60 buildings
+  climbing the hill behind the dock.
+- **You know where you are.** From 400u out, by day or night, you can name
+  the port from its outline alone.
+- **Worth arriving at after dark.** Windows and lanterns light up at dusk,
+  and a port's glow is how you find it at night.
+- **Ports stay menus.** Nothing here is walkable, nothing is saved, and no
+  island, dock or treasure moves.
+
+Decisions (open to change):
+- **Style follows latitude**, not biome: northern ports are British,
+  southern ports Spanish Caribbean, and the middle band keeps the look of
+  today's huts, grown up.
+- **One feature a port**, big enough to be its silhouette (15–30u tall or
+  wide; today's lighthouse is 14u).
+- **The town faces the dock.** It stays within about 80° of the dock on
+  either side, so the far shore stays wild and the port's treasure (placed
+  at least 108° round from the dock) is never built over.
+
+### The ports
+
+North is −z. Positions are the game's own (`realWorld()`).
+
+| Port | Position | Radius, peak | Biome | Style | Its feature |
+| --- | --- | --- | --- | --- | --- |
+| Port Haven | 0, 0 | 150u, 34u | Temperate | Home | **The clock tower** on the harbour square, its face lit at night |
+| Saltmarsh Harbor | 3300, 1100 | 178u, 95u | Temperate | Home | **The bell tower**, and salt pans along the shore |
+| Driftwood Landing | −4600, −1100 | 132u, 26u | Temperate | Home, in grey timber | **The upturned hull**: an old ship turned keel-up for a town hall, with houses on stilts and boardwalks over the shallows |
+| Northwatch | 1300, −3300 | 158u, 38u | Tropical | Northern | **The fort and the great light**: a stone battery on the headland, and a banded lighthouse twice the height of any other |
+| Coralgate | 4600, −3900 | 131u, 33u | Rocky | Northern, in pink coral stone | **The gate**: a harbour wall with a great arch over the foot of the pier; you walk into town through it |
+| Frostharbor | −5700, −5500 | 130u, 28u | Cold | Northern, snowbound | **The longhall**: carved gables, a fire basket burning at each end, snow on every roof and smoke from every chimney |
+| Lanternfall | −2900, 2400 | 154u, 43u | Tropical | Southern | **The lantern stair**: a long stair from the hilltop chapel to the quay, hung with hundreds of paper lanterns. The brightest port at night |
+| Brightwater | −1700, 5000 | 135u, 29u | Tropical | Southern | **The bull ring**: a round arcaded arena above the town, flags round its rim |
+| Windrest | 5900, 5600 | 156u, 27u | Tropical | Southern | **The windmills**: five white mills along the ridge, canvas sails turning with the wind |
+
+- Each feature comes from the port's name where the name offers one
+  (Lanternfall, Northwatch, Coralgate, Windrest, Driftwood Landing).
+- The bull ring is a building only: an empty sand floor and flags.
+  Nothing is staged in it.
+- **Port Haven is home, so it stays small and snug** (about 40 buildings).
+  It also has **Grandma's cottage**: alone on the hill above the town, with
+  a garden, and one window that is lit every night, whatever the hour.
+  (*"Just remember to come home."*)
+
+### The three styles
+
+A style is a kit: a handful of building templates, a palette and the small
+things that go round them. Ports that share a style differ by palette,
+material and feature.
+
+| | Home (z between −2,000 and 2,000) | Northern (z under −2,000) | Southern (z over 2,000) |
+| --- | --- | --- | --- |
+| Looks like | A fishing village: today's hut, grown up | A British harbour town | A Spanish Caribbean port |
+| Walls | Cream and whitewash, some timber frames | Grey and honey stone, brick, black-and-white half-timber | Whitewash and pastel stucco: ochre, coral, sky blue |
+| Roofs | Steep, red tile and thatch | Steep slate, tall chimneys, gables to the street | Low terracotta tile, flat roofs with parapets |
+| Windows | Small and square, with shutters | Tall sashes, bay windows on the quay | Arched, with shutters and iron balconies |
+| Public buildings | A chapel with a short spire, a market cross | A church with a square tower, a customs house, a pub with a hanging sign | A white mission church with a bell gable, an arcaded plaza with a fountain |
+| On the quay | Net lofts, fish racks, rowing boats | Stone warehouses, a crane, bollards and chains | Awnings, market stalls, palms in tubs |
+| Lighthouse | Today's: white with a red band | Stone, with a black lantern room | White and square, with a tiled dome |
+| At night | Lamps in windows, a lantern at each door | Gas lamps on posts along the quay | Lanterns strung across the streets |
+
+- **Templates:** a cottage, a house of two storeys, a tall house of three,
+  a row of three, a warehouse, a tavern, the church and the lighthouse.
+  Eight a style, each with a mirrored and a recoloured variant, so a street
+  doesn't repeat.
+- **Sizes:** houses are 4–6u wide and 3–8u tall, against today's 3u hut.
+  Check them beside a hull 1 and a hull 5 at the pier: a town must not make
+  the ship look like a toy, or the other way round.
+- **Frostharbor** uses the northern kit with snow on the roofs, steeper
+  gables and dark tarred timber in place of stone.
+- **Driftwood Landing** uses the home kit in grey, unpainted timber, with
+  its waterfront row raised on stilts.
+
+### How a town is laid out
+
+A pure module, `town-layout.js`, turns an island into a list of lots:
+where each building stands, which way it faces and what kind it is.
+
+1. **The quay.** A stone waterfront along the shore, 60–90u long, either
+   side of the foot of the pier. Warehouses and the tavern face the water.
+2. **The main street** runs from the foot of the pier uphill to the square.
+3. **The square**, 40–60u inland, holds the church and the market.
+4. **Side streets** follow the contour of the hill. Houses stand in rows
+   along them, **fronts to the sea**, so from the water you see doors and
+   windows, not back walls. Rows are close near the quay and thin out to
+   cottages with gardens higher up.
+5. **The feature** takes the site its kind asks for: the square (clock
+   tower, bell tower), the headland beside the dock (the fort), the foot of
+   the pier (the gate), the hilltop or ridge (the bull ring, the windmills,
+   the longhall), the shallows (the upturned hull), or a line from hilltop
+   to quay (the lantern stair).
+6. **The lighthouse** stays where it stands today.
+
+Rules:
+- **It comes from what exists.** The layout reads `islandHeight`,
+  `edgeFactor`, `I.dock` and `I.seed`, and makes **no draws from the
+  world's `rng()`**, so nothing else in the world moves.
+- **Buildings stand on plinths.** Today a hut needs nearly flat ground,
+  which is why towns are thin. Each building gets a stone footing sunk into
+  the slope, so a row can step up a hill.
+- **Nothing in the water, on the pier or on a cliff.** A lot needs ground
+  over 1.5u high and a slope its plinth can take.
+- **Trees keep out, gardens stay.** The town's footprint joins the
+  `exclusions` list that `buildDecor` already respects; the layout places
+  its own garden trees and the plaza's palms.
+- **Reserved lots.** A layout can hold ground back: the slipway beside
+  Port Haven's dock, for grandfather's ship (Phase 10).
+
+### Lights at night
+
+No lights are added at run time (that recompiles every shader). Everything
+is a bright flat colour that the bloom picks up, as the jetty lamp on
+Saffron Reach and the ghost ship's stern windows already are.
+
+- **Windows.** All of a town's window panes are one mesh with one material.
+  By day they are glass blue. As `night` rises from about 0.25 to 0.6 they
+  turn warm yellow one by one: each pane carries its own threshold, so the
+  town lights up over a minute, not at a switch. About two in three end up
+  lit; the rest stay dark.
+- **Lamps and lanterns.** Quay lamps, door lanterns and strung lanterns
+  are one batch of glow dots a town (one draw), in the style's colour:
+  warm white gas in the north, orange and red paper in the south.
+- **The feature has its own light:** the clock's face, the fort's signal
+  fire, the fire baskets at the longhall, lamps under the gate's arch, a
+  ring of lanterns round the bull ring, and the lantern stair, which is
+  several hundred dots by itself.
+- **On the water.** Warm streaks under the quay lamps, drawn as flat
+  quads on the sea beside the quay. Try this first; touching the ocean
+  shader (as `uLantern` does for the boat) is the fallback, not the plan.
+- **From far off.** At the far level of detail the lights stay and one
+  soft glow sits over the town, so a port shows on the night horizon
+  before its houses do.
+- **Weather.** Rain and fog dim and soften the lights; they never go out.
+- **With effects off** (`?fx=0`) lit windows are still plainly lit: bloom
+  adds the glow, not the light.
+
+### Life by day
+
+Small, cheap and all for show:
+- smoke from chimneys (the puffs `sea-volcano.js` already makes), thick in
+  Frostharbor, thin in the south;
+- flags and washing lines that fly with the wind, and Windrest's mills
+  turning with its strength (the town's `update` gains the wind);
+- rowing and fishing boats moored along the quay, riding the swell (the
+  boats built for Saffron Reach's jetty in `sea-saltmarsh.js`);
+- gulls over the quay (4.12's, if it has shipped).
+
+Nobody walks the streets. Townsfolk are a later idea, and so are bells and
+harbour sounds.
+
+### Cost
+
+A town replaces about 14 draw calls (five huts, a lighthouse and a pier,
+each with an outline) with far more geometry. It must not cost frames.
+
+- **Templates are built once a style and drawn as instances**, so a town
+  is about a dozen draws however many houses it has: the templates, their
+  outlines, the windows, the lamps, the feature.
+- **Budget, as a starting point:** 16 draw calls and 30,000 triangles a
+  town at full detail. Measure today's port with `debug.profile()` first,
+  and `debug.bench()` sailing into Port Haven on Low before and after.
+- **Level of detail** follows the streamer's three states: *near* (under
+  450u) draws everything; *mid* drops the outlines and the small things
+  (stalls, barrels, fences, washing); *far* (over 1,000u) draws the houses
+  as plain blocks, the feature and the lights.
+- **On Low:** no window mullions, half the lamps, no streaks on the water.
+- **Building a town** happens when its island streams in. Keep it under a
+  few milliseconds, or spread it over frames.
+
+### What it touches
+
+| What | Change |
+| --- | --- |
+| `buildPort` | Hands over to `sea-town.js`. The pier, the dock and the lighthouse's lamp and beam (`streamer.lamps`) stay as they are |
+| The docked view | Check that the camera behind the port menu shows the town, not open sea |
+| Fireworks | A port's cheer and the launch's finale now go up over a real town: check where they are fired from |
+| **The eruption (Phase 13)** | Saltmarsh's town is the one that burns. 13.2 buries this town's roofs in ash and leaves the bell tower standing as a stump. New Saltmarsh's four looks (*Afterwards* in Phase 13) are built from the home kit with palms and awnings, plus a building set of its own: frames, scaffolding, ladders, a crane, tents. It is never finished: the bell is hung in a tower still in scaffolding, and that scaffolding is New Saltmarsh's feature, as the bell tower was the old town's. The town follows `I.port`, so `applyEruption()` moves it with everything else |
+| **Grandfather's ship (Phase 10)** | The slipway's lot is reserved at Port Haven; the stages are seen against the town; "the harbor gathers" has a harbour to gather in |
+| Islands with shapes (Phase 11) | Nothing: ports keep their round coast |
+| The gallery's `eruption` subject | Its `town` and `dock` places show the new town; retake the `saltmarsh` sheet |
+| The chart | Later (14.4): a port shows its feature as a small picture once discovered, as landmarks do (`ui/landmarks.js`) |
+
+### Saves
+
+Nothing is saved. A town comes from its island and the style table, so
+old saves get the new towns at once.
+
+### Modules
+
+```
+src/
+  town-layout.js     pure: the quay, streets, square, lots and the feature's
+                     site, from an island's heights, dock and seed
+  town-styles.js     pure: the three kits as data (templates, palettes, lamps)
+                     and the table of ports (style, palette, feature, size)
+  sea-town.js        draws a town from a layout and a style: instanced
+                     templates, windows, lamps, smoke, flags, boats, its
+                     levels of detail; returns { group, outlines, detail,
+                     update, dispose } like the landmarks' sea views
+  sea-town-features.js   the nine features, one builder each
+  world.js           buildPort calls sea-town.js; the layout half asks
+                     town-layout.js for each port's footprint
+```
+
+`town-layout.js` and `town-styles.js` join the list of pure modules.
+
+### Checks and tools
+
+- **`tools/check.mjs`** gets a `towns` group, on the real world:
+  - every port has a style and a feature, and no two share a feature;
+  - every port's layout has its quay, main street, square, church,
+    lighthouse and feature, and at least 30 buildings;
+  - no lot is in the water, on the pier, on ground too steep for its
+    plinth, or overlapping another;
+  - the town stays within 80° of the dock, and the treasure is clear of it;
+  - the feature can be seen from the approach: a line from 400u out along
+    the dock's bearing to its top clears the hill and the other roofs;
+  - Port Haven's slipway lot is free;
+  - every island, port, dock and treasure is where it is today (the
+    `eruption` group's list already holds this);
+  - by count, every town is inside the triangle and draw-call budget.
+- **Gallery:** a subject `town`
+  (`gallery.show({ show: 'town', port: 'Lanternfall', at: 'quay', view: 'spot', light: 'night' })`)
+  with `at=quay|street|square|feature|light` and the views `deck` (from
+  400u out on the approach), `crow` and `chart` (straight down). Sheets:
+  - `towns`: every port from the deck at noon, sunset and night;
+  - `town-places`: one port, place by place, by day and by night;
+  - `town-kits`: each style's templates side by side, beside a ship for
+    scale;
+  - `towns-low`: every port at night on Low.
+- **The test for "unique":** the `towns` sheet with the labels covered.
+  If two ports can be mixed up, one of them isn't done.
+
+### Phase 14 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 14.1 | `feature/port-towns` | The system: `town-layout.js`, `town-styles.js`, `sea-town.js`; the home kit; windows and lamps at night; levels of detail; the `towns` check and the gallery's `town` subject. **Port Haven** complete, with its clock tower, Grandma's cottage and the slipway's lot. Other ports keep today's huts | — |
+| 14.2 | `feature/southern-ports` | The southern kit; Lanternfall and its lantern stair, Brightwater and its bull ring, Windrest and its windmills | 14.1 |
+| 14.3 | `feature/northern-ports` | The northern kit; Northwatch's fort and great light, Coralgate's gate, Frostharbor's longhall; and the two home ports left: Saltmarsh Harbor's bell tower and salt pans, Driftwood Landing's upturned hull and stilts | 14.1 |
+| 14.4 | `feature/port-pictures` | Each port's feature as its picture on the chart and the minimap; the lights' streaks on the water if they were held back | 14.2, 14.3 |
+
+- 14.1 is to Port Haven what 11.1 is to Moon Island: one town, close to
+  home, to judge the system by before eight more are built on it.
+- 14.2 and 14.3 don't depend on each other and can be built side by side.
+- **With Phase 13:** if 14.3 ships before 13.2, the eruption buries a real
+  town and 13.3's New Saltmarsh grows from the home kit. If 13.2 ships
+  first, 14.3 restyles what it left: the ash-covered roofs on the old
+  island and the camp on Saffron Reach.
+
+**Done when:** every port is a town with a quay, streets and a square;
+you can name each one from the sea by its outline, by day and by night;
+windows and lanterns come on at dusk and a port's glow shows on the
+horizon; sailing into the largest town on Low costs no more than today's
+port did, within a millisecond a frame; and no island, dock or treasure
+has moved.
 
 ---
 
@@ -864,6 +1144,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
 | P11 | 11.1 to 11.3: see *Phase 11 in smaller PRs* | — |
 | P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
+| P14 | 14.1 to 14.4: see *Phase 14 in smaller PRs* | — (14.3 and 13.2 meet at Saltmarsh, in either order) |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -921,6 +1202,24 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   and lower what a direct hit costs before lowering how many fall.
 - **Names:** Old Saltmarsh, New Saltmarsh and the `ashfall` zone are
   working names.
+- **Towns that cost frames:** a port is the one place every player sails
+  into slowly, again and again, so a stutter there is felt more than
+  anywhere. Set the budget from a measurement of today's port before
+  drawing a single house, and cut small things (stalls, fences, mullions)
+  before cutting houses.
+- **Nine towns is a lot of art:** three kits carry most of it, but nine
+  features are nine hand-built models. If it runs long, ship 14.2 and 14.3
+  a port at a time; a port with a town and no feature yet is still better
+  than five huts.
+- **Styles against biomes:** style follows latitude, but Northwatch, a
+  northern port, was dealt a tropical island: palms round a British town.
+  Either keep it as the odd one out, or give it a temperate biome after
+  the world's `rng()` calls, as Saltmarsh's peak is raised. Look at what
+  else reads a port's biome before choosing.
+- **A town nobody can walk in:** a full town invites landing. Ports stay
+  menus in this phase; if the towns make that feel like a locked door,
+  that is the argument for explorable ports later, not a reason to build
+  smaller towns.
 - **Retiring the walkable wreck:** it is the first ashore level. Raising her
   removes it, so make sure nothing after the epilogue still points there
   (quests, hints, the chart's markers).
