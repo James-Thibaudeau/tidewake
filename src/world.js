@@ -16,6 +16,8 @@ import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
 import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
 import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
+import { buildSeaTown } from './sea-town.js';
+import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
 
 const PREFIX = ['Gull', 'Coral', 'Ember', 'Whale', 'Mist', 'Thorn', 'Kelp', 'Sable', 'Amber', 'Moss',
@@ -740,7 +742,7 @@ export class IslandStreamer {
     this.range = quality === 'low' ? 2000 : 2800;
     this.quality = quality;
     this.lamps = [];
-    this.anims = []; // { owner, update(time, night, boat), dispose? }
+    this.anims = []; // { owner, update(time, night, boat, env), dispose? }
   }
 
   update(px, pz, budget = 1) {
@@ -815,7 +817,7 @@ export class IslandStreamer {
     }
     this.buildRocks(F, group);
     this.scene.add(group);
-    rec.lod = { outline: [], detail: [], state: '' };
+    rec.lod = { outline: [], detail: [], far: [], state: '' };
     group.traverse((o) => { if (o.userData.lod) rec.lod[o.userData.lod].push(o); });
     this.built.set(F, rec);
   }
@@ -949,14 +951,13 @@ export class IslandStreamer {
   }
 
   buildPort(I, group, exclusions) {
-    const D = I.dock, a = D.angle, dir = this.buildPier(I, group, exclusions);
+    const a = I.dock.angle;
+    this.buildPier(I, group, exclusions);
 
     // lighthouse on the shore next to the pier
-    for (const off of [0.22, -0.22, 0.4, -0.4]) {
-      const la = a + off;
-      const lr = I.r * edgeFactor(I, la) * 0.86;
-      const lx = Math.cos(la) * lr, lz = Math.sin(la) * lr;
-      if (islandHeight(I, I.x + lx, I.z + lz) < 1) continue;
+    const L = lighthouseSpot(I);
+    if (L) {
+      const lx = L.x, lz = L.z;
       const lh = this.placeOnGround(I, group, 'lighthouse', lx, lz);
       exclusions.push([lx, lz, 8]);
       const lampY = lh.position.y + 12.05;
@@ -969,9 +970,11 @@ export class IslandStreamer {
       beam.add(b1, b2);
       group.add(glow, beam);
       this.lamps.push({ owner: I, glow, beam });
-      break;
     }
-    // huts
+    // a town, where the port has one (town-styles.js says which are built) …
+    const T = layoutTown(I);
+    if (T) return this.buildTown(I, group, exclusions, T);
+    // … or the huts every port had
     let placed = 0;
     for (let t = 0; t < 30 && placed < 5; t++) {
       const ha = a + (t % 2 ? 1 : -1) * (0.3 + (t * 0.137) % 0.9);
@@ -986,6 +989,17 @@ export class IslandStreamer {
       exclusions.push([hx, hz, 7]);
       placed++;
     }
+  }
+
+  /** A port's town (sea-town.js): its quay, streets and square, its houses and its feature, lit after dusk. The island's own trees keep out of it. */
+  buildTown(I, group, exclusions, T) {
+    const M = buildSeaTown({ layout: T, ground: drawnHeight(I), at: [I.x, I.z], low: this.quality === 'low', glowMap: glowTexture() });
+    for (const o of M.outlines) o.userData.lod = 'outline';
+    for (const o of M.detail) o.userData.lod = 'detail';
+    for (const o of M.far) o.userData.lod = 'far';
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M });
+    exclusions.push(...T.exclusions);
   }
 
   buildLandmark(I, group, exclusions) {
@@ -1213,6 +1227,7 @@ export class IslandStreamer {
 
   // Level of detail: outlines and small ground cover only on nearby islands,
   // where they can actually be seen. Cuts triangle count roughly in half.
+  // (`far` things are the other way round: a town's plain blocks, drawn only from far off.)
   lod(cx, cz, zoom = 1) {
     for (const [F, rec] of this.built) {
       if (!rec.lod) continue;
@@ -1222,10 +1237,12 @@ export class IslandStreamer {
       rec.lod.state = state;
       for (const o of rec.lod.outline) o.visible = state !== 'far';
       for (const o of rec.lod.detail) o.visible = state === 'near';
+      for (const o of rec.lod.far) o.visible = state === 'far';
     }
   }
 
-  animate(time, night, boat) {
+  /** `env`: what else the things that live on islands may want: { dayT, wind (x, y), dim (how far weather dims a light) }. */
+  animate(time, night, boat, env) {
     beamMat.uniforms.uIntensity.value = smoothstep(0.2, 0.65, night);
     for (const L of this.lamps) {
       L.glow.material.opacity = 0.25 + night * 0.75;
@@ -1233,7 +1250,7 @@ export class IslandStreamer {
       L.beam.visible = night > 0.2;
       L.beam.rotation.y = time * 0.6;
     }
-    for (const A of this.anims) A.update(time, night, boat);
+    for (const A of this.anims) A.update(time, night, boat, env);
     for (const rec of this.built.values()) {
       if (rec.beacon && rec.beacon.visible) {
         const g = rec.beacon.userData.glint;

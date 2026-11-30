@@ -24,6 +24,7 @@ import { clamp, lerp } from '../util.js';
 import { SUBJECTS, controlsFor, unknownParams } from './subjects.js';
 import { LIGHTS, VIEWS, WEATHERS, SEA_PLACES, ROUGH_PLACES, seaPlace, FIT_FOV } from './presets.js';
 import { SHEETS, propSheet } from './sheets.js';
+import { lampDim } from '../town-styles.js';
 
 const HELP = `gallery
   show(params)     show something new: { show: 'outfit', top: 'coat', extra: 'satchel', view: 'back' }
@@ -94,7 +95,7 @@ function boot() {
     updateWaves(t, w.wave * clamp(parseFloat(q.waves ?? 1), 0, 1), w.swell);
     subject?.update?.(dt, t, seen);
     env.update(dt, dayT, w, camera, wind, t);
-    seen.night = env.night;
+    seen.night = env.night; seen.dayT = dayT; seen.wind = wind; seen.dim = lampDim(w);
     const L = seen.light.copy(env.oceanAmbient).add(env.oceanLight);
     L.r = Math.min(L.r, 1.1); L.g = Math.min(L.g, 1.1); L.b = Math.min(L.b, 1.1);
     const ou = ocean.uniforms;

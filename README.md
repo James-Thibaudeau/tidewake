@@ -42,6 +42,7 @@ On foot (once grandfather's anchor is fitted):
 - **Captain Sable:** once you have your grandfather's first journal, the Redwing, a ship with crimson sails, starts turning up. She is rigged to match your own upgrades, and her captain will race you at sea (round buoys, and once through fog by compass bearing) and on foot, and the story moves on whether you win or lose. Harbor talk on the Quest Board says where the crimson sails were last seen.
 - **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue or a pale ship with green lanterns. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
 - **Fireworks:** every port has **Stores** that sell rockets, a festival crate with specials in it (a heart, a star, an owl's face) and a grand finale. At sea, press `F` (or tap the rocket) to set one off and `G` (or tap its label) to change what is loaded. They are best at night, a port will cheer one set off beside it after dark, and a wreck doesn't take them.
+- **Port Haven is a town:** a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. (The other ports' towns are on the way.)
 - Every new voyage starts with the character creator. Restyle any time for free at a port's **Tailor** tab, where new hats, coats and boots are sold. Rarer pieces are hidden on the islands.
 - With a spyglass, hold `Z` (or the spyglass button) to look through it from the explorer's eyes; drag to pan. Islands you spot through it are charted from afar.
 
@@ -156,6 +157,10 @@ src/
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
+  town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights) (pure)
+  town-layout.js  where a port's town stands: the quay, streets, square, lots, the slipway's lot, from the island's own heights (pure)
+  town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
+  sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,

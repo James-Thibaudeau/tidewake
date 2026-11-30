@@ -57,6 +57,7 @@ export function seaPlace(zone, severity) {
 //   helm   a close-up of the explorer at the helm (ships only)
 //   bow    a close-up of the anchor at the bow (ships only)
 //   spot   a close-up of one place in a big subject, chosen with `at` (levels, the sea arch)
+//   deck, crow, chart   a port's town from the sea and from above (towns only)
 export const VIEWS = {
   front: { kind: 'fit', yaw: 0, pitch: 0.08 },
   quarter: { kind: 'fit', yaw: 0.7, pitch: 0.2 },
@@ -75,5 +76,9 @@ export const VIEWS = {
   stem: { kind: 'stem', yaw: -0.85, pitch: 0.12 },       // the ship: close on the figurehead, from the port bow
   masthead: { kind: 'masthead', yaw: Math.PI / 2, pitch: 0.05 }, // the ship: the flag and the pennant, abeam
   spot: { kind: 'spot', yaw: 0.6, pitch: 0.5 },
+  // a port's town (the subject says where each is taken from)
+  deck: { kind: 'deck', yaw: 0, pitch: 0 },     // from a deck 400 m out on the way in (a long lens: as big in a sheet's cell as the game draws it on a screen)
+  crow: { kind: 'crow', yaw: 0, pitch: 0.1 },   // from her crow's nest, nearer in
+  chart: { kind: 'chart', yaw: 0, pitch: 1.5 }, // straight down, north up, as the chart draws it
 };
 export const FIT_FOV = 30;

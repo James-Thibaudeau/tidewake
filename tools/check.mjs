@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | grove | archway | temple | cinderhorn | frostspire | eruption | forms
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -17,7 +17,8 @@
 // that never arrives or costs the wrong share of the hull, ice outside the
 // Reach, a wave set the boat rides too hard or too gently, an ashore
 // layout that fails its own validation, a volley of fireballs with no way
-// out, and a world that moved when Saltmarsh's mountain was raised.
+// out, a world that moved when Saltmarsh's mountain was raised, and a port
+// town with a house in the water, on the slipway or over its budget.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -2219,6 +2220,139 @@ const checks = {
     expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
     return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), truly aimed from ${aimedFrom.slice(1).join(', ')} m/s; a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
   },
+  // Port towns (Phase 14): every port has a style and a feature of its own, and each
+  // town that is built stands on ground that can take it, keeps to its side of the
+  // island, leaves the slipway free, shows its feature from the way in, lights up at
+  // dusk and stays inside its budget, counted triangle by triangle.
+  async towns() {
+    const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
+    const { world, islandHeight } = await realWorld();
+    const S = await load('town-styles.js'), L = await load('town-layout.js'), M = await load('town-shapes.js');
+    const deg = (a) => Math.round((a * 180) / Math.PI);
+    // ---- the table of ports: all nine, a style by latitude, a feature each and no two alike
+    for (const P of world.ports) {
+      const E = S.PORTS[P.name];
+      if (!E) { errors.push(`${P.name} is not in town-styles.js's PORTS`); continue; }
+      expect(E.style === S.styleFor(P.z), `${P.name} lies at z ${Math.round(P.z)}: its style should be ${S.styleFor(P.z)}, not ${E.style}`);
+      expect(!!S.FEATURE_SITES[E.feature], `${P.name}'s feature "${E.feature}" has no site in FEATURE_SITES`);
+    }
+    for (const k of Object.keys(S.PORTS)) expect(world.ports.some((P) => P.name === k), `PORTS has "${k}", which is not a port`);
+    const feats = Object.values(S.PORTS).map((E) => E.feature);
+    expect(new Set(feats).size === feats.length, 'two ports share a feature');
+    // ---- the kits: houses the size the plan asks for, and every colour a part names is in every palette
+    for (const [style, K] of Object.entries(S.KITS)) {
+      for (const [k, per] of [['cottage', 1], ['house', 1], ['tall', 1], ['row', 3]]) {
+        const [w, , h] = K.templates[k].size;
+        expect(w / per >= 4 && w / per <= 6 && h >= 3 && h <= 8, `${style}: a ${k} should be 4-6 m wide and 3-8 m tall, not ${(w / per).toFixed(1)} by ${h}`);
+      }
+      for (const k of ['cottage', 'house', 'tall', 'row', 'warehouse', 'tavern', 'church']) expect(!!K.templates[k], `${style}: the kit has no ${k}`);
+      const slots = new Set(['shutter', 'plinth', 'quay', 'quayWall', 'street', 'cobble', 'glass']);
+      for (const tpl of Object.values(K.templates)) for (const p of [...tpl.parts, ...(tpl.timber || []), ...(tpl.block || [])]) { slots.add(p[1]); if (p[0] === 'gable' && p[9]) slots.add(p[9]); }
+      for (const parts of Object.values(K.things)) for (const p of parts) slots.add(p[1]);
+      for (const [name, pal] of Object.entries(K.palettes)) for (const s of slots) if (s[0] !== '#' && !pal[s] && !pal[s.replace(/\d$/, '')]) errors.push(`${style}: the ${name} palette has no "${s}"`);
+    }
+    // ---- each town that is built
+    const built = [];
+    const inside = (R, x, z, grow = 0) => { const dx = x - R.x, dz = z - R.z, c = Math.cos(R.yaw), s = Math.sin(R.yaw); return Math.abs(dx * c - dz * s) < R.hw + grow && Math.abs(dx * s + dz * c) < R.hd + grow; };
+    for (const I of world.ports) {
+      const spec = S.townSpec(I.name);
+      if (!spec) { expect(L.layoutTown(I) === null, `${I.name} has no town yet, but a layout`); continue; }
+      const T = L.layoutTown(I), H = (x, z) => islandHeight(I, I.x + x, I.z + z), D = I.dock, n = I.name;
+      const again = L.layoutTown(I);
+      expect(JSON.stringify(T.lots) === JSON.stringify(again.lots) && JSON.stringify(T.things) === JSON.stringify(again.things), `${n}: laid out twice, the town comes out differently`);
+      // what a town has
+      const homes = T.lots.filter((K) => K !== T.feature && K !== T.church);
+      for (const kind of ['quay', 'main', 'square']) expect(T.paving.some((P) => P.kind === kind), `${n} has no ${kind === 'main' ? 'main street' : kind}`);
+      expect(!!T.church && !!T.lighthouse && !!T.feature, `${n} should have a church, a lighthouse and its feature`);
+      expect(homes.length >= 30 && T.lots.length >= 35 && T.lots.length <= 60, `${n} should have 35-60 buildings: it has ${T.lots.length}`);
+      expect(T.lots.some((K) => K.kind === 'tavern') && T.lots.filter((K) => K.kind === 'warehouse').length >= 2, `${n}'s quay should have its tavern and its net lofts`);
+      const quay = T.paving.find((P) => P.kind === 'quay');
+      if (quay) { const len = (quay.pts.length - 1) * 2.2; expect(len > 55 && len < 95, `${n}'s quay should be 60-90 m long: it is about ${Math.round(len)} m`); }
+      const size = Math.max(...S.KITS[spec.style].templates[spec.feature].size);
+      expect(size >= 15 && size <= 30, `${n}'s feature should be 15-30 m tall or wide: it is ${size} m`);
+      // every lot: on dry ground its plinth can take, clear of the pier, the lighthouse, held ground and every other lot, and on the dock's side
+      T.lots.forEach((K, i) => {
+        const pts = []; for (const fx of [-1, 0, 1]) for (const fz of [-1, 0, 1]) pts.push(L.lotPoint(K, fx * K.hw, fz * K.hd));
+        const g = pts.map(([x, z]) => H(x, z)), lo = Math.min(...g), where = `${n}: the ${K.kind} at ${K.x.toFixed(0)}, ${K.z.toFixed(0)}`;
+        expect(lo >= L.LOT.minGround, `${where} stands on ground ${lo.toFixed(1)} m high: in the water`);
+        expect(K.floor - lo <= L.LOT.maxStep + 1e-6 && Math.max(...g) - K.floor <= L.LOT.sink + 1e-6, `${where} is on ground too steep for its plinth (${(K.floor - lo).toFixed(1)} m of fall)`);
+        expect(!L.lotsOverlap(K, T.pier, 0.3), `${where} is on the pier`);
+        expect(!T.lighthouse || Math.hypot(K.x - T.lighthouse.x, K.z - T.lighthouse.z) > Math.max(K.hw, K.hd) + 3, `${where} is in the lighthouse`);
+        for (const R of T.reserved) expect(!L.lotsOverlap(K, R, 0.5), `${where} is on the ${R.name}`);
+        for (let j = 0; j < i; j++) if (L.lotsOverlap(K, T.lots[j], 0.2)) errors.push(`${where} overlaps the ${T.lots[j].kind} at ${T.lots[j].x.toFixed(0)}, ${T.lots[j].z.toFixed(0)}`);
+        for (const [x, z] of pts) if (Math.abs(Math.atan2(Math.sin(Math.atan2(z, x) - D.angle), Math.cos(Math.atan2(z, x) - D.angle))) > S.TOWN_ARC) { errors.push(`${where} is more than ${deg(S.TOWN_ARC)}° round from the dock`); break; }
+        // rows face the sea: a door looks out from the island, not into the hill
+        if (K.row >= 0) expect((Math.sin(K.yaw) * K.x + Math.cos(K.yaw) * K.z) / Math.hypot(K.x, K.z) > 0.6, `${where} has its back to the sea`);
+        expect(T.exclusions.some(([x, z, r]) => Math.hypot(x - K.x, z - K.z) < r - Math.max(K.hw, K.hd)), `${where} has trees growing through it (no exclusion covers it)`);
+      });
+      // nothing paved or standing strays past the arc either, and the treasure is clear of it all
+      const round = (x, z) => Math.abs(Math.atan2(Math.sin(Math.atan2(z, x) - D.angle), Math.cos(Math.atan2(z, x) - D.angle)));
+      const all = [...T.things, ...T.berths, ...T.paving.flatMap((P) => P.pts)];
+      const widest = Math.max(...all.map((p) => round(p.x, p.z)));
+      expect(widest <= S.TOWN_ARC, `${n} reaches ${deg(widest)}° round from its dock (${deg(S.TOWN_ARC)}° at most)`);
+      const tx = I.treasure.x - I.x, tz = I.treasure.z - I.z;
+      const nearest = Math.min(...T.lots.map((K) => Math.hypot(K.x - tx, K.z - tz) - Math.max(K.hw, K.hd)), ...all.map((p) => Math.hypot(p.x - tx, p.z - tz)));
+      expect(nearest > 40 && T.exclusions.every(([x, z, r]) => Math.hypot(x - tx, z - tz) > r + 10), `${n}'s treasure is ${nearest.toFixed(0)} m from its town: built over`);
+      // the feature from the way in: from a deck 400 m out, nothing stands between the eye and its top
+      {
+        const dir = [Math.cos(D.angle), Math.sin(D.angle)], eye = [dir[0] * (D.coastR + 400), 4, dir[1] * (D.coastR + 400)], top = [T.feature.x, T.feature.top - 1, T.feature.z];
+        let hid = null;
+        for (let k = 0; k <= 400 && !hid; k++) {
+          const f = k / 400, x = eye[0] + (top[0] - eye[0]) * f, y = eye[1] + (top[1] - eye[1]) * f, z = eye[2] + (top[2] - eye[2]) * f;
+          if (H(x, z) > y) hid = 'the hill';
+          for (const K of T.lots) if (K !== T.feature && inside(K, x, z) && y < K.floor + K.h) hid = `a ${K.kind}`;
+        }
+        expect(!hid, `${n}'s ${spec.feature} can't be seen from the way in: ${hid} is in the way`);
+        expect(T.lots.every((K) => K === T.feature || K.floor + K.h < T.feature.top - 3), `${n}'s ${spec.feature} should stand over every other roof`);
+      }
+      // the slipway's lot, where the port holds one: free, and running from the water up the beach
+      const slip = T.reserved.find((R) => R.name === 'slipway');
+      expect(!!slip === !!spec.slipway, `${n} ${spec.slipway ? 'should hold a lot for the slipway' : 'holds a slipway it was not asked for'}`);
+      if (slip) {
+        const edges = T.paving.flatMap((P) => P.pts.flatMap((p) => [-1, 1].map((e) => ({ x: p.x + p.px * e * P.w / 2, z: p.z + p.pz * e * P.w / 2, px: 0 }))));
+        const on = [...all, ...edges].filter((p) => inside(slip, p.x, p.z));
+        expect(!on.length, `${n}'s slipway lot is not free: ${on.length} things or paving stones on it (${on.map((p) => p.kind || (p.px != null ? 'paving' : 'a boat')).join(', ')})`);
+        const sea = L.lotPoint(slip, 0, slip.hd), land = L.lotPoint(slip, 0, -slip.hd);
+        expect(H(...sea) < -0.8 && H(...land) > 1.2, `${n}'s slipway should run from the water up the beach: it runs from ${H(...sea).toFixed(1)} m to ${H(...land).toFixed(1)} m`);
+        expect(Math.hypot(slip.x - T.pier.x, slip.z - T.pier.z) < 60, `${n}'s slipway should be beside the dock`);
+      }
+      // Grandma's cottage, at Port Haven: alone, above every other house
+      if (spec.cottage) {
+        const C = T.cottage;
+        expect(!!C, `${n} has no ground for Grandma's cottage`);
+        if (C) expect(homes.every((K) => K === C || (K.floor < C.floor - 4 && Math.hypot(K.x - C.x, K.z - C.z) > 18)), `${n}: Grandma's cottage should stand alone on the hill above the town`);
+      }
+      // drawn: the triangles add up, inside the budget at every level of detail, on High and on Low
+      const ground = (x, z) => H(x, z), hi = M.meshTown(T, { ground }), lo = M.meshTown(T, { ground, low: true });
+      for (const [q, mesh, B] of [['High', hi, S.TOWN_BUDGET], ['Low', lo, S.TOWN_BUDGET.low]]) {
+        const C = M.townCost(mesh);
+        expect(C.near.calls <= B.calls && C.near.triangles <= B.triangles, `${n} on ${q}: ${C.near.calls} draws and ${Math.round(C.near.triangles)} triangles up close (${B.calls} and ${B.triangles} at most)`);
+        expect(C.mid.triangles < C.near.triangles * 0.6 && C.far.calls <= S.TOWN_BUDGET.far.calls && C.far.triangles <= S.TOWN_BUDGET.far.triangles, `${n} on ${q}: ${Math.round(C.mid.triangles)} triangles from mid distance, ${C.far.calls} draws and ${Math.round(C.far.triangles)} triangles from far off`);
+        for (const k of ['ground', 'buildings', 'blocks', 'small', 'panes']) if (!(mesh[k].triangles > 0) || mesh[k].position.some((v) => !Number.isFinite(v))) errors.push(`${n} on ${q}: the ${k} batch is empty or broken`);
+      }
+      expect(lo.small.triangles < hi.small.triangles && lo.lamps.filter((l) => !l.dim).length <= hi.lamps.length * 0.62, `${n}: Low should have no glazing bars and about half the lamps`);
+      // lit: about two windows in three, each at its own moment between the two marks, some of those dark again late
+      {
+        const N = S.TOWN_NIGHT, Y = hi.tally, lit = hi.panes.lit, marks = new Set();
+        for (let i = 0; i < lit.length; i += 2) if (lit[i] > N.from + 0.06 && lit[i] <= N.to) marks.add(lit[i].toFixed(3));
+        expect(Y.windows > 150 && marks.size > 40, `${n}: its ${Y.windows} windows should light one at a time, not together (${marks.size} moments)`);
+        expect(Math.abs(Y.lit / Y.windows - N.lit) < 0.1, `${n}: ${Math.round((Y.lit / Y.windows) * 100)}% of its windows light (about ${Math.round(N.lit * 100)}%)`);
+        expect(Math.abs(Y.bed / Y.lit - N.bed) < 0.12, `${n}: ${Math.round((Y.bed / Y.lit) * 100)}% of its lit windows go dark late (about ${Math.round(N.bed * 100)}%)`);
+        expect(Y.always === (spec.cottage ? 1 : 0), `${n}: Grandma's window, and only hers, should be lit every night whatever the hour (${Y.always} are)`);
+        let first = Infinity; for (let i = 0; i < lit.length; i += 2) first = Math.min(first, lit[i]);
+        expect(!spec.cottage || first < N.from, `${n}: Grandma's window should be the first to light`);
+        expect(hi.lamps.length >= 30 && hi.clock.length === 4 && hi.streaks.length >= 3 && hi.smoke.length >= 6, `${n}: ${hi.lamps.length} lamps, ${hi.clock.length} clock faces, ${hi.streaks.length} streaks on the water, ${hi.smoke.length} chimneys that smoke`);
+      }
+      const cost = M.townCost(hi).near;
+      built.push(`${n}: ${T.lots.length} buildings (${homes.filter((K) => K.kind === 'row').length} rows of three), ${T.things.length} small things, ${cost.calls} draws and ${Math.round(cost.triangles)} triangles up close, ${Math.round(M.townCost(lo).near.triangles)} on Low, ${Math.round(M.townCost(hi).far.triangles)} from far off`);
+    }
+    expect(built.length >= 1 && !!S.townSpec('Port Haven'), 'Port Haven should have its town');
+    // world.js hands a port with a town over to sea-town.js, and keeps the lighthouse where town-layout.js says it is
+    const w = source[join(SRC, 'world.js')];
+    expect(/const L = lighthouseSpot\(I\);/.test(w) && /const T = layoutTown\(I\);\s*if \(T\) return this\.buildTown\(I, group, exclusions, T\);/.test(w), "world.js: buildPort no longer hands a port's town to sea-town.js (update this check)");
+    return { errors, note: `${Object.keys(S.PORTS).length} ports, ${new Set(feats).size} features; ${built.join('; ') || 'no towns'}; ${world.ports.length - built.length} ports keep their huts` };
+  },
+
   // Islands with shapes (Phase 11): the world is where it was before any island had
   // one (tools/world-baseline.json); plain islands, ports and landmarks keep their
   // heights to the point; and a shaped island stays inside its bound, never puts land
