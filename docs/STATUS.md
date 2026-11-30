@@ -1262,7 +1262,7 @@ Updated 2026-11-29.
     Harbormasters (Cartographers for the fragment) once the anchor is fitted.
     The item waits at the level's vault (on generated islands, by the summit)
     and goes back to the island if you're wrecked.
-  - [x] 4.12 Crabs and gulls: gentle obstacles on every generated island,
+  - [x] 4.12 Crabs and gulls ([#85](https://github.com/James-Thibaudeau/tidewake/pull/85)): gentle obstacles on every generated island,
     in all five biomes. No combat and no damage: a bump is a knock-back of
     1.5 m and nothing more. The five landmark levels have none (Archway
     Isle keeps its own gulls, which are only company).

@@ -520,7 +520,7 @@ Two rules hold for every piece:
 | 4.9 | (done, #71) | Mount Cinderhorn: the crater descent, Journal VI, the smoked goggles; the volcano rebuilt at sea | 4.8 |
 | 4.10 | (done, #70) | Cold islands (ice that slides, snow pines, wind gusts), with the slide and the gust built for any level, and the ice spikes, tier 4. Until 4.11 Frostspire is a generated cold island | 4.3 |
 | 4.11 | (done, #77) | Frostspire: the vertical climb, Journal VII, the fur hood; the spire rebuilt at sea | 4.10 |
-| 4.12 | (done) | Crabs that bump you back and gulls that swoop, on every biome's generated islands | any biome |
+| 4.12 | (done, #85) | Crabs that bump you back and gulls that swoop, on every biome's generated islands | any biome |
 
 Notes:
 - 4.1 and 4.3 don't touch the same files, so they can be built side by side.
