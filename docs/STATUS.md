@@ -2793,7 +2793,7 @@ Updated 2026-11-30.
       can see the edges of; a tunnel is not dark inside and its rock is
       blocky; the walk is short of the plan's three to four minutes.
     - The chest gives what any island's chest gives until Ridge 3.
-  - [x] **Ridge 2b, the look** (`feature/ridge-look`; designed after
+  - [x] **Ridge 2b, the look** (#96; designed after
     playing Ridge 2, *After playing it: the look* in the plan, and *What
     Ridge 2b built* for where it differs):
     - Tunnels are a rib of the mountain with a liner through it and stone
