@@ -4,7 +4,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 14: port towns (14.2 to 14.4; the system and Port Haven, 14.1, are built: their design is in shipped-plans.md);
-- the ridge walk: an easter egg, Madeira's PR1 walked on Spindle Highlands (four PRs);
+- the ridge walk: an easter egg, Madeira's PR1 walked on Spindle Highlands (five PRs; the first two are built);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -1164,7 +1164,8 @@ Low at Areeiro, where the whole ridge is in view.
 | --- | --- | --- | --- |
 | Ridge 1 | `feature/ridge-data` | The bake, `ridge-data.js`, the credits, the `ridge` check's data half, and the gallery's `ridge` subject at `at=data`: the real ground at game scale with the route on it, the Stairway to Heaven's stretch included. Nothing in the game changes yet | — |
 | Ridge 2 | `feature/ridge-walk` | The level: layout, builder, art, cloud deck, the welcome sign, tunnels, railings, the hops, lanterns, viewpoints, the hook-up in `ashore.js`, the climber, the sheets. The chest holds gold until Ridge 3 | Ridge 1 |
-| Ridge 3 | `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2 |
+| Ridge 2b | `feature/ridge-look` | What playing Ridge 2 showed (*After playing it: the look*, below): tunnels that are part of the mountain, fewer railings and in runs, the radar station, a cloud that is a sea and that you walk down into, the ground, plants and paving | Ridge 2 |
+| Ridge 3 | `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2b |
 | Ridge 4 | `feature/ridge-polish` | Dawn and night looks, footsteps on paving, and maybe a race with Sable along the path (`race.js`'s `summit`) | Ridge 3 |
 
 **What Ridge 1 found** (the bake is `tools/bake-ridge.mjs`; its report and
@@ -1247,6 +1248,258 @@ Ninho da Manta; telling the cartographer at Port Haven pays 200 gold and
 puts the trail on your chart; nothing gives any of it away beforehand;
 someone who has walked it recognises it; and `node tools/check.mjs ridge`
 holds it to the data.
+
+### After playing it: the look (Ridge 2b)
+
+Ridge 2 was played on 2026-11-30 by someone who has walked the real path.
+The walk works; the look doesn't yet. Five things, and each is specified
+below: the tunnels, the railings, the radar station, the cloud, and where
+the cloud lies. This comes before Ridge 3: there's no point rewarding a
+walk that looks unfinished.
+
+Goals:
+- **Nothing reads as a box.** Whatever is built should look as if it
+  belongs to the mountain or was put there by people, never like the
+  collider under it.
+- **The cloud is the star.** It's what people remember of the PR1, and it
+  takes up half of every picture.
+- **In and out of the cloud.** The peaks stand above it and the low parts
+  of the path go down into it, as on the real walk.
+- **The walk doesn't change.** The path, the hops, the lanterns' places and
+  what the test climber does stay as Ridge 2 has them, except where a rule
+  below says otherwise.
+
+#### 1. Tunnels: through the mountain, not through a stack of blocks
+
+Today a tunnel is three dark boxes a metre (two walls and a roof) standing
+on the ridge, in colours the ground doesn't have. They look dropped there.
+
+- **The mountain rises to meet the path.** At each tunnel the ground itself
+  is raised into a rib of rock across the path: a new cut in
+  `ridge-layout.js`'s `ground`, beside the bench and the blade. The rib is
+  5 to 8 m higher than the path (by noise, so no two are alike), runs the
+  tunnel's length plus 2 m at each end, and falls away to the real ground
+  over 8 to 12 m on either side, no steeper than 65°. It is drawn by the
+  terrain mesh, so it has the ground's own colours: ash layers where it's
+  steep, heather on top.
+- **The way through.** The ground can't have a hole in it (it's a grid of
+  heights), so the grid is left out along a corridor 2.6 m wide under the
+  rib, and a **liner** fills it: one mesh per tunnel, lofted along the
+  path, with an arched inside (2.7 m high at the crown, 1.9 m at the
+  shoulders) and an outside that follows the rib. Its outside is coloured
+  by `groundColour`, the same function as the ground, so the seam doesn't
+  show.
+- **The mouths** are rough arches, not rectangles: 9 to 11 uneven stones
+  round each, in the paving's pale stone, as the real ones are dressed.
+- **Dark inside.** The liner's inside is coloured by how far in you are:
+  the ground's colour at the mouth, a quarter as bright 3 m in. No new
+  lights (a light that comes and goes rebuilds every shader). The lamp at
+  each mouth stays.
+- **Colliders** stay the per-metre walls and roof, now inside the rock and
+  never drawn.
+- **The two short ones** (6 m and 8 m) get the same rib; a rib shorter than
+  it is tall reads as a rock gate, which is what the real short tunnels
+  are.
+
+Check (`ridge`): every tunnel still has 2.4 m of headroom; the rib is at
+least 4 m over the path along the whole tunnel; no rib is within 6 m of a
+lantern, the boulder or a hairpin's landing; the climber still walks
+through all four.
+
+#### 2. Railings: fewer, and in runs
+
+Today there are 343 lengths of railing, each its own 0.8 m piece with its
+own post, stepping up and down with the slabs. Along the path that is 226
+pieces on 303 m. They are everywhere and they look like a row of staples.
+
+- **Where.** A railing only where a slip would cost you:
+  1. both sides of the crest and the Stairway to Heaven, all the way (as
+     now);
+  2. both sides at the three hops (as now);
+  3. where the ground beside the path drops more than `safeDrop` (6 m)
+     within 3 m. Today's rule is 3 m of drop, which is most of the ridge;
+  4. round the outside of a hairpin's landing where rule 3 holds.
+  The zigzag keeps a railing on its downhill side only.
+- **In runs.** Pieces closer than 3 m apart are joined into one run, and a
+  run shorter than 4 m is dropped unless it's at a hop. A landing's ring
+  joins the runs that arrive at it.
+- **Target:** no more than 120 m of railing on the path's 303 m (today:
+  about 180 m), in no more than 20 runs.
+- **Built as a run, not as pieces.** Posts every 1.6 m, upright, standing
+  on the paving's edge. The top rail and the lower rail are each one strip
+  from the run's first post to its last, following the path's line and its
+  slope, so on stairs they run parallel to the pitch and never step. Each
+  run ends in a post. Square section, 5 cm, painted green as now.
+- **Colliders** follow the runs: thin, 0.8 m lengths as now (the camera
+  ignores anything that short), at the rail's own height at that point.
+
+Check: the Stairway and the hops are still railed both sides; nowhere does
+the ground drop more than `safeDrop` within 3 m of unrailed paving, except
+the places left open on purpose; every run is at least 4 m; a rail's
+height changes by no more than 2 cm between one vertex and the next that
+isn't along its slope; and the totals above.
+
+#### 3. The radar station on Pico do Areeiro
+
+Today it's a white ball on a white drum, 3 m across. The real one is the
+first thing you see and the thing people look back at from the Stairway.
+
+- **Bigger.** The ball 4.4 m across on a tower 3 m high, so it shows from
+  the head of the Stairway (84 m of path away).
+- **The ball** has its panels: the seams of a geodesic sphere, drawn as a
+  second, slightly darker tone along the edges of an icosphere's faces.
+- **The tower** is a white drum with a grey band under the ball, a door at
+  the foot of four steps, and a railed walkway round the top.
+- **Beside it:** a low flat-roofed building with three windows and a door,
+  joined to the tower; a mast with two dishes and a lightning rod; a
+  chain-link fence on three sides, open to the summit's paving.
+- **The summit's paving** gets a low stone wall round its southern half,
+  where people stand to look.
+- **The trig pillar** stays, and gets its brass plate.
+- At night (Ridge 4) one red light on the mast.
+
+Its collider grows with it: the tower, the building and the fence. The
+summit's paving goes from 5 m to 6.5 m in radius to hold it, and the
+zigzag's top moves out with it. No more than 1,800 triangles.
+
+Gallery: `at=dome` (close) and `at=lookback` (from the head of the
+Stairway, looking back at it).
+
+#### 4. The cloud
+
+Today the cloud is one flat white sheet, 84 flattened balls standing in
+it, and over the beach a stack of flat sheets of mist whose edges show.
+
+- **A sea, not a sheet.** One mesh, about 1.4 km across and 96 by 96
+  cells, finer near the ridge. Its surface rolls: two layers of noise,
+  swells 40 to 60 m long and 1.2 m high and ripples 12 m long and 0.3 m
+  high, drifting slowly north-east at different speeds. Moved in the
+  vertex shader, so it costs nothing on the CPU. Toon-shaded in three
+  tones (lit tops, the white, a blue-grey in the troughs), so the swells
+  read at a distance.
+- **No edge.** Its colour goes to the sky's haze over the last 300 m, so
+  there is no line where it stops.
+- **Where it meets the mountain.** No hard line there either: each vertex
+  knows how far above the ground it is (baked from `groundH`), and within
+  1.5 m of the ground the cloud thins to nothing. Along that line stand
+  **billows**: clumps of three to six merged spheres, 3 to 8 m across,
+  lapping a little way up the slope, in every valley head. About 60 of
+  them (24 on Low), rising and falling half a metre.
+- **Inside it** you are in fog, not behind a sheet. When the camera is
+  under the cloud's top, the scene's fog becomes the cloud: pale grey,
+  30 m of sight at the surface, 14 m of sight 3 m down, eased over half a
+  second as you go in or come out. `ridge.js` keeps the game's own fog and
+  puts it back on `dispose`. The stack of sheets over the beach goes.
+- **From below** (the beach) the cloud is a grey ceiling with the same
+  swells, and the face disappears up into it.
+- **Low quality:** the mesh at 48 by 48 and still, 24 billows, the same
+  fog.
+
+Cost: one draw for the sea, one for the billows. Measure `debug.bench()`
+on High and on Low at Pico do Areeiro and in the cloud at the saddle;
+within half a millisecond of today.
+
+#### 5. Where the cloud lies: peaks above, the low path below
+
+Today the cloud is at 14 m, under the whole path (whose lowest point is
+24.4 m), so you only ever look down on it.
+
+- **The deck goes up to 29 m** (`CLOUD_DECK`). The path's heights, for
+  reference: Pico do Areeiro 41.9, the head of the Stairway 38.8, its foot
+  31.6, the tunnels 27.5 to 34.8, the boulder 26.2, the saddle 24.4, the
+  hut 38.8, Pico Ruivo 44.4.
+- **What that does:**
+  - The three peaks stand clear: Areeiro by 13 m, Pico das Torres by
+    11 m, Ruivo by 15 m.
+  - The Stairway to Heaven comes down to within 3 m of the cloud: you walk
+    down it towards the white.
+  - Two stretches go under: from the far end of the first tunnel past the
+    boulder to the second tunnel (152 to 171 m along), and from the last
+    tunnel across the saddle (217 to 258 m). Together 60 m of the path's
+    303, a fifth of it. At their deepest you are 3 m and 4.6 m down.
+  - You climb out of the second one towards the hut and Ruivo, into the
+    sun: the walk ends the way it begins.
+  - The zigzag comes out of the cloud two thirds of the way up, 13 m below
+    the summit, with no trick needed.
+- **Finding your way in it.** With 14 m of sight:
+  - a lantern at each end of both stretches and one in the middle of the
+    saddle's (so no more than 25 m apart in the cloud). They burn by day
+    in the cloud, lit or not, so there is always one in sight;
+  - the coins there are 4 m apart, not 8: a trail to follow;
+  - a waymark at each end.
+- **Lost in the cloud** can no longer mean "below the deck", since the
+  path goes below it. The new rule: you are lost when you are under the
+  cloud's top and more than 8 m from any paving for 1.5 seconds. Then, as
+  now, back to your last lantern with the same line. The beach and the
+  zigzag are paving's neighbours all the way, so they need no exception.
+  `ridge-layout.js` answers `lostAt(x, y, z)` and the level turns it into
+  what `ashore.js` already understands. A long fall still sends you back
+  as it does today.
+- **The blade** under the Stairway is cut down to the new deck (its sheer
+  drop is 24 m today; 12 m reaches the cloud now), which leaves less odd
+  ground for the cloud to hide.
+- **The level's edges** still have to end under the cloud. With the deck
+  15 m higher that is easier, not harder.
+
+The deck's height is one dial. If a fifth of the path in the cloud is too
+much or too little when played, 28 m gives 51 m of path under and 30 m
+gives 87 m.
+
+Check: both summits, the sign, the nest and the head of the Stairway are
+at least 5 m above the deck; at least 80% of the Stairway is above it;
+between 10% and 30% of the path is under it, in no more than three
+stretches, none deeper than 6 m; in every stretch under it the lanterns
+are no more than 25 m apart; the climber walks the whole way without being
+lost, and a test walker who leaves the path in the cloud is lost within
+12 m.
+
+#### 6. The rest of the look
+
+The same pass takes in what else looks unfinished:
+- **The ground.** The ash's layers are stripes on every slope today. They
+  should show only on steep faces, as level bands that follow height, with
+  heather mottled over the gentle ground and loose stones along the foot
+  of each bank beside the path.
+- **The plants.** The bushes are large bright discs. Heather is low, dark
+  and in drifts; broom is taller with yellow flower. Smaller, darker, in
+  clumps, none on bare rock.
+- **The paving.** Slabs of two sizes with a darker joint between them;
+  steps with a worn nosing; the kerb a different stone.
+- **The hut**, the sign's posts, and the two summits' paving get the
+  detail the radar station gets, to the same standard.
+
+**Agree the shots first.** Before the work starts, pick the gallery views
+that decide whether it's done, with a photo of the real place beside each
+where there is one: `at=foot` (the Stairway), `at=stairway`, `at=tunnel`,
+`at=dome`, `at=lookback`, `at=saddle` (in the cloud), `at=ruivo` and
+`at=overview`. A sheet, `ridge-look`, holds those eight.
+
+#### How Ridge 2b plugs in
+
+| Piece | Change |
+| --- | --- |
+| `src/ashore/ridge-layout.js` | `CLOUD_DECK` 29; the tunnels' ribs in `ground` and the corridor left out of the grid; railings by the new rule, as runs; the bigger summit; the extra lanterns and coins in the cloud; `lostAt` |
+| `src/ashore/ridge.js` | The cloud (its sea, billows and fog); the tunnels' liners; `lost` from `lostAt` |
+| `src/ashore/ridge-art.js` | The liner and the mouths; a run of railing; the radar station; the ground's colours; plants, paving, the hut |
+| `src/ashore/ridge-cloud.js` (new) | The cloud's mesh, shader and fog, if `ridge.js` passes about 450 lines with them in it |
+| `src/ashore/ashore.js` | Nothing new, unless being lost needs its 1.5 s of grace there |
+| `src/gallery/` | `at=dome`, `at=lookback`, `at=incloud`; the sheet `ridge-look` |
+| `tools/check.mjs` | The checks listed under each item above, in `ridge` |
+
+Saves: nothing changes. Pickups keep their ids; the new coins in the cloud
+take new ones.
+
+**Done when:** someone who has walked it looks at the eight shots and
+doesn't wince; a tunnel looks like the mountain with a hole through it;
+the railings can be counted in runs; the cloud has no edge, no flat sheet
+and no visible seam with the ground; and you walk down the Stairway
+towards the cloud, into it past the tunnels and at the saddle, and out of
+it again to Pico Ruivo.
+
+Still open: whether the cloud should sit at one height always, or a little
+higher or lower by the hour (lower at noon, so the saddle clears); and
+whether the tunnels should be properly dark, which needs the hand lantern
+to light in them by day.
 
 ### Decisions (2026-11-30)
 
