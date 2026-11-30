@@ -1729,7 +1729,7 @@ Updated 2026-11-29.
       `masthead`; sheets `paints`, `paint-parts`, `cloths`, `emblems`,
       `flags`, `figureheads`. `check.mjs paints` checks the catalogue.
   - [ ] Paint yard follow-ups: tune prices against measured late-game income
-    (the plan's numbers are starting points); each ship keeps its own livery
+    (measured below, *Late-game income*: no change suggested; the user decides); each ship keeps its own livery
     once there are two (10.4).
   - [x] **10.2 Fireworks** ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)):
     - **A Stores tab at every port** sells a box of rockets (6, for 120
@@ -1791,10 +1791,95 @@ Updated 2026-11-29.
       shells, the hold and the finale. `debug.fireworks()` sets one off;
       `debug.give({ fireworks: 'max' })` fills the hold.
   - [ ] Fireworks follow-ups: tune prices against measured late-game
-    income; the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
+    income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
     side-by-side shells run off the sides of the picture, and the port's
     five tabs take three rows; rockets can't be set off at a dock or from an
     island.
+  - [x] **Late-game income, measured** (`chore/late-game-income`), as the
+    plan asks before any prices are tuned. **No prices are changed yet:**
+    the numbers below are for the user to decide on.
+    - **How:** `tidewake.debug.income()` (`src/debug-income.js`) sends a test
+      captain through the game's own quest boards (`quests.generate`, every
+      real port, day after day) with everything charted, the story done, the
+      anchor refitted and every upgrade bought. It takes the best-paying
+      jobs, three at a time, and sails to the nearest stop. The game's own
+      sea-event rules roll what turns up on the way, so "Sighting wanted"
+      jobs are searched for as in the game and the ghost ship leaves her
+      cache. Sable's rematch is raced once a day at the port where Sable is
+      tied up. Salvage adrift is measured by running the game's own spawner
+      along a course. Sailing time comes from the boat's own speed rule; the
+      real boat, sailed for a minute on a beam reach in the game, made 25.4
+      m/s against the rule's 24.8. Docking, hauling, climbing and racing
+      times are guesses (`TIME` in the file).
+    - **Two captains, 8 seeds × 10 hours each:**
+      - *Efficient* (85% of the best speed made good, 45 s at each port,
+        2–4 min a climb): **3,260 gold an hour** (2,390–3,760 by seed).
+      - *Relaxed* (60% of the best speed, 2 min at each port, 3–6 min a
+        climb): **2,200 gold an hour** (1,860–2,530).
+      - Real play is nearer the relaxed one: it has exploring, reading,
+        wrecks (cargo lost) and repairs, which neither captain has. Nobody
+        has timed a real late-game hour yet.
+    - **By source** (gold an hour, efficient / relaxed):
+
+      | Source | Efficient | Relaxed | Pays |
+      | --- | --- | --- | --- |
+      | Deliveries (+40% on time) | 1,475 | 1,000 | ~430 a job |
+      | Salvage jobs | 1,160 | 840 | ~185 |
+      | Fetch jobs (climb to a vault) | 430 | 135 | ~260 |
+      | "Sighting wanted" | 105 | 110 | ~225; often dropped (needs night or the right water) |
+      | Ghost ship's cache | 85 | 65 | 110–190 |
+      | Sable's rematch | 60 | 55 | 80, once a day |
+      | Salvage adrift, sailed past | 20 | 15 | 0.44 gold a km |
+      | **Total** | **3,330** | **2,210** | |
+
+      About 13 jobs an hour for the efficient captain: a job every 4–5
+      minutes. Its time: 60% sailing, 14% docked, 9% climbing, 6%
+      searching, 6% racing Sable. Jobs pay by distance and the boat's
+      speed sets the time, so income grows with the sail upgrade (Royal
+      Sunsilk sails at 2.3× the starting canvas).
+    - **Chasing barrels instead** (steering for every piece in sight):
+      about 1,300 an hour, the most a grind of salvage adrift can make, and
+      less than jobs do.
+    - **Gold that pays once** (gone by the late game, or nearly): the 110
+      treasures, 19,355 in all (with rough water's bonus); charting, 3,576;
+      reports, 860; Sable's races in the story, 780; the ghost's log, 180;
+      plus ashore coins and caches (not counted).
+    - **What it all costs, in relaxed hours (2,200 an hour):**
+      - Fireworks: a box (120) 3 minutes, a crate (450) 12 minutes, a grand
+        finale (1,500) 41 minutes. Small and repeatable, as meant: **no
+        change suggested.**
+      - The paint yard: 24,250 for all 36 items, about 11 hours. A paint
+        (200–600) is 5–16 minutes, a figurehead (1,500–3,000) 40–80.
+        Bought a piece at a time and never needed, so a long tail is fine:
+        **no change suggested.**
+      - The restoration at the plan's 23,000: about 10.5 relaxed hours (7
+        efficient), past the plan's 5–8 hours and more than an evening or
+        two.
+    - **Suggested restoration, 15,000 in all** (about 7 relaxed hours, under
+      5 efficient, plus about an hour of trips to the five landmarks for the
+      stage items), the same shape as the plan's (a cheap start, the
+      heaviest work in the middle):
+
+      | Stage | Plan | Suggested | Relaxed time |
+      | --- | --- | --- | --- |
+      | 1. Raise her | 2,000 | 1,500 | 40 min |
+      | 2. Mend the hull | 4,000 | 2,500 | 70 min |
+      | 3. A new keel | 4,000 | 2,500 | 70 min |
+      | 4. Step the mast | 5,000 | 3,000 | 80 min |
+      | 5. Sails and rigging | 5,000 | 3,500 | 95 min |
+      | 6. His cabin | 3,000 | 2,000 | 55 min |
+      | **Total** | **23,000** | **15,000** | **~7 h** |
+
+      A player reaching the epilogue may well have gold banked and treasure
+      still out there, which shortens the first stages; that is fine.
+    - **To measure again** after a price or a job's pay changes:
+      `debug.start()`, `debug.give({ upgrades: 'max' })`,
+      `debug.journals(7, { anchor: true })`, `debug.refit(4)`,
+      `debug.rival(8)`, then `debug.income({ hours: 10, seed })` (the
+      relaxed captain: `{ practical: 0.6, time: { dock: 120, haul: 30,
+      climb: { easy: 180, medium: 270, hard: 360 } } }`), and
+      `debug.restoreSave()` when done. `debug.income('flotsam')` measures
+      salvage adrift alone.
 - [x] **Phase 11, islands with shapes:** variety in the archipelago, as
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a
