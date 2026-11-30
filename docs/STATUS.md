@@ -2773,7 +2773,7 @@ Updated 2026-11-30.
       PR1, and is the yellow stretch the Stairway to Heaven? The heights
       are 30 m a sample, so the path's short climbs come from mappers' step
       counts, and which flight is the Stairway is a reading of the map.
-  - [x] **Ridge 2, the level** (`feature/ridge-walk`): landing on Spindle
+  - [x] **Ridge 2, the level** (#94): landing on Spindle
     Highlands is now the walk. `ashore/ridge-layout.js` (pure) lays it out
     on the data, `ridge.js` builds it and `ridge-art.js` draws it;
     `ashore.js` picks it by the island's name (`SECRET_LEVELS`). From the
@@ -2793,8 +2793,21 @@ Updated 2026-11-30.
       can see the edges of; a tunnel is not dark inside and its rock is
       blocky; the walk is short of the plan's three to four minutes.
     - The chest gives what any island's chest gives until Ridge 3.
+  - [ ] **Ridge 2b, the look** (designed 2026-11-30, after playing Ridge
+    2; *After playing it: the look* in the plan). Played by someone who has
+    walked the real path: the walk works, the look doesn't yet.
+    - The tunnels look like stacks of black boxes: they should be the
+      mountain with a hole through it.
+    - Railings are everywhere and in separate pieces: fewer, and in runs.
+    - The radar station on Pico do Areeiro needs detail.
+    - The cloud looks unfinished: a rolling sea with no edge, and fog when
+      you are in it.
+    - The peaks should stand above the cloud and the low parts of the path
+      go down into it: the deck from 14 m to 29 m, a fifth of the path
+      under it.
+    - The ground, plants and paving, in the same pass.
   - [ ] Ridge 3 (the hat, the report, the chart), Ridge 4 (polish): not
-    started.
+    started. Ridge 3 waits for Ridge 2b.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
