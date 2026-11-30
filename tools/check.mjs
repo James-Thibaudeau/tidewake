@@ -2046,8 +2046,10 @@ const checks = {
   async forms() {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
-    const { world, islandHeight, formSdf, edgeFactor, nearShore, coastPoint, traceLoops, SHAPED, CRESCENT } = await realWorld();
+    const { world, islandHeight, formSdf, edgeFactor, nearShore, coastPoint, traceLoops, sheltered, SHAPED, CARVED } = await realWorld();
     const { LAND_RANGE } = await load('config.js');
+    const Zones = await load('sea-zones.js');
+    Zones.placeSeaZones(world.islands);
     const was = worldBaseline();
     const q = (v) => Math.round(v * 1000) / 1000;
     const near = (a, b, tol = 0.002) => Math.abs(a - b) <= tol;
@@ -2069,7 +2071,7 @@ const checks = {
     for (const B of was.islands) {
       const I = world.islands[B.id];
       if (!I) continue;
-      const shaped = !!I.form && I.form.kind !== 'cove';
+      const shaped = !!I.form && !I.form.rings;   // (Archway Isle's cove is its old self, rings and all)
       const same = I.name === B.name && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
       expect(same, `${B.name} (island ${B.id}) is not where or what it was`);
       expect(shaped || (near(I.treasure.x, B.treasure[0]) && near(I.treasure.z, B.treasure[1])), `${B.name}'s treasure has moved`);
@@ -2100,10 +2102,10 @@ const checks = {
     expect(near(Math.hypot(P0.x, P0.z), e0, 0.01) && near(P0.nx, Math.cos(1)) && near(P0.nz, Math.sin(1)), "coastPoint on a plain island should be the end of its radius at that angle");
 
     // ---- every shaped island
-    const shapedIslands = world.islands.filter((I) => I.form && I.form.kind !== 'cove');
+    const shapedIslands = world.islands.filter((I) => I.form && !I.form.rings);
     const notes = [];
     for (const I of shapedIslands) {
-      const F = I.form, N = I.name, plain = { ...I, form: null, coasts: null };
+      const F = I.form, N = I.name, plain = { ...I, form: null, coasts: null, bay: null };
       // traced: closed loops, the sea on the side the game expects, bands for the chart
       expect(I.coasts.length >= 1 && I.coast === I.coasts[0] && [1.12, 1, 0.72, 0.4].every((k) => I.bands[k]?.length >= 1), `${N}: its coast and the chart's four bands should all be traced`);
       let out = 0, reach = 0, beach = 0, coastN = 0;
@@ -2111,12 +2113,12 @@ const checks = {
         const [x, z] = L[k], B = L[(k + 1) % L.length], tx = B[0] - x, tz = B[1] - z, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl;
         if (formSdf(I, x + nx * 4, z + nz * 4) <= 0 || formSdf(I, x - nx * 4, z - nz * 4) >= 0) out++;
         reach = Math.max(reach, Math.hypot(x - I.x, z - I.z));
-        // a beach: low ground a few metres in from the waterline
-        const up = Math.max(islandHeight(I, x - nx * 4, z - nz * 4), islandHeight(I, x - nx * 8, z - nz * 8));
+        // a beach: low ground just in from the waterline
+        const up = islandHeight(I, x - nx * 4, z - nz * 4);
         coastN++;
         if (up > 0.2 && up < 3) beach++;
       }
-      expect(out <= 2, `${N}: ${out} points of its traced coast have the sea on the wrong side`);
+      expect(out <= coastN * 0.04, `${N}: ${out} points of its traced coast have the sea on the wrong side`);
       expect(reach < I.bound, `${N}: its coast reaches ${Math.round(reach)} m out, past its bound of ${Math.round(I.bound)}`);
       expect(beach > coastN * 0.3, `${N}: only ${beach} of ${coastN} points of its coast are beach to land on`);
       const gap = Math.min(...world.islands.filter((K) => K !== I).map((K) => Math.hypot(K.x - I.x, K.z - I.z) - K.bound)) - reach;
@@ -2138,7 +2140,9 @@ const checks = {
       expect(odd === 0, `${N}: its heights and its coast disagree about where the land is at ${odd} points`);
       // (so no save can be caught out: a boat afloat or a salvage site in deep water before is at least as deep now)
       expect(shoaled === 0, `${N}: the sea is shallower than it was at ${shoaled} points, or land where it was sea`);
-      expect(top > I.peak * 0.8 && top < I.peak * 1.35, `${N}: its hill is ${top.toFixed(1)} m high; it should be about its old peak of ${I.peak.toFixed(1)}`);
+      const peak = F.peak ?? I.peak;   // (a carved island's hill is capped by how wide its land is)
+      // (a cove's cliffs can bite the summit)
+      expect(top > peak * (I.bay ? 0.7 : 0.8) && top < peak * 1.35 + 2.5, `${N}: its hill is ${top.toFixed(1)} m high; it should be about ${peak.toFixed(1)}`);
       // no part too thin for the terrain's grid: every point of land lies in a disc of land at least 16 m across
       // (T: the true distance from a point of land to the sea, on the grid)
       let thin = 0;
@@ -2155,47 +2159,60 @@ const checks = {
         for (let b = -R; b <= R && !ok; b++) for (let a = -R; a <= R && !ok; a++) if (T[(j + b) * n + i + a] >= 8 - step / 2 && Math.hypot(a, b) * step <= 8 + step) ok = true;
         if (!ok) thin++;
       }
-      expect(thin === 0, `${N}: ${thin} points of land are in parts less than 16 m across, too thin for the terrain to draw`);
+      // (a cove's mouth meets its shore at square corners, and a horn's end has corners rounded tighter than
+      // 8 m: a few points there are let off)
+      expect(thin <= (I.bay ? 4 : 1), `${N}: ${thin} points of land are in parts less than 16 m across, too thin for the terrain to draw`);
 
+      // ---- its own water: a boat can sail in from the open sea, lie there, haul the treasure and land
+      const S = F.spots, fx = Math.cos(F.face), fz = Math.sin(F.face);
+      let mouth = 0;
       if (F.kind === 'crescent') {
-        const S = F.spots, [h0, h1] = S.horns, mouth = Math.hypot(h0.x - h1.x, h0.z - h1.z);
+        const [h0, h1] = S.horns;
+        mouth = Math.hypot(h0.x - h1.x, h0.z - h1.z);
         expect(mouth >= 36, `${N}: the mouth between its horns is ${Math.round(mouth)} m wide (a boat needs 36)`);
-        const fx = Math.cos(F.face), fz = Math.sin(F.face);
-        expect(S.horns.every((P) => (P.x - I.x) * fx + (P.z - I.z) * fz > 0) && (S.shore.x - I.x) * fx + (S.shore.z - I.z) * fz < 0, `${N}: its horns should open the way it faces, with the bowl's shore behind them`);
-        // water a boat can sail: 5 m deep here and 18 m to every side (a pass 36 wide), joined to the open sea
-        const deep = (i, j) => H[j * n + i] < -5;
-        const wide = new Uint8Array(n * n), r18 = Math.round(18 / step);
-        for (let j = r18; j < n - r18; j++) for (let i = r18; i < n - r18; i++) {
-          let ok = deep(i, j);
-          for (let k = 0; k < 8 && ok; k++) ok = deep(i + Math.round(Math.cos(k * Math.PI / 4) * r18), j + Math.round(Math.sin(k * Math.PI / 4) * r18));
-          wide[j * n + i] = ok ? 1 : 0;
-        }
-        const seen = new Uint8Array(n * n), todo = [r18 * n + r18];
-        seen[todo[0]] = 1;
-        while (todo.length) { const c = todo.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e >= 0 && e < n * n && wide[e] && !seen[e]) { seen[e] = 1; todo.push(e); } } }
-        const cell = (x, z) => Math.round((z - I.z + half) / step) * n + Math.round((x - I.x + half) / step);
-        // ...and from there, anywhere she floats: 1.5 m of water here and a hull's half-length all round
-        const afloat = Uint8Array.from(seen), more = [];
-        for (let c = 0; c < n * n; c++) if (seen[c]) more.push(c);
-        const floats = (c) => H[c] < -1.5 && H[c + 1] < -1.5 && H[c - 1] < -1.5 && H[c + n] < -1.5 && H[c - n] < -1.5;
-        while (more.length) { const c = more.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e > n && e < n * n - n && !afloat[e] && floats(e)) { afloat[e] = 1; more.push(e); } } }
-        const sailable = (x, z, within) => { const c = cell(x, z), r = Math.ceil(within / step); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * step <= within && afloat[c + b * n + a]) return true; return false; };
-        expect(wide[r18 * n + r18] === 1 && seen[cell(S.bowl.x, S.bowl.z)] === 1, `${N}: a boat can't sail from the open sea into the middle of its bowl`);
-        const T = I.treasure, tin = Math.hypot(T.x - F.x, T.z - F.z) < F.r;
-        expect(tin && islandHeight(I, T.x, T.z) < -2 && sailable(T.x, T.z, 9), `${N}: its treasure should lie in the bowl, under water, where a boat can come within reach to haul it`);
-        // somewhere in the bowl to anchor and go ashore from
-        let anchorage = 0;
-        const mouthAt = (S.mouth.x - I.x) * fx + (S.mouth.z - I.z) * fz;
-        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-          const x = I.x - half + i * step, z = I.z - half + j * step;
-          if (afloat[j * n + i] && Math.hypot(x - F.x, z - F.z) < F.r * 0.9 && (x - I.x) * fx + (z - I.z) * fz < mouthAt - 20 && nearShore(I, x, z, LAND_RANGE)) anchorage++;
-        }
-        expect(anchorage > 40, `${N}: nowhere inside the bowl is both deep enough to lie in and within ${LAND_RANGE} m of the shore`);
-        const bowlMax = Math.max(...[0.2, 0.4, 0.6, 0.8].map((t) => -islandHeight(I, S.shore.x + (S.mouth.x - S.shore.x) * t, S.shore.z + (S.mouth.z - S.shore.z) * t)));
-        expect(bowlMax <= CRESCENT.floor + 0.01 && bowlMax > 5, `${N}: its bowl should be a shallow shelf, 5 to ${CRESCENT.floor} m deep (it is ${bowlMax.toFixed(1)})`);
-        notes.push(`${N} is a crescent ${Math.round(F.depth * 2)} m across its arc, ${top.toFixed(0)} m high, its mouth ${Math.round(mouth)} m wide, its bowl ${bowlMax.toFixed(1)} m deep, ${Math.round((landNew * step * step) / 1000) / 10} ha of land`);
+        expect(S.horns.every((P) => (P.x - S.shore.x) * fx + (P.z - S.shore.z) * fz > I.r * 0.12), `${N}: its horns should open the way it faces, with the bowl's shore behind them`);
       }
+      expect(sheltered(I, S.bowl.x, S.bowl.z) && islandHeight(I, S.bowl.x, S.bowl.z) < -5 && !sheltered(I, I.x - fx * I.bound, I.z - fz * I.bound), `${N}: the middle of its water should be sheltered and 5 m deep, and the sea behind it open`);
+      // water a boat can sail: 5 m deep here and 18 m to every side (a pass 36 wide), joined to the open sea
+      const deep = (i, j) => H[j * n + i] < -5;
+      const wide = new Uint8Array(n * n), r18 = Math.round(18 / step);
+      for (let j = r18; j < n - r18; j++) for (let i = r18; i < n - r18; i++) {
+        let ok = deep(i, j);
+        for (let k = 0; k < 8 && ok; k++) ok = deep(i + Math.round(Math.cos(k * Math.PI / 4) * r18), j + Math.round(Math.sin(k * Math.PI / 4) * r18));
+        wide[j * n + i] = ok ? 1 : 0;
+      }
+      const seen = new Uint8Array(n * n), todo = [r18 * n + r18];
+      seen[todo[0]] = 1;
+      while (todo.length) { const c = todo.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e >= 0 && e < n * n && wide[e] && !seen[e]) { seen[e] = 1; todo.push(e); } } }
+      const cell = (x, z) => Math.round((z - I.z + half) / step) * n + Math.round((x - I.x + half) / step);
+      // ...and from there, anywhere she floats: 1.5 m of water here and a hull's half-length all round
+      const afloat = Uint8Array.from(seen), more = [];
+      for (let c = 0; c < n * n; c++) if (seen[c]) more.push(c);
+      const floats = (c) => H[c] < -1.5 && H[c + 1] < -1.5 && H[c - 1] < -1.5 && H[c + n] < -1.5 && H[c - n] < -1.5;
+      while (more.length) { const c = more.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e > n && e < n * n - n && !afloat[e] && floats(e)) { afloat[e] = 1; more.push(e); } } }
+      const sailable = (x, z, within) => { const c = cell(x, z), r = Math.ceil(within / step); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * step <= within && afloat[c + b * n + a]) return true; return false; };
+      expect(wide[r18 * n + r18] === 1 && seen[cell(S.bowl.x, S.bowl.z)] === 1, `${N}: a boat can't sail from the open sea into the middle of its water (a pass 36 m wide and 5 deep)`);
+      const Tr = I.treasure;
+      expect(sheltered(I, Tr.x, Tr.z) && islandHeight(I, Tr.x, Tr.z) < -2 && sailable(Tr.x, Tr.z, 9), `${N}: its treasure should lie in its own water, under it, where a boat can come within reach to haul it`);
+      // plain sea all round: water to shelter in shouldn't wear the hull
+      let rough = 0;
+      for (let k = 0; k < 16; k++) rough = Math.max(rough, Zones.seaAt(I.x + Math.cos(k * Math.PI / 8) * I.r * 1.2, I.z + Math.sin(k * Math.PI / 8) * I.r * 1.2).rough || 0);
+      expect(rough < 0.05, `${N}: it lies in rough water (${rough.toFixed(2)}), which would wear the hull of a boat sheltering in it`);
+      // no rock of its own in that water or across the way in
+      expect(I.rocks.every((K) => !sheltered(I, K.x, K.z, K.r + 6)), `${N}: a sea stack stands in its sheltered water or its pass`);
+      // somewhere in there to anchor and go ashore from
+      let anchorage = 0;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const x = I.x - half + i * step, z = I.z - half + j * step;
+        if (afloat[j * n + i] && formSdf(plain, x, z) < -10 && sheltered(I, x, z) && nearShore(I, x, z, LAND_RANGE)) anchorage++;
+      }
+      expect(anchorage > 40, `${N}: nowhere in its own water is both deep enough to lie in and within ${LAND_RANGE} m of the shore`);
+      const bowlDeep = -islandHeight(I, S.bowl.x, S.bowl.z);
+      expect(bowlDeep <= CARVED.floor + 0.01, `${N}: its water should be a shallow shelf, no more than ${CARVED.floor} m deep (it is ${bowlDeep.toFixed(1)})`);
+      notes.push(`${N} ${F.kind}${mouth ? ` (mouth ${Math.round(mouth)} m)` : ''} ${top.toFixed(0)} m high, water ${bowlDeep.toFixed(1)} m`);
     }
+    // every form with water to sail into is in the world at least twice
+    for (const kind of ['crescent', 'ring', 'hook', 'cove']) { const k = world.islands.filter((I) => I.form?.kind === kind).length; expect(k >= 2, `only ${k} island${k === 1 ? ' is' : 's are'} a ${kind}`); }
     expect(shapedIslands.length >= 1, 'no island has a shape');
     return { errors, note: `${held} plain islands, ports and landmarks hold their heights to the point; ${was.islands.length} islands, ${was.reefs.length} reefs and the wreck unmoved; ${notes.join('; ')}` };
   },

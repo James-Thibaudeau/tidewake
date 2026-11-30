@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF, ERUPTION } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
-import { edgeFactor, islandHeight, formSdf, shapeIsland, SHAPED } from './island-forms.js';
+import { edgeFactor, islandHeight, formSdf, sheltered, shapeIsland, SHAPED } from './island-forms.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, waveUniforms } from './waves.js';
@@ -116,7 +116,7 @@ export class World {
       };
       I.bound2 = I.bound * I.bound;
       if (o.dockAngle != null) I.dockAngle = o.dockAngle;
-      if (o.bay != null) shapeIsland(I, 'cove', o.bay); // facing south, towards the Elder Grove and Port Haven
+      if (o.bay != null) shapeIsland(I, 'cove', o.bay, true); // facing south, towards the Elder Grove and Port Haven
       this.islands.push(I);
       return I;
     };
@@ -303,7 +303,7 @@ export class World {
         const R = { x: I.x + Math.cos(a) * d, z: I.z + Math.sin(a) * d, r, h: 5 + rng() * 22, type: I.biome === 'cold' ? 'ice' : 'stack' };
         // no stack on a shaped island's land, in its sheltered water or across its mouth
         // (dropped after its rng() calls, so every island after this one stays as it was)
-        if (I.form && I.form.kind !== 'cove' && (formSdf(I, R.x, R.z) < r + 12 || Math.hypot(R.x - I.form.x, R.z - I.form.z) < I.form.r + r + 12)) continue;
+        if (I.form && !I.form.rings && (formSdf(I, R.x, R.z) < r + 12 || sheltered(I, R.x, R.z, r + 12))) continue;
         I.rocks.push(R);
       }
     }
