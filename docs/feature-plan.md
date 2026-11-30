@@ -813,16 +813,18 @@ data file that is committed. The game and `tools/check.mjs` never touch the
 network.
 
 **The path: OpenStreetMap.** Walkers have mapped PR1 as a hiking route.
-Relation **5562364** (`ref=PR1`, `route=hiking`) holds about 35 ways. One
-query to the Overpass API returns every way with its points:
+Relation **2235102** (`ref=PR 1`, `route=hiking`, "PR 1 - Vereda do
+Areeiro") holds 67 ways. One query to the Overpass API returns every way
+with its points and tags:
 
 ```
-https://overpass-api.de/api/interpreter?data=[out:json];relation(5562364);way(r);out geom;
+https://overpass-api.de/api/interpreter?data=[out:json];relation(2235102);out body;way(r);out tags geom;
 ```
 
-- First check that this is the right relation (its name, and that its ways
-  run from Areeiro to Ruivo). Relation 4441702 is PR1.3 (Encumeada), which
-  shares some ways, and 5659105 is a bigger relation that holds both.
+- The bake checks that this is the right relation (its `ref` and name, and
+  that the chained ways end on Pico Ruivo). Relation 4441702 is PR 1.3
+  (Encumeada). (This plan first named relation 5562364, which doesn't
+  exist.)
 - The ways come back in no particular order and some point backwards. The
   script chains them end to end into one line, from Areeiro to Ruivo. If the
   relation holds two ways round a peak, keep the one marked as the main
@@ -1106,7 +1108,7 @@ with the others, handed in by docking.
 | `src/reports.js`, `src/sightings.js`, `src/story-text.js` | The `ridge` report: its gold, who hears it, its words; hidden in the log until it's reported |
 | `src/ui/landmarks.js` | The `ridge` picture, drawn once the report is in |
 | `src/world.js` | `I.landmarkAt` for Spindle Highlands, by name; the dome on its peak once the report is in (a sea-view piece like the landmarks', shown or hidden by the report) |
-| `src/gallery/` | Subject `ridge` (`at=beach|areeiro|sign|nest|stairway|rija|tunnel|torres|abrigo|ruivo`; in Ridge 1 `at=data` shows the bare grid with the route as a line); sheets `ridge-places` and `ridge-dawn`; the barrete on `hats` |
+| `src/gallery/` | Subject `ridge` (`at=beach|areeiro|sign|nest|stairway|rija|tunnel|torres|abrigo|ruivo`; in Ridge 1 it shows the bare grid with the route as a ribbon, `ridge-view.js`, and the sheet is `ridge-data`); sheets `ridge-places` and `ridge-dawn`; the barrete on `hats` |
 | `tools/check.mjs` | A `ridge` group (below) |
 | `README.md` | Project structure, and a *Credits* line for OpenStreetMap and Terrain Tiles |
 
@@ -1164,6 +1166,37 @@ Low at Areeiro, where the whole ridge is in view.
 | Ridge 2 | `feature/ridge-walk` | The level: layout, builder, art, cloud deck, the welcome sign, tunnels, railings, the hops, lanterns, viewpoints, the hook-up in `ashore.js`, the climber, the sheets. The chest holds gold until Ridge 3 | Ridge 1 |
 | Ridge 3 | `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2 |
 | Ridge 4 | `feature/ridge-polish` | Dawn and night looks, footsteps on paving, and maybe a race with Sable along the path (`race.js`'s `summit`) | Ridge 3 |
+
+**What Ridge 1 found** (the bake is `tools/bake-ridge.mjs`; its report and
+`--ways` print all of this):
+- **The numbers.** OSM's line is 5.3 km long (the sign says 6.1: hairpins
+  nobody has drawn), so the walk is **307 m of path, 71 s at a walk** before
+  stairs, stops and the beach. The route's box is 60 × 180 m, not 150 × 80,
+  and the grid is 88 × 171 cells of 1.5 m (the data is 30 m a sample, which
+  is 1.5 m here), 52 KB.
+- **The 30 m heights can't see the knife edge.** Along the crest they read
+  tens of metres low (27 m at Areeiro, 30 m at Ruivo) and get its short
+  climbs backwards: they have the path falling to the Ninho da Manta, where
+  mappers counted 204 steps up, and rising where the 164 steps go down. So
+  the bake believes the mappers where they have counted a flight's steps
+  and said which way it climbs (0.17 m a step), follows the heights between
+  flights, and pins the two summits to their surveyed heights. The ground
+  beside the path is lifted by the same amount, so the two still meet.
+- **The Stairway to Heaven** is taken to be way 1309508646: 164 steps with
+  handrails, straight down the crest towards Pedra Rija, 40 m long on the
+  map. It is drawn at 1:1.1 along the path, 1:6 to the side and 1:3 up:
+  **31 m of path dropping 7.4 m**, turning 8°. The crest before it and the
+  climb up to the Ninho da Manta are drawn 1:6 and 1:3 too (the stretches
+  `nest` and `crest`), so the steeper scale takes off coming down what it
+  added going up, and Pico Ruivo (44.8 m) stays above Pico do Areeiro
+  (42.0 m). A stretch now has three scales: `along`, `side` and `up`.
+- **Left for the level (Ridge 2):** the ground is a rounded ridge, not a
+  blade, so the Stairway's crest has to be cut sheer by the layout; the
+  grid has under 2 m of rock over any tunnel, so their rock is built, not
+  found; two of the five tunnels are 19 m and 12 m long in life (a metre or
+  two here); the Ninho da Manta's viewpoint is 6.6 m off the path and, by
+  the heights, 12 m below it; and the grid's edge shows above the cloud at
+  both ends, where the ridge runs on.
 
 Ridge 1 is the cheap way to find out whether this works. If the real
 ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the

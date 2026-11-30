@@ -64,6 +64,8 @@ import { shoalOf } from '../ashore/shapes.js';
 import { Critters } from '../ashore/critters.js';
 import { Feel, SURFACES } from '../ashore/feel.js';
 import { clamp } from '../util.js';
+import { RIDGE } from '../ashore/ridge-data.js';
+import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { POSES } from './presets.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -458,6 +460,20 @@ function frostspire(q, stage) {
   };
 }
 const FROST_PLACES = ['overview', 'sea', 'beach', 'snowshoes', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'slide', 'tongue', 'landing', 'bridge', 'tooth', 'tip', 'lantern'];
+
+// The ridge walk's baked data (ashore/ridge-data.js): the real ground and the real path, before any level is built on them.
+function ridge(q, stage) {
+  const warnings = [];
+  const view = buildRidgeData({ deck: q.deck !== '0' });
+  stage.add(view.group);
+  let at = q.at || 'data';
+  if (!view.spots[at]) { warnings.push(`at=${at} is not a place here (${RIDGE_PLACES.join(', ')})`); at = 'data'; }
+  return {
+    group: view.group, ground: 'none', warnings, spot: view.spots[at], look: { y: 30 },
+    note: `${at === 'data' ? 'the baked data' : at} · ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km · 1:${RIDGE.across}`,
+    dispose() { view.dispose(); },
+  };
+}
 
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
@@ -980,7 +996,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1002,6 +1018,7 @@ const PARAMS = {
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
   frostspire: ['kind', 'n', 'at', 'journal'],
+  ridge: ['at', 'deck'],
   level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
@@ -1034,6 +1051,7 @@ export function controlsFor(show) {
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
+    case 'ridge': return [['at', RIDGE_PLACES], ['deck', ['0']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];

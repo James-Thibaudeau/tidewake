@@ -2760,7 +2760,21 @@ Updated 2026-11-30.
   its own hat (the barrete de orelhas), and a report to the cartographer
   at Port Haven that puts it on the chart. Secret until found. Designed
   2026-11-30. Four PRs, Ridge 1–4: see *The ridge walk* in
-  [feature-plan.md](feature-plan.md). Not started.
+  [feature-plan.md](feature-plan.md).
+  - [x] **Ridge 1, the data** (`feature/ridge-data`): `tools/bake-ridge.mjs`
+    fetches the real route (OpenStreetMap relation 2235102) and the heights
+    round it (Terrain Tiles) and writes `src/ashore/ridge-data.js`;
+    `ridge-layout.js` reads it; `node tools/check.mjs ridge` holds it to the
+    PR1; the gallery shows it (`gallery.html?show=ridge`, sheet
+    `ridge-data`); the credits are in the README. Nothing in the game
+    changes yet. *What Ridge 1 found* in the plan has the numbers: 307 m of
+    path, 71 s at a walk, the Stairway to Heaven 31 m long.
+    - **Needs a person who has walked it:** does `ridge-data` look like the
+      PR1, and is the yellow stretch the Stairway to Heaven? The heights
+      are 30 m a sample, so the path's short climbs come from mappers' step
+      counts, and which flight is the Stairway is a reading of the map.
+  - [ ] Ridge 2 (the level), Ridge 3 (the hat, the report, the chart),
+    Ridge 4 (polish): not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

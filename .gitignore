@@ -4,3 +4,5 @@ __pycache__/
 # Agent scratch files stay local; the shared launch config is tracked.
 .claude/*
 !.claude/launch.json
+# The ridge walk's downloads (tools/bake-ridge.mjs fetches them again).
+tools/ridge-raw/
