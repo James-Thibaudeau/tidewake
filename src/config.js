@@ -327,6 +327,24 @@ export const ASHORE = {
   // ends) nor faster than `max`; once it is on the ground, a ride slower than
   // `stall` is over; at the bottom you keep at most `exit` m/s
   slide: { push: 2.5, gravity: 13, grip: 0.04, drag: 0.033, min: 3, max: 20, stall: 5, exit: 6.5 },
+  // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
+  // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
+  // jump for `reel` s (until it has run its course), and nothing bumps you again
+  // for `grace` s. `reach`: the furthest a bump may carry you (checked);
+  // every place one can happen has that much plain ground round it, and `margin`
+  // more. `count`: [crabs, gulls] by tier (a big medium island has a second gull).
+  //   crab  it walks its patrol at `speed` m/s, resting `rest` s at each end; within
+  //         `wary` m of its line it sidles across to stand in your way; it bumps what
+  //         comes within `touch` m, unless your feet are `over` m above it (so a jump
+  //         clears it); then it runs off at `flee` × its speed and sulks for `sulk` s
+  //   gull  it circles `height` m over its patch; once you have been on the patch
+  //         `wait` s it cries, hangs `warn` s, then dives at `dive` m/s at where you
+  //         stood when it set off: walk on and it misses, stand and it bumps you
+  //         (within `touch` m). It roosts once it is darker than `night`
+  critter: { push: 4.8, hop: 4.2, reel: 0.45, grace: 1.2, reach: 2.6, margin: 0.4,
+    count: { easy: [2, 1], medium: [3, 1], hard: [4, 2] },
+    crab: { speed: 1.5, flee: 2.4, wary: 2.8, touch: 0.62, over: 0.5, rest: [0.8, 2.2], sulk: 3 },
+    gull: { height: 6.5, speed: 4.2, wait: [4.5, 8], warn: 1.1, dive: 13, touch: 0.8, night: 0.6 } },
 };
 
 // The score (music-cues.js, audio/music.js).

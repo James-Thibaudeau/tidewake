@@ -61,6 +61,9 @@ const HELP = `tidewake.debug
                            (music('?') lists them) plays it whatever the game wants, at intensity 0-3 if given;
                            music(null) = silence; music('game') hands it back. Changes come on the next bar line
   ashore(where?)           go ashore on an island (async); no argument = grandfather's wreck
+  critters(what?, n?)      ashore on a generated island: no argument = its crabs and gulls and what each is doing;
+                           'crab' = stand you in front of crab n's line, facing it; 'gull' = on gull n's patch, with
+                           the gull about to dive
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -303,6 +306,27 @@ export function installDebug(game) {
       if (where == null) { api.teleport(g.world.wreck, 60); await g.ashore.enterWreck(); }
       else { const I = island(where); g.story.S.flags.anchor = 'fitted'; api.teleport(I, 40); await g.ashore.enter(I); }
       return api.state();
+    },
+
+    /** Ashore: the island's crabs and gulls (ashore/critters.js); 'crab' or 'gull' puts you by the nth. */
+    critters(what, n = 0) {
+      const A = g.ashore, K = A.critters;
+      if (!A.active || !K) return 'No crabs or gulls here: go ashore on a generated island first (debug.ashore).';
+      const put = (x, z, yaw) => { A.ctl.teleport(x, g.ashore.level.groundAt(x, z) + 0.1, z, yaw); A.cam.snap(A.ctl, yaw); A.lastGroundY = A.ctl.pos.y; };
+      const c = K.crabs[n], b = K.gulls[n];
+      if (what === 'crab' && c) {
+        const nx = (c.bz - c.az) / c.len, nz = -(c.bx - c.ax) / c.len;
+        put((c.ax + c.bx) / 2 + nx * 2.4, (c.az + c.bz) / 2 + nz * 2.4, Math.atan2(-nx, -nz));
+      } else if (what === 'gull' && b) {
+        put(b.x + b.r * 0.4, b.z, 0);
+        b.wait = 0.5;
+      } else if (what) return `No ${what} ${n} here (${K.crabs.length} crabs, ${K.gulls.length} gulls).`;
+      const p = A.ctl.pos;
+      return {
+        me: { x: round(p.x, 1), y: round(p.y, 1), z: round(p.z, 1), grounded: A.ctl.grounded },
+        crabs: K.crabs.map((k) => ({ id: k.id, place: k.place, state: k.state, x: round(k.x, 1), z: round(k.z, 1), alert: round(k.alert, 2), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1) })),
+        gulls: K.gulls.map((k) => ({ id: k.id, place: k.place, state: k.state, asleep: k.asleep, r: round(k.r, 1), wait: round(k.wait, 1), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1), up: round(k.py - k.y, 1) })),
+      };
     },
 
     weather(type) { g.weather.set(type, true); return g.weather.type; },

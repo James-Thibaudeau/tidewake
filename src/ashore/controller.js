@@ -1,8 +1,9 @@
 // The on-foot character controller: a kinematic capsule with a cozy-platformer
 // feel (snappy acceleration, coyote time, jump buffering, variable jump height,
 // a jump that hangs at the top and falls quickly, step-up and ground snapping,
-// a launch from a steam vent: launch(), ice that slides underfoot: a surface
-// tagged 'ice', and wind that carries you: `wind`).
+// a launch from a steam vent: launch(), a bump from a crab or a gull: knock(),
+// ice that slides underfoot: a surface tagged 'ice', and wind that carries
+// you: `wind`).
 // Physics runs in fixed steps; drawn() gives the place between the last two to
 // draw at, so a screen that refreshes at 90 or 144 Hz doesn't stutter. Pure JS
 // so it can be tested in Node; the tuning constants (config.js ASHORE) are
@@ -59,6 +60,7 @@ export class CharacterController {
     this.jump = null;         // the jump in progress: 'held', 'cut', 'launch' (from a vent) or null (gravityScale)
     this.groundOn = null;     // the collider we stand on (null on the terrain or in the air)
     this.wind = { x: 0, z: 0 }; // the air's own speed here (m/s): a gust, set each frame by hazards.js
+    this.reel = 0;            // seconds left off balance after a bump (knock): no steering, no jumping
     this.ride = null;         // on an ice slide: { heading, steep }, set by slide.js, which moves us then (the camera reads it)
     this.splashed = false;    // fired once per fall into the water
     this.acc = 0;
@@ -76,6 +78,7 @@ export class CharacterController {
     this.yaw = yaw;
     this.grounded = false; this.coyote = 0; this.buffer = 0; this.jump = null; this.splashed = false;
     this.groundOn = null;
+    this.reel = 0;
     this.wind.x = this.wind.z = 0;
     this.acc = 0;
     // settle onto whatever is below so we start grounded
@@ -93,6 +96,19 @@ export class CharacterController {
     this.vel.y = vy;
     this.vel.x = 0; this.vel.z = 0;
     this.grounded = false; this.groundOn = null; this.coyote = 0; this.buffer = 0; this.jump = 'launch';
+  }
+
+  /**
+   * Bumped by a crab or a gull (critters.js): off your feet along (dx, dz), a
+   * unit vector, at `speed` m/s, with a hop of `up` m/s. The speed you had
+   * goes, and for `reel` s you can't steer or jump: the bump runs its course,
+   * the same distance whatever you were doing (a jump would carry its speed
+   * on a long way).
+   */
+  knock(dx, dz, speed, up, reel = 0) {
+    this.vel.x = dx * speed; this.vel.z = dz * speed; this.vel.y = up;
+    this.grounded = false; this.groundOn = null; this.coyote = 0; this.buffer = 0; this.jump = null;
+    this.reel = reel;
   }
 
   /** Standing on ice? (It slides: P.ice.) */
@@ -136,7 +152,9 @@ export class CharacterController {
   step(dt, input, ev) {
     const P = this.P, v = this.vel;
     // ---- wish direction & speed
-    let wx = input.wishX || 0, wz = input.wishZ || 0;
+    // (reeling from a bump, knock(): no steering until it has run its course)
+    const reeling = this.reel > 0;
+    let wx = reeling ? 0 : input.wishX || 0, wz = reeling ? 0 : input.wishZ || 0;
     const wl = Math.hypot(wx, wz);
     if (wl > 1) { wx /= wl; wz /= wl; }
     const amt = Math.min(1, wl);
@@ -162,6 +180,7 @@ export class CharacterController {
     // ---- timers, jump
     if (this.grounded) this.coyote = P.coyote; else this.coyote -= dt;
     this.buffer -= dt;
+    if (reeling) { this.reel -= dt; this.buffer = 0; } // …and no jumping
     if (this.buffer > 0 && this.coyote > 0) {
       v.y = P.jumpVel;
       this.grounded = false; this.coyote = 0; this.buffer = 0; this.jump = 'held';

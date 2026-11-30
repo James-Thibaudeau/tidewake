@@ -29,6 +29,7 @@
 // shelves of ice that slide underfoot; gusts of wind blow across a hop or two
 // after a rest (near home, only across a walk), and the chest sits at the top
 // of a great snow pine. A frozen pond lies off the path on the meadow.
+// Every island has a few crabs and a gull or two (critters.js).
 //
 // The pieces and the staircases built from them are in stairs.js.
 import { mulberry32, noise2, clamp, lerp, smoothstep, TAU } from '../util.js';
@@ -36,6 +37,7 @@ import { obox, cyl, topOf } from './shapes.js';
 import { ASHORE } from '../config.js';
 import { rotOf, toWorld, resetPieceIds, rectPiece, discPiece, piecesColliders, STAIRS, SOLID, pick, rr, stair, vistaAfter, ventClimb, VENT, gustOver, GUST } from './stairs.js';
 import { inGust } from './hazards.js';
+import { placeCritters } from './critters.js';
 
 const D = ASHORE.design;
 // Required moves stay comfortably inside the design limits; optional branches
@@ -370,8 +372,10 @@ export function layoutLevel(I, opts = {}) {
     const v = validateLayout(L);
     L.attempt = attempt;
     L.validation = v;
-    if (v.ok) return L;
+    if (v.ok) break;
   }
+  // the crabs and gulls go in last, with dice of their own: the island is as it was without them
+  L.critters = placeCritters(L, I.seed);
   return L;
 }
 
