@@ -1,7 +1,6 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 4.12: crabs and gulls ashore;
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 11: islands with shapes (all built; its design is still below until it moves to shipped-plans.md);
 - Phase 13: the mountain wakes (13.2 and 13.3);
@@ -15,18 +14,6 @@ fireworks, the landmarks on the chart, the town system and Port Haven, the
 first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
-
----
-
-## Phase 4.12: Crabs and gulls
-
-The last piece of Phase 4 (ashore content). The rest has shipped; its
-design and PR table are in [shipped-plans.md](shipped-plans.md).
-
-- **Gentle obstacles:** crabs that bump you back and gulls that swoop, on
-  every biome, but no combat.
-- Branch `feature/ashore-critters`. Every biome has shipped, so it can land
-  any time; nothing waits on it.
 
 ---
 
@@ -939,7 +926,7 @@ washing lines (still), and a clock that tells the game's hour. Still to
 come:
 - flags and washing that fly with the wind, and Windrest's mills turning
   with its strength (a town's `update` already gets the wind);
-- gulls over the quay (4.12's, if it has shipped).
+- gulls over the quay (4.12's: `ashore/critter-art.js` has the gull, in five colours).
 
 Nobody walks the streets. Townsfolk are a later idea, and so are bells and
 harbour sounds.
@@ -1075,7 +1062,6 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| 4.12 | `feature/ashore-critters` | Any biome (all done) |
 | P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
 | P11 | 11.1 to 11.3: see *Phase 11 in smaller PRs* | — |
 | P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |

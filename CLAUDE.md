@@ -30,10 +30,12 @@ wreck; the CPU and the shaders agree, `seazones`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
 `ride`), rough water's rogue waves and ice (the wave is the same on the CPU as
 in the shaders, always arrives and costs the right share of the hull, `rogue`),
-150 generated ashore layouts per landable biome, a test
-climber (the real controller, steam vents, crumbling basalt, ice and gusts of wind included) that
+150 generated ashore layouts per landable biome (and that the ground round every crab and gull on them is safe to be bumped on), a test
+climber (the real controller, steam vents, crumbling basalt, ice, gusts of wind, crabs and gulls included) that
 walks 12 generated islands per biome to the summit, how high a vent's throw
-really goes, the living sea's rules (what turns up where, bounties, 3,000
+really goes, crabs and gulls (what a bump does to the real controller, the ways past a crab, a gull that only
+catches whoever stands still, and every one of them on 8 islands per biome bumping a test explorer who is
+never left in the water, down a drop, on ice or on the climb, `critters`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
@@ -72,6 +74,7 @@ helpers:
 tidewake.debug.start()                    // new voyage, prologue skipped; backs up the real save
 tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns every paint-yard item; fireworks: 'max' fills the hold
 tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
+tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
 tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip; sea() says what's out there
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
@@ -135,11 +138,12 @@ gallery.frame()                            // draw before a screenshot when the 
 - Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
-  generated island's `level` takes `at=moat|cliff|mesa|chest|top`, and a cold one
+  generated island's `level` takes `at=moat|cliff|mesa|chest|top|crab|gull`, with
+  `critter=alert|snap|sulk|hang|dive` to hold its first crab or gull at one moment, and a cold one
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -244,7 +248,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   each core file for the map). Methods are
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
-- **Pure modules stay pure**: `ashore/modules.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `collide.js`,
+- **Crabs and gulls** (4.12): `ashore/critters.js` says where a generated island's go (`placeCritters`,
+  called last by `layoutLevel` with dice of its own, so islands are laid out as they were) and what
+  they do (`Critters`, run by `ashore.js` and by the test climber alike); `ashore/critter-art.js`
+  draws them. A bump is `ctl.knock()` and nothing more. One may only be placed where `clearGround`
+  says a bump is safe; anything new that can hurt underfoot has to be added there.
+- **Pure modules stay pure**: `ashore/modules.js`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

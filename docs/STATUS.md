@@ -390,13 +390,12 @@ Updated 2026-11-29.
 
 ## Next up
 
-- [ ] **Phase 4, ashore content and fetch quests:**
+- [x] **Phase 4, ashore content and fetch quests:**
   - [x] The Elder Tree at sea: a giant, detailed landmark tree with roots,
     an owl hollow, drifting clouds, birds and fireflies
     ([#20](https://github.com/James-Thibaudeau/tidewake/pull/20))
   Phase 4 is split into fourteen smaller PRs, 4.0 to 4.12: see *Phase 4 in
-  smaller PRs* in [shipped-plans.md](shipped-plans.md); 4.12 is in
-  [feature-plan.md](feature-plan.md). Every landmark PR also
+  smaller PRs* in [shipped-plans.md](shipped-plans.md). Every landmark PR also
   rebuilds that landmark's sea view to the Elder Tree's standard.
   - [x] 4.1 The Elder Grove as a walkable level (design in
     [elder-grove-level.md](elder-grove-level.md)): the beach camp, a log
@@ -639,7 +638,8 @@ Updated 2026-11-29.
         sit on ledges, the inlet's stacks, the arch's back, the stack's top
         and the cove, lift off with a cry (`audio` 'gull') when you come
         within 4.5 m, circle out over the water and come back once you've
-        moved on. Decor only: the gulls that swoop are 4.12.
+        moved on. Decor only: the gulls that swoop are 4.12's, on the
+        generated islands.
       - Played through the real game loop by a scripted pilot steering the
         stick by the camera (stick → camera → controller, with pickups,
         lanterns, splashes, prompts, the gulls and the cameras all live):
@@ -1262,7 +1262,109 @@ Updated 2026-11-29.
     Harbormasters (Cartographers for the fragment) once the anchor is fitted.
     The item waits at the level's vault (on generated islands, by the summit)
     and goes back to the island if you're wrecked.
-  - [ ] 4.12 Harmless obstacles (crabs, gulls)
+  - [x] 4.12 Crabs and gulls ([#85](https://github.com/James-Thibaudeau/tidewake/pull/85)): gentle obstacles on every generated island,
+    in all five biomes. No combat and no damage: a bump is a knock-back of
+    1.5 m and nothing more. The five landmark levels have none (Archway
+    Isle keeps its own gulls, which are only company).
+    - The rules (`ashore/critters.js`, new, pure): a **crab** walks a line
+      3 to 5 m long across a walk you take (up the beach from the rowboat,
+      along the meadow, round the terrace). Come within 2.8 m and it lifts
+      its claws and sidles across to stand in your way; touch it and it
+      bumps you straight back, then runs to the far end of its line and
+      sulks for 3 s, so the way is open. You can also walk round the end
+      of its line, run past, or jump over it (a bump needs your feet
+      within 0.5 m of its back). A **gull** circles 6.5 m over a round patch
+      of ground 3.2 to 4.6 m in radius. Stay on the patch 4.5 to 8 s and it cries,
+      hangs in the air behind you for 1.1 s, then dives at where you stood
+      when it set off: keep walking and it misses, stand there and it
+      bumps you towards the middle of its patch. Gulls roost after dark.
+      Nothing bumps you twice within 1.2 s, and nothing bumps or dives
+      while a race with Sable is counting down or being run.
+    - A bump (`controller.js`, the new `knock()`; numbers in
+      `ASHORE.critter`): 4.8 m/s away and a hop of 4.2 m/s, and for 0.45 s
+      you can't steer or jump, so it carries you the same 1.5 m whatever
+      you were doing. Without that, a jump as you were bumped carried its
+      speed on for 4 m. Nothing else about the on-foot rules changed, and
+      none of the old `ASHORE` numbers.
+    - What keeps it gentle is where they are put (`placeCritters`). A crab
+      bumps you straight back from it, so everything within 3.6 m of its
+      line (its touch, a bump's reach of 2.6 m and a margin) is plain
+      ground: no water or lava, no drop of more than 1 m, no ice, no gust
+      of wind and none of the pieces you climb on, vents among them. A
+      gull bumps you inwards, so its patch is wider than a bump is long
+      and only needs a margin of 1 m round it. Neither notices you if you
+      are more than 1.2 m above or below its ground. They are also kept
+      off the lanterns, the rowboat and where you land. By tier: 2 crabs
+      and 1 gull on easy islands, 3 and 1 on medium (2 gulls on a big
+      one), 4 and 2 on hard.
+    - They are placed last, with dice of their own, so every island is
+      laid out as it was: 1,000 layouts (200 per biome) are identical to
+      `main`'s but for the critters. Nothing grows where a crab walks and
+      no tree stands on a gull's patch: those few are left out after the
+      dice are thrown for them (`levelgen.js`), so the rest of an island's
+      trees and rocks have not moved either.
+    - Art (`ashore/critter-art.js`, new): each biome has its own crab (a
+      red shore crab, a slate rock crab, an orange one with red claws, a
+      cinder crab with ember claws, a pale ice crab) and its own gull (a
+      herring gull, a black-backed gull, a tern, a sooty gull, a skua).
+      The crab's claws lift and snap when you are near, open wide after a
+      bump and tuck in while it sulks; the gull beats hard to hang, half
+      shuts its wings to dive, and throws a soft shadow on the ground
+      while it hangs and dives, which is how you see it coming when it is
+      above the camera. The gull's shape is the one Archway Isle's gulls
+      have had since 4.5a, moved here and shared (`archway-life.js` now
+      imports it; they look the same).
+    - Sound: `pinch` (a crab's claws and a thump) and `swoop` (wings going
+      by and a thump), both new in `audio/ashore.js`; the gull's cry before
+      a dive is the existing `gull`. Rendered offline they peak within
+      1.5 dB of each other and of the cry. **Nobody has listened.**
+    - The first time each happens, a line says what to do: "A crab! It
+      only wants you off its patch. Walk round it, or jump over." and
+      "That gull is about to dive at you. Keep moving and it will miss!"
+      (`LINES.crab`, `LINES.gull`; flags `crabTip`, `gullTip`). No new
+      saved state.
+    - Checks: `node tools/check.mjs layout` now also counts them on its
+      750 islands (2,329 crabs, 1,155 gulls, every island has its full
+      count) and looks over the ground round every one on a finer grid
+      than they were placed with (900,000 points). `climb` runs with them
+      about: the test climber is bumped back by 77 crabs on its 60 climbs
+      and still reaches every summit. The new `critters` group measures
+      the bump on the real controller (1.51 m, the same whether you run
+      on, push back or mash jump), walks into a crab (bumped once, then
+      past), jumps one, walks round one; stands on a gull's patch (bumped
+      towards the middle) and walks on one for 90 s (11 dives, never
+      caught); and on 8 islands per biome has every crab and gull bump a
+      test explorer who then lets go, runs on, pushes back or mashes jump:
+      793 bumps, never wet, never down a drop, on ice or on the climb.
+    - Gallery: the `level` subject takes `at=crab|gull` and
+      `critter=alert|snap|sulk|hang|dive` (the first crab or gull held at
+      that moment, with an explorer standing where it happens); new sheet
+      `critters`, every biome's crab and gull at seven moments (35 cells,
+      all read, no warnings). In the game, `debug.critters()` says where
+      they are and what each is doing; `debug.critters('crab')` and
+      `('gull')` stand you by one.
+    - Played in the preview through the real game, driven by the stick: on
+      Fern Cay (temperate, desktop) walked into the beach crab (bumped,
+      the tip shown, the crab off to sulk) and stood under the terrace
+      gull (cry, tip, bumped 1 m towards the middle of its patch); on Orca
+      Skerry (volcanic, phone size, touch controls) bumped by the meadow
+      crab on bare rock, 1.2 m back and still on it; on Brine Key (cold,
+      desktop) walked away from a diving gull (missed), met the ice crab
+      on the snow, and at night the gull was roosting. No console errors;
+      the real save was put back each time. On a hard island (4 crabs, 2
+      gulls) they add 59 draw calls and 10,600 triangles on High, with no
+      change in the time a frame takes that the bench could measure.
+    - Not done, only a person can: play it by hand, above all whether a
+      crab in the way on the beach every visit is charming or tiresome,
+      whether 1.1 s of warning is enough to read a dive, and whether the
+      shadow is enough of a tell when the gull is out of view; a listen to
+      the two new sounds; a real phone; Low quality; the wording of the
+      two tips. Sable's race pacer takes no notice of them, which is why
+      they stand down during a race.
+    - Seen on the way, not fixed: `tools/check.mjs` takes about 15 s now,
+      not the "about two seconds" `CLAUDE.md` says (it was 10 s before
+      this: `syntax` alone is 3 s); this change adds 1.8 s to `layout` and
+      3 s for `critters`. `modules.js` is still over 1,100 lines.
 - [x] **Phase 9, sea zones:** the map gets a shape you can feel at the
   helm. Three PRs, 9.1 to 9.3: see *Phase 9* in
   [shipped-plans.md](shipped-plans.md).
@@ -2476,7 +2578,7 @@ Updated 2026-11-29.
         place for it, on the far side of the pier from where the boat
         lies?
     - **Not done:** washing and flags that fly, gulls over the quay
-      (4.12), a town's sounds. A port's cheer for a firework is still
+      (4.12's gull is in `ashore/critter-art.js`), a town's sounds. A port's cheer for a firework is still
       only a sound; the launch's finale (10.4) can be fired from
       `layoutTown(I).square`.
   - [ ] 14.2 the southern kit and its three ports, 14.3 the northern kit,

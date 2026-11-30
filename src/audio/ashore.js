@@ -2,8 +2,8 @@
 // and land, the coin chime, the chest fanfare, what an island sounds like
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
-// a volcano's steam vents, crumbling rock and the hiss of lava, and a gust of
-// wind on a cold island. Made from the same oscillators and noise as the rest;
+// a volcano's steam vents, crumbling rock and the hiss of lava, a gust of
+// wind on a cold island, and a bump from a crab or a gull. Made from the same oscillators and noise as the rest;
 // no samples. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
@@ -251,6 +251,20 @@ export class AshoreSounds {
         for (const [at, k] of [[0, 0.55], [0.8, 1], [1.7, 0.8]]) this.noise(t + at, 1.9, { type: 'bandpass', freq: 420 + at * 180, sweep: 950, q: 0.8, vol: 0.145 * v * k, attack: 0.8 });
         this.noise(t + 0.9, 2.3, { type: 'highpass', freq: 2600, vol: 0.034 * v, attack: 0.6 });
         this.noise(t + 0.3, 3.0, { type: 'lowpass', freq: 240, vol: 0.085 * v, attack: 0.9, buf: this.brown });
+        return true;
+      case 'pinch':
+        // a crab's bump: its claws clack twice, and a soft thump as you are knocked back
+        for (const at of [0, 0.09]) {
+          this.noise(t + at, 0.03, { type: 'highpass', freq: 3000, vol: 0.1 * v, attack: 0.002 });
+          this.tone(1500, t + at, 0.04, { type: 'square', vol: 0.016 * v, attack: 0.002, glide: 900 });
+        }
+        this.tone(150, t + 0.01, 0.16, { type: 'sine', vol: 0.13 * v, attack: 0.004, glide: 70 });
+        return true;
+      case 'swoop':
+        // a gull's bump: the rush of its wings going by, and a soft thump
+        this.noise(t, 0.4, { type: 'bandpass', freq: 1400, sweep: 500, q: 0.9, vol: 0.16 * v, attack: 0.05 });
+        this.tone(170, t + 0.02, 0.16, { type: 'sine', vol: 0.2 * v, attack: 0.004, glide: 80 });
+        this.tone(1100, t + 0.12, 0.2, { type: 'triangle', vol: 0.05 * v, attack: 0.02, glide: 760 });
         return true;
       case 'sizzle':
         // falling into the lava: a hiss and a puff of steam

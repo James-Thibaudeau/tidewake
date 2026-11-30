@@ -24,7 +24,7 @@ import { Boat, pointOfSail } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { LIVERY_PARTS, paintsOf, paintInfo, liveryFor } from '../paints.js';
 import { PAINT_PARAMS } from './sheets.js';
-import { UPGRADES, ASHORE_BIOMES, FIREWORKS, ERUPTION, WORLD_SEED, upgradeValue } from '../config.js';
+import { UPGRADES, ASHORE, ASHORE_BIOMES, FIREWORKS, ERUPTION, WORLD_SEED, upgradeValue } from '../config.js';
 import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
@@ -61,6 +61,7 @@ import { generateLevel } from '../ashore/levelgen.js';
 import { layoutLevel } from '../ashore/modules.js';
 import { pieceParts } from '../ashore/pieces.js';
 import { shoalOf } from '../ashore/shapes.js';
+import { Critters } from '../ashore/critters.js';
 import { clamp } from '../util.js';
 import { POSES } from './presets.js';
 
@@ -849,6 +850,36 @@ function fireworks(q, stage) {
 // (metres from Port Haven, which sets how hard it is). With `kind=arch&n=0`,
 // one of its pieces on its own. `gust=calm|warn|blow` holds a cold island's
 // gusts at one point of their round (otherwise they come and go as it plays).
+// `critter=alert|snap|sulk|hang|dive` holds its first crab or gull at one
+// moment, with an explorer standing where it happens (otherwise they go
+// about on their own: the crabs walk their lines and the gulls circle).
+const CRITTER_POSES = ['alert', 'snap', 'sulk', 'hang', 'dive'];
+/** The level's crabs and gulls (critters.js) run on to the moment `pose` names; returns them and where the explorer stands. */
+function poseCritters(lv, pose) {
+  const cr = new Critters(lv, ASHORE), DT = 1 / 60;
+  const c = cr.crabs[0], g = cr.gulls[0];
+  const me = { pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, y: 0, z: 0 }, yaw: 0, knock() {} };
+  const run = (secs, until = () => false) => { for (let k = 0; k < secs / DT && !until(); k++) cr.update(DT, me); };
+  if (pose === 'hang' || pose === 'dive') {
+    if (!g) return { critters: cr, me: null };
+    Object.assign(me.pos, { x: g.x + g.r * 0.35, y: g.y, z: g.z + g.r * 0.2 });
+    g.wait = 0;
+    run(8, () => (pose === 'hang' ? g.state === 'warn' && g.t > 0.8 : g.state === 'dive' && g.u > 0.3));
+    me.yaw = Math.atan2(g.px - me.pos.x, g.pz - me.pos.z);
+    return { critters: cr, me };
+  }
+  if (!c) return { critters: cr, me: null };
+  // in front of the middle of its line (the side the close-up looks from)
+  const nx = (c.bz - c.az) / c.len, nz = -(c.bx - c.ax) / c.len, mx = (c.ax + c.bx) / 2, mz = (c.az + c.bz) / 2;
+  const at = (d) => Object.assign(me.pos, { x: mx + nx * d, y: c.y, z: mz + nz * d });
+  at(1.7);
+  me.yaw = Math.atan2(-nx, -nz);
+  run(3);
+  if (pose !== 'alert') { at(0.3); run(1, () => c.snap > 0); at(1.9); }
+  if (pose === 'sulk') run(8, () => c.state === 'sulk');
+  return { critters: cr, me, alone: pose === 'sulk' }; // (sulking, it is at the far end of its line: on its own)
+}
+
 function level(q, stage) {
   initProps();
   const warnings = [];
@@ -866,12 +897,28 @@ function level(q, stage) {
   const GUSTS = { calm: { state: 'calm', k: 0, stir: 0 }, warn: { state: 'warn', k: 0, stir: 0.8 }, blow: { state: 'blow', k: 1, stir: 1 } };
   if (q.gust && !GUSTS[q.gust]) warnings.push(`gust=${q.gust} is not one of ${Object.keys(GUSTS).join(', ')}`);
   const hazards = GUSTS[q.gust] ? { gusts: (lv.gusts || []).map(() => GUSTS[q.gust]) } : null;
+  if (q.critter && !CRITTER_POSES.includes(q.critter)) warnings.push(`critter=${q.critter} is not one of ${CRITTER_POSES.join(', ')}`);
+  const held = CRITTER_POSES.includes(q.critter) ? poseCritters(lv, q.critter) : null;
+  let ex = null;
+  if (held?.me && !held.alone) {
+    ex = new Explorer(DEFAULT_PROFILE);
+    ex.setPose('ground');
+    ex.root.position.set(held.me.pos.x, held.me.pos.y, held.me.pos.z);
+    ex.root.rotation.y = held.me.yaw;
+    ex.update(1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3 });
+    lv.group.add(ex.root);
+  }
   const PLACES = levelPlaces(lv.layout);
   let at = q.at || 'cliff';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = Object.keys(PLACES)[0]; }
+  // (a crab or a gull held at a moment: close on it and whoever it is after)
+  if (held?.alone && at === 'crab') { const c = held.critters.crabs[0]; Object.assign(PLACES.crab, { x: c.x, z: c.z }); }
+  else if (held?.me && at === 'crab') { const c = held.critters.crabs[0], m = held.me.pos; Object.assign(PLACES.crab, { x: (c.x + m.x) / 2, z: (c.z + m.z) / 2, y: c.y + 0.75, span: Math.hypot(c.x - m.x, c.z - m.z) + 2.6 }); }
+  if (held?.me && at === 'gull') { const g = held.critters.gulls[0], m = held.me.pos; Object.assign(PLACES.gull, { x: (g.px + m.x) / 2, y: (g.py + m.y) / 2 + 0.7, z: (g.pz + m.z) / 2, span: Math.hypot(g.px - m.x, g.py - m.y, g.pz - m.z) + 3 }); }
   return { group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: PLACES[at], note: `${lv.layout.biome}, ${lv.layout.tier}${q.at ? ', ' + at : ''}`,
     // (a volcanic island's lava flows and bubbles, and its vents steam; a cold one's pennants fly and its snow falls)
-    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards }) : undefined, dispose() { lv.dispose(); } };
+    // (and every island's crabs walk their lines and its gulls circle, unless held)
+    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); lv.dispose(); } };
 }
 
 /**
@@ -879,7 +926,8 @@ function level(q, stage) {
  * outside the island: the moat crossing, the start of the climbs up cliff 1
  * and the mesa, the chest's branch, and the top (on a volcano, the crater
  * and the outcrop over it); on a cold island its first gust of wind and its
- * frozen pond.
+ * frozen pond; the first crab, from in front of its line, and the first
+ * gull's patch.
  */
 function levelPlaces(L) {
   const main = L.pieces.filter((p) => p.route === 'main' && p.kind !== 'vista');
@@ -902,6 +950,10 @@ function levelPlaces(L) {
   if (G) { const a = Math.atan2(G.z, G.x); out.gust = { x: G.x, y: G.y + 1.2, z: G.z, span: G.along * 2 + 7, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.3 }; }
   const P = (L.ponds || [])[0];
   if (P) { const a = Math.atan2(P.z, P.x); out.pond = { x: P.x, y: P.y + 0.5, z: P.z, span: P.r * 2 + 5, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.5 }; }
+  const C = L.critters.crabs[0];
+  if (C) out.crab = { x: C.ax + (C.bx - C.ax) * C.start, y: C.y + 0.4, z: C.az + (C.bz - C.az) * C.start, span: 3.4, yaw: Math.atan2(C.bz - C.az, -(C.bx - C.ax)) + 0.9, pitch: 0.3 };
+  const B = L.critters.gulls[0];
+  if (B) { const a = Math.atan2(B.z, B.x) + 0.5; out.gull = { x: B.x, y: B.y + ASHORE.critter.gull.height * 0.85, z: B.z, span: B.r * 2 + 1, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.12 }; }
   { const a = Math.atan2(L.summit.z, L.summit.x) + 0.8; out.top = { x: 0, y: L.summit.y - 1, z: 0, span: L.T.S2 * 2.2, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.7 }; }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
@@ -928,7 +980,7 @@ const PARAMS = {
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
   frostspire: ['kind', 'n', 'at', 'journal'],
-  level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust'],
+  level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
 };
@@ -960,7 +1012,7 @@ export function controlsFor(show) {
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
-    case 'level': return [['biome', [...ASHORE_BIOMES]], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];

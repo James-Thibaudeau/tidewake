@@ -3,7 +3,9 @@
 // mesh (+ ink outline) for every platform, instanced decoration. A volcanic
 // island also gets its lava, steam and crumbling pieces (volcanic-life.js),
 // a cold one its ice, pennants and falling snow (cold-life.js), and both the
-// lists of what crumbles, throws you up and blows (hazards.js).
+// lists of what crumbles, throws you up and blows (hazards.js). Every island
+// has its crabs and gulls (critters.js; drawn by critter-art.js), and nothing
+// grows where a crab walks.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PROPS, propMaterial, propOutline, thinOutline } from '../props.js';
@@ -14,6 +16,8 @@ import { layoutLevel, validateLayout, LIMITS, MODULE_TYPES } from './modules.js'
 import { pieceParts, lookoutTreeParts, rowboatParts } from './pieces.js';
 import { buildVolcanicLife } from './volcanic-life.js';
 import { buildColdLife } from './cold-life.js';
+import { buildCritterLife } from './critter-art.js';
+import { onCrabLine, onGullPatch } from './critters.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -160,6 +164,10 @@ function buildDecor(L, group, colliders, quality, seed) {
     return Math.hypot(x - (x0 + dx * t), z - (z0 + dz * t)) < r;
   });
   const free = (x, z, pad) => !keepOut.some(([kx, kz, kr]) => Math.hypot(kx - x, kz - z) < kr + pad) && !nearWalk(x, z, 1.6 + pad);
+  // (nothing stands where a crab walks, and no tree on a gull's patch. It is left out
+  // after the dice are thrown for it, so everything else on the island is where it was
+  // before there were crabs)
+  const crabWalk = (x, z, pad) => onCrabLine(L.critters, x, z, pad);
   const put = (type, x, z, s, rotX = 0) => {
     const h = T.groundAt(x, z);
     if (!Number.isFinite(h)) return false;
@@ -167,6 +175,8 @@ function buildDecor(L, group, colliders, quality, seed) {
     v.set(x, h - 0.12, z);
     sc.set(s, s * (0.88 + rng() * 0.25), s);
     m.compose(v, q, sc);
+    if (type !== 'grassTuft' && type !== 'pebble' && crabWalk(x, z, 0.5 + (TALL.has(type) ? 0.4 : 0.6) * s)) return true;
+    if (TALL.has(type) && onGullPatch(L.critters, x, z)) return true;
     (buckets[type] ||= []).push(m.clone());
     if (TALL.has(type)) colliders.push(cyl(x, z, 0.32 * s, h - 0.3, h + 3.2 * s, 'wood'));
     return true;
@@ -220,6 +230,7 @@ function buildDecor(L, group, colliders, quality, seed) {
       e.set(rng() * 0.6, rng() * TAU, rng() * 0.4); q.setFromEuler(e);
       v.set(p.x, h - s * 0.25, p.z); sc.set(s, s * (0.8 + rng() * 0.6), s);
       m.compose(v, q, sc);
+      if (crabWalk(p.x, p.z, 0.5 + 0.85 * s)) continue;
       (buckets[D.boulder || 'rock'] ||= []).push(m.clone());
       colliders.push(cyl(p.x, p.z, 0.8 * s, h - 1, h + s * 1.1, 'stone'));
     }
@@ -326,6 +337,8 @@ export function generateLevel(island, opts = {}) {
   const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0);
   const life = L.lava ? buildVolcanicLife(L, L.pieces.filter((p) => p.crumble), opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
   if (life) group.add(life.group);
+  const critters = L.critters.crabs.length + L.critters.gulls.length ? buildCritterLife(L, { quality: opts.quality }) : null;
+  if (critters) group.add(critters.group);
 
   const level = {
     group,
@@ -350,7 +363,9 @@ export function generateLevel(island, opts = {}) {
     pools: L.pools,
     lava: L.lava,
     gusts: L.gusts,
-    update: life ? (dt, t, ctx) => life.update(dt, t, ctx.hazards, ctx) : undefined,
+    // crabs and gulls (critters.js)
+    critters: L.critters,
+    update: life || critters ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,
     layout: L,
@@ -359,6 +374,7 @@ export function generateLevel(island, opts = {}) {
       for (const o of own) o.dispose();
       for (const d of decor) d.dispose();
       life?.dispose();
+      critters?.dispose();
     },
   };
   return level;

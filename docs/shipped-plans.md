@@ -468,8 +468,8 @@ stick.
 
 ## Phase 4: Ashore content and retrieval quests
 
-**Shipped**, all but 4.12 (the crabs and gulls), which is still to come in
-[feature-plan.md](feature-plan.md). What was built is under Phase 4 in [STATUS.md](STATUS.md).
+**Shipped**, the crabs and gulls (4.12) last: their design, as built, is
+*Crabs and gulls* below. What was built is under Phase 4 in [STATUS.md](STATUS.md).
 
 - **Biomes:**
   - Tropical: palm-top hops, tide pools, rope bridges.
@@ -522,7 +522,7 @@ Two rules hold for every piece:
 | 4.9 | (done, #71) | Mount Cinderhorn: the crater descent, Journal VI, the smoked goggles; the volcano rebuilt at sea | 4.8 |
 | 4.10 | (done, #70) | Cold islands (ice that slides, snow pines, wind gusts), with the slide and the gust built for any level, and the ice spikes, tier 4. Until 4.11 Frostspire is a generated cold island | 4.3 |
 | 4.11 | (done, #77) | Frostspire: the vertical climb, Journal VII, the fur hood; the spire rebuilt at sea | 4.10 |
-| 4.12 | (not built yet: see [feature-plan.md](feature-plan.md)) | Crabs that bump you back and gulls that swoop, on every biome | any biome |
+| 4.12 | (done, #85) | Crabs that bump you back and gulls that swoop, on every biome's generated islands | any biome |
 
 Notes:
 - 4.1 and 4.3 don't touch the same files, so they can be built side by side.
@@ -535,6 +535,48 @@ Notes:
   [mount-cinderhorn-level.md](mount-cinderhorn-level.md),
   [frostspire-level.md](frostspire-level.md).
 - 4.12 can land any time after 4.4; it is last because nothing waits on it.
+
+### Crabs and gulls (4.12)
+
+The plan was two lines: *gentle obstacles: crabs that bump you back and
+gulls that swoop, on every biome, but no combat.* As built
+(`ashore/critters.js` for the rules, `ashore/critter-art.js` for the look):
+
+- **A bump is the whole of it.** No health, nothing dropped, no respawn. A
+  bump knocks you 1.5 m with a small hop, and for the 0.45 s it lasts you
+  can't steer or jump, so it is the same 1.5 m whatever you do.
+- **A crab** owns a line 3 to 5 m long across a walk you take. Near it, it
+  lifts its claws and sidles across to stand in your way. Touch it and it
+  bumps you straight back, then runs to the far end and sulks, so the way
+  is open. Three ways past without a bump: round the end of its line, past
+  it at a run, or over it with a jump.
+- **A gull** owns a round patch of ground and circles over it. Stay on the
+  patch a few seconds and it cries, hangs in the air behind you, then
+  dives at where you stood when it set off. Keep walking and it misses.
+  Stand and it bumps you towards the middle of its patch. Its shadow on
+  the ground shows where it is. It roosts at night.
+- **Safety comes from placement, and is checked.** A bump can only happen
+  where everything it could carry you to is plain ground: no water or
+  lava, no drop, no ice, no gust, nothing you climb on. A crab's line has
+  3.6 m of that all round. A gull bumps inwards, so its patch only has to
+  be wider than a bump is long. `node tools/check.mjs critters` has every
+  crab and gull on 40 islands bump a test explorer, who then steers every
+  way a player might; `climb` runs the test climber to every summit with
+  them about; `layout` looks over the ground round all of them on 750
+  islands.
+- **Islands are as they were.** Critters are placed last with dice of
+  their own, so coins, caches and pieces (saved by id) have not moved.
+- **One of each per biome**, told apart by colour: shore crab, rock crab,
+  orange crab with red claws, cinder crab, ice crab; herring gull,
+  black-backed gull, tern, sooty gull, skua.
+- **Not on the landmarks.** The five hand-built levels are tuned move by
+  move; Archway Isle keeps the gulls it had, which only fly off.
+- **They stand down for Sable's race**, because the pacer runs the route
+  at a set pace and takes no notice of them.
+
+Ideas left out: a crab that carries a coin off (something to chase), a
+gull that steals your hat for a moment, and crabs that only come out at
+low tide or at night.
 
 ---
 
@@ -1895,7 +1937,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P2a | `feature/quest-board` | P0 (can run in parallel with P1, but both touch the port sheet tabs; land P1 first or agree on the tab markup up front) |
 | P2b | `feature/main-story` | P2a (story quests reuse the quest engine, tracker and map markers), plus the journal text written and approved |
 | P3 | `feature/ashore-core` | P0, and P1's articulated explorer |
-| P4 | Fourteen smaller PRs: see *Phase 4 in smaller PRs* (4.12 still to come) | P2, P3 |
+| P4 | Fourteen smaller PRs: see *Phase 4 in smaller PRs* | P2, P3 |
 | P5 | (done: one PR, with the water work) | P4 |
 | P6 | One refit per Phase 4 biome PR | P3, and that biome's Phase 4 work |
 | P7 | `feature/living-sea` | P2a (report quests) |

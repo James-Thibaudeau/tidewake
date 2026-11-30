@@ -124,7 +124,9 @@ src/
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
                   (island levels) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
-                  pieces and gusts of wind, on any level), anchor-drag.js (the anchor in a storm while
+                  pieces and gusts of wind, on any level), critters.js (crabs that bump you
+                  back and gulls that swoop, on generated islands: where they go and what
+                  they do) + critter-art.js (how they look, by biome), anchor-drag.js (the anchor in a storm while
                   you're ashore), wreck.js (grandfather's wreck, hand-built),
                   grove.js + grove-layout.js (the Elder Grove, hand-built) + grove-art.js
                   (its bark, moss and fungus) + grove-life.js (its owl guide and fireflies),

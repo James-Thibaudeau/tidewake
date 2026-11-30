@@ -15,6 +15,8 @@
 // by hazards.js; a level with `lava` has lava for water; ice slides because
 // its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
 // ridden down by slide.js. The anchor dragging in a storm is anchor-drag.js.
+// A generated island's crabs and gulls (level.critters) are critters.js: they
+// bump you back and no more.
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
 import { ASHORE, ASHORE_BIOMES } from '../config.js';
@@ -38,6 +40,7 @@ import { FollowCamera } from './camera.js';
 import { GroundShadow } from './ground-shadow.js';
 import { LandRace } from './pacer.js';
 import { Hazards } from './hazards.js';
+import { Critters } from './critters.js';
 import { AnchorDrag } from './anchor-drag.js';
 import { Sliding } from './slide.js';
 
@@ -188,6 +191,7 @@ export class Ashore {
     this.ctl = new CharacterController(L, ASHORE);
     this.ctl.teleport(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw);
     this.hazards = new Hazards(L, ASHORE);
+    this.critters = L.critters ? new Critters(L, ASHORE) : null;
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -254,7 +258,7 @@ export class Ashore {
     this.scene.remove(this.level.group);
     this.level.dispose();
     this.shadow.dispose();
-    this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.hazards = null;
+    this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.hazards = null; this.critters = null;
     document.body.classList.remove('ashore');
     g.ui.setAshore(null);
     g.input.setScheme('sea');
@@ -407,6 +411,11 @@ export class Ashore {
     const tips = g.state.story.flags;
     if (ctl.onIce && !tips.iceTip) { tips.iceTip = true; g.ui.toast(LINES.ice, 'info'); }
     if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
+    // crabs and gulls: a bump back, and the first time, what to do about them (not while a race is run)
+    const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || this.race?.state === 'countdown' || this.race?.state === 'racing' });
+    if (cr?.bumped) { g.audio.play('pinch'); if (!tips.crabTip) { tips.crabTip = true; g.ui.toast(LINES.crab, 'info'); } }
+    if (cr?.cry) { g.audio.play('gull'); if (!tips.gullTip) { tips.gullTip = true; g.ui.toast(LINES.gull, 'info'); } }
+    if (cr?.swooped) g.audio.play('swoop');
     if ((ev.splashed || hz.burned) && this.splashT <= 0) this.splash(false, hz.burned);
     else if (ev.landed && this.splashT <= 0 && this.fellFromLantern(this.lastGroundY - ctl.pos.y)) this.splash(true);
     if (ctl.grounded) this.lastGroundY = ctl.pos.y;
@@ -433,7 +442,7 @@ export class Ashore {
     if (foot !== this.lastFoot && ctl.grounded && hs > 0.8 && !ev.landed) g.audio.play('step', { surface: ctl.groundTag, volume: 0.75 + 0.45 * Math.min(1, hs / ASHORE.run) });
     this.lastFoot = foot;
     this.race?.update(dt, t, acts);
-    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards });
+    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
     if (this.active) this.drag.update(dt);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
