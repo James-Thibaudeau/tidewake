@@ -2698,7 +2698,7 @@ const checks = {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
     const { RIDGE } = await load('ashore/ridge-data.js');
-    const { ridgeGrid, dataGroundAt, routeAt, routeKind, stretch, CLOUD_DECK } = await load('ashore/ridge-layout.js');
+    const { ridgeGrid, dataGroundAt, routeAt, routeKind, stretch } = await load('ashore/ridge-layout.js');
     const { ASHORE } = await load('config.js');
     const text = source[join(SRC, 'ashore', 'ridge-data.js')], kb = Buffer.byteLength(text) / 1024;
     expect(kb < 80, `ridge-data.js is ${kb.toFixed(1)} KB (under 80)`);
@@ -2725,8 +2725,6 @@ const checks = {
     expect(Math.abs(last[1] - (last[4] - RIDGE.base) / RIDGE.up) < 0.1, `Pico Ruivo stands at ${last[1]} m in the level (its real height at 1:${RIDGE.up}: ${((last[4] - RIDGE.base) / RIDGE.up).toFixed(1)})`);
     expect(R[0][2] > last[2] + 100 && Math.abs(R[0][0] - last[0]) < 40, 'the walk should run north: Pico do Areeiro at the south end, Pico Ruivo at the north');
     expect(steepest < 1.2, `the path is ${(steepest * 57.3).toFixed(0)}° at its steepest (stairs are built on it: under 69°)`);
-    const lowest = Math.min(...R.map((p) => p[1]));
-    expect(lowest > CLOUD_DECK + 3, `the path dips to ${lowest.toFixed(1)} m: it should stay clear of the cloud deck at ${CLOUD_DECK} m`);
 
     // the ground: all of it there, the path well inside it and lying on it
     const G = ridgeGrid();
@@ -2786,7 +2784,8 @@ const checks = {
     }
 
     // the level on it (ridge-layout.js): its limits, and a test climber from the beach to Pico Ruivo
-    const { buildRidgeLayout, validateRidge } = await load('ashore/ridge-layout.js');
+    const { buildRidgeLayout } = await load('ashore/ridge-layout.js');
+    const { validateRidge } = await load('ashore/ridge-validate.js');
     const { LINES } = await load('story-text.js');
     const L = buildRidgeLayout(), v = validateRidge(L), st = v.stats;
     errors.push(...v.errors);
@@ -2800,7 +2799,7 @@ const checks = {
     climber(L, L.scramble, 'the scramble', errors, 2);
     climber(L, [...L.scramble].reverse(), 'the scramble, back up', errors, 2);
     climber(L, [...L.nestWay].reverse(), 'the spur, back', errors, 2);
-    const levelNote = `the level: ${st.treads} slabs, ${st.rails} lengths of railing, ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
+    const levelNote = `the level: ${st.treads} slabs, ${st.railMetres.toFixed(0)} m of railing along the path in ${st.runs} runs, ${st.under} m of path under the cloud (${st.deepest.toFixed(1)} m at its deepest), ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
     return { errors, note: `${levelNote}; ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km (${Math.round(RIDGE.length / ASHORE.walk)} s at a walk), ${RIDGE.stairs.length} flights of stairs, ${RIDGE.tunnels.length} tunnels; ${stairNote}; ground ${G.nx} × ${G.nz} within ${off.toFixed(1)} m of the path, ${cover.toFixed(1)} m of it over a tunnel at most; ${kb.toFixed(0)} KB` };
   },
 };

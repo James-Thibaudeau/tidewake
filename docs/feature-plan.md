@@ -1501,6 +1501,35 @@ higher or lower by the hour (lower at noon, so the saddle clears); and
 whether the tunnels should be properly dark, which needs the hand lantern
 to light in them by day.
 
+**What Ridge 2b built**, and where it differs from the spec above:
+- **Tunnels** as specified: a rib in `ground`, a liner per tunnel
+  (`tunnelLiner` in `ridge-art.js`), dressed stones round each mouth, the
+  inside darkening to a quarter. The colliders are the same boxes, now
+  inside the rock and never drawn.
+- **Railings: 128 m in runs, not 120.** The crest and the Stairway alone
+  are 94 m (both sides of 47 m), so 120 was never reachable; the budget in
+  `ridge-validate.js` is 140 m and 20 runs. There were about 180 m. A
+  landing's ring is its own run and does not join the path's.
+- **The radar station** as specified, with the wall round the south of the
+  summit and a wire fence to the west (not on three sides). 6.5 m paving.
+- **The cloud** (`ridge-cloud.js`): the rolling sea is 1.5 km across and
+  one density of mesh (not finer near the ridge); beyond it the same cloud
+  lies flat out to the haze. It opens over you when you are down in it,
+  because the camera is often above its top while you are below: the spec
+  missed that. The fog is the scene's, lent a fog of this file's.
+- **The deck at 29 m** as specified: 65 m of path under it in two
+  stretches, 4.2 m at its deepest; five lanterns that burn by day
+  (`beacon`, one line in `ashore.js`); coins every 4 m there.
+- **The Ninho da Manta clears the cloud by 2.6 m**, not 5: it is a
+  pinnacle that only just stands out of it. The check asks 2 m of it.
+- **Lost in the cloud** needs one exception after all: the beach. It is
+  under the cloud and most of it is more than 8 m from any paving.
+- **Not built:** a worn nosing on the steps; the red light on the mast
+  (Ridge 4).
+- **Cost:** at Pico do Areeiro on High, about 5 ms a frame on the
+  development Mac, from about 3: over the half millisecond the spec
+  allowed. In the cloud at the saddle, about 3 ms. Low was not measured.
+
 ### Decisions (2026-11-30)
 
 1. **Spindle Highlands.**

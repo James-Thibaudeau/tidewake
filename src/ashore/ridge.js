@@ -6,26 +6,28 @@
 //
 // ridge-layout.js decides where everything stands, on the baked data
 // (ridge-data.js), and is checked in Node; this file assembles it: the
-// ground, the paving, the railings, the rock of the tunnels, the things on
-// the two summits, and the cloud. The look is ridge-art.js.
+// ground, the paving, the railings, the tunnels' liners, the things on the
+// two summits, and the cloud (ridge-cloud.js). The look is ridge-art.js.
 //
 // Like the landmark levels it doesn't turn to face your ship: the rowboat
 // always lands on the beach under the cloud, below Pico do Areeiro.
 // Follows the level contract in shapes.js, plus:
-//   waterY                            the sea on the beach and the zigzag; on the ridge, deep in the cloud:
-//                                     walk or fall that far into it and you are back at your last lantern
-//   lost                              what to say then (ashore.js)
+//   waterY, lost                      lost in the cloud (under its top and far from any paving, for a moment or two):
+//                                     the level says so the only way ashore.js listens, as a fall in the water, and
+//                                     `lost` is the line to show for it. You are back at your last lantern
+//   checkpoints[].beacon              a lantern in the cloud: it burns by day, lit or not (ashore.js)
 //   spots: { looks }                  things to look at, by their real names; `once`: shown the first time you pass
-//   update(dt, t, { pos })            the cloud drifts
+//   update(dt, t, { pos, eye, night })  the cloud rolls, and closes round you when you go down into it
 //   altitude, fallBack                as the landmark levels; Pico Ruivo's lantern offers to climb down
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
+import { buildRidgeCloud } from './ridge-cloud.js';
 import { rowboatParts } from './pieces.js';
-import { buildRidgeLayout, CLOUD_DECK } from './ridge-layout.js';
-import { C, SIGN, groundColour, treadParts, pieceArt, railParts, rockParts, mouthLamps, domeParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
+import { buildRidgeLayout, WALK } from './ridge-layout.js';
+import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
@@ -68,56 +70,6 @@ function terrainMesh(L) {
   return mesh;
 }
 
-// ------------------------------------------------------------------- cloud
-/**
- * The sea of cloud: a flat white sheet at the deck, banks of it standing a little
- * proud where the valleys are, and over the beach a tongue of it lying up the south
- * face, so the zigzag comes out of the cloud just under the summit.
- */
-function buildCloud(L, quality) {
-  const group = new THREE.Group(), own = [];
-  group.name = 'ridge:cloud';
-  const sheetMat = new THREE.MeshBasicMaterial({ color: 0xf5f7fb, transparent: true, opacity: 0.95, side: THREE.DoubleSide });
-  const mistMat = new THREE.MeshBasicMaterial({ color: 0xf1f4f8, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
-  const span = 6000;   // (out past where the haze takes it: the cloud has no edge)
-  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(span, span).rotateX(-Math.PI / 2), sheetMat);
-  sheet.position.set(0, CLOUD_DECK, 20);
-  sheet.renderOrder = 3;
-  group.add(sheet);
-  // the tongue up the south face: thin layers, each reaching in to the rock at its own height
-  const F = L.face, layers = [];
-  for (let y = CLOUD_DECK + 2.2; y < F.y0 - 5; y += 2.2) {
-    const zNear = F.zc + (F.y0 - y) / ((F.y0 - 1.6) / (F.zb - F.zc)) - 2.5, zFar = F.zb + 60, k = (y - CLOUD_DECK) / (F.y0 - 5 - CLOUD_DECK);
-    layers.push(new THREE.PlaneGeometry(130 - 50 * k, zFar - zNear).rotateX(-Math.PI / 2).translate(F.xa, y, (zNear + zFar) / 2));
-  }
-  const tongue = new THREE.Mesh(mergeGeometries(layers), mistMat);
-  for (const l of layers) l.dispose();
-  tongue.renderOrder = 4;
-  group.add(tongue);
-  // banks: soft white heaps standing in the sheet, where the ground is well under it
-  const rng = mulberry32(1818), want = quality === 'low' ? 36 : 84, puff = new THREE.IcosahedronGeometry(1, 2);
-  const banks = new THREE.InstancedMesh(puff, toonMaterial({ color: 0xffffff, gradientMap: toonGradient() }, { rim: false }), want);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), at = [];
-  for (let n = 0; n < want * 30 && at.length < want; n++) {
-    const a = rng() * TAU, r = Math.sqrt(rng()) * (L.bounds.r + 90), x = Math.cos(a) * r, z = Math.sin(a) * r + 20;
-    if (z > F.zc - 10 && Math.abs(x - F.xa) < 60) continue;                       // (the beach has the tongue)
-    if (Math.max(L.groundH(x, z), L.groundH(x + 6, z), L.groundH(x - 6, z), L.groundH(x, z + 6), L.groundH(x, z - 6)) > CLOUD_DECK - 2.5) continue;
-    const s = 6 + rng() * 9;
-    at.push({ x, z, s, sy: 0.16 + rng() * 0.1, ph: rng() * TAU });
-  }
-  banks.count = at.length;
-  const place = (t) => at.forEach((b, i) => { m.compose(v.set(b.x, CLOUD_DECK - b.s * b.sy * 0.35 + Math.sin(t * 0.25 + b.ph) * 0.25, b.z), q, sc.set(b.s, b.s * b.sy, b.s)); banks.setMatrixAt(i, m); });
-  place(0);
-  banks.frustumCulled = false;
-  group.add(banks);
-  own.push(sheet.geometry, sheetMat, tongue.geometry, mistMat, puff, banks.material);
-  return {
-    group,
-    update(t) { place(t); banks.instanceMatrix.needsUpdate = true; },
-    dispose() { for (const o of own) o.dispose(); banks.dispose(); },
-  };
-}
-
 // -------------------------------------------------------------------- sign
 /** The sign's words, drawn on its board: the PR waymark, the path's name, and how far it is to Pico Ruivo. */
 function signFace(sign) {
@@ -145,27 +97,47 @@ function signFace(sign) {
 }
 
 // ------------------------------------------------------------------- decor
-/** Heather, broom and loose rock on the gentle ground above the cloud, clear of the paving. */
+/**
+ * Heather in low dark drifts, broom here and there (taller, yellow-green), loose rock: on the gentle
+ * ground, clear of the paving. The shared props, tinted and sized for this hillside.
+ */
 function buildDecor(L, group, quality) {
   initProps();
   const rng = mulberry32(1862), low = quality === 'low', buckets = {};
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
   const G = L.grid, wide = (G.nx - 1) * G.cell, deep = (G.nz - 1) * G.cell;
-  for (let n = 0, done = 0; n < 9000 && done < (low ? 140 : 320); n++) {
-    const x = G.x0 + rng() * wide, z = G.z0 + rng() * deep, y = L.groundH(x, z);
-    if (y < CLOUD_DECK + 1 || !L.clear(x, z)) continue;
-    const roll = rng(), type = roll < 0.5 ? 'bush' : roll < 0.86 ? 'grassTuft' : 'rock', s = type === 'rock' ? 0.5 + rng() * 0.7 : 0.7 + rng() * 0.6;
+  const HEATHER = [[0.5, 0.56, 0.46], [0.56, 0.5, 0.56], [0.44, 0.52, 0.42]], BROOM = [0.95, 0.98, 0.5], STONE = [0.92, 0.86, 0.8];
+  const put = (type, x, z, s, sy, tint) => {
+    const y = L.groundH(x, z);
     q.setFromAxisAngle(up, rng() * TAU);
-    m.compose(v.set(x, y - 0.1, z), q, sc.set(s, s * (type === 'bush' ? 0.6 : 0.9), s));
-    (buckets[type] ||= []).push(m.clone());
-    done++;
+    m.compose(v.set(x, y - 0.08, z), q, sc.set(s, s * sy, s));
+    (buckets[type] ||= []).push({ m: m.clone(), tint });
+  };
+  for (let n = 0, drifts = 0; n < 6000 && drifts < (low ? 40 : 90); n++) {
+    const x = G.x0 + rng() * wide, z = G.z0 + rng() * deep;
+    if (!L.clear(x, z)) continue;
+    drifts++;
+    const roll = rng();
+    if (roll > 0.88) { put('rock', x, z, 0.35 + rng() * 0.5, 0.8, STONE); continue; }
+    // a drift: a few low bushes close together
+    const count = 2 + Math.floor(rng() * 4), tint = roll < 0.2 ? BROOM : HEATHER[Math.floor(rng() * HEATHER.length)];
+    for (let k = 0; k < count; k++) {
+      const a = rng() * TAU, r = k ? 0.5 + rng() * 1.1 : 0, bx = x + Math.cos(a) * r, bz = z + Math.sin(a) * r;
+      if (L.clear(bx, bz, 1.3)) put('bush', bx, bz, (tint === BROOM ? 0.42 : 0.34) + rng() * 0.22, tint === BROOM ? 0.95 : 0.5, tint);
+    }
+    if (rng() < 0.5) put('grassTuft', x + 0.9, z - 0.6, 0.6 + rng() * 0.3, 0.9, [0.8, 0.82, 0.62]);
   }
-  const made = [];
-  for (const [type, mats] of Object.entries(buckets)) {
+  // loose stones along the foot of the banks beside the path
+  for (let s = 9; s < L.main.length - 6 && !low; s += 7) {
+    const p = L.main.at(s), side = Math.round(s / 7) % 2 ? 1 : -1, x = p.x - p.tz * side * 1.45, z = p.z + p.tx * side * 1.45;
+    if (L.groundH(x, z) > p.y - 0.5 && !L.tunnels.some(([a, b]) => s > a - 3 && s < b + 3)) put('rock', x, z, 0.16 + rng() * 0.14, 0.8, STONE);
+  }
+  const made = [], tone = new THREE.Color();
+  for (const [type, list] of Object.entries(buckets)) {
     if (!PROPS[type]) continue;
     for (const mat of [propMaterial, thinOutline]) {
-      const mesh = new THREE.InstancedMesh(PROPS[type], mat, mats.length);
-      mats.forEach((mm, i) => mesh.setMatrixAt(i, mm));
+      const mesh = new THREE.InstancedMesh(PROPS[type], mat, list.length);
+      list.forEach((b, i) => { mesh.setMatrixAt(i, b.m); if (mat === propMaterial) mesh.setColorAt(i, tone.setRGB(...b.tint)); });
       mesh.computeBoundingSphere();
       group.add(mesh);
       made.push(mesh);
@@ -187,10 +159,16 @@ export function buildRidgeLevel(I, opts = {}) {
 
   // the paving; the railings; the rock and everything built
   const paving = merged([...L.treads.flatMap(treadParts), ...L.pieces.flatMap(pieceArt)]);
-  const rails = merged(L.rails.flatMap(railParts));
-  const lamps = mouthLamps(L);
-  const things = merged([...L.rock.flatMap(rockParts), ...lamps.iron, ...domeParts(L.dome), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatParts(L.rowboat)]);
+  const rails = merged(L.runs.flatMap(railRunParts));
+  const lamps = mouthLamps(L), liners = L.tunnels.map((t, k) => tunnelLiner(L, k));
+  const things = merged([...liners.flatMap((l) => l.stones), ...lamps.iron, ...stationParts(L.station), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatParts(L.rowboat)]);
   own.push(paving, rails, things);
+  // the tunnels' liners: the mountain over each tunnel and the arch through it, in the ground's colours, seen from both sides
+  const linerGeo = merged(liners.map((l) => l.rock)), linerMat = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), side: THREE.DoubleSide }, { rim: false });
+  const liner = new THREE.Mesh(linerGeo, linerMat);
+  liner.name = 'ridge:tunnels';
+  group.add(liner);
+  own.push(linerGeo, linerMat);
   for (const [geo, name, inked] of [[paving, 'ridge:paving', true], [rails, 'ridge:rails', false], [things, 'ridge:things', true]]) {
     const mesh = new THREE.Mesh(geo, propMaterial);
     mesh.name = name;
@@ -203,19 +181,19 @@ export function buildRidgeLevel(I, opts = {}) {
   const face = signFace(L.sign);
   group.add(face.mesh);
   const decor = buildDecor(L, group, opts.quality);
-  const cloud = buildCloud(L, opts.quality);
+  const cloud = buildRidgeCloud(L, opts.quality);
   group.add(cloud.group);
 
   const cap = (s) => s[0].toUpperCase() + s.slice(1);
-  let at = null;   // where you are: the controller's own position, kept from the first update
+  let at = null, lostFor = 0;   // where you are (the controller's own position, kept from the first update), and how long lost
   return {
     group,
     colliders: [...L.colliders],
     groundAt: L.groundAt,
     groundTag: L.groundTag,
-    // on the beach and the zigzag the water is the sea; on the ridge it is the cloud, a little way down into it
-    get waterY() { return at ? L.waterAt(at.x, at.z) : 0; },
-    get lost() { return at && L.waterAt(at.x, at.z) > 0 ? LINES.ridgeLost : null; },
+    // the sea, until you have been lost in the cloud for a moment: then "over your head", which sends you back
+    get waterY() { return at && lostFor > WALK.cloud.grace ? at.y + 5 : 0; },
+    get lost() { return lostFor > 0 ? LINES.ridgeLost : null; },
     bounds: L.bounds,
     spawn: L.spawn,
     exit: L.exit,
@@ -226,10 +204,12 @@ export function buildRidgeLevel(I, opts = {}) {
     summit: L.summit,
     vault: L.vault,
     spots: { looks: L.spots.looks.map((s) => ({ ...s, line: LINES[`ridge${cap(s.text)}`] })) },
-    update(dt, t, { pos = null } = {}) {
+    update(dt, t, { pos = null, eye = null, night = 0 } = {}) {
       if (pos) at = pos;
-      cloud.update(t);
+      lostFor = at && L.lostAt(at.x, at.y + 1, at.z) ? lostFor + dt : 0;
+      cloud.update(dt, t, { eye, pos, night });
     },
+    cloud,
     hubs: L.hubs,
     altitude: L.altitude,
     shoal: L.shoal,

@@ -534,7 +534,8 @@ export class Ashore {
     for (const c of posts) {
       // (grandfather's storm lantern burns after dark whether you've lit it or not)
       c.bright = c.lit || (c.burns && night > 0.3);
-      c.glow.material = c.lit || night > 0.3 ? glowOn : glowOff;
+      // (a beacon burns by day too: a lantern in the cloud, there to be seen from the last one)
+      c.glow.material = c.lit || c.beacon || night > 0.3 ? glowOn : glowOff;
       c.glow.scale.setScalar(c.bright ? 1 : 0.7);
       c.far = Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z);
     }
