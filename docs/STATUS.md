@@ -2703,6 +2703,14 @@ Updated 2026-11-30.
     its three ports and the two home ports left, 14.4 the features on the
     chart: not started. *Building on 14.1* in the plan says how a kit, a
     port and a feature are added.
+- [ ] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
+  built from real map and height data, as the level on Spindle Highlands:
+  a walk above a sea of cloud down the Stairway to Heaven, with a couple
+  of easy hops, a welcome sign,
+  its own hat (the barrete de orelhas), and a report to the cartographer
+  at Port Haven that puts it on the chart. Secret until found. Designed
+  2026-11-30. Four PRs, Ridge 1–4: see *The ridge walk* in
+  [feature-plan.md](feature-plan.md). Not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
