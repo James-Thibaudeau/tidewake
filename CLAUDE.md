@@ -22,7 +22,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 node tools/check.mjs
 ```
 
-About a second, no browser. Run it after every change. It checks syntax,
+About two seconds, no browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, save migration, the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
@@ -50,8 +50,9 @@ the ice slide from the summit to the beach, `frostspire`) and the mountain behin
 (every volley leaves the slowest rudder a way out, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, saves,
 `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
-plain islands' heights to the point, and on every crescent, atoll, cove and hook
-water a boat can sail into, in plain sea, `forms`). One group at a time:
+plain islands' heights to the point, water a boat can sail into on every crescent,
+atoll, cove and hook, every treasure within reach, and the spread of forms over
+the sea, `forms`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -128,14 +129,14 @@ gallery.frame()                            // draw before a screenshot when the 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
+- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top`, and a cold one
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-water`, `moon-island`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -215,10 +216,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   because `tools/check.mjs` loads that half in Node to build the real world (`realWorld()`).
 - **Island shapes** (Phase 11): `island-forms.js` says where an island's coast runs and how high
   its ground is. A plain island has no `I.form`; a shaped one (`SHAPED`, by name) has a signed
-  distance, a traced coast (`I.coasts`) and named spots. Crescents, atolls and hooks are one
-  carving code (`SHAPES`: discs and passes of water cut from the plain island); coves use the
-  bay Archway Isle has. A form only takes land away, and goes on islands in plain sea.
-  Anything that needs the shore asks `formSdf`, `nearShore`, `sheltered` or `coastPoint`, not `I.r * edgeFactor(...)`, which is only a plain
+  distance, a traced coast (`I.coasts`) and named spots. Crescents, atolls, hooks and kidneys
+  are one carving code (`SHAPES`: water cut from the plain island); coves use the bay Archway
+  Isle has; the rest have outlines of their own (`OUTLINES`). `assignForms` gives every island
+  its form: ports, landmarks and craters stay round, `SHAPED` names a few, the rest go by seed
+  so neighbours differ. Saffron Reach is a long island, so Phase 13's town is placed from its
+  coast. Anything that needs the shore asks `formSdf`, `nearShore`, `sheltered` or `coastPoint`, not `I.r * edgeFactor(...)`, which is only a plain
   island's coast. Shaping an island must draw nothing from the world's `rng()`.
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the

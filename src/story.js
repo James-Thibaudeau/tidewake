@@ -14,7 +14,7 @@
 //   chapter 9   bring the letters home to Grandma in Port Haven
 //   chapter 10  complete (free roam)
 import { mulberry32, headingOf, TAU } from './util.js';
-import { islandHeight, edgeFactor } from './island-forms.js';
+import { islandHeight, edgeFactor, coastPoint } from './island-forms.js';
 import * as THREE from 'three';
 import { propMesh, part, merge, propMaterial, thinOutline } from './props.js';
 import { siteBeam } from './quests.js';
@@ -191,12 +191,15 @@ export class Story {
     const bad = (a) => [I.dockAngle, I.treasureAngle].some((b) => b != null && angOff(a, b) < 0.6) || stacks.some((b) => angOff(a, b) < 0.45);
     let a = toHome;
     for (let k = 0; k < 24 && bad(a); k++) a = toHome + (k % 2 ? 1 : -1) * (0.3 * Math.ceil((k + 1) / 2)) + (rng() - 0.5) * 0.1;
-    const dir = [Math.cos(a), Math.sin(a)];
-    const at = (d) => ({ x: I.x + dir[0] * d, z: I.z + dir[1] * d, h: islandHeight(I, I.x + dir[0] * d, I.z + dir[1] * d) });
+    // a plain island: along the ray from its centre, starting where its radius ends. A shaped
+    // one (island-forms.js): from the point of its coast at that angle, along the way out to sea
+    const P = I.coasts ? coastPoint(I, a) : null, dir = P ? [P.nx, P.nz] : [Math.cos(a), Math.sin(a)], ox = P ? P.x : I.x, oz = P ? P.z : I.z;
+    const at = (d) => ({ x: ox + dir[0] * d, z: oz + dir[1] * d, h: islandHeight(I, ox + dir[0] * d, oz + dir[1] * d) });
     // tent: just above the waterline; search spot: the first water deep enough to float in
-    let d = I.r * edgeFactor(I, a);
-    while (d > 4 && at(d).h < 1.6) d -= 2;
-    while (at(d).h > 4 && d < I.r * 1.6) d += 1.5; // not halfway up a cliff
+    let d = P ? 0 : I.r * edgeFactor(I, a);
+    const inland = P ? -I.r * 0.4 : 4;
+    while (d > inland && at(d).h < 1.6) d -= 2;
+    while (at(d).h > 4 && d < (P ? I.r * 0.6 : I.r * 1.6)) d += 1.5; // not halfway up a cliff
     const tent = at(d);
     let sd = d;
     while (at(sd).h > -3 && sd < I.bound * 2.2) sd += 2;

@@ -213,9 +213,13 @@ export class Game {
     }
     for (const I of this.world.islands) I.treasureTaken = s.treasures.has(I.id) || s.pending.has(I.id);
     this.weather.set(Math.random() < 0.6 ? 'clear' : 'breezy', true);
+    // a save from before the islands had shapes (Phase 11): a boat left where there is land or a
+    // shoal now is put in the nearest deep water, and so is a salvage site
+    for (const q of s.quests?.active || []) if (q.site) { const P = this.world.nearestWater(q.site.x, q.site.z, -9); q.site.x = P.x; q.site.z = P.z; }
     if (v) {
-      this.boat.place(v.x, v.z, v.heading);
-      this.streamer.buildAll(v.x, v.z);
+      const P = this.world.nearestWater(v.x, v.z, -4);
+      this.boat.place(P.x, P.z, v.heading);
+      this.streamer.buildAll(P.x, P.z);
     } else {
       this.placeAtDock(this.world.islands[s.savePort] || this.world.home);
     }

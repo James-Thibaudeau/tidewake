@@ -14,9 +14,17 @@
 //   ring       an atoll: a low ring round a lagoon, with a pass through it
 //   hook       one long arm curving round a sheltered bight, open to the sea
 //
-// Crescent, ring and hook are all `carved`: the plain island with water cut out of it
-// (SHAPES). A form here only ever takes land away, so no saved boat or quest spot can be
-// caught on new ground.
+//   kidney     a bean: the plain island pushed in on one side
+//   twin, teardrop, point, long, lobed, cluster, bar
+//              outlines of their own (OUTLINES): a few discs and fat lines joined up
+//
+// Crescent, ring, hook and kidney are `carved`: the plain island with water cut out of
+// it (SHAPES); they and the coves only ever take land away. The outlines can put land
+// where a plain island had sea, so a save is checked for a boat or a quest spot caught
+// on new ground when it loads (world.js, nearestWater).
+//
+// assignForms() gives every island its form: a few by name (SHAPED), the rest by seed,
+// spread so that neighbours differ.
 //
 //   formSdf(I, x, z)        metres to the coast: negative on land, 0 at the waterline
 //   islandHeight(I, x, z)   the ground (or the seabed, to -40)
@@ -30,7 +38,7 @@
 // colours, as lines of equal inland depth) and `form.spots` (named places for props).
 //
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
-import { noise2, fbm2, clamp, smoothstep, lerp } from './util.js';
+import { noise2, fbm2, clamp, smoothstep, lerp, mulberry32 } from './util.js';
 
 /** A round island's coast: its radius at an angle, as a fraction of `I.r`. */
 export function edgeFactor(I, ang) {
@@ -102,6 +110,8 @@ const SHAPES = {
   crescent: { cuts: [{ at: [0.42, 0], r: 0.72, shelf: 28 }], low: 0.2, mouth: [0.9, 0] },
   // an atoll: a lagoon a little off-centre, and one pass through the ring to it
   ring: { cuts: [{ at: [0.05, 0], r: 0.42, shelf: 16 }, { at: [0.3, 0], to: [1.4, 0], w: 30, shelf: 8 }], low: 0.45, mouth: [1.1, 0] },
+  // a bean: a bite out of one side, open to the sea (no water of its own to sail into)
+  kidney: { cuts: [{ at: [1.04, 0], r: 0.5, shelf: 28 }], low: 0.6, open: true },
   // a bight like a crescent's bowl, with most of one horn taken away: what is left is one long arm
   hook: { cuts: [{ at: [0.4, -0.08], r: 0.52, shelf: 20 }, { at: [0.8, 0.85], r: 0.62, shelf: 20 }], low: 0.3, mouth: [0.9, 0.5] },
 };
@@ -162,12 +172,76 @@ function carvedHeight(I, x, z, dx, dz, d) {
   return h;
 }
 
+// ------------------------------------------------------------ outline islands
+/**
+ * Islands with an outline of their own, in fractions of the island's radius, x along the
+ * way the form faces. Each is a few pieces joined up: a disc [x, z, r] or a fat line that
+ * may taper [x, z, r, x2, z2, r2]. `blend`: how far the pieces melt into each other where
+ * they meet. `flat`: the most its hill may rise, whatever the island's peak was (a sand bar).
+ * Nothing reaches past 1.22 radii, so with the coast's wobble a form stays inside the
+ * island's bound (1.32).
+ */
+const OUTLINES = {
+  // two hills joined by a low sand neck
+  twin: { blend: 0.1, pieces: [[-0.5, 0, 0.5], [0.56, 0.06, 0.4], [-0.2, 0, 0.13, 0.45, 0.05, 0.13]] },
+  // round at one end, tapering to a tail
+  teardrop: { blend: 0.1, pieces: [[-0.36, 0, 0.62, 0.92, 0, 0.1]] },
+  // a round island with a long headland running out to a point
+  point: { blend: 0.16, pieces: [[-0.22, 0, 0.66], [0.3, 0, 0.26, 1.08, 0.08, 0.09]] },
+  // about three times as long as it is wide, with a bend
+  long: { blend: 0.1, pieces: [[-0.88, 0.12, 0.3, 0, -0.1, 0.34], [0, -0.1, 0.34, 0.88, 0.14, 0.28]] },
+  // five broad lobes round a middle
+  lobed: { blend: 0.2, pieces: [[0, 0, 0.46], ...[0, 1, 2, 3, 4].map((k) => [Math.cos(k * 1.2566 + 0.3) * 0.58, Math.sin(k * 1.2566 + 0.3) * 0.58, 0.3])] },
+  // three to five rocky knobs, joined under water or only just above it (placed by the island's seed)
+  cluster: { blend: 0.1, knobs: true },
+  // a low sand bar in a gentle arc, with a tail of sand
+  bar: { blend: 0.06, flat: 4.5, pieces: [[-0.96, 0.22, 0.15, -0.3, -0.04, 0.2], [-0.3, -0.04, 0.2, 0.4, -0.04, 0.17], [0.4, -0.04, 0.17, 1.02, 0.26, 0.09]] },
+};
+/** What every outline shares: its coast's wobble (in radii), the thinnest a piece may be (metres to either side), how steep its hill may be. */
+const OUTLINE = { wobble: 0.055, thin: 10, steep: 0.7, beach: 0.085 };
+
+/** A cluster's knobs, from the island's seed: one in the middle of things and the rest round it. */
+function knobs(I) {
+  const rng = mulberry32(I.seed * 7919 + 31), n = 3 + Math.floor(rng() * 3), out = [], a0 = rng() * Math.PI * 2;
+  for (let k = 0; k < n; k++) {
+    const a = a0 + (k / n) * Math.PI * 2 + (rng() - 0.5) * 0.5, d = k === 0 ? 0.12 : 0.5 + rng() * 0.22;
+    out.push([Math.cos(a) * d, Math.sin(a) * d, k === 0 ? 0.36 : 0.22 + rng() * 0.12]);
+  }
+  return out;
+}
+
+/** Metres to an outline island's coast (negative on land): its pieces, melted together, with a lumpy edge. */
+function outlineSdf(I, x, z) {
+  const F = I.form, P = F.prims, k = F.blend;
+  let sd = Infinity;
+  for (let i = 0; i < P.length; i++) {
+    const C = P[i], px = x - C.x, pz = z - C.z;
+    const t = C.len ? clamp((px * C.ux + pz * C.uz) / C.len, 0, 1) : 0;
+    const d = Math.hypot(px - C.ux * C.len * t, pz - C.uz * C.len * t) - (C.r + (C.r2 - C.r) * t);
+    if (sd === Infinity) sd = d;
+    else { const h = Math.max(k - Math.abs(sd - d), 0) / k; sd = Math.min(sd, d) - h * h * k * 0.25; }
+  }
+  return sd + F.wob * (noise2(x * F.wf + I.ox, z * F.wf + I.oz, I.seed) + 0.4 * noise2(x * F.wf * 2.6 + I.oz, z * F.wf * 2.6 + I.ox, I.seed + 5));
+}
+
+function outlineHeight(I, x, z) {
+  const F = I.form, sd = outlineSdf(I, x, z);
+  // the seabed falls away as steeply as a plain island's
+  if (sd >= 0) return Math.max(-40, -sd * F.drop);
+  // the ground rises with how far inland a point is, so the ridge runs down the middle of the shape
+  const s = Math.min(1, -sd / F.depth);
+  // (its lumps can lower the hill, but never by more than two thirds: no pond below the waterline)
+  const hill = F.peak * Math.pow(s, I.exp), lumps = fbm2(x * I.nf, z * I.nf, 4, I.seed) * F.rough * smoothstep(0.06, 0.35, s);
+  return 1.3 * smoothstep(0, OUTLINE.beach * I.r, -sd) + Math.max(hill + lumps, hill * 0.35);
+}
+
 // ------------------------------------------------------------ coast and height
 /** Metres from (x, z) to island I's coast: negative on land, 0 at the waterline. */
 export function formSdf(I, x, z) {
+  const F = I.form;
+  if (F && F.prims) return outlineSdf(I, x, z);
   const dx = x - I.x, dz = z - I.z, d = Math.hypot(dx, dz);
   const outer = d - I.r * edgeFactor(I, Math.atan2(dz, dx));
-  const F = I.form;
   if (!F) return outer;
   if (F.kind === 'cove') return Math.max(outer, -baySdf(I.bay, x, z));
   return carvedSdf(F, outer, cutSdf(I, x, z));
@@ -178,6 +252,7 @@ export function islandHeight(I, x, z) {
   const d2 = dx * dx + dz * dz;
   if (d2 > I.bound2) return -40;
   const d = Math.sqrt(d2);
+  if (I.form && I.form.prims) return outlineHeight(I, x, z);
   if (I.form && I.form.cuts) return carvedHeight(I, x, z, dx, dz, d);
   const edge = I.r * edgeFactor(I, Math.atan2(dz, dx));
   const s = 1 - d / edge;
@@ -214,7 +289,7 @@ export function nearShore(I, x, z, range) {
  */
 export function sheltered(I, x, z, m = 0) {
   if (!I.form) return false;
-  return I.form.cuts ? cutSdf(I, x, z) > -m : baySdf(I.bay, x, z) < m;
+  return I.form.cuts ? cutSdf(I, x, z) > -m : !!I.bay && baySdf(I.bay, x, z) < m;
 }
 
 /**
@@ -236,10 +311,9 @@ export function coastPoint(I, a) {
     const s = off * I.r - d * 0.15;
     if (s < score) { score = s; best = [L, k]; }
   }
-  const [L, k] = best, [x, z] = L[k], P = L[(k + L.length - 1) % L.length], N = L[(k + 1) % L.length];
-  // a traced loop keeps the sea at (tz, -tx) of its direction (traceLoops)
-  const tx = N[0] - P[0], tz = N[1] - P[1], tl = Math.hypot(tx, tz) || 1;
-  return { x, z, nx: tz / tl, nz: -tx / tl };
+  // the way out to sea: up the slope of the signed distance there
+  const [x, z] = best[0][best[1]], gx = formSdf(I, x + 2, z) - formSdf(I, x - 2, z), gz = formSdf(I, x, z + 2) - formSdf(I, x, z - 2), gl = Math.hypot(gx, gz) || 1;
+  return { x, z, nx: gx / gl, nz: gz / gl };
 }
 
 // ------------------------------------------------------------------- tracing
@@ -323,7 +397,7 @@ function inlandDepth(I) {
 /** Trace a shaped island's coast and the chart's bands from its signed distance. */
 function traceIsland(I) {
   const F = I.form, halo = I.r * 0.1, half = I.bound + halo + 8;
-  const step = clamp(I.r / 50, 3, 6), n = Math.ceil((half * 2) / step) + 3, x0 = I.x - half - step, z0 = I.z - half - step;
+  const step = clamp(I.r / 50, 2, 6), n = Math.ceil((half * 2) / step) + 3, x0 = I.x - half - step, z0 = I.z - half - step;
   const vals = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) vals[j * n + i] = formSdf(I, x0 + i * step, z0 + j * step);
   const trace = (level) => traceLoops(vals, n, x0, z0, step, level);
@@ -375,7 +449,7 @@ function findSpots(I) {
 }
 
 /**
- * Give island I a shape. `kind`: 'cove', 'crescent', 'ring' or 'hook'; `face`: the way
+ * Give island I a shape. `kind`: a form's name (FORMS); `face`: the way
  * its mouth, horns or pass open (atan2(z, x); from the island's seed if it isn't given).
  * `arch`: Archway Isle's own cove. Draws nothing from the world's rng(), and never
  * reaches past the island's bound, so nothing else in the world moves.
@@ -397,21 +471,35 @@ export function shapeIsland(I, kind, face, arch = false) {
     });
     // (x, z, r: the first cut, the form's main water)
     I.form = { kind, face, cuts, x: cuts[0].x, z: cuts[0].z, r: cuts[0].r, low: S.low, end: CARVED.end * I.r, tip: CARVED.tip * I.r, depth: 1, peak: I.peak };
+  } else if (OUTLINES[kind]) {
+    const O = OUTLINES[kind], dx = Math.cos(face), dz = Math.sin(face), thin = OUTLINE.thin;
+    const prims = (O.knobs ? knobs(I) : O.pieces).map(([lx, lz, r, lx2 = lx, lz2 = lz, r2 = r]) => {
+      const x = I.x + (lx * dx - lz * dz) * I.r, z = I.z + (lx * dz + lz * dx) * I.r, x2 = I.x + (lx2 * dx - lz2 * dz) * I.r, z2 = I.z + (lx2 * dz + lz2 * dx) * I.r;
+      const len = Math.hypot(x2 - x, z2 - z);
+      return { x, z, r: Math.max(thin, r * I.r), r2: Math.max(thin, r2 * I.r), len, ux: len ? (x2 - x) / len : 0, uz: len ? (z2 - z) / len : 0 };
+    });
+    I.form = { kind, face, prims, blend: O.blend * I.r, wob: OUTLINE.wobble * I.r, wf: 1 / (0.5 * I.r), drop: I.slopeOut / (0.84 * I.r), depth: 1, peak: I.peak, rough: I.rough, adds: true };
   } else throw new Error(`no island form called '${kind}'`);
   I.form.depth = inlandDepth(I);
+  if (I.form.prims) {
+    // a hill no steeper than its land is wide, and a sand bar stays a sand bar
+    I.form.peak = Math.min(I.peak, OUTLINE.steep * I.form.depth, OUTLINES[kind].flat ?? Infinity);
+    I.form.rough = 2 + I.form.peak * 0.12;
+  }
   // a hill no steeper than its land is wide: a thin ring is a low one, whatever the island's peak was
   if (I.form.cuts) I.form.peak = Math.min(I.peak, CARVED.steep * I.form.depth);
   traceIsland(I);
-  if (!arch) findSpots(I);
+  if (!arch && !I.form.prims && !SHAPES[kind]?.open) findSpots(I);
 }
 
 /**
- * The islands with a shape, by name: the form, and the way it faces (from the island's
- * seed where none is given). Picked by hand to judge each form, all of them in plain
- * sea (water you shelter in shouldn't wear the hull); Phase 11.3 spreads forms over the
- * whole sea. Moon Island's horns open east, where the moon rises (sky.js,
- * moonDir), so from the bowl it comes up between them. (Archway Isle is given its cove
- * where it is placed, in world.js.)
+ * The islands whose form is chosen by hand, by name: the form, and the way it faces (from
+ * the island's seed where none is given). Moon Island's horns open east, where the moon
+ * rises (sky.js, moonDir), so from the bowl it comes up between them. The eight after it
+ * were picked to judge the forms with water (Phase 11.2). Saffron Reach is where
+ * Saltmarsh's town will go (Phase 13): a long island, laid so that one long shore, and
+ * the fishing jetty on it, faces Saltmarsh Harbor (`toward`: the island it lies across
+ * the way to). (Archway Isle is given its cove where it is placed, in world.js.)
  */
 export const SHAPED = {
   'Moon Island': { form: 'crescent', face: 0, moonflowers: true },
@@ -423,4 +511,53 @@ export const SHAPED = {
   'Cobalt Isle': { form: 'cove' },
   'Tern Crag': { form: 'hook' },
   'Kelp Island': { form: 'hook' },
+  'Saffron Reach': { form: 'long', across: 'Saltmarsh Harbor' },
 };
+
+/**
+ * Every form but `round`, and how often the spread reaches for it. About a quarter of
+ * the islands stay round (the ports, the landmarks and the islands with a crater among
+ * them), about one in six has water to sail into, and the rest are spread over the
+ * others.
+ */
+export const FORMS = { crescent: 12, ring: 10, cove: 9, hook: 10, twin: 9, kidney: 8, teardrop: 9, point: 9, long: 8, lobed: 9, cluster: 8, bar: 6 };
+/** The forms with water of their own to sail into: only for islands this big, and only in plain sea. */
+export const WATER_FORMS = ['crescent', 'ring', 'cove', 'hook'];
+/** A name that fits can pick its form, when the size and the spread allow it. */
+const NAME_HINTS = { Moon: 'crescent', Atoll: 'ring', Lagoon: 'ring', Cove: 'cove', Point: 'point', Reach: 'long' };
+/** The spread's rules: no two islands this close share a form; the sizes forms need; how often a free island stays round. */
+export const SPREAD = { apart: 1500, small: 60, smallForms: ['twin', 'teardrop', 'cluster', 'bar'], water: 105, round: 2, roundSmall: 8 };
+
+/**
+ * Give every island its form (Phase 11). Ports, landmarks and islands with a crater
+ * keep the plain round shape; the islands in SHAPED take theirs; the rest go in id
+ * order, each taking a form from its seed, skipping any already used within 1.5 km, so
+ * wherever you sail the islands in sight differ. `calm(I)`: is the sea round island I
+ * plain (a form with water of its own isn't put in rough water)? Draws nothing from the
+ * world's rng(), so nothing in the world moves.
+ */
+export function assignForms(islands, calm) {
+  const free = (I) => !I.port && !I.landmark && !I.crater && !I.form;
+  for (const I of islands) {
+    const S = SHAPED[I.name];
+    if (!S || !free(I)) continue;
+    let face = S.face;
+    if (S.across) { const T = islands.find((K) => K.name === S.across); if (T) face = Math.atan2(T.z - I.z, T.x - I.x) + Math.PI / 2; }
+    shapeIsland(I, S.form, face);
+    if (S.moonflowers) I.moonflowers = true;
+  }
+  for (const I of islands) {
+    if (!free(I)) continue;
+    const taken = new Set(islands.filter((K) => K !== I && K.form && Math.hypot(K.x - I.x, K.z - I.z) < SPREAD.apart).map((K) => K.form.kind));
+    const small = I.r < SPREAD.small, wet = I.r >= SPREAD.water && calm(I);
+    const can = (kind) => !taken.has(kind) && (small ? SPREAD.smallForms.includes(kind) : wet || !WATER_FORMS.includes(kind));
+    const hint = NAME_HINTS[I.name.split(' ').find((w) => NAME_HINTS[w])];
+    let kind = hint && can(hint) ? hint : null;
+    if (!kind) {
+      const kinds = Object.keys(FORMS).filter(can);
+      let roll = ((I.seed * 0.7548776662) % 1) * (kinds.reduce((t, k) => t + FORMS[k], 0) + (small ? SPREAD.roundSmall : SPREAD.round));
+      for (const k of kinds) { roll -= FORMS[k]; if (roll < 0) { kind = k; break; } }
+    }
+    if (kind) shapeIsland(I, kind);
+  }
+}
