@@ -377,8 +377,9 @@ Updated 2026-11-30.
   - [ ] Only a person can do: play it by hand, on a keyboard and on a
     phone. Is the jump better? Is a tap too high now? Is the spot easy to
     see on sand, and is it too dark next to the sun's shadow?
-- [x] **Platforming feel, items 5 and 6** (see *Platforming feel* in
-  [shipped-plans.md](shipped-plans.md)):
+- [x] **Platforming feel, items 5 and 6**
+  ([#88](https://github.com/James-Thibaudeau/tidewake/pull/88); see
+  *Platforming feel* in [shipped-plans.md](shipped-plans.md)):
   - A steadier camera in jumps (`ashore/camera.js`): in the air it keeps
     the height of the ground you jumped from, so a hop no longer bobs the
     view. It rises once you land somewhere higher, follows you down once
