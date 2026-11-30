@@ -5,7 +5,7 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the landmarks on the chart from Phase 11, the town system
-and Port Haven from Phase 14), the first three platforming improvements and
+and Port Haven from Phase 14), five of the platforming improvements and
 the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
@@ -28,7 +28,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
-[Platforming feel](#platforming-feel-the-first-three-improvements) ·
+[Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Delivery](#delivery) ·
 [Risks that were settled](#risks-that-were-settled) ·
@@ -1824,7 +1824,7 @@ The five huts were 10 draws and 560 triangles of that.
 
 ---
 
-## Platforming feel: the first three improvements
+## Platforming feel: what has shipped
 
 Ideas, not decisions. The on-foot controller already has coyote time, jump
 buffering, variable jump height, step-up, ground snapping and a hard brake
@@ -1836,8 +1836,8 @@ help.
 (As built in [#63](https://github.com/James-Thibaudeau/tidewake/pull/63):
 what was built is in [STATUS.md](STATUS.md). The jump uses the numbers
 below. Generated islands keep the old jump's numbers for their optional
-climbs, so no island changes. Ideas 4–7 are in
-[feature-plan.md](feature-plan.md).)
+climbs, so no island changes. Ideas 5 and 6 followed; their as-built
+note is under them. Ideas 4 and 7 are in [feature-plan.md](feature-plan.md).)
 
 1. **A shadow straight down under the explorer.** The biggest depth cue in
    a 3D platformer. Today the only shadow is the `shadows` effect
@@ -1864,6 +1864,32 @@ climbs, so no island changes. Ideas 4–7 are in
    100 or 144 Hz some frames get two steps and some none, a slight stutter
    when running. Keep the previous step's position and draw the blend
    (`acc / STEP`).
+5. **Steadier camera height in jumps.** In the air the camera's height
+   still follows the head, only slower (`ashore/camera.js`, `t.y`), so
+   every hop bobs the view. Hold the height of the last ground stood on,
+   and move only on landing somewhere higher or falling below it, so jumps
+   read against a still horizon.
+6. **More feedback.**
+   - Dust on take-off and landing, and sand kicked up on a sharp turn at a
+     run.
+   - The landing squash only plays for falls over 6 m/s
+     (`ashore.js`, `ev.landed > 6`); a small one on every landing makes
+     plain hops feel grounded.
+   - A short `navigator.vibrate` on hard landings on touch devices.
+
+(As built, 5 and 6: the camera holds the feet height of the last ground
+stood on (`FollowCamera.floorY`) and follows only below it, or more than
+`ASHORE.feel.camHold` (2.4 m) above it, so a vent's throw stays in frame;
+on the ground and on a slide it follows as before. Item 6 is
+`ashore/feel.js`: the dust is one instanced mesh of small cel puffs,
+tinted by the ground's tag. The plan's premise about the squash was half
+right: the explorer's own animation (`explorer.js`) already sank into any
+landing over 1.5 m/s. What changed is that every landing now asks for at
+least `ASHORE.feel.squash`, and the extra call no longer waits for 6 m/s.
+The buzz is for landings over 17 m/s (a drop of about 3 m) on a touch
+screen, 18–40 ms; `navigator.vibrate` does nothing where it isn't
+supported, iOS Safari included. The gallery holds the dust:
+`show=outfit&dust=jump|land|turn&surface=…`, and the `dust` sheet.)
 
 ---
 

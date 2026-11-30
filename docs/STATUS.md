@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-11-29.
+Updated 2026-11-30.
 
 ## Done
 
@@ -377,6 +377,36 @@ Updated 2026-11-29.
   - [ ] Only a person can do: play it by hand, on a keyboard and on a
     phone. Is the jump better? Is a tap too high now? Is the spot easy to
     see on sand, and is it too dark next to the sun's shadow?
+- [x] **Platforming feel, items 5 and 6**
+  ([#88](https://github.com/James-Thibaudeau/tidewake/pull/88); see
+  *Platforming feel* in [shipped-plans.md](shipped-plans.md)):
+  - A steadier camera in jumps (`ashore/camera.js`): in the air it keeps
+    the height of the ground you jumped from, so a hop no longer bobs the
+    view. It rises once you land somewhere higher, follows you down once
+    you drop below where you left, and follows a vent's throw once you are
+    2.4 m up (`ASHORE.feel.camHold`). On the ground, on an ice slide,
+    round a tree (the tower camera) and under a ledge it works as before.
+    A fall is followed more closely than before (the old rate in the air
+    was 3.5, now 8).
+  - Dust (`ashore/feel.js`): a small puff where you take off, a ring of it
+    where you land (over 3 m/s, more the harder), and a little kicked up
+    the way you were going when you turn hard at a run (not on ice or in
+    water). The puffs are paler than the ground they come off. It costs
+    one draw call. The gallery shows it: `show=outfit&dust=land&surface=snow`,
+    and the `dust` sheet (every surface, three moments).
+  - A landing squash on every landing: at least `ASHORE.feel.squash` (0.18),
+    more for harder falls. The explorer's own animation already crouched
+    into any landing over 1.5 m/s, so plain hops change little; small
+    step-downs now crouch too.
+  - On a touch screen, a landing over 17 m/s (a drop of about 3 m)
+    buzzes the phone for 18–40 ms. Where `navigator.vibrate` isn't
+    supported (desktops, iOS Safari) it does nothing.
+  - Checked in the browser: a hop on the beach keeps the camera's height
+    exactly level, a hop up the lookout tree raises it after the landing
+    (tower view kept), and a 6 m drop is followed down and buzzes (31 ms).
+  - [ ] Only a person can do: play it by hand, on a keyboard and on a
+    phone. Does the still horizon help judge jumps, or does it feel
+    detached? Is the dust too much or too little? Is the buzz welcome?
 - [x] **Bigger salvage adrift:** the barrels and crates you sail over for
   gold are 1.8× the size of the ones ashore and ride a little higher, so
   they can be seen from the helm (about twice as wide on screen at 140 m).

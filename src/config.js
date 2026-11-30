@@ -345,6 +345,17 @@ export const ASHORE = {
     count: { easy: [2, 1], medium: [3, 1], hard: [4, 2] },
     crab: { speed: 1.5, flee: 2.4, wary: 2.8, touch: 0.62, over: 0.5, rest: [0.8, 2.2], sulk: 3 },
     gull: { height: 6.5, speed: 4.2, wait: [4.5, 8], warn: 1.1, dive: 13, touch: 0.8, night: 0.6 } },
+  // How jumps and landings feel (ashore/camera.js, ashore/dust.js, ashore.js).
+  //   camHold  in the air the camera keeps the height of the ground you left; it follows
+  //            you down below it, and up only once you are this many m above it (a vent)
+  //   squash   the least landing squash (0-1 of a hard fall's), so plain hops land too
+  //   dust     a landing faster than this (m/s) kicks up dust; every take-off does
+  //   turn     at a run (over this share of `run`), turning harder than `turnCos`
+  //            (the cosine between where you go and where you want to) kicks up a little,
+  //            no more often than every `turnGap` s
+  //   buzz     on a touch screen, a landing faster than this (m/s: a drop of about 3 m)
+  //            shakes it for `buzzMs` ms, more the harder
+  feel: { camHold: 2.4, squash: 0.18, dust: 3, turn: 0.75, turnCos: 0.2, turnGap: 0.2, buzz: 17, buzzMs: [18, 40] },
 };
 
 // The score (music-cues.js, audio/music.js).

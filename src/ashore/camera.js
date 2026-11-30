@@ -17,7 +17,13 @@
 //
 // Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
 // above, and where the ice is steep it swings out to one side of it.
+//
+// In a jump it keeps the height of the last ground stood on, so hops read
+// against a still horizon: it rises once you land somewhere higher, and
+// follows you down only once you drop below it (or up, past ASHORE.feel.camHold,
+// when a vent throws you).
 import { raycast } from './collide.js';
+import { ASHORE } from '../config.js';
 
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -50,6 +56,7 @@ export class FollowCamera {
     this.solid = null;     // the level minus thin things, for pull-in checks
     this.rideSide = 0;     // down an ice slide: 0..1, how far the view has swung out to the side of it
     this.rideHead = null;  // …and the way the slide runs, smoothed
+    this.floorY = 0;       // feet height of the last ground stood on (held through a jump)
   }
 
   /**
@@ -111,6 +118,7 @@ export class FollowCamera {
     this.extra = 0;
     this.ahead.x = this.ahead.z = 0;
     this.target.x = ctrl.pos.x; this.target.y = ctrl.pos.y + this.headHeight; this.target.z = ctrl.pos.z;
+    this.floorY = ctrl.pos.y;
     this.lastLook = -Infinity;
     this.hub = null;
     this.duck = 0;
@@ -224,8 +232,12 @@ export class FollowCamera {
     const t = this.target, at = ctrl.drawn();
     t.x = damp(t.x, at.x + this.ahead.x, 14, dt);
     t.z = damp(t.z, at.z + this.ahead.z, 14, dt);
-    // vertical follows a bit softer, so jumps don't bob the whole view
-    t.y = damp(t.y, at.y + this.headHeight, ctrl.grounded || ride ? 8 : 3.5, dt);
+    // height: on the ground (or a slide) it follows the feet; in the air it holds
+    // the ground you left, so a hop doesn't bob the view, and moves only to keep
+    // you in frame: below that ground, or thrown more than camHold above it
+    if (ctrl.grounded || ride) this.floorY = at.y;
+    const held = Math.max(at.y - ASHORE.feel.camHold, Math.min(this.floorY, at.y));
+    t.y = damp(t.y, held + this.headHeight, 8, dt);
 
     // ---- pull in when something solid blocks the view (thin things don't count)
     const full = this.dist + this.extra;

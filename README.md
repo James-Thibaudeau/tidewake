@@ -139,7 +139,8 @@ src/
                   slide.js (ice slides: a level's `slide`, ridden on rails; Frostspire's
                   frozen fall off the summit),
                   controller.js + collide.js (movement), camera.js, ground-shadow.js (the
-                  spot under the explorer), pacer.js (races on foot),
+                  spot under the explorer), feel.js (dust at the feet, the landing squash, a
+                  phone's buzz), pacer.js (races on foot),
                   shapes.js (the collider shapes they all share)
   cosmetics.js    wardrobe catalogue: palettes, styles, unlock sources, appearance profile
   paints.js       the paint yard's catalogue: paints, cloth, emblems, flags, figureheads, what's earned, liveries (pure)
