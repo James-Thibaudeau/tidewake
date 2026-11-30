@@ -16,17 +16,21 @@
 //
 // The path is paving: flat slabs a metre long or less, each a step of no more
 // than `riser` from the last, so a slope is walked as stairs. The ground is
-// the baked grid with four cuts in it: the edges and the south face (so the
+// the baked grid with five cuts in it: the edges and the south face (so the
 // level ends in cloud and a beach), the blade under the Stairway (the 30 m
-// data rounds the knife edge off), a bench under the path, and flat pads.
+// data rounds the knife edge off), a rib of rock across the path at each
+// tunnel, a bench under the path, and flat pads.
+//
+// The cloud lies at CLOUD_DECK: the three peaks stand above it and the low
+// parts of the path go down into it. Its limits are checked by
+// ridge-validate.js.
 import { ASHORE } from '../config.js';
 import { clamp, lerp, smoothstep, noise2 } from '../util.js';
 import { obox, cyl } from './shapes.js';
-import { supportAt, footGap } from './grove-layout.js';
 import { RIDGE } from './ridge-data.js';
 
-// The height (m) the cloud lies at: real ground below about 1,400 m is under it.
-export const CLOUD_DECK = 14;
+// The height (m) the cloud's top lies at: the peaks are above it, the saddle and the path by the tunnels under it.
+export const CLOUD_DECK = 29;
 
 // ------------------------------------------------------------ the baked data
 let grid = null;
@@ -73,12 +77,18 @@ export const WALK = {
   grade: 0.58,           // the steepest the path is laid (rise over run): a 0.3 m riser on a tread of half a metre
   riser: 0.3,
   thick: 0.7,
-  rail: { out: 0.98, high: 1.0, look: 3.5, drop: 3, seg: 0.8 },   // a railing wherever the ground `look` m to the side is `drop` m down
-  face: { slope: 1.05, rise: 8, half: 10, plaza: 5 },             // the south face: its fall, a leg of the zigzag, the summit's paving
+  // a railing only where the ground `look` m to the side is `drop` m down (a fall you wouldn't walk away from), by the
+  // Stairway and at the hops; laid in runs: gaps under `join` m are closed, and a run under `min` m is left out
+  rail: { out: 0.98, high: 1.0, look: 3, drop: ASHORE.design.safeDrop, seg: 0.8, join: 3, min: 4 },
+  face: { slope: 1.05, rise: 8, half: 10, plaza: 6.5 },           // the south face: its fall, a leg of the zigzag, the summit's paving
   beach: 1.6,            // the height of the top of the beach
   floor: -20,
-  lost: 2.5,             // this far under the cloud's top, away from the beach, you are lost in it
-  tunnel: { min: 6, join: 3, head: 2.7, wall: 1.7, over: 2.8 },
+  // in the cloud: you are lost `far` m from any paving (after `grace` s); lanterns no more than `lamps` m apart; a coin every `coins` m
+  cloud: { far: 8, grace: 1.5, lamps: 25, coins: 4 },
+  // a tunnel, and the rib of the mountain it goes through: `rib` m over the path (least, most), from `reach` m before its
+  // mouth to as far after; the ground is cut to the path's floor within `clear` m of it, the rib stands at its full height
+  // out to `half` m, and falls to the ground over `fall` m (least, most) beyond that
+  tunnel: { min: 6, join: 3, head: 2.7, wall: 1.5, over: 1.5, rib: [5, 8], reach: 2, clear: 2.6, half: 4.6, fall: [8, 12] },
   washout: { after: 3, gap: 1.0, stone: 0.8, deep: 0.9 },         // past Pedra Rija: the gap either side of one stepping stone
   boulder: { at: 163, half: 0.9, up: 0.5 },
   bend: { turn: 1.3, flat: 1.8, r: 1.5 },                         // a hairpin: this much of a turn in 4 m; its landing
@@ -207,6 +217,12 @@ export function buildRidgeLayout() {
   }
   for (const t of tunnels) if (t[1] - t[0] < W.tunnel.min) { const mid = (t[0] + t[1]) / 2; t[0] = mid - W.tunnel.min / 2; t[1] = mid + W.tunnel.min / 2; }
   const inTunnel = (s) => tunnels.some(([a, b]) => s >= a && s <= b);
+  const TU = W.tunnel;
+  /** How high the rib of tunnel k stands over the path, `s` m along: never the same twice, and down to nothing just past each mouth. */
+  const ribAt = (k, s) => {
+    const [a, b] = tunnels[k];
+    return lerp(TU.rib[0], TU.rib[1], 0.5 + 0.5 * noise2(s * 0.13, k * 7.1, 21)) * smoothstep(a - TU.reach, a - 0.2, s) * smoothstep(b + TU.reach, b + 0.2, s);
+  };
 
   // ---- the hops: past Pedra Rija the path has slipped away, and one stone is left; a boulder lies on it by the tunnels
   const w0 = P.rija.at + W.washout.after, w1 = w0 + 2 * W.washout.gap + 2 * W.washout.stone;
@@ -269,6 +285,9 @@ export function buildRidgeLayout() {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of hash.get(cellOf(x + i * 5, z + j * 5)) || []) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
     return best && { q: best, d: bd };
   };
+  const ribbed = [];
+  for (const [k, [a, b]] of tunnels.entries()) for (const q of samples) if (q.line === 'main' && q.s >= a - TU.reach && q.s <= b + TU.reach) ribbed.push({ ...q, k, fall: lerp(TU.fall[0], TU.fall[1], 0.5 + 0.5 * noise2(k * 3.3, 1, 17)) });
+  const underRib = (q) => q.line === 'main' && tunnels.some(([a, b]) => q.s >= a - 0.25 && q.s <= b + 0.25);
   const blade = samples.filter((q) => q.line === 'main' && q.s >= crest.from + 4 && q.s <= star.to), other = samples.filter((q) => q.line === 'main' && (q.s < crest.from + 2 || q.s > star.to + 2));
   const pads = [{ ...plaza, r: plaza.r + 0.6 }, { ...top, r: top.r + 0.4 }, { x: hut.x, z: hut.z, r: 2.6, y: hut.y + 0.15 }];
   const X0 = D.x0, X1 = D.x0 + (D.nx - 1) * D.cell, Z0 = D.z0;
@@ -282,23 +301,29 @@ export function buildRidgeLayout() {
       const face = z < zb ? y0 - (z - zc) * W.face.slope + 0.5 * noise2(x * 0.2, z * 0.2, 9) * smoothstep(zc, zc + 5, z) : Math.max(-4, W.beach - (z - zb) * 0.19);
       h = lerp(h, lerp(face, W.floor, smoothstep(28, 48, Math.abs(x - xa))), south);
     }
-    // the blade under the crest and the Stairway to Heaven: sheer on both sides, down into the cloud
+    // the blade under the crest and the Stairway to Heaven: sheer on both sides, down to the cloud
     let bd = Infinity, bq = null;
     for (const q of blade) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; bq = q; } }
     if (bd < 26) {
       let od = Infinity;
       for (const q of other) od = Math.min(od, Math.hypot(q.x - x, q.z - z));
       const ends = smoothstep(crest.from + 4, crest.from + 9, bq.s) * smoothstep(star.to, star.to - 5, bq.s);
-      const sheer = Math.min(2.2 * Math.max(0, bd - 1.2), 24) * (1 - smoothstep(13, 26, bd)) * ends * smoothstep(-1, 3, od - bd);
+      const sheer = Math.min(2.2 * Math.max(0, bd - 1.2), 12) * (1 - smoothstep(13, 26, bd)) * ends * smoothstep(-1, 3, od - bd);
       h = bq.y - Math.max(bq.y - h, sheer);
     }
     for (const p of pads) h = lerp(p.y - 0.15, h, smoothstep(p.r, p.r + 3, Math.hypot(x - p.x, z - p.z)));
+    // a rib of the mountain across the path at each tunnel: the same ground, in the same colours, standing over it
+    let rd = Infinity, rq = null;
+    for (const q of ribbed) { const d = Math.hypot(q.x - x, q.z - z); if (d < rd) { rd = d; rq = q; } }
+    const up = rq ? ribAt(rq.k, rq.s) : 0;   // (where a rib has dwindled to nothing it lifts nothing)
+    if (up > 0 && rd < TU.half + rq.fall) h = Math.max(h, rq.y + up * (1 - smoothstep(TU.half - 0.6, TU.half - 0.6 + rq.fall, rd)) - 20 * (1 - smoothstep(0, 1.5, up)));
     // the bench: the ground is cut down to just under the paving and banked up beside it, and built up under it where it falls away
+    // (through a rib it is cut to the floor of the tunnel and no wider: the tunnel's liner stands in the cut, ridge-art.js)
     const n = nearest(x, z);
-    if (n && n.d < 4.6) {
+    if (n && underRib(n.q)) { if (n.d < TU.clear) h = Math.min(h, n.q.y - 0.15); } else if (n && n.d < 4.6) {
       h = Math.min(h, n.q.y - 0.15 + Math.max(0, n.d - 2.3) * 1.8);
-      if (n.d < 3) h = Math.max(h, n.q.y - 0.9 - Math.max(0, n.d - 1.3) * 2.5);
     }
+    if (n && n.d < 3) h = Math.max(h, n.q.y - 0.9 - Math.max(0, n.d - 1.3) * 2.5);
     return h;
   };
   // the ground as drawn: ridge.js builds the terrain mesh from this grid, and you walk on the same triangles
@@ -322,59 +347,108 @@ export function buildRidgeLayout() {
   const offT = (d) => [T.x - T.tz * lowSide * d, T.z + T.tx * lowSide * d];
   const ledges = [tall(disc('ledge', ...offT(2.1), round2(T.y - 0.9), 1.0, 2, { spur: true })), tall(disc('ledge', ...offT(4.25), round2(T.y - 1.85), 1.05, 2, { spur: true }))];
 
-  // ---- railings: thin, a metre high, wherever the ground beside the path falls away; always by the Stairway and the hops
-  const rails = [], open = [];   // (`open`: where a railing is left out on purpose: [line, from, to, side])
+  // ---- railings: thin, a metre high, only where a slip would cost you, and in runs (`runs`: each one's line, for drawing it)
+  const rails = [], runs = [], open = [];   // (`open`: where a railing is left out on purpose: [line, from, to, side])
   open.push(['main', sj - 1.3, sj + 1.3, Math.sign((P.nest.x - J.x) * -J.tz + (P.nest.z - J.z) * J.tx) || 1], ['main', sT - 1.6, sT + 1.6, lowSide], ['main', sH - 2.5, sH + 2.5, hutSide]);
   const always = (s) => (s >= crest.from + 4 && s <= star.to) || (s > w0 - 2 && s < w1 + 2) || Math.abs(s - B.at) < 3;
-  const rail = (line, name, s0, s1) => {
-    for (let s = s0 + W.rail.seg / 2; s < s1; s += W.rail.seg) {
-      const q = line.at(s);
-      if (name === 'main' && inTunnel(s)) continue;
-      if ([plaza, top].some((p) => Math.hypot(q.x - p.x, q.z - p.z) < p.r + 1) || [...corners, ...turns.map((t) => ({ x: t.cx, z: t.cz }))].some((c) => Math.hypot(q.x - c.x, q.z - c.z) < 2.2)) continue;
-      for (const side of [-1, 1]) {
-        if (open.some(([l, a, b, sd]) => l === name && s > a && s < b && sd === side)) continue;
-        const nx2 = -q.tz * side, nz2 = q.tx * side;
-        const drop = q.y - groundH(q.x + nx2 * W.rail.look, q.z + nz2 * W.rail.look);
-        if (!(name === 'main' && always(s)) && drop < W.rail.drop) continue;
-        const floor = name === 'main' && washed(s) ? W.washout.deep : 0;
-        rails.push({ x: q.x + nx2 * W.rail.out, z: q.z + nz2 * W.rail.out, y: q.y, rot: rotOf(q.tx, q.tz), line: name, s, side, floor });
+  const landingsAt = [...corners, ...turns.map((t) => ({ x: t.cx, z: t.cz }))];
+  const rail = (line, name) => {
+    const n = Math.floor(line.length / W.rail.seg), at = (i) => line.at((i + 0.5) * W.rail.seg), sOf = (i) => (i + 0.5) * W.rail.seg;
+    for (const side of [-1, 1]) {
+      const may = [], want = [], must = [];
+      for (let i = 0; i < n; i++) {
+        const q = at(i), s = sOf(i), drop = q.y - groundH(q.x - q.tz * side * W.rail.look, q.z + q.tx * side * W.rail.look);
+        may[i] = !(name === 'main' && inTunnel(s)) && ![plaza, top].some((p) => Math.hypot(q.x - p.x, q.z - p.z) < p.r + 1) && !landingsAt.some((c) => Math.hypot(q.x - c.x, q.z - c.z) < 2.2)
+          && !open.some(([l, a, b, sd]) => l === name && s > a && s < b && sd === side);
+        // (the zigzag keeps one all the way down its outer side: the face is steep, if not sheer)
+        must[i] = may[i] && (name === 'main' ? always(s) : drop > 2);
+        want[i] = may[i] && (must[i] || drop > W.rail.drop);
+      }
+      // close the short gaps, then drop the short runs
+      const gap = Math.round(W.rail.join / W.rail.seg);
+      for (let i = 0; i < n; i++) {
+        if (want[i] || !want[i - 1]) continue;
+        let j = i;
+        while (j < n && !want[j] && may[j]) j++;
+        if (j < n && want[j] && j - i <= gap) for (let k = i; k < j; k++) want[k] = true;
+      }
+      for (let i = 0; i < n; i++) {
+        if (!want[i]) continue;
+        let j = i;
+        while (j + 1 < n && want[j + 1]) j++;
+        if ((j - i + 1) * W.rail.seg >= W.rail.min || must.slice(i, j + 1).some(Boolean)) {
+          const id = runs.length, pts = [];
+          for (let k = i; k <= j + 1; k++) { const q = line.at(k * W.rail.seg); pts.push({ x: q.x - q.tz * side * W.rail.out, y: q.y, z: q.z + q.tx * side * W.rail.out }); }
+          for (let k = i; k <= j; k++) {
+            const q = at(k), s = sOf(k);
+            rails.push({ x: q.x - q.tz * side * W.rail.out, z: q.z + q.tx * side * W.rail.out, y: q.y, rot: rotOf(q.tx, q.tz), line: name, s, side, floor: name === 'main' && washed(s) ? W.washout.deep : 0, run: id });
+          }
+          runs.push({ line: name, side, from: sOf(i) - W.rail.seg / 2, to: sOf(j) + W.rail.seg / 2, pts, deep: name === 'main' && washed(sOf(i) + 1) ? W.washout.deep : 0 });
+        }
+        i = j;
       }
     }
   };
-  rail(main, 'main', 0, main.length);
-  rail(zig, 'zig', 0, zig.length);
+  rail(main, 'main');
+  rail(zig, 'zig');
   // round the outside of a landing, where the ground falls away and no path leaves it
   for (const p of pieces.filter((q) => q.kind === 'landing')) {
-    const count = Math.round((2 * Math.PI * (p.r + 0.08)) / W.rail.seg);
+    const count = Math.round((2 * Math.PI * (p.r + 0.08)) / W.rail.seg), ring = [];
     for (let k = 0; k < count; k++) {
       const a = (k / count) * Math.PI * 2, cx = Math.cos(a), cz = Math.sin(a), x = p.cx + cx * (p.r + 0.08), z = p.cz + cz * (p.r + 0.08);
-      if (p.top - groundH(p.cx + cx * (p.r + W.rail.look), p.cz + cz * (p.r + W.rail.look)) < W.rail.drop) continue;
-      if (samples.some((q) => Math.abs(q.y - p.top) < 2 && Math.hypot(q.x - x, q.z - z) < W.width / 2 + 0.35)) continue;
-      rails.push({ x, z, y: p.top, rot: rotOf(-cz, cx), line: 'ring', s: p.s ?? -1, side: 0, floor: 0 });
+      ring[k] = p.top - groundH(p.cx + cx * (p.r + W.rail.look), p.cz + cz * (p.r + W.rail.look)) >= (p.s == null ? 2 : W.rail.drop)
+        && !samples.some((q) => Math.abs(q.y - p.top) < 2 && Math.hypot(q.x - x, q.z - z) < W.width / 2 + 0.35);
+    }
+    const start = ring.indexOf(false);
+    if (start < 0) continue;   // (a landing has a way on and a way off: never railed all round)
+    for (let o = 1; o <= count; o++) {
+      const k = (start + o) % count;
+      if (!ring[k]) continue;
+      let len = 1;
+      while (ring[(k + len) % count]) len++;
+      if (len >= 3) {
+        const id = runs.length, pts = [], point = (f) => { const a = (f / count) * Math.PI * 2; return { x: p.cx + Math.cos(a) * (p.r + 0.08), y: p.top, z: p.cz + Math.sin(a) * (p.r + 0.08) }; };
+        for (let m = 0; m <= len; m++) pts.push(point(k - 0.5 + m));
+        for (let m = 0; m < len; m++) { const a = ((k + m) / count) * Math.PI * 2, q = point(k + m); rails.push({ x: q.x, z: q.z, y: p.top, rot: rotOf(-Math.sin(a), Math.cos(a)), line: 'ring', s: p.s ?? -1, side: 0, floor: 0, run: id }); }
+        runs.push({ line: 'ring', side: 0, from: p.s ?? -1, to: p.s ?? -1, pts, deep: 0 });
+      }
+      o += len - 1;
     }
   }
 
   // ---- colliders
   const colliders = [...treads.map(colliderOf), ...pieces.map(colliderOf)];
   for (const r of rails) colliders.push({ ...obox(r.x, r.y + (W.rail.high - 0.3 - r.floor) / 2, r.z, W.rail.seg / 2 + 0.02, (W.rail.high + 0.3 + r.floor) / 2, 0.04, r.rot, 'wood'), rail: true });
-  // a tunnel: rock on both sides and over the top, a metre at a time
+  // a tunnel: rock on both sides and over the top, a metre at a time. Never drawn: it is inside the rib and the liner
   const rock = [];
   for (const [k, [a, b]] of tunnels.entries()) {
     for (let s = a; s < b - 1e-6; s += 1) {
-      const q = main.at(s + 0.5), rot = rotOf(q.tx, q.tz), wide = W.tunnel.wall + 0.5 * noise2(s * 0.7, k, 3), high = W.tunnel.head + W.tunnel.over + 0.6 * noise2(s * 0.5, k + 9, 4);
+      const q = main.at(s + 0.5), rot = rotOf(q.tx, q.tz), wide = TU.wall, high = TU.head + TU.over;
       for (const side of [-1, 1]) rock.push({ x: q.x - q.tz * side * (W.width / 2 + wide), z: q.z + q.tx * side * (W.width / 2 + wide), y0: q.y - 3, y1: q.y + high, hx: 0.53, hz: wide, rot, tunnel: k });
       rock.push({ x: q.x, z: q.z, y0: q.y + W.tunnel.head, y1: q.y + high, hx: 0.53, hz: W.width / 2 + 0.05, rot, tunnel: k, roof: true });
     }
   }
   for (const r of rock) colliders.push(obox(r.x, (r.y0 + r.y1) / 2, r.z, r.hx, (r.y1 - r.y0) / 2, r.hz, r.rot, 'stone'));
   // the things that stand on it: the radar dome and the trig pillars, the sign, the hut, the rowboat
-  const dome = { x: plaza.x - 2.7, y: y0, z: plaza.z + 1.4, r: 1.5 };
-  const pillars = [{ x: plaza.x + 2.3, y: y0, z: plaza.z + 2.6 }, { x: top.x + E.tx * 1.2 + E.tz * 1.1, y: top.y, z: top.z + E.tz * 1.2 - E.tx * 1.1 }];
+  // the radar station on Pico do Areeiro: the ball on its tower, the low building beside it, the mast; and round the
+  // summit's southern half a low wall, where people stand to look (it leaves the way to the zigzag open), a fence to the west
+  const station = { x: plaza.x - 3.1, y: y0, z: plaza.z + 1.5, r: 2.2, tower: { r: 1.7, high: 3 },
+    annex: { x: plaza.x - 3.5, z: plaza.z + 4.5, hx: 1.5, hz: 1.0, high: 2.2, rot: 0 }, mast: { x: plaza.x - 5.4, z: plaza.z - 0.4, high: 5.5 }, wall: [], fence: [] };
+  const wayOut = Math.atan2(rim.at(rim.length / 2).z - plaza.z, rim.at(rim.length / 2).x - plaza.x);
+  for (let a = 0.2; a < 4.2; a += 0.84 / (plaza.r - 0.25)) {
+    const x = plaza.x + Math.cos(a) * (plaza.r - 0.25), z = plaza.z + Math.sin(a) * (plaza.r - 0.25);
+    if (Math.abs(Math.atan2(Math.sin(a - wayOut), Math.cos(a - wayOut))) < 0.34) continue;
+    (a < 3.3 ? station.wall : station.fence).push({ x, z, y: y0, rot: rotOf(-Math.sin(a), Math.cos(a)) });
+  }
+  const pillars = [{ x: plaza.x + 2.6, y: y0, z: plaza.z + 3.4 }, { x: top.x + E.tx * 1.2 + E.tz * 1.1, y: top.y, z: top.z + E.tz * 1.2 - E.tx * 1.1 }];
   const sign = { x: corners[0].x - 2.8, y: y0, z: corners[0].z - 3.8, rot: 0.5, km: Math.round(RIDGE.realLength / 100) / 10 };
   sign.y = groundH(sign.x, sign.z);
   const rowboat = { x: corners[legs].x + 6, z: zb + 7.6, rot: 0.4 };
   rowboat.y = Math.max(0, groundH(rowboat.x, rowboat.z));
-  colliders.push(cyl(dome.x, dome.z, dome.r, y0 - 0.5, y0 + 2.4, 'stone'));
+  colliders.push(cyl(station.x, station.z, station.tower.r, y0 - 0.5, y0 + station.tower.high + 0.4, 'stone'));
+  colliders.push(obox(station.annex.x, y0 + station.annex.high / 2, station.annex.z, station.annex.hx, station.annex.high / 2, station.annex.hz, station.annex.rot, 'stone'));
+  for (const w of station.wall) colliders.push(obox(w.x, y0 + 0.28, w.z, 0.42, 0.28, 0.16, w.rot, 'stone'));
+  for (const w of station.fence) colliders.push(obox(w.x, y0 + 0.7, w.z, 0.42, 0.7, 0.04, w.rot, 'wood'));
   for (const p of pillars) colliders.push(cyl(p.x, p.z, 0.24, p.y - 0.3, p.y + 1.25, 'stone'));
   colliders.push(obox(hut.x, hut.y + hut.high / 2 - 0.3, hut.z, hut.hx, hut.high / 2 + 0.3, hut.hz, hut.rot, 'stone'));
   colliders.push(obox(rowboat.x, rowboat.y + 0.2, rowboat.z, 1.7, 0.25, 0.7, rowboat.rot, 'wood'));
@@ -417,19 +491,36 @@ export function buildRidgeLayout() {
   const midCorner = corners[Math.round(legs / 2)];
   const checkpoints = [
     { id: 'gully', x: midCorner.x + Math.sign(midCorner.x - xa) * 0.9, y: midCorner.y, z: midCorner.z, s: -zig.length / 2 },
-    { id: 'areeiro', x: plaza.x + 1.3, y: y0, z: plaza.z - 3.4, s: 0 },
-    lamp('nest', crest.from + 1), lamp('rija', P.rija.at - 1), lamp('gato', tunnels[0][0] - 3), lamp('torres', sT + 4), lamp('saddle', P.saddle.at - 6), lamp('abrigo', sH + 4),
+    { id: 'areeiro', x: plaza.x + 1.3, y: y0, z: plaza.z - 4.9, s: 0 },
+    lamp('nest', crest.from + 1), lamp('rija', P.rija.at - 1), lamp('gato', tunnels[0][0] - TU.reach - 3), lamp('torres', sT + 4), lamp('abrigo', sH + 4),
     { id: 'ruivo', x: top.x - E.tx * 2.0 - E.tz * 1.5, y: top.y, z: top.z - E.tz * 2.0 + E.tx * 1.5, s: main.length },
   ];
+  // in the cloud: a lantern where the path goes under, where it comes out, and between (never more than `lamps` m apart);
+  // they burn by day (`beacon`), so there is always one in sight. One that would stand in a tunnel's rib stands just clear of it
+  const under = [];
+  for (let k = 0; k <= main.length; k++) {
+    if (!(main.at(k).y < CLOUD_DECK)) continue;
+    const last = under[under.length - 1];
+    if (last && k - last[1] <= 1) last[1] = k; else under.push([k, k]);
+  }
+  for (let i = under.length - 1; i >= 0; i--) if (under[i][1] - under[i][0] < 4) under.splice(i, 1);
+  const clearOfRib = (k) => { for (const [a, b] of tunnels) if (k > a - TU.reach - 1.5 && k < b + TU.reach + 1.5) return k - (a - TU.reach - 1.5) < b + TU.reach + 1.5 - k ? a - TU.reach - 1.5 : b + TU.reach + 1.5; return k; };
+  for (const [u, [a, b]] of under.entries()) {
+    const count = Math.max(1, Math.ceil((b - a) / W.cloud.lamps));
+    for (let k = 0; k <= count; k++) checkpoints.push({ ...lamp(`cloud${u}-${k}`, clamp(clearOfRib(a + ((b - a) * k) / count), a, b + 1)), beacon: true });
+  }
   // ---- gold: a trail along the path, not a challenge; a cache on Ruivo and one at the foot of the scramble; the chest at the nest
   const coins = [], caches = [];
   const coin = (q, value = 1) => coins.push({ id: 'r-c' + coins.length, x: q.x, y: q.y, z: q.z, value });
   for (let s = 6; s < main.length - 3; s += 8) if (!washed(s) && Math.abs(s - B.at) > 2) coin(onPath(main, s, (Math.round(s / 8) % 2 ? 0.25 : -0.25)));
+  const extra = [];   // (in the cloud the trail is twice as thick, to follow; added last, so the others keep their ids)
+  for (let s = 6 + W.cloud.coins; s < main.length - 3; s += 8) if (under.some(([a, b]) => s >= a && s <= b) && Math.abs(s - B.at) > 2 && !inTunnel(s)) extra.push(onPath(main, s));
   for (let k = 0; k < legs; k++) coin(onPath(zig, (k + 0.5) * (zig.length / legs)));
   coin({ x: stone.cx, y: stone.top, z: stone.cz }, 2);
   coin({ x: nestStone.cx, y: nestStone.top, z: nestStone.cz }, 2);
   caches.push({ id: 'r-g0', x: top.x + E.tz * 1.8, y: top.y, z: top.z - E.tx * 1.8, value: 60 });
   caches.push({ id: 'r-g1', x: ledges[1].cx, y: ledges[1].top, z: ledges[1].cz, value: 30 });
+  for (const q of extra) coin(q);
   const chest = { id: 'r-chest', x: nest.cx + jd[0] * 1.0, y: nest.top, z: nest.cz + jd[1] * 1.0, yaw: Math.atan2(-jd[0], -jd[1]) };
   const vault = { x: top.x + E.tx * 1.9 - E.tz * 0.9, y: top.y, z: top.z + E.tz * 1.9 + E.tx * 0.9 };
 
@@ -446,7 +537,14 @@ export function buildRidgeLayout() {
     look('ruivo', { x: pillars[1].x, y: top.y, z: pillars[1].z }, 1.3, 'Look at the pillar'),
   ];
 
-  const waterAt = (x, z) => (z > zc - 4 ? 0 : CLOUD_DECK - W.lost);
+  /** Is any paving within d metres of this point? */
+  const pavingWithin = (x, z, d) => {
+    const reach = Math.ceil(d / 5);
+    for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) for (const q of hash.get(cellOf(x + i * 5, z + j * 5)) || []) if (Math.hypot(q.x - x, q.z - z) < d) return true;
+    return false;
+  };
+  /** Lost in the cloud: under its top and far from any paving (the beach is under it too, but nobody is lost on a beach). */
+  const lostAt = (x, y, z) => y < CLOUD_DECK && !(z > zb - 6 && y < W.beach + 5) && !pavingWithin(x, z, W.cloud.far);
   /** Is this a spot where heather or a rock may stand: on ground you could stand on, clear of the paving and of what is built? */
   const clear = (x, z, pad = 1.7) => {
     const n = nearest(x, z);
@@ -457,7 +555,7 @@ export function buildRidgeLayout() {
   down.y = groundH(down.x, down.z);
   const far = Math.max(...[[gx0, gz0], [gx0 + (nx - 1) * GRID.cell, gz0], [xa - 48, zb + 14], [xa + 48, zb + 14]].map(([x, z]) => Math.hypot(x, z)));
   built = {
-    ...L, treads, bends, colliders, groundTag, waterY: 0, waterAt,
+    ...L, treads, bends, colliders, groundTag, waterY: 0, lostAt, pavingWithin, under,
     bounds: { r: Math.ceil(far) },
     grid: { x0: gx0, z0: gz0, nx, nz, cell: GRID.cell, hs }, groundH,
     main, zig, rim, corners, route, mainFrom, nestWay, scramble,
@@ -465,7 +563,7 @@ export function buildRidgeLayout() {
     checkpoints, coins, caches, chests: [chest], vault,
     summit: { x: top.x, y: top.y, z: top.z },
     spots: { looks },
-    plaza, top, dome, pillars, sign, hut, rails, open, rock, tunnels, stone, boulder, nest, nestStone, ledges,
+    plaza, top, station, pillars, sign, hut, rails, runs, open, rock, tunnels, ribAt, stone, boulder, nest, nestStone, ledges,
     washout: { from: w0, to: w1 }, stairway: { from: star.from, to: star.to }, crest: { from: crest.from + 4, to: star.from },
     face: { zc, zb, y0, xa },
     hubs: [], clear, steep,
@@ -475,108 +573,4 @@ export function buildRidgeLayout() {
     fallBack: { drop: ASHORE.design.safeDrop, below: 3, safe: [], down, from: ['ruivo'], label: 'Climb down to the beach' },
   };
   return built;
-}
-
-// -------------------------------------------------------------- validation
-/** Check the layout against the plan's limits. Returns { ok, errors, stats }. */
-export function validateRidge(L) {
-  const errors = [], W = WALK, LIM = WALK_LIMITS, D = ASHORE.design;
-  const byLine = (name) => L.treads.filter((t) => t.line === name).sort((a, b) => a.s - b.s);
-  // the paving: wide enough, and every step one you walk up (but for the hops, which are counted)
-  let riser = 0, hops = 0;
-  for (const name of ['main', 'zig', 'rim']) {
-    const T = byLine(name);
-    for (let i = 0; i < T.length; i++) {
-      if (2 * T[i].hz < 1.6 - 1e-6) { errors.push(`the ${name} path is ${(2 * T[i].hz).toFixed(2)} m wide at ${T[i].s.toFixed(0)} m (at least 1.6)`); break; }
-      if (!i || T[i].s - T[i - 1].s > 1.2) continue;   // (the far side of the washout)
-      const dy = Math.abs(T[i].top - T[i - 1].top);
-      riser = Math.max(riser, dy);
-      if (dy > ASHORE.stepUp + 1e-6) errors.push(`the ${name} path has a step of ${dy.toFixed(2)} m at ${T[i].s.toFixed(1)} m (at most ${ASHORE.stepUp}: stairs are walked up)`);
-    }
-  }
-  // the hops on the way: each small and onto something wide, with railings beside it
-  for (let i = 1; i < L.route.length; i++) {
-    const A = L.route[i - 1], Bn = L.route[i];
-    if (!Bn.hop) continue;
-    hops++;
-    const gap = Bn.piece?.kind === 'boulder' ? 0 : A.piece ? footGap(A.piece.foot, [[Bn.x, Bn.z]]) - 0.4 : footGap(Bn.piece.foot, [[A.x, A.z]]) - 0.35, up = Bn.y - A.y;
-    if (gap > LIM.main.gap + 1e-6) errors.push(`hop ${hops}: ${gap.toFixed(2)} m across (at most ${LIM.main.gap})`);
-    if (up > LIM.main.up + 1e-6) errors.push(`hop ${hops}: ${up.toFixed(2)} m up (at most ${LIM.main.up})`);
-    const wide = Bn.piece ? (Bn.piece.r != null ? 2 * Bn.piece.r : 2 * Math.min(Bn.piece.hx, Bn.piece.hz)) : W.width;
-    if (wide < LIM.main.wide - 1e-6) errors.push(`hop ${hops}: lands on something ${wide.toFixed(2)} m wide (at least ${LIM.main.wide})`);
-    const s = Bn.s ?? L.route.slice(0, i).reverse().find((q) => q.s != null)?.s;
-    for (const side of [-1, 1]) if (!L.rails.some((r) => r.line === 'main' && r.side === side && Math.abs(r.s - s) < 1.5)) errors.push(`hop ${hops}: no railing beside it`);
-    if (s >= L.stairway.from - 1 && s <= L.stairway.to + 1) errors.push(`hop ${hops} is on the Stairway to Heaven`);
-  }
-  if (hops > LIM.main.hops) errors.push(`${hops} hops on the way (at most ${LIM.main.hops})`);
-  for (const [what, way] of [['the spur to the nest', L.nestWay], ['the scramble', L.scramble]]) {
-    for (let i = 1; i < way.length; i++) {
-      const gap = footGap(way[i].piece.foot, way[i - 1].piece ? way[i - 1].piece.foot : [[way[i - 1].x, way[i - 1].z]]) - (way[i - 1].piece ? 0 : W.width / 2), up = Math.abs(way[i].y - way[i - 1].y);
-      if (gap > LIM.side.gap + 1e-6 || up > LIM.side.up + 1e-6) errors.push(`${what}: a move of ${gap.toFixed(2)} m across and ${up.toFixed(2)} m up or down (at most ${LIM.side.gap} and ${LIM.side.up})`);
-    }
-  }
-  // railings wherever the ground beside the path drops more than a safe drop within 3 m, except where one is left out on purpose
-  let bare = 0, railed = 0;
-  for (let s = 0.4; s < L.main.length; s += 0.8) {
-    const q = L.main.at(s);
-    if (L.tunnels.some(([a, b]) => s >= a - 0.5 && s <= b + 0.5) || [L.plaza, L.top].some((p) => Math.hypot(q.x - p.x, q.z - p.z) < p.r + 1.5)) continue;
-    if (L.bends.some((b) => Math.abs(b - s) < WALK.bend.flat + 0.6)) continue;   // (a landing has its own, round its outside)
-    for (const side of [-1, 1]) {
-      const has = L.rails.some((r) => r.line === 'main' && r.side === side && Math.abs(r.s - s) < 0.7);
-      if (has) railed++;
-      if (has || L.open.some(([l, a, b, sd]) => l === 'main' && s > a - 0.5 && s < b + 0.5 && sd === side)) continue;
-      if (q.y - L.groundH(q.x - q.tz * side * 3, q.z + q.tx * side * 3) > D.safeDrop) bare++;
-    }
-  }
-  if (bare) errors.push(`${bare} places where the ground falls more than ${D.safeDrop} m beside the path and there is no railing`);
-  // tunnels: headroom, and rock on both sides all the way
-  for (const [k, [a, b]] of L.tunnels.entries()) {
-    const roofs = L.rock.filter((r) => r.tunnel === k && r.roof);
-    if (roofs.length < Math.floor(b - a)) errors.push(`tunnel ${k + 1}: its roof has gaps`);
-    for (const r of roofs) { const head = r.y0 - L.main.at(a + roofs.indexOf(r) + 0.5).y; if (head < 2.4) { errors.push(`tunnel ${k + 1}: ${head.toFixed(2)} m of headroom (at least 2.4)`); break; } }
-  }
-  // lanterns: never far apart, each on the way, and the one that offers the way down is there
-  const lamps = [...L.checkpoints].sort((a, b) => a.s - b.s);
-  for (let i = 1; i < lamps.length; i++) if (lamps[i].s - lamps[i - 1].s > W.lanternGap) errors.push(`lanterns ${lamps[i - 1].id} and ${lamps[i].id} are ${(lamps[i].s - lamps[i - 1].s).toFixed(0)} m of path apart (at most ${W.lanternGap})`);
-  for (const c of L.checkpoints) if (!L.route.some((q) => Math.hypot(q.x - c.x, q.z - c.z) < 1.9 && Math.abs(q.y - c.y) < 1.5)) errors.push(`lantern ${c.id}: the way doesn't pass within reach of it`);
-  for (const id of L.fallBack.from) if (!L.checkpoints.some((c) => c.id === id)) errors.push(`fallBack: no lantern "${id}"`);
-  // everything is inside the level, stands on something, and is saved under an id no generated island uses
-  const things = [...L.coins, ...L.caches, ...L.checkpoints, ...L.chests, ...L.spots.looks, { id: 'vault', ...L.vault }, { id: 'spawn', ...L.spawn }, { id: 'down', ...L.fallBack.down }];
-  const stand = { pieces: [...L.pieces, ...L.treads], groundAt: L.groundAt };
-  for (const c of things) {
-    if (Math.hypot(c.x, c.z) > L.bounds.r - 2) errors.push(`${c.id}: outside the level`);
-    const sup = supportAt(stand, c.x, c.z, c.y + 0.35);
-    if (Math.abs(sup - c.y) > 0.36) errors.push(`${c.id}: floating or buried (${c.y.toFixed(2)} vs ${sup.toFixed(2)})`);
-  }
-  for (const c of [...L.coins, ...L.caches, ...L.chests]) if (!c.id.startsWith('r-')) errors.push(`${c.id}: the walk's pickups are saved under ids that start with "r-"`);
-  // the sign stands where you come out of the cloud, and the cloud is where it should be
-  const K0 = L.corners[0];
-  if (Math.hypot(L.sign.x - K0.x, L.sign.z - K0.z) > 8 || L.sign.y < CLOUD_DECK + 10) errors.push('the welcome sign should stand at the top of the zigzag, well above the cloud');
-  if (L.waterAt(L.spawn.x, L.spawn.z) !== 0 || L.waterAt(K0.x, K0.z) !== 0) errors.push('the beach and the zigzag are under the cloud: you should not be lost there');
-  if (!(L.waterAt(L.top.x, L.top.z) > 5)) errors.push('off the ridge, deep in the cloud, you should be lost');
-  if (L.spawn.y > 3 || L.spawn.y < 0.2) errors.push(`the beach is at ${L.spawn.y.toFixed(1)} m (by the sea)`);
-
-  // the Stairway to Heaven: long, in steps, straight, sheer on both sides, railed all the way
-  const S = L.stairway, steps = byLine('main').filter((t) => t.s >= S.from && t.s <= S.to);
-  const heading = (s) => { const q = L.main.at(s); return Math.atan2(q.tx, q.tz); };
-  let turn = Math.abs(heading(S.from + 1.5) - heading(S.to - 1.5));
-  if (turn > Math.PI) turn = Math.PI * 2 - turn;
-  let sheer = 0, both = 0, n = 0;
-  for (let s = S.from + 0.5; s < S.to; s += 1) {
-    const q = L.main.at(s);
-    n++;
-    if ([-1, 1].every((side) => q.y - L.groundH(q.x - q.tz * side * 4.5, q.z + q.tx * side * 4.5) >= D.safeDrop)) sheer++;
-    if ([-1, 1].every((side) => L.rails.some((r) => r.line === 'main' && r.side === side && Math.abs(r.s - s) < 0.7))) both++;
-  }
-  const fall = L.main.at(S.from).y - L.main.at(S.to).y;
-  if (S.to - S.from < 30) errors.push(`the Stairway to Heaven is ${S.to - S.from} m long (at least 30)`);
-  if (steps.length < 60) errors.push(`the Stairway to Heaven has ${steps.length} steps (at least 60)`);
-  if (!(fall > 5)) errors.push(`the Stairway to Heaven drops ${fall.toFixed(1)} m from the Areeiro end (it goes down)`);
-  if (turn > 20 / 57.3) errors.push(`the Stairway to Heaven turns ${(turn * 57.3).toFixed(0)}° (at most 20)`);
-  if (sheer < n * 0.8) errors.push(`the ground drops ${D.safeDrop} m on both sides along ${Math.round((sheer / n) * 100)}% of the Stairway to Heaven (at least 80%)`);
-  if (both < n) errors.push(`the Stairway to Heaven has railings on both sides along only ${both} of its ${n} m`);
-
-  const zigLen = L.zig.length + L.rim.length, length = zigLen + L.main.length;
-  const stats = { treads: L.treads.length, colliders: L.colliders.length, rails: L.rails.length, railed, coins: L.coins.length, hops, riser, steps: steps.length, fall, turn, sheer: sheer / n, zig: zigLen, length, walk: length / ASHORE.walk, tunnels: L.tunnels.length };
-  return { ok: errors.length === 0, errors, stats };
 }

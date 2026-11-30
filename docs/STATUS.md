@@ -2793,19 +2793,26 @@ Updated 2026-11-30.
       can see the edges of; a tunnel is not dark inside and its rock is
       blocky; the walk is short of the plan's three to four minutes.
     - The chest gives what any island's chest gives until Ridge 3.
-  - [ ] **Ridge 2b, the look** (designed 2026-11-30, after playing Ridge
-    2; *After playing it: the look* in the plan). Played by someone who has
-    walked the real path: the walk works, the look doesn't yet.
-    - The tunnels look like stacks of black boxes: they should be the
-      mountain with a hole through it.
-    - Railings are everywhere and in separate pieces: fewer, and in runs.
-    - The radar station on Pico do Areeiro needs detail.
-    - The cloud looks unfinished: a rolling sea with no edge, and fog when
-      you are in it.
-    - The peaks should stand above the cloud and the low parts of the path
-      go down into it: the deck from 14 m to 29 m, a fifth of the path
-      under it.
-    - The ground, plants and paving, in the same pass.
+  - [x] **Ridge 2b, the look** (#96; designed after
+    playing Ridge 2, *After playing it: the look* in the plan, and *What
+    Ridge 2b built* for where it differs):
+    - Tunnels are a rib of the mountain with a liner through it and stone
+      arches at the mouths, not stacks of boxes.
+    - Railings only where a slip costs you, in runs with rails that follow
+      the slope: 128 m along the path in 6 runs, from about 180 m.
+    - The radar station on Pico do Areeiro: the panelled ball on its tower,
+      a low building, a mast, a wall and a fence.
+    - The cloud (`ashore/ridge-cloud.js`) is a rolling sea with no edge,
+      billows where it meets the mountain, and fog when you are in it.
+    - The cloud lies at 29 m: the peaks stand above it and 65 m of the path
+      goes under it, with lanterns that burn by day. Lost in it means in
+      it and 8 m from any paving for a moment.
+    - The ground's colours, heather in drifts, paving in flags, the hut.
+    - Gallery: `at=dome|lookback|incloud`, sheet `ridge-look` (the eight
+      pictures that say whether it looks finished).
+    - **Needs the person who walked it:** look at `ridge-look` and walk it.
+    - **Over budget:** about 5 ms a frame at Pico do Areeiro on High, from
+      about 3. Low was not measured.
   - [ ] Ridge 3 (the hat, the report, the chart), Ridge 4 (polish): not
     started. Ridge 3 waits for Ridge 2b.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person

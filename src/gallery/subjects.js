@@ -490,7 +490,12 @@ function ridge(q, stage) {
     beach: { x: L.spawn.x, y: 2, z: L.spawn.z, span: 26, yaw: 0.5, pitch: 0.12 },
     zigzag: { x: F.xa, y: 22, z: (F.zc + F.zb) / 2, span: 62, yaw: 0.25, pitch: 0.2 },
     corner: { x: K[2].x, y: K[2].y + 1, z: K[2].z, span: 16, yaw: 0.9, pitch: 0.35 },
-    areeiro: { x: L.plaza.x, y: L.plaza.y + 1.2, z: L.plaza.z, span: 20, yaw: 0.5, pitch: 0.35 },
+    areeiro: { x: L.plaza.x, y: L.plaza.y + 1.2, z: L.plaza.z, span: 24, yaw: 0.5, pitch: 0.35 },
+    dome: { x: L.station.x, y: L.plaza.y + 3, z: L.station.z + 1, span: 15, yaw: 2.4, pitch: 0.16 },
+    // the radar station from the head of the Stairway to Heaven, looking back the way you came
+    lookback: { x: L.station.x, y: L.plaza.y - 2, z: L.station.z, span: 70, yaw: Math.atan2(L.main.at(S.from).x - L.station.x, L.main.at(S.from).z - L.station.z), pitch: 0.06, fov: 20 },
+    // in the cloud at the saddle: where the path is deepest under it
+    incloud: ahead((L.under[L.under.length - 1][0] + L.under[L.under.length - 1][1]) / 2, 20, 0.3, 9),
     sign: { x: L.sign.x, y: L.sign.y + 1.3, z: L.sign.z, span: 8, yaw: L.sign.rot, pitch: 0.12 },
     ridge: ahead(6, 60, 0.3, -16, 0, 2),
     nest: { x: L.nest.cx, y: L.nest.top + 1, z: L.nest.cz, span: 20, yaw: Math.atan2(L.nest.cx - L.nestWay[0].x, L.nest.cz - L.nestWay[0].z) + Math.PI + 0.7, pitch: 0.35 },
@@ -503,7 +508,7 @@ function ridge(q, stage) {
     tunnel: ahead(T[0][0] - 1, 18, 0.2, 9),
     boulder: ahead(L.boulder.s + 1.5, 11, 0.45, 4.5),
     torres: ahead(L.scramble[0].s, 20, 0.45, 9, 0.6),
-    saddle: ahead(L.checkpoints.find((c) => c.id === 'saddle').s, 40, 0.3, 12),
+    saddle: ahead(RIDGE.places.saddle.at - 8, 40, 0.3, 12, 0, 6),
     abrigo: ahead(L.hut.s, 18, 0.3, 9),
     ruivo: { x: L.top.x, y: L.top.y + 1.2, z: L.top.z, span: 18, yaw: Math.PI - 0.6, pitch: 0.35 },
     back: { x: L.top.x, y: L.top.y + 2, z: L.top.z + 30, span: 130, yaw: Math.PI + 0.25, pitch: 0.3 },
@@ -513,11 +518,12 @@ function ridge(q, stage) {
   const pos = { x: PLACES[at].x, y: PLACES[at].y, z: PLACES[at].z };
   return {
     group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], look: { y: 30 }, note: q.at ? at : undefined,
-    update(dt, t) { level.update(dt, t, { pos }); },
+    // (`eye`: the cloud closes round whoever stands at the place, as it would round you there)
+    update(dt, t, env) { level.update(dt, t, { pos, eye: { x: pos.x, y: pos.y + 0.6, z: pos.z }, night: env?.night || 0 }); },
     dispose() { level.dispose(); },
   };
 }
-const RIDGE_LEVEL_PLACES = ['overview', 'beach', 'zigzag', 'corner', 'areeiro', 'sign', 'ridge', 'nest', 'crest', 'stairway', 'foot', 'rija', 'hairpin', 'tunnel', 'boulder', 'torres', 'saddle', 'abrigo', 'ruivo', 'back'];
+const RIDGE_LEVEL_PLACES = ['overview', 'beach', 'zigzag', 'corner', 'areeiro', 'dome', 'lookback', 'incloud', 'sign', 'ridge', 'nest', 'crest', 'stairway', 'foot', 'rija', 'hairpin', 'tunnel', 'boulder', 'torres', 'saddle', 'abrigo', 'ruivo', 'back'];
 
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
