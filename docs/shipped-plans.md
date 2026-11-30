@@ -2,9 +2,9 @@
 
 The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
-level rules, the sea and the score. Phases 0–9 and 12 are here whole; so are
+level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
-from Phase 10, the landmarks on the chart from Phase 11, the town system
+from Phase 10, the town system
 and Port Haven from Phase 14), the first three platforming improvements and
 the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
@@ -25,6 +25,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 8, the rival captain](#phase-8-the-rival-captain) ·
 [Phase 9, sea zones](#phase-9-sea-zones-calm-home-waters-rough-far-waters) ·
 [Phase 10, the paint yard and fireworks](#phase-10-so-far-the-paint-yard-and-fireworks) ·
+[Phase 11, islands with shapes](#phase-11-islands-with-shapes) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
@@ -1313,11 +1314,254 @@ the above in these ways:
 
 ---
 
+## Phase 11: Islands with shapes
+
+**Shipped** in four PRs, 11.1–11.4. *Today* below means before this phase.
+What was built, and where it differs from the plan, is under Phase 11 in
+[STATUS.md](STATUS.md).
+
+Today every island but one has the same shape: a lumpy circle. The coast
+comes from `edgeFactor` in `world.js`, which gives a radius for each angle,
+so an island can be fatter on one side but can never be a crescent, a ring
+or a hook. Archway Isle is the exception. A bay cut into it (`bayFor`,
+`baySdf`) makes it a U you sail into, and that one change is why you
+remember it from the sea and on the chart. This phase gives the other
+islands a mix of shapes (crescents, rings, coves, twins, hooks and more), so
+the archipelago has variety. The point is variety, not shapes that match
+names, though a name that fits can pick its shape (Moon Island becomes a
+crescent).
+
+Goals:
+- You can tell islands apart by their outline on the chart and their
+  silhouette from the deck.
+- **Variety, spread out.** Wherever you sail, the islands in sight look
+  different from each other.
+- **Shapes make places to sail**, not only things to look at: lagoons, coves
+  and the bowl of a crescent that you can sail into, anchor in and land
+  from.
+- **The world doesn't move.** Every island keeps its centre, size, biome,
+  name, id and treasure angle. Only coasts change.
+
+### How a shape is made
+
+- **A shape is a signed distance.** A form is a few primitives in
+  island-local units, scaled by `r`: disc, ellipse, capsule (a fat line),
+  arc (a fat curve) and cut (the bay from Archway Isle). They combine by
+  union and subtraction. `formSdf(I, x, z)` is negative on land and 0 at the
+  coast. The coast still wobbles: the noise that `edgeFactor` uses today is
+  added along the edge, so no shape looks drawn with a compass.
+- **Height follows the shape.** Today a point's height comes from how far it
+  is from the centre (`s = 1 - d / edge`). A shaped island uses how far the
+  point is inland instead: `s = -sdf / depth`, where `depth` is the furthest
+  inland point. So the ridge runs down the middle of the shape: along a
+  crescent's arc, round an atoll's ring, out along a point. A form can also
+  taper its peak, so a crescent's horns are low sand and the middle of the
+  arc is a hill.
+- **Plain islands don't change.** The form `round` is today's code exactly.
+  Ports, Port Haven and every island left `round` use it, and the check
+  holds their heights to today's, point for point.
+- **Pure, and out of `world.js`.** `world.js` is 1,045 lines and needs
+  three.js. Move the island layout (names, `add()`, `islandHeight`,
+  `edgeFactor`, the bay) into a pure `src/island-layout.js`, and the forms
+  into a pure `src/island-forms.js`. Then `tools/check.mjs` can build the
+  real world in Node instead of reading `world.js` with regular expressions.
+- **No new draws from the world's `rng()`.** A form and its facing come from
+  the name and `I.seed`, which already exist. `add()` and `finishIsland()`
+  make the same number of `rng()` calls as today, so every island, reef,
+  port and the wreck stay where they are.
+- **Inside the bound.** Every form stays inside `I.bound` (`r × 1.32`).
+  Islands are placed at least `(r1 + r2) × 1.35 + 170` apart, so a form
+  can't reach its neighbour, and the streamer's grid and `heightAt` don't
+  change.
+
+### What has to follow the coast
+
+All of these assume today that the coast is a radius at an angle. Each one
+moves to the shape:
+
+| What | Where | Change |
+| --- | --- | --- |
+| Terrain | `buildTerrain` | Nothing: it is a square grid already. Thin parts (horns, rings) must be at least 3 cells wide: about 16u |
+| Chart coastline | `I.coast`, `ui/chart.js` | Traced from the height field (marching squares at h = 0) instead of 72 rays. A coast can be more than one loop (a cluster's rocks), so it becomes `I.coasts`, a list. The chart's halo and inner colour bands are the coast scaled about the centre (1.12, 0.72, 0.4), which goes wrong round a lagoon; draw them as lines of equal inland depth instead |
+| Shallows and foam | `ringGeometry` | A strip along each coast loop, pushed out along its normal, instead of a ring round the centre |
+| The sea's shore map | `shores()` | Uses `formSdf` |
+| Landing | `ashore.landingIsland` | Distance to the coast from either side, so you can land from inside a crescent or a lagoon. This replaces `inBay` |
+| Treasure, sea stacks, camps | `finishIsland`, `story.campOn` | Walk out from the coast point nearest the old angle, not along a ray from the centre (a ray from Moon Island's centre starts in the water) |
+| Props | `buildDecor`, `buildPort`, `buildLandmark` | Placed by inland depth and the form's named spots (below), not by a fraction of the radius |
+
+- **Named spots.** Each form lists a few points, in local units, for props
+  and life: a crescent's two horns and the middle of its bowl, a ring's
+  passes, the tip of a point.
+- **Passes.** Water a boat should reach (a lagoon, a cove, a crescent's
+  bowl) opens to the sea through a pass at least 36u wide and 5u deep. That
+  fits the largest hull, and grandfather's ship (Phase 10 in
+  [feature-plan.md](feature-plan.md), `sizeScale` 1.4).
+
+### The forms
+
+About a dozen general shapes. None of them belongs to a name.
+
+| Form | Shape | Water you can sail into |
+| --- | --- | --- |
+| round | Today's lumpy circle | — |
+| crescent | A disc with an offset disc taken out: low sandy horns, a hill in the middle of the arc | The bowl |
+| ring | An atoll: a low ring round a shallow lagoon, with one or two passes. A tall island keeps its peak on one side, as the rim of an old crater | The lagoon |
+| cove | Archway Isle's bay, its mouth facing by seed. Beaches all round; cliffs only on rocky islands | The cove |
+| hook | A curved arm round a sheltered bight | The bight (open, no pass needed) |
+| twin | Two hills joined by a low sand neck | — |
+| kidney | A bean, pushed in on one side | — |
+| teardrop | Round at one end, tapering to a tail | — |
+| point | A round island with a long headland running out to a point | — |
+| long | About three times as long as it is wide, with a bend | — |
+| lobed | Four or five broad lobes round a middle | — |
+| cluster | Three to five rocky knobs, joined under water or only just above it | — |
+| bar | A low sand bar in a gentle arc, with a tail of sand | — |
+
+**How islands get them:**
+- **By seed, spread out.** Go through the islands in id order. Each one
+  takes a form from its seed, skipping any form (other than round) already
+  used within 1.5 km. So wherever you sail, the islands in sight differ.
+- **The mix.** About a quarter of the islands stay round. About one in six
+  gets water you can sail into (crescent, ring, cove or hook). The rest are
+  spread over the other forms.
+- **Size.** Some forms don't read when they are small. Under 60u an island
+  can only be round, twin, teardrop, cluster or bar. Forms with a lagoon or
+  a cove need at least 110u, so the pass and the water inside fit.
+- **A name can nudge, but doesn't have to.** A short table of hints
+  (`NAME_HINTS`) gives a fitting name its form when the size and the spread
+  allow it: Moon → crescent, Atoll and Lagoon → ring, Cove → cove, Point →
+  point, Reach → long. A hint loses to the spread and the size rules, and
+  most islands have no hint: they get a form for variety alone.
+
+**Landmarks keep their shapes.** The Elder Grove's giant tree and Archway
+Isle's arch already make them stand out from the deck.
+- **The Elder Grove stays exactly as it is.** It gets no form (no leaf, no
+  lobes), and its coast and heights don't change.
+- **Archway Isle** moves onto the form system unchanged, as a cove with
+  cliffs.
+- **The Sunken Temple, Mount Cinderhorn and Frostspire** stand out through
+  their sea-view rebuilds (4.7, 4.9, 4.11), as the Elder Grove does through
+  its tree. Their designs can still use a form if they want a shaped coast,
+  but none needs one. If Cinderhorn or Frostspire gets one, it must still
+  fit inside its rough water's calm pocket (Phase 9.2; the `seazones`
+  check).
+
+### Moon Island, the first one
+
+Moon Island (radius 244, temperate, 3.2 km from Port Haven, peak 35) is the
+first crescent. It shipped with the system in 11.1 as the test case: big
+enough to read, close enough to visit early, and its name fits.
+
+- **Shape:** the outer disc is the island's radius. A disc of about `0.72 r`
+  is taken out, offset by `0.42 r`. The horns are about 25u wide at the
+  tips, low and sandy, each trailing a sand bar. The hill is in the middle
+  of the arc, at today's peak.
+- **Facing:** the horns open east (+x), where the moon rises (`moonDir` in
+  `sky.js`), so from inside the bowl the moon comes up between them.
+- **The bowl:** sheltered water inside the crescent, shallow and turquoise
+  (the shore map's `shoal` tint), wide open to the sea between the horns.
+  The treasure lies in the bowl, and you can anchor and go ashore from
+  inside it.
+- **At night:** moonflowers along the bowl's shore open after dusk and glow
+  faintly (pale and bright enough to bloom, like the fireflies).
+- **From the sea:** a long low hill with two sand horns. From the crow's nest
+  and on the chart, plainly a crescent.
+- **Later, maybe:** calmer waves in the bowl, as a small `lee` row in
+  `sea-zones.js`. Not in 11.1.
+
+### Not in this phase
+
+- **Ports** keep their shape: docks, towns and Port Haven's home waters
+  depend on it.
+- **Landmarks** keep theirs (see above).
+- **Shapes that spell out a name** (a whale, a crab, a turtle) aren't
+  planned. Each would be one more form if it's wanted later.
+- **Ashore levels** are still generated from the biome and seed, so landing
+  on Moon Island still gives a round level. A level that follows its island
+  (walking the crescent from horn to horn) is a later idea; Archway Isle
+  shows what one costs when it is built by hand.
+- No new, moved or renamed islands.
+
+### Saves
+
+Nothing new is saved. Everything keyed by island id (treasure taken, ashore
+progress) stays right, and the chart's fog of war doesn't care about
+coasts. Two things can be caught out by a coast that moved:
+- **A saved quest spot** (a salvage site or search point) that is now on
+  land or too shallow: on load, move it to the nearest water 10u deep.
+- **The boat saved mid-voyage** next to a reshaped coast: on load, if it is
+  aground, move it to the nearest deep water.
+
+### Checks and tools
+
+- **`tools/check.mjs`** gets a `forms` group that builds the real world in
+  Node:
+  - every island, reef, port, treasure angle and the wreck is where it is
+    today (held against a list taken from `main` before 11.1);
+  - round islands, ports and the Elder Grove give today's heights exactly;
+  - every form stays inside its bound and leaves at least 120u of water to
+    the nearest other coast;
+  - every pass is at least 36u wide and 5u deep, and its water joins the
+    open sea (a flood fill);
+  - every thin part is at least 16u across, so the terrain grid can draw it;
+  - every treasure lies in water a boat can reach, every camp on a beach,
+    and every landable island has a stretch of beach to land on;
+  - no two islands within 1.5 km share a form other than round, every
+    form is used at least twice, and the mix is near its aims (about a
+    quarter round, about one in six with water to sail into).
+- **Gallery:** an `island` subject at sea
+  (`gallery.show({ show: 'island', name: 'Moon Island', view: 'chart' })`)
+  with the views `chart` (straight down), `deck` (from the boat, 400u out)
+  and `crow` (from the crow's nest), and a `forms` sheet: every form from
+  above and from the deck.
+- **Cost:** `islandHeight` runs for every terrain vertex and every probe
+  under the boat. Keep each form to six primitives or fewer, and measure
+  `debug.bench()` while sailing past Moon Island on Low.
+
+### Phase 11 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 11.1 | (done) | The form system: `island-layout.js` and `island-forms.js` out of `world.js`; heights by inland depth; traced coasts, with the shallows and foam along them; landing, treasure, stacks, camps and props placed from the coast; Archway Isle moved onto it unchanged; Moon Island; the gallery's `island` subject and the `forms` check | — |
+| 11.2 | (done) | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
+| 11.3 | (done) | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
+| 11.4 | (done, #56) | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
+
+- 11.1 as built is in [STATUS.md](STATUS.md). It left three things for the
+  PRs below: the `World` class stayed in `world.js` (no `island-layout.js`);
+  `story.campOn` still walked a ray from the centre; and the save fix-up
+  (*Saves*, above) wasn't written, because a crescent only takes land away.
+  The first form that added land, or the first shaped island that could hold
+  a camp, would need the last two. 11.3 wrote them; the `World` class hasn't
+  moved.
+- 11.2 as built is in [STATUS.md](STATUS.md) too. Three things it found
+  that 11.3's spread had to keep to: a form with water goes only on an island
+  in plain sea (the check refuses rough water round one); a carved island's
+  hill is capped by how wide its land is, so a tall island made a ring
+  becomes a low one unless its lagoon is put off to one side (not built);
+  and a cove's bay is sized from the shore it opens through, so on a small
+  island it is small.
+- 11.2 gave its forms only to a handful of islands picked by hand, to judge
+  them. 11.3 then ran the spread over the whole world once every form
+  existed.
+- The landmark PRs (4.7, 4.9, 4.11) shipped without shaped coasts.
+- 11.4 needed none of the forms, so it was built first. Its design
+  (*[Landmarks on the chart](#phase-114-landmarks-on-the-chart)*) is the next
+  section.
+
+**Done when:** wherever you sail, the islands in sight look different from
+one another; Moon Island is a crescent you can sail into by moonlight;
+rings, coves and crescents have water you can reach; every landmark you
+have found shows its picture on the chart and the minimap; landmarks, round
+islands and ports haven't changed by a point; and every island, port and
+treasure angle is where it was.
+
+---
+
 ## Phase 11.4: Landmarks on the chart
 
-Part of Phase 11, islands with shapes, which is still to come in
-[feature-plan.md](feature-plan.md). This piece needed none of the island
-forms, so it was built first
+Part of [Phase 11, islands with shapes](#phase-11-islands-with-shapes),
+above. This piece needed none of the island forms, so it was built first
 ([#56](https://github.com/James-Thibaudeau/tidewake/pull/56)); what was
 built is under 11.4 in [STATUS.md](STATUS.md).
 
@@ -1943,6 +2187,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P7 | `feature/living-sea` | P2a (report quests) |
 | P8 | `feature/rival-captain` | P3, P7 (encounters come through the director), the epilogue letters, and the rival's text written and approved |
 | P9 | Three smaller PRs: see *Phase 9 in smaller PRs* | — (builds on Phase 5's wave set and shore map) |
+| P11 | Four smaller PRs: see *Phase 11 in smaller PRs* | — |
 | P12 | Four smaller PRs: see *Phase 12 in smaller PRs* | — (12.2 uses Phase 9's zones; landmark themes ashore come with each landmark) |
 
 Rows for the phases still to come are in [feature-plan.md](feature-plan.md).

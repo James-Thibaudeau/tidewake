@@ -1800,7 +1800,8 @@ Updated 2026-11-29.
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
   don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
-  [feature-plan.md](feature-plan.md). All four are built.
+  [shipped-plans.md](shipped-plans.md). All four are built; the design
+  moved there from the feature plan on 2026-11-30.
   - [x] **11.3 Variety everywhere** (`feature/island-variety`): the other
     eight forms, and every island given its form.
     - **Eight more forms.** Twin (two hills joined by a low sand neck),
