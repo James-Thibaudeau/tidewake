@@ -30,7 +30,7 @@ import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/she
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
-import { islandHeight, SHAPED } from '../island-forms.js';
+import { islandHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
 import { buildGroveLayout } from '../ashore/grove-layout.js';
@@ -553,7 +553,8 @@ function eruption(q, stage) {
 }
 
 // One real island at sea, as the game's own world and streamer build it (Phase 11:
-// islands with shapes). `name` picks the island; `at` picks the look: `chart` is
+// islands with shapes). `name` picks the island, or `form` the biggest island of a form
+// (`pick=1`: the next biggest); `at` picks the look: `chart` is
 // straight down, `deck` from a boat 400 m off on Port Haven's side, `crow` from her
 // crow's nest, `back` from the far side; an island with water of its own also has `bowl`
 // (its far shore, from the way in) and `mouth` (the way in); a crescent has `horn` (the
@@ -566,6 +567,12 @@ function island(q, stage) {
   galleryWorld ||= new World(WORLD_SEED);
   const W = galleryWorld, name = q.name || 'Moon Island';
   let I = W.islands.find((K) => K.name.toLowerCase() === name.toLowerCase());
+  // form=twin: the biggest island of that form (form=round: the biggest plain one that isn't a port or a landmark)
+  if (q.form) {
+    const of = W.islands.filter((K) => !K.port && !K.landmark && (K.form?.kind || 'round') === q.form).sort((a, b) => b.r - a.r);
+    if (of.length) I = of[Math.min(of.length - 1, Number(q.pick) || 0)];
+    else warnings.push(`form=${q.form} is not a form any island has (${['round', ...Object.keys(FORMS)].join(', ')})`);
+  }
   if (!I) { warnings.push(`name=${name} is not an island (try ${W.islands.filter((K) => K.form).map((K) => K.name).join(', ')})`); I = W.islands.find((K) => K.name === 'Moon Island'); }
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-I.x, 0, -I.z);
@@ -835,7 +842,7 @@ const PARAMS = {
   volcano: ['at'],
   spire: ['at'],
   eruption: ['at', 'trip'],
-  island: ['name', 'at'],
+  island: ['name', 'form', 'pick', 'at'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -867,7 +874,7 @@ export function controlsFor(show) {
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
-    case 'island': return [['name', ISLAND_NAMES], ['at', ISLAND_PLACES]];
+    case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

@@ -1693,13 +1693,91 @@ Updated 2026-11-29.
     side-by-side shells run off the sides of the picture, and the port's
     five tabs take three rows; rockets can't be set off at a dock or from an
     island.
-- [ ] **Phase 11, islands with shapes:** variety in the archipelago, as
+- [x] **Phase 11, islands with shapes:** variety in the archipelago, as
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
   don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
-  [feature-plan.md](feature-plan.md). 11.1, 11.2 and 11.4 are built; 11.3
-  is not started.
+  [feature-plan.md](feature-plan.md). All four are built.
+  - [x] **11.3 Variety everywhere** (`feature/island-variety`): the other
+    eight forms, and every island given its form.
+    - **Eight more forms.** Twin (two hills joined by a low sand neck),
+      teardrop, point (a round island with a long headland), long, lobed
+      (five lobes round a middle), cluster (three to five rocky knobs, from
+      the island's seed) and bar (a low sand bar in an arc) each have an
+      outline of their own (`OUTLINES` in `island-forms.js`): a few discs
+      and fat lines melted together, with a lumpy edge. Their ground rises
+      with how far inland a point is, so the ridge runs down the middle of
+      the shape. Kidney is the plain island with a bite out of one side.
+    - **The spread** (`assignForms`): ports, landmarks and islands with a
+      crater stay round; ten islands take the form chosen for them by name;
+      the rest go in id order, each taking a form from its seed and skipping
+      any already used within 1.5 km. Islands under 60 m can only be twin,
+      teardrop, cluster or bar. A form with water of its own needs 105 m and
+      plain sea. A name that fits picks its form when it can (Atoll, Lagoon,
+      Cove, Point, Reach). The world now has 31 round islands of 110 (28%),
+      15 with water to sail into (14%) and every form at least twice.
+    - **Saffron Reach is a long island**, laid across the way to Saltmarsh
+      Harbor so that one long shore faces it. Its fishing jetty follows the
+      new shore: it stands on that side, 532 m of deep water from
+      Saltmarsh's dock. The plan had kept it round because it becomes a port
+      in Phase 13; **13.2 and 13.3 must now place the camp and the town from
+      its coast** (`coastPoint`, `formSdf`), not by angle and radius.
+    - **Placed from the coast** on an island with an outline of its own:
+      the treasure and the sea stacks (`world.offCoast`, `coastPoint`), a
+      dock (`dockFor`: the last land along the ray) and the story's camps
+      (`story.campOn`; Amber Isle, where journal II's camp is, is a
+      teardrop now).
+    - **Saves.** Outlines can put land where there was sea, so a boat saved
+      mid-voyage or a salvage site that is now aground is moved to the
+      nearest deep water when the save loads (`world.nearestWater`, in
+      `continueGame`). Nothing new is saved.
+    - **A bug the check caught:** a cove skipped sea stacks near its mouth
+      before their `rng()` calls, which shifted every island after it. A
+      shape now only drops stacks after the calls.
+    - **`node tools/check.mjs forms`** also checks the spread (every form
+      at least twice, no two alike within 1.5 km, about a quarter round and
+      about one in six with water, sizes, craters round), every shaped
+      island's treasure (under water, within reach of a boat afloat) and
+      `nearestWater`. `eruption`'s old fingerprint of the world is retired:
+      `forms` holds the world to `tools/world-baseline.json` instead. The
+      whole check takes about two seconds now; `forms` is one of them.
+    - **Gallery:** `show=island&form=twin` shows the biggest island of a
+      form (`pick=1`, the next); the `forms` sheet is every form, and
+      `forms-small` the four a small island can take.
+    - **Checked** in the game: a boat sailed into all 14 islands with water
+      of their own and hauled each treasure; all 110 treasures are under
+      water; the camp on Amber Isle is on its beach with deep water off it;
+      a save with the boat on new land and a salvage site beside it loaded
+      with both moved to deep water; the boat lies at Saffron Reach's
+      jetty in 7 m; the chart across two regions. A frame costs the same as
+      on `main` (about 5 ms on High, measured back to back).
+    - **Sailed on the game's own controls** (key events for sail, rudder
+      and action, the real physics): Port Haven to Tern Crag (1.7 km), into
+      the bight, the treasure hauled with E; on to Pumice Atoll (1.8 km), in
+      through the pass, the treasure hauled in the lagoon, ashore from
+      there with E and back aboard. No hull lost on any leg. With the wind
+      held dead ahead, a boat still gets in through every pass and cove
+      mouth (four atolls, four coves): slowly, 35 to 150 s, never stuck.
+    - **Sable** (`rival.anchorOff`) was tried on every free island from 16
+      sides, 1,536 approaches: the Redwing always found room, in at least
+      5 m of water, clear of rocks, 34 m off the shore at the median. At
+      first 16 of 768 put her inside an island's own water, twice in a
+      cove's mouth and once in an atoll's pass, where she would block the
+      way in; she now anchors outside it. Her story's islands are a hook
+      (Wren Island, the summit race) and a bar (Thorn Cove, the relic
+      scramble); the levels ashore are still made from biome and seed.
+    - **Ridges** were looked at on Saffron Reach, Whale Spire and Wren
+      Island at noon and at sunset: the lumps in the ground break the
+      crest up, and no crease shows from the deck or the crow's nest.
+    - **Still not checked:** a person at the keyboard (the pilot only does
+      what it is told); Sable racing or sailing a course past the new
+      shapes (her routes keep clear of an island's bound, which no shape
+      leaves); off a pass that points out to sea she can anchor far out
+      (507 m at the worst).
+    - **Left over:** the `World` class is still in `world.js` (no pure
+      `island-layout.js`); ashore levels are still round whatever the
+      island's shape.
   - [x] **11.2 Water to sail into** (`feature/island-water`): rings, coves
     and hooks, and a second crescent, on eight islands picked by hand to
     judge each form. With Moon Island that makes nine.

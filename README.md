@@ -146,7 +146,7 @@ src/
                   hold takes; pure), sky.js (every spark as one GPU point: the sparks, the smoke, the light on the sea)
   creator.js      character creator / port wardrobe (studio scene + panel)
   world.js        procedural islands (where they are, what stands on them), island streaming
-  island-forms.js an island's coast and heights: plain round islands, and the shaped ones (crescents, atolls, coves, hooks); coasts traced for the chart (pure)
+  island-forms.js an island's coast and heights: plain round islands, and the shaped ones (thirteen forms, spread so neighbours differ); coasts traced for the chart (pure)
   moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
   elder-tree.js   the Elder Tree landmark, as seen from the sea

@@ -3,7 +3,7 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 4.12: crabs and gulls ashore;
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
-- Phase 11: islands with shapes (11.1 to 11.3);
+- Phase 11: islands with shapes (all built; its design is still below until it moves to shipped-plans.md);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 14: port towns (14.1 to 14.4);
 - the platforming ideas not yet tried, and what is left of the look-dev
@@ -385,7 +385,7 @@ coasts. Two things can be caught out by a coast that moved:
 | --- | --- | --- | --- |
 | 11.1 | (done) | The form system: `island-layout.js` and `island-forms.js` out of `world.js`; heights by inland depth; traced coasts, with the shallows and foam along them; landing, treasure, stacks, camps and props placed from the coast; Archway Isle moved onto it unchanged; Moon Island; the gallery's `island` subject and the `forms` check | — |
 | 11.2 | (done) | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
-| 11.3 | `feature/island-variety` | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
+| 11.3 | (done) | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
 | 11.4 | (done, #56) | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
 
 - 11.1 as built is in [STATUS.md](STATUS.md). It left three things for the

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { WORLD_HALF, ERUPTION } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
-import { edgeFactor, islandHeight, formSdf, sheltered, shapeIsland, SHAPED } from './island-forms.js';
+import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
+import { placeSeaZones, seaAt } from './sea-zones.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, waveUniforms } from './waves.js';
@@ -47,7 +48,9 @@ export const BIOMES = {
  */
 function dockFor(I, a) {
   const dir = [Math.cos(a), Math.sin(a)], perp = [-dir[1], dir[0]];
-  const coastR = I.r * edgeFactor(I, a);
+  // (an island with an outline of its own: the last land along the ray, not its radius at that angle)
+  let coastR = I.r * edgeFactor(I, a);
+  if (I.form?.prims) { coastR = I.bound; while (coastR > 4 && formSdf(I, I.x + dir[0] * coastR, I.z + dir[1] * coastR) > 0) coastR -= 1; }
   let d = coastR;
   while (islandHeight(I, I.x + dir[0] * d, I.z + dir[1] * d) > -4 && d < I.bound * 2) d += 2;
   const endR = Math.max(coastR + 30, d + 10);
@@ -151,13 +154,11 @@ export class World {
       add({ x, z, r });
     }
 
-    // Islands with a shape (island-forms.js), by name. No rng() here, so nothing moves.
-    for (const I of this.islands) {
-      const S = SHAPED[I.name];
-      if (!S || I.port || I.landmark) continue;
-      shapeIsland(I, S.form, S.face);
-      if (S.moonflowers) I.moonflowers = true;
-    }
+    // Every island's shape (island-forms.js): a few by name, the rest by seed, spread so
+    // neighbours differ. No rng() here, so nothing moves. Water to shelter in isn't put
+    // where the sea is rough, so the zones are centred on their landmarks first.
+    placeSeaZones(this.islands);
+    assignForms(this.islands, (I) => { for (let k = 0; k < 16; k++) if ((seaAt(I.x + Math.cos(k * Math.PI / 8) * I.r * 1.2, I.z + Math.sin(k * Math.PI / 8) * I.r * 1.2).rough || 0) > 0.05) return false; return true; });
 
     // Derived data: coastline, dock, treasure, rocks
     for (const I of this.islands) this.finishIsland(I, rng);
@@ -250,6 +251,29 @@ export class World {
     B.jetty = true;
   }
 
+  /** Out to sea from the point of island I's coast at angle `a`, to water `depth` deep and `extra` further. */
+  offCoast(I, a, depth, extra = 0) {
+    const P = coastPoint(I, a);
+    let t = 0;
+    while (islandHeight(I, P.x + P.nx * t, P.z + P.nz * t) > depth && t < I.bound) t += 2;
+    return { x: P.x + P.nx * (t + extra), z: P.z + P.nz * (t + extra) };
+  }
+
+  /**
+   * The nearest point to (x, z) where the sea is at least `depth` deep (a negative height)
+   * and clear of rocks: (x, z) itself if it already is. For a save from before an island
+   * was given a shape, whose boat or salvage site may now be on its land or its shoals.
+   */
+  nearestWater(x, z, depth) {
+    const ok = (px, pz) => this.heightAt(px, pz) < depth && !this.rockHit(px, pz, 10);
+    if (ok(x, z)) return { x, z, moved: false };
+    for (let d = 6; d < 900; d += 6) for (let k = 0, n = Math.max(8, Math.round(d / 3)); k < n; k++) {
+      const a = (k / n) * TAU, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+      if (ok(px, pz)) return { x: px, z: pz, moved: true };
+    }
+    return { x, z, moved: false };
+  }
+
   finishIsland(I, rng) {
     // a shaped island's coast was traced when it was shaped; a plain one's is 72 rays
     if (!I.coasts) {
@@ -280,8 +304,10 @@ export class World {
       if (Math.abs(off) < 0.7) ta = I.temple.a + (off < 0 ? -1 : 1) * 1.1;
     }
     const td = marchOut(ta, -2.6, 2);
+    // (an outline of its own: out from the point of its coast at that angle, not along a ray from the centre)
+    const off = I.form?.prims ? this.offCoast(I, ta, -2.6, 2) : null;
     I.treasure = {
-      x: I.x + Math.cos(ta) * td, z: I.z + Math.sin(ta) * td,
+      x: off ? off.x : I.x + Math.cos(ta) * td, z: off ? off.z : I.z + Math.sin(ta) * td,
       value: I.landmark ? 400 : 60 + Math.round(I.r * 0.5 + rng() * 80),
     };
     I.treasureAngle = ta;
@@ -289,7 +315,8 @@ export class World {
     if (I.form?.spots?.treasure) Object.assign(I.treasure, I.form.spots.treasure);
     // Sea stacks
     const avoid = (a) => (I.port && Math.abs(Math.atan2(Math.sin(a - I.dockAngle), Math.cos(a - I.dockAngle))) < 0.7) ||
-      (I.bay && Math.abs(Math.atan2(Math.sin(a - I.bay.a), Math.cos(a - I.bay.a))) < 0.8) ||
+      // (Archway Isle's bay only: any other shape drops its stacks after their rng() calls, below, so the world's rng stays in step)
+      (I.bay && I.bay.arms && Math.abs(Math.atan2(Math.sin(a - I.bay.a), Math.cos(a - I.bay.a))) < 0.8) ||
       (I.temple && Math.abs(Math.atan2(Math.sin(a - I.temple.a), Math.cos(a - I.temple.a))) < 0.7) ||
       Math.abs(Math.atan2(Math.sin(a - ta), Math.cos(a - ta))) < 0.35;
     if (I.id !== 0 && (rng() < 0.45 || I.landmark === 'frost')) {
@@ -298,9 +325,10 @@ export class World {
       for (let k = 0; k < n; k++) {
         const a = base + (rng() - 0.5) * (I.landmark === 'frost' ? 5 : 1.3);
         if (avoid(a)) continue;
-        const d = I.r * edgeFactor(I, a) * (1.12 + rng() * 0.45) + 8;
+        const out = 1.12 + rng() * 0.45, d = I.r * edgeFactor(I, a) * out + 8;
         const r = 2.5 + rng() * 4.5;
-        const R = { x: I.x + Math.cos(a) * d, z: I.z + Math.sin(a) * d, r, h: 5 + rng() * 22, type: I.biome === 'cold' ? 'ice' : 'stack' };
+        const P = I.form?.prims ? coastPoint(I, a) : null, pd = I.r * 0.84 * (out - 1) + 8; // as far off an outline's own coast
+        const R = { x: P ? P.x + P.nx * pd : I.x + Math.cos(a) * d, z: P ? P.z + P.nz * pd : I.z + Math.sin(a) * d, r, h: 5 + rng() * 22, type: I.biome === 'cold' ? 'ice' : 'stack' };
         // no stack on a shaped island's land, in its sheltered water or across its mouth
         // (dropped after its rng() calls, so every island after this one stays as it was)
         if (I.form && !I.form.rings && (formSdf(I, R.x, R.z) < r + 12 || sheltered(I, R.x, R.z, r + 12))) continue;
@@ -1084,7 +1112,8 @@ export class IslandStreamer {
     const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
     let placed = 0;
     for (let n = 0; n < count * 2.5 && placed < count; n++) {
-      const a = rng() * TAU, rr = Math.sqrt(rng()) * I.r * 1.15;
+      // (an island with an outline of its own can reach further out than a plain one's coast)
+      const a = rng() * TAU, rr = Math.sqrt(rng()) * I.r * (I.form?.prims ? 1.28 : 1.15);
       const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
       const h = islandHeight(I, I.x + lx, I.z + lz);
       if (h < 2.2) continue;
