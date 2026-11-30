@@ -139,7 +139,8 @@ src/
                   slide.js (ice slides: a level's `slide`, ridden on rails; Frostspire's
                   frozen fall off the summit),
                   controller.js + collide.js (movement), camera.js, ground-shadow.js (the
-                  spot under the explorer), pacer.js (races on foot),
+                  spot under the explorer), feel.js (dust at the feet, the landing squash, a
+                  phone's buzz), pacer.js (races on foot),
                   shapes.js (the collider shapes they all share)
   cosmetics.js    wardrobe catalogue: palettes, styles, unlock sources, appearance profile
   paints.js       the paint yard's catalogue: paints, cloth, emblems, flags, figureheads, what's earned, liveries (pure)
@@ -204,6 +205,7 @@ src/
   util.js         math and noise helpers
   debug.js        console helpers for testing (tidewake.debug)
   debug-pilot.js  the test pilot behind tidewake.debug.cross(): one crossing of a rough zone, and what it cost the hull
+  debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets)
 tools/

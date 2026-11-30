@@ -761,7 +761,8 @@ first three are the likeliest wins. Only playing them can say whether they
 help.
 
 Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
-physics steps) have shipped; their design is in
+physics steps), 5 (a steadier camera in jumps) and 6 (dust, a squash on
+every landing, a buzz on a phone) have shipped; their design is in
 [shipped-plans.md](shipped-plans.md). These are the rest, not started.
 
 4. **Forgiveness at ledges.**
@@ -773,18 +774,6 @@ physics steps) have shipped; their design is in
    - Corner correction: a head that clips the edge of a ceiling or the
      underside of a ledge is nudged a few centimetres aside instead of the
      jump ending.
-5. **Steadier camera height in jumps.** In the air the camera's height
-   still follows the head, only slower (`ashore/camera.js`, `t.y`), so
-   every hop bobs the view. Hold the height of the last ground stood on,
-   and move only on landing somewhere higher or falling below it, so jumps
-   read against a still horizon.
-6. **More feedback.**
-   - Dust on take-off and landing, and sand kicked up on a sharp turn at a
-     run.
-   - The landing squash only plays for falls over 6 m/s
-     (`ashore.js`, `ev.landed > 6`); a small one on every landing makes
-     plain hops feel grounded.
-   - A short `navigator.vibrate` on hard landings on touch devices.
 7. **Smaller things.**
    - Timers: coyote 0.1 s and buffer 0.12 s suit a keyboard; about 0.13 s
      and 0.15 s forgive a touch screen's extra lag.
