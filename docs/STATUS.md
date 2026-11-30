@@ -365,6 +365,29 @@ Updated 2026-11-29.
     real misses. No layout or required jump changed.
   - [ ] Only a person can do: play it. Does a jump that comes up short
     now feel caught, or like a cheat? Is 0.15 m too much or too little?
+- [x] **Platforming feel, item 7: touch timers, keyboard running, a
+  gamepad** (see *Platforming feel: forgiveness at ledges and smaller
+  things* in [shipped-plans.md](shipped-plans.md)):
+  - On a touch screen coyote time is 0.13 s and the jump buffer 0.15 s
+    (`ASHORE.touch`); a keyboard or a pad keeps 0.1 s and 0.12 s.
+  - A tap of Shift runs until you stand still (0.4 s) or tap it again;
+    holding it runs while held, as before (`KEYBOARD` in `config.js`).
+    Shift pressed with another key, or with Cmd, Ctrl or Alt, is not a
+    tap. The controls on the pause screen and in the README say so.
+  - A gamepad (`src/gamepad.js`, standard mapping): left stick to walk or
+    steer, right stick to look, A to jump, X to act, a trigger to run,
+    the D-pad for the sail, RB and LB for fireworks, Start, Back and Y for
+    pause, chart and journal. Only read while one is connected. The pause
+    screen lists its buttons then. Numbers in `PAD`.
+  - Tested in the browser with a simulated pad and keyboard events, not a
+    real pad or a phone.
+  - [ ] Only a person can do: try a real pad (does the right stick turn
+    at a good speed, is the dead zone right?), and a phone (do the longer
+    timers help?). Does tapping Shift to run feel right, or is it easy to
+    forget you are running?
+  - Not done: menus and the title screen can't be worked with a pad yet
+    (the mouse or a touch is still needed to start a voyage and to use a
+    port).
 - [x] **Platforming feel, items 1–3**
   ([#63](https://github.com/James-Thibaudeau/tidewake/pull/63); see
   *Platforming feel* in [shipped-plans.md](shipped-plans.md)):

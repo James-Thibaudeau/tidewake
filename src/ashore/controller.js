@@ -132,12 +132,13 @@ export class CharacterController {
   }
 
   /**
-   * input: { wishX, wishZ, run, jumpPressed, jumpHeld }
+   * input: { wishX, wishZ, run, jumpPressed, jumpHeld, touch } (touch: on a
+   * touch screen, where coyote time and the jump buffer are longer: ASHORE.touch)
    * returns { jumped, landed, splashed, tag }
    */
   update(dt, input) {
     const ev = { jumped: false, landed: 0, splashed: false, tag: this.groundTag };
-    if (input.jumpPressed) this.buffer = this.P.buffer;
+    if (input.jumpPressed) this.buffer = (input.touch ? this.P.touch : this.P).buffer;
     this.acc += Math.min(dt, 0.1);
     let steps = 0;
     while (this.acc >= STEP && steps < 24) {
@@ -180,7 +181,7 @@ export class CharacterController {
     v.x += dvx; v.z += dvz;
 
     // ---- timers, jump
-    if (this.grounded) this.coyote = P.coyote; else this.coyote -= dt;
+    if (this.grounded) this.coyote = (input.touch ? P.touch : P).coyote; else this.coyote -= dt;
     this.buffer -= dt;
     if (reeling) { this.reel -= dt; this.buffer = 0; } // …and no jumping
     if (this.buffer > 0 && this.coyote > 0) {

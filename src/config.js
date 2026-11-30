@@ -21,6 +21,17 @@ export const isTouch = typeof window !== 'undefined' && (
 // for trying values on a real phone.
 export const TOUCH = { deadZone: 0.12, runAt: 0.92 };
 
+// Running on a keyboard (input.js): a tap of Shift (let go within `tap` s)
+// turns running on until you stand still for `stop` s or tap it again;
+// holding Shift runs while it is held, as before. `toggle: false` makes Shift
+// hold-only again.
+export const KEYBOARD = { toggle: true, tap: 0.3, stop: 0.4 };
+
+// A gamepad (gamepad.js): a stick resting within `deadZone` of the centre
+// doesn't move you; a trigger pulled past `trigger` runs; the right stick
+// turns the view at up to `lookX` rad/s across and `lookY` rad/s up and down.
+export const PAD = { deadZone: 0.18, trigger: 0.35, lookX: 2.6, lookY: 1.5 };
+
 // [wavelength, amplitude, direction(radians)]
 // The three biggest run within 36° of each other and are close in size, so
 // crests are long and weave instead of crossing into a grid (far apart) or
@@ -297,6 +308,7 @@ export const ASHORE = {
   // and rising after jump is let go early (a lower jump)
   fallGravity: 1.6, hangGravity: 0.6, hangSpeed: 1.5, cutGravity: 2,
   coyote: 0.1, buffer: 0.12,
+  touch: { coyote: 0.13, buffer: 0.15 }, // …on a touch screen, which lags a little more
   maxFall: 32,
   // Level design limits for *required* moves (comfortable, not frame-perfect);
   // launchUp and launchReach: the most a steam vent throws you up, and how far

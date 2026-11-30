@@ -999,8 +999,9 @@ first three are the likeliest wins. Only playing them can say whether they
 help.
 
 Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
-physics steps) and 4 (forgiveness at ledges) have shipped; their design is
-in [shipped-plans.md](shipped-plans.md). These are the rest, not started.
+physics steps), 4 (forgiveness at ledges) and 7 (touch timers, keyboard
+running, a gamepad) have shipped; their design is in
+[shipped-plans.md](shipped-plans.md). These are the rest, not started.
 
 5. **Steadier camera height in jumps.** In the air the camera's height
    still follows the head, only slower (`ashore/camera.js`, `t.y`), so
@@ -1014,14 +1015,6 @@ in [shipped-plans.md](shipped-plans.md). These are the rest, not started.
      (`ashore.js`, `ev.landed > 6`); a small one on every landing makes
      plain hops feel grounded.
    - A short `navigator.vibrate` on hard landings on touch devices.
-7. **Smaller things.**
-   - Timers: coyote 0.1 s and buffer 0.12 s suit a keyboard; about 0.13 s
-     and 0.15 s forgive a touch screen's extra lag.
-   - Running: holding Shift the whole way is a chore. On a keyboard, run
-     after about 0.5 s of steady walking, or make Shift a toggle. (Touch
-     already runs with the stick at its rim.)
-   - Gamepad: `input.js` reads none. An analog stick changes 3D platforming
-     more than any tuning number.
 
 ---
 

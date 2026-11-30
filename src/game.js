@@ -542,13 +542,13 @@ export class Game {
   update(dt) {
     // The creator borrows the explorer and renders its own studio scene
     if (this.creator?.active) {
-      const a = this.input.consumeActions();
+      const a = this.input.consumeActions(dt);
       if (a.pause && this.creator.mode === 'wardrobe') this.creator.close(null);
       const look = this.input.consumeLook();
       if (this.creator.active) this.creator.update(dt, look);
       return;
     }
-    const acts = this.input.consumeActions();
+    const acts = this.input.consumeActions(dt);
     if (acts.pause && this.ui.isStoryOpen) { this.ui.storyStep(Infinity); acts.pause = 0; }
     if (acts.pause && this.ui.isFoundOpen) { this.ui.closeFound('later'); acts.pause = 0; }
     if (acts.pause && this.mode !== 'title') {

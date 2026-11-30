@@ -1929,7 +1929,7 @@ What is left (live sliders, a shot list, before/after in one image) is in
 ## Platforming feel: forgiveness at ledges and smaller things
 
 Ideas 4 and 7 of *Platforming feel: possible improvements*, as they were
-planned (ideas 1–3 are above; 5 and 6 went their own way).
+planned, each with how it was built (ideas 1–3 are above).
 
 4. **Forgiveness at ledges.**
    - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
@@ -1954,6 +1954,34 @@ planned (ideas 1–3 are above; 5 and 6 went their own way).
    mostly under a ceiling still stops. Of Archway's three hops, one now
    makes it; the other two were real misses, the feet half a metre or more
    below the lip or past the ledge, which no small step should save.
+
+7. **Smaller things.**
+   - Timers: coyote 0.1 s and buffer 0.12 s suit a keyboard; about 0.13 s
+     and 0.15 s forgive a touch screen's extra lag.
+   - Running: holding Shift the whole way is a chore. On a keyboard, run
+     after about 0.5 s of steady walking, or make Shift a toggle. (Touch
+     already runs with the stick at its rim.)
+   - Gamepad: `input.js` reads none. An analog stick changes 3D platforming
+     more than any tuning number.
+
+   *As built:* the touch timers are `ASHORE.touch` (0.13 s and 0.15 s),
+   used while the page is in touch mode (`body.touch`, the same switch that
+   shows the touch controls); a keyboard or a pad keeps 0.1 s and 0.12 s.
+   Running is a toggle, not a run after steady walking: how far a jump
+   carries depends on the pace (a walking jump about 2.8 m, a running one
+   about 4.5 m), and walking slowly along a narrow ledge or round a trunk
+   is exactly when half a second of steady walking happens, so a run that
+   starts by itself would lengthen the next jump unasked. A tap of Shift
+   (let go within 0.3 s, nothing else pressed) runs until you stand still
+   for 0.4 s or tap again; holding Shift still runs only while held, so
+   the old habit works. The numbers, and `toggle: false` for hold-only,
+   are `KEYBOARD` in `config.js`. The gamepad is `src/gamepad.js`: polled
+   once a frame from `input.consumeActions(dt)`, and only while a pad is
+   connected. Left stick to move (analog: a half tilt walks slowly), right
+   stick to look, A to jump, X to act, either trigger to run; at sea the
+   left stick steers, the D-pad works the sail, A or X acts, RB and LB are
+   the fireworks; Start, Back and Y are pause, chart and journal. The
+   pause screen lists them once a pad is connected. Numbers in `PAD`.
 
 ---
 
