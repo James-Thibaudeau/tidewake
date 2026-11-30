@@ -4,8 +4,9 @@ The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
-from Phase 10, the landmarks on the chart from Phase 11), the first three
-platforming improvements and the look-dev gallery. Many sections end with an
+from Phase 10, the landmarks on the chart from Phase 11, the town system
+and Port Haven from Phase 14), the first three platforming improvements and
+the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
 [STATUS.md](STATUS.md); designs for work still to come are in
@@ -26,6 +27,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 10, the paint yard and fireworks](#phase-10-so-far-the-paint-yard-and-fireworks) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
+[Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Platforming feel](#platforming-feel-the-first-three-improvements) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Delivery](#delivery) ·
@@ -1606,6 +1608,177 @@ and you can hear where you are; every biome and landmark has a theme you
 could hum; Sable's theme comes before their sails; music changes on the bar
 and never flip-flops; every cue has been listened to on real speakers; and
 it runs on Low with no drop in frame rate.
+
+---
+
+## Phase 14.1: Port towns, the system and Port Haven
+
+Part of Phase 14, port towns, whose other three PRs are still to come in
+[feature-plan.md](feature-plan.md): the goals, the table of ports, the
+three styles and what a town touches are there. This is the part that is
+built: how a town is laid out, lit and drawn, what it costs and how it is
+checked, with Port Haven as the one town to judge it by. What was measured
+is under 14.1 in [STATUS.md](STATUS.md).
+
+Before this, every port was a pier, a lighthouse and up to five identical
+huts. Port Haven is now a fishing village of 47 buildings: a stone quay, a
+main street from the pier to a square, a clock tower 23 m tall at its head,
+a chapel, a tavern and net lofts on the waterfront, rows of houses up the
+hill, and Grandma's cottage alone above them all. The other eight ports
+keep their huts until their kits and features are built.
+
+### A town is data
+
+Three pure modules make a town, and one draws it:
+
+```
+src/
+  town-styles.js   the table of ports (style, palette, feature, which are built) and
+                   each style's kit: building templates, small things, palettes, how
+                   the rows climb the hill, the lights. The budget
+  town-layout.js   where everything stands, from the island's heights, coast, dock
+                   and seed
+  town-shapes.js   the layout and the kit as triangles: plain arrays, a few batches
+                   a town. What a town costs, by count
+  sea-town.js      wraps the arrays in geometry and draws them: the batches, the
+                   panes' and lamps' shaders, the levels of detail, what moves
+```
+
+- **A template is a list of parts**, in a notation of six shapes (a box, a
+  pitched roof, a pyramid, a cylinder, a rough ball, a flat panel on a
+  wall), each with a colour named by slot (`wall`, `roof`, `door`…). A lot
+  picks its own colours from the port's palette, so two houses from one
+  template are rarely the same, and half are mirrored.
+- **Nothing is instanced.** The plan asked for templates drawn as
+  instances; that is two draws a template (the mesh and its ink), sixteen
+  for the eight before anything else. Instead every building of a town is
+  written into one batch of triangles in its own colours, so the buildings
+  are one draw and their ink another, however many there are.
+- **Because it is all plain maths**, `tools/check.mjs` builds the same town
+  in Node and counts its triangles one by one.
+
+### How a town is laid out
+
+`layoutTown(I)` reads the island's heights (`islandHeight`), its coast
+(`edgeFactor`), its dock and its seed, and makes **no draw from the world's
+`rng()`**, so nothing else in the world moves. It works in two measures:
+`d`, how far up the hill, and `s`, how far along it from the pier's own
+line.
+
+1. **The frame is the hill's own contours.** A row of houses keeps to one
+   `d`, which is the coast's line, smoothed, drawn in towards the middle of
+   the island. On an island whose height falls off from its middle that is
+   a contour, so a row stands level and its lane with it. (Rows a fixed
+   distance in from the coast were tried first: Port Haven's dock stands on
+   a sharp point, and they swung round by fifty degrees.)
+2. **The quay**: a stone waterfront along the shore either side of the foot
+   of the pier, with a wall down into the water, bollards, and a lantern on
+   a post every 15 m. The pier runs out of it.
+3. **The main street** runs up the pier's own line to the square.
+4. **The square squares up to the pier**, not to the hill, with the feature
+   at the head of the main street, so you look straight up the street at it
+   as you sail in. The church stands behind it to one side, and the market
+   cross and its stalls to the other.
+5. **Rows** fill outwards from the main street, either side: each row of
+   the kit says how far up it is, how far along it runs and what stands in
+   it (net lofts and the tavern on the quay; rows of three, houses and tall
+   houses behind; cottages with gardens higher up). **Fronts face
+   downhill**, so from the water you see doors and windows.
+6. **Grandma's cottage** stands alone 30 m above the last row, on the side
+   away from the church, facing the way you sail in.
+7. **The lighthouse stays where it stood**: the rule for it moved out of
+   `buildPort` into `lighthouseSpot`, and lots keep clear of it.
+
+Rules:
+- **A lot's floor is a doorstep above the ground at its front, and its
+  back sinks into the hill** (up to 1.6 m), on a stone plinth that goes
+  down to the lowest ground under it. Steps lead up to a door that stands
+  high. A lot needs ground over 1.5 m and no more than 3.4 m of fall.
+- **Where a building can't stand, a narrower one may**; failing that the
+  row moves along. Nothing stands on the pier, in the lighthouse, on the
+  square, on another lot, or more than 80° round from the dock.
+- **Held ground.** Port Haven's slipway (Phase 10.3) is a lot 13 m wide
+  beside the dock, from 12 m out in the water to 16 m up the beach. Nothing
+  is built, paved or stood on it; the quay stops short of it.
+- **Trees keep out.** Every lot, everything paved and the slipway join the
+  `exclusions` that `buildDecor` respects, so the island's own trees grow
+  round the town and between its gardens. The layout plants fruit trees of
+  its own in the gardens.
+
+### Lights at night
+
+No light is added to the scene. Everything lit is a bright flat colour
+that the bloom picks up, and is plainly lit without it.
+
+- **Windows** are one batch with one material. A pane is glass blue by
+  day. As `night` rises from 0.25 to 0.6 each lights at its own moment, two
+  in three of them in the end. Late at night two in five of those go dark
+  again (a town goes to bed), so the small hours are quieter than the
+  evening. **Grandma's window is the first to light and never goes dark.**
+  The tavern's are lit early and all night; the church's are coloured.
+- **Lanterns**: at every door and on the quay's posts. The glass is a pane
+  like any other; the glow round it is one batch of dots for the whole
+  town, never smaller than a couple of pixels, so the lights still show
+  from far off.
+- **The clock** has a lit face on each side, and its hands tell the game's
+  own hour.
+- **On the water**, a broken warm streak lies out from each quay lamp, on
+  flat quads that ride the waves as the surf does. No change to the ocean's
+  shader was needed.
+- **From far off** one soft glow sits over the town, coming up between
+  550 m and 1,100 m, so a port shows on the night horizon first.
+- **Weather** dims every light (`lampDim`): to about two thirds in rain and
+  fog, half in a storm. They never go out. Fog thins a lit pane less than
+  it thins a wall.
+
+### Cost
+
+Measured first, as the plan asked: on Low at 1280×720, sailing into Port
+Haven with its huts drew about 150 draws and 470,000 triangles in 2.1 ms.
+The five huts were 10 draws and 560 triangles of that.
+
+- **The budget** (`TOWN_BUDGET`): 16 draws and 30,000 triangles a town up
+  close, 14 and 24,000 on Low, 5 and 6,000 from far off. Port Haven is 12
+  draws and 26,800 triangles (10 and 20,600 on Low; 4,500 from far off).
+- **What it costs in a frame:** nothing that can be measured. With the
+  town or the huts, in the same session, a frame is 2.0 to 2.2 ms either
+  way; the town draws 15,700 more triangles (3%) and one draw call fewer,
+  because about thirty trees stand aside for it.
+- **Levels of detail**, on the streamer's three states: *near* (under
+  450 m) everything; *mid* drops the ink, the small things, the boats and
+  the clock's hands; *far* (over 1,000 m) draws the houses as plain blocks,
+  the feature whole, the panes and the lamps.
+- **On Low:** no glazing bars, half the lamps' glow, no streaks on the
+  water, no ink on the small things.
+- **Building it** as the island streams in takes 6 to 7 ms on top of the
+  island's own 3 to 4 ms, once.
+
+### Checks and tools
+
+- **`node tools/check.mjs towns`**, on the real world: every port has a
+  style by its latitude and a feature of its own; a kit's houses are the
+  size the plan asks and its palettes hold every colour its parts name;
+  and for each town that is built: its quay, main street, square, church,
+  lighthouse and feature, 35 to 60 buildings, every lot on dry ground its
+  plinth can take and clear of the pier, the lighthouse, the slipway and
+  every other lot, nothing more than 80° round from the dock, the treasure
+  clear of it all, fronts to the sea, the feature seen from a deck 400 m
+  out and over every other roof, the slipway free from the water to the
+  beach, Grandma's cottage alone above the town, the windows lighting one
+  at a time in the right shares and hers first, and the count of draws and
+  triangles inside the budget at every distance, on High and on Low. That
+  no island, dock or treasure moved is still the `forms` group's, against
+  `tools/world-baseline.json`.
+- **The gallery's `town` subject** builds the real island with the game's
+  own streamer: `gallery.show({ show: 'town', at: 'quay', view: 'spot',
+  light: 'night' })`. `at` is `quay`, `street`, `square`, `feature`,
+  `light` (the lighthouse), `cottage`, `slipway` or `beach`; the views
+  `deck` (from 400 m out on the way in), `crow` and `chart` are the town's
+  own; `low=1`, `lod=mid|far` and `ship=<tier>` show it on Low, from
+  further off, and with a ship at the pier for scale. Sheets: `towns`
+  (every built port at noon, sunset and night), `town-places` (one port
+  place by place, by day and by night) and `town-far` (near, mid and far,
+  on High and on Low).
 
 ---
 

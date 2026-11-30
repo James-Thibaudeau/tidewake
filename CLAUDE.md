@@ -52,7 +52,10 @@ islands and their docks in the game's own world, nothing else moved, saves,
 `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
 plain islands' heights to the point, water a boat can sail into on every crescent,
 atoll, cove and hook, every treasure within reach, and the spread of forms over
-the sea, `forms`). One group at a time:
+the sea, `forms`) and port towns (every port a style and a feature of its own; each
+town that is built on ground that takes it, clear of the pier and the slipway, its
+feature seen from the way in, its windows lighting one at a time, and its draws and
+triangles counted against the budget, `towns`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -129,14 +132,14 @@ gallery.frame()                            // draw before a screenshot when the 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
+- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top`, and a cold one
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -223,6 +226,14 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   so neighbours differ. Saffron Reach is a long island, so Phase 13's town is placed from its
   coast. Anything that needs the shore asks `formSdf`, `nearShore`, `sheltered` or `coastPoint`, not `I.r * edgeFactor(...)`, which is only a plain
   island's coast. Shaping an island must draw nothing from the world's `rng()`.
+- **Port towns** (Phase 14): `town-styles.js` says which port has which style and feature, and holds
+  each style's kit as data (templates as lists of parts, palettes, rows, lights); `town-layout.js`
+  stands a town on its island (`layoutTown(I)`: the quay, streets, square, lots, held ground, and the
+  `exclusions` the island's trees keep out of); `town-shapes.js` turns that into a few batches of
+  triangles and counts them; `sea-town.js` draws them, lights the panes one at a time after dusk and
+  runs what moves. A port has a town when `PORTS[name].ready`; the rest keep `buildPort`'s huts.
+  Laying out a town must draw nothing from the world's `rng()`. Things that live on islands get
+  `update(time, night, boat, env)`: `env` is the hour, the wind and how far weather dims a lamp.
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
@@ -234,7 +245,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,

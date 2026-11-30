@@ -2391,7 +2391,98 @@ Updated 2026-11-29.
   one feature of its own (a clock tower, a lantern stair, a bull ring,
   windmills…), and windows and lanterns that light at dusk. Designed
   2026-11-29. Four PRs, 14.1–14.4: see *Phase 14* in
-  [feature-plan.md](feature-plan.md). Not started.
+  [feature-plan.md](feature-plan.md).
+  - [x] 14.1 The system, and Port Haven (built 2026-11-30). Its design is
+    *Phase 14.1* in [shipped-plans.md](shipped-plans.md).
+    - **Port Haven is a town:** 47 buildings (a tavern and two net lofts
+      on the quay, four rows of three, houses, tall houses and cottages up
+      the hill, a chapel), a stone quay with lanterns and bollards, a main
+      street up the pier's own line to a square with a market cross and
+      stalls, the **clock tower** (23 m, a lit face on each side, hands
+      that tell the game's hour) at its head, **Grandma's cottage** alone
+      on the hill with its garden and the one window that is lit every
+      night, and the **slipway's lot** held free beside the dock for
+      Phase 10.3. Fishing boats lie along the quay and on the beach,
+      chimneys smoke with the wind. The other eight ports keep their huts.
+    - **How:** `town-styles.js` (the table of ports, the home kit as
+      data), `town-layout.js` (where everything stands), `town-shapes.js`
+      (the town as triangles; all three pure) and `sea-town.js` (draws
+      them). `buildPort` hands a port with a town over; the pier, the
+      dock, the lighthouse and its lamp are as they were. Nothing is
+      saved, and no island, dock or treasure moved.
+    - **Measured first**, on Low at 1280×720: today's Port Haven was
+      about 150 draws and 470,000 triangles in 2.1 ms a frame, the five
+      huts 10 draws and 560 triangles of it. The budget is set from that
+      (`TOWN_BUDGET`: 16 draws and 30,000 triangles up close, 14 and
+      24,000 on Low, 5 and 6,000 from far off).
+    - **What it costs**, town against huts in one session on Low, ms a
+      frame (twice each):
+
+      | View | Huts | Town | Draws | Triangles |
+      | --- | --- | --- | --- | --- |
+      | 250 m out, by day | 2.06, 2.13 | 2.20, 2.14 | 163 → 162 | 471,077 → 486,801 |
+      | Off the pier's end, by day | 2.04, 2.02 | 2.06, 2.08 | 162 → 161 | 469,023 → 484,747 |
+      | Docked | 1.94, 1.89 | 1.86, 1.86 | 179 → 178 | 355,043 → 370,767 |
+      | Off the pier's end, at night | 2.03, 2.10 | 2.03, 2.04 | 166 → 166 | 469,623 → 485,347 |
+
+      No difference that can be measured (the done-when allowed 1 ms).
+      The town is 12 draws and 26,800 triangles up close by count (10 and
+      20,600 on Low), 4,500 from far off; about thirty trees stand aside
+      for it, which is why the draws don't rise. Building the island as
+      it streams in takes 8–12 ms with the town against 3–4 ms with huts,
+      once. Not measured on High or on a phone.
+    - **Check:** `node tools/check.mjs towns` (what it holds a town to is
+      listed in shipped-plans.md).
+    - **Tools:** the gallery's `town` subject (`at=quay|street|square|
+      feature|light|cottage|slipway|beach`, the views `deck`, `crow` and
+      `chart`, `low=1`, `lod=mid|far`, `ship=<tier>`) and the sheets
+      `towns`, `town-places` and `town-far`.
+    - Looked at in the gallery one cell at a time, full size: all 3 cells
+      of `towns`, all 24 of `town-places` (every place by day and by
+      night, and the quay with a tier 4 ship for scale), and 7 of the 12
+      of `town-far` (the other five are the same pictures on the other
+      quality; all 12 draw without a warning). Driven in the game on Low
+      and on High: sailing in by day and at night, docking (the camera
+      behind the port menu shows the town), and the title screen.
+    - **How it differs from the plan:**
+      - **Nothing is instanced.** Every building is written into one
+        batch in its own colours: two draws for all of them, where
+        instanced templates would be sixteen.
+      - **Rows follow the hill's contours**, and the square squares up to
+        the pier. Port Haven's dock stands on a sharp point, so the town
+        wraps round it: houses to either side face their own shore, up
+        to about 40° off the way you sail in.
+      - **The deck and crow views use a long lens**, so the town is as
+        big in a sheet's cell as the game's own lens draws it across a
+        1280 px screen. Through the game's lens at 400 m a cell showed a
+        town 100 px wide.
+      - **Late at night two lit windows in five go dark again.** The plan
+        only had them come on. It is what makes Grandma's window the one
+        that is lit "whatever the hour".
+      - **A third pure module**, `town-shapes.js`, so the check can count
+        the real triangles. The features are templates in `town-styles.js`
+        for now; `sea-town-features.js` waits for one that moves.
+      - `towns-low` and `town-kits` are not built: `town-far` shows one
+        port on Low, and one kit has nothing to stand beside.
+    - **For a person to judge:**
+      - Whether Port Haven reads as home from the deck, and whether 47
+        buildings is "small and snug". `PORTS['Port Haven'].rows` and the
+        rows' `half` in the home kit are the dials.
+      - The streaks on the water are faint over the bright shallows.
+      - The smoke is three small translucent puffs a chimney: still, it
+        reads as dots.
+      - The lighthouse's own glow (unchanged) is large beside a town.
+      - The slipway's lot is bare beach until 10.3: is that the right
+        place for it, on the far side of the pier from where the boat
+        lies?
+    - **Not done:** washing and flags that fly, gulls over the quay
+      (4.12), a town's sounds. A port's cheer for a firework is still
+      only a sound; the launch's finale (10.4) can be fired from
+      `layoutTown(I).square`.
+  - [ ] 14.2 the southern kit and its three ports, 14.3 the northern kit,
+    its three ports and the two home ports left, 14.4 the features on the
+    chart: not started. *Building on 14.1* in the plan says how a kit, a
+    port and a feature are added.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

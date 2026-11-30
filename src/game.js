@@ -15,6 +15,7 @@ import { STYLES, normalizeProfile } from './cosmetics.js';
 import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { blankEruption } from './eruption-rules.js';
+import { lampDim } from './town-styles.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 
 const SPYGLASS_HINT = LINES.spyglassHint;
@@ -670,7 +671,10 @@ export class Game {
     this.ocean.update(this.camera);
     if (!onLand) {
       this.streamer.update(boat.pos.x, boat.pos.z, 1);
-      this.streamer.animate(this.elapsed, this.env.night, this.boat.pos);
+      // (what lives on the islands also gets the hour, the wind, and how far the weather dims a lamp: sea-town.js)
+      const isle = (this._isle ||= {});
+      isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
+      this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }
 

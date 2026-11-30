@@ -56,8 +56,8 @@ export function buildSummitWisp() {
 }
 
 const WOOD = '#8a6238', DARK = '#5e4226', ROPE = '#d9c79a';
-// one fishing boat: the bow towards +z, the waterline at y = 0
-function fishingBoat(paint) {
+/** One fishing boat (a geometry): the bow towards +z, the waterline at y = 0. Port towns moor them along their quays too (sea-town.js). */
+export function fishingBoat(paint) {
   const hull = new THREE.SphereGeometry(1, 10, 5, 0, TAU, Math.PI / 2, Math.PI / 2);
   return merge([
     part(hull, paint, { sx: 1.15, sy: 1.1, sz: 2.9, y: 0.7, c2: DARK, split: 0.55, soft: 0.05 }),

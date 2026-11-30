@@ -30,6 +30,8 @@ import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/she
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
+import { layoutTown } from '../town-layout.js';
+import { PORTS, townSpec } from '../town-styles.js';
 import { islandHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
@@ -610,6 +612,84 @@ function island(q, stage) {
   };
 }
 
+// A port's town (Phase 14: sea-town.js), on its real island as the game's own world
+// and streamer build it. `port` picks the port; `at` a close look for the `spot` view
+// (none = the whole town); the views `deck` (from a deck 400 m out on the way in),
+// `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
+// `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
+// and `ship=<tier>` lies a ship of that tier at the pier, for scale.
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach'];
+function town(q, stage) {
+  initProps();
+  const warnings = [];
+  galleryWorld ||= new World(WORLD_SEED);
+  const W = galleryWorld, name = q.port || 'Port Haven';
+  let I = W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
+  if (!I) { warnings.push(`port=${name} is not a port (${W.ports.map((K) => K.name).join(', ')})`); I = W.home; }
+  if (!townSpec(I.name)) warnings.push(`${I.name} has no town yet: it keeps its huts (built: ${Object.keys(PORTS).filter((k) => PORTS[k].ready).join(', ')})`);
+  const root = new THREE.Group(), holder = new THREE.Group();
+  holder.position.set(-I.x, 0, -I.z);
+  root.add(holder);
+  stage.add(root);
+  const S = new IslandStreamer(holder, W, q.low === '1' ? 'low' : 'high');
+  S.build(I);
+  const T = layoutTown(I), rec = S.built.get(I);
+  let lod = q.lod || 'near';
+  if (!['near', 'mid', 'far'].includes(lod)) { warnings.push(`lod=${lod} is not a level of detail (near, mid, far)`); lod = 'near'; }
+  for (const o of rec.lod.outline) o.visible = lod !== 'far';
+  for (const o of rec.lod.detail) o.visible = lod === 'near';
+  for (const o of rec.lod.far) o.visible = lod === 'far';
+  // a ship at the pier, for scale
+  let boat = null, values = null;
+  if (q.ship != null) {
+    boat = new Boat(root, {});
+    const tier = clamp(int(q.ship, 0), 0, MAX_TIER), levels = Object.fromEntries(UPGRADES.map((U) => [U.key, tier]));
+    values = Object.fromEntries(UPGRADES.map((U) => [U.key, upgradeValue(levels, U.key)]));
+    boat.applyUpgrades(levels, values);
+    boat.place(I.dock.x - I.x, I.dock.z - I.z, I.dock.heading);
+    boat.sailLevel = 0; boat.sailVis = 0.06; boat.lookYaw = 0;
+  }
+  const D = I.dock, dir = [Math.cos(D.angle), Math.sin(D.angle)], ahead = Math.atan2(dir[0], dir[1]);
+  const foot = { x: dir[0] * D.coastR, z: dir[1] * D.coastR }, H = (x, z) => islandHeight(I, I.x + x, I.z + z);
+  // from the sea: 400 m and 250 m out from the foot of the pier, through a long lens, so the town is as big in a
+  // sheet's cell as the game's own lens draws it across a 1280 px screen
+  const lens = (dist, fov) => 2 * dist * Math.tan((fov * Math.PI) / 360);
+  const frames = {
+    deck: { ...foot, y: 15, span: lens(400, 20), yaw: ahead, pitch: -0.027, fov: 20 },
+    crow: { ...foot, y: 15, span: lens(250, 26), yaw: ahead, pitch: 0.075, fov: 26 },
+    chart: { x: 0, y: 0, z: 0, span: Math.min(I.bound * 2.1, 700), yaw: 0, pitch: 1.5, fov: 86 },
+  };
+  const PLACES = { town: { x: foot.x * 0.6, y: 12, z: foot.z * 0.6, span: 230, yaw: ahead + 0.45, pitch: 0.3 } };
+  if (T) {
+    const at = (s, d, y = 0) => { const P = T.at(s, d); return { x: P.x, y: H(P.x, P.z) + y, z: P.z }; };
+    const of = (L, y) => ({ x: L.x, y: L.floor + y, z: L.z });
+    Object.assign(PLACES, {
+      town: { x: T.centre.x, y: T.centre.y, z: T.centre.z, span: T.centre.r * 2.5, yaw: ahead + 0.45, pitch: 0.3 },
+      quay: { ...at(14, 6, 3), span: 74, yaw: ahead + 0.55, pitch: 0.16 },
+      street: { ...at(0, 30, 5), span: 62, yaw: ahead + 0.06, pitch: 0.2 },
+      square: { x: T.square.x, y: H(T.square.x, T.square.z) + 5, z: T.square.z, span: 58, yaw: ahead - 0.5, pitch: 0.5 },
+      feature: { ...of(T.feature, T.feature.h * 0.55), span: T.feature.h * 1.5, yaw: ahead + 0.4, pitch: 0.1 },
+      slipway: { ...at(-24, 6, 4), span: 70, yaw: ahead - 0.3, pitch: 0.3 },
+      beach: { ...at(-42, 7, 3), span: 52, yaw: ahead - 0.2, pitch: 0.25 },
+    });
+    if (T.cottage) PLACES.cottage = { ...of(T.cottage, 2), span: 34, yaw: ahead + 0.35, pitch: 0.22 };
+    if (T.lighthouse) PLACES.light = { x: T.lighthouse.x, y: H(T.lighthouse.x, T.lighthouse.z) + 7, z: T.lighthouse.z, span: 44, yaw: ahead + 0.5, pitch: 0.12 };
+  }
+  let at = q.at || 'town';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'town'; }
+  const cost = S.anims.find((A) => A.town)?.town.cost[lod];
+  const away = lod === 'far' ? { x: I.x + dir[0] * 2000, z: I.z + dir[1] * 2000 } : null;   // the glow over the town shows from far off
+  return {
+    group: root, ground: 'sea', warnings, spot: PLACES[at], ...frames, town: T,
+    note: `${I.name}${q.at ? ', ' + at : ''}${T && cost ? `: ${T.lots.length} buildings; by count ${cost.calls} draws, ${Math.round(cost.triangles)} triangles (${lod})` : ''}`,
+    update(dt, t, env) {
+      S.animate(t, env.night, away, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 });
+      if (boat) { boat.relWind = 1.8; boat.efficiency = 0; boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt, t, { angle: 0, strength: 0.85 }, 1, env.night, values); }
+    },
+    dispose() { for (const [F, r] of [...S.built]) S.destroy(F, r); boat?.dispose(); },
+  };
+}
+
 // Frostspire as seen from the sea (sea-spire.js), on a plain cone that stands
 // in for the island. `at` picks a close look for the `spot` view.
 const SPIRE_SEA_PLACES = ['island', 'spire', 'tooth', 'glacier', 'cliff', 'aurora'];
@@ -826,7 +906,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -843,6 +923,7 @@ const PARAMS = {
   spire: ['at'],
   eruption: ['at', 'trip'],
   island: ['name', 'form', 'pick', 'at'],
+  town: ['port', 'at', 'low', 'lod', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -875,6 +956,7 @@ export function controlsFor(show) {
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
+    case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

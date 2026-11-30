@@ -5,14 +5,15 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 11: islands with shapes (all built; its design is still below until it moves to shipped-plans.md);
 - Phase 13: the mountain wakes (13.2 and 13.3);
-- Phase 14: port towns (14.1 to 14.4);
+- Phase 14: port towns (14.2 to 14.4; the system and Port Haven, 14.1, are built: their design is in shipped-plans.md);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
 of everything that has shipped (phases 0–9 and 12, the paint yard and
-fireworks, the landmarks on the chart, the first platforming improvements
-and the gallery) are in [shipped-plans.md](shipped-plans.md). When a piece
+fireworks, the landmarks on the chart, the town system and Port Haven, the
+first platforming improvements and the gallery) are in
+[shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
 
 ---
@@ -840,6 +841,41 @@ Decisions (open to change):
   either side, so the far shore stays wild and the port's treasure (placed
   at least 108° round from the dock) is never built over.
 
+**Built so far (14.1):** the system and Port Haven. How a town is laid
+out, lit and drawn, what it costs and how it is checked are in
+[shipped-plans.md](shipped-plans.md) (*Phase 14.1*); what it measured and
+where it differs from this plan is in [STATUS.md](STATUS.md). What follows
+is what 14.2 to 14.4 still have to build.
+
+### Building on 14.1
+
+A port gets its town when `PORTS[name].ready` is true in `town-styles.js`
+and its style has a kit in `KITS`. Until then it keeps today's huts.
+
+- **A new style** (southern, northern) is a new entry in `KITS`: its
+  `templates` (the eight, in the notation at the top of `town-styles.js`),
+  `things`, `palettes`, `rows`, `square`, `lamp`, `windows` and `smoke`.
+  `town-shapes.js` draws any kit; a template names colours by slot, and a
+  palette has to hold every slot its kit names (the `towns` check says
+  which is missing).
+- **A new port in a style that exists** (Saltmarsh, Driftwood Landing) is a
+  palette, its entry in `PORTS` (`quay`, `rows`, `ready`) and its feature.
+- **A feature** is a template like any other (`clockTower` is the model),
+  stood by `layoutTown` on the site `FEATURE_SITES` gives its kind. Only
+  the `square` site is built: the headland, the foot of the pier, the
+  hilltop, the ridge, the shallows and the line from hilltop to quay each
+  need their few lines in `town-layout.js`, where it throws today.
+- **What moves** (windmill sails, flags, fire baskets) belongs in
+  `sea-town.js`, as the clock's hands are, or in the plan's
+  `sea-town-features.js` once there is more than one.
+- **The square squares up to the pier** and the rows follow the hill's
+  contours. On an island whose hill is far steeper than Port Haven's
+  (Saltmarsh, 95 m), check `LOT.maxStep` and the rows' `d` first: the
+  `towns` check will say which lots have no ground.
+- Take the `towns`, `town-places` and `town-far` sheets for every port you
+  build, and run `node tools/check.mjs towns`: it holds every built town to
+  the same rules and the same budget.
+
 ### The ports
 
 North is −z. Positions are the game's own (`realWorld()`).
@@ -894,101 +930,19 @@ material and feature.
 - **Driftwood Landing** uses the home kit in grey, unpainted timber, with
   its waterfront row raised on stilts.
 
-### How a town is laid out
-
-A pure module, `town-layout.js`, turns an island into a list of lots:
-where each building stands, which way it faces and what kind it is.
-
-1. **The quay.** A stone waterfront along the shore, 60–90u long, either
-   side of the foot of the pier. Warehouses and the tavern face the water.
-2. **The main street** runs from the foot of the pier uphill to the square.
-3. **The square**, 40–60u inland, holds the church and the market.
-4. **Side streets** follow the contour of the hill. Houses stand in rows
-   along them, **fronts to the sea**, so from the water you see doors and
-   windows, not back walls. Rows are close near the quay and thin out to
-   cottages with gardens higher up.
-5. **The feature** takes the site its kind asks for: the square (clock
-   tower, bell tower), the headland beside the dock (the fort), the foot of
-   the pier (the gate), the hilltop or ridge (the bull ring, the windmills,
-   the longhall), the shallows (the upturned hull), or a line from hilltop
-   to quay (the lantern stair).
-6. **The lighthouse** stays where it stands today.
-
-Rules:
-- **It comes from what exists.** The layout reads `islandHeight`,
-  `edgeFactor`, `I.dock` and `I.seed`, and makes **no draws from the
-  world's `rng()`**, so nothing else in the world moves.
-- **Buildings stand on plinths.** Today a hut needs nearly flat ground,
-  which is why towns are thin. Each building gets a stone footing sunk into
-  the slope, so a row can step up a hill.
-- **Nothing in the water, on the pier or on a cliff.** A lot needs ground
-  over 1.5u high and a slope its plinth can take.
-- **Trees keep out, gardens stay.** The town's footprint joins the
-  `exclusions` list that `buildDecor` already respects; the layout places
-  its own garden trees and the plaza's palms.
-- **Reserved lots.** A layout can hold ground back: the slipway beside
-  Port Haven's dock, for grandfather's ship (Phase 10).
-
-### Lights at night
-
-No lights are added at run time (that recompiles every shader). Everything
-is a bright flat colour that the bloom picks up, as the jetty lamp on
-Saffron Reach and the ghost ship's stern windows already are.
-
-- **Windows.** All of a town's window panes are one mesh with one material.
-  By day they are glass blue. As `night` rises from about 0.25 to 0.6 they
-  turn warm yellow one by one: each pane carries its own threshold, so the
-  town lights up over a minute, not at a switch. About two in three end up
-  lit; the rest stay dark.
-- **Lamps and lanterns.** Quay lamps, door lanterns and strung lanterns
-  are one batch of glow dots a town (one draw), in the style's colour:
-  warm white gas in the north, orange and red paper in the south.
-- **The feature has its own light:** the clock's face, the fort's signal
-  fire, the fire baskets at the longhall, lamps under the gate's arch, a
-  ring of lanterns round the bull ring, and the lantern stair, which is
-  several hundred dots by itself.
-- **On the water.** Warm streaks under the quay lamps, drawn as flat
-  quads on the sea beside the quay. Try this first; touching the ocean
-  shader (as `uLantern` does for the boat) is the fallback, not the plan.
-- **From far off.** At the far level of detail the lights stay and one
-  soft glow sits over the town, so a port shows on the night horizon
-  before its houses do.
-- **Weather.** Rain and fog dim and soften the lights; they never go out.
-- **With effects off** (`?fx=0`) lit windows are still plainly lit: bloom
-  adds the glow, not the light.
-
 ### Life by day
 
-Small, cheap and all for show:
-- smoke from chimneys (the puffs `sea-volcano.js` already makes), thick in
-  Frostharbor, thin in the south;
-- flags and washing lines that fly with the wind, and Windrest's mills
-  turning with its strength (the town's `update` gains the wind);
-- rowing and fishing boats moored along the quay, riding the swell (the
-  boats built for Saffron Reach's jetty in `sea-saltmarsh.js`);
+Small, cheap and all for show. Built in 14.1: chimney smoke that leans
+with the wind (a kit's `smoke` says how much: thick in Frostharbor, thin in
+the south), fishing boats moored along the quay and pulled up the beach,
+washing lines (still), and a clock that tells the game's hour. Still to
+come:
+- flags and washing that fly with the wind, and Windrest's mills turning
+  with its strength (a town's `update` already gets the wind);
 - gulls over the quay (4.12's, if it has shipped).
 
 Nobody walks the streets. Townsfolk are a later idea, and so are bells and
 harbour sounds.
-
-### Cost
-
-A town replaces about 14 draw calls (five huts, a lighthouse and a pier,
-each with an outline) with far more geometry. It must not cost frames.
-
-- **Templates are built once a style and drawn as instances**, so a town
-  is about a dozen draws however many houses it has: the templates, their
-  outlines, the windows, the lamps, the feature.
-- **Budget, as a starting point:** 16 draw calls and 30,000 triangles a
-  town at full detail. Measure today's port with `debug.profile()` first,
-  and `debug.bench()` sailing into Port Haven on Low before and after.
-- **Level of detail** follows the streamer's three states: *near* (under
-  450u) draws everything; *mid* drops the outlines and the small things
-  (stalls, barrels, fences, washing); *far* (over 1,000u) draws the houses
-  as plain blocks, the feature and the lights.
-- **On Low:** no window mullions, half the lamps, no streaks on the water.
-- **Building a town** happens when its island streams in. Keep it under a
-  few milliseconds, or spread it over frames.
 
 ### What it touches
 
@@ -1008,49 +962,17 @@ each with an outline) with far more geometry. It must not cost frames.
 Nothing is saved. A town comes from its island and the style table, so
 old saves get the new towns at once.
 
-### Modules
-
-```
-src/
-  town-layout.js     pure: the quay, streets, square, lots and the feature's
-                     site, from an island's heights, dock and seed
-  town-styles.js     pure: the three kits as data (templates, palettes, lamps)
-                     and the table of ports (style, palette, feature, size)
-  sea-town.js        draws a town from a layout and a style: instanced
-                     templates, windows, lamps, smoke, flags, boats, its
-                     levels of detail; returns { group, outlines, detail,
-                     update, dispose } like the landmarks' sea views
-  sea-town-features.js   the nine features, one builder each
-  world.js           buildPort calls sea-town.js; the layout half asks
-                     town-layout.js for each port's footprint
-```
-
-`town-layout.js` and `town-styles.js` join the list of pure modules.
-
 ### Checks and tools
 
-- **`tools/check.mjs`** gets a `towns` group, on the real world:
-  - every port has a style and a feature, and no two share a feature;
-  - every port's layout has its quay, main street, square, church,
-    lighthouse and feature, and at least 30 buildings;
-  - no lot is in the water, on the pier, on ground too steep for its
-    plinth, or overlapping another;
-  - the town stays within 80° of the dock, and the treasure is clear of it;
-  - the feature can be seen from the approach: a line from 400u out along
-    the dock's bearing to its top clears the hill and the other roofs;
-  - Port Haven's slipway lot is free;
-  - every island, port, dock and treasure is where it is today (the
-    `eruption` group's list already holds this);
-  - by count, every town is inside the triangle and draw-call budget.
-- **Gallery:** a subject `town`
-  (`gallery.show({ show: 'town', port: 'Lanternfall', at: 'quay', view: 'spot', light: 'night' })`)
-  with `at=quay|street|square|feature|light` and the views `deck` (from
-  400u out on the approach), `crow` and `chart` (straight down). Sheets:
-  - `towns`: every port from the deck at noon, sunset and night;
-  - `town-places`: one port, place by place, by day and by night;
-  - `town-kits`: each style's templates side by side, beside a ship for
-    scale;
-  - `towns-low`: every port at night on Low.
+The `towns` check, the gallery's `town` subject and the `towns`,
+`town-places` and `town-far` sheets are built (14.1). Still to come:
+- the check's sight line for features that don't stand on the square (a
+  fort on a headland, mills on a ridge), as each site is built;
+- **`town-kits`**: each style's templates side by side, beside a ship for
+  scale (one kit alone didn't need a sheet: `town-places` has a ship at the
+  quay);
+- **`towns-low`**: every port at night on Low (`town-far` does this for one
+  port; with nine it wants a sheet of its own).
 - **The test for "unique":** the `towns` sheet with the labels covered.
   If two ports can be mixed up, one of them isn't done.
 
@@ -1058,7 +980,7 @@ src/
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 14.1 | `feature/port-towns` | The system: `town-layout.js`, `town-styles.js`, `sea-town.js`; the home kit; windows and lamps at night; levels of detail; the `towns` check and the gallery's `town` subject. **Port Haven** complete, with its clock tower, Grandma's cottage and the slipway's lot. Other ports keep today's huts | — |
+| 14.1 | (done) | The system: `town-layout.js`, `town-styles.js`, `town-shapes.js`, `sea-town.js`; the home kit; windows and lamps at night; levels of detail; the `towns` check and the gallery's `town` subject. **Port Haven** complete, with its clock tower, Grandma's cottage and the slipway's lot. Other ports keep today's huts | — |
 | 14.2 | `feature/southern-ports` | The southern kit; Lanternfall and its lantern stair, Brightwater and its bull ring, Windrest and its windmills | 14.1 |
 | 14.3 | `feature/northern-ports` | The northern kit; Northwatch's fort and great light, Coralgate's gate, Frostharbor's longhall; and the two home ports left: Saltmarsh Harbor's bell tower and salt pans, Driftwood Landing's upturned hull and stilts | 14.1 |
 | 14.4 | `feature/port-pictures` | Each port's feature as its picture on the chart and the minimap; the lights' streaks on the water if they were held back | 14.2, 14.3 |
