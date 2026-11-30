@@ -14,7 +14,7 @@
 //   chapter 9   bring the letters home to Grandma in Port Haven
 //   chapter 10  complete (free roam)
 import { mulberry32, headingOf, TAU } from './util.js';
-import { islandHeight, edgeFactor } from './world.js';
+import { islandHeight, edgeFactor } from './island-forms.js';
 import * as THREE from 'three';
 import { propMesh, part, merge, propMaterial, thinOutline } from './props.js';
 import { siteBeam } from './quests.js';

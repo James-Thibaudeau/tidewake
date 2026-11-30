@@ -188,7 +188,9 @@ function boot() {
       // (a place may say which way it is best looked at)
       orbit.yaw = f.yaw ?? V.yaw; orbit.pitch = f.pitch ?? V.pitch;
       subject.group.localToWorld(orbit.target.set(f.x || 0, f.y, f.z || 0));
-      orbit.dist = f.span / 2 / Math.tan((FIT_FOV * Math.PI) / 360) / Math.min(1, camera.aspect);
+      // (...and through which lens: a wide one looks straight down on an island from under the clouds)
+      orbit.fov = f.fov ?? FIT_FOV;
+      orbit.dist = f.span / 2 / Math.tan((orbit.fov * Math.PI) / 360) / Math.min(1, camera.aspect);
     }
   }
 

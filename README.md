@@ -145,7 +145,9 @@ src/
   fireworks/      shells.js (the shell kinds and specials, a rocket's climb, the finale's running order, what the
                   hold takes; pure), sky.js (every spark as one GPU point: the sparks, the smoke, the light on the sea)
   creator.js      character creator / port wardrobe (studio scene + panel)
-  world.js        procedural islands, terrain height (and Archway Isle's bay), island streaming
+  world.js        procedural islands (where they are, what stands on them), island streaming
+  island-forms.js an island's coast and heights: plain round islands, Archway Isle's cove, Moon Island's crescent; coasts traced for the chart (pure)
+  moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
