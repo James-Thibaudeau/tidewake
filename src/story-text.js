@@ -211,6 +211,16 @@ export const LINES = {
   frostCairn: 'His cairn, and a red flag worn to a ribbon. Nothing north of here except more north.',
   frostBlock: 'Something dark, set deep in a block of clear ice.',
   furHood: "A hood lined with fur, stiff with frost. Somebody went home without it. Try it on at any port's Tailor.",
+  // the ridge walk (ashore/ridge.js): a sign that welcomes you, and the real names of what you're looking at
+  ridgeSign: 'Welcome to the PR1. Pico to pico, above the clouds.',
+  ridgeNest: "Ninho da Manta. The buzzard's nest.",
+  ridgeStair: 'The Stairway to Heaven.',
+  ridgeRija: 'Pedra Rija. The hard rock, and a long way down on both sides.',
+  ridgeGato: "Pico do Gato. The path goes straight through the mountain.",
+  ridgeTorres: 'Pico das Torres. The towers.',
+  ridgeAbrigo: 'Casa de Abrigo do Pico Ruivo. Shelter, water, and not far to go.',
+  ridgeRuivo: 'Pico Ruivo. The top of the island.',
+  ridgeLost: 'Lost in the cloud! Back at your last lantern.',
   goggles: "Brass goggles with smoked glass, for looking into craters. Somebody liked their eyebrows. Try them on at any port's Tailor.",
 };
 

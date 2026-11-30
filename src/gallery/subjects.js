@@ -66,6 +66,8 @@ import { Feel, SURFACES } from '../ashore/feel.js';
 import { clamp } from '../util.js';
 import { RIDGE } from '../ashore/ridge-data.js';
 import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
+import { buildRidgeLevel } from '../ashore/ridge.js';
+import { buildRidgeLayout } from '../ashore/ridge-layout.js';
 import { POSES } from './presets.js';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -461,19 +463,61 @@ function frostspire(q, stage) {
 }
 const FROST_PLACES = ['overview', 'sea', 'beach', 'snowshoes', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'slide', 'tongue', 'landing', 'bridge', 'tooth', 'tip', 'lantern'];
 
-// The ridge walk's baked data (ashore/ridge-data.js): the real ground and the real path, before any level is built on them.
+// The ridge walk (ashore/ridge.js): the level, place by place. `at=data` (or `data=1` with a place) shows the
+// baked data it stands on instead: the real ground and the real path, before anything is built (ridge-view.js).
 function ridge(q, stage) {
   const warnings = [];
-  const view = buildRidgeData({ deck: q.deck !== '0' });
-  stage.add(view.group);
-  let at = q.at || 'data';
-  if (!view.spots[at]) { warnings.push(`at=${at} is not a place here (${RIDGE_PLACES.join(', ')})`); at = 'data'; }
+  if (q.at === 'data' || q.data === '1') {
+    const view = buildRidgeData({ deck: q.deck !== '0' });
+    stage.add(view.group);
+    let at = q.at || 'data';
+    if (!view.spots[at]) { warnings.push(`at=${at} is not a place in the data (${RIDGE_PLACES.join(', ')})`); at = 'data'; }
+    return {
+      group: view.group, ground: 'none', warnings, spot: view.spots[at], look: { y: 30 },
+      note: `${at === 'data' ? 'the baked data' : `${at} (the data)`} · ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km · 1:${RIDGE.across}`,
+      dispose() { view.dispose(); },
+    };
+  }
+  initProps();
+  const L = buildRidgeLayout();
+  const level = buildRidgeLevel({ name: 'Spindle Highlands' }, { quality: q.low === '1' ? 'low' : 'high' });
+  stage.add(level.group);
+  /** From `back` metres behind a point of the path, looking the way the walk goes. */
+  const ahead = (s, span, pitch = 0.3, back = 10, turn = 0, up = 1) => { const p = L.main.at(s), a = L.main.at(s - back); return { x: p.x, y: p.y + up, z: p.z, span, yaw: Math.atan2(a.x - p.x, a.z - p.z) + turn, pitch }; };
+  const S = L.stairway, T = L.tunnels, F = L.face, K = L.corners;
+  const PLACES = {
+    overview: { x: 0, y: 26, z: 20, span: 300, yaw: Math.PI / 2 + 0.5, pitch: 0.55 },
+    beach: { x: L.spawn.x, y: 2, z: L.spawn.z, span: 26, yaw: 0.5, pitch: 0.12 },
+    zigzag: { x: F.xa, y: 22, z: (F.zc + F.zb) / 2, span: 62, yaw: 0.25, pitch: 0.2 },
+    corner: { x: K[2].x, y: K[2].y + 1, z: K[2].z, span: 16, yaw: 0.9, pitch: 0.35 },
+    areeiro: { x: L.plaza.x, y: L.plaza.y + 1.2, z: L.plaza.z, span: 20, yaw: 0.5, pitch: 0.35 },
+    sign: { x: L.sign.x, y: L.sign.y + 1.3, z: L.sign.z, span: 8, yaw: L.sign.rot, pitch: 0.12 },
+    ridge: ahead(6, 60, 0.3, -16, 0, 2),
+    nest: { x: L.nest.cx, y: L.nest.top + 1, z: L.nest.cz, span: 20, yaw: Math.atan2(L.nest.cx - L.nestWay[0].x, L.nest.cz - L.nestWay[0].z) + Math.PI + 0.7, pitch: 0.35 },
+    crest: ahead((L.crest.from + L.crest.to) / 2, 30, 0.3, 10),
+    // the photo: from the head of the Stairway to Heaven, looking down it; and back up it from its foot
+    stairway: ahead((S.from + S.to) / 2, 38, 0.42, (S.to - S.from) / 2 + 2),
+    foot: ahead((S.from + S.to) / 2, 34, 0.12, -(S.to - S.from) / 2 - 4),
+    rija: ahead(L.washout.from + 1.5, 16, 0.4, 8),
+    hairpin: ahead(L.bends[2], 22, 0.5, 8),
+    tunnel: ahead(T[0][0] - 1, 18, 0.2, 9),
+    boulder: ahead(L.boulder.s + 1.5, 11, 0.45, 4.5),
+    torres: ahead(L.scramble[0].s, 20, 0.45, 9, 0.6),
+    saddle: ahead(L.checkpoints.find((c) => c.id === 'saddle').s, 40, 0.3, 12),
+    abrigo: ahead(L.hut.s, 18, 0.3, 9),
+    ruivo: { x: L.top.x, y: L.top.y + 1.2, z: L.top.z, span: 18, yaw: Math.PI - 0.6, pitch: 0.35 },
+    back: { x: L.top.x, y: L.top.y + 2, z: L.top.z + 30, span: 130, yaw: Math.PI + 0.25, pitch: 0.3 },
+  };
+  let at = q.at || 'overview';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')}, or data)`); at = 'overview'; }
+  const pos = { x: PLACES[at].x, y: PLACES[at].y, z: PLACES[at].z };
   return {
-    group: view.group, ground: 'none', warnings, spot: view.spots[at], look: { y: 30 },
-    note: `${at === 'data' ? 'the baked data' : at} · ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km · 1:${RIDGE.across}`,
-    dispose() { view.dispose(); },
+    group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], look: { y: 30 }, note: q.at ? at : undefined,
+    update(dt, t) { level.update(dt, t, { pos }); },
+    dispose() { level.dispose(); },
   };
 }
+const RIDGE_LEVEL_PLACES = ['overview', 'beach', 'zigzag', 'corner', 'areeiro', 'sign', 'ridge', 'nest', 'crest', 'stairway', 'foot', 'rija', 'hairpin', 'tunnel', 'boulder', 'torres', 'saddle', 'abrigo', 'ruivo', 'back'];
 
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
@@ -1018,7 +1062,7 @@ const PARAMS = {
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
   frostspire: ['kind', 'n', 'at', 'journal'],
-  ridge: ['at', 'deck'],
+  ridge: ['at', 'data', 'deck', 'low'],
   level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
@@ -1051,7 +1095,7 @@ export function controlsFor(show) {
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
-    case 'ridge': return [['at', RIDGE_PLACES], ['deck', ['0']]];
+    case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];

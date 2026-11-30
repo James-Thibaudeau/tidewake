@@ -33,6 +33,7 @@ import { buildArchwayLevel } from './archway.js';
 import { buildTempleLevel } from './temple.js';
 import { buildCinderhornLevel } from './cinderhorn.js';
 import { buildFrostspireLevel } from './frostspire.js';
+import { buildRidgeLevel } from './ridge.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
 import { clamp } from '../util.js';
@@ -48,6 +49,9 @@ import { Sliding } from './slide.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
+// A level nothing points to, picked by the island's name: the island has no landmark, so its music, its place
+// on the chart and how hard it counts as stay an ordinary island's (the ridge walk: ridge.js).
+const SECRET_LEVELS = { 'Spindle Highlands': buildRidgeLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, handGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
@@ -172,7 +176,7 @@ export class Ashore {
     this.island = I;
     // the rowboat is drawn up on the beach facing the anchored ship
     const landingAngle = Math.atan2(g.boat.pos.z - I.z, g.boat.pos.x - I.x);
-    const build = I.wreck ? buildWreckLevel : LANDMARK_LEVELS[I.landmark] || generateLevel;
+    const build = I.wreck ? buildWreckLevel : LANDMARK_LEVELS[I.landmark] || SECRET_LEVELS[I.name] || generateLevel;
     this.level = build(I, { quality: g.settings.quality, landingAngle });
     this.syncStory();
     this.hintsShown = new Set();
@@ -639,7 +643,11 @@ export class Ashore {
       else {
         // things to look at (the temple's carved fish, his camp stool): a line, nothing more
         const look = L.spots.looks?.find(near);
-        if (look) { prompt = look.prompt; action = () => g.ui.toast(look.line, 'info'); }
+        if (look) {
+          prompt = look.prompt; action = () => g.ui.toast(look.line, 'info');
+          // (`once`: its line shows itself the first time you come by, as a welcome sign's should)
+          if (look.once && !this.hintsShown.has(look.id)) { this.hintsShown.add(look.id); g.ui.toast(look.line, 'info'); }
+        }
       }
     }
     for (const c of this.chests) {
@@ -714,9 +722,11 @@ export class Ashore {
    */
   async splash(fell = false, burned = false) {
     const g = this.game, lava = !fell && (this.level.lava || burned);
+    // (a level whose "water" is cloud says so: level.lost, the line for walking too far down into it)
+    const lost = !fell && !lava && this.level.lost;
     this.splashT = 2;
     if (lava) g.audio.play('sizzle');
-    else if (!fell) g.audio.play('slam', { volume: 0.4 });
+    else if (!fell && !lost) g.audio.play('slam', { volume: 0.4 });
     await g.ui.fade(1, 0.35);
     const c = this.checkpoint;
     this.hazards?.reset(); // what crumbled is back
@@ -726,6 +736,7 @@ export class Ashore {
     this.lastGroundY = c.y;
     if (fell) g.ui.toast('A long way down! Back at your last lantern.', 'info');
     else if (lava) g.ui.toast(LINES.lava, 'info');
+    else if (lost) g.ui.toast(lost, 'info');
     await g.ui.fade(0, 0.4);
   }
 }
