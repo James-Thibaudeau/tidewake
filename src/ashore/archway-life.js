@@ -5,56 +5,15 @@
 // the inlet's stacks, the arch's back, the stack's top, the cove) and lift
 // off crying when you come close, circle out over the water for a while, and
 // come back to the same spot once you've moved on. They're only company:
-// nothing here gets in your way (the gulls that swoop are Phase 4.12).
+// nothing here gets in your way (the gulls that swoop are on the generated
+// islands: critters.js; the gull's shape is shared with them, critter-art.js).
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from '../props.js';
 import { mulberry32, lerp, smoothstep, TAU } from '../util.js';
+import { gullGeometry, makeGull } from './critter-art.js';
 
-const G = { white: '#f4f4f0', grey: '#9aa3ad', tip: '#2b3038', beak: '#e8b23a' };
 const NEAR = 4.5;      // how close you come before a gull takes off
 const SPEED = 7;       // m/s on the wing
 const AWAY = [22, 40]; // seconds circling before it thinks of coming back
-
-/** A gull's body, standing on y = 0 and looking along +z (wings apart). */
-function bodyGeometry() {
-  return merge([
-    part(new THREE.SphereGeometry(0.2, 8, 6), G.white, { y: 0.24, sz: 2.1, c2: G.grey, split: 0.35 }),
-    part(new THREE.SphereGeometry(0.13, 8, 6), G.white, { y: 0.42, z: 0.34 }),
-    part(new THREE.ConeGeometry(0.035, 0.16, 4), G.beak, { y: 0.41, z: 0.5, rx: Math.PI / 2 }),
-    part(new THREE.BoxGeometry(0.22, 0.04, 0.22), G.grey, { y: 0.25, z: -0.42 }),
-    part(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 4), G.beak, { x: 0.06, y: 0.06 }),
-    part(new THREE.CylinderGeometry(0.015, 0.015, 0.14, 4), G.beak, { x: -0.06, y: 0.06 }),
-  ]);
-}
-/** One wing, from the shoulder out along +x (s = 1) or -x (s = -1): grey, with a dark tip. */
-function wingGeometry(s) {
-  return merge([
-    part(new THREE.BoxGeometry(0.6, 0.035, 0.3), G.grey, { x: s * 0.3 }),
-    part(new THREE.BoxGeometry(0.22, 0.035, 0.24), G.tip, { x: s * 0.7, z: -0.02 }),
-  ]);
-}
-
-/** One gull: a body and two wings that fold (sitting) or flap (flying). */
-function makeGull(geo) {
-  const root = new THREE.Group();
-  root.add(new THREE.Mesh(geo.body, propMaterial), new THREE.Mesh(geo.body, thinOutline));
-  const wings = [-1, 1].map((s) => {
-    const w = new THREE.Group();
-    w.add(new THREE.Mesh(s > 0 ? geo.wingR : geo.wingL, propMaterial));
-    w.position.set(s * 0.17, 0.3, 0.12);
-    root.add(w);
-    return w;
-  });
-  /** fold: 1 folded along the back, 0 spread; flap: the beat's angle. */
-  const pose = (fold, flap = 0) => {
-    for (const [i, w] of wings.entries()) {
-      const s = i ? 1 : -1;
-      w.rotation.set(0, s * fold * 1.52, s * (flap - fold * 0.12));
-    }
-  };
-  pose(1);
-  return { root, pose };
-}
 
 /** A point on a quadratic curve from a over c to b. */
 const bez = (a, c, b, t) => ({ x: lerp(lerp(a.x, c.x, t), lerp(c.x, b.x, t), t), y: lerp(lerp(a.y, c.y, t), lerp(c.y, b.y, t), t), z: lerp(lerp(a.z, c.z, t), lerp(c.z, b.z, t), t) });
@@ -67,7 +26,7 @@ const bez = (a, c, b, t) => ({ x: lerp(lerp(a.x, c.x, t), lerp(c.x, b.x, t), t),
 export function buildArchwayLife(L, { quality } = {}) {
   const group = new THREE.Group();
   group.name = 'archway:gulls';
-  const geo = { body: bodyGeometry(), wingR: wingGeometry(1), wingL: wingGeometry(-1) };
+  const geo = gullGeometry();
   const rng = mulberry32(0x9011);
 
   // the wheelers: always over the bay, by day
