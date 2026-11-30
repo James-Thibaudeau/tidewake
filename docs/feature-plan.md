@@ -384,7 +384,7 @@ coasts. Two things can be caught out by a coast that moved:
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 11.1 | (done) | The form system: `island-layout.js` and `island-forms.js` out of `world.js`; heights by inland depth; traced coasts, with the shallows and foam along them; landing, treasure, stacks, camps and props placed from the coast; Archway Isle moved onto it unchanged; Moon Island; the gallery's `island` subject and the `forms` check | — |
-| 11.2 | `feature/island-water` | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
+| 11.2 | (done) | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
 | 11.3 | `feature/island-variety` | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
 | 11.4 | (done, #56) | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
 
@@ -394,6 +394,13 @@ coasts. Two things can be caught out by a coast that moved:
   fix-up (*Saves*, above) isn't written, because a crescent only takes land
   away. The first form that adds land, or the first shaped island that can
   hold a camp, needs them.
+- 11.2 as built is in [STATUS.md](STATUS.md) too. Three things it found
+  that 11.3's spread must keep to: a form with water goes only on an island
+  in plain sea (the check refuses rough water round one); a carved island's
+  hill is capped by how wide its land is, so a tall island made a ring
+  becomes a low one unless its lagoon is put off to one side (not built);
+  and a cove's bay is sized from the shore it opens through, so on a small
+  island it is small.
 - 11.2 gives its forms only to a handful of islands picked by hand, to judge
   them. 11.3 then runs the spread over the whole world once every form
   exists.

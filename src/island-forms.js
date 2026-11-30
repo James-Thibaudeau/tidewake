@@ -8,12 +8,20 @@
 // ridge follows the shape.
 //
 //   round      no form
-//   cove       Archway Isle's bay (I.bay): a round harbour behind a narrow mouth
+//   cove       a round harbour behind a narrow mouth (I.bay): Archway Isle's, with its
+//              cliffs and its arms, and plainer ones with sandy banks
 //   crescent   a disc with an offset disc taken out: two low horns round a sheltered bowl
+//   ring       an atoll: a low ring round a lagoon, with a pass through it
+//   hook       one long arm curving round a sheltered bight, open to the sea
+//
+// Crescent, ring and hook are all `carved`: the plain island with water cut out of it
+// (SHAPES). A form here only ever takes land away, so no saved boat or quest spot can be
+// caught on new ground.
 //
 //   formSdf(I, x, z)        metres to the coast: negative on land, 0 at the waterline
 //   islandHeight(I, x, z)   the ground (or the seabed, to -40)
 //   nearShore(I, x, z, r)   is a boat here close enough to land?
+//   sheltered(I, x, z, m)   is this point in the island's own water (bowl, lagoon, bay, pass)?
 //   coastPoint(I, a)        the point of the coast that lies at angle `a` from the centre
 //   traceLoops(...)         closed lines of equal value on a grid (the chart's coastline)
 //
@@ -29,7 +37,7 @@ export function edgeFactor(I, ang) {
   const c = Math.cos(ang), s = Math.sin(ang);
   const f = 0.84 + 0.24 * noise2(c * 1.1 + I.ox, s * 1.1 + I.oz, I.seed) +
     0.1 * noise2(c * 2.7 + I.oz, s * 2.7 + I.ox, I.seed + 5);
-  if (!I.bay) return f;
+  if (!I.bay || !I.bay.arms) return f;
   // the two arms reach out either side of the bay's mouth
   const off = Math.abs(Math.atan2(Math.sin(ang - I.bay.a), Math.cos(ang - I.bay.a)));
   return Math.max(f, lerp(f, 1.02, 1 - smoothstep(0.3, 0.8, off)));
@@ -41,10 +49,26 @@ export function edgeFactor(I, ang) {
  * island, open to the sea through a narrow mouth where the arch stands, so
  * the island is a U. `a`: the way the mouth faces (atan2(z, x)).
  */
-const BAY = { at: 0.5, r: 0.36 }; // the bay's centre and radius, as fractions of the island's
-function bayFor(I, a) {
-  const dx = Math.cos(a), dz = Math.sin(a), c = BAY.at * I.r;
-  return { a, dx, dz, x: I.x + dx * c, z: I.z + dz * c, r: BAY.r * I.r, half: 16, len: I.r * 1.6 };
+const BAY = { at: 0.5, r: 0.36 }; // Archway Isle's bay: its centre and radius, as fractions of the island's
+/**
+ * Any other cove: a bay `r` of the island's radius across, set back from the shore it
+ * opens through by a rim at least `rim` metres (or `rimR` radii) thick, so the arms
+ * beside the mouth are wide enough to draw. The mouth is `half` metres to either side:
+ * wide enough for a pass 36 across and 5 deep between its banks. The bay keeps `heart`
+ * of the way from the island's centre to that shore clear, so it doesn't eat the summit.
+ */
+const COVE = { r: 0.3, rim: 22, rimR: 0.13, half: 24, halfCliff: 22, heart: 0.2 };
+function bayFor(I, a, arch) {
+  const dx = Math.cos(a), dz = Math.sin(a);
+  if (arch) { const c = BAY.at * I.r; return { a, dx, dz, x: I.x + dx * c, z: I.z + dz * c, r: BAY.r * I.r, half: 16, len: I.r * 1.6, steep: 3.5, arms: true }; }
+  // cliffs only on rocky islands; elsewhere sandy banks, and a beach at the bay's head
+  const cliffs = I.biome === 'rocky', edge = I.r * edgeFactor(I, a), rim = Math.max(COVE.rim, COVE.rimR * I.r);
+  // the coast wobbles, so the rim is measured all round the bay: step the bay inland, and
+  // shrink it when it reaches the island's heart, until the rim is whole everywhere
+  let r = Math.min(COVE.r * I.r, (edge * (1 - COVE.heart) - rim) / 2), c = edge - r - rim;
+  const thinnest = () => { let m = Infinity; for (let k = 0; k < 48; k++) { const t = (k / 48) * Math.PI * 2, px = dx * c + Math.cos(t) * r, pz = dz * c + Math.sin(t) * r, d = Math.hypot(px, pz); m = Math.min(m, I.r * edgeFactor(I, Math.atan2(pz, px)) - d); } return m; };
+  for (let n = 0; n < 60 && thinnest() < rim; n++) { if (c - r > edge * COVE.heart) c -= 2; else r -= 2; }
+  return { a, dx, dz, x: I.x + dx * c, z: I.z + dz * c, r, half: cliffs ? COVE.halfCliff : COVE.half, len: I.r * 1.6, steep: cliffs ? 3.5 : 1, arms: false };
 }
 /** Signed distance to a bay's water (negative inside the bay or its mouth). */
 function baySdf(B, x, z) {
@@ -55,23 +79,56 @@ function baySdf(B, x, z) {
 /** Is (x, z) in the island's bay (or its mouth)? */
 const inBay = (I, x, z) => !!I.bay && baySdf(I.bay, x, z) < 0;
 
-// --------------------------------------------------------------- the crescent
+// ------------------------------------------------------------- carved islands
 /**
- * A crescent, in fractions of the island's radius: a disc of radius `r` is taken out,
- * its centre `at` from the island's along the way the horns open. A horn would taper to
- * nothing, so it stops where it is `end` wide, its corners rounded by `tip`; what is
- * left of its point is a sand bar just under water (`bar`: its depth for each metre off
- * the end). `wobble` keeps the
- * inner shore from looking drawn with a compass. The bowl is a shelf `floor` deep that
- * shoals over `shelf` metres to its shore; `horn` is how much of the hill is left out
- * at the horns, and `beach` how far inland the beach runs.
+ * What every carved island shares. Land between the outer shore and the water cut out
+ * of it would taper to nothing (a crescent's horn), so it stops where it is `end` of
+ * the radius wide, its corners rounded by `tip`; what is left of its point is a sand
+ * bar just under water (`bar`: its depth for each metre off the end). `wobble` keeps a
+ * cut's shore from looking drawn with a compass. Cut water is a shelf `floor` deep that
+ * shoals to its shore; `beach` is how far inland the beach runs. The hill is at most
+ * `steep` times as high as its land is wide from shore to crest.
  */
-export const CRESCENT = { at: 0.42, r: 0.72, end: 0.1, tip: 0.03, bar: 0.1, wobble: 0.05, floor: 8, shelf: 28, horn: 0.2, beach: 0.085 };
+export const CARVED = { end: 0.1, tip: 0.03, bar: 0.1, wobble: 0.05, floor: 8, beach: 0.085, steep: 0.6 };
+/**
+ * The carved forms, in fractions of the island's radius, x along the way the form faces.
+ * `cuts`: discs ({ at, r }) and passes ({ at, to, w: metres to either side }) of water,
+ * each a shelf that shoals over `shelf` metres (a pass shoals fast, so it is 5 deep for
+ * 36 across). The hill is whole on the side away from the facing and `low` of itself on
+ * the facing side. `mouth`: where the sheltered water meets the open sea.
+ */
+const SHAPES = {
+  // two low horns round a bowl
+  crescent: { cuts: [{ at: [0.42, 0], r: 0.72, shelf: 28 }], low: 0.2, mouth: [0.9, 0] },
+  // an atoll: a lagoon a little off-centre, and one pass through the ring to it
+  ring: { cuts: [{ at: [0.05, 0], r: 0.42, shelf: 16 }, { at: [0.3, 0], to: [1.4, 0], w: 30, shelf: 8 }], low: 0.45, mouth: [1.1, 0] },
+  // a bight like a crescent's bowl, with most of one horn taken away: what is left is one long arm
+  hook: { cuts: [{ at: [0.4, -0.08], r: 0.52, shelf: 20 }, { at: [0.8, 0.85], r: 0.62, shelf: 20 }], low: 0.3, mouth: [0.9, 0.5] },
+};
 
-/** How far inside the crescent's cut a point is (positive in the bowl, 0 on its edge). */
+/**
+ * How far inside a carved island's cut water a point is (positive in the water, 0 on
+ * its edge), and in `cutShelf` how deep that water's shelf is there.
+ */
+let cutShelf = 0;
 function cutSdf(I, x, z) {
-  const F = I.form, px = x - F.x, pz = z - F.z, d = Math.hypot(px, pz) || 1e-6;
-  return F.r * (1 + CRESCENT.wobble * noise2((px / d) * 1.6 + I.oz, (pz / d) * 1.6 + I.ox, I.seed + 11)) - d;
+  const cuts = I.form.cuts;
+  let inner = -Infinity;
+  cutShelf = 0;
+  for (let k = 0; k < cuts.length; k++) {
+    const C = cuts[k], px = x - C.x, pz = z - C.z;
+    let v;
+    if (C.len === undefined) {
+      const d = Math.hypot(px, pz) || 1e-6;
+      v = C.r * (1 + CARVED.wobble * noise2((px / d) * 1.6 + I.oz, (pz / d) * 1.6 + I.ox, I.seed + 11 + k)) - d;
+    } else {
+      const t = clamp(px * C.ux + pz * C.uz, 0, C.len);
+      v = C.r - Math.hypot(px - C.ux * t, pz - C.uz * t);
+    }
+    if (v > inner) inner = v;
+    if (v > 0) cutShelf = Math.max(cutShelf, CARVED.floor * (1 - Math.exp(-v / C.shelf)));
+  }
+  return inner;
 }
 /** max(a, b) with the corner where they meet rounded off by `k` (a point of land becomes a round end). */
 function roundMax(a, b, k) {
@@ -80,29 +137,28 @@ function roundMax(a, b, k) {
 }
 
 /**
- * A crescent's coast from `outer` (metres outside the island's outer shore) and `inner`
- * (metres inside the cut): land is inside the one and outside the other, and only where
- * the arc between them is at least `F.end` wide. (The last term falls twice as fast as
- * the width grows, so it only matters near a horn's end.)
+ * A carved island's coast from `outer` (metres outside the island's outer shore) and
+ * `inner` (metres inside its cut water): land is inside the one and outside the other,
+ * and only where the land between them is at least `F.end` wide. (The last term falls
+ * twice as fast as the width grows, so it only matters near a horn's end.)
  */
-const crescentSdf = (F, outer, inner) => roundMax(Math.max(outer, inner), 2 * (F.end + outer + inner), F.tip);
+const carvedSdf = (F, outer, inner) => roundMax(Math.max(outer, inner), 2 * (F.end + outer + inner), F.tip);
 
-function crescentHeight(I, x, z, dx, dz, d) {
+function carvedHeight(I, x, z, dx, dz, d) {
   const F = I.form, ang = Math.atan2(dz, dx), edge = I.r * edgeFactor(I, ang);
-  const outer = d - edge, inner = cutSdf(I, x, z), sd = crescentSdf(F, outer, inner);
+  const outer = d - edge, inner = cutSdf(I, x, z), sd = carvedSdf(F, outer, inner);
   if (sd >= 0) {
-    // the open seabed as it always was; the bowl, a shallow shelf; a sand bar off each horn
+    // the open seabed as it always was; the cut water, a shallow shelf; a sand bar off each end
     const open = outer > 0 ? (outer / edge) * I.slopeOut : 0;
-    const bowl = inner > 0 ? CRESCENT.floor * (1 - Math.exp(-inner / CRESCENT.shelf)) : 0;
-    return -Math.min(40, Math.max(open, bowl, Math.min(sd * CRESCENT.bar, CRESCENT.floor)));
+    return -Math.min(40, Math.max(open, cutShelf, Math.min(sd * CARVED.bar, CARVED.floor)));
   }
-  // a and b: metres in from the outer shore and from the bowl's. Between them the hill
-  // is a smooth arch (1 along the middle of the arc), lower where the arc is thin.
+  // a and b: metres in from the outer shore and from the cut water's. Between them the
+  // hill is a smooth arch (1 along the middle of the land), lower where the land is thin.
   const a = -outer, b = -inner, w = a + b, p = (4 * a * b) / (w * w), thick = Math.min(1, w / (2 * F.depth));
   const off = Math.abs(Math.atan2(Math.sin(ang - F.face - Math.PI), Math.cos(ang - F.face - Math.PI)));
-  const hill = thick * lerp(1, CRESCENT.horn, smoothstep(0.7, 2, off));
-  let h = I.peak * hill * Math.pow(p, I.exp) + fbm2(x * I.nf, z * I.nf, 4, I.seed) * I.rough * hill * smoothstep(0.12, 0.6, p);
-  h = h * smoothstep(0, 10, -sd) + 1.3 * smoothstep(0, CRESCENT.beach * I.r, -sd);
+  const hill = thick * lerp(1, F.low, smoothstep(0.7, 2, off));
+  let h = F.peak * hill * Math.pow(p, I.exp) + fbm2(x * I.nf, z * I.nf, 4, I.seed) * I.rough * hill * smoothstep(0.12, 0.6, p);
+  h = h * smoothstep(0, 10, -sd) + 1.3 * smoothstep(0, CARVED.beach * I.r, -sd);
   return h;
 }
 
@@ -114,7 +170,7 @@ export function formSdf(I, x, z) {
   const F = I.form;
   if (!F) return outer;
   if (F.kind === 'cove') return Math.max(outer, -baySdf(I.bay, x, z));
-  return crescentSdf(F, outer, cutSdf(I, x, z));
+  return carvedSdf(F, outer, cutSdf(I, x, z));
 }
 
 export function islandHeight(I, x, z) {
@@ -122,7 +178,7 @@ export function islandHeight(I, x, z) {
   const d2 = dx * dx + dz * dz;
   if (d2 > I.bound2) return -40;
   const d = Math.sqrt(d2);
-  if (I.form && I.form.kind === 'crescent') return crescentHeight(I, x, z, dx, dz, d);
+  if (I.form && I.form.cuts) return carvedHeight(I, x, z, dx, dz, d);
   const edge = I.r * edgeFactor(I, Math.atan2(dz, dx));
   const s = 1 - d / edge;
   let h;
@@ -133,11 +189,11 @@ export function islandHeight(I, x, z) {
     if (I.crater) h -= smoothstep(0.8, 0.92, s) * I.peak * 0.3;
   }
   if (I.bay) {
-    // sheer cliffs round the bay, except a shingle beach at its head with a
-    // low basin rising behind it
+    // sheer cliffs round the bay (sandy banks, where `steep` is gentle), except a
+    // shingle beach at its head with a low basin rising behind it
     const B = I.bay, sd = baySdf(B, x, z), px = x - B.x, pz = z - B.z;
     const head = smoothstep(0.55, 0.85, -(px * B.dx + pz * B.dz) / Math.max(1, Math.hypot(px, pz)));
-    const cliff = sd * 3.5, beach = sd < 22 ? sd * 0.45 : 9.9 + (sd - 22) * 2.5;
+    const cliff = sd * B.steep, beach = sd < 22 ? sd * 0.45 : 9.9 + (sd - 22) * 2.5;
     h = Math.min(h, Math.max(-7, lerp(cliff, beach, head)));
   }
   return h;
@@ -150,6 +206,15 @@ export function islandHeight(I, x, z) {
 export function nearShore(I, x, z, range) {
   const sd = formSdf(I, x, z);
   return (sd > -5 && sd < range) || inBay(I, x, z);
+}
+
+/**
+ * Is (x, z) in island I's own water: a crescent's bowl, a lagoon or its pass, a hook's
+ * bight, a cove or its mouth (or within `m` metres of it)? Not the open sea round it.
+ */
+export function sheltered(I, x, z, m = 0) {
+  if (!I.form) return false;
+  return I.form.cuts ? cutSdf(I, x, z) > -m : baySdf(I.bay, x, z) < m;
 }
 
 /**
@@ -237,8 +302,8 @@ export function traceLoops(vals, n, x0, z0, step, level = 0) {
 /** The furthest inland a point of island I gets, in metres. */
 function inlandDepth(I) {
   let deep = 1;
-  if (I.form.kind === 'crescent') {
-    // half the arc's width where it is widest: the hill's crest is that far from both shores
+  if (I.form.cuts) {
+    // half the land's width where it is widest: the hill's crest is that far from both shores
     for (let k = 0; k < 240; k++) {
       const a = (k / 240) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), edge = I.r * edgeFactor(I, a);
       for (let d = edge; d > 0; d -= 3) {
@@ -269,46 +334,93 @@ function traceIsland(I) {
   I.bands = { 1.12: trace(halo), 1: I.coasts, 0.72: trace(-0.28 * F.depth), 0.4: trace(-0.6 * F.depth) };
 }
 
-/** Named places on a crescent: the middle of the bowl's shore, the bowl, the two horns' tips. */
-function crescentSpots(I) {
+/** Out from `shore` along (dx, dz) to water 2.6 deep, and a little further: where a treasure lies. */
+function treasureOff(I, shore, dx, dz, far) {
+  let t = 0;
+  while (t < far && islandHeight(I, shore.x + dx * t, shore.z + dz * t) > -2.6) t += 1;
+  return { x: shore.x + dx * (t + 2), z: shore.z + dz * (t + 2) };
+}
+
+/**
+ * Named places on an island with water of its own, for props, the gallery and the check:
+ * `bowl` (the middle of that water), `shore` (the middle of its far shore), `mouth` (where
+ * it meets the open sea) and `treasure` (in it, just off that shore). A crescent also has
+ * `horns`, the tips of its two.
+ */
+function findSpots(I) {
   const F = I.form, dx = Math.cos(F.face), dz = Math.sin(F.face);
+  if (I.bay) {
+    const B = I.bay, shore = { x: B.x - dx * B.r, z: B.z - dz * B.r };
+    F.spots = { shore, bowl: { x: B.x, z: B.z }, mouth: { x: I.x + dx * I.r * 1.1, z: I.z + dz * I.r * 1.1 } };
+    F.spots.treasure = treasureOff(I, shore, dx, dz, B.r);
+    return;
+  }
+  // from the first cut's centre back to its far shore
   let d = 0;
   while (d < I.r * 2 && formSdf(I, F.x - dx * d, F.z - dz * d) > 0) d += 1;
   const shore = { x: F.x - dx * d, z: F.z - dz * d };
-  const horns = [null, null];
-  for (const [x, z] of I.coast) {
-    const px = x - I.x, pz = z - I.z, along = px * dx + pz * dz, side = px * -dz + pz * dx > 0 ? 1 : 0;
-    if (!horns[side] || along > horns[side].along) horns[side] = { x, z, along };
+  if (F.kind === 'crescent') {
+    const horns = [null, null];
+    for (const [x, z] of I.coast) {
+      const px = x - I.x, pz = z - I.z, along = px * dx + pz * dz, side = px * -dz + pz * dx > 0 ? 1 : 0;
+      if (!horns[side] || along > horns[side].along) horns[side] = { x, z, along };
+    }
+    const mouth = { x: (horns[0].x + horns[1].x) / 2, z: (horns[0].z + horns[1].z) / 2 };
+    F.spots = { shore, horns: horns.map((H) => ({ x: H.x, z: H.z })), mouth, bowl: { x: (shore.x + mouth.x) / 2, z: (shore.z + mouth.z) / 2 } };
+  } else {
+    const [mx, mz] = SHAPES[F.kind].mouth;
+    F.spots = { shore, bowl: { x: F.x, z: F.z }, mouth: { x: I.x + (mx * dx - mz * dz) * I.r, z: I.z + (mx * dz + mz * dx) * I.r } };
   }
-  const mouth = { x: (horns[0].x + horns[1].x) / 2, z: (horns[0].z + horns[1].z) / 2 };
-  F.spots = { shore, horns: horns.map((H) => ({ x: H.x, z: H.z })), mouth, bowl: { x: (shore.x + mouth.x) / 2, z: (shore.z + mouth.z) / 2 } };
-  // the treasure lies in the bowl: out from the middle of its shore to water 2.6 deep
-  let t = 0;
-  while (t < d && islandHeight(I, shore.x + dx * t, shore.z + dz * t) > -2.6) t += 1;
-  F.spots.treasure = { x: shore.x + dx * (t + 2), z: shore.z + dz * (t + 2) };
+  F.spots.treasure = treasureOff(I, shore, dx, dz, d);
 }
 
 /**
- * Give island I a shape. `kind`: 'cove' or 'crescent'; `face`: the way its mouth or its
- * horns open (atan2(z, x)). Draws nothing from the world's rng(), and never reaches
- * past the island's bound, so nothing else in the world moves.
+ * Give island I a shape. `kind`: 'cove', 'crescent', 'ring' or 'hook'; `face`: the way
+ * its mouth, horns or pass open (atan2(z, x); from the island's seed if it isn't given).
+ * `arch`: Archway Isle's own cove. Draws nothing from the world's rng(), and never
+ * reaches past the island's bound, so nothing else in the world moves.
  */
-export function shapeIsland(I, kind, face) {
+export function shapeIsland(I, kind, face, arch = false) {
+  face ??= ((I.seed * 0.6180339887) % 1) * Math.PI * 2;
   if (kind === 'cove') {
-    I.bay = bayFor(I, face);
-    I.form = { kind, face, rings: true };   // its shallows and foam are still rings round the outer shore
-  } else if (kind === 'crescent') {
-    const dx = Math.cos(face), dz = Math.sin(face);
-    I.form = { kind, face, x: I.x + dx * CRESCENT.at * I.r, z: I.z + dz * CRESCENT.at * I.r, r: CRESCENT.r * I.r, end: CRESCENT.end * I.r, tip: CRESCENT.tip * I.r, depth: 1 };
+    I.bay = bayFor(I, face, arch);
+    // Archway's shallows and foam are still rings round its outer shore, and its treasure stays where it was
+    I.form = { kind, face, rings: arch };
+  } else if (SHAPES[kind]) {
+    const S = SHAPES[kind], dx = Math.cos(face), dz = Math.sin(face);
+    const at = ([lx, lz]) => [I.x + (lx * dx - lz * dz) * I.r, I.z + (lx * dz + lz * dx) * I.r];
+    const cuts = S.cuts.map((C) => {
+      const [x, z] = at(C.at);
+      if (!C.to) return { x, z, r: C.r * I.r, shelf: C.shelf };
+      const [x2, z2] = at(C.to), len = Math.hypot(x2 - x, z2 - z);
+      return { x, z, r: C.w, shelf: C.shelf, ux: (x2 - x) / len, uz: (z2 - z) / len, len };
+    });
+    // (x, z, r: the first cut, the form's main water)
+    I.form = { kind, face, cuts, x: cuts[0].x, z: cuts[0].z, r: cuts[0].r, low: S.low, end: CARVED.end * I.r, tip: CARVED.tip * I.r, depth: 1, peak: I.peak };
   } else throw new Error(`no island form called '${kind}'`);
   I.form.depth = inlandDepth(I);
+  // a hill no steeper than its land is wide: a thin ring is a low one, whatever the island's peak was
+  if (I.form.cuts) I.form.peak = Math.min(I.peak, CARVED.steep * I.form.depth);
   traceIsland(I);
-  if (kind === 'crescent') crescentSpots(I);
+  if (!arch) findSpots(I);
 }
 
 /**
- * The islands with a shape, by name: the form, and the way it faces. Moon Island's horns
- * open east, where the moon rises (sky.js, moonDir), so from the bowl it comes up between
- * them. (Archway Isle is given its cove where it is placed, in world.js.)
+ * The islands with a shape, by name: the form, and the way it faces (from the island's
+ * seed where none is given). Picked by hand to judge each form, all of them in plain
+ * sea (water you shelter in shouldn't wear the hull); Phase 11.3 spreads forms over the
+ * whole sea. Moon Island's horns open east, where the moon rises (sky.js,
+ * moonDir), so from the bowl it comes up between them. (Archway Isle is given its cove
+ * where it is placed, in world.js.)
  */
-export const SHAPED = { 'Moon Island': { form: 'crescent', face: 0, moonflowers: true } };
+export const SHAPED = {
+  'Moon Island': { form: 'crescent', face: 0, moonflowers: true },
+  'Rook Isle': { form: 'crescent' },
+  'Pumice Atoll': { form: 'ring' },
+  'Lagoon Atoll': { form: 'ring' },
+  'Shell Heights': { form: 'cove' },
+  'Saffron Cove': { form: 'cove' },
+  'Cobalt Isle': { form: 'cove' },
+  'Tern Crag': { form: 'hook' },
+  'Kelp Island': { form: 'hook' },
+};

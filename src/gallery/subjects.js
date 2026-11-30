@@ -30,7 +30,7 @@ import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/she
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
-import { islandHeight } from '../island-forms.js';
+import { islandHeight, SHAPED } from '../island-forms.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
 import { buildGroveLayout } from '../ashore/grove-layout.js';
@@ -555,9 +555,11 @@ function eruption(q, stage) {
 // One real island at sea, as the game's own world and streamer build it (Phase 11:
 // islands with shapes). `name` picks the island; `at` picks the look: `chart` is
 // straight down, `deck` from a boat 400 m off on Port Haven's side, `crow` from her
-// crow's nest, `back` from the far side; a crescent also has `bowl` (from inside it),
-// `horn` (the end of one) and `flowers` (the bowl's shore, close).
-const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'horn', 'flowers'];
+// crow's nest, `back` from the far side; an island with water of its own also has `bowl`
+// (its far shore, from the way in) and `mouth` (the way in); a crescent has `horn` (the
+// end of one) and Moon Island `flowers` (the bowl's shore, close).
+const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers'];
+const ISLAND_NAMES = [...Object.keys(SHAPED), 'Archway Isle', 'Port Haven', 'Saffron Reach'];
 function island(q, stage) {
   initProps();
   const warnings = [];
@@ -580,8 +582,14 @@ function island(q, stage) {
     crow: { ...P(I.x, I.z, I.peak * 0.3), span: I.r * 2.6, yaw: from(I, home), pitch: 0.14 },
     back: { ...P(I.x, I.z, I.peak * 0.4), span: I.r * 2.6, yaw: from(I, far), pitch: 0.06 },
   };
-  if (I.form?.kind === 'crescent') {
-    const Sp = I.form.spots, H = Sp.horns[0];
+  const Sp = I.form?.spots;
+  if (Sp) {
+    // its own water: from the way in looking at the far shore, and from that shore looking out
+    PLACES.bowl = { ...P(Sp.shore.x, Sp.shore.z, 6), span: Math.max(120, Math.hypot(Sp.mouth.x - Sp.shore.x, Sp.mouth.z - Sp.shore.z) * 1.2), yaw: from(Sp.shore, Sp.mouth), pitch: 0.16 };
+    PLACES.mouth = { ...P(Sp.mouth.x, Sp.mouth.z, 4), span: 190, yaw: from(Sp.mouth, Sp.shore) + 0.5, pitch: 0.3 };
+  }
+  if (Sp?.horns) {
+    const H = Sp.horns[0];
     PLACES.bowl = { ...P(Sp.shore.x, Sp.shore.z, I.peak * 0.3), span: I.r * 1.5, yaw: from(Sp.shore, Sp.mouth), pitch: 0.1 };
     PLACES.horn = { ...P(H.x, H.z, 2), span: 110, yaw: from(H, Sp.bowl) + 0.5, pitch: 0.3 };
     PLACES.flowers = { ...P(Sp.shore.x, Sp.shore.z, 2), span: 46, yaw: from(Sp.shore, Sp.mouth) + 0.4, pitch: 0.3 };
@@ -859,7 +867,7 @@ export function controlsFor(show) {
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
-    case 'island': return [['name', ['Moon Island', 'Archway Isle', 'Port Haven', 'Saffron Reach']], ['at', ISLAND_PLACES]];
+    case 'island': return [['name', ISLAND_NAMES], ['at', ISLAND_PLACES]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

@@ -1698,8 +1698,62 @@ Updated 2026-11-29.
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
   don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
-  [feature-plan.md](feature-plan.md). 11.1 and 11.4 are built; 11.2 and
-  11.3 are not started.
+  [feature-plan.md](feature-plan.md). 11.1, 11.2 and 11.4 are built; 11.3
+  is not started.
+  - [x] **11.2 Water to sail into** (`feature/island-water`): rings, coves
+    and hooks, and a second crescent, on eight islands picked by hand to
+    judge each form. With Moon Island that makes nine.
+    - **Atolls** (`ring`): Pumice Atoll and Lagoon Atoll. A low ring round a
+      lagoon a little off-centre, with one pass through it 60 m wide at the
+      waterline.
+    - **Coves** (`cove`): Shell Heights and Saffron Cove have a round bay
+      behind a mouth 48 m wide, with sandy banks and a beach at the bay's
+      head; Cobalt Isle, a rocky island, has cliffs round its bay as Archway
+      Isle does. The bay is set back so its rim is whole all the way round,
+      and kept clear of the island's heart so it doesn't eat the summit.
+    - **Hooks** (`hook`): Tern Crag (1.4 km from Port Haven) and Kelp
+      Island. One long arm curving round an open bight.
+    - **A second crescent:** Rook Isle, low and broad.
+    - **In all of them** the water is a shelf 7 to 8 m deep, the treasure
+      lies in it just off the far shore, and you can anchor and go ashore
+      from inside. No sea stack stands in it or across the way in.
+    - **One carving code for crescent, ring and hook** (`SHAPES` in
+      `island-forms.js`): the plain island with discs and passes of water
+      cut out of it. Moon Island came through the change the same to the
+      last decimal, and so did Archway Isle. A carved island's hill is
+      capped at 0.6 of its land's half-width, so a thin ring is a low one
+      whatever the island's old peak was. `sheltered(I, x, z)` says whether
+      a point is in an island's own water.
+    - **Every form only takes land away**, so the save fix-up still isn't
+      needed and nothing new is saved.
+    - **Calm sea only.** The first picks put an atoll in the Cinder Rip and
+      a cove in the Outer Swell, where a boat "sheltering" would lose hull.
+      Both were swapped, and the check now refuses a shaped island with
+      rough water round it. 11.3's spread has to keep to that.
+    - **`node tools/check.mjs forms`** runs the crescent's tests on all
+      nine: inside the bound, nothing shallower than it was, no part too
+      thin, a beach, a way in 36 m wide and 5 deep from the open sea to the
+      middle of the water, the treasure within reach, an anchorage, no rock
+      in the way, plain sea all round; and every form is in the world at
+      least twice.
+    - **Gallery:** `at=bowl` and `at=mouth` on any island with water of its
+      own; the `forms` sheet shows all nine with Archway Isle and Port
+      Haven, and `forms-water` the inside of each.
+    - **Checked** in the game: on each of the nine a boat sailed from the
+      mouth to the middle of the water without touching bottom or losing
+      hull, came up to the treasure with the haul prompt showing, and could
+      land from there.
+      The sea chart was read for each of the nine close up, and once
+      zoomed out over Port Haven's neighbours, where the cove, the atoll
+      and the hook stand out from the plain islands.
+    - **Not checked:** nobody has sailed in by hand; from the deck 400 m
+      off the low ones are hard to tell apart, which 11.3's taller forms
+      may answer; on the minimap an atoll as small as Pumice (200 m
+      across) is mostly under the boat's own marker when you are in it.
+    - **For 11.3 to decide:** a tall island as a ring (Heron Atoll, 112 m)
+      would need its lagoon off to one side to keep a peak, which isn't
+      built; `mouth facing by seed` can point a mouth away from where you
+      come from.
   - [x] **11.1 The form system, and Moon Island** (`feature/island-forms`):
     - **Moon Island is a crescent.** Its horns open east, round a sheltered
       bowl of shallow turquoise water 8 m deep that you can sail into
