@@ -178,7 +178,7 @@ src/
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
   eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs (pure)
   eruption.js     the mountain behind Saltmarsh Harbor in the game: so far only its omens (harbor talk, the rumble while docked)
-  eruption-text.js  its lines: so far the omens (pure)
+  eruption-text.js  its lines: the omens, and the draft of the rest (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens

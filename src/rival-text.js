@@ -210,6 +210,56 @@ export const FRIEND = {
   rematchLose: ['Mine! Same again tomorrow?'],
 };
 
+// The mountain wakes (docs/feature-plan.md, Phase 13): what Sable says during the
+// evacuation of Saltmarsh. A first draft for the user to approve (docs/eruption-text.md);
+// nothing reads it yet. Two sets: `rival` while you are still racing (chapters 5-7),
+// `friend` if the eruption comes after the Deep. Each line is one hail. The town's side,
+// the beach and the tally are in eruption-text.js.
+//   arrive  as the run begins, the Redwing coming in under full sail
+//   pass    one line for each time you pass in mid-channel, by trip: a boast, a warning,
+//           then only "Go!"
+//   wave    the flank comes down behind you on the last loaded crossing
+//   harbor  trip 3: Sable waits at the dock for the harbormaster; `out` once they're aboard
+//   rescue  the Redwing pulled you out of the water
+export const EVACUATION = {
+  title: 'The mountain wakes',
+  learned: 'Sable turns toward smoke, not away from it.',
+  rival: {
+    arrive: [
+      "{captain}! Put your sails away. There's no race today. There are people on that dock.",
+      'Take all you can carry across to the fishing jetty on Saffron Reach, then come back for more. I will do the same.',
+      "Watch the sky. It's throwing things.",
+    ],
+    pass: [
+      null,
+      ['Mine are ashore already! Keep up, {captain}!', "Is that as fast as your ship goes, loaded? Mine's faster."],
+      ["Watch the rings! It's aiming at us now.", 'The town is catching. Load fast and go!'],
+      ['Go!'],
+    ],
+    wave: ["{captain}! The mountainside's gone into the sea! Turn into it! Bow-on, and reef!"],
+    harbor: ["The harbormaster won't leave the bell. Go on. I'll wait for them.", 'Go! Since when do I need a head start?'],
+    out: ["Got them! They're still holding the bell rope. Just the rope."],
+    rescue: ["Stop trying to drown, {captain}. I'm busy.", 'Your passengers are on my count now. Go and get some more.'],
+  },
+  friend: {
+    arrive: [
+      "{captain}! I knew you'd come. I'd have come for you.",
+      'The whole town is on that dock. Carry all you can to the fishing jetty on Saffron Reach, and come back for more.',
+      "Watch the sky. It's throwing things.",
+    ],
+    pass: [
+      null,
+      ['First load ashore! Race you for the second. Joking. Mostly.', 'Looking good, {captain}! Mind the sparks.'],
+      ['Mind the rings! They come in pairs now.', "The edge of the town's alight. Don't hang about at the dock!"],
+      ['Go!'],
+    ],
+    wave: ['{captain}, behind you! Turn your bow into it and reef! Don\'t let it take you from astern!'],
+    harbor: ["The harbormaster won't leave the bell. Go, I'll wait for them.", "Don't argue, {captain}. I'm faster. I'll be right behind you."],
+    out: ["That's everyone. The whole town. Now go!"],
+    rescue: ["Got you! Breathe. You're all right.", "Your lot are on my count. I'll give them back if you ask nicely. Go on, back out there."],
+  },
+};
+
 export const LINES = {
   questRole: 'The rival captain',
   rumourEyebrow: 'Harbor talk',

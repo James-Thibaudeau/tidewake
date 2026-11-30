@@ -2486,7 +2486,13 @@ Updated 2026-11-29.
       - Judge whether a rumble every minute or so is too often while
         shopping in port.
       - The drying nets read more like boards than nets from a distance.
-  - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started.
+  - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started. The words
+    are drafted for approval: every line of the call, the run, the rescue,
+    the beach and the refugees' five quests in `eruption-text.js`, and
+    Sable's hails (a rival set and a friend set) as `EVACUATION` in
+    `rival-text.js`. Nothing reads them yet. **Only a person can do:**
+    read them in `docs/eruption-text.md` (numbered, with five open
+    questions) and approve or mark changes; 13.2 waits on that.
 - [ ] **Phase 14, port towns:** every port becomes a full town seen from
   the sea, in the style of its part of the world (British in the north,
   Spanish Caribbean in the south, a fishing village in between), each with
