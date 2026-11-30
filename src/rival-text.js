@@ -211,7 +211,7 @@ export const FRIEND = {
 };
 
 // The mountain wakes (docs/feature-plan.md, Phase 13): what Sable says during the
-// evacuation of Saltmarsh. A first draft for the user to approve (docs/eruption-text.md);
+// evacuation of Saltmarsh. Approved by the user on 2026-11-30 (docs/eruption-text.md);
 // nothing reads it yet. Two sets: `rival` while you are still racing (chapters 5-7),
 // `friend` if the eruption comes after the Deep. Each line is one hail. The town's side,
 // the beach and the tally are in eruption-text.js.

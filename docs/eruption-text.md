@@ -1,9 +1,10 @@
-# The mountain wakes: the words, for review
+# The mountain wakes: the words
 
 Every line Phase 13.2 (the eruption) and 13.3 (the refugees' quests) need, in
-the order a player meets them. **This is a first draft for approval**: the
-plan lists "the text written and approved" as a dependency of 13.2. Nothing in
-the game reads these lines yet.
+the order a player meets them. **Approved as written on 2026-11-30**, which
+was the last thing 13.2 waited on besides 13.1 and 4.9. Nothing in the game
+reads these lines yet. A change to a line from here on is made in the code and
+here together.
 
 The lines live in `src/eruption-text.js` (the town, the run, the beach, the
 quests) and `src/rival-text.js` (`EVACUATION`: everything Sable says). Each
@@ -32,7 +33,7 @@ scramble, or between *Dismasted* and the Deep on an old save) and **friend**
    Until then the cards use `sunset` and `redwing`.
 5. **The keepsake is the ash-grey neckerchief** (68-69).
 
-The lines themselves still want a read; mark any by number.
+The lines were then approved as written.
 
 ---
 
