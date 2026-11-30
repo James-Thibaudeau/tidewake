@@ -79,6 +79,7 @@ tidewake.debug.sea('whale')               // a sea event now: whale | dolphins |
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
 tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
+tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first)
 tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
