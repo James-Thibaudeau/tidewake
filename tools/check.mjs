@@ -1702,6 +1702,34 @@ const checks = {
       if (!(back > 0.3 && back < 1.6)) errors.push(`standing in a gust moves you ${back.toFixed(2)} m a second (expected 0.3-1.6)`);
       physics = `on ice letting go slides ${slide.toFixed(1)} m and steering back stops in ${brake.toFixed(1)} m; a jump into a gust covers ${short.toFixed(1)} m`;
     }
+    // forgiveness at ledges: a held jump that comes up a little short of a lip
+    // it is pushed into steps up onto it (the round of the feet alone gets
+    // onto one about 0.18 m short; ASHORE.airStep adds to that), but not one
+    // well short, nor one not pushed in; a head that clips a ceiling's edge
+    // slides past it and rises on, but a head under a ceiling stops
+    {
+      const leap = (colliders, wishX) => {
+        const ctl = new CharacterController({ colliders, groundAt: () => 0, waterY: -9 }, ASHORE);
+        ctl.teleport(0, 0, 0, 0);
+        let top = 0;
+        for (let k = 0; k < 240 && !(k > 5 && ctl.grounded); k++) {
+          ctl.update(1 / 120, { wishX, wishZ: 0, jumpPressed: k === 0, jumpHeld: true });
+          top = Math.max(top, ctl.pos.y);
+        }
+        return { ctl, top };
+      };
+      const lip = (h, wishX = 1) => leap([{ type: 'box', min: [ASHORE.radius + 0.05, 0, -2], max: [3, h, 2] }], wishX).ctl.pos.y;
+      const near = arc.up + ASHORE.airStep + 0.1, far = arc.up + ASHORE.airStep + 0.25;
+      if (lip(near) < near - 0.1) errors.push(`a jump ${(near - arc.up).toFixed(2)} m short of a lip, pushed into it, ends at ${lip(near).toFixed(2)} m, not on the lip at ${near.toFixed(2)} m`);
+      if (lip(far) > 0.05) errors.push(`a jump ${(far - arc.up).toFixed(2)} m short of a lip still got onto it: more than ASHORE.airStep allows`);
+      if (lip(near, 0) > 0.05) errors.push('a jump a little short of a lip got onto it without being pushed in');
+      const roof = (edge) => leap([{ type: 'box', min: [-3, 2.2, -2], max: [edge, 3, 2] }], 0);
+      const clip = roof(-0.24), under = roof(0.1);
+      if (clip.top < arc.up - 0.05) errors.push(`a head that clips a ceiling's edge by 0.08 m stops the jump at ${clip.top.toFixed(2)} m: it should slide past`);
+      if (Math.abs(clip.ctl.pos.x) > ASHORE.corner + 0.01) errors.push(`sliding past a ceiling's edge moved the explorer ${clip.ctl.pos.x.toFixed(2)} m aside (ASHORE.corner ${ASHORE.corner})`);
+      if (under.top > 2.2 - ASHORE.height + 0.05) errors.push(`a jump under a ceiling rose to ${under.top.toFixed(2)} m: through it`);
+      physics += `; a jump ${(near - arc.up).toFixed(2)} m short steps up onto the lip, a head that clips a ceiling's edge slides ${clip.ctl.pos.x.toFixed(2)} m past it`;
+    }
     const climber = await testClimber();
     const notes = [];
     for (const biome of ASHORE_BIOMES) {

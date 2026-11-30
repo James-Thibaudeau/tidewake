@@ -285,6 +285,8 @@ export const ASHORE = {
   radius: 0.32,          // capsule radius (m)
   height: 1.7,           // capsule height, feet to head
   stepUp: 0.35,          // ledges this high are walked up without jumping
+  airStep: 0.15,         // …and this high from the air, near the top of a jump or falling, pushing into it (the feet's round adds ~0.18)
+  corner: 0.12,          // a head that clips the edge of a ceiling is nudged this far aside at most, and rises on
   slopeMax: 0.75,        // steepest walkable ground (radians, ~43°)
   walk: 4.3, run: 7.0,   // top speeds (m/s)
   accel: 45, airAccel: 14, friction: 24,

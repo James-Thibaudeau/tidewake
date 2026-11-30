@@ -999,18 +999,9 @@ first three are the likeliest wins. Only playing them can say whether they
 help.
 
 Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
-physics steps) have shipped; their design is in
-[shipped-plans.md](shipped-plans.md). These are the rest, not started.
+physics steps) and 4 (forgiveness at ledges) have shipped; their design is
+in [shipped-plans.md](shipped-plans.md). These are the rest, not started.
 
-4. **Forgiveness at ledges.**
-   - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
-     few centimetres short catches the feet on the lip and slides down the
-     wall. Allow a small one (about 0.25 m) near the apex or falling, while
-     pushing into the wall. It may be why Archway's climber has three hops
-     that need a second try.
-   - Corner correction: a head that clips the edge of a ceiling or the
-     underside of a ledge is nudged a few centimetres aside instead of the
-     jump ending.
 5. **Steadier camera height in jumps.** In the air the camera's height
    still follows the head, only slower (`ashore/camera.js`, `t.y`), so
    every hop bobs the view. Hold the height of the last ground stood on,

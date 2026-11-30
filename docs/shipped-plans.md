@@ -30,6 +30,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Platforming feel](#platforming-feel-the-first-three-improvements) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
+[Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
 [Delivery](#delivery) ·
 [Risks that were settled](#risks-that-were-settled) ·
 [File plan](#file-plan)
@@ -1922,6 +1923,37 @@ still no build step.
 
 What is left (live sliders, a shot list, before/after in one image) is in
 [feature-plan.md](feature-plan.md).
+
+---
+
+## Platforming feel: forgiveness at ledges and smaller things
+
+Ideas 4 and 7 of *Platforming feel: possible improvements*, as they were
+planned (ideas 1–3 are above; 5 and 6 went their own way).
+
+4. **Forgiveness at ledges.**
+   - Step up in the air: `tryStepUp` only runs when grounded, so a jump a
+     few centimetres short catches the feet on the lip and slides down the
+     wall. Allow a small one (about 0.25 m) near the apex or falling, while
+     pushing into the wall. It may be why Archway's climber has three hops
+     that need a second try.
+   - Corner correction: a head that clips the edge of a ceiling or the
+     underside of a ledge is nudged a few centimetres aside instead of the
+     jump ending.
+
+   *As built:* the step in the air is `ASHORE.airStep`, 0.15 m, not 0.25.
+   The plan's premise was only half right: the capsule's rounded feet
+   already ride over a lip up to about 0.18 m above a jump's height. On
+   top of that, 0.15 m gets a held jump onto a lip 0.31 m above its
+   height, and 0.25 m would have made it 0.36 m, a quarter of the jump;
+   both clear the same climber hops. It runs when the explorer is in the
+   air, rising slower than `hangSpeed` or falling, and steering into the
+   wall (not drifting into it). The corner correction is `ASHORE.corner`,
+   0.12 m: the head is moved at most that far along the sideways part of
+   the ceiling's push (`ceilX`, `ceilZ` from `collide.js`), so a head
+   mostly under a ceiling still stops. Of Archway's three hops, one now
+   makes it; the other two were real misses, the feet half a metre or more
+   below the lip or past the ledge, which no small step should save.
 
 ---
 

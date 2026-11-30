@@ -347,6 +347,24 @@ Updated 2026-11-29.
 - [x] **Phase 6, anchor refits:** refit grandfather's anchor tier by tier
   to unlock each biome. Shipped alongside the Phase 4 biomes: 4.3 built the
   system, and 4.4, 4.6, 4.8 and 4.10 each added a tier (see 4.3 under Phase 4).
+- [x] **Platforming feel, item 4: forgiveness at ledges** (see
+  *Platforming feel: forgiveness at ledges and smaller things* in
+  [shipped-plans.md](shipped-plans.md)):
+  - Step up in the air (`ashore/controller.js`): near the top of a jump or
+    falling, steering into a wall whose top is just above the feet, the
+    explorer steps up onto it instead of sliding down its face. The step
+    is `ASHORE.airStep`, 0.15 m; with the round of the feet a held jump
+    now gets onto a lip 0.31 m above its height (0.18 m before).
+  - Corner correction: a head that clips the edge of a ceiling or of a
+    ledge's underside while rising is moved up to `ASHORE.corner`
+    (0.12 m) aside and rises on; under a flat ceiling the jump still ends.
+  - `check.mjs climb` tests both on made-up ledges and ceilings. The test
+    climbers: fewer hops need a second try (generated islands 3 → 2, the
+    Elder Grove 1 → 0, Archway Isle 3 → 2, Frostspire 1 → 0, Cinderhorn
+    2 → 2), and steps aside on generated islands 3 → 2. The hops left are
+    real misses. No layout or required jump changed.
+  - [ ] Only a person can do: play it. Does a jump that comes up short
+    now feel caught, or like a cheat? Is 0.15 m too much or too little?
 - [x] **Platforming feel, items 1–3**
   ([#63](https://github.com/James-Thibaudeau/tidewake/pull/63); see
   *Platforming feel* in [shipped-plans.md](shipped-plans.md)):

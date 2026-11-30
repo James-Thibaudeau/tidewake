@@ -175,11 +175,13 @@ const _tn = {};
 
 /**
  * Push the capsule at `p` (mutated) out of everything it overlaps.
- * Returns { grounded, groundY, normalY, tag, onCollider, walls: [{nx, nz}], ceiling }.
+ * Returns { grounded, groundY, normalY, tag, onCollider, walls: [{nx, nz}], ceiling,
+ * ceilX, ceilZ }: the last two are the sideways part of the ceiling's push
+ * (0 under a flat one; the edge of one pushes the head out past it).
  */
 export function resolve(level, p, r, h, cosSlope, res) {
   res.grounded = false; res.normalY = 0; res.groundY = -Infinity; res.tag = null; res.onCollider = null;
-  res.ceiling = false; res.walls.length = 0; res.steep = false; res.steepN = null;
+  res.ceiling = false; res.ceilX = 0; res.ceilZ = 0; res.walls.length = 0; res.steep = false; res.steepN = null;
   for (let iter = 0; iter < 4; iter++) {
     let moved = false;
     query(level, p.x - r, p.z - r, p.x + r, p.z + r, _cand);
@@ -234,7 +236,7 @@ function applyContact(p, r, ct, cosSlope, res, tag, c) {
   }
   p.x += ct.nx * ct.depth; p.y += ct.ny * ct.depth; p.z += ct.nz * ct.depth;
   if (ct.ny >= cosSlope) markGround(res, ct.ny, p.y, tag, c);
-  else if (ct.ny < -0.35) res.ceiling = true;
+  else if (ct.ny < -0.35) { res.ceiling = true; res.ceilX = ct.nx; res.ceilZ = ct.nz; }
   else {
     const l = Math.hypot(ct.nx, ct.nz);
     if (l > EPS) res.walls.push({ nx: ct.nx / l, nz: ct.nz / l });
@@ -253,21 +255,22 @@ export function moveCapsule(level, p, delta, opts, out = makeResult()) {
   const n = Math.max(1, Math.ceil(len / (r * 0.45)));
   const sx = delta.x / n, sy = delta.y / n, sz = delta.z / n;
   const walls = [];
-  let ceiling = false, steep = false, steepN = null;
+  let ceiling = false, ceilX = 0, ceilZ = 0, steep = false, steepN = null;
   for (let i = 0; i < n; i++) {
     p.x += sx; p.y += sy; p.z += sz;
     resolve(level, p, r, h, cosSlope, out);
     for (const w of out.walls) walls.push(w);
+    if (out.ceiling && !ceiling) { ceilX = out.ceilX; ceilZ = out.ceilZ; }
     ceiling ||= out.ceiling;
     steep ||= out.steep;
     if (out.steepN) steepN = out.steepN;
   }
-  out.walls = walls; out.ceiling = ceiling; out.steep = steep; out.steepN = steepN;
+  out.walls = walls; out.ceiling = ceiling; out.ceilX = ceilX; out.ceilZ = ceilZ; out.steep = steep; out.steepN = steepN;
   return out;
 }
 
 export function makeResult() {
-  return { grounded: false, groundY: -Infinity, normalY: 0, tag: null, onCollider: null, walls: [], ceiling: false, steep: false, steepN: null };
+  return { grounded: false, groundY: -Infinity, normalY: 0, tag: null, onCollider: null, walls: [], ceiling: false, ceilX: 0, ceilZ: 0, steep: false, steepN: null };
 }
 
 /** Does a capsule at p overlap anything (ignoring the terrain)? */
