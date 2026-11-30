@@ -2494,8 +2494,10 @@ Updated 2026-11-29.
   windmills…), and windows and lanterns that light at dusk. Designed
   2026-11-29. Four PRs, 14.1–14.4: see *Phase 14* in
   [feature-plan.md](feature-plan.md).
-  - [x] 14.1 The system, and Port Haven (built 2026-11-30). Its design is
-    *Phase 14.1* in [shipped-plans.md](shipped-plans.md).
+  - [x] 14.1 The system, and Port Haven
+    ([#86](https://github.com/James-Thibaudeau/tidewake/pull/86), built
+    2026-11-30). Its design is *Phase 14.1* in
+    [shipped-plans.md](shipped-plans.md).
     - **Port Haven is a town:** 47 buildings (a tavern and two net lofts
       on the quay, four rows of three, houses, tall houses and cottages up
       the hill, a chapel), a stone quay with lanterns and bollards, a main
