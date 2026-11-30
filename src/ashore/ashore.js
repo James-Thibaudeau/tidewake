@@ -18,7 +18,7 @@
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
 import { ASHORE, ASHORE_BIOMES } from '../config.js';
-import { edgeFactor, inBay } from '../world.js';
+import { nearShore } from '../island-forms.js';
 import { propMesh, part, merge, propMaterial, thinOutline } from '../props.js';
 import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
@@ -121,10 +121,7 @@ export class Ashore {
     const range = this.game.refits.landRange;
     for (const I of this.game.world.near(x, z)) {
       if (I.isReef || I.port) continue;
-      const a = Math.atan2(z - I.z, x - I.x);
-      const shore = I.r * edgeFactor(I, a);
-      const d = Math.hypot(x - I.x, z - I.z);
-      if ((d > shore - 5 && d < shore + range) || inBay(I, x, z)) return I;
+      if (nearShore(I, x, z, range)) return I;
     }
     return null;
   }

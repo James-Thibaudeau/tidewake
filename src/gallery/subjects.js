@@ -29,7 +29,8 @@ import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
-import { glowTexture, World, IslandStreamer, islandHeight } from '../world.js';
+import { glowTexture, World, IslandStreamer } from '../world.js';
+import { islandHeight } from '../island-forms.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
 import { buildGroveLayout } from '../ashore/grove-layout.js';
@@ -551,6 +552,49 @@ function eruption(q, stage) {
   };
 }
 
+// One real island at sea, as the game's own world and streamer build it (Phase 11:
+// islands with shapes). `name` picks the island; `at` picks the look: `chart` is
+// straight down, `deck` from a boat 400 m off on Port Haven's side, `crow` from her
+// crow's nest, `back` from the far side; a crescent also has `bowl` (from inside it),
+// `horn` (the end of one) and `flowers` (the bowl's shore, close).
+const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'horn', 'flowers'];
+function island(q, stage) {
+  initProps();
+  const warnings = [];
+  galleryWorld ||= new World(WORLD_SEED);
+  const W = galleryWorld, name = q.name || 'Moon Island';
+  let I = W.islands.find((K) => K.name.toLowerCase() === name.toLowerCase());
+  if (!I) { warnings.push(`name=${name} is not an island (try ${W.islands.filter((K) => K.form).map((K) => K.name).join(', ')})`); I = W.islands.find((K) => K.name === 'Moon Island'); }
+  const root = new THREE.Group(), holder = new THREE.Group();
+  holder.position.set(-I.x, 0, -I.z);
+  root.add(holder);
+  stage.add(root);
+  const S = new IslandStreamer(holder, W, 'high');
+  S.build(I);
+  const P = (x, z, y = 0) => ({ x: x - I.x, y, z: z - I.z });
+  const from = (p, q2) => Math.atan2(q2.x - p.x, q2.z - p.z); // the yaw that looks at p from q2's side
+  const home = W.islands[0], far = { x: I.x * 2 - home.x, z: I.z * 2 - home.z };
+  const PLACES = {
+    chart: { ...P(I.x, I.z), span: Math.min(I.bound * 2.1, 700), yaw: 0, pitch: 1.5, fov: 86 },   // north up as on the game's chart, from just under the clouds
+    deck: { ...P(I.x, I.z, I.peak * 0.4), span: I.r * 2.6, yaw: from(I, home), pitch: 0.03 },
+    crow: { ...P(I.x, I.z, I.peak * 0.3), span: I.r * 2.6, yaw: from(I, home), pitch: 0.14 },
+    back: { ...P(I.x, I.z, I.peak * 0.4), span: I.r * 2.6, yaw: from(I, far), pitch: 0.06 },
+  };
+  if (I.form?.kind === 'crescent') {
+    const Sp = I.form.spots, H = Sp.horns[0];
+    PLACES.bowl = { ...P(Sp.shore.x, Sp.shore.z, I.peak * 0.3), span: I.r * 1.5, yaw: from(Sp.shore, Sp.mouth), pitch: 0.1 };
+    PLACES.horn = { ...P(H.x, H.z, 2), span: 110, yaw: from(H, Sp.bowl) + 0.5, pitch: 0.3 };
+    PLACES.flowers = { ...P(Sp.shore.x, Sp.shore.z, 2), span: 46, yaw: from(Sp.shore, Sp.mouth) + 0.4, pitch: 0.3 };
+  }
+  let at = q.at || 'crow';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place on ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'crow'; }
+  return {
+    group: root, ground: 'sea', warnings, spot: PLACES[at], note: `${I.name}${q.at ? ', ' + at : ''}`,
+    update(dt, t, env) { S.animate(t, env.night, null); },
+    dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); },
+  };
+}
+
 // Frostspire as seen from the sea (sea-spire.js), on a plain cone that stands
 // in for the island. `at` picks a close look for the `spot` view.
 const SPIRE_SEA_PLACES = ['island', 'spire', 'tooth', 'glacier', 'cliff', 'aurora'];
@@ -767,7 +811,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -783,6 +827,7 @@ const PARAMS = {
   volcano: ['at'],
   spire: ['at'],
   eruption: ['at', 'trip'],
+  island: ['name', 'at'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -814,6 +859,7 @@ export function controlsFor(show) {
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
+    case 'island': return [['name', ['Moon Island', 'Archway Isle', 'Port Haven', 'Saffron Reach']], ['at', ISLAND_PLACES]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

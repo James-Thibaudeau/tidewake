@@ -1698,8 +1698,67 @@ Updated 2026-11-29.
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
   don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
-  [feature-plan.md](feature-plan.md). 11.4 is built; 11.1–11.3 are not
-  started.
+  [feature-plan.md](feature-plan.md). 11.1 and 11.4 are built; 11.2 and
+  11.3 are not started.
+  - [x] **11.1 The form system, and Moon Island** (`feature/island-forms`):
+    - **Moon Island is a crescent.** Its horns open east, round a sheltered
+      bowl of shallow turquoise water 8 m deep that you can sail into
+      through a mouth 387 m wide. The treasure lies in the bowl, and you can
+      anchor and go ashore from inside it. A long low hill runs along the
+      middle of the arc at the island's old height; the horns are low sand,
+      each trailing a sand bar just under water. Moonflowers along the
+      bowl's shore are closed buds by day, and open and glow after dusk
+      (`src/moonflowers.js`). The chart and the minimap draw the crescent.
+    - **`src/island-forms.js`** (pure): what an island's coast and heights
+      are. `edgeFactor`, `islandHeight` and Archway Isle's bay moved here
+      from `world.js` unchanged; a plain island has no `I.form` and runs
+      the code it always did. A shaped one has a signed distance
+      (`formSdf`), heights that follow it, a coast traced from it by
+      marching squares (`traceLoops`: `I.coasts`, every loop; `I.coast`,
+      the longest), the chart's four bands as lines of equal inland depth
+      (`I.bands`), and named spots (`I.form.spots`: a crescent's horns,
+      mouth, bowl and the middle of the bowl's shore). `SHAPED` says which
+      islands have a shape, by name.
+    - **What follows the coast now:** the shallows and foam (a strip along
+      each traced loop instead of a ring round the centre), the sea's shore
+      map (so the bowl takes the shoal tint), landing (`nearShore`, which
+      replaces `inBay`), the treasure (a form can name its spot; the
+      treasure *angle* is kept), sea stacks (none on a shaped island's land
+      or across its mouth, dropped after their `rng()` calls) and the
+      chart. `coastPoint(I, angle)` gives the coast and the way out to sea
+      at a bearing on any island.
+    - **Archway Isle is a `cove`** on the same system: same bay, same
+      heights to the point, same rings. Only its chart outline is now
+      traced instead of built by hand.
+    - **Nothing moved.** `shapeIsland` draws nothing from the world's
+      `rng()`. `tools/world-baseline.json` is the world as `main` built it
+      before this PR, and `node tools/check.mjs forms` holds every island,
+      reef, dock, rock, treasure angle and the wreck to it, and the heights
+      of all 109 plain islands, ports and landmarks to the point. It also
+      checks the crescent: inside its bound, 120 m clear of its neighbours,
+      no land or shoal where the sea was (so no save can be caught out, and
+      nothing new is saved), no part too thin to draw, a beach, a mouth and
+      bowl a boat can sail from the open sea, the treasure within reach,
+      and an anchorage within landing range.
+    - **Gallery:** `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|horn|flowers`
+      (any island by name), and the sheets `forms` and `moon-island`. A
+      spot can now choose its lens (`fov`), which the straight-down view
+      needs to stay under the clouds.
+    - **Checked** in the game: the boat afloat in the bowl beside the
+      treasure with the haul prompt up, landing from there, the chart at
+      two zooms, the minimap, Archway Isle's chart; 4.2 ms a frame beside
+      the island on High.
+    - **Left for 11.2 and 11.3** (none of it bites while Moon Island is the
+      only new shape): the `World` class is still in `world.js` (moving it
+      to a pure `island-layout.js` means lifting numbers out of four art
+      files first; the check still loads the layout half on its own);
+      `story.campOn` still walks a ray from the centre (no island that can
+      hold a camp has a shape yet); the fix-up for a saved boat or quest
+      spot caught by a coast that grew (a crescent only takes land away);
+      decor is still scattered over the disc and kept where there is land,
+      which already follows any shape.
+    - **Not yet judged by eye in play:** the look of the shallows band
+      round the horns' ends, and the moonflowers from the deck at night.
   - [x] **11.4 Landmarks on the chart**
     ([#56](https://github.com/James-Thibaudeau/tidewake/pull/56)):
     - **A picture for each landmark you have found**, on the sea chart and

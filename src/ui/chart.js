@@ -118,6 +118,14 @@ export class ChartUI {
 
   islandPath(g, I, X, Y, scale) {
     g.beginPath();
+    // a shaped island (island-forms.js): its traced loops at this band, not its coast scaled about the centre
+    if (I.bands) {
+      for (const L of I.bands[scale] || []) {
+        for (let i = 0; i < L.length; i++) { if (i === 0) g.moveTo(X(L[i][0]), Y(L[i][1])); else g.lineTo(X(L[i][0]), Y(L[i][1])); }
+        g.closePath();
+      }
+      return;
+    }
     const pts = I.coast;
     for (let i = 0; i < pts.length; i++) {
       const x = I.x + (pts[i][0] - I.x) * scale, z = I.z + (pts[i][1] - I.z) * scale;

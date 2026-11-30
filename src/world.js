@@ -1,8 +1,10 @@
-// Procedural archipelago: island layout, terrain height function, and a
-// streamer that builds/destroys island meshes around the player.
+// Procedural archipelago: island layout, and a streamer that builds/destroys
+// island meshes around the player. What an island's coast and heights are is
+// in island-forms.js.
 import * as THREE from 'three';
 import { WORLD_HALF, ERUPTION } from './config.js';
-import { mulberry32, noise2, fbm2, clamp, smoothstep, lerp, TAU, headingOf } from './util.js';
+import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
+import { edgeFactor, islandHeight, formSdf, shapeIsland, SHAPED } from './island-forms.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, waveUniforms } from './waves.js';
@@ -13,6 +15,7 @@ import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
 import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
 import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
+import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
 
 const PREFIX = ['Gull', 'Coral', 'Ember', 'Whale', 'Mist', 'Thorn', 'Kelp', 'Sable', 'Amber', 'Moss',
   'Drift', 'Shell', 'Pebble', 'Storm', 'Sun', 'Moon', 'Star', 'Otter', 'Heron', 'Crab', 'Pelican',
@@ -37,79 +40,6 @@ export const BIOMES = {
   rocky: { sand: '#e0cda0', grass: '#7aa95c', grass2: '#6a9a50', rock: '#9a8f86', wet: '#c2ae80',
     trees: [['rock', 0.42], ['pine', 0.33], ['birch', 0.1], ['bush', 0.15]], density: 0.55 },
 };
-
-export function edgeFactor(I, ang) {
-  const c = Math.cos(ang), s = Math.sin(ang);
-  const f = 0.84 + 0.24 * noise2(c * 1.1 + I.ox, s * 1.1 + I.oz, I.seed) +
-    0.1 * noise2(c * 2.7 + I.oz, s * 2.7 + I.ox, I.seed + 5);
-  if (!I.bay) return f;
-  // the two arms reach out either side of the bay's mouth
-  const off = Math.abs(Math.atan2(Math.sin(ang - I.bay.a), Math.cos(ang - I.bay.a)));
-  return Math.max(f, lerp(f, 1.02, 1 - smoothstep(0.3, 0.8, off)));
-}
-
-/**
- * A bay carved into an island (Archway Isle): a round harbour inside the
- * island, open to the sea through a narrow mouth where the arch stands, so
- * the island is a U. `a`: the way the mouth faces (atan2(z, x)).
- */
-const BAY = { at: 0.5, r: 0.36 }; // the bay's centre and radius, as fractions of the island's
-function bayFor(I, a) {
-  const dx = Math.cos(a), dz = Math.sin(a), c = BAY.at * I.r;
-  return { a, dx, dz, x: I.x + dx * c, z: I.z + dz * c, r: BAY.r * I.r, half: 16, len: I.r * 1.6 };
-}
-/** Signed distance to a bay's water (negative inside the bay or its mouth). */
-function baySdf(B, x, z) {
-  const px = x - B.x, pz = z - B.z;
-  const t = clamp(px * B.dx + pz * B.dz, 0, B.len);
-  return Math.min(Math.hypot(px, pz) - B.r, Math.hypot(px - B.dx * t, pz - B.dz * t) - B.half);
-}
-/**
- * The chart's coastline round a bay: in along one side of the mouth, round
- * the far shore and out along the other (the way the coast runs, anticlockwise).
- */
-function bayCoast(I) {
-  const B = I.bay, px = -B.dz, pz = B.dx, w = B.half, out = I.r * edgeFactor(I, B.a) - BAY.at * I.r;
-  const inner = Math.sqrt(B.r * B.r - w * w);
-  const at = (d, s) => [B.x + B.dx * d + px * w * s, B.z + B.dz * d + pz * w * s];
-  const pts = [at(out, -1), at(inner, -1)];
-  const a1 = Math.atan2(B.dz * inner - pz * w, B.dx * inner - px * w), a2 = Math.atan2(B.dz * inner + pz * w, B.dx * inner + px * w);
-  let end = a2;
-  while (end > a1) end -= TAU;
-  for (let k = 1; k < 24; k++) {
-    const a = lerp(a1, end, k / 24);
-    pts.push([B.x + Math.cos(a) * B.r, B.z + Math.sin(a) * B.r]);
-  }
-  pts.push(at(inner, 1), at(out, 1));
-  return pts;
-}
-/** Is (x, z) in the island's bay (or its mouth)? */
-export const inBay = (I, x, z) => !!I.bay && baySdf(I.bay, x, z) < 0;
-
-export function islandHeight(I, x, z) {
-  const dx = x - I.x, dz = z - I.z;
-  const d2 = dx * dx + dz * dz;
-  if (d2 > I.bound2) return -40;
-  const d = Math.sqrt(d2);
-  const edge = I.r * edgeFactor(I, Math.atan2(dz, dx));
-  const s = 1 - d / edge;
-  let h;
-  if (s <= 0) h = Math.max(-40, s * I.slopeOut);
-  else {
-    h = I.peak * Math.pow(s, I.exp) + 1.3 * smoothstep(0, 0.1, s);
-    h += fbm2(x * I.nf, z * I.nf, 4, I.seed) * I.rough * smoothstep(0.06, 0.35, s);
-    if (I.crater) h -= smoothstep(0.8, 0.92, s) * I.peak * 0.3;
-  }
-  if (I.bay) {
-    // sheer cliffs round the bay, except a shingle beach at its head with a
-    // low basin rising behind it
-    const B = I.bay, sd = baySdf(B, x, z), px = x - B.x, pz = z - B.z;
-    const head = smoothstep(0.55, 0.85, -(px * B.dx + pz * B.dz) / Math.max(1, Math.hypot(px, pz)));
-    const cliff = sd * 3.5, beach = sd < 22 ? sd * 0.45 : 9.9 + (sd - 22) * 2.5;
-    h = Math.min(h, Math.max(-7, lerp(cliff, beach, head)));
-  }
-  return h;
-}
 
 /**
  * A dock on island I's shore at angle `a`: a pier from the coast out to water 4 deep,
@@ -186,7 +116,7 @@ export class World {
       };
       I.bound2 = I.bound * I.bound;
       if (o.dockAngle != null) I.dockAngle = o.dockAngle;
-      if (o.bay != null) I.bay = bayFor(I, o.bay); // facing south, towards the Elder Grove and Port Haven
+      if (o.bay != null) shapeIsland(I, 'cove', o.bay); // facing south, towards the Elder Grove and Port Haven
       this.islands.push(I);
       return I;
     };
@@ -219,6 +149,14 @@ export class World {
       const x = (rng() * 2 - 1) * lim, z = (rng() * 2 - 1) * lim;
       if (!fits(x, z, r)) continue;
       add({ x, z, r });
+    }
+
+    // Islands with a shape (island-forms.js), by name. No rng() here, so nothing moves.
+    for (const I of this.islands) {
+      const S = SHAPED[I.name];
+      if (!S || I.port || I.landmark) continue;
+      shapeIsland(I, S.form, S.face);
+      if (S.moonflowers) I.moonflowers = true;
     }
 
     // Derived data: coastline, dock, treasure, rocks
@@ -313,13 +251,13 @@ export class World {
   }
 
   finishIsland(I, rng) {
-    I.coast = [];
-    for (let k = 0; k < 72; k++) {
-      const a = (k / 72) * TAU;
-      if (I.bay && Math.abs(Math.atan2(Math.sin(a - I.bay.a), Math.cos(a - I.bay.a))) < 0.12) continue;
-      const re = I.r * edgeFactor(I, a);
-      I.coast.push([I.x + Math.cos(a) * re, I.z + Math.sin(a) * re]);
-      if (I.bay && Math.abs(Math.atan2(Math.sin(a + TAU / 72 - I.bay.a), Math.cos(a + TAU / 72 - I.bay.a))) < 0.12) I.coast.push(...bayCoast(I));
+    // a shaped island's coast was traced when it was shaped; a plain one's is 72 rays
+    if (!I.coasts) {
+      I.coast = [];
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * TAU, re = I.r * edgeFactor(I, a);
+        I.coast.push([I.x + Math.cos(a) * re, I.z + Math.sin(a) * re]);
+      }
     }
     I.discoverValue = I.landmark ? 100 : 15 + Math.round(I.r / 8);
     const marchOut = (a, depth, extra = 0) => {
@@ -347,6 +285,8 @@ export class World {
       value: I.landmark ? 400 : 60 + Math.round(I.r * 0.5 + rng() * 80),
     };
     I.treasureAngle = ta;
+    // a shape can say where its treasure lies (a crescent's is in its bowl); the angle is kept
+    if (I.form?.spots?.treasure) Object.assign(I.treasure, I.form.spots.treasure);
     // Sea stacks
     const avoid = (a) => (I.port && Math.abs(Math.atan2(Math.sin(a - I.dockAngle), Math.cos(a - I.dockAngle))) < 0.7) ||
       (I.bay && Math.abs(Math.atan2(Math.sin(a - I.bay.a), Math.cos(a - I.bay.a))) < 0.8) ||
@@ -360,7 +300,11 @@ export class World {
         if (avoid(a)) continue;
         const d = I.r * edgeFactor(I, a) * (1.12 + rng() * 0.45) + 8;
         const r = 2.5 + rng() * 4.5;
-        I.rocks.push({ x: I.x + Math.cos(a) * d, z: I.z + Math.sin(a) * d, r, h: 5 + rng() * 22, type: I.biome === 'cold' ? 'ice' : 'stack' });
+        const R = { x: I.x + Math.cos(a) * d, z: I.z + Math.sin(a) * d, r, h: 5 + rng() * 22, type: I.biome === 'cold' ? 'ice' : 'stack' };
+        // no stack on a shaped island's land, in its sheltered water or across its mouth
+        // (dropped after its rng() calls, so every island after this one stays as it was)
+        if (I.form && I.form.kind !== 'cove' && (formSdf(I, R.x, R.z) < r + 12 || Math.hypot(R.x - I.form.x, R.z - I.form.z) < I.form.r + r + 12)) continue;
+        I.rocks.push(R);
       }
     }
     if (I.landmark === 'arch' && I.bay) {
@@ -481,7 +425,7 @@ export class World {
       ? { x: F.x, z: F.z, reach: F.bound, shelf: 320, dist: (x, z) => Math.min(...F.rocks.map((R) => Math.hypot(x - R.x, z - R.z) - R.r)) }
       : { x: F.x, z: F.z, reach: F.bound, shelf: 900, dist: (x, z) => {
         const d = Math.hypot(x - F.x, z - F.z);
-        return d - F.r * (d < F.bound * 1.6 ? edgeFactor(F, Math.atan2(z - F.z, x - F.x)) : 1);
+        return d < F.bound * 1.6 ? formSdf(F, x, z) : d - F.r;
       } }));
   }
 
@@ -646,6 +590,48 @@ function ringGeometry(I, innerF, outerAdd, yOff) {
   return g;
 }
 
+/**
+ * The same band for a shaped island: a strip along every loop of its traced coast, from
+ * `inset` inside the waterline to `outerAdd` out to sea along the shore's normal (a ring
+ * round the centre would cut across a crescent's bowl). u runs once round each loop.
+ */
+function stripGeometry(I, inset, outerAdd, yOff) {
+  const pos = [], uv = [], idx = [], ROWS = 4;
+  for (const L of I.coasts) {
+    // even steps along the loop, then normals averaged over their neighbours, so the
+    // band fans smoothly round a horn's tip instead of tearing
+    let len = 0;
+    const at = [0];
+    for (let k = 0; k < L.length; k++) { const A = L[k], B = L[(k + 1) % L.length]; len += Math.hypot(B[0] - A[0], B[1] - A[1]); at.push(len); }
+    const segs = Math.max(24, Math.round(len / 5)), P = [];
+    for (let k = 0, j = 0; k < segs; k++) {
+      const d = (k / segs) * len;
+      while (at[j + 1] < d) j++;
+      const A = L[j], B = L[(j + 1) % L.length], t = (d - at[j]) / Math.max(1e-6, at[j + 1] - at[j]);
+      P.push([A[0] + (B[0] - A[0]) * t - I.x, A[1] + (B[1] - A[1]) * t - I.z]);
+    }
+    const base = pos.length / 3, W = 3;
+    for (let k = 0; k <= segs; k++) {
+      const C = P[k % segs], A = P[(k - W + segs * 2) % segs], B = P[(k + W) % segs];
+      const tx = B[0] - A[0], tz = B[1] - A[1], tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl; // out to sea
+      // (four rows across, so a wide band rides the waves instead of cutting through them)
+      for (let r = 0; r < ROWS; r++) {
+        const v = r / (ROWS - 1), off = -inset + (inset + outerAdd) * v;
+        pos.push(C[0] + nx * off, yOff, C[1] + nz * off);
+        uv.push(k / segs, v);
+      }
+      if (k < segs) for (let r = 0; r < ROWS - 1; r++) { const i = base + k * ROWS + r; idx.push(i, i + ROWS, i + 1, i + 1, i + ROWS, i + ROWS + 1); }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+/** An island's shallows or foam: a ring for a plain coast, strips along a shaped one. */
+const shoreBand = (I, innerF, outerAdd, yOff) => (I.coasts && !I.form.rings ? stripGeometry(I, I.r * 0.84 * (1 - innerF), outerAdd, yOff) : ringGeometry(I, innerF, outerAdd, yOff));
+
 const beaconMat = new THREE.ShaderMaterial({
   uniforms: { uTime: waveUniforms.uTime },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
@@ -767,15 +753,16 @@ export class IslandStreamer {
     const exclusions = [];
     if (!F.isReef) {
       group.add(this.buildTerrain(F));
-      const shallow = new THREE.Mesh(ringGeometry(F, 0.97, 24 + F.r * 0.18, 0.12), shallowMat);
+      const shallow = new THREE.Mesh(shoreBand(F, 0.97, 24 + F.r * 0.18, 0.12), shallowMat);
       shallow.renderOrder = 1; shallow.userData.own = true; shallow.frustumCulled = false;
-      const foam = new THREE.Mesh(ringGeometry(F, 0.985, 4 + F.r * 0.02, 0.18), foamMat);
+      const foam = new THREE.Mesh(shoreBand(F, 0.985, 4 + F.r * 0.02, 0.18), foamMat);
       foam.renderOrder = 2; foam.userData.own = true; foam.frustumCulled = false;
       group.add(shallow, foam);
       if (F.port) this.buildPort(F, group, exclusions);
       if (F.jetty) this.buildJetty(F, group, exclusions);
       if (F.mountain) this.buildWisp(F, group);
       if (F.landmark) this.buildLandmark(F, group, exclusions);
+      if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
       const beacon = new THREE.Group();
@@ -881,6 +868,13 @@ export class IslandStreamer {
     for (let x = -40; x <= 40; x += 4) for (let z = -40; z <= 40; z += 4) { const h = islandHeight(I, I.x + x, I.z + z); if (h > top.h) top = { x, z, h }; }
     const M = buildSummitWisp();
     M.group.position.set(top.x, top.h, top.z);
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+  }
+
+  /** Moonflowers along the shore of Moon Island's bowl (moonflowers.js): they open and glow after dusk. */
+  buildMoonflowers(I, group) {
+    const M = buildMoonflowers({ spots: moonflowerSpots(I, (x, z) => islandHeight(I, I.x + x, I.z + z)), glowMap: glowTexture() });
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
   }

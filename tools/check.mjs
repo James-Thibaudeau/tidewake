@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | frostspire | eruption
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | grove | archway | temple | cinderhorn | frostspire | eruption | forms
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -141,9 +141,9 @@ function importsOf(text) {
 /**
  * The game's own world, built in Node. world.js needs three.js for what it draws, but
  * the half that lays the archipelago out (everything above its "rendering" line) only
- * needs config.js, util.js and numbers from the art files; so that half is loaded on
- * its own, with the art's names stood in for (they only move a landmark's own rocks).
- * Returns { World, islandHeight, edgeFactor, world }.
+ * needs config.js, util.js, island-forms.js and numbers from the art files; so that half
+ * is loaded on its own, with the art's names stood in for (they only move a landmark's
+ * own rocks). Returns { World, world } and everything island-forms.js exports.
  */
 let builtWorld = null;
 async function realWorld() {
@@ -153,15 +153,18 @@ async function realWorld() {
   if (cut < 0) throw new Error('world.js: the "rendering" line that ends its layout half has gone (update realWorld in tools/check.mjs)');
   const stubs = [];
   text = text.slice(0, cut).replace(/^import (.*) from '(.*)';$/gm, (m, clause, spec) => {
-    if (/^\.\/(config|util)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
+    if (/^\.\/(config|util|island-forms)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
     for (const n of clause.replace(/\* as /, '').replace(/[{}]/g, '').split(',')) if (n.trim()) stubs.push(n.trim());
     return '';
   });
   const head = `const __stub = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 1 : k === Symbol.iterator ? function* () {} : __stub), apply: () => __stub });\nconst ${stubs.map((n) => `${n} = __stub`).join(', ')};\n`;
   const M = await import('data:text/javascript;base64,' + Buffer.from(head + text).toString('base64'));
   const { WORLD_SEED } = await load('config.js');
-  return (builtWorld = { ...M, world: new M.World(WORLD_SEED) });
+  return (builtWorld = { ...M, ...(await load('island-forms.js')), world: new M.World(WORLD_SEED) });
 }
+
+/** The world as main built it before any island had a shape (Phase 11.1): what `forms` holds it to. */
+const worldBaseline = () => JSON.parse(readFileSync(join(ROOT, 'tools', 'world-baseline.json'), 'utf8'));
 
 // ------------------------------------------------------------------- checks
 const checks = {
@@ -1960,8 +1963,9 @@ const checks = {
       expect(huts.length === 5, `only ${huts.length} of the town's 5 houses find level ground on the mountain's foot`);
 
       // nothing else in the world moved (the list is main's, from before the mountain was raised)
-      const r2 = (v) => Math.round(v * 100) / 100;
-      const rows = [...world.islands.map((I) => [I.id, I.name, r2(I.x), r2(I.z), r2(I.r), I.id === ERUPTION.from ? 0 : r2(I.peak), r2(I.exp), I.biome, I.seed, r2(I.treasureAngle), r2(I.treasure.x), r2(I.treasure.z), I.treasure.value, I.port && I.id !== ERUPTION.from ? r2(I.dock.x) : 0, I.rocks.filter((K) => K.type !== 'hidden').length]),
+      // (an island shaped since keeps its place but not where its treasure lies: that is taken as it was, and `forms` checks the rest)
+      const r2 = (v) => Math.round(v * 100) / 100, before = worldBaseline();
+      const rows = [...world.islands.map((I) => [I.id, I.name, r2(I.x), r2(I.z), r2(I.r), I.id === ERUPTION.from ? 0 : r2(I.peak), r2(I.exp), I.biome, I.seed, r2(I.treasureAngle), ...(I.form?.spots?.treasure ? before.islands[I.id].treasure.slice(0, 2).map(r2) : [r2(I.treasure.x), r2(I.treasure.z)]), I.treasure.value, I.port && I.id !== ERUPTION.from ? r2(I.dock.x) : 0, I.rocks.filter((K) => K.type !== 'hidden').length]),
         ...world.reefs.map((K) => [K.id, r2(K.x), r2(K.z), K.rocks.length]), [r2(world.wreck.x), r2(world.wreck.z), r2(world.wreck.heading)]];
       rows[ERUPTION.from][6] = 1.4; // (its steepness is the mountain's now; it was this)
       const hash = createHash('sha1').update(JSON.stringify(rows)).digest('hex').slice(0, 12);
@@ -2033,6 +2037,167 @@ const checks = {
     const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');
     expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
     return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), truly aimed from ${aimedFrom.slice(1).join(', ')} m/s; a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
+  },
+  // Islands with shapes (Phase 11): the world is where it was before any island had
+  // one (tools/world-baseline.json); plain islands, ports and landmarks keep their
+  // heights to the point; and a shaped island stays inside its bound, never puts land
+  // or shoals where the sea was, has no part too thin to draw, and has water in its
+  // bowl that a boat can sail into, anchor in and haul its treasure from.
+  async forms() {
+    const errors = [];
+    const expect = (ok, what) => { if (!ok) errors.push(what); };
+    const { world, islandHeight, formSdf, edgeFactor, nearShore, coastPoint, traceLoops, SHAPED, CRESCENT } = await realWorld();
+    const { LAND_RANGE } = await load('config.js');
+    const was = worldBaseline();
+    const q = (v) => Math.round(v * 1000) / 1000;
+    const near = (a, b, tol = 0.002) => Math.abs(a - b) <= tol;
+
+    // ---- the tracer, on shapes with known answers: a disc, then a ring round a lagoon
+    {
+      const n = 81, vals = new Float32Array(n * n), ring = new Float32Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const d = Math.hypot(i - 40, j - 40); vals[j * n + i] = d - 30; ring[j * n + i] = Math.max(d - 30, 12 - d); }
+      const disc = traceLoops(vals, n, 0, 0, 1), two = traceLoops(ring, n, 0, 0, 1);
+      expect(disc.length === 1 && near(disc[0].area, Math.PI * 900, 12), `a disc of radius 30 should trace as one loop of its area: ${disc.length} loops, ${Math.round(disc[0]?.area)}`);
+      const turn = (L) => { let a = 0; for (let k = 0; k < L.length; k++) { const [ax, az] = L[k], [bx, bz] = L[(k + 1) % L.length]; a += ax * bz - bx * az; } return Math.sign(a); };
+      expect(two.length === 2 && turn(two[0]) === -turn(two[1]), 'a ring should trace as two loops that run opposite ways, so filling them leaves the lagoon open');
+      for (const L of [...disc, ...two]) for (let k = 0; k < L.length; k++) if (Math.hypot(L[k][0] - L[(k + 1) % L.length][0], L[k][1] - L[(k + 1) % L.length][1]) > 1.5) { errors.push('a traced loop has a gap in it'); break; }
+    }
+
+    // ---- nothing moved
+    expect(world.islands.length === was.islands.length && world.reefs.length === was.reefs.length, `the world has ${world.islands.length} islands and ${world.reefs.length} reefs; it had ${was.islands.length} and ${was.reefs.length}`);
+    let held = 0;
+    for (const B of was.islands) {
+      const I = world.islands[B.id];
+      if (!I) continue;
+      const shaped = !!I.form && I.form.kind !== 'cove';
+      const same = I.name === B.name && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
+      expect(same, `${B.name} (island ${B.id}) is not where or what it was`);
+      expect(shaped || (near(I.treasure.x, B.treasure[0]) && near(I.treasure.z, B.treasure[1])), `${B.name}'s treasure has moved`);
+      expect(B.dock ? I.dock && near(I.dock.x, B.dock[0]) && near(I.dock.z, B.dock[1]) : !I.dock, `${B.name}'s dock has moved`);
+      expect(shaped ? I.rocks.length <= B.rocks.length : I.rocks.length === B.rocks.length && I.rocks.every((R, k) => near(R.x, B.rocks[k][0]) && near(R.z, B.rocks[k][1]) && near(R.r, B.rocks[k][2])), `${B.name}'s rocks have moved`);
+      // heights, to the point: every plain island, every port, every landmark (Archway's cove among them)
+      if (!shaped) {
+        let s = 0;
+        for (let k = 0; k < 400; k++) { const a = k * 2.399963, d = I.bound * Math.sqrt((k + 0.5) / 400); s += islandHeight(I, I.x + Math.cos(a) * d, I.z + Math.sin(a) * d); }
+        expect(near(s, B.heights, 1e-5), `${B.name}'s ground is not what it was (its heights sum to ${q(s)}, not ${B.heights})`);
+        held++;
+      }
+      expect(!(I.port || (I.landmark && I.landmark !== 'arch')) || !I.form, `${B.name} is a port or a landmark, and those keep their shape`);
+    }
+    world.reefs.forEach((K, i) => expect(near(K.x, was.reefs[i][0]) && near(K.z, was.reefs[i][1]) && K.rocks.length === was.reefs[i][2], `reef ${i} has moved`));
+    expect(world.wreck && near(world.wreck.x, was.wreck[0]) && near(world.wreck.z, was.wreck[1]) && near(world.wreck.heading, was.wreck[2]), 'the wreck has moved');
+    for (const name of Object.keys(SHAPED)) expect(world.islands.some((I) => I.name === name && I.form?.kind === SHAPED[name].form), `${name} should be a ${SHAPED[name].form}`);
+    const arch = world.islands.find((I) => I.landmark === 'arch');
+    expect(arch?.form?.kind === 'cove' && arch.bay && arch.coasts?.length >= 1 && arch.archPos, 'Archway Isle should be a cove, with its bay, its traced coast and its arch');
+
+    // ---- a plain island lands as it always did: within range of its radius at that angle
+    for (const I of world.islands.filter((K) => !K.form).slice(0, 30)) for (let k = 0; k < 40; k++) {
+      const a = k * 2.399963, d = I.r * (0.5 + ((k * 0.618) % 1)), x = I.x + Math.cos(a) * d, z = I.z + Math.sin(a) * d, shore = I.r * edgeFactor(I, a);
+      if (nearShore(I, x, z, LAND_RANGE) !== (d > shore - 5 && d < shore + LAND_RANGE)) { errors.push(`${I.name}: the landing rule has changed for a plain island`); break; }
+    }
+    // ...and the coast at an angle is where that radius ends, facing out
+    const P0 = coastPoint(world.islands[0], 1), e0 = world.islands[0].r * edgeFactor(world.islands[0], 1);
+    expect(near(Math.hypot(P0.x, P0.z), e0, 0.01) && near(P0.nx, Math.cos(1)) && near(P0.nz, Math.sin(1)), "coastPoint on a plain island should be the end of its radius at that angle");
+
+    // ---- every shaped island
+    const shapedIslands = world.islands.filter((I) => I.form && I.form.kind !== 'cove');
+    const notes = [];
+    for (const I of shapedIslands) {
+      const F = I.form, N = I.name, plain = { ...I, form: null, coasts: null };
+      // traced: closed loops, the sea on the side the game expects, bands for the chart
+      expect(I.coasts.length >= 1 && I.coast === I.coasts[0] && [1.12, 1, 0.72, 0.4].every((k) => I.bands[k]?.length >= 1), `${N}: its coast and the chart's four bands should all be traced`);
+      let out = 0, reach = 0, beach = 0, coastN = 0;
+      for (const L of I.coasts) for (let k = 0; k < L.length; k++) {
+        const [x, z] = L[k], B = L[(k + 1) % L.length], tx = B[0] - x, tz = B[1] - z, tl = Math.hypot(tx, tz) || 1, nx = tz / tl, nz = -tx / tl;
+        if (formSdf(I, x + nx * 4, z + nz * 4) <= 0 || formSdf(I, x - nx * 4, z - nz * 4) >= 0) out++;
+        reach = Math.max(reach, Math.hypot(x - I.x, z - I.z));
+        // a beach: low ground a few metres in from the waterline
+        const up = Math.max(islandHeight(I, x - nx * 4, z - nz * 4), islandHeight(I, x - nx * 8, z - nz * 8));
+        coastN++;
+        if (up > 0.2 && up < 3) beach++;
+      }
+      expect(out <= 2, `${N}: ${out} points of its traced coast have the sea on the wrong side`);
+      expect(reach < I.bound, `${N}: its coast reaches ${Math.round(reach)} m out, past its bound of ${Math.round(I.bound)}`);
+      expect(beach > coastN * 0.3, `${N}: only ${beach} of ${coastN} points of its coast are beach to land on`);
+      const gap = Math.min(...world.islands.filter((K) => K !== I).map((K) => Math.hypot(K.x - I.x, K.z - I.z) - K.bound)) - reach;
+      expect(gap >= 120, `${N}: only ${Math.round(gap)} m of water to its nearest neighbour (it needs 120)`);
+      // a point of the traced coast for any angle, with the sea on the side it says
+      for (let k = 0; k < 24; k++) { const P = coastPoint(I, k * 0.27); if (!(Math.abs(formSdf(I, P.x, P.z)) < 3 && formSdf(I, P.x + P.nx * 5, P.z + P.nz * 5) > 0)) { errors.push(`${N}: coastPoint at angle ${(k * 0.27).toFixed(2)} is not on the coast facing the sea`); break; } }
+
+      // a grid over the island: heights, inland distance, and what the plain island had there
+      const step = 3, half = I.bound + 30, n = Math.ceil((half * 2) / step) + 1, H = new Float32Array(n * n), D = new Float32Array(n * n);
+      let top = -40, shoaled = 0, landNew = 0, odd = 0;
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+        const x = I.x - half + i * step, z = I.z - half + j * step, h = islandHeight(I, x, z), old = islandHeight(plain, x, z);
+        H[j * n + i] = h; D[j * n + i] = -formSdf(I, x, z);
+        top = Math.max(top, h);
+        if (h > 0) landNew++;
+        if (old < 0 && h > old + 1e-6) shoaled++;
+        if ((h > 0) !== (D[j * n + i] > 0) && Math.abs(D[j * n + i]) > 0.5) odd++;
+      }
+      expect(odd === 0, `${N}: its heights and its coast disagree about where the land is at ${odd} points`);
+      // (so no save can be caught out: a boat afloat or a salvage site in deep water before is at least as deep now)
+      expect(shoaled === 0, `${N}: the sea is shallower than it was at ${shoaled} points, or land where it was sea`);
+      expect(top > I.peak * 0.8 && top < I.peak * 1.35, `${N}: its hill is ${top.toFixed(1)} m high; it should be about its old peak of ${I.peak.toFixed(1)}`);
+      // no part too thin for the terrain's grid: every point of land lies in a disc of land at least 16 m across
+      // (T: the true distance from a point of land to the sea, on the grid)
+      let thin = 0;
+      const R = Math.ceil(12 / step), T = new Float32Array(n * n);
+      for (let j = R; j < n - R; j++) for (let i = R; i < n - R; i++) {
+        if (H[j * n + i] <= 0) continue;
+        let t = 99;
+        for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) if (H[(j + b) * n + i + a] <= 0) t = Math.min(t, Math.hypot(a, b) * step);
+        T[j * n + i] = t;
+      }
+      for (let j = R; j < n - R; j++) for (let i = R; i < n - R; i++) {
+        if (H[j * n + i] <= 0) continue;
+        let ok = false;
+        for (let b = -R; b <= R && !ok; b++) for (let a = -R; a <= R && !ok; a++) if (T[(j + b) * n + i + a] >= 8 - step / 2 && Math.hypot(a, b) * step <= 8 + step) ok = true;
+        if (!ok) thin++;
+      }
+      expect(thin === 0, `${N}: ${thin} points of land are in parts less than 16 m across, too thin for the terrain to draw`);
+
+      if (F.kind === 'crescent') {
+        const S = F.spots, [h0, h1] = S.horns, mouth = Math.hypot(h0.x - h1.x, h0.z - h1.z);
+        expect(mouth >= 36, `${N}: the mouth between its horns is ${Math.round(mouth)} m wide (a boat needs 36)`);
+        const fx = Math.cos(F.face), fz = Math.sin(F.face);
+        expect(S.horns.every((P) => (P.x - I.x) * fx + (P.z - I.z) * fz > 0) && (S.shore.x - I.x) * fx + (S.shore.z - I.z) * fz < 0, `${N}: its horns should open the way it faces, with the bowl's shore behind them`);
+        // water a boat can sail: 5 m deep here and 18 m to every side (a pass 36 wide), joined to the open sea
+        const deep = (i, j) => H[j * n + i] < -5;
+        const wide = new Uint8Array(n * n), r18 = Math.round(18 / step);
+        for (let j = r18; j < n - r18; j++) for (let i = r18; i < n - r18; i++) {
+          let ok = deep(i, j);
+          for (let k = 0; k < 8 && ok; k++) ok = deep(i + Math.round(Math.cos(k * Math.PI / 4) * r18), j + Math.round(Math.sin(k * Math.PI / 4) * r18));
+          wide[j * n + i] = ok ? 1 : 0;
+        }
+        const seen = new Uint8Array(n * n), todo = [r18 * n + r18];
+        seen[todo[0]] = 1;
+        while (todo.length) { const c = todo.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e >= 0 && e < n * n && wide[e] && !seen[e]) { seen[e] = 1; todo.push(e); } } }
+        const cell = (x, z) => Math.round((z - I.z + half) / step) * n + Math.round((x - I.x + half) / step);
+        // ...and from there, anywhere she floats: 1.5 m of water here and a hull's half-length all round
+        const afloat = Uint8Array.from(seen), more = [];
+        for (let c = 0; c < n * n; c++) if (seen[c]) more.push(c);
+        const floats = (c) => H[c] < -1.5 && H[c + 1] < -1.5 && H[c - 1] < -1.5 && H[c + n] < -1.5 && H[c - n] < -1.5;
+        while (more.length) { const c = more.pop(); for (const d of [1, -1, n, -n]) { const e = c + d; if (e > n && e < n * n - n && !afloat[e] && floats(e)) { afloat[e] = 1; more.push(e); } } }
+        const sailable = (x, z, within) => { const c = cell(x, z), r = Math.ceil(within / step); for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * step <= within && afloat[c + b * n + a]) return true; return false; };
+        expect(wide[r18 * n + r18] === 1 && seen[cell(S.bowl.x, S.bowl.z)] === 1, `${N}: a boat can't sail from the open sea into the middle of its bowl`);
+        const T = I.treasure, tin = Math.hypot(T.x - F.x, T.z - F.z) < F.r;
+        expect(tin && islandHeight(I, T.x, T.z) < -2 && sailable(T.x, T.z, 9), `${N}: its treasure should lie in the bowl, under water, where a boat can come within reach to haul it`);
+        // somewhere in the bowl to anchor and go ashore from
+        let anchorage = 0;
+        const mouthAt = (S.mouth.x - I.x) * fx + (S.mouth.z - I.z) * fz;
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+          const x = I.x - half + i * step, z = I.z - half + j * step;
+          if (afloat[j * n + i] && Math.hypot(x - F.x, z - F.z) < F.r * 0.9 && (x - I.x) * fx + (z - I.z) * fz < mouthAt - 20 && nearShore(I, x, z, LAND_RANGE)) anchorage++;
+        }
+        expect(anchorage > 40, `${N}: nowhere inside the bowl is both deep enough to lie in and within ${LAND_RANGE} m of the shore`);
+        const bowlMax = Math.max(...[0.2, 0.4, 0.6, 0.8].map((t) => -islandHeight(I, S.shore.x + (S.mouth.x - S.shore.x) * t, S.shore.z + (S.mouth.z - S.shore.z) * t)));
+        expect(bowlMax <= CRESCENT.floor + 0.01 && bowlMax > 5, `${N}: its bowl should be a shallow shelf, 5 to ${CRESCENT.floor} m deep (it is ${bowlMax.toFixed(1)})`);
+        notes.push(`${N} is a crescent ${Math.round(F.depth * 2)} m across its arc, ${top.toFixed(0)} m high, its mouth ${Math.round(mouth)} m wide, its bowl ${bowlMax.toFixed(1)} m deep, ${Math.round((landNew * step * step) / 1000) / 10} ha of land`);
+      }
+    }
+    expect(shapedIslands.length >= 1, 'no island has a shape');
+    return { errors, note: `${held} plain islands, ports and landmarks hold their heights to the point; ${was.islands.length} islands, ${was.reefs.length} reefs and the wreck unmoved; ${notes.join('; ')}` };
   },
   // Frostspire: the layout keeps its design limits (those for ice and for
   // gusts among them), and a test climber gets from the beach to the summit,
