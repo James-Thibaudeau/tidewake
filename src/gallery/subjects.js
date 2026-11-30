@@ -62,6 +62,7 @@ import { layoutLevel } from '../ashore/modules.js';
 import { pieceParts } from '../ashore/pieces.js';
 import { shoalOf } from '../ashore/shapes.js';
 import { Critters } from '../ashore/critters.js';
+import { Feel, SURFACES } from '../ashore/feel.js';
 import { clamp } from '../util.js';
 import { POSES } from './presets.js';
 
@@ -99,11 +100,32 @@ export function profileFrom(q, warnings = []) {
   return out;
 }
 
+// `dust=jump|land|turn` holds the dust of a take-off, a landing (at 12 m/s)
+// or a sharp turn at a run (ashore/feel.js) at its feet, `age` s after it
+// (default 0.12), off ground tagged `surface` (default sand). They face +z.
+const DUST = ['jump', 'land', 'turn'];
+function dustAt(q, warnings) {
+  if (!q.dust) return null;
+  if (!DUST.includes(q.dust)) { warnings.push(`dust=${q.dust} is not one of ${DUST.join(', ')}`); return null; }
+  const tag = q.surface || 'sand';
+  if (!SURFACES.includes(tag)) warnings.push(`surface=${tag} is not one of ${SURFACES.join(', ')}`);
+  const feel = new Feel();
+  if (q.dust === 'jump') feel.takeOff(0, 0, 0, tag, 0, 4);
+  else if (q.dust === 'land') feel.landing(0, 0, 0, tag, 12);
+  else feel.skid(0, 0, 0, tag, 0, 6.5);
+  const age = clamp(num(q.age, 0.12), 0, 2);
+  for (let t = 0; t < age - 1e-6; t += 1 / 60) feel.step(Math.min(1 / 60, age - t));
+  feel.step(0);
+  return feel;
+}
+
 function outfit(q, stage) {
   const warnings = [];
   const ex = new Explorer(profileFrom(q, warnings));
   ex.setPose('ground');
   stage.add(ex.root);
+  const dust = dustAt(q, warnings);
+  if (dust) stage.add(dust.mesh);
   if (q.pose && !POSES[q.pose]) warnings.push(`pose=${q.pose} is not a pose (${Object.keys(POSES).join(', ')})`);
   const pose = POSES[q.pose] || POSES.stand;
   const ctx = { ...pose, lookRel: 0, windRel: num(q.windRel, 0), windStrength: num(q.wind, 0.85) }; // lookRel: no idle glances
@@ -114,7 +136,7 @@ function outfit(q, stage) {
     face: { y: 1.63, span: 1.15 },
     update(dt, t) { ex.root.position.y = air; ex.update(dt, t, ctx); },
     freeze(phase) { ex.gait = phase; ex.update(1e-4, 0, ctx); },
-    dispose() { ex.dispose(); },
+    dispose() { ex.dispose(); dust?.dispose(); },
   };
 }
 
@@ -963,7 +985,7 @@ export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, erupt
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
 const PARAMS = {
-  outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel'],
+  outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel', 'dust', 'surface', 'age'],
   ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
   prop: ['id'],
   tree: [],
@@ -997,7 +1019,7 @@ export function controlsFor(show) {
   const styles = (slot) => STYLES.filter((s) => s.slot === slot).map((s) => s.style);
   const dress = SLOTS.map((slot) => [slot, styles(slot)]);
   switch (show) {
-    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable']]];
+    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable']], ['dust', DUST], ['surface', SURFACES]];
     case 'ship': return [['tier', TIERS], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']],
       ...Object.entries(PAINT_PARAMS).map(([key, part]) => [key, paintsOf(LIVERY_PARTS.find((p) => p.id === part).kind).map((p) => p.id)])];
     case 'prop': return [['id', Object.keys(initProps())]];

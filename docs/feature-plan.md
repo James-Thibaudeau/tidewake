@@ -2,15 +2,15 @@
 
 Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
-- Phase 11: islands with shapes (all built; its design is still below until it moves to shipped-plans.md);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 14: port towns (14.2 to 14.4; the system and Port Haven, 14.1, are built: their design is in shipped-plans.md);
+- the ridge walk: an easter egg, Madeira's PR1 walked on Spindle Highlands (four PRs);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
-of everything that has shipped (phases 0–9 and 12, the paint yard and
-fireworks, the landmarks on the chart, the town system and Port Haven, the
+of everything that has shipped (phases 0–9, 11 and 12, the paint yard and
+fireworks, the town system and Port Haven, the
 first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
@@ -165,243 +165,6 @@ paint yard's choices show on every hull tier and on his ship; fireworks
 work at sea and at anchor, day and night, on Low; his ship is raised,
 rebuilt stage by stage in sight of the harbor, launched and sailed; and no
 purchase changes a stat.
-
----
-
-## Phase 11: Islands with shapes
-
-Today every island but one has the same shape: a lumpy circle. The coast
-comes from `edgeFactor` in `world.js`, which gives a radius for each angle,
-so an island can be fatter on one side but can never be a crescent, a ring
-or a hook. Archway Isle is the exception. A bay cut into it (`bayFor`,
-`baySdf`) makes it a U you sail into, and that one change is why you
-remember it from the sea and on the chart. This phase gives the other
-islands a mix of shapes (crescents, rings, coves, twins, hooks and more), so
-the archipelago has variety. The point is variety, not shapes that match
-names, though a name that fits can pick its shape (Moon Island becomes a
-crescent).
-
-Goals:
-- You can tell islands apart by their outline on the chart and their
-  silhouette from the deck.
-- **Variety, spread out.** Wherever you sail, the islands in sight look
-  different from each other.
-- **Shapes make places to sail**, not only things to look at: lagoons, coves
-  and the bowl of a crescent that you can sail into, anchor in and land
-  from.
-- **The world doesn't move.** Every island keeps its centre, size, biome,
-  name, id and treasure angle. Only coasts change.
-
-### How a shape is made
-
-- **A shape is a signed distance.** A form is a few primitives in
-  island-local units, scaled by `r`: disc, ellipse, capsule (a fat line),
-  arc (a fat curve) and cut (the bay from Archway Isle). They combine by
-  union and subtraction. `formSdf(I, x, z)` is negative on land and 0 at the
-  coast. The coast still wobbles: the noise that `edgeFactor` uses today is
-  added along the edge, so no shape looks drawn with a compass.
-- **Height follows the shape.** Today a point's height comes from how far it
-  is from the centre (`s = 1 - d / edge`). A shaped island uses how far the
-  point is inland instead: `s = -sdf / depth`, where `depth` is the furthest
-  inland point. So the ridge runs down the middle of the shape: along a
-  crescent's arc, round an atoll's ring, out along a point. A form can also
-  taper its peak, so a crescent's horns are low sand and the middle of the
-  arc is a hill.
-- **Plain islands don't change.** The form `round` is today's code exactly.
-  Ports, Port Haven and every island left `round` use it, and the check
-  holds their heights to today's, point for point.
-- **Pure, and out of `world.js`.** `world.js` is 1,045 lines and needs
-  three.js. Move the island layout (names, `add()`, `islandHeight`,
-  `edgeFactor`, the bay) into a pure `src/island-layout.js`, and the forms
-  into a pure `src/island-forms.js`. Then `tools/check.mjs` can build the
-  real world in Node instead of reading `world.js` with regular expressions.
-- **No new draws from the world's `rng()`.** A form and its facing come from
-  the name and `I.seed`, which already exist. `add()` and `finishIsland()`
-  make the same number of `rng()` calls as today, so every island, reef,
-  port and the wreck stay where they are.
-- **Inside the bound.** Every form stays inside `I.bound` (`r × 1.32`).
-  Islands are placed at least `(r1 + r2) × 1.35 + 170` apart, so a form
-  can't reach its neighbour, and the streamer's grid and `heightAt` don't
-  change.
-
-### What has to follow the coast
-
-All of these assume today that the coast is a radius at an angle. Each one
-moves to the shape:
-
-| What | Where | Change |
-| --- | --- | --- |
-| Terrain | `buildTerrain` | Nothing: it is a square grid already. Thin parts (horns, rings) must be at least 3 cells wide: about 16u |
-| Chart coastline | `I.coast`, `ui/chart.js` | Traced from the height field (marching squares at h = 0) instead of 72 rays. A coast can be more than one loop (a cluster's rocks), so it becomes `I.coasts`, a list. The chart's halo and inner colour bands are the coast scaled about the centre (1.12, 0.72, 0.4), which goes wrong round a lagoon; draw them as lines of equal inland depth instead |
-| Shallows and foam | `ringGeometry` | A strip along each coast loop, pushed out along its normal, instead of a ring round the centre |
-| The sea's shore map | `shores()` | Uses `formSdf` |
-| Landing | `ashore.landingIsland` | Distance to the coast from either side, so you can land from inside a crescent or a lagoon. This replaces `inBay` |
-| Treasure, sea stacks, camps | `finishIsland`, `story.campOn` | Walk out from the coast point nearest the old angle, not along a ray from the centre (a ray from Moon Island's centre starts in the water) |
-| Props | `buildDecor`, `buildPort`, `buildLandmark` | Placed by inland depth and the form's named spots (below), not by a fraction of the radius |
-
-- **Named spots.** Each form lists a few points, in local units, for props
-  and life: a crescent's two horns and the middle of its bowl, a ring's
-  passes, the tip of a point.
-- **Passes.** Water a boat should reach (a lagoon, a cove, a crescent's
-  bowl) opens to the sea through a pass at least 36u wide and 5u deep. That
-  fits the largest hull, and grandfather's ship (Phase 10, `sizeScale` 1.4).
-
-### The forms
-
-About a dozen general shapes. None of them belongs to a name.
-
-| Form | Shape | Water you can sail into |
-| --- | --- | --- |
-| round | Today's lumpy circle | — |
-| crescent | A disc with an offset disc taken out: low sandy horns, a hill in the middle of the arc | The bowl |
-| ring | An atoll: a low ring round a shallow lagoon, with one or two passes. A tall island keeps its peak on one side, as the rim of an old crater | The lagoon |
-| cove | Archway Isle's bay, its mouth facing by seed. Beaches all round; cliffs only on rocky islands | The cove |
-| hook | A curved arm round a sheltered bight | The bight (open, no pass needed) |
-| twin | Two hills joined by a low sand neck | — |
-| kidney | A bean, pushed in on one side | — |
-| teardrop | Round at one end, tapering to a tail | — |
-| point | A round island with a long headland running out to a point | — |
-| long | About three times as long as it is wide, with a bend | — |
-| lobed | Four or five broad lobes round a middle | — |
-| cluster | Three to five rocky knobs, joined under water or only just above it | — |
-| bar | A low sand bar in a gentle arc, with a tail of sand | — |
-
-**How islands get them:**
-- **By seed, spread out.** Go through the islands in id order. Each one
-  takes a form from its seed, skipping any form (other than round) already
-  used within 1.5 km. So wherever you sail, the islands in sight differ.
-- **The mix.** About a quarter of the islands stay round. About one in six
-  gets water you can sail into (crescent, ring, cove or hook). The rest are
-  spread over the other forms.
-- **Size.** Some forms don't read when they are small. Under 60u an island
-  can only be round, twin, teardrop, cluster or bar. Forms with a lagoon or
-  a cove need at least 110u, so the pass and the water inside fit.
-- **A name can nudge, but doesn't have to.** A short table of hints
-  (`NAME_HINTS`) gives a fitting name its form when the size and the spread
-  allow it: Moon → crescent, Atoll and Lagoon → ring, Cove → cove, Point →
-  point, Reach → long. A hint loses to the spread and the size rules, and
-  most islands have no hint: they get a form for variety alone.
-
-**Landmarks keep their shapes.** The Elder Grove's giant tree and Archway
-Isle's arch already make them stand out from the deck.
-- **The Elder Grove stays exactly as it is.** It gets no form (no leaf, no
-  lobes), and its coast and heights don't change.
-- **Archway Isle** moves onto the form system unchanged, as a cove with
-  cliffs.
-- **The Sunken Temple, Mount Cinderhorn and Frostspire** stand out through
-  their sea-view rebuilds (4.7, 4.9, 4.11), as the Elder Grove does through
-  its tree. Their designs can still use a form if they want a shaped coast,
-  but none needs one. If Cinderhorn or Frostspire gets one, it must still
-  fit inside its rough water's calm pocket (Phase 9.2; the `seazones`
-  check).
-
-### Moon Island, the first one
-
-Moon Island (radius 244, temperate, 3.2 km from Port Haven, peak 35) is the
-first crescent. It ships with the system in 11.1 as the test case: big
-enough to read, close enough to visit early, and its name fits.
-
-- **Shape:** the outer disc is the island's radius. A disc of about `0.72 r`
-  is taken out, offset by `0.42 r`. The horns are about 25u wide at the
-  tips, low and sandy, each trailing a sand bar. The hill is in the middle
-  of the arc, at today's peak.
-- **Facing:** the horns open east (+x), where the moon rises (`moonDir` in
-  `sky.js`), so from inside the bowl the moon comes up between them.
-- **The bowl:** sheltered water inside the crescent, shallow and turquoise
-  (the shore map's `shoal` tint), wide open to the sea between the horns.
-  The treasure lies in the bowl, and you can anchor and go ashore from
-  inside it.
-- **At night:** moonflowers along the bowl's shore open after dusk and glow
-  faintly (pale and bright enough to bloom, like the fireflies).
-- **From the sea:** a long low hill with two sand horns. From the crow's nest
-  and on the chart, plainly a crescent.
-- **Later, maybe:** calmer waves in the bowl, as a small `lee` row in
-  `sea-zones.js`. Not in 11.1.
-
-### Not in this phase
-
-- **Ports** keep their shape: docks, towns and Port Haven's home waters
-  depend on it.
-- **Landmarks** keep theirs (see above).
-- **Shapes that spell out a name** (a whale, a crab, a turtle) aren't
-  planned. Each would be one more form if it's wanted later.
-- **Ashore levels** are still generated from the biome and seed, so landing
-  on Moon Island still gives a round level. A level that follows its island
-  (walking the crescent from horn to horn) is a later idea; Archway Isle
-  shows what one costs when it is built by hand.
-- No new, moved or renamed islands.
-
-### Saves
-
-Nothing new is saved. Everything keyed by island id (treasure taken, ashore
-progress) stays right, and the chart's fog of war doesn't care about
-coasts. Two things can be caught out by a coast that moved:
-- **A saved quest spot** (a salvage site or search point) that is now on
-  land or too shallow: on load, move it to the nearest water 10u deep.
-- **The boat saved mid-voyage** next to a reshaped coast: on load, if it is
-  aground, move it to the nearest deep water.
-
-### Checks and tools
-
-- **`tools/check.mjs`** gets a `forms` group that builds the real world in
-  Node:
-  - every island, reef, port, treasure angle and the wreck is where it is
-    today (held against a list taken from `main` before 11.1);
-  - round islands, ports and the Elder Grove give today's heights exactly;
-  - every form stays inside its bound and leaves at least 120u of water to
-    the nearest other coast;
-  - every pass is at least 36u wide and 5u deep, and its water joins the
-    open sea (a flood fill);
-  - every thin part is at least 16u across, so the terrain grid can draw it;
-  - every treasure lies in water a boat can reach, every camp on a beach,
-    and every landable island has a stretch of beach to land on;
-  - no two islands within 1.5 km share a form other than round, every
-    form is used at least twice, and the mix is near its aims (about a
-    quarter round, about one in six with water to sail into).
-- **Gallery:** an `island` subject at sea
-  (`gallery.show({ show: 'island', name: 'Moon Island', view: 'chart' })`)
-  with the views `chart` (straight down), `deck` (from the boat, 400u out)
-  and `crow` (from the crow's nest), and a `forms` sheet: every form from
-  above and from the deck.
-- **Cost:** `islandHeight` runs for every terrain vertex and every probe
-  under the boat. Keep each form to six primitives or fewer, and measure
-  `debug.bench()` while sailing past Moon Island on Low.
-
-### Phase 11 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 11.1 | (done) | The form system: `island-layout.js` and `island-forms.js` out of `world.js`; heights by inland depth; traced coasts, with the shallows and foam along them; landing, treasure, stacks, camps and props placed from the coast; Archway Isle moved onto it unchanged; Moon Island; the gallery's `island` subject and the `forms` check | — |
-| 11.2 | (done) | The forms with water to sail into (ring, cove, hook, more crescents), their passes and treasure inside | 11.1 |
-| 11.3 | (done) | The other forms (twin, kidney, teardrop, point, long, lobed, cluster, bar), the name hints, and the spread over every island | 11.2 |
-| 11.4 | (done, #56) | Landmarks on the chart and the minimap: `ui/landmarks.js`, a picture per landmark, `I.landmarkAt` | — |
-
-- 11.1 as built is in [STATUS.md](STATUS.md). It left three things for the
-  PRs below: the `World` class is still in `world.js` (no `island-layout.js`
-  yet); `story.campOn` still walks a ray from the centre; and the save
-  fix-up (*Saves*, above) isn't written, because a crescent only takes land
-  away. The first form that adds land, or the first shaped island that can
-  hold a camp, needs them.
-- 11.2 as built is in [STATUS.md](STATUS.md) too. Three things it found
-  that 11.3's spread must keep to: a form with water goes only on an island
-  in plain sea (the check refuses rough water round one); a carved island's
-  hill is capped by how wide its land is, so a tall island made a ring
-  becomes a low one unless its lagoon is put off to one side (not built);
-  and a cove's bay is sized from the shore it opens through, so on a small
-  island it is small.
-- 11.2 gives its forms only to a handful of islands picked by hand, to judge
-  them. 11.3 then runs the spread over the whole world once every form
-  exists.
-- The landmark PRs (4.7, 4.9, 4.11) shipped without shaped coasts.
-- 11.4 needed none of the forms, so it was built first. Its design
-  (*Landmarks on the chart*) is in [shipped-plans.md](shipped-plans.md).
-
-**Done when:** wherever you sail, the islands in sight look different from
-one another; Moon Island is a crescent you can sail into by moonlight;
-rings, coves and crescents have water you can reach; every landmark you
-have found shows its picture on the chart and the minimap; landmarks, round
-islands and ports haven't changed by a point; and every island, port and
-treasure angle is where it was.
 
 ---
 
@@ -989,32 +752,459 @@ has moved.
 
 ---
 
+## The ridge walk (an easter egg: Madeira's PR1)
+
+One island gets a level that isn't a platforming climb. It's a walk along
+a real mountain path: the PR1, Vereda do Areeiro, on Madeira. It runs from
+Pico do Areeiro (1,818 m) along a knife-edge ridge, through tunnels in the
+rock and round Pico das Torres (1,851 m) to Pico Ruivo (1,862 m), the
+island's highest point. It's about 6–7 km one way and takes about three
+hours on foot. In Tidewake it should take three or four minutes, keep the
+path's real shape and its ups and downs, and make anyone who has walked it
+grin.
+
+Goals:
+- **The real shape.** The way the path bends, where it climbs and drops,
+  and which side the drops are on all come from the real ground. They are
+  not drawn by hand to look like it.
+- **A walk, not a climb.** Stairs, ramps, railings, tunnels, viewpoints, and
+  a couple of small, easy hops. You can fall off, but only where you go
+  looking for it.
+- **The famous moment.** You start in cloud on the beach, climb up through
+  it, and come out at Pico do Areeiro above a sea of cloud. A trail sign
+  welcomes you to the PR1, and the ridge runs away in front of you. That is
+  what people remember about it.
+- **The Stairway to Heaven.** The path's most famous stretch is a staircase
+  running down the spine of the ridge, with nothing but cloud on either
+  side. It's the photo everyone takes. In the game it has to be
+  unmistakable: long, straight down the crest, and framed so you see the
+  whole of it from the top.
+- **A complete surprise.** Nothing in the game points to it. The Tailor,
+  the log and the chart show nothing until you've found it.
+- **No new mechanics.** It's built from pieces the landmark levels and the
+  sighting reports already have: a pure layout checked in Node, lanterns,
+  `fallBack`, "Climb down", `spots.looks`, a report quest.
+
+### Where
+
+**Spindle Highlands** (id 36: temperate, radius 230, peak 96, 1.8 km from
+Port Haven). No other plan uses it. A green, high island fits Madeira
+(heather and laurel, not black rock). "Highlands" suits a ridge. It's close
+enough to home that people will land there without being sent. Whatever
+form Phase 11.3 gave it stays. At sea, nothing about the island changes
+until you've reported the walk (*After the walk*).
+
+How it's hooked in: `ashore.js` picks the level by island **name**, next to
+`LANDMARK_LEVELS`
+(`const SECRET_LEVELS = { 'Spindle Highlands': buildRidgeLevel }`). The
+island gets no `landmark`, so its music, its chart entry and how hard it
+counts as stay those of an ordinary temperate island. It draws nothing from
+the world's `rng()`, so nothing moves (the `forms` check holds the world to
+its baseline).
+
+### Getting the data
+
+Two things are needed: **where the path goes** (a line on the map) and **how
+high the ground is** round it (a grid of heights). Both are free to
+download. A script fetches them once by hand and turns them into a plain
+data file that is committed. The game and `tools/check.mjs` never touch the
+network.
+
+**The path: OpenStreetMap.** Walkers have mapped PR1 as a hiking route.
+Relation **5562364** (`ref=PR1`, `route=hiking`) holds about 35 ways. One
+query to the Overpass API returns every way with its points:
+
+```
+https://overpass-api.de/api/interpreter?data=[out:json];relation(5562364);way(r);out geom;
+```
+
+- First check that this is the right relation (its name, and that its ways
+  run from Areeiro to Ruivo). Relation 4441702 is PR1.3 (Encumeada), which
+  shares some ways, and 5659105 is a bigger relation that holds both.
+- The ways come back in no particular order and some point backwards. The
+  script chains them end to end into one line, from Areeiro to Ruivo. If the
+  relation holds two ways round a peak, keep the one marked as the main
+  route and note the other (see *The route*).
+- **Licence:** OpenStreetMap data is ODbL. The baked file carries
+  "© OpenStreetMap contributors, ODbL" in its header, and the README gets a
+  *Credits* line.
+- Backup if OSM falls through: a GPX from Komoot or Gaia GPS, exported by
+  hand. These have stricter terms and noisy GPS in the tunnels, so they're
+  worse.
+
+**The heights: AWS Terrain Tiles** (open data, no account). These are map
+tiles where each pixel's colour encodes a height:
+`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`,
+height = R × 256 + G + B / 256 − 32768 metres. At zoom 14 a tile is about
+2 km across, so four to six tiles cover the route. The script works out
+which ones from the route's bounding box, using standard web-map tile maths.
+- Why these and not a GeoTIFF: a PNG can be decoded in Node with nothing
+  but `zlib` (inflate, then undo the five row filters: about 60 lines). A
+  GeoTIFF needs a TIFF reader. That fits "no dependencies".
+- The underlying data round Madeira is about 30 m a sample, which works out
+  at about 1.5 m in the level (below). That's fine for the mountains on
+  either side. The path itself gets its exact ground from the layout, not
+  the grid.
+- If the ridge comes out too soft, Copernicus GLO-30 (the same 30 m, often
+  sharper; tile `N32_00_W017_00` on AWS) is the next try, at the cost of a
+  small TIFF reader in the script.
+- **Licence:** Terrain Tiles asks that its sources be credited (SRTM and
+  others; its README lists them). That goes on the same *Credits* line.
+
+**The bake: `tools/bake-ridge.mjs`** (Node, no dependencies, run by hand):
+1. Fetch the route and tiles into `tools/ridge-raw/` (gitignored), or reuse
+   them if they're already there.
+2. Chain the ways into one line and project it to metres: a flat projection
+   about the route's middle (x east, z south), which is accurate to well
+   under 0.1% over 3 km. Turn it so Areeiro is at the level's south end.
+3. Scale it (*Scale*, below), resample it every 1 m along the path, and
+   smooth the heights along it (GPS and the 30 m grid make the profile
+   noisy). Named stretches can be drawn larger than the rest
+   (*Stretches*, below): the Stairway to Heaven, and any tunnel that would
+   come out too short.
+4. Sample the heights onto a level grid of 1 m cells over the route's box
+   plus a margin: about 170 × 110 cells.
+5. Write `src/ashore/ridge-data.js`: a pure module, marked as generated,
+   with the credits in its header. It holds the route
+   (`[x, y, z, km, realHeight]` every metre), the grid (heights in
+   centimetres as base64 Int16, about 50 KB), the path's real length, and
+   the real points the script found (the two summits, the lowest point,
+   each tunnel's ends if OSM tags them `tunnel=yes`).
+6. Print the profile (height against distance) as a little text chart, so
+   anyone can see at a glance that it's PR1.
+
+### Scale
+
+The real route is about 2.9 km in a straight line, 6–7 km along the path,
+with about 370 m between its lowest and highest points.
+
+- **Across: 1:20.** The path is about 330 m long in the level and the whole
+  thing about 150 × 80 m (Frostspire is 120 m across). Walking that takes
+  about 75 s. Add stairs, tunnels and stops to look, and it's about three
+  to four minutes.
+- **Up: 1:15**, so the ground is a third steeper than real life. That
+  reads as the knife edge it is without making the path unwalkable.
+  `y = (realHeight − 1,190) / 15`: Areeiro about 42 m, Pico das Torres
+  about 44, the lowest point (about 1,490 m) about 20, Ruivo about 45.
+- **The cloud deck** at about 14 m: a flat sheet of soft cloud filling the
+  valleys. Real ground that falls below about 1,400 m disappears into it.
+  That hides the level's edges (Madeira's valleys drop to a few hundred
+  metres), and a fall into it is a fall: back to the last lantern.
+- **The beach** is at 0, under the cloud, below Areeiro. The rowboat lands
+  in grey mist. Before the walk there's a zigzag path up a gully (about
+  100 m of path, 25 s) that comes out of the cloud just below the summit
+  platform and the sign.
+- If 1:20 makes the walk drag when played, the bake takes the scale as a
+  parameter. Try 1:25 before cutting anything out.
+
+**Stretches.** A few places matter more than their size. At 1:20 the
+Stairway to Heaven (a couple of hundred metres in real life) would be about
+10 m of path and a dozen steps: gone in three seconds, and nobody would
+know it. So the bake takes a list of stretches, each between two real
+points along the path, with its own scale across:
+- **The Stairway to Heaven at 1:6:** about 30 m of path, steeper than the
+  rest (*The route*).
+- **Each tunnel** as long as it needs to read as a tunnel: at least 8 m.
+
+How: inside a stretch, distance along the path counts more. The bake lays
+the path out again from its real headings, so its bends stay where they
+are. Everything after the stretch moves along with it. The ground within
+about 25 m of the path is sampled along the path (how far along it, how
+far to either side), so the ridge under a stretch is drawn larger too.
+Further out the ground goes back to the plain 1:20 map, blended over the
+next 15 m. The seam is low on the slopes, under the cloud deck, where
+nobody sees it. A stretch makes the walk longer; the check reports the
+total, so the four minutes can be kept to.
+
+### The route
+
+The real waypoints, in order, with their real names. The bake confirms
+where each one is:
+
+```
+ Pico Ruivo (45 m) ── the summit: trig pillar, viewing platform, lantern, "Climb down"; first time: the report
+     │  a last short climb
+ Casa de Abrigo do Pico Ruivo (≈40 m) ── the rest hut: lantern, water tap, benches
+     │  down to the saddle (≈20 m, the lowest), then up
+ Pico das Torres (≈44 m) ── long stone stairs round its flank; the scramble to a gold cache
+     │
+ Pico do Gato: the tunnels (≈30 m) ── lantern before the first
+     │  down steep stairs
+ Pedra Rija ── viewpoint; the first hop, where the path has slipped
+     │
+ the Stairway to Heaven ── steps straight down the crest, cloud both sides
+     │
+ Ninho da Manta ── the viewpoint on a spur: the chest; the top of the stairway
+     │  the ridge out: paved path and steps, railings, sheer both sides
+ Pico do Areeiro (42 m) ── out of the cloud: the radar dome, trig pillar, the welcome sign, lantern
+     │  the zigzag up the gully, through the cloud
+ the beach + rowboat (0) ── spawn, in mist
+```
+
+- **The welcome sign.** At the top of the zigzag you step out of the cloud
+  onto the summit platform. Ahead is a wooden trail sign in the style of
+  the real ones: the PR waymark (a yellow stripe over a red one),
+  **PR1 · Vereda do Areeiro**, and **Pico Ruivo** with the bake's
+  distance. The first time you reach it, a line shows through the same UI
+  as `spots.looks`: *"Welcome to the PR1. Pico to pico, above the
+  clouds."* After that it's a sign you can read, like any other spot.
+- **The Stairway to Heaven** is the showpiece, and it must be plainly what
+  it is to anyone who knows it:
+  - **Straight down the crest.** About 30 m of stone steps (a stretch, at
+    1:6) running down the very spine of the ridge, in one line or with a
+    single gentle bend, with the ground falling away sheer on both sides.
+    The crest under it is only as wide as the steps, their low walls and
+    the railings: no shoulder of ground to either side.
+  - **Cloud on both sides.** The cloud deck sits close below there, so
+    from the top the steps run down a narrow blade between two seas of
+    white. That's the photo.
+  - **Seen whole from the top.** The path comes to the head of the stairs
+    with the stairway dead ahead and Pico do Gato and Pico das Torres
+    beyond it. A spot at the top shows the line *"The Stairway to Heaven."*
+    That's what everyone calls it, so the name is kept in English. The
+    camera there looks along the steps and down them.
+  - **No hop on it, no gap, no open stretch.** Railings both sides, top to
+    bottom. It's for walking down slowly and looking.
+  - **Which way it runs** comes from the data. From Areeiro it should go
+    down. If the bake says up, it's built that way, and the spot moves to
+    whichever end gives the view.
+- **The path** is a strip about 1.8 m wide that follows the baked line. The
+  grid is flattened under it (a bench cut into the slope), with the cut
+  blended into the grid over 2 m either side.
+- **Slopes and stairs.** Where the path rises at 25° or less, it's a ramp.
+  Steeper than that, it's stairs: risers of 0.3 m (under `stepUp`, so you
+  walk up them) and treads of about 0.5 m, built as boxes on the path's
+  line. The real PR1 has thousands of steps, so this is true to life.
+- **Railings** wherever the ground beside the path drops more than
+  `safeDrop` (6 m) within 3 m. They're thin colliders, as on the real path,
+  so being sheer on both sides is scary, not unfair. A few short stretches
+  are left open on purpose where the drop is gentle.
+- **A couple of small hops** on the way, and nothing hard: **two or three**
+  in all. At Pedra Rija a short stretch of path has slipped away, leaving
+  stepping stones. Near the tunnels a boulder has come down on the path,
+  with a step up onto it and off the other side. Each hop is at most 1.2 m
+  across and 0.5 m up, onto stone at least 1.5 m wide, with railings
+  beside, so a miss puts you back on the path, not over the edge. Half of
+  `ASHORE.design`'s limits; the check holds it to them.
+- **Tunnels.** The grid is cut down to the path for the tunnel's length.
+  The rock above is a mesh with wall and roof colliders. Inside it's dark,
+  with a lamp at each end. At 1:20 a 100 m tunnel is 5 m long, so a tunnel
+  shorter than 8 m gets its roof run out along the path at both ends until
+  it reads as a tunnel.
+- **Two ways round Pico das Torres?** If OSM holds both the tunnel route and
+  the old stair route as current, the level keeps both: a fork, the only
+  choice on the walk. If it holds one, there's one.
+- **Lanterns** at Areeiro, before the tunnels, at the saddle, at the hut and
+  on Ruivo: no more than about 70 m of path apart. Ruivo's lantern offers
+  "Climb down to the beach", as the landmark summits' do.
+- **Off the path** (optional, still easy): the spur out to Ninho da Manta,
+  with the chest at its tip (just off the head of the Stairway, so you
+  come back to the view), and a short scramble below Pico das Torres to a
+  gold cache. Hops there are inside `ASHORE.design`, with nothing above a
+  few metres of drop.
+- **Coins** are few and along the path, as a trail, not a challenge. A gold
+  cache waits at Ruivo.
+
+### The hat: a barrete de orelhas
+
+The chest at Ninho da Manta holds a cosmetic of the walk's own: the
+**barrete de orelhas**, Madeira's traditional wool hat. It's a small cone
+of knitted wool with ear flaps and a little tassel on top, in dark blue or
+red with a band of pattern, as the island's people have worn it for
+generations.
+- `cosmetics.js`: `S('hat', 'barrete', 'Barrete de orelhas',
+  'found:ridge', { secret: true, hint: 'Found above the clouds' })`.
+- **`secret`** is new: a style with it isn't listed at the Tailor, and has
+  no hint there, until you own it. Then it lists like any other hat. That
+  keeps the surprise.
+- It's modelled in `outfits.js` like the other hats, with ear flaps that
+  follow the head. It wears any cloth colour; its pattern band takes the
+  colour's dark partner.
+- Gallery: it joins the `hats` sheet. Read the whole sheet, front and back.
+
+### After the walk: tell someone
+
+The first time you reach Pico Ruivo, it becomes a **report**, the quest
+kind reports.js already has for things you've seen. It's carried the way
+the arch crabs are: no side-quest slot, listed and marked on the chart
+with the others, handed in by docking.
+
+- **Who hears it:** the cartographer at the nearest port, which is Port
+  Haven. `HEARS.ridge = 'chart'` in `sightings.js`.
+- **It never goes stale**, like the crabs. `KINDS.ridge = { gold: 200 }`
+  in `reports.js`: more than a sighting, because you walked it.
+- **Wording** (`REPORTS.ridge` in `story-text.js`, short like the
+  others):
+  - added: *"A path along the roof of an island, above the clouds. The
+    cartographer at {port} should hear about this."*
+  - status: *"Tell the cartographer at {port}"*
+  - handed in: *"'Pico to pico, above the clouds? That goes on every chart
+    I sell.' Spindle Highlands now shows its trail on your chart."*
+- **Then it's on the chart.** Once the report is handed in, Spindle
+  Highlands gets a picture on the chart and the minimap, like a landmark's
+  (`ui/landmarks.js`): two peaks with a dotted path between them along a
+  ridge, and a small white dome on the left peak. It's keyed `ridge`, drawn
+  only while `reports.ridge` is done, at `I.landmarkAt`. world.js sets that
+  for this island by name, with no `rng()`.
+- **The dome at sea** comes with it: a small white radar dome on the
+  island's peak, built at sea once the report is in. People who know will
+  spot it from the deck; to anyone else it's just something odd on a hill.
+- **The log:** the ridge has no line in the ship's log until it's reported
+  (`LOG` in sightings.js lists it last, hidden until then), so even the
+  log doesn't give it away.
+- **Nothing new is saved:** the report's state already lives in
+  `state.quests.reports`, and the chart, the dome and the log read it from
+  there.
+
+### The look
+
+- **Its own palette**, in `ridge-art.js`, not the temperate one: rock in
+  red-brown and purple layers (the ridge is old volcanic ash), grey basalt
+  dykes standing out of it like walls, green heather and broom in tufts,
+  pale paving and stone steps, green-painted railings.
+- **Before the fire.** A wildfire burned the ridge in 2024. The path was
+  closed for two years and reopened in April 2026 (with a fee, and some
+  stretches still limited). The level shows it green, as people remember
+  it.
+- **The landmarks people will spot:** the white radar dome on Pico do
+  Areeiro, the trig pillars on both summits, the stone rest hut below
+  Ruivo, the welcome sign, and the waymarks: PR paths in Portugal are
+  marked with a yellow stripe over a red one, painted on rocks along the
+  way.
+- **The real names.** Pico do Areeiro, Ninho da Manta, Pedra Rija, Pico do
+  Gato, Pico das Torres, Casa de Abrigo do Pico Ruivo and Pico Ruivo, in
+  Portuguese, on the sign and in the `spots.looks` lines. Each line is
+  short and says what you're looking at (*"Ninho da Manta. The buzzard's
+  nest."*). The island itself keeps its name, Spindle Highlands.
+- **Dawn** is when it's most itself. The level is lit by whatever time it
+  is, but the gallery checks it at dawn.
+
+### What it doesn't do
+
+- **No story.** No journal, no note from grandfather. It's a place you
+  find, and a thing you tell someone about.
+- **No hint before you find it.** Nothing at the Tailor, in the log, on the
+  chart or in a bottle.
+- **No sea-view rebuild.** The dome is the only change at sea, and only
+  after the report.
+
+### How it plugs in
+
+| Piece | Change |
+| --- | --- |
+| `tools/bake-ridge.mjs` (new) | The bake (*Getting the data*). Run by hand; never by the check |
+| `tools/ridge-raw/` | The downloads. Gitignored |
+| `src/ashore/ridge-data.js` (new, generated, pure) | The route, the grid, the path's length and the real points. Never edited by hand |
+| `src/ashore/ridge-layout.js` (new, pure) | Everything placed on the data: the bench, ramps and stairs, the Stairway to Heaven, railings, the hops, tunnels, the zigzag, the cloud deck, the sign, lanterns, pickups, viewpoints, `groundAt` / `groundTag`. Checked in Node |
+| `src/ashore/ridge.js` (new) | `buildRidgeLevel(I, opts)`, put together like `frostspire.js`; starts the report at Ruivo the first time |
+| `src/ashore/ridge-art.js` (new) | The palette, the ground, paving and steps, railings, tunnel mouths, the dome, pillars, hut, sign and waymarks, the cloud deck |
+| `src/ashore/ashore.js` | `SECRET_LEVELS` by name, beside `LANDMARK_LEVELS` |
+| `src/cosmetics.js`, `src/outfits.js` | The barrete, and `secret` styles |
+| `src/ui/` (the Tailor) | Leaves out a `secret` style you don't own |
+| `src/reports.js`, `src/sightings.js`, `src/story-text.js` | The `ridge` report: its gold, who hears it, its words; hidden in the log until it's reported |
+| `src/ui/landmarks.js` | The `ridge` picture, drawn once the report is in |
+| `src/world.js` | `I.landmarkAt` for Spindle Highlands, by name; the dome on its peak once the report is in (a sea-view piece like the landmarks', shown or hidden by the report) |
+| `src/gallery/` | Subject `ridge` (`at=beach|areeiro|sign|nest|stairway|rija|tunnel|torres|abrigo|ruivo`; in Ridge 1 `at=data` shows the bare grid with the route as a line); sheets `ridge-places` and `ridge-dawn`; the barrete on `hats` |
+| `tools/check.mjs` | A `ridge` group (below) |
+| `README.md` | Project structure, and a *Credits* line for OpenStreetMap and Terrain Tiles |
+
+### Saves
+
+Nothing new is saved. The level's pickups and chest are saved by id in
+`state.ashore[id]`, and their ids start with `r-` so they can't match a
+generated level's ids from an older save that already landed on Spindle
+Highlands (there the new level just looks unvisited). The hat is in the
+wardrobe, and the report is in `state.quests.reports`.
+
+### Checks and tools
+
+The `ridge` group in `tools/check.mjs`:
+- **The data:** the route runs one way from end to end with no gaps over
+  1.5 m; its start and end heights are Areeiro's and Ruivo's to within
+  15 m; its length and the grid's size are as baked; and the file stays
+  under 80 KB.
+- **The layout's limits:** the path is at least 1.6 m wide everywhere. No
+  walked slope is over `slopeMax` and no riser over `stepUp`. There's a
+  railing wherever the drop beside the path is more than `safeDrop`, except
+  on the stretches listed as open. Tunnels have at least 2.4 m of headroom.
+  Lanterns are no more than 70 m of path apart, and everything is inside
+  `bounds`. The sign stands where you come out of the cloud.
+- **The Stairway to Heaven:** at least 30 m long and 60 steps, every riser
+  under `stepUp`, turning no more than 20° from end to end. The ground
+  drops at least `safeDrop` on both sides along at least 80% of it, there
+  are railings on both sides all the way, and no required jump is on it.
+- **The stretches:** the path is continuous through each one, and the
+  report gives the walk's total length and time at a walk.
+- **The test climber** walks from the beach to Ruivo with **at most three
+  jumps**, each no more than 1.2 m across and 0.5 m up. It also walks the
+  fork both ways if there is one, and the optional spur and scramble with
+  jumps inside `ASHORE.design`. From Ruivo, "Climb down" lands on the
+  beach.
+- **The secret holds:** a fresh save sees no barrete at the Tailor, no
+  ridge in the log and no picture on the chart; after the report is handed
+  in, all three are there.
+
+Gallery: `gallery.show({ show: 'ridge', at: 'sign', light: 'dawn' })` and
+`at: 'stairway'` (from its head, looking down it: the photo), and
+the sheets above. By hand: `await tidewake.debug.ashore(36)`, walk it at
+desktop and phone sizes and time it, then dock at Port Haven and check the
+report, the gold, the chart and the dome.
+
+Cost: the grid is about 19,000 vertices, one merged mesh. Railings and steps
+are instanced, and the cloud deck is one sheet. Measure `debug.bench()` on
+Low at Areeiro, where the whole ridge is in view.
+
+### The ridge walk in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| Ridge 1 | `feature/ridge-data` | The bake, `ridge-data.js`, the credits, the `ridge` check's data half, and the gallery's `ridge` subject at `at=data`: the real ground at game scale with the route on it, the Stairway to Heaven's stretch included. Nothing in the game changes yet | — |
+| Ridge 2 | `feature/ridge-walk` | The level: layout, builder, art, cloud deck, the welcome sign, tunnels, railings, the hops, lanterns, viewpoints, the hook-up in `ashore.js`, the climber, the sheets. The chest holds gold until Ridge 3 | Ridge 1 |
+| Ridge 3 | `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2 |
+| Ridge 4 | `feature/ridge-polish` | Dawn and night looks, footsteps on paving, and maybe a race with Sable along the path (`race.js`'s `summit`) | Ridge 3 |
+
+Ridge 1 is the cheap way to find out whether this works. If the real
+ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the
+Stairway to Heaven doesn't read as itself, change the scales and stretches
+before any level work. Ridges 2 and 3 can ship together, since
+nobody will find the walk by accident between them anyway.
+
+**Done when:** you can land on Spindle Highlands, climb out of the cloud
+to a sign welcoming you to the PR1, walk down the Stairway to Heaven
+between two seas of cloud and know it at once, and walk on to Pico Ruivo in a few
+minutes with only a couple of easy hops; the barrete is in the chest at
+Ninho da Manta; telling the cartographer at Port Haven pays 200 gold and
+puts the trail on your chart; nothing gives any of it away beforehand;
+someone who has walked it recognises it; and `node tools/check.mjs ridge`
+holds it to the data.
+
+### Decisions (2026-11-30)
+
+1. **Spindle Highlands.**
+2. **The real Portuguese names**, on the sign and in the lines.
+3. **A walk with two or three small, easy hops** on the way, and the
+   harder hops only off the path.
+4. **A cosmetic of its own:** the barrete de orelhas.
+5. **No hint at all** before you find it.
+6. **A welcome sign** where you come out of the cloud.
+7. **The Stairway to Heaven is the showpiece**: drawn larger than the rest
+   so it reads, framed from its head, and named by its English nickname.
+8. **The first finish is a report** to the cartographer at Port Haven:
+   gold, then the trail on the chart.
+
+Still open: the report's gold (200 is a guess, between a ghost ship's 150
+and a quest's top pay), and whether the barrete's colours are fixed
+(dark blue and red, as the real ones) or free like the other hats.
+
+---
+
 ## Platforming feel: possible improvements
 
-Ideas, not decisions. The on-foot controller already has coyote time, jump
-buffering, variable jump height, step-up, ground snapping and a hard brake
-on reversals. What's left is the shape of the jump, how easy it is to judge
-depth, and forgiveness at ledges. Each one can be tried on its own; the
-first three are the likeliest wins. Only playing them can say whether they
-help.
-
-Ideas 1–3 (a shadow straight down, a better jump arc, drawing between
-physics steps), 4 (forgiveness at ledges) and 7 (touch timers, keyboard
-running, a gamepad) have shipped; their design is in
-[shipped-plans.md](shipped-plans.md). These are the rest, not started.
-
-5. **Steadier camera height in jumps.** In the air the camera's height
-   still follows the head, only slower (`ashore/camera.js`, `t.y`), so
-   every hop bobs the view. Hold the height of the last ground stood on,
-   and move only on landing somewhere higher or falling below it, so jumps
-   read against a still horizon.
-6. **More feedback.**
-   - Dust on take-off and landing, and sand kicked up on a sharp turn at a
-     run.
-   - The landing squash only plays for falls over 6 m/s
-     (`ashore.js`, `ev.landed > 6`); a small one on every landing makes
-     plain hops feel grounded.
-   - A short `navigator.vibrate` on hard landings on touch devices.
+All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
+arc, drawing between physics steps), 4 (forgiveness at ledges), 5 (a
+steadier camera in jumps), 6 (dust, a squash on every landing, a buzz on a
+phone) and 7 (touch timers, keyboard running, a gamepad). Their design is
+in [shipped-plans.md](shipped-plans.md).
 
 ---
 
@@ -1047,9 +1237,9 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
-| P11 | 11.1 to 11.3: see *Phase 11 in smaller PRs* | — |
 | P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
 | P14 | 14.1 to 14.4: see *Phase 14 in smaller PRs* | — (14.3 and 13.2 meet at Saltmarsh, in either order) |
+| Ridge | Ridge 1 to 4: see *The ridge walk in smaller PRs* | — |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -1086,10 +1276,10 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   restoration takes too long, players stop before the launch, which is the
   best part. Measure income first, and keep the total within an evening or
   two of play.
-- **Shapes that only read from above:** from the deck, a crescent is mostly
-  a long hill. If shaped islands don't feel different at sea, lean on height
-  (taper the peak along the shape) and on the signature touches before
-  adding more forms.
+- **Shapes that only read from above** (Phase 11 is built, but nobody has
+  judged this in play): from the deck, a crescent is mostly a long hill. If
+  shaped islands don't feel different at sea, lean on height (taper the peak
+  along the shape) and on the signature touches before adding more forms.
 - **Music nobody has heard:** Claude can measure a cue but not hear it,
   so every theme needs a listen on real speakers before it ships. Budget
   for listening sessions in the jukebox, and expect a round of changes per

@@ -1,4 +1,4 @@
-// Moonflowers along the shore of Moon Island's bowl (docs/feature-plan.md, Phase 11):
+// Moonflowers along the shore of Moon Island's bowl (docs/shipped-plans.md, Phase 11):
 // low green clumps with a closed bud by day; after dusk the blooms open, pale and
 // faintly glowing, like the Elder Grove's fireflies.
 //

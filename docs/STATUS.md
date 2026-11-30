@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-11-29.
+Updated 2026-11-30.
 
 ## Done
 
@@ -418,6 +418,36 @@ Updated 2026-11-29.
   - [ ] Only a person can do: play it by hand, on a keyboard and on a
     phone. Is the jump better? Is a tap too high now? Is the spot easy to
     see on sand, and is it too dark next to the sun's shadow?
+- [x] **Platforming feel, items 5 and 6**
+  ([#88](https://github.com/James-Thibaudeau/tidewake/pull/88); see
+  *Platforming feel* in [shipped-plans.md](shipped-plans.md)):
+  - A steadier camera in jumps (`ashore/camera.js`): in the air it keeps
+    the height of the ground you jumped from, so a hop no longer bobs the
+    view. It rises once you land somewhere higher, follows you down once
+    you drop below where you left, and follows a vent's throw once you are
+    2.4 m up (`ASHORE.feel.camHold`). On the ground, on an ice slide,
+    round a tree (the tower camera) and under a ledge it works as before.
+    A fall is followed more closely than before (the old rate in the air
+    was 3.5, now 8).
+  - Dust (`ashore/feel.js`): a small puff where you take off, a ring of it
+    where you land (over 3 m/s, more the harder), and a little kicked up
+    the way you were going when you turn hard at a run (not on ice or in
+    water). The puffs are paler than the ground they come off. It costs
+    one draw call. The gallery shows it: `show=outfit&dust=land&surface=snow`,
+    and the `dust` sheet (every surface, three moments).
+  - A landing squash on every landing: at least `ASHORE.feel.squash` (0.18),
+    more for harder falls. The explorer's own animation already crouched
+    into any landing over 1.5 m/s, so plain hops change little; small
+    step-downs now crouch too.
+  - On a touch screen, a landing over 17 m/s (a drop of about 3 m)
+    buzzes the phone for 18–40 ms. Where `navigator.vibrate` isn't
+    supported (desktops, iOS Safari) it does nothing.
+  - Checked in the browser: a hop on the beach keeps the camera's height
+    exactly level, a hop up the lookout tree raises it after the landing
+    (tower view kept), and a 6 m drop is followed down and buzzes (31 ms).
+  - [ ] Only a person can do: play it by hand, on a keyboard and on a
+    phone. Does the still horizon help judge jumps, or does it feel
+    detached? Is the dust too much or too little? Is the buzz welcome?
 - [x] **Bigger salvage adrift:** the barrels and crates you sail over for
   gold are 1.8× the size of the ones ashore and ride a little higher, so
   they can be seen from the helm (about twice as wide on screen at 140 m).
@@ -1770,7 +1800,7 @@ Updated 2026-11-29.
       `masthead`; sheets `paints`, `paint-parts`, `cloths`, `emblems`,
       `flags`, `figureheads`. `check.mjs paints` checks the catalogue.
   - [ ] Paint yard follow-ups: tune prices against measured late-game income
-    (the plan's numbers are starting points); each ship keeps its own livery
+    (measured below, *Late-game income*: no change suggested; the user decides); each ship keeps its own livery
     once there are two (10.4).
   - [x] **10.2 Fireworks** ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)):
     - **A Stores tab at every port** sells a box of rockets (6, for 120
@@ -1832,16 +1862,102 @@ Updated 2026-11-29.
       shells, the hold and the finale. `debug.fireworks()` sets one off;
       `debug.give({ fireworks: 'max' })` fills the hold.
   - [ ] Fireworks follow-ups: tune prices against measured late-game
-    income; the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
+    income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
     side-by-side shells run off the sides of the picture, and the port's
     five tabs take three rows; rockets can't be set off at a dock or from an
     island.
+  - [x] **Late-game income, measured** (`chore/late-game-income`), as the
+    plan asks before any prices are tuned. **No prices are changed yet:**
+    the numbers below are for the user to decide on.
+    - **How:** `tidewake.debug.income()` (`src/debug-income.js`) sends a test
+      captain through the game's own quest boards (`quests.generate`, every
+      real port, day after day) with everything charted, the story done, the
+      anchor refitted and every upgrade bought. It takes the best-paying
+      jobs, three at a time, and sails to the nearest stop. The game's own
+      sea-event rules roll what turns up on the way, so "Sighting wanted"
+      jobs are searched for as in the game and the ghost ship leaves her
+      cache. Sable's rematch is raced once a day at the port where Sable is
+      tied up. Salvage adrift is measured by running the game's own spawner
+      along a course. Sailing time comes from the boat's own speed rule; the
+      real boat, sailed for a minute on a beam reach in the game, made 25.4
+      m/s against the rule's 24.8. Docking, hauling, climbing and racing
+      times are guesses (`TIME` in the file).
+    - **Two captains, 8 seeds × 10 hours each:**
+      - *Efficient* (85% of the best speed made good, 45 s at each port,
+        2–4 min a climb): **3,260 gold an hour** (2,390–3,760 by seed).
+      - *Relaxed* (60% of the best speed, 2 min at each port, 3–6 min a
+        climb): **2,200 gold an hour** (1,860–2,530).
+      - Real play is nearer the relaxed one: it has exploring, reading,
+        wrecks (cargo lost) and repairs, which neither captain has. Nobody
+        has timed a real late-game hour yet.
+    - **By source** (gold an hour, efficient / relaxed):
+
+      | Source | Efficient | Relaxed | Pays |
+      | --- | --- | --- | --- |
+      | Deliveries (+40% on time) | 1,475 | 1,000 | ~430 a job |
+      | Salvage jobs | 1,160 | 840 | ~185 |
+      | Fetch jobs (climb to a vault) | 430 | 135 | ~260 |
+      | "Sighting wanted" | 105 | 110 | ~225; often dropped (needs night or the right water) |
+      | Ghost ship's cache | 85 | 65 | 110–190 |
+      | Sable's rematch | 60 | 55 | 80, once a day |
+      | Salvage adrift, sailed past | 20 | 15 | 0.44 gold a km |
+      | **Total** | **3,330** | **2,210** | |
+
+      About 13 jobs an hour for the efficient captain: a job every 4–5
+      minutes. Its time: 60% sailing, 14% docked, 9% climbing, 6%
+      searching, 6% racing Sable. Jobs pay by distance and the boat's
+      speed sets the time, so income grows with the sail upgrade (Royal
+      Sunsilk sails at 2.3× the starting canvas).
+    - **Chasing barrels instead** (steering for every piece in sight):
+      about 1,300 an hour, the most a grind of salvage adrift can make, and
+      less than jobs do.
+    - **Gold that pays once** (gone by the late game, or nearly): the 110
+      treasures, 19,355 in all (with rough water's bonus); charting, 3,576;
+      reports, 860; Sable's races in the story, 780; the ghost's log, 180;
+      plus ashore coins and caches (not counted).
+    - **What it all costs, in relaxed hours (2,200 an hour):**
+      - Fireworks: a box (120) 3 minutes, a crate (450) 12 minutes, a grand
+        finale (1,500) 41 minutes. Small and repeatable, as meant: **no
+        change suggested.**
+      - The paint yard: 24,250 for all 36 items, about 11 hours. A paint
+        (200–600) is 5–16 minutes, a figurehead (1,500–3,000) 40–80.
+        Bought a piece at a time and never needed, so a long tail is fine:
+        **no change suggested.**
+      - The restoration at the plan's 23,000: about 10.5 relaxed hours (7
+        efficient), past the plan's 5–8 hours and more than an evening or
+        two.
+    - **Suggested restoration, 15,000 in all** (about 7 relaxed hours, under
+      5 efficient, plus about an hour of trips to the five landmarks for the
+      stage items), the same shape as the plan's (a cheap start, the
+      heaviest work in the middle):
+
+      | Stage | Plan | Suggested | Relaxed time |
+      | --- | --- | --- | --- |
+      | 1. Raise her | 2,000 | 1,500 | 40 min |
+      | 2. Mend the hull | 4,000 | 2,500 | 70 min |
+      | 3. A new keel | 4,000 | 2,500 | 70 min |
+      | 4. Step the mast | 5,000 | 3,000 | 80 min |
+      | 5. Sails and rigging | 5,000 | 3,500 | 95 min |
+      | 6. His cabin | 3,000 | 2,000 | 55 min |
+      | **Total** | **23,000** | **15,000** | **~7 h** |
+
+      A player reaching the epilogue may well have gold banked and treasure
+      still out there, which shortens the first stages; that is fine.
+    - **To measure again** after a price or a job's pay changes:
+      `debug.start()`, `debug.give({ upgrades: 'max' })`,
+      `debug.journals(7, { anchor: true })`, `debug.refit(4)`,
+      `debug.rival(8)`, then `debug.income({ hours: 10, seed })` (the
+      relaxed captain: `{ practical: 0.6, time: { dock: 120, haul: 30,
+      climb: { easy: 180, medium: 270, hard: 360 } } }`), and
+      `debug.restoreSave()` when done. `debug.income('flotsam')` measures
+      salvage adrift alone.
 - [x] **Phase 11, islands with shapes:** variety in the archipelago, as
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a
   crescent you can sail into. Landmarks, ports, islands and treasure angles
   don't move or change. Four PRs, 11.1–11.4: see *Phase 11* in
-  [feature-plan.md](feature-plan.md). All four are built.
+  [shipped-plans.md](shipped-plans.md). All four are built; the design
+  moved there from the feature plan on 2026-11-30.
   - [x] **11.3 Variety everywhere** (`feature/island-variety`): the other
     eight forms, and every island given its form.
     - **Eight more forms.** Twin (two hills joined by a low sand neck),
@@ -2628,6 +2744,14 @@ Updated 2026-11-29.
     its three ports and the two home ports left, 14.4 the features on the
     chart: not started. *Building on 14.1* in the plan says how a kit, a
     port and a feature are added.
+- [ ] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
+  built from real map and height data, as the level on Spindle Highlands:
+  a walk above a sea of cloud down the Stairway to Heaven, with a couple
+  of easy hops, a welcome sign,
+  its own hat (the barrete de orelhas), and a report to the cartographer
+  at Port Haven that puts it on the chart. Secret until found. Designed
+  2026-11-30. Four PRs, Ridge 1–4: see *The ridge walk* in
+  [feature-plan.md](feature-plan.md). Not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

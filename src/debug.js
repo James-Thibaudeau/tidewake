@@ -13,6 +13,7 @@ import { UPGRADES, SAVE_KEY, REFITS, ASHORE_BIOMES, ROUGH } from './config.js';
 import { SEA_ZONES, bandAt, seaAt, swellAt, roughWear } from './sea-zones.js';
 import { SEAS } from './story-text.js';
 import { crossing, openSides } from './debug-pilot.js';
+import { lateGameIncome, measureFlotsam } from './debug-income.js';
 import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
 import { PAINTS, keyOf } from './paints.js';
@@ -53,6 +54,10 @@ const HELP = `tidewake.debug
                            what it cost: the share of the hull, and how much of it was waves, battering, bow slams
                            and ice. badly: full sail and side-on to the waves (else reefed and bow-on); from: the
                            side to come in from, in degrees (cross({ zone, sides: true }) lists the open ones); waves: false = none
+  income({ hours, seed })  what a late-game captain earns an hour (debug-income.js): a test captain works the real quest
+                           boards with everything charted and sails to the nearest stop; gold an hour by source, where the
+                           time went, what each kind of job paid. Set up a late game first: give({ upgrades: 'max' }),
+                           journals(7, { anchor: true }), refit(4). income('flotsam') = salvage adrift a kilometre
   sea(kind?, { at })       the living sea: bring on whale | dolphins | turtles | bottle | bloom | iceberg |
                            waterspout | ghostShip now (the bloom and the ghost ship make it night first);
                            no argument = what's out there, the next roll, bounties, the log, the ghost's chain.
@@ -285,6 +290,12 @@ export function installDebug(game) {
       const Z = SEA_ZONES.find((r) => r.id === (opts.zone || 'reach'));
       if (opts.sides) return openSides(g, Z).map((a) => Math.round((a * 180) / Math.PI));
       return crossing(g, { ...opts, from: opts.from == null ? undefined : (opts.from * Math.PI) / 180, zone: Z?.id });
+    },
+
+    /** Late-game income (debug-income.js): gold an hour by source, for setting Phase 10's prices. */
+    income(opts = {}) {
+      if (opts === 'flotsam') return measureFlotsam(g);
+      return lateGameIncome(g, opts);
     },
 
     sea(kind, { at = null } = {}) {

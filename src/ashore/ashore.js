@@ -16,7 +16,8 @@
 // its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
 // ridden down by slide.js. The anchor dragging in a storm is anchor-drag.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
-// bump you back and no more.
+// bump you back and no more. Dust at the feet, the landing squash and a buzz
+// on a phone are feel.js.
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
 import { ASHORE, ASHORE_BIOMES } from '../config.js';
@@ -38,6 +39,7 @@ import { clamp } from '../util.js';
 import { CharacterController } from './controller.js';
 import { FollowCamera } from './camera.js';
 import { GroundShadow } from './ground-shadow.js';
+import { Feel } from './feel.js';
 import { LandRace } from './pacer.js';
 import { Hazards } from './hazards.js';
 import { Critters } from './critters.js';
@@ -196,6 +198,8 @@ export class Ashore {
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
     this.scene.add(this.shadow.mesh);
+    this.feel = new Feel();
+    this.scene.add(this.feel.mesh);
     this.checkpoint = { x: L.spawn.x, y: L.spawn.y, z: L.spawn.z, yaw: L.spawn.yaw };
     this.checkpointId = null;
     // a land race, if the rival is waiting on this island (never aboard the wreck)
@@ -258,7 +262,8 @@ export class Ashore {
     this.scene.remove(this.level.group);
     this.level.dispose();
     this.shadow.dispose();
-    this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.hazards = null; this.critters = null;
+    this.feel.dispose();
+    this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.feel = null; this.hazards = null; this.critters = null;
     document.body.classList.remove('ashore');
     g.ui.setAshore(null);
     g.input.setScheme('sea');
@@ -389,6 +394,7 @@ export class Ashore {
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
     const riding = this.sliding.update(dt);
+    const wasGrounded = ctl.grounded;
     const ev = riding ? {} : ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch }) || {};
     if (!riding) this.sliding.watch();
 
@@ -398,7 +404,8 @@ export class Ashore {
 
     // jump and land; the ground's surface (ctl.groundTag) picks the footfall
     if (ev.jumped) g.audio.play('jump');
-    if (ev.landed > 6) g.boat.explorer.land(Math.min(1, ev.landed / 18));
+    // (dust, the landing squash and a phone's buzz)
+    this.feel.update(dt, { ev, ctl, explorer: g.boat.explorer, wasGrounded, wish, riding, groundY: this.lastGroundY, touch: g.ui.touch });
     if (ev.landed > 2) g.audio.play('land', { surface: ctl.groundTag, volume: Math.min(1, (ev.landed - 2) / 18) });
     // steam vents and crumbling basalt
     const hz = this.hazards.update(dt, ctl);

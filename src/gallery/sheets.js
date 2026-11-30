@@ -74,6 +74,7 @@ export const SHEETS = {
   'hats': { about: 'Every hat on every hair style', tile: SMALL, make: grid('hair', ids('hair'), 'hat', ids('hat'), { show: 'outfit', view: 'face' }) },
   'boots': { about: 'Every pair of boots under every bottom', tile: PORTRAIT, make: grid('bottom', ids('bottom'), 'boots', ids('boots'), { show: 'outfit', view: 'quarter' }) },
   'poses': { about: 'The current outfit in every pose, front, side and back', tile: PORTRAIT, make: grid('view', ['front', 'side', 'back'], 'pose', Object.keys(POSES), { show: 'outfit', phase: '0.15' }) },
+  'dust': { about: 'The dust at the feet (ashore/feel.js) on every surface: a take-off, a landing and a sharp turn at a run, early and late', tile: PORTRAIT, make: rows({ 'take-off': { dust: 'jump', pose: 'jump' }, 'landing': { dust: 'land' }, 'landing, late': { dust: 'land', age: '0.45' }, 'turn': { dust: 'turn', pose: 'run', phase: '0.15' } }, 'surface', ['sand', 'grass', 'leaf', 'stone', 'wood', 'snow', 'water'], { show: 'outfit', view: 'quarter' }) },
   // ---- ships
   'ships': { about: 'Every upgrade tier, from the bow quarter and the side', tile: LANDSCAPE, make: grid('view', ['quarter', 'side'], 'tier', ['0', '1', '2', '3', '4', '5'], { show: 'ship' }) },
   'anchors': { about: 'Every anchor refit, close on the bow', tile: LANDSCAPE, make: strip('anchor', ['0', '1', '2', '3', '4'], { show: 'ship', view: 'bow', canvas: '0' }) },
