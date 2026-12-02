@@ -2805,7 +2805,8 @@ Updated 2026-12-02.
       boat, driven at each of Driftwood's houses on piles and the hull at
       full speed, runs aground 1–2.5 m short of their fronts; the docked
       camera at Coralgate, turned all the way round, never ends up inside
-      a building.
+      a building. Sailed into and docked at by hand (2026-12-02), after the
+      fixes below.
     - **Found by playing it** (the PR's first review): the docked camera
       sat inside Coralgate's gate, and boats sailed through Driftwood's
       houses on piles. The camera now pulls in in front of a building
