@@ -1,11 +1,19 @@
-// The ports' features built in Phase 14.3 (docs/feature-plan.md, "Phase 14: Port
-// towns"): Saltmarsh's bell tower and Driftwood Landing's upturned hull for the home
-// kit, Northwatch's fort and great light, Coralgate's gate and Frostharbor's longhall
-// for the northern kit. Templates in town-styles.js's notation (see the top of that
-// file), plus `light` where the feature is the port's lighthouse (where its lamp
-// burns), `footing` ('shore': it may stand at the water's edge, its plinth down into
-// the shallows; 'stilts': on piles over them) and two more kinds of part:
+// The ports' features built in Phases 14.2 and 14.3 (docs/feature-plan.md, "Phase 14:
+// Port towns"): Saltmarsh's bell tower and Driftwood Landing's upturned hull for the
+// home kit, Northwatch's fort and great light, Coralgate's gate and Frostharbor's
+// longhall for the northern kit, and Lanternfall's chapel at the top of its lantern
+// stair, Brightwater's bull ring and Windrest's windmills for the southern kit.
+// Templates in town-styles.js's notation (see the top of that file), plus `light` where
+// the feature is the port's lighthouse (where its lamp burns), `footing` ('shore': it
+// may stand at the water's edge, its plinth down into the shallows; 'stilts': on piles
+// over them), `plinth` and `sink` (how high its plinth may rise from the lowest ground under it,
+// and how deep its back may go into the hill, where they aren't a house's), `level` (the
+// ground within that far of its middle is levelled: its floor is no lower), `mill` (where a windmill's sails turn: sea-town.js turns them) and two
+// more kinds of part:
 //   ['hull', slot, length, beam, h, x, y, z]   an upturned hull, its keel along x (town-bits.js's hullHalf)
+//   ['arena', slot, rOut, rIn, h, x, y, z, sides]   a round arena: an arcaded outer wall in `slot`, a tiled
+//                                              rim ('roof'), stands ('seats') down to a barrier ('barrier')
+//                                              round a floor of sand ('sand'); its arches in 'arch'
 //   a box of 'fire' is a fire basket's flame: lit day and night, with a glow round it after dark.
 // Pure data, no three.js.
 import { WOOD, IRON, BRASS, lantern, hullHalf, hullTop } from './town-bits.js';
@@ -181,4 +189,116 @@ export const longhall = {
     ['r', 0, 5.0, 0.7, 0.9, 12.25], ['l', 0, 5.0, 0.7, 0.9, 12.25],
   ],
   block: null, smoke: [[-6, 11.2, 0], [6, 11.2, 0]], door: 0,
+};
+
+// ------------------------------------------------------------------ the southern features
+
+// a paper lantern hung from a cord: its glass is paper, in one of the palette's colours, and lit after dusk
+const paper = (x, y, z, i) => ['box', ['paper', 'paper2', 'paper3'][i % 3], 0.3, 0.38, 0.3, x, y, z];
+
+/**
+ * Lanternfall's chapel, at the top of the lantern stair (town-layout.js lays the stair
+ * itself down the pier's line to the quay, and hangs it with paper lanterns): a
+ * whitewashed chapel with a blue-tiled dome and a bell gable over its door, on a terrace
+ * with a balustrade and more lanterns strung along it.
+ */
+export const lanternStair = {
+  size: [16, 10.4, 11.6],
+  plinth: 6,                // (its terrace is built up out of the hilltop: a plinth that much higher than a house's)
+  parts: [
+    ['box', 'white', 6.6, 5.4, 7.6, 0, 0, -1.2],
+    ['gable', 'roof', 7.0, 1.4, 8.0, 0, 5.4, -1.2, 'z', 'white', 0.2],
+    ['cyl', 'white', 2.2, 1.8, 2.3, 0, 5.6, -2.0, 10], ['ball', 'dome', 2.25, 2.0, 2.25, 0, 7.4, -2.0],
+    ['cyl', 'white', 0.45, 0.8, 0.5, 0, 9.2, -2.0, 8], ['ball', 'dome', 0.5, 0.45, 0.5, 0, 10.0, -2.0],
+    ['box', IRON, 0.1, 0.9, 0.1, 0, 10.3, -2.0], ['box', IRON, 0.5, 0.1, 0.1, 0, 10.85, -2.0],
+    // the façade, its bell gable open round the bell, a pediment and a cross
+    ['box', 'white', 7.4, 6.8, 0.8, 0, 0, 3.0], ['box', 'stone', 7.7, 0.25, 1.0, 0, 6.6, 3.0],
+    ['box', 'white', 2.8, 0.5, 0.8, 0, 6.85, 3.0], ['box', 'white', 0.7, 1.6, 0.8, -1.05, 7.35, 3.0], ['box', 'white', 0.7, 1.6, 0.8, 1.05, 7.35, 3.0],
+    ['box', 'white', 2.8, 0.5, 0.8, 0, 8.95, 3.0], ['gable', 'white', 2.8, 0.9, 0.8, 0, 9.45, 3.0, 'x', 'white', 0],
+    ['cyl', BRASS, 0.2, 0.7, 0.42, 0, 7.75, 3.0, 8], ['box', IRON, 0.12, 1.0, 0.12, 0, 10.35, 3.0], ['box', IRON, 0.55, 0.12, 0.12, 0, 10.9, 3.0],
+    ['quad', 'stone', 1.9, 3.0, 'f', 0, 0, 3.405], ['quad', 'door', 1.4, 2.6, 'f', 0, 0, 3.41],
+    // the terrace before it: a balustrade either side of the steps, a post at each end, lanterns strung between
+    ...[-1, 1].flatMap((sx) => [
+      ['box', 'white', 4.6, 0.9, 0.35, sx * 5.4, 0, 5.0], ['box', 'white', 0.35, 0.9, 7.4, sx * 7.8, 0, 1.5],
+      ['box', 'white', 0.4, 2.7, 0.4, sx * 3.1, 0, 5.0], ['box', 'white', 0.4, 2.7, 0.4, sx * 7.8, 0, 5.0],
+      ['box', IRON, 4.7, 0.04, 0.04, sx * 5.45, 2.55, 5.0],
+      ...[0, 1, 2, 3].map((i) => paper(sx * (3.9 + i * 1.1), 2.05 + (i === 1 || i === 2 ? -0.08 : 0), 5.0, i + (sx > 0 ? 1 : 0))),
+    ]),
+    ...lantern(1.15, 2.2, 3.5), ...lantern(-1.15, 2.2, 3.5),
+  ],
+  panes: [
+    ['f', 0, 3.5, 0.9, 0.9, 3.4, 'church'],
+    ['l', -3.4, 1.8, 0.6, 1.6, 3.3, 'church'], ['l', 0.4, 1.8, 0.6, 1.6, 3.3, 'church'], ['r', -3.4, 1.8, 0.6, 1.6, 3.3, 'church'], ['r', 0.4, 1.8, 0.6, 1.6, 3.3, 'church'],
+  ],
+  block: null, smoke: [], door: 0,
+};
+
+/**
+ * Brightwater's bull ring: on the hilltop above the town, a round arena with two tiers
+ * of arches round its white wall, tiled along its rim, an empty floor of sand inside and
+ * flags all round. A tall gate faces the sea, the ring's name over it. Nothing is staged in it.
+ */
+const RING = { ro: 10, ri: 5.6, h: 7.8, z: -0.6 }, GATE = RING.ro + 0.6;
+const FLAGS = [];
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2 + Math.PI / 12, x = Math.cos(a) * (RING.ro - 0.7), z = RING.z - Math.sin(a) * (RING.ro - 0.7);
+  if (z > RING.ro - 3) continue;            // (none over the gate: it has its own)
+  FLAGS.push(['box', WOOD, 0.1, 3.0, 0.1, x, RING.h, z], ['box', i % 2 ? 'flag2' : 'flag', 1.2, 0.75, 0.04, x + 0.65, RING.h + 2.15, z]);
+}
+export const bullRing = {
+  size: [20.6, 21.4, 13.0],
+  level: RING.ri + 0.6,     // the ground under its sand is levelled: its floor is no lower than the highest of it …
+  plinth: 6, sink: 4,       // … so it stands on a terrace built out of the hill, dug into it at the back
+  parts: [
+    ['arena', 'white', RING.ro, RING.ri, RING.h, 0, 0, RING.z, 18],
+    ['box', 'white', 5.2, 9.6, 1.6, 0, 0, GATE - 0.8], ['gable', 'white', 5.2, 1.4, 1.6, 0, 9.6, GATE - 0.8, 'x', 'white', 0],
+    ['box', 'stone', 5.5, 0.3, 1.8, 0, 9.3, GATE - 0.8],
+    ['quad', 'stone', 2.9, 4.6, 'f', 0, 0, GATE + 0.005], ['quad', 'door', 2.2, 4.0, 'f', 0, 0, GATE + 0.01], ['quad', 'sign', 3.0, 0.7, 'f', 0, 5.4, GATE + 0.01],
+    ['box', WOOD, 0.12, 2.4, 0.12, 0, 10.6, GATE - 0.8], ['box', 'flag', 1.5, 0.95, 0.04, 0.75, 12.0, GATE - 0.8],
+    ...lantern(-1.85, 3.4, GATE + 0.05), ...lantern(1.85, 3.4, GATE + 0.05),
+    ...FLAGS,
+  ],
+  panes: [['f', -1.4, 6.8, 0.6, 1.0, GATE, 'early'], ['f', 1.4, 6.8, 0.6, 1.0, GATE, 'early']],
+  block: null, smoke: [], door: 0,
+};
+
+// a windmill's tower tapers from r0 at the ground to r1 at the cap: where its front (or back) face is at a height
+const MILL = { r0: 2.6, r1: 2.0, h: 8.6, z: -0.4, hub: { y: 9.6, z: 3.1 }, reach: 6.0 };
+const millFace = (y, side = 1) => MILL.z * side + 0.951 * (MILL.r0 + ((MILL.r1 - MILL.r0) * y) / MILL.h) + 0.02;
+
+/**
+ * A windmill's four sails round (cx, cy, cz), in the plane of its face: two long arms
+ * across each other, and on each arm a canvas to its trailing side, so they turn like
+ * a pinwheel. sea-town.js turns a set of them with the wind; from far off they are
+ * part of the mill's block, standing still.
+ */
+export function millSails(cx = 0, cy = 0, cz = 0) {
+  const R = MILL.reach, out = [['box', WOOD, R * 2, 0.22, 0.14, cx, cy - 0.11, cz], ['box', WOOD, 0.22, R * 2, 0.14, cx, cy - R, cz]];
+  for (const [dx, dy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    const ox = dy, oy = -dx, mid = R * 0.6, w = dx ? R * 0.72 : 1.3, h = dx ? 1.3 : R * 0.72;
+    out.push(['box', 'canvas', w, h, 0.06, cx + dx * mid + ox * 0.78, cy + dy * mid + oy * 0.78 - h / 2, cz + 0.06]);
+  }
+  return out;
+}
+
+/**
+ * Windrest's windmills: five white mills along the ridge above the town (town-layout.js
+ * stands them; the middle one is the feature), each a tapering tower under a wooden
+ * cap, its door and lantern to the sea, and its sails turning with the wind (`mill`:
+ * the middle of the sails and how far they reach; `ridge`: how many stand there).
+ */
+export const windmills = {
+  size: [12.6, 6.0, 15.8],
+  mill: { y: MILL.hub.y, z: MILL.hub.z, r: MILL.reach },
+  ridge: 5,
+  parts: [
+    ['cyl', 'white', MILL.r1, MILL.h, MILL.r0, 0, 0, MILL.z, 10],
+    ['cyl', 'cap', 0, 2.4, MILL.r1 + 0.35, 0, MILL.h, MILL.z, 10],
+    ['box', WOOD, 0.45, 0.45, 3.0, 0, MILL.hub.y - 0.22, 1.4], ['box', WOOD, 0.7, 0.7, 0.3, 0, MILL.hub.y - 0.35, 2.95],
+    ['quad', 'door', 1.0, 1.9, 'f', 0, 0, millFace(0)],
+    ...lantern(0.95, 1.8, millFace(1.8) + 0.05),
+  ],
+  panes: [['f', 0, 3.6, 0.6, 0.8, millFace(3.6)], ['f', 0, 6.1, 0.55, 0.7, millFace(6.1)], ['b', 0, 4.6, 0.6, 0.8, millFace(4.6, -1)]],
+  block: [['cyl', 'white', MILL.r1, MILL.h, MILL.r0, 0, 0, MILL.z, 10], ['cyl', 'cap', 0, 2.4, MILL.r1 + 0.35, 0, MILL.h, MILL.z, 10], ...millSails(0, MILL.hub.y, MILL.hub.z)],
+  smoke: [], door: 0,
 };

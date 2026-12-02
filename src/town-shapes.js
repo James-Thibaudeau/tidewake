@@ -3,23 +3,27 @@
 // normals and colours, a few batches a town however many houses it has. Pure, no
 // three.js: sea-town.js wraps the arrays in geometry, and tools/check.mjs counts
 // them in Node.
-//   meshTown(layout, { ground, low })   every batch: the paved ground and the plinths,
-//                                       the buildings, the same as plain blocks for far
-//                                       off, the small things (and the windows' glazing
-//                                       bars), the window panes (with when each lights),
-//                                       the lamps, the chimneys
+//   meshTown(layout, { ground, low })   every batch: the paved ground and the plinths (and
+//                                       a stair's steps), the buildings, the same as plain
+//                                       blocks for far off, the small things (and the
+//                                       windows' glazing bars), the window panes (with when
+//                                       each lights), the lamps, the chimneys, the sails of
+//                                       the windmills
 //   townCost(mesh, { low })             draw calls and triangles at each level of detail
 // Colours here are linear, as three.js keeps them.
-import { hash2, TAU } from './util.js';
+import { clamp, hash2, TAU } from './util.js';
 import { lotPoint, QUAY, STILTS } from './town-layout.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { hullHalf, hullTop } from './town-bits.js';
+import { millSails } from './town-features.js';
 
 /** What a moored boat costs (sea-saltmarsh.js's fishing boat; sea-town.js says so if this stops being true). */
 export const BOAT_TRIANGLES = 360;
 // a fire basket's flame; the piles under a stilt house or a boardwalk, and the boardwalk's planks
 const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
+/** How long a stair's treads are (Lanternfall's lantern stair). */
+const TREAD = 1.0;
 
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const hexes = new Map();
@@ -29,6 +33,9 @@ export function hexColor(hex) {
   if (!c) { const n = parseInt(hex.slice(1), 16); hexes.set(hex, (c = [linear(((n >> 16) & 255) / 255), linear(((n >> 8) & 255) / 255), linear((n & 255) / 255)])); }
   return c;
 }
+
+// a paper lantern's light: its own colour, warmed and brightened
+const paperLit = (c) => [Math.min(1, c[0] * 0.55 + 0.6), Math.min(1, c[1] * 0.55 + 0.38), Math.min(1, c[2] * 0.45 + 0.1)];
 
 // a growing batch of loose triangles: position, normal and colour a corner (and, for panes, what it shows when lit and when)
 function batch(panes = false) {
@@ -90,8 +97,8 @@ function emit(B, M, parts, paint, lanterns = null) {
   };
   const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
   for (const p of parts) {
-    const kind = p[0], lit = (p[1] === 'glass' || p[1] === 'fire') && kind === 'box';
-    if (lit && lanterns) { const [, slot, w, h, d, x, y, z] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire' }); continue; }
+    const kind = p[0], isPaper = typeof p[1] === 'string' && p[1].startsWith('paper'), lit = (p[1] === 'glass' || p[1] === 'fire' || isPaper) && kind === 'box';
+    if (lit && lanterns) { const [, slot, w, h, d, x, y, z] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null }); continue; }
     if (p[1] === 'fire') continue;                    // (a fire is only ever drawn lit)
     const col = paint(p[1]);
     if (kind === 'box') {
@@ -131,6 +138,42 @@ function emit(B, M, parts, paint, lanterns = null) {
     } else if (kind === 'quad') {
       const [, , w, h, face, x, y, z] = p;
       quad(...panel(face, x, y, z, w, h), col);
+    } else if (kind === 'arena') {
+      // a round arena (town-features.js): its outer wall with two tiers of arches, a tiled rim, the stands stepping
+      // down inside to a barrier, and a floor of sand. Faces are put the right way round by the way they should look.
+      const [, , ro, ri, h, x, y, z, sides = 18] = p, roof = paint('roof'), arch = paint('arch'), sand = paint('sand'), barrier = paint('barrier');
+      const seats = paint('seats'), seats2 = [seats[0] * 0.82, seats[1] * 0.82, seats[2] * 0.82];
+      const ring = (r, yy, a) => [x + Math.cos(a) * r, y + yy, z - Math.sin(a) * r];
+      const ccw = (a, b, d, n) => {
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+        return (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0;
+      };
+      const facing = (a, b, d, e, n, c) => (ccw(a, b, d, n) ? quad(a, b, d, e, c) : quad(a, e, d, b, c));
+      const facingTri = (a, b, d, n, c) => (ccw(a, b, d, n) ? tri(a, b, d, c) : tri(a, d, b, c));
+      const TIERS = 5, rr = ro - 2.2, top = h - 1.4, low = 1.4;
+      for (let i = 0; i < sides; i++) {
+        const a0 = (i / sides) * TAU, a1 = ((i + 1) / sides) * TAU, am = (a0 + a1) / 2, out = [Math.cos(am), 0, -Math.sin(am)], inn = [-out[0], 0, -out[2]];
+        facing(ring(ro, 0, a0), ring(ro, 0, a1), ring(ro, h, a1), ring(ro, h, a0), out, col);
+        // the arches, just proud of the wall: a tall one below, a shorter one above
+        for (const [y0, y1, half] of [[0.7, 3.2, 0.3], [4.4, 6.2, 0.22]]) {
+          const da = (a1 - a0) * half, r = ro + 0.03, pk = y1 + (y1 - y0) * 0.22;
+          facing(ring(r, y0, am - da), ring(r, y0, am + da), ring(r, y1, am + da), ring(r, y1, am - da), out, arch);
+          facingTri(ring(r, y1, am - da), ring(r, y1, am + da), ring(r, pk, am), out, arch);
+        }
+        // the rim: a lip over the wall, and the tiled roof of the gallery behind it
+        facing(ring(ro + 0.3, h - 0.3, a0), ring(ro + 0.3, h - 0.3, a1), ring(ro + 0.3, h, a1), ring(ro + 0.3, h, a0), out, col);
+        facing(ring(ro + 0.3, h, a0), ring(ro + 0.3, h, a1), ring(rr, h, a1), ring(rr, h, a0), [0, 1, 0], roof);
+        facing(ring(rr, top, a0), ring(rr, top, a1), ring(rr, h, a1), ring(rr, h, a0), inn, col);
+        // the stands, a tread and a riser a tier
+        for (let j = 0; j < TIERS; j++) {
+          const r0 = rr + ((ri + 0.6 - rr) * j) / TIERS, r1 = rr + ((ri + 0.6 - rr) * (j + 1)) / TIERS, y0 = top + ((low - top) * j) / TIERS, y1 = top + ((low - top) * (j + 1)) / TIERS;
+          facing(ring(r0, y0, a0), ring(r0, y0, a1), ring(r1, y0, a1), ring(r1, y0, a0), [0, 1, 0], j % 2 ? seats2 : seats);
+          facing(ring(r1, y1, a0), ring(r1, y1, a1), ring(r1, y0, a1), ring(r1, y0, a0), inn, seats2);
+        }
+        facing(ring(ri + 0.6, low, a0), ring(ri + 0.6, low, a1), ring(ri, low, a1), ring(ri, low, a0), [0, 1, 0], seats);
+        facing(ring(ri, 0.04, a0), ring(ri, 0.04, a1), ring(ri, low, a1), ring(ri, low, a0), inn, barrier);
+        facingTri([x, y + 0.05, z], ring(ri, 0.05, a0), ring(ri, 0.05, a1), [0, 1, 0], sand);
+      }
     } else if (kind === 'hull') {
       // an upturned hull, keel along x: rings from the gunwale on the ground up to the keel, both sides, closed at the
       // ends; its keel line falls away to the stem and the stern, its strakes alternate a shade, the top one is the keel's
@@ -145,9 +188,11 @@ function emit(B, M, parts, paint, lanterns = null) {
   }
 }
 
-// the four corners of a flat panel on a wall, counter-clockwise from outside: the middle of its foot at (x, y, z)
+// the four corners of a flat panel on a wall, counter-clockwise from outside: the middle of its foot at (x, y, z);
+// or, face 'u', lying flat and facing up (a roof terrace): its middle at (x, y, z), w along x and h along z
 function panel(face, x, y, z, w, h) {
   const a = w / 2;
+  if (face === 'u') return [[x - a, y, z + h / 2], [x + a, y, z + h / 2], [x + a, y, z - h / 2], [x - a, y, z - h / 2]];
   if (face === 'f') return [[x - a, y, z], [x + a, y, z], [x + a, y + h, z], [x - a, y + h, z]];
   if (face === 'b') return [[x + a, y, z], [x - a, y, z], [x - a, y + h, z], [x + a, y + h, z]];
   if (face === 'r') return [[x, y, z + a], [x, y, z - a], [x, y + h, z - a], [x, y + h, z + a]];
@@ -165,13 +210,16 @@ const paneAt = ([face, along, y, w, h, off], out, dx = 0, ww = w, dy = 0, hh = h
  * Returns { ground, buildings, blocks, small, panes (each: position, normal, color,
  * triangles; panes also warm and lit), lamps [{ x, y, z, color, size, dim }] (`dim`: not
  * drawn on Low), smoke [[x, y, z]], clock (the feature's faces: [{ x, y, z, yaw, r }]),
- * streaks (where a quay lamp's light lies on the water: [{ x, z, nx, nz }]), berths, centre,
- * tally (windows, how many light, how many of those go dark late, how many never do) }.
+ * mills (where each windmill's sails turn: [{ x, y, z, yaw, r, phase }]) and sails (one
+ * set of them, round its hub, to be turned: position, normal, color, triangles), streaks
+ * (where a quay lamp's light lies on the water: [{ x, z, nx, nz }]), berths, centre, tally
+ * (windows, how many light, how many of those go dark late, how many never do; paper
+ * lanterns) }.
  */
 export function meshTown(T, { ground, low = false } = {}) {
   const K = T.spec.kit, colors = T.spec.colors, seed = T.lots.length * 7919;
   const G = batch(), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
-  const lamps = [], smoke = [], clock = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0 };
+  const lamps = [], smoke = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
   const paintFor = (lotSeed) => (slot) => {
     if (slot[0] === '#') return hexColor(slot);
     const c = colors[slot] || colors[slot.replace(/\d$/, '')];   // wall2, wall3: another pick from the walls
@@ -190,13 +238,15 @@ export function meshTown(T, { ground, low = false } = {}) {
   };
   const lantern = (L, n, quayLamp = false) => {
     // a lantern's glass: a little box of panes that all light together, and a glow round it (every other one on Low);
-    // a fire burns day and night, and its glow is bigger
-    const [w, h, d] = L.box, [x, y, z] = L.local, on = L.fire ? -1 : N.from + 0.05 * hash2(n, 3, seed), col = L.fire ? fireCol : lampCol;
-    for (const [face, o] of [['f', d / 2], ['b', d / 2], ['r', w / 2], ['l', w / 2]]) {
+    // a fire burns day and night, and its glow is bigger; a paper lantern is its own colour by day, and lit in it
+    const [w, h, d] = L.box, [x, y, z] = L.local, on = L.fire ? -1 : N.from + 0.05 * hash2(n, 3, seed), col = L.fire ? fireCol : L.paper ? paperLit(L.paper) : lampCol;
+    // (a paper lantern hangs on a string across the way: its faces look up and down the way, and its sides are left to the glow)
+    for (const [face, o] of L.paper ? [['f', d / 2], ['b', d / 2]] : [['f', d / 2], ['b', d / 2], ['r', w / 2], ['l', w / 2]]) {
       const cs = face === 'f' ? panel('f', x, y, z + o, w, h) : face === 'b' ? panel('b', x, y, z - o, w, h) : face === 'r' ? panel('r', x + o, y, z, d, h) : panel('l', x - o, y, z, d, h);
-      pane(L.M, cs, L.fire ? fireCol : off, col, on, 9);
+      pane(L.M, cs, L.fire ? fireCol : L.paper || off, col, on, 9);
     }
-    lamps.push({ x: L.at[0], y: L.at[1], z: L.at[2], color: col, size: K.lamp.size * (L.fire ? 2.4 : quayLamp ? 1.5 : 1), on, dim: low && n % 2 === 1 && !L.fire });
+    lamps.push({ x: L.at[0], y: L.at[1], z: L.at[2], color: col, size: K.lamp.size * (L.fire ? 2.4 : quayLamp ? 1.5 : L.paper ? 0.7 : 1), on, dim: low && n % 2 === 1 && !L.fire });
+    if (L.paper) tally.paper++;
   };
 
   // ---- the buildings: each lot's template in its own colours, its panes, its plinth and its steps
@@ -246,6 +296,8 @@ export function meshTown(T, { ground, low = false } = {}) {
         lamps.push({ x: at[0], y: at[1], z: at[2], color: face, size: r * 2.5, on: N.from });
       }
     }
+    // a windmill: where its sails turn (sea-town.js turns them)
+    if (tpl.mill) { const [x, z] = lotPoint(L, 0, tpl.mill.z); mills.push({ x, y: L.floor + tpl.mill.y, z, yaw: L.yaw, r: tpl.mill.r, phase: hash2(li, 7, seed) * TAU }); }
     // the plinth: stone from the lowest ground under it up to the floor, and steps down from the door …
     const pm = { x: L.x, y: 0, z: L.z, yaw: L.yaw }, stone = paint('plinth');
     if (L.footing !== 'stilts') emit(G, pm, [['box', '#000000', L.hw * 2 + 0.3, L.floor - L.base + 0.7, L.hd * 2 + 0.3, 0, L.base - 0.7, 0]], () => stone);
@@ -269,10 +321,42 @@ export function meshTown(T, { ground, low = false } = {}) {
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });
 
+  // ---- a stair: treads about a metre long up the ribbon, each level across its width, a riser before it and its
+  // sides down into the ground; its last flight climbs to `top` (the chapel's terrace) at no more than half a metre a metre
+  function stair(Pv) {
+    const pts = Pv.pts, half = Pv.w / 2, top = hexColor(colors.cobble), dark = top.map((c) => c * 0.78), len = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+    const total = len[len.length - 1], n = Math.max(1, Math.round(total / TREAD));
+    const along = (t) => {
+      let i = 1;
+      while (i < pts.length - 1 && len[i] < t) i++;
+      const a = pts[i - 1], b = pts[i], k = clamp((t - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]), 0, 1), l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, px: b.px, pz: b.pz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l };
+    };
+    const ys = [];
+    for (let j = 0; j < n; j++) {
+      const c = along(((j + 0.5) * total) / n);
+      let g = -Infinity;
+      for (const e of [-1, 0, 1]) g = Math.max(g, ground(c.x + c.px * e * half, c.z + c.pz * e * half));
+      ys.push(Math.max(QUAY.top + 0.08, g + 0.2, Pv.top != null ? Pv.top - (total - ((j + 1) * total) / n) * 0.5 : -Infinity));
+    }
+    for (let j = 0; j < n; j++) {
+      const a = along((j * total) / n), b = along(((j + 1) * total) / n), y = ys[j], y0 = j ? ys[j - 1] : y - 0.2;
+      const edge = (p, e, yy) => [p.x + p.px * e * half, yy, p.z + p.pz * e * half];
+      faceTo(G, edge(a, -1, y), edge(a, 1, y), edge(b, 1, y), edge(b, -1, y), [0, 1, 0], top);
+      if (Math.abs(y - y0) > 0.01) faceTo(G, edge(a, -1, y0), edge(a, 1, y0), edge(a, 1, y), edge(a, -1, y), y > y0 ? [-a.ux, 0, -a.uz] : [a.ux, 0, a.uz], dark);
+      for (const e of [-1, 1]) {
+        const ga = ground(...[edge(a, e, 0)[0], edge(a, e, 0)[2]]) - 0.3, gb = ground(...[edge(b, e, 0)[0], edge(b, e, 0)[2]]) - 0.3;
+        if (ga < y || gb < y) faceTo(G, edge(a, e, Math.min(ga, y)), edge(b, e, Math.min(gb, y)), edge(b, e, y), edge(a, e, y), [a.px * e, 0, a.pz * e], dark);
+      }
+    }
+  }
+
   // ---- what is paved, laid on the ground as it is drawn (a boardwalk on its piles, at the stilts' deck)
   const up = [0, 1, 0], LIFT = { quay: 0.12, main: 0.2, square: 0.24, lane: 0.14, path: 0.17, boardwalk: 0 };
   const tone = { quay: 'quay', main: 'cobble', square: 'cobble', lane: 'street', path: 'street' };
   for (const Pv of T.paving) {
+    if (Pv.steps) { stair(Pv); continue; }
     const walk = Pv.kind === 'boardwalk', base = hexColor(walk ? PLANK : colors[tone[Pv.kind]]), across = Math.max(1, Math.ceil(Pv.w / (walk ? 0.9 : 2.4))), quay = Pv.kind === 'quay';
     if (walk) {
       // its piles: one each side every fourth point, from the sea bed up under the planks
@@ -308,10 +392,21 @@ export function meshTown(T, { ground, low = false } = {}) {
     });
   }
 
+  // ---- one set of a windmill's sails, round its hub, in the feature's colours: sea-town.js turns a copy for each mill
+  let sails = null;
+  if (mills.length) { const S = batch(); emit(S, { x: 0, y: 0, z: 0, yaw: 0 }, millSails(), paintFor((T.feature || T.lots.find((L) => K.templates[L.kind].mill)).seed)); sails = S.done(); }
+
   return {
     ground: G.done(), buildings: Bd.done(), blocks: Bl.done(), small: Sm.done(), panes: Pn.done(),
-    lamps, smoke, clock, streaks, berths: T.berths, centre: T.centre, low, tally,
+    lamps, smoke, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally,
   };
+}
+
+// four corners into a batch, turned to face `n` (in the island's own space, as they are)
+function faceTo(B, a, b, d, e, n, col) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+  const order = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0 ? [a, b, d, a, d, e] : [a, d, b, a, e, d];
+  for (const v of order) B.put(v[0], v[1], v[2], n[0], n[1], n[2], col);
 }
 
 // a flat panel (four corners in a lot's own space) into a batch
@@ -333,12 +428,12 @@ const pointOf = (M, lx, ly, lz) => { const [x, z] = lotPoint(M, (M.mirror ? -1 :
  */
 export function townCost(M, { low = M.low } = {}) {
   const boats = M.berths.length * BOAT_TRIANGLES, puffs = M.smoke.length * PUFFS * PUFF_TRIANGLES, hands = M.clock.length * 2 * HAND_TRIANGLES;
-  const streaks = low ? 0 : M.streaks.length * 4;
+  const streaks = low ? 0 : M.streaks.length * 4, sails = M.mills.length * (M.sails?.triangles || 0), turning = sails ? 1 : 0;
   const always = { calls: 3, triangles: M.ground.triangles + M.panes.triangles + M.lamps.filter((l) => !l.dim).length };   // the ground, the panes, the lamps' glow
-  const mid = { calls: always.calls + 2, triangles: always.triangles + M.buildings.triangles + puffs };  // + the buildings, their smoke
+  const mid = { calls: always.calls + 2 + turning, triangles: always.triangles + M.buildings.triangles + puffs + sails };  // + the buildings, their smoke, the mills' sails
   const near = {
-    calls: mid.calls + (low ? 5 : 7),                  // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands (and the streaks, not on Low)
-    triangles: mid.triangles + M.buildings.triangles + M.small.triangles * (low ? 1 : 2) + boats * 2 + hands + streaks,
+    calls: mid.calls + (low ? 5 : 7) + turning,        // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands (and the streaks, not on Low), the sails' ink
+    triangles: mid.triangles + M.buildings.triangles + M.small.triangles * (low ? 1 : 2) + boats * 2 + hands + streaks + sails,
   };
   const far = { calls: always.calls + 2, triangles: always.triangles + M.blocks.triangles + 2 };         // + the plain blocks, the glow over the town
   return { near, mid, far };

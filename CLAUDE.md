@@ -57,7 +57,8 @@ atoll, cove and hook, every treasure within reach, and the spread of forms over
 the sea, `forms`) and port towns (every port a style and a feature of its own; each
 town that is built on ground that takes it, clear of the pier and the slipway, its
 feature seen from the way in and on its own site (a gate astride the pier, a great light
-twice any other, houses on piles at the water's edge, nothing a boat can sail into, the docked camera never inside a building), its windows lighting one at a time, and its draws and
+twice any other, houses on piles at the water's edge, a stair from the quay to the chapel strung with lanterns all the way,
+five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
 triangles counted against the budget, `towns`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
@@ -144,7 +145,7 @@ gallery.frame()                            // draw before a screenshot when the 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form; `name=Spindle Highlands&at=dome&reported=1` for the ridge walk's dome), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach|pans|stilts&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `kit` (every template of a port's kit side by side, beside a tier 1 ship and a `ship=<tier>`), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
+- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form; `name=Spindle Highlands&at=dome&reported=1` for the ridge walk's dome), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach|pans|stilts|stair|mills&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `kit` (every template of a port's kit side by side, beside a tier 1 ship and a `ship=<tier>`), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `ridge` (the ridge walk: `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`; `at=data`, or `data=1` with a place, shows the baked data it stands on instead), `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top|crab|gull`, with
@@ -244,9 +245,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   stands a town on its island (`layoutTown(I)`: the quay, streets, square, lots, held ground, and the
   `exclusions` the island's trees keep out of); `town-shapes.js` turns that into a few batches of
   triangles and counts them; `sea-town.js` draws them, lights the panes one at a time after dusk and
-  runs what moves. The home kit is in `town-styles.js`, the northern in `town-north.js`, the features off the
-  square in `town-features.js`, what kits share in `town-bits.js`. A feature stands on the site
-  `FEATURE_SITES` gives it; a lot's `footing` says whether it stands on the ground, at the water's edge or
+  runs what moves. The home kit is in `town-styles.js`, the northern in `town-north.js`, the southern in `town-south.js`,
+  the features off the square in `town-features.js`, what kits share in `town-bits.js`. A feature stands on the site
+  `FEATURE_SITES` gives it (the `line` makes the main street a stair hung with lanterns; the `ridge` stands five mills along one contour); a lot's `footing` says whether it stands on the ground, at the water's edge or
   on piles. A kit that draws its own lighthouse hands its lamp to `buildPort` (`T.light`).
   A port has a town when `PORTS[name].ready`; the rest keep `buildPort`'s huts.
   Laying out a town must draw nothing from the world's `rng()`. Things that live on islands get
@@ -267,7 +268,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   draws them. A bump is `ctl.knock()` and nothing more. One may only be placed where `clearGround`
   says a bump is safe; anything new that can hurt underfoot has to be added there.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

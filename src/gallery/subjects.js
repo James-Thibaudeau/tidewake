@@ -30,7 +30,7 @@ import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/she
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
-import { layoutTown } from '../town-layout.js';
+import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit } from './town-kit.js';
 import { islandHeight, SHAPED, FORMS } from '../island-forms.js';
@@ -722,7 +722,7 @@ function island(q, stage) {
 // `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
 // `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
 // and `ship=<tier>` lies a ship of that tier at the pier, for scale.
-const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach', 'pans', 'stilts'];
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach', 'pans', 'stilts', 'stair', 'mills'];
 function town(q, stage) {
   initProps();
   const warnings = [];
@@ -783,6 +783,10 @@ function town(q, stage) {
     if (pans.length) { const P = pans[Math.floor(pans.length / 2)]; PLACES.pans = { x: P.x, y: P.y + 2, z: P.z, span: 46, yaw: ahead + 0.35, pitch: 0.35 }; }
     const piles = T.lots.filter((K) => K.role === 'stilts');
     if (piles.length) { const K = piles[Math.floor(piles.length / 2)]; PLACES.stilts = { ...of(K, 1), span: 52, yaw: ahead + 0.45, pitch: 0.16 }; }
+    // Lanternfall's stair from beside its foot, looking up it to the chapel; Windrest's five mills along their ridge
+    if (T.feature.kind === 'lanternStair') { const d = (QUAY.d[1] + T.feature.d) / 2; PLACES.stair = { ...at(0, d, 4), span: T.feature.d * 1.05, yaw: ahead + 0.35, pitch: 0.2 }; }
+    const mills = T.lots.filter((K) => K.kind === 'windmills');
+    if (mills.length) { const K = mills[Math.floor(mills.length / 2)]; PLACES.mills = { ...of(K, 6), span: 92, yaw: ahead + 0.3, pitch: 0.12 }; }
   }
   let at = q.at || 'town';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'town'; }

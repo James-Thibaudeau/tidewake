@@ -14,7 +14,8 @@
 //   ['cyl',   slot, rTop, h, rBase, x, y, z, sides]
 //   ['ball',  slot, rx, ry, rz, x, y, z]         a rough ball: its centre at (x, y, z)
 //   ['quad',  slot, w, h, face, x, y, z]         a flat panel on a wall: face 'f' | 'b' |
-//                                                 'l' | 'r', the middle of its foot at (x, y, z)
+//                                                 'l' | 'r', the middle of its foot at (x, y, z);
+//                                                 or 'u', lying flat face up, its middle there
 // `slot` names a colour in the lot's palette (or is a colour itself: '#rrggbb').
 // `panes` are windows, drawn apart so they can light up after dark:
 //   [face, along, y, w, h, off, how]   `along` the wall and `off` out from the middle;
@@ -26,10 +27,11 @@
 // A feature may also say where its lamp is if it is the port's lighthouse (`light`), and
 // that it stands on the quay or on piles over the shallows (`footing`): town-features.js.
 // The shared pieces (lantern, the small things) are in town-bits.js, the northern kit
-// in town-north.js.
+// in town-north.js, the southern in town-south.js.
 import { WOOD, DARKWOOD, IRON, BRASS, lantern, THINGS } from './town-bits.js';
 import { bellTower, upturnedHull } from './town-features.js';
 import { NORTH } from './town-north.js';
+import { SOUTH } from './town-south.js';
 
 /** A town's cost at full detail, by count: what tools/check.mjs holds every town to.
  * Set from today's Port Haven on Low (2026-11-30, 1280×720): a frame there is about
@@ -53,7 +55,7 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
 /**
  * The nine ports: style, palette and the one feature nobody else has. `ready` marks
  * the towns that are built; the others keep today's huts until their kit and feature
- * are (14.2). `quay` is its length (from the pier's line, + the side the boat lies),
+ * are. `quay` is its length (from the pier's line, + the side the boat lies),
  * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
  * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
  * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
@@ -66,9 +68,9 @@ export const PORTS = {
   Northwatch: { style: 'northern', palette: 'stone', feature: 'fort', quay: [-34, 34], rows: 6, ready: true },
   Coralgate: { style: 'northern', palette: 'coral', feature: 'gate', quay: [-34, 34], rows: 6, ready: true },
   Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, ready: true },
-  Lanternfall: { style: 'southern', palette: 'stucco', feature: 'lanternStair' },
-  Brightwater: { style: 'southern', palette: 'stucco', feature: 'bullRing' },
-  Windrest: { style: 'southern', palette: 'stucco', feature: 'windmills' },
+  Lanternfall: { style: 'southern', palette: 'lanterns', feature: 'lanternStair', quay: [-34, 34], rows: 5, ready: true },
+  Brightwater: { style: 'southern', palette: 'ochre', feature: 'bullRing', quay: [-34, 34], rows: 5, ready: true },
+  Windrest: { style: 'southern', palette: 'whitewash', feature: 'windmills', quay: [-34, 34], rows: 5, ready: true },
 };
 
 /** Where each kind of feature stands (town-layout.js knows how to find each site). */
@@ -315,7 +317,7 @@ const HOME = {
   smoke: 0.34,                                    // how much of it: 1 is every chimney
 };
 
-export const KITS = { home: HOME, northern: NORTH };
+export const KITS = { home: HOME, northern: NORTH, southern: SOUTH };
 
 /**
  * A kit with its roofs `k` times steeper (Frostharbor's, for the snow): every gable on

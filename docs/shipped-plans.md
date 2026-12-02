@@ -5,7 +5,7 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the town system
-and Port Haven from Phase 14), the ridge walk (an easter egg), all seven
+and all nine port towns from Phase 14), the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
@@ -30,6 +30,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
+[Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
@@ -2191,6 +2192,97 @@ and the story and Sable choose only islands that can be.
   its colours side by side, with a tier 1 ship and a bigger one in front.
   Sheets: `town-kits` (every built port's kit, at noon and at night) and
   `towns-low` (every town at night on Low, from the deck and the crow's nest).
+
+---
+
+## Phase 14.2: The southern ports
+
+Built on 14.1 and 14.3 (above): three more towns from the same system, a third
+kit, and the two feature sites 14.3 left, the ridge and the line from hilltop
+to quay. What was measured is under 14.2 in [STATUS.md](STATUS.md). With it,
+all nine ports have their towns.
+
+| Port | Palette | Its feature, where | What else it alone has |
+| --- | --- | --- | --- |
+| Lanternfall | `lanterns` (whitewash and pastels: cream, ochre, coral, sky blue) | **The lantern stair**: a white chapel with a blue-tiled dome and a bell gable, on a terrace hung with lanterns, at the top of a stair that runs up the pier's line from the quay to its door. Strings of paper lanterns cross the stair every 2.6 m | The brightest port at night (224 paper lanterns); the main street is a stair, the square a plaza half way up it |
+| Brightwater | `ochre` (ochre and terracotta walls) | **The bull ring**: a round arena 20 m across on the hilltop above the town, two tiers of arches round its white wall, a tiled rim, stands down to a barrier round an empty floor of sand, a tall gate to the sea, and ten flags round the rim. Nothing is staged in it | |
+| Windrest | `whitewash` (white walls, blue doors and shutters) | **The windmills**: five white mills along one contour of the ridge above the town, 15.5 m apart, each a tapering tower under a wooden cap, its door and a lantern to the sea, and four canvas sails that turn with the wind | |
+
+### The southern kit
+
+`town-south.js` (pure): the eight templates of the plan, all in whitewash and
+pastel stucco under low terracotta tile or flat roofs with parapets: a
+cottage, a house with a flat roof and an iron balcony, a tall house under a
+hipped roof with an awning and a long balcony, a row of three terraced houses
+of three heights, a warehouse with an arcade, the cantina (an arcade before
+it), a white mission church with a bell gable and two bells, and the
+lighthouse: white and square, with a lamp room and a tiled dome, 11.4 m to its
+lamp. Its small things: iron lamps on white posts, a fountain in place of the
+market cross, palms in tubs (along the back of the quay and at the square's
+corners), market stalls with awnings on the quay, and strings of paper
+lanterns. Three palettes.
+
+- **Flat roofs** have a face-up quad on top for the terrace (`'u'`, new in the
+  notation), so a roof is one quad, not a box.
+- **A paper lantern** is a box whose slot starts with `paper`: by day it is its
+  own colour, after dusk it lights in that colour, warmed, with a glow 0.7 of
+  the kit's lamp's. Only its front and back are panes (it hangs on a string
+  across the way: its sides are left to the glow), so 4 triangles and a glow
+  each.
+- **Lanterns strung across the streets** (the plan's "at night"): in every
+  other gap between houses along a lane, up to three a lane, at three
+  quarters' size, both posts clear of the houses and the square. Brightwater
+  has 9 strings, Windrest 7.
+
+### The line and the ridge
+
+`FEATURE_SITES` gains the two sites 14.3 left:
+
+- **`line`** (the lantern stair): the chapel is placed as the hilltop's
+  feature is, above the rows on the pier's line, and the main street from the
+  quay up to it is a stair: two flights (`steps` on its paving), the quay to
+  the plaza and the plaza to the chapel's terrace, the second rising off the
+  ground to the terrace's floor. `meshTown` draws a stair's treads (1 m),
+  risers and sides. The rows keep back from it. A string of lanterns crosses
+  it every 2.6 m (`STAIR.every`) from the quay to the chapel, each at the
+  height of the step under it.
+- **`ridge`** (the windmills): the middle mill is the feature, on the pier's
+  line above the rows; the others go out along the same contour, 3.5 m more
+  than a mill's width apart, in the order 0, 1, −1, 2, −2, each tried up to
+  3 m either way. If one can't stand, the whole line is taken back and tried
+  again further up or down the hill.
+- **A feature may say how it stands** where a house's rules don't suit it:
+  `plinth` (how high its plinth may rise above the lowest ground under it: the
+  chapel and the ring may have 6 m, a house 3.4), `sink` (how deep its back
+  may go into the hill: the ring 4 m) and `level` (the ground within that far
+  of its middle is levelled, so the ring's floor is flat). The hilltop's
+  search also tries a little to either side of the pier's line for a feature
+  with `level`, since Brightwater's hill falls away from it.
+
+### What moves
+
+The mills' sails are the first thing in a town that moves with the wind: one
+set of sails, an `InstancedMesh` of five (and its ink), that `sea-town.js`
+turns each frame at 0.2 + 0.75 × the wind's strength (up to 1.4) radians a
+second, each mill from its own starting angle. From far off the sails are part
+of each mill's block, standing still. The flags on the ring and the paper
+lanterns are still.
+
+### Checks and tools
+
+- **`towns`** now also holds: the line's stair two flights from the quay to
+  the chapel's door, at least 55 m from end to end, strung with lanterns all
+  the way (a string every `STAIR.every`, each over the step it stands on, most
+  of them seen from the way in); at least 200 paper lanterns at Lanternfall and
+  24 in each other southern town, and Lanternfall the brightest port of all;
+  the ridge's five mills on one contour, each with its sails, every one seen
+  from the way in; the line's and the ridge's features over every roof and
+  above the rows; a feature's own `plinth` (no more than 7 m) and `sink`, and
+  a levelled floor where it says `level`; the sails' cost in every distance's
+  budget.
+- **The gallery**: `town` takes `at=stair` (Lanternfall's, from beside its
+  foot) and `at=mills` (Windrest's), and `town-places` shows them. The kit
+  subject and `town-kits` show the southern kit.
 
 ---
 

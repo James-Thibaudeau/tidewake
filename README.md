@@ -169,7 +169,8 @@ src/
   sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
   town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights); the home kit (pure)
   town-north.js   the northern kit: its templates, small things and palettes (pure)
-  town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall (pure)
+  town-south.js   the southern kit: its templates, small things (paper lanterns on strings among them) and palettes (pure)
+  town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall, the lantern stair's chapel, the bull ring, the windmills and their sails (pure)
   town-bits.js    what every kit shares: fixed colours, a door's lantern, the small things, the upturned hull's shape (pure)
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
