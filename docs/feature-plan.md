@@ -3,7 +3,7 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
-- Phase 14: port towns (14.2 and 14.4; the system and Port Haven, 14.1, and the northern ports and the home ports, 14.3, are built: their designs are in shipped-plans.md);
+- Phase 14: port towns (14.4; every town is built, 14.1–14.3: their designs are in shipped-plans.md);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -592,14 +592,16 @@ Decisions (open to change):
   either side, so the far shore stays wild and the port's treasure (placed
   at least 108° round from the dock) is never built over.
 
-**Built so far:** 14.1, the system and Port Haven; 14.3, the northern
+**Built so far:** every town. 14.1, the system and Port Haven; 14.2, the
+southern kit, Lanternfall, Brightwater and Windrest; 14.3, the northern
 kit, Northwatch, Coralgate and Frostharbor, and the home ports Saltmarsh
 Harbor and Driftwood Landing. How a town is laid out, lit and drawn, what
 it costs and how it is checked are in [shipped-plans.md](shipped-plans.md)
-(*Phase 14.1* and *Phase 14.3*); what they measured and where they differ
-from this plan is in [STATUS.md](STATUS.md). What follows is what 14.2 and
-14.4 still have to build: the southern kit and its three ports, and the
-features on the chart.
+(*Phase 14.1*, *Phase 14.2* and *Phase 14.3*); what they measured and where
+they differ from this plan is in [STATUS.md](STATUS.md). What follows is
+what 14.4 still has to build: the features on the chart, and the life by
+day that is still to come. The ports, styles and features below are kept
+for 14.4's pictures.
 
 ### Building on 14.1
 
@@ -615,15 +617,14 @@ and its style has a kit in `KITS`. Until then it keeps today's huts.
 - **A new port in a style that exists** (Saltmarsh, Driftwood Landing) is a
   palette, its entry in `PORTS` (`quay`, `rows`, `ready`) and its feature.
 - **A feature** is a template like any other (`clockTower` is the model),
-  stood by `layoutTown` on the site `FEATURE_SITES` gives its kind. Only
-  the `square`, `headland`, `pierFoot`, `hilltop` and `shallows` sites are
-  built (14.3): the ridge and the line from hilltop to quay each need
-  their few lines in `town-layout.js`, where it throws today. A template
+  stood by `layoutTown` on the site `FEATURE_SITES` gives its kind (the
+  `square`, `headland`, `pierFoot`, `hilltop`, `shallows`, `line` and
+  `ridge`: *Phase 14.2* and *14.3* in shipped-plans.md). A template
   may also stand at the water's edge or on piles (`footing`), and a kit
   that draws its own lighthouse hands its lamp to `world.js` (`T.light`):
   *Phase 14.3* in shipped-plans.md says how.
-- **What moves** (windmill sails, flags, fire baskets) belongs in
-  `sea-town.js`, as the clock's hands are, or in the plan's
+- **What moves** (flags, fire baskets) belongs in `sea-town.js`, as the
+  clock's hands and Windrest's sails are, or in the plan's
   `sea-town-features.js` once there is more than one.
 - **The square squares up to the pier** and the rows follow the hill's
   contours. On an island whose hill is far steeper than Port Haven's
@@ -694,8 +695,8 @@ with the wind (a kit's `smoke` says how much: thick in Frostharbor, thin in
 the south), fishing boats moored along the quay and pulled up the beach,
 washing lines (still), and a clock that tells the game's hour. Still to
 come:
-- flags and washing that fly with the wind, and Windrest's mills turning
-  with its strength (a town's `update` already gets the wind);
+- flags and washing that fly with the wind (a town's `update` already
+  gets the wind; Windrest's mills turn with it, 14.2);
 - gulls over the quay (4.12's: `ashore/critter-art.js` has the gull, in five colours).
 
 Nobody walks the streets. Townsfolk are a later idea, and so are bells and
@@ -723,12 +724,7 @@ old saves get the new towns at once.
 
 The `towns` check, the gallery's `town` and `kit` subjects and the
 `towns`, `town-places`, `town-far`, `town-kits` and `towns-low` sheets are
-built (14.1 and 14.3). Still to come:
-- the check's sight line for the ridge's mills and the lantern stair, as
-  those sites are built (the headland's, the pier's foot's, the
-  hilltop's and the shallows' are in);
-- the southern kit in `town-kits` and the southern ports in every sheet,
-  which follows from `PORTS[name].ready`.
+built (14.1–14.3), with every port in them.
 - **The test for "unique":** the `towns` sheet with the labels covered.
   If two ports can be mixed up, one of them isn't done.
 
@@ -737,13 +733,12 @@ built (14.1 and 14.3). Still to come:
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 14.1 | (done, #86) | The system: `town-layout.js`, `town-styles.js`, `town-shapes.js`, `sea-town.js`; the home kit; windows and lamps at night; levels of detail; the `towns` check and the gallery's `town` subject. **Port Haven** complete, with its clock tower, Grandma's cottage and the slipway's lot. Other ports keep today's huts | — |
-| 14.2 | `feature/southern-ports` | The southern kit; Lanternfall and its lantern stair, Brightwater and its bull ring, Windrest and its windmills | 14.1 |
+| 14.2 | (done) | The southern kit; Lanternfall and its lantern stair, Brightwater and its bull ring, Windrest and its windmills | 14.1 |
 | 14.3 | (done) | The northern kit; Northwatch's fort and great light, Coralgate's gate, Frostharbor's longhall; and the two home ports left: Saltmarsh Harbor's bell tower and salt pans, Driftwood Landing's upturned hull and stilts | 14.1 |
 | 14.4 | `feature/port-pictures` | Each port's feature as its picture on the chart and the minimap; the lights' streaks on the water if they were held back | 14.2, 14.3 |
 
 - 14.1 is to Port Haven what 11.1 is to Moon Island: one town, close to
   home, to judge the system by before eight more are built on it.
-- 14.2 depends on nothing 14.3 left undone.
 - **With Phase 13:** 14.3 shipped first, so the eruption buries a real
   town (Saltmarsh's 47 buildings and its bell tower: `layoutTown` on the
   island) and 13.3's New Saltmarsh grows from the home kit.
@@ -863,7 +858,7 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
 - **Nine towns is a lot of art:** three kits carry most of it, but nine
   features are nine hand-built models. If it runs long, ship 14.2 a port
   at a time; a port with a town and no feature yet is still better than
-  five huts.
+  five huts. (14.2 shipped its three ports together.)
 - **A town nobody can walk in:** a full town invites landing. Ports stay
   menus in this phase; if the towns make that feel like a locked door,
   that is the argument for explorable ports later, not a reason to build

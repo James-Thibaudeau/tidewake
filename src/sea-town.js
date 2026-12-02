@@ -10,8 +10,9 @@
 //                   dusk each lights at its own moment, so the town lights up one window
 //                   at a time. A third go dark again late; Grandma's never does
 //   the lamps       a soft glow round every lantern, one batch of dots
-//   and the life    boats on the swell, chimney smoke, the clock's hands, the lamps'
-//                   streaks on the water (not on Low), a glow over the town from far off
+//   and the life    boats on the swell, chimney smoke, the clock's hands, windmills' sails
+//                   turning with the wind, the lamps' streaks on the water (not on Low), a
+//                   glow over the town from far off
 // No light is added to the scene: everything lit is a bright flat colour that the
 // bloom picks up, and is plainly lit without it.
 import * as THREE from 'three';
@@ -218,6 +219,15 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     const g = new THREE.BoxGeometry(1, 1, 0.06).translate(0, 0.4, 0);
     hands = add(new THREE.InstancedMesh(g, mat.hands, M.clock.length * 2), detail);
   }
+  // ---- the windmills' sails: one set a mill, turned with the wind (standing still from far off, in the mill's block)
+  let sails = null, sailTurn = 0, sailAt = null;
+  if (M.mills.length) {
+    const g = geometry(M.sails);
+    sails = add(new THREE.InstancedMesh(g, propMaterial, M.mills.length), outlines);
+    const ink = add(new THREE.InstancedMesh(g, thinOutline, M.mills.length), detail);
+    ink.instanceMatrix = sails.instanceMatrix;
+    sails.frustumCulled = ink.frustumCulled = false;
+  }
   const Z = new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
   const setClock = (hours) => {
     M.clock.forEach((C, i) => {
@@ -275,6 +285,19 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
       smoke.instanceColor.needsUpdate = true;
     }
     if (hands && hands.visible && dayT != null && Math.abs(dayT - clockAt) > 0.0004) { clockAt = dayT; setClock(dayT * 24); }
+    if (sails) {
+      // a turn every eight seconds or so in a fair breeze, slower in a light one, never quite still
+      const dt = sailAt == null ? 0 : clamp(time - sailAt, 0, 0.25), w = env.wind ? Math.hypot(env.wind.x, env.wind.y) : 0.6;
+      sailAt = time;
+      sailTurn += dt * (0.2 + 0.75 * Math.min(1.4, w));
+      if (sails.visible) {
+        M.mills.forEach((S, i) => {
+          q.setFromAxisAngle(Y, S.yaw).multiply(q2.setFromAxisAngle(Z, -(sailTurn + S.phase)));
+          sails.setMatrixAt(i, m.compose(v.set(S.x, S.y, S.z), q, sc.setScalar(1)));
+        });
+        sails.instanceMatrix.needsUpdate = true;
+      }
+    }
   }
 
   /** Show what belongs at a distance (the game's streamer does the same from the three lists). */

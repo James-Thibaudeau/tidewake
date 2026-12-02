@@ -2839,9 +2839,80 @@ Updated 2026-12-02.
       - The upturned hull at night is dark: its windows are small.
       - Frostharbor's snow: steeper roofs, white, with thick smoke. Is
         it snowbound enough?
-  - [ ] 14.2 the southern kit and its three ports, 14.4 the features on
-    the chart: not started. *Building on 14.1* in the plan says how a kit,
-    a port and a feature are added.
+  - [x] 14.2 The southern ports (built 2026-12-02). Its design is
+    *Phase 14.2* in [shipped-plans.md](shipped-plans.md). Every port now
+    has its town.
+    - **Three more towns**, in whitewash and pastel stucco under low
+      terracotta and flat roofs, with iron balconies, arcades, palms in
+      tubs and stalls on the quay: Lanternfall (39 buildings; **the lantern
+      stair**, a white chapel with a blue dome on a terrace at the top of a
+      stair that runs from the quay up through the plaza to its door,
+      strings of paper lanterns across it every 2.6 m: 224 lanterns, the
+      brightest port at night), Brightwater (39, ochre; **the bull ring**,
+      a round arcaded arena 20 m across on the hilltop, flags round its
+      rim, sand inside and nothing staged in it) and Windrest (46, all
+      whitewash and blue; **the windmills**, five white mills along the
+      ridge whose sails turn with the wind: the first thing in a town that
+      moves).
+    - **How:** the southern kit in `town-south.js` (pure), its three
+      features in `town-features.js`. `layoutTown` knows the last two
+      feature sites, the `line` (the main street a stair, in two flights,
+      hung with lanterns) and the `ridge` (the mills along one contour).
+      A feature may set its own `plinth`, `sink` and `level` where a
+      house's rules don't suit it. Paper lanterns are lit like a lamp's
+      glass, in their own colours; lanes elsewhere in a southern town get
+      smaller strings of them too. `sea-town.js` turns the mills' sails.
+    - **What it costs**, by count (the check holds every town to the
+      budget at every distance, on High and on Low):
+
+      | Port | Buildings | Up close | On Low | From far off |
+      | --- | --- | --- | --- | --- |
+      | Lanternfall | 39 | 12 draws, 28,341 | 22,509 | 5,659 |
+      | Brightwater | 39 | 12, 26,940 | 21,728 | 4,972 |
+      | Windrest | 46 | 14, 27,669 | 21,964 | 4,875 |
+
+      In a frame, once, on High at 2048×1536 in a hidden tab, 250 m off
+      the pier at night: Lanternfall 5.10 ms (its huts were 4.93 ms in
+      14.3's reading), Brightwater 5.14 ms, Windrest 4.90 ms, Coralgate
+      4.74 ms. Only a sign that nothing is badly wrong; not measured on
+      Low or on a phone.
+    - **Check:** `node tools/check.mjs towns` (what it now also holds is
+      under *Phase 14.2* in shipped-plans.md).
+    - **Tools:** the gallery's `town` takes `at=stair` and `at=mills`;
+      `town-places` shows them; the kit subject and `town-kits` show the
+      southern kit (the kit had crashed on a kit with mills: fixed).
+    - Looked at in the gallery: each town from the deck by day,
+      Lanternfall's also by night, the stair close up by day and night,
+      the bull ring and the mills close up, and the southern kit beside
+      the ships by day and night. Driven in the game by console: the
+      towns build as the boat comes near, the mills' sails turn, and
+      Lanternfall's stair shows as a column of light from the sea at
+      night; no errors in the console. Not yet sailed into or docked at
+      by hand.
+    - **How it differs from the plan:**
+      - **Five rows of houses**, not six, at Lanternfall and Windrest: at
+        six they were over the budget up close and from far off.
+      - **The bull ring is 20 m across and 7.8 m to its rim** (first
+        drawn 23 m across), on a levelled floor, and may stand a little
+        to one side of the pier's line: Brightwater's hill falls away
+        either side of that line, and a bigger ring couldn't stand on it.
+      - **The chapel and the ring stand on plinths of up to 6 m** (a
+        house's is 3.4): Lanternfall's hilltop is narrow.
+      - **The mills are 15.5 m apart** along their contour, so their
+        sails never cross.
+      - **Paper lanterns have only a front and a back**: with four sides,
+        Lanternfall was over the budget from far off.
+    - **For a person to judge:**
+      - Whether the three can be told apart from the deck with the labels
+        covered (the `towns` sheet): Lanternfall by the stair (by day, a
+        white stripe up the hill), Brightwater by the ring, Windrest by
+        the mills. Brightwater's houses and Lanternfall's share a kit and
+        are close in colour.
+      - Whether the sails turn at the right speed in a calm and a gale.
+      - One of Windrest's mills is half behind the island's palms from
+        the deck.
+      - The paper lanterns' colours by day.
+  - [ ] 14.4 the features on the chart: not started.
 - [x] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
   built from real map and height data, as the level on Spindle Highlands:
   a walk above a sea of cloud down the Stairway to Heaven, with a couple

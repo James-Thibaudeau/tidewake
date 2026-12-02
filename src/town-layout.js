@@ -28,6 +28,8 @@ export const SHORE = { minGround: AGROUND };
 export const STILTS = { deck: 2.3, deep: AGROUND, front: -0.3, walk: [-1.25, -0.1] };
 /** The slipway's lot at Port Haven (Phase 10.3 builds on it): along the shore, and from out in the water to up the beach. */
 export const SLIPWAY = { s: [-31, -18], d: [-12, 16] };
+/** Lanternfall's lantern stair: a string of paper lanterns across it every so many metres; a string across a lane is drawn this much smaller. */
+export const STAIR = { every: 2.6, lane: 0.75 };
 /** The quay: its top, how far it runs inland, and how far down its wall goes. */
 export const QUAY = { top: 1.7, d: [0.5, 11], foot: -2.4 };
 
@@ -193,8 +195,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       lo = Math.min(lo, g); hi = Math.max(hi, g);
       if (fz === 1) front = Math.max(front, g);
     }
-    L.floor = Math.max(front + LOT.sill, hi - LOT.sink, L.footing === 'shore' ? QUAY.top : L.footing === 'stilts' ? STILTS.deck : -Infinity);
+    L.floor = Math.max(front + LOT.sill, hi - (T[kind].sink || LOT.sink), L.footing === 'shore' ? QUAY.top : L.footing === 'stilts' ? STILTS.deck : -Infinity);
     L.base = lo;
+    // (a bull ring's floor is level: no lower than the highest ground within `level` of its middle)
+    const lv = T[kind].level;
+    if (lv) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 9) L.floor = Math.max(L.floor, H(...lotPoint(L, (i / 3) * lv, (j / 3) * lv)) + 0.05);
     const door = H(...lotPoint(L, (L.mirror ? -1 : 1) * (T[kind].door || 0), L.hd + 0.8));
     L.steps = L.footing === 'ground' ? clamp(Math.round((L.floor - door) / 0.5) - 1, 0, 2) : 0;
     return L;
@@ -213,7 +218,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   /** Why a lot can't stand where it is (null = it can). */
   const refuse = (L, own = null) => {
     if (L.base < lowest(L)) return 'water';
-    if (L.footing === 'ground' && L.floor - L.base > LOT.maxStep) return 'steep';
+    if (L.footing === 'ground' && L.floor - L.base > (T[L.kind].plinth || LOT.maxStep)) return 'steep';   // (a chapel may stand on a terrace)
     if (L.footing === 'stilts' && L.floor > STILTS.deck + LOT.sink) return 'steep';
     for (const fx of [-1, 1]) for (const fz of [-1, 1]) {
       const [x, z] = lotPoint(L, fx * L.hw, fz * L.hd);
@@ -260,8 +265,26 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     search: for (const r of reach) for (const side of [1, -1]) for (const df of fronts) {
       if ((feature = stand(lotAt(fk, side > 0 ? spec.quay[1] + r + w : spec.quay[0] - r - w, df, FEAT), site))) break search;
     }
-  } else if (site === 'hilltop') {
-    for (const dd of [7, 11, 15, 4, 19]) if ((feature = stand(lotAt(fk, 0, rows[rows.length - 1].d + dd, FEAT), site))) break;
+  } else if (site === 'hilltop' || site === 'line') {
+    // (the line's is the chapel at the top of the stair: the stair itself is laid with the streets, below)
+    // (a big one may stand to one side of the main street's line, where the ground there takes it better)
+    const sides = T[fk].level ? [0, -8, 8, -14, 14] : [0];
+    search: for (const dd of [7, 11, 15, 4, 19]) for (const ds of sides) if ((feature = stand(lotAt(fk, ds, rows[rows.length - 1].d + dd, FEAT), site))) break search;
+  } else if (site === 'ridge') {
+    // a line of them along the hill above the town, on one contour, the middle one the feature; each may
+    // shift a little along it to find its ground, and if one can't, the whole line tries higher or lower
+    const n = T[fk].ridge || 1, gap = T[fk].size[0] + 3.5, order = [0];   // (apart enough that their backs clear on a curving contour)
+    for (let k = 1; order.length < n; k++) order.push(k, -k);
+    search: for (const dd of [6, 9, 3, 12, 15]) {
+      const d = rows[rows.length - 1].d + dd, from = lots.length;
+      for (const k of order.slice(0, n)) {
+        let L = null;
+        for (const ds of [0, 1.5, -1.5, 3, -3]) if ((L = stand(lotAt(fk, k * gap + ds, d, k ? { role: 'mill', seed: 5 + Math.abs(k) * 2 + (k > 0) } : FEAT), site))) break;
+        if (!L) { lots.splice(from); feature = null; continue search; }
+        if (!k) feature = L;
+      }
+      break;
+    }
   } else throw new Error(`town-layout.js: no site "${site}" yet (${fk})`);
   if (!feature) throw new Error(`town-layout.js: ${I.name} has no ground for its ${fk}`);
   feature.top = feature.floor + T[fk].size[2];
@@ -289,7 +312,8 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     const dFront = R.d - 2.4, bySquare = dFront < sq.d[1] + 1 && R.d + 3 > sq.d[0] - 1;
     for (const side of [1, -1]) {
       const end = R.half[side > 0 ? 1 : 0];
-      let s = bySquare ? sq.half + 1.4 : Math.max(K.street / 2 + 0.9, 3.4), first = side > 0 ? R.first : null;
+      // (where the main street is a stair hung with lanterns, its posts stand either side of it: the rows keep back)
+      let s = bySquare ? sq.half + 1.4 : Math.max(K.street / 2 + (site === 'line' ? 1.8 : 0.9), 3.4), first = side > 0 ? R.first : null;
       for (let n = 0, tries = 0; s < end && tries < 90; tries++) {
         const roll = hash2(k * 4 + side, n * 31 + tries, seed);
         let kind = first || pick(R.mix, roll);
@@ -339,11 +363,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
 
   // ---- what is paved: the quay, the main street to the square, a lane before each row, the path up the hill
   // (nothing is paved on ground that is held back: a ribbon stops short of it)
-  const ribbon = (kind, w, all) => {
+  const ribbon = (kind, w, all, o = {}) => {
     const run = [];
     for (const P of [...all, null]) {
       if (P && !reserved.some((R) => inside(R, P.x, P.z, w / 2 + 0.3))) { run.push(P); continue; }
-      if (run.length > 1) paving.push({ kind, w, pts: run.splice(0) });
+      if (run.length > 1) paving.push({ kind, w, pts: run.splice(0), ...o });
       run.length = 0;
     }
   };
@@ -363,7 +387,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   };
   const q = spec.quay;
   ribbon('quay', QUAY.d[1] - QUAY.d[0], along(q[0], q[1], (QUAY.d[0] + QUAY.d[1]) / 2));
-  ribbon('main', K.street, through([onAxis(site === 'pierFoot' ? QUAY.d[0] + 0.3 : QUAY.d[1] - 0.5), onAxis(sq.d[0] + 0.5)]));   // (through the gate, where there is one)
+  ribbon('main', K.street, through([onAxis(site === 'pierFoot' ? QUAY.d[0] + 0.3 : QUAY.d[1] - 0.5), onAxis(sq.d[0] + 0.5)]), { steps: site === 'line' });   // (through the gate, where there is one)
+  // Lanternfall's lantern stair: the main street is a stair, and it goes on up from the square to the chapel,
+  // its last flight climbing to the chapel's terrace (`top`)
+  const stairTop = site === 'line' ? feature.d - feature.hd - 0.3 : 0;
+  if (site === 'line') ribbon('main', K.street, through([onAxis(sq.d[1] - 0.5), onAxis(stairTop)]), { steps: true, top: feature.floor });
   // the boardwalk over the surf before the houses on piles, on each side from the quay's end to the last of them
   const walks = [];
   for (const side of [1, -1]) {
@@ -374,19 +402,21 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     walks.push([end, far]);
   }
   ribbon('square', square.hd * 2, through([lotPoint(square, -square.hw, 0), lotPoint(square, square.hw, 0)]));
+  const lanes = [];
   for (let k = 1; k < rows.length; k++) {
     const row = lots.filter((L) => L.row === k);
     if (!row.length) continue;
     // (a lane stops at the square, and at anything that stands on it)
-    const d = rows[k].d - 2.4 - K.lane / 2 - 0.9, run = [];
+    const d = rows[k].d - 2.4 - K.lane / 2 - 0.9, run = [];   // (each run is kept in `lanes` too, for the lanterns strung across it)
     for (const P of [...along(Math.min(...row.map((L) => L.s - L.hw)) - 1.5, Math.max(...row.map((L) => L.s + L.hw)) + 1.5, d), null]) {
       if (P && !inside(square, P.x, P.z, 0.2) && !lots.some((L) => L.row < 0 && inside(L, P.x, P.z, K.lane / 2))) { run.push(P); continue; }
+      if (run.length > 1) lanes.push({ k, d, pts: run.slice() });
       ribbon('lane', K.lane, run.splice(0));
     }
   }
-  const up = [onAxis(sq.d[1] - 0.5), onAxis(site === 'hilltop' ? feature.d - feature.hd - 0.8 : last + 2.5)];
+  const up = site === 'line' ? [] : [onAxis(sq.d[1] - 0.5), onAxis(site === 'hilltop' || site === 'ridge' ? feature.d - feature.hd - 0.8 : last + 2.5)];
   if (cottage) { const P = at(cottage.s * 0.4, (last + cottage.d) / 2); up.push([P.x, P.z], lotPoint(cottage, 0, cottage.hd + 3.4)); }
-  ribbon('path', 1.7, through(up));
+  if (up.length) ribbon('path', 1.7, through(up));
 
   // ---- the small things
   const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y });
@@ -426,6 +456,33 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       } else if (hash2(L.seed, 4, seed) < 0.6) near(L, 'washing', 0, -L.hd - 2.2);
     }
   }
+  // the southern kit's: palms in tubs along the back of the quay and at the square's corners, two market stalls
+  // on the quay by the foot of the pier, and paper lanterns strung across the streets
+  if (K.things.palm) {
+    for (let s = q[0] + 4; s < q[1] - 2; s += 10) if (Math.abs(s) > 6) thing('palm', s, QUAY.d[1] - 1.1, { y: QUAY.top, keep: true });
+    for (const [fx, fz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put('palm', ...lotPoint(square, fx * (square.hw - 1.2), fz * (square.hd - 1.2)), ahead, { keep: true });
+    for (const s of [-9, 9]) thing('stall', s, QUAY.d[1] - 3.6, { y: QUAY.top, turn: s > 0 ? 0.15 : -0.15 });
+  }
+  if (K.things.lanterns) {
+    // up the stair and across the plaza, one string every few metres, at the height of the step it stands on (the last
+    // flight climbs above the ground to the chapel's terrace). Their lanterns show from any distance; posts and cords, close by
+    if (site === 'line') for (let d = QUAY.d[1] + 1.2; d <= stairTop - 0.8; d += STAIR.every) {
+      const [x, z] = onAxis(d);
+      put('lanterns', x, z, ahead, { y: Math.max(H(x, z), feature.floor - (stairTop - d) * 0.5 - 0.2) - 0.05 });
+    }
+    // across a lane, in the gaps between the houses above it, every other gap, both posts clear of everything
+    const clear = (x, z) => !lots.some((L) => inside(L, x, z, 0.25)) && !inside(square, x, z, 0.5);
+    for (const Ln of lanes) {
+      const row = lots.filter((L) => L.row === Ln.k).sort((a, b) => a.s - b.s);
+      let strung = 0;
+      for (let i = 1; i < row.length && strung < 3; i += 2) {
+        const s = (row[i - 1].s + row[i - 1].hw + row[i].s - row[i].hw) / 2, P = at(s, Ln.d), r = 3.0 * STAIR.lane;
+        if (Math.abs(s) < K.street / 2 + 2 || !clear(P.x + P.nx * r, P.z + P.nz * r) || !clear(P.x - P.nx * r, P.z - P.nz * r)) continue;
+        put('lanterns', P.x, P.z, headingOf(P.nx, P.nz) + Math.PI / 2, { k: STAIR.lane });
+        strung++;
+      }
+    }
+  }
   // a crane on the quay before the first two warehouses, where the kit has one
   if (K.things.crane) lots.filter((L) => L.kind === 'warehouse' && L.row === 0).slice(0, 2).forEach((L) => near(L, 'crane', 0, L.hd + 4.6, { y: QUAY.top, keep: true }));
   // salt pans on the beach flats past either end of the quay, two deep, where the flats are level
@@ -440,7 +497,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   }
   // on the square: the market cross and its stalls, on the side away from the church
   put('cross', ...lotPoint(square, -plus * sq.half * 0.52, -1), ahead, { keep: true });
-  for (const [lx, lz, turn] of [[-8.6, 3.9, 0.2], [-3.4, -4.7, -0.3], [6.4, 2.9, -0.15]]) put('stall', ...lotPoint(square, plus * lx, lz), ahead, { turn });
+  for (const [lx, lz, turn] of [[-8.6, 3.9, 0.2], [-3.4, -4.7, -0.3], [6.4, 2.9, -0.15]]) if (site !== 'line' || Math.abs(lx) > 5) put('stall', ...lotPoint(square, plus * lx, lz), ahead, { turn });   // (none under the lantern stair)
   // on the beach beyond the slipway: racks of fish and nets drying, boats pulled up
   if (spec.slipway) {
     const s0 = SLIPWAY.s[0];
