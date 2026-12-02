@@ -2887,8 +2887,8 @@ Updated 2026-12-02.
       the ships by day and night. Driven in the game by console: the
       towns build as the boat comes near, the mills' sails turn, and
       Lanternfall's stair shows as a column of light from the sea at
-      night; no errors in the console. Not yet sailed into or docked at
-      by hand.
+      night; no errors in the console. Played by hand and passed
+      (2026-12-02).
     - **How it differs from the plan:**
       - **Five rows of houses**, not six, at Lanternfall and Windrest: at
         six they were over the budget up close and from far off.
