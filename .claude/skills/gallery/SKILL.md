@@ -1,0 +1,101 @@
+---
+name: gallery
+description: Look at Tidewake's art in gallery.html, the look-dev page that shows one subject (outfits, ships and paints, props, islands, towns, landmarks, the ridge walk, sea life, fireworks, the sea) from fixed cameras under fixed light, and takes contact sheets. Use whenever a change affects how something looks, for before/after screenshots, visual polish passes, or when adding a gallery subject or sheet.
+---
+
+# Look at the art
+
+For how something looks, use the gallery, not the game: `gallery.html` on the
+same dev server (`preview_start` the `tidewake` entry) shows one subject at a
+time from fixed cameras under fixed light, and it never touches the save.
+
+```js
+gallery.help()                             // everything below, and the other parameters
+gallery.list()                             // subjects, views, lights, sheets, this subject's parameters
+gallery.show({ show: 'outfit', top: 'coat', extra: 'satchel', view: 'back' })
+gallery.set({ light: 'sunset' })           // change some parameters, keep the rest
+gallery.show({ show: 'ship', tier: 4, view: 'sail' })   // the game's own lens and distance
+gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea without its large features
+gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
+gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
+await gallery.sheet('tops-back')           // contact sheet: every top with every bag, from behind
+gallery.frame()                            // draw before a screenshot when the tab is hidden
+```
+
+The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
+
+## Subjects
+
+- The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`, `cloth`,
+  `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`); `view=stem` is
+  close on the figurehead, `view=masthead` the flags.
+- `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
+  `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`.
+- `island`: one real island at sea, by name:
+  `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`,
+  or `form=twin` for the biggest island of a form;
+  `name=Spindle Highlands&at=dome&reported=1` for the ridge walk's dome.
+- `town`: a port's town on its real island:
+  `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach|pans|stilts&view=spot`,
+  or `view=deck|crow|chart` for the town from the sea and from above; `low=1`,
+  `lod=mid|far`, `ship=<tier>` for a ship at the pier.
+- `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
+  `ship=<tier>`.
+- `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
+  `at=mountain|summit|town|dock|reach|jetty|channel`.
+- `ridge`: the ridge walk:
+  `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`;
+  `at=data`, or `data=1` with a place, shows the baked data it stands on instead.
+- `fireworks`: one shell held at its best moment over a ship:
+  `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it.
+- A big subject takes `at=<place>` with `view=spot` for a close look at one place
+  (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
+  `at=moat|cliff|mesa|chest|top|crab|gull`, with `critter=alert|snap|sulk|hang|dive`
+  to hold its first crab or gull at one moment, and a cold one `at=pond|gust`
+  with `gust=calm|warn|blow`.
+
+## Contact sheets
+
+**After changing how something looks, take the contact sheet that covers it**
+and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
+`running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
+`emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`,
+`fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
+`forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
+`town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
+`dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
+`frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
+`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`… (`gallery.list()` has
+them all), or `views` / `lights` / `distance` for the subject showing. A sheet
+takes the parameters already showing, so `gallery.set({ bottom: 'skirt' })` first
+narrows it.
+
+- The same URL always draws the same picture, so a screenshot before and one
+  after show only your change. Take the "before" first.
+- To compare a whole sheet before and after, open the page on a different subject
+  first (`gallery.html?show=prop&play=0`), or `gallery.show({ show: 'prop' })` and
+  then the sheet in the same call: a sheet of the subject already showing starts
+  from however long the page has been animating.
+- `state()` and `sheet()` return `warnings` for anything not understood (an
+  unknown style, a misspelt parameter). Check it is empty.
+- Sheets are big. `resize_window` to about 1700×1300 fits a 5×4 sheet in one
+  readable screenshot (reset with preset `desktop` after), or restyle `#sheet`
+  (fixed position, natural width, negative left/top) to bring three cells into
+  view. `window.innerWidth` reads 0 on the first call in a hidden tab: call it twice.
+
+## Keep the context small
+
+Every screenshot stays in the conversation for every later turn; on a long
+polish pass they add up to a large share of the session's cost. So:
+
+- Check `gallery.state()` (and its `warnings`) before taking a picture.
+- Use `scale: 0.5` for a whole sheet and `zoom` on the cells that matter.
+- For a sheet that only needs a verdict ("any clipping on any cell?"), hand it
+  to a subagent that reports back in words, so the images stay in its context,
+  not yours.
+
+## Adding to the gallery
+
+New art that the gallery can't show yet gets a subject in
+`src/gallery/subjects.js`; a new combination worth checking gets a sheet in
+`src/gallery/sheets.js`.

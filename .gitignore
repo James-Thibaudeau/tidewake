@@ -1,8 +1,10 @@
 .DS_Store
 node_modules/
 __pycache__/
-# Agent scratch files stay local; the shared launch config is tracked.
+# Agent scratch files stay local; the shared launch config and the project
+# skills are tracked.
 .claude/*
 !.claude/launch.json
+!.claude/skills/
 # The ridge walk's downloads (tools/bake-ridge.mjs fetches them again).
 tools/ridge-raw/

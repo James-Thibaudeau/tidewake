@@ -1,0 +1,95 @@
+---
+name: browser-test
+description: Test Tidewake's behaviour in the browser preview by driving the real game from the console with tidewake.debug (start a test voyage, give gold and upgrades, teleport, go ashore, step time, force weather, sea events, rogue waves, fireworks, the ridge walk, the score), then restore the user's save. Use whenever a change needs checking in the running game rather than by node tools/check.mjs, or the user asks how to test something in the game.
+---
+
+# Test in the browser
+
+Start the `tidewake` entry in `.claude/launch.json` with `preview_start`
+(it runs `tools/serve.py`, caching off; each worktree gets its own port). Then
+drive the game from the console; the game object is `window.tidewake`, and
+`tidewake.debug.help()` lists the helpers:
+
+```js
+tidewake.debug.start()                    // new voyage, prologue skipped; backs up the real save
+tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns every paint-yard item; fireworks: 'max' fills the hold
+tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
+tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
+tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
+tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip; sea() says what's out there
+tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
+tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
+tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
+tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first)
+tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
+tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
+tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
+tidewake.debug.step(30)                   // 30 s of game time in well under a second
+tidewake.debug.frame()                    // draw a frame before a screenshot
+tidewake.debug.profile()                  // what a frame draws: calls, triangles, lights, by kind
+tidewake.debug.bench()                    // ms a frame, graphics card included (works hidden)
+tidewake.debug.restoreSave()              // when you're done: real save back, reload to the title
+```
+
+## Rules
+
+- The preview origin may hold the user's real save in
+  `localStorage['tidewake.save.v1']`. `debug.start()` backs it up. **Always
+  finish with `debug.restoreSave()`**: it puts the save back and reloads to the
+  title. Skip it and the test voyage is written over the real save when the tab
+  closes.
+- The preview tab is usually hidden: no animation frames arrive and the game
+  pauses itself. `step()` and `frame()` work anyway. Don't wait for the game to
+  advance on its own.
+- UI that waits on real timers (`ui.fade`, story cards, `setTimeout`) still
+  needs a real `await` between steps. `await tidewake.debug.ashore(id)` does
+  that for going ashore.
+- A storm while you're ashore drags the anchor below refit 3:
+  `debug.weather('storm')` then `debug.step(…)` runs its countdown.
+- Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some.
+  The sea's large features likewise: `?sea=0`, or `?sea=shallows,gusts,shade`.
+- For how something *looks*, use the `gallery` skill instead: fixed cameras and
+  light, and it never touches the save.
+
+## The score in the game
+
+The score is written onto the audio clock, which runs in real time: after
+`step()`, `await` a few real seconds before reading `debug.music()`. A change of
+cue takes the 8 s hold (game time), then up to three bars; a storm's takes
+1.5 s and up to two. An island's as you step ashore takes 1.5 s, then up to
+three bars. For how a cue sounds, use the `jukebox` skill.
+
+Sound can't be heard from here. `SoundSystem` builds on any audio context, so
+render a sound through an `OfflineAudioContext` (`A.ctx = ctx; A.build();
+A._play(name, opts)`) and measure it against one that exists; then say in the PR
+that nobody has listened.
+
+## Snags seen before
+
+- **Load races.** A page load right after `preview_start`, or any later reload,
+  can fail every module with `ERR_CONNECTION_RESET` and leave the loading screen
+  up with no `window.tidewake`. Navigate again before deciding the code is broken.
+  The console tool keeps old errors across reloads; collect fresh ones in the
+  page (wrap `console.error` into `window.__errs`) instead.
+- **The pause sheet.** A screenshot can fire `visibilitychange` and the game
+  pauses, covering the shot and dropping key presses. In a test session set
+  `tidewake.setPaused = () => {}` first. Send a key and step in one call:
+  `window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF' })); tidewake.debug.step(1)`.
+  A script driving `tidewake.update(1/60)` directly does nothing once paused:
+  call `tidewake.setPaused(false)` first, as `step()` does.
+- **Long scripts.** One call is cut off after about 45 s, and real fades run
+  slowly in a hidden tab. For long runs, loop inside the call with `await` and
+  return within about 8 s, then call again (several calls fit in one
+  `browser_batch`); or start it without awaiting, keep results on `window`
+  and read them in a later call.
+- **The server can stop** during a long gap between turns. After `preview_start`
+  again, check the port is the same (the save backup lives in that origin's
+  `localStorage`) and that `tidewake.save.v1.debug-backup` is still there.
+- **Before/after frame times:** `git archive origin/main` into the scratchpad,
+  add a temporary second `launch.json` entry (`tools/serve.py <port> <dir>`), and
+  compare `debug.bench()` in the same warm session, alternating (a cold first
+  load reads much slower). The quality setting applies only after a reload.
+  Revert `launch.json` afterwards.
+- **Keep the context small.** Prefer what a script returns (state, numbers) to
+  screenshots: every image stays in the conversation for every later turn. When
+  you need one, `scale: 0.5` or `zoom` on the part that matters.

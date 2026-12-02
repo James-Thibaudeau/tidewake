@@ -460,6 +460,11 @@ Updated 2026-12-02.
   colours with ink outlines (`favicon.svg`), on the game, the gallery and
   the jukebox; `apple-touch-icon.png` is the same drawing at 180 px for a
   phone's home screen.
+- [x] **Project skills for Claude Code** (`.claude/skills/`): `land`
+  (commit, PR, merge, clean up), `next` (what to build next, from the
+  plan's headings), and `browser-test`, `gallery` and `jukebox`, which
+  hold the recipes that were in CLAUDE.md. CLAUDE.md keeps one line on each,
+  so it is about a third shorter in every session.
 
 ## Next up
 
