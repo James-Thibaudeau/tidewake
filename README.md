@@ -167,8 +167,11 @@ src/
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
   sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
-  town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights) (pure)
-  town-layout.js  where a port's town stands: the quay, streets, square, lots, the slipway's lot, from the island's own heights (pure)
+  town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights); the home kit (pure)
+  town-north.js   the northern kit: its templates, small things and palettes (pure)
+  town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall (pure)
+  town-bits.js    what every kit shares: fixed colours, a door's lantern, the small things, the upturned hull's shape (pure)
+  town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
@@ -218,7 +221,7 @@ src/
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
-                  ridge-view.js (the ridge walk's baked data as a thing to look at)
+                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side)
 tools/
   serve.py        static dev server, caching off
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data

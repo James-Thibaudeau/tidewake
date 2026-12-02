@@ -29,6 +29,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
+[Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
@@ -2068,6 +2069,131 @@ The five huts were 10 draws and 560 triangles of that.
   place by place, by day and by night) and `town-far` (near, mid and far,
   on High and on Low).
 
+---
+
+## Phase 14.3: The northern ports, and the two home ports left
+
+Built on 14.1 (above): five more towns from the same system, so this is only
+what is new. Port Haven's clock tower was the one feature on the square; here
+are features on the headland, at the foot of the pier, on the hilltop and in
+the shallows, a second kit, and buildings that stand at the water's edge or
+on piles. What was measured is under 14.3 in [STATUS.md](STATUS.md).
+
+| Port | Kit, palette | Its feature, where | What else it alone has |
+| --- | --- | --- | --- |
+| Saltmarsh Harbor | Home, `saltmarsh` (salt-white walls, brown tile) | **The bell tower** (25 m: an open belfry, the bell, a lamp under it, a spire), on the square | **Salt pans**: eight shallow basins of brine on the beach flats past either end of the quay, a heap of salt raked up in each |
+| Driftwood Landing | Home, `driftwood` (grey timber) | **The upturned hull** (a ship 22 m long, keel up, for a town hall: a porch and door in its side, windows along its strakes, a stove pipe), at the water's edge | **Houses on piles**: cottages and net lofts at the water's edge along the beach past either end of a short quay, a boardwalk before them over the surf, lanterns along it, and boats moored off it |
+| Northwatch | Northern, `stone` | **The fort and the great light**: a stone battery on the headland past the quay's end, cannons in its embrasures, a keeper's house, and a lighthouse banded red and white whose lamp is 25.6 m up, twice any other | The great light is the port's lighthouse: it has no other |
+| Coralgate | Northern, `coral` (pink coral stone) | **The gate**: two towers and a round arch 7 m wide astride the foot of the pier, white stone at its corners and round its arch, harbour walls off either side along the quay. The pier and the main street run through it | |
+| Frostharbor | Northern, `snow` (tarred timber, white roofs) | **The longhall** on the hilltop above the town: carved gables, a ridge finial at each end, a fire basket burning at each end day and night, smoke from the ridge | Every roof 1.4 times as steep, chimneys lifted to match, thick smoke |
+
+### The northern kit
+
+`town-north.js`: the eight templates of the plan (a cottage, a house, a tall
+house with a bay window, a row of three, a stone warehouse, the pub with its
+hanging sign, a church with a square tower, battlements, pinnacles and a
+clock, and the lighthouse: stone, with a black lantern room, 12.6 m to its
+lamp), the three features, its small things (gas lamps on posts along the
+quay, a crane before the first warehouses, an obelisk in place of the market
+cross) and three palettes. What the kits share (a few fixed colours, a door's
+lantern, the small things) moved to `town-bits.js`; the five new features are
+in `town-features.js`. All three are pure.
+
+- **Frostharbor's snow** is the kit itself, steepened (`steep` in `PORTS`):
+  every gable 1.4 times as high, chimneys lifted so none is buried in the
+  steeper roof, and the size of each template grown to match.
+- **A port may set its own smoke** (`smoke`: Frostharbor's is thick,
+  Driftwood's thin).
+- **A fire basket** is a lantern whose box is in the slot `fire`: lit day and
+  night, orange, with a larger glow.
+
+### Where a feature stands
+
+`FEATURE_SITES` gives each feature its site; `layoutTown` now knows five:
+
+- **`square`** (the clock tower, the bell tower): at the head of the main
+  street, as in 14.1.
+- **`headland`** (the fort): on the shore past either end of the quay, the
+  nearest ground that takes it.
+- **`pierFoot`** (the gate): on the pier's own line at the back of the quay,
+  facing the sea, the pier and the main street through it. It alone may stand
+  on the pier.
+- **`hilltop`** (the longhall): on the pier's line above the last row.
+- **`shallows`** (the upturned hull): past the quay's end, at the water's edge.
+
+`line` (Lanternfall's stair) and `ridge` (Windrest's mills) are 14.2's.
+
+### Footings
+
+A lot has a `footing`, from its template or its row:
+
+- **`ground`**, as in 14.1: a doorstep above the ground at its front, its back
+  sunk into the hill, on a plinth.
+- **`shore`** (the fort, the gate, the northern lighthouse): at the water's
+  edge. Its floor is never below the quay's top.
+- **`stilts`** (Driftwood's row, the hull): a deck at 2.3 m on posts, its front
+  just past the waterline. A boardwalk on piles runs over the surf before the
+  row, from the quay's end.
+
+**Nothing stands where a boat can sail.** A boat runs aground where the sea
+bed is less than 0.7 m down (`AGROUND` in `config.js`, which `boat.js` reads),
+and no building or boardwalk stands over water deeper than that, so a boat
+stops short of all of them. (At first Driftwood's row stood over water 3.4 m
+deep and boats sailed through it; Coralgate's gate went down to 1.1 m and has
+moved 2 m up the quay.) Driftwood's quay is 32 m long, not 68, so its houses
+on piles can line the beach either side of it.
+
+### The camera and the buildings
+
+The camera follows the boat 30 m out (more or less as you zoom) and only
+lifted itself clear of the ground, so at Coralgate's dock it sat inside the
+gate for 46° of the docked view's slow turn. Now `game.js` pulls it in front of
+any building of a nearby town between it and the boat (`armClear` in
+`town-layout.js`), at once, and lets it out again slowly once it is clear.
+
+### Lighthouses
+
+The home kit has no lighthouse: `world.js` stands its model as before. The
+northern kit draws its own, so `layoutTown` places it (where the model would
+have stood) and returns its lamp as `light`; where the feature is the
+lighthouse (the fort), the feature's lamp is the port's. `buildPort` puts the
+glow and the beam at `T.light` and draws no model of its own.
+
+### Northwatch is temperate
+
+Its island was tropical, which a British town with a fort doesn't suit. Its
+biome is set to temperate in `World`, after every other port is placed, so no
+draw from `rng()` moves (`tools/world-baseline.json` has the change). What
+that changes: its trees (broadleaves and pines where there were palms), the
+sea's music near it (which follows the nearest island's biome), and its green
+on the chart. Nothing else reads a port's biome: a port is never landed on,
+and the story and Sable choose only islands that can be.
+
+### Checks and tools
+
+- **`towns`** now also holds: every lot on ground its footing takes; a feature
+  on the square, the headland or the hilltop over every other roof, and one by
+  the water (the gate, the hull) the first thing you come to from the sea;
+  the hilltop's above the rows, the headland's past the quay's end; one
+  lighthouse a town, its lamp where `world.js` puts the glow, the great light
+  at least twice the height of any other; the gate astride the pier with the
+  main street through its arch; no building over water a boat can reach;
+  Driftwood's row on piles at the water's edge, its boardwalk over the surf
+  and no deeper than a boat runs aground, its boats in the water; the camera
+  at every dock, turned all the way round at three distances and three
+  heights, never inside a building; at least six salt pans on the
+  beach flats; Frostharbor's roofs steepened and no chimney buried. The
+  `eruption` group lays out Saltmarsh's real town where it used to imagine
+  huts.
+- **The gallery**: `town` takes `at=pans` and `at=stilts`, and `town-places`
+  shows each port only its own places. The new subject `kit`
+  (`show=kit&port=Coralgate&ship=5`) stands every template of a port's kit in
+  its colours side by side, with a tier 1 ship and a bigger one in front.
+  Sheets: `town-kits` (every built port's kit, at noon and at night) and
+  `towns-low` (every town at night on Low, from the deck and the crow's nest).
+
+---
+
 ## The ridge walk (an easter egg: Madeira's PR1)
 
 One island gets a level that isn't a platforming climb. It's a walk along
@@ -3181,6 +3307,11 @@ The ones still open are in [feature-plan.md](feature-plan.md).
   as a mountain.
   (Settled in 13.1: the peak is 95 m, and the check holds the shore, the
   dock and the houses where they were.)
+- **Styles against biomes (settled in 14.3):** style follows latitude, but
+  Northwatch, a northern port, was dealt a tropical island: palms round a
+  British town. It was made temperate after the world's `rng()` calls, as
+  Saltmarsh's peak is raised; what else reads a port's biome is under
+  *Phase 14.3*.
 
 ---
 

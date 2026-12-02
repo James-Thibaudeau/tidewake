@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-01.
+Updated 2026-12-02.
 
 ## Done
 
@@ -2749,10 +2749,99 @@ Updated 2026-12-01.
       (4.12's gull is in `ashore/critter-art.js`), a town's sounds. A port's cheer for a firework is still
       only a sound; the launch's finale (10.4) can be fired from
       `layoutTown(I).square`.
-  - [ ] 14.2 the southern kit and its three ports, 14.3 the northern kit,
-    its three ports and the two home ports left, 14.4 the features on the
-    chart: not started. *Building on 14.1* in the plan says how a kit, a
-    port and a feature are added.
+  - [x] 14.3 The northern ports, and the two home ports left (built
+    2026-12-02). Its design is *Phase 14.3* in
+    [shipped-plans.md](shipped-plans.md).
+    - **Five more towns:** Saltmarsh Harbor (47 buildings; the **bell
+      tower** on the square, **salt pans** on the beach flats), Driftwood
+      Landing (51, in grey timber; the **upturned hull** at the water's
+      edge, **houses on piles** along the beach with a boardwalk over the
+      surf), Northwatch (37;
+      **the fort and the great light** on the headland, its lamp at 25.6 m),
+      Coralgate (42, pink coral stone; **the gate** astride the foot of the
+      pier, the pier and main street through its arch) and Frostharbor
+      (43, tarred timber under snow; **the longhall** on the hilltop, its
+      fire baskets lit day and night). Three ports keep their huts.
+    - **How:** the northern kit in `town-north.js`, the five features in
+      `town-features.js`, what kits share in `town-bits.js` (all pure).
+      `layoutTown` now knows the headland, the foot of the pier, the
+      hilltop and the shallows as feature sites, and three footings
+      (ground, the water's edge, piles). A kit that draws its own
+      lighthouse hands its lamp to `buildPort`, which puts the glow and
+      beam there.
+    - **Northwatch is temperate** (decided before this PR): set after the
+      world's `rng()` calls; `tools/world-baseline.json` has the change and
+      nothing else moved. Its palms are now broadleaves and pines, the
+      sea's music near it is temperate's, and the chart draws it in
+      temperate green.
+    - **What it costs**, by count (the check holds every town to the
+      budget at every distance, on High and on Low):
+
+      | Port | Buildings | Up close | On Low | From far off |
+      | --- | --- | --- | --- | --- |
+      | Saltmarsh Harbor | 47 | 12 draws, 25,928 | 20,307 | 4,230 |
+      | Driftwood Landing | 51 | 12, 25,798 | 20,212 | 5,614 |
+      | Northwatch | 37 | 12, 24,237 | 19,555 | 4,319 |
+      | Coralgate | 42 | 12, 28,232 | 22,703 | 5,028 |
+      | Frostharbor | 43 | 12, 26,968 | 21,725 | 4,408 |
+
+      In a frame, once, on High at 2048×1536 in a hidden tab, 250 m off
+      the pier at night: Coralgate's town 4.98 ms, Lanternfall's huts
+      4.93 ms. Different islands, so only a sign that nothing is badly
+      wrong; not measured on Low or on a phone.
+    - **Check:** `node tools/check.mjs towns` (what it now also holds is
+      under *Phase 14.3* in shipped-plans.md); the `eruption` group lays
+      out Saltmarsh's real town where it used to imagine huts.
+    - **Tools:** the gallery's `town` takes `at=pans` and `at=stilts`; the
+      new subject `kit` (`show=kit&port=Coralgate`) stands a kit's
+      templates side by side beside a tier 1 and a tier 5 ship; new sheets
+      `town-kits` and `towns-low`.
+    - Looked at in the gallery: `towns` (all 18 cells), `town-far` for
+      each new port, `town-places` for Driftwood Landing, `town-kits`,
+      `towns-low` and `saltmarsh` (the eruption subject's town and dock
+      now show the new town); each feature close up by day. Driven in the
+      game by console: each town builds as the boat comes near, and
+      Northwatch's great light glows at the top of its tower at night. The
+      boat, driven at each of Driftwood's houses on piles and the hull at
+      full speed, runs aground 1–2.5 m short of their fronts; the docked
+      camera at Coralgate, turned all the way round, never ends up inside
+      a building. Sailed into and docked at by hand (2026-12-02), after the
+      fixes below.
+    - **Found by playing it** (the PR's first review): the docked camera
+      sat inside Coralgate's gate, and boats sailed through Driftwood's
+      houses on piles. The camera now pulls in in front of a building
+      (`armClear`), and nothing in a town stands over water a boat can
+      reach (`AGROUND`): Driftwood's row moved to the water's edge along
+      the beach either side of a shorter quay, and the gate 2 m up the
+      quay. *Phase 14.3* in shipped-plans.md says how.
+    - **How it differs from the plan:**
+      - **Driftwood Landing has five rows, not six**: at six it came to
+        32,500 triangles up close and 7,300 from far off, over the budget.
+      - **Driftwood's houses on piles stand at the water's edge, not over
+        the shallows**, so boats can't sail through them, and its quay is
+        32 m long so they can line the beach either side of it.
+      - **The longhall is 12.4 m tall** and on the hilltop, so it stands
+        over the town by its place, not its size; the plan's 15–30 m is
+        met by its length (29 m).
+      - **Coralgate keeps a lighthouse of its own** beside the gate, and
+        Frostharbor beside the longhall: the northern kit's. Only
+        Northwatch's feature is its light.
+      - **Nothing new moves**: the flags and the fire baskets' flames are
+        still (the plan's "what moves" waits for Windrest's mills).
+    - **For a person to judge:**
+      - Whether each port can be named from the deck by its outline,
+        with the labels covered (the `towns` sheet): Saltmarsh by its
+        mountain, Driftwood by the dark hull, Northwatch by the banded
+        light, Coralgate by its pink and the gate, Frostharbor by its
+        white roofs.
+      - Coralgate's gate against its houses: both are pink coral; white
+        stone at its corners and round its arch is what sets it apart.
+      - The upturned hull at night is dark: its windows are small.
+      - Frostharbor's snow: steeper roofs, white, with thick smoke. Is
+        it snowbound enough?
+  - [ ] 14.2 the southern kit and its three ports, 14.4 the features on
+    the chart: not started. *Building on 14.1* in the plan says how a kit,
+    a port and a feature are added.
 - [x] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
   built from real map and height data, as the level on Spindle Highlands:
   a walk above a sea of cloud down the Stairway to Heaven, with a couple

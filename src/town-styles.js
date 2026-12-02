@@ -23,6 +23,13 @@
 //                                       never lit, 'church' coloured glass
 // `block` is what is left of the building from far off and `smoke` the tops of
 // chimneys that smoke. A box of 'glass' is a lantern: it lights at dusk with a glow round it.
+// A feature may also say where its lamp is if it is the port's lighthouse (`light`), and
+// that it stands on the quay or on piles over the shallows (`footing`): town-features.js.
+// The shared pieces (lantern, the small things) are in town-bits.js, the northern kit
+// in town-north.js.
+import { WOOD, DARKWOOD, IRON, BRASS, lantern, THINGS } from './town-bits.js';
+import { bellTower, upturnedHull } from './town-features.js';
+import { NORTH } from './town-north.js';
 
 /** A town's cost at full detail, by count: what tools/check.mjs holds every town to.
  * Set from today's Port Haven on Low (2026-11-30, 1280×720): a frame there is about
@@ -46,15 +53,19 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
 /**
  * The nine ports: style, palette and the one feature nobody else has. `ready` marks
  * the towns that are built; the others keep today's huts until their kit and feature
- * are (14.2, 14.3). `quay` is its length, `rows` how many streets climb the hill.
+ * are (14.2). `quay` is its length (from the pier's line, + the side the boat lies),
+ * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
+ * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
+ * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
+ * much steeper, for the snow) and `smoke` (how many chimneys smoke, over the kit's).
  */
 export const PORTS = {
   'Port Haven': { style: 'home', palette: 'haven', feature: 'clockTower', quay: [-12.5, 52], rows: 6, cottage: true, slipway: true, ready: true },
-  'Saltmarsh Harbor': { style: 'home', palette: 'haven', feature: 'bellTower' },
-  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull' },
-  Northwatch: { style: 'northern', palette: 'stone', feature: 'fort' },
-  Coralgate: { style: 'northern', palette: 'coral', feature: 'gate' },
-  Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall' },
+  'Saltmarsh Harbor': { style: 'home', palette: 'saltmarsh', feature: 'bellTower', quay: [-34, 34], rows: 6, pans: true, ready: true },
+  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-16, 16], rows: 5, stilts: true, smoke: 0.5, ready: true },
+  Northwatch: { style: 'northern', palette: 'stone', feature: 'fort', quay: [-34, 34], rows: 6, ready: true },
+  Coralgate: { style: 'northern', palette: 'coral', feature: 'gate', quay: [-34, 34], rows: 6, ready: true },
+  Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, ready: true },
   Lanternfall: { style: 'southern', palette: 'stucco', feature: 'lanternStair' },
   Brightwater: { style: 'southern', palette: 'stucco', feature: 'bullRing' },
   Windrest: { style: 'southern', palette: 'stucco', feature: 'windmills' },
@@ -67,10 +78,6 @@ export const FEATURE_SITES = {
 };
 
 // ------------------------------------------------------------------ the home kit
-const WOOD = '#6e4f33', DARKWOOD = '#4c3a2a', IRON = '#3b3b4a', BRASS = '#c9a24a';
-
-// a door's lantern: a bracket and a little glass box (the glass is lit by the lamps' own batch)
-const lantern = (x, y, z) => [['box', IRON, 0.08, 0.08, 0.34, x, y + 0.3, z - 0.1], ['box', 'glass', 0.24, 0.3, 0.24, x, y, z + 0.05]];
 
 const cottage = {
   size: [4.6, 4.2, 4.6],
@@ -238,54 +245,13 @@ const clockTower = {
   smoke: [], door: 0,
 };
 
-/** The small things that stand round a town (the same notation; `s` scales the whole thing). */
-const THINGS = {
-  barrel: [['cyl', '#9a6b3f', 0.42, 0.95, 0.42, 0, 0, 0, 7], ['cyl', IRON, 0.44, 0.1, 0.44, 0, 0.62, 0, 7]],
-  crate: [['box', '#b98a56', 0.9, 0.8, 0.9, 0, 0, 0]],
-  bollard: [['cyl', IRON, 0.16, 0.6, 0.22, 0, 0, 0, 6], ['cyl', IRON, 0.26, 0.12, 0.26, 0, 0.6, 0, 6]],
-  lampPost: [['cyl', DARKWOOD, 0.07, 3.3, 0.1, 0, 0, 0, 5], ['box', DARKWOOD, 0.08, 0.08, 0.8, 0, 3.2, 0.35], ['box', 'glass', 0.3, 0.36, 0.3, 0, 2.75, 0.7], ['hip', IRON, 0.44, 0.2, 0.44, 0, 3.11, 0.7]],
-  fishRack: [
-    ['box', DARKWOOD, 0.14, 2.3, 0.14, -1.8, 0, 0], ['box', DARKWOOD, 0.14, 2.3, 0.14, 1.8, 0, 0], ['box', WOOD, 3.9, 0.1, 0.1, 0, 2.2, 0],
-    ['quad', '#c9d4d8', 0.26, 0.8, 'f', -1.2, 1.35, 0.06], ['quad', '#b9c7cc', 0.26, 0.8, 'f', -0.6, 1.3, 0.06], ['quad', '#c9d4d8', 0.26, 0.8, 'f', 0, 1.35, 0.06],
-    ['quad', '#b9c7cc', 0.26, 0.8, 'f', 0.6, 1.3, 0.06], ['quad', '#c9d4d8', 0.26, 0.8, 'f', 1.2, 1.35, 0.06],
-  ],
-  netRack: [
-    ['box', DARKWOOD, 0.14, 2.4, 0.14, -2.2, 0, 0], ['box', DARKWOOD, 0.14, 2.4, 0.14, 2.2, 0, 0], ['box', WOOD, 4.7, 0.1, 0.1, 0, 2.35, 0],
-    ['box', '#a9cfc4', 4.2, 1.7, 0.06, 0, 0.6, 0.12], ['hip', '#e8b23a', 0.32, 0.32, 0.32, -1.4, 0.34, 0.3], ['hip', '#e8413a', 0.32, 0.32, 0.32, 0.9, 0.34, 0.3],
-  ],
-  stall: [
-    ['box', WOOD, 0.1, 2.2, 0.1, -1.2, 0, -0.8], ['box', WOOD, 0.1, 2.2, 0.1, 1.2, 0, -0.8], ['box', WOOD, 0.1, 1.9, 0.1, -1.2, 0, 0.8], ['box', WOOD, 0.1, 1.9, 0.1, 1.2, 0, 0.8],
-    ['box', '#b98a56', 2.5, 0.1, 1.4, 0, 0.9, 0], ['box', 'awning', 2.9, 0.1, 2.2, 0, 2.1, 0],
-    ['hip', '#e8413a', 0.4, 0.3, 0.4, -0.7, 1.0, 0.1], ['hip', '#e8b23a', 0.4, 0.34, 0.4, -0.2, 1.0, -0.2], ['hip', '#7fb24a', 0.4, 0.3, 0.4, 0.4, 1.0, 0.2],
-  ],
-  cross: [                                        // the market cross
-    ['cyl', 'stone', 1.5, 0.3, 1.6, 0, 0, 0, 8], ['cyl', 'stone', 1.05, 0.3, 1.1, 0, 0.3, 0, 8], ['cyl', 'stone', 0.6, 0.3, 0.65, 0, 0.6, 0, 8],
-    ['cyl', 'stone', 0.16, 2.6, 0.22, 0, 0.9, 0, 6], ['box', 'stone', 0.9, 0.2, 0.2, 0, 3.0, 0], ['box', 'stone', 0.2, 0.9, 0.2, 0, 3.3, 0],
-  ],
-  fence: [['box', '#efe8d8', 0.12, 0.8, 0.12, -1.0, 0, 0], ['box', '#efe8d8', 0.12, 0.8, 0.12, 1.0, 0, 0], ['box', '#efe8d8', 2.1, 0.09, 0.07, 0, 0.6, 0], ['box', '#efe8d8', 2.1, 0.09, 0.07, 0, 0.3, 0]],
-  washing: [
-    ['box', DARKWOOD, 0.1, 2.1, 0.1, -2.0, 0, 0], ['box', DARKWOOD, 0.1, 2.1, 0.1, 2.0, 0, 0], ['box', '#d9c79a', 4.0, 0.04, 0.04, 0, 2.0, 0],
-    ['quad', '#f4f1ea', 0.8, 0.9, 'f', -1.2, 1.1, 0.03], ['quad', '#e8736a', 0.55, 0.7, 'f', -0.3, 1.3, 0.03], ['quad', '#7fb2d9', 0.7, 0.8, 'f', 0.5, 1.2, 0.03], ['quad', '#f4f1ea', 0.5, 0.6, 'f', 1.3, 1.4, 0.03],
-  ],
-  bench: [['box', WOOD, 1.6, 0.1, 0.45, 0, 0.42, 0], ['box', WOOD, 1.6, 0.5, 0.08, 0, 0.5, -0.2], ['box', DARKWOOD, 0.1, 0.42, 0.4, -0.65, 0, 0], ['box', DARKWOOD, 0.1, 0.42, 0.4, 0.65, 0, 0]],
-  flowers: [
-    ['box', '#6b4a32', 1.8, 0.2, 0.7, 0, 0, 0], ['hip', '#e8413a', 0.36, 0.36, 0.36, -0.6, 0.2, 0], ['hip', '#f4d35e', 0.36, 0.4, 0.36, -0.15, 0.2, 0.1],
-    ['hip', '#e88ac0', 0.36, 0.36, 0.36, 0.3, 0.2, -0.1], ['hip', '#f4f1ea', 0.36, 0.4, 0.36, 0.7, 0.2, 0.05],
-  ],
-  fruitTree: [
-    ['cyl', '#7a5636', 0.16, 1.7, 0.24, 0, 0, 0, 5], ['ball', '#4f9a3c', 1.25, 1.05, 1.25, 0, 2.3, 0], ['ball', '#5fae46', 0.9, 0.8, 0.9, 0.7, 2.75, 0.3], ['ball', '#448a35', 0.85, 0.75, 0.85, -0.65, 2.6, -0.35],
-    ['hip', '#e8413a', 0.24, 0.24, 0.24, 0.5, 1.9, 0.95], ['hip', '#e8413a', 0.24, 0.24, 0.24, -0.7, 2.1, 0.75], ['hip', '#e8413a', 0.24, 0.24, 0.24, 0.1, 2.8, 1.0],
-  ],
-  steps: [['box', 'stone', 1.5, 0.5, 0.6, 0, -0.5, 0.3], ['box', 'stone', 1.5, 0.5, 0.6, 0, -1.0, 0.9]],
-};
-
 /**
  * The home kit: a fishing village, today's hut grown up. Cream and whitewash, some
  * timber frames, steep red tile and thatch, small square windows with shutters, a
  * lamp in the window and a lantern at each door.
  */
 const HOME = {
-  templates: { cottage, house, tall, row, warehouse, tavern, church, clockTower },
+  templates: { cottage, house, tall, row, warehouse, tavern, church, clockTower, bellTower, upturnedHull },
   things: THINGS,
   // one palette a port: a list is a choice made lot by lot, a string is the same everywhere
   palettes: {
@@ -300,6 +266,35 @@ const HOME = {
       sign: ['#2f6f7a'],
       white: '#f8f4ea', stone: '#b9b1a2', timber: '#5e4530', chimney: '#b0705a', spire: '#5f7f86',
       plinth: '#b5ad9e', quay: '#d9d0bb', quayWall: '#b0a794', street: '#d8caa6', cobble: '#cfc3a8', glass: '#6b5a3a', clock: '#3f6f82',
+      hull: '#5b4a3a', keel: '#3e3228',
+    },
+    // Saltmarsh Harbor: salt-white walls, thatch and brown tile, sea-green and blue doors
+    saltmarsh: {
+      wall: ['#fbf8f0', '#f4f1e6', '#eef0ea', '#f6efe0', '#e8ece6', '#f8f2e4'],
+      roof: ['#9a5a3e', '#8a5038', '#a8684a', '#7d4a36'],
+      thatch: ['#bfa262', '#b3954f', '#c9ad6c', '#a88d4c'],
+      door: ['#2f7a6e', '#3d6a8a', '#2a5a6a', '#6f8f4a', '#3a3f6a'],
+      shutter: ['#2f7a6e', '#3d6a8a', '#6f8f4a', '#2a5a6a'],
+      board: ['#7d7263', '#6f665a', '#8a7d68'],
+      awning: ['#2f8f9a', '#e8b23a', '#3d6a8a'],
+      sign: ['#2f7a6e'],
+      white: '#fbf8f0', stone: '#b4ad9f', timber: '#4e4136', chimney: '#a2846a', spire: '#5a6670',
+      plinth: '#aaa395', quay: '#d6d2c4', quayWall: '#aaa498', street: '#d2c9b0', cobble: '#c8c0ab', glass: '#5e5a48', clock: '#3f6f82',
+      hull: '#5b4a3a', keel: '#3e3228',
+    },
+    // Driftwood Landing: grey, unpainted timber, weathered shingles, a tarred hull for a town hall
+    driftwood: {
+      wall: ['#a8a399', '#9b958a', '#b3ada2', '#8f8a80', '#bab4a8', '#a19b8f'],
+      roof: ['#5f5b55', '#6b665e', '#55524d', '#736d64'],
+      thatch: ['#8f8466', '#9a8e6e', '#837a5e'],
+      door: ['#4f6d70', '#6b4a3a', '#5a5a5a', '#3f5a6a'],
+      shutter: ['#4f6d70', '#6b6358', '#5a6a6a'],
+      board: ['#7d776c', '#6f6a60', '#8a8478'],
+      awning: ['#8a8478', '#b8794a', '#4f6d70'],
+      sign: ['#c9b48a'],
+      white: '#c9c3b6', stone: '#8f8a80', timber: '#4a443c', chimney: '#7a6a5a', spire: '#5a5f62',
+      plinth: '#77726a', quay: '#9a9286', quayWall: '#6f685e', street: '#b3a88e', cobble: '#a89f8a', glass: '#4f4a40', clock: '#3f6f82',
+      hull: '#6b5644', keel: '#3a2e25',
     },
   },
   // the hill, row by row: how far in from the shore, how far along it either side of
@@ -320,11 +315,34 @@ const HOME = {
   smoke: 0.34,                                    // how much of it: 1 is every chimney
 };
 
-export const KITS = { home: HOME };
+export const KITS = { home: HOME, northern: NORTH };
+
+/**
+ * A kit with its roofs `k` times steeper (Frostharbor's, for the snow): every gable on
+ * every building but the feature is that much taller, and whatever stood on the roof
+ * (chimneys, their smoke) is lifted with it.
+ */
+function steepen(K, k, feature) {
+  const templates = {};
+  for (const [name, T] of Object.entries(K.templates)) {
+    if (name === feature) { templates[name] = T; continue; }
+    // how much a gable rises at the height it starts from: anything standing on it rises too
+    const rise = [];
+    for (const p of T.parts) if (p[0] === 'gable') rise.push([p[6], p[3] * (k - 1)]);
+    const lift = (y) => rise.reduce((m, [y0, dy]) => (y >= y0 - 0.45 ? Math.max(m, dy) : m), 0);
+    const up = (parts) => parts && parts.map((p) => (p[0] === 'gable' ? [...p.slice(0, 3), p[3] * k, ...p.slice(4)] : p[0] === 'box' && p[6] >= Math.min(...rise.map((r) => r[0])) - 0.45 && p[1] === 'chimney' ? [...p.slice(0, 6), p[6] + lift(p[6]), ...p.slice(7)] : p));
+    const parts = up(T.parts), top = Math.max(T.size[2], ...parts.filter((p) => p[0] === 'gable' || p[1] === 'chimney').map((p) => p[6] + p[3]));
+    templates[name] = { ...T, parts, block: up(T.block), size: [T.size[0], T.size[1], top], smoke: (T.smoke || []).map(([x, y, z]) => [x, y + Math.max(0, ...rise.map((r) => r[1])), z]) };
+  }
+  return { ...K, templates };
+}
+const steeper = new Map();
 
 /** What a town is built from: its port's entry, kit and palette (null if the port's town isn't built yet). */
 export function townSpec(name) {
-  const P = PORTS[name], K = P && KITS[P.style];
+  const P = PORTS[name];
+  let K = P && KITS[P.style];
   if (!P || !P.ready || !K) return null;
-  return { name, ...P, kit: K, colors: K.palettes[P.palette] };
+  if (P.steep) { if (!steeper.has(name)) steeper.set(name, steepen(K, P.steep, P.feature)); K = steeper.get(name); }
+  return { name, ...P, kit: P.smoke ? { ...K, smoke: P.smoke } : K, colors: K.palettes[P.palette] };
 }

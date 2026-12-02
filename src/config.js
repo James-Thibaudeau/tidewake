@@ -275,6 +275,7 @@ export const ASHORE_BIOMES = new Set(['temperate', 'rocky', 'tropical', 'volcani
 // Islands with a secret level, by name (an easter egg: nothing in the game points to it). The ridge walk
 // (ashore/ridge.js) is Spindle Highlands' level; world.js gives the island its dome and its chart picture.
 export const SECRET_ISLANDS = { ridge: 'Spindle Highlands' };
+export const AGROUND = -0.7;  // a boat runs aground where the sea bed is higher than this (boat.js); nothing in a town stands over water deeper (town-layout.js)
 export const LAND_RANGE = 46; // how close to the shore the boat must be to land (before the grapnel)
 export const LAND_SPEED = 5;  // boat speed (m/s) below which you can drop anchor (before the coral flukes)
 

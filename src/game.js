@@ -16,6 +16,7 @@ import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { blankEruption } from './eruption-rules.js';
 import { lampDim } from './town-styles.js';
+import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 
@@ -917,6 +918,14 @@ export class Game {
     let x = tx - Math.sin(c.yaw) * dist * cp, z = tz - Math.cos(c.yaw) * dist * cp;
     let y = ty + dist * sp;
     y = Math.max(y, waveHeight(x, z) + 1.8, this.world.heightAt(x, z) + 3);
+    // a port's building between the camera and the boat (Coralgate's gate, by the dock): the arm
+    // shortens at once to come in front of it, and lets out again slowly once it is clear
+    const clear = this.townArm(tx, ty, tz, x, y, z);
+    c.arm = clear < (c.arm ?? 1) ? clear : damp(c.arm ?? 1, clear, 1.5, dt);
+    if (c.arm < 0.999) {
+      x = tx + (x - tx) * c.arm; z = tz + (z - tz) * c.arm; y = ty + (y - ty) * c.arm;
+      y = Math.max(y, waveHeight(x, z) + 1.8, this.world.heightAt(x, z) + 3);
+    }
     if (c.shake > 0) {
       c.shake = Math.max(0, c.shake - dt * 2);
       x += (Math.random() - 0.5) * c.shake; y += (Math.random() - 0.5) * c.shake; z += (Math.random() - 0.5) * c.shake;
@@ -930,6 +939,16 @@ export class Game {
     if (tilt) cam.rotateZ(-tilt);
     c.lurch = Math.abs(c.lurch) < 0.002 ? 0 : damp(c.lurch, 0, 1.6, dt);
     this.setFov(55, dt);
+  }
+
+  /** How much of the camera's arm is clear of the buildings of a port's town nearby (town-layout.js `armClear`). */
+  townArm(tx, ty, tz, x, y, z) {
+    for (const A of this.streamer.anims) {
+      const I = A.owner;
+      if (!A.layout || Math.hypot(I.x - tx, I.z - tz) > I.r + 60) continue;
+      return armClear(A.layout, tx - I.x, ty, tz - I.z, x - I.x, y, z - I.z);
+    }
+    return 1;
   }
 
   // Islands caught in the spyglass's field of view get charted from afar.
