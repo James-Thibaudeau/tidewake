@@ -1016,7 +1016,7 @@ export class IslandStreamer {
     for (const o of M.detail) o.userData.lod = 'detail';
     for (const o of M.far) o.userData.lod = 'far';
     group.add(M.group);
-    this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M });
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M, layout: T });
     exclusions.push(...T.exclusions);
   }
 

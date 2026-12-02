@@ -2754,8 +2754,9 @@ Updated 2026-12-02.
     [shipped-plans.md](shipped-plans.md).
     - **Five more towns:** Saltmarsh Harbor (47 buildings; the **bell
       tower** on the square, **salt pans** on the beach flats), Driftwood
-      Landing (50, in grey timber; the **upturned hull** in the shallows,
-      a row of **houses on piles** with a boardwalk), Northwatch (37;
+      Landing (51, in grey timber; the **upturned hull** at the water's
+      edge, **houses on piles** along the beach with a boardwalk over the
+      surf), Northwatch (37;
       **the fort and the great light** on the headland, its lamp at 25.6 m),
       Coralgate (42, pink coral stone; **the gate** astride the foot of the
       pier, the pier and main street through its arch) and Frostharbor
@@ -2779,9 +2780,9 @@ Updated 2026-12-02.
       | Port | Buildings | Up close | On Low | From far off |
       | --- | --- | --- | --- | --- |
       | Saltmarsh Harbor | 47 | 12 draws, 25,928 | 20,307 | 4,230 |
-      | Driftwood Landing | 50 | 12, 26,925 | 20,976 | 5,853 |
+      | Driftwood Landing | 51 | 12, 25,798 | 20,212 | 5,614 |
       | Northwatch | 37 | 12, 24,237 | 19,555 | 4,319 |
-      | Coralgate | 42 | 12, 27,990 | 22,470 | 5,010 |
+      | Coralgate | 42 | 12, 28,232 | 22,703 | 5,028 |
       | Frostharbor | 43 | 12, 26,968 | 21,725 | 4,408 |
 
       In a frame, once, on High at 2048×1536 in a hidden tab, 250 m off
@@ -2799,13 +2800,25 @@ Updated 2026-12-02.
       each new port, `town-places` for Driftwood Landing, `town-kits`,
       `towns-low` and `saltmarsh` (the eruption subject's town and dock
       now show the new town); each feature close up by day. Driven in the
-      game only by console: each town builds as the boat comes near, and
-      Northwatch's great light glows at the top of its tower at night. Nobody
-      has sailed into one by hand or docked at one.
+      game by console: each town builds as the boat comes near, and
+      Northwatch's great light glows at the top of its tower at night. The
+      boat, driven at each of Driftwood's houses on piles and the hull at
+      full speed, runs aground 1–2.5 m short of their fronts; the docked
+      camera at Coralgate, turned all the way round, never ends up inside
+      a building.
+    - **Found by playing it** (the PR's first review): the docked camera
+      sat inside Coralgate's gate, and boats sailed through Driftwood's
+      houses on piles. The camera now pulls in in front of a building
+      (`armClear`), and nothing in a town stands over water a boat can
+      reach (`AGROUND`): Driftwood's row moved to the water's edge along
+      the beach either side of a shorter quay, and the gate 2 m up the
+      quay. *Phase 14.3* in shipped-plans.md says how.
     - **How it differs from the plan:**
-      - **Driftwood Landing has five rows, not six**, and its row on piles
-        stops short of the far end of the shore: at six it came to 32,500
-        triangles up close and 7,300 from far off, over the budget.
+      - **Driftwood Landing has five rows, not six**: at six it came to
+        32,500 triangles up close and 7,300 from far off, over the budget.
+      - **Driftwood's houses on piles stand at the water's edge, not over
+        the shallows**, so boats can't sail through them, and its quay is
+        32 m long so they can line the beach either side of it.
       - **The longhall is 12.4 m tall** and on the hilltop, so it stands
         over the town by its place, not its size; the plan's 15–30 m is
         met by its length (29 m).

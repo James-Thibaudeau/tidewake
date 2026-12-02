@@ -17,7 +17,7 @@
 // for the method name to find it.
 import * as THREE from 'three';
 import { clamp, damp, wrapAngle, lerp, mixin } from './util.js';
-import { WORLD_HALF } from './config.js';
+import { WORLD_HALF, AGROUND } from './config.js';
 import { SAIL_H, decoMat, thinInk, ropeMat } from './boat/parts.js';
 import { BoatModel } from './boat/model.js';
 import { BoatFittings } from './boat/fittings.js';
@@ -169,13 +169,13 @@ export class Boat {
       const f = f0 * k, r = r0 * k;
       const px = this.pos.x + fx * f + rx * r, pz = this.pos.z + fz * f + rz * r;
       const h = world.heightAt(px, pz);
-      if (h > -0.7) {
+      if (h > AGROUND) {
         const gx = world.heightAt(px + 1, pz) - world.heightAt(px - 1, pz);
         const gz = world.heightAt(px, pz + 1) - world.heightAt(px, pz - 1);
         const gl = Math.hypot(gx, gz) || 1;
         const nx = gx / gl, nz = gz / gl; // uphill direction
         const into = (fx * nx + fz * nz) * this.speed;
-        const pen = Math.min(2, (h + 0.7) * 0.6 + 0.15);
+        const pen = Math.min(2, (h - AGROUND) * 0.6 + 0.15);
         this.pos.x -= nx * pen; this.pos.z -= nz * pen;
         if (into > 0) {
           if (into > 3.5 && this.hitCooldown <= 0) {

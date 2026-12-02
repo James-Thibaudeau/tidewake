@@ -57,7 +57,7 @@ atoll, cove and hook, every treasure within reach, and the spread of forms over
 the sea, `forms`) and port towns (every port a style and a feature of its own; each
 town that is built on ground that takes it, clear of the pier and the slipway, its
 feature seen from the way in and on its own site (a gate astride the pier, a great light
-twice any other, houses on piles over the shallows), its windows lighting one at a time, and its draws and
+twice any other, houses on piles at the water's edge, nothing a boat can sail into, the docked camera never inside a building), its windows lighting one at a time, and its draws and
 triangles counted against the budget, `towns`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns

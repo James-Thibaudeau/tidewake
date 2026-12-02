@@ -2082,7 +2082,7 @@ on piles. What was measured is under 14.3 in [STATUS.md](STATUS.md).
 | Port | Kit, palette | Its feature, where | What else it alone has |
 | --- | --- | --- | --- |
 | Saltmarsh Harbor | Home, `saltmarsh` (salt-white walls, brown tile) | **The bell tower** (25 m: an open belfry, the bell, a lamp under it, a spire), on the square | **Salt pans**: eight shallow basins of brine on the beach flats past either end of the quay, a heap of salt raked up in each |
-| Driftwood Landing | Home, `driftwood` (grey timber) | **The upturned hull** (a ship 22 m long, keel up, for a town hall: a porch and door in its side, windows along its strakes, a stove pipe), in the shallows | **Houses on piles**: a row of cottages and net lofts over the shallows on one side of the pier, with a boardwalk before them and boats moored off it |
+| Driftwood Landing | Home, `driftwood` (grey timber) | **The upturned hull** (a ship 22 m long, keel up, for a town hall: a porch and door in its side, windows along its strakes, a stove pipe), at the water's edge | **Houses on piles**: cottages and net lofts at the water's edge along the beach past either end of a short quay, a boardwalk before them over the surf, lanterns along it, and boats moored off it |
 | Northwatch | Northern, `stone` | **The fort and the great light**: a stone battery on the headland past the quay's end, cannons in its embrasures, a keeper's house, and a lighthouse banded red and white whose lamp is 25.6 m up, twice any other | The great light is the port's lighthouse: it has no other |
 | Coralgate | Northern, `coral` (pink coral stone) | **The gate**: two towers and a round arch 7 m wide astride the foot of the pier, white stone at its corners and round its arch, harbour walls off either side along the quay. The pier and the main street run through it | |
 | Frostharbor | Northern, `snow` (tarred timber, white roofs) | **The longhall** on the hilltop above the town: carved gables, a ridge finial at each end, a fire basket burning at each end day and night, smoke from the ridge | Every roof 1.4 times as steep, chimneys lifted to match, thick smoke |
@@ -2119,7 +2119,7 @@ in `town-features.js`. All three are pure.
   facing the sea, the pier and the main street through it. It alone may stand
   on the pier.
 - **`hilltop`** (the longhall): on the pier's line above the last row.
-- **`shallows`** (the upturned hull): past the quay's end, out over the water.
+- **`shallows`** (the upturned hull): past the quay's end, at the water's edge.
 
 `line` (Lanternfall's stair) and `ridge` (Windrest's mills) are 14.2's.
 
@@ -2130,11 +2130,26 @@ A lot has a `footing`, from its template or its row:
 - **`ground`**, as in 14.1: a doorstep above the ground at its front, its back
   sunk into the hill, on a plinth.
 - **`shore`** (the fort, the gate, the northern lighthouse): at the water's
-  edge. Its floor is never below the quay's top, and its plinth may go down to
-  ground 2.4 m below the sea.
-- **`stilts`** (Driftwood's row over the shallows, the hull): a deck at 2.3 m
-  on posts from the sea bed, over water no deeper than 3.4 m. A boardwalk on
-  piles runs along the row's fronts to the pier.
+  edge. Its floor is never below the quay's top.
+- **`stilts`** (Driftwood's row, the hull): a deck at 2.3 m on posts, its front
+  just past the waterline. A boardwalk on piles runs over the surf before the
+  row, from the quay's end.
+
+**Nothing stands where a boat can sail.** A boat runs aground where the sea
+bed is less than 0.7 m down (`AGROUND` in `config.js`, which `boat.js` reads),
+and no building or boardwalk stands over water deeper than that, so a boat
+stops short of all of them. (At first Driftwood's row stood over water 3.4 m
+deep and boats sailed through it; Coralgate's gate went down to 1.1 m and has
+moved 2 m up the quay.) Driftwood's quay is 32 m long, not 68, so its houses
+on piles can line the beach either side of it.
+
+### The camera and the buildings
+
+The camera follows the boat 30 m out (more or less as you zoom) and only
+lifted itself clear of the ground, so at Coralgate's dock it sat inside the
+gate for 46° of the docked view's slow turn. Now `game.js` pulls it in front of
+any building of a nearby town between it and the boat (`armClear` in
+`town-layout.js`), at once, and lets it out again slowly once it is clear.
 
 ### Lighthouses
 
@@ -2162,8 +2177,11 @@ and the story and Sable choose only islands that can be.
   the hilltop's above the rows, the headland's past the quay's end; one
   lighthouse a town, its lamp where `world.js` puts the glow, the great light
   at least twice the height of any other; the gate astride the pier with the
-  main street through its arch; Driftwood's row on piles over the shallows,
-  its boardwalk and its boats in the water; at least six salt pans on the
+  main street through its arch; no building over water a boat can reach;
+  Driftwood's row on piles at the water's edge, its boardwalk over the surf
+  and no deeper than a boat runs aground, its boats in the water; the camera
+  at every dock, turned all the way round at three distances and three
+  heights, never inside a building; at least six salt pans on the
   beach flats; Frostharbor's roofs steepened and no chimney buried. The
   `eruption` group lays out Saltmarsh's real town where it used to imagine
   huts.

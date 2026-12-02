@@ -62,7 +62,7 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
 export const PORTS = {
   'Port Haven': { style: 'home', palette: 'haven', feature: 'clockTower', quay: [-12.5, 52], rows: 6, cottage: true, slipway: true, ready: true },
   'Saltmarsh Harbor': { style: 'home', palette: 'saltmarsh', feature: 'bellTower', quay: [-34, 34], rows: 6, pans: true, ready: true },
-  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-34, 34], rows: 5, stilts: true, smoke: 0.5, ready: true },
+  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-16, 16], rows: 5, stilts: true, smoke: 0.5, ready: true },
   Northwatch: { style: 'northern', palette: 'stone', feature: 'fort', quay: [-34, 34], rows: 6, ready: true },
   Coralgate: { style: 'northern', palette: 'coral', feature: 'gate', quay: [-34, 34], rows: 6, ready: true },
   Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, ready: true },

@@ -2249,7 +2249,7 @@ const checks = {
   async towns() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world, islandHeight } = await realWorld();
-    const S = await load('town-styles.js'), L = await load('town-layout.js'), M = await load('town-shapes.js');
+    const S = await load('town-styles.js'), L = await load('town-layout.js'), M = await load('town-shapes.js'), { AGROUND } = await load('config.js');
     const deg = (a) => Math.round((a * 180) / Math.PI);
     // ---- the table of ports: all nine, a style by latitude, a feature each and no two alike
     for (const P of world.ports) {
@@ -2290,14 +2290,18 @@ const checks = {
       expect(homes.length >= 30 && T.lots.length >= 35 && T.lots.length <= 60, `${n} should have 35-60 buildings: it has ${T.lots.length}`);
       expect(T.lots.some((K) => K.kind === 'tavern') && T.lots.filter((K) => K.kind === 'warehouse').length >= 2, `${n}'s quay should have its tavern and its net lofts`);
       const quay = T.paving.find((P) => P.kind === 'quay');
-      if (quay) { const len = (quay.pts.length - 1) * 2.2; expect(len > 55 && len < 95, `${n}'s quay should be 60-90 m long: it is about ${Math.round(len)} m`); }
+      if (quay) { const len = (quay.pts.length - 1) * 2.2, min = spec.stilts ? 25 : 55; expect(len > min && len < 95, `${n}'s quay should be ${spec.stilts ? '30' : '60'}-90 m long (shorter where houses on piles line the beach): it is about ${Math.round(len)} m`); }
       const FT = spec.kit.templates[spec.feature], size = Math.max(...FT.size), site = S.FEATURE_SITES[spec.feature];
       expect(size >= 15 && size <= 30, `${n}'s feature should be 15-30 m tall or wide: it is ${size} m`);
       // every lot: on dry ground its plinth can take, clear of the pier, the lighthouse, held ground and every other lot, and on the dock's side
       T.lots.forEach((K, i) => {
-        const pts = []; for (const fx of [-1, 0, 1]) for (const fz of [-1, 0, 1]) pts.push(L.lotPoint(K, fx * K.hw, fz * K.hd));
+        // (closer points for what stands at the water's edge or on piles, where the sea bed falls away under it)
+        const grid = K.footing === 'ground' ? [-1, 0, 1] : [-1, -0.5, 0, 0.5, 1], pts = [];
+        for (const fx of grid) for (const fz of grid) pts.push(L.lotPoint(K, fx * K.hw, fz * K.hd));
         const g = pts.map(([x, z]) => H(x, z)), lo = Math.min(...g), where = `${n}: the ${K.kind} at ${K.x.toFixed(0)}, ${K.z.toFixed(0)}`;
-        // on dry ground; or, where it stands at the water's edge or on piles, no further down than that allows
+        // on dry ground; or, where it stands at the water's edge or on piles, no further down than that allows, and
+        // never over water a boat could sail into it from
+        expect(L.lowestGround(K.footing) >= AGROUND, `${where}: its footing lets it stand over water a boat can sail into`);
         expect(lo >= L.lowestGround(K.footing), `${where} stands on ground ${lo.toFixed(1)} m high: ${K.footing === 'stilts' ? 'water too deep for its piles' : 'in the water'}`);
         if (K.footing === 'ground') expect(K.floor - lo <= L.LOT.maxStep + 1e-6, `${where} is on ground too steep for its plinth (${(K.floor - lo).toFixed(1)} m of fall)`);
         if (K.footing === 'stilts') expect(K.floor >= L.STILTS.deck && K.floor <= L.STILTS.deck + L.LOT.sink && K.steps === 0, `${where} is on piles: its floor should be the deck's (${L.STILTS.deck} m), not ${K.floor.toFixed(1)} m`);
@@ -2362,8 +2366,12 @@ const checks = {
       // the houses on piles: over the shallows, a boardwalk before them
       if (spec.stilts) {
         const piles = T.lots.filter((K) => K.footing === 'stilts');
-        expect(piles.filter((K) => K.role === 'stilts').length >= 6 && piles.some((K) => H(K.x, K.z) < -0.5), `${n} should have a row of houses on piles over the shallows: it has ${piles.length}`);
-        expect(T.paving.some((P) => P.kind === 'boardwalk' && P.pts.length > 8), `${n}'s houses on piles have no boardwalk`);
+        expect(piles.filter((K) => K.role === 'stilts').length >= 6 && piles.every((K) => H(...L.lotPoint(K, 0, K.hd)) < 0.6), `${n} should have a row of houses on piles at the water's edge: it has ${piles.length}`);
+        const walks = T.paving.filter((P) => P.kind === 'boardwalk');
+        expect(walks.length && walks.every((P) => P.pts.length > 4), `${n}'s houses on piles have no boardwalk`);
+        // over the surf, where the water is too shallow for a boat: it can't be sailed through
+        const edges = walks.flatMap((P) => P.pts.flatMap((q) => [-0.5, 0.5].map((e) => H(q.x + q.px * e * P.w, q.z + q.pz * e * P.w))));
+        expect(edges.some((h) => h < 0) && Math.min(...edges) >= AGROUND, `${n}'s boardwalk should stand over the surf, no deeper than a boat runs aground (${AGROUND} m): it goes down to ${Math.min(...edges).toFixed(1)} m`);
         expect(T.berths.every((B) => H(B.x, B.z) < -0.6), `${n}: a boat is moored on the beach`);
       }
       // the salt pans: on the beach flats, level, and enough of them to see from the sea
@@ -2420,7 +2428,25 @@ const checks = {
         expect(!spec.cottage || first < N.from, `${n}: Grandma's window should be the first to light`);
         expect(hi.lamps.length >= 30 && hi.clock.length === (FT.clock ? 4 : 0) && hi.streaks.length >= 3 && hi.smoke.length >= 6, `${n}: ${hi.lamps.length} lamps, ${hi.clock.length} clock faces, ${hi.streaks.length} streaks on the water, ${hi.smoke.length} chimneys that smoke`);
       }
+      // the camera at the dock (game.js): wherever it is turned, it is pulled in front of any building
+      // between it and the boat (town-layout.js `armClear`), never left inside one
+      let shortest = Infinity;
+      {
+        const tx = D.x - I.x, tz = D.z - I.z, ty = 3.5, inBox = (K, x, y, z) => {
+          const c = Math.cos(K.yaw), s = Math.sin(K.yaw), lx = c * (x - K.x) - s * (z - K.z), lz = s * (x - K.x) + c * (z - K.z);
+          return Math.abs(lx) < K.hw && Math.abs(lz) < K.hd && y < K.floor + K.h && y > K.base - 1;
+        };
+        for (let a = 0; a < 72; a++) for (const dist of [20, 30, 60]) for (const p of [0.12, 0.3, 0.7]) {
+          const yaw = (a / 72) * Math.PI * 2, x0 = tx - Math.sin(yaw) * dist * Math.cos(p), z0 = tz - Math.cos(yaw) * dist * Math.cos(p);
+          const y0 = Math.max(ty + dist * Math.sin(p), H(x0, z0) + 3), k = L.armClear(T, tx, ty, tz, x0, y0, z0);
+          const x = tx + (x0 - tx) * k, z = tz + (z0 - tz) * k, y = Math.max(ty + (y0 - ty) * k, H(x, z) + 3);
+          if (k < 1) shortest = Math.min(shortest, Math.hypot(x - tx, y - ty, z - tz));
+          const hit = T.lots.find((K) => inBox(K, x, y, z));
+          if (hit) { errors.push(`${n}: the docked camera, turned to ${Math.round((yaw * 180) / Math.PI)}° ${dist} m out, ends up inside the ${hit.kind}`); a = 72; break; }
+        }
+      }
       const cost = M.townCost(hi).near;
+      if (shortest < Infinity) built.push(`${n}: the docked camera pulled in to ${shortest.toFixed(1)} m at the closest`);
       built.push(`${n}: ${T.lots.length} buildings (${homes.filter((K) => K.kind === 'row').length} rows of three), ${T.things.length} small things, ${cost.calls} draws and ${Math.round(cost.triangles)} triangles up close, ${Math.round(M.townCost(lo).near.triangles)} on Low, ${Math.round(M.townCost(hi).far.triangles)} from far off`);
     }
     expect(built.length >= 1 && !!S.townSpec('Port Haven'), 'Port Haven should have its town');
