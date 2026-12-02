@@ -1318,6 +1318,38 @@ const HATS = {
       part(cyl(0.048, 0.04, 0.018, 6), iron, { y: ly - 0.04, z: lz }),
     ], -0.12);
   },
+  barrete(c) {
+    // Madeira's barrete de orelhas, from the chest above the clouds (the ridge walk): a cone of
+    // knitted wool with a tassel at its point, a band of pattern round the brow in the colour's
+    // dark partner, and ear flaps that hang down over the ears and follow the head.
+    const h = c.hat, knit = '#f3ead2';
+    const prof = [[0.372, -0.01], [0.372, 0.08], [0.366, 0.15], [0.348, 0.22], [0.312, 0.29], [0.262, 0.355], [0.204, 0.415], [0.145, 0.465], [0.09, 0.51], [0.042, 0.55], [0, 0.57]];
+    const crown = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(r, y)), 22);
+    const parts = [
+      part(crown, h.base),
+      part(cyl(0.377, 0.379, 0.1, 22, true), h.dark, { y: 0.07 }),
+      part(tor(0.374, 0.014, 4, 22), h.dark, { y: -0.01, rx: PI / 2 }),
+      part(tor(0.364, 0.009, 4, 22), h.dark, { y: 0.155, rx: PI / 2 }),
+      // the tassel at the point
+      part(cyl(0.012, 0.016, 0.07, 5), h.dark, { y: 0.595, z: -0.01, rx: -0.3 }),
+      part(sph(0.042, 8, 6), h.dark, { y: 0.635, z: -0.025 }),
+    ];
+    // the pattern: a row of little knitted diamonds round the band
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * TAU, r = 0.38;
+      parts.push(part(box(0.034, 0.034, 0.012), knit, { x: Math.sin(a) * r, y: 0.07, z: Math.cos(a) * r, ry: a, rz: PI / 4 }));
+    }
+    // the ear flaps, down over the ears from the cap's edge, a dark edge round each, and a tie
+    for (const s of [-1, 1]) {
+      parts.push(
+        part(sph(0.15, 12, 8), h.base, { x: s * 0.36, y: -0.1, z: -0.03, sx: 0.26, sy: 1.15, sz: 0.82, rz: s * 0.14 }),
+        part(sph(0.153, 12, 8, 0, TAU, PI * 0.62, PI * 0.38), h.dark, { x: s * 0.361, y: -0.1, z: -0.03, sx: 0.24, sy: 1.15, sz: 0.84, rz: s * 0.14 }),
+        part(cyl(0.008, 0.008, 0.16, 4), h.dark, { x: s * 0.385, y: -0.34, z: -0.03, rz: s * 0.1 }),
+        part(sph(0.026, 6, 4), h.dark, { x: s * 0.393, y: -0.42, z: -0.03 }),
+      );
+    }
+    return group(parts, { y: HC, z: -0.012, rx: -0.14 });
+  },
   furHood() {
     const fur = '#f1e9da', hide = '#8a6a4a';
     return group([

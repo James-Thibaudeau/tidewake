@@ -2693,7 +2693,9 @@ const checks = {
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,
   // the ground under it and round it, the Stairway to Heaven long, straight and going down, the real
-  // places in their order along it, and the credits its licences ask for. (The level is Ridge 2.)
+  // places in their order along it, and the credits its licences ask for. Then the level on it (Ridge 2),
+  // and the walk's reward (Ridge 3): the report at Pico Ruivo, the barrete at the nest, and the secret holding
+  // (no hat at the Tailor, no card in the log, no picture on the chart and no dome at sea before the report).
   async ridge() {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
@@ -2799,6 +2801,41 @@ const checks = {
     climber(L, L.scramble, 'the scramble', errors, 2);
     climber(L, [...L.scramble].reverse(), 'the scramble, back up', errors, 2);
     climber(L, [...L.nestWay].reverse(), 'the spur, back', errors, 2);
+    // the end of the walk: Pico Ruivo starts the report, and the chest at the nest holds the barrete
+    const Rp = L.report, end = L.route[L.route.length - 1];
+    expect(Rp?.kind === 'ridge' && Math.hypot(end.x - Rp.x, end.z - Rp.z) < Rp.r && Math.abs(end.y - Rp.y) < 1.5, "the walk's end should be on Pico Ruivo's report spot (level.report)");
+    expect(Rp && Math.hypot(Rp.from.x - Rp.x, Rp.from.z - Rp.z) > Rp.r + 0.5 && L.pavingWithin(Rp.from.x, Rp.from.z, 1), "the report spot's `from` should be on the path, a step short of it (debug.ridge('ruivo') stands you there)");
+    expect(L.chests.length === 1 && L.chests[0].cosmetic === 'hat:barrete' && Math.hypot(L.chests[0].x - L.nest.cx, L.chests[0].z - L.nest.cz) < 2, 'the chest at the Ninho da Manta should hold the barrete');
+
+    // the secret holds: before the walk is reported, no barrete in the wardrobe, no card in the log, no picture on
+    // the chart and no dome at sea; afterwards all of them. (ui/landmarks.js and sea-ridge.js both ask `revealed`.)
+    const { STYLES, listed, owns } = await load('cosmetics.js');
+    const { LOG, HEARS, logKinds, revealed } = await load('sightings.js');
+    const { REPORTS, SIGHTINGS } = await load('story-text.js');
+    const hat = STYLES.find((x) => x.id === 'hat:barrete');
+    expect(hat?.secret && hat.source === 'found:ridge', 'the barrete should be a secret style, found on the ridge');
+    if (hat) expect(!listed([], hat) && !owns([], 'hat', 'barrete') && listed(['hat:barrete'], hat), 'the barrete should be listed only once you own it');
+    expect(STYLES.filter((x) => x.secret).every((x) => x.source.startsWith('found:')), 'only a found style can be a secret');
+    const none = logKinds({}), told = logKinds({ ridge: { state: 'done' } });
+    expect(!none.includes('ridge') && !logKinds({ ridge: { state: 'active' } }).includes('ridge') && told.includes('ridge') && told.length === LOG.length, 'the log should show the ridge only once its report is handed in');
+    expect(!revealed({}, 'ridge') && revealed({ ridge: { state: 'done' } }, 'ridge') && revealed({}, 'whale'), "the chart and the dome ask `revealed`: it should hold the ridge back until it's told, and nothing else");
+    expect(HEARS.ridge === 'chart' && SIGHTINGS.ridge?.once && SIGHTINGS.ridge.count && SIGHTINGS.ridge.first, 'the ridge needs a cartographer to hear it and the words for its card');
+    for (const key of ['banner', 'bannerSub', 'again', 'added', 'title', 'text', 'label', 'status', 'eyebrow', 'done', 'pageName', 'page', 'gold']) expect(REPORTS.ridge?.[key], `REPORTS.ridge.${key} is missing`);
+    expect(/^\s*ridge: \{ gold: 200 \}/m.test(readFileSync(join(SRC, 'reports.js'), 'utf8')), 'the ridge report should pay 200 gold (KINDS in reports.js)');
+    const { world, islandHeight } = await realWorld();
+    const { SECRET_ISLANDS } = await load('config.js');
+    const I = world.islands.find((K) => K.name === SECRET_ISLANDS.ridge);
+    if (!I) errors.push(`no island called ${SECRET_ISLANDS.ridge}`);
+    else {
+      expect(I.secret === 'ridge' && !I.landmark && world.islands.filter((K) => K.secret).length === 1, `${I.name} should carry the ridge's secret, and no landmark (nothing else should)`);
+      let top = -Infinity;
+      for (let x = -I.r * 1.2; x <= I.r * 1.2; x += 3) for (let z = -I.r * 1.2; z <= I.r * 1.2; z += 3) top = Math.max(top, islandHeight(I, I.x + x, I.z + z));
+      const P = I.landmarkAt, h = P ? islandHeight(I, P.x, P.z) : -1;
+      expect(P && h > top - 2, `the dome and the chart's picture should stand on ${I.name}'s peak (${h.toFixed(1)} m, the peak is ${top.toFixed(1)} m)`);
+      const port = [...world.ports].sort((a, b) => Math.hypot(a.dock.x - I.x, a.dock.z - I.z) - Math.hypot(b.dock.x - I.x, b.dock.z - I.z))[0];
+      expect(port === world.home, `the report should go to the cartographer at Port Haven, not ${port.name}`);
+    }
+
     const levelNote = `the level: ${st.treads} slabs, ${st.railMetres.toFixed(0)} m of railing along the path in ${st.runs} runs, ${st.under} m of path under the cloud (${st.deepest.toFixed(1)} m at its deepest), ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
     return { errors, note: `${levelNote}; ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km (${Math.round(RIDGE.length / ASHORE.walk)} s at a walk), ${RIDGE.stairs.length} flights of stairs, ${RIDGE.tunnels.length} tunnels; ${stairNote}; ground ${G.nx} × ${G.nz} within ${off.toFixed(1)} m of the path, ${cover.toFixed(1)} m of it over a tunnel at most; ${kb.toFixed(0)} KB` };
   },

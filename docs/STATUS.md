@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-11-30.
+Updated 2026-12-01.
 
 ## Done
 
@@ -2792,7 +2792,7 @@ Updated 2026-11-30.
     - **Rough, for Ridge 4:** the mist over the zigzag is flat sheets you
       can see the edges of; a tunnel is not dark inside and its rock is
       blocky; the walk is short of the plan's three to four minutes.
-    - The chest gives what any island's chest gives until Ridge 3.
+    - The chest gave what any island's chest gives until Ridge 3.
   - [x] **Ridge 2b, the look** (#96; designed after
     playing Ridge 2, *After playing it: the look* in the plan, and *What
     Ridge 2b built* for where it differs):
@@ -2813,8 +2813,56 @@ Updated 2026-11-30.
     - **Needs the person who walked it:** look at `ridge-look` and walk it.
     - **Over budget:** about 5 ms a frame at Pico do Areeiro on High, from
       about 3. Low was not measured.
-  - [ ] Ridge 3 (the hat, the report, the chart), Ridge 4 (polish): not
-    started. Ridge 3 waits for Ridge 2b.
+  - [x] **Ridge 3, the reward** (designed in the plan; *What Ridge 3 built*
+    says where it differs):
+    - **The barrete de orelhas** is in the chest at the Ninho da Manta: a cone
+      of knitted wool with a tassel, a band of diamonds in the colour's dark
+      partner, and ear flaps with ties. It takes any colour, like the other
+      hats (decided 2026-12-01). A chest already opened in Ridge 2 comes back
+      until you have it.
+    - **`secret` styles** (`cosmetics.js`, `listed`): not at the Tailor, not
+      even locked, until you own one.
+    - **The report:** standing on Pico Ruivo (`level.report`, run by
+      `ashore.js`) shows "The PR1, walked" and starts a report to the
+      cartographer at Port Haven (`reports.js` `walked`), which keeps.
+      Docking there pays **200 gold** (decided 2026-12-01) and puts the trail
+      on the chart. Each walk after that is counted.
+    - **Hidden until told** (`SECRETS` and `revealed` in `sightings.js`):
+      the log's card ("The PR1", walked n times), the chart's and the
+      minimap's picture of the trail (`ui/landmarks.js`), and a radar dome on
+      Spindle Highlands' peak at sea (`sea-ridge.js`, shown through the
+      streamer's `env.ridge`). `world.js` gives the island `secret` and
+      `landmarkAt` by name (`SECRET_ISLANDS` in `config.js`), with no `rng()`.
+    - `node tools/check.mjs ridge` checks the report spot, the chest and that
+      the secret holds before the report and shows after. Gallery: the
+      barrete on `hats`; `show=island&name=Spindle Highlands&at=dome&reported=1`,
+      sheet `ridge-reward`. `debug.ridge('ruivo' | 'nest' | 'told' | 'forget')`.
+    - Played in the preview: Pico Ruivo → banner and report; the chest → the
+      barrete; docking at Port Haven → 200 gold, the chart's trail, the log's
+      card, the dome from the deck, the Tailor listing the hat; 'forget' hides
+      them all again. Not walked by hand, and not looked at on a phone.
+    - **Polish after playing it** (same PR):
+      - The hut's roof sits on its walls: it is sized from its own bounding
+        box, and its chimney stands by the ridge.
+      - The tunnels' mouths are an arch of cut stone (`tunnelLiner` in
+        `ridge-art.js`): wedge voussoirs on the curve of the vault, a deeper
+        keystone, quoins up each side in long and short, standing a little
+        proud of the face. The lamps hang beside the mouth. Gallery:
+        `show=ridge&at=mouth&view=spot`, also on `ridge-places`.
+      - The cloud (`ridge-cloud.js`) is heaped: billows of noise lift the
+        top, and it is lit in three toon bands by the real sun and sky, with
+        creases between the heaps, so it changes with the hour and the
+        weather. Below it, it is grey.
+      - No hole in the cloud as you climb out: the parting disc is gone (its
+        edge drew an ink line). Instead, cloud between the eye and you fades
+        in a narrow cone, only where it lies above your feet, and the fog
+        thickens the deeper you are. Seen in still frames from the zigzag
+        out of the cloud and from above at noon, sunset, night and
+        overcast; not walked through in real time.
+      - The cloud costs about 0.3 ms more a frame at Pico Ruivo on High
+        (4.85 ms against 4.55, 2048×1536, effects on).
+  - [ ] Ridge 4 (polish): dawn and night looks, footsteps on paving, maybe a
+    race with Sable; the frame time at Pico do Areeiro (Ridge 2b). Not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

@@ -2,7 +2,7 @@
 // island meshes around the player. What an island's coast and heights are is
 // in island-forms.js.
 import * as THREE from 'three';
-import { WORLD_HALF, ERUPTION } from './config.js';
+import { WORLD_HALF, ERUPTION, SECRET_ISLANDS } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
 import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
 import { placeSeaZones, seaAt } from './sea-zones.js';
@@ -16,6 +16,7 @@ import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
 import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
 import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
+import { buildRidgeDome } from './sea-ridge.js';
 import { buildSeaTown } from './sea-town.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
@@ -361,6 +362,15 @@ export class World {
     if (I.landmark) {
       const H = this.islands[0];
       I.landmarkAt = I.archPos || I.temple?.at || { x: I.x, z: I.z, rot: I.landmark === 'grove' ? Math.atan2(H.x - I.x, H.z - I.z) : 0 };
+    }
+    // The ridge walk (ashore/ridge.js): no landmark, so its music, its chart entry and how hard it counts
+    // as stay an ordinary island's. Once it has been reported it has a picture on the chart (ui/landmarks.js)
+    // and a radar dome at sea (sea-ridge.js), both on its peak. By name, with no rng().
+    if (I.name === SECRET_ISLANDS.ridge) {
+      let top = { h: -Infinity };
+      for (let x = -I.r; x <= I.r; x += 5) for (let z = -I.r; z <= I.r; z += 5) { const h = islandHeight(I, I.x + x, I.z + z); if (h > top.h) top = { x, z, h }; }
+      I.secret = 'ridge';
+      I.landmarkAt = { x: I.x + top.x, z: I.z + top.z, y: top.h, rot: 0 };
     }
   }
 
@@ -792,6 +802,7 @@ export class IslandStreamer {
       if (F.jetty) this.buildJetty(F, group, exclusions);
       if (F.mountain) this.buildWisp(F, group);
       if (F.landmark) this.buildLandmark(F, group, exclusions);
+      if (F.secret === 'ridge') this.buildRidgeDome(F, group, exclusions);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
@@ -1000,6 +1011,15 @@ export class IslandStreamer {
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M });
     exclusions.push(...T.exclusions);
+  }
+
+  /** The ridge walk's radar dome on Spindle Highlands' peak (sea-ridge.js): built always, shown once the walk is reported. */
+  buildRidgeDome(I, group, exclusions) {
+    const P = I.landmarkAt, ox = P.x - I.x, oz = P.z - I.z;
+    const M = buildRidgeDome(ox, oz, drawnHeight(I));
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    exclusions.push([ox, oz, 16]);
   }
 
   buildLandmark(I, group, exclusions) {
@@ -1241,7 +1261,7 @@ export class IslandStreamer {
     }
   }
 
-  /** `env`: what else the things that live on islands may want: { dayT, wind (x, y), dim (how far weather dims a light) }. */
+  /** `env`: what else the things that live on islands may want: { dayT, wind (x, y), dim (how far weather dims a light), ridge (the ridge walk is reported: sea-ridge.js) }. */
   animate(time, night, boat, env) {
     beamMat.uniforms.uIntensity.value = smoothstep(0.2, 0.65, night);
     for (const L of this.lamps) {

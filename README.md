@@ -166,6 +166,7 @@ src/
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
+  sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
   town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights) (pure)
   town-layout.js  where a port's town stands: the quay, streets, square, lots, the slipway's lot, from the island's own heights (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)

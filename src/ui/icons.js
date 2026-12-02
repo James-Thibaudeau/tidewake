@@ -145,6 +145,19 @@ export const SIGHTING_ART = {
       ${seen ? '<path d="M48 118 C52 60 98 34 160 34 C222 34 268 60 272 118 H256 C250 72 212 50 160 50 C108 50 70 72 64 118 Z" fill="#837b73"/>' : ''}
       ${seen ? crab(112, 62, 0.9) + crab(160, 56, 1.1) + crab(208, 62, 0.9) + crab(136, 74, 0.6) + crab(186, 74, 0.6) : ''}`;
   },
+  // the ridge walk: two peaks over a sea of cloud at dawn, the dome on the left one, the path along the ridge between (a secret: only ever seen)
+  ridge: (seen) => {
+    const rock = shade(seen, '#8f5d46'), dark = shade(seen, '#6e4f66'), green = shade(seen, '#6f9150'), cloud = shade(seen, '#fbf6ee'), cloud2 = shade(seen, '#e9e2d8');
+    return sightSky(seen, 'sgRidge', '#f6c48e', '#fde9cc', '#f3ede4', '#e6ddd0') + (seen ? '<circle cx="276" cy="40" r="13" fill="#ffe3a3"/>' : '') + `
+      <path d="M-4 132 L40 96 L74 56 L96 70 L132 82 L160 96 L186 88 L214 62 L238 34 L262 52 L292 84 L324 104 V170 H-4 Z" fill="${rock}" ${inkFor(seen)}/>
+      <path d="M74 56 L96 70 L132 82 L160 96 L186 88 L214 62 L238 34 L232 58 L206 84 L180 106 L150 112 L118 100 L88 86 L60 92 Z" fill="${green}"/>
+      <path d="M238 34 L262 52 L292 84 L324 104 V122 L286 104 L256 74 Z M74 56 L40 96 L-4 132 V146 L38 116 L66 84 Z" fill="${dark}" opacity=".55"/>
+      <path d="M78 60 L96 72 L132 84 L160 98 L186 90 L214 64 L236 40" stroke="${shade(seen, '#f6efdc')}" stroke-width="3" fill="none" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <rect x="70" y="40" width="9" height="16" fill="${shade(seen, '#f3f1ea')}" ${inkFor(seen)}/><circle cx="74.5" cy="34" r="10" fill="${shade(seen, '#f3f1ea')}" ${inkFor(seen)}/>
+      <rect x="236" y="22" width="5" height="12" fill="${shade(seen, '#f3f1ea')}" ${inkFor(seen)}/>
+      <path d="M-4 134 C20 118 44 126 62 132 C84 114 112 122 126 132 C150 118 178 124 196 134 C222 118 250 124 268 134 C290 120 312 124 324 128 V170 H-4 Z" fill="${cloud}" ${inkFor(seen)}/>
+      <path d="M-4 152 C30 142 60 150 90 154 C130 144 170 150 206 156 C246 146 286 150 324 148 V170 H-4 Z" fill="${cloud2}"/>`;
+  },
   turtles: (seen) => {
     const one = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
       <path d="M14 0 C24 4 36 10 42 18 C30 18 18 12 8 4 Z" fill="${shade(seen, '#d9cf9a')}" ${inkFor(seen)}/>

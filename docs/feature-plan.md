@@ -4,7 +4,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 14: port towns (14.2 to 14.4; the system and Port Haven, 14.1, are built: their design is in shipped-plans.md);
-- the ridge walk: an easter egg, Madeira's PR1 walked on Spindle Highlands (five PRs; the first two are built);
+- the ridge walk: an easter egg, Madeira's PR1 walked on Spindle Highlands (five PRs; all but Ridge 4 are built);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -1165,7 +1165,7 @@ Low at Areeiro, where the whole ridge is in view.
 | Ridge 1 | `feature/ridge-data` | The bake, `ridge-data.js`, the credits, the `ridge` check's data half, and the gallery's `ridge` subject at `at=data`: the real ground at game scale with the route on it, the Stairway to Heaven's stretch included. Nothing in the game changes yet | — |
 | Ridge 2 | `feature/ridge-walk` | The level: layout, builder, art, cloud deck, the welcome sign, tunnels, railings, the hops, lanterns, viewpoints, the hook-up in `ashore.js`, the climber, the sheets. The chest holds gold until Ridge 3 | Ridge 1 |
 | Ridge 2b | `feature/ridge-look` | What playing Ridge 2 showed (*After playing it: the look*, below): tunnels that are part of the mountain, fewer railings and in runs, the radar station, a cloud that is a sea and that you walk down into, the ground, plants and paving | Ridge 2 |
-| Ridge 3 | `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2b |
+| Ridge 3 | (done) `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2b |
 | Ridge 4 | `feature/ridge-polish` | Dawn and night looks, footsteps on paving, and maybe a race with Sable along the path (`race.js`'s `summit`) | Ridge 3 |
 
 **What Ridge 1 found** (the bake is `tools/bake-ridge.mjs`; its report and
@@ -1233,6 +1233,33 @@ where it differs from the plan above:
 - **Length:** 417 m from the beach (114 of zigzag), about 100 s at a walk;
   the test climber, who runs where it is wide, takes 73 s. Short of the
   three to four minutes hoped for.
+
+**What Ridge 3 built** (the reward), and where it differs from the plan above:
+- **The report starts on Pico Ruivo's top** (`level.report`, the summit's
+  circle, run by `ashore.js` like a pickup), not at its lantern, with a
+  banner ("The PR1, walked") the first time. `reports.js` `walked` also
+  counts every walk in the log, which says "Walked n times", not "Seen".
+- **The secret** is one rule in `sightings.js` (`SECRETS`, `revealed`,
+  `logKinds`) that the log, the chart and the dome all ask; the Tailor asks
+  `listed` in `cosmetics.js`. `world.js` gives Spindle Highlands
+  `I.secret = 'ridge'` and `I.landmarkAt` on its highest point, by name
+  (`SECRET_ISLANDS` in `config.js`).
+- **The dome at sea** is only the ball on its tower (`sea-ridge.js`), half as
+  large again as the level's, its foot run down into the island's pointed
+  peak; the low building and the mast hung off the point. It is built with
+  the island and shown through the streamer's `env.ridge`, so handing in
+  the report needs no rebuild. The island's trees keep 16 m clear of it
+  whether it shows or not, so nothing moves when it appears.
+- **The chart's picture**: two peaks of red-brown rock and green slopes, the
+  dotted path along the crest, the dome on the left peak and the trig
+  pillar on the right, standing in cloud.
+- **`debug.ridge()`** stands you a step short of Ruivo's top or by the
+  chest, hands the report in, or takes all of it back.
+- **Polish after playing it**: the hut's roof sits on its walls; the
+  tunnels' mouths are arches of cut stone (voussoirs, keystone, quoins); the
+  cloud is heaped and lit in toon bands by the real sun and sky; and the
+  hole the cloud opened round you is gone (its edge drew an ink line).
+  Instead, the cloud fades in a narrow cone between the eye and you.
 
 Ridge 1 is the cheap way to find out whether this works. If the real
 ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the
@@ -1544,9 +1571,9 @@ to light in them by day.
 8. **The first finish is a report** to the cartographer at Port Haven:
    gold, then the trail on the chart.
 
-Still open: the report's gold (200 is a guess, between a ghost ship's 150
-and a quest's top pay), and whether the barrete's colours are fixed
-(dark blue and red, as the real ones) or free like the other hats.
+**Decided 2026-12-01:** the report pays 200 gold, and the barrete's colours
+are free like the other hats (its pattern band takes the colour's dark
+partner).
 
 ---
 

@@ -27,11 +27,17 @@ export const EVENTS = {
   waterspout: { place: { min: 190, max: 320, clear: 70 } },
   ghostShip: { rare: true },
 };
-// The Sightings tab's cards, in order (the crabs are seen at Archway Isle, reports.js).
-export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'waterspout', 'ghostShip', 'archCrabs'];
+// The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js).
+export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
-  bloom: 'report', archCrabs: 'report', bottle: 'retrieve' };
+  bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart' };
+// Kinds nothing may point to until they have been reported (the ridge walk, an easter egg): no card in the
+// log, no picture on the chart and no dome at sea before then. `reports` is state.quests.reports.
+export const SECRETS = ['ridge'];
+export function revealed(reports, kind) { return !SECRETS.includes(kind) || reports?.[kind]?.state === 'done'; }
+/** The Sightings tab's cards for this save: a secret's only once it's told. */
+export function logKinds(reports) { return LOG.filter((k) => revealed(reports, k)); }
 // Kinds a quest board can ask for ("Sighting wanted"): the ones you can go looking for.
 export const BOUNTY_KINDS = ['whale', 'dolphins', 'turtles', 'iceberg', 'bloom', 'ghostShip'];
 const BOUNTY_BOOST = 4; // how much likelier a wanted kind is inside its search circle

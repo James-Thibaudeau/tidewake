@@ -13,10 +13,14 @@
 // one nearest to where the thing was seen. Each kind is reported once. News
 // of the living sea goes stale after a few days: the report is dropped, and
 // the next sighting of that kind starts a new one. The crabs never go stale.
+// Nor does the ridge walk (ashore/ridge.js): standing on Pico Ruivo is news for
+// the cartographer, and until it's told nothing in the game points to the walk
+// (SECRETS in sightings.js); once it is, the trail is on the chart, the dome on
+// the island's peak and the walk in the log.
 // The words are REPORTS in story-text.js.
 import { REPORTS } from './story-text.js';
 import { giversFor } from './quests.js';
-import { HEARS } from './sightings.js';
+import { HEARS, recordSighting } from './sightings.js';
 import { ARCH } from './sea-arch.js';
 import { damp } from './util.js';
 
@@ -32,6 +36,7 @@ const KINDS = {
   waterspout: { gold: 110, stale: 2 },
   ghostShip: { gold: 150, stale: 3 },
   bottle: { gold: 80 },
+  ridge: { gold: 200 },   // the ridge walk, from Pico do Areeiro to Pico Ruivo: more than a sighting, because you walked it
 };
 const questId = (kind) => `report:${kind}`;
 // the clear water between the arch's legs (their collision rocks are 6 wide, in arch units)
@@ -112,6 +117,21 @@ export class Reports {
     g.audio.play('click');
     g.ui.toast(REPORTS[kind].sighting, 'gold');
     g.events.emit('sighting', { kind, x: at.x, z: at.z, day: g.state.day || 1 });
+    g.saveVoyage();
+  }
+
+  /**
+   * The end of a walk worth telling about, on island I (the ridge walk's Pico Ruivo, ashore.js):
+   * it goes in the log every time, and the first time it's news for somebody ashore.
+   */
+  walked(kind, I) {
+    const g = this.game, T = REPORTS[kind], log = g.seaEvents?.S.seen;
+    if (!T) return;
+    const r = log ? recordSighting(log, kind, { day: g.state.day || 1, near: `on ${I.name}` }) : { first: true };
+    if (this.start(kind, I)) {
+      g.audio.play('fanfare');
+      g.ui.banner(T.banner, T.bannerSub);
+    } else if (!r.first) g.ui.toast(fill(T.again, { n: r.n }), 'info');
     g.saveVoyage();
   }
 

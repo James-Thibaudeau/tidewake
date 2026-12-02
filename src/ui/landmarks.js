@@ -1,9 +1,12 @@
 // UI part: the landmarks' pictures on the sea chart and the minimap (the Elder
 // Tree, the arch, the temple, the volcano, the spire), drawn once the island
 // is discovered. Each stands at `I.landmarkAt` (world.js), where the sea view
-// builds it. Methods are mixed into UI (see ../ui.js), so `this` is the UI
-// instance; the pictures themselves are plain functions below.
+// builds it. The ridge walk's trail (`I.secret`) is drawn the same way, but
+// only once it has been reported (sightings.js `revealed`). Methods are mixed
+// into UI (see ../ui.js), so `this` is the UI instance; the pictures
+// themselves are plain functions below.
 import { TAU } from './shared.js';
+import { revealed } from '../sightings.js';
 
 const INK = '#0b1830';
 
@@ -88,6 +91,38 @@ const PICTURES = {
     blobs(g, lw, [[-0.1, -0.6, 0.15], [-0.32, -0.74, 0.17], [-0.58, -0.84, 0.12]], '#d8d2cc');
   },
 
+  /** The ridge walk: two peaks with a dotted path along the ridge between them, a small white dome on the left one. */
+  ridge(g, lw) {
+    const crest = [[-0.45, -0.42], [-0.25, -0.1], [0, 0.04], [0.22, -0.2], [0.5, -0.74]];
+    const hills = () => {
+      g.beginPath(); g.moveTo(-1, 0.72); g.lineTo(-0.72, 0.02);
+      for (const [x, y] of crest) g.lineTo(x, y);
+      g.lineTo(0.76, -0.28); g.lineTo(1, 0.72); g.closePath();
+    };
+    hills(); g.fillStyle = '#a5674a'; g.fill();
+    g.save(); hills(); g.clip();
+    // the shaded flanks, east of each peak, then green below the bare rock
+    g.fillStyle = '#7d4d3a';
+    g.beginPath(); g.moveTo(-0.45, -0.42); g.lineTo(-0.25, -0.1); g.lineTo(-0.3, 0.8); g.lineTo(-0.5, 0.8); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0.5, -0.74); g.lineTo(0.76, -0.28); g.lineTo(1, 0.72); g.lineTo(0.6, 0.8); g.closePath(); g.fill();
+    g.fillStyle = '#6f9150';
+    g.beginPath(); g.moveTo(-1, 0.28); g.quadraticCurveTo(-0.5, 0.12, 0, 0.3); g.quadraticCurveTo(0.5, 0.06, 1, 0.24); g.lineTo(1, 1); g.lineTo(-1, 1); g.closePath(); g.fill();
+    g.restore();
+    hills(); g.stroke();
+    // the path along the crest, in dots
+    g.save();
+    g.strokeStyle = '#fff6dc'; g.lineWidth = lw * 1.7; g.setLineDash([0.001, lw * 2.4]);
+    g.beginPath(); crest.forEach(([x, y], k) => (k ? g.lineTo(x, y + 0.1) : g.moveTo(x, y + 0.1))); g.stroke();
+    g.restore();
+    // the dome on the left peak, the trig pillar on the right
+    g.fillStyle = '#f3f1ea';
+    g.beginPath(); g.rect(-0.5, -0.58, 0.1, 0.18); g.fill(); g.stroke();
+    g.beginPath(); g.arc(-0.45, -0.66, 0.12, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.rect(0.48, -0.9, 0.05, 0.17); g.fill(); g.stroke();
+    // the sea of cloud it stands in
+    blobs(g, lw, [[-0.8, 0.72, 0.17], [-0.5, 0.76, 0.16], [-0.18, 0.72, 0.18], [0.16, 0.76, 0.16], [0.48, 0.72, 0.18], [0.82, 0.76, 0.16]], '#fbf6ee');
+  },
+
   /** A tall white needle of ice, shaded ice-blue, with the Tooth at its side. */
   frost(g, lw) {
     g.beginPath(); g.moveTo(-0.5, -0.12); g.lineTo(-0.34, 0.5); g.lineTo(-0.3, 0.84); g.lineTo(-0.74, 0.84); g.lineTo(-0.62, 0.36); g.closePath();
@@ -147,14 +182,18 @@ export class LandmarksUI {
   /** Where the name goes so it clears the picture: the picture's top, on the chart. */
   landmarkTop(I, Y, z, dpr) { return Y(I.landmarkAt.z) - this.landmarkSize(I, z, dpr); }
 
+  /** Does this island have a picture on the chart yet? A landmark's once it's found; a secret's once it's reported too. */
+  landmarkShown(I) {
+    const st = this.game.state;
+    return !!I.landmarkAt && !!st?.discovered?.has(I.id) && (!I.secret || revealed(st.quests?.reports, I.secret));
+  }
+
   /** The pictures on the sea chart, for every landmark you have found. */
   drawLandmarks(g, X, Y, z, dpr) {
-    const found = this.game.state?.discovered;
-    if (!found) return;
     const W = g.canvas.width, H = g.canvas.height;
     for (const I of this.game.world.islands) {
       const P = I.landmarkAt;
-      if (!P || !found.has(I.id)) continue;
+      if (!this.landmarkShown(I)) continue;
       const s = this.landmarkSize(I, z, dpr), x = X(P.x), y = Y(P.z);
       if (x + s < 0 || y + s < 0 || x - s > W || y - s > H) continue;
       this.drawLandmark(g, I, x, y, s, Math.min(Math.max(1.2, s / 7), 2.2 * dpr));
@@ -163,18 +202,16 @@ export class LandmarksUI {
 
   /** The pictures on the minimap, `s` = a port anchor's radius, within `range` of (bx, bz). */
   drawMiniLandmarks(g, X, Y, s, bx, bz, range) {
-    const found = this.game.state?.discovered;
-    if (!found) return;
     for (const I of this.game.world.islands) {
       const P = I.landmarkAt;
-      if (!P || !found.has(I.id) || Math.abs(P.x - bx) > range + 100 || Math.abs(P.z - bz) > range + 100) continue;
+      if (!this.landmarkShown(I) || Math.abs(P.x - bx) > range + 100 || Math.abs(P.z - bz) > range + 100) continue;
       this.drawLandmark(g, I, X(P.x), Y(P.z), s, Math.max(1.2, s / 6));
     }
   }
 
   /** One landmark's picture centred on (x, y), `s` pixels from the middle to the edge, outlined `lw` wide. */
   drawLandmark(g, I, x, y, s, lw) {
-    const draw = PICTURES[I.landmark];
+    const draw = PICTURES[I.landmark || I.secret];
     if (!draw) return;
     g.save();
     g.translate(x, y); g.rotate(turnOf(I)); g.scale(s, s);

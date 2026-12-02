@@ -7,7 +7,7 @@ import { propMesh } from './props.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import {
   SKIN_TONES, HAIR_COLORS, EYE_COLORS, EYE_SHAPES, HEAD_SHAPES, CLOTH_COLORS, FIXED_COLOR,
-  stylesFor, styleInfo, owns, lockText, normalizeProfile, randomProfile,
+  stylesFor, styleInfo, owns, listed, lockText, normalizeProfile, randomProfile,
 } from './cosmetics.js';
 
 const $ = (id) => document.getElementById(id);
@@ -265,6 +265,8 @@ export class Creator {
       const have = owns(g.state.wardrobe, slot, s.style);
       // hide undiscovered quest/story/found items in a fresh voyage to keep the list tidy
       if (!have && this.mode === 'new' && s.source !== 'tailor') return '';
+      // …and a secret one isn't there at all until you have it
+      if (!listed(g.state.wardrobe, s)) return '';
       const lock = have ? '' : `<span class="lock">${LOCK}</span>`;
       const price = !have && s.source === 'tailor' ? `<span class="price">${s.price}</span>` : '';
       const title = have ? s.name : `${s.name}: ${lockText(s)}`;

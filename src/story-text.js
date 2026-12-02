@@ -221,6 +221,7 @@ export const LINES = {
   ridgeAbrigo: 'Casa de Abrigo do Pico Ruivo. Shelter, water, and not far to go.',
   ridgeRuivo: 'Pico Ruivo. The top of the island.',
   ridgeLost: 'Lost in the cloud! Back at your last lantern.',
+  barrete: "A knitted wool hat with flaps for your ears, as they wear them on the mountain. Try it on at any port's Tailor.",
   goggles: "Brass goggles with smoked glass, for looking into craters. Somebody liked their eyebrows. Try them on at any port's Tailor.",
 };
 
@@ -362,6 +363,23 @@ export const REPORTS = {
     page: '"A spout? Out there?" A warning is chalked up on the harbor wall before you have finished telling it.',
     gold: 'For the warning. It may save a ship.',
   },
+  // the ridge walk (ashore/ridge.js): standing on Pico Ruivo. It keeps, like the crabs. `banner` is the moment
+  // you arrive the first time; `again` each time after that
+  ridge: {
+    banner: 'The PR1, walked',
+    bannerSub: 'Pico do Areeiro to Pico Ruivo',
+    again: 'Pico Ruivo again. That makes {n} walks along the PR1.',
+    added: 'A path along the roof of an island, above the clouds. The cartographer at {port} should hear about this.',
+    title: 'A path above the clouds',
+    text: 'Tell the cartographer at {port} about the path along the roof of Spindle Highlands, from one peak to the other, above the clouds.',
+    label: 'A walk to report',
+    status: 'Tell the cartographer at {port}',
+    eyebrow: 'The cartographer at {port}',
+    done: 'Pico to pico',
+    pageName: 'A new trail on the chart',
+    page: '"Pico to pico, above the clouds? That goes on every chart I sell." Spindle Highlands now shows its trail on your chart.',
+    gold: 'For the trail, and for walking every step of it.',
+  },
   // the first bottle you open holds a letter to carry; it keeps, however long you take
   bottle: {
     added: 'The letter from the bottle is addressed to the harbormaster at {port}.',
@@ -446,6 +464,15 @@ export const SIGHTINGS = {
     name: 'The crabs under the arch',
     hint: 'Sail through a great stone arch and look up.',
     about: 'They live upside down on the underside of the arch at Archway Isle.',
+  },
+  // (a secret: its card shows only once the walk is reported, sightings.js SECRETS, so its hint is never seen)
+  ridge: {
+    name: 'The PR1',
+    hint: 'Somewhere above the clouds.',
+    about: 'Vereda do Areeiro: a path along the roof of Spindle Highlands, from Pico do Areeiro to Pico Ruivo, above a sea of cloud.',
+    once: 'Walked once',
+    count: 'Walked {n} times',
+    first: 'First walked on day {day}',
   },
   first: 'First sighting',
   again: 'Sighting number {n}',

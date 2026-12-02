@@ -16,6 +16,7 @@ import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { blankEruption } from './eruption-rules.js';
 import { lampDim } from './town-styles.js';
+import { revealed } from './sightings.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 
 const SPYGLASS_HINT = LINES.spyglassHint;
@@ -674,6 +675,7 @@ export class Game {
       // (what lives on the islands also gets the hour, the wind, and how far the weather dims a lamp: sea-town.js)
       const isle = (this._isle ||= {});
       isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
+      isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }

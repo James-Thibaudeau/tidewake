@@ -102,7 +102,8 @@ export function color(palette, id) {
 // source: 'starter' (owned from the start), 'tailor' (buy at a port for `price`),
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
 // 'sighting:<kind>' (a Sightings milestone, sightings.js).
-// `hint` is shown on locked items.
+// `hint` is shown on locked items. `secret`: not listed anywhere until you own it
+// (the ridge walk's hat: nothing may point to the walk before you find it).
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
 
 export const STYLES = [
@@ -129,6 +130,7 @@ export const STYLES = [
   S('hat', 'grandPith', "Grandpa's helmet", 'story', { hint: "Your grandfather's last gift" }),
   S('hat', 'rivalTricorn', "Sable's tricorn", 'story', { hint: 'A gift from a rival captain' }),
   S('hat', 'lantern', 'Lantern hat', 'sighting:ghostShip', { hint: 'For someone who keeps meeting the ghost ship' }),
+  S('hat', 'barrete', 'Barrete de orelhas', 'found:ridge', { secret: true, hint: 'Found above the clouds' }),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -176,6 +178,11 @@ export function owns(wardrobe, slot, style) {
   const s = styleInfo(slot, style);
   if (!s) return false;
   return s.source === 'starter' || (wardrobe || []).includes(s.id);
+}
+
+/** Is this style shown in the wardrobe at all? A secret one only once you own it. */
+export function listed(wardrobe, s) {
+  return !s.secret || owns(wardrobe, s.slot, s.style);
 }
 
 /** Short text for a locked style: price or where to find it. */

@@ -19,6 +19,8 @@
 //   spots: { looks }                  things to look at, by their real names; `once`: shown the first time you pass
 //   update(dt, t, { pos, eye, night })  the cloud rolls, and closes round you when you go down into it
 //   altitude, fallBack                as the landmark levels; Pico Ruivo's lantern offers to climb down
+//   report: { kind, x, y, z, r }      Pico Ruivo: standing on it starts the report to the cartographer (reports.js walked)
+//   chests[].cosmetic                 the barrete de orelhas, in the chest at the Ninho da Manta
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
@@ -200,8 +202,9 @@ export function buildRidgeLevel(I, opts = {}) {
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,
-    chests: L.chests,
+    chests: L.chests.map((c) => ({ ...c, text: LINES.barrete })),
     summit: L.summit,
+    report: L.report,
     vault: L.vault,
     spots: { looks: L.spots.looks.map((s) => ({ ...s, line: LINES[`ridge${cap(s.text)}`] })) },
     update(dt, t, { pos = null, eye = null, night = 0 } = {}) {

@@ -5,7 +5,7 @@ import { UPGRADES } from '../config.js';
 import { STYLES, owns } from '../cosmetics.js';
 import { MAX_ACTIVE, fmtDist } from '../quests.js';
 import { JOURNALS, LETTERS, LINES, SIGHTINGS } from '../story-text.js';
-import { LOG, MILESTONES } from '../sightings.js';
+import { logKinds, MILESTONES } from '../sightings.js';
 import { $, ROMAN, esc, fmt } from './shared.js';
 import { ICONS, SIGHTING_ART } from './icons.js';
 
@@ -192,11 +192,13 @@ export class PortUI {
   renderSightings() {
     const g = this.game, seen = g.state.sightings?.seen || {}, reports = g.state.quests?.reports || {};
     const put = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
-    const cards = LOG.map((kind) => {
+    // (a secret, the ridge walk, has no card until it's reported)
+    const cards = logKinds(reports).map((kind) => {
       const T = SIGHTINGS[kind], s = seen[kind];
       const art = `<div class="sArt"><svg viewBox="0 0 320 170" aria-hidden="true">${SIGHTING_ART[kind](!!s)}</svg></div>`;
       if (!s) return `<div class="card qCard sCard unseen">${art}<div class="qTitle">${esc(SIGHTINGS.unseen)}</div><div class="qText">${esc(T.hint)}</div></div>`;
-      const meta = [`<span>${esc(s.n === 1 ? SIGHTINGS.countOnce : put(SIGHTINGS.count, { n: s.n }))}</span>`];
+      // (a walk is walked, not seen: its card says so where it has the words)
+      const meta = [`<span>${esc(s.n === 1 ? T.once || SIGHTINGS.countOnce : put(T.count || SIGHTINGS.count, { n: s.n }))}</span>`];
       const M = MILESTONES[kind], item = M && STYLES.find((x) => x.id === M.cosmetic);
       if (item) meta.push(`<span class="cos">${esc(put(s.n >= M.n ? SIGHTINGS.earned : SIGHTINGS.toGo, { n: s.n, of: M.n, item: item.name.toLowerCase() }))}</span>`);
       const r = reports[kind], port = r?.state === 'active' ? g.world.islands[r.port] : null;
@@ -204,7 +206,7 @@ export class PortUI {
       const chain = kind === 'ghostShip' ? g.seaEvents?.chain.card() : null;
       return `<div class="card qCard sCard">${art}<div class="qTitle">${esc(T.name)}</div>
         <div class="qText">${esc(T.about)}</div>
-        <div class="qText sFirst">${esc(put(SIGHTINGS.firstSeen, { day: s.day || 1 }))}${s.near ? `, ${esc(s.near)}` : ''}.</div>
+        <div class="qText sFirst">${esc(put(T.first || SIGHTINGS.firstSeen, { day: s.day || 1 }))}${s.near ? `, ${esc(s.near)}` : ''}.</div>
         <div class="qMeta">${meta.join('')}</div>
         ${chain ? `<div class="qStatus">${esc(chain.text)}</div>` : ''}
         ${chain?.read ? `<div class="row2"><button class="btn" data-ghostlog="1">${esc(chain.read)}</button></div>` : ''}

@@ -112,46 +112,69 @@ export function railRunParts(run) {
 
 /**
  * A tunnel's liner: what the ground's grid can't draw of the rib it goes through. Along the tunnel, a hump
- * of rock whose outside meets the rib on either side and whose inside is the arch you walk under; a rock
- * face at each mouth. Its outside is coloured by groundColour, as the ground is, so it reads as the same
- * mountain; its inside darkens with every metre in. Returns one geometry (drawn two-sided, no ink) and the
- * dressed stones round each mouth as parts.
+ * of rock whose outside meets the rib on either side and whose inside is the arch you walk under (straight
+ * sides, a rounded head); a rock face at each mouth. Its outside is coloured by groundColour, as the ground
+ * is, so it reads as the same mountain; its inside darkens with every metre in. Returns one geometry (drawn
+ * two-sided, no ink) and the dressed stones round each mouth as parts: a ring of wedges over the arch with a
+ * keystone at its head, and quoins up each side, long and short in turn.
  */
+const ARCH = { spring: 1.85, n: 10, ring: 0.3, key: 0.42, deep: 0.42, proud: 0.08, courses: 4, quoin: [0.3, 0.46], gap: 0.025 };
 export function tunnelLiner(L, k) {
-  const [a, b] = L.tunnels[k], T = WALK.tunnel, pos = [], col = [], c = new THREE.Color(), stones = [];
+  const [a, b] = L.tunnels[k], T = WALK.tunnel, A = ARCH, pos = [], col = [], c = new THREE.Color(), stones = [];
+  const hw = WALK.width / 2 + 0.06, rise = T.head - 0.12 - A.spring;
+  // the arch you walk under, as (across, up) from the path: a side, the head in a half ellipse, the other side
+  const ell = (t) => [-Math.cos(t) * hw, A.spring + Math.sin(t) * rise];
+  const inner2 = [[-hw, -0.3]];
+  for (let i = 0; i <= A.n; i++) inner2.push(ell((i / A.n) * Math.PI));
+  inner2.push([hw, -0.3]);
+  // (the rock's outside is sampled at the same share of its length as the arch's points, so the two meet one for one)
+  const lengths = (P) => { const d = [0]; for (let i = 1; i < P.length; i++) d.push(d[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return d.map((v) => v / d[d.length - 1]); };
+  const share = lengths(inner2);
+  const sample = (P, t) => { const d = lengths(P); let i = 1; while (i < P.length - 1 && d[i] < t) i++; const f = (t - d[i - 1]) / Math.max(1e-6, d[i] - d[i - 1]); return [lerp(P[i - 1][0], P[i][0], f), lerp(P[i - 1][1], P[i][1], f)]; };
   const sections = [];
   for (let s = a; s <= b + 1e-6; s += 0.5) {
     const q = L.main.at(s), top = q.y + Math.max(L.ribAt(k, s), T.head + 1.1) + 0.3, U = T.half + 0.4;
-    const at = (u, y) => ({ x: q.x - q.tz * u, y, z: q.z + q.tx * u });
-    const rough = (u, j) => 0.3 * noise2(s * 0.6 + j * 3.1, u * 0.5 + k, 31);
+    const at = (u, y) => ({ x: q.x - q.tz * u, y, z: q.z + q.tx * u, u });
     const foot = (u) => Math.max(q.y + T.head + 0.6, L.groundH(q.x - q.tz * u, q.z + q.tx * u) - 0.4);
-    const outer = [[-U, foot(-U)], [-U * 0.7, Math.max(foot(-U * 0.7), top - 0.7)], [-U * 0.32, top], [U * 0.32, top], [U * 0.7, Math.max(foot(U * 0.7), top - 0.7)], [U, foot(U)]]
-      .map(([u, y], j) => at(u, y + rough(u, j)));
-    const half = WALK.width / 2 + 0.06;
-    const inner = [[-half, -0.3], [-half, 1.85], [-half * 0.5, T.head - 0.12], [half * 0.5, T.head - 0.12], [half, 1.85], [half, -0.3]].map(([u, y]) => at(u, q.y + y));
-    sections.push({ s, q, outer, inner, dark: lerp(1, 0.24, smoothstep(0, 3, Math.min(s - a, b - s))) });
+    const out2 = [[-U, foot(-U)], [-U * 0.7, Math.max(foot(-U * 0.7), top - 0.7)], [-U * 0.32, top], [U * 0.32, top], [U * 0.7, Math.max(foot(U * 0.7), top - 0.7)], [U, foot(U)]]
+      .map(([u, y], j) => [u, y + 0.3 * noise2(s * 0.6 + j * 3.1, u * 0.5 + k, 31)]);
+    const outer = share.map((t) => { const [u, y] = sample(out2, t); return at(u, y); });
+    const inner = inner2.map(([u, y]) => at(u, q.y + y));
+    sections.push({ s, q, at, outer, inner, dark: lerp(1, 0.24, smoothstep(0, 3, Math.min(s - a, b - s))) });
   }
   const tint = (p, slope, k2) => { groundColour(c, p.x, p.z, p.y, slope, 'stone'); return [c.r * k2, c.g * k2, c.b * k2]; };
   const quad = (p0, p1, p2, p3, c0, c1, c2, c3) => { for (const [p, cc] of [[p0, c0], [p1, c1], [p2, c2], [p0, c0], [p2, c2], [p3, c3]]) { pos.push(p.x, p.y, p.z); col.push(...cc); } };
+  const m = share.length, crown = T.half * 0.36;
   for (let i = 1; i < sections.length; i++) {
-    const A = sections[i - 1], B = sections[i];
-    for (let j = 1; j < 6; j++) {
+    const P = sections[i - 1], Q = sections[i];
+    for (let j = 1; j < m; j++) {
       // the outside: turf on the crown, rock on its flanks; the inside: bare rock, darker the further in
-      const slope = j === 3 ? 0.3 : 1.7;
-      quad(A.outer[j - 1], A.outer[j], B.outer[j], B.outer[j - 1], tint(A.outer[j - 1], slope, 1), tint(A.outer[j], slope, 1), tint(B.outer[j], slope, 1), tint(B.outer[j - 1], slope, 1));
-      quad(A.inner[j - 1], A.inner[j], B.inner[j], B.inner[j - 1], tint(A.inner[j - 1], 1.7, A.dark * 0.8), tint(A.inner[j], 1.7, A.dark * 0.8), tint(B.inner[j], 1.7, B.dark * 0.8), tint(B.inner[j - 1], 1.7, B.dark * 0.8));
+      const slope = Math.abs(P.outer[j - 1].u + P.outer[j].u) / 2 < crown ? 0.3 : 1.7;
+      quad(P.outer[j - 1], P.outer[j], Q.outer[j], Q.outer[j - 1], tint(P.outer[j - 1], slope, 1), tint(P.outer[j], slope, 1), tint(Q.outer[j], slope, 1), tint(Q.outer[j - 1], slope, 1));
+      quad(P.inner[j - 1], P.inner[j], Q.inner[j], Q.inner[j - 1], tint(P.inner[j - 1], 1.7, P.dark * 0.8), tint(P.inner[j], 1.7, P.dark * 0.8), tint(Q.inner[j], 1.7, Q.dark * 0.8), tint(Q.inner[j - 1], 1.7, Q.dark * 0.8));
     }
   }
-  for (const M of [sections[0], sections[sections.length - 1]]) {
+  for (const [M, dir] of [[sections[0], -1], [sections[sections.length - 1], 1]]) {
     // the face at a mouth, and the stones dressed round its arch
-    for (let j = 1; j < 6; j++) quad(M.outer[j - 1], M.outer[j], M.inner[j], M.inner[j - 1], tint(M.outer[j - 1], 1.7, 0.9), tint(M.outer[j], 1.7, 0.9), tint(M.inner[j], 1.7, 0.72), tint(M.inner[j - 1], 1.7, 0.72));
-    const rot = Math.atan2(-M.q.tz, M.q.tx);
-    for (let j = 0; j < M.inner.length; j++) {
-      for (const f of j < M.inner.length - 1 ? [0, 0.5] : [0]) {
-        const p = M.inner[j], n = M.inner[Math.min(M.inner.length - 1, j + 1)], x = lerp(p.x, n.x, f), y = lerp(p.y, n.y, f), z = lerp(p.z, n.z, f);
-        const out = 0.16, ux = x - M.q.x, uz = z - M.q.z, ul = Math.hypot(ux, uz) || 1;
-        stones.push(part(jitter(box(0.34, 0.44, 0.4), 0.03, j * 7 + k), (j + (f ? 1 : 0)) % 2 ? C.paving2 : C.stone, { x: x + (ux / ul) * out, y: y + (y > M.q.y + 1.8 ? out : 0.2), z: z + (uz / ul) * out, ry: rot }));
-      }
+    for (let j = 1; j < m; j++) quad(M.outer[j - 1], M.outer[j], M.inner[j], M.inner[j - 1], tint(M.outer[j - 1], 1.7, 0.9), tint(M.outer[j], 1.7, 0.9), tint(M.inner[j], 1.7, 0.72), tint(M.inner[j - 1], 1.7, 0.72));
+    // a stone is eight corners: four on the face (a little proud of it) and the same four set back into the tunnel
+    const stone = (face, color) => {
+      const w0 = dir * A.proud, w1 = -dir * (A.deep - A.proud);
+      const pt = ([u, y], w) => { const p = M.at(u, M.q.y + y); return new THREE.Vector3(p.x + M.q.tx * w, p.y, p.z + M.q.tz * w); };
+      stones.push(part(hexa([...face.map((f) => pt(f, w0)), ...face.map((f) => pt(f, w1))]), color));
+    };
+    // the ring: wedges whose joints run square to the arch, the keystone deeper than the rest
+    for (let i = 0; i < A.n; i++) {
+      const t0 = ((i + (i ? A.gap * 4 : 0)) / A.n) * Math.PI, t1 = ((i + 1 - (i < A.n - 1 ? A.gap * 4 : 0)) / A.n) * Math.PI;
+      const key = i === A.n / 2 - 1 || i === A.n / 2, d = key ? A.key : A.ring;
+      const off = (t) => { const [u, y] = ell(t), nx = -Math.cos(t) / hw, ny = Math.sin(t) / rise, l = Math.hypot(nx, ny); return [[u, y], [u + (nx / l) * d, y + (ny / l) * d]]; };
+      const [p0, o0] = off(t0), [p1, o1] = off(t1);
+      stone([p0, p1, o1, o0], key ? C.paving : i % 2 ? C.paving2 : C.stone);
+    }
+    // the quoins: courses up each side, long and short in turn, from the paving to where the arch springs
+    for (const side of [-1, 1]) for (let i = 0; i < A.courses; i++) {
+      const y0 = -0.12 + (i / A.courses) * (A.spring + 0.12) + (i ? A.gap : 0), y1 = -0.12 + ((i + 1) / A.courses) * (A.spring + 0.12) - A.gap, wd = A.quoin[(i + (side > 0 ? 1 : 0)) % 2];
+      stone([[side * hw, y0], [side * hw, y1], [side * (hw + wd), y1], [side * (hw + wd), y0]], (i + (side > 0 ? 1 : 0)) % 2 ? C.paving2 : C.stone);
     }
   }
   const g = new THREE.BufferGeometry();
@@ -161,11 +184,26 @@ export function tunnelLiner(L, k) {
   g.computeBoundingSphere();
   return { rock: g, stones };
 }
+/** A box whose eight corners are given: the front four in order round the face, then the back four in the same order. */
+function hexa(v) {
+  const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position;
+  // (a box's corner is picked by its signs: the front four are the face, round it from bottom left)
+  const pick = (x, y, z) => (z > 0 ? 0 : 4) + (x < 0 ? (y < 0 ? 0 : 1) : (y < 0 ? 3 : 2));
+  for (let i = 0; i < p.count; i++) { const w = v[pick(p.getX(i), p.getY(i), p.getZ(i))]; p.setXYZ(i, w.x, w.y, w.z); }
+  // (corners given mirror-wise turn the box inside out: if its volume comes out negative, every face is turned round)
+  const ix = g.index.array, A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3();
+  let vol = 0;
+  for (let i = 0; i < ix.length; i += 3) { A.fromBufferAttribute(p, ix[i]); B.fromBufferAttribute(p, ix[i + 1]); D.fromBufferAttribute(p, ix[i + 2]); vol += A.dot(B.cross(D)); }
+  if (vol < 0) for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+  g.computeVertexNormals();
+  return g;
+}
 /** A lamp at each mouth of a tunnel: a bracket on the rock, and its flame (the flame is drawn unlit). */
 export function mouthLamps(L) {
   const iron = [], glow = [];
-  for (const [a, b] of L.tunnels) for (const [s, dir] of [[a - 0.25, -1], [b + 0.25, 1]]) {
-    const q = L.main.at(s), x = q.x - q.tz * (WALK.width / 2 + 0.2), z = q.z + q.tx * (WALK.width / 2 + 0.2), y = q.y + 2.05;
+  // (beside the quoins on the left of the way in, where the ring doesn't reach)
+  for (const [a, b] of L.tunnels) for (const [s, dir] of [[a - 0.15, -1], [b + 0.15, 1]]) {
+    const q = L.main.at(s), x = q.x - q.tz * (WALK.width / 2 + 0.72), z = q.z + q.tx * (WALK.width / 2 + 0.72), y = q.y + 1.6;
     iron.push(part(box(0.1, 0.34, 0.1), C.iron, { x: x + q.tx * dir * 0.05, y: y - 0.02, z: z + q.tz * dir * 0.05 }));
     glow.push(new THREE.SphereGeometry(0.13, 8, 6).translate(x + q.tx * dir * 0.16, y, z + q.tz * dir * 0.16));
   }
@@ -226,13 +264,16 @@ export function pillarParts(p) {
 /** The Casa de Abrigo: a low stone hut with a pitched roof, a door to the path, a bench and a water tap. */
 export function hutParts(h) {
   const p = { x: h.x, z: h.z, rot: h.rot }, face = -h.side;   // (its door is on the side the path is)
-  // (a three-sided prism lying along the hut, one edge up)
-  const rr = h.hz * 1.45, roof = new THREE.CylinderGeometry(rr, rr, 2 * h.hx * 1.1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2);
+  // (a three-sided prism lying along the hut, one edge up, flattened; its eaves sit on the walls' tops)
+  const rr = h.hz * 1.45, roof = new THREE.CylinderGeometry(rr, rr, 2 * h.hx * 1.1, 3).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2).scale(1, 0.45, 1);
+  roof.computeBoundingBox();
+  roof.translate(0, -roof.boundingBox.min.y, 0);
+  const ridge = roof.boundingBox.max.y - roof.boundingBox.min.y;
   return [
     placed(box(2 * h.hx, h.high + 0.6, 2 * h.hz), C.stone, p, { y: h.y + h.high / 2 - 0.3 }, { c2: C.stoneDark, split: 0.3, soft: 0.3 }),
-    placed(roof, C.roof, p, { y: h.y + h.high + 0.3 + rr * 0.5 * 0.45, sy: 0.45 }),
+    placed(roof, C.roof, p, { y: h.y + h.high - 0.06 }),
     placed(box(2 * h.hx + 0.08, 0.5, 2 * h.hz + 0.08), C.stoneDark, p, { y: h.y + 0.05 }),
-    placed(box(0.5, 0.9, 0.5), C.stoneDark, p, { x: h.hx - 0.5, y: h.y + h.high + 1.0 }),
+    placed(box(0.5, 1.0, 0.5), C.stoneDark, p, { x: h.hx - 0.5, y: h.y + h.high + ridge - 0.2 }),
     placed(box(0.55, 0.5, 0.08), C.glass, p, { x: -1.2, y: h.y + 1.35, z: -face * (h.hz + 0.03) }),
     placed(box(0.7, 1.5, 0.08), C.door, p, { x: -0.5, y: h.y + 0.75, z: face * (h.hz + 0.03) }),
     placed(box(0.5, 0.4, 0.08), C.iron, p, { x: 0.85, y: h.y + 1.25, z: face * (h.hz + 0.03) }),
