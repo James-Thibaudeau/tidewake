@@ -74,6 +74,7 @@ export const stretch = (id) => RIDGE.stretches.find((S) => S.id === id);
 // ------------------------------------------------------------------- dials
 export const WALK = {
   width: 1.8,            // the paving, edge to edge
+  pinch: 2.8,            // two legs of the path nearer than this (centre to point, each) have the ground between them graded straight
   grade: 0.58,           // the steepest the path is laid (rise over run): a 0.3 m riser on a tread of half a metre
   riser: 0.3,
   thick: 0.7,
@@ -290,6 +291,15 @@ export function buildRidgeLayout() {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of hash.get(cellOf(x + i * 5, z + j * 5)) || []) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } }
     return best && { q: best, d: bd };
   };
+  /** The nearest sample of another stretch of path than `q` (another line, or more than 4 m along this one). */
+  const nearestOther = (x, z, q0) => {
+    let best = null, bd = Infinity;
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of hash.get(cellOf(x + i * 5, z + j * 5)) || []) {
+      if (q.line === q0.line && Math.abs(q.s - q0.s) < 4) continue;
+      const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; }
+    }
+    return best && { q: best, d: bd };
+  };
   const ribbed = [];
   for (const [k, [a, b]] of tunnels.entries()) for (const q of samples) if (q.line === 'main' && q.s >= a - TU.reach && q.s <= b + TU.reach) ribbed.push({ ...q, k, fall: lerp(TU.fall[0], TU.fall[1], 0.5 + 0.5 * noise2(k * 3.3, 1, 17)) });
   const underRib = (q) => q.line === 'main' && tunnels.some(([a, b]) => q.s >= a - 0.25 && q.s <= b + 0.25);
@@ -329,6 +339,14 @@ export function buildRidgeLayout() {
       h = Math.min(h, n.q.floor - 0.15 + Math.max(0, n.d - 2.3) * 1.8);
     }
     if (n && n.d < 3) h = Math.max(h, n.q.y - 0.9 - Math.max(0, n.d - 1.3) * 2.5);
+    // between two legs of the path close together (the bend by the Ninho da Manta), graded straight from one's paving to
+    // the other's: the bench beside each left a slot at the foot of the bank, under the lower one's edge, that you slid
+    // into and could not jump out of (`traps` in tools/check.mjs)
+    const o = n && n.d < W.pinch && !underRib(n.q) && nearestOther(x, z, n.q);
+    if (o && o.d < W.pinch && !underRib(o.q) && n.d + o.d < Math.hypot(n.q.x - o.q.x, n.q.z - o.q.z) + 0.6) {
+      const e1 = Math.max(0, n.d - W.width / 2), e2 = Math.max(0, o.d - W.width / 2);
+      h = Math.max(h, lerp(n.q.floor, o.q.floor, e1 / Math.max(1e-6, e1 + e2)) - 0.15);
+    }
     return h;
   };
   // the ground as drawn: ridge.js builds the terrain mesh from this grid, and you walk on the same triangles

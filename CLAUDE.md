@@ -61,7 +61,7 @@ triangles counted against the budget, `towns`) and the ridge walk (its baked dat
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
-lost in it), the climber from the beach to Pico Ruivo on foot, every step walked into at an angle, and its reward: the
+lost in it), the climber from the beach to Pico Ruivo on foot, every step walked into at an angle, nowhere off the path you can't get out of, and its reward: the
 report on Pico Ruivo, the barrete at the nest, and nothing showing before the report,
 `ridge`). One group at a time:
 `node tools/check.mjs imports`.

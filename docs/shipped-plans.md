@@ -2610,6 +2610,16 @@ where it differs from the plan above:
 - **The frame time**: at Pico do Areeiro on High, 3.2 to 3.8 ms on the
   development Mac; Pico Ruivo 3.6 to 4.4; the saddle in the cloud about 3.2;
   Low 0.6 to 1.0. Ridge 2b's 5 ms no longer reproduces, so nothing was cut.
+- **Stuck by the Ninho da Manta**: past the nest the path turns back on
+  itself and climbs, so two legs run 3 m apart and 3 m apart in height. The
+  bench beside each left a slot at the foot of the bank, under the lower leg's
+  edge: too steep to stand on, so no jump, and 0.9 m to step up. Where two legs
+  run within `pinch` (2.8 m) of a point between them, the ground is graded
+  straight from one's paving edge to the other's. The `ridge` check walks off
+  the path from every other metre, both ways, either side, walking and jumping
+  (1,680 walks), and asks that wherever you stop, pushing and jumping takes you
+  somewhere. It raised the ground in nine places, 1.7 m at most (the zigzag's
+  corners), and found this the only trap.
 - **Not built:** the race with Sable along the path (it was a maybe).
 
 Ridge 1 is the cheap way to find out whether this works. If the real

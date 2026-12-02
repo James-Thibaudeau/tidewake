@@ -2804,8 +2804,11 @@ const checks = {
     // stairs met at a slant: every step up the path and the zigzag, either way, walked into from 35° off square to
     // either side with the real controller, is climbed in stride (controller.js tryStepUp). Before Ridge 4 a third of
     // them stopped you until you turned square to the riser
-    const stairs = slantedSteps(L, ASHORE, (await load('ashore/controller.js')).CharacterController);
+    const { CharacterController } = await load('ashore/controller.js');
+    const stairs = slantedSteps(L, ASHORE, CharacterController);
     expect(stairs.stuck.length <= stairs.tried * 0.002, `${stairs.stuck.length} of ${stairs.tried} steps met at 35° stop the walker (at most 0.2%): ${stairs.stuck.slice(0, 4).join('; ')}`);
+    const traps = walkedOff(L, ASHORE, CharacterController);
+    expect(!traps.stuck.length, `walking off the path leaves you somewhere you can't get out of (pushing and jumping every way): ${traps.stuck.slice(0, 4).join('; ')}`);
     // the end of the walk: Pico Ruivo starts the report, and the chest at the nest holds the barrete
     const Rp = L.report, end = L.route[L.route.length - 1];
     expect(Rp?.kind === 'ridge' && Math.hypot(end.x - Rp.x, end.z - Rp.z) < Rp.r && Math.abs(end.y - Rp.y) < 1.5, "the walk's end should be on Pico Ruivo's report spot (level.report)");
@@ -2841,7 +2844,7 @@ const checks = {
       expect(port === world.home, `the report should go to the cartographer at Port Haven, not ${port.name}`);
     }
 
-    const levelNote = `the level: ${st.treads} slabs, ${st.railMetres.toFixed(0)} m of railing along the path in ${st.runs} runs, ${st.under} m of path under the cloud (${st.deepest.toFixed(1)} m at its deepest), ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; ${stairs.tried} steps walked into at 35°, ${stairs.stuck.length} stop you; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
+    const levelNote = `the level: ${st.treads} slabs, ${st.railMetres.toFixed(0)} m of railing along the path in ${st.runs} runs, ${st.under} m of path under the cloud (${st.deepest.toFixed(1)} m at its deepest), ${st.colliders} colliders, ${st.coins} coins; ${Math.round(st.length)} m from the beach (${Math.round(st.zig)} of zigzag), walked in ${walked.toFixed(0)} s with ${jumps} jumps; ${stairs.tried} steps walked into at 35°, ${stairs.stuck.length} stop you; ${traps.walks} walks off the path, ${traps.stuck.length} left stuck; the Stairway ${st.steps} steps, sheer along ${Math.round(st.sheer * 100)}%`;
     return { errors, note: `${levelNote}; ${RIDGE.length} m of path for ${(RIDGE.realLength / 1000).toFixed(1)} km (${Math.round(RIDGE.length / ASHORE.walk)} s at a walk), ${RIDGE.stairs.length} flights of stairs, ${RIDGE.tunnels.length} tunnels; ${stairNote}; ground ${G.nx} × ${G.nz} within ${off.toFixed(1)} m of the path, ${cover.toFixed(1)} m of it over a tunnel at most; ${kb.toFixed(0)} KB` };
   },
 };
@@ -2874,6 +2877,41 @@ function slantedSteps(L, P, CharacterController) {
     }
   }
   return { tried, stuck };
+}
+
+/**
+ * Walking off the ridge walk's path, with the real controller: from every other metre of every line, both ways,
+ * off either side at an angle, walking or jumping, then letting go. Wherever that leaves you (dedupe by place), is
+ * there a way out: does pushing and jumping in any of eight directions take you more than 1.2 m? A slot at the foot
+ * of a bank, too steep to stand (so no jump) and walled by a paving edge too high to step, held you fast.
+ */
+function walkedOff(L, P, CharacterController) {
+  const level = { colliders: L.colliders, groundAt: L.groundAt, waterY: -50 }, ends = [], stuck = [];
+  let walks = 0;
+  for (const [name, line] of [['main', L.main], ['zig', L.zig], ['rim', L.rim]]) for (let s = 0.5; s < line.length; s += 2) {
+    const q = line.at(s);
+    for (const dir of [1, -1]) for (const side of [1, -1]) for (const jump of [false, true]) {
+      const hx = q.tx * dir, hz = q.tz * dir, wx = hx * 0.83 - q.tz * side * 0.56, wz = hz * 0.83 + q.tx * side * 0.56;
+      const c = new CharacterController(level, P);
+      c.teleport(q.x, q.y + 0.4, q.z, Math.atan2(wx, wz));
+      for (let k = 0; k < 10; k++) c.update(1 / 60, {});
+      for (let k = 0; k < 50; k++) c.update(1 / 60, { wishX: wx, wishZ: wz, jumpPressed: jump && k === 2, jumpHeld: jump && k < 20 });
+      for (let k = 0; k < 60; k++) c.update(1 / 60, {});
+      walks++;
+      if (c.pos.y < L.groundAt(c.pos.x, c.pos.z) - 2) continue;
+      if (!ends.some((e) => Math.hypot(e.x - c.pos.x, e.z - c.pos.z) < 0.25 && Math.abs(e.y - c.pos.y) < 0.3)) ends.push({ x: c.pos.x, y: c.pos.y, z: c.pos.z, from: `${name} ${s} m` });
+    }
+  }
+  for (const e of ends) {
+    let far = 0;
+    for (let a = 0; a < 8 && far < 1.2; a++) {
+      const c = new CharacterController(level, P);
+      c.teleport(e.x, e.y + 0.02, e.z, 0);
+      for (let k = 0; k < 120 && far < 1.2; k++) { c.update(1 / 60, { wishX: Math.sin(a * Math.PI / 4), wishZ: Math.cos(a * Math.PI / 4), jumpPressed: k % 40 === 10, jumpHeld: k % 40 >= 10 && k % 40 < 30 }); far = Math.max(far, Math.hypot(c.pos.x - e.x, c.pos.z - e.z)); }
+    }
+    if (far < 1.2) stuck.push(`at (${e.x.toFixed(1)}, ${e.y.toFixed(1)}, ${e.z.toFixed(1)}), off ${e.from}`);
+  }
+  return { walks, stuck };
 }
 
 /** How far a bump carries you on the flat if you do nothing (m), with the real controller. */

@@ -2892,6 +2892,15 @@ Updated 2026-12-01.
     - **Frame time:** Pico do Areeiro on High 3.2 to 3.8 ms, Pico Ruivo 3.6
       to 4.4, the saddle in the cloud about 3.2; Low 0.6 to 1.0 (the
       development Mac). Ridge 2b's 5 ms at Areeiro no longer reproduces.
+    - **Stuck by the Ninho da Manta** (found walking this branch; there since
+      Ridge 2b): where the path turns and climbs past the nest, stepping off
+      to the left put you in a slot at the foot of the bank, too steep to
+      stand on (so no jump) and walled by the lower leg's paving, 0.9 m up.
+      Where two legs of the path run close, the ground between them is now
+      graded straight from one's paving to the other's (`pinch` in
+      `ridge-layout.js`). `node tools/check.mjs ridge` walks off the path
+      1,680 ways and checks that wherever you stop, you can get out: it
+      found that one spot and no other.
     - **Not built:** the race with Sable (it was a maybe).
     - **Known:** the gallery's `at=boulder` shows only rock (the boulder
       lies under the cloud by a tunnel mouth; it did on main too).
