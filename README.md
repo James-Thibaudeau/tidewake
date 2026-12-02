@@ -228,6 +228,10 @@ tools/
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
   bake-ridge.mjs  run by hand: fetches a real hiking route (OpenStreetMap) and the heights round it (Terrain Tiles)
                   and writes src/ashore/ridge-data.js; its downloads stay in tools/ridge-raw/ (not committed)
+.claude/
+  launch.json     the dev server for the browser preview
+  skills/         recipes for Claude Code: browser-test (tidewake.debug), gallery, jukebox,
+                  land (commit, PR, merge, clean up) and next (what to build next)
 docs/
   STATUS.md       what has shipped, what's next, known issues
   feature-plan.md designs for phases not built yet; shipped-plans.md keeps the designs of built ones

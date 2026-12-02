@@ -69,133 +69,22 @@ report on Pico Ruivo, the barrete at the nest, and nothing showing before the re
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
-for behaviour, the gallery for looks.
+for behaviour, the gallery for looks, the jukebox for the score.
 
-## Test in the browser
+## Test, look, listen
 
-Start the `tidewake` entry in `.claude/launch.json` (it runs
-`tools/serve.py`, caching off). Then drive the game from the console; the
-game object is `window.tidewake`, and `tidewake.debug.help()` lists the
-helpers:
+Three project skills in `.claude/skills/` hold the recipes; load the one
+that fits before you start:
 
-```js
-tidewake.debug.start()                    // new voyage, prologue skipped; backs up the real save
-tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns every paint-yard item; fireworks: 'max' fills the hold
-tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
-tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
-tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
-tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip; sea() says what's out there
-tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
-tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
-tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
-tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first)
-tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
-tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
-tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
-tidewake.debug.step(30)                   // 30 s of game time in well under a second
-tidewake.debug.frame()                    // draw a frame before a screenshot
-tidewake.debug.profile()                  // what a frame draws: calls, triangles, lights, by kind
-tidewake.debug.bench()                    // ms a frame, graphics card included (works hidden)
-tidewake.debug.restoreSave()              // when you're done: real save back, reload to the title
-```
-
-- The preview tab is usually hidden: no animation frames arrive and the game
-  pauses itself. `step()` and `frame()` work anyway. Don't wait for the game
-  to advance on its own.
-- UI that waits on real timers (`ui.fade`, story cards, `setTimeout`) still
-  needs a real `await` between steps. `await tidewake.debug.ashore(id)` does
-  that for going ashore.
-- The preview origin may hold a real save in `localStorage['tidewake.save.v1']`.
-  `debug.start()` backs it up. **Always finish with `debug.restoreSave()`**:
-  it puts the save back and reloads to the title. Skip it and the test voyage
-  is written over the real save when the tab closes.
-- A storm while you're ashore drags the anchor below refit 3:
-  `debug.weather('storm')` then `debug.step(…)` runs its countdown.
-- Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some.
-  The sea's large features likewise: `?sea=0`, or `?sea=shallows,gusts,shade`.
-- The score is written onto the audio clock, which runs in real time: after
-  `step()`, `await` a few real seconds before reading `debug.music()`. A
-  change of cue takes the 8 s hold (game time), then up to three bars; a
-  storm's takes 1.5 s and up to two. An island's as you step ashore takes
-  1.5 s, then up to three bars.
-- Sound can't be heard from here. `SoundSystem` builds on any audio context,
-  so render a sound through an `OfflineAudioContext` (`A.ctx = ctx;
-  A.build(); A._play(name, opts)`) and measure it against one that exists;
-  then say in the PR that nobody has listened.
-
-## Look at the art
-
-For how something looks, use the gallery, not the game: `gallery.html` on the
-same dev server shows one subject at a time from fixed cameras under fixed
-light, and it never touches the save.
-
-```js
-gallery.help()                             // everything below, and the other parameters
-gallery.list()                             // subjects, views, lights, sheets, this subject's parameters
-gallery.show({ show: 'outfit', top: 'coat', extra: 'satchel', view: 'back' })
-gallery.set({ light: 'sunset' })           // change some parameters, keep the rest
-gallery.show({ show: 'ship', tier: 4, view: 'sail' })   // the game's own lens and distance
-gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea without its large features
-gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
-gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
-await gallery.sheet('tops-back')           // contact sheet: every top with every bag, from behind
-gallery.frame()                            // draw before a screenshot when the tab is hidden
-```
-
-- The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
-  `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
-  `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form; `name=Spindle Highlands&at=dome&reported=1` for the ridge walk's dome), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach|pans|stilts|stair|mills&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `kit` (every template of a port's kit side by side, beside a tier 1 ship and a `ship=<tier>`), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
-  `archway`, `cinderhorn`, `frostspire`, `ridge` (the ridge walk: `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`; `at=data`, or `data=1` with a place, shows the baked data it stands on instead), `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
-  a close look at one place (`show=archway&at=keystone&view=spot`; a
-  generated island's `level` takes `at=moat|cliff|mesa|chest|top|crab|gull`, with
-  `critter=alert|snap|sulk|hang|dive` to hold its first crab or gull at one moment, and a cold one
-  `at=pond|gust` with `gust=calm|warn|blow`). The
-  same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
-- **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`, `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`…, or
-  `views` / `lights` / `distance` for the subject showing) and read every
-  cell, not only the one you were fixing. A sheet takes the parameters
-  already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
-- The same URL always draws the same picture, so a screenshot before and one
-  after show only your change. Take the "before" first. To compare a whole
-  sheet before and after, open the page on a different subject first
-  (`gallery.html?show=prop&play=0`): a sheet of the subject already showing
-  starts from however long the page has been animating.
-- `state()` and `sheet()` return `warnings` for anything not understood (an
-  unknown style, a misspelt parameter). Check it is empty.
-- Sheets are big; use the screenshot zoom to read cells and labels.
-- New art that the gallery can't show yet gets a subject in
-  `src/gallery/subjects.js`; a new combination worth checking gets a sheet
-  in `src/gallery/sheets.js`.
-
-## Listen to the music
-
-For how the score sounds, use the jukebox, not the game: `jukebox.html` on
-the same dev server plays one cue at a time and never touches the save.
-
-```js
-jukebox.help()
-jukebox.play('home', 3)                    // a cue at intensity 0-3; another play() changes on the next bar line
-jukebox.play('grove', 1)                   // an island's cue: 1 is the beach, 2 the way up, 3 the top (0: Archway's storm cave)
-jukebox.set({ rests: true, low: true })    // the long rests between statements, as in the game; the Low quality score
-jukebox.set({ rain: true, night: true })   // a cue's colours (a cue without one plays as it is)
-jukebox.sting('whale')                     // a one-off phrase over whatever is on
-jukebox.note('fiddle', 'A4')               // one instrument; no note = a run up its range
-await jukebox.measure(30, ['storm', 'fog'])   // those cues (default: all, 60 s each), offline: loudness, peak, clipped
-```
-
-- `measure()` works hidden but is slow there: about 15 s a cue. Measure a
-  few at a time, or start it without `await`, keep the rows on `window`
-  and read them back in a later call.
-- You can't hear it. After changing a theme, an instrument or a level, run
-  `jukebox.measure()` and keep the cues within about 2 dB of each other
-  with no clipping, then say in the PR that nobody has listened. Every
-  theme needs the user's ears before it counts as done.
-- Tunes and cues are data in `src/music/themes.js` (the sea, the weather,
-  Sable) and `src/music/island-themes.js` (biomes and landmarks); the
-  notation is explained at the top of `src/music/notation.js`. `node tools/check.mjs
-  music` plays every cue through on paper.
+- **`browser-test`**: behaviour in the running game, driven from the console
+  with `tidewake.debug` (start the `tidewake` entry in `.claude/launch.json`).
+  The preview origin may hold the user's real save: `debug.start()` backs it
+  up, and **always finish with `debug.restoreSave()`**.
+- **`gallery`**: how something looks, in `gallery.html`. After changing how
+  something looks, take the contact sheet that covers it and read every cell.
+- **`jukebox`**: how the score sounds, in `jukebox.html`. After changing a
+  theme, an instrument or a level, run `jukebox.measure()` (cues within about
+  2 dB of each other, no clipping) and say in the PR that nobody has listened.
 
 ## How the code is wired
 
@@ -325,3 +214,6 @@ The save key stays `tidewake.save.v1`; the data inside carries `v`.
   before `git branch -d`: git won't delete a branch that a worktree still
   has checked out. Only remove your own: `git worktree list` shows the
   others, and a `locked` one belongs to a session that is still running.
+- The `land` skill does all of this in order (commit, PR, merge, clean up)
+  when the user asks for it. The `next` skill answers "what should we do
+  next" from the plan's headings without reading the whole plan.
