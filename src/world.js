@@ -145,6 +145,9 @@ export class World {
       // so nothing else in the world moves; an island's coast comes from its radius, not
       // its peak, so its shore and its dock stay where they were.
       if (I.id === ERUPTION.from) { I.peak = ERUPTION.peak; I.exp = ERUPTION.exp; I.rough = 2 + I.peak * 0.12; I.mountain = true; }
+      // Northwatch is a British harbour town (Phase 14.3), and was dealt a tropical island: it is
+      // made temperate here, after its rng() calls, so nothing else in the world moves.
+      if (name === 'Northwatch') I.biome = 'temperate';
     }
     // Random fill
     let tries = 0;
@@ -964,26 +967,30 @@ export class IslandStreamer {
   buildPort(I, group, exclusions) {
     const a = I.dock.angle;
     this.buildPier(I, group, exclusions);
+    // a town, where the port has one (town-styles.js says which are built)
+    const T = layoutTown(I);
 
-    // lighthouse on the shore next to the pier
-    const L = lighthouseSpot(I);
+    // the lighthouse on the shore next to the pier: today's, or the town's own (its kit's, or its
+    // feature, Northwatch's great light), which the town draws, its lamp at T.light
+    const L = T?.light ? null : lighthouseSpot(I);
+    let lamp = T?.light || null;
     if (L) {
-      const lx = L.x, lz = L.z;
-      const lh = this.placeOnGround(I, group, 'lighthouse', lx, lz);
-      exclusions.push([lx, lz, 8]);
-      const lampY = lh.position.y + 12.05;
+      const lh = this.placeOnGround(I, group, 'lighthouse', L.x, L.z);
+      exclusions.push([L.x, L.z, 8]);
+      lamp = { x: L.x, y: lh.position.y + 12.05, z: L.z };
+    }
+    if (lamp) {
       const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffe9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      glow.position.set(lx, lampY, lz);
+      glow.position.set(lamp.x, lamp.y, lamp.z);
       glow.scale.setScalar(16);
       const beam = new THREE.Group();
-      beam.position.set(lx, lampY, lz);
+      beam.position.set(lamp.x, lamp.y, lamp.z);
       const b1 = new THREE.Mesh(beamGeo, beamMat); const b2 = new THREE.Mesh(beamGeo, beamMat); b2.rotation.y = Math.PI;
       beam.add(b1, b2);
       group.add(glow, beam);
       this.lamps.push({ owner: I, glow, beam });
     }
-    // a town, where the port has one (town-styles.js says which are built) …
-    const T = layoutTown(I);
+    // the town …
     if (T) return this.buildTown(I, group, exclusions, T);
     // … or the huts every port had
     let placed = 0;

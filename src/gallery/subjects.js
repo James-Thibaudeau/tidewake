@@ -32,6 +32,7 @@ import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
 import { layoutTown } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
+import { kit } from './town-kit.js';
 import { islandHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel } from '../ashore/wreck.js';
 import { buildGroveLevel } from '../ashore/grove.js';
@@ -721,7 +722,7 @@ function island(q, stage) {
 // `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
 // `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
 // and `ship=<tier>` lies a ship of that tier at the pier, for scale.
-const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach'];
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach', 'pans', 'stilts'];
 function town(q, stage) {
   initProps();
   const warnings = [];
@@ -771,12 +772,17 @@ function town(q, stage) {
       quay: { ...at(14, 6, 3), span: 74, yaw: ahead + 0.55, pitch: 0.16 },
       street: { ...at(0, 30, 5), span: 62, yaw: ahead + 0.06, pitch: 0.2 },
       square: { x: T.square.x, y: H(T.square.x, T.square.z) + 5, z: T.square.z, span: 58, yaw: ahead - 0.5, pitch: 0.5 },
-      feature: { ...of(T.feature, T.feature.h * 0.55), span: T.feature.h * 1.5, yaw: ahead + 0.4, pitch: 0.1 },
+      feature: { ...of(T.feature, T.feature.h * 0.55), span: Math.max(T.feature.h * 1.5, T.feature.hw * 2.6), yaw: ahead + 0.4, pitch: 0.1 },
       slipway: { ...at(-24, 6, 4), span: 70, yaw: ahead - 0.3, pitch: 0.3 },
       beach: { ...at(-42, 7, 3), span: 52, yaw: ahead - 0.2, pitch: 0.25 },
     });
     if (T.cottage) PLACES.cottage = { ...of(T.cottage, 2), span: 34, yaw: ahead + 0.35, pitch: 0.22 };
-    if (T.lighthouse) PLACES.light = { x: T.lighthouse.x, y: H(T.lighthouse.x, T.lighthouse.z) + 7, z: T.lighthouse.z, span: 44, yaw: ahead + 0.5, pitch: 0.12 };
+    if (T.lighthouse) PLACES.light = T.light ? { x: T.light.x, y: T.light.y * 0.55 + H(T.light.x, T.light.z) * 0.45, z: T.light.z, span: Math.max(44, T.light.y * 1.6), yaw: ahead + 0.5, pitch: 0.12 } : { x: T.lighthouse.x, y: H(T.lighthouse.x, T.lighthouse.z) + 7, z: T.lighthouse.z, span: 44, yaw: ahead + 0.5, pitch: 0.12 };
+    // Saltmarsh's salt pans, and Driftwood Landing's houses on piles and their boardwalk
+    const pans = T.things.filter((Th) => Th.kind === 'saltPan');
+    if (pans.length) { const P = pans[Math.floor(pans.length / 2)]; PLACES.pans = { x: P.x, y: P.y + 2, z: P.z, span: 46, yaw: ahead + 0.35, pitch: 0.35 }; }
+    const piles = T.lots.filter((K) => K.role === 'stilts');
+    if (piles.length) { const K = piles[Math.floor(piles.length / 2)]; PLACES.stilts = { ...of(K, 1), span: 52, yaw: ahead + 0.45, pitch: 0.16 }; }
   }
   let at = q.at || 'town';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'town'; }
@@ -1060,7 +1066,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1078,6 +1084,7 @@ const PARAMS = {
   eruption: ['at', 'trip'],
   island: ['name', 'form', 'pick', 'at', 'reported'],
   town: ['port', 'at', 'low', 'lod', 'ship'],
+  kit: ['port', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -1112,6 +1119,7 @@ export function controlsFor(show) {
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS]];
+    case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
