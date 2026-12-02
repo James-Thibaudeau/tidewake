@@ -61,7 +61,8 @@ triangles counted against the budget, `towns`) and the ridge walk (its baked dat
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
-lost in it), and the climber from the beach to Pico Ruivo on foot,
+lost in it), the climber from the beach to Pico Ruivo on foot, and its reward: the
+report on Pico Ruivo, the barrete at the nest, and nothing showing before the report,
 `ridge`). One group at a time:
 `node tools/check.mjs imports`.
 
@@ -80,6 +81,7 @@ tidewake.debug.start()                    // new voyage, prologue skipped; backs
 tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns every paint-yard item; fireworks: 'max' fills the hold
 tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
 tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
+tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
 tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip; sea() says what's out there
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
@@ -141,7 +143,7 @@ gallery.frame()                            // draw before a screenshot when the 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`,
   `cloth`, `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`);
   `view=stem` is close on the figurehead, `view=masthead` the flags.
-- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
+- Subjects: `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `island` (one real island at sea, by name: `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`, or `form=twin` for the biggest island of a form; `name=Spindle Highlands&at=dome&reported=1` for the ridge walk's dome), `town` (a port's town on its real island: `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach&view=spot`, or `view=deck|crow|chart` for the town from the sea and from above; `low=1`, `lod=mid|far`, `ship=<tier>` for a ship at the pier), `eruption` (Saltmarsh Harbor and Saffron Reach as the game builds them: `at=mountain|summit|town|dock|reach|jetty|channel`), `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `ridge` (the ridge walk: `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|boulder|torres|saddle|abrigo|ruivo|back&view=spot`; `at=data`, or `data=1` with a place, shows the baked data it stands on instead), `level`, `sealife`, `fireworks` (one shell held at its best moment over a ship: `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it). A big subject takes `at=<place>` with `view=spot` for
   a close look at one place (`show=archway&at=keystone&view=spot`; a
   generated island's `level` takes `at=moat|cliff|mesa|chest|top|crab|gull`, with
@@ -149,7 +151,7 @@ gallery.frame()                            // draw before a screenshot when the 
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`, `ridge-data`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`, `ridge-data`, `ridge-reward`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -270,7 +272,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ridge-layout.js` lays the level on it (paving in slabs, the ground's cuts, railings in runs, tunnels
   and their ribs), `ridge-validate.js` holds it to its limits, `ridge.js` builds it, `ridge-art.js` draws
   it and `ridge-cloud.js` is the cloud (`CLOUD_DECK`: the peaks above it, the low path under it, fog when
-  you are in it). Its pickups' ids start with `r-`.
+  you are in it). Its pickups' ids start with `r-`. Its reward: standing on Pico Ruivo is a report
+  (`level.report` → `reports.walked`), and until it is told nothing shows: the log, the chart and the
+  dome at sea (`sea-ridge.js`) ask `revealed` in `sightings.js`, the Tailor asks `listed` in `cosmetics.js`.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,
   and ashore levels must keep required jumps inside `ASHORE.design`.
 

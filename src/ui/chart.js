@@ -421,7 +421,7 @@ export class ChartUI {
       }
       if (known) {
         let ty = sy - I.r * 0.9 * z - 4 * dpr;
-        if (I.landmarkAt) ty = Math.min(ty, this.landmarkTop(I, Y, z, dpr) - 3 * dpr); // above its picture
+        if (this.landmarkShown(I)) ty = Math.min(ty, this.landmarkTop(I, Y, z, dpr) - 3 * dpr); // above its picture
         g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(255,248,231,0.9)'; g.lineJoin = 'round';
         g.strokeText(I.name, sx, ty);
         g.fillStyle = I.port ? '#12284a' : '#3a2a14';

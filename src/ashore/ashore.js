@@ -6,8 +6,9 @@
 //
 // state.ashore[islandId] = { visited, coins: [id], caches: [id], chest: bool }
 // A level may carry story spots (level.spots, with `looks`: places that show a
-// line), a chest with a cosmetic of its own (chest.cosmetic) and life of its
-// own (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js.
+// line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
+// news is worth telling (level.report: reports.js) and life of its own
+// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js.
 // Quest items (retrieve quests, an anchor refit's fitting) wait at the level's
 // vault; their state lives in the quest, not here. Which islands the anchor
 // will hold at, and from how far out, is refits.js. Steam vents, crumbling
@@ -20,7 +21,7 @@
 // on a phone are feel.js.
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
-import { ASHORE, ASHORE_BIOMES } from '../config.js';
+import { ASHORE, ASHORE_BIOMES, SECRET_ISLANDS } from '../config.js';
 import { nearShore } from '../island-forms.js';
 import { propMesh, part, merge, propMaterial, thinOutline } from '../props.js';
 import { STYLES, owns } from '../cosmetics.js';
@@ -51,7 +52,7 @@ import { Sliding } from './slide.js';
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
 // A level nothing points to, picked by the island's name: the island has no landmark, so its music, its place
 // on the chart and how hard it counts as stay an ordinary island's (the ridge walk: ridge.js).
-const SECRET_LEVELS = { 'Spindle Highlands': buildRidgeLevel };
+const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, handGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
@@ -206,6 +207,7 @@ export class Ashore {
     this.scene.add(this.feel.mesh);
     this.checkpoint = { x: L.spawn.x, y: L.spawn.y, z: L.spawn.z, yaw: L.spawn.yaw };
     this.checkpointId = null;
+    this.reported = false;
     // a land race, if the rival is waiting on this island (never aboard the wreck)
     const enc = !I.wreck && L.layout ? g.rival?.landEncounter(I) : null;
     this.race = enc ? new LandRace(this, L, enc) : null;
@@ -603,6 +605,9 @@ export class Ashore {
       g.audio.play('click');
       g.ui.toast('Lantern lit: you\'ll return here if you fall in', 'info');
     }
+    // the end of a walk worth telling about (the ridge walk's Pico Ruivo): news for somebody ashore, once a visit
+    const R = this.level.report;
+    if (R && !this.reported && Math.hypot(R.x - p.x, R.z - p.z) < R.r && Math.abs(R.y - p.y) < 1.5) { this.reported = true; g.reports?.walked(R.kind, this.island); }
     if (changed) {
       g.ui.setAshore(this.island.name, this.trip, this.remaining());
       this.saveT = 0.4; // batch saves

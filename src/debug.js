@@ -19,6 +19,7 @@ import { cueFor } from './music-cues.js';
 import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
 import { FIREWORKS } from './config.js';
+import { revealed } from './sightings.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -69,6 +70,9 @@ const HELP = `tidewake.debug
   critters(what?, n?)      ashore on a generated island: no argument = its crabs and gulls and what each is doing;
                            'crab' = stand you in front of crab n's line, facing it; 'gull' = on gull n's patch, with
                            the gull about to dive
+  ridge(what?)             the ridge walk (async): 'ruivo' = ashore on Spindle Highlands, a step short of Pico Ruivo's
+                           top (walk on to start the report); 'nest' = by the chest at the Ninho da Manta; 'told' = the
+                           report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -338,6 +342,33 @@ export function installDebug(game) {
         crabs: K.crabs.map((k) => ({ id: k.id, place: k.place, state: k.state, x: round(k.x, 1), z: round(k.z, 1), alert: round(k.alert, 2), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1) })),
         gulls: K.gulls.map((k) => ({ id: k.id, place: k.place, state: k.state, asleep: k.asleep, r: round(k.r, 1), wait: round(k.wait, 1), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1), up: round(k.py - k.y, 1) })),
       };
+    },
+
+    /**
+     * The ridge walk (ashore/ridge.js), an easter egg. Ashore on Spindle Highlands: 'ruivo' stands you just short of
+     * Pico Ruivo's top (walk on a step to start the report), 'nest' by the chest at the Ninho da Manta. 'told' hands the
+     * report in as if you had docked at Port Haven; 'forget' takes back the report, the log's entry, the barrete and
+     * the chest. No argument: where it stands.
+     */
+    async ridge(what) {
+      const A = g.ashore, R = g.quests.Q.reports, I = g.world.islands.find((K) => K.secret === 'ridge');
+      if (what === 'ruivo' || what === 'nest') {
+        if (!A.active || A.island !== I) await api.ashore(I.id);
+        const L = A.level, t = what === 'ruivo' ? L.report : L.chests[0];
+        const back = what === 'ruivo' ? t.from : { x: t.x + Math.sin(t.yaw) * 1.0, z: t.z + Math.cos(t.yaw) * 1.0 };   // (the chest faces the nest's middle)
+        const yaw = Math.atan2(back.x - t.x, back.z - t.z) + Math.PI;
+        A.ctl.teleport(back.x, L.groundAt(back.x, back.z) + 0.1, back.z, yaw); A.cam.snap(A.ctl, yaw); A.lastGroundY = A.ctl.pos.y;
+      } else if (what === 'told') {
+        if (!R.ridge) R.ridge = { state: 'active', port: g.world.home.id, day: g.state.day || 1 };
+        await g.reports.handIn('ridge', g.world.islands[R.ridge.port]);
+      } else if (what === 'forget') {
+        delete R.ridge;
+        delete g.seaEvents.S.seen.ridge;
+        g.state.wardrobe = (g.state.wardrobe || []).filter((id) => id !== 'hat:barrete');
+        if (g.state.ashore[I.id]) g.state.ashore[I.id].chest = false;
+        g.quests.version++;
+      } else if (what != null) return `ridge(${JSON.stringify(what)}): try 'ruivo', 'nest', 'told' or 'forget'.`;
+      return { island: `${I.name} (${I.id})`, report: R.ridge || null, walked: g.seaEvents.S.seen.ridge || null, hat: (g.state.wardrobe || []).includes('hat:barrete'), shown: revealed(R, 'ridge') };
     },
 
     weather(type) { g.weather.set(type, true); return g.weather.type; },

@@ -649,8 +649,10 @@ function eruption(q, stage) {
 // straight down, `deck` from a boat 400 m off on Port Haven's side, `crow` from her
 // crow's nest, `back` from the far side; an island with water of its own also has `bowl`
 // (its far shore, from the way in) and `mouth` (the way in); a crescent has `horn` (the
-// end of one) and Moon Island `flowers` (the bowl's shore, close).
-const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers'];
+// end of one) and Moon Island `flowers` (the bowl's shore, close). Spindle Highlands has
+// `dome` (its peak, close), and `reported=1` shows the dome the ridge walk's report puts
+// there (sea-ridge.js).
+const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers', 'dome'];
 const ISLAND_NAMES = [...Object.keys(SHAPED), 'Archway Isle', 'Port Haven', 'Saffron Reach'];
 function island(q, stage) {
   initProps();
@@ -692,11 +694,15 @@ function island(q, stage) {
     PLACES.horn = { ...P(H.x, H.z, 2), span: 110, yaw: from(H, Sp.bowl) + 0.5, pitch: 0.3 };
     PLACES.flowers = { ...P(Sp.shore.x, Sp.shore.z, 2), span: 46, yaw: from(Sp.shore, Sp.mouth) + 0.4, pitch: 0.3 };
   }
+  // the ridge walk's dome on its peak, close, as you'd see it from the side facing home
+  if (I.secret) PLACES.dome = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 4), span: 60, yaw: from(I, home) + 0.4, pitch: 0.16 };
+  const env = { ridge: q.reported === '1' };
+  if (q.reported != null && !I.secret) warnings.push(`reported=${q.reported}: ${I.name} has no secret to report`);
   let at = q.at || 'crow';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place on ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'crow'; }
   return {
-    group: root, ground: 'sea', warnings, spot: PLACES[at], note: `${I.name}${q.at ? ', ' + at : ''}`,
-    update(dt, t, env) { S.animate(t, env.night, null); },
+    group: root, ground: 'sea', warnings, spot: PLACES[at], note: `${I.name}${q.at ? ', ' + at : ''}${env.ridge ? ', reported' : ''}`,
+    update(dt, t, e) { S.animate(t, e.night, null, env); },
     dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); },
   };
 }
@@ -1062,7 +1068,7 @@ const PARAMS = {
   volcano: ['at'],
   spire: ['at'],
   eruption: ['at', 'trip'],
-  island: ['name', 'form', 'pick', 'at'],
+  island: ['name', 'form', 'pick', 'at', 'reported'],
   town: ['port', 'at', 'low', 'lod', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],

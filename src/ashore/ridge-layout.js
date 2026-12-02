@@ -12,7 +12,7 @@
 // da Manta (a spur: the chest) → the crest → the Stairway to Heaven → Pedra
 // Rija (the path has slipped: a stepping stone) → the tunnels (a fallen
 // boulder between them) → Pico das Torres (a scramble down to gold) → the
-// saddle → the Casa de Abrigo → Pico Ruivo.
+// saddle → the Casa de Abrigo → Pico Ruivo (the report: `report`).
 //
 // The path is paving: flat slabs a metre long or less, each a step of no more
 // than `riser` from the last, so a slope is walked as stairs. The ground is
@@ -521,7 +521,7 @@ export function buildRidgeLayout() {
   caches.push({ id: 'r-g0', x: top.x + E.tz * 1.8, y: top.y, z: top.z - E.tx * 1.8, value: 60 });
   caches.push({ id: 'r-g1', x: ledges[1].cx, y: ledges[1].top, z: ledges[1].cz, value: 30 });
   for (const q of extra) coin(q);
-  const chest = { id: 'r-chest', x: nest.cx + jd[0] * 1.0, y: nest.top, z: nest.cz + jd[1] * 1.0, yaw: Math.atan2(-jd[0], -jd[1]) };
+  const chest = { id: 'r-chest', x: nest.cx + jd[0] * 1.0, y: nest.top, z: nest.cz + jd[1] * 1.0, yaw: Math.atan2(-jd[0], -jd[1]), cosmetic: 'hat:barrete' };
   const vault = { x: top.x + E.tx * 1.9 - E.tz * 0.9, y: top.y, z: top.z + E.tz * 1.9 + E.tx * 0.9 };
 
   // ---- things to look at, by their real names. The sign's line shows itself the first time you come out of the cloud
@@ -562,6 +562,8 @@ export function buildRidgeLayout() {
     spawn, exit: { x: rowboat.x, y: rowboat.y, z: rowboat.z, r: 2.8 }, rowboat,
     checkpoints, coins, caches, chests: [chest], vault,
     summit: { x: top.x, y: top.y, z: top.z },
+    // the walk's end: the first time you stand on Pico Ruivo, it becomes news for the cartographer (reports.js)
+    report: { kind: 'ridge', x: top.x, y: top.y, z: top.z, r: top.r, from: { x: round2(E.x - E.tx * 1.5), z: round2(E.z - E.tz * 1.5) } },   // (from: the path, just short of it)
     spots: { looks },
     plaza, top, station, pillars, sign, hut, rails, runs, open, rock, tunnels, ribAt, stone, boulder, nest, nestStone, ledges,
     washout: { from: w0, to: w1 }, stairway: { from: star.from, to: star.to }, crest: { from: crest.from + 4, to: star.from },
