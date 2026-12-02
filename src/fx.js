@@ -256,14 +256,14 @@ export class FX {
     m.needsUpdate = true;
   }
 
-  /** Flag new toon meshes as shadow casters/receivers (islands stream in, outfits rebuild). */
+  /** Flag new toon meshes as shadow casters/receivers (islands stream in, outfits rebuild). `userData.noCast`: receive only. */
   scan(scene) {
     scene.traverse((o) => {
       if (!o.isMesh || o.userData.fxShadow) return;
       const m = o.material;
       if (!m || Array.isArray(m) || !m.isMeshToonMaterial) return;
       o.userData.fxShadow = true;
-      o.castShadow = !m.transparent;
+      o.castShadow = !m.transparent && !o.userData.noCast;   // (noCast: lit and shadowed, but casts none)
       o.receiveShadow = true;
       this.setupMaterial(m);
     });

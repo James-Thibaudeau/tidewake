@@ -279,17 +279,27 @@ export class CharacterController {
    * further and at least `rise` higher; returns whether it did. A short reach
    * is tried first, so a low step is taken almost in stride (no lurch
    * forward); a tall one needs the longer reach to land the capsule's rounded
-   * bottom on the flat top rather than the corner.
+   * bottom on the flat top rather than the corner. The reach is measured
+   * square to the step's face: a step met at a slant (`_res.walls`, the move
+   * just made) is reached for further along the way you are going, so the
+   * foot gets as far over its edge as it would head-on. Before, a stair
+   * climbed at 35° or more landed the foot on the corner, too steep to stand
+   * on, and you slid along the riser until you turned square to it.
    */
   tryStepUp(x0, y0, z0, d, up = this.P.stepUp, rise = 0.02) {
     const p = this.pos;
     const bx = p.x, by = p.y, bz = p.z;
     const len = Math.hypot(d.x, d.z);
+    if (len < 1e-6) return false;
+    // (the most slanted of the walls in the way: in a corner between a riser and a railing, the riser)
+    let square = 1;
+    for (const w of this._res.walls) { const k = -(w.nx * d.x + w.nz * d.z) / len; if (k > 0.3) square = Math.min(square, k); }
+    const slant = 1 / Math.max(0.5, square);
     const lifted = { x: x0, y: y0 + up, z: z0 };
     if (overlaps(this.level, lifted, this.opts.r, this.opts.h)) return;
     for (const f of [0.2, 0.6]) {
       const trial = { x: lifted.x, y: lifted.y, z: lifted.z };
-      const reach = Math.max(len, this.opts.r * f);
+      const reach = Math.max(len, this.opts.r * f * slant);
       moveCapsule(this.level, trial, { x: (d.x / len) * reach, y: 0, z: (d.z / len) * reach }, this.opts, this._probe);
       // settle back down onto the ledge
       const down = moveCapsule(this.level, trial, { x: 0, y: -(up + 0.02), z: 0 }, this.opts, this._probe);

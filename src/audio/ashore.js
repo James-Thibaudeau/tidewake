@@ -20,6 +20,7 @@ const STEPS = {
   grass: ['bandpass', 1700, 0.8, 0.075, 0.19, 0],
   leaf: ['bandpass', 3100, 1.3, 0.09, 0.16, 0],
   stone: ['highpass', 2300, 0.7, 0.035, 0.055, 135],
+  paving: ['bandpass', 1500, 1.3, 0.04, 0.075, 165],   // dressed flags: a firmer click, and the toe after the heel (footfall)
   wood: ['bandpass', 900, 2.2, 0.04, 0.07, 195],
   water: ['bandpass', 1250, 0.7, 0.17, 0.2, 0],   // wading: a slosh
   snow: ['bandpass', 1050, 1.1, 0.13, 0.21, 0],   // a soft, squeaky crunch (footfall adds the squeak)
@@ -185,6 +186,8 @@ export class AshoreSounds {
     const tune = rand(0.86, 1.16);
     this.noise(t, dur, { type, freq: freq * tune, q, vol: vol * k, attack: 0.004, sweep: type === 'lowpass' ? freq * 0.5 : surface === 'snow' ? freq * 0.6 : null });
     if (knock) this.tone(knock * tune, t, 0.07, { type: 'sine', vol: 0.08 * k, attack: 0.003, glide: knock * 0.6 });
+    // on paving the toe comes down a moment after the heel, a light scuff
+    if (surface === 'paving') this.noise(t + 0.06, 0.03, { type: 'highpass', freq: 2800 * tune, q: 0.7, vol: 0.035 * k, attack: 0.004 });
     // snow squeaks as it packs under the boot
     if (surface === 'snow') this.noise(t + 0.03, 0.07, { type: 'bandpass', freq: 2500 * tune, q: 5, vol: 0.05 * k, attack: 0.02 });
   }

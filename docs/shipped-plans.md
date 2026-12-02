@@ -5,8 +5,8 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the town system
-and Port Haven from Phase 14), all seven platforming improvements and
-the look-dev gallery. Many sections end with an
+and Port Haven from Phase 14), the ridge walk (an easter egg), all seven
+platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
 [STATUS.md](STATUS.md); designs for work still to come are in
@@ -29,6 +29,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
+[The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
@@ -2067,6 +2068,874 @@ The five huts were 10 draws and 560 triangles of that.
   place by place, by day and by night) and `town-far` (near, mid and far,
   on High and on Low).
 
+## The ridge walk (an easter egg: Madeira's PR1)
+
+One island gets a level that isn't a platforming climb. It's a walk along
+a real mountain path: the PR1, Vereda do Areeiro, on Madeira. It runs from
+Pico do Areeiro (1,818 m) along a knife-edge ridge, through tunnels in the
+rock and round Pico das Torres (1,851 m) to Pico Ruivo (1,862 m), the
+island's highest point. It's about 6–7 km one way and takes about three
+hours on foot. In Tidewake it should take three or four minutes, keep the
+path's real shape and its ups and downs, and make anyone who has walked it
+grin.
+
+Goals:
+- **The real shape.** The way the path bends, where it climbs and drops,
+  and which side the drops are on all come from the real ground. They are
+  not drawn by hand to look like it.
+- **A walk, not a climb.** Stairs, ramps, railings, tunnels, viewpoints, and
+  a couple of small, easy hops. You can fall off, but only where you go
+  looking for it.
+- **The famous moment.** You start in cloud on the beach, climb up through
+  it, and come out at Pico do Areeiro above a sea of cloud. A trail sign
+  welcomes you to the PR1, and the ridge runs away in front of you. That is
+  what people remember about it.
+- **The Stairway to Heaven.** The path's most famous stretch is a staircase
+  running down the spine of the ridge, with nothing but cloud on either
+  side. It's the photo everyone takes. In the game it has to be
+  unmistakable: long, straight down the crest, and framed so you see the
+  whole of it from the top.
+- **A complete surprise.** Nothing in the game points to it. The Tailor,
+  the log and the chart show nothing until you've found it.
+- **No new mechanics.** It's built from pieces the landmark levels and the
+  sighting reports already have: a pure layout checked in Node, lanterns,
+  `fallBack`, "Climb down", `spots.looks`, a report quest.
+
+### Where
+
+**Spindle Highlands** (id 36: temperate, radius 230, peak 96, 1.8 km from
+Port Haven). No other plan uses it. A green, high island fits Madeira
+(heather and laurel, not black rock). "Highlands" suits a ridge. It's close
+enough to home that people will land there without being sent. Whatever
+form Phase 11.3 gave it stays. At sea, nothing about the island changes
+until you've reported the walk (*After the walk*).
+
+How it's hooked in: `ashore.js` picks the level by island **name**, next to
+`LANDMARK_LEVELS`
+(`const SECRET_LEVELS = { 'Spindle Highlands': buildRidgeLevel }`). The
+island gets no `landmark`, so its music, its chart entry and how hard it
+counts as stay those of an ordinary temperate island. It draws nothing from
+the world's `rng()`, so nothing moves (the `forms` check holds the world to
+its baseline).
+
+### Getting the data
+
+Two things are needed: **where the path goes** (a line on the map) and **how
+high the ground is** round it (a grid of heights). Both are free to
+download. A script fetches them once by hand and turns them into a plain
+data file that is committed. The game and `tools/check.mjs` never touch the
+network.
+
+**The path: OpenStreetMap.** Walkers have mapped PR1 as a hiking route.
+Relation **2235102** (`ref=PR 1`, `route=hiking`, "PR 1 - Vereda do
+Areeiro") holds 67 ways. One query to the Overpass API returns every way
+with its points and tags:
+
+```
+https://overpass-api.de/api/interpreter?data=[out:json];relation(2235102);out body;way(r);out tags geom;
+```
+
+- The bake checks that this is the right relation (its `ref` and name, and
+  that the chained ways end on Pico Ruivo). Relation 4441702 is PR 1.3
+  (Encumeada). (This plan first named relation 5562364, which doesn't
+  exist.)
+- The ways come back in no particular order and some point backwards. The
+  script chains them end to end into one line, from Areeiro to Ruivo. If the
+  relation holds two ways round a peak, keep the one marked as the main
+  route and note the other (see *The route*).
+- **Licence:** OpenStreetMap data is ODbL. The baked file carries
+  "© OpenStreetMap contributors, ODbL" in its header, and the README gets a
+  *Credits* line.
+- Backup if OSM falls through: a GPX from Komoot or Gaia GPS, exported by
+  hand. These have stricter terms and noisy GPS in the tunnels, so they're
+  worse.
+
+**The heights: AWS Terrain Tiles** (open data, no account). These are map
+tiles where each pixel's colour encodes a height:
+`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`,
+height = R × 256 + G + B / 256 − 32768 metres. At zoom 14 a tile is about
+2 km across, so four to six tiles cover the route. The script works out
+which ones from the route's bounding box, using standard web-map tile maths.
+- Why these and not a GeoTIFF: a PNG can be decoded in Node with nothing
+  but `zlib` (inflate, then undo the five row filters: about 60 lines). A
+  GeoTIFF needs a TIFF reader. That fits "no dependencies".
+- The underlying data round Madeira is about 30 m a sample, which works out
+  at about 1.5 m in the level (below). That's fine for the mountains on
+  either side. The path itself gets its exact ground from the layout, not
+  the grid.
+- If the ridge comes out too soft, Copernicus GLO-30 (the same 30 m, often
+  sharper; tile `N32_00_W017_00` on AWS) is the next try, at the cost of a
+  small TIFF reader in the script.
+- **Licence:** Terrain Tiles asks that its sources be credited (SRTM and
+  others; its README lists them). That goes on the same *Credits* line.
+
+**The bake: `tools/bake-ridge.mjs`** (Node, no dependencies, run by hand):
+1. Fetch the route and tiles into `tools/ridge-raw/` (gitignored), or reuse
+   them if they're already there.
+2. Chain the ways into one line and project it to metres: a flat projection
+   about the route's middle (x east, z south), which is accurate to well
+   under 0.1% over 3 km. Turn it so Areeiro is at the level's south end.
+3. Scale it (*Scale*, below), resample it every 1 m along the path, and
+   smooth the heights along it (GPS and the 30 m grid make the profile
+   noisy). Named stretches can be drawn larger than the rest
+   (*Stretches*, below): the Stairway to Heaven, and any tunnel that would
+   come out too short.
+4. Sample the heights onto a level grid of 1 m cells over the route's box
+   plus a margin: about 170 × 110 cells.
+5. Write `src/ashore/ridge-data.js`: a pure module, marked as generated,
+   with the credits in its header. It holds the route
+   (`[x, y, z, km, realHeight]` every metre), the grid (heights in
+   centimetres as base64 Int16, about 50 KB), the path's real length, and
+   the real points the script found (the two summits, the lowest point,
+   each tunnel's ends if OSM tags them `tunnel=yes`).
+6. Print the profile (height against distance) as a little text chart, so
+   anyone can see at a glance that it's PR1.
+
+### Scale
+
+The real route is about 2.9 km in a straight line, 6–7 km along the path,
+with about 370 m between its lowest and highest points.
+
+- **Across: 1:20.** The path is about 330 m long in the level and the whole
+  thing about 150 × 80 m (Frostspire is 120 m across). Walking that takes
+  about 75 s. Add stairs, tunnels and stops to look, and it's about three
+  to four minutes.
+- **Up: 1:15**, so the ground is a third steeper than real life. That
+  reads as the knife edge it is without making the path unwalkable.
+  `y = (realHeight − 1,190) / 15`: Areeiro about 42 m, Pico das Torres
+  about 44, the lowest point (about 1,490 m) about 20, Ruivo about 45.
+- **The cloud deck** at about 14 m: a flat sheet of soft cloud filling the
+  valleys. Real ground that falls below about 1,400 m disappears into it.
+  That hides the level's edges (Madeira's valleys drop to a few hundred
+  metres), and a fall into it is a fall: back to the last lantern.
+- **The beach** is at 0, under the cloud, below Areeiro. The rowboat lands
+  in grey mist. Before the walk there's a zigzag path up a gully (about
+  100 m of path, 25 s) that comes out of the cloud just below the summit
+  platform and the sign.
+- If 1:20 makes the walk drag when played, the bake takes the scale as a
+  parameter. Try 1:25 before cutting anything out.
+
+**Stretches.** A few places matter more than their size. At 1:20 the
+Stairway to Heaven (a couple of hundred metres in real life) would be about
+10 m of path and a dozen steps: gone in three seconds, and nobody would
+know it. So the bake takes a list of stretches, each between two real
+points along the path, with its own scale across:
+- **The Stairway to Heaven at 1:6:** about 30 m of path, steeper than the
+  rest (*The route*).
+- **Each tunnel** as long as it needs to read as a tunnel: at least 8 m.
+
+How: inside a stretch, distance along the path counts more. The bake lays
+the path out again from its real headings, so its bends stay where they
+are. Everything after the stretch moves along with it. The ground within
+about 25 m of the path is sampled along the path (how far along it, how
+far to either side), so the ridge under a stretch is drawn larger too.
+Further out the ground goes back to the plain 1:20 map, blended over the
+next 15 m. The seam is low on the slopes, under the cloud deck, where
+nobody sees it. A stretch makes the walk longer; the check reports the
+total, so the four minutes can be kept to.
+
+### The route
+
+The real waypoints, in order, with their real names. The bake confirms
+where each one is:
+
+```
+ Pico Ruivo (45 m) ── the summit: trig pillar, viewing platform, lantern, "Climb down"; first time: the report
+     │  a last short climb
+ Casa de Abrigo do Pico Ruivo (≈40 m) ── the rest hut: lantern, water tap, benches
+     │  down to the saddle (≈20 m, the lowest), then up
+ Pico das Torres (≈44 m) ── long stone stairs round its flank; the scramble to a gold cache
+     │
+ Pico do Gato: the tunnels (≈30 m) ── lantern before the first
+     │  down steep stairs
+ Pedra Rija ── viewpoint; the first hop, where the path has slipped
+     │
+ the Stairway to Heaven ── steps straight down the crest, cloud both sides
+     │
+ Ninho da Manta ── the viewpoint on a spur: the chest; the top of the stairway
+     │  the ridge out: paved path and steps, railings, sheer both sides
+ Pico do Areeiro (42 m) ── out of the cloud: the radar dome, trig pillar, the welcome sign, lantern
+     │  the zigzag up the gully, through the cloud
+ the beach + rowboat (0) ── spawn, in mist
+```
+
+- **The welcome sign.** At the top of the zigzag you step out of the cloud
+  onto the summit platform. Ahead is a wooden trail sign in the style of
+  the real ones: the PR waymark (a yellow stripe over a red one),
+  **PR1 · Vereda do Areeiro**, and **Pico Ruivo** with the bake's
+  distance. The first time you reach it, a line shows through the same UI
+  as `spots.looks`: *"Welcome to the PR1. Pico to pico, above the
+  clouds."* After that it's a sign you can read, like any other spot.
+- **The Stairway to Heaven** is the showpiece, and it must be plainly what
+  it is to anyone who knows it:
+  - **Straight down the crest.** About 30 m of stone steps (a stretch, at
+    1:6) running down the very spine of the ridge, in one line or with a
+    single gentle bend, with the ground falling away sheer on both sides.
+    The crest under it is only as wide as the steps, their low walls and
+    the railings: no shoulder of ground to either side.
+  - **Cloud on both sides.** The cloud deck sits close below there, so
+    from the top the steps run down a narrow blade between two seas of
+    white. That's the photo.
+  - **Seen whole from the top.** The path comes to the head of the stairs
+    with the stairway dead ahead and Pico do Gato and Pico das Torres
+    beyond it. A spot at the top shows the line *"The Stairway to Heaven."*
+    That's what everyone calls it, so the name is kept in English. The
+    camera there looks along the steps and down them.
+  - **No hop on it, no gap, no open stretch.** Railings both sides, top to
+    bottom. It's for walking down slowly and looking.
+  - **Which way it runs** comes from the data. From Areeiro it should go
+    down. If the bake says up, it's built that way, and the spot moves to
+    whichever end gives the view.
+- **The path** is a strip about 1.8 m wide that follows the baked line. The
+  grid is flattened under it (a bench cut into the slope), with the cut
+  blended into the grid over 2 m either side.
+- **Slopes and stairs.** Where the path rises at 25° or less, it's a ramp.
+  Steeper than that, it's stairs: risers of 0.3 m (under `stepUp`, so you
+  walk up them) and treads of about 0.5 m, built as boxes on the path's
+  line. The real PR1 has thousands of steps, so this is true to life.
+- **Railings** wherever the ground beside the path drops more than
+  `safeDrop` (6 m) within 3 m. They're thin colliders, as on the real path,
+  so being sheer on both sides is scary, not unfair. A few short stretches
+  are left open on purpose where the drop is gentle.
+- **A couple of small hops** on the way, and nothing hard: **two or three**
+  in all. At Pedra Rija a short stretch of path has slipped away, leaving
+  stepping stones. Near the tunnels a boulder has come down on the path,
+  with a step up onto it and off the other side. Each hop is at most 1.2 m
+  across and 0.5 m up, onto stone at least 1.5 m wide, with railings
+  beside, so a miss puts you back on the path, not over the edge. Half of
+  `ASHORE.design`'s limits; the check holds it to them.
+- **Tunnels.** The grid is cut down to the path for the tunnel's length.
+  The rock above is a mesh with wall and roof colliders. Inside it's dark,
+  with a lamp at each end. At 1:20 a 100 m tunnel is 5 m long, so a tunnel
+  shorter than 8 m gets its roof run out along the path at both ends until
+  it reads as a tunnel.
+- **Two ways round Pico das Torres?** If OSM holds both the tunnel route and
+  the old stair route as current, the level keeps both: a fork, the only
+  choice on the walk. If it holds one, there's one.
+- **Lanterns** at Areeiro, before the tunnels, at the saddle, at the hut and
+  on Ruivo: no more than about 70 m of path apart. Ruivo's lantern offers
+  "Climb down to the beach", as the landmark summits' do.
+- **Off the path** (optional, still easy): the spur out to Ninho da Manta,
+  with the chest at its tip (just off the head of the Stairway, so you
+  come back to the view), and a short scramble below Pico das Torres to a
+  gold cache. Hops there are inside `ASHORE.design`, with nothing above a
+  few metres of drop.
+- **Coins** are few and along the path, as a trail, not a challenge. A gold
+  cache waits at Ruivo.
+
+### The hat: a barrete de orelhas
+
+The chest at Ninho da Manta holds a cosmetic of the walk's own: the
+**barrete de orelhas**, Madeira's traditional wool hat. It's a small cone
+of knitted wool with ear flaps and a little tassel on top, in dark blue or
+red with a band of pattern, as the island's people have worn it for
+generations.
+- `cosmetics.js`: `S('hat', 'barrete', 'Barrete de orelhas',
+  'found:ridge', { secret: true, hint: 'Found above the clouds' })`.
+- **`secret`** is new: a style with it isn't listed at the Tailor, and has
+  no hint there, until you own it. Then it lists like any other hat. That
+  keeps the surprise.
+- It's modelled in `outfits.js` like the other hats, with ear flaps that
+  follow the head. It wears any cloth colour; its pattern band takes the
+  colour's dark partner.
+- Gallery: it joins the `hats` sheet. Read the whole sheet, front and back.
+
+### After the walk: tell someone
+
+The first time you reach Pico Ruivo, it becomes a **report**, the quest
+kind reports.js already has for things you've seen. It's carried the way
+the arch crabs are: no side-quest slot, listed and marked on the chart
+with the others, handed in by docking.
+
+- **Who hears it:** the cartographer at the nearest port, which is Port
+  Haven. `HEARS.ridge = 'chart'` in `sightings.js`.
+- **It never goes stale**, like the crabs. `KINDS.ridge = { gold: 200 }`
+  in `reports.js`: more than a sighting, because you walked it.
+- **Wording** (`REPORTS.ridge` in `story-text.js`, short like the
+  others):
+  - added: *"A path along the roof of an island, above the clouds. The
+    cartographer at {port} should hear about this."*
+  - status: *"Tell the cartographer at {port}"*
+  - handed in: *"'Pico to pico, above the clouds? That goes on every chart
+    I sell.' Spindle Highlands now shows its trail on your chart."*
+- **Then it's on the chart.** Once the report is handed in, Spindle
+  Highlands gets a picture on the chart and the minimap, like a landmark's
+  (`ui/landmarks.js`): two peaks with a dotted path between them along a
+  ridge, and a small white dome on the left peak. It's keyed `ridge`, drawn
+  only while `reports.ridge` is done, at `I.landmarkAt`. world.js sets that
+  for this island by name, with no `rng()`.
+- **The dome at sea** comes with it: a small white radar dome on the
+  island's peak, built at sea once the report is in. People who know will
+  spot it from the deck; to anyone else it's just something odd on a hill.
+- **The log:** the ridge has no line in the ship's log until it's reported
+  (`LOG` in sightings.js lists it last, hidden until then), so even the
+  log doesn't give it away.
+- **Nothing new is saved:** the report's state already lives in
+  `state.quests.reports`, and the chart, the dome and the log read it from
+  there.
+
+### The look
+
+- **Its own palette**, in `ridge-art.js`, not the temperate one: rock in
+  red-brown and purple layers (the ridge is old volcanic ash), grey basalt
+  dykes standing out of it like walls, green heather and broom in tufts,
+  pale paving and stone steps, green-painted railings.
+- **Before the fire.** A wildfire burned the ridge in 2024. The path was
+  closed for two years and reopened in April 2026 (with a fee, and some
+  stretches still limited). The level shows it green, as people remember
+  it.
+- **The landmarks people will spot:** the white radar dome on Pico do
+  Areeiro, the trig pillars on both summits, the stone rest hut below
+  Ruivo, the welcome sign, and the waymarks: PR paths in Portugal are
+  marked with a yellow stripe over a red one, painted on rocks along the
+  way.
+- **The real names.** Pico do Areeiro, Ninho da Manta, Pedra Rija, Pico do
+  Gato, Pico das Torres, Casa de Abrigo do Pico Ruivo and Pico Ruivo, in
+  Portuguese, on the sign and in the `spots.looks` lines. Each line is
+  short and says what you're looking at (*"Ninho da Manta. The buzzard's
+  nest."*). The island itself keeps its name, Spindle Highlands.
+- **Dawn** is when it's most itself. The level is lit by whatever time it
+  is, but the gallery checks it at dawn.
+
+### What it doesn't do
+
+- **No story.** No journal, no note from grandfather. It's a place you
+  find, and a thing you tell someone about.
+- **No hint before you find it.** Nothing at the Tailor, in the log, on the
+  chart or in a bottle.
+- **No sea-view rebuild.** The dome is the only change at sea, and only
+  after the report.
+
+### How it plugs in
+
+| Piece | Change |
+| --- | --- |
+| `tools/bake-ridge.mjs` (new) | The bake (*Getting the data*). Run by hand; never by the check |
+| `tools/ridge-raw/` | The downloads. Gitignored |
+| `src/ashore/ridge-data.js` (new, generated, pure) | The route, the grid, the path's length and the real points. Never edited by hand |
+| `src/ashore/ridge-layout.js` (new, pure) | Everything placed on the data: the bench, ramps and stairs, the Stairway to Heaven, railings, the hops, tunnels, the zigzag, the cloud deck, the sign, lanterns, pickups, viewpoints, `groundAt` / `groundTag`. Checked in Node |
+| `src/ashore/ridge.js` (new) | `buildRidgeLevel(I, opts)`, put together like `frostspire.js`; starts the report at Ruivo the first time |
+| `src/ashore/ridge-art.js` (new) | The palette, the ground, paving and steps, railings, tunnel mouths, the dome, pillars, hut, sign and waymarks, the cloud deck |
+| `src/ashore/ashore.js` | `SECRET_LEVELS` by name, beside `LANDMARK_LEVELS` |
+| `src/cosmetics.js`, `src/outfits.js` | The barrete, and `secret` styles |
+| `src/ui/` (the Tailor) | Leaves out a `secret` style you don't own |
+| `src/reports.js`, `src/sightings.js`, `src/story-text.js` | The `ridge` report: its gold, who hears it, its words; hidden in the log until it's reported |
+| `src/ui/landmarks.js` | The `ridge` picture, drawn once the report is in |
+| `src/world.js` | `I.landmarkAt` for Spindle Highlands, by name; the dome on its peak once the report is in (a sea-view piece like the landmarks', shown or hidden by the report) |
+| `src/gallery/` | Subject `ridge` (`at=beach|areeiro|sign|nest|stairway|rija|tunnel|torres|abrigo|ruivo`; in Ridge 1 it shows the bare grid with the route as a ribbon, `ridge-view.js`, and the sheet is `ridge-data`); sheets `ridge-places` and `ridge-dawn`; the barrete on `hats` |
+| `tools/check.mjs` | A `ridge` group (below) |
+| `README.md` | Project structure, and a *Credits* line for OpenStreetMap and Terrain Tiles |
+
+### Saves
+
+Nothing new is saved. The level's pickups and chest are saved by id in
+`state.ashore[id]`, and their ids start with `r-` so they can't match a
+generated level's ids from an older save that already landed on Spindle
+Highlands (there the new level just looks unvisited). The hat is in the
+wardrobe, and the report is in `state.quests.reports`.
+
+### Checks and tools
+
+The `ridge` group in `tools/check.mjs`:
+- **The data:** the route runs one way from end to end with no gaps over
+  1.5 m; its start and end heights are Areeiro's and Ruivo's to within
+  15 m; its length and the grid's size are as baked; and the file stays
+  under 80 KB.
+- **The layout's limits:** the path is at least 1.6 m wide everywhere. No
+  walked slope is over `slopeMax` and no riser over `stepUp`. There's a
+  railing wherever the drop beside the path is more than `safeDrop`, except
+  on the stretches listed as open. Tunnels have at least 2.4 m of headroom.
+  Lanterns are no more than 70 m of path apart, and everything is inside
+  `bounds`. The sign stands where you come out of the cloud.
+- **The Stairway to Heaven:** at least 30 m long and 60 steps, every riser
+  under `stepUp`, turning no more than 20° from end to end. The ground
+  drops at least `safeDrop` on both sides along at least 80% of it, there
+  are railings on both sides all the way, and no required jump is on it.
+- **The stretches:** the path is continuous through each one, and the
+  report gives the walk's total length and time at a walk.
+- **The test climber** walks from the beach to Ruivo with **at most three
+  jumps**, each no more than 1.2 m across and 0.5 m up. It also walks the
+  fork both ways if there is one, and the optional spur and scramble with
+  jumps inside `ASHORE.design`. From Ruivo, "Climb down" lands on the
+  beach.
+- **The secret holds:** a fresh save sees no barrete at the Tailor, no
+  ridge in the log and no picture on the chart; after the report is handed
+  in, all three are there.
+
+Gallery: `gallery.show({ show: 'ridge', at: 'sign', light: 'dawn' })` and
+`at: 'stairway'` (from its head, looking down it: the photo), and
+the sheets above. By hand: `await tidewake.debug.ashore(36)`, walk it at
+desktop and phone sizes and time it, then dock at Port Haven and check the
+report, the gold, the chart and the dome.
+
+Cost: the grid is about 19,000 vertices, one merged mesh. Railings and steps
+are instanced, and the cloud deck is one sheet. Measure `debug.bench()` on
+Low at Areeiro, where the whole ridge is in view.
+
+### The ridge walk in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| Ridge 1 | `feature/ridge-data` | The bake, `ridge-data.js`, the credits, the `ridge` check's data half, and the gallery's `ridge` subject at `at=data`: the real ground at game scale with the route on it, the Stairway to Heaven's stretch included. Nothing in the game changes yet | — |
+| Ridge 2 | `feature/ridge-walk` | The level: layout, builder, art, cloud deck, the welcome sign, tunnels, railings, the hops, lanterns, viewpoints, the hook-up in `ashore.js`, the climber, the sheets. The chest holds gold until Ridge 3 | Ridge 1 |
+| Ridge 2b | `feature/ridge-look` | What playing Ridge 2 showed (*After playing it: the look*, below): tunnels that are part of the mountain, fewer railings and in runs, the radar station, a cloud that is a sea and that you walk down into, the ground, plants and paving | Ridge 2 |
+| Ridge 3 | (done) `feature/ridge-reward` | The barrete and `secret` styles; the report at Ruivo, the cartographer and the gold; the chart picture and the dome at sea; the log | Ridge 2b |
+| Ridge 4 | (done) `feature/ridge-polish` | Dawn and night looks, footsteps on paving, and maybe a race with Sable along the path (`race.js`'s `summit`) | Ridge 3 |
+
+**What Ridge 1 found** (the bake is `tools/bake-ridge.mjs`; its report and
+`--ways` print all of this):
+- **The numbers.** OSM's line is 5.3 km long (the sign says 6.1: hairpins
+  nobody has drawn), so the walk is **307 m of path, 71 s at a walk** before
+  stairs, stops and the beach. The route's box is 60 × 180 m, not 150 × 80,
+  and the grid is 88 × 171 cells of 1.5 m (the data is 30 m a sample, which
+  is 1.5 m here), 52 KB.
+- **The 30 m heights can't see the knife edge.** Along the crest they read
+  tens of metres low (27 m at Areeiro, 30 m at Ruivo) and get its short
+  climbs backwards: they have the path falling to the Ninho da Manta, where
+  mappers counted 204 steps up, and rising where the 164 steps go down. So
+  the bake believes the mappers where they have counted a flight's steps
+  and said which way it climbs (0.17 m a step), follows the heights between
+  flights, and pins the two summits to their surveyed heights. The ground
+  beside the path is lifted by the same amount, so the two still meet.
+- **The Stairway to Heaven** is taken to be way 1309508646: 164 steps with
+  handrails, straight down the crest towards Pedra Rija, 40 m long on the
+  map. It is drawn at 1:1.1 along the path, 1:6 to the side and 1:3 up:
+  **31 m of path dropping 7.4 m**, turning 8°. The crest before it and the
+  climb up to the Ninho da Manta are drawn 1:6 and 1:3 too (the stretches
+  `nest` and `crest`), so the steeper scale takes off coming down what it
+  added going up, and Pico Ruivo (44.8 m) stays above Pico do Areeiro
+  (42.0 m). A stretch now has three scales: `along`, `side` and `up`.
+- **Left for the level (Ridge 2):** the ground is a rounded ridge, not a
+  blade, so the Stairway's crest has to be cut sheer by the layout; the
+  grid has under 2 m of rock over any tunnel, so their rock is built, not
+  found; two of the five tunnels are 19 m and 12 m long in life (a metre or
+  two here); the Ninho da Manta's viewpoint is 6.6 m off the path and, by
+  the heights, 12 m below it; and the grid's edge shows above the cloud at
+  both ends, where the ridge runs on.
+
+**What Ridge 2 built** (`ridge-layout.js`, `ridge.js`, `ridge-art.js`), and
+where it differs from the plan above:
+- **The path is paving, not ground.** Slabs a metre long or less, each a
+  step of at most 0.3 m from the last, laid no steeper than 0.58 (so the
+  steepest of it is exactly the plan's stairs: 0.3 m risers on half-metre
+  treads). You walk on the slabs; the ground is cut to just under them.
+- **Hairpins get landings.** The real switchbacks are tighter here than
+  the path is wide (ten of them), so each has a level round landing, as a
+  corner of the zigzag does.
+- **The ground is the baked grid with four cuts:** the level's edges fall
+  away into the cloud; a south face and a beach stand in for the plateau
+  behind Pico do Areeiro; the crest and the Stairway are cut to a blade
+  (sheer on both sides along 87% of the Stairway); and a bench under the
+  path.
+- **Four tunnels, not five:** two that all but touch are one, and the
+  12 m one is run out to 6 m. Their rock is built (the data has none).
+- **The cloud:** fall or walk 2.5 m down into it anywhere on the ridge and
+  you are back at your last lantern ("Lost in the cloud!"); under it on the
+  beach and the zigzag you are not. The level's `waterY` is the sea there
+  and the cloud on the ridge. Over the beach a tongue of mist lies up the
+  face, so you come out of it just under the summit though the deck is at
+  14 m.
+- **Nine lanterns, not five:** five can't be 70 m apart over 420 m.
+- **The Ninho da Manta is a pinnacle** 6 m off the path with one stepping
+  stone out to it; the scramble below Pico das Torres is two ledges down
+  the low side.
+- **Two things ashore.js learned:** a look spot with `once` shows its line
+  by itself the first time you pass (the sign, the head of the Stairway),
+  and a level with `lost` says that instead of splashing.
+- **Not built:** the fork round Pico das Torres (OSM has one way), the
+  camera looking down the Stairway from its head, darkness in the tunnels.
+- **Length:** 417 m from the beach (114 of zigzag), about 100 s at a walk;
+  the test climber, who runs where it is wide, takes 73 s. Short of the
+  three to four minutes hoped for.
+
+**What Ridge 3 built** (the reward), and where it differs from the plan above:
+- **The report starts on Pico Ruivo's top** (`level.report`, the summit's
+  circle, run by `ashore.js` like a pickup), not at its lantern, with a
+  banner ("The PR1, walked") the first time. `reports.js` `walked` also
+  counts every walk in the log, which says "Walked n times", not "Seen".
+- **The secret** is one rule in `sightings.js` (`SECRETS`, `revealed`,
+  `logKinds`) that the log, the chart and the dome all ask; the Tailor asks
+  `listed` in `cosmetics.js`. `world.js` gives Spindle Highlands
+  `I.secret = 'ridge'` and `I.landmarkAt` on its highest point, by name
+  (`SECRET_ISLANDS` in `config.js`).
+- **The dome at sea** is only the ball on its tower (`sea-ridge.js`), half as
+  large again as the level's, its foot run down into the island's pointed
+  peak; the low building and the mast hung off the point. It is built with
+  the island and shown through the streamer's `env.ridge`, so handing in
+  the report needs no rebuild. The island's trees keep 16 m clear of it
+  whether it shows or not, so nothing moves when it appears.
+- **The chart's picture**: two peaks of red-brown rock and green slopes, the
+  dotted path along the crest, the dome on the left peak and the trig
+  pillar on the right, standing in cloud.
+- **`debug.ridge()`** stands you a step short of Ruivo's top or by the
+  chest, hands the report in, or takes all of it back.
+- **Polish after playing it**: the hut's roof sits on its walls; the
+  tunnels' mouths are arches of cut stone (voussoirs, keystone, quoins); the
+  cloud is heaped and lit in toon bands by the real sun and sky; and the
+  hole the cloud opened round you is gone (its edge drew an ink line).
+  Instead, the cloud fades in a narrow cone between the eye and you.
+
+**What Ridge 4 built** (the polish, after walking it):
+- **Steps you no longer stick on.** Walking up a flight at an angle, the
+  capsule met the riser's corner and step-up gave up until you turned.
+  `tryStepUp` (`controller.js`) now reaches past the riser by as much more as
+  the wall in the way is slanted (in a corner with a railing, the riser's
+  slant). The `ridge` check walks into every step at 35° either side: 220 of
+  984 stopped you before, none now.
+- **No flicker on the path or at Pico do Areeiro.** It was faces drawn on
+  top of each other: neighbouring slabs, the kerb and the flags, and the
+  plaza and landings on the ground they cut. Every other slab now stands a
+  few millimetres in from its neighbours (`treadParts`), every other railing
+  bar is a little thinner, the plaza and landings sit just below their top,
+  and the ground under paving is cut to the paving's floor (`floor` on each
+  sample). The cloud's billows cast no shadow any more (`userData.noCast`,
+  read by `fx.js`): they moved, so the shadows on the summit crawled.
+- **The welcome sign stands beside the path**, on the downhill side, turned
+  half towards you as you come up, with a collider. `ridge-validate.js`
+  checks no part of it is on the paving. Its board is laid out again: the
+  waymark and PR1, "Vereda do Areeiro", a rule, then "Pico Ruivo" and the
+  distance.
+- **The ground has texture** (`ridge-ground.js`, a patch on the toon
+  material in world space): ripples in the sand; on the turf, clumps,
+  darker drifts of heather, tufts and blades, yellow broom, lichen and bare
+  red earth where it steepens; on rock, beds that follow the height with
+  lines between them, cracks and scree. It costs about 0.07 ms a frame.
+- **Night**: a red light on the mast that blinks once every two seconds,
+  and the windows of the station's low building and of the hut lit (the
+  hut's window moved to the end wall you walk up to: its back is against
+  the hill). Gallery: `light=dawn` (new) and the sheets `ridge-dawn` and
+  `ridge-night`.
+- **Footsteps on paving**: a `paving` surface (`STEPS` in `audio/ashore.js`)
+  with a toe scuff after the heel, level with stone. Nobody has listened.
+- **The frame time**: at Pico do Areeiro on High, 3.2 to 3.8 ms on the
+  development Mac; Pico Ruivo 3.6 to 4.4; the saddle in the cloud about 3.2;
+  Low 0.6 to 1.0. Ridge 2b's 5 ms no longer reproduces, so nothing was cut.
+- **Stuck by the Ninho da Manta**: past the nest the path turns back on
+  itself and climbs, so two legs run 3 m apart and 3 m apart in height. The
+  bench beside each left a slot at the foot of the bank, under the lower leg's
+  edge: too steep to stand on, so no jump, and 0.9 m to step up. Where two legs
+  run within `pinch` (2.8 m) of a point between them, the ground is graded
+  straight from one's paving edge to the other's. The `ridge` check walks off
+  the path from every other metre, both ways, either side, walking and jumping
+  (1,680 walks), and asks that wherever you stop, pushing and jumping takes you
+  somewhere. It raised the ground in nine places, 1.7 m at most (the zigzag's
+  corners), and found this the only trap.
+- **Not built:** the race with Sable along the path (it was a maybe).
+
+Ridge 1 is the cheap way to find out whether this works. If the real
+ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the
+Stairway to Heaven doesn't read as itself, change the scales and stretches
+before any level work. Ridges 2 and 3 can ship together, since
+nobody will find the walk by accident between them anyway.
+
+**Done when:** you can land on Spindle Highlands, climb out of the cloud
+to a sign welcoming you to the PR1, walk down the Stairway to Heaven
+between two seas of cloud and know it at once, and walk on to Pico Ruivo in a few
+minutes with only a couple of easy hops; the barrete is in the chest at
+Ninho da Manta; telling the cartographer at Port Haven pays 200 gold and
+puts the trail on your chart; nothing gives any of it away beforehand;
+someone who has walked it recognises it; and `node tools/check.mjs ridge`
+holds it to the data.
+
+### After playing it: the look (Ridge 2b)
+
+Ridge 2 was played on 2026-11-30 by someone who has walked the real path.
+The walk works; the look doesn't yet. Five things, and each is specified
+below: the tunnels, the railings, the radar station, the cloud, and where
+the cloud lies. This comes before Ridge 3: there's no point rewarding a
+walk that looks unfinished.
+
+Goals:
+- **Nothing reads as a box.** Whatever is built should look as if it
+  belongs to the mountain or was put there by people, never like the
+  collider under it.
+- **The cloud is the star.** It's what people remember of the PR1, and it
+  takes up half of every picture.
+- **In and out of the cloud.** The peaks stand above it and the low parts
+  of the path go down into it, as on the real walk.
+- **The walk doesn't change.** The path, the hops, the lanterns' places and
+  what the test climber does stay as Ridge 2 has them, except where a rule
+  below says otherwise.
+
+#### 1. Tunnels: through the mountain, not through a stack of blocks
+
+Today a tunnel is three dark boxes a metre (two walls and a roof) standing
+on the ridge, in colours the ground doesn't have. They look dropped there.
+
+- **The mountain rises to meet the path.** At each tunnel the ground itself
+  is raised into a rib of rock across the path: a new cut in
+  `ridge-layout.js`'s `ground`, beside the bench and the blade. The rib is
+  5 to 8 m higher than the path (by noise, so no two are alike), runs the
+  tunnel's length plus 2 m at each end, and falls away to the real ground
+  over 8 to 12 m on either side, no steeper than 65°. It is drawn by the
+  terrain mesh, so it has the ground's own colours: ash layers where it's
+  steep, heather on top.
+- **The way through.** The ground can't have a hole in it (it's a grid of
+  heights), so the grid is left out along a corridor 2.6 m wide under the
+  rib, and a **liner** fills it: one mesh per tunnel, lofted along the
+  path, with an arched inside (2.7 m high at the crown, 1.9 m at the
+  shoulders) and an outside that follows the rib. Its outside is coloured
+  by `groundColour`, the same function as the ground, so the seam doesn't
+  show.
+- **The mouths** are rough arches, not rectangles: 9 to 11 uneven stones
+  round each, in the paving's pale stone, as the real ones are dressed.
+- **Dark inside.** The liner's inside is coloured by how far in you are:
+  the ground's colour at the mouth, a quarter as bright 3 m in. No new
+  lights (a light that comes and goes rebuilds every shader). The lamp at
+  each mouth stays.
+- **Colliders** stay the per-metre walls and roof, now inside the rock and
+  never drawn.
+- **The two short ones** (6 m and 8 m) get the same rib; a rib shorter than
+  it is tall reads as a rock gate, which is what the real short tunnels
+  are.
+
+Check (`ridge`): every tunnel still has 2.4 m of headroom; the rib is at
+least 4 m over the path along the whole tunnel; no rib is within 6 m of a
+lantern, the boulder or a hairpin's landing; the climber still walks
+through all four.
+
+#### 2. Railings: fewer, and in runs
+
+Today there are 343 lengths of railing, each its own 0.8 m piece with its
+own post, stepping up and down with the slabs. Along the path that is 226
+pieces on 303 m. They are everywhere and they look like a row of staples.
+
+- **Where.** A railing only where a slip would cost you:
+  1. both sides of the crest and the Stairway to Heaven, all the way (as
+     now);
+  2. both sides at the three hops (as now);
+  3. where the ground beside the path drops more than `safeDrop` (6 m)
+     within 3 m. Today's rule is 3 m of drop, which is most of the ridge;
+  4. round the outside of a hairpin's landing where rule 3 holds.
+  The zigzag keeps a railing on its downhill side only.
+- **In runs.** Pieces closer than 3 m apart are joined into one run, and a
+  run shorter than 4 m is dropped unless it's at a hop. A landing's ring
+  joins the runs that arrive at it.
+- **Target:** no more than 120 m of railing on the path's 303 m (today:
+  about 180 m), in no more than 20 runs.
+- **Built as a run, not as pieces.** Posts every 1.6 m, upright, standing
+  on the paving's edge. The top rail and the lower rail are each one strip
+  from the run's first post to its last, following the path's line and its
+  slope, so on stairs they run parallel to the pitch and never step. Each
+  run ends in a post. Square section, 5 cm, painted green as now.
+- **Colliders** follow the runs: thin, 0.8 m lengths as now (the camera
+  ignores anything that short), at the rail's own height at that point.
+
+Check: the Stairway and the hops are still railed both sides; nowhere does
+the ground drop more than `safeDrop` within 3 m of unrailed paving, except
+the places left open on purpose; every run is at least 4 m; a rail's
+height changes by no more than 2 cm between one vertex and the next that
+isn't along its slope; and the totals above.
+
+#### 3. The radar station on Pico do Areeiro
+
+Today it's a white ball on a white drum, 3 m across. The real one is the
+first thing you see and the thing people look back at from the Stairway.
+
+- **Bigger.** The ball 4.4 m across on a tower 3 m high, so it shows from
+  the head of the Stairway (84 m of path away).
+- **The ball** has its panels: the seams of a geodesic sphere, drawn as a
+  second, slightly darker tone along the edges of an icosphere's faces.
+- **The tower** is a white drum with a grey band under the ball, a door at
+  the foot of four steps, and a railed walkway round the top.
+- **Beside it:** a low flat-roofed building with three windows and a door,
+  joined to the tower; a mast with two dishes and a lightning rod; a
+  chain-link fence on three sides, open to the summit's paving.
+- **The summit's paving** gets a low stone wall round its southern half,
+  where people stand to look.
+- **The trig pillar** stays, and gets its brass plate.
+- At night (Ridge 4) one red light on the mast.
+
+Its collider grows with it: the tower, the building and the fence. The
+summit's paving goes from 5 m to 6.5 m in radius to hold it, and the
+zigzag's top moves out with it. No more than 1,800 triangles.
+
+Gallery: `at=dome` (close) and `at=lookback` (from the head of the
+Stairway, looking back at it).
+
+#### 4. The cloud
+
+Today the cloud is one flat white sheet, 84 flattened balls standing in
+it, and over the beach a stack of flat sheets of mist whose edges show.
+
+- **A sea, not a sheet.** One mesh, about 1.4 km across and 96 by 96
+  cells, finer near the ridge. Its surface rolls: two layers of noise,
+  swells 40 to 60 m long and 1.2 m high and ripples 12 m long and 0.3 m
+  high, drifting slowly north-east at different speeds. Moved in the
+  vertex shader, so it costs nothing on the CPU. Toon-shaded in three
+  tones (lit tops, the white, a blue-grey in the troughs), so the swells
+  read at a distance.
+- **No edge.** Its colour goes to the sky's haze over the last 300 m, so
+  there is no line where it stops.
+- **Where it meets the mountain.** No hard line there either: each vertex
+  knows how far above the ground it is (baked from `groundH`), and within
+  1.5 m of the ground the cloud thins to nothing. Along that line stand
+  **billows**: clumps of three to six merged spheres, 3 to 8 m across,
+  lapping a little way up the slope, in every valley head. About 60 of
+  them (24 on Low), rising and falling half a metre.
+- **Inside it** you are in fog, not behind a sheet. When the camera is
+  under the cloud's top, the scene's fog becomes the cloud: pale grey,
+  30 m of sight at the surface, 14 m of sight 3 m down, eased over half a
+  second as you go in or come out. `ridge.js` keeps the game's own fog and
+  puts it back on `dispose`. The stack of sheets over the beach goes.
+- **From below** (the beach) the cloud is a grey ceiling with the same
+  swells, and the face disappears up into it.
+- **Low quality:** the mesh at 48 by 48 and still, 24 billows, the same
+  fog.
+
+Cost: one draw for the sea, one for the billows. Measure `debug.bench()`
+on High and on Low at Pico do Areeiro and in the cloud at the saddle;
+within half a millisecond of today.
+
+#### 5. Where the cloud lies: peaks above, the low path below
+
+Today the cloud is at 14 m, under the whole path (whose lowest point is
+24.4 m), so you only ever look down on it.
+
+- **The deck goes up to 29 m** (`CLOUD_DECK`). The path's heights, for
+  reference: Pico do Areeiro 41.9, the head of the Stairway 38.8, its foot
+  31.6, the tunnels 27.5 to 34.8, the boulder 26.2, the saddle 24.4, the
+  hut 38.8, Pico Ruivo 44.4.
+- **What that does:**
+  - The three peaks stand clear: Areeiro by 13 m, Pico das Torres by
+    11 m, Ruivo by 15 m.
+  - The Stairway to Heaven comes down to within 3 m of the cloud: you walk
+    down it towards the white.
+  - Two stretches go under: from the far end of the first tunnel past the
+    boulder to the second tunnel (152 to 171 m along), and from the last
+    tunnel across the saddle (217 to 258 m). Together 60 m of the path's
+    303, a fifth of it. At their deepest you are 3 m and 4.6 m down.
+  - You climb out of the second one towards the hut and Ruivo, into the
+    sun: the walk ends the way it begins.
+  - The zigzag comes out of the cloud two thirds of the way up, 13 m below
+    the summit, with no trick needed.
+- **Finding your way in it.** With 14 m of sight:
+  - a lantern at each end of both stretches and one in the middle of the
+    saddle's (so no more than 25 m apart in the cloud). They burn by day
+    in the cloud, lit or not, so there is always one in sight;
+  - the coins there are 4 m apart, not 8: a trail to follow;
+  - a waymark at each end.
+- **Lost in the cloud** can no longer mean "below the deck", since the
+  path goes below it. The new rule: you are lost when you are under the
+  cloud's top and more than 8 m from any paving for 1.5 seconds. Then, as
+  now, back to your last lantern with the same line. The beach and the
+  zigzag are paving's neighbours all the way, so they need no exception.
+  `ridge-layout.js` answers `lostAt(x, y, z)` and the level turns it into
+  what `ashore.js` already understands. A long fall still sends you back
+  as it does today.
+- **The blade** under the Stairway is cut down to the new deck (its sheer
+  drop is 24 m today; 12 m reaches the cloud now), which leaves less odd
+  ground for the cloud to hide.
+- **The level's edges** still have to end under the cloud. With the deck
+  15 m higher that is easier, not harder.
+
+The deck's height is one dial. If a fifth of the path in the cloud is too
+much or too little when played, 28 m gives 51 m of path under and 30 m
+gives 87 m.
+
+Check: both summits, the sign, the nest and the head of the Stairway are
+at least 5 m above the deck; at least 80% of the Stairway is above it;
+between 10% and 30% of the path is under it, in no more than three
+stretches, none deeper than 6 m; in every stretch under it the lanterns
+are no more than 25 m apart; the climber walks the whole way without being
+lost, and a test walker who leaves the path in the cloud is lost within
+12 m.
+
+#### 6. The rest of the look
+
+The same pass takes in what else looks unfinished:
+- **The ground.** The ash's layers are stripes on every slope today. They
+  should show only on steep faces, as level bands that follow height, with
+  heather mottled over the gentle ground and loose stones along the foot
+  of each bank beside the path.
+- **The plants.** The bushes are large bright discs. Heather is low, dark
+  and in drifts; broom is taller with yellow flower. Smaller, darker, in
+  clumps, none on bare rock.
+- **The paving.** Slabs of two sizes with a darker joint between them;
+  steps with a worn nosing; the kerb a different stone.
+- **The hut**, the sign's posts, and the two summits' paving get the
+  detail the radar station gets, to the same standard.
+
+**Agree the shots first.** Before the work starts, pick the gallery views
+that decide whether it's done, with a photo of the real place beside each
+where there is one: `at=foot` (the Stairway), `at=stairway`, `at=tunnel`,
+`at=dome`, `at=lookback`, `at=saddle` (in the cloud), `at=ruivo` and
+`at=overview`. A sheet, `ridge-look`, holds those eight.
+
+#### How Ridge 2b plugs in
+
+| Piece | Change |
+| --- | --- |
+| `src/ashore/ridge-layout.js` | `CLOUD_DECK` 29; the tunnels' ribs in `ground` and the corridor left out of the grid; railings by the new rule, as runs; the bigger summit; the extra lanterns and coins in the cloud; `lostAt` |
+| `src/ashore/ridge.js` | The cloud (its sea, billows and fog); the tunnels' liners; `lost` from `lostAt` |
+| `src/ashore/ridge-art.js` | The liner and the mouths; a run of railing; the radar station; the ground's colours; plants, paving, the hut |
+| `src/ashore/ridge-cloud.js` (new) | The cloud's mesh, shader and fog, if `ridge.js` passes about 450 lines with them in it |
+| `src/ashore/ashore.js` | Nothing new, unless being lost needs its 1.5 s of grace there |
+| `src/gallery/` | `at=dome`, `at=lookback`, `at=incloud`; the sheet `ridge-look` |
+| `tools/check.mjs` | The checks listed under each item above, in `ridge` |
+
+Saves: nothing changes. Pickups keep their ids; the new coins in the cloud
+take new ones.
+
+**Done when:** someone who has walked it looks at the eight shots and
+doesn't wince; a tunnel looks like the mountain with a hole through it;
+the railings can be counted in runs; the cloud has no edge, no flat sheet
+and no visible seam with the ground; and you walk down the Stairway
+towards the cloud, into it past the tunnels and at the saddle, and out of
+it again to Pico Ruivo.
+
+Still open: whether the cloud should sit at one height always, or a little
+higher or lower by the hour (lower at noon, so the saddle clears); and
+whether the tunnels should be properly dark, which needs the hand lantern
+to light in them by day.
+
+**What Ridge 2b built**, and where it differs from the spec above:
+- **Tunnels** as specified: a rib in `ground`, a liner per tunnel
+  (`tunnelLiner` in `ridge-art.js`), dressed stones round each mouth, the
+  inside darkening to a quarter. The colliders are the same boxes, now
+  inside the rock and never drawn.
+- **Railings: 128 m in runs, not 120.** The crest and the Stairway alone
+  are 94 m (both sides of 47 m), so 120 was never reachable; the budget in
+  `ridge-validate.js` is 140 m and 20 runs. There were about 180 m. A
+  landing's ring is its own run and does not join the path's.
+- **The radar station** as specified, with the wall round the south of the
+  summit and a wire fence to the west (not on three sides). 6.5 m paving.
+- **The cloud** (`ridge-cloud.js`): the rolling sea is 1.5 km across and
+  one density of mesh (not finer near the ridge); beyond it the same cloud
+  lies flat out to the haze. It opens over you when you are down in it,
+  because the camera is often above its top while you are below: the spec
+  missed that. The fog is the scene's, lent a fog of this file's.
+- **The deck at 29 m** as specified: 65 m of path under it in two
+  stretches, 4.2 m at its deepest; five lanterns that burn by day
+  (`beacon`, one line in `ashore.js`); coins every 4 m there.
+- **The Ninho da Manta clears the cloud by 2.6 m**, not 5: it is a
+  pinnacle that only just stands out of it. The check asks 2 m of it.
+- **Lost in the cloud** needs one exception after all: the beach. It is
+  under the cloud and most of it is more than 8 m from any paving.
+- **Not built:** a worn nosing on the steps; the red light on the mast
+  (Ridge 4).
+- **Cost:** at Pico do Areeiro on High, about 5 ms a frame on the
+  development Mac, from about 3: over the half millisecond the spec
+  allowed. In the cloud at the saddle, about 3 ms. Low was not measured.
+
+### Decisions (2026-11-30)
+
+1. **Spindle Highlands.**
+2. **The real Portuguese names**, on the sign and in the lines.
+3. **A walk with two or three small, easy hops** on the way, and the
+   harder hops only off the path.
+4. **A cosmetic of its own:** the barrete de orelhas.
+5. **No hint at all** before you find it.
+6. **A welcome sign** where you come out of the cloud.
+7. **The Stairway to Heaven is the showpiece**: drawn larger than the rest
+   so it reads, framed from its head, and named by its English nickname.
+8. **The first finish is a report** to the cartographer at Port Haven:
+   gold, then the trail on the chart.
+
+**Decided 2026-12-01:** the report pays 200 gold, and the barrete's colours
+are free like the other hats (its pattern band takes the colour's dark
+partner).
+
 ---
 
 ## Platforming feel: what has shipped
@@ -2276,6 +3145,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P9 | Three smaller PRs: see *Phase 9 in smaller PRs* | — (builds on Phase 5's wave set and shore map) |
 | P11 | Four smaller PRs: see *Phase 11 in smaller PRs* | — |
 | P12 | Four smaller PRs: see *Phase 12 in smaller PRs* | — (12.2 uses Phase 9's zones; landmark themes ashore come with each landmark) |
+| Ridge | Ridge 1 to 4: see *The ridge walk in smaller PRs* | — |
 
 Rows for the phases still to come are in [feature-plan.md](feature-plan.md).
 

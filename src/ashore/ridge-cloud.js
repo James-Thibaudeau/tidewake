@@ -176,6 +176,9 @@ export function buildRidgeCloud(L, quality) {
   place(0);
   billows.frustumCulled = false;
   billows.name = 'ridge:cloud-billows';
+  // (they cast no shadow, as the sea of cloud doesn't: they rise and fall, and their shadows crawled over the slopes
+  // under the peaks. fx.js still lights them as it does any toon mesh)
+  billows.userData.noCast = true;
   group.add(billows);
   own.push(clump, billowMat);
 

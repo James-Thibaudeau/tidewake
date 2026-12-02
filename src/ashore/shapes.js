@@ -6,8 +6,8 @@
 //   box(minX, minY, minZ, maxX, maxY, maxZ, tag)   axis-aligned box
 //   obox(cx, cy, cz, hx, hy, hz, rotY, tag)        box rotated about y by rotY
 //   cyl(x, z, r, y0, y1, tag)                      vertical cylinder
-// `tag` is the surface: 'sand' | 'grass' | 'stone' | 'wood' | 'leaf' | 'water' | 'snow' | 'ice'
-// (footsteps; 'ice' also slides underfoot: controller.js, ASHORE.ice).
+// `tag` is the surface: 'sand' | 'grass' | 'stone' | 'paving' | 'wood' | 'leaf' | 'water' | 'snow' | 'ice'
+// (footsteps; 'paving' is stone laid as flags and steps, the ridge walk's; 'ice' also slides underfoot: controller.js, ASHORE.ice).
 //
 // A level (from levelgen.generateLevel) is:
 // {

@@ -61,7 +61,7 @@ triangles counted against the budget, `towns`) and the ridge walk (its baked dat
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
-lost in it), the climber from the beach to Pico Ruivo on foot, and its reward: the
+lost in it), the climber from the beach to Pico Ruivo on foot, every step walked into at an angle, nowhere off the path you can't get out of, and its reward: the
 report on Pico Ruivo, the barrete at the nest, and nothing showing before the report,
 `ridge`). One group at a time:
 `node tools/check.mjs imports`.
@@ -151,7 +151,7 @@ gallery.frame()                            // draw before a screenshot when the 
   `at=pond|gust` with `gust=calm|warn|blow`). The
   same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 - **After changing how something looks, take the contact sheet that covers
-  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`, `ridge-data`, `ridge-reward`…, or
+  it** (`tops-back`, `scarves`, `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`, `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`, `fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`, `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`, `islands`, `island-places`, `cold-places`, `critters`, `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`, `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`, `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`…, or
   `views` / `lights` / `distance` for the subject showing) and read every
   cell, not only the one you were fixing. A sheet takes the parameters
   already showing, so `gallery.set({ bottom: 'skirt' })` first narrows it.
@@ -271,8 +271,8 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   bake's dials and run it again (it needs the network only when `tools/ridge-raw/` is empty).
   `ridge-layout.js` lays the level on it (paving in slabs, the ground's cuts, railings in runs, tunnels
   and their ribs), `ridge-validate.js` holds it to its limits, `ridge.js` builds it, `ridge-art.js` draws
-  it and `ridge-cloud.js` is the cloud (`CLOUD_DECK`: the peaks above it, the low path under it, fog when
-  you are in it). Its pickups' ids start with `r-`. Its reward: standing on Pico Ruivo is a report
+  it, `ridge-ground.js` is the texture of its ground (sand, turf, rock) and `ridge-cloud.js` is the cloud (`CLOUD_DECK`: the peaks above it, the low path under it, fog when
+  you are in it; its billows cast no shadow, `userData.noCast`). Its pickups' ids start with `r-`. Its reward: standing on Pico Ruivo is a report
   (`level.report` → `reports.walked`), and until it is told nothing shows: the log, the chart and the
   dome at sea (`sea-ridge.js`) ask `revealed` in `sightings.js`, the Tailor asks `listed` in `cosmetics.js`.
 - Tuning numbers live in `src/config.js`; on-foot limits are `ASHORE` there,

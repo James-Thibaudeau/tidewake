@@ -58,14 +58,22 @@ function placed(geo, color, p, t = {}, extra = {}) {
 }
 const seedOf = (p) => Math.floor(Math.abs((p.cx ?? p.x) * 13.1 + (p.cz ?? p.z) * 7.3)) % 997;
 
-/** One slab of the paving: a pale flag, a joint's width short of the next, bedded on a darker kerb. On a slope it is a step. */
-export function treadParts(p) {
-  const seed = seedOf(p), tone = seed % 3 ? C.paving : C.paving2, two = p.hx > 0.4 && seed % 2;
-  const P = [placed(box(2 * p.hx, p.thick - 0.07, 2 * p.hz), C.kerb, p, { y: p.top - 0.07 - (p.thick - 0.07) / 2 }, { c2: C.stoneDark, split: 0.5, soft: 0.3 })];
-  // (a long slab is two flags, a short one a single step with a worn nosing)
+/**
+ * One slab of the paving: a pale flag bedded on a darker kerb. On a slope it is a step. `i`: its place in the
+ * layout's list. Neighbouring slabs overlap a little (so a bend has no cracks), and two faces lying in one plane
+ * flicker as the camera moves, in the picture and in the sun's shadows. So every other slab is drawn a hair
+ * smaller all round: its flag 6 mm lower and a centimetre narrower, its kerb 1.5 cm in from every side. Its
+ * collider is not: you walk on the layout's numbers.
+ */
+const SHY = { flag: 0.006, narrow: 0.01, kerb: 0.015 };
+export function treadParts(p, i = 0) {
+  const seed = seedOf(p), tone = seed % 3 ? C.paving : C.paving2, two = p.hx > 0.4 && seed % 2, shy = i % 2;
+  const kin = shy ? SHY.kerb : 0, kh = p.thick - 0.07 - kin;
+  const P = [placed(box(2 * (p.hx - kin), kh, 2 * (p.hz - kin)), C.kerb, p, { y: p.top - 0.07 - kin - kh / 2 }, { c2: C.stoneDark, split: 0.5, soft: 0.3 })];
+  // (a long slab is two flags, a short one a single step)
   for (const k of two ? [-1, 1] : [0]) {
     const half = two ? p.hx / 2 : p.hx;
-    P.push(placed(box(2 * half - 0.05, 0.08, 2 * p.hz - 0.1), k > 0 ? C.paving2 : tone, p, { x: k * half, y: p.top - 0.04 }));
+    P.push(placed(box(2 * half - 0.05, 0.08, 2 * p.hz - 0.1 - (shy ? 2 * SHY.narrow : 0)), k > 0 ? C.paving2 : tone, p, { x: k * half, y: p.top - 0.04 - (shy ? SHY.flag : 0) }));
   }
   return P;
 }
@@ -74,7 +82,8 @@ export function treadParts(p) {
 export function pieceArt(p) {
   switch (p.kind) {
     case 'plaza': case 'landing':
-      return [part(new THREE.CylinderGeometry(p.r, p.r, p.thick, p.r > 2 ? 22 : 14), C.paving, { x: p.cx, y: p.top - p.thick / 2, z: p.cz }, { c2: C.kerb, split: 0.72, soft: 0.05 })];
+      // (drawn 1.5 cm under its top: the slabs that run onto it lie at its height, and would flicker in one plane with it)
+      return [part(new THREE.CylinderGeometry(p.r, p.r, p.thick, p.r > 2 ? 22 : 14), C.paving, { x: p.cx, y: p.top - 0.015 - p.thick / 2, z: p.cz }, { c2: C.kerb, split: 0.72, soft: 0.05 })];
     case 'stone': case 'ledge': case 'nest': {
       // a column of rock with a flat top, wider at the foot
       const g = jitter(new THREE.CylinderGeometry(p.r, p.r * (p.thick > 3 ? 1.5 : 1.1), p.thick, 9, Math.max(1, Math.round(p.thick / 2))), 0.09, seedOf(p));
@@ -100,7 +109,8 @@ export function railRunParts(run) {
     // (a hair longer than the gap, so the lengths of a run close up at a bend)
     P.push(part(box(Math.hypot(flat, dy) + thick, thick, thick), color, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + up, z: (a.z + b.z) / 2, ry: Math.atan2(-dz, dx), rz: Math.atan2(dy, flat) }));
   };
-  for (let i = 1; i < pts.length; i++) { bar(pts[i - 1], pts[i], high - 0.03, 0.055, C.rail); bar(pts[i - 1], pts[i], high * 0.5, 0.04, C.railDark); }
+  // (every other length a little thinner: where two overlap in a straight run their faces would lie in one plane, and flicker)
+  for (let i = 1; i < pts.length; i++) { const k = i % 2 ? 1 : 0.9; bar(pts[i - 1], pts[i], high - 0.03, 0.055 * k, C.rail); bar(pts[i - 1], pts[i], high * 0.5, 0.04 * k, C.railDark); }
   for (let i = 0; i < pts.length; i++) {
     if (i % 2 && i !== pts.length - 1) continue;
     const q = pts[i], deep = 0.35 + run.deep;
@@ -234,12 +244,13 @@ export function stationParts(S) {
   const dx = Math.cos(-0.5), dz = Math.sin(-0.5);
   at(box(0.1, 1.5, 0.75), C.door, { x: dx * (T.r + 0.02), y: 0.72 + 0.75, z: dz * (T.r + 0.02), ry: 0.5 });
   for (let j = 0; j < 4; j++) at(box(0.34, 0.18, 1.1), C.stone, { x: dx * (T.r + 0.2 + j * 0.3), y: 0.63 - j * 0.18, z: dz * (T.r + 0.2 + j * 0.3), ry: 0.5 });
-  // the low building: white walls, a grey flat roof with an edge to it, three windows and a door
+  // the low building: white walls, a grey flat roof with an edge to it, three windows and a door, on its south side
+  // (its north side all but touches the tower; the south looks out over the cloud, at you coming up the zigzag)
   const A = S.annex, ap = { x: A.x, z: A.z, rot: A.rot };
   P.push(placed(box(2 * A.hx, A.high, 2 * A.hz), C.white, ap, { y: y + A.high / 2 }, { c2: C.whiteShade, split: 0.2, soft: 0.2 }));
   P.push(placed(box(2 * A.hx + 0.3, 0.16, 2 * A.hz + 0.3), C.grey, ap, { y: y + A.high + 0.08 }));
-  for (const wx of [-0.95, -0.2, 0.55]) P.push(placed(box(0.5, 0.55, 0.06), C.glass, ap, { x: wx, y: y + 1.35, z: -A.hz - 0.02 }));
-  P.push(placed(box(0.6, 1.45, 0.06), C.door, ap, { x: 1.15, y: y + 0.73, z: -A.hz - 0.02 }));
+  for (const wx of [-0.95, -0.2, 0.55]) P.push(placed(box(0.5, 0.55, 0.06), C.glass, ap, { x: wx, y: y + 1.35, z: A.hz + 0.02 }));
+  P.push(placed(box(0.6, 1.45, 0.06), C.door, ap, { x: 1.15, y: y + 0.73, z: A.hz + 0.02 }));
   // the mast: two dishes and a lightning rod
   const M = S.mast;
   P.push(part(new THREE.CylinderGeometry(0.06, 0.1, M.high, 6), C.grey, { x: M.x, y: y + M.high / 2, z: M.z }));
@@ -253,6 +264,22 @@ export function stationParts(S) {
   }
   return P;
 }
+/**
+ * What lights up after dark: the red light on the radar station's mast, and the windows of its low building and of
+ * the hut, each a pane just proud of its glass. Geometry only (ridge.js gives them their materials and turns them up
+ * with the night): { red, panes }.
+ */
+export function nightParts(S, h) {
+  const M = S.mast, A = S.annex, ap = { x: A.x, z: A.z, rot: A.rot }, hp = { x: h.x, z: h.z, rot: h.rot };
+  const red = new THREE.SphereGeometry(0.14, 10, 8).translate(M.x, S.y + M.high + 0.1, M.z);
+  const pane = (w, ht, turn) => new THREE.PlaneGeometry(w, ht).rotateY(turn);
+  const panes = [
+    ...[-0.95, -0.2, 0.55].map((wx) => placed(pane(0.42, 0.46, 0), C.lamp, ap, { x: wx, y: S.y + 1.35, z: A.hz + 0.056 })),
+    placed(pane(0.47, 0.42, -Math.PI / 2), C.lamp, hp, { x: -(h.hx + 0.075), y: h.y + 1.35 }),
+  ];
+  return { red, panes };
+}
+
 /** A trig pillar: a white post on a plinth, a brass plate on its side. */
 export function pillarParts(p) {
   return [
@@ -274,7 +301,8 @@ export function hutParts(h) {
     placed(roof, C.roof, p, { y: h.y + h.high - 0.06 }),
     placed(box(2 * h.hx + 0.08, 0.5, 2 * h.hz + 0.08), C.stoneDark, p, { y: h.y + 0.05 }),
     placed(box(0.5, 1.0, 0.5), C.stoneDark, p, { x: h.hx - 0.5, y: h.y + h.high + ridge - 0.2 }),
-    placed(box(0.55, 0.5, 0.08), C.glass, p, { x: -1.2, y: h.y + 1.35, z: -face * (h.hz + 0.03) }),
+    // (its window is in the end wall you walk up to: the back wall is against the hill)
+    placed(box(0.08, 0.5, 0.55), C.glass, p, { x: -(h.hx + 0.03), y: h.y + 1.35 }),
     placed(box(0.7, 1.5, 0.08), C.door, p, { x: -0.5, y: h.y + 0.75, z: face * (h.hz + 0.03) }),
     placed(box(0.5, 0.4, 0.08), C.iron, p, { x: 0.85, y: h.y + 1.25, z: face * (h.hz + 0.03) }),
     placed(box(1.3, 0.08, 0.34), C.wood, p, { x: 0.8, y: h.y + 0.42, z: face * (h.hz + 0.32) }),

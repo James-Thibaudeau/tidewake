@@ -93,6 +93,11 @@ export function validateRidge(L) {
   // the sign stands where you come out of the cloud, and the cloud is where it should be
   const K0 = L.corners[0];
   if (Math.hypot(L.sign.x - K0.x, L.sign.z - K0.z) > 8 || L.sign.y < CLOUD_DECK + 10) errors.push('the welcome sign should stand at the top of the zigzag, well above the cloud');
+  // …beside the path, not across it: nothing of it (the board is 2.2 m wide) over the paving
+  for (const k of [-1.15, 0, 1.15]) {
+    const x = L.sign.x + Math.cos(L.sign.rot) * k, z = L.sign.z - Math.sin(L.sign.rot) * k;
+    if (L.pavingWithin(x, z, 0.9 + 0.3)) errors.push(`the welcome sign stands on the paving (${k ? 'an end of its board' : 'its middle'} is within 0.3 m of it)`);
+  }
   // the cloud: the peaks, the nest and the head of the Stairway well above it; a part of the path under it, never deep
   const M = L.main, S0 = L.stairway;
   // (the nest is a pinnacle that only just clears it)
