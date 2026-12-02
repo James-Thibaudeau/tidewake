@@ -1255,6 +1255,11 @@ where it differs from the plan above:
   pillar on the right, standing in cloud.
 - **`debug.ridge()`** stands you a step short of Ruivo's top or by the
   chest, hands the report in, or takes all of it back.
+- **Polish after playing it**: the hut's roof sits on its walls; the
+  tunnels' mouths are arches of cut stone (voussoirs, keystone, quoins); the
+  cloud is heaped and lit in toon bands by the real sun and sky; and the
+  hole the cloud opened round you is gone (its edge drew an ink line).
+  Instead, the cloud fades in a narrow cone between the eye and you.
 
 Ridge 1 is the cheap way to find out whether this works. If the real
 ground at 1:20 / 1:15 doesn't look like PR1 in the gallery, or the

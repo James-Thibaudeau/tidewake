@@ -2841,6 +2841,26 @@ Updated 2026-12-01.
       barrete; docking at Port Haven → 200 gold, the chart's trail, the log's
       card, the dome from the deck, the Tailor listing the hat; 'forget' hides
       them all again. Not walked by hand, and not looked at on a phone.
+    - **Polish after playing it** (same PR):
+      - The hut's roof sits on its walls: it is sized from its own bounding
+        box, and its chimney stands by the ridge.
+      - The tunnels' mouths are an arch of cut stone (`tunnelLiner` in
+        `ridge-art.js`): wedge voussoirs on the curve of the vault, a deeper
+        keystone, quoins up each side in long and short, standing a little
+        proud of the face. The lamps hang beside the mouth. Gallery:
+        `show=ridge&at=mouth&view=spot`, also on `ridge-places`.
+      - The cloud (`ridge-cloud.js`) is heaped: billows of noise lift the
+        top, and it is lit in three toon bands by the real sun and sky, with
+        creases between the heaps, so it changes with the hour and the
+        weather. Below it, it is grey.
+      - No hole in the cloud as you climb out: the parting disc is gone (its
+        edge drew an ink line). Instead, cloud between the eye and you fades
+        in a narrow cone, only where it lies above your feet, and the fog
+        thickens the deeper you are. Seen in still frames from the zigzag
+        out of the cloud and from above at noon, sunset, night and
+        overcast; not walked through in real time.
+      - The cloud costs about 0.3 ms more a frame at Pico Ruivo on High
+        (4.85 ms against 4.55, 2048×1536, effects on).
   - [ ] Ridge 4 (polish): dawn and night looks, footsteps on paving, maybe a
     race with Sable; the frame time at Pico do Areeiro (Ridge 2b). Not started.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person

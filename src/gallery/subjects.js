@@ -455,6 +455,9 @@ function frostspire(q, stage) {
   let at = q.at || 'overview';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = 'overview'; }
   const pos = { x: PLACES[at].x, y: PLACES[at].y, z: PLACES[at].z };
+  // (someone stands there if the place is on the ground and looked at from close by, as you are by the game's camera: the
+  // cloud clears between the eye and them. Not at a place seen from afar, where it would clear a hole round nobody)
+  const standing = pos.y - L.groundAt(pos.x, pos.z) < 2.5 && PLACES[at].span <= 20;
   return {
     group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], note: q.at ? at : undefined,
     update(dt, t, env) { level.update(dt, t, { pos, night: env.night }); },
@@ -506,6 +509,8 @@ function ridge(q, stage) {
     rija: ahead(L.washout.from + 1.5, 16, 0.4, 8),
     hairpin: ahead(L.bends[2], 22, 0.5, 8),
     tunnel: ahead(T[0][0] - 1, 18, 0.2, 9),
+    // close on the stones dressed round a tunnel's mouth
+    mouth: ahead(T[0][0], 6, 0.05, 4.5, 0, 1.3),
     boulder: ahead(L.boulder.s + 1.5, 11, 0.45, 4.5),
     torres: ahead(L.scramble[0].s, 20, 0.45, 9, 0.6),
     saddle: ahead(RIDGE.places.saddle.at - 8, 40, 0.3, 12, 0, 6),
@@ -516,14 +521,17 @@ function ridge(q, stage) {
   let at = q.at || 'overview';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')}, or data)`); at = 'overview'; }
   const pos = { x: PLACES[at].x, y: PLACES[at].y, z: PLACES[at].z };
+  // (someone stands there if the place is on the ground and looked at from close by, as you are by the game's camera: the
+  // cloud clears between the eye and them. Not at a place seen from afar, where it would clear a hole round nobody)
+  const standing = pos.y - L.groundAt(pos.x, pos.z) < 2.5 && PLACES[at].span <= 20;
   return {
     group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], look: { y: 30 }, note: q.at ? at : undefined,
     // (`eye`: the cloud closes round whoever stands at the place, as it would round you there)
-    update(dt, t, env) { level.update(dt, t, { pos, eye: { x: pos.x, y: pos.y + 0.6, z: pos.z }, night: env?.night || 0 }); },
+    update(dt, t, env) { level.update(dt, t, { pos: standing ? pos : null, eye: { x: pos.x, y: pos.y + 0.6, z: pos.z }, night: env?.night || 0 }); },
     dispose() { level.dispose(); },
   };
 }
-const RIDGE_LEVEL_PLACES = ['overview', 'beach', 'zigzag', 'corner', 'areeiro', 'dome', 'lookback', 'incloud', 'sign', 'ridge', 'nest', 'crest', 'stairway', 'foot', 'rija', 'hairpin', 'tunnel', 'boulder', 'torres', 'saddle', 'abrigo', 'ruivo', 'back'];
+const RIDGE_LEVEL_PLACES = ['overview', 'beach', 'zigzag', 'corner', 'areeiro', 'dome', 'lookback', 'incloud', 'sign', 'ridge', 'nest', 'crest', 'stairway', 'foot', 'rija', 'hairpin', 'tunnel', 'mouth', 'boulder', 'torres', 'saddle', 'abrigo', 'ruivo', 'back'];
 
 // The great arch as seen from the sea (sea-arch.js). The `spot` view is the
 // storm lantern on its keystone.
