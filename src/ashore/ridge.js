@@ -24,12 +24,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
-import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { buildRidgeCloud } from './ridge-cloud.js';
+import { ridgeGroundMaterial } from './ridge-ground.js';
 import { rowboatParts } from './pieces.js';
 import { buildRidgeLayout, WALK } from './ridge-layout.js';
-import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
+import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, nightParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
@@ -40,8 +40,7 @@ function merged(parts) {
 }
 
 // ------------------------------------------------------------------ ground
-let terrainMat = null;
-function terrainMesh(L) {
+function terrainMesh(L, mat) {
   // the same grid you walk on (ridge-layout.js, groundH)
   const { x0, z0, nx, nz, cell, hs } = L.grid;
   const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), c = new THREE.Color();
@@ -66,8 +65,7 @@ function terrainMesh(L) {
   g.setIndex(idx);
   g.computeVertexNormals();
   g.computeBoundingSphere();
-  terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
-  const mesh = new THREE.Mesh(g, terrainMat);
+  const mesh = new THREE.Mesh(g, mat);
   mesh.name = 'ridge:ground';
   return mesh;
 }
@@ -79,14 +77,17 @@ function signFace(sign) {
   cv.width = 512; cv.height = 232;
   const g = cv.getContext('2d');
   g.fillStyle = '#8a643c'; g.fillRect(0, 0, 512, 232);
-  g.fillStyle = '#f2c230'; g.fillRect(26, 34, 84, 22);
-  g.fillStyle = '#c8322c'; g.fillRect(26, 58, 84, 22);
+  // (three lines: the waymark and PR1, the path's name, the way on; each measured, so no two run together)
+  g.fillStyle = '#f2c230'; g.fillRect(26, 22, 70, 18);
+  g.fillStyle = '#c8322c'; g.fillRect(26, 42, 70, 18);
   g.fillStyle = '#f6efdc'; g.textBaseline = 'middle';
-  g.font = '700 54px Georgia, serif'; g.fillText('PR1', 130, 58);
-  g.font = '600 38px Georgia, serif'; g.fillText('Vereda do Areeiro', 262, 60, 228);
-  g.fillRect(26, 104, 460, 4);
-  g.font = '600 44px Georgia, serif'; g.fillText('Pico Ruivo', 26, 162);
-  g.textAlign = 'right'; g.fillText(`${sign.km.toFixed(1)} km  →`, 486, 162);
+  g.font = '700 50px Georgia, serif'; g.fillText('PR1', 112, 43);
+  g.font = 'italic 600 34px Georgia, serif'; g.fillText('Vereda do Areeiro', 26, 98, 460);
+  g.fillRect(26, 130, 460, 4);
+  g.font = '600 40px Georgia, serif';
+  const far = `${sign.km.toFixed(1)} km ›`, room = 460 - g.measureText(far).width - 28;
+  g.fillText('Pico Ruivo', 26, 182, room);
+  g.textAlign = 'right'; g.fillText(far, 486, 182);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex });
@@ -155,9 +156,11 @@ export function buildRidgeLevel(I, opts = {}) {
   const group = new THREE.Group();
   group.name = `ashore:${I.name || 'ridge'}`;
   const own = [];
-  const terrain = terrainMesh(L);
+  // (the ground and the tunnels' liners: their colours, with the ground's texture painted over them, ridge-ground.js)
+  const groundMat = ridgeGroundMaterial({ beach: { z: L.face.zb - 1.5, y: WALK.beach + 1 } });
+  const terrain = terrainMesh(L, groundMat);
   group.add(terrain);
-  own.push(terrain.geometry);
+  own.push(terrain.geometry, groundMat);
 
   // the paving; the railings; the rock and everything built
   const paving = merged([...L.treads.flatMap(treadParts), ...L.pieces.flatMap(pieceArt)]);
@@ -166,7 +169,7 @@ export function buildRidgeLevel(I, opts = {}) {
   const things = merged([...liners.flatMap((l) => l.stones), ...lamps.iron, ...stationParts(L.station), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatParts(L.rowboat)]);
   own.push(paving, rails, things);
   // the tunnels' liners: the mountain over each tunnel and the arch through it, in the ground's colours, seen from both sides
-  const linerGeo = merged(liners.map((l) => l.rock)), linerMat = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), side: THREE.DoubleSide }, { rim: false });
+  const linerGeo = merged(liners.map((l) => l.rock)), linerMat = ridgeGroundMaterial({ side: THREE.DoubleSide });
   const liner = new THREE.Mesh(linerGeo, linerMat);
   liner.name = 'ridge:tunnels';
   group.add(liner);
@@ -182,6 +185,13 @@ export function buildRidgeLevel(I, opts = {}) {
   group.add(new THREE.Mesh(glowGeo, glowMat));
   const face = signFace(L.sign);
   group.add(face.mesh);
+  // after dark: the red light on the radar mast (it blinks), and the lit windows of the station's building and the hut
+  const lit = nightParts(L.station, L.hut), redMat = new THREE.MeshBasicMaterial({ color: C.red }), RED = new THREE.Color(C.red);
+  const paneGeo = merged(lit.panes), paneMat = new THREE.MeshBasicMaterial({ color: C.lamp, transparent: true, opacity: 0, depthWrite: false });
+  const red = new THREE.Mesh(lit.red, redMat), panes = new THREE.Mesh(paneGeo, paneMat);
+  red.name = 'ridge:mast-light'; panes.name = 'ridge:windows';
+  group.add(red, panes);
+  own.push(lit.red, redMat, paneGeo, paneMat);
   const decor = buildDecor(L, group, opts.quality);
   const cloud = buildRidgeCloud(L, opts.quality);
   group.add(cloud.group);
@@ -211,6 +221,11 @@ export function buildRidgeLevel(I, opts = {}) {
       if (pos) at = pos;
       lostFor = at && L.lostAt(at.x, at.y + 1, at.z) ? lostFor + dt : 0;
       cloud.update(dt, t, { eye, pos, night });
+      // (a slow blink, a second in two; by day it is only a dull red bead)
+      const on = night > 0.05 && t % 2 < 1;
+      redMat.color.copy(RED).multiplyScalar(on ? 1 + night * 2.4 : 0.55);
+      paneMat.opacity = Math.min(1, night * 1.4);
+      panes.visible = night > 0.02;
     },
     cloud,
     hubs: L.hubs,

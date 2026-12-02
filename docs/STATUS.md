@@ -2753,14 +2753,14 @@ Updated 2026-12-01.
     its three ports and the two home ports left, 14.4 the features on the
     chart: not started. *Building on 14.1* in the plan says how a kit, a
     port and a feature are added.
-- [ ] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
+- [x] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
   built from real map and height data, as the level on Spindle Highlands:
   a walk above a sea of cloud down the Stairway to Heaven, with a couple
   of easy hops, a welcome sign,
   its own hat (the barrete de orelhas), and a report to the cartographer
   at Port Haven that puts it on the chart. Secret until found. Designed
-  2026-11-30. Four PRs, Ridge 1–4: see *The ridge walk* in
-  [feature-plan.md](feature-plan.md).
+  2026-11-30. Five PRs, Ridge 1–4 and 2b: see *The ridge walk* in
+  [shipped-plans.md](shipped-plans.md).
   - [x] **Ridge 1, the data** (#93): `tools/bake-ridge.mjs`
     fetches the real route (OpenStreetMap relation 2235102) and the heights
     round it (Terrain Tiles) and writes `src/ashore/ridge-data.js`;
@@ -2861,8 +2861,42 @@ Updated 2026-12-01.
         overcast; not walked through in real time.
       - The cloud costs about 0.3 ms more a frame at Pico Ruivo on High
         (4.85 ms against 4.55, 2048×1536, effects on).
-  - [ ] Ridge 4 (polish): dawn and night looks, footsteps on paving, maybe a
-    race with Sable; the frame time at Pico do Areeiro (Ridge 2b). Not started.
+  - [x] **Ridge 4, the polish** (`feature/ridge-polish`; after walking it,
+    *What Ridge 4 built* in shipped-plans.md):
+    - **Stuck on the steps:** walking up a flight at an angle stopped you
+      at the riser until you turned. Step-up (`tryStepUp`, `controller.js`)
+      now reaches past a riser by as much more as it is slanted to you.
+      `node tools/check.mjs ridge` walks into every step at 35° either side:
+      220 of 984 stopped you before, none now. This helps steps on every
+      level, not only the ridge.
+    - **Flicker on the path and at Pico do Areeiro:** faces drawn on top of
+      each other (slab against slab, kerb and flags, the plaza and landings
+      against the ground). Neighbouring slabs, railing bars and the plaza
+      now keep a few millimetres apart, and the ground under paving is cut
+      to the paving's floor. The cloud's billows cast no shadow any more
+      (`userData.noCast`, read by `fx.js`); they moved, so the shadows on
+      the summit crawled. Seen still in the gallery; not walked in real time.
+    - **The welcome sign stands beside the path**, downhill, turned half to
+      you as you come up, with a collider; `ridge-validate.js` checks it
+      is off the paving. The board is laid out again.
+    - **The ground has texture** (`ridge-ground.js`): sand ripples; turf
+      with clumps, heather drifts, tufts, broom, lichen and bare red earth
+      where it steepens; rock in beds that follow the height, with cracks
+      and scree. About 0.07 ms a frame.
+    - **Dawn and night:** a red light on the mast that blinks, the windows
+      of the station's low building and of the hut lit (the hut's window is
+      now in the end wall you walk up to). Gallery: `light=dawn`, sheets
+      `ridge-dawn` and `ridge-night`.
+    - **Footsteps on paving:** a `paving` surface, a heel and a toe scuff,
+      level with stone when measured offline. **Nobody has listened.**
+    - **Frame time:** Pico do Areeiro on High 3.2 to 3.8 ms, Pico Ruivo 3.6
+      to 4.4, the saddle in the cloud about 3.2; Low 0.6 to 1.0 (the
+      development Mac). Ridge 2b's 5 ms at Areeiro no longer reproduces.
+    - **Not built:** the race with Sable (it was a maybe).
+    - **Known:** the gallery's `at=boulder` shows only rock (the boulder
+      lies under the cloud by a tunnel mouth; it did on main too).
+    - **Needs the person who walked it:** walk it again for the flicker and
+      the steps, and listen to the paving.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

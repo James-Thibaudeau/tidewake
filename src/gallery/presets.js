@@ -14,6 +14,7 @@ export const POSES = {
 // Lighting: a time of day (0-1, as state.dayT) and a weather from weather.js.
 // The sky, sun, fog and colour grade all follow from these, as in the game.
 export const LIGHTS = {
+  dawn: { dayT: 0.262, weather: 'clear' },
   noon: { dayT: 0.5, weather: 'clear' },
   sunset: { dayT: 0.735, weather: 'clear' },
   night: { dayT: 0.0, weather: 'clear' },

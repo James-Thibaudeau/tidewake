@@ -242,14 +242,19 @@ export function buildRidgeLayout() {
       let len = short(s) ? 0.5 : clamp((W.riser - 0.03) / Math.max(slope, 1e-6), 0.45, 1);
       if (left - len < 0.3) len = left;
       const m = line.at(s + len / 2);
-      treads.push(rect('tread', m.x, m.z, round2(m.y), len / 2 + 0.03, W.width / 2, rotOf(m.tx, m.tz), W.thick, { line: name, s: s + len / 2 }));
+      treads.push(rect('tread', m.x, m.z, round2(m.y), len / 2 + 0.03, W.width / 2, rotOf(m.tx, m.tz), W.thick, { line: name, s: s + len / 2, tag: 'paving' }));
       s += len;
     }
-    for (let s = s0; s <= s1 + 1e-6; s += 0.5) { const q = line.at(s); samples.push({ x: q.x, y: q.y, z: q.z, line: name, s }); }
+    // (`floor`: the top of the slab that lies here, which is level, where the line climbs through it: on a slope the
+    // slab's uphill end is up to half a riser under the line, and the ground cut to just under the line showed through)
+    for (let s = s0; s <= s1 + 1e-6; s += 0.5) {
+      const q = line.at(s), rise = Math.abs(line.at(Math.min(s1, s + 0.25)).y - line.at(Math.max(s0, s - 0.25)).y) * 2;
+      samples.push({ x: q.x, y: q.y, z: q.z, line: name, s, floor: q.y - Math.min(W.riser / 2, rise / 2) });
+    }
   };
   pave(main, 0, w0, 'main', (s) => s >= star.from && s <= star.to);
   pave(main, w1, main.length, 'main');
-  for (let s = w0 + 0.5; s < w1; s += 0.5) { const q = main.at(s); samples.push({ x: q.x, y: q.y - W.washout.deep + 0.15, z: q.z, line: 'main', s }); }
+  for (let s = w0 + 0.5; s < w1; s += 0.5) { const q = main.at(s), y = q.y - W.washout.deep + 0.15; samples.push({ x: q.x, y, z: q.z, line: 'main', s, floor: y }); }
   pave(zig, 0, zig.length, 'zig');
   pave(rim, 0, rim.length, 'rim');
   const stoneAt = main.at((w0 + w1) / 2);
@@ -258,10 +263,10 @@ export function buildRidgeLayout() {
   const boulder = add(rect('boulder', bAt.x, bAt.z, round2(bAt.y + B.up), B.half, W.width / 2 + 0.12, rotOf(bAt.tx, bAt.tz), B.up + 1.2, { s: B.at }));
   // the summits' paving, and a landing at each corner of the zigzag
   const E = main.at(main.length), top = { x: E.x + E.tx * 2.9, z: E.z + E.tz * 2.9, y: round2(E.y), r: 3.2 };   // (…and arrives at the south edge of Ruivo's)
-  const plazaPiece = add(disc('plaza', plaza.x, plaza.z, y0, plaza.r, W.thick));
-  const topPiece = add(disc('plaza', top.x, top.z, top.y, top.r, W.thick));
-  for (const c of corners) add(disc('landing', c.x, c.z, c.y, 1.5, W.thick));
-  const turns = bends.map((b) => { const q = main.at(b); return add(disc('landing', q.x, q.z, round2(q.y), W.bend.r, W.thick, { s: b })); });
+  const plazaPiece = add(disc('plaza', plaza.x, plaza.z, y0, plaza.r, W.thick, { tag: 'paving' }));
+  const topPiece = add(disc('plaza', top.x, top.z, top.y, top.r, W.thick, { tag: 'paving' }));
+  for (const c of corners) add(disc('landing', c.x, c.z, c.y, 1.5, W.thick, { tag: 'paving' }));
+  const turns = bends.map((b) => { const q = main.at(b); return add(disc('landing', q.x, q.z, round2(q.y), W.bend.r, W.thick, { s: b, tag: 'paving' })); });
 
   // ---- the Ninho da Manta: a pinnacle off the path, one stepping stone out to it
   let sj = 40;
@@ -320,8 +325,8 @@ export function buildRidgeLayout() {
     // the bench: the ground is cut down to just under the paving and banked up beside it, and built up under it where it falls away
     // (through a rib it is cut to the floor of the tunnel and no wider: the tunnel's liner stands in the cut, ridge-art.js)
     const n = nearest(x, z);
-    if (n && underRib(n.q)) { if (n.d < TU.clear) h = Math.min(h, n.q.y - 0.15); } else if (n && n.d < 4.6) {
-      h = Math.min(h, n.q.y - 0.15 + Math.max(0, n.d - 2.3) * 1.8);
+    if (n && underRib(n.q)) { if (n.d < TU.clear) h = Math.min(h, n.q.floor - 0.15); } else if (n && n.d < 4.6) {
+      h = Math.min(h, n.q.floor - 0.15 + Math.max(0, n.d - 2.3) * 1.8);
     }
     if (n && n.d < 3) h = Math.max(h, n.q.y - 0.9 - Math.max(0, n.d - 1.3) * 2.5);
     return h;
@@ -438,10 +443,17 @@ export function buildRidgeLayout() {
   for (let a = 0.2; a < 4.2; a += 0.84 / (plaza.r - 0.25)) {
     const x = plaza.x + Math.cos(a) * (plaza.r - 0.25), z = plaza.z + Math.sin(a) * (plaza.r - 0.25);
     if (Math.abs(Math.atan2(Math.sin(a - wayOut), Math.cos(a - wayOut))) < 0.34) continue;
+    // (the wall stops at the low building, which stands on the summit's edge, and goes on past it)
+    if (Math.abs(x - station.annex.x) < station.annex.hx + 0.5 && Math.abs(z - station.annex.z) < station.annex.hz + 0.6) continue;
     (a < 3.3 ? station.wall : station.fence).push({ x, z, y: y0, rot: rotOf(-Math.sin(a), Math.cos(a)) });
   }
   const pillars = [{ x: plaza.x + 2.6, y: y0, z: plaza.z + 3.4 }, { x: top.x + E.tx * 1.2 + E.tz * 1.1, y: top.y, z: top.z + E.tz * 1.2 - E.tx * 1.1 }];
-  const sign = { x: corners[0].x - 2.8, y: y0, z: corners[0].z - 3.8, rot: 0.5, km: Math.round(RIDGE.realLength / 100) / 10 };
+  // the welcome sign: beside the path where it comes up off the zigzag onto the summit, on the uphill side (away from
+  // the face), its board turned half towards you as you come up, so it is read from the path and stands clear of it
+  const sAt = rim.at(rim.length * 0.5), sn = { x: -sAt.tz, z: sAt.tx };   // (sn: across the path, to the uphill side)
+  if (groundH(sAt.x + sn.x * 2.4, sAt.z + sn.z * 2.4) < groundH(sAt.x - sn.x * 2.4, sAt.z - sn.z * 2.4)) { sn.x = -sn.x; sn.z = -sn.z; }
+  const sFace = { x: (sAt.tx - sn.x) / Math.SQRT2, z: (sAt.tz - sn.z) / Math.SQRT2 };   // (half down the path, half across it)
+  const sign = { x: sAt.x + sn.x * 2.4, z: sAt.z + sn.z * 2.4, rot: Math.atan2(sFace.x, sFace.z), km: Math.round(RIDGE.realLength / 100) / 10, from: { x: sAt.x, y: round2(sAt.y), z: sAt.z } };
   sign.y = groundH(sign.x, sign.z);
   const rowboat = { x: corners[legs].x + 6, z: zb + 7.6, rot: 0.4 };
   rowboat.y = Math.max(0, groundH(rowboat.x, rowboat.z));
@@ -450,6 +462,7 @@ export function buildRidgeLayout() {
   for (const w of station.wall) colliders.push(obox(w.x, y0 + 0.28, w.z, 0.42, 0.28, 0.16, w.rot, 'stone'));
   for (const w of station.fence) colliders.push(obox(w.x, y0 + 0.7, w.z, 0.42, 0.7, 0.04, w.rot, 'wood'));
   for (const p of pillars) colliders.push(cyl(p.x, p.z, 0.24, p.y - 0.3, p.y + 1.25, 'stone'));
+  colliders.push(obox(sign.x, sign.y + 1, sign.z, 1.15, 1, 0.08, sign.rot, 'wood'));   // (its posts and board: SIGN in ridge-art.js)
   colliders.push(obox(hut.x, hut.y + hut.high / 2 - 0.3, hut.z, hut.hx, hut.high / 2 + 0.3, hut.hz, hut.rot, 'stone'));
   colliders.push(obox(rowboat.x, rowboat.y + 0.2, rowboat.z, 1.7, 0.25, 0.7, rowboat.rot, 'wood'));
 
@@ -527,7 +540,7 @@ export function buildRidgeLayout() {
   // ---- things to look at, by their real names. The sign's line shows itself the first time you come out of the cloud
   const look = (id, q, r, prompt, extra = {}) => ({ id, x: q.x, y: q.y, z: q.z, r, prompt, text: id, ...extra });
   const looks = [
-    look('sign', { x: sign.x, y: sign.y, z: sign.z + 1 }, 2.6, 'Read the sign', { once: true }),
+    look('sign', sign.from, 2.6, 'Read the sign', { once: true }),
     look('nest', { x: nest.cx, y: nest.top, z: nest.cz }, 1.6, 'Look out from the Ninho da Manta'),
     look('stair', onPath(main, star.from + 0.5), 1.4, 'Look down the stairs', { once: true }),
     look('rija', onPath(main, P.rija.at + 1), 1.3, 'Look out from Pedra Rija'),

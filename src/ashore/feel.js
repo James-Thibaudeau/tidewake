@@ -15,7 +15,7 @@ const MAX = 40;
 // what a puff looks like on each surface (shapes.js's tags; 'water' is wading),
 // paler than the ground itself so that it reads against it
 const TINT = {
-  sand: '#f6ecd0', grass: '#eef0d6', leaf: '#d3dba8', stone: '#ebe7df', wood: '#e6d6b6',
+  sand: '#f6ecd0', grass: '#eef0d6', leaf: '#d3dba8', stone: '#ebe7df', paving: '#f1ede4', wood: '#e6d6b6',
   snow: '#fbfcfe', ice: '#eef7fc', water: '#f4fafc',
 };
 const PLAIN = '#ece6da';
