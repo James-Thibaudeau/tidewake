@@ -52,7 +52,7 @@ const AIR = 0.64;
 export const LIMITS = {
   main: { up: D.jumpUp, gap: D.gapWalk, drop: D.safeDrop, minWidth: 1.2 },
   // islands near Port Haven: small hops between wide platforms, rests between
-  easy: { up: 0.7, gap: 1.0, drop: 4, minWidth: 2.0, maxRun: 4 },
+  easy: { up: 0.7, gap: 1.0, drop: 4, minWidth: 2.0, maxRun: 4, maxJumps: 12 },
   optional: { up: REAL_UP * 0.9, gap: ASHORE.walk * AIR * 0.9, drop: D.safeDrop + 1, minWidth: 1.0 },
 };
 
@@ -617,6 +617,13 @@ function layoutOnce(I, opts, attempt) {
   // ---- module(s) 2: up cliff 1
   const cliffStyles = notFirst(shuffle(rng, pool.cliff), 'arches');
   if (pool.gusts?.cliff) keepFrom(cliffStyles, 'iceShelves', [1]);
+  // near home the climb is mostly a walk: one staircase of hops at most, the
+  // rest the biome's steps (two of them made up to 22 jumps on a big island)
+  let hopStairs = 0;
+  const walkOr = (style, styles) => {
+    if (tier !== 'easy' || STAIRS[style].joined || hopStairs++ < 1) return style;
+    return styles.find((s) => STAIRS[s].joined) || style;
+  };
   // each rest between two staircases, with the staircase that goes on from it (where a gust may blow)
   const rests = { cliff: [], mesa: [] };
   let restAt = null;
@@ -648,7 +655,7 @@ function layoutOnce(I, opts, attempt) {
   let aNow = aS1, yNow = 0, lastHalf = 0, rimLaunch = false;
   let c1 = c1Parts; // (one more when a vent's shelf leaves part of the wall to climb)
   for (let k = 0; k < c1; k++) {
-    const style = cliffStyles[k % cliffStyles.length];
+    const style = walkOr(cliffStyles[k % cliffStyles.length], cliffStyles);
     if (k === 0) {
       // ground just outside the wall where the climb begins (lowest nearby point)
       const g = [-0.6, 0, 0.6].map((d) => { const a = aNow - dir * d / T.R1(aNow); const p = T.at(T.R1(a) + 1.6, a); return groundAt(p.x, p.z); });
@@ -697,7 +704,7 @@ function layoutOnce(I, opts, attempt) {
 
   // ---- terrace walk, then module(s) 3: up the mesa
   const aM = aRim + dir * rr(rng, cfg.terraceArc);
-  const mParts = clamp(cfg.mesaParts(size, rng), 1, 4);
+  let mParts = clamp(cfg.mesaParts(size, rng), 1, 4);
   {
     const path = [[rimP.x, rimP.z], ...arc(T.terraceR, aRim, aM)];
     walks.push(path);
@@ -710,10 +717,12 @@ function layoutOnce(I, opts, attempt) {
   aNow = aM; lastHalf = 0;
   const mesaStyles = notFirst(shuffle(rng, pool.mesa), 'arches');
   if (pool.gusts?.mesa) keepFrom(mesaStyles, 'iceShelves', pool.gusts.mesa > 1 ? [1, 2] : [1]);
+  // near home a staircase of hops climbs half the mesa at most, then a rest and steps
+  if (tier === 'easy' && mParts === 1 && !hopStairs && !STAIRS[mesaStyles[0]].joined) mParts = 2;
   const yGain = T.summit - yNow;
   let midCp = false, mP = mParts, vented = false;
   for (let k = 0; k < mP; k++) {
-    const style = mesaStyles[k % mesaStyles.length];
+    const style = walkOr(mesaStyles[k % mesaStyles.length], mesaStyles);
     if (k === 0 && pool.vent?.mesa) {
       const v = ventPart(T.R2, T.terraceR, aNow, T.summit, false, 'mesa');
       aNow = v.aEnd; yNow = v.top; lastHalf = v.lastHalf; vented = true;
@@ -1064,6 +1073,11 @@ export function validateLayout(L) {
       if (L.route[i].edge === 'launch' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
       else if (++run > mainLim.maxRun) { errors.push(`main[${i}]: ${run} jumps in a row (max ${mainLim.maxRun})`); break; }
     }
+  }
+  // and not many in all: mostly a walk
+  if (mainLim.maxJumps) {
+    const { jumps } = routeStats(L);
+    if (jumps > mainLim.maxJumps) errors.push(`main: ${jumps} jumps in all (max ${mainLim.maxJumps})`);
   }
   // the lookout tree: leaf platforms that overlap from above need room for the camera
   for (const b of L.branches.filter((x) => x.name === 'chest')) {
