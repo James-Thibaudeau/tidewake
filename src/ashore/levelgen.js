@@ -64,6 +64,7 @@ const DECOR = {
 };
 
 // ----------------------------------------------------------------- terrain
+const EDGE = 0.04; // m between the last row of rock and the first of grass
 /**
  * A structured polar grid whose columns each follow that angle's own ring
  * radii, so cliff faces and moat banks get dense rows wherever they wobble to.
@@ -77,8 +78,10 @@ function buildTerrain(T, pal, seed) {
     : [[() => 0.6, nom(S2 - W2 - 1.2, 1.2)]];
   const knots = [
     ...top,
-    [(a) => T.R2(a) - W2 - 0.6, 3], [(a) => T.R2(a) - W2, 5], [(a) => T.R2(a), 3], [(a) => T.R2(a) + 0.6, nom(S1 - S2, 1.15)],
-    [(a) => T.R1(a) - W1 - 0.6, 3], [(a) => T.R1(a) - W1, 5], [(a) => T.R1(a), 3], [(a) => T.R1(a) + 0.6, nom(Sm - S1 - MW - BANK, 1.15)],
+    // (a row of grass a hair either side of each rock face, so rock meets grass
+    // at a crisp line instead of fading into it across a row of triangles)
+    [(a) => T.R2(a) - W2 - 0.6, 2], [(a) => T.R2(a) - W2 - EDGE, 1], [(a) => T.R2(a) - W2, 5], [(a) => T.R2(a), 1], [(a) => T.R2(a) + EDGE, 2], [(a) => T.R2(a) + 0.6, nom(S1 - S2, 1.15)],
+    [(a) => T.R1(a) - W1 - 0.6, 2], [(a) => T.R1(a) - W1 - EDGE, 1], [(a) => T.R1(a) - W1, 5], [(a) => T.R1(a), 1], [(a) => T.R1(a) + EDGE, 2], [(a) => T.R1(a) + 0.6, nom(Sm - S1 - MW - BANK, 1.15)],
     [(a) => T.moatIn(a) - 0.4, nom(2 * (MW + BANK) + 0.8, 0.45)], [(a) => T.moatOut(a) + 0.4, nom(Rt * 0.06, 1)],
     [(a) => T.Rb(a) - 0.8, nom(Rt * 0.13, 0.6)], [(a) => T.Rs(a), 2], [(a) => T.Rs(a) + 1.2, 6], [(a) => T.Rs(a) * 1.35, 0],
   ];
@@ -106,7 +109,7 @@ function buildTerrain(T, pal, seed) {
       hs[kk] = h;
       pos[kk * 3] = x; pos[kk * 3 + 1] = h; pos[kk * 3 + 2] = z;
       const n = noise2(x * 0.11, z * 0.11, seed + 5);
-      const cliff = (r < r1 && r >= r1 - W1 - 0.05) || (r < r2 && r >= r2 - W2 - 0.05);
+      const cliff = (r <= r1 + 1e-4 && r >= r1 - W1 - 1e-4) || (r <= r2 + 1e-4 && r >= r2 - W2 - 1e-4);
       if (h < -0.4) tmp.copy(C.seabed);
       // inside a crater: banded rock, scorched hotter towards the lava
       else if (T.Rc && r < T.Rc(a) + 0.05 && h < T.summit - 0.1) tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 2.3 + n * 2)).lerp(C.ember, clamp((T.summit - h) / T.crater.depth, 0, 1) * 0.8);
