@@ -3102,6 +3102,25 @@ Updated 2026-12-02.
   [feature-plan.md](feature-plan.md).
   - [ ] 16.1 the northern lights, 16.2 castaways, 16.3 the pen pal: not
     started. 16.1 and 16.2 can be built at once; 16.3 needs 15.1.
+- [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
+  camera behind you and slide down, boulders you push into place to make
+  a step or a bridge, vines you swing across on, and a run down a gully
+  with a boulder on your heels. All four are built for any level and come
+  together at Tumbledown Key, a new hand-built jungle ruin. Design in
+  [feature-plan.md](feature-plan.md).
+  - [ ] 17.1 ladders, 17.2 boulders, 17.3 vines, 17.4 the boulder run,
+    17.5 Tumbledown Key: not started. 17.1 first; then 17.2 to 17.4 can
+    be built at once; 17.5 needs all four.
+- [ ] **Phase 18, a level of its own for every island:** today every
+  ordinary island is the same layer cake (moat, cliff, terrace, mesa).
+  Each gets a plan that follows its shape at sea (an atoll walked round its
+  reef, twin peaks, islets to hop), a set piece to remember it by, and the
+  moves it is about. The landmark levels aren't touched. Design in
+  [feature-plan.md](feature-plan.md).
+  - [ ] 18.1 the seam (no change in the game), 18.2 the plans that follow
+    a coast, 18.3 the plans for round islands, 18.4 set pieces, 18.5 every
+    island's moves: not started. 18.1 can start now; 18.2 to 18.4 need
+    17.1 to 17.3 and can be built at once.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
