@@ -17,7 +17,7 @@ export const WEATHER = {
   fog: { cloud: 0.85, rain: 0, wave: 0.25, wind: 0.55, fog: 0.18, dark: 0.14, storm: 0, swell: 0, ash: 0, label: 'Fog' },
   // the eruption's own (Phase 13; eruption-run.js holds them): haze over the channel, then the
   // ash coming down and day turning to dusk. `ash` tints the sky and the fog (sky.js)
-  haze: { cloud: 0.72, rain: 0, wave: 0.55, wind: 1.0, fog: 0.36, dark: 0.22, storm: 0, swell: 0.2, ash: 0.45, label: 'Haze' },
+  haze: { cloud: 0.72, rain: 0, wave: 0.55, wind: 1.0, fog: 0.56, dark: 0.22, storm: 0, swell: 0.2, ash: 0.45, label: 'Haze' },
   ashfall: { cloud: 1.0, rain: 0, wave: 0.7, wind: 1.1, fog: 0.1, dark: 0.6, storm: 0, swell: 0.3, ash: 1, label: 'Ashfall' },
 };
 // What can follow each weather on the coastal sea; a band reweights the rain and storms.

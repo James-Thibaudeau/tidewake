@@ -2680,14 +2680,121 @@ Updated 2026-12-02.
       - Judge whether a rumble every minute or so is too often while
         shopping in port.
       - The drying nets read more like boards than nets from a distance.
-  - [ ] 13.2 The eruption, 13.3 Old Saltmarsh: not started. The words
-    are drafted for approval: every line of the call, the run, the rescue,
-    the beach and the refugees' five quests in `eruption-text.js`, and
-    Sable's hails (a rival set and a friend set) as `EVACUATION` in
-    `rival-text.js`, **approved as written** (2026-11-30). Nothing reads
-    them yet. The answers to the open questions are in
-    `docs/eruption-text.md` (*Decided*), including a new story picture of
-    the beach for 13.2 to draw. 13.2 no longer waits on its text.
+  - [ ] 13.2 The eruption (built 2026-12-03, PR not merged yet: the user
+    plays it first). The call, three trips under fire, the beach, and the
+    port moved to a camp on Saffron Reach.
+    - **The call.** Once the relic scramble is over, on a new day with
+      nothing of Sable's going on and neither island needed by a quest: at
+      sea within 2,500 m of Saltmarsh, a boom, a banner with the smoke's
+      direction and the bell; docked at another port, a story card and the
+      top card on the Quest Board, with a button to track it. No clock.
+    - **The run** (`eruption-run.js`). Within 500 m of the dock the Redwing
+      sails in and the run starts. Come alongside under 6 kn and hold to
+      take 15 aboard; land them at the jetty. Sable carries the rest on a
+      scripted shuttle 45 m off your line, so the two ships pass mid-channel
+      (the plan said AutoHelm; a rail was steadier at keeping the passes and
+      the docks); on the last trip she waits for the harbormaster and is the
+      last out. The sky goes clear, haze, ashfall trip by trip
+      (`weather.hold`); the ashfall zone eases in over 20 s with calm water
+      at both docks; the mountain (`sea-eruption.js`: Cinderhorn's top at
+      0.45, no Horn) smokes, then the lava and the town's edge burn, then
+      the summit goes.
+    - **Fireballs** (`eruption-fire.js`): a ring that tightens, a streak, a
+      whistle, a splash or a column of steam; a direct hit sets the deck on
+      fire for show. Pooled, glow sprites only, no lights. Two changes to
+      13.1's rules, found by the test pilot:
+      - **A way out for a person, not a machine.** 13.1's "always a way
+        out" assumed the helm went over the instant the ring showed. With
+        a pilot that reacts in half a second, trip 2 hit it 70 times. Now
+        every volley must leave the slowest rudder a way out with the helm
+        put over `ERUPTION.react` (0.4 s) late; the check proves it.
+      - **Not every volley is aimed.** A boat holding its course is hit by
+        every truly aimed volley, so a straight line sank on trip 1. Now
+        only a trip's `aim` share (0.3, 0.25, 0.3) are truly aimed; the rest
+        land 30 m ahead (`wide`), close enough to scare.
+    - **The great wave** on the last loaded crossing, 40% of the way over:
+      a banner, the flank's roar, Sable's shout, and a rogue wave from the
+      mountain 9 s later.
+    - **Sinking** (`rescue`/`rescued`): no wreck. A fade, the Redwing or a
+      fishing boat pulls everyone out, you come to at the jetty with the
+      hull at 30%; a boatload aboard counts as Sable's. No gold or cargo
+      lost. Putting people ashore patches a hull under 25% up to 25%.
+    - **The end** (`eruption.finish`): the beach card with its own picture
+      (`STORY_ART.beach`), Sable's tally and their last word (friend or
+      rival), a free full repair, the ash-grey neckerchief
+      (`neck:ashKerchief`), and the port moved. `world.applyEruption()`
+      makes island 6 Old Saltmarsh (volcanic, burning, its pier and a few
+      roofs in the ash, not landable: `AFTER.tooHot`) and island 71 New
+      Saltmarsh, a port that is a camp (`sea-camp.js`: tents, cook fires,
+      timber, a bell). `movePort()` carries the save's port-keyed state
+      across in `migrate()`; Sable's errands keep the places they had
+      (`world.firstPorts`).
+    - **Saving mid-run** keeps the trip; loading puts you at the landing
+      last touched with the count as it was when the trip began.
+    - **The score:** `eruption` (the tempest theme, urgent, growing by
+      trip), `eruption-sable` (Sable's theme over storm drums, while the
+      Redwing is near) and `eruption-beach` (the tempest in B major, slow,
+      fiddle and harp). Sounds (`audio/eruption.js`): the boom, a
+      fireball's whistle and splash, a hit on the hull, the slide, the
+      bell. `jukebox.measure()`: the three new cues at −41.2 to −41.5 dB
+      against −40.4 to −40.7 for storm, Sable and home, no clipping.
+      **Nobody has listened.**
+    - **Looked at** in the gallery (both sheets, every cell): trip 2's
+      haze hid the mountain from the jetty, so it opens to 1,400 m now
+      (`haze.fog` 0.56, `seeing` 1400); Old Saltmarsh had a volcanic
+      island's green slopes, so an ashen island gets a grey palette
+      (`ASHEN` in `world.js`); the gallery's `camp` place looked at the
+      wrong island. Trip 3's cells are a brown wall past 250 m with the
+      fires showing through, as the plan's 250 m of seeing asks.
+    - **Driven in the game:** the call at sea, the run starting, trips,
+      boarding and landing, fireballs, the wave, rescues, the beach and the
+      moved port (the pilot, about 30 whole runs), and a save mid-trip 2
+      loaded again at the jetty with the count from the trip's start.
+    - **Check:** the `eruption` group adds the ashfall (none at 0; at full,
+      over the channel with both docks calm; the shader's line run by hand
+      against the CPU), the world swap and back, the relic scramble's
+      island, a `done` save's port-keyed state on island 71 (twice changes
+      nothing), the cues, the keepsake and the picture.
+    - **Tools:** `debug.eruption('call' | 1 | 2 | 3 | 'done')`;
+      `debug.evacuate({ badly, seed, react })` sails the whole run and says
+      what each trip cost, and to what. Gallery: `eruption` takes
+      `trip=0-3` and `after=1` (and `at=camp`); sheets `eruption` and
+      `eruption-after`.
+    - **Measured** with the test pilot (`debug.evacuate`, seeds 1-3), the
+      whole run, the patch between trips not counted, the pilot seeing a
+      ring 0.6 s after it shows (`react`):
+
+      | Boat | Sailed well | Target | Sailed badly | Target |
+      | --- | --- | --- | --- | --- |
+      | Hull 2, keel 1 | 45%, 49%, 56% (17–30% at `react` 0.5) | 30–45% | sunk once on trip 3; 98% and afloat | sunk once, trip 3 |
+      | Hull 3, keel 2 | 44% (14% at 0.5) | 25–35% | sunk once on trip 3 | 75–90% |
+      | Max | 6% | 15–25% | 43% | 55–70% |
+
+      One hit is 7–12% of the hull, so a run moves by a hit either way
+      between seeds; the plan's band for the expected boat sits between a
+      half-second and a 0.6 s reaction. The steady wear is 5–9%, under the
+      plan's 10%. **The max boat is under its targets**: its rudder gets
+      clear of nearly everything, and it spends less time in the channel.
+      Raising it would make the expected boat's run harder; left for the
+      user to decide.
+    - **A mercy** found by the pilot: a boat rescued at 30% on trip 3 sank
+      again on every empty run back for the next boatload (five times in
+      one run). Now nothing is truly aimed after a rescue until you next
+      take people aboard or put them ashore (`run.mercy`).
+    - **For the user to judge:**
+      - Play it. Nobody has heard the new cues or sounds.
+      - Crawling across is still safe from aimed fire (13.1's open
+        question): a slow boat gets warning volleys and strays it can
+        always get clear of. It costs time, and Sable carries the town
+        while you crawl. Left as it is.
+      - The fireball ring is large on screen (the near-miss ring, 14 m).
+      - Trip 3 hides the mountain entirely in the ash (250 m of seeing).
+      - "Rough water: hull taking a beating" shows in the ashfall, whose
+        wear is an eighth of rough water's.
+    - **Not done (13.3):** landing on Old Saltmarsh, the refugees' quests,
+      the town growing back, Sable's later chapters remembering.
+  - [ ] 13.3 Old Saltmarsh: not started. The refugees' five quests' words
+    are in `eruption-text.js` (approved 2026-11-30).
 - [ ] **Phase 14, port towns:** every port becomes a full town seen from
   the sea, in the style of its part of the world (British in the north,
   Spanish Caribbean in the south, a fishing village in between), each with

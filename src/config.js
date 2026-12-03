@@ -255,7 +255,7 @@ export const ERUPTION = {
   trips: [
     { every: null, shots: [], warn: 0, stray: null, severity: 0, seeing: 0 },
     { every: [9, 12], shots: [1], warn: 3.5, stray: [14, 22], severity: 1, seeing: 0, aim: 0.3 },
-    { every: [6, 8], shots: [0.65, 0.35], warn: 3.0, stray: [7, 12], severity: 2, seeing: 900, aim: 0.25 },
+    { every: [6, 8], shots: [0.65, 0.35], warn: 3.0, stray: [7, 12], severity: 2, seeing: 1400, aim: 0.25 },
     { every: [5, 6], shots: [0, 0, 1], warn: 2.5, stray: [3, 6], severity: 3, seeing: 250, wave: true, aim: 0.3 },
   ],
   direct: 6, near: 14, clear: 2, react: 0.4, wide: 30,

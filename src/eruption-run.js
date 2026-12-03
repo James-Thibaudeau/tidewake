@@ -71,6 +71,7 @@ export class Run {
     this.waveTry = 0;
     this.t = fresh ? 0 : SABLE_SING;
     this.tipped = false;
+    this.mercy = false;   // after a rescue: nothing truly aimed until you next board or land
     this.panelT = 0;
     this.fire.clear();
     this.sky = null;
@@ -168,6 +169,7 @@ export class Run {
   boarded() {
     const g = this.game;
     this.aboard = ERUPTION.carry;
+    this.mercy = false;
     g.ui.toast(fill(RUN.boarded, { aboard: this.aboard }), 'gold');
     if (!this.said.loaded) { this.said.loaded = true; g.ui.toast(RUN.loaded, 'info'); }
     g.audio.play('bell', { n: 3, volume: 0.6 });
@@ -177,6 +179,7 @@ export class Run {
   landed() {
     const g = this.game, E = this.E, s = g.state, full = g.boat.maxHealth;
     E.you += this.aboard;
+    this.mercy = false;
     g.ui.toast(fill(RUN.landed, { aboard: this.aboard }), 'gold');
     this.aboard = 0;
     // the town's fishermen patch a hull that is under the floor up to it
@@ -334,7 +337,7 @@ export class Run {
     this.volleyT -= dt;
     if (this.volleyT > 0) return;
     this.volleyT = volleyGap(E.trip, this.rng);
-    const V = volley(at, E.trip, this.rng, slowestRudder(), true);
+    const V = volley(at, E.trip, this.rng, slowestRudder(), true, this.mercy ? 0 : undefined);
     const shots = V.shots.filter((S) => this.fair(S));
     if (!shots.length) return;
     for (const S of shots) this.throw(S);
@@ -402,6 +405,7 @@ export class Run {
   async rescued() {
     const g = this.game, E = this.E, how = this.rescue1 || {}, D = this.B.dock;
     this.fire.clear();
+    this.mercy = true;   // (so a hull at 30% isn't sunk again on the way back for the next boatload)
     if (this.aboard) { E.sable += this.aboard; this.aboard = 0; this.tripDone(); }   // they went with Sable; else the same trip again
     g.boat.place(D.x, D.z, D.heading);
     g.boat.sink = 0; g.boat.speed = 0; g.boat.sailLevel = 0;

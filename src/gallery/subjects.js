@@ -642,7 +642,7 @@ function eruption(q, stage) {
   if (!ERUPTION_PLACES.includes(at)) { warnings.push(`at=${at} is not a place here (${ERUPTION_PLACES.join(', ')})`); at = 'mountain'; }
   // the island being looked at stands in the middle; the channel view has the water between them there
   const mid = { x: (A.dock.x + B.dock.x) / 2, z: (A.dock.z + B.dock.z) / 2 };
-  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' ? B : A;
+  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' || at === 'camp' ? B : A;
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-c.x, 0, -c.z);
   root.add(holder);
@@ -664,7 +664,7 @@ function eruption(q, stage) {
     dock: { ...P(A.dock.x, A.dock.z, 3), span: 60, yaw: from(A, A.dock) + 0.9, pitch: 0.3 },
     reach: { ...P(B.x, B.z, 40), span: 380, yaw: from(B, A.dock), pitch: 0.1 },             // as Saltmarsh's dock sees it
     jetty: { ...P(B.dock.x, B.dock.z, 3), span: 64, yaw: from(B, B.dock) + 0.9, pitch: 0.32 },
-    camp: { ...P(dockRoot(B).x, dockRoot(B).z, 8), span: 120, yaw: from(B, B.dock) - 0.3, pitch: 0.26 },
+    camp: { ...P(B.x + Math.cos(B.dock.angle) * (B.dock.coastR - 25), B.z + Math.sin(B.dock.angle) * (B.dock.coastR - 25), 4), span: 64, yaw: from(B, B.dock) - 0.3, pitch: 0.3 },
     channel: { ...P(mid.x, mid.z, 20), span: 640, yaw: from(A, B) + Math.PI / 2, pitch: 0.2 },
   };
   if (trip >= 3 && !after && at === 'mountain') PLACES.mountain = { ...PLACES.mountain, y: 140, span: 820 };   // the column of ash

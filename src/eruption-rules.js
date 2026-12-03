@@ -216,12 +216,13 @@ export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, fir
  * land if it holds its course and speed. The middle one is on the course itself; a pair
  * has a second beside it, and a volley of three a third beyond a gap of clear water on
  * the other side. Only the trip's `aim` share of volleys are truly aimed: the rest are laid
- * ERUPTION.wide metres further ahead, a warning that lands close. Returns { shots, warn,
+ * ERUPTION.wide metres further ahead, a warning that lands close (`aim`: that share, 0 for
+ * none truly aimed). Returns { shots, warn,
  * side (+1: the gap is to starboard), aimed, off (metres the line was laid further ahead,
  * as a warning or so that there is a way out; 0 = truly aimed) }.
  */
-export function volley(boat, trip, rng, rudder = slowestRudder(), loaded = true) {
-  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1, aimed = rng() < (T.aim ?? 1);
+export function volley(boat, trip, rng, rudder = slowestRudder(), loaded = true, aim = tripFacts(trip).aim ?? 1) {
+  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1, aimed = rng() < aim;
   const fx = Math.sin(boat.heading), fz = Math.cos(boat.heading), sx = -fz, sz = fx;
   const across = [0, -side * ERUPTION.wall, side * (2 * ERUPTION.near + ERUPTION.gap)].slice(0, n);
   const lead = boat.speed * T.warn;

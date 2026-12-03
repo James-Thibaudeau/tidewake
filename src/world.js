@@ -46,6 +46,9 @@ export const BIOMES = {
   rocky: { sand: '#e0cda0', grass: '#7aa95c', grass2: '#6a9a50', rock: '#9a8f86', wet: '#c2ae80',
     trees: [['rock', 0.42], ['pine', 0.33], ['birch', 0.1], ['bush', 0.15]], density: 0.55 },
 };
+// Old Saltmarsh once the mountain has woken (world.applyEruption): a volcanic island under grey ash
+const ASHEN = { ...BIOMES.volcanic, sand: '#6b625d', grass: '#7f7873', grass2: '#736c67', wet: '#4f4845',
+  trees: [['darkRock', 0.6], ['deadTree', 0.4]], density: 0.3 };
 
 /**
  * A dock on island I's shore at angle `a`: a pier from the coast out to water 4 deep,
@@ -899,7 +902,7 @@ export class IslandStreamer {
     g.computeVertexNormals();
     const nrm = g.attributes.normal;
     const col = new Float32Array(N * N * 3);
-    const P = BIOMES[I.biome];
+    const P = I.ashen ? ASHEN : BIOMES[I.biome];
     const cs = {}; for (const k of ['sand', 'grass', 'grass2', 'rock', 'wet', 'snow', 'lava']) if (P[k]) cs[k] = new THREE.Color(P[k]);
     const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
     const tmp = new THREE.Color();
@@ -1199,7 +1202,7 @@ export class IslandStreamer {
   }
 
   buildDecor(I, group, exclusions) {
-    const P = BIOMES[I.biome];
+    const P = I.ashen ? ASHEN : BIOMES[I.biome];
     const rng = mulberry32(I.seed * 31 + 7);
     const count = Math.min(650, Math.floor((Math.PI * I.r * I.r / 240) * P.density));
     const total = P.trees.reduce((s, t) => s + t[1], 0);
