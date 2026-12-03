@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import { WORLD_SEED, ROGUE, GROWLERS } from './config.js';
 import { mulberry32, smoothstep, wrapAngle } from './util.js';
 import { setRogueWave, waveHeight } from './waves.js';
-import { SEA_ZONES, zoneDistance } from './sea-zones.js';
+import { SEA_ZONES, ASHFALL, zoneDistance } from './sea-zones.js';
 import { rogueGap, bearingKey, launchRogue, stepRogue, rogueToll, growlersNear, growlerAt } from './rogue.js';
 import { chunkGeometry } from './sea-wonders.js';
 import { propMaterial, thinOutline } from './props.js';
@@ -85,9 +85,10 @@ export class RoughWater {
       this.warn = W.passed === false ? SEAS.wave[this.bearing(W)] : null;
       if (W.done) { this.wave = null; setRogueWave(); } else setRogueWave(W.x, W.z, W.dx, W.dz, W.h);
     }
-    // the clock runs in rough water only, slower in its fades; not in a race, the tow or the kraken's fight
+    // the clock runs in rough water only, slower in its fades; not in a race, the tow or the kraken's fight,
+    // nor under the ashfall, which sends its one great wave when the mountain's flank goes (eruption-run.js)
     const severity = sea.severity, far = sea.rough;
-    if (!sailing || g.rival?.exclusive || !(far >= ROGUE.from) || !ROGUE.every[severity]) {
+    if (!sailing || g.rival?.exclusive || sea.roughZone === ASHFALL.id || !(far >= ROGUE.from) || !ROGUE.every[severity]) {
       this.away += dt;
       if (this.away > LEFT) this.timer = null;
       return;
@@ -100,12 +101,13 @@ export class RoughWater {
 
   /**
    * Send a wave at the boat now. `rel`: radians off the bow it comes from (positive =
-   * starboard), or null to pick. Returns the wave, or null if every way in runs over land.
+   * starboard), or null to pick; `warn`: seconds until it reaches her (ROGUE.warn if not
+   * given). Returns the wave, or null if every way in runs over land.
    */
-  launch(severity = 3, rel = null) {
+  launch(severity = 3, rel = null, warn = undefined) {
     const g = this.game, boat = this.boatNow();
     for (let tries = 0; tries < 6; tries++) {
-      const W = launchRogue(boat, this.rng, severity, rel);
+      const W = launchRogue(boat, this.rng, severity, rel, warn);
       if (!this.openRun(W, boat)) continue;
       this.wave = W;
       this.count.waves++;

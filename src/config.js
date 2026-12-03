@@ -197,7 +197,7 @@ export const UPGRADES = [
 
 // The mountain wakes (docs/feature-plan.md, Phase 13): Saltmarsh Harbor's mountain turns out
 // to be a volcano, and the town is carried to Saffron Reach in three trips. eruption-rules.js
-// has the rules; eruption.js runs them (so far only the omens: nothing erupts yet).
+// has the rules; eruption.js and eruption-run.js run them.
 //   from, to   the two islands' ids: the port that burns and the island the town moves to
 //   peak, exp  the mountain's height and how steeply it stands (world.js); the coast, the
 //              dock and the town's houses stay where they were
@@ -226,6 +226,19 @@ export const UPGRADES = [
 //              than in rough water, ROUGH.keel: this is the hull's test)
 //   patch      putting people ashore, a hull under this share is patched up to it;
 //   rescue     if the hull runs out, you come to at the jetty with this much
+//   alongside  nothing is aimed at a boat within this many metres of either dock
+//   dock       a prompt to board or land shows this close to a dock (as docking at a port)
+//   ash        the ashfall zone (sea-zones.js): `ease` seconds for its strength to follow
+//              the trip (so the boat's motion never jumps), `wear` how much of rough water's
+//              battering it does (the channel is short: the fireballs and the wave are the
+//              cost, not the wear), `calm` the still water round each dock
+//   slide      the great wave on the last loaded crossing: it comes once the boat is this
+//              share of the way across, with `warn` seconds from Sable's shout to the crest
+//   sable      the Redwing's shuttle: m/s loaded and empty, `lane` metres off the line from
+//              dock to jetty at mid-channel (so the two ships pass), `board` seconds at a
+//              dock, `pass` metres apart that counts as passing, `hold` seconds she waits
+//              for the harbormaster on the last trip
+//   deck       seconds a fire on deck burns after a direct hit
 // The damage targets these are to be tuned to are in docs/feature-plan.md (Phase 13).
 export const ERUPTION = {
   from: 6, to: 71,
@@ -248,6 +261,11 @@ export const ERUPTION = {
   hull: { from: 2, step: 0.1, most: 0.3 },
   keel: 0.3,
   patch: 0.25, rescue: 0.3,
+  alongside: 60, dock: 34,
+  ash: { ease: 20, wear: 0.12, calm: 70 },
+  slide: { at: 0.4, warn: 9 },
+  sable: { loaded: 7.5, empty: 9, lane: 45, board: 6, pass: 160, hold: 14 },
+  deck: 6,
 };
 
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,

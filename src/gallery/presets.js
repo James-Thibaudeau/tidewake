@@ -22,7 +22,7 @@ export const LIGHTS = {
 };
 
 // Weathers a light's own can be swapped for (`weather=storm`), from weather.js.
-export const WEATHERS = ['clear', 'breezy', 'cloudy', 'rain', 'storm', 'fog'];
+export const WEATHERS = ['clear', 'breezy', 'cloudy', 'rain', 'storm', 'fog', 'haze', 'ashfall'];
 
 // Rough water (sea-zones.js) by severity, 1-3: `worst` is in the middle of a zone's worst
 // water, looking along it; `offing` is 500 m outside it, looking in, to see what shows

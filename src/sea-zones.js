@@ -15,8 +15,8 @@
 // everywhere. Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 // Nothing here draws from the world's rng(): the world is as it was.
 // The zones' names are writing, so they are in story-text.js (SEAS), by id.
-import { smoothstep } from './util.js';
-import { ROUGH, WORLD_HALF } from './config.js';
+import { smoothstep, lerp } from './util.js';
+import { ROUGH, WORLD_HALF, ERUPTION } from './config.js';
 
 // Each zone fills a ring round its centre (x, z): full strength from `inner` to `outer`
 // metres out (inner 0 = a disc), fading to nothing over `fade` metres beyond the outer
@@ -71,6 +71,7 @@ export const ZONE_AT = new Float32Array(SEA_ZONES.flatMap((Z) => [Z.x, Z.z]));
 /**
  * Centre each landmark's zone on the island itself, once the world is built: `islands`
  * is the world's list. A zone whose landmark isn't there stays where the table has it.
+ * The ashfall goes over Saltmarsh's crossing.
  */
 export function placeSeaZones(islands) {
   SEA_ZONES.forEach((Z, i) => {
@@ -79,6 +80,47 @@ export function placeSeaZones(islands) {
     Z.x = I.x; Z.z = I.z;
     ZONE_AT[i * 2] = I.x; ZONE_AT[i * 2 + 1] = I.z;
   });
+  // the ashfall, over the crossing from Saltmarsh's dock to Saffron Reach's jetty, once both are placed
+  const A = islands[ERUPTION.from], B = islands[ERUPTION.to];
+  if (A?.dock && B?.dock && A.id === ERUPTION.from && B.id === ERUPTION.to) placeAshfall(A.dock, B.dock);
+}
+
+// The ashfall (Phase 13): rough water over Saltmarsh Harbor, Saffron Reach and the channel
+// between, there only while the mountain is erupting. It is not a row of SEA_ZONES because
+// it comes and goes: the game sets how strong it is (setAshfall, eased over ERUPTION.ash.ease
+// seconds so the boat's motion never jumps), and at 0 it is not there at all. It is a disc
+// round the middle of the crossing, with still water round each dock (`calm`, then `calmFade`)
+// so a boat can lie alongside. Its swell's floor is rough water's at the trip's severity
+// (fractional while it changes), and its battering only ERUPTION.ash.wear of rough water's.
+export const ASHFALL = { id: 'ashfall', outer: 380, fade: 280, calm: ERUPTION.ash.calm, calmFade: 120, wear: ERUPTION.ash.wear };
+// where it is, as the shaders get it (uAshAt): its middle, then each dock; and (uAsh) how
+// strong it is, its swell's floor at full strength, and how rough it is drawn (severity / 3)
+export const ASH_AT = new Float32Array([3625, 922, 3356.5, 924.2, 3894, 920]);
+export const ASH_K = new Float32Array(3);
+let ashWear = 0, ashSeverity = 0;
+
+/** Put the ashfall over the crossing from dock `D` to jetty `J` (world.js, once both are placed). */
+export function placeAshfall(D, J) {
+  ASH_AT.set([(D.x + J.x) / 2, (D.z + J.z) / 2, D.x, D.z, J.x, J.z]);
+}
+
+/** How strong the ashfall is (0-1: 0 = not there) and how rough, as a severity 1-3 (fractional between trips). */
+export function setAshfall(strength, severity = 1) {
+  const sev = Math.max(0, Math.min(3, severity)), lo = Math.floor(sev), hi = Math.min(3, lo + 1), t = sev - lo;
+  ASH_K[0] = Math.max(0, Math.min(1, strength));
+  ASH_K[1] = lerp(ROUGH.floor[lo], ROUGH.floor[hi], t);
+  ASH_K[2] = sev / 3;
+  ashWear = lerp(ROUGH.wear[lo], ROUGH.wear[hi], t);
+  ashSeverity = sev;
+}
+
+/** How much of the ashfall there is at a point (0-1). */
+export function ashAt(x, z) {
+  if (!(ASH_K[0] > 0)) return 0;
+  const d = Math.hypot(x - ASH_AT[0], z - ASH_AT[1]);
+  if (d >= ASHFALL.outer + ASHFALL.fade) return 0;
+  const still = (i) => smoothstep(ASHFALL.calm, ASHFALL.calm + ASHFALL.calmFade, Math.hypot(x - ASH_AT[i], z - ASH_AT[i + 1]));
+  return ASH_K[0] * (1 - smoothstep(ASHFALL.outer, ASHFALL.outer + ASHFALL.fade, d)) * still(2) * still(4);
 }
 
 const fadeIn = (Z) => Z.fadeIn ?? Z.fade;
@@ -113,6 +155,7 @@ export function waveFactors(x, z, out) {
     swell *= 1 + (Z.swell - 1) * k;
     if (Z.severity) floor = Math.max(floor, ROUGH.floor[Z.severity] * k);
   }
+  if (ASH_K[0] > 0) floor = Math.max(floor, ASH_K[1] * ashAt(x, z));
   out[0] = wave; out[1] = swell; out[2] = floor;
   return out;
 }
@@ -146,7 +189,13 @@ export function seaAt(x, z, out = {}) {
     if (Z.severity && ROUGH.floor[Z.severity] * k > floor) { floor = ROUGH.floor[Z.severity] * k; rough = k; severity = Z.severity; roughZone = Z.id; }
     if (k > top) { top = k; zone = Z.id; }
   }
+  const ash = ashAt(x, z);
+  if (ash > 0) {
+    if (ASH_K[1] * ash > floor) { floor = ASH_K[1] * ash; rough = ash; severity = Math.max(1, Math.round(ashSeverity)); roughZone = ASHFALL.id; }
+    if (ash > top) { top = ash; zone = ASHFALL.id; }
+  }
   out.shallow = shallow; out.rough = rough; out.severity = severity; out.roughZone = roughZone;
+  out.wear = roughZone === ASHFALL.id ? ashWear * ASHFALL.wear : ROUGH.wear[severity];
   out.zone = top >= 0.5 ? zone : null;
   out.wave = wave; out.swell = swell; out.floor = floor;
   out.open = openSea(Math.hypot(x, z));
@@ -163,7 +212,7 @@ export const swellAt = (sea, weatherSwell) => Math.max(weatherSwell * sea.swell,
  */
 export function roughWear(sea, sailLevel, keel) {
   if (!sea.severity) return 0;
-  return (ROUGH.wear[sea.severity] / 1000) * sea.rough * ROUGH.sail[sailLevel] * (1 - keel * ROUGH.keel);
+  return ((sea.wear ?? ROUGH.wear[sea.severity]) / 1000) * sea.rough * ROUGH.sail[sailLevel] * (1 - keel * ROUGH.keel);
 }
 
 const goldSea = {};
@@ -227,6 +276,12 @@ function zoneGlsl(Z, i) {
   return `${line} // ${Z.id}`;
 }
 
+// The ashfall, as ashAt() above: nothing at all while uAsh.x is 0.
+const ashGlsl = () => {
+  const A = ASHFALL, still = (i) => `smoothstep(${f(A.calm)}, ${f(A.calm + A.calmFade)}, distance(w, uAshAt[${i}]))`;
+  return `if (uAsh.x > 0.0) { d = distance(w, uAshAt[0]); s = uAsh.x * (1.0 - smoothstep(${f(A.outer)}, ${f(A.outer + A.fade)}, d)) * ${still(1)} * ${still(2)}; k.z = max(k.z, uAsh.y * s); look.y = max(look.y, uAsh.z * s); } // ashfall`;
+};
+
 // Include once in any shader that asks for the waves (waves.js does, in WAVE_GLSL).
 // A point `p` is in the space being drawn; uSeaOrigin is where that space's origin lies
 // in the world (ashore, a level is drawn round its own island). uSeaFloor is how much of
@@ -235,6 +290,8 @@ export const SEA_ZONE_GLSL = /* glsl */ `
 uniform vec2 uSeaOrigin;
 uniform vec2 uSeaZone[${SEA_ZONES.length}];
 uniform float uSeaFloor;
+uniform vec2 uAshAt[3];
+uniform vec3 uAsh;
 // The sea at p. k: what the wave scale (x) and the swell (y) are multiplied by, and the
 // least the swell is (z). look: how much to draw of the clear shallows (x), of rough
 // water (y: 1 at the worst of the roughest zone) and of the open sea's darker water (z).
@@ -242,6 +299,7 @@ void seaZones(vec2 p, out vec3 k, out vec3 look) {
   vec2 w = p + uSeaOrigin; float d; float s; float calm = 1.0;
   k = vec3(1.0, 1.0, 0.0); look = vec3(0.0);
 ${SEA_ZONES.map(zoneGlsl).join('\n')}
+  ${ashGlsl()}
   k.z *= uSeaFloor;
   d = length(w); look.z = smoothstep(${f(OPEN_SEA - OPEN_FADE)}, ${f(OPEN_SEA + OPEN_FADE)}, d) * (1.0 - smoothstep(${f(OPEN_END)}, ${f(OPEN_END + OPEN_FADE)}, d));
 }

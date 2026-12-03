@@ -227,18 +227,19 @@ const SMOKE = 16, STEAM = 7, COLLAR = 7, ROCKS = 12, PERIOD = 23;
 /**
  * Build the mountain's top and its fire. ground(x, z): the island's terrain
  * in volcano space; lake: the lava lake's height; glowMap: a soft dot.
+ * `horn`: false leaves the Horn off (Old Saltmarsh, Cinderhorn's little sister).
  * Returns { group, outlines (to hide when far), river (its path, for keeping
- * trees out of it), mouth (where it meets the sea), update(time, night),
- * dispose() }.
+ * trees out of it), mouth (where it meets the sea), parts (its meshes by name),
+ * update(time, night), dispose() }.
  */
-export function buildSeaVolcano({ ground, lake = 190, glowMap = null }) {
+export function buildSeaVolcano({ ground, lake = 190, glowMap = null, horn = true }) {
   const group = new THREE.Group();
   group.name = 'seaVolcano';
   const outlines = [], own = [];
   const river = riverPath(ground, lake), branch = branchPath(ground, lake, river), mouth = river[river.length - 1];
 
   // ---- the rock: the rim, the Horn and its teeth, the river's banks and the outcrop it parts round
-  const rock = [crownGeometry(ground, lake), ...hornGeometry(lake)];
+  const rock = [crownGeometry(ground, lake), ...(horn ? hornGeometry(lake) : [])];
   const rng = mulberry32(0x51c9);
   for (const path of [river, branch]) {
     for (const [i, p] of path.entries()) {
@@ -271,8 +272,8 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null }) {
   const coldGeo = merge(cold);
   for (const g of cold) g.dispose();
   own.push(rockGeo, coldGeo);
-  const ink = new THREE.Mesh(rockGeo, rockOutline);
-  group.add(new THREE.Mesh(rockGeo, propMaterial), ink, new THREE.Mesh(coldGeo, propMaterial));
+  const ink = new THREE.Mesh(rockGeo, rockOutline), rockMesh = new THREE.Mesh(rockGeo, propMaterial), coldMesh = new THREE.Mesh(coldGeo, propMaterial);
+  group.add(rockMesh, ink, coldMesh);
   outlines.push(ink);
 
   // ---- the lava: the lake, and the river down to the sea (unlit, so it glows after dark)
@@ -284,7 +285,8 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null }) {
   const lakeMesh = new THREE.Mesh(lakeGeo, lavaMat);
   lakeMesh.position.y = lake;
   const flow = merge([river, branch].map((path) => ribbon(path, 3, (p) => p.w, (x, z, u, p) => (p.d < V.rimR - 5 ? lake + 0.5 : Math.max(-1, laidOn(ground, lake, x, z, 1.5))), 34)));
-  group.add(lakeMesh, new THREE.Mesh(flow, lavaMat));
+  const flowMesh = new THREE.Mesh(flow, lavaMat);
+  group.add(lakeMesh, flowMesh);
   own.push(lavaMap, lavaMat, lakeGeo, flow);
 
   // ---- smoke out of the crater, steam where the river meets the sea, a collar of cloud round the peak
@@ -380,5 +382,7 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null }) {
     for (let i = 2; i < glows.length; i++) glows[i].visible = dark > 0.01;
   }
   update(0, 0);
-  return { group, outlines, river, mouth, update, dispose() { for (const o of own) o.dispose(); puffs.dispose(); bombs.dispose(); } };
+  // (the parts by name, for a mountain that is not all there yet: the eruption at Saltmarsh, sea-eruption.js)
+  const parts = { crown: [rockMesh, ink, lakeMesh], fields: coldMesh, flow: flowMesh, puffs, bombs, sparks, glows };
+  return { group, outlines, river, mouth, parts, update, dispose() { for (const o of own) o.dispose(); puffs.dispose(); bombs.dispose(); } };
 }

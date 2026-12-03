@@ -1,7 +1,7 @@
 // The mountain wakes, as rules (docs/feature-plan.md, Phase 13): what is saved, when the
 // eruption may open, the three trips, where fireballs are aimed, the gap in a volley and
-// what a hit costs by hull and keel. eruption.js runs them in the game (so far only the
-// omens: nothing erupts yet); this file only says what is fair.
+// what a hit costs by hull and keel, and what moves to Saffron Reach with the port.
+// eruption.js and eruption-run.js run them in the game; this file only says what is fair.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node. Nothing here
 // draws from the world's rng(): the caller hands in a random stream of its own.
 //
@@ -46,6 +46,36 @@ export const reached = (eruption, stage) => STAGES.indexOf(eruption?.stage || 'n
  * to Saltmarsh's island is on Saffron Reach's. Any other id is itself.
  */
 export const portNow = (id, eruption) => (id === ERUPTION.from && reached(eruption, 'done') ? ERUPTION.to : id);
+
+/**
+ * Carry everything keyed to Saltmarsh's port across to Saffron Reach's island, in a save
+ * (`d` as save.js has it, with arrays) or in game.state (with Sets): where you last
+ * banked, the discovered set, the quests given there or bound there (parcels, a lost
+ * parcel's collection, a retrieve quest's return), a sighting to report there, where
+ * Sable refits, and the ports that have cheered a firework. The old port's Quest Board
+ * goes: the new one is drawn fresh. Doing it twice changes nothing. Returns `d`.
+ */
+export function movePort(d) {
+  const A = ERUPTION.from, B = ERUPTION.to, to = (id) => (id === A ? B : id);
+  if (!d || typeof d !== 'object') return d;
+  if (d.savePort === A) d.savePort = B;
+  if (d.discovered instanceof Set) { if (d.discovered.has(A)) d.discovered.add(B); }
+  else if (Array.isArray(d.discovered) && d.discovered.includes(A) && !d.discovered.includes(B)) d.discovered.push(B);
+  const Q = d.quests;
+  if (Q && typeof Q === 'object') {
+    for (const q of Array.isArray(Q.active) ? Q.active : []) {
+      if (!q || typeof q !== 'object') continue;
+      q.from = to(q.from);
+      if (q.type === 'deliver') q.target = to(q.target);
+    }
+    if (Q.boards && typeof Q.boards === 'object') delete Q.boards[A];
+    for (const r of Object.values(Q.reports && typeof Q.reports === 'object' ? Q.reports : {})) if (r && typeof r === 'object') r.port = to(r.port);
+  }
+  const f = d.rival?.flags;
+  if (f && typeof f === 'object' && f.port === A) f.port = B;
+  if (Array.isArray(d.fireworks?.cheered)) d.fireworks.cheered = [...new Set(d.fireworks.cheered.map(to))];
+  return d;
+}
 
 // ---------------------------------------------------------------- when it opens
 /**
@@ -95,6 +125,20 @@ export function tally(landed) {
   }
   return { you, sable, safe: you + sable, of: ERUPTION.people };
 }
+
+/**
+ * The count at the start of trip `trip`, for a voyage loaded mid-run: whatever was landed
+ * on the trip being sailed is landed again, so the count is what the trips before it left
+ * (you never more than a boatload a trip; Sable the rest).
+ */
+export function atTripStart(E) {
+  const done = Math.max(0, Math.min(TRIPS, (E.trip | 0) - 1));
+  const you = Math.min(E.you | 0, ERUPTION.carry * done);
+  return { ...E, you, sable: perTrip() * done - you };
+}
+
+/** Which tally Sable reads out on the beach: 'even', 'sable' (you went down) or 'you'. */
+export const tallyKey = (you, sable) => (you > sable ? 'you' : sable > you ? 'sable' : 'even');
 
 /** Seconds until the next aimed volley on this trip (Infinity at rest). */
 export function volleyGap(trip, rng) {

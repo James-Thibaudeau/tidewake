@@ -183,6 +183,7 @@ const PAL = {
   ocTop: C('#9aa4ae'), ocHor: C('#c6cbcf'),
   stormTop: C('#3b434d'), stormHor: C('#6f7882'),
   fogHor: C('#d4dde3'),
+  ashTop: C('#4d433e'), ashHor: C('#9a7a62'),
   gold1: C('#ffb347'), gold2: C('#ff7f8f'), gold3: C('#7b5cb3'),
   sunDay: C('#fff4dc'), sunGold: C('#ffa24a'), sunLow: C('#ff7a32'), moon: C('#9fb4ff'),
   // cloud tones
@@ -297,11 +298,18 @@ export class Environment {
     const fogginess = clamp((0.6 - w.fog) * 1.6, 0, 1) * (1 - storm * 0.6);
     hor.lerp(tmp.copy(PAL.fogHor).multiplyScalar(lerp(0.12, 1, day)), fogginess * 0.8);
     top.lerp(hor, fogginess * 0.6);
+    // the eruption's ash (weather.js: haze, ashfall): a brown-grey pall, day turned to dusk
+    const ash = clamp(w.ash || 0, 0, 1);
+    if (ash > 0) {
+      top.lerp(tmp.copy(PAL.ashTop).multiplyScalar(lerp(0.3, 1, day)), ash * 0.85);
+      hor.lerp(tmp2.copy(PAL.ashHor).multiplyScalar(lerp(0.35, 1, day)), ash * 0.85);
+    }
     this.horizon.copy(hor);
 
     // --- sun colour: warm gold near the horizon, deep orange right at it
     const sunCol = this.uniforms.uSunCol.value;
     sunCol.copy(PAL.sunDay).lerp(PAL.sunGold, golden).lerp(PAL.sunLow, golden * (1 - smoothstep(0.0, 0.12, elev)) * 0.7);
+    sunCol.lerp(PAL.sunLow, ash * 0.6); // a red sun through the ash
 
     const u = this.uniforms;
     u.uFlash.value = flash * 0.5;
@@ -323,6 +331,7 @@ export class Environment {
     const ocMix = clamp(Math.max(overcast * 0.9, w.dark), 0, 1);
     lit.lerp(tmp, ocMix);
     shade.lerp(tmp2, ocMix);
+    if (ash > 0) { lit.lerp(tmp.copy(PAL.ashHor).multiplyScalar(dim), ash * 0.6); shade.lerp(tmp2.copy(PAL.ashTop).multiplyScalar(dim), ash * 0.6); }
     u.uCloudLit.value.copy(lit);
     u.uCloudShade.value.copy(shade);
 
@@ -353,7 +362,7 @@ export class Environment {
     this.sun.position.copy(camera.position).addScaledVector(this.lightDir, 400);
     this.sun.target.position.copy(camera.position);
     // Overcast blocks most direct light (~20%), storms more (~10%)
-    const block = lerp(1, 0.2, overcast) * lerp(1, 0.55, storm) * (1 - w.dark * 0.25);
+    const block = lerp(1, 0.2, overcast) * lerp(1, 0.55, storm) * (1 - w.dark * 0.25) * (1 - ash * 0.35);
     const sunI = useMoon
       ? 0.55 * smoothstep(-0.04, -0.25, elev)
       : lerp(2.6, 2.3, golden) * smoothstep(-0.03, 0.07, elev);

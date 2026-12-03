@@ -9,12 +9,16 @@ import { BANDS, pickByBand } from './sea-zones.js';
 // cloud: sky cover (≥ ~0.9 reads as a full overcast deck); dark: how much the
 // weather greys and dims the world on top of that.
 export const WEATHER = {
-  clear: { cloud: 0.3, rain: 0, wave: 0.35, wind: 0.85, fog: 1.0, dark: 0.0, storm: 0, swell: 0, label: 'Clear skies' },
-  breezy: { cloud: 0.48, rain: 0, wave: 0.6, wind: 1.2, fog: 0.95, dark: 0.04, storm: 0, swell: 0.05, label: 'Fresh breeze' },
-  cloudy: { cloud: 0.96, rain: 0, wave: 0.5, wind: 0.95, fog: 0.72, dark: 0.3, storm: 0, swell: 0.08, label: 'Overcast' },
-  rain: { cloud: 1.0, rain: 0.55, wave: 0.75, wind: 1.05, fog: 0.55, dark: 0.46, storm: 0, swell: 0.35, label: 'Rain' },
-  storm: { cloud: 1.0, rain: 1.0, wave: 1.7, wind: 1.45, fog: 0.38, dark: 0.72, storm: 1, swell: 1.0, label: 'Storm!' },
-  fog: { cloud: 0.85, rain: 0, wave: 0.25, wind: 0.55, fog: 0.18, dark: 0.14, storm: 0, swell: 0, label: 'Fog' },
+  clear: { cloud: 0.3, rain: 0, wave: 0.35, wind: 0.85, fog: 1.0, dark: 0.0, storm: 0, swell: 0, ash: 0, label: 'Clear skies' },
+  breezy: { cloud: 0.48, rain: 0, wave: 0.6, wind: 1.2, fog: 0.95, dark: 0.04, storm: 0, swell: 0.05, ash: 0, label: 'Fresh breeze' },
+  cloudy: { cloud: 0.96, rain: 0, wave: 0.5, wind: 0.95, fog: 0.72, dark: 0.3, storm: 0, swell: 0.08, ash: 0, label: 'Overcast' },
+  rain: { cloud: 1.0, rain: 0.55, wave: 0.75, wind: 1.05, fog: 0.55, dark: 0.46, storm: 0, swell: 0.35, ash: 0, label: 'Rain' },
+  storm: { cloud: 1.0, rain: 1.0, wave: 1.7, wind: 1.45, fog: 0.38, dark: 0.72, storm: 1, swell: 1.0, ash: 0, label: 'Storm!' },
+  fog: { cloud: 0.85, rain: 0, wave: 0.25, wind: 0.55, fog: 0.18, dark: 0.14, storm: 0, swell: 0, ash: 0, label: 'Fog' },
+  // the eruption's own (Phase 13; eruption-run.js holds them): haze over the channel, then the
+  // ash coming down and day turning to dusk. `ash` tints the sky and the fog (sky.js)
+  haze: { cloud: 0.72, rain: 0, wave: 0.55, wind: 1.0, fog: 0.36, dark: 0.22, storm: 0, swell: 0.2, ash: 0.45, label: 'Haze' },
+  ashfall: { cloud: 1.0, rain: 0, wave: 0.7, wind: 1.1, fog: 0.1, dark: 0.6, storm: 0, swell: 0.3, ash: 1, label: 'Ashfall' },
 };
 // What can follow each weather on the coastal sea; a band reweights the rain and storms.
 const NEXT = {
@@ -24,6 +28,8 @@ const NEXT = {
   rain: ['storm', 'cloudy', 'storm', 'breezy'],
   storm: ['rain', 'rain', 'cloudy'],
   fog: ['clear', 'cloudy', 'breezy'],
+  haze: ['clear', 'cloudy'],
+  ashfall: ['cloudy', 'clear'],
 };
 
 const streakVert = /* glsl */ `
@@ -88,6 +94,12 @@ export class Weather {
   }
 
   get label() { return WEATHER[this.type].label; }
+
+  /** Hold a weather until released (hold(null)): nothing else blows up meanwhile. The eruption holds its own. */
+  hold(type) {
+    this.held = type || null;
+    if (type) this.set(type);
+  }
 
   set(type, instant = false) {
     this.type = type;
@@ -172,7 +184,8 @@ export class Weather {
   update(dt, camera, boatPos, band = 'coastal', more = null) {
     this.time += dt;
     this.calmTimer -= dt;
-    // state transitions
+    // state transitions (none while something holds the weather: the eruption's ash)
+    if (this.held) { if (this.type !== this.held) this.set(this.held); this.timer = Math.max(this.timer, 30); }
     this.timer -= dt;
     // a storm blows itself out soon after you sail into home waters
     if (band === 'home' && this.type === 'storm') this.timer = Math.min(this.timer, 40);
@@ -187,7 +200,7 @@ export class Weather {
     }
     // smooth params
     const k = 1 - Math.exp(-dt / 18);
-    for (const key of ['cloud', 'rain', 'wave', 'swell', 'wind', 'fog', 'dark', 'storm']) {
+    for (const key of ['cloud', 'rain', 'wave', 'swell', 'wind', 'fog', 'dark', 'storm', 'ash']) {
       this.p[key] += (this.target[key] - this.p[key]) * k;
     }
     // wind direction wanders
