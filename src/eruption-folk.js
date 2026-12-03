@@ -2,43 +2,31 @@
 // empty: at Saltmarsh, a queue down the pier of those still waiting, who walk out to the
 // boat as she takes them aboard and shuffle up behind; at Saffron Reach, a crowd on the
 // beach by the jetty of those already safe, and each boatload walking ashore along it.
-// One figure stands for a few people (`EACH`), so the crowds stay light. Two instanced
-// meshes (coats and heads), no lights; eruption-run.js says how many and when.
-import * as THREE from 'three';
+// One figure stands for a few people (`EACH`), so the crowds stay light. This file says
+// where they stand and walk; eruption-folk-art.js draws them; eruption-run.js says how
+// many and when.
 import { ERUPTION } from './config.js';
 import { islandHeight } from './island-forms.js';
-import { toonMaterial, toonGradient } from './toon.js';
+import { FolkArt, lookOf } from './eruption-folk-art.js';
 import { hash2, clamp, smoothstep } from './util.js';
 
 const EACH = 2.5;            // people a figure stands for
 const MAX = 36;              // figures at most on either side
 const DECK = 1.63;           // the pier's planks over the sea
 const WALK = 2.6;            // m/s
+const STRIDE = 11.5;         // radians of the stride's phase per second, at that pace
 const SIZE = 1.15;           // a little over life size, so a crowd reads from the sea
-const COATS = ['#b5483c', '#3f6b8c', '#d0a347', '#5e7d4a', '#8a5a7a', '#e0d6c0', '#6b5444', '#2f5560', '#c47a3a', '#7d8a94'];
-const SKIN = ['#f0c9a4', '#d9a47a', '#b97f55', '#8d5a3a', '#f3d3b8'];
+const WAVE_NEAR = 90;        // how close the boat comes before they wave
 
 export class Folk {
   constructor(game) {
     this.game = game;
-    this.coats = null;   // built the first time the run starts
+    this.art = null;     // built the first time the run starts
     this.A = null;       // the two piers' lines (pier()), while the run is on
     this.waiting = [];   // at Saltmarsh: { x, z, tx, tz, i, gone } (gone: walking out to the boat)
     this.safe = [];      // at Saffron Reach: the same
     this.taken = 0;      // figures gone aboard in this load so far
     this.id = 0;         // each figure's own number, for its colours and its sway
-  }
-
-  build() {
-    const scene = this.game.scene, n = MAX * 2 + 8, grad = toonGradient();
-    const coat = new THREE.CylinderGeometry(0.26, 0.42, 1.25, 7).translate(0, 0.63, 0);
-    const head = new THREE.SphereGeometry(0.25, 8, 6).translate(0, 1.5, 0);
-    this.coats = new THREE.InstancedMesh(coat, toonMaterial({ color: '#ffffff', gradientMap: grad }), n);
-    this.heads = new THREE.InstancedMesh(head, toonMaterial({ color: '#ffffff', gradientMap: grad }), n);
-    this._c = new THREE.Color();
-    for (let i = 0; i < n; i++) { this.coats.setColorAt(i, this._c); this.heads.setColorAt(i, this._c); }
-    for (const m of [this.coats, this.heads]) { m.frustumCulled = false; m.count = 0; scene.add(m); }
-    this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._e = new THREE.Euler(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3();
   }
 
   /** The pier's line at island I: where it starts and ends along the dock's bearing. */
@@ -74,13 +62,13 @@ export class Folk {
 
   /** Everyone where they belong now, no walking (the run starting, or taken up after a load). */
   reset(run) {
-    if (!this.coats) this.build();
+    if (!this.art) this.art = new FolkArt(this.game.scene, MAX * 2 + 8);
     this.A = this.pier(run.A); this.B = this.pier(run.B);
     this.places = new Map();
     this.waiting = []; this.safe = []; this.taken = 0;
     this.target(run, true);
   }
-  clear() { this.waiting = []; this.safe = []; this.A = null; if (this.coats) this.coats.count = this.heads.count = 0; }
+  clear() { this.waiting = []; this.safe = []; this.A = null; this.art?.clear(); }
 
   /** The k-th place in a queue or crowd, worked out once. */
   place(kind, k) {
@@ -97,15 +85,21 @@ export class Folk {
     // those still waiting: drop from the back (Sable's people go from her own berth), join at the back
     let live = this.waiting.filter((f) => !f.gone);
     while (live.length > Math.max(0, wait)) this.waiting.splice(this.waiting.indexOf(live.pop()), 1);
-    while (live.length < wait) { const p = this.place('q', live.length), f = { x: p.x, z: p.z, tx: p.x, tz: p.z, i: this.id++, gone: false }; live.push(f); this.waiting.push(f); }
+    while (live.length < wait) { const p = this.place('q', live.length), f = this.figure(p, p); live.push(f); this.waiting.push(f); }
     live.forEach((f, k) => { const p = this.place('q', k); f.tx = p.x; f.tz = p.z; if (now) { f.x = p.x; f.z = p.z; } });
     // the safe: a new boatload walks ashore from the jetty's end
     const safe = clamp(Math.ceil((E.you + E.sable) / EACH), 0, MAX);
     while (this.safe.length > safe) this.safe.pop();
     while (this.safe.length < safe) {
       const k = this.safe.length, p = this.place('s', k), from = now ? p : this.spot(this.B, this.B.end - 1 - (k % 6) * 0.9, ((k % 3) - 1) * 1.1);
-      this.safe.push({ x: from.x, z: from.z, tx: p.x, tz: p.z, i: this.id++, gone: false });
+      this.safe.push(this.figure(from, p));
     }
+  }
+
+  /** A new figure at `from`, heading for `to`, with a look of its own. */
+  figure(from, to) {
+    const i = this.id++;
+    return { x: from.x, z: from.z, tx: to.x, tz: to.z, i, gone: false, look: lookOf(i), walk: hash2(i, 3, 7) * 6.3, wave: 0 };
   }
 
   update(dt, time, run) {
@@ -119,23 +113,22 @@ export class Folk {
     // …and are gone once they get there
     this.waiting = this.waiting.filter((f) => !f.gone || Math.hypot(f.x - f.tx, f.z - f.tz) > 0.3);
     this.target(run);
-    let n = 0;
+    const boat = this.game.boat.pos, sea = this.spot(this.B, this.B.end + 60, 0), art = this.art;
     const draw = (f, P, look) => {
       const dx = f.tx - f.x, dz = f.tz - f.z, d = Math.hypot(dx, dz), step = Math.min(d, WALK * dt);
       if (d > 0.01) { f.x += (dx / d) * step; f.z += (dz / d) * step; }
       const walking = d > 0.2, yaw = walking ? Math.atan2(dx, dz) : Math.atan2(look.x - f.x, look.z - f.z);
-      const bob = walking ? Math.abs(Math.sin(time * 9 + f.i)) * 0.12 : 0, sway = walking ? 0 : Math.sin(time * 1.3 + f.i * 1.7) * 0.05;
-      const s = SIZE * (0.9 + hash2(f.i, 2, 3) * 0.2) * (f.gone ? smoothstep(0.2, 1.4, d) : 1);
-      this._q.setFromEuler(this._e.set(0, yaw, sway));
-      this._m.compose(this._v.set(f.x, this.floor(P, f.x, f.z) + bob, f.z), this._q, this._s.set(s, s, s));
-      this.coats.setMatrixAt(n, this._m); this.heads.setMatrixAt(n, this._m);
-      this.coats.setColorAt(n, this._c.set(COATS[(f.i * 7 + 3) % COATS.length]));
-      this.heads.setColorAt(n, this._c.set(SKIN[(f.i * 3 + 1) % SKIN.length]));
-      n++;
+      if (walking) f.walk += STRIDE * dt;
+      // wavers wave at the boat while she is near, now and then, and not while walking
+      const near = Math.hypot(boat.x - f.x, boat.z - f.z) < WAVE_NEAR;
+      const want = !walking && f.look.waver && near && Math.sin(time * 0.5 + f.i * 2.3) > -0.2 ? 1 : 0;
+      f.wave += clamp(want - f.wave, -dt * 3, dt * 3);
+      const s = SIZE * (f.gone ? smoothstep(0.2, 1.4, d) : 1);
+      art.draw(f.look, f.x, this.floor(P, f.x, f.z), f.z, yaw, s, walking ? f.walk : null, f.wave, time, f.i);
     };
-    const boat = this.game.boat.pos, sea = this.spot(this.B, this.B.end + 60, 0);
+    art.begin();
     for (const f of this.waiting) draw(f, this.A, boat);
     for (const f of this.safe) draw(f, this.B, sea);
-    for (const m of [this.coats, this.heads]) { m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+    art.end();
   }
 }

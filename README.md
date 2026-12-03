@@ -199,6 +199,7 @@ src/
   eruption-run.js  the run: three trips across the channel, Sable's shuttle, the fire, the great wave, sinking and the rescue
   eruption-fire.js  fireballs: the ring on the water, the streak, the splash, a fire on deck (pooled; no lights)
   eruption-folk.js  the townsfolk during the run: queueing on Saltmarsh's pier, walking out to the boat, safe on the beach at Saffron Reach
+  eruption-folk-art.js  how the townsfolk look and move: little people in instanced, inked pieces that walk, wave and differ
   debug-eruption.js  tidewake.debug.eruption() and the test pilot, debug.evacuate()
   eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach and afterwards in use; the refugees' quests for 13.3 (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials

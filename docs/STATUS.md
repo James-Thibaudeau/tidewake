@@ -2808,6 +2808,14 @@ Updated 2026-12-03.
         `buildSeaVolcano({ bare: true })` lays a second river and its cold
         fields on the mountain as it is (`parts.bare`); trip 2 shows that
         one, trip 3 and afterwards the crater's.
+    - **After the user's third play:**
+      - The townsfolk looked like board-game pieces. They are little people
+        now, in the explorer's style (`eruption-folk-art.js`): coats with
+        belts, buttons and collars, faces, short or long hair, buns, hats
+        and headscarves, trousers or dresses, packs, a few children. Legs
+        and arms swing as they walk, and some wave at the boat when she is
+        near. Twelve instanced pieces, each inked, so about two dozen draws
+        for the whole crowd.
     - **For the user to judge:**
       - Play it. Nobody has heard the new cues or sounds.
       - Crawling across is still safe from aimed fire (13.1's open
