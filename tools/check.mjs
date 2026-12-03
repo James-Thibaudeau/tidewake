@@ -1944,7 +1944,7 @@ const checks = {
   // changed keeps visited and its chest and starts its coins and caches afresh.
   async plans() {
     const errors = [];
-    const { PLANS, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
+    const { PLANS, RELEVELED, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
     const { layoutLevel, MODULE_TYPES } = await load('ashore/modules.js');
     const { ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
     const { migrate } = await load('save.js');
@@ -1967,13 +1967,14 @@ const checks = {
     const secret = new Set(Object.values(SECRET_ISLANDS));
     const ordinary = world.islands.filter((I) => !I.port && !I.isReef && !I.landmark && !I.wreck && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome));
     const climber = await testClimber();
-    const byPlan = {}, tiers = {};
+    const byPlan = {}, tiers = {}, versions = {};
     let secs = 0;
     for (const I of ordinary) {
       const choice = planFor(I), what = `${I.name} (${choice.plan})`;
       if (!PLANS[choice.plan]) { errors.push(`${I.name}: no plan called "${choice.plan}"`); continue; }
       if (levelVersion(I) !== choice.lv || !Number.isInteger(choice.lv)) errors.push(`${what}: level version ${levelVersion(I)}, its plan says ${choice.lv}`);
       byPlan[choice.plan] = (byPlan[choice.plan] || 0) + 1;
+      versions['level ' + choice.lv] = (versions['level ' + choice.lv] || 0) + 1;
       // (landing on the side facing Port Haven; a landing can be anywhere round the coast, and a few rare ones don't lay out: docs/STATUS.md)
       const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
       tiers[L.tier] = (tiers[L.tier] || 0) + 1;
@@ -1983,6 +1984,18 @@ const checks = {
       secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
     }
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
+    // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
+    for (const [name, lv] of Object.entries(RELEVELED)) {
+      if (!ordinary.some((I) => I.name === name)) errors.push(`RELEVELED names "${name}", which is not an ordinary island in the world`);
+      if (!Number.isInteger(lv) || lv < 1) errors.push(`RELEVELED gives ${name} level ${lv}: a changed level is 1 or more`);
+    }
+    // Sprat Islet, landed on from 157.5° to 160.5°, failed all ten tries it once had (two pieces overlapping): it lays out now, and is climbed
+    const sprat = ordinary.find((I) => I.name === 'Sprat Islet');
+    for (let deg = 157.5; sprat && deg <= 160.5; deg += 0.5) {
+      const L = layoutLevel(sprat, { landingAngle: (deg * Math.PI) / 180 });
+      if (!L.validation.ok) errors.push(`Sprat Islet from ${deg}°, after ${L.attempt + 1} tries: ${L.validation.errors.slice(0, 2).join('; ')}`);
+      else if (deg === 160) climber({ ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }, generatedRoute(L), 'Sprat Islet from 160°', errors, 3); // (and climbed)
+    }
     // ---- levels that are their own stay at 0
     for (const I of [...world.islands.filter((I) => I.landmark || secret.has(I.name)), { ...world.wreck, wreck: true }]) {
       if (levelVersion(I) !== 0) errors.push(`${I.name || 'the wreck'}: level version ${levelVersion(I)}; a level of its own stays at 0`);
@@ -2002,7 +2015,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The Elder Grove: the layout keeps its design limits, and a test climber

@@ -3140,11 +3140,19 @@ Updated 2026-12-03.
     island's record in the save has `lv`, the version of its level:
     `migrate()` gives old records 0, and `meetLevel` keeps a record on a
     changed level visited with its chest found and starts its coins and
-    caches afresh. Every island is still at 0. `tools/level-baseline.json`
+    caches afresh. Every island is still at 0 but Sprat Islet, at 1
+    (`RELEVELED` in `plans.js`): landed on from about 160° it used to fail
+    all ten layout tries (a vent's shelf, where the cliff bulges, turned a
+    corner into the vent) and the broken last one was used. A layout now
+    gets up to forty tries; an island that passed in ten is as it was, and
+    that is the one landing of 6,840 tried round every island (every 5°)
+    that changed. `tools/level-baseline.json`
     is 600 made-up islands as the layer cake laid them out before the
     move, fingerprinted (every piece, coin, chest, crab and the ground), and
     the new `plans` check holds Climb to it; it also lays out and climbs all
-    95 ordinary islands in the game's own world, and checks the save rules.
+    95 ordinary islands in the game's own world, holds Sprat Islet to
+    laying out from 157.5° to 160.5° (and climbs it from 160°), and checks
+    the save rules.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
   - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
     islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
@@ -3210,12 +3218,18 @@ Updated 2026-12-03.
 ## Known issues
 
 From Phase 18.1 (level plans):
-- [ ] Sprat Islet doesn't lay out cleanly from one side: landing at about
-  160° (from the east of south), all ten tries leave two climbing pieces
-  overlapping, and the last one is used. It is 1 landing in 6,840 tried
-  over all 95 ordinary islands (every 5°), and `main` did the same before
-  the move. Fixing it would move that island's coins, so it waits for a
-  plan PR that gives the island a new `lv` anyway.
+- [x] Sprat Islet didn't lay out cleanly from one side: landing from
+  157.5° to 160.5°, all ten tries left a vent's shelf overlapping the vent,
+  and the last one was used. It now takes up to forty tries (it passes on
+  the eleventh), and the island is at level 1.
+- [ ] The cause is still there: `ventClimb` (`stairs.js`) sets a shelf a
+  fixed way along from its vent, square to the middle, so where the cliff
+  bulges just past the vent the shelf's corner can turn into it. On
+  volcanic islands that costs a re-roll now and then. Stepping the shelf
+  on until it is clear would fix it, but it moves 35 landings on 8
+  volcanic islands (Rook Rock, Orca Skerry, Willow Rest, Amber Key, Star
+  Cay, Thistle Point, Sprat Islet, Gannet Rock), so it waits for the plan
+  PR that gives those islands new levels anyway.
 
 From Phase 1 (outfits):
 - [x] The poncho's hem clips the arms when they hang loose.

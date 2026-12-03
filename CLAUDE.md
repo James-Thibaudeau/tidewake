@@ -164,7 +164,8 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   share is `ashore/kit.js`. `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
   validates the layout and places its crabs and gulls, so levelgen, the pacer and the checks work on
   any plan. `lv` is the version of an island's level, saved in its record (`state.ashore[id].lv`):
-  when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`).
+  when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
+  `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,

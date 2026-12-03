@@ -25,13 +25,16 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
  * opts.plan by name). Deterministic from I.seed.
  * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan }
  * Each layout is validated; a rare failure (tight little islands) is re-rolled
- * with the next attempt number, so the result is still reproducible.
+ * with the next attempt number, so the result is still reproducible. Up to
+ * forty tries: there were ten, and an island that passed in ten lays out as it
+ * did (Sprat Islet, landed on from about 160°, took eleven: a vent's shelf
+ * where the cliff bulges turned a corner into the vent).
  */
 export function layoutLevel(I, opts = {}) {
   const name = opts.plan || planFor(I).plan, plan = PLANS[name];
   if (!plan) throw new Error(`no plan called "${name}"`);
   let L = null;
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < 40; attempt++) {
     L = plan.layout(I, { ...opts, attempt });
     const v = validateLayout(L);
     L.attempt = attempt;
