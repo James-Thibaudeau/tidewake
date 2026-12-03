@@ -18,7 +18,7 @@ import { updateWaves, waveHeight, setSeaOrigin, setRogueWave } from '../waves.js
 import { launchRogue, stepRogue } from '../rogue.js';
 import { ROGUE } from '../config.js';
 import { FX, fxFlags } from '../fx.js';
-import { toon } from '../toon.js';
+import { toon, inkOutlines } from '../toon.js';
 import { initProps } from '../props.js';
 import { clamp, lerp } from '../util.js';
 import { SUBJECTS, controlsFor, unknownParams } from './subjects.js';
@@ -261,6 +261,7 @@ function boot() {
       for (let i = 0; i < 90; i++) tick(1 / 60);
       if (q.phase != null) subject.freeze?.(clamp(parseFloat(q.phase) || 0, 0, 1));
       if (fx.csm) fx.scan(scene);
+      inkOutlines(scene); // a picture drawn once still gets the closed outlines
       warnings = [];
     }
     for (const w of subject.built) warn(w);
