@@ -459,6 +459,51 @@ Object.assign(CUES, {
   },
 });
 
+// The mountain behind Saltmarsh (Phase 13): the call and the run on the storm's reel,
+// urgent, a layer more each trip; Sable's jig over the same drums while the Redwing is
+// near; and on the beach afterwards a warm, unhurried telling of the reel in the major.
+Object.assign(CUES, {
+  eruption: {
+    theme: 'tempest', tempo: 118, gain: 0.8, plain: true, urgent: true,
+    form: ['gale', 'surge', 'gale', 'surge'], rest: [4, 10],
+    drift: 'Bm | G | A | Bm',
+    layers: {
+      bed: { voice: 'strings', vol: 0.42, oct: 2 },
+      bass: { voice: 'guitar', vol: 0.8, from: 0, oct: 2, pattern: '1 . 1 1 . 1 5 .' },
+      rhythm: { vol: 0.38, from: 0, pattern: 'd . . d . . d .' },
+      melody: { voice: 'squeezebox', vol: 1.5, from: 1, shift: -12 },
+      counter: { voice: 'fiddle', vol: 0.6, from: 2, oct: 4, pattern: '. 5 . 3 . 5 . 8' },
+      drums: { vol: 0.36, from: 2, pattern: '. b s b . b s b' },
+      descant: { voice: 'horn', vol: 0.6, from: 3, shift: -12 },
+    },
+  },
+  'eruption-sable': {
+    theme: 'sable', tempo: 112, gain: 0.9, plain: true, urgent: true,
+    form: ['dare', 'grin', 'flourish', 'grin'], rest: [3, 8],
+    drift: 'Am | Am | G | Am',
+    layers: {
+      bed: { voice: 'strings', vol: 0.36, oct: 2 },
+      bass: { voice: 'guitar', vol: 0.8, from: 0, oct: 2, pattern: '1 1 . 1 1 .' },
+      rhythm: { vol: 0.38, from: 0, pattern: 'd . . d . .' },
+      melody: { voice: 'fiddle', vol: 1, from: 1 },
+      counter: { voice: 'squeezebox', vol: 0.6, from: 2, oct: 3, pattern: '. . 5 . . 5' },
+      drums: { vol: 0.34, from: 2, pattern: '. b s . b s' },
+      descant: { voice: 'whistle', vol: 0.4, from: 3, shift: 12 },
+    },
+  },
+  'eruption-beach': {
+    theme: 'tempest', key: 'B major', tempo: 72, gain: 1.2, calm: true,
+    form: ['gale', 'surge', 'gale'], rest: [10, 24],
+    drift: 'B | G#m | E | F#',
+    layers: {
+      bed: { voice: 'strings', vol: 0.36, oct: 3 },
+      bass: { voice: 'harp', vol: 0.75, from: 1, oct: 2, pattern: '1 - 5 - 8 - 5 -' },
+      melody: { voice: 'fiddle', vol: 0.9, from: 1 },
+      counter: { voice: 'guitar', vol: 0.4, from: 2, oct: 3, pattern: '. 3 5 . . 3 5 .' },
+    },
+  },
+});
+
 // Rough water in a storm: the zone's cue, quicker, over the storm's drums.
 for (const zone of ['reach', 'rip', 'swell']) {
   const Z = CUES[zone];

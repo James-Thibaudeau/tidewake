@@ -13,6 +13,7 @@ import { UPGRADES, SAVE_KEY, REFITS, ASHORE_BIOMES, ROUGH } from './config.js';
 import { SEA_ZONES, bandAt, seaAt, swellAt, roughWear } from './sea-zones.js';
 import { SEAS } from './story-text.js';
 import { crossing, openSides } from './debug-pilot.js';
+import { jumpTo, standing, evacuate } from './debug-eruption.js';
 import { lateGameIncome, measureFlotsam } from './debug-income.js';
 import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
@@ -44,10 +45,14 @@ const HELP = `tidewake.debug
   refit(tier, { open })    grandfather's anchor at refit tier 0-4 (fits the anchor too); open: biomes to
                            treat as having levels, e.g. ['rocky'], so their refit is offered (until reload)
   rival(chapter)           the rival captain: jump to a chapter (same as tidewake.rival.debug)
-  eruption(what?)          the mountain behind Saltmarsh Harbor (nothing erupts yet): 'omen' = Journal IV found and the
-                           boat at Saltmarsh's dock, ready to dock and wait for a rumble; 'rumble' = one now (docked
-                           there); 'jetty' = the boat at Saffron Reach's fishing jetty; 'none' = the stage reset;
-                           no argument = the saved stage, whether it rumbles, the next rumble, both docks, the crossing
+  eruption(what?)          the mountain behind Saltmarsh Harbor: 'omen' = Journal IV found and the boat at Saltmarsh's
+                           dock, ready to dock and wait for a rumble; 'rumble' = one now (docked there); 'call' = it
+                           wakes, with the boat at sea in sight of it; 1 | 2 | 3 = the run, at the start of that trip;
+                           'done' = the run over (the beach, the moved port); 'jetty' = the boat at Saffron Reach's
+                           jetty; 'none' = all of it undone; no argument = where it stands, the run, both docks
+  evacuate({ badly, seed })  the test pilot sails the whole run from the call (async) and says what each trip cost:
+                           the share of the hull to fireballs, the great wave and the sea, hits, near misses, sinkings.
+                           badly: straight lines under full sail and the wave from astern (else it dodges and reefs)
   rogue(from?, { severity })  send a rogue wave at the boat now, anywhere: from = degrees off the bow it comes
                            from (negative = port; none = picked), severity 1-3 = how big. rogue('state') =
                            the wave out there, the clock, what the last one cost, growlers in sight
@@ -247,24 +252,19 @@ export function installDebug(game) {
 
     rival(chapter) { return g.rival.debug(chapter); },
 
-    /** The mountain behind Saltmarsh Harbor (eruption.js): its omens and its two docks. Nothing erupts yet. */
+    /** The mountain behind Saltmarsh Harbor (eruption.js, debug-eruption.js): jump to a stage, or say where it stands. */
     eruption(what) {
       const E = g.eruption, A = E.from, B = E.to;
-      const put = (I) => { g.placeAtDock(I); g.boat.speed = 0; g.dockCooldown = 0; if (g.mode === 'title') g.beginSailing(); };
-      if (what === 'omen') {
-        if (!E.rumbling) api.journals(Math.max(4, g.state.story.journals.length));
-        put(A);
-      } else if (what === 'rumble') {
+      if (what === 'rumble') {
         if (g.mode !== 'docked' || g.dockedIsland !== A) throw new Error(`Dock at ${A.name} first: eruption('omen'), then dock.`);
         E.rumble();
-      } else if (what === 'jetty') put(B);
-      else if (what === 'none') { Object.assign(E.E, { stage: 'none', trip: 0, you: 0, sable: 0, quests: 0 }); E.timer = null; }
-      else if (what != null) throw new Error("eruption('omen' | 'rumble' | 'jetty' | 'none'), or no argument for where it stands.");
-      const at = (D) => ({ x: round(D.x), z: round(D.z) });
-      return { ...E.E, rumbling: E.rumbling, nextRumble: E.timer == null ? null : round(E.timer), talk: E.portNote(A)?.title || null,
-        dock: { island: `${A.name} (${A.id})`, ...at(A.dock) }, jetty: { island: `${B.name} (${B.id})`, ...at(B.dock) },
-        crossing: Math.round(Math.hypot(A.dock.x - B.dock.x, A.dock.z - B.dock.z)) };
+      } else if (what === 'jetty') { g.placeAtDock(B); g.boat.speed = 0; g.dockCooldown = 0; if (g.mode === 'title') g.beginSailing(); }
+      else if (what != null) jumpTo(g, what, (n) => api.journals(Math.max(n, g.state.story.journals.length)));
+      return standing(g);
     },
+
+    /** The test pilot (debug-eruption.js): the whole run, and what each trip cost the hull. Async. */
+    evacuate(opts = {}) { return evacuate(g, opts); },
 
     /** Fireworks (fireworks.js): set one off without spending a shell, or say what is aboard. */
     fireworks(what) {

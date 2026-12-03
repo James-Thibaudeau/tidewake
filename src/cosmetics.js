@@ -157,6 +157,7 @@ export const STYLES = [
   S('neck', 'shells', 'Shell necklace', 'found:tropical', { hint: 'Found on a tropical isle' }),
   S('neck', 'grandScarf', "Grandpa's scarf", 'story', { hint: "Your grandfather's last gift" }),
   S('neck', 'whaleTail', 'Whale-tail pendant', 'sighting:whale', { hint: 'For someone who has seen five whales' }),
+  S('neck', 'ashKerchief', 'Ash-grey neckerchief', 'story', { hint: 'The thanks of a town' }), // the mountain behind Saltmarsh (eruption.js)
 
   // extras
   S('extra', 'satchel', 'Satchel'),
@@ -168,7 +169,7 @@ export const STYLES = [
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
-  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'extra:none', 'extra:crabPin']);
+  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'extra:none', 'extra:crabPin']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

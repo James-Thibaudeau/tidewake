@@ -14,6 +14,7 @@
 // The tiers themselves (what each needs and costs) are REFITS in config.js.
 import { REFITS, UPGRADES, ASHORE_BIOMES, LAND_RANGE, LAND_SPEED, refitFor, refitPerk } from './config.js';
 import { REFIT } from './story-text.js';
+import { AFTER } from './eruption-text.js';
 import { mulberry32, TAU, clamp } from './util.js';
 
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
@@ -45,6 +46,7 @@ export class Refits {
   get landSpeed() { return refitPerk(this.tier, 'speed', LAND_SPEED); }
   /** What a shore you can't land on says (null if the anchor holds there). */
   cantLand(I) {
+    if (I.ashen) return AFTER.tooHot; // Old Saltmarsh, still burning
     if (!ASHORE_BIOMES.has(I.biome)) return `${I.name} is too treacherous to land on (yet)`;
     return this.holds(I) ? null : (REFIT.cantLand[I.biome] || `${I.name} is too treacherous to land on (yet)`);
   }

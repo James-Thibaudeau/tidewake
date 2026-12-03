@@ -622,12 +622,15 @@ function buildNeck(B, p, c, tail) {
         part(box(0.1, 0.03, 0.03), dark, { z: 0.19 }),
       );
     }
-  } else if (st === 'neckerchief') {
+  } else if (st === 'neckerchief' || st === 'ashKerchief') {
+    // (the ash-grey one is cut from a sail that came through the ash: grey, with a scorched hem)
+    const ash = st === 'ashKerchief', base = ash ? '#8e8986' : nc.base, dark = ash ? '#4a4442' : nc.dark;
     T.push(
-      part(tor(0.1, 0.03, 6, 16), nc.base, { y: 0.535, rx: PI / 2 + 0.12 }),
-      part(cone(0.095, 0.16, 3), nc.base, { y: 0.44, z: 0.222, rz: PI, rx: -0.12, sz: 0.35 }),
-      part(sph(0.04, 8, 6), nc.dark, { y: 0.51, z: 0.15 }),
+      part(tor(0.1, 0.03, 6, 16), base, { y: 0.535, rx: PI / 2 + 0.12 }),
+      part(cone(0.095, 0.16, 3), base, { y: 0.44, z: 0.222, rz: PI, rx: -0.12, sz: 0.35 }),
+      part(sph(0.04, 8, 6), dark, { y: 0.51, z: 0.15 }),
     );
+    if (ash) T.push(part(cone(0.03, 0.05, 3), '#3a3230', { y: 0.37, z: 0.232, rz: PI, rx: -0.12, sz: 0.35 }));
   } else if (st === 'shells') {
     // a cord ring tilted so it drapes down over the chest, shells along the front
     const rr = p.top.style === 'coat' ? 0.255 : 0.24, tilt = 0.38;

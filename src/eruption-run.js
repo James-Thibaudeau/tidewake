@@ -25,7 +25,6 @@ import { lerp, clamp, damp, wrapAngle, headingOf } from './util.js';
 
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-const rand = Math.random;
 // the weather each trip holds (sky.js tints the ash): clear, haze, then ash turning day to dusk
 const SKY = [null, 'clear', 'haze', 'ashfall'];
 const SABLE_SING = 25;   // seconds of Sable's own theme as the run begins, before the run's cue
@@ -38,6 +37,7 @@ export class Run {
     this.ash = 0;     // the ashfall zone's strength and severity, eased (sea-zones.js)
     this.sev = 0;
     this.active = false;
+    this.rng = Math.random;   // the run's dice (the test pilot seeds them: debug-eruption.js)
   }
 
   get E() { return this.game.state.eruption; }
@@ -63,8 +63,8 @@ export class Run {
     this.op = null;
     this.pLanded = E.trip - 1;   // your boatloads finished (put ashore, or pulled out of the water)
     this.sLanded = E.trip - 1;   // Sable's
-    this.volleyT = volleyGap(E.trip, rand) + 6;
-    this.strayT = strayGap(E.trip, rand);
+    this.volleyT = volleyGap(E.trip, this.rng) + 6;
+    this.strayT = strayGap(E.trip, this.rng);
     this.passes = {};
     this.said = {};
     this.slid = false;
@@ -192,7 +192,7 @@ export class Run {
     if (this.pLanded < TRIPS) {
       E.trip = this.pLanded + 1;
       g.ui.banner(...RUN.trips[E.trip]);
-      this.volleyT = Math.min(this.volleyT, volleyGap(E.trip, rand) + 4);
+      this.volleyT = Math.min(this.volleyT, volleyGap(E.trip, this.rng) + 4);
     }
     this.panel();
     g.saveVoyage();
@@ -327,14 +327,14 @@ export class Run {
     const at = { x: p.x, z: p.z, heading: b.heading, speed: Math.max(0, b.speed) };
     this.strayT -= dt;
     if (this.strayT <= 0) {
-      this.strayT = strayGap(E.trip, rand);
-      if (!alongside) { const S = stray(at, E.trip, rand, slowestRudder(), true); if (this.fair(S)) this.throw(S); }
+      this.strayT = strayGap(E.trip, this.rng);
+      if (!alongside) { const S = stray(at, E.trip, this.rng, slowestRudder(), true); if (this.fair(S)) this.throw(S); }
     }
     if (alongside || this.pLanded >= TRIPS) return;
     this.volleyT -= dt;
     if (this.volleyT > 0) return;
-    this.volleyT = volleyGap(E.trip, rand);
-    const V = volley(at, E.trip, rand, slowestRudder(), true);
+    this.volleyT = volleyGap(E.trip, this.rng);
+    const V = volley(at, E.trip, this.rng, slowestRudder(), true);
     const shots = V.shots.filter((S) => this.fair(S));
     if (!shots.length) return;
     for (const S of shots) this.throw(S);

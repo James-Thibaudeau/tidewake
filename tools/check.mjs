@@ -2236,6 +2236,92 @@ const checks = {
     const gameSrc = source[join(SRC, 'game.js')];
     expect(/eruption: blankEruption\(\)/.test(gameSrc) && /d\.eruption = s\.eruption/.test(gameSrc) && /s\.eruption = d\.eruption/.test(gameSrc), 'game.js should start, save and load state.eruption (freshState, knowledge, continueGame)');
 
+    // ---- the ashfall (13.2): nowhere while it is off; at full, over the channel with both docks calm; the shader's line is the CPU's
+    if (A?.dock && B?.dock) {
+      const D = A.dock, J = B.dock, S = {};
+      Z.placeSeaZones(world.islands);
+      Z.setAshfall(0, 1);
+      const around = [];
+      for (let x = Math.min(D.x, J.x) - 900; x <= Math.max(D.x, J.x) + 900; x += 60) for (let z = Math.min(D.z, J.z) - 900; z <= Math.max(D.z, J.z) + 900; z += 60) around.push([x, z]);
+      expect(around.every(([x, z]) => Z.ashAt(x, z) === 0 && Z.seaAt(x, z, S).roughZone !== 'ashfall' && S.zone !== 'ashfall'), 'with the ashfall at 0 there should be none of it anywhere');
+      expect(!Z.SEA_ZONES.some((K) => K.id === 'ashfall'), 'the ashfall comes and goes, so it should not be a row of SEA_ZONES');
+      Z.setAshfall(1, 3);
+      const mid = Z.seaAt((D.x + J.x) / 2, (D.z + J.z) / 2, {}), atDock = Z.seaAt(D.x, D.z, {}), atJetty = Z.seaAt(J.x, J.z, {});
+      expect(mid.roughZone === 'ashfall' && mid.severity === 3 && Math.abs(mid.floor - ROUGH.floor[3]) < 1e-6 && mid.wear > 0 && mid.wear < ROUGH.wear[3], `at full strength the middle of the channel should be the ashfall, as rough as trip 3 but wearing the hull less: ${JSON.stringify(mid)}`);
+      let quarter = 0;
+      for (let k = 1; k < 20; k++) if (Z.seaAt(D.x + (J.x - D.x) * (k / 20), D.z + (J.z - D.z) * (k / 20), S).roughZone === 'ashfall') quarter++;
+      expect(quarter >= 15, `the ashfall should cover the crossing: ${quarter} of 19 points on it`);
+      expect(atDock.floor < 0.05 && atJetty.floor < 0.05, `the water beside the dock and the jetty should stay calm in the ashfall: its floor is ${atDock.floor.toFixed(3)} and ${atJetty.floor.toFixed(3)}`);
+      const far = Z.seaAt(A.x + 3000, A.z, {});
+      expect(far.roughZone !== 'ashfall', 'the ashfall should end well short of 3 km away');
+      // the shader's line, read back and run by hand
+      const n = '(-?[\\d.]+)', L = Z.SEA_ZONE_GLSL.match(new RegExp(`if \\(uAsh\\.x > 0\\.0\\) \\{ d = distance\\(w, uAshAt\\[0\\]\\); s = uAsh\\.x \\* \\(1\\.0 - smoothstep\\(${n}, ${n}, d\\)\\) \\* smoothstep\\(${n}, ${n}, distance\\(w, uAshAt\\[1\\]\\)\\) \\* smoothstep\\(${n}, ${n}, distance\\(w, uAshAt\\[2\\]\\)\\); k\\.z = max\\(k\\.z, uAsh\\.y \\* s\\); look\\.y = max\\(look\\.y, uAsh\\.z \\* s\\); \\} // ashfall`));
+      expect(/uniform vec2 uAshAt\[3\];/.test(Z.SEA_ZONE_GLSL) && /uniform vec3 uAsh;/.test(Z.SEA_ZONE_GLSL) && /uAshAt: \{ value: ASH_AT \}/.test(source[join(SRC, 'waves.js')]) && /uAsh: \{ value: ASH_K \}/.test(source[join(SRC, 'waves.js')]), 'the shaders should be handed where the ashfall is and how strong (uAshAt, uAsh in waves.js)');
+      if (!L) errors.push('the shader has no line for the ashfall, or it has changed (update this check)');
+      else {
+        const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const v = L.slice(1).map(Number), at = Z.ASH_AT, K = Z.ASH_K;
+        let worst = 0;
+        for (const [x, z] of around) {
+          const s = K[0] * (1 - sstep(v[0], v[1], Math.hypot(x - at[0], z - at[1]))) * sstep(v[2], v[3], Math.hypot(x - at[2], z - at[3])) * sstep(v[4], v[5], Math.hypot(x - at[4], z - at[5]));
+          worst = Math.max(worst, Math.abs(K[1] * s - K[1] * Z.ashAt(x, z)), Math.abs(K[2] * s - (Z.ashAt(x, z) * K[2])));
+          if (Z.waveFactors(x, z, [0, 0, 0])[2] + 1e-6 < K[1] * s) worst = Infinity;
+        }
+        expect(worst < 1e-5, `the ashfall: the shader and the CPU disagree by ${worst}`);
+        expect(Math.abs(K[2] - 1) < 1e-6 && Math.abs(K[1] - ROUGH.floor[3]) < 1e-6, 'at severity 3 the shaders should draw the ashfall as rough as the roughest water');
+      }
+      Z.setAshfall(0, 1);
+    }
+
+    // ---- the world swap (13.2): Saltmarsh's port moves to a camp on Saffron Reach, and back again
+    const { NAMES, CALL, RUN, RESCUE, BEACH, AFTER } = await load('eruption-text.js');
+    if (A?.dock && B?.dock) {
+      const before = world.ports.map((P) => P.id).join();
+      expect(world.applyEruption(true, NAMES) && world.erupted, 'world.applyEruption should swap the islands');
+      expect(!A.port && A.ashen && A.name === NAMES.old && !A.mountain && B.port && B.camp && B.name === NAMES.new && world.ports.includes(B) && !world.ports.includes(A), `after the eruption the port should be on ${NAMES.new} (island ${ERUPTION.to}), and ${NAMES.old} burning: ports ${world.ports.map((P) => P.name).join(', ')}`);
+      expect(world.firstPorts && world.firstPorts.includes(A) && !world.firstPorts.includes(B), 'world.firstPorts should keep the ports as they were laid out, for what was placed by them (Sable\'s places)');
+      expect(!world.applyEruption(true, NAMES), 'applying the eruption twice should change nothing');
+      expect(world.applyEruption(false, NAMES) && !world.erupted && A.name === 'Saltmarsh Harbor' && A.port && A.mountain && !A.ashen && B.name === 'Saffron Reach' && !B.port && !B.camp && world.ports.map((P) => P.id).join() === before, 'undoing the eruption should put both islands back as they were');
+      // the relic scramble's island (rival.js: the tropical island nearest 1,600 m out that can be landed on) is never Saffron Reach
+      const landable = (I) => !I.isReef && !I.port && !I.wreck && !I.landmark && I.r > 70;
+      const relics = world.islands.filter((I) => landable(I) && I.biome === 'tropical').sort((p, q) => Math.abs(Math.hypot(p.x, p.z) - 1600) - Math.abs(Math.hypot(q.x, q.z) - 1600))[0];
+      expect(relics && relics.id !== ERUPTION.to && relics.id !== ERUPTION.from, `the relic scramble's island should not be either of the eruption's: it is ${relics?.name}`);
+    }
+    // a done save: everything keyed to Saltmarsh's port follows the town, and loading it again changes nothing
+    const doneSave = () => ({ v: 9, savePort: ERUPTION.from, discovered: [0, ERUPTION.from], eruption: { stage: 'done', trip: 3, you: 30, sable: 30, quests: 1 },
+      quests: { active: [{ type: 'deliver', from: ERUPTION.from, target: 0 }, { type: 'deliver', from: 0, target: ERUPTION.from }, { type: 'retrieve', from: ERUPTION.from, target: 12 }], boards: { [ERUPTION.from]: [1], 0: [2] }, reports: { a: { port: ERUPTION.from } } },
+      rival: { flags: { port: ERUPTION.from } }, fireworks: { cheered: [ERUPTION.from, ERUPTION.to, 0] } });
+    const moved = migrate(doneSave()), again = migrate(structuredClone(moved));
+    const Q = moved.quests;
+    expect(moved.savePort === ERUPTION.to && moved.discovered.includes(ERUPTION.to) && Q.active[0].from === ERUPTION.to && Q.active[1].target === ERUPTION.to && Q.active[2].from === ERUPTION.to && Q.active[2].target === 12
+      && !(ERUPTION.from in Q.boards) && Q.boards[0] && Q.reports.a.port === ERUPTION.to && moved.rival.flags.port === ERUPTION.to && moved.fireworks.cheered.join() === `${ERUPTION.to},0`, `a save from after the eruption should have everything that was Saltmarsh's port's on island ${ERUPTION.to}: ${JSON.stringify({ savePort: moved.savePort, quests: Q, rival: moved.rival, fireworks: moved.fireworks })}`);
+    expect(JSON.stringify(again) === JSON.stringify(moved), 'loading a save from after the eruption twice should change nothing more');
+    const midRun = migrate({ savePort: ERUPTION.from, eruption: { stage: 'run', trip: 2, you: 10, sable: 20, quests: 0 } });
+    expect(midRun.savePort === ERUPTION.from, 'a save from the middle of the run should still bank at Saltmarsh');
+    // what the game does when it loads: the world swapped, run or done, in every system that knows ports
+    const eruptSrc = source[join(SRC, 'eruption.js')];
+    for (const need of ['applyEruption(', 'movePort(', 'unlockCosmetic(KEEPSAKE', 'savePortState(']) expect(eruptSrc.includes(need), `eruption.js no longer calls ${need}`);
+    expect(/W\.firstPorts \|\| W\.ports/.test(source[join(SRC, 'rival.js')]), 'rival.js should place Sable\'s errands by the ports as first laid out (world.firstPorts)');
+    expect(/!I\.ashen/.test(source[join(SRC, 'ashore', 'ashore.js')]), 'Old Saltmarsh should not be landable yet (ashore.js canLand)');
+
+    // ---- the score: a cue for each part of it, louder than anything else at sea
+    const { cueFor } = await load('music-cues.js');
+    const { CUES } = await load('music/themes.js');
+    for (const [s, want] of [[{ kind: 'call' }, 'eruption'], [{ kind: 'sable' }, 'sable'], [{ kind: 'run', trip: 2 }, 'eruption'], [{ kind: 'run', trip: 3, sable: true }, 'eruption-sable'], [{ kind: 'beach' }, 'eruption-beach']]) {
+      const got = cueFor({ band: 'open', storm: 1, zone: 'reach', rough: 1, sable: { kind: 'race' }, eruption: s });
+      expect(got.cue === want && CUES[got.cue], `the eruption ${JSON.stringify(s)} should play ${want}, not ${got.cue}`);
+    }
+    expect(cueFor({ band: 'open', eruption: { kind: 'run', trip: 3 } }).intensity === 3 && cueFor({ band: 'open', eruption: { kind: 'run', trip: 1 } }).intensity === 1, 'the run\'s music should grow trip by trip');
+
+    // ---- the words, the keepsake and the picture
+    const { STYLES } = await load('cosmetics.js');
+    const keep = eruptSrc.match(/export const KEEPSAKE = '([\w:]+)'/)?.[1];
+    expect(STYLES.some((T) => T.id === keep && T.source === 'story'), `the keepsake (${keep}) should be a style the story unlocks in cosmetics.js`);
+    expect(NAMES.old && NAMES.new && CALL.banner?.length === 2 && CALL.card && RUN.trips?.length >= 4 && RESCUE && BEACH.first?.length && BEACH.repair && AFTER.tooHot && AFTER.talk, 'the eruption\'s words: names, the call, the run, the rescue, the beach and afterwards');
+    const icons = source[join(SRC, 'ui', 'icons.js')];
+    expect(/\bbeach:/.test(icons) && BEACH.first.some((C) => C.art === 'beach'), 'the beach should have its story picture (STORY_ART.beach in ui/icons.js)');
+    for (const f of ['eruption-run.js', 'eruption-fire.js', 'sea-eruption.js', 'sea-camp.js', 'debug-eruption.js', join('audio', 'eruption.js')]) expect(source[join(SRC, f)], `src/${f} is missing`);
+
     // ---- the omens' words
     expect(OMENS.talk.length >= 3 && OMENS.talk.every((T) => T.title && T.text) && OMENS.rumble.length >= 1 && OMENS.eyebrow, 'the omens need their harbor talk (three pieces) and a line for the rumble');
     const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');

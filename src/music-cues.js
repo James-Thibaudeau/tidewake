@@ -34,8 +34,16 @@ const ashoreLevel = (s) => (s.cave ? 0 : s.wreck ? 1 : level(s.climb || 0, MUSIC
 // Plain sea in the colours of the region's biome, where the band has them.
 const coloured = (band, region) => (CUES[`${band}-${region}`] ? `${band}-${region}` : band);
 
+// The mountain behind Saltmarsh (eruption.musicMoment()): the call within sight of the
+// smoke, Sable's own theme as the run begins, the run a layer a trip (with Sable's jig
+// while the Redwing is near), and the beach afterwards.
+const eruptionCue = ({ kind, sable }) => ({ call: 'eruption', sable: 'sable', run: sable ? 'eruption-sable' : 'eruption', beach: 'eruption-beach' }[kind]);
+const eruptionLevel = ({ kind, trip }) => (kind === 'run' ? Math.max(1, Math.min(3, trip || 1)) : kind === 'call' ? 1 : 2);
+
 const RULES = [
   { cue: () => 'title', when: (s) => s.title, intensity: () => 2 },
+  // The mountain wakes: above Sable's other business and any weather.
+  { cue: (s) => eruptionCue(s.eruption), when: (s) => !!(s.eruption && eruptionCue(s.eruption)), intensity: (s) => eruptionLevel(s.eruption), urgent: (s) => s.eruption.kind !== 'beach' },
   // Sable, wherever they turn up: at sea above any weather, and ashore for the foot race.
   { cue: (s) => SABLE[s.sable.kind], when: (s) => SABLE[s.sable?.kind], intensity: (s) => sableLevel(s.sable), urgent: (s) => s.sable.kind !== 'meet' && s.sable.kind !== 'tow' },
   // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
@@ -89,6 +97,8 @@ export function seaPlace(x, z, islands) {
  *               start: true before the off (a countdown, or adrift before the tow),
  *               lead: metres Sable leads a race by (negative: behind) }
  *   ghost       the ghost ship is out there
+ *   eruption    the mountain behind Saltmarsh, or null: { kind: call | sable | run | beach,
+ *               trip: 1-3 on the run, sable: the Redwing is near }
  *   band        'home' | 'coastal' | 'open' (bandAt)
  *   zone        the rough zone the boat is well inside (an id), or null; `rough` 0-1, how far in
  *   storm, rain 0-1, and fog: the weather's own number, 1 clear down to 0.18 in thick fog

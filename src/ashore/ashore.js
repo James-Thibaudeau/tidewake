@@ -122,7 +122,7 @@ export class Ashore {
 
   // ----------------------------------------------------------- at sea
   /** Islands that have a level to explore on foot: not ports, reefs or the wreck, in a biome with levels. */
-  canLand(I) { return !I.isReef && !I.port && !I.wreck && ASHORE_BIOMES.has(I.biome); }
+  canLand(I) { return !I.isReef && !I.port && !I.wreck && !I.ashen && ASHORE_BIOMES.has(I.biome); } // (Old Saltmarsh: not yet, Phase 13.3)
   /** ...and that grandfather's anchor, as refitted so far, will hold at. */
   canLandNow(I) { return this.canLand(I) && !!this.game.refits?.holds(I); }
 

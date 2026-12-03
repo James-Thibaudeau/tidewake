@@ -26,6 +26,7 @@ import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
 import { AutoHelm, planCourse, raceWater, SeaRace } from './race.js';
 import { TowLine } from './tow.js';
+import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
 import { SPEAKER, SABLE_PROFILE, SABLE_LIVERY, ENCOUNTERS, LETTER, DEEP, CARDS, REWARDS, TITLE, FRIEND, LINES } from './rival-text.js';
 
@@ -119,7 +120,7 @@ export class Rival {
       case 2: return st.canGoAshore;
       case 3: return st.chapter >= 5 && up.rudder >= 1;       // Journal IV
       case 4: return st.chapter >= 6 && st.canGoAshore && this.relicsOpen(); // Journal V, and an anchor that holds where Sable is
-      case 5: return st.chapter >= 7 && up.hull >= 2;         // Journal VI
+      case 5: return st.chapter >= 7 && up.hull >= 2 && dismastedCanOpen(this.game.state.eruption); // Journal VI, and the mountain behind Saltmarsh is over
       default: return false;
     }
   }
@@ -162,7 +163,8 @@ export class Rival {
     const P = {};
     // open water between two ports a fair sail apart
     const pairs = [];
-    for (const A of W.ports) for (const B of W.ports) {
+    const ports = W.firstPorts || W.ports; // (as generated: the mountain behind Saltmarsh moves no place of Sable's)
+    for (const A of ports) for (const B of ports) {
       if (A.id >= B.id) continue;
       const d = dist(A.dock, B.dock);
       const mx = (A.dock.x + B.dock.x) / 2, mz = (A.dock.z + B.dock.z) / 2;
@@ -199,7 +201,7 @@ export class Rival {
     for (let t = 0; t < 400 && !P.mast; t++) {
       const x = (rng() * 2 - 1) * (WORLD_HALF - 900), z = (rng() * 2 - 1) * (WORLD_HALF - 900);
       const far = t < 250 ? 1300 : 900;
-      if (Math.hypot(x - H.x, z - H.z) < 2600 || W.ports.some((p) => dist(p.dock, { x, z }) < far)) continue;
+      if (Math.hypot(x - H.x, z - H.z) < 2600 || ports.some((p) => dist(p.dock, { x, z }) < far)) continue;
       const s = this.openSpot(x, z, 0, 380, rng);
       if (s) P.mast = s;
     }
@@ -1004,7 +1006,8 @@ export class Rival {
     if (!R.flags.met && !R.chapter) return null;
     return {
       record: fill(LINES.record, { wins: R.wins, losses: R.losses }),
-      learned: ENCOUNTERS.slice(0, Math.min(R.chapter, ENCOUNTERS.length)).map((e) => e.learned),
+      // (what the mountain behind Saltmarsh taught you comes before Dismasted, which waits for it)
+      learned: [...ENCOUNTERS.slice(0, Math.min(R.chapter, 5)).map((e) => e.learned), this.game.eruption?.learned(), ...ENCOUNTERS.slice(5, Math.min(R.chapter, ENCOUNTERS.length)).map((e) => e.learned)].filter(Boolean),
       title: R.flags.title || null,
       friend: R.chapter === FINAL_CHAPTER,
       step: this.step(),

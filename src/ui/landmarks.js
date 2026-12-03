@@ -211,7 +211,7 @@ export class LandmarksUI {
 
   /** One landmark's picture centred on (x, y), `s` pixels from the middle to the edge, outlined `lw` wide. */
   drawLandmark(g, I, x, y, s, lw) {
-    const draw = PICTURES[I.landmark || I.secret];
+    const draw = PICTURES[I.landmark || I.secret || I.mark]; // (`mark`: Old Saltmarsh's volcano, world.applyEruption)
     if (!draw) return;
     g.save();
     g.translate(x, y); g.rotate(turnOf(I)); g.scale(s, s);
