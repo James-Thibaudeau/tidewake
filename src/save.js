@@ -28,6 +28,8 @@ export function migrate(d) {
   const st = d.story && typeof d.story === 'object' ? d.story : {};
   d.story = { chapter: st.chapter ?? 0, journals: Array.isArray(st.journals) ? st.journals : [], flags: st.flags || {}, seenCards: Array.isArray(st.seenCards) ? st.seenCards : [] };
   d.ashore = d.ashore && typeof d.ashore === 'object' ? d.ashore : {};
+  // each island's record says which version of its level it was made on (ashore/plans.js): 0, before there were others
+  for (const r of Object.values(d.ashore)) if (r && typeof r === 'object' && !Number.isInteger(r.lv)) r.lv = 0;
   d.hold = Array.isArray(d.hold) ? d.hold : [];
   const rv = d.rival && typeof d.rival === 'object' ? d.rival : {};
   d.rival = { chapter: rv.chapter ?? 0, wins: rv.wins ?? 0, losses: rv.losses ?? 0, flags: rv.flags || {} };

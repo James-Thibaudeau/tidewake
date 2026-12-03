@@ -19,7 +19,7 @@ import { pointOfSail } from './boat.js';
 import { WEATHER } from './weather.js';
 import { eventWeights, applyBounties, pickKind, nextRoll } from './sightings.js';
 import { seaAt } from './sea-zones.js';
-import { difficultyFor } from './ashore/modules.js';
+import { difficultyFor } from './ashore/kit.js';
 import { FRIEND } from './rival-text.js';
 import { mulberry32, TAU } from './util.js';
 
