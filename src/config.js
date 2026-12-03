@@ -205,6 +205,9 @@ export const UPGRADES = [
 //              many seconds (game time)
 //   call       the smoke is seen from within this many metres, or at the next port;
 //   arrive     the run begins this close
+//   fair       from the call to the run, the weather is `weather`, and while the boat heads
+//              within `within` radians of Saltmarsh's dock the wind comes round (over `ease`
+//              seconds) to put her `reach` radians off it: her best point of sail
 //   people     the town, and how many a boat carries a trip (Sable takes the rest)
 //   board      come alongside under `speed` m/s (6 kn) and hold for `hold` seconds
 //   loaded     a boat with townsfolk aboard: this much of its speed and of its turning
@@ -241,7 +244,8 @@ export const UPGRADES = [
 //   sable      the Redwing's shuttle: m/s loaded and empty, `lane` metres off the line from
 //              dock to jetty at mid-channel (so the two ships pass), `board` seconds at a
 //              dock, `pass` metres apart that counts as passing, `hold` seconds she waits
-//              for the harbormaster on the last trip
+//              for the harbormaster on the last trip once you are loaded, and `after` seconds
+//              after your last boatload is ashore before hers counts too (she comes in behind)
 //   deck       seconds a fire on deck burns after a direct hit
 // The damage targets these are to be tuned to are in docs/feature-plan.md (Phase 13).
 export const ERUPTION = {
@@ -249,8 +253,9 @@ export const ERUPTION = {
   peak: 95, exp: 1.8,
   omen: { journal: 'IV', every: [40, 110], first: [8, 20] },
   call: 2500, arrive: 500,
+  fair: { weather: 'breezy', reach: 1.75, within: 1.2, ease: 5 },
   people: 90, carry: 15,
-  board: { speed: 5, hold: 4 },
+  board: { speed: 5, hold: 1.5 },
   loaded: { speed: 0.9, turn: 0.9 },
   trips: [
     { every: null, shots: [], warn: 0, stray: null, severity: 0, seeing: 0 },
@@ -268,7 +273,7 @@ export const ERUPTION = {
   alongside: 60, dock: 34,
   ash: { ease: 20, wear: 0.12, calm: 70 },
   slide: { at: 0.4, warn: 9 },
-  sable: { loaded: 7.5, empty: 9, lane: 45, board: 6, pass: 160, hold: 14 },
+  sable: { loaded: 7.5, empty: 9, lane: 45, board: 6, pass: 160, hold: 3, after: 3 },
   deck: 6,
 };
 

@@ -3,7 +3,8 @@
 // by eruption-rules.js and eruption-run.js; this file only shows it coming:
 //   - a glowing ring on the water where it will land, tightening as it comes;
 //   - the ball itself, falling on an arc out of the summit, with a streak behind it;
-//   - a falling whistle, then the splash, a column of steam and a thump;
+//   - a falling whistle, then a big splash (a column of water, a crown of drops, a ring of
+//     foam and a flash), and once the water has fallen back, a cloud of steam;
 //   - a small fire on a deck it hits, for show, for a few seconds.
 // Pooled meshes and glow sprites, no lights (adding one recompiles every shader).
 import * as THREE from 'three';
@@ -11,9 +12,12 @@ import { ERUPTION } from './config.js';
 import { glowTexture } from './world.js';
 import { glowBoost } from './toon.js';
 import { waveHeight } from './waves.js';
+import { Puffs } from './sea-life.js';
 import { lerp, clamp, smoothstep } from './util.js';
 
 const POOL = 14, TRAIL = 5;
+// the splash: how long the foam ring and the flash last, when the steam comes, how big the ring grows
+const SPLASH = { life: 1.6, steamAt: 0.55, steamFor: 1.2, ring: 22 };
 const FIRE = 0xff6a20, HOT = 0xffc070;
 
 export class Fireballs {
@@ -22,6 +26,7 @@ export class Fireballs {
     this.shots = [];      // live: { x, z, t, F, aimed, from: {x, y, z}, slot, onLand }
     this.slots = null;    // built the first time one is thrown
     this.decks = [];      // fires on deck: { boat, t, group }
+    this.bursts = [];     // splashes still going: { x, z, y, t, ring, flash, steam }
   }
 
   build() {
@@ -43,6 +48,22 @@ export class Fireballs {
       });
       for (const o of [ring, disc, ball, halo, ...trail]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
       return { ring, disc, ball, halo, trail, busy: false };
+    });
+    // the splash's own spray (so a volley doesn't take the whales' and the bow's), and its steam, greyer
+    // white and lit from within, so it reads as water even under the ash
+    this.water = new Puffs(scene, 420);
+    this.water.mesh.material = this.water.mesh.material.clone();
+    this.water.mesh.material.color.set('#ffffff');
+    this.water.mesh.material.emissive.set('#5d6f7c');
+    this.steam = new Puffs(scene, 220);
+    this.steam.mesh.material = this.steam.mesh.material.clone();
+    this.steam.mesh.material.color.set('#b8b2ae');
+    const foamGeo = new THREE.RingGeometry(0.55, 1, 40).rotateX(-Math.PI / 2);
+    this.foam = Array.from({ length: POOL }, () => {
+      const ring = new THREE.Mesh(foamGeo, new THREE.MeshBasicMaterial({ color: 0xf2f7fa, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+      const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffa050, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      for (const o of [ring, flash]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
+      return { ring, flash, busy: false };
     });
   }
 
@@ -93,6 +114,7 @@ export class Fireballs {
         S.onLand?.(S);
       }
     }
+    this.updateSplashes(dt);
     // fires on deck
     for (let i = this.decks.length - 1; i >= 0; i--) {
       const D = this.decks[i];
@@ -109,14 +131,51 @@ export class Fireballs {
     for (const o of [L.ring, L.disc, L.ball, L.halo, ...L.trail]) o.visible = false;
   }
 
-  /** The splash, the steam, the thump. */
+  /** The splash and the thump; the steam follows once the water has fallen back (updateSplashes). */
   splash(S) {
-    const g = this.game, b = g.boat.pos, d = Math.hypot(b.x - S.x, b.z - S.z), puffs = g.seaEvents?.sprays();
+    const g = this.game, b = g.boat.pos, d = Math.hypot(b.x - S.x, b.z - S.z), W = this.water, y = waveHeight(S.x, S.z), R = Math.random;
     g.audio.play('fireball', { volume: clamp(1.2 - d / 420, 0.1, 1), delay: d / 1400 });
-    if (!puffs) return;
-    puffs.splash(S.x, S.z, 14, 7, 12, 1.4);
-    const y = waveHeight(S.x, S.z);
-    for (let i = 0; i < 8; i++) puffs.emit(S.x + (Math.random() - 0.5) * 4, y + i * 0.8, S.z + (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 1.5, 5 + Math.random() * 4, (Math.random() - 0.5) * 1.5, 2.2 + Math.random() * 1.6, 2.4 + Math.random(), -0.6);
+    // a column thrown straight up, tall and heavy
+    for (let i = 0; i < 22; i++) {
+      const a = R() * Math.PI * 2, o = R() * 1.6;
+      W.emit(S.x + Math.cos(a) * o, y, S.z + Math.sin(a) * o, Math.cos(a) * (0.6 + R() * 2), 17 + R() * 11, Math.sin(a) * (0.6 + R() * 2), 1.5 + R() * 1.3, 1.5 + R() * 0.7, 15);
+    }
+    // a crown of drops thrown out all round
+    for (let i = 0; i < 30; i++) {
+      const a = (i / 30) * Math.PI * 2 + R() * 0.3, out = 6 + R() * 6;
+      W.emit(S.x + Math.cos(a) * 2.5, y + 0.5, S.z + Math.sin(a) * 2.5, Math.cos(a) * out, 8 + R() * 6, Math.sin(a) * out, 1 + R() * 0.9, 1.1 + R() * 0.6, 14);
+    }
+    // a ring of foam racing out over the water, and a flash where it went in
+    const F = this.foam.find((f) => !f.busy) || this.foam[0];
+    F.busy = true;
+    this.bursts = this.bursts.filter((B) => B.F !== F);
+    this.bursts.push({ x: S.x, z: S.z, y, t: 0, F, steam: 0 });
+  }
+
+  updateSplashes(dt) {
+    if (!this.water) return;
+    this.water.update(dt);
+    this.steam.update(dt);
+    const R = Math.random, boost = Math.min(glowBoost.value, 1.8);
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const B = this.bursts[i], { ring, flash } = B.F;
+      B.t += dt;
+      const k = B.t / SPLASH.life;
+      ring.visible = flash.visible = k < 1;
+      ring.position.set(B.x, waveHeight(B.x, B.z) + 0.25, B.z);
+      ring.scale.setScalar(3 + SPLASH.ring * (1 - Math.pow(1 - Math.min(1, k * 1.4), 3)));
+      ring.material.opacity = 0.85 * (1 - smoothstep(0.25, 1, k));
+      flash.position.set(B.x, B.y + 4, B.z);
+      flash.scale.setScalar(18 + 30 * Math.min(1, B.t * 6));
+      flash.material.opacity = 0.9 * Math.max(0, 1 - B.t / 0.35) * boost;
+      // once the column has fallen back: steam, boiling off the spot for a while
+      const want = B.t < SPLASH.steamAt ? 0 : Math.min(14, Math.floor(((B.t - SPLASH.steamAt) / SPLASH.steamFor) * 14));
+      for (; B.steam < want; B.steam++) {
+        const a = R() * Math.PI * 2, o = R() * 4;
+        this.steam.emit(B.x + Math.cos(a) * o, B.y + 0.5, B.z + Math.sin(a) * o, (R() - 0.5) * 1.2, 3 + R() * 3, (R() - 0.5) * 1.2, 2.8 + R() * 2.2, 3 + R() * 1.5, -0.5);
+      }
+      if (k >= 1 && B.steam >= 14) { ring.visible = flash.visible = false; B.F.busy = false; this.bursts.splice(i, 1); }
+    }
   }
 
   /** A small fire on `boat`'s deck for `seconds`, for show. `done` is called when it is out. */
@@ -142,5 +201,9 @@ export class Fireballs {
     this.shots.length = 0;
     for (const D of this.decks) D.boat.group.remove(D.group);
     this.decks.length = 0;
+    for (const B of this.bursts) { B.F.ring.visible = B.F.flash.visible = false; B.F.busy = false; }
+    this.bursts.length = 0;
+    this.water?.clear();
+    this.steam?.clear();
   }
 }

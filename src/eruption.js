@@ -20,7 +20,7 @@ import { Run } from './eruption-run.js';
 import { buildSaltmarshFire } from './sea-eruption.js';
 import { drawnHeight, glowTexture } from './world.js';
 import { setAshfall } from './sea-zones.js';
-import { lerp, bearingDeg, headingOf } from './util.js';
+import { lerp, bearingDeg, headingOf, wrapAngle } from './util.js';
 
 const JOURNALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const POINTS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
@@ -86,7 +86,7 @@ export class Eruption {
     this.stir(E.stage === 'called' || E.stage === 'run');
     setAshfall(0, 1);
     this.run.ash = 0;
-    g.weather.hold(null);
+    g.weather.hold(E.stage === 'called' ? ERUPTION.fair.weather : null);
     if (E.stage !== 'run') return false;
     this.run.start(false);
     return true;
@@ -145,6 +145,7 @@ export class Eruption {
       this.look = 2;
       if (Math.hypot(this.from.x - b.x, this.from.z - b.z) < ERUPTION.call && this.mayOpen()) this.call(null);
     }
+    if (E.stage === 'called') this.fairWind(dt);
     // the run, once you are there
     if (E.stage === 'called' && Math.hypot(this.from.dock.x - b.x, this.from.dock.z - b.z) < ERUPTION.arrive && !g.rival?.exclusive) this.begin();
   }
@@ -178,6 +179,7 @@ export class Eruption {
     const g = this.game, A = this.from, at = port ? port.dock : g.boat.pos, dir = dirWord(A.x - at.x, A.z - at.z);
     this.E.stage = 'called';
     this.stir(true);
+    g.weather.hold(ERUPTION.fair.weather);   // a fresh breeze to answer it with (fairWind)
     g.quests?.pin('eruption');
     g.audio.play('boom', { volume: 0.8 });
     if (port) {
@@ -188,6 +190,19 @@ export class Eruption {
       setTimeout(() => { if (this.E.stage === 'called') { g.ui.toast(CALL.bell, 'info'); g.audio.play('bell', { n: 6, volume: 0.35 }); } }, 6000);
     }
     port ? g.savePortState() : g.saveVoyage();
+  }
+
+  /**
+   * Once the call has come, the wind comes round to carry you there: while you are heading
+   * for Saltmarsh, it sets you on your best point of sail for its dock (boat.js pointOfSail).
+   * Sail anywhere else and it wanders as it always does.
+   */
+  fairWind(dt) {
+    const g = this.game, w = g.weather, b = g.boat, D = this.from.dock, F = ERUPTION.fair;
+    const to = headingOf(D.x - b.pos.x, D.z - b.pos.z);
+    if (Math.abs(wrapAngle(b.heading - to)) > F.within) return;
+    const want = [to - Math.PI + F.reach, to - Math.PI - F.reach].sort((p, q) => Math.abs(wrapAngle(p - w.windAngle)) - Math.abs(wrapAngle(q - w.windAngle)))[0];
+    w.windAngle += wrapAngle(want - w.windAngle) * (1 - Math.exp(-dt / F.ease));
   }
 
   /** The run begins: the Redwing comes in, and Sable hails you. */

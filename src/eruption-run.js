@@ -71,6 +71,7 @@ export class Run {
     this.waveTry = 0;
     this.t = fresh ? 0 : SABLE_SING;
     this.tipped = false;
+    this.lastT = 0;
     this.mercy = false;   // after a rescue: nothing truly aimed until you next board or land
     this.panelT = 0;
     this.fire.clear();
@@ -218,38 +219,34 @@ export class Run {
 
   updateSable(dt) {
     const g = this.game, S = this.sable, R = ERUPTION.sable;
+    // your last boatload is ashore: nobody waits on the Redwing's, she is counted as she comes in behind you
+    if (this.pLanded >= TRIPS && this.sLanded < TRIPS && (S.phase === 'toB' || S.phase === 'landB') && (this.lastT = (this.lastT || 0) + dt) >= R.after) this.sableIn();
     if (S.phase === 'in' || S.phase === 'toA' || S.phase === 'toB') {
       S.u = Math.min(1, S.u + (S.speed * dt) / S.len);
       if (S.u >= 1) {
         Object.assign(S, { x: S.to.x, z: S.to.z, heading: S.to.heading, t: R.board, hold: 0 });
-        S.phase = S.phase === 'toB' ? 'landB' : 'loadA';
+        S.phase = S.phase === 'toB' ? (this.sLanded >= TRIPS ? 'done' : 'landB') : 'loadA';
       }
     } else if (S.phase === 'loadA') {
       S.t -= dt;
       const k = this.sLanded + 1;   // the load she is taking
-      let go = S.t <= 0 && this.sLanded < TRIPS && this.pLanded >= k - 1;
+      let go = (S.t <= 0 || this.pLanded >= TRIPS) && this.sLanded < TRIPS && this.pLanded >= k - 1;
       if (go && k === TRIPS) {
         // the last of them: she waits for the harbormaster, until you are loaded and away
         go = this.pLanded >= TRIPS || (this.pLanded === TRIPS - 1 && this.aboard > 0);
         S.hold = go ? S.hold + dt : 0;
-        go = go && S.hold >= R.hold;
+        go = go && (S.hold >= R.hold || this.pLanded >= TRIPS);
         if (go) { g.ui.toast(RUN.bellStops, 'info'); this.said.bell = true; }
       }
       if (go) { this.leg(S, g.rival.mooring(this.B), R.loaded, 'toB'); S.load = k; }
     } else if (S.phase === 'landB') {
       S.t -= dt;
       if (S.t <= 0 && !S.counted) {
+        if (this.sLanded + 1 >= TRIPS) { this.sableIn(); S.phase = 'done'; return this.placeSable(dt); }
         S.counted = true;
         this.sLanded++;
         this.E.sable += ERUPTION.carry;
         this.panel();
-        if (this.sLanded >= TRIPS) {
-          g.ui.toast(RUN.lastOut, 'gold');
-          g.rival.say(EVACUATION.title, this.set.out);
-          S.phase = 'done';
-          this.er.checkDone();
-          return this.placeSable(dt);
-        }
       }
       // back for the next load once you have taken yours aboard
       if (S.counted && this.pLanded + (this.aboard ? 1 : 0) >= this.sLanded) { S.counted = false; this.leg(S, g.rival.mooring(this.A), R.empty, 'toA'); }
@@ -266,6 +263,18 @@ export class Run {
       });
     }
     this.placeSable(dt);
+  }
+
+  /** The Redwing's last boatload counted (every one she still had to land), and the run can end. */
+  sableIn() {
+    const g = this.game;
+    this.sable.counted = true;
+    this.E.sable += ERUPTION.carry * (TRIPS - this.sLanded);
+    this.sLanded = TRIPS;
+    this.panel();
+    g.ui.toast(RUN.lastOut, 'gold');
+    g.rival.say(EVACUATION.title, this.set.out);
+    this.er.checkDone();
   }
 
   /** Put the Redwing where her leg says, heading along it, sails set to the wind. */

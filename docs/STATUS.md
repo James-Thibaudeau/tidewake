@@ -2781,6 +2781,20 @@ Updated 2026-12-03.
       again on every empty run back for the next boatload (five times in
       one run). Now nothing is truly aimed after a rescue until you next
       take people aboard or put them ashore (`run.mercy`).
+    - **After the user's first play:**
+      - Taking people aboard or putting them ashore holds 1.5 s (`board`),
+        not 4.
+      - The run ends 3 s after your last boatload is ashore (`sable.after`):
+        her last load counts then, wherever she is, and she leaves the
+        town 3 s after you are loaded, not 14. Before, it waited over a
+        minute for the Redwing.
+      - After the call the wind comes round to carry you there
+        (`ERUPTION.fair`): breezy is held, and while you head within 1.2
+        rad of the dock it swings over 5 s to a broad reach (1.75 rad off
+        the bow, the best point of sail). Measured: 15 m/s from a fog.
+      - A fireball lands with a big splash: a white column 10-25 m high, a
+        crown of drops, a foam ring racing out 25 m and a flash. Steam
+        boils off the spot once the water has fallen back.
     - **For the user to judge:**
       - Play it. Nobody has heard the new cues or sounds.
       - Crawling across is still safe from aimed fire (13.1's open
