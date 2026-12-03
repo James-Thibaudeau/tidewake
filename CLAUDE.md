@@ -32,10 +32,12 @@ wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams
 in the shaders, always arrives and costs the right share of the hull, `rogue`),
 150 generated ashore layouts per landable biome (and that the ground round every crab and gull on them is safe to be bumped on), a test
 climber (the real controller, steam vents, crumbling basalt, ice, gusts of wind, crabs and gulls included) that
-walks 12 generated islands per biome to the summit, how high a vent's throw
+walks 12 generated islands per biome (by every level plan) to the summit, how high a vent's throw
 really goes, crabs and gulls (what a bump does to the real controller, the ways past a crab, a gull that only
 catches whoever stands still, and every one of them on 8 islands per biome bumping a test explorer who is
-never left in the water, down a drop, on ice or on the climb, `critters`), the living sea's rules (what turns up where, bounties, 3,000
+never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
+every ordinary island in the game's own world is laid out by its plan and climbed, and old
+saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
@@ -161,7 +163,16 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   they do (`Critters`, run by `ashore.js` and by the test climber alike); `ashore/critter-art.js`
   draws them. A bump is `ctl.knock()` and nothing more. One may only be placed where `clearGround`
   says a bump is safe; anything new that can hurt underfoot has to be added there.
-- **Pure modules stay pure**: `ashore/modules.js`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
+  says which (`planFor(I)`; Climb, today's layer cake, for every island so far) and holds `PLANS`;
+  a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
+  share is `ashore/kit.js`. `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
+  validates the layout and places its crabs and gulls, so levelgen, the pacer and the checks work on
+  any plan. `lv` is the version of an island's level, saved in its record (`state.ashore[id].lv`):
+  when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
+  `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
+  Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
+- **Pure modules stay pure**: `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

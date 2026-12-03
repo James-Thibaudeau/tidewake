@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-02.
+Updated 2026-12-03.
 
 ## Done
 
@@ -3236,10 +3236,36 @@ Updated 2026-12-02.
   reef, twin peaks, islets to hop), a set piece to remember it by, and the
   moves it is about. The landmark levels aren't touched. Design in
   [feature-plan.md](feature-plan.md).
-  - [ ] 18.1 the seam (no change in the game), 18.2 the plans that follow
-    a coast, 18.3 the plans for round islands, 18.4 set pieces, 18.5 every
-    island's moves: not started. 18.1 can start now; 18.2 to 18.4 need
-    17.1 to 17.3 and can be built at once.
+  - [x] 18.1 the seam: nothing in the game changes. The layer cake moved
+    out of `ashore/modules.js` into a plan of its own, Climb
+    (`ashore/plans/climb.js` and its ground, `plans/climb-terrain.js`); what
+    plans share is in `ashore/kit.js` (difficulty and limits, a layout's
+    lists, the approach to a climb, the chest's lookout tree, the coin
+    count). `ashore/plans.js` holds `PLANS` and `planFor(I)`, Climb for
+    every island; `modules.js` lays an island out by its plan (or
+    `opts.plan`), validates it and places its crabs and gulls. Each
+    island's record in the save has `lv`, the version of its level:
+    `migrate()` gives old records 0, and `meetLevel` keeps a record on a
+    changed level visited with its chest found and starts its coins and
+    caches afresh. Every island is still at 0 but Sprat Islet, at 1
+    (`RELEVELED` in `plans.js`): landed on from about 160° it used to fail
+    all ten layout tries (a vent's shelf, where the cliff bulges, turned a
+    corner into the vent) and the broken last one was used. A layout now
+    gets up to forty tries; an island that passed in ten is as it was, and
+    that is the one landing of 6,840 tried round every island (every 5°)
+    that changed. `tools/level-baseline.json`
+    is 600 made-up islands as the layer cake laid them out before the
+    move, fingerprinted (every piece, coin, chest, crab and the ground), and
+    the new `plans` check holds Climb to it; it also lays out and climbs all
+    95 ordinary islands in the game's own world, holds Sprat Islet to
+    laying out from 157.5° to 160.5° (and climbs it from 160°), and checks
+    the save rules.
+    `layout`, `climb` and `critters` run over every plan in `PLANS`.
+  - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
+    islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
+    to 18.4 need 17.1 to 17.3 and can be built at once. A plan is a file in
+    `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
+    `PLANS`; an island whose level changes gets the next `lv` not yet used.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
@@ -3297,6 +3323,20 @@ Updated 2026-12-02.
   - [ ] In the fog run the panel shows the bearing but not who's ahead.
 
 ## Known issues
+
+From Phase 18.1 (level plans):
+- [x] Sprat Islet didn't lay out cleanly from one side: landing from
+  157.5° to 160.5°, all ten tries left a vent's shelf overlapping the vent,
+  and the last one was used. It now takes up to forty tries (it passes on
+  the eleventh), and the island is at level 1.
+- [ ] The cause is still there: `ventClimb` (`stairs.js`) sets a shelf a
+  fixed way along from its vent, square to the middle, so where the cliff
+  bulges just past the vent the shelf's corner can turn into it. On
+  volcanic islands that costs a re-roll now and then. Stepping the shelf
+  on until it is clear would fix it, but it moves 35 landings on 8
+  volcanic islands (Rook Rock, Orca Skerry, Willow Rest, Amber Key, Star
+  Cay, Thistle Point, Sprat Islet, Gannet Rock), so it waits for the plan
+  PR that gives those islands new levels anyway.
 
 From Phase 1 (outfits):
 - [x] The poncho's hem clips the arms when they hang loose.

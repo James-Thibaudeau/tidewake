@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -1600,24 +1600,25 @@ const checks = {
   },
 
   // Ashore layouts validate for islands across the whole difficulty range, in
-  // every biome that has levels (`count` islands each).
+  // every biome that has levels (`count` islands each), by every plan.
   async layout(count = 150) {
     const errors = [];
     const { layoutLevel } = await load('ashore/modules.js');
+    const { PLANS } = await load('ashore/plans.js');
     const { mulberry32 } = await load('util.js');
     const { ASHORE_BIOMES } = await load('config.js');
     const { ASHORE } = await load('config.js');
     const notes = [];
     let retries = 0, crabs = 0, gulls = 0, gullless = 0, looked = 0;
-    for (const biome of ASHORE_BIOMES) {
+    for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
       const rng = mulberry32(20261125);
       const tiers = {};
       for (let i = 0; i < count; i++) {
         const a = rng() * Math.PI * 2, dist = 300 + rng() * 6500;
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
-        const what = `${biome} island seed ${I.seed} (r ${I.r.toFixed(0)}, ${dist.toFixed(0)} m out)`;
+        const what = `${plan}: ${biome} island seed ${I.seed} (r ${I.r.toFixed(0)}, ${dist.toFixed(0)} m out)`;
         let L;
-        try { L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2 }); }
+        try { L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan }); }
         catch (e) { errors.push(`${what}: threw ${e.message}`); continue; }
         tiers[L.tier] = (tiers[L.tier] || 0) + 1;
         retries += L.attempt;
@@ -1629,18 +1630,20 @@ const checks = {
         if (K.gulls.length < nGulls) gullless++;
         looked += critterGround(L, ASHORE, what, errors);
       }
-      notes.push(`${biome} ${Object.entries(tiers).map(([t, n]) => `${n} ${t}`).join(' ')}`);
+      notes.push(`${plan} ${biome} ${Object.entries(tiers).map(([t, n]) => `${n} ${t}`).join(' ')}`);
     }
-    const all = count * ASHORE_BIOMES.size;
+    const all = count * ASHORE_BIOMES.size * Object.keys(PLANS).length;
     if (gullless > all * 0.03) errors.push(`${gullless} of ${all} islands are short of a gull: too many`);
-    return { errors, note: `${count} islands per biome (${notes.join('; ')}; ${retries} re-rolls); ${crabs} crabs and ${gulls} gulls (${gullless} islands a gull short), the ground round every one looked over at ${looked} points` };
+    return { errors, note: `${count} islands per biome and plan (${notes.join('; ')}; ${retries} re-rolls); ${crabs} crabs and ${gulls} gulls (${gullless} islands a gull short), the ground round every one looked over at ${looked} points` };
   },
 
   // A test climber walks generated levels from the beach to the summit, on
-  // islands of every tier in every biome that has levels (`count` per biome).
+  // islands of every tier in every biome that has levels (`count` per biome),
+  // by every plan.
   async climb(count = 12) {
     const errors = [];
     const { layoutLevel, routeStats, LIMITS } = await load('ashore/modules.js');
+    const { PLANS } = await load('ashore/plans.js');
     const { mulberry32 } = await load('util.js');
     const { ASHORE_BIOMES, ASHORE } = await load('config.js');
     const { jumpArc } = await load('ashore/controller.js');
@@ -1734,22 +1737,22 @@ const checks = {
     }
     const climber = await testClimber();
     const notes = [];
-    for (const biome of ASHORE_BIOMES) {
+    for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
       const rng = mulberry32(4401);
       let secs = 0, jumps = 0;
       for (let i = 0; i < count; i++) {
         // spread evenly out from Port Haven, so every tier gets climbed
         const a = rng() * Math.PI * 2, dist = 400 + (i + rng()) * (6400 / count);
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
-        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2 });
+        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan });
         const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 };
-        secs += climber(level, generatedRoute(L), `${biome} seed ${I.seed} (${L.tier}) main`, errors, 3);
+        secs += climber(level, generatedRoute(L), `${plan}: ${biome} seed ${I.seed} (${L.tier}) main`, errors, 3);
         jumps += routeStats(L).jumps;
       }
-      notes.push(`${biome} ${Math.round(secs / count)} s, ${Math.round(jumps / count)} jumps`);
+      notes.push(`${plan} ${biome} ${Math.round(secs / count)} s, ${Math.round(jumps / count)} jumps`);
     }
     if (!climber.stats.bumps) errors.push('the climber met no crab on the way up: are there any?');
-    return { errors, note: `a held jump ${arc.up.toFixed(2)} m up, ${arc.air.toFixed(2)} s in the air; ${count} islands per biome to the summit, on average ${notes.join('; ')}; bumped back by ${climber.stats.bumps} crabs and ${climber.stats.swoops} gulls on the way; ${climber.stats.launches} throws from steam vents, ${climber.stats.ice} hops onto ice, ${climber.stats.gusts} hops across a gust after waiting ${climber.stats.waited.toFixed(0)} s for the lull; ${climber.stats.retries} hops needed a second try, ${climber.stats.dodges} a step aside; ${physics}` };
+    return { errors, note: `a held jump ${arc.up.toFixed(2)} m up, ${arc.air.toFixed(2)} s in the air; ${count} islands per biome and plan to the summit, on average ${notes.join('; ')}; bumped back by ${climber.stats.bumps} crabs and ${climber.stats.swoops} gulls on the way; ${climber.stats.launches} throws from steam vents, ${climber.stats.ice} hops onto ice, ${climber.stats.gusts} hops across a gust after waiting ${climber.stats.waited.toFixed(0)} s for the lull; ${climber.stats.retries} hops needed a second try, ${climber.stats.dodges} a step aside; ${physics}` };
   },
 
   // Crabs and gulls (ashore/critters.js): what a bump does to the real
@@ -1760,6 +1763,7 @@ const checks = {
   async critters(count = 8) {
     const errors = [];
     const { layoutLevel } = await load('ashore/modules.js');
+    const { PLANS } = await load('ashore/plans.js');
     const { mulberry32 } = await load('util.js');
     const { ASHORE_BIOMES, ASHORE } = await load('config.js');
     const { CharacterController } = await load('ashore/controller.js');
@@ -1862,14 +1866,14 @@ const checks = {
     };
     const steers = Object.entries(STEER);
     let bumps = 0, islands = 0, far = 0;
-    for (const biome of ASHORE_BIOMES) {
+    for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
       const rng = mulberry32(4412);
       for (let i = 0; i < count; i++) {
         const a = rng() * Math.PI * 2, dist = 400 + (i + rng()) * (6400 / count);
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
-        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2 });
+        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan });
         const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 };
-        const what = `${biome} seed ${I.seed} (${L.tier})`;
+        const what = `${plan}: ${biome} seed ${I.seed} (${L.tier})`;
         islands++;
         let n = 0;
         /** After a bump at `f`, steer `how` for 1.6 s and see where that leaves the explorer. */
@@ -1928,6 +1932,90 @@ const checks = {
       }
     }
     return { errors, note: `a bump carries you ${carried.toFixed(2)} m of the ${C.reach} m kept clear; a walker is bumped once by a crab and gets by, a jump or a step round clears it; a gull caught a walker 0 times in ${dives} dives, and bumps whoever stands still towards the middle of its patch; on ${islands} islands, ${bumps} bumps by every crab and gull with the explorer letting go, running on, pushing back and mashing jump: never wet, never down a drop, on ice or on the climb (letting go, at most ${far.toFixed(2)} m from where it happened)` };
+  },
+
+  // Levels of their own (Phase 18, ashore/plans.js): every plan is whole;
+  // Climb lays out the made-up islands in tools/level-baseline.json exactly as
+  // the layer cake did before Phase 18 (every piece, coin, chest and crab);
+  // every ordinary island in the game's own world has a plan and a level
+  // version, and is laid out by its plan and climbed from the beach to the
+  // top (landing on the side facing Port Haven); landmarks, the wreck and the ridge walk stay at level 0; and saves:
+  // a record from before `lv` is at 0, and one on an island whose level has
+  // changed keeps visited and its chest and starts its coins and caches afresh.
+  async plans() {
+    const errors = [];
+    const { PLANS, RELEVELED, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
+    const { layoutLevel, MODULE_TYPES } = await load('ashore/modules.js');
+    const { ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
+    const { migrate } = await load('save.js');
+    const { prints, BASELINE } = await import(pathToFileURL(join(ROOT, 'tools', 'level-baseline.mjs')).href);
+    // ---- every plan
+    for (const [key, P] of Object.entries(PLANS)) {
+      if (P.name !== key) errors.push(`the plan listed as "${key}" calls itself "${P.name}"`);
+      if (!Number.isInteger(P.lv) || P.lv < 0) errors.push(`plan ${key}: lv ${P.lv} is not a whole number`);
+      if (typeof P.layout !== 'function') errors.push(`plan ${key}: no layout()`);
+      if (!P.modules?.length || P.modules.some((m) => !MODULE_TYPES.includes(m))) errors.push(`plan ${key}: its modules are not all in MODULE_TYPES`);
+    }
+    // ---- Climb, held to the layouts from before Phase 18
+    const want = JSON.parse(readFileSync(BASELINE, 'utf8')).islands;
+    const got = await prints(layoutLevel);
+    const keys = Object.keys(want), moved = keys.filter((k) => got[k] !== want[k]);
+    if (Object.keys(got).length !== keys.length) errors.push(`tools/level-baseline.json has ${keys.length} test islands, tools/level-baseline.mjs lays out ${Object.keys(got).length}`);
+    if (moved.length) errors.push(`Climb lays out ${moved.length} of ${keys.length} test islands differently from before Phase 18 (${moved.slice(0, 6).join(', ')}): saved coins are by id, so an island that moves needs a new lv (plans.js) and tools/level-baseline.mjs run again`);
+    // ---- every ordinary island in the game's own world: its plan, laid out and climbed
+    const { world } = await realWorld();
+    const secret = new Set(Object.values(SECRET_ISLANDS));
+    const ordinary = world.islands.filter((I) => !I.port && !I.isReef && !I.landmark && !I.wreck && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome));
+    const climber = await testClimber();
+    const byPlan = {}, tiers = {}, versions = {};
+    let secs = 0;
+    for (const I of ordinary) {
+      const choice = planFor(I), what = `${I.name} (${choice.plan})`;
+      if (!PLANS[choice.plan]) { errors.push(`${I.name}: no plan called "${choice.plan}"`); continue; }
+      if (levelVersion(I) !== choice.lv || !Number.isInteger(choice.lv)) errors.push(`${what}: level version ${levelVersion(I)}, its plan says ${choice.lv}`);
+      byPlan[choice.plan] = (byPlan[choice.plan] || 0) + 1;
+      versions['level ' + choice.lv] = (versions['level ' + choice.lv] || 0) + 1;
+      // (landing on the side facing Port Haven; a landing can be anywhere round the coast, and a few rare ones don't lay out: docs/STATUS.md)
+      const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
+      tiers[L.tier] = (tiers[L.tier] || 0) + 1;
+      if (L.plan !== choice.plan) errors.push(`${what}: laid out by ${L.plan}`);
+      if (!L.validation.ok) { errors.push(`${what}, ${L.tier}: ${L.validation.errors.slice(0, 3).join('; ')}`); continue; }
+      const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 };
+      secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
+    }
+    if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
+    // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
+    for (const [name, lv] of Object.entries(RELEVELED)) {
+      if (!ordinary.some((I) => I.name === name)) errors.push(`RELEVELED names "${name}", which is not an ordinary island in the world`);
+      if (!Number.isInteger(lv) || lv < 1) errors.push(`RELEVELED gives ${name} level ${lv}: a changed level is 1 or more`);
+    }
+    // Sprat Islet, landed on from 157.5° to 160.5°, failed all ten tries it once had (two pieces overlapping): it lays out now, and is climbed
+    const sprat = ordinary.find((I) => I.name === 'Sprat Islet');
+    for (let deg = 157.5; sprat && deg <= 160.5; deg += 0.5) {
+      const L = layoutLevel(sprat, { landingAngle: (deg * Math.PI) / 180 });
+      if (!L.validation.ok) errors.push(`Sprat Islet from ${deg}°, after ${L.attempt + 1} tries: ${L.validation.errors.slice(0, 2).join('; ')}`);
+      else if (deg === 160) climber({ ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }, generatedRoute(L), 'Sprat Islet from 160°', errors, 3); // (and climbed)
+    }
+    // ---- levels that are their own stay at 0
+    for (const I of [...world.islands.filter((I) => I.landmark || secret.has(I.name)), { ...world.wreck, wreck: true }]) {
+      if (levelVersion(I) !== 0) errors.push(`${I.name || 'the wreck'}: level version ${levelVersion(I)}; a level of its own stays at 0`);
+    }
+    // ---- saves
+    const d = migrate({ ashore: { 3: { visited: true, coins: ['c1', 'c4'], caches: ['g0'], chest: true }, 7: { visited: true, coins: ['c2'], caches: [], chest: false, lv: 2 }, 9: null } });
+    const old = d.ashore[3];
+    if (old.lv !== 0 || !old.visited || !old.chest || old.coins.join() !== 'c1,c4' || old.caches.join() !== 'g0') errors.push('a record from before lv should be at level 0 with everything it had');
+    if (d.ashore[7].lv !== 2 || d.ashore[9] !== null) errors.push('migrate changed a record that already had its lv (or one that is no record)');
+    const kept = meetLevel(structuredClone(old), 0);
+    if (kept.coins.length !== 2 || kept.caches.length !== 1 || !kept.chest || !kept.visited) errors.push('a record on the level it was made on should keep its coins, caches and chest');
+    const moved1 = meetLevel(structuredClone(old), 1);
+    if (!moved1.visited || !moved1.chest || moved1.coins.length || moved1.caches.length || moved1.lv !== 1) errors.push('a record from an older level should stay visited with its chest found, and its coins and caches start fresh');
+    moved1.coins.push('c0');
+    if (meetLevel(moved1, 1).coins.length !== 1) errors.push('a record met on its new level again was reset again');
+    const fresh = meetLevel(null, 1);
+    if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
+    const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
+    const nPlans = Object.keys(PLANS).length;
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The Elder Grove: the layout keeps its design limits, and a test climber
