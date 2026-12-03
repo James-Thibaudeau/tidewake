@@ -4,7 +4,8 @@
 // ocean and weather so time of day and weather carry over), the explorer on
 // foot, pickups, lantern checkpoints, splash respawns and per-island saves.
 //
-// state.ashore[islandId] = { visited, coins: [id], caches: [id], chest: bool }
+// state.ashore[islandId] = { visited, coins: [id], caches: [id], chest: bool, lv }
+// (lv: the version of the island's level the record was made on; plans.js)
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
 // news is worth telling (level.report: reports.js) and life of its own
@@ -28,6 +29,7 @@ import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
 import { LINES } from '../story-text.js';
 import { generateLevel } from './levelgen.js';
+import { levelVersion, meetLevel } from './plans.js';
 import { buildWreckLevel } from './wreck.js';
 import { buildGroveLevel } from './grove.js';
 import { buildArchwayLevel } from './archway.js';
@@ -157,9 +159,10 @@ export class Ashore {
     return W ? this.enter(W) : Promise.resolve();
   }
 
+  /** The island's saved record, made or brought to the level it has now (plans.js: a new level keeps visited and the chest). */
   progress(I) {
     const A = this.game.state.ashore || (this.game.state.ashore = {});
-    return (A[I.id] ||= { visited: false, coins: [], caches: [], chest: false });
+    return (A[I.id] = meetLevel(A[I.id], levelVersion(I)));
   }
 
   // ------------------------------------------------------------- arrive

@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-02.
+Updated 2026-12-03.
 
 ## Done
 
@@ -3129,10 +3129,28 @@ Updated 2026-12-02.
   reef, twin peaks, islets to hop), a set piece to remember it by, and the
   moves it is about. The landmark levels aren't touched. Design in
   [feature-plan.md](feature-plan.md).
-  - [ ] 18.1 the seam (no change in the game), 18.2 the plans that follow
-    a coast, 18.3 the plans for round islands, 18.4 set pieces, 18.5 every
-    island's moves: not started. 18.1 can start now; 18.2 to 18.4 need
-    17.1 to 17.3 and can be built at once.
+  - [x] 18.1 the seam: nothing in the game changes. The layer cake moved
+    out of `ashore/modules.js` into a plan of its own, Climb
+    (`ashore/plans/climb.js` and its ground, `plans/climb-terrain.js`); what
+    plans share is in `ashore/kit.js` (difficulty and limits, a layout's
+    lists, the approach to a climb, the chest's lookout tree, the coin
+    count). `ashore/plans.js` holds `PLANS` and `planFor(I)`, Climb for
+    every island; `modules.js` lays an island out by its plan (or
+    `opts.plan`), validates it and places its crabs and gulls. Each
+    island's record in the save has `lv`, the version of its level:
+    `migrate()` gives old records 0, and `meetLevel` keeps a record on a
+    changed level visited with its chest found and starts its coins and
+    caches afresh. Every island is still at 0. `tools/level-baseline.json`
+    is 600 made-up islands as the layer cake laid them out before the
+    move, fingerprinted (every piece, coin, chest, crab and the ground), and
+    the new `plans` check holds Climb to it; it also lays out and climbs all
+    95 ordinary islands in the game's own world, and checks the save rules.
+    `layout`, `climb` and `critters` run over every plan in `PLANS`.
+  - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
+    islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
+    to 18.4 need 17.1 to 17.3 and can be built at once. A plan is a file in
+    `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
+    `PLANS`; an island whose level changes gets the next `lv` not yet used.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
@@ -3190,6 +3208,14 @@ Updated 2026-12-02.
   - [ ] In the fog run the panel shows the bearing but not who's ahead.
 
 ## Known issues
+
+From Phase 18.1 (level plans):
+- [ ] Sprat Islet doesn't lay out cleanly from one side: landing at about
+  160° (from the east of south), all ten tries leave two climbing pieces
+  overlapping, and the last one is used. It is 1 landing in 6,840 tried
+  over all 95 ordinary islands (every 5°), and `main` did the same before
+  the move. Fixing it would move that island's coins, so it waits for a
+  plan PR that gives the island a new `lv` anyway.
 
 From Phase 1 (outfits):
 - [x] The poncho's hem clips the arms when they hang loose.

@@ -29,7 +29,7 @@ import { mulberry32, headingOf, bearingDeg, TAU, clamp } from './util.js';
 import { waveHeight, waveUniforms } from './waves.js';
 import { propMesh } from './props.js';
 import { STYLES, owns } from './cosmetics.js';
-import { difficultyFor } from './ashore/modules.js';
+import { difficultyFor } from './ashore/kit.js';
 import { BOUNTY_KINDS, HEARS, canHappenAt } from './sightings.js';
 import { SIGHTINGS, BOUNTY } from './story-text.js';
 
