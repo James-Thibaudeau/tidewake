@@ -26,7 +26,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, lerp, TAU } from '../util.js';
-import { rowboatParts } from './pieces.js';
+import { rowboatParts } from './rowboat-art.js';
 import { buildGroveLayout, groveGround, streamZ, GROVE } from './grove-layout.js';
 import { buildGroveLife } from './grove-life.js';
 import { C, box, placed, rod, trunkParts, trunkLifeParts, archParts, pieceArt } from './grove-art.js';

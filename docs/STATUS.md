@@ -483,6 +483,18 @@ Updated 2026-12-02.
   at the seam, corner caps, ring handles, plank lines and a lock with a
   keyhole. It was first modelled in Forma and translated to three.js parts;
   it is about 10% bigger than the old one.
+- [x] **A new rowboat:** the boat every ashore level draws up on its beach
+  is rebuilt (`ashore/rowboat-art.js`, out of `pieces.js`). The old one was
+  an open half-pipe you could see through, with rails floating beside it and
+  oar blades on edge. The new one was designed in Forma and rebuilt from the
+  same numbers: a lofted hull with a wall you can see into, painted in bands
+  (red bottom, a cream boot stripe, blue sides, a cream sheer strake), ribs,
+  floorboards, three thwarts, a breasthook, a stem post, a transom, rails
+  along the gunwale, oarlocks, two oars with flat painted blades and a coil
+  of rope. It now lies bow up the beach and transom to the sea (local +x, as
+  before), heeled onto its bilge, with its painter run up the sand to a
+  stake about 3 m from its middle. Same footprint and collider; about 7,000
+  triangles. The gallery shows it on its own: `show=rowboat`.
 
 ## Next up
 

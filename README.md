@@ -127,7 +127,7 @@ src/
   kraken.js       the finale set piece
   ashore/         going ashore: ashore.js (visit flow, pickups), levelgen.js + modules.js +
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
-                  (island levels) + volcanic-life.js (lava, steam, crumbling basalt) +
+                  (island levels), rowboat-art.js (the rowboat on every beach) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
                   pieces and gusts of wind, on any level), critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
