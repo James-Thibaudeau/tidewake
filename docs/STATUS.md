@@ -3089,6 +3089,19 @@ Updated 2026-12-02.
       lies under the cloud by a tunnel mouth; it did on main too).
     - **Needs the person who walked it:** walk it again for the flicker and
       the steps, and listen to the paving.
+- [ ] **Phase 15, coming home:** reasons to come back to Port Haven. You
+  tell Grandma what you've seen and she tells you about him; you press a
+  flower from every island for her; and you find his old crew in the port
+  towns and bring them home for his ship's launch. Design in
+  [feature-plan.md](feature-plan.md).
+  - [ ] 15.1 Grandma's porch, 15.2 the pressed-flower book, 15.3 the old
+    crew: not started. 15.2 and 15.3 can be built at once after 15.1.
+- [ ] **Phase 16, more of the living sea:** the northern lights over the
+  cold north at night, a castaway on a sandbar to carry home, and a pen
+  pal at Lanternfall who answers the bottle note. Design in
+  [feature-plan.md](feature-plan.md).
+  - [ ] 16.1 the northern lights, 16.2 castaways, 16.3 the pen pal: not
+    started. 16.1 and 16.2 can be built at once; 16.3 needs 15.1.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels

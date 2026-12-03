@@ -4,6 +4,8 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 14: port towns (14.4; every town is built, 14.1–14.3: their designs are in shipped-plans.md);
+- Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
+- Phase 16: more of the living sea (the northern lights, castaways, a pen pal);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -752,6 +754,501 @@ has moved.
 
 ---
 
+## Phase 15: Coming home
+
+The story is about coming home. Grandfather sailed past the edge of the
+chart and wrecked a few hours from the harbor. His letter to Sable's
+grandmother ends *"Go home sometimes. I should have."* Grandma's last line
+is *"Just remember to come home and tell us about them."*
+
+The game rewards going out: further islands, rougher water, rarer sightings.
+Nothing yet rewards coming back. This phase gives Port Haven three reasons
+to come home, all about Grandma:
+- **Grandma's porch:** you tell her what you've seen, and she tells you
+  about him.
+- **The pressed-flower book:** he brought her a flower from every island he
+  named. You carry that on, and she presses them.
+- **The old crew:** the people who sailed with him are still out there, in
+  the port towns. You find them, and they come home for his ship's launch.
+
+Rules for all three:
+- **Nothing makes the ship stronger, and nothing gates the story.** It is
+  all something to see, read and wear.
+- **The grandparents and his ship are never named**, as everywhere else.
+- **Port Haven stays a menu.** Grandma is a tab and some cards. Nothing
+  here is walkable.
+- **Grandma never tells you off for being away.** She is warm and dry, she
+  teases, and she is proud of you. Each of her lines is two or three short
+  sentences at most.
+- **Writing stays apart from logic:** her lines, the flowers' labels and
+  the crew's stories go in `home-text.js`.
+
+### Grandma's porch
+
+**What it is:** a **Grandma** tab in the port sheet, at Port Haven only.
+When you've done something she hasn't heard about, the tab carries a badge,
+like the Quest Board's. Opening it shows a card (`art: 'home'`) for each
+piece of news, oldest first, **three at most a visit**; the rest wait for
+the next time you dock. Each card is one line on what you did and her
+answer, which is often a memory of him.
+
+- **When it opens:** the first time you dock at Port Haven after finding
+  Journal I. The first time there's news, the tab opens by itself once, to
+  teach it. After that it only shows a badge: a card that pops up at every
+  dock would get old fast.
+- **She waits for the rest.** On a dock that plays a scene (the epilogue,
+  Sable's letter, a restoration stage), the tab waits until the scene is
+  over, as Sable's dock dialogs do (`afterDockDialogs`).
+- **Being away counts.** If you've been away three days or more, the visit
+  opens with a line about that, before the news (*"There you are. I've been
+  saving the good biscuits. Not his kind."*).
+
+**News** is anything worth telling, each told once. A piece of news is a
+key, and most are worked out from the save rather than from events, so
+nothing is missed when it happened somewhere she couldn't hear:
+
+| Kind of news | Keys | How it's known |
+| --- | --- | --- |
+| A journal found | `journal:I` … `journal:VII` | `story.journals` |
+| A landmark walked to the top | `walk:grove`, `walk:arch`, `walk:temple`, `walk:cinderhorn`, `walk:frostspire`, `walk:moon` | each level's summit find |
+| Something seen at sea | `seen:whale` … `seen:ghostShip`, `seen:aurora`, `seen:castaway` | `sightings.seen` |
+| Sable | `sable:met`, `sable:house`, `sable:letter`, `sable:kraken` | `rival.chapter` and its flags |
+| Firsts | `first:wreck`, `first:rogue`, `first:finale`, `first:hull5` | `stats`, the rough water's flag, the fireworks, `upgrades` |
+| The eruption | `eruption:done` | `eruption` |
+| Flowers and crew (below) | `flowers:10`, `flowers:25`, `crew:<id>` | `home` |
+
+About 45 keys in all, so about 45 lines to write. Some examples of the
+voice:
+- `journal:II` (naming islands): *"He named a rock after me once. The
+  ugliest rock in the sea. He said it was the only one that would stand up
+  to me."*
+- `seen:whale`: *"A whale! He saw one his first week out, and wrote me six
+  pages about it. Five of them were about the whale."*
+- `first:wreck`: *"Everybody's first. His was in the harbor, in front of
+  the whole town. Don't tell anyone I told you."*
+- `sable:met`: *"The crimson sails. Oh, I know that ship. Well, her
+  grandmother's. Forty years of him coming home sulking, or coming home
+  insufferable."*
+- `walk:arch`: *"He made me promise to write it down somewhere official that
+  he sailed through. Consider it written."*
+
+**Gifts.** Every so often she has something for you, knitted while you were
+away. It goes in the Tailor's wardrobe like any other piece:
+
+| Told | Gift (suggested) |
+| --- | --- |
+| 5 | A knitted bobble hat, in your sail's colour |
+| 15 | Fingerless mittens, *"for the ropes"* |
+| 30 | A thick fisherman's jumper |
+| Everything she can be told | Her own shawl, *"he bought it at Brightwater and I never told him it itched"* |
+
+**From the sea**, it costs almost nothing and says everything:
+- While you are away, a lamp burns in the window of Grandma's cottage
+  (`cottage: true` in Port Haven's town, 14.1) every night. It goes out the
+  night you dock.
+- When you sail in after two days or more away, she is at the end of the
+  pier, waving (a figure on the explorer rig, like Sable's crew). 10.4's
+  *"Grandma waves from the dock when you sail in on her"* is the same
+  figure.
+
+**Old saves:** everything that has already happened counts as told, except
+the three newest pieces of news, so an old captain gets one full visit and
+not forty cards.
+
+### The pressed-flower book
+
+At the bottom of his chest was *"a little book of pressed flowers, one from
+every island he ever named,"* with the note *"For her, so she can see where
+I've been."* Yours is the next book. It's a collection to fill, one island
+at a time, and it gives you a reason to land on islands the story never
+sends you to.
+
+**On the island.** Every island you can land on has one flower growing
+somewhere on its level. Ports don't (they are menus). Walk up to it and the
+prompt is *"Pick the sea thrift"*: the explorer kneels and picks it, and
+you carry it until you are home.
+- On an **easy island**, near Port Haven, it grows beside the main path.
+  Further out, it's on a side branch. On the hardest islands it is at the
+  summit. So it never asks for a jump the island didn't already ask for.
+- It glows faintly at night, like the moonflowers, so you can find it with
+  your lantern.
+
+**At home.** Flowers ride with you until you dock at Port Haven, and they
+are **never lost**, wreck or no wreck. At Port Haven, Grandma presses them:
+each is a page in the book the next time you open it. Her news cards say so
+(*"Three more for the book. I've run out of heavy dictionaries. I'm using
+the cookbook."*).
+
+**What grows where.** One flower for each biome, and one of its own on each
+landmark:
+
+| Where | Flower (suggested) |
+| --- | --- |
+| Temperate islands | Sea thrift, pink |
+| Rocky islands | Sea campion, white |
+| Tropical islands | Hibiscus, red |
+| Volcanic islands | Fireweed, magenta (it is the first thing to grow on new lava) |
+| Cold islands | Arctic poppy, yellow |
+| The Elder Grove | Forget-me-nots, at the foot of the tree with the carving |
+| Archway Isle | Rock samphire, in a crack beside the keystone |
+| Sunken Temple Isle | A water lily, in the temple's pool |
+| Mount Cinderhorn | Mountain heather, on the shoulder he wrote about |
+| Frostspire | Purple saxifrage, at the summit |
+| Moon Island | A moonflower, from the bowl |
+
+The ridge walk has no flower: nothing in the game may point to it.
+
+**The book** is a page in the journal's Grandfather's Journals tab, after
+the letters: *Your Book of Pressed Flowers*. It has one page per island
+pressed, each with the flower's picture (eleven SVG drawings, in the style of
+`STORY_ART`), the island's name, and the day, all labelled in Grandma's
+neat hand, against his crooked one. A line at the top counts the pages
+against his book: *"27 islands. He had 60. Keep going."* About 95 islands
+can be landed on, so his count can be passed, and that is the last reward.
+
+**The chart.** A pressed island gets a small flower by its name, so you can
+see what's left.
+
+**Rewards:**
+
+| Pages | Reward (suggested) |
+| --- | --- |
+| 10 | A flower for your buttonhole, at the Tailor |
+| 25 | An emblem for the paint yard: a pressed flower (your book's, not his: his is the one his ship carries in 10.4) |
+| Every biome and every landmark | Grandma puts your book on the shelf next to his. A card, and the title *Keeper of the Book* |
+| 60, more than his | A garland for the bow, at the paint yard (a figurehead), and Grandma: *"Well. Don't tell him."* |
+
+**How it's placed.** `placeFlower(L, rng)` in a new pure module
+`ashore/flowers.js` picks the spot. Like `placeCritters`, it's called last
+by `layoutLevel`, with dice of its own from the island's seed, so every
+island is laid out as it was and coins and caches keep their ids. It only
+uses ground the test climber reaches and that `clearGround` calls safe. The
+hand-built landmarks place theirs by hand, in their layout files
+(`grove-layout.js` and the rest), at the spots in the table.
+
+### The old crew
+
+He didn't sail alone. Journal II's cook, the crew who *"laughed"* at the
+carving and the ones who sang on deck in Journal V were real people. Six of
+them are still alive, retired to the port towns that Phase 14 built. You
+find each one, do them a favour, and they tell you a story about him that
+the journals left out. Then they come home for his ship's launch.
+
+**When it opens:** after the epilogue, at the same time as the restoration
+(10.3). On your next visit to the porch, Grandma brings it up: *"He had a
+crew, you know. Six of them at the end. They still send me a card every
+midwinter. Here, take the cards. They'll be glad to see a face like his."*
+Each card is a lead: a small mark on the chart at a port, until you meet
+that crew member.
+
+**The crew** (names, ports and favours are suggestions):
+
+| Who | Where | The favour (an existing quest type) | Their story | Keepsake |
+| --- | --- | --- | --- | --- |
+| **Hattie, the cook** | Brightwater, a soup stall by the bull ring | *Retrieve:* peppers from a tropical island's vault | *"Apologies made of flour, he called my biscuits. He ate eleven a day."* (The bottle note says *"The soup at Brightwater is not as good as they say. Go anyway."* That was him.) | A cook's apron |
+| **Bram, the bosun** | Northwatch, keeper of the great light | *Sighting:* an iceberg, in a circle off Northwatch | The squall, from the deck: *"He'll have written that he steered us through. I steered. He held on to the mast and sang."* | A bosun's whistle on a lanyard |
+| **Wren, the lookout** | Windrest, minding one of the mills | *Sighting:* a whale | The first sight of a new shore at dawn: *"He always made me call it, then pretended he'd seen it first."* | A lookout's knitted cap |
+| **Chips, the carpenter** | Driftwood Landing, living in the upturned hull | *Salvage:* timber hauled up from a salvage site | Patching the mast after the squall. Chips is the one who says his ship can be mended, and turns up at the slipway for 10.3's stages | A carpenter's pencil behind the ear |
+| **Ingrid, the navigator** | Frostharbor, by the longhall's fire | *Chart:* an island in the far north | Journal VII from below decks: *"He came down from the summit and said one word. Home. We never sailed so fast."* | A brass pair of dividers on a cord |
+| **Pip, the cabin hand** | Coralgate, now its harbormaster | *Deliver:* a parcel to Port Haven, for Grandma | *"He let me steer once, in a flat calm, and told everyone I'd brought us through a gale."* Pip has meant to visit her for forty years. The parcel is news on the porch | A cabin hand's neckerchief |
+
+- **Each favour is an ordinary quest** of a type that exists (`quests.js`),
+  marked `crew`. It takes no side-quest slot (like a report), never goes
+  stale, and isn't lost in a wreck.
+- **The card on the Quest Board** at their port is in their name, under its
+  own heading. They can be found in any order.
+- **Their stories** go on a page of their own in the journal's
+  Grandfather's Journals tab, *The Crew*, one entry each.
+- **At the launch** (10.4): every crew member you've found stands on the
+  slipway, and afterwards they stand on his ship's deck when you sail her
+  (figures on the explorer rig, with outfits of their own; they don't
+  change a stat). With all six there, Grandma: *"Look at that. He'd have
+  cried. He cried at everything."* Crew you find after the launch join her
+  then.
+- **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
+  there. Chips's part at the slipway waits for 10.3.
+
+### Saves
+
+One new field, `state.home`, added the usual three ways (`freshState()`,
+`migrate()`, `continueGame()` / `savePortState()`):
+
+```js
+home: {
+  lastDay: 0,                 // the day you last docked at Port Haven
+  told: [],                   // news keys Grandma has heard
+  gifts: [],                  // her gifts given, by told-count
+  flowers: { picked: {}, pressed: {} },   // { [islandId]: day }: in your hat band, and in the book
+  crew: {},                   // { [id]: 'lead' | 'asked' | 'done' }
+}
+```
+
+`migrate()` marks everything that already happened as told except the
+three newest (see *Old saves* above).
+
+### Modules
+
+```
+src/
+  home.js            the game's side: the porch tab and its badge, news as it comes in,
+                     gifts, the lamp and the wave, flowers home, the crew's quests and leads
+  home-news.js       pure: the news keys, what the save says has happened, what's left to tell
+  home-text.js       every line Grandma says, the flowers' labels, the crew's stories
+  ashore/flowers.js  pure: placeFlower(L, rng) and the flower list
+  ashore/flower-art.js   the flowers ashore; the book's pictures go in ui/icons.js
+```
+
+### Checks and tools
+
+A `home` group in `tools/check.mjs`:
+- every news key has a line in `home-text.js`, and every line has a key;
+- `home-news.js` gives the same news from a fresh save, an old save and a
+  finished save as expected, and old saves are left with three to tell;
+- 150 generated islands per landable biome each get exactly one flower, on
+  ground the test climber reaches and `clearGround` calls safe, near the
+  path on easy islands; and every island lays out exactly as it did without
+  it (coins and caches keep their ids);
+- every landmark has its flower, within its own limits;
+- every crew member's port is a real port, their favour a real quest type,
+  and their keepsake a real cosmetic.
+
+The gallery gets a `flowers` subject (all eleven, by day and by night) and
+the jukebox nothing: no new music.
+
+### Phase 15 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 15.1 | `feature/grandmas-porch` | The Grandma tab, the news and its lines, the gifts, the lamp in the window, her wave from the pier, old saves | — |
+| 15.2 | `feature/pressed-flowers` | Flowers on every landable island and landmark, picking, pressing at home, the book's page, the chart's marks, the rewards | 15.1 (her cards about the book) |
+| 15.3 | `feature/old-crew` | Grandma's cards, the six crew and their favours, *The Crew* page, their keepsakes. The launch part waits for 10.4 | 15.1; the epilogue (done) |
+
+- 15.2 and 15.3 can be built at once, each after 15.1.
+- 15.1 is mostly writing: about 45 lines, the voice to settle first.
+
+**Done when:** coming home to Port Haven always has something waiting;
+Grandma has a line for everything the game lets you do; every landable
+island grows a flower that the test climber can reach; the book fills one
+page at a time; the six crew are found, helped and heard, and stand on his
+ship's deck; and nothing in the phase changes a stat.
+
+---
+
+## Phase 16: More of the living sea
+
+Three new things for the Phase 7 director to roll. Each fills a gap: the
+cold north has little to see at night, the sea has no people in trouble to
+help, and a note in a bottle has been asking for an answer since Phase 7.
+
+As with every event: one thing at a time, rolled by the director with its
+own dice, nothing about a live event is saved, and each one gets a card in
+the Sightings log and a line on Grandma's porch (15.1).
+
+### The northern lights
+
+On a clear night in the cold north, the sky lights up: curtains of green
+that fold and drift, violet at their tops, for a few minutes. Nothing to do
+but look, and maybe stop the boat.
+
+**When:** a new kind, `aurora`, in `EVENTS` (`sightings.js`). It can only
+happen in the cold region, at night, in clear or breezy weather, never in
+cloud, rain, fog or a storm. Weight 0.8 (an iceberg is 1.2). It isn't
+`rare`: you should see it on most northern night crossings.
+
+- It has no place on the sea (it's the sky). It is "seen" as soon as it is
+  bright: nobody misses the northern lights.
+- **It lasts** about three minutes of real time. It swells for half a
+  minute, ripples, and fades. While it's live, the director rolls nothing
+  else. Sailing south out of the cold region fades it early.
+
+**How it looks:**
+- **The sky:** a new uniform, `uAurora` (0–1), in the sky dome's shader
+  (`sky.js`). Two or three bands of `fbm` stretched along an arc across the
+  northern sky, green at the foot and violet at the top, with folds that
+  drift slowly in time. It dims the stars behind it. On High, it is bright
+  enough to feed the bloom pass, as the sun does (`uSunHDR`). On Low, fewer
+  octaves.
+- **The sea:** the water picks up a green tint where it reflects the sky,
+  and the wake glows faintly, as it does in the bloom
+  (`WAKE_GLOW` in `sea-events.js`). Gentler than the bloom.
+- **Ashore:** if you are ashore on a cold island when it starts, the sky
+  there shows it too, if the level shares the sky dome. Otherwise that's
+  for later.
+
+**Music:** a layer over the night sea's cue while it's out: a slow,
+glassy arpeggio on a bell or celesta, over warm strings. Wonder, not sorrow:
+the score stays upbeat. Measured in the jukebox like every cue.
+
+**Reported** to a naturalist (`HEARS.aurora = 'report'`), 100 gold, stale
+after 2 days. **Seen three times:** an earned paint for the paint yard,
+*Northern lights* (green into violet), on the cloth list.
+
+**Grandma:** *"He wrote me about those. He said it was the sky showing off,
+and that it was very nearly as good as our kitchen."*
+
+### A castaway on a sandbar
+
+Somebody is waving from a sandbar in the middle of the sea. You slow down,
+take them aboard, and carry them home.
+
+**When:** a new kind, `castaway`. Temperate or tropical water, by day, in
+clear, breezy or cloudy weather. Not in rough water, and not before Journal
+I. Weight 0.5. Placed like the bottle but further off (`min 170, max 300,
+clear 60`), so the waving is what you notice first.
+
+**The sandbar:** a low spit of sand 10–14u long, just clear of the swell,
+with foam round its edge, a driftwood post with a shirt flapping on it, and
+the castaway on it, waving both arms and jumping. In the afternoon, a thin
+curl of smoke from a little fire.
+- The sand is solid to the boat (`ctx.bump(x, z, r, 'sand')`), but a
+  **soft** stop: the boat runs aground and stops, with no damage to the
+  hull.
+- **The prompt:** within about 16u and slow: *"Take them aboard."* They
+  wade out and climb up, and stand on deck, forward of the helm, for the
+  trip (a figure on the explorer rig).
+- When the event leaves, the tide covers the sandbar: it sinks out of
+  sight.
+
+**Nobody is left behind.** If you sail on, or the event times out, a fishing
+boat comes for them, and you get a toast: *"A fishing boat has picked up the
+castaway."* The log still counts the sighting.
+
+**Carrying them home:** a quest like a report: no side-quest slot, no
+stale date, and never lost in a wreck (they row back with you, and they
+wait aboard). It's marked on the chart at their home port. Dock there for a
+card: their thanks, some gold, and sometimes something to wear.
+
+**Who** (in this order, then round again with a plain fisherman who needs a
+lift):
+
+| Who | Why they're there | Home |
+| --- | --- | --- |
+| A birdwatcher | Rowed out to count terns. The tide took the boat. *"Twelve terns. Worth it."* | Windrest |
+| A goat | She swims out every summer. Nobody knows why. She rides at the bow the whole way and eats a rope | Driftwood Landing |
+| Two newlyweds | Their borrowed dinghy sank under them. They are still very happy | Lanternfall |
+| A mapmaker | Measuring the sandbar. *"Thirty-one paces long. It was forty this morning."* | Northwatch |
+| A fisherman | The skiff slipped its knot while he slept. He gives you his cap | Brightwater |
+| A hermit | Doesn't want rescuing at all, thank you. Asks you to carry a letter instead: *"Tell my sister I'm fine, and I'm not coming to her wedding."* | Coralgate (the letter) |
+
+**Rewards:** 80–150 gold a rescue. **Five rescued:** an earned emblem for
+the paint yard, a cork lifebuoy.
+
+**Grandma:** *"Off a sandbar! He spent a night on one once. He said he was
+surveying it."*
+
+### Pen pal
+
+One of the notes in a bottle already says: *"I am seven. I live at
+Lanternfall. Please write back. I do not know how you would."* Now you
+can. You write back, throw your bottle over the side, and bottles come
+back. It's the only letter-writing in the game that arrives. After six
+letters, you meet them.
+
+**Who:** a child at Lanternfall who signs their letters *"Ollie (7)"*. Later
+it's *"Ollie (8). I had a birthday."* (The name is a suggestion. The text
+never needs a pronoun for them.)
+
+**How it goes:**
+1. **The first note.** Move the Lanternfall note to the front of
+   `BOTTLES.notes`, so it's the first note you read (old saves that have
+   read three notes or more have already seen it). Once read, a card on the
+   Quest Board at any port: *"Write back to Lanternfall."*
+2. **Writing back.** The card offers three things to tell, taken from your
+   own newest news (the same news keys as Grandma's porch, 15.1): *"Tell
+   them about the whale," "…about the arch," "…about Sable."* You pick
+   one. The letter is written for you, in two lines. When you next set
+   sail, the explorer throws a bottle over the side.
+3. **The answer.** After two days or more, the director's next bottle is
+   Ollie's, and while one is due, bottles are three times as likely (as the
+   ghost ship's chain does with `boost`). Ollie answers what you told them:
+   *"A WHALE. How big. Bigger than a house? Bigger than two houses? I have
+   drawn it. I have run out of paper."* (One line per topic, for the common
+   ones, and a line that fits anything.)
+4. **Six letters,** each answer asking something new. Ollie is saving up for
+   a boat (*"I have four coins and a button"*), learns to swim, and starts
+   to ask what it's like to sail at night.
+5. **The meeting.** The sixth letter: *"Mum says I can come to the harbor
+   and see your ship if you come at night."* The next time you dock at
+   Lanternfall after dusk, a card: a small figure at the top of the lantern
+   stair waving a lantern, with every one of your bottles on a shelf in the
+   window behind them. Ollie gives you a drawing of your ship.
+
+**Reward:** Ollie's drawing becomes a **flag** in the paint yard (earned),
+which shows at your masthead: a child's drawing of a boat, in crayon colours.
+A card in the Sightings log, *Pen pal*.
+
+**How bottles find you:** they always do. Nobody knows how. Ollie says it's
+because they ask them nicely.
+
+**Grandma:** *"You're writing letters? Sending them, I mean? Good. Somebody
+in this family had to."*
+
+### Saves
+
+Both rescues and letters live with the sightings
+(`state.sightings`, already saved), so `migrate()` only fills defaults:
+
+```js
+sightings: {
+  // …seen, miss, chain as now
+  rescue: { next: 0, aboard: null },          // aboard: { who, port, day } while you carry someone
+  penpal: { stage: 0, topic: null, due: 0 },  // stage 0–6, 7 = met; topic: the news key you wrote about;
+                                              // due: the day the answer can wash up
+}
+```
+
+The aurora needs no save beyond `seen`.
+
+### Modules
+
+```
+src/
+  sightings.js       aurora and castaway in EVENTS, LOG and eventWeights; the pen pal's boost
+  sea-wonders.js     Aurora (it drives sky.js and the sea's tint) and Sandbar, as actors
+  castaways.js       who's aboard, where they're going, the quest, the fishing boat, the roster
+  pen-pal.js         the letters: writing back, the answer's due day, the meeting at Lanternfall
+  sky.js             uAurora
+  story-text.js      CASTAWAYS and PEN_PAL text, beside BOTTLES
+```
+
+`castaways.js` and `pen-pal.js` stay small and import no three.js, so the
+checks can run them in Node.
+
+### Checks and tools
+
+- **`events`** (with the living sea's rules): the aurora only in the cold
+  north on clear and breezy nights; the castaway never in rough water, in a
+  storm or at night; 3,000 placements in a toy sea with both kinds in, and
+  every sandbar in open water.
+- **`castaway`:** every one on the roster has a real home port and text;
+  a castaway aboard survives a wreck and a reload; one left behind is
+  always picked up.
+- **`penpal`:** every topic Grandma's news can offer has an answer or falls
+  back to the line for anything; the six letters come in order; old saves
+  that have read the note get the card.
+- **`music`:** the aurora's layer is in key and in range, and has a cue.
+- **Gallery:** an `aurora` subject (the sky over the cold sea at night,
+  High and Low) and the sandbar with its castaway, in the sea subjects.
+
+### Phase 16 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 16.1 | `feature/northern-lights` | The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
+| 16.2 | `feature/castaways` | The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
+| 16.3 | `feature/pen-pal` | The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
+
+- 16.1 and 16.2 don't touch each other and can be built at once.
+- Grandma's lines for all three are written in 15.1's text and land with
+  whichever ships second.
+
+**Done when:** the cold north at night has something to see; there's
+someone at sea to help, and nobody is ever left; the note in the bottle gets
+an answer, and you meet who wrote it; each is in the Sightings log; and the
+director still sends one thing at a time.
+
+---
+
 ## Platforming feel: possible improvements
 
 All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
@@ -793,6 +1290,8 @@ One feature branch and PR per phase, matching how the repo already works
 | P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
 | P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
 | P14 | 14.1 to 14.4: see *Phase 14 in smaller PRs* | — (14.3 and 13.2 meet at Saltmarsh: 14.3 came first) |
+| P15 | 15.1 to 15.3: see *Phase 15 in smaller PRs* | — (15.3's launch part waits for 10.4) |
+| P16 | 16.1 to 16.3: see *Phase 16 in smaller PRs* | P7 (the director, done); 16.3 needs 15.1 |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
