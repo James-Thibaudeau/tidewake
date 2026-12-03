@@ -6,6 +6,10 @@ Designs for work that **hasn't shipped yet**:
 - Phase 14: port towns (14.4; every town is built, 14.1–14.3: their designs are in shipped-plans.md);
 - Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
 - Phase 16: more of the living sea (the northern lights, castaways, a pen pal);
+- Phase 17: more ways to move ashore (ladders, boulders to push, vines, outrunning a
+  boulder, and Tumbledown Key, a level that uses all four);
+- Phase 18: a level of its own for every ordinary island (plans that follow
+  the island's shape, set pieces, and which moves each island is about);
 - the platforming ideas not yet tried, and what is left of the look-dev
   gallery.
 
@@ -1249,6 +1253,625 @@ director still sends one thing at a time.
 
 ---
 
+## Phase 17: More ways to move ashore
+
+On foot today you walk, run and jump, and the island does things to you:
+a steam vent throws you up, basalt crumbles, ice slides, a gust carries
+you, a crab bumps you back. The vents worked because they were something
+new to *do*, not only something new to avoid. This phase adds four more:
+- **Ladders:** walk up to one and push up to climb it, the camera behind
+  you; push down to slide down.
+- **Boulders to push:** roll one along its groove into place, and it's
+  the step up a wall too tall to jump, or a stepping stone in a gap.
+- **Vines:** jump at one, swing, and let go at the right moment to fly
+  across.
+- **Outrunning a boulder:** the big one. Lift an idol, and a boulder
+  chases you down a gully to the sea. Forward is automatic; you steer,
+  jump and duck, and pick up coins on the way.
+
+All four are built for any level. The run needs a place made for it, so
+the phase ends with a new hand-built level that uses all four:
+**Tumbledown Key** (a working name), a jungle ruin you climb by ladder,
+boulder and vine, then run down. Putting ladders, boulders and vines on
+the ordinary islands is Phase 18's job: it gives every island a level of
+its own, so the islands change once, not twice.
+
+Rules for all four:
+- **Built for any level**, the way vents, crumbling basalt and gusts
+  were: a level lists them (`level.ladders`, `level.boulders`,
+  `level.vines`, `level.run`), and the rules live in a pure module that
+  the game and the test climber share. A hand-built level only has to
+  list them.
+- **Nothing hurts.** A slip lands you on the tier below or in water, as
+  now. The worst the run does is start you over.
+- **No new buttons outside the run.** Ladders take the stick, boulders
+  are walked into, vines are jumped at. Ducking exists only in the run,
+  where forward is automatic and down on the stick is free.
+- **Every one has design limits** in `ASHORE.design`, the checks hold
+  every level to them, and the test climber uses every one on its way up.
+- **Gentle near home.** Wherever they go (Phase 18), easy islands get a
+  ladder or a boulder only as a shortcut beside the stairs, never as the
+  only way. Vines are medium and hard only.
+- **Seen before Phase 18** at Tumbledown Key, and on a test level that
+  `tidewake.debug` lands you on, which has every move in a row.
+
+### Ladders
+
+**What it is:** a ladder up a wall. Walk into its foot and you take hold.
+Up on the stick climbs, hand over hand; down slides you to the bottom.
+Jump kicks you off backwards. At the top you climb over onto the ledge by
+yourself.
+
+- **Taking hold:** walk into the foot with the stick pointing at the
+  ladder (within 45° of straight at it). In the air, a jump or a fall
+  into a ladder catches it (within 0.5 m), so a hop that misses beside a
+  ladder isn't a fall.
+- **From the top:** stand at its head and a prompt offers *Climb down*
+  (the action button). Walking to the edge never grabs it, so you can't
+  step onto a ladder you meant to jump past.
+- **On it:** up climbs at about 2.4 m/s, a rung at a time. Let go of the
+  stick and you hang still. Down slides at up to 7 m/s, hands and boots
+  on the rails, and you land on your feet with a squash (`feel.js`).
+- **Up is up:** with the camera behind you, W/Up and the stick's up
+  always climb, and S/Down always slides, whichever way the camera faced
+  before you took hold.
+- **Jumping off:** a hop of about 1.5 m straight back from the ladder. A
+  hand-built level can use that to reach a ledge behind you. Two ladders
+  side by side, less than 1.2 m apart: a jump with the stick to one side
+  reaches the other.
+- **The camera:** behind you and a little above, looking square at the
+  wall, pulled back far enough to see the top. It works like the cliff
+  faces' camera (`level.faces`), turned square-on. A drag is kept as an
+  offset while you hold on, and it ducks under an overhang as it does now.
+- **The controller:** `ctl.ladder`, held to the ladder's line the way an
+  ice slide holds you to its path (`ctl.ride`). The usual physics takes
+  over when you let go.
+- **The explorer:** a `ladder` pose (hands and feet on the rungs, cycled
+  by the height climbed) and a `ladderSlide` pose.
+- **Sound:** a creak per rung on wood, a clink on iron, a hiss sliding
+  down.
+
+Each biome's ladders are its own:
+
+| Biome | Ladder |
+| --- | --- |
+| Temperate | Wooden, on the scaffold and up the cliffs |
+| Rocky | Iron rungs bolted into the sheer face, a fisherman's way down to the water |
+| Tropical | Rope ladders that sway a little (only the look: the climb is the same), up a giant palm to its chest |
+| Volcanic | None: wood burns, and the vents already throw you up the walls |
+| Cold | Iron rungs, frosted. A gust sways you, but you hold on; let go in a gust and it carries you, as in any jump |
+
+A ladder climbs a wall 3 to 8 m tall, or two climb a taller one with a
+rest ledge between them. Ladders let a level go straight up, which
+nothing does today: the Temple's *climb down to the beach* and
+Frostspire's walls are candidates, though not in this phase.
+
+**Data:** `level.ladders [{ id, x, z, y0, y1, rot, w, kind, top }]`: the
+foot at (x, y0, z), facing `rot`; its head at `y1`; `top` the place you
+step onto at the head; `kind` is `'wood'`, `'rope'` or `'iron'`.
+
+**Limits:** no single ladder taller than 8 m (`design.ladder`); a flat
+place at least 1.2 m deep at the head; the foot reached by a walk;
+nothing over the ladder within the explorer's width.
+
+### Boulders to push
+
+**What it is:** a boulder sits in a groove worn in the ground. Walk into
+it and keep pushing, and it rolls slowly ahead of you along the groove.
+Roll it under a ledge too high to jump and it's a step; roll it off the
+groove's end into a gap and it's a stepping stone.
+
+- **Pushing:** lean into it for a quarter of a second (so brushing past
+  doesn't move it), with the stick within 40° of along the groove. It
+  rolls at about 1.6 m/s while you push. Let go and it stops: no rolling
+  on, no running away. You can't pull it.
+- **It only goes along its groove:** a straight line, or two with one
+  bend. The groove is cut into the ground, so you can see where the
+  boulder will go before you touch it, and its end, the **seat**, is
+  marked (a notch under the ledge it serves, a gap it fits).
+- **It can't get stuck.** Anywhere but its seat there is room to stand on
+  both sides of it, so it can always be pushed back the other way; at its
+  seat it's where it's needed. Leaving the island puts every boulder
+  back, so nothing about them is saved.
+- **Standing on it:** it's solid, with a flattish top, and it doesn't
+  move while you stand on it.
+- **The puzzles:**
+  - *A step:* a wall 1.7 to 2.2 m tall, too high to jump; with the
+    boulder at its foot, two easy hops.
+  - *A bridge:* the groove runs off the edge of a gap (a channel across
+    the moat, a ditch). Pushed off, the boulder drops in and sits level
+    with the ground as a stepping stone, at its seat for good (until you
+    leave).
+  - *Into lava* (volcanic): a block of basalt pushed into a lava channel
+    hisses, settles and is a stepping stone at once, its glow fading over
+    a few seconds.
+  - *On ice* (cold): a block of ice on an icy groove slides on to the end
+    by itself once pushed. Still one line, still one seat.
+  - Not in this phase: plates that open a cache's door when a boulder
+    sits on them.
+- **The camera** pulls back a little while you push, so you can see the
+  seat.
+- **The explorer:** a `push` pose, leaning in with short steps.
+- **Sound:** a grinding roll, a thud at the seat, a splash or a hiss.
+- **Moving colliders:** `collide.js` builds its grid once per level. A
+  boulder's collider lives in a short list of moving colliders checked
+  beside the grid.
+- **Crabs:** a groove and a seat aren't plain ground, so `clearGround`
+  keeps crabs and gulls off them.
+
+**Data:** `level.boulders [{ id, track: [[x, z], …], y, r, top, at,
+seat, kind }]`: `at` where it starts and `seat` where it's needed, both
+in metres along the track.
+
+**Limits:** a step's wall is more than a jump (the climber must fail
+without the boulder) and no more than a hop from its top; nothing stands
+in the groove; the boulder at its start doesn't block the way round it.
+
+### Vines
+
+**What it is:** vines hang from a bough over water or a drop. Jump at
+one and you catch it. It swings; jump again to let go, and you fly off
+with the swing.
+
+- **Catching:** touch the lower two thirds of a vine in the air (within
+  0.6 m) and you take hold at its grip, a knot near the end. You always
+  hang at the same place, so every swing on a vine is the same swing.
+  Vines hang out of reach from the bank: you have to jump to them.
+- **Swinging:** a vine swings in one plane, set by the level, from the
+  near side to the far one. You keep the speed you arrive with along that
+  plane, so a running jump swings higher. Push the stick along the swing
+  to pump it a little higher each time, up to 65° out. Stop pumping and
+  it slowly dies down.
+- **Letting go:** jump. You leave with the swing's speed and a small lift
+  (about 2 m/s up). Let go near the top of the forward swing and you fly
+  furthest.
+- **Chains:** up to three vines in a row (`design.vineChain`): catch the
+  next one in flight.
+- **Underneath:** water (a splash puts you back on the near side, as
+  everywhere) or a short drop onto the tier below. Never a long fall.
+- **Fair:** with a standing jump and no pumping, there is a window of at
+  least 0.3 s in every swing in which letting go lands you on the far
+  side (or on the next vine). Pumping and a running start make it wider:
+  they help, but they're never needed.
+- **The camera:** side-on, like the cliff faces, so the swing goes across
+  the screen and you can judge the far side. Pumping is then left and
+  right on the stick, whichever way the camera faced before.
+- **The controller:** `ctl.vine`, held to the pendulum while you hang.
+- **The explorer:** a `hang` pose, both hands up, legs trailing the
+  swing.
+- **Sound:** a creak at each end of the swing, a whoosh at the bottom, a
+  rustle as you catch it.
+
+A vine hangs from something that reaches out over the gap: a palm
+leaning over a lagoon, an oak's bough, a stone beam. The Elder Grove's
+hanging roots could become vines on an optional way round, later.
+
+**Data:** `level.vines [{ id, x, y, z, len, dx, dz, grip, sway }]`: hung
+from (x, y, z), `len` long, swinging along (dx, dz); `sway` how much it
+moves on its own in the wind.
+
+### Outrunning the boulder
+
+**What it is:** lift an idol off its plinth at the top of a ruin and a
+huge boulder breaks loose behind you. You run down a winding gully to
+the beach with it on your heels. Forward is automatic: you steer across
+the gully, jump, duck, and pick up coins on the way.
+
+- **The start:** taking the idol shakes the ground and dust falls. For
+  two seconds the camera looks back up the gully as the boulder rolls out
+  of the ruin's door, then it swings in behind you and you're off, up to
+  speed over the first second.
+- **Controls:** forward is automatic, at about 7.5 m/s (a little over
+  your run).
+  - The stick (or A/D) steers across the gully, at up to 4.5 m/s.
+  - Jump is the usual jump, with the same arc as everywhere else.
+  - Duck is down on the stick (S/Down): a running slide under things,
+    about 0.7 s, the explorer half height. Hold it to slide up to 1.2 s.
+    You can steer while sliding but not jump.
+  - On a touch screen the run button becomes a duck button for the run,
+    and a flick down on the stick ducks too. On a gamepad, B ducks.
+- **On rails:** like an ice slide, the run is a ride along a path (a
+  curve made the way `slidePath()` makes one). You are `s` metres along
+  it and `u` across it, and the usual physics does the jumping. Bends are
+  followed by themselves. Every obstacle is placed in (s, u), so the
+  whole run can be checked in Node.
+- **What's in the way:**
+  - *logs* to jump, up to 0.8 m high: fallen trunks, broken columns;
+  - *gaps* to jump, up to 3 m: a crack, a stream;
+  - *bars* to duck under, 1.0 to 1.2 m up: a low branch, a fallen
+    lintel, a mat of hanging roots;
+  - *rocks* to steer round, leaving a lane at least 1.8 m wide;
+  - *forks* where the gully splits round a pillar: both ways reach the
+    bottom, and one of them has the coins;
+  - *coins* in lines and arcs that show the way: an arc over a log says
+    jump.
+- **A mistake is a stumble, not the end.** Hitting something costs about
+  0.6 s, a stagger at half speed. Falling into a gap, you scramble out
+  the far side in about a second.
+- **The boulder** starts about 2.4 s behind and rolls at your speed, so
+  on a clean run it stays right there: its rumble, its shadow and a
+  shake of the camera say how close it is. It only gains while you
+  stumble, so two mistakes close together and it catches you. It smashes
+  whatever you've already passed.
+- **Caught:** flattened, cartoon style (squashed flat, a few stars), a
+  fade, and you're back at the plinth with the idol on it. Nothing is
+  lost.
+- **The camera:** behind and above you, looking down the gully about 3 s
+  ahead. When the boulder is close it fills the bottom of the screen, but
+  the camera stays above it, so it never comes between the camera and
+  you.
+- **The end:** the gully runs out through a gate onto the beach. You dive
+  through and the boulder jams in the gate with a boom and a cloud of
+  dust. The idol is yours.
+- **Again:** the idol is back on its plinth next visit, and the run can
+  be run again. Its coins pay once each, as everywhere; on a run after
+  you've picked one up it shows pale and still counts towards the run's
+  tally. Your best tally is kept, and every coin in one run marks the
+  island's card on the chart.
+- **The score:** a `run` cue, fast and bright, drums under the main
+  theme's tune in the strings. It ends on a sting at the gate, or a
+  falling phrase if you're caught. Upbeat and adventurous, never
+  frantic.
+- **The explorer:** `duck` (the running slide), `stumble` and `flat`
+  poses.
+
+**Data:** `level.run { path, half, idol, gate, obstacles: [{ s, kind,
+u0, u1, h }], coins, boulder: { r, lag } }`: `half` the gully's half
+width; `lag` how far behind the boulder starts, in seconds.
+
+**Limits** (`ASHORE.run`): obstacles at least 1 s apart, and a jump and
+a duck at least 1.2 s apart; every obstacle in sight 2 s before you
+reach it (no blind bends); gaps no wider than 3 m, bars 1.0 to 1.2 m up,
+lanes at least 1.8 m; the run 35 to 60 s long.
+
+### Tumbledown Key
+
+**What it is:** a new hand-built level, a ruined temple-mountain in the
+jungle, on a tropical island (so it needs the coral flukes, refit 2).
+It uses all four: you climb it by boulder, ladder and vine, and run down
+it with the boulder behind you.
+
+It isn't a story landmark: no journal and no chapter. Like the ridge
+walk, it's an island already in the world, picked by name in `ashore.js`,
+so the world doesn't move (`tools/world-baseline.json`). Unlike the
+ridge, it's on the chart and meant to be found.
+
+A sketch, to become `docs/tumbledown-level.md` before it's built, as the
+landmarks were:
+- **The beach:** you land beside the gate where the run will end, shut
+  by a fallen stone. A hint of what's coming.
+- **The way up:** a boulder to push for the first terrace; old wooden
+  ladders lashed with rope up the ruin's terraces; two vines across a
+  gorge with a river in it; a ladder up the shrine.
+- **The top:** the idol on its plinth, and a view down the gully to the
+  sea.
+- **The way down:** the run, about 350 m and 45 s, from the shrine down
+  the gully to the gate.
+- **At sea:** a stepped ruin over the jungle with a great round boulder
+  perched on top, readable from far off. When it has come down, it sits
+  in the gate on the beach.
+- **The reward:** the idol, and the coins. What the idol is (a cosmetic,
+  something on the ship) is an open question.
+
+Also thought about: the run as the way back down Mount Cinderhorn
+(reworks a landmark that has shipped), or at Old Saltmarsh in Phase 13
+(that level is generated, and the phase is about fairness under fire).
+A level of its own keeps the run from bending either.
+
+### What it touches
+
+- `ashore/controller.js`: the held states (`ladder`, `vine`, the run's
+  ride) beside `ride`, ducking (a shorter capsule), and pushing.
+- `ashore/collide.js`: moving colliders, for boulders.
+- `ashore/camera.js`: behind you on a ladder, side-on on a vine, behind
+  and above in the run, pulled back while pushing.
+- `explorer.js`: the poses above.
+- `input.js` and `gamepad.js`: ducking in the run only (S/Down, the run
+  button as a duck button, B).
+- `ashore/critters.js`: `clearGround` keeps crabs and gulls off grooves,
+  away from a ladder's foot and from under vines.
+- `ashore/pacer.js`: Sable climbs ladders and swings on vines with set
+  moves. Sable can't push a boulder, so no race is set on an island whose
+  way up needs one (`rival.js`).
+- `ashore/ashore.js`: runs it all, the idol's prompt, the run's start and
+  end.
+- `music-cues.js` and `music/themes.js`: the `run` cue.
+- The sounds above, in `audio/`.
+
+### Saves
+
+Ladders, boulders and vines save nothing. The run keeps one thing on the
+island's own record: `state.ashore[id].run = { done: false, best: 0 }`,
+filled for old saves in `migrate()`.
+
+### Checks and tools
+
+New groups in `tools/check.mjs`:
+- `ladders`: every ladder on every level that has one within its limits; the climber climbs it, slides down it, and catches
+  it from a hop that misses beside it.
+- `boulders`: every step is a real puzzle (the climber can't get up
+  without the boulder) and easy with it; from every point of a groove
+  but its seat there's room to push it back; nothing stands in a groove;
+  a boulder doesn't block the way round it.
+- `vines`: every vine lets go into a window of at least 0.3 s with a
+  standing jump and no pumping; a missed catch lands in water or on the
+  tier below; no chain longer than three.
+- `run`: spacing, sight lines and sizes; a test runner that reacts 0.35
+  s after an obstacle comes into sight finishes without a stumble; one
+  that misses every third obstacle is caught.
+- `tumbledown`: its limits, the climber from the beach to the idol, and
+  the test runner down the gully.
+- The test climber learns `ladder`, `push` and `vine` steps and walks
+  the test level; every island and landmark lays out exactly as before.
+- `music`: the `run` cue, like every other cue.
+
+`tidewake.debug` gets the test level (every move in a row) and a way to
+start the run straight away. The gallery gets a `moves` subject (a ladder
+of each kind, the boulders, vines, the run's obstacles) and, with 17.5,
+the level. The jukebox gets the `run` cue: measure it, and say in the PR
+that nobody has listened.
+
+### Phase 17 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 17.1 | `feature/ladders` | Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
+| 17.2 | `feature/boulders` | Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
+| 17.3 | `feature/vines` | Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
+| 17.4 | `feature/boulder-run` | The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
+| 17.5 | `feature/tumbledown` | Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
+
+- 17.1 first: it's the smallest, and it sets the pattern (a held state,
+  a camera mode, a pose, the test level) that 17.2 and 17.3 follow.
+- After it, 17.2, 17.3 and 17.4 can be built at once. Each keeps its
+  rules in its own file (`ashore/ladders.js`, `boulders.js`, `vines.js`,
+  `run.js`, each with its art beside it), but all of them touch the
+  controller, the camera and the explorer, so expect small merges.
+- Try 17.4 on a phone early: it decides how wide the gully has to be.
+
+**Done when:** you can climb a ladder and slide down it, push a boulder
+into place and climb on it, swing across on a vine, and outrun the
+boulder at Tumbledown Key; the test climber uses every one; every level
+that was there before is laid out as it was; and nobody can get stuck, or
+hurt, doing any of it. Phase 18 takes them to the ordinary islands.
+
+---
+
+## Phase 18: A level of its own for every island
+
+Every ordinary island is laid out the same way: the beach, a moat, a
+meadow, a cliff, a terrace, a mesa and the summit, in rings round the
+middle (`ashore/modules.js`). The biome changes what you climb on and
+the tier changes how hard it is, but the walk is always the same: cross
+the moat, go round, go up, go round, go up. After a dozen islands you
+know the next one before you land. And it pays no attention to the
+island's shape: since Phase 11, about three quarters of the islands have
+one (crescents, atolls, twins, clusters, long bars), and ashore every
+one of them is still a round layer cake.
+
+This phase gives every ordinary island a level of its own: its own
+**plan** (the shape of the walk), its own **set piece** (the one thing
+you'll remember it by) and its own **moves** (which of the platforming
+features it is about). It uses Phase 17's ladders, boulders and vines,
+and the vents, crumbling basalt, ice and gusts that are already built.
+
+It doesn't touch the landmark levels (the Elder Grove, Archway Isle, the
+Sunken Temple, Mount Cinderhorn, Frostspire), the ridge walk, Tumbledown
+Key or the wreck. Ports stay menus.
+
+Rules:
+- **Built from parts, not by hand.** There are about 95 ordinary
+  islands, too many to build one at a time. A plan is a generator with
+  dials. With a set piece and a mix of moves on top, and the island's own
+  seed, shape and size underneath, no two islands come out alike.
+- **The shape you sail past is the shape you walk.** An atoll is walked
+  round its reef, twins are two hills, a cluster is islets to hop
+  between. The level is built from the island's coast (`formSdf`), not
+  from rings.
+- **Neighbours differ.** No two islands within 1.5 km share a plan, and
+  none within 3 km share a set piece. That's the same spread rule that
+  `assignForms` uses for the coast.
+- **Difficulty stays where it is.** Easy, medium and hard still come from
+  the distance to Port Haven (`difficultyFor`), and the limits
+  (`LIMITS`, `ASHORE.design`) don't change. A plan says how it gets
+  gentler near home.
+- **The same promises on every island:** you land by the rowboat facing
+  your ship, there's a way from the beach to the top, lanterns are your
+  checkpoints, there's a vault for quest items, a cosmetic chest off the
+  main way, 25 to 50 coins, crabs and gulls on safe ground, falls are
+  never fatal, and nowhere is a dead end.
+- **Nothing gets harder to find.** The chest and the vault are always
+  where a plan says they are, and the chart's coin count keeps working.
+
+### The plans
+
+Twelve to start with, today's layer cake among them. Each one says which
+coasts and sizes it suits, and which moves it is good for.
+
+| Plan | The walk | Coasts | Moves it suits |
+| --- | --- | --- | --- |
+| **Climb** | Today's layer cake: moat, cliff, terrace, mesa. Kept, but now one plan of twelve | Round, kidney, lobed | Any |
+| **Ring** | Round the reef of an atoll, to a stack in the lagoon reached across stepping stones or vines | Ring | Vines, boulder bridges, ice floes |
+| **Twin peaks** | Up the lower hill, across the saddle (a rope bridge, vines or a boulder to push into the gap), up the higher. The chest is on the first, the top is the second | Twin | Vines, boulders, gusts on the saddle |
+| **Islets** | Hop from islet to islet across the shallows, the highest last | Cluster | Vines, boulder bridges, crumbling basalt, floes |
+| **Spine** | End to end along a long ridge: knolls, notches to cross, a tower at the far end | Bar, long, point | Ladders down and up the notches, gusts |
+| **Horn** | Out along the arm of a crescent or a hook, climbing as it narrows, to a lookout at its tip over the bay | Crescent, hook, teardrop | Ladders, gusts, vines across breaks in the arm |
+| **Cove** | Down to a sheltered harbour and up the cliffs round it on ladders: a smugglers' way. Not Archway Isle's traverse: you go down first, then up the back | Cove | Ladders, boulders |
+| **Gorge** | The island is split by a ravine with a stream at the bottom: down one side, across, up the other | Any but the smallest | Ladders, vines, boulder bridges |
+| **Tower** | One tall ruin in the middle (a lighthouse, a watchtower, a windmill), climbed inside and out, floor by floor | Small and round | Ladders, crumbling floors |
+| **Falls** | Up beside a stream in steps: pools, falls, a spring at the top | Any with height | Vines over the pools, boulders to dam a channel, ice |
+| **Sinkhole** | Down into a hole in the middle, through a cave, out up a ladder or a vent, then up to a rim above it | Round, lobed | Ladders, vents, ice |
+| **Terraces** | Old farm terraces up the hill, each a small puzzle, with boulders to push into the steps | Round, kidney, teardrop | Boulders, ladders |
+
+- **Biome by biome:** every plan works in every landable biome, but each
+  biome leans towards some of them:
+  - temperate: Climb, Terraces, Gorge, Falls, Tower;
+  - rocky: Spine, Horn, Cove, Gorge;
+  - tropical: Ring, Islets, Falls, Twin peaks;
+  - volcanic: Sinkhole, Islets (over lava, on basalt), Spine;
+  - cold: Gorge, Falls (frozen), Spine, Tower.
+- **Size:** small islands (radius under 60 m) take only Tower, Islets,
+  Spine or Climb, all short, about 25 s at a walk. Big ones may chain two
+  plans: a Gorge whose far side is a Tower, or Twin peaks with Falls up
+  the higher hill.
+- **Near home:** every plan has an easy version, mostly walking (wide
+  steps, rails, bridges instead of gaps), as Climb does today.
+
+### Set pieces
+
+The one thing you remember an island by. It stands where the plan puts
+its top (or halfway, on a Gorge or a Sinkhole), and you can see it from
+the sea, as a small model on the island's sea view, so you can tell
+islands apart before you land.
+
+About twenty to start, each a small kit in the props style, and each
+saying which biomes and plans it fits:
+- a ruined lighthouse;
+- a watchtower;
+- a windmill;
+- a ring of standing stones;
+- a whale's bones;
+- a beached balloon;
+- a hermit's hut with a garden;
+- a bell in a wooden frame;
+- an old fort's wall and cannon;
+- a giant clam;
+- a stone face;
+- a waterfall shrine;
+- a smugglers' cave;
+- a sunken rowboat in a tree;
+- a frozen ship's figurehead;
+- a basalt organ (columns that hum in the wind);
+- a hot spring;
+- a lighthouse keeper's cottage;
+- a turtle nesting beach;
+- a shipwright's half-built hull.
+
+The set piece is the chest's spot or the summit's, and the chart card
+gets a line about it once you've been: *"Fern Cay: a windmill on the
+terraces."*
+
+### Moves
+
+Each island is about one or two moves, so it has a character of its
+own:
+- **On easy islands, one move**, met where it can't hurt, the way ice
+  and wind are now.
+- **On medium and hard islands, up to three.** Of those, one is the
+  island's own: met first on the way up and used most.
+- **The biome's own move:** an island keeps its biome's hazards (a vent
+  on a volcano, ice on a cold island). Which of Phase 17's moves join
+  them is up to the plan and the seed.
+- **Across the sea, every move turns up often.** No move is on more
+  than a third of a biome's islands, and every move on a biome's list is
+  on at least two of them.
+
+### How it's built
+
+- **A plan is a pure module** in `ashore/plans/`, one file per plan,
+  each under about 600 lines: `climb.js` (today's layout, moved out of
+  `modules.js`), `ring.js`, `twin.js`, and so on. A plan's
+  `layout(I, ctx)` returns the same layout as today (terrain, pieces,
+  route, branches, coins, checkpoints, the vault, the chest). So
+  `levelgen.js`, the validator, the test climber, critters and Sable's
+  pacer all work on any plan without knowing which it is.
+- **What plans share** goes in `ashore/kit.js`: terrain from the coast,
+  staircases (`stairs.js`), lanterns, coin lines, the vault, the chest
+  branch, the approach to a climb.
+- **Terrain from the coast:** a plan shapes its ground from the island's
+  coast (`formSdf`, `islandHeight`) plus shapes of its own (a ravine, a
+  hole, a saddle), rather than from rings. `levelgen.js` already builds
+  any height field.
+- **Which island gets what:** `ashore/plans.js` holds `planFor(I)`,
+  which returns `{ plan, piece, moves }`. Like `assignForms`, it goes
+  island by island in id order, each taking a choice from its seed and
+  skipping any that a neighbour within range already has. It draws
+  nothing from the world's `rng()`. A few islands can pick by name, as
+  `SHAPED` does (an *Atoll* is a Ring, a *Spire* a Tower).
+- **Set pieces:** their rules (`ashore/set-pieces.js`, pure) and their
+  art (`ashore/set-piece-art.js`), and a small model at sea, drawn with
+  the island (`props.js`).
+- **The music** follows how far along the route you are, not only how
+  high you are (`climb` in `music-cues.js`), since a Sinkhole goes down
+  first and Islets stay low.
+- **Sable:** every plan's route can be walked by the pacer, and a
+  plan's relics go along it as they do now. As in Phase 17, no race is
+  set on an island whose way up needs a boulder.
+- **Old Saltmarsh** (Phase 13) can be a plan of its own, a drowned town
+  (roofs, the bell tower, the market split by lava), if Phase 13.3 comes
+  after this one. If it comes first, it stays as Phase 13 says, and
+  moves to a plan here.
+- **Flowers** (Phase 15.2): `placeFlower` goes by a layout's route and
+  ground, so it works on any plan. If 15.2 comes first, its check is run
+  again over every plan.
+
+### Saves
+
+New levels move coins, so an island's saved record can't simply carry
+over. `state.ashore[id]` gains `lv`, the version of the island's level.
+When the level an island now has isn't the one its record was made on
+(`migrate()` fills `lv: 0` for every old record):
+- the island stays **visited**;
+- its **chest stays found**, because you own its cosmetic, and the new
+  chest spot holds coins instead;
+- its **coins and caches start fresh**. The chart's count for it starts
+  again, and the gold you already had stays yours.
+
+Every island that changes in a PR gets a new `lv`, so a save that has
+been to an island in 18.2 isn't reset again in 18.3 unless that
+island's level changed again.
+
+### Checks and tools
+
+A `plans` group in `tools/check.mjs`:
+- every ordinary island's plan, set piece and moves, as a table;
+  neighbours differ by the spread's rules; every plan, set piece and
+  move turns up as often as the rules above say; small islands only
+  take small plans;
+- for every plan, 150 generated layouts per biome it suits, in each
+  tier: the validator's limits, 25 to 50 coins, a vault, a chest off
+  the main way, lanterns, crabs and gulls on clear ground, and the test
+  climber from the beach to the top (and to the chest);
+- every island in the real world (not only the 150 test layouts) is laid
+  out and climbed once;
+- nowhere in any plan is a dead end: the ridge walk's "walk off the path
+  and get out" test, over every plan;
+- the landmarks, the ridge walk, Tumbledown Key and the wreck lay out
+  exactly as before;
+- old saves: a record with no `lv` keeps visited and the chest, and
+  drops its coins.
+
+The `layout`, `climb` and `critters` groups take every plan, not just
+the layer cake. The gallery gets a `plans` subject (one island per plan,
+from above and from the beach) and a `pieces` subject (every set piece,
+ashore and at sea). `tidewake.debug` gets a way to land on any plan with
+any set piece and moves.
+
+### Phase 18 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 18.1 | `chore/level-plans` | The seam: today's layout moved into `plans/climb.js`, `kit.js`, `planFor(I)` (Climb for every island), `lv` in the save, the checks over any plan. Nothing in the game changes | — |
+| 18.2 | `feature/plans-coasts` | The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
+| 18.3 | `feature/plans-inland` | The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
+| 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
+| 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |
+
+- 18.1 can start before Phase 17 is built; the rest wait for its
+  ladders, boulders and vines.
+- 18.2, 18.3 and 18.4 can be built at once after 18.1: each plan is a
+  file of its own.
+- If a plan PR runs long, split it by plan: each one is playable on its
+  own, and `planFor` only hands it out once it's there.
+
+**Done when:** every ordinary island is a level of its own, with a walk,
+a set piece and moves that fit its shape and its biome; no two islands
+in sight of each other are alike; the test climber reaches the top of
+every island in the real world; nobody can get stuck; old saves keep
+their chests; and the landmarks are untouched.
+
+---
+
 ## Platforming feel: possible improvements
 
 All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
@@ -1292,6 +1915,8 @@ One feature branch and PR per phase, matching how the repo already works
 | P14 | 14.1 to 14.4: see *Phase 14 in smaller PRs* | — (14.3 and 13.2 meet at Saltmarsh: 14.3 came first) |
 | P15 | 15.1 to 15.3: see *Phase 15 in smaller PRs* | — (15.3's launch part waits for 10.4) |
 | P16 | 16.1 to 16.3: see *Phase 16 in smaller PRs* | P7 (the director, done); 16.3 needs 15.1 |
+| P17 | 17.1 to 17.5: see *Phase 17 in smaller PRs* | — (17.5 needs 17.1 to 17.4) |
+| P18 | 18.1 to 18.5: see *Phase 18 in smaller PRs* | 18.1: —; the rest need 17.1 to 17.3 |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -1362,6 +1987,25 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   menus in this phase; if the towns make that feel like a locked door,
   that is the argument for explorable ports later, not a reason to build
   smaller towns.
+- **A run that's hard on a phone** (Phase 17): steering at speed with a
+  thumb on a stick is harder than with keys. Build 17.4's test gully
+  early and try it on a phone; widen the gully and the lanes before
+  slowing the run down.
+- **Boulders that feel sticky:** a push that starts too easily moves
+  boulders by accident, one that starts too slowly feels broken. The
+  quarter-second lean is a guess; tune it in play.
+- **Vines that feel like luck:** the fixed grip and the one plane are
+  there so every swing on a vine is the same. If players still miss,
+  widen the window before adding anything that shows where you'll land.
+- **Twelve plans may not be enough** (Phase 18): 95 islands over twelve
+  plans is eight of each. If islands of one plan still feel alike, the
+  set piece and the moves are cheaper to add to than a plan; add plans
+  last.
+- **Coins that come back** (Phase 18): a reshaped island's coins start
+  fresh, so an old save can pick up its gold again. That's a few
+  thousand gold at most, against a late game where gold has nowhere to go
+  (Phase 10). If it matters, pay a reshaped island's coins only up to
+  what that island had left.
 - **Retiring the walkable wreck:** it is the first ashore level. Raising her
   removes it, so make sure nothing after the epilogue still points there
   (quests, hints, the chart's markers).
