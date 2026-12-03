@@ -23,7 +23,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildArchwayLayout, archwayGrid, groundH, ARCHWAY } from './archway-layout.js';
 import { C, bandFaces, pieceArt, archBody, stackBody, campParts, cairnParts, handlineParts, caveParts, noteParts, keystoneParts, pouchParts, stormLanternParts, markTexture, markGeometry } from './archway-art.js';
 import { buildArchwayLife } from './archway-life.js';
@@ -177,7 +177,7 @@ export function buildArchwayLevel(I, opts = {}) {
   const rock = merged([...archBody(L, A), ...stackBody(A.stack), ...caveParts(L.cave, L.vault.y)]);
   const parts = [];
   for (const [i, p] of L.pieces.entries()) parts.push(...pieceArt(p, i));
-  parts.push(...rowboatParts(L.rowboat), ...campParts(L.camp), ...trailParts(L));
+  parts.push(...rowboatStakeParts(L.rowboat), ...campParts(L.camp), ...trailParts(L));
   // the story: his note on the weather board, the keystone and his storm lantern
   const keyLantern = L.checkpoints.find((c) => c.id === 'keystone');
   parts.push(...noteParts(L.camp), ...keystoneParts(L), ...stormLanternParts(keyLantern));
@@ -218,6 +218,7 @@ export function buildArchwayLevel(I, opts = {}) {
     calm: L.calm,
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

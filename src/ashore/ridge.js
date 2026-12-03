@@ -27,7 +27,7 @@ import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { buildRidgeCloud } from './ridge-cloud.js';
 import { ridgeGroundMaterial } from './ridge-ground.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildRidgeLayout, WALK } from './ridge-layout.js';
 import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, nightParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
 import { LINES } from '../story-text.js';
@@ -166,7 +166,7 @@ export function buildRidgeLevel(I, opts = {}) {
   const paving = merged([...L.treads.flatMap(treadParts), ...L.pieces.flatMap(pieceArt)]);
   const rails = merged(L.runs.flatMap(railRunParts));
   const lamps = mouthLamps(L), liners = L.tunnels.map((t, k) => tunnelLiner(L, k));
-  const things = merged([...liners.flatMap((l) => l.stones), ...lamps.iron, ...stationParts(L.station), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatParts(L.rowboat)]);
+  const things = merged([...liners.flatMap((l) => l.stones), ...lamps.iron, ...stationParts(L.station), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatStakeParts(L.rowboat)]);
   own.push(paving, rails, things);
   // the tunnels' liners: the mountain over each tunnel and the arch through it, in the ground's colours, seen from both sides
   const linerGeo = merged(liners.map((l) => l.rock)), linerMat = ridgeGroundMaterial({ side: THREE.DoubleSide });
@@ -209,6 +209,7 @@ export function buildRidgeLevel(I, opts = {}) {
     bounds: L.bounds,
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

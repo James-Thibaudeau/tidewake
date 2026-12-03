@@ -27,7 +27,7 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { noise2, smoothstep, clamp } from '../util.js';
 import { obox, cyl } from './shapes.js';
 import { pieceParts } from './pieces.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 
 const C = {
   wood: '#6a4527', dark: '#3b2614', inner: '#553620', deck: '#9a7046', deck2: '#8a6238', rib: '#7a5333',
@@ -697,9 +697,9 @@ export function buildWreckLevel(W, opts = {}) {
   let rz = -20;
   while (rz > -30 && ground(REEF.ax, rz).h > 0.25) rz -= 0.25;
   const rowboat = { x: REEF.ax, y: Math.max(0, ground(REEF.ax, rz + 0.6).h), z: rz + 0.6, rot: Math.PI / 2 };
-  const boatGeo = merge2(rowboatParts(rowboat));
-  own.push(boatGeo);
-  group.add(new THREE.Mesh(boatGeo, propMaterial), new THREE.Mesh(boatGeo, thinOutline));
+  const stakeGeo = merge2(rowboatStakeParts(rowboat));
+  own.push(stakeGeo);
+  group.add(new THREE.Mesh(stakeGeo, propMaterial), new THREE.Mesh(stakeGeo, thinOutline));
 
   // the sea stacks round the bow (at sea these are the wreck's rocks)
   if (PROPS.seaStack) {
@@ -782,6 +782,7 @@ export function buildWreckLevel(W, opts = {}) {
     bounds: { r: 31 },
     spawn,
     exit,
+    rowboat: { ...rb, y: rowboat.y, rot: rowboat.rot + th }, // the boat itself, which floats (rowboat.js)
     checkpoints,
     coins,
     caches,

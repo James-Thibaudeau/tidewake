@@ -126,6 +126,13 @@ export const GROWLERS = { zone: 'reach', cell: 60, chance: 0.5, from: 0.3, r: [1
 // `pickup`: how close (m) the boat must pass to haul one in.
 export const FLOTSAM = { scale: 1.8, ride: 0.35, bob: 0.15, pickup: 6.5 };
 
+// The fishing boats moored at the ports (sea-town.js, sea-saltmarsh.js), at a size of 1:
+// `len` and `beam` where they ask the water (rideWaves in waves.js: a little inside the
+// hull's ends and sides), `sink` how far under the water their waterline (y = 0) sits,
+// and `boards` the bottom boards' half-width, height and half-length, as fishingBoat
+// draws them: the sea must stay under those (tools/check.mjs ride).
+export const MOORED = { len: 4.6, beam: 1.85, sink: 0.16, boards: [0.95, 0.5, 2.3] };
+
 export const UPGRADES = [
   {
     key: 'sail', name: 'Sails', stat: 'Top speed', icon: 'sail',

@@ -28,7 +28,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, clamp, TAU } from '../util.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildCinderhornLayout, cinderGrid, groundH, rimAt, CINDER } from './cinderhorn-layout.js';
 import { pieceArt, hornParts, spireParts, campParts, forgeParts, forgeGlowParts, trailParts, knollCampParts, journalParts, groundColour } from './cinderhorn-art.js';
 import { buildCinderhornLife } from './cinderhorn-life.js';
@@ -149,7 +149,7 @@ export function buildCinderhornLevel(I, opts = {}) {
   for (const p of L.pieces) if (!p.crumble) rockParts.push(...pieceArt(p));
   rockParts.push(...hornParts(L), ...spireParts(L));
   const rock = merged(rockParts);
-  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...forgeParts(L), ...trailParts(L), ...knollCampParts(L)]);
+  const things = merged([...rowboatStakeParts(L.rowboat), ...campParts(L), ...forgeParts(L), ...trailParts(L), ...knollCampParts(L)]);
   own.push(rock, things);
   for (const [geo, name] of [[rock, 'cinderhorn:rock'], [things, 'cinderhorn:things']]) {
     const mesh = new THREE.Mesh(geo, propMaterial);
@@ -183,6 +183,7 @@ export function buildCinderhornLevel(I, opts = {}) {
     bounds: L.bounds,
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

@@ -495,6 +495,17 @@ Updated 2026-12-03.
   before), heeled onto its bilge, with its painter run up the sand to a
   stake about 3 m from its middle. Same footprint and collider; about 7,000
   triangles. The gallery shows it on its own: `show=rowboat`.
+- [x] Fix: boats that filled with water. The fishing boats moored at the
+  ports and at Saffron Reach's jetty bobbed at the water's height under their
+  middle and never tilted, so the swell along a 7-10 m hull came aboard (a
+  third of a metre in clear weather, metres in a storm). They now lie along
+  the waves from bow to stern and side to side (`rideWaves` in `waves.js`,
+  `MOORED` in `config.js`) and stay dry in any weather (`check.mjs ride`
+  holds them to it). The rowboat ashore lay at sea level on sand that is
+  under the water, so the beach's swell washed through it; it now floats off
+  the sand whenever the sea reaches it, transom first, and rights itself once
+  wholly afloat (`ashore/rowboat.js`; the stake and the painter on the sand
+  stay the level's). Its collider stays where it lies.
 
 ## Next up
 

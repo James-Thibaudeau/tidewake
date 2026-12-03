@@ -29,7 +29,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
 import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour } from './frostspire-art.js';
 import { buildColdLife } from './cold-life.js';
@@ -140,7 +140,7 @@ export function buildFrostspireLevel(I, opts = {}) {
   for (const p of L.pieces) rockParts.push(...pieceArt(p));
   const rock = merged(rockParts);
   const fall = slideParts(L);
-  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...highCampParts(L), ...caveParts(L), ...ropeParts(L), ...fall.solid]);
+  const things = merged([...rowboatStakeParts(L.rowboat), ...campParts(L), ...highCampParts(L), ...caveParts(L), ...ropeParts(L), ...fall.solid]);
   own.push(rock, things);
   for (const [geo, name] of [[rock, 'frostspire:rock'], [things, 'frostspire:things']]) {
     const mesh = new THREE.Mesh(geo, propMaterial);
@@ -187,6 +187,7 @@ export function buildFrostspireLevel(I, opts = {}) {
     bounds: L.bounds,
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

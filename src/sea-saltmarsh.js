@@ -13,7 +13,8 @@ import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { puffGeometry } from './sea-volcano.js';
-import { waveHeight } from './waves.js';
+import { rideWaves } from './waves.js';
+import { MOORED } from './config.js';
 import { smoothstep, lerp, TAU } from './util.js';
 
 const CAP = 5, THREAD = 4;
@@ -120,7 +121,7 @@ export function buildFishingJetty({ len, ground, at = [0, 0], yaw = 0, glowMap =
     const geo = fishingBoat(paints[i]);
     own.push(geo);
     const pair = add(geo, x, 0, z, ry);
-    for (const o of pair) o.scale.setScalar(SIZE);
+    for (const o of pair) { o.scale.setScalar(SIZE); o.rotation.order = 'YXZ'; }
     return { pair, ry, k: i * 1.7 };
   });
   // ashore: two racks of nets either side of where the pier meets the land, and baskets
@@ -144,15 +145,16 @@ export function buildFishingJetty({ len, ground, at = [0, 0], yaw = 0, glowMap =
   glow.visible = !!glowMap;
   group.add(glow);
   own.push(glowMat);
-  const off = new THREE.Color(0x6b5a3a), on = new THREE.Color(0xffd98a), seen = new THREE.Vector3();
+  const off = new THREE.Color(0x6b5a3a), on = new THREE.Color(0xffd98a), seen = new THREE.Vector3(), ride = {};
 
   function update(time, night = 0) {
     for (const B of boats) {
+      // laid along the waves from bow to stern and side to side, so the sea never comes aboard
       B.pair[0].getWorldPosition(seen);
-      const y = waveHeight(seen.x, seen.z);
+      const R = rideWaves(seen.x, seen.z, yaw + B.ry, MOORED.len * SIZE, MOORED.beam * SIZE, ride);
       for (const o of B.pair) {
-        o.position.y = y - 0.35 + Math.sin(time * 0.9 + B.k) * 0.05;
-        o.rotation.set(Math.sin(time * 0.7 + B.k) * 0.05, B.ry, Math.sin(time * 1.1 + B.k * 2) * 0.09);
+        o.position.y = R.y - MOORED.sink * SIZE + Math.sin(time * 0.9 + B.k) * 0.03;
+        o.rotation.set(R.pitch + Math.sin(time * 0.7 + B.k) * 0.015, B.ry, R.roll + Math.sin(time * 1.1 + B.k * 2) * 0.03);
       }
     }
     const lit = smoothstep(0.2, 0.6, night);

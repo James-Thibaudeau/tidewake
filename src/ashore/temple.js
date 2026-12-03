@@ -26,7 +26,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildTempleLayout, templeGrid, groundH } from './temple-layout.js';
 import { pieceArt, fallenColumn, gableParts, headParts, hallParts, porticoParts, goldParts, seatedStatueParts, desk, journalParts, campParts, hammockPalms, shrineParts, trailParts, groundColour } from './temple-art.js';
 import { buildTempleLife } from './temple-life.js';
@@ -187,7 +187,7 @@ export function buildTempleLevel(I, opts = {}) {
   stoneParts.push(...fallenColumn(L), ...gableParts(L), ...headParts(L.head), ...porticoParts(), ...shrineParts(L));
   const hall = merged(hallParts(L));
   const stone = merged(stoneParts);
-  const things = merged([...rowboatParts(L.rowboat), ...campParts(L), ...trailParts(L), ...seatedStatueParts(L), ...desk(L)]);
+  const things = merged([...rowboatStakeParts(L.rowboat), ...campParts(L), ...trailParts(L), ...seatedStatueParts(L), ...desk(L)]);
   // the gold shines a little of its own, even in the shade of the roof
   const gold = merged(goldParts(L));
   goldMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient(), emissive: '#6a4a08', emissiveIntensity: 0.55 });
@@ -254,6 +254,7 @@ export function buildTempleLevel(I, opts = {}) {
     calm: L.calm,
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

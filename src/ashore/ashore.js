@@ -39,6 +39,7 @@ import { buildFrostspireLevel } from './frostspire.js';
 import { buildRidgeLevel } from './ridge.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
+import { buildRowboat } from './rowboat.js';
 import { clamp } from '../util.js';
 import { CharacterController } from './controller.js';
 import { FollowCamera } from './camera.js';
@@ -190,6 +191,9 @@ export class Ashore {
     g.ocean.setShoal(shoalOf(this.level));
     setSeaOrigin(I.x, I.z); // …and its waves are those of where the island lies (sea-zones.js)
     this.scene.add(this.level.group);
+    // the rowboat, afloat whenever the sea comes up the beach far enough to come aboard
+    this.rowboat = this.level.rowboat ? buildRowboat(this.level.rowboat, calm) : null;
+    if (this.rowboat) this.scene.add(this.rowboat.group);
     this.buildPickups();
     this.borrowSky(true);
 
@@ -270,6 +274,7 @@ export class Ashore {
     this.race = null;
     this.scene.remove(this.level.group);
     this.level.dispose();
+    if (this.rowboat) { this.scene.remove(this.rowboat.group); this.rowboat.dispose(); this.rowboat = null; }
     this.shadow.dispose();
     this.feel.dispose();
     this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.feel = null; this.hazards = null; this.critters = null;
@@ -458,6 +463,7 @@ export class Ashore {
     if (foot !== this.lastFoot && ctl.grounded && hs > 0.8 && !ev.landed) g.audio.play('step', { surface: ctl.groundTag, volume: 0.75 + 0.45 * Math.min(1, hs / ASHORE.run) });
     this.lastFoot = foot;
     this.race?.update(dt, t, acts);
+    this.rowboat?.update();
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
     if (this.active) this.drag.update(dt);
 
