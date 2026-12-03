@@ -3142,16 +3142,29 @@ From Phase 1 (outfits):
 From Phase 3 (ashore):
 - [x] The compass shows the ship's heading while you're on foot.
 - [x] Water in the moat rises and falls with the ocean swell.
-- [ ] Rock faces fade into the grass with a soft band instead of a crisp
-  edge.
-- [ ] Platforms against a cliff can leave a small gap to the rock.
+- [x] Rock faces fade into the grass with a soft band instead of a crisp
+  edge. The terrain now has a row of grass 4 cm from each face's top and
+  foot, and the foot row is rock, so the colour changes at a line
+  (`levelgen.js`, `EDGE`).
+- [x] Platforms against a cliff can leave a small gap to the rock. The face
+  leans back as it rises, so a step's back edge stood 0.6-1 m off the rock
+  at its top. Steps, tide pools, ledges and rests against a wall now reach
+  `back` to the rock at their top, drawn and solid alike (`reachBack` in
+  `stairs.js`), cut short where they would meet a thin neighbour on a tight
+  curve. Their footprints, and every gap and coin, are where they were.
 
 General:
 - [x] Toasts were drawn under menus such as the port sheet, so messages
   like "Not enough gold" never showed. They now show above an open menu
   ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
-- [ ] Large easy islands can still have up to 20 small hops in total (never
-  more than 4 in a row).
+- [x] Large easy islands can still have up to 20 small hops in total (never
+  more than 4 in a row). Near home only one staircase may be hops, the rest
+  is the biome's steps, and a staircase of hops climbs half the mesa at most:
+  easy islands now have 2-11 jumps (median 8, was up to 22), and the
+  validator holds them to 12 (`LIMITS.easy.maxJumps`). Easy islands that
+  had two staircases of hops are laid out again. Coins are saved by their
+  number on the island, so on those few the coins a player already took
+  may not match the new ones: some may show again, others stay gone.
 - [x] Near a shore you could land on, a treasure beam a couple of ship
   lengths ahead looked like it was under the bow, but the prompt said
   "Drop anchor & go ashore", so pressing E landed you instead of hauling.
