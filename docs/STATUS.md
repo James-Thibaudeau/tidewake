@@ -2792,9 +2792,22 @@ Updated 2026-12-03.
         (`ERUPTION.fair`): breezy is held, and while you head within 1.2
         rad of the dock it swings over 5 s to a broad reach (1.75 rad off
         the bow, the best point of sail). Measured: 15 m/s from a fog.
-      - A fireball lands with a big splash: a white column 10-25 m high, a
-        crown of drops, a foam ring racing out 25 m and a flash. Steam
-        boils off the spot once the water has fallen back.
+      - A fireball lands with a big splash of water: a spout up to 20 m that
+        climbs and slumps, a sheet thrown up round it, drops flung out and
+        stretched along their flight, foam at its foot, a foam ring racing
+        out 25 m and a flash. Steam boils off once the water has fallen back.
+    - **After the user's second play:**
+      - People on shore (`eruption-folk.js`): those still waiting queue three
+        abreast down Saltmarsh's pier (a figure for every 2.5 people, 36 at
+        most), the front of the queue walks out to the boat as you take them
+        aboard and the rest move up; Sable's loads leave from the back. At
+        Saffron Reach each boatload walks ashore along the jetty to a crowd
+        on the beach either side of it.
+      - The lava floated over the summit on trip 2: it was laid on the
+        crater's rim, which isn't there until the summit goes on trip 3.
+        `buildSeaVolcano({ bare: true })` lays a second river and its cold
+        fields on the mountain as it is (`parts.bare`); trip 2 shows that
+        one, trip 3 and afterwards the crater's.
     - **For the user to judge:**
       - Play it. Nobody has heard the new cues or sounds.
       - Crawling across is still safe from aimed fire (13.1's open

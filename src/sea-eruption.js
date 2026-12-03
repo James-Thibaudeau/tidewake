@@ -50,7 +50,7 @@ export function buildSaltmarshFire({ I, ground, glowMap = null, level = 1, roofs
     if (Math.hypot(x, z) < VOLCANO_SEA.rimR) high = Math.max(high, ground(...local(x * S, z * S)));
   }
   const top = high;
-  const M = buildSeaVolcano({ ground: (x, z) => ground(...local(x * S, z * S)) / S, lake: high / S + 4, glowMap, horn: false });
+  const M = buildSeaVolcano({ ground: (x, z) => ground(...local(x * S, z * S)) / S, lake: high / S + 4, glowMap, horn: false, bare: true });
   M.group.scale.setScalar(S);
   M.group.rotation.y = rot;
   group.add(M.group);
@@ -104,8 +104,9 @@ export function buildSaltmarshFire({ I, ground, glowMap = null, level = 1, roofs
   function setLevel(n) {
     lv = Math.max(0, Math.min(4, n | 0));
     for (const o of M.parts.crown) o.visible = lv >= 3;
-    M.parts.fields.visible = lv >= 2;
-    M.parts.flow.visible = lv >= 2;
+    // the lava lies on the crown once there is one, and on the bare mountain before
+    M.parts.fields.visible = M.parts.flow.visible = lv >= 3;
+    M.parts.bare.fields.visible = M.parts.bare.flow.visible = lv === 2;
     M.parts.bombs.visible = lv >= 1;
     flames.visible = lv === 2 || lv === 3;
     for (const s of fireGlows) s.visible = flames.visible;

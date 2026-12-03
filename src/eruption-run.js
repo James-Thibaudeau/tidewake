@@ -9,7 +9,8 @@
 //     trip's) getting worse a trip at a time; the great wave on the last loaded crossing;
 //   - the Redwing, half a trip out of step, on a lane of her own across the channel, so
 //     you pass in mid-channel each way; on the last trip Sable waits for the harbormaster;
-//   - the fade if the hull runs out: no wreck, the trip goes on.
+//   - the fade if the hull runs out: no wreck, the trip goes on;
+//   - the townsfolk queueing on Saltmarsh's pier and safe on the beach (eruption-folk.js).
 // eruption.js starts it, resumes it after a load and finishes it (the beach, the moved port).
 // Runtime only: what is saved is state.eruption (stage, trip, you, sable), written with
 // the voyage; a load starts the trip being sailed again (atTripStart).
@@ -20,6 +21,7 @@ import { EVACUATION } from './rival-text.js';
 import { FINAL_CHAPTER } from './rival.js';
 import { setAshfall } from './sea-zones.js';
 import { Fireballs } from './eruption-fire.js';
+import { Folk } from './eruption-folk.js';
 import { pointOfSail } from './boat.js';
 import { lerp, clamp, damp, wrapAngle, headingOf } from './util.js';
 
@@ -34,6 +36,7 @@ export class Run {
     this.er = er;
     this.game = er.game;
     this.fire = new Fireballs(this.game);
+    this.folk = new Folk(this.game);   // the townsfolk on the pier and on the beach
     this.ash = 0;     // the ashfall zone's strength and severity, eased (sea-zones.js)
     this.sev = 0;
     this.active = false;
@@ -98,12 +101,14 @@ export class Run {
       g.ui.toast(fill(RUN.resume, { trip: E.trip, trips: TRIPS }), 'info');
     }
     this.placeSable(0);
+    this.folk.reset(this);
   }
 
   stop() {
     this.active = false;
     this.op = null;
     this.fire.clear();
+    this.folk.clear();
     this.game.rival?.hideRedwing();
     this.game.ui.setRace?.(null);
   }
@@ -122,6 +127,7 @@ export class Run {
     if (g.mode !== 'sailing') return;
     this.updateOp(dt);
     this.updateSable(dt);
+    this.folk.update(dt, g.elapsed, this);
     this.updateFire(dt);
     this.updateWave(dt);
     this.updateHails();

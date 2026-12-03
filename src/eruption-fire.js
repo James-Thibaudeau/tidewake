@@ -3,21 +3,60 @@
 // by eruption-rules.js and eruption-run.js; this file only shows it coming:
 //   - a glowing ring on the water where it will land, tightening as it comes;
 //   - the ball itself, falling on an arc out of the summit, with a streak behind it;
-//   - a falling whistle, then a big splash (a column of water, a crown of drops, a ring of
-//     foam and a flash), and once the water has fallen back, a cloud of steam;
+//   - a falling whistle, then a big splash (a spout of water that climbs and slumps, a sheet
+//     thrown up round it, drops flying out stretched along their flight, a ring of foam and a
+//     flash), and once the water has fallen back, a cloud of steam;
 //   - a small fire on a deck it hits, for show, for a few seconds.
 // Pooled meshes and glow sprites, no lights (adding one recompiles every shader).
 import * as THREE from 'three';
 import { ERUPTION } from './config.js';
 import { glowTexture } from './world.js';
-import { glowBoost } from './toon.js';
+import { glowBoost, toonMaterial, toonGradient } from './toon.js';
 import { waveHeight } from './waves.js';
 import { Puffs } from './sea-life.js';
 import { lerp, clamp, smoothstep } from './util.js';
 
 const POOL = 14, TRAIL = 5;
 // the splash: how long the foam ring and the flash last, when the steam comes, how big the ring grows
-const SPLASH = { life: 1.6, steamAt: 0.55, steamFor: 1.2, ring: 22 };
+const SPLASH = { life: 1.6, steamAt: 0.55, steamFor: 1.2, ring: 22, spout: 20, rise: 0.3, slump: 0.8, sheet: 7 };
+const DROP_G = 26;   // the drops fall faster than the steam's puffs, as water does
+const WATER = { color: '#f2fbff', emissive: '#4c7284' };   // white, lit from within so it reads under the ash, a little blue
+
+/** Spray: small drops, each stretched along the way it is flying, so a splash reads as water and not smoke. */
+class Drops {
+  constructor(scene, max) {
+    this.max = max;
+    this.live = [];
+    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), toonMaterial({ ...WATER, gradientMap: toonGradient() }), max);
+    this.mesh.frustumCulled = false;
+    this.mesh.count = 0;
+    this._m = new THREE.Matrix4(); this._q = new THREE.Quaternion(); this._v = new THREE.Vector3(); this._s = new THREE.Vector3(); this._up = new THREE.Vector3(0, 1, 0);
+    scene.add(this.mesh);
+  }
+  emit(x, y, z, vx, vy, vz, size, life) {
+    if (this.live.length >= this.max) this.live.shift();
+    this.live.push({ x, y, z, vx, vy, vz, size, life, t: 0 });
+  }
+  update(dt) {
+    const L = this.live, { _m: m, _q: q, _v: v, _s: sc } = this;
+    let n = 0;
+    for (const p of L) {
+      p.t += dt;
+      p.vy -= DROP_G * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      if (p.t >= p.life || (p.vy < 0 && p.y < waveHeight(p.x, p.z) - 0.4)) continue;   // back in the sea
+      const speed = Math.hypot(p.vx, p.vy, p.vz) || 1, s = p.size * Math.min(1, 0.4 + p.t / 0.1) * (1 - Math.pow(p.t / p.life, 3));
+      q.setFromUnitVectors(this._up, v.set(p.vx / speed, p.vy / speed, p.vz / speed));
+      m.compose(v.set(p.x, p.y, p.z), q, sc.set(s * 0.8, s * (1 + speed * 0.1), s * 0.8));
+      this.mesh.setMatrixAt(n, m);
+      L[n++] = p;
+    }
+    L.length = n;
+    this.mesh.count = n;
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+  clear() { this.live.length = 0; this.mesh.count = 0; }
+}
 const FIRE = 0xff6a20, HOT = 0xffc070;
 
 export class Fireballs {
@@ -49,21 +88,26 @@ export class Fireballs {
       for (const o of [ring, disc, ball, halo, ...trail]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
       return { ring, disc, ball, halo, trail, busy: false };
     });
-    // the splash's own spray (so a volley doesn't take the whales' and the bow's), and its steam, greyer
-    // white and lit from within, so it reads as water even under the ash
-    this.water = new Puffs(scene, 420);
+    // the splash's own spray and foam (so a volley doesn't take the whales' and the bow's), and its steam, greyer
+    this.drops = new Drops(scene, 900);
+    this.water = new Puffs(scene, 200);
     this.water.mesh.material = this.water.mesh.material.clone();
-    this.water.mesh.material.color.set('#ffffff');
-    this.water.mesh.material.emissive.set('#5d6f7c');
+    this.water.mesh.material.color.set(WATER.color);
+    this.water.mesh.material.emissive.set(WATER.emissive);
     this.steam = new Puffs(scene, 220);
     this.steam.mesh.material = this.steam.mesh.material.clone();
     this.steam.mesh.material.color.set('#b8b2ae');
     const foamGeo = new THREE.RingGeometry(0.55, 1, 40).rotateX(-Math.PI / 2);
+    // the spout (narrowing to its top) and the sheet round it (flaring out), open tubes of water
+    const spoutGeo = new THREE.CylinderGeometry(0.45, 1, 1, 12, 4, true).translate(0, 0.5, 0);
+    const sheetGeo = new THREE.CylinderGeometry(1, 0.55, 1, 20, 2, true).translate(0, 0.5, 0);
+    const wet = () => toonMaterial({ ...WATER, gradientMap: toonGradient(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
     this.foam = Array.from({ length: POOL }, () => {
       const ring = new THREE.Mesh(foamGeo, new THREE.MeshBasicMaterial({ color: 0xf2f7fa, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
       const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffa050, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-      for (const o of [ring, flash]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
-      return { ring, flash, busy: false };
+      const spout = new THREE.Mesh(spoutGeo, wet()), sheet = new THREE.Mesh(sheetGeo, wet());
+      for (const o of [ring, flash, spout, sheet]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
+      return { ring, flash, spout, sheet, busy: false };
     });
   }
 
@@ -133,17 +177,22 @@ export class Fireballs {
 
   /** The splash and the thump; the steam follows once the water has fallen back (updateSplashes). */
   splash(S) {
-    const g = this.game, b = g.boat.pos, d = Math.hypot(b.x - S.x, b.z - S.z), W = this.water, y = waveHeight(S.x, S.z), R = Math.random;
+    const g = this.game, b = g.boat.pos, d = Math.hypot(b.x - S.x, b.z - S.z), D = this.drops, W = this.water, y = waveHeight(S.x, S.z), R = Math.random;
     g.audio.play('fireball', { volume: clamp(1.2 - d / 420, 0.1, 1), delay: d / 1400 });
-    // a column thrown straight up, tall and heavy
-    for (let i = 0; i < 22; i++) {
-      const a = R() * Math.PI * 2, o = R() * 1.6;
-      W.emit(S.x + Math.cos(a) * o, y, S.z + Math.sin(a) * o, Math.cos(a) * (0.6 + R() * 2), 17 + R() * 11, Math.sin(a) * (0.6 + R() * 2), 1.5 + R() * 1.3, 1.5 + R() * 0.7, 15);
+    // drops thrown up out of the spout, some nearly as high as it goes
+    for (let i = 0; i < 46; i++) {
+      const a = R() * Math.PI * 2, o = R() * 1.4, k = R();
+      D.emit(S.x + Math.cos(a) * o, y + 1, S.z + Math.sin(a) * o, Math.cos(a) * (1 + k * 3), 16 + R() * 16, Math.sin(a) * (1 + k * 3), 0.35 + R() * 0.45, 3);
     }
-    // a crown of drops thrown out all round
-    for (let i = 0; i < 30; i++) {
-      const a = (i / 30) * Math.PI * 2 + R() * 0.3, out = 6 + R() * 6;
-      W.emit(S.x + Math.cos(a) * 2.5, y + 0.5, S.z + Math.sin(a) * 2.5, Math.cos(a) * out, 8 + R() * 6, Math.sin(a) * out, 1 + R() * 0.9, 1.1 + R() * 0.6, 14);
+    // a crown of drops flung out all round off the sheet's lip
+    for (let i = 0; i < 80; i++) {
+      const a = (i / 80) * Math.PI * 2 + R() * 0.2, out = 5 + R() * 9;
+      D.emit(S.x + Math.cos(a) * 3, y + 1.5 + R() * 3, S.z + Math.sin(a) * 3, Math.cos(a) * out, 7 + R() * 9, Math.sin(a) * out, 0.25 + R() * 0.4, 3);
+    }
+    // foam churned up at the foot
+    for (let i = 0; i < 12; i++) {
+      const a = R() * Math.PI * 2, o = 1.5 + R() * 3;
+      W.emit(S.x + Math.cos(a) * o, y, S.z + Math.sin(a) * o, Math.cos(a) * 3, 2 + R() * 3, Math.sin(a) * 3, 1.3 + R() * 0.9, 0.7 + R() * 0.4, 6);
     }
     // a ring of foam racing out over the water, and a flash where it went in
     const F = this.foam.find((f) => !f.busy) || this.foam[0];
@@ -154,14 +203,27 @@ export class Fireballs {
 
   updateSplashes(dt) {
     if (!this.water) return;
+    this.drops.update(dt);
     this.water.update(dt);
     this.steam.update(dt);
     const R = Math.random, boost = Math.min(glowBoost.value, 1.8);
     for (let i = this.bursts.length - 1; i >= 0; i--) {
-      const B = this.bursts[i], { ring, flash } = B.F;
+      const B = this.bursts[i], { ring, flash, spout, sheet } = B.F;
       B.t += dt;
       const k = B.t / SPLASH.life;
       ring.visible = flash.visible = k < 1;
+      // the spout shoots up, hangs, and slumps back into the sea, spreading as it falls
+      const up = B.t < SPLASH.rise ? 1 - Math.pow(1 - B.t / SPLASH.rise, 2) : 1 - Math.pow(clamp((B.t - SPLASH.rise) / SPLASH.slump, 0, 1), 1.6);
+      spout.visible = up > 0.01;
+      spout.position.set(B.x, B.y - 0.5, B.z);
+      spout.scale.set(lerp(1.8, 3.6, smoothstep(SPLASH.rise, SPLASH.rise + SPLASH.slump, B.t)), SPLASH.spout * up, lerp(1.8, 3.6, smoothstep(SPLASH.rise, SPLASH.rise + SPLASH.slump, B.t)));
+      spout.material.opacity = 0.95 * smoothstep(0, 0.25, up);
+      // the sheet: a skirt of water thrown up and out round it
+      const sk = clamp(B.t / 0.9, 0, 1), sh = Math.sin(Math.PI * Math.min(1, sk * 1.15));
+      sheet.visible = sk < 1;
+      sheet.position.set(B.x, B.y - 0.5, B.z);
+      sheet.scale.set(3 + 8 * sk, SPLASH.sheet * sh + 0.01, 3 + 8 * sk);
+      sheet.material.opacity = 0.85 * (1 - smoothstep(0.5, 1, sk));
       ring.position.set(B.x, waveHeight(B.x, B.z) + 0.25, B.z);
       ring.scale.setScalar(3 + SPLASH.ring * (1 - Math.pow(1 - Math.min(1, k * 1.4), 3)));
       ring.material.opacity = 0.85 * (1 - smoothstep(0.25, 1, k));
@@ -174,7 +236,7 @@ export class Fireballs {
         const a = R() * Math.PI * 2, o = R() * 4;
         this.steam.emit(B.x + Math.cos(a) * o, B.y + 0.5, B.z + Math.sin(a) * o, (R() - 0.5) * 1.2, 3 + R() * 3, (R() - 0.5) * 1.2, 2.8 + R() * 2.2, 3 + R() * 1.5, -0.5);
       }
-      if (k >= 1 && B.steam >= 14) { ring.visible = flash.visible = false; B.F.busy = false; this.bursts.splice(i, 1); }
+      if (k >= 1 && B.steam >= 14) { ring.visible = flash.visible = spout.visible = sheet.visible = false; B.F.busy = false; this.bursts.splice(i, 1); }
     }
   }
 
@@ -201,8 +263,9 @@ export class Fireballs {
     this.shots.length = 0;
     for (const D of this.decks) D.boat.group.remove(D.group);
     this.decks.length = 0;
-    for (const B of this.bursts) { B.F.ring.visible = B.F.flash.visible = false; B.F.busy = false; }
+    for (const B of this.bursts) { B.F.ring.visible = B.F.flash.visible = B.F.spout.visible = B.F.sheet.visible = false; B.F.busy = false; }
     this.bursts.length = 0;
+    this.drops?.clear();
     this.water?.clear();
     this.steam?.clear();
   }

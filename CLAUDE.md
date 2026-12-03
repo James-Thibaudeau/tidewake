@@ -121,7 +121,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   beach, the way up and the top.
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
   with a way out, what a hit costs) and `eruption.js` is the game's side (the omens, the call, the end);
-  `eruption-run.js` runs the three trips and `eruption-fire.js` the fireballs. Afterwards
+  `eruption-run.js` runs the three trips, `eruption-fire.js` the fireballs and `eruption-folk.js` the townsfolk on the shore. Afterwards
   `world.applyEruption()` swaps the two islands (Old Saltmarsh burning, the port a camp on Saffron Reach)
   and `movePort()` carries a save's port-keyed state across; anything placed by the ports as first laid
   out reads `world.firstPorts`.
