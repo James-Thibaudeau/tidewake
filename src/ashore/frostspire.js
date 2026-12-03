@@ -29,7 +29,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
-import { rowboatParts } from './pieces.js';
+import { rowboatParts } from './rowboat-art.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
 import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour } from './frostspire-art.js';
 import { buildColdLife } from './cold-life.js';

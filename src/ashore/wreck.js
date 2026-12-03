@@ -26,7 +26,8 @@ import { part, propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { noise2, smoothstep, clamp } from '../util.js';
 import { obox, cyl } from './shapes.js';
-import { pieceParts, rowboatParts } from './pieces.js';
+import { pieceParts } from './pieces.js';
+import { rowboatParts } from './rowboat-art.js';
 
 const C = {
   wood: '#6a4527', dark: '#3b2614', inner: '#553620', deck: '#9a7046', deck2: '#8a6238', rib: '#7a5333',

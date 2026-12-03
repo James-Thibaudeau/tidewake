@@ -61,6 +61,7 @@ import { buildGhostShip } from '../ghost-model.js';
 import { generateLevel } from '../ashore/levelgen.js';
 import { layoutLevel } from '../ashore/modules.js';
 import { pieceParts } from '../ashore/pieces.js';
+import { rowboatParts } from '../ashore/rowboat-art.js';
 import { shoalOf } from '../ashore/shapes.js';
 import { Critters } from '../ashore/critters.js';
 import { Feel, SURFACES } from '../ashore/feel.js';
@@ -216,6 +217,14 @@ function prop(q, stage) {
   const group = propMesh(id);
   stage.add(group);
   return { group, ground: 'floor', warnings, dispose() {} };
+}
+
+// The rowboat every ashore level draws up on its beach, bow (+x) towards the sea.
+function rowboat(q, stage) {
+  initProps();
+  const { group } = inkedParts(rowboatParts({ x: 0, y: 0, z: 0, rot: 0 }));
+  stage.add(group);
+  return { group, ground: 'floor', warnings: [], dispose() { group.children[0].geometry.dispose(); } };
 }
 
 function tree(q, stage) {
@@ -1070,7 +1079,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1078,6 +1087,7 @@ const PARAMS = {
   outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel', 'dust', 'surface', 'age'],
   ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
   prop: ['id'],
+  rowboat: [],
   tree: [],
   wreck: ['sea'],
   grove: ['kind', 'n'],

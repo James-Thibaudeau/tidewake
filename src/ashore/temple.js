@@ -26,7 +26,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
-import { rowboatParts } from './pieces.js';
+import { rowboatParts } from './rowboat-art.js';
 import { buildTempleLayout, templeGrid, groundH } from './temple-layout.js';
 import { pieceArt, fallenColumn, gableParts, headParts, hallParts, porticoParts, goldParts, seatedStatueParts, desk, journalParts, campParts, hammockPalms, shrineParts, trailParts, groundColour } from './temple-art.js';
 import { buildTempleLife } from './temple-life.js';

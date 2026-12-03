@@ -29,7 +29,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`, `cloth`,
   `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`); `view=stem` is
   close on the figurehead, `view=masthead` the flags.
-- `outfit`, `ship`, `prop`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
+- `outfit`, `ship`, `prop`, `rowboat`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`.
 - `island`: one real island at sea, by name:
   `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`,

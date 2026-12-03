@@ -285,30 +285,3 @@ export function lookoutTreeParts(tree, discs) {
   }
   return P;
 }
-
-/** A small rowboat drawn up on the sand; local +x points out to sea. */
-export function rowboatParts(b) {
-  const P = [];
-  const at = (g, color, t, extra = {}) => {
-    const q = part(g, color, { ...t, ...extra });
-    q.rotateZ(0.08);           // listing a little on the sand
-    q.rotateY(b.rot);
-    q.translate(b.x, b.y, b.z);
-    return q;
-  };
-  // hull: a half-pipe along local x, open side up
-  const hull = new THREE.CylinderGeometry(0.72, 0.72, 3.0, 10, 1, true, -Math.PI / 2, Math.PI);
-  hull.rotateX(Math.PI / 2); hull.rotateY(Math.PI / 2);
-  P.push(at(hull, '#8a5a32', { y: 0.55, sy: 0.75 }));
-  P.push(at(new THREE.ConeGeometry(0.72, 0.9, 10, 1, true, 0, Math.PI).rotateZ(-Math.PI / 2), '#8a5a32', { x: 1.95, y: 0.55, sy: 0.75 }));
-  P.push(at(new THREE.BoxGeometry(0.12, 0.5, 1.2), '#6e4a2b', { x: -1.5, y: 0.45 }));
-  for (const x of [-0.6, 0.5]) P.push(at(new THREE.BoxGeometry(0.32, 0.08, 1.25), '#b98a52', { x, y: 0.62 }));
-  P.push(at(new THREE.BoxGeometry(3.4, 0.07, 0.07), '#6e4a2b', { x: 0.1, y: 0.92, z: 0.7 }));
-  P.push(at(new THREE.BoxGeometry(3.4, 0.07, 0.07), '#6e4a2b', { x: 0.1, y: 0.92, z: -0.7 }));
-  // oars resting across the seats
-  for (const s of [-1, 1]) {
-    P.push(at(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 5), '#c99a5e', { x: 0.1 + s * 0.35, y: 0.72, z: s * 0.2, rx: Math.PI / 2, rz: s * 0.25 }));
-    P.push(at(new THREE.BoxGeometry(0.06, 0.32, 0.5), '#c99a5e', { x: 0.1 + s * 0.35 + s * 0.27, y: 0.72, z: s * 1.25 }));
-  }
-  return P;
-}

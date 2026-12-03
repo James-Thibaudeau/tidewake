@@ -27,7 +27,7 @@ import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { buildRidgeCloud } from './ridge-cloud.js';
 import { ridgeGroundMaterial } from './ridge-ground.js';
-import { rowboatParts } from './pieces.js';
+import { rowboatParts } from './rowboat-art.js';
 import { buildRidgeLayout, WALK } from './ridge-layout.js';
 import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, nightParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
 import { LINES } from '../story-text.js';
