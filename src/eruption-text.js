@@ -1,8 +1,7 @@
 // Every line of the eruption (docs/feature-plan.md, Phase 13) except what Sable says,
-// which is in rival-text.js (EVACUATION). The omens at Saltmarsh Harbor are in use; the
-// rest was approved by the user on 2026-11-30 (docs/eruption-text.md) and waits for 13.2
-// and 13.3 to read it: the call, the run, the rescue, the beach, the town afterwards and
-// the refugees' five quests.
+// which is in rival-text.js (EVACUATION). Approved by the user on 2026-11-30
+// (docs/eruption-text.md). The omens, the call, the run, the rescue, the beach and the
+// town afterwards are in use (13.1, 13.2); the refugees' five quests wait for 13.3.
 // Blanks: {captain} the player's name; {you}, {sable}, {safe}, {of}, {aboard}, {trip},
 // {trips}, {hull} numbers; {dir} a compass word; {n} a count. Pure: text only, so
 // tools/check.mjs can load it in Node. Plain ASCII apostrophes; the grandparents are

@@ -7,6 +7,8 @@
 //   well    dodges every fireball it is shown (the helm wayOut gives), reefs in rough
 //           water, and meets the great wave bow-on and reefed before turning back
 //   badly   straight lines under full sail, and the great wave from astern
+// Sailed well, it sees a ring only `react` seconds after it appears (0.6 by default: a
+// player's eye and hand), so the tightest volleys can still catch it.
 // Its own dice are seeded, so the same call gives the same run. The fishermen's patch
 // between trips is not counted: what it reports is everything the hull took.
 import { ERUPTION, ROUGH } from './config.js';
@@ -70,11 +72,13 @@ export function standing(g) {
 
 /**
  * The test pilot: sails the whole run from the call and says what it cost.
- * opts: badly (false), seed (1), max (seconds of game time before giving up, 1500).
+ * opts: badly (false), seed (1), react (seconds before it sees a ring, 0.6), max (seconds
+ * of game time before giving up, 1500).
  * Async: it yields to the browser now and then so the fades and cards can play.
  */
 export async function evacuate(g, opts = {}) {
   const er = g.eruption, r = er.run, b = g.boat, badly = !!opts.badly, rng = mulberry32(opts.seed ?? 1);
+  if (g.ui.isFoundOpen) g.ui.closeFound('later');
   jumpTo(g, 'call');
   // in sight of the dock: the run starts as she sails in
   const D = er.from.dock, a = Math.atan2(D.z - er.from.z, D.x - er.from.x);
@@ -84,30 +88,36 @@ export async function evacuate(g, opts = {}) {
   g.state.dayT = 0.45;
   if (g.seaEvents) { g.seaEvents.clear(); g.seaEvents.timer = 1e9; }
   g.rough.clear(); g.rough.rng = mulberry32((opts.seed ?? 1) * 7 + 3);
-  const trips = [0, 1, 2, 3].map(() => ({ fire: 0, wave: 0, sea: 0, other: 0, hits: 0, nears: 0, sunk: 0 }));
-  const realDamage = g.damage, tiller = g.input.tiller, day = g.state.dayT;
-  let t = 0, struck = g.rough.count?.struck || 0, dodge = null, waveTurn = 0;
+  const trips = [0, 1, 2, 3].map(() => ({ fire: 0, wave: 0, sea: 0, other: 0, hits: 0, nears: 0, sunk: 0, shots: 0 }));
+  const realDamage = g.damage, tiller = g.input.tiller, day = g.state.dayT, realThrow = r.throw;
+  const seen = new WeakMap(), react = opts.react ?? 0.6;
+  r.throw = function (S) { trips[g.state.eruption.trip || 3].shots++; return realThrow.call(this, S); };
+  let t = 0, dodge = null, waveTurn = 0;
   g.damage = (amount, kind) => {
     const before = g.state.health, T = trips[g.state.eruption.trip || 3];
     realDamage.call(g, amount, kind);
     const took = before - g.state.health;
     if (kind === 'fire' || kind === 'fireNear') { T.fire += took; T[kind === 'fire' ? 'hits' : 'nears']++; }
-    else if ((g.rough.count?.struck || 0) > struck) { struck = g.rough.count.struck; T.wave += took; }
-    else if (kind === 'rough') T.sea += took;
-    else T.other += took;
+    // a wave's blow (rough-water.js strike: 'rough' when met bow-on, a share of the hull in one go)
+    else if (kind === 'rogue' || kind === 'rogueSail' || (kind === 'rough' && amount > b.maxHealth * 0.01)) T.wave += took;
+    else if (kind === 'rough' || kind === 'storm') T.sea += took;   // the battering and the bow's slams
+    else T.other += took;                                          // the shore and rocks
   };
   const sunkBefore = () => g.rescuing;
   try {
     let n = 0, wasRescuing = false;
     while (t < (opts.max || 1500)) {
       if (g.ui.isStoryOpen) g.ui.storyStep(Infinity);
+      if (g.ui.isFoundOpen) g.ui.closeFound('later');
       if (g.state.eruption.stage === 'done') break;
       if (sunkBefore() && !wasRescuing) trips[g.state.eruption.trip].sunk++;
       wasRescuing = sunkBefore();
       g.state.dayT = day;
       if (r.active && g.mode === 'sailing' && !r.op) {
         if (r.rng !== rng) r.rng = rng;
-        steer(g, r, badly, (d) => { dodge = d; }, () => dodge, (w) => { waveTurn = w; }, () => waveTurn);
+        for (const S of r.fire.shots) if (!seen.has(S)) seen.set(S, t);
+        const visible = (S) => t - seen.get(S) >= react;
+        steer(g, r, badly, visible, (d) => { dodge = d; }, () => dodge, (w) => { waveTurn = w; }, () => waveTurn);
       }
       g.update(DT);
       t += DT;
@@ -115,12 +125,12 @@ export async function evacuate(g, opts = {}) {
       if (g.mode === 'wrecking' || g.mode === 'docked' || er.ending) await tick();
     }
   } finally {
-    g.damage = realDamage; g.input.tiller = tiller;
+    g.damage = realDamage; g.input.tiller = tiller; delete r.throw;
   }
   while (er.ending) { if (g.ui.isStoryOpen) g.ui.storyStep(Infinity); await new Promise((res) => setTimeout(res, 100)); }
   if (g.ui.isStoryOpen) g.ui.storyStep(Infinity);
   const hull = b.maxHealth, pct = (v) => Math.round((v / hull) * 1000) / 10;
-  const per = trips.slice(1).map((T, i) => ({ trip: i + 1, lost: pct(T.fire + T.wave + T.sea + T.other), fire: pct(T.fire), wave: pct(T.wave), sea: pct(T.sea), other: pct(T.other), hits: T.hits, nears: T.nears, sunk: T.sunk }));
+  const per = trips.slice(1).map((T, i) => ({ trip: i + 1, lost: pct(T.fire + T.wave + T.sea + T.other), fire: pct(T.fire), wave: pct(T.wave), sea: pct(T.sea), other: pct(T.other), hits: T.hits, nears: T.nears, sunk: T.sunk, shots: T.shots }));
   return {
     sailed: badly ? 'badly' : 'well', hull: g.state.upgrades.hull, keel: g.upv.keel,
     lost: Math.round(per.reduce((s, T) => s + T.lost, 0) * 10) / 10, sunk: per.reduce((s, T) => s + T.sunk, 0),
@@ -129,14 +139,14 @@ export async function evacuate(g, opts = {}) {
 }
 
 /** One frame at the helm: where to go, how much sail, and (sailed well) the dodge and the wave. */
-function steer(g, r, badly, setDodge, getDodge, setWave, getWave) {
+function steer(g, r, badly, visible, setDodge, getDodge, setWave, getWave) {
   const b = g.boat, p = b.pos, want = r.step(), target = { x: want.x, z: want.z }, d = dist(p, target);
   let head = headingOf(target.x - p.x, target.z - p.z), sail = 2;
   if (!badly && g.sea.rough > ROUGH.warn) sail = 1;
   // coming alongside: ease off, and take them aboard or put them ashore once slow enough
-  if (d < 75) sail = d < 40 ? 0 : b.speed > 3.5 ? 0 : 1;
-  if (d < 40 && b.speed > 4.5) sail = 0;
-  if (d < ERUPTION.dock - 2) {
+  if (d < 75) sail = b.speed > 3.5 ? 0 : 1;
+  if (d < 40) sail = b.speed > 2 ? 0 : 1;
+  if (d < ERUPTION.dock) {
     const ix = r.interaction(p.x, p.z, b.speed);
     if (ix?.action) ix.action();
   }
@@ -149,11 +159,11 @@ function steer(g, r, badly, setDodge, getDodge, setWave, getWave) {
   let helm = null;
   if (!badly) {
     const at = { x: p.x, z: p.z, heading: b.heading, speed: Math.max(0, b.speed) }, here = {};
-    const shots = r.fire.shots.map((S) => ({ x: S.x, z: S.z, t: Math.max(0.05, S.t) }))
+    const shots = r.fire.shots.filter(visible).map((S) => ({ x: S.x, z: S.z, t: Math.max(0.05, S.t) }))
       .filter((S) => { sailOn(at, 0, S.t, g.upv.rudder, r.loaded, here); return hitKind(Math.hypot(here.x - S.x, here.z - S.z) - ERUPTION.clear) !== null; });
     const D = getDodge();
     if (shots.length) {
-      const k = wayOut(at, shots, g.upv.rudder, r.loaded, D?.steer || 1);
+      const k = wayOut(at, shots, g.upv.rudder, r.loaded, D?.steer || 1, 0);
       if (k != null) setDodge({ steer: k, until: Math.max(...shots.map((S) => S.t)) });
     }
     const now = getDodge();

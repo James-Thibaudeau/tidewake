@@ -172,14 +172,16 @@ export const slowestRudder = () => Math.min(...UPGRADES.find((U) => U.key === 'r
  * Where a boat is `seconds` on with the helm held at `steer` (-1 hard to port, 0, +1 hard
  * to starboard). `rudder`: its rudder's value; `loaded`: full of townsfolk, so slower to
  * turn. The sails are left as they are: only the turn costs speed, as in boat.js, unless
- * `slack` is true, when the boat also slows as if the turn had spilled its wind.
+ * `slack` is true, when the boat also slows as if the turn had spilled its wind. `late`:
+ * the helm is only put over this many seconds on (the course is held till then).
  */
-export function sailOn(boat, steer, seconds, rudder = 1, loaded = false, out = {}, slack = false) {
+export function sailOn(boat, steer, seconds, rudder = 1, loaded = false, out = {}, slack = false, late = 0) {
   let x = boat.x, z = boat.z, h = boat.heading, v = boat.speed, r = 0;
   const turn = rudder * (loaded ? ERUPTION.loaded.turn : 1), dt = 0.05;
   for (let t = 0; t < seconds - 1e-9; t += dt) {
     const step = Math.min(dt, seconds - t);
-    r = steer + (r - steer) * Math.exp(-HELM.lag * step);
+    const s = t < late - 1e-9 ? 0 : steer;
+    r = s + (r - s) * Math.exp(-HELM.lag * step);
     h -= r * (HELM.slow + HELM.fast * Math.min(1, Math.abs(v) / HELM.at)) * HELM.rate * turn * step;
     v *= 1 - Math.abs(r) * HELM.drag * step;
     if (slack) v *= Math.exp(-(HELM.ease + Math.abs(v) * HELM.easeV) * step);
@@ -195,14 +197,15 @@ const at = {};
 /**
  * The helm that takes this boat clear of every shot (further than ERUPTION.near, and
  * ERUPTION.clear to spare) by the time each lands: +1, -1 or 0, or null if there is none.
- * It has to work whether the boat keeps its speed through the turn or loses its wind.
- * `first`: the side to try first (the side the gap is on).
+ * It has to work whether the boat keeps its speed through the turn or loses its wind, and
+ * with the helm put over `late` seconds after the ring shows (ERUPTION.react: nobody turns
+ * the instant they see it). `first`: the side to try first (the side the gap is on).
  */
-export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, first = 1) {
+export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, first = 1, late = ERUPTION.react) {
   const need = ERUPTION.near + ERUPTION.clear;
   for (const k of HELMS) {
     const steer = k * (first < 0 ? -1 : 1);
-    if ([false, true].every((slack) => shots.every((S) => { sailOn(boat, steer, S.t, rudder, loaded, at, slack); return Math.hypot(at.x - S.x, at.z - S.z) > need; }))) return steer;
+    if ([false, true].every((slack) => shots.every((S) => { sailOn(boat, steer, S.t, rudder, loaded, at, slack, late); return Math.hypot(at.x - S.x, at.z - S.z) > need; }))) return steer;
   }
   return null;
 }
@@ -212,18 +215,20 @@ export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, fir
  * An aimed volley: a line of shots across the boat's course, where it will be when they
  * land if it holds its course and speed. The middle one is on the course itself; a pair
  * has a second beside it, and a volley of three a third beyond a gap of clear water on
- * the other side. Returns { shots, warn, side (+1: the gap is to starboard), off (metres
- * the line was laid further ahead so that there is a way out; 0 = truly aimed) }.
+ * the other side. Only the trip's `aim` share of volleys are truly aimed: the rest are laid
+ * ERUPTION.wide metres further ahead, a warning that lands close. Returns { shots, warn,
+ * side (+1: the gap is to starboard), aimed, off (metres the line was laid further ahead,
+ * as a warning or so that there is a way out; 0 = truly aimed) }.
  */
 export function volley(boat, trip, rng, rudder = slowestRudder(), loaded = true) {
-  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1;
+  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1, aimed = rng() < (T.aim ?? 1);
   const fx = Math.sin(boat.heading), fz = Math.cos(boat.heading), sx = -fz, sz = fx;
   const across = [0, -side * ERUPTION.wall, side * (2 * ERUPTION.near + ERUPTION.gap)].slice(0, n);
   const lead = boat.speed * T.warn;
-  for (let off = 0; ; off += 3) {
+  for (let off = aimed ? 0 : ERUPTION.wide; ; off += 3) {
     const shots = across.map((a, i) => ({ x: boat.x + fx * (lead + off) + sx * a, z: boat.z + fz * (lead + off) + sz * a, t: T.warn + i * ERUPTION.stagger, aimed: true }));
     // (far enough ahead, holding the course is always clear: this ends)
-    if (wayOut(boat, shots, rudder, loaded, side) !== null) return { shots, warn: T.warn, side, off };
+    if (wayOut(boat, shots, rudder, loaded, side) !== null) return { shots, warn: T.warn, side, aimed, off };
   }
 }
 

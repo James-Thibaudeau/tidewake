@@ -2083,7 +2083,8 @@ const checks = {
       let { x, z, heading: h, speed: v } = boat, r = 0;
       const k = slowest * ERUPTION.loaded.turn, dt = 1 / 60, top = boat.speed * 1.3 + 2;
       for (let t = 0; t < seconds - 1e-9; t += dt) {
-        r = steer + (r - steer) * Math.exp(-(+lag?.[1] || 6) * dt);
+        const s = t < ERUPTION.react - 1e-9 ? 0 : steer;   // the helm goes over a moment after the ring shows
+        r = s + (r - s) * Math.exp(-(+lag?.[1] || 6) * dt);
         if (how === 'slack') v += (0 - v) * (1 - Math.exp(-(0.1 + Math.abs(v) * 0.011) * dt));
         if (how === 'gain') v += (top - v) * (1 - Math.exp(-0.45 * dt));
         h -= r * (0.35 + 0.65 * Math.min(1, Math.abs(v) / 8)) * 0.85 * k * dt;
@@ -2095,7 +2096,7 @@ const checks = {
     const clearance = (boat, shots, steer, how) => Math.min(...shots.map((S) => { const p = pilot(boat, steer, S.t, how); return Math.hypot(p.x - S.x, p.z - S.z); }));
     const rng = mulberry32(1313);
     let volleys = 0, tightest = Infinity, gained = 0;
-    const aimedFrom = [0, 0, 0, 0];
+    const aimedFrom = [0, 0, 0, 0], at12 = [0, 1, 2, 3].map(() => ({ aimed: 0, of: 0 }));
     for (let trip = 1; trip <= R.TRIPS; trip++) {
       for (let speed = 0; speed <= 36; speed += 1.5) {
         let laidOff = false;
@@ -2110,7 +2111,9 @@ const checks = {
           if (!(worst > ERUPTION.near)) { errors.push(`trip ${trip}, ${speed} m/s: a volley of ${V.shots.length} leaves no way out for the slowest rudder (the best helm ends ${worst.toFixed(1)} m from a fireball; a near miss reaches ${ERUPTION.near} m)`); continue; }
           tightest = Math.min(tightest, worst);
           if (clearance(boat, V.shots, out, 'gain') > ERUPTION.near) gained++;
-          if (V.off > 0) laidOff = true;
+          if (V.aimed && speed >= 12) { at12[trip].of++; if (V.off === 0) at12[trip].aimed++; }
+          if (!V.aimed) expect(V.off >= ERUPTION.wide, `trip ${trip}: a warning volley should land at least ${ERUPTION.wide} m ahead`);
+          else if (V.off > 0) laidOff = true;
           else {
             // truly aimed: hold the course and it lands on the hull; a volley of three has its gap on the side it says
             const held = pilot(boat, 0, V.shots[0].t, 'held');
@@ -2122,7 +2125,7 @@ const checks = {
         }
         if (laidOff) aimedFrom[trip] = speed + 1.5;
       }
-      expect(aimedFrom[trip] <= 12, `trip ${trip}: fireballs are only truly aimed at a boat making ${aimedFrom[trip]} m/s or more; the expected boat should be in danger at an ordinary 12 m/s`);
+      expect(at12[trip].aimed >= at12[trip].of * 0.75, `trip ${trip}: only ${at12[trip].aimed} of ${at12[trip].of} aimed volleys land on a boat making 12 m/s or more that holds its course; the expected boat should be in danger at an ordinary 12 m/s`);
     }
     expect(gained > volleys * 0.9, `only ${gained} of ${volleys} ways out still work if the boat picks up speed in the turn`);
     // a boat lying still is never trapped, and a made-up trap is seen for what it is
@@ -2326,7 +2329,7 @@ const checks = {
     expect(OMENS.talk.length >= 3 && OMENS.talk.every((T) => T.title && T.text) && OMENS.rumble.length >= 1 && OMENS.eyebrow, 'the omens need their harbor talk (three pieces) and a line for the rumble');
     const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');
     expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
-    return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), truly aimed from ${aimedFrom.slice(1).join(', ')} m/s; a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
+    return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), always truly aimed from ${aimedFrom.slice(1).join(', ')} m/s (from 12 m/s ${at12.slice(1).map((A) => Math.round((A.aimed / A.of) * 100) + '%').join(', ')}); a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
   },
   // Port towns (Phase 14): every port has a style and a feature of its own, and each
   // town that is built stands on ground that can take it, keeps to its side of the
