@@ -465,6 +465,24 @@ Updated 2026-12-02.
   plan's headings), and `browser-test`, `gallery` and `jukebox`, which
   hold the recipes that were in CLAUDE.md. CLAUDE.md keeps one line on each,
   so it is about a third shorter in every session.
+- [x] **Closed ink outlines and a new chest:** outlines no longer split
+  open at hard edges (the tops of boxes, corners of rocks, roofs). Every
+  outline pushes each corner out one way, the average of the faces that
+  meet there, instead of each face its own way (`outlineGeometry` in
+  `toon.js`). Nothing has to set this up: an outline mesh swaps in a copy
+  of its shape that carries the directions on its first draw (that one
+  frame uses the old outline) and works them out again if its vertices
+  move; `inkOutlines(root)` does it at once, for the gallery's one-frame
+  pictures. The copy reads the shape's arrays through attributes of its own,
+  so disposing it (as leaving an island does) never pulls the buffers from
+  under a shared prop. About 16 ms per 100,000 vertices, once per shape.
+  Lengthening each direction so faces moved out the full width was tried
+  and dropped: rocks, pebbles and bushes came out far too heavy. The chest
+  (`chest()` in `props.js`, used at sea, ashore, at the wreck and in the
+  creator) is rebuilt: a dark plinth, gold bands over body and lid, a rim
+  at the seam, corner caps, ring handles, plank lines and a lock with a
+  keyhole. It was first modelled in Forma and translated to three.js parts;
+  it is about 10% bigger than the old one.
 
 ## Next up
 

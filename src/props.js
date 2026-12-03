@@ -371,14 +371,32 @@ function crate() {
   ]);
 }
 
+// A treasure chest on a dark plinth: a half-round lid, gold bands over body and
+// lid, a gold rim at the seam, corner caps, ring handles, plank lines and a
+// lock with a keyhole. The front (lock) faces +z.
 function chest() {
-  return merge([
-    part(new THREE.BoxGeometry(1.7, 0.9, 1.1), '#8b5a2b', { y: 0.45 }),
-    part(new THREE.CylinderGeometry(0.55, 0.55, 1.7, 8, 1, false, 0, Math.PI), '#9b6a33', { y: 0.9, rz: Math.PI / 2 }),
-    part(new THREE.BoxGeometry(0.18, 1.0, 1.16), '#ffd54a', { x: -0.55, y: 0.5 }),
-    part(new THREE.BoxGeometry(0.18, 1.0, 1.16), '#ffd54a', { x: 0.55, y: 0.5 }),
-    part(new THREE.BoxGeometry(0.3, 0.35, 0.1), '#ffd54a', { y: 0.8, z: 0.58 }),
-  ]);
+  const wood = '#8b5a2b', lid = '#9b6a33', trim = '#6e4a24', gold = '#ffd54a', ink = '#1b2233';
+  const parts = [
+    part(new THREE.BoxGeometry(1.84, 0.16, 1.24), trim, { y: 0.08 }),
+    part(new THREE.BoxGeometry(1.7, 0.8, 1.1), wood, { y: 0.5 }),
+    part(new THREE.CylinderGeometry(0.58, 0.58, 1.74, 8, 1, false, 0, Math.PI), lid, { y: 0.9, rz: Math.PI / 2 }),
+    part(new THREE.BoxGeometry(1.8, 0.1, 1.2), gold, { y: 0.9 }),
+    part(new THREE.BoxGeometry(0.36, 0.42, 0.2), gold, { y: 0.84, z: 0.57 }),
+    part(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 8), ink, { y: 0.88, z: 0.675, rx: Math.PI / 2 }),
+    part(new THREE.BoxGeometry(0.04, 0.12, 0.02), ink, { y: 0.8, z: 0.675 }),
+  ];
+  for (const s of [-1, 1]) {
+    parts.push(
+      part(new THREE.BoxGeometry(0.2, 0.82, 1.18), gold, { x: s * 0.55, y: 0.5 }),
+      part(new THREE.CylinderGeometry(0.66, 0.66, 0.2, 8, 1, false, 0, Math.PI), gold, { x: s * 0.55, y: 0.9, rz: Math.PI / 2 }),
+      part(new THREE.BoxGeometry(0.06, 0.1, 0.16), gold, { x: s * 0.87, y: 0.66 }),
+      part(new THREE.TorusGeometry(0.13, 0.035, 6, 10), gold, { x: s * 0.91, y: 0.56, ry: Math.PI / 2 }),
+      part(new THREE.BoxGeometry(1.6, 0.035, 0.02), trim, { y: 0.42, z: s * 0.555 }),
+      part(new THREE.BoxGeometry(1.6, 0.035, 0.02), trim, { y: 0.66, z: s * 0.555 }),
+    );
+    for (const t of [-1, 1]) parts.push(part(new THREE.BoxGeometry(0.2, 0.22, 0.2), gold, { x: s * 0.84, y: 0.2, z: t * 0.54 }));
+  }
+  return merge(parts);
 }
 
 function bigTree() {
