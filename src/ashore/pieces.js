@@ -8,6 +8,7 @@ import { part, jitter } from '../props.js';
 import { palmTopParts, tidePoolParts, ropeDeckParts, poolRimParts, ropeBridgeParts, lookoutPalmParts, palmDiscParts } from './tropical-art.js';
 import { basaltParts, basaltDiscParts, basaltStepParts, cinderParts, ventParts, shelfParts, causewayParts, lookoutBasaltParts } from './volcanic-art.js';
 import { floeParts, snowBlockParts, frostLedgeParts, iceShelfParts, pineTopParts, pineDiscParts, lookoutPineParts } from './cold-art.js';
+import { reachBack } from './stairs.js';
 
 const C = {
   earth: '#a39484', earthTop: '#6cc24a', earthDark: '#857766',
@@ -43,7 +44,8 @@ function railParts(p, side) {
   return P;
 }
 
-export function pieceParts(p) {
+export function pieceParts(piece) {
+  const p = reachBack(piece); // (drawn back to the rock behind it)
   // the rope bridge over the moat hangs its own handropes
   if (p.style === 'ropeBridge') return ropeBridgeParts(p);
   // …and the causeway over the lava its stone walls

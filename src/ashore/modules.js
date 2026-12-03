@@ -35,7 +35,7 @@
 import { mulberry32, noise2, clamp, lerp, smoothstep, TAU } from '../util.js';
 import { obox, cyl, topOf } from './shapes.js';
 import { ASHORE } from '../config.js';
-import { rotOf, toWorld, resetPieceIds, rectPiece, discPiece, piecesColliders, STAIRS, SOLID, pick, rr, stair, vistaAfter, ventClimb, VENT, gustOver, GUST } from './stairs.js';
+import { rotOf, toWorld, resetPieceIds, rectPiece, discPiece, piecesColliders, trimBack, polysOverlap, STAIRS, SOLID, pick, rr, stair, vistaAfter, ventClimb, VENT, gustOver, GUST } from './stairs.js';
 import { inGust } from './hazards.js';
 import { placeCritters } from './critters.js';
 
@@ -398,7 +398,7 @@ function layoutOnce(I, opts, attempt) {
   const coins = [], caches = [], chests = [], checkpoints = [], keepOut = [];
   const groundNode = (x, z, edge = 'walk', extra = {}) => ({ type: 'ground', x, z, y: groundAt(x, z), edge, ...extra });
   const pieceNode = (p, edge = 'jump') => ({ type: 'piece', piece: p, x: p.cx, z: p.cz, y: p.top, edge });
-  const addPieces = (list) => { for (const p of list) { pieces.push(p); colliders.push(...piecesColliders(p)); keepOut.push([p.cx, p.cz, (p.r || Math.max(p.hx, p.hz)) + 1.6]); } };
+  const addPieces = (list) => { for (const p of list) { trimBack(p, pieces); pieces.push(p); colliders.push(...piecesColliders(p)); keepOut.push([p.cx, p.cz, (p.r || Math.max(p.hx, p.hz)) + 1.6]); } };
   const coinAt = (x, y, z, value) => coins.push({ id: '', x, y, z, value });
   const arc = (rf, aFrom, aTo, stepM = 2) => {
     const pts = [], r = rf(aFrom);
@@ -937,20 +937,6 @@ function insidePoly(poly, x, z) {
     if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
   }
   return inside;
-}
-function polysOverlap(A, B) {
-  // separating axis test for convex polygons
-  for (const P of [A, B]) {
-    for (let i = 0; i < P.length; i++) {
-      const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length];
-      const nx = z1 - z2, nz = x2 - x1;
-      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
-      for (const [x, z] of A) { const d = x * nx + z * nz; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
-      for (const [x, z] of B) { const d = x * nx + z * nz; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
-      if (a1 <= b0 + 1e-3 || b1 <= a0 + 1e-3) return false;
-    }
-  }
-  return true;
 }
 // Kinds that are a thin top over open air (what's under them may pass beneath).
 const THIN = new Set(['disc', 'ledge', 'plank', 'vista', 'palm', 'rope', 'pine']);

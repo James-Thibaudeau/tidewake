@@ -30,8 +30,62 @@ export function discPiece(kind, cx, cz, top, r, extra = {}) {
   return { id: 'p' + (_pid++), kind, cx, cz, top, r, foot, minWidth: 2 * r, ...extra };
 }
 
+/**
+ * A piece as it is drawn and made solid: one that stands against a wall
+ * reaches `back` metres further towards it, to the rock at its top (the face
+ * leans back as it rises), so it leaves no slot behind it to fall into.
+ * Its footprint (`foot`), and so every gap the validator measures, is unchanged.
+ */
+export function reachBack(p) {
+  if (!p.back) return p;
+  const [ox, oz] = toWorld(0, p.back / 2, p.rot);
+  return { ...p, cx: p.cx + ox, cz: p.cz + oz, hz: p.hz + p.back / 2 };
+}
+
+/** Whether two convex polygons in plan overlap (separating axis test). */
+export function polysOverlap(A, B) {
+  // separating axis test for convex polygons
+  for (const P of [A, B]) {
+    for (let i = 0; i < P.length; i++) {
+      const [x1, z1] = P[i], [x2, z2] = P[(i + 1) % P.length];
+      const nx = z1 - z2, nz = x2 - x1;
+      let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const [x, z] of A) { const d = x * nx + z * nz; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+      for (const [x, z] of B) { const d = x * nx + z * nz; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+      if (a1 <= b0 + 1e-3 || b1 <= a0 + 1e-3) return false;
+    }
+  }
+  return true;
+}
+
+const footAt = (q) => [[-q.hx, -q.hz], [q.hx, -q.hz], [q.hx, q.hz], [-q.hx, q.hz]].map(([x, z]) => { const [wx, wz] = toWorld(x, z, q.rot); return [q.cx + wx, q.cz + wz]; });
+/**
+ * Shorten a piece's reach back to the rock where it would run into a piece
+ * already placed: the ring bends, so neighbours close in towards the wall.
+ * (Two steps solid to the ground may meet there: neither is over the other's head.)
+ */
+export function trimBack(p, placed) {
+  if (!p.back) return;
+  const near = placed.filter((q) => Math.hypot(q.cx - p.cx, q.cz - p.cz) < 8 && !(SOLID.has(p.kind) && SOLID.has(q.kind))).map((q) => (q.back ? footAt(reachBack(q)) : q.foot));
+  while (p.back > 0.05 && near.some((f) => polysOverlap(footAt(reachBack(p)), f))) p.back = +(p.back - 0.05).toFixed(2);
+  if (p.back <= 0.05) delete p.back;
+}
+
+// Kinds that stand against the wall they climb, and how far behind one's back
+// edge (+z, towards the wall) the rock is at its top, plus a little into it.
+const AGAINST = new Set(['block', 'pool', 'ledge', 'vista']);
+function backTo(T, p) {
+  if (!AGAINST.has(p.kind)) return 0;
+  const [ix, iz] = toWorld(0, p.hz, p.rot), [ux, uz] = toWorld(0, 1, p.rot);
+  for (let d = 0; d <= 1.6; d += 0.02) {
+    if (T.heightAt(p.cx + ix + ux * d, p.cz + iz + uz * d) >= p.top - 0.05) return d < 0.06 ? 0 : +(d + 0.15).toFixed(2);
+  }
+  return 0;
+}
+
 /** Colliders for a piece. `base` is the ground under it (pillars reach down to it). */
-export function piecesColliders(p) {
+export function piecesColliders(piece) {
+  const p = reachBack(piece);
   const out = pieceBody(p);
   // a low parapet along the outer edge (and both edges of a bridge)
   const rail = (side) => {
@@ -219,6 +273,8 @@ export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route,
     }
     const p = rectPiece(S.kind, sp.cx, sp.cz, sp.top, sp.half, sp.depth / 2, rot, extra);
     if (S.joined) p.minWidth = sp.depth; // walked up, so it's as wide as it is deep
+    const back = backTo(T, p);
+    if (back) p.back = back;
     pieces.push(p);
   }
   return { pieces, aEnd: a, lastHalf: half0 };
@@ -230,7 +286,10 @@ export function vistaAfter(T, { Rw, a, dir, prevHalf, top, route, gap = 0.9, wid
   const a2 = stepAlong((ang) => Rw(ang) + hz, a, dir, prevHalf + gap + hx);
   const R2 = Rw(a2) + hz;
   void R;
-  return rectPiece('vista', Math.cos(a2) * R2, Math.sin(a2) * R2, top, hx, hz, rotOf(a2), { tag: 'stone', base: -2, route, angle: a2 });
+  const v = rectPiece('vista', Math.cos(a2) * R2, Math.sin(a2) * R2, top, hx, hz, rotOf(a2), { tag: 'stone', base: -2, route, angle: a2 });
+  const back = backTo(T, v);
+  if (back) v.back = back;
+  return v;
 }
 
 /**
