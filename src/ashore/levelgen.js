@@ -14,7 +14,7 @@ import { mulberry32, noise2, TAU, clamp } from '../util.js';
 import { cyl } from './shapes.js';
 import { layoutLevel, validateLayout, LIMITS, MODULE_TYPES } from './modules.js';
 import { pieceParts, lookoutTreeParts } from './pieces.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildVolcanicLife } from './volcanic-life.js';
 import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
@@ -321,13 +321,13 @@ export function generateLevel(island, opts = {}) {
   group.add(terrain);
   own.push(terrain.geometry, terrain.material);
 
-  // every platform, the lookout tree and the rowboat: one mesh + one outline
+  // every platform, the lookout tree and the rowboat's stake: one mesh + one outline
   // (a piece that crumbles is drawn on its own, so it can fall)
   const parts = [];
   for (const p of L.pieces) if (!p.crumble) parts.push(...pieceParts(p));
   const chestBranch = L.branches.find((b) => b.name === 'chest');
   if (chestBranch) parts.push(...lookoutTreeParts(chestBranch.tree, chestBranch.nodes.filter((n) => n.type === 'piece').map((n) => n.piece)));
-  parts.push(...rowboatParts(L.rowboat));
+  parts.push(...rowboatStakeParts(L.rowboat));
   const merged = mergeGeometries(parts);
   for (const g of parts) g.dispose();
   merged.computeBoundingSphere();
@@ -353,6 +353,7 @@ export function generateLevel(island, opts = {}) {
     bounds: { r: T.Rt * 1.06 },
     spawn: L.spawn,
     exit: L.exit,
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

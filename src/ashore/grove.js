@@ -26,7 +26,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, lerp, TAU } from '../util.js';
-import { rowboatParts } from './rowboat-art.js';
+import { rowboatStakeParts } from './rowboat-art.js';
 import { buildGroveLayout, groveGround, streamZ, GROVE } from './grove-layout.js';
 import { buildGroveLife } from './grove-life.js';
 import { C, box, placed, rod, trunkParts, trunkLifeParts, archParts, pieceArt } from './grove-art.js';
@@ -279,7 +279,7 @@ export function buildGroveLevel(I, opts = {}) {
   const tree = merged(treeParts(L, low));
   const parts = [];
   for (const [i, p] of L.pieces.entries()) parts.push(...pieceArt(p, i, low));
-  parts.push(...rowboatParts(L.rowboat), ...noteParts(L));
+  parts.push(...rowboatStakeParts(L.rowboat), ...noteParts(L));
   const walk = merged(parts);
   own.push(tree, walk);
   for (const [geo, name] of [[tree, 'grove:tree'], [walk, 'grove:pieces']]) {
@@ -323,6 +323,7 @@ export function buildGroveLevel(I, opts = {}) {
     calm: L.calm,
     spawn: at(L.spawn, { yaw: L.spawn.yaw + th }),
     exit: at(L.exit),
+    rowboat: at(L.rowboat, { rot: L.rowboat.rot + th }), // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints.map((c) => at(c)),
     coins: L.coins.map((c) => at(c)),
     caches: L.caches.map((c) => at(c)),

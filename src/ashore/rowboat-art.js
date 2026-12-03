@@ -1,6 +1,7 @@
 // The rowboat every ashore level draws up on its beach: vertex-coloured parts
-// in the props style, built straight into level space so a level merges them
-// with the rest of its things (one mesh, one ink outline). Designed in Forma
+// in the props style. A level merges the stake and the painter on the sand with
+// the rest of its things (one mesh, one ink outline); the boat itself is its own
+// mesh, which rowboat.js floats when the sea comes up the beach. Designed in Forma
 // and rebuilt here from the same numbers: a lofted hull with a wall you can
 // see into, painted in bands (red bottom, a cream boot stripe, blue sides, a
 // cream sheer strake), ribs, floorboards, three thwarts, a stem post and a
@@ -216,29 +217,46 @@ function lie(g) {
   return g.rotateY(Math.PI).rotateX(0.07).rotateZ(-0.03);
 }
 
-/** The painter, from the stem head up the beach to a stake (flat on the sand, so laid after the tilt). */
-function painterParts() {
-  const head = V(X1 + 0.06, sheer(1) + 0.1, 0).applyAxisAngle(V(0, 1, 0), Math.PI).applyAxisAngle(V(1, 0, 0), 0.07).applyAxisAngle(V(0, 0, 1), -0.03);
-  const end = -(X1 + 1.1), z = -0.25;
-  // it falls from the stem head, lies along the sand and climbs the stake, which leans away from the pull
-  const rope = [head, V(head.x - 0.12, head.y - 0.35, z * 0.2), V(head.x - 0.3, 0.06, z * 0.55), V(end + 0.35, 0.03, z * 0.9), V(end + 0.08, 0.1, z), V(end - 0.03, 0.3, z)];
-  return [
-    part(tube(rope, 0.028, 6), RB.rope),
-    part(new THREE.CylinderGeometry(0.055, 0.07, 0.75, 7), RB.stake, { x: end, y: 0.12, z, rz: 0.2 }),
-    part(new THREE.TorusGeometry(0.075, 0.025, 5, 10), RB.rope, { x: end - 0.05, y: 0.3, z, rx: Math.PI / 2, ry: 0.2 }),
-  ];
-}
+// The painter: it falls from the stem head, lies along the sand and climbs the stake, which
+// leans away from the pull. The stem head is on the boat; from where the rope meets the sand
+// on, it is the beach's (the boat floats off it when the sea comes in: rowboat.js).
+const HEAD = V(X1 + 0.06, sheer(1) + 0.1, 0).applyAxisAngle(V(0, 1, 0), Math.PI).applyAxisAngle(V(1, 0, 0), 0.07).applyAxisAngle(V(0, 0, 1), -0.03);
+const STAKE = -(X1 + 1.1), SZ = -0.25;
+const ROPE = [HEAD, V(HEAD.x - 0.12, HEAD.y - 0.35, SZ * 0.2), V(HEAD.x - 0.3, 0.06, SZ * 0.55), V(STAKE + 0.35, 0.03, SZ * 0.9), V(STAKE + 0.08, 0.1, SZ), V(STAKE - 0.03, 0.3, SZ)];
+/** Where the painter leaves the stem head and where it meets the sand, in the boat's own space as it lies (rowboatParts' b at 0, 0, 0). */
+export const PAINTER = { head: HEAD.clone(), foot: ROPE[2].clone(), r: 0.028, color: RB.rope };
 
-/**
- * A rowboat drawn up on the sand: its transom to the sea (local +x) and its bow
- * up the beach, heeled a little onto its bilge, its painter made fast to a stake.
- */
-export function rowboatParts(b) {
-  const P = [...hullParts(), ...frameParts(), ...fittingParts(), ...gearParts()].map(lie);
-  P.push(...painterParts());
+/** Laid where `b` says: turned by b.rot about y, its keel at b.y on the sand. */
+function place(P, b) {
   for (const g of P) {
     g.rotateY(b.rot);
     g.translate(b.x, b.y - 0.03, b.z);
   }
   return P;
+}
+
+/** The boat alone, as it lies on the sand, in its own space (rowboatParts' b at 0, 0, 0): what floats. */
+export function rowboatBoatParts() {
+  return [...hullParts(), ...frameParts(), ...fittingParts(), ...gearParts()].map(lie);
+}
+
+// the stake, and the painter's eye round it
+const stakeParts = () => [
+  part(new THREE.CylinderGeometry(0.055, 0.07, 0.75, 7), RB.stake, { x: STAKE, y: 0.12, z: SZ, rz: 0.2 }),
+  part(new THREE.TorusGeometry(0.075, 0.025, 5, 10), RB.rope, { x: STAKE - 0.05, y: 0.3, z: SZ, rx: Math.PI / 2, ry: 0.2 }),
+];
+
+/** What stays on the beach when the boat floats: the painter from where it meets the sand, and its stake. */
+export function rowboatStakeParts(b) {
+  return place([part(tube(ROPE.slice(2), PAINTER.r, 6), RB.rope), ...stakeParts()], b);
+}
+
+/**
+ * A rowboat drawn up on the sand: its transom to the sea (local +x) and its bow
+ * up the beach, heeled a little onto its bilge, its painter made fast to a stake.
+ * All of it, standing still (the gallery's); a level draws the stake and lets
+ * rowboat.js float the boat.
+ */
+export function rowboatParts(b) {
+  return place([...rowboatBoatParts(), part(tube(ROPE, PAINTER.r, 6), RB.rope), ...stakeParts()], b);
 }

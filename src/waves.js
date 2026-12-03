@@ -107,6 +107,24 @@ export function waveHeight(x, z) {
     + rogueHeight(x + o[0], z + o[1]);
 }
 
+/**
+ * How a hull lies on the waves: `len` metres from bow to stern and `beam` across, its bow
+ * towards (sin yaw, cos yaw), its middle at (x, z). Asks the water at the bow, the stern,
+ * both sides and the middle, and lays the hull along them: `y` is the water's height under
+ * the middle, as high as any of the five asks (so a crest amidships doesn't come aboard),
+ * `pitch` and `roll` the angles that follow it (Euler 'YXZ' with the yaw, as the player's
+ * boat: pitch > 0 puts the bow down, roll > 0 the hull's +x side up). Fills `out`.
+ */
+export function rideWaves(x, z, yaw, len, beam, out = {}) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = fz, rz = -fx, a = len / 2, b = beam / 2;
+  const hb = waveHeight(x + fx * a, z + fz * a), hs = waveHeight(x - fx * a, z - fz * a);
+  const hr = waveHeight(x + rx * b, z + rz * b), hl = waveHeight(x - rx * b, z - rz * b);
+  out.y = Math.max((hb + hs) * 0.5, (hr + hl) * 0.5, waveHeight(x, z));
+  out.pitch = -Math.atan2(hb - hs, len);
+  out.roll = Math.atan2(hr - hl, beam);
+  return out;
+}
+
 const f = (v) => v.toFixed(6);
 export const WAVE_GLSL = /* glsl */ `
 uniform float uWavePhase[${WAVES.length}];

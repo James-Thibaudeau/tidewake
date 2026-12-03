@@ -19,7 +19,8 @@ import * as THREE from 'three';
 import { propMaterial, thinOutline } from './props.js';
 import { glowBoost, toonGradient, toonMaterial } from './toon.js';
 import { fishingBoat } from './sea-saltmarsh.js';
-import { WAVE_GLSL, waveUniforms, waveHeight } from './waves.js';
+import { WAVE_GLSL, waveUniforms, rideWaves } from './waves.js';
+import { MOORED } from './config.js';
 import { meshTown, townCost, ballArrays, BOAT_TRIANGLES } from './town-shapes.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { smoothstep, clamp, lerp, TAU } from './util.js';
@@ -183,7 +184,7 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
   own.push(glowMat);
 
   // ---- boats along the quay, riding the swell, and pulled up the beach
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), ride = {};
   let boats = null;
   if (M.berths.length) {
     const geo = fishingBoat('#ffffff'), n = M.berths.length, SIZE = 1.25;
@@ -264,9 +265,10 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
       const SIZE = boats.userData.size;
       M.berths.forEach((B, i) => {
         if (B.ashore) return;
-        const y = waveHeight(at[0] + B.x, at[1] + B.z);
-        q.setFromEuler(e.set(Math.sin(time * 0.7 + i * 1.7) * 0.05, B.yaw, Math.sin(time * 1.1 + i * 3.4) * 0.09, 'YXZ'));
-        boats.setMatrixAt(i, m.compose(v.set(B.x, y - 0.32 + Math.sin(time * 0.9 + i * 1.7) * 0.05, B.z), q, sc.setScalar(SIZE)));
+        // laid along the waves from bow to stern and side to side, so the sea never comes aboard
+        const R = rideWaves(at[0] + B.x, at[1] + B.z, B.yaw, MOORED.len * SIZE, MOORED.beam * SIZE, ride);
+        q.setFromEuler(e.set(R.pitch + Math.sin(time * 0.7 + i * 1.7) * 0.015, B.yaw, R.roll + Math.sin(time * 1.1 + i * 3.4) * 0.03, 'YXZ'));
+        boats.setMatrixAt(i, m.compose(v.set(B.x, R.y - MOORED.sink * SIZE + Math.sin(time * 0.9 + i * 1.7) * 0.03, B.z), q, sc.setScalar(SIZE)));
       });
       boats.instanceMatrix.needsUpdate = true;
     }

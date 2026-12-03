@@ -1564,6 +1564,39 @@ const checks = {
       return out;
     };
     const bowOn = meet(0), beamOn = meet(Math.PI / 2);
+    // the fishing boats moored at the ports (sea-town.js at a size of 1.25, Saffron Reach's
+    // jetty at 1.7), laid along the waves by rideWaves: how far the sea comes over their
+    // bottom boards at the worst moment, out in plain sea (no port is in rough water)
+    const { rideWaves } = await load('waves.js');
+    const { MOORED } = await load('config.js');
+    const [bw, by, bl] = MOORED.boards, R = {};
+    const aboard = (size, wave, swell) => {
+      let worst = -Infinity;
+      for (let k = 0; k < 40; k++) {
+        const x = ((k * 977.3) % 4000) - 2000, z = ((k * 613.7) % 4000) - 2000, yaw = k * 1.3;
+        const fx = Math.sin(yaw), fz = Math.cos(yaw);
+        for (let t = 0; t < 120; t += 0.25) {
+          updateWaves(t * 0.6, wave, swell);
+          rideWaves(x, z, yaw, MOORED.len * size, MOORED.beam * size, R);
+          const y = R.y - MOORED.sink * size;
+          // a point on the boards, `a` along the boat and `c` across it: where it is and how high (small angles)
+          for (let i = -4; i <= 4; i++) for (let j = -2; j <= 2; j++) {
+            const a = (i / 4) * bl * size, c = (j / 2) * bw * size;
+            const h = y + by * size - Math.tan(R.pitch) * a + Math.tan(R.roll) * c;
+            worst = Math.max(worst, waveHeight(x + fx * a + fz * c, z + fz * a - fx * c) - h);
+          }
+        }
+      }
+      return worst;
+    };
+    place(1e5, 0, true);
+    const moored = {};
+    for (const [where, size] of [['town', 1.25], ['jetty', 1.7]]) {
+      for (const [w, wave, swell, most] of [['clear', 0.35, 0, 0], ['rain', 0.75, 0.35, 0], ['storm', 1.7, 1, 0.15]]) {
+        const v = (moored[`${where}, ${w}`] = aboard(size, wave, swell));
+        if (!(v < most)) errors.push(`a fishing boat moored at a ${where} in ${w === 'clear' ? 'clear weather' : w === 'rain' ? 'the rain' : 'a storm'}: the sea comes ${v.toFixed(2)} m over its bottom boards (${most ? `at most ${most} m in a passing crest` : 'it should stay under them'}; MOORED in config.js)`);
+      }
+    }
     setSeaOrigin(0, 0);
     const want = (label, v, lo, hi, unit) => { if (!(v >= lo && v <= hi)) errors.push(`${label} is ${v.toFixed(2)}${unit}, outside ${lo}-${hi}${unit}`); };
     if (waveUniforms.uRogueH.value !== 0) errors.push('a rogue wave was left standing after the ride');
@@ -1596,7 +1629,7 @@ const checks = {
     if (rough.storm && !(rough.storm.pitch > storm.pitch && rough.storm.slams > storm.slams)) errors.push('a storm in the roughest zone should be the worst water there is');
     const told = (r) => `pitch ${r.pitch.toFixed(1)}°, ${r.slams.toFixed(1)} bow slams a minute, crests to ${r.crest.toFixed(1)} m`;
     const roughTold = Object.entries(rough).map(([id, r]) => `${id === 'storm' ? 'the roughest in a storm' : id}: ${told(r)}`).join('; ');
-    return { errors, note: `clear: pitch ${clear.pitch.toFixed(1)}°, crests to ${clear.crest.toFixed(1)} m; storm: ${told(storm)}; home waters, clear: pitch ${homeClear.pitch.toFixed(1)}°, crests to ${homeClear.crest.toFixed(1)} m; home waters, storm: ${told(homeStorm)}; rough water, clear: ${roughTold}; a rogue wave in the Reach: bow-on it lifts the boat ${bowOn.lift.toFixed(1)} m and pitches her ${bowOn.pitch.toFixed(0)}° (${bowOn.calmPitch.toFixed(0)}° without it), on the beam it rolls her ${beamOn.roll.toFixed(0)}° (${beamOn.calmRoll.toFixed(0)}°)` };
+    return { errors, note: `clear: pitch ${clear.pitch.toFixed(1)}°, crests to ${clear.crest.toFixed(1)} m; storm: ${told(storm)}; home waters, clear: pitch ${homeClear.pitch.toFixed(1)}°, crests to ${homeClear.crest.toFixed(1)} m; home waters, storm: ${told(homeStorm)}; rough water, clear: ${roughTold}; a rogue wave in the Reach: bow-on it lifts the boat ${bowOn.lift.toFixed(1)} m and pitches her ${bowOn.pitch.toFixed(0)}° (${bowOn.calmPitch.toFixed(0)}° without it), on the beam it rolls her ${beamOn.roll.toFixed(0)}° (${beamOn.calmRoll.toFixed(0)}°); moored fishing boats keep the sea ${-Math.max(moored['town, clear'], moored['jetty, clear']).toFixed(2)} m under their boards in clear weather, ${-Math.max(moored['town, rain'], moored['jetty, rain']).toFixed(2)} m in the rain, and a storm's crest comes ${Math.max(0, moored['town, storm'], moored['jetty, storm']).toFixed(2)} m over them at the worst` };
   },
 
   // Ashore layouts validate for islands across the whole difficulty range, in
