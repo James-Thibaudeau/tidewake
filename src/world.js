@@ -16,6 +16,8 @@ import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js
 import { buildSeaVolcano, VOLCANO_SEA } from './sea-volcano.js';
 import { buildSeaSpire, SPIRE_SEA } from './sea-spire.js';
 import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
+import { buildSaltmarshFire } from './sea-eruption.js';
+import { buildCamp } from './sea-camp.js';
 import { buildRidgeDome } from './sea-ridge.js';
 import { buildSeaTown } from './sea-town.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
@@ -442,6 +444,31 @@ export class World {
     I.spire = { a, rot: Math.atan2(-Math.cos(a), -Math.sin(a)) };   // spire space -z runs down the glacier
   }
 
+  /**
+   * After the mountain wakes (Phase 13): Saltmarsh's island is no port but a burning
+   * volcano, Old Saltmarsh, and Saffron Reach is the port, New Saltmarsh, its camp round
+   * the fishing jetty. `on` false puts them back (the gallery, debug). `names` is NAMES
+   * in eruption-text.js, handed in so this half of the file loads in Node. The world is
+   * still generated as it was: `firstPorts` keeps the ports as generated, for what was
+   * placed from them (Sable's places). Returns true if anything changed.
+   */
+  applyEruption(on = true, names = { old: 'Old Saltmarsh', new: 'New Saltmarsh' }) {
+    const A = this.islands[ERUPTION.from], B = this.islands[ERUPTION.to];
+    if (!A?.dock || !B?.dock || !!this.erupted === !!on) return false;
+    this.firstPorts ||= this.ports;
+    if (on) {
+      this.before = { A: { name: A.name, biome: A.biome, port: A.port, mountain: A.mountain }, B: { name: B.name, port: B.port } };
+      Object.assign(A, { name: names.old, biome: 'volcanic', port: false, mountain: false, ashen: true, mark: 'volcano', landmarkAt: { x: A.x, z: A.z, y: A.peak, rot: 0 } });
+      Object.assign(B, { name: names.new, port: true, camp: true, dockAngle: B.dock.angle });
+    } else {
+      Object.assign(A, this.before.A, { ashen: false, mark: null, landmarkAt: undefined });
+      Object.assign(B, this.before.B, { camp: false });
+    }
+    this.erupted = !!on;
+    this.ports = this.islands.filter((I) => I.port);
+    return true;
+  }
+
   key(cx, cz) { return (cx + 1000) * 4096 + (cz + 1000); }
 
   near(x, z) {
@@ -731,7 +758,7 @@ const beamGeo = new THREE.ConeGeometry(7, 70, 24, 6, true).translate(0, -35, 0).
  * split corner to corner the same way), in island space: what is laid on the
  * ground has to follow the triangles, not the smooth height they sample.
  */
-function drawnHeight(I) {
+export function drawnHeight(I) {
   const B = I.r * 1.3, seg = clamp(Math.round((B * 2) / (I.r > 200 ? 5 : 4)), 40, 160), S = (2 * B) / seg, memo = new Map();
   const at = (i, j) => {
     const k = j * (seg + 1) + i;
@@ -776,6 +803,12 @@ export class IslandStreamer {
 
   buildAll(px, pz) { this.update(px, pz, 999); }
 
+  /** Build an island again if it is built (after the mountain wakes, world.applyEruption). */
+  rebuild(F) {
+    const rec = this.built.get(F);
+    if (rec) { this.destroy(F, rec); this.build(F); }
+  }
+
   destroy(F, rec) {
     this.scene.remove(rec.group);
     rec.group.traverse((o) => {
@@ -804,6 +837,7 @@ export class IslandStreamer {
       if (F.port) this.buildPort(F, group, exclusions);
       if (F.jetty) this.buildJetty(F, group, exclusions);
       if (F.mountain) this.buildWisp(F, group);
+      if (F.ashen) this.buildOldSaltmarsh(F, group, exclusions);
       if (F.landmark) this.buildLandmark(F, group, exclusions);
       if (F.secret === 'ridge') this.buildRidgeDome(F, group, exclusions);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
@@ -964,7 +998,28 @@ export class IslandStreamer {
     return dir;
   }
 
+  /** Old Saltmarsh (sea-eruption.js): the mountain burning, its old pier, and a few roofs in the ash. */
+  buildOldSaltmarsh(I, group, exclusions) {
+    this.buildPier(I, group, exclusions);
+    const M = buildSaltmarshFire({ I, ground: drawnHeight(I), glowMap: glowTexture(), level: 4, roofs: true });
+    for (const o of M.outlines) o.userData.lod = 'outline';
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    for (const p of M.river) if (Math.round(p.d / 3) % 4 === 0) exclusions.push([p.x, p.z, 20]);
+    exclusions.push([0, 0, 60]);
+  }
+
+  /** New Saltmarsh's camp (sea-camp.js) round the fishing jetty, which builds the pier. */
+  buildCamp(I, group, exclusions) {
+    const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture() });
+    for (const o of M.outlines) o.userData.lod = 'outline';
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    exclusions.push(...M.exclusions);
+  }
+
   buildPort(I, group, exclusions) {
+    if (I.camp) return this.buildCamp(I, group, exclusions);
     const a = I.dock.angle;
     this.buildPier(I, group, exclusions);
     // a town, where the port has one (town-styles.js says which are built)

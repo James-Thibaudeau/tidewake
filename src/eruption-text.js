@@ -122,7 +122,7 @@ export const RESCUE = {
 };
 
 // On the beach at Saffron Reach, afterwards: a story card, then the town's thanks.
-// art: one of STORY_ART in ui/icons.js (13.2 draws a new one, the beach with the
+// art: one of STORY_ART in ui/icons.js (`beach`, drawn for 13.2: the beach with the
 // mountain burning across the water, for `first`). `tally` picks one deck by who carried more:
 // `even` (each carried a full share), `sable` (Sable carried yours after you went
 // down), `you` (only if the rules ever let you carry more than half). `rival` and
@@ -130,7 +130,7 @@ export const RESCUE = {
 export const BEACH = {
   title: 'The mountain wakes',
   first: [
-    { art: 'sunset', title: 'Safe ashore',
+    { art: 'beach', title: 'Safe ashore',
       text: 'The whole town is on the beach at Saffron Reach, sitting on bundles, counting each other. Across the water the mountain burns, and the ash comes down on the sea like snow.' },
   ],
   tally: {

@@ -6,6 +6,8 @@
 // core: the buses, the sea's beds and the one-shots heard
 // at sea. Mixed in from audio/:
 //   fireworks.js    a rocket's whoosh, a shell's boom and crackle, a port's cheer
+//   eruption.js     the mountain's boom, a fireball's whistle and splash, a hit, the
+//                   flank coming down, the town's bell
 //   ashore.js       footsteps, jump and land, the coin chime, the chest
 //                   fanfare and an island's ambience
 //   instruments.js  the score's instruments (this.voice) and its reverb
@@ -14,6 +16,7 @@ import { mixin } from './util.js';
 import { hz } from './music/notation.js';
 import { AshoreSounds } from './audio/ashore.js';
 import { FireworkSounds } from './audio/fireworks.js';
+import { EruptionSounds } from './audio/eruption.js';
 import { Instruments } from './audio/instruments.js';
 import { MusicPlayer } from './audio/music.js';
 
@@ -415,9 +418,9 @@ export class SoundSystem {
         this.noise(t + 0.12, 0.12, { type: 'bandpass', freq: 900, q: 2, vol: 0.12 });
         break;
       default:
-        if (!this.playFirework(name, opts, t)) this.playAshore(name, opts, t, shift);
+        if (!this.playEruption(name, opts, t) && !this.playFirework(name, opts, t)) this.playAshore(name, opts, t, shift);
         break;
     }
   }
 }
-mixin(SoundSystem, AshoreSounds, FireworkSounds, Instruments, MusicPlayer);
+mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, Instruments, MusicPlayer);
