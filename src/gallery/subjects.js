@@ -29,7 +29,9 @@ import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
-import { glowTexture, World, IslandStreamer } from '../world.js';
+import { glowTexture, World, IslandStreamer, drawnHeight } from '../world.js';
+import { buildSaltmarshFire } from '../sea-eruption.js';
+import { NAMES } from '../eruption-text.js';
 import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit } from './town-kit.js';
@@ -617,29 +619,39 @@ function volcano(q, stage) {
   };
 }
 
-// Saltmarsh Harbor and Saffron Reach before anything erupts (Phase 13): the two real
-// islands, built by the game's own world and streamer, so the mountain, its wisp of
-// cloud, the town, the dock and the fishing jetty are what the game draws. `at` picks
-// what to look at; `trip` is 0 (the mountain at rest) until there is an eruption to show.
-const ERUPTION_PLACES = ['mountain', 'summit', 'town', 'dock', 'reach', 'jetty', 'channel'];
+// Saltmarsh Harbor and Saffron Reach (Phase 13): the two real islands, built by the
+// game's own world and streamer, so the mountain, its wisp of cloud, the town, the dock
+// and the fishing jetty are what the game draws. `at` picks what to look at; `trip` 0 is
+// the mountain at rest, 1-3 the run (sea-eruption.js stood on the summit as eruption.js
+// does: smoke and sparks, then the lava and the town's edge alight, then the summit
+// gone); `after=1` is the world afterwards (world.applyEruption): Old Saltmarsh burning,
+// and New Saltmarsh's camp round the jetty. The ash sky is `weather=haze | ashfall`.
+const ERUPTION_PLACES = ['mountain', 'summit', 'town', 'dock', 'reach', 'jetty', 'camp', 'channel'];
 let galleryWorld = null;
 function eruption(q, stage) {
   initProps();
   const warnings = [];
-  if (q.trip != null && q.trip !== '0') warnings.push(`trip=${q.trip}: nothing erupts yet, so only trip=0 can be shown`);
+  const trip = ['0', '1', '2', '3'].includes(q.trip ?? '0') ? Number(q.trip ?? 0) : (warnings.push(`trip=${q.trip} is not 0-3`), 0);
+  const after = q.after === '1';
+  if (after && trip) warnings.push('after=1 is the world afterwards: trip is ignored');
   galleryWorld ||= new World(WORLD_SEED);
   const W = galleryWorld, A = W.islands[ERUPTION.from], B = W.islands[ERUPTION.to];
+  W.applyEruption(after, NAMES);
+  A.mountain = !after && !trip;
   let at = q.at || 'mountain';
   if (!ERUPTION_PLACES.includes(at)) { warnings.push(`at=${at} is not a place here (${ERUPTION_PLACES.join(', ')})`); at = 'mountain'; }
   // the island being looked at stands in the middle; the channel view has the water between them there
   const mid = { x: (A.dock.x + B.dock.x) / 2, z: (A.dock.z + B.dock.z) / 2 };
-  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' ? B : A;
+  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' || at === 'camp' ? B : A;
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-c.x, 0, -c.z);
   root.add(holder);
   stage.add(root);
   const S = new IslandStreamer(holder, W, 'high');
   for (const I of at === 'channel' ? [A, B] : [c]) S.build(I);
+  // the mountain on fire, during the run (afterwards the streamer builds Old Saltmarsh's own)
+  const M = trip && !after && c === A || trip && !after && at === 'channel' ? buildSaltmarshFire({ I: A, ground: drawnHeight(A), glowMap: glowTexture(), level: trip }) : null;
+  if (M) { M.group.position.set(A.x, 0, A.z); holder.add(M.group); }
   const P = (x, z, y = 0) => ({ x: x - c.x, y, z: z - c.z });
   const from = (p, q2) => Math.atan2(q2.x - p.x, q2.z - p.z); // the yaw that looks at p from q2's side
   let top = { h: -Infinity };
@@ -652,12 +664,14 @@ function eruption(q, stage) {
     dock: { ...P(A.dock.x, A.dock.z, 3), span: 60, yaw: from(A, A.dock) + 0.9, pitch: 0.3 },
     reach: { ...P(B.x, B.z, 40), span: 380, yaw: from(B, A.dock), pitch: 0.1 },             // as Saltmarsh's dock sees it
     jetty: { ...P(B.dock.x, B.dock.z, 3), span: 64, yaw: from(B, B.dock) + 0.9, pitch: 0.32 },
+    camp: { ...P(B.x + Math.cos(B.dock.angle) * (B.dock.coastR - 25), B.z + Math.sin(B.dock.angle) * (B.dock.coastR - 25), 4), span: 64, yaw: from(B, B.dock) - 0.3, pitch: 0.3 },
     channel: { ...P(mid.x, mid.z, 20), span: 640, yaw: from(A, B) + Math.PI / 2, pitch: 0.2 },
   };
+  if (trip >= 3 && !after && at === 'mountain') PLACES.mountain = { ...PLACES.mountain, y: 140, span: 820 };   // the column of ash
   return {
     group: root, ground: 'sea', warnings, spot: PLACES[at], note: q.at ? at : undefined,
-    update(dt, t, env) { S.animate(t, env.night, null); },
-    dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); },
+    update(dt, t, env) { S.animate(t, env.night, null); M?.update(t, env.night); },
+    dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); M?.dispose(); W.applyEruption(false); A.mountain = true; },
   };
 }
 
@@ -1095,7 +1109,7 @@ const PARAMS = {
   temple: ['at'],
   volcano: ['at'],
   spire: ['at'],
-  eruption: ['at', 'trip'],
+  eruption: ['at', 'trip', 'after'],
   island: ['name', 'form', 'pick', 'at', 'reported'],
   town: ['port', 'at', 'low', 'lod', 'ship'],
   kit: ['port', 'ship'],
@@ -1130,7 +1144,7 @@ export function controlsFor(show) {
     case 'temple': return [['at', TEMPLE_SEA_PLACES]];
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
-    case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0']]];
+    case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS]];
     case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];

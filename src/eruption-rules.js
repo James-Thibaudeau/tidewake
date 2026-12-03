@@ -1,7 +1,7 @@
 // The mountain wakes, as rules (docs/feature-plan.md, Phase 13): what is saved, when the
 // eruption may open, the three trips, where fireballs are aimed, the gap in a volley and
-// what a hit costs by hull and keel. eruption.js runs them in the game (so far only the
-// omens: nothing erupts yet); this file only says what is fair.
+// what a hit costs by hull and keel, and what moves to Saffron Reach with the port.
+// eruption.js and eruption-run.js run them in the game; this file only says what is fair.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node. Nothing here
 // draws from the world's rng(): the caller hands in a random stream of its own.
 //
@@ -46,6 +46,36 @@ export const reached = (eruption, stage) => STAGES.indexOf(eruption?.stage || 'n
  * to Saltmarsh's island is on Saffron Reach's. Any other id is itself.
  */
 export const portNow = (id, eruption) => (id === ERUPTION.from && reached(eruption, 'done') ? ERUPTION.to : id);
+
+/**
+ * Carry everything keyed to Saltmarsh's port across to Saffron Reach's island, in a save
+ * (`d` as save.js has it, with arrays) or in game.state (with Sets): where you last
+ * banked, the discovered set, the quests given there or bound there (parcels, a lost
+ * parcel's collection, a retrieve quest's return), a sighting to report there, where
+ * Sable refits, and the ports that have cheered a firework. The old port's Quest Board
+ * goes: the new one is drawn fresh. Doing it twice changes nothing. Returns `d`.
+ */
+export function movePort(d) {
+  const A = ERUPTION.from, B = ERUPTION.to, to = (id) => (id === A ? B : id);
+  if (!d || typeof d !== 'object') return d;
+  if (d.savePort === A) d.savePort = B;
+  if (d.discovered instanceof Set) { if (d.discovered.has(A)) d.discovered.add(B); }
+  else if (Array.isArray(d.discovered) && d.discovered.includes(A) && !d.discovered.includes(B)) d.discovered.push(B);
+  const Q = d.quests;
+  if (Q && typeof Q === 'object') {
+    for (const q of Array.isArray(Q.active) ? Q.active : []) {
+      if (!q || typeof q !== 'object') continue;
+      q.from = to(q.from);
+      if (q.type === 'deliver') q.target = to(q.target);
+    }
+    if (Q.boards && typeof Q.boards === 'object') delete Q.boards[A];
+    for (const r of Object.values(Q.reports && typeof Q.reports === 'object' ? Q.reports : {})) if (r && typeof r === 'object') r.port = to(r.port);
+  }
+  const f = d.rival?.flags;
+  if (f && typeof f === 'object' && f.port === A) f.port = B;
+  if (Array.isArray(d.fireworks?.cheered)) d.fireworks.cheered = [...new Set(d.fireworks.cheered.map(to))];
+  return d;
+}
 
 // ---------------------------------------------------------------- when it opens
 /**
@@ -96,6 +126,20 @@ export function tally(landed) {
   return { you, sable, safe: you + sable, of: ERUPTION.people };
 }
 
+/**
+ * The count at the start of trip `trip`, for a voyage loaded mid-run: whatever was landed
+ * on the trip being sailed is landed again, so the count is what the trips before it left
+ * (you never more than a boatload a trip; Sable the rest).
+ */
+export function atTripStart(E) {
+  const done = Math.max(0, Math.min(TRIPS, (E.trip | 0) - 1));
+  const you = Math.min(E.you | 0, ERUPTION.carry * done);
+  return { ...E, you, sable: perTrip() * done - you };
+}
+
+/** Which tally Sable reads out on the beach: 'even', 'sable' (you went down) or 'you'. */
+export const tallyKey = (you, sable) => (you > sable ? 'you' : sable > you ? 'sable' : 'even');
+
 /** Seconds until the next aimed volley on this trip (Infinity at rest). */
 export function volleyGap(trip, rng) {
   const E = tripFacts(trip).every;
@@ -128,14 +172,16 @@ export const slowestRudder = () => Math.min(...UPGRADES.find((U) => U.key === 'r
  * Where a boat is `seconds` on with the helm held at `steer` (-1 hard to port, 0, +1 hard
  * to starboard). `rudder`: its rudder's value; `loaded`: full of townsfolk, so slower to
  * turn. The sails are left as they are: only the turn costs speed, as in boat.js, unless
- * `slack` is true, when the boat also slows as if the turn had spilled its wind.
+ * `slack` is true, when the boat also slows as if the turn had spilled its wind. `late`:
+ * the helm is only put over this many seconds on (the course is held till then).
  */
-export function sailOn(boat, steer, seconds, rudder = 1, loaded = false, out = {}, slack = false) {
+export function sailOn(boat, steer, seconds, rudder = 1, loaded = false, out = {}, slack = false, late = 0) {
   let x = boat.x, z = boat.z, h = boat.heading, v = boat.speed, r = 0;
   const turn = rudder * (loaded ? ERUPTION.loaded.turn : 1), dt = 0.05;
   for (let t = 0; t < seconds - 1e-9; t += dt) {
     const step = Math.min(dt, seconds - t);
-    r = steer + (r - steer) * Math.exp(-HELM.lag * step);
+    const s = t < late - 1e-9 ? 0 : steer;
+    r = s + (r - s) * Math.exp(-HELM.lag * step);
     h -= r * (HELM.slow + HELM.fast * Math.min(1, Math.abs(v) / HELM.at)) * HELM.rate * turn * step;
     v *= 1 - Math.abs(r) * HELM.drag * step;
     if (slack) v *= Math.exp(-(HELM.ease + Math.abs(v) * HELM.easeV) * step);
@@ -151,14 +197,15 @@ const at = {};
 /**
  * The helm that takes this boat clear of every shot (further than ERUPTION.near, and
  * ERUPTION.clear to spare) by the time each lands: +1, -1 or 0, or null if there is none.
- * It has to work whether the boat keeps its speed through the turn or loses its wind.
- * `first`: the side to try first (the side the gap is on).
+ * It has to work whether the boat keeps its speed through the turn or loses its wind, and
+ * with the helm put over `late` seconds after the ring shows (ERUPTION.react: nobody turns
+ * the instant they see it). `first`: the side to try first (the side the gap is on).
  */
-export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, first = 1) {
+export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, first = 1, late = ERUPTION.react) {
   const need = ERUPTION.near + ERUPTION.clear;
   for (const k of HELMS) {
     const steer = k * (first < 0 ? -1 : 1);
-    if ([false, true].every((slack) => shots.every((S) => { sailOn(boat, steer, S.t, rudder, loaded, at, slack); return Math.hypot(at.x - S.x, at.z - S.z) > need; }))) return steer;
+    if ([false, true].every((slack) => shots.every((S) => { sailOn(boat, steer, S.t, rudder, loaded, at, slack, late); return Math.hypot(at.x - S.x, at.z - S.z) > need; }))) return steer;
   }
   return null;
 }
@@ -168,18 +215,21 @@ export function wayOut(boat, shots, rudder = slowestRudder(), loaded = true, fir
  * An aimed volley: a line of shots across the boat's course, where it will be when they
  * land if it holds its course and speed. The middle one is on the course itself; a pair
  * has a second beside it, and a volley of three a third beyond a gap of clear water on
- * the other side. Returns { shots, warn, side (+1: the gap is to starboard), off (metres
- * the line was laid further ahead so that there is a way out; 0 = truly aimed) }.
+ * the other side. Only the trip's `aim` share of volleys are truly aimed: the rest are laid
+ * ERUPTION.wide metres further ahead, a warning that lands close (`aim`: that share, 0 for
+ * none truly aimed). Returns { shots, warn,
+ * side (+1: the gap is to starboard), aimed, off (metres the line was laid further ahead,
+ * as a warning or so that there is a way out; 0 = truly aimed) }.
  */
-export function volley(boat, trip, rng, rudder = slowestRudder(), loaded = true) {
-  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1;
+export function volley(boat, trip, rng, rudder = slowestRudder(), loaded = true, aim = tripFacts(trip).aim ?? 1) {
+  const T = tripFacts(trip), n = volleySize(trip, rng), side = rng() < 0.5 ? -1 : 1, aimed = rng() < aim;
   const fx = Math.sin(boat.heading), fz = Math.cos(boat.heading), sx = -fz, sz = fx;
   const across = [0, -side * ERUPTION.wall, side * (2 * ERUPTION.near + ERUPTION.gap)].slice(0, n);
   const lead = boat.speed * T.warn;
-  for (let off = 0; ; off += 3) {
+  for (let off = aimed ? 0 : ERUPTION.wide; ; off += 3) {
     const shots = across.map((a, i) => ({ x: boat.x + fx * (lead + off) + sx * a, z: boat.z + fz * (lead + off) + sz * a, t: T.warn + i * ERUPTION.stagger, aimed: true }));
     // (far enough ahead, holding the course is always clear: this ends)
-    if (wayOut(boat, shots, rudder, loaded, side) !== null) return { shots, warn: T.warn, side, off };
+    if (wayOut(boat, shots, rudder, loaded, side) !== null) return { shots, warn: T.warn, side, aimed, off };
   }
 }
 

@@ -105,6 +105,7 @@ export class SeaEvents {
   /** Not while Sable has your attention: the races, the tow, the kraken, or a hail across the water. */
   get blocked() {
     const rv = this.game.rival;
+    if (this.game.eruption?.busy) return true; // the mountain's run: nothing else turns up
     return !!rv && (rv.exclusive || (!!rv.act && rv.act.type !== 'waiting'));
   }
 

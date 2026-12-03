@@ -238,11 +238,12 @@ export class PortUI {
     if (!box) return;
     const n = rv && port ? rv.portNotes(port) : null;
     let html = '';
-    // what the harbor is saying about its mountain (eruption.js): only at Saltmarsh, and only talk
+    // what the harbor is saying about its mountain (eruption.js): at Saltmarsh before it wakes, the call
+    // anywhere else once it has (with a button to track it), and the camp's talk at New Saltmarsh afterwards
     const talk = this.game.eruption?.portNote(port);
     if (talk) {
       html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#7d8a6a">…</span><span><b>${esc(talk.eyebrow)}</b></span></div>
-        <div class="qTitle">${esc(talk.title)}</div><div class="qText">${esc(talk.text)}</div></div>`;
+        <div class="qTitle">${esc(talk.title)}</div><div class="qText">${esc(talk.text)}</div>${talk.button ? `<div class="row2"><button class="btn" data-eruption="track">${esc(talk.button)}</button></div>` : ''}</div>`;
     }
     if (n?.rumour) {
       html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#e8413a">!</span><span><b>${esc(n.rumour.eyebrow)}</b></span></div>

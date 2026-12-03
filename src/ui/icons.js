@@ -92,6 +92,20 @@ export const STORY_ART = {
     <rect x="112" y="70" width="20" height="18" fill="#ffd54a" ${INK}/><path d="M122 70 v18 M112 79 h20" stroke="#2a1d12" stroke-width="1.5"/>
     <rect x="150" y="74" width="18" height="30" fill="#7a4a24" ${INK}/><path d="M90 104 H194 V110 H90Z" fill="#9b7650" ${INK}/>
     <path d="M160 22 v-12 h10 v18" fill="#8f877d" ${INK}/><path d="M166 6 q6 -6 0 -10" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`,
+  // the beach at Saffron Reach afterwards (Phase 13): the town on the sand with its bundles, the mountain
+  // burning across the water under a dusk of ash, and the ash coming down like snow
+  beach: () => sky('#5b4a52', '#d98a5a', '#4a5f86', '#384a70', 'skb') + `
+    <path d="M168 112 L214 40 L226 34 L240 42 L292 112 Z" fill="#4a3d3a" ${INK}/><path d="M214 40 L226 34 L240 42 L232 48 L220 46 Z" fill="#ff8a34" ${INK}/>
+    <path d="M226 48 q-4 22 -14 40 q-6 12 -2 24" fill="none" stroke="#ff7a26" stroke-width="5" stroke-linecap="round"/>
+    <path d="M226 34 q-14 -12 -6 -22 q8 -10 22 -4 q16 -6 24 6 q10 -2 12 8 q-24 10 -52 12z" fill="#6b6466" ${INK}/>
+    <path d="M232 14 q10 -10 26 -4" stroke="#8f8680" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="226" cy="40" r="20" fill="#ff8a34" opacity=".25"/>
+    <path d="M0 140 Q80 124 170 132 T320 128 V170 H0 Z" fill="#e8cf8f" ${INK}/>
+    <path d="M28 134 l14 -16 14 16z M72 132 l12 -14 12 14z" fill="#ebe4d2" ${INK}/>
+    <g fill="#8a5a3a" ${INK}><rect x="108" y="124" width="9" height="10" rx="3"/><rect x="128" y="126" width="9" height="9" rx="3"/><rect x="150" y="124" width="9" height="10" rx="3"/><rect x="172" y="127" width="9" height="9" rx="3"/></g>
+    <g fill="#c2573f"><circle cx="112" cy="120" r="3.5"/><circle cx="132" cy="122" r="3.5"/><circle cx="154" cy="120" r="3.5"/><circle cx="176" cy="123" r="3.5"/></g>
+    <path d="M196 132 q8 -6 14 0" fill="#c8a36a" ${INK}/><path d="M60 140 q4 -8 10 -12 l2 3" stroke="#ff8a34" stroke-width="3" fill="none"/>
+    <g fill="#e8e2dc" opacity=".8"><circle cx="40" cy="30" r="1.6"/><circle cx="90" cy="54" r="1.4"/><circle cx="140" cy="22" r="1.8"/><circle cx="118" cy="80" r="1.3"/><circle cx="60" cy="92" r="1.5"/><circle cx="300" cy="70" r="1.6"/><circle cx="20" cy="66" r="1.2"/><circle cx="170" cy="60" r="1.5"/></g>`,
 };
 
 // ---------------------------------------------------------- sightings art

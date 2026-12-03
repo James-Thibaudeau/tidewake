@@ -8,7 +8,7 @@
 // (ROGUE in config.js), so a boat rides it like any other wave.
 import { WAVE_DEFS, ROGUE } from './config.js';
 import { TAU, smoothstep } from './util.js';
-import { SEA_ZONE_GLSL, ZONE_AT, waveFactors } from './sea-zones.js';
+import { SEA_ZONE_GLSL, ZONE_AT, ASH_AT, ASH_K, waveFactors } from './sea-zones.js';
 
 // Long, tall storm swells: only present when uSwellScale > 0 (rain/storms).
 const SWELL_DEFS = [
@@ -34,6 +34,8 @@ export const waveUniforms = {
   uSeaOrigin: { value: new Float32Array(2) }, // where the drawn space's origin is in the world (setSeaOrigin)
   uSeaZone: { value: ZONE_AT },               // the sea zones' centres (sea-zones.js)
   uSeaFloor: { value: 1 },                    // how much of rough water's swell floor is let through (updateWaves)
+  uAshAt: { value: ASH_AT },                  // the ashfall's middle and its two docks (sea-zones.js)
+  uAsh: { value: ASH_K },                     // how strong it is, its floor, how rough it is drawn (setAshfall)
   uRogue: { value: new Float32Array([0, 0, 1, 0]) }, // a rogue wave's crest (setRogueWave): its middle on the map (x, z) and the way it runs (x, z)
   uRogueH: { value: 0 },                      // its height now, in metres; 0 = there is none
 };

@@ -54,16 +54,17 @@ const pace = (W, boat) => Math.max(ROGUE.speed, (boat.vx || 0) * W.dx + (boat.vz
 /**
  * Launch a wave at a boat: { x, z, heading, vx, vz }. It comes from `rel` radians off
  * the bow (positive = starboard; picked from ROGUE.off on either side if not given), and
- * is placed so its crest reaches where the boat will be ROGUE.warn seconds from now.
+ * is placed so its crest reaches where the boat will be ROGUE.warn seconds from now (or
+ * `warn`: the great wave of the eruption gives longer, to turn a loaded boat round).
  */
-export function launchRogue(boat, rng, severity = 3, rel = null) {
+export function launchRogue(boat, rng, severity = 3, rel = null, warn = ROGUE.warn) {
   if (rel == null) rel = (rng() < 0.5 ? -1 : 1) * lerp(ROGUE.off[0], ROGUE.off[1], rng());
   const fx = Math.sin(boat.heading), fz = Math.cos(boat.heading);
   // towards where it comes from: the bow turned `rel` to starboard, which is (-fz, fx)
   const sx = fx * Math.cos(rel) - fz * Math.sin(rel), sz = fz * Math.cos(rel) + fx * Math.sin(rel);
   const size = ROGUE.size[severity] || 1;
   const W = { x: 0, z: 0, dx: -sx, dz: -sz, full: ROGUE.height * size, h: 0, size, rel, side: bearingKey(rel), t: 0, passed: false, hitK: 0, done: false };
-  const T = ROGUE.warn, run = pace(W, boat) * T;
+  const T = warn, run = pace(W, boat) * T;
   W.x = boat.x + (boat.vx || 0) * T - W.dx * run;
   W.z = boat.z + (boat.vz || 0) * T - W.dz * run;
   return W;

@@ -154,6 +154,8 @@ export class UI {
     this.wirePaintYard();
     this.wireStores();
     this.el.rivalNotes?.addEventListener('click', (e) => {
+      const t = e.target.closest('button[data-eruption]');
+      if (t) { this.click(); g.eruption?.track(); return; }
       const b = e.target.closest('button[data-rematch]');
       if (!b) return;
       this.click();

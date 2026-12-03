@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { UPGRADES, REFITS, upgradeValue, MAP_RES, MAP_CELL, WORLD_HALF, DAY_LENGTH, ROUGH, FLOTSAM, isTouch } from './config.js';
 import { clamp, damp, dampAngle, smoothstep, lerp, wrapAngle, bearingDeg, TAU } from './util.js';
 import { updateWaves, waveHeight } from './waves.js';
-import { bandAt, seaAt, swellAt, roughWear, goldBonus, zoneWeather } from './sea-zones.js';
+import { bandAt, seaAt, swellAt, roughWear, goldBonus, zoneWeather, ASHFALL } from './sea-zones.js';
 import { cueFor, seaPlace } from './music-cues.js';
 import { ringUniforms } from './world.js';
 import { propMesh } from './props.js';
@@ -19,6 +19,7 @@ import { lampDim } from './town-styles.js';
 import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
+import { RUN } from './eruption-text.js';
 
 const SPYGLASS_HINT = LINES.spyglassHint;
 // Sea camera: the lowest it orbits (radians above the boat), and how far past
@@ -172,6 +173,7 @@ export class Game {
     this.paintYard?.apply();
     this.saveData = {};
     for (const I of this.world.islands) I.treasureTaken = false;
+    this.eruption?.load(); // (the world as it was before the mountain woke)
     this.applyUpgrades();
     this.state.health = this.boat.maxHealth;
     this.weather.set('clear', true);
@@ -219,7 +221,10 @@ export class Game {
     // a save from before the islands had shapes (Phase 11): a boat left where there is land or a
     // shoal now is put in the nearest deep water, and so is a salvage site
     for (const q of s.quests?.active || []) if (q.site) { const P = this.world.nearestWater(q.site.x, q.site.z, -9); q.site.x = P.x; q.site.z = P.z; }
-    if (v) {
+    // the mountain behind Saltmarsh: the world as the save has it, before anything asks for its ports;
+    // a voyage saved mid-run starts the trip again at the landing last touched (eruption.js)
+    const midRun = this.eruption?.load();
+    if (midRun) { /* placed by the run */ } else if (v) {
       const P = this.world.nearestWater(v.x, v.z, -4);
       this.boat.place(P.x, P.z, v.heading);
       this.streamer.buildAll(P.x, P.z);
@@ -372,7 +377,7 @@ export class Game {
       this.ui.flashDamage(amount);
       this.audio.play('crash');
       this.cam.shake = Math.min(1.5, 0.3 + amount / 15);
-      this.ui.toast({ rock: 'Crunch! You struck a rock.', ice: SIGHTINGS.hitIce, spout: SIGHTINGS.hitSpout, whale: SIGHTINGS.hitWhale, breach: SIGHTINGS.hitBreach, rogue: SEAS.waveBeam, rogueSail: SEAS.waveSail }[kind] || 'You ran aground!', 'warn');
+      this.ui.toast({ rock: 'Crunch! You struck a rock.', ice: SIGHTINGS.hitIce, spout: SIGHTINGS.hitSpout, whale: SIGHTINGS.hitWhale, breach: SIGHTINGS.hitBreach, rogue: SEAS.waveBeam, rogueSail: SEAS.waveSail, fire: RUN.hit, fireNear: RUN.near }[kind] || 'You ran aground!', 'warn');
     } else if (Math.random() < (kind === 'rough' ? (amount * 100) / this.boat.maxHealth : amount) * 0.6) {
       // (rough water takes a share of the hull, so its flicker goes by the share: a big hull loses more points to the same sea)
       this.ui.flashDamage(2);
@@ -382,6 +387,8 @@ export class Game {
   }
 
   wreck() {
+    // the mountain's run has no wreck: everybody is pulled out of the water (eruption-run.js)
+    if (this.eruption?.rescue()) return;
     const s = this.state;
     this.mode = 'wrecking';
     this.wreckT = 0;
@@ -584,14 +591,15 @@ export class Game {
 
     if (this.mode === 'sailing') {
       // on a race's start line the boat is held until "Go!"
-      const held = !!this.rival?.hold;
+      const held = !!this.rival?.hold || !!this.eruption?.hold;
       const ds = held ? 0 : acts.sailUp - acts.sailDown;
       const nl = clamp(boat.sailLevel + ds, 0, 2);
       if (nl !== boat.sailLevel) { boat.sailLevel = nl; this.audio.play('sail'); }
       const px = boat.pos.x, pz = boat.pos.z;
       // a ship in tow takes some of the sail's drive; dolphins on the bow wave add a little
-      const drive = (this.rival?.drive ?? 1) * (this.seaEvents?.drive ?? 1);
-      const events = held ? [] : boat.simulate(dt, { steer: this.input.steer, drive }, wind, this.world, up);
+      const drive = (this.rival?.drive ?? 1) * (this.seaEvents?.drive ?? 1) * (this.eruption?.drive ?? 1);
+      // (a boat full of townsfolk is slower and turns wider: eruption.js)
+      const events = held ? [] : boat.simulate(dt, { steer: this.input.steer, drive }, wind, this.world, this.eruption?.helm(up) ?? up);
       if (held) { boat.speed = 0; boat.rudder = damp(boat.rudder, 0, 6, dt); }
       s.stats.distance += Math.hypot(boat.pos.x - px, boat.pos.z - pz);
       for (const e of events) this.damage(e.damage, e.kind);
@@ -631,8 +639,9 @@ export class Game {
       if (this.wreckT > 3.2 && !this.wreckShown) {
         this.wreckShown = true;
         this.ui.fade(1, 1.2).then(() => {
-          this.mode = 'wrecked';
           this.wreckShown = false;
+          if (this.rescuing) { this.rescuing = false; this.eruption.rescued(); return; }
+          this.mode = 'wrecked';
           const port = this.world.islands[s.savePort] || this.world.home;
           this.ui.showWreck(this.lostCargo, port.name);
         });
@@ -653,6 +662,7 @@ export class Game {
       this.updateCamera(dt);
     }
     this.env.update(dt, s.dayT, w.p, this.camera, w.wind, this.elapsed);
+    if (!onLand) this.eruption?.afterEnv(); // the ash cuts how far you can see
     if (this.spyOn) this.scene.fog.far *= 1.35; // the glass cuts through haze
     const ou = this.ocean.uniforms;
     ou.uSunDir.value.copy(this.env.lightDir);
@@ -702,7 +712,8 @@ export class Game {
       docked: this.mode === 'docked', homePort: this.dockedIsland === this.world.home,
       sable: this.rival?.musicMoment() ?? null,
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
-      band: bandAt(b.x, b.z), zone: sea.rough >= 0.5 ? sea.roughZone : null, rough: sea.rough,
+      eruption: this.eruption?.musicMoment() ?? null,
+      band: bandAt(b.x, b.z), zone: sea.rough >= 0.5 && sea.roughZone !== ASHFALL.id ? sea.roughZone : null, rough: sea.rough,
       region: P.region, landmark: P.landmark, near: P.near,
       ...(ashore ? this.ashore.musicPlace() : null),
       storm: w.storm, rain: w.rain, fog: w.fog, night: this.env.night, speed: this.boat.speed,
@@ -745,9 +756,12 @@ export class Game {
     // Sable first; during a race or the kraken nothing else is on offer.
     // Her race challenge is the exception: it follows you about, so it gives way to any spot you're at.
     const rx = this.rival?.interaction(b.x, b.z, boat.speed);
-    const busy = !!this.rival?.exclusive;
+    // the mountain's run: its docks' prompts come first, and nothing else is on offer (eruption.js)
+    const busy = !!this.rival?.exclusive || !!this.eruption?.busy;
+    const ex = this.eruption?.interaction(b.x, b.z, boat.speed);
+    if (ex) { prompt = ex.prompt; action = ex.action || null; }
     const hail = rx?.hail ? rx : null;
-    if (rx && !hail) { prompt = rx.prompt; action = rx.action || null; }
+    if (rx && !hail && !prompt) { prompt = rx.prompt; action = rx.action || null; }
     const sx = !prompt && !busy ? this.story?.interaction(b.x, b.z, boat.speed) : null;
     if (sx) { prompt = sx.prompt; action = sx.action || null; }
     if (!prompt && !busy && this.dockCooldown <= 0) {
@@ -814,7 +828,7 @@ export class Game {
 
   /** Sailing into rough water shows its name, like a discovery (and again if you come back after a while). */
   announceSea() {
-    const id = this.sea.rough > 0.12 ? this.sea.roughZone : null, said = this._seaSaid;
+    const id = this.sea.rough > 0.12 && this.sea.roughZone !== ASHFALL.id ? this.sea.roughZone : null, said = this._seaSaid; // (the ashfall is the run's, and says so itself)
     if (!id || (said && said.id === id && this.elapsed - said.t < 120)) {
       if (id && said) said.t = this.elapsed; // still in it: the clock starts when you leave
       return;

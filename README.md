@@ -166,6 +166,8 @@ src/
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
+  sea-eruption.js  Saltmarsh's mountain on fire (Cinderhorn's top, smaller): the ash column, the town's edge alight, Old Saltmarsh's roofs
+  sea-camp.js     the refugees' camp on Saffron Reach, the port after the eruption: tents, cook fires, timber, the bell
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
   sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
@@ -193,8 +195,13 @@ src/
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
   eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs (pure)
-  eruption.js     the mountain behind Saltmarsh Harbor in the game: so far only its omens (harbor talk, the rumble while docked)
-  eruption-text.js  its lines: the omens in use, and the rest approved for 13.2 and 13.3 (pure)
+  eruption.js     the mountain behind Saltmarsh Harbor in the game: its omens, the call, the end of the run (the beach, the port moved) and the quest
+  eruption-run.js  the run: three trips across the channel, Sable's shuttle, the fire, the great wave, sinking and the rescue
+  eruption-fire.js  fireballs: the ring on the water, the streak, the splash, a fire on deck (pooled; no lights)
+  eruption-folk.js  the townsfolk during the run: queueing on Saltmarsh's pier, walking out to the boat, safe on the beach at Saffron Reach
+  eruption-folk-art.js  how the townsfolk look and move: little people in instanced, inked pieces that walk, wave and differ
+  debug-eruption.js  tidewake.debug.eruption() and the test pilot, debug.evacuate()
+  eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach and afterwards in use; the refugees' quests for 13.3 (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
@@ -206,8 +213,9 @@ src/
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected
   audio.js        procedural WebAudio sound and music: the buses, the sea's beds, one-shots
   audio/          the rest of the sound: ashore.js (footsteps, jump and land, coin chime, chest fanfare,
-                  island ambience), fireworks.js (a rocket's whoosh, a shell's boom and crackle,
-                  a port's cheer), instruments.js (the score's instruments and reverb),
+                  island ambience), eruption.js (the mountain's boom, a fireball's whistle and splash, a
+                  hit on the hull, the flank sliding, the bell), fireworks.js (a rocket's whoosh, a shell's
+                  boom and crackle, a port's cheer), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and

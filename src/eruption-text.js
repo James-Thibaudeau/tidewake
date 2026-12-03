@@ -1,8 +1,7 @@
 // Every line of the eruption (docs/feature-plan.md, Phase 13) except what Sable says,
-// which is in rival-text.js (EVACUATION). The omens at Saltmarsh Harbor are in use; the
-// rest was approved by the user on 2026-11-30 (docs/eruption-text.md) and waits for 13.2
-// and 13.3 to read it: the call, the run, the rescue, the beach, the town afterwards and
-// the refugees' five quests.
+// which is in rival-text.js (EVACUATION). Approved by the user on 2026-11-30
+// (docs/eruption-text.md). The omens, the call, the run, the rescue, the beach and the
+// town afterwards are in use (13.1, 13.2); the refugees' five quests wait for 13.3.
 // Blanks: {captain} the player's name; {you}, {sable}, {safe}, {of}, {aboard}, {trip},
 // {trips}, {hull} numbers; {dir} a compass word; {n} a count. Pure: text only, so
 // tools/check.mjs can load it in Node. Plain ASCII apostrophes; the grandparents are
@@ -122,7 +121,7 @@ export const RESCUE = {
 };
 
 // On the beach at Saffron Reach, afterwards: a story card, then the town's thanks.
-// art: one of STORY_ART in ui/icons.js (13.2 draws a new one, the beach with the
+// art: one of STORY_ART in ui/icons.js (`beach`, drawn for 13.2: the beach with the
 // mountain burning across the water, for `first`). `tally` picks one deck by who carried more:
 // `even` (each carried a full share), `sable` (Sable carried yours after you went
 // down), `you` (only if the rules ever let you carry more than half). `rival` and
@@ -130,7 +129,7 @@ export const RESCUE = {
 export const BEACH = {
   title: 'The mountain wakes',
   first: [
-    { art: 'sunset', title: 'Safe ashore',
+    { art: 'beach', title: 'Safe ashore',
       text: 'The whole town is on the beach at Saffron Reach, sitting on bundles, counting each other. Across the water the mountain burns, and the ash comes down on the sea like snow.' },
   ],
   tally: {

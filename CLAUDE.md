@@ -51,9 +51,10 @@ the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
 the ice slide from the summit to the beach, `frostspire`) and the mountain behind Saltmarsh
-(every volley leaves the slowest rudder a way out, what a hit costs, the two
-islands and their docks in the game's own world, nothing else moved, saves,
-`eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
+(every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
+islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
+and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
+the score's cues, the keepsake and the beach's picture, `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
 plain islands' heights to the point, water a boat can sail into on every crescent,
 atoll, cove and hook, every treasure within reach, and the spread of forms over
 the sea, `forms`) and port towns (every port a style and a feature of its own; each
@@ -119,7 +120,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   needs a cue with its name, and `layers` with `from: 1 | 2 | 3` for the
   beach, the way up and the top.
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
-  with a way out, what a hit costs) and `eruption.js` is the game's side, so far only the omens.
+  with a way out, what a hit costs) and `eruption.js` is the game's side (the omens, the call, the end);
+  `eruption-run.js` runs the three trips, `eruption-fire.js` the fireballs and `eruption-folk.js` the townsfolk on the shore. Afterwards
+  `world.applyEruption()` swaps the two islands (Old Saltmarsh burning, the port a camp on Saffron Reach)
+  and `movePort()` carries a save's port-keyed state across; anything placed by the ports as first laid
+  out reads `world.firstPorts`.
   `world.js` keeps the layout half (everything above its `rendering` line) free of three.js at run time,
   because `tools/check.mjs` loads that half in Node to build the real world (`realWorld()`).
 - **Island shapes** (Phase 11): `island-forms.js` says where an island's coast runs and how high

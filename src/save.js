@@ -4,7 +4,7 @@ import { SAVE_KEY, SETTINGS_KEY, SAVE_VERSION, isTouch } from './config.js';
 import { ENCOUNTERS, CARDS } from './rival-text.js';
 import { normalizeLivery } from './paints.js';
 import { normalizeStock } from './fireworks/shells.js';
-import { normalizeEruption } from './eruption-rules.js';
+import { normalizeEruption, movePort } from './eruption-rules.js';
 
 export function loadSave() {
   try {
@@ -52,6 +52,8 @@ export function migrate(d) {
   d.fireworks = normalizeStock(d.fireworks);
   // the mountain behind Saltmarsh Harbor (eruption-rules.js): asleep, before there was anything to save
   d.eruption = normalizeEruption(d.eruption);
+  // …and once it has erupted, everything keyed to Saltmarsh's port is on Saffron Reach (doing it again changes nothing)
+  if (d.eruption.stage === 'done') movePort(d);
   d.v = SAVE_VERSION;
   return d;
 }

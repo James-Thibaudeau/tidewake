@@ -204,7 +204,7 @@ export const UPGRADES = [
 
 // The mountain wakes (docs/feature-plan.md, Phase 13): Saltmarsh Harbor's mountain turns out
 // to be a volcano, and the town is carried to Saffron Reach in three trips. eruption-rules.js
-// has the rules; eruption.js runs them (so far only the omens: nothing erupts yet).
+// has the rules; eruption.js and eruption-run.js run them.
 //   from, to   the two islands' ids: the port that burns and the island the town moves to
 //   peak, exp  the mountain's height and how steeply it stands (world.js); the coast, the
 //              dock and the town's houses stay where they were
@@ -212,6 +212,9 @@ export const UPGRADES = [
 //              many seconds (game time)
 //   call       the smoke is seen from within this many metres, or at the next port;
 //   arrive     the run begins this close
+//   fair       from the call to the run, the weather is `weather`, and while the boat heads
+//              within `within` radians of Saltmarsh's dock the wind comes round (over `ease`
+//              seconds) to put her `reach` radians off it: her best point of sail
 //   people     the town, and how many a boat carries a trip (Sable takes the rest)
 //   board      come alongside under `speed` m/s (6 kn) and hold for `hold` seconds
 //   loaded     a boat with townsfolk aboard: this much of its speed and of its turning
@@ -220,9 +223,13 @@ export const UPGRADES = [
 //              count; `warn`: seconds from the ring on the water to the fireball; `stray`:
 //              seconds between fireballs that fall at random in the channel; `severity`:
 //              the sea, as rough water counts it (ROUGH); `seeing`: how far you can see,
-//              in metres (0 = clear); `wave`: the flank slides into the sea
+//              in metres (0 = clear); `wave`: the flank slides into the sea; `aim`: the
+//              share of volleys truly aimed (the rest land `wide` metres ahead of a boat
+//              that holds its course: a warning, close enough to scare)
 //   direct     a fireball this close to the hull is a direct hit; out to `near` a near
-//              miss; `clear`: the rules leave this much more than `near` for a way out
+//              miss; `clear`: the rules leave this much more than `near` for a way out,
+//              for a helm put over `react` seconds after the ring shows (a player's eye
+//              and hand)
 //   wall, gap  a volley lands in a line across the course: shots `wall` metres apart,
 //              with one stretch of clear water `gap` metres wide; `stagger`: seconds
 //              between one shot of a volley and the next
@@ -233,28 +240,48 @@ export const UPGRADES = [
 //              than in rough water, ROUGH.keel: this is the hull's test)
 //   patch      putting people ashore, a hull under this share is patched up to it;
 //   rescue     if the hull runs out, you come to at the jetty with this much
+//   alongside  nothing is aimed at a boat within this many metres of either dock
+//   dock       a prompt to board or land shows this close to a dock (as docking at a port)
+//   ash        the ashfall zone (sea-zones.js): `ease` seconds for its strength to follow
+//              the trip (so the boat's motion never jumps), `wear` how much of rough water's
+//              battering it does (the channel is short: the fireballs and the wave are the
+//              cost, not the wear), `calm` the still water round each dock
+//   slide      the great wave on the last loaded crossing: it comes once the boat is this
+//              share of the way across, with `warn` seconds from Sable's shout to the crest
+//   sable      the Redwing's shuttle: m/s loaded and empty, `lane` metres off the line from
+//              dock to jetty at mid-channel (so the two ships pass), `board` seconds at a
+//              dock, `pass` metres apart that counts as passing, `hold` seconds she waits
+//              for the harbormaster on the last trip once you are loaded, and `after` seconds
+//              after your last boatload is ashore before hers counts too (she comes in behind)
+//   deck       seconds a fire on deck burns after a direct hit
 // The damage targets these are to be tuned to are in docs/feature-plan.md (Phase 13).
 export const ERUPTION = {
   from: 6, to: 71,
   peak: 95, exp: 1.8,
   omen: { journal: 'IV', every: [40, 110], first: [8, 20] },
   call: 2500, arrive: 500,
+  fair: { weather: 'breezy', reach: 1.75, within: 1.2, ease: 5 },
   people: 90, carry: 15,
-  board: { speed: 5, hold: 4 },
+  board: { speed: 5, hold: 1.5 },
   loaded: { speed: 0.9, turn: 0.9 },
   trips: [
     { every: null, shots: [], warn: 0, stray: null, severity: 0, seeing: 0 },
-    { every: [9, 12], shots: [1], warn: 3.5, stray: [14, 22], severity: 1, seeing: 0 },
-    { every: [6, 8], shots: [0.65, 0.35], warn: 3.0, stray: [7, 12], severity: 2, seeing: 900 },
-    { every: [5, 6], shots: [0, 0, 1], warn: 2.5, stray: [3, 6], severity: 3, seeing: 250, wave: true },
+    { every: [9, 12], shots: [1], warn: 3.5, stray: [14, 22], severity: 1, seeing: 0, aim: 0.3 },
+    { every: [6, 8], shots: [0.65, 0.35], warn: 3.0, stray: [7, 12], severity: 2, seeing: 1400, aim: 0.25 },
+    { every: [5, 6], shots: [0, 0, 1], warn: 2.5, stray: [3, 6], severity: 3, seeing: 250, wave: true, aim: 0.3 },
   ],
-  direct: 6, near: 14, clear: 2,
+  direct: 6, near: 14, clear: 2, react: 0.4, wide: 30,
   wall: 20, gap: 18, stagger: 0.25,
   reach: 220,
   share: { direct: 0.14, near: 0.04 },
   hull: { from: 2, step: 0.1, most: 0.3 },
   keel: 0.3,
   patch: 0.25, rescue: 0.3,
+  alongside: 60, dock: 34,
+  ash: { ease: 20, wear: 0.12, calm: 70 },
+  slide: { at: 0.4, warn: 9 },
+  sable: { loaded: 7.5, empty: 9, lane: 45, board: 6, pass: 160, hold: 3, after: 3 },
+  deck: 6,
 };
 
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,
