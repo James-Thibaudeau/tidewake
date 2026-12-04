@@ -133,6 +133,7 @@ export class RoughWater {
     const g = this.game, b = g.boat, T = rogueToll(W, b.heading, b.sailLevel, g.upv.keel);
     const hull = T.share * b.maxHealth, hard = T.shove / ROGUE.shove;
     this.count.struck++;
+    g.events.emit('rogue');   // (news for Grandma: home.js)
     this.last = { share: T.share, hull, side: T.side, angle: T.angle, sail: b.sailLevel, squarely: W.hitK };
     b.push.x += W.dx * T.shove; b.push.y += W.dz * T.shove;
     b.speed *= 1 - 0.35 * T.side;

@@ -220,6 +220,7 @@ export function meshTown(T, { ground, low = false } = {}) {
   const K = T.spec.kit, colors = T.spec.colors, seed = T.lots.length * 7919;
   const G = batch(), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
   const lamps = [], smoke = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
+  let cottageLamp = null;
   const paintFor = (lotSeed) => (slot) => {
     if (slot[0] === '#') return hexColor(slot);
     const c = colors[slot] || colors[slot.replace(/\d$/, '')];   // wall2, wall3: another pick from the walls
@@ -278,6 +279,11 @@ export function meshTown(T, { ground, low = false } = {}) {
       }
     });
     for (const [x, y, z] of tpl.smoke || []) if (hash2(L.seed, x * 10 | 0, seed) < K.smoke) smoke.push(pointOf(M, x, y, z));
+    if (L.role === 'cottage') {
+      // the lamp in Grandma's window (her first pane): just outside the glass, where it shows from the sea
+      const [face, along, y, , h, off] = tpl.panes[0], o = off + 0.3, cy = y + h / 2;
+      cottageLamp = face === 'f' ? pointOf(M, along, cy, o) : face === 'b' ? pointOf(M, along, cy, -o) : face === 'r' ? pointOf(M, o, cy, along) : pointOf(M, -o, cy, along);
+    }
     if (tpl.clock) {
       // the feature's clock: a lit face on each side (the hands are sea-town.js's)
       const { y, r, off: out } = tpl.clock, face = hexColor(W.face);
@@ -398,7 +404,7 @@ export function meshTown(T, { ground, low = false } = {}) {
 
   return {
     ground: G.done(), buildings: Bd.done(), blocks: Bl.done(), small: Sm.done(), panes: Pn.done(),
-    lamps, smoke, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally,
+    lamps, smoke, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally, cottageLamp,
   };
 }
 

@@ -3280,14 +3280,50 @@ Updated 2026-12-03.
   flower from every island for her; and you find his old crew in the port
   towns and bring them home for his ship's launch. Design in
   [feature-plan.md](feature-plan.md).
-  - [ ] 15.1 Grandma's porch, 15.2 the pressed-flower book, 15.3 the old
-    crew: not started. 15.2 and 15.3 can be built at once after 15.1.
+  - [x] 15.1 Grandma's porch (`feature/grandmas-porch`). A Grandma tab at
+    Port Haven, from the first dock after Journal I. Each dock there is a
+    visit: a line if you've been away three days or more, up to three pieces
+    of news with her answers ("The rest can wait"), and with nothing new one
+    of his stories. Looking at the tab is telling her; its badge counts
+    what's waiting, and the first time there's news it opens by itself.
+    - **The news** (`home-news.js`): 30 kinds the game makes today (the
+      journals, sea events, Sable's chapters, the eruption, the first wreck,
+      rogue wave, finest hull and grand finale, and the five landmark walks,
+      counted when the landmark's chest is opened), worked out from the save
+      so nothing is missed. Five more are written and wait for what makes
+      them (Moon Island's walk; Phase 16's lights, castaways and pen pal).
+      Rogue waves and finales aren't otherwise saved: `rogue` and `finale`
+      events note them in `state.home.noted`. Not told: the ridge walk,
+      flowers and crew (15.2 and 15.3 write their own).
+    - **Her words** (`home-text.js`, also in
+      [grandma-text.md](grandma-text.md), approved 2026-12-03): every line
+      is short, plain ASCII, and names nobody.
+    - **Her gifts**, knitted (`source: 'grandma'` in `cosmetics.js`): a
+      bobble hat in your sail's colour at 5 told, wool socks at 15, a
+      fisherman's jumper at 24, her shawl when you've told her everything.
+      "Put it on" from the card.
+    - **From the sea:** a lamp burns in her cottage window every night
+      you're away and is out the night you dock (`sea-town.js`, the cottage's
+      first pane). After two days or more away she's at the end of the pier
+      when you sail in, turns to face you and waves. She is an explorer like
+      Sable, dressed from the wardrobe (`GRANDMA_PROFILE`: silver curls,
+      jumper, skirt, wool socks and her shawl, a scarf once she's given it
+      you); the gallery shows her with `profile=grandma`.
+    - **Saves:** `state.home`; an old save has heard everything that already
+      happened but the three newest, so an old captain gets one full visit
+      (and the bobble hat), not forty cards. `check.mjs home` holds the
+      lines, the news order, the gifts and the migration.
+    - **Needs the person who plays it:** her voice over a whole voyage, and
+      whether 3 a visit is right.
+  - [ ] 15.2 the pressed-flower book, 15.3 the old crew: not started,
+    ready to build (15.1 is done); they can be built at once.
 - [ ] **Phase 16, more of the living sea:** the northern lights over the
   cold north at night, a castaway on a sandbar to carry home, and a pen
   pal at Lanternfall who answers the bottle note. Design in
   [feature-plan.md](feature-plan.md).
   - [ ] 16.1 the northern lights, 16.2 castaways, 16.3 the pen pal: not
-    started. 16.1 and 16.2 can be built at once; 16.3 needs 15.1.
+    started. 16.1 and 16.2 can be built at once; 16.3 can follow (15.1 is
+    done, and Grandma's lines for 16 are written and wait).
 - [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
   camera behind you and slide down, boulders you push into place to make
   a step or a bridge, vines you swing across on, and a run down a gully

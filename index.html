@@ -164,6 +164,7 @@
         <button class="tab" data-tab="stores" role="tab"><span class="ico" data-icon="rocket"></span> Stores</button>
         <button class="tab" data-tab="quests" role="tab"><span class="ico" data-icon="scroll"></span> Quest Board<span class="tabBadge hidden" id="questBadge"></span></button>
         <button class="tab" data-tab="tailor" role="tab"><span class="ico" data-icon="needle"></span> Tailor</button>
+        <button class="tab hidden" data-tab="grandma" role="tab" id="tabGrandma"><span class="ico" data-icon="scarf"></span> Grandma<span class="tabBadge hidden" id="grandmaBadge"></span></button>
       </div>
       <!-- One pane per port tab: a .tabPane whose data-pane matches its button's data-tab (ui/port.js setPortTab). -->
       <div class="tabPane" id="paneShipwright" data-pane="shipwright">
@@ -190,6 +191,9 @@
         <div id="rivalNotes"></div>
         <div class="questCount" id="questCount"></div>
         <div id="questOffers" class="grid"></div>
+      </div>
+      <div class="tabPane hidden" id="paneGrandma" data-pane="grandma">
+        <div id="porchCards" class="porch"></div>
       </div>
       <div class="tabPane hidden" id="paneTailor" data-pane="tailor">
         <div class="tailorIntro">

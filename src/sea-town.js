@@ -10,6 +10,7 @@
 //                   dusk each lights at its own moment, so the town lights up one window
 //                   at a time. A third go dark again late; Grandma's never does
 //   the lamps       a soft glow round every lantern, one batch of dots
+//   Grandma's lamp  a bright glow in her window every night you're away (env.home.lamp: home.js)
 //   and the life    boats on the swell, chimney smoke, the clock's hands, windmills' sails
 //                   turning with the wind, the lamps' streaks on the water (not on Low), a
 //                   glow over the town from far off
@@ -182,6 +183,18 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
   glow.visible = false;
   group.add(glow);
   own.push(glowMat);
+  // the lamp in Grandma's window, lit every night you're away
+  let lamp = null;
+  if (M.cottageLamp && glowMap) {
+    const lampMat = new THREE.SpriteMaterial({ map: glowMap, color: 0xffc06a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+    lamp = new THREE.Sprite(lampMat);
+    lamp.position.set(...M.cottageLamp);
+    lamp.scale.setScalar(5.5);
+    lamp.visible = false;
+    lamp.renderOrder = 4;
+    group.add(lamp);
+    own.push(lampMat);
+  }
 
   // ---- boats along the quay, riding the swell, and pulled up the beach
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color(), ride = {};
@@ -260,6 +273,10 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     const away = boat ? Math.hypot(boat.x - at[0] - M.centre.x, boat.z - at[1] - M.centre.z) : 0;
     glowMat.opacity = lit * dim * 0.42 * smoothstep(550, 1100, away);
     glow.visible = glowMat.opacity > 0.01;
+    if (lamp) {
+      lamp.material.opacity = env.home?.lamp ? lit * dim * (0.85 + 0.1 * Math.sin(time * 2.3) * Math.sin(time * 3.7)) : 0;
+      lamp.visible = lamp.material.opacity > 0.01;
+    }
 
     if (boats && boats.visible) {
       const SIZE = boats.userData.size;

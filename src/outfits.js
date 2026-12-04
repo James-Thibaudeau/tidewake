@@ -100,7 +100,7 @@ function resolve(p) {
 
 // How far the outer layer sits from the torso centre at chest height, so
 // straps and packs ride on top of whatever is worn.
-const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292 };
+const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238 };
 // Half the angle each poncho panel (front, back) wraps; the rest is open at the sides
 const PONCHO_HALF = 0.82;
 // The middle height of the sailor shirt's collar flap on the back
@@ -155,6 +155,10 @@ function backProfile(p) {
     ring(0.205, 0.175, 0.322);
     ring(0.253, 0.227, 0.304);
     ring(0.125, 0.05, 0.36); // hem and tassels
+  } else if (top === 'jumper') {
+    ring(0.51, 0.08, 0.215, 0.246);
+    dome(0.51, 0.215, 0.118);
+    ring(0.1325, 0.0675, 0.254);
   } else if (top === 'coat') {
     shirt();
     ring(0.49, -0.01, 0.232, 0.268);
@@ -388,6 +392,15 @@ function buildLegs(B, p, c) {
         part(box(0.024, 0.03, 0.026), BUCKLE, { x: s * 0.06, y: -0.24 }),
       );
       shoe(kcol.base, kcol.dark);
+    } else if (boots === 'woolSocks') {
+      // Grandma's wool socks: pulled up the shin with the top rolled over, in plain old boots
+      K.push(
+        tube(0.056, 0.05, -0.1, -SH - 0.012, kcol.base, 12),
+        hoop(0.058, 0.02, -0.1, kcol.dark),
+        hoop(0.053, 0.008, -0.16, kcol.dark),
+        hoop(0.051, 0.008, -0.2, kcol.dark),
+      );
+      shoe('#6e4224', '#35200f');
     } else { // chunky
       K.push(
         tube(0.048, 0.046, -0.17, -0.26, SOCK),
@@ -439,11 +452,14 @@ function buildTorso(B, p, c, R) {
   } else {
     T.push(part(cyl(0.235, 0.225, 0.14, 16), c.bottom.base, { y: 0.03 }));
   }
-  T.push(
-    part(cyl(0.245, 0.245, 0.055, 16), BELT, { y: 0.11 }),
-    part(box(0.085, 0.065, 0.03), BUCKLE, { y: 0.11, z: 0.245 }),
-    part(box(0.045, 0.03, 0.035), BELT, { y: 0.11, z: 0.25 }),
-  );
+  // (a jumper comes down over the belt)
+  if (top !== 'jumper') {
+    T.push(
+      part(cyl(0.245, 0.245, 0.055, 16), BELT, { y: 0.11 }),
+      part(box(0.085, 0.065, 0.03), BUCKLE, { y: 0.11, z: 0.245 }),
+      part(box(0.045, 0.03, 0.035), BELT, { y: 0.11, z: 0.25 }),
+    );
+  }
 
   if (top === 'vest') {
     shirtBody(T, sc.base);
@@ -510,6 +526,17 @@ function buildTorso(B, p, c, R) {
         T.push(part(box(0.018, 0.05, 0.018), tc.dark, { x: Math.sin(t) * 0.35, y: 0.075, z: Math.cos(t) * 0.35 }));
       }
     }
+  } else if (top === 'jumper') {
+    // Grandma's fisherman's jumper: thick knit to the belt, a ribbed hem, a roll neck, and cables down the front
+    T.push(
+      part(cyl(0.215, 0.246, 0.43, 16), tc.base, { y: 0.295 }),
+      part(sph(0.215, 16, 8, 0, TAU, 0, PI / 2), tc.base, { y: 0.51, sy: 0.55 }),
+      part(cyl(0.252, 0.254, 0.065, 16), tc.dark, { y: 0.1 }),
+      part(tor(0.088, 0.034, 6, 16), tc.base, { y: 0.575, rx: PI / 2 }),
+      part(tor(0.09, 0.01, 4, 16), tc.dark, { y: 0.56, rx: PI / 2 }),
+    );
+    for (const a of [-0.42, 0, 0.42]) T.push(band(tc.dark, R, [[a, 0.46], [a, 0.15]], 0.034, 0.007, 6));
+    for (const a of [-0.21, 0.21]) for (const y of [0.2, 0.28, 0.36]) T.push(part(sph(0.016, 6, 4), tc.dark, onBody(R, a, y, 0.004)));
   } else if (top === 'coat') {
     shirtBody(T, sc.base);
     shirtCollar(T, sc.base);
@@ -539,7 +566,7 @@ function buildArms(B, p, c) {
         part(sph(0.058, 10, 8), c.skin),
         tube(0.056, 0.045, 0, -L1, c.skin),
       );
-    } else if (top === 'coat') {
+    } else if (top === 'coat' || top === 'jumper') {
       SH.push(
         part(sph(0.07, 10, 8), tc.base),
         tube(0.068, 0.058, 0, -L1, tc.base),
@@ -555,11 +582,11 @@ function buildArms(B, p, c) {
       );
       if (top === 'sailor') SH.push(hoop(0.065, 0.008, -0.07, tc.base));
     }
-    if (top === 'coat') {
+    if (top === 'coat' || top === 'jumper') {
       EL.push(
         part(sph(0.058, 8, 6), tc.base),
         tube(0.058, 0.05, 0, -wrist + 0.03, tc.base),
-        hoop(0.05, 0.013, -wrist + 0.03, sc.base),
+        hoop(0.05, 0.013, -wrist + 0.03, top === 'jumper' ? tc.dark : sc.base),
         tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
       );
     } else {
@@ -631,6 +658,25 @@ function buildNeck(B, p, c, tail) {
       part(sph(0.04, 8, 6), dark, { y: 0.51, z: 0.15 }),
     );
     if (ash) T.push(part(cone(0.03, 0.05, 3), '#3a3230', { y: 0.37, z: 0.232, rz: PI, rx: -0.12, sz: 0.35 }));
+  } else if (st === 'shawl') {
+    // Grandma's shawl: heather wool draped from the neck over the shoulders, open at the front with its two
+    // ends hanging down, a point down the back, and a cream fringe
+    const WOOL = '#8f6f9c', WOOL2 = '#6c517c', FRINGE = '#efe4cf';
+    const r = (CHEST_R[p.top.style] ?? 0.232) + 0.045;
+    T.push(
+      yoke(WOOL, [0.4, r, 0.245], 0.42),
+      part(cyl(r, r + 0.008, 0.07, 24, true, 0.42, TAU - 0.84), WOOL, { y: 0.365 }),
+      part(cyl(r + 0.01, r + 0.012, 0.02, 24, true, 0.42, TAU - 0.84), WOOL2, { y: 0.335 }),
+      part(cone(0.22, 0.24, 3), WOOL, { y: 0.215, z: -(r - 0.015), rz: PI, rx: 0.12, sz: 0.28 }),
+      part(cone(0.055, 0.06, 3), FRINGE, { y: 0.085, z: -(r - 0.03), rz: PI, rx: 0.12, sz: 0.28 }),
+    );
+    for (const s of [-1, 1]) {
+      const a = s * 0.5, at = (y, out) => ({ x: Math.sin(a) * (r + out), y, z: Math.cos(a) * (r + out), ry: a });
+      T.push(
+        part(box(0.075, 0.26, 0.022), WOOL, { ...at(0.36, -0.01), rx: -0.12 }),
+        part(box(0.077, 0.03, 0.024), FRINGE, { ...at(0.225, 0.006), rx: -0.12 }),
+      );
+    }
   } else if (st === 'shells') {
     // a cord ring tilted so it drapes down over the chest, shells along the front
     const rr = p.top.style === 'coat' ? 0.255 : 0.24, tilt = 0.38;
@@ -1215,6 +1261,21 @@ const HATS = {
     }
     parts.push(part(box(0.06, 0.02, 0.02), BRASS, { y: gy + ny * 0.03 + 0.005, z: 1.08 * gr + 0.012, rx: -0.55 }));
     return tipBack(parts);
+  },
+  bobble(c) {
+    // Grandma's knitted bobble hat: snug over the crown, a ribbed band turned up, and a cream bobble
+    const h = c.hat;
+    const parts = [
+      part(sph(0.374, 20, 10, 0, TAU, 0, 1.42), h.base, { sx: 1.03, sz: 1.04 }),
+      part(cyl(0.392, 0.396, 0.12, 22, true), h.dark, { y: 0.1, sz: 1.04 }),
+      part(tor(0.396, 0.014, 4, 22), h.base, { y: 0.1, rx: PI / 2, sy: 1.04 }),
+      part(sph(0.118, 12, 10), '#f4ecdc', { y: 0.43 }),
+    ];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      parts.push(part(box(0.016, 0.11, 0.012), h.base, { x: Math.sin(a) * 0.399, y: 0.1, z: Math.cos(a) * 0.399 * 1.04, ry: a }));
+    }
+    return group(parts, { y: HC - 0.02, z: -0.02, rx: -0.3 });
   },
   bandana(c) {
     const h = c.hat;

@@ -15,6 +15,7 @@ import { STYLES, normalizeProfile } from './cosmetics.js';
 import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { blankEruption } from './eruption-rules.js';
+import { blankHome } from './home-news.js';
 import { lampDim } from './town-styles.js';
 import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
@@ -97,6 +98,8 @@ export class Game {
       fireworks: blankStock(),
       // the mountain behind Saltmarsh Harbor (eruption.js): how far its story has got
       eruption: blankEruption(),
+      // Grandma's porch (home.js): the day you last came home, what she's heard, her gifts
+      home: blankHome(),
     };
   }
 
@@ -131,7 +134,7 @@ export class Game {
     // Things that persist the moment they happen (not banked like gold)
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
-    d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption;
+    d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
     migrate(d); // stamps the current version
     return d;
   }
@@ -203,7 +206,7 @@ export class Game {
     s.tutorial = d.tutorial ?? 5;
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
-    s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption;
+    s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
     this.state = s;
     this.saveData = d;
     this.paintYard?.apply();
@@ -657,7 +660,7 @@ export class Game {
       this.pointOfSail = pointOfSailName(boat.relWind);
       if (this.mode !== 'title') this.updateFlotsam(dt);
       this.updateEffects(dt);
-      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); }
+      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.home?.update(this.elapsed); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       this.updateCamera(dt);
     }
@@ -687,6 +690,7 @@ export class Game {
       const isle = (this._isle ||= {});
       isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
       isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
+      isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }
