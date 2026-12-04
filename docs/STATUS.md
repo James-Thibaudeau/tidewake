@@ -3728,7 +3728,8 @@ Updated 2026-12-04.
     existing sounds).
   - [ ] The towed Redwing has no collision with land, and Sable carries no
     lantern ashore at night.
-  - [ ] In the fog run the panel shows the bearing but not who's ahead.
+  - [x] In the fog run the panel shows the bearing but not who's ahead: it
+    now reads "Ahead" or "Behind" before the bearing, as the other races do.
 
 ## Known issues
 

@@ -477,7 +477,8 @@ export class SeaRace {
         const deg = Math.round(bearingDeg(Math.atan2(gt.x - p.x, gt.z - p.z))) % 360;
         this.bearing = `bearing ${String(deg).padStart(3, '0')}° ${POINTS[Math.round(deg / 45) % 8]}`;
       }
-      tail = this.bearing;
+      // the lead as in any race, then the way to the buoy
+      tail = this.phase === 'countdown' ? this.bearing : `${tail} · ${this.bearing}`;
     }
     const line = `${where} · ${tail}`;
     if (line !== this.line || force) { this.line = line; g.ui.setRace?.({ title: this.title, line }); }
