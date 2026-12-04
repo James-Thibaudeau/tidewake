@@ -154,6 +154,42 @@ export function drawMark(g, id, dark) {
 // ------------------------------------------------------------------ flags
 const flagCache = {};
 /**
+ * Ollie's drawing of your ship (the pen pal, pen-pal.js), on paper W x H: a child's
+ * crayon boat on a scribbled sea, under a sun bigger than the boat. Also the paint yard's tile.
+ */
+export function drawCrayonShip(g, W, H) {
+  const s = H / 64, wob = (i) => Math.sin(i * 2.3) * 1.2 * s;
+  g.save();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // the sea: blue scribbles, back and forth
+  g.strokeStyle = '#2f6fd0'; g.lineWidth = 3 * s;
+  g.beginPath();
+  for (let i = 0; i <= 16; i++) { const x = (i / 16) * W; g.lineTo(x, H * 0.8 + (i % 2 ? -3 : 3) * s); }
+  for (let i = 16; i >= 0; i--) { const x = (i / 16) * W; g.lineTo(x, H * 0.9 + (i % 2 ? 3 : -3) * s); }
+  g.stroke();
+  // the hull, brown, with a wobbly line
+  g.fillStyle = '#9a5a2a'; g.strokeStyle = '#5a3418'; g.lineWidth = 2.5 * s;
+  g.beginPath(); g.moveTo(W * 0.2, H * 0.6 + wob(1)); g.lineTo(W * 0.66, H * 0.6 + wob(2)); g.lineTo(W * 0.58, H * 0.78); g.lineTo(W * 0.27, H * 0.78 + wob(3)); g.closePath();
+  g.fill(); g.stroke();
+  // the mast and a red sail, and a white one
+  g.strokeStyle = '#3a2412'; g.lineWidth = 2.5 * s;
+  g.beginPath(); g.moveTo(W * 0.42, H * 0.6); g.lineTo(W * 0.42 + wob(4), H * 0.12); g.stroke();
+  g.fillStyle = '#e0453a'; g.beginPath(); g.moveTo(W * 0.44, H * 0.14); g.lineTo(W * 0.62, H * 0.52); g.lineTo(W * 0.44, H * 0.54); g.closePath(); g.fill();
+  g.fillStyle = '#ffffff'; g.strokeStyle = '#7a8aa0'; g.lineWidth = 1.5 * s;
+  g.beginPath(); g.moveTo(W * 0.4, H * 0.2); g.lineTo(W * 0.4, H * 0.54); g.lineTo(W * 0.26, H * 0.54); g.closePath(); g.fill(); g.stroke();
+  // the sun, bigger than the boat, with rays
+  g.fillStyle = '#f2c14a'; g.strokeStyle = '#e8962a'; g.lineWidth = 2.5 * s;
+  g.beginPath(); g.arc(W * 0.85, H * 0.24, H * 0.17, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    g.beginPath(); g.moveTo(W * 0.85 + Math.cos(a) * H * 0.21, H * 0.24 + Math.sin(a) * H * 0.21); g.lineTo(W * 0.85 + Math.cos(a) * H * 0.3, H * 0.24 + Math.sin(a) * H * 0.3); g.stroke();
+  }
+  // a gull, as a child draws one
+  g.strokeStyle = '#30303a'; g.lineWidth = 1.8 * s;
+  g.beginPath(); g.moveTo(W * 0.1, H * 0.22); g.quadraticCurveTo(W * 0.13, H * 0.15, W * 0.16, H * 0.22); g.quadraticCurveTo(W * 0.19, H * 0.15, W * 0.22, H * 0.22); g.stroke();
+  g.restore();
+}
+/**
  * A flag's cloth: { color, color2, pattern: 'chequer' | 'band', shape: 'swallow' }.
  * u runs from the mast (0) to the fly (1). A swallowtail's fork is cut out,
  * so its material needs alphaTest.
@@ -171,6 +207,7 @@ export function flagTexture(look) {
     for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if ((i + j) % 2) g.fillRect((i * W) / n, (j * H) / m, W / n + 0.5, H / m + 0.5);
   }
   if (look.pattern === 'band') { g.fillStyle = look.color2; g.fillRect(0, H * 0.36, W, H * 0.28); }
+  if (look.pattern === 'drawing') drawCrayonShip(g, W, H);
   if (look.shape === 'swallow') {
     g.globalCompositeOperation = 'destination-out';
     g.beginPath(); g.moveTo(W * 0.68, H / 2); g.lineTo(W + 1, -1); g.lineTo(W + 1, H + 1); g.closePath(); g.fill();

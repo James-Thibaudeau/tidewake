@@ -4,7 +4,7 @@
 // Methods are mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { UPGRADES } from '../config.js';
 import { LIVERY_PARTS, KINDS, paintsOf, paintInfo, kindOf, isEarned } from '../paints.js';
-import { drawMark } from '../boat/marks.js';
+import { drawMark, drawCrayonShip } from '../boat/marks.js';
 import { drawEmblem, BOOM_LEN } from '../boat/parts.js';
 import { $, esc, fmt } from './shared.js';
 import { ICONS } from './icons.js';
@@ -20,7 +20,20 @@ function swatchStyle(p) {
   if (p.pattern === 'chequer') return `background: conic-gradient(${c} 25%, ${c2} 0 50%, ${c} 0 75%, ${c2} 0) 0 0 / 14px 14px`;
   if (p.pattern === 'fade') return `background: linear-gradient(${c2}, ${c})`;
   if (p.pattern === 'band') return `background: linear-gradient(${c} 36%, ${c2} 0 64%, ${c} 0)`;
+  if (p.pattern === 'drawing') return `background: ${c} url(${drawingPicture(c)}) center / cover`;
   return `background: ${c}`;
+}
+
+let drawingTile = null;
+/** Ollie's drawing (the pen pal), for its tile. */
+function drawingPicture(paper) {
+  if (drawingTile) return drawingTile;
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 64;
+  const g = c.getContext('2d');
+  g.fillStyle = paper; g.fillRect(0, 0, 128, 64);
+  drawCrayonShip(g, 128, 64);
+  return (drawingTile = c.toDataURL());
 }
 
 const markCache = {};

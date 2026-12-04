@@ -487,6 +487,15 @@ export const SIGHTINGS = {
     about: 'She makes no sound and leaves no wake. Follow her, but keep your distance.',
     wanted: 'the ghost ship',
   },
+  // (not something at sea: letters, counted as they come; pen-pal.js)
+  penpal: {
+    name: 'Pen pal',
+    hint: 'Somebody, somewhere, is waiting for a letter back.',
+    about: 'A child at Lanternfall who writes back. Nobody knows how the bottles find you. Ollie says it is because they ask them nicely.',
+    once: 'One letter',
+    count: '{n} letters',
+    first: 'The first came on day {day}',
+  },
   archCrabs: {
     name: 'The crabs under the arch',
     hint: 'Sail through a great stone arch and look up.',
@@ -601,16 +610,17 @@ export const BOUNTY = {
 
 // What turns up in a bottle (sea-events.js): first a letter to carry, then
 // charts of islands you haven't found and scraps of other people's lives, turn
-// about. {port} and {place} are filled in.
+// about (and, while one is due, the pen pal's answer: pen-pal-text.js). {port} and {place} are filled in.
 export const BOTTLES = {
   eyebrow: 'A message in a bottle',
   letter: { title: 'A letter, sealed with wax', name: 'For the harbormaster at {port}', text: 'The paper inside is dry. It is folded small, sealed, and addressed in faded ink. Somebody ought to deliver it.', main: "I'll take it" },
   chart: { title: 'A scrap of a chart', name: '{place}', text: 'Somebody drew an island and threw the drawing in the sea. It matches nothing on your chart, so you copy it in: {place}.' },
   note: { title: 'A note in a bottle', name: 'It says:' },
   notes: [
+    // (Lanternfall's comes first: you can write back to it, pen-pal-rules.js)
+    'I am seven. I live at Lanternfall. Please write back. I do not know how you would.',
     'In a crooked hand you know: "Testing whether bottles really do float home. If this reaches Port Haven, tell my wife I was right."',
     'If you are reading this, the bottle floats, and I have won a bet with my brother.',
-    'I am seven. I live at Lanternfall. Please write back. I do not know how you would.',
     'Day forty at sea. I have named the gull that follows us. The crew say this is a bad sign.',
     'Reward offered for one hat, blown overboard off Northwatch. It was a very good hat.',
     'The soup at Brightwater is not as good as they say. Go anyway.',

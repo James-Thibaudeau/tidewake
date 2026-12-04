@@ -1,4 +1,4 @@
-// UI part: the port screen (shipwright, quest board, tailor, harbor talk) and
+// UI part: the port screen (shipwright, quest board and the pen pal's card on it, tailor, harbor talk) and
 // the journal. (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
 // instance.
 import { UPGRADES } from '../config.js';
@@ -10,6 +10,7 @@ import { paintInfo } from '../paints.js';
 import { $, ROMAN, esc, fmt } from './shared.js';
 import { ICONS, SIGHTING_ART } from './icons.js';
 import { RESTORE } from '../restore-text.js';
+import { PEN_PAL } from '../pen-pal-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -116,11 +117,27 @@ export class PortUI {
     const offers = Qs.board(port);
     const n = Qs.active.length;
     this.el.questCount.innerHTML = `Active quests: <b>${n}/${MAX_ACTIVE}</b>${n ? ' · open the journal (<kbd>J</kbd>) to track or abandon them' : ''}. Rewards are paid when you dock.`;
-    this.el.questOffers.innerHTML = offers.length
+    // (the pen pal's card, to write back to Lanternfall, sits above the work: it takes no slot)
+    const pal = this.penPalCard();
+    this.el.questOffers.innerHTML = pal + (offers.length
       ? offers.map((o) => this.questCard(o, 'offer')).join('')
-      : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>';
+      : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>');
     const badge = this.el.questBadge;
     if (badge) { badge.textContent = offers.length; badge.classList.toggle('hidden', !offers.length || !Qs.canAccept()); }
+  }
+
+  /** The pen pal's card on the Quest Board (pen-pal.js): three things to tell them, or the letter you wrote. */
+  penPalCard() {
+    const B = this.game.penPal?.board(), W = PEN_PAL.board;
+    if (!B) return '';
+    const head = `<div class="giver">${this.avatar({ name: W.giver })}<span><b>${esc(W.giver)}</b> · ${esc(W.role)}</span></div>`;
+    if (B.phase === 'aboard') {
+      return `<div class="card qCard storyQ">${head}<div class="qTitle">${esc(W.ready)}</div>
+        ${B.letter.map((l) => `<div class="qText">${esc(l)}</div>`).join('')}<div class="qStatus">${esc(W.readyText)}</div></div>`;
+    }
+    const put = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+    return `<div class="card qCard storyQ">${head}<div class="qTitle">${esc(W.title)}</div><div class="qText">${esc(W.text)}</div>
+      ${B.choices.map((c) => `<button class="btn" data-penpal="${esc(c.topic)}">${esc(put(W.pick, { about: c.about }))}</button>`).join('')}</div>`;
   }
 
   // ------------------------------------------------------------ journal
@@ -209,12 +226,15 @@ export class PortUI {
       const r = reports[kind], port = r?.state === 'active' ? g.world.islands[r.port] : null;
       // the ghost ship's card follows her side chain, and keeps her captain's log once you have it
       const chain = kind === 'ghostShip' ? g.seaEvents?.chain.card() : null;
+      // …and the pen pal's, once you are asked to Lanternfall and once you have met
+      const pal = kind === 'penpal' ? g.penPal?.card() : null;
       return `<div class="card qCard sCard">${art}<div class="qTitle">${esc(T.name)}</div>
         <div class="qText">${esc(T.about)}</div>
         <div class="qText sFirst">${esc(put(T.first || SIGHTINGS.firstSeen, { day: s.day || 1 }))}${s.near ? `, ${esc(s.near)}` : ''}.</div>
         <div class="qMeta">${meta.join('')}</div>
         ${chain ? `<div class="qStatus">${esc(chain.text)}</div>` : ''}
         ${chain?.read ? `<div class="row2"><button class="btn" data-ghostlog="1">${esc(chain.read)}</button></div>` : ''}
+        ${pal ? `<div class="qStatus">${esc(pal)}</div>` : ''}
         ${port ? `<div class="qStatus">${esc(put(SIGHTINGS.news, { port: port.name }))}</div>` : ''}</div>`;
     }).join('');
     return `<div class="qEmpty">${esc(SIGHTINGS.intro)}</div><div class="grid sGrid">${cards}</div>`;
