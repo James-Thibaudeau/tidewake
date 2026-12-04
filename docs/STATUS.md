@@ -3528,8 +3528,8 @@ Updated 2026-12-04.
     the test climber has a `ladder` step. Design moved to shipped-plans.md.
     Left for later: Sable on a ladder (when a raced island has one), the
     gallery's `moves` subject, and nobody has listened to the new sounds.
-  - [ ] 17.2 boulders to push, for any level (built 2026-12-04, PR not
-    merged yet: the user plays it first). A level lists them
+  - [x] 17.2 boulders to push, for any level (built and played 2026-12-04,
+    PR 117). A level lists them
     (`level.boulders`) and `ashore.js` draws and runs them. Walk into one
     from behind and keep pushing: after a quarter of a second, with the
     stick within 40° of along its groove, it rolls ahead of you at 1.6 m/s,
@@ -3564,9 +3564,10 @@ Updated 2026-12-04.
     - Crabs and gulls keep off grooves (`clearGround`), and an island with
       a boulder gets no land race (Sable can't push one).
     - **Not done:** the gallery's `moves` subject (still left from 17.1);
-      plates that open a door (not in this phase). The design stays in
-      feature-plan.md until the PR merges.
-    - **For a person to judge:** how pushing feels on a pad and on a
+      plates that open a door (not in this phase). Design moved to
+      shipped-plans.md (see *As built* there).
+    - **Still for a person to judge** (played once, and it plays well):
+      how pushing feels on a pad and on a
       phone (the quarter second's lean, the pace, being held to the
       groove's line, stopping at the lip); whether a boulder that rocks
       but doesn't turn reads as rolling; the look of the three kinds, the
@@ -3611,7 +3612,7 @@ Updated 2026-12-04.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
   - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
     islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
-    to 18.4 need 17.2 and 17.3 (17.1 is done, 17.2 is built) and can be built at once. A plan is a file in
+    to 18.4 need 17.2 and 17.3 (17.1 and 17.2 are done) and can be built at once. A plan is a file in
     `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
     `PLANS`; an island whose level changes gets the next `lv` not yet used.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
