@@ -1,0 +1,130 @@
+// Grandma's news, pure (docs/feature-plan.md, Phase 15.1): the things worth
+// telling her, what a save says has already happened, what is left to tell,
+// her gifts, and the home record of an old save. No three.js and no DOM, so
+// tools/check.mjs can run it in Node. Her words are home-text.js; the game's
+// side (the tab, the lamp, the wave) is home.js.
+//
+// state.home = {
+//   lastDay,   the day you last docked at Port Haven
+//   told,      news keys she has heard
+//   gifts,     her gifts given (cosmetic ids)
+//   noted,     { [key]: day } news that happened somewhere the save doesn't keep (a rogue wave, the grand finale)
+//   taught,    the tab has opened by itself once
+//   flowers, crew   (15.2, 15.3)
+// }
+//
+// A piece of news is a key. Most are worked out from the save, so nothing is
+// missed when it happened somewhere she couldn't hear. NEWS is in the order a
+// voyage usually meets them: an old save's newest news is the last of it.
+// `ready: false` marks news the game can't make yet (a landmark with no level,
+// Phase 16's lights, castaways and letters): the line is written, and it is
+// news the day it can happen. Until then it isn't part of "everything".
+
+const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
+const journal = (id) => (d) => (d.story?.journals || []).includes(id);
+const rival = (ch) => (d) => (d.rival?.chapter || 0) >= ch;
+const noted = (key) => (d) => !!d.home?.noted?.[key];
+// a landmark's walk: its chest, at the real top of the level, opened (what was in it is in the wardrobe)
+const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
+
+export const NEWS = [
+  { key: 'journal:I', when: journal('I') },
+  { key: 'first:wreck', when: (d) => (d.stats?.wrecks || 0) > 0 },
+  { key: 'seen:dolphins', when: seen('dolphins') },
+  { key: 'seen:whale', when: seen('whale') },
+  { key: 'seen:turtles', when: seen('turtles') },
+  { key: 'seen:bottle', when: seen('bottle') },
+  { key: 'journal:II', when: journal('II') },
+  { key: 'sable:met', when: (d) => !!d.rival?.flags?.met },
+  { key: 'journal:III', when: journal('III') },
+  { key: 'walk:grove', when: walk('hat:flowerCrown') },
+  { key: 'seen:bloom', when: seen('bloom') },
+  { key: 'seen:archCrabs', when: seen('archCrabs') },
+  { key: 'journal:IV', when: journal('IV') },
+  { key: 'walk:arch', when: walk('hat:souwester') },
+  { key: 'sable:house', when: rival(4) },           // after the fog run (rival-text.js ENCOUNTERS[3])
+  { key: 'journal:V', when: journal('V') },
+  { key: 'walk:temple', when: walk('hat:circlet') },
+  { key: 'eruption:done', when: (d) => d.eruption?.stage === 'done' },
+  { key: 'seen:waterspout', when: seen('waterspout') },
+  { key: 'journal:VI', when: journal('VI') },
+  { key: 'walk:cinderhorn', when: walk('hat:goggles') },
+  { key: 'seen:iceberg', when: seen('iceberg') },
+  { key: 'first:rogue', when: noted('first:rogue') },
+  { key: 'journal:VII', when: journal('VII') },
+  { key: 'walk:frostspire', when: walk('hat:furHood') },
+  { key: 'seen:ghostShip', when: seen('ghostShip') },
+  { key: 'sable:letter', when: rival(7) },
+  { key: 'sable:kraken', when: rival(8) },
+  { key: 'first:hull5', when: (d) => (d.upgrades?.hull || 0) >= 5 },
+  { key: 'first:finale', when: noted('first:finale') },
+  // not yet: Moon Island has no level; the northern lights, castaways and the pen pal are Phase 16
+  { key: 'walk:moon', when: () => false, ready: false },
+  { key: 'seen:aurora', when: seen('aurora'), ready: false },
+  { key: 'seen:castaway', when: seen('castaway'), ready: false },
+  { key: 'penpal:wrote', when: (d) => (d.sightings?.penpal?.stage || 0) >= 1, ready: false },
+  { key: 'penpal:met', when: (d) => (d.sightings?.penpal?.stage || 0) >= 7, ready: false },
+];
+export const NEWS_KEYS = NEWS.map((n) => n.key);
+/** The news the game can make today: "everything she can be told". */
+export const READY_KEYS = NEWS.filter((n) => n.ready !== false).map((n) => n.key);
+
+export const PER_VISIT = 3;     // cards a visit; the rest wait for the next time you dock
+export const AWAY_DAYS = 3;     // away this long, and the visit opens with a line about it
+export const WAVE_DAYS = 2;     // away this long, and she is at the end of the pier when you sail in
+export const OLD_SAVE_NEWS = 3; // an old save is left with this much to tell
+
+// Her gifts, by how much she has been told ('all': everything there is to tell today).
+export const GIFTS = [
+  { at: 5, id: 'hat:bobble' },
+  { at: 15, id: 'boots:woolSocks' },
+  { at: 24, id: 'top:jumper' },
+  { at: 'all', id: 'neck:shawl' },
+];
+
+export const blankHome = () => ({ lastDay: 1, told: [], gifts: [], noted: {}, taught: false, flowers: { picked: {}, pressed: {} }, crew: {} });
+
+/** Everything that has happened, in NEWS order. `d`: a save, or game.state. */
+export function happened(d) {
+  return NEWS.filter((n) => n.when(d)).map((n) => n.key);
+}
+
+/** What she hasn't heard yet, oldest first. */
+export function toTell(d) {
+  const told = new Set(d.home?.told || []);
+  return happened(d).filter((k) => !told.has(k));
+}
+
+/** The next gift she has for you, or null. `told`: how many keys she has heard. */
+export function giftDue(home) {
+  const told = new Set(home.told), given = new Set(home.gifts);
+  const all = READY_KEYS.every((k) => told.has(k));
+  return GIFTS.find((G) => !given.has(G.id) && (G.at === 'all' ? all : told.size >= G.at)) || null;
+}
+
+/** Is the porch open? From the first dock at Port Haven after Journal I is found. */
+export const porchOpen = (d) => (d.story?.journals || []).includes('I');
+
+/**
+ * A save's home record, filled for whatever the save has. A save from before
+ * there was a porch has heard everything that already happened except the three
+ * newest, so an old captain gets one full visit and not forty cards. `d` is the
+ * whole save, which this reads (and doesn't change).
+ */
+export function normalizeHome(h, d) {
+  const out = blankHome();
+  if (!h || typeof h !== 'object') {
+    const past = happened(d);
+    out.lastDay = 0;   // (an old captain has been away a long time: she says so, and waves)
+    out.told = past.slice(0, Math.max(0, past.length - OLD_SAVE_NEWS));
+    return out;
+  }
+  out.lastDay = Number.isFinite(h.lastDay) ? h.lastDay : 0;
+  out.told = Array.isArray(h.told) ? h.told.filter((k) => typeof k === 'string') : [];
+  out.gifts = Array.isArray(h.gifts) ? h.gifts.filter((k) => typeof k === 'string') : [];
+  out.noted = h.noted && typeof h.noted === 'object' ? h.noted : {};
+  out.taught = !!h.taught;
+  if (h.flowers && typeof h.flowers === 'object') out.flowers = { picked: h.flowers.picked || {}, pressed: h.flowers.pressed || {} };
+  if (h.crew && typeof h.crew === 'object') out.crew = h.crew;
+  return out;
+}

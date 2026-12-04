@@ -101,7 +101,7 @@ export function color(palette, id) {
 // ------------------------------------------------------------------- styles
 // source: 'starter' (owned from the start), 'tailor' (buy at a port for `price`),
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
-// 'sighting:<kind>' (a Sightings milestone, sightings.js).
+// 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS).
 // `hint` is shown on locked items. `secret`: not listed anywhere until you own it
 // (the ridge walk's hat: nothing may point to the walk before you find it).
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
@@ -131,6 +131,7 @@ export const STYLES = [
   S('hat', 'rivalTricorn', "Sable's tricorn", 'story', { hint: 'A gift from a rival captain' }),
   S('hat', 'lantern', 'Lantern hat', 'sighting:ghostShip', { hint: 'For someone who keeps meeting the ghost ship' }),
   S('hat', 'barrete', 'Barrete de orelhas', 'found:ridge', { secret: true, hint: 'Found above the clouds' }),
+  S('hat', 'bobble', 'Bobble hat', 'grandma', { hint: 'Grandma is knitting something' }),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -138,6 +139,7 @@ export const STYLES = [
   S('top', 'tank', 'Tank top'),
   S('top', 'poncho', 'Poncho', 'tailor', { price: 120 }),
   S('top', 'coat', 'Long coat', 'tailor', { price: 200 }),
+  S('top', 'jumper', "Fisherman's jumper", 'grandma', { hint: 'Grandma is knitting something' }),
 
   // bottoms
   S('bottom', 'shorts', 'Shorts'),
@@ -149,6 +151,7 @@ export const STYLES = [
   S('boots', 'chunky', 'Chunky boots'),
   S('boots', 'sandals', 'Sandals', 'tailor', { price: 40 }),
   S('boots', 'tall', 'Tall boots', 'tailor', { price: 120 }),
+  S('boots', 'woolSocks', 'Wool socks', 'grandma', { hint: 'Grandma is knitting something' }),
 
   // neckwear (the scarf has the fluttering tail)
   S('neck', 'scarf', 'Scarf'),
@@ -158,6 +161,7 @@ export const STYLES = [
   S('neck', 'grandScarf', "Grandpa's scarf", 'story', { hint: "Your grandfather's last gift" }),
   S('neck', 'whaleTail', 'Whale-tail pendant', 'sighting:whale', { hint: 'For someone who has seen five whales' }),
   S('neck', 'ashKerchief', 'Ash-grey neckerchief', 'story', { hint: 'The thanks of a town' }), // the mountain behind Saltmarsh (eruption.js)
+  S('neck', 'shawl', "Grandma's shawl", 'grandma', { hint: 'For telling Grandma everything' }),
 
   // extras
   S('extra', 'satchel', 'Satchel'),
@@ -169,7 +173,7 @@ export const STYLES = [
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
-  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'extra:none', 'extra:crabPin']);
+  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'extra:none', 'extra:crabPin']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

@@ -760,6 +760,20 @@ body.touch #hail { bottom: calc(var(--sab) + 232px); }
 .sCard .sFirst { opacity: 0.75; font-style: italic; }
 .sCard.unseen { border-style: dashed; border-color: rgba(255, 255, 255, 0.3); }
 .sCard.unseen .qTitle { opacity: 0.7; }
+
+/* Grandma's porch (ui/porch.js): the porch at the top, then the visit's cards */
+.porch { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 12px; align-items: start; }
+.porchArt svg { display: block; width: 100%; height: auto; border-radius: 12px; border: 2px solid rgba(11, 24, 48, 0.55); }
+.porchList { display: flex; flex-direction: column; gap: 8px; }
+.porchCard { gap: 6px; }
+.porchCard p { margin: 0; line-height: 1.4; }
+.porchCard .did { font-size: 13px; opacity: 0.75; font-style: italic; }
+.porchCard .says { font-size: 15px; }
+.porchGift { display: flex; align-items: center; gap: 10px; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(244, 213, 141, 0.3); }
+.porchGift .ico { width: 26px; height: 26px; flex: none; }
+.porchGift div { flex: 1; display: flex; flex-direction: column; font-size: 13px; }
+.porchGift div span { opacity: 0.75; }
+@media (max-width: 640px) { .porch { grid-template-columns: 1fr; } .porchArt { max-width: 320px; } }
 .rivalLog ul { margin: 4px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.4; opacity: 0.92; }
 .sableTalk { border-color: rgba(232, 65, 58, 0.45); margin-bottom: 8px; padding: 8px 12px 4px; }
 .sableTalk .talkHead { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 4px; }

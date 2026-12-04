@@ -122,6 +122,10 @@ src/
   story-text.js   all story writing (journals, cards, letters), kept apart from logic
   rival.js        the rival captain: chapters, where and when Sable appears, the Redwing, rewards
   rival-text.js   everything Sable says, quest steps and story cards
+  home.js         Grandma's porch, the game's side: a visit when you dock at Port Haven, her gifts,
+                  the lamp in her window, her wave from the end of the pier
+  home-news.js    what counts as news for Grandma, what a save has to tell, her gifts, old saves (pure)
+  home-text.js    everything Grandma says, and how she looks (GRANDMA_PROFILE)
   race.js         the AI helmsman, race courses and buoy races
   tow.js          a tow line between two boats
   kraken.js       the finale set piece
@@ -208,6 +212,7 @@ src/
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
                   landmarks.js (the landmarks' pictures on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
+                  porch.js (the Grandma tab at Port Haven),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected

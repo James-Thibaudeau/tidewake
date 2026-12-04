@@ -172,6 +172,7 @@ export class Fireworks {
     if (!free) {
       if (!(this.stock.finale > 0)) return false;
       this.stock.finale--;
+      this.game.events.emit('finale');   // (news for Grandma: home.js)
     }
     this.show = { t: 0, i: 0, from, list: finaleShow(this.seed++, { wing: this.wing }) };
     return true;

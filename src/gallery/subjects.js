@@ -20,6 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Explorer } from '../explorer.js';
 import { DEFAULT_PROFILE, SLOTS, STYLES, normalizeProfile } from '../cosmetics.js';
 import { SABLE_PROFILE, SABLE_LIVERY } from '../rival-text.js';
+import { GRANDMA_PROFILE } from '../home-text.js';
 import { Boat, pointOfSail } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { LIVERY_PARTS, paintsOf, paintInfo, liveryFor } from '../paints.js';
@@ -80,13 +81,13 @@ const num = (v, d = 0) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : d);
 
 // ------------------------------------------------------------- the explorer
 /**
- * An appearance profile from URL parameters: `profile=sable` to start from
+ * An appearance profile from URL parameters: `profile=sable` (or `grandma`) to start from
  * Sable, then a style per slot (`top=coat`), a colour per slot
  * (`topColor=crimson`), and `shirt`, `skin`, `head`, `eyeColor`, `eyeShape`,
  * `hairColor`, `blush`, `freckles`. Unknown ids are reported, not guessed.
  */
 export function profileFrom(q, warnings = []) {
-  const p = clone(q.profile === 'sable' ? SABLE_PROFILE : DEFAULT_PROFILE);
+  const p = clone(q.profile === 'sable' ? SABLE_PROFILE : q.profile === 'grandma' ? GRANDMA_PROFILE : DEFAULT_PROFILE);
   const asked = [];
   const set = (obj, key, value, label) => { if (value != null) { obj[key] = value; asked.push([label, value]); } };
   for (const slot of SLOTS) {
@@ -1135,7 +1136,7 @@ export function controlsFor(show) {
   const styles = (slot) => STYLES.filter((s) => s.slot === slot).map((s) => s.style);
   const dress = SLOTS.map((slot) => [slot, styles(slot)]);
   switch (show) {
-    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable']], ['dust', DUST], ['surface', SURFACES]];
+    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable', 'grandma']], ['dust', DUST], ['surface', SURFACES]];
     case 'ship': return [['tier', TIERS], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']],
       ...Object.entries(PAINT_PARAMS).map(([key, part]) => [key, paintsOf(LIVERY_PARTS.find((p) => p.id === part).kind).map((p) => p.id)])];
     case 'prop': return [['id', Object.keys(initProps())]];

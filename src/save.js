@@ -5,6 +5,7 @@ import { ENCOUNTERS, CARDS } from './rival-text.js';
 import { normalizeLivery } from './paints.js';
 import { normalizeStock } from './fireworks/shells.js';
 import { normalizeEruption, movePort } from './eruption-rules.js';
+import { normalizeHome } from './home-news.js';
 
 export function loadSave() {
   try {
@@ -54,6 +55,8 @@ export function migrate(d) {
   d.eruption = normalizeEruption(d.eruption);
   // …and once it has erupted, everything keyed to Saltmarsh's port is on Saffron Reach (doing it again changes nothing)
   if (d.eruption.stage === 'done') movePort(d);
+  // Grandma's porch (home-news.js): a save from before it has told her everything but its three newest pieces of news
+  d.home = normalizeHome(d.home, d);
   d.v = SAVE_VERSION;
   return d;
 }
