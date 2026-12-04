@@ -3381,9 +3381,33 @@ Updated 2026-12-04.
   with a boulder on your heels. All four are built for any level and come
   together at Tumbledown Key, a new hand-built jungle ruin. Design in
   [feature-plan.md](feature-plan.md).
-  - [ ] 17.1 ladders, 17.2 boulders, 17.3 vines, 17.4 the boulder run,
-    17.5 Tumbledown Key: not started. 17.1 first; then 17.2 to 17.4 can
-    be built at once; 17.5 needs all four.
+  - [x] 17.1 ladders, for any level: a level lists them (`level.ladders`)
+    and `ashore.js` draws and runs them. Walk into a ladder's foot with the
+    stick pointing at it and you take hold; up climbs at 2.4 m/s, down
+    slides at up to 7 m/s and lands you on your feet, letting go of the
+    stick hangs still, and jump kicks you off 1.5 m backwards (or to one
+    side, to a ladder beside this one). A jump or a fall into a ladder
+    catches it. At the head you climb over by yourself; from the ledge a
+    prompt offers *Climb down*, and walking to the edge never takes hold.
+    The camera comes round behind you, square to the wall, and stands back
+    to show the ladder's head; up on the stick is always up. The explorer
+    goes hand over hand from rung to rung, and slides with hands and boots
+    on the rails. Three kinds: wood, iron rungs (frosted on a cold island)
+    and rope, which sways until someone is on it. The rules are
+    `ashore/ladders.js` (pure), the look `ashore/ladder-art.js`, the pose
+    `explorer-ladder.js`; tuning in `ASHORE.ladder`, limits in
+    `ASHORE.design` (no ladder over 8 m, a flat place 1.2 m deep at the
+    head, nothing in the climber's way). No island has a ladder yet: that
+    is Phase 18. They are on **the test level** (`ashore/moves.js`,
+    `tidewake.debug.moves()`), which has seven and room to the east for
+    boulders and vines. `node tools/check.mjs ladders` tries every ladder
+    every way (see *As built* in [shipped-plans.md](shipped-plans.md)), and
+    the test climber has a `ladder` step. Design moved to shipped-plans.md.
+    Left for later: Sable on a ladder (when a raced island has one), the
+    gallery's `moves` subject, and nobody has listened to the new sounds.
+  - [ ] 17.2 boulders, 17.3 vines, 17.4 the boulder run, 17.5 Tumbledown
+    Key: not started. 17.2 to 17.4 can be built at once; 17.5 needs all
+    four.
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
@@ -3417,7 +3441,7 @@ Updated 2026-12-04.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
   - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
     islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
-    to 18.4 need 17.1 to 17.3 and can be built at once. A plan is a file in
+    to 18.4 need 17.2 and 17.3 (17.1 is done) and can be built at once. A plan is a file in
     `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
     `PLANS`; an island whose level changes gets the next `lv` not yet used.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person

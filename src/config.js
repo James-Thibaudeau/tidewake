@@ -353,8 +353,12 @@ export const ASHORE = {
   // from the vent's middle what it throws you to may start
   // iceGap and iceWidth: the widest gap a required jump onto or off ice may
   // cross, and the narrowest that ice may be; gustHops: the most hops one
-  // gust may blow across
-  design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2 },
+  // gust may blow across; ladder and ladderMin: the tallest and the shortest
+  // a ladder may be; ladderHead: how deep the flat place at its head must be;
+  // ladderPair: two ladders side by side with no more than this between them
+  // are a pair (a jump to one side reaches from one to the other)
+  design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
+    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
   // what it serves, so there is time at the top to step across; while still
   // rising faster than `steerAbove` m/s you only drift (`steer` of your speed
@@ -379,6 +383,19 @@ export const ASHORE = {
   // ends) nor faster than `max`; once it is on the ground, a ride slower than
   // `stall` is over; at the bottom you keep at most `exit` m/s
   slide: { push: 2.5, gravity: 13, grip: 0.04, drag: 0.033, min: 3, max: 20, stall: 5, exit: 6.5 },
+  // Ladders (ashore/ladders.js): you climb at `up` m/s and slide down at up to
+  // `slide` m/s, gathering speed at `drop` m/s² and stopping at `brake` m/s²
+  // when you let go of the stick. On one your feet are `hold` m out from the
+  // wall. You take hold from the ground within `reach` m of that, the stick
+  // within the cone (`cone`: its cosine, 45°) of straight at the ladder; in
+  // the air within `catch` m. Jump kicks you off backwards at `kick` m/s with
+  // a hop of `hop` m/s (about 1.5 m back), or with the stick to one side, that
+  // way at `side` m/s; the ladder you left can't be taken again for `rest` s.
+  // Taking hold takes `take` s and climbing over the head `over` s; from the
+  // ledge (within `head` m of the head) you step down onto it `mount` m below
+  // the head. Rungs are `rung` m apart.
+  ladder: { up: 2.4, slide: 7, drop: 22, brake: 40, hold: 0.36, reach: 0.5, cone: 0.7071, catch: 0.5,
+    kick: 4, hop: 5.2, side: 3.6, rest: 0.35, take: 0.12, over: 0.3, head: 1.3, mount: 0.6, rung: 0.3 },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again

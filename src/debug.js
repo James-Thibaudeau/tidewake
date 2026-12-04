@@ -21,6 +21,9 @@ import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
 import { FIREWORKS, WORLD_HALF } from './config.js';
 import { revealed, regionAt, openWater } from './sightings.js';
+import { ASHORE } from './config.js';
+import { buildMovesLevel } from './ashore/moves.js';
+import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -80,6 +83,8 @@ const HELP = `tidewake.debug
   ridge(what?)             the ridge walk (async): 'ruivo' = ashore on Spindle Highlands, a step short of Pico Ruivo's
                            top (walk on to start the report); 'nest' = by the chest at the Ninho da Manta; 'told' = the
                            report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
+  moves(at?)               the test level (async): every move of Phase 17 in a row. No argument = go ashore on it, or say
+                           where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -353,6 +358,27 @@ export function installDebug(game) {
         crabs: K.crabs.map((k) => ({ id: k.id, place: k.place, state: k.state, x: round(k.x, 1), z: round(k.z, 1), alert: round(k.alert, 2), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1) })),
         gulls: K.gulls.map((k) => ({ id: k.id, place: k.place, state: k.state, asleep: k.asleep, r: round(k.r, 1), wait: round(k.wait, 1), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1), up: round(k.py - k.y, 1) })),
       };
+    },
+
+    /**
+     * The test level (ashore/moves.js): every move of Phase 17 in a row, on an island of its own that nothing
+     * in the game leads to. A ladder's id stands you at its foot, facing it. Says where you are and what you hold.
+     */
+    async moves(at) {
+      const A = g.ashore;
+      if (!A.active || !A.level?.moves) {
+        if (A.active) await A.leave();
+        const b = g.boat;
+        await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
+      }
+      const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at);
+      if (at != null && !l) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}.`;
+      if (l) {
+        const f = ladderFrame(l), p = ladderGrip(l, 0, ASHORE);
+        ctl.teleport(p.x + f.nx * 0.6, l.y0 + 0.1, p.z + f.nz * 0.6, f.yaw); A.cam.snap(ctl, f.yaw); A.lastGroundY = ctl.pos.y;
+      }
+      const p = ctl.pos, H = ctl.ladder;
+      return { me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded }, ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null, prompt: A.prompt, ladders: L.ladders.map((k) => k.id) };
     },
 
     /**

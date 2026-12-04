@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | paints | fireworks | sea | aurora | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | paints | fireworks | sea | aurora | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -21,7 +21,9 @@
 // out, a world that moved when Saltmarsh's mountain was raised, and a port
 // town with a house in the water, on the slipway or over its budget, and
 // baked data for the ridge walk that is no longer the PR1 (a gap in the path,
-// a summit at the wrong height, a Stairway to Heaven that climbs or bends).
+// a summit at the wrong height, a Stairway to Heaven that climbs or bends),
+// and a ladder you can't get onto, get off, or that takes hold of you when
+// you only meant to walk by.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -3241,6 +3243,174 @@ const checks = {
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
     return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
   },
+  // Ladders (ashore/ladders.js), on every level that has any (so far the test level, ashore/moves-layout.js):
+  // each within its limits; climbed from its foot at any frame rate; offered at its head and slid down; held
+  // still with the stick let go; left at the foot by stepping down or aside; jumped off backwards, about 1.5 m;
+  // caught from a hop beside it and from a fall into it; never taken hold of by walking off its head, by
+  // falling past it or by walking along the wall; let go of when something bumps you; a pair crossed by a
+  // jump to one side. Then the test climber goes through the whole level, up and down every ladder on its way.
+  async ladders() {
+    const errors = [];
+    const { ASHORE: P } = await load('config.js');
+    const { Ladders, validateLadders, ladderFrame, ladderGrip, ladderTop, ladderPair } = await load('ashore/ladders.js');
+    const { CharacterController } = await load('ashore/controller.js');
+    const { overlaps } = await load('ashore/collide.js');
+    const { buildMovesLayout } = await load('ashore/moves-layout.js');
+    const A = P.ladder, levels = [['the test level', buildMovesLayout()]];
+    const count = { ladders: 0, pairs: 0, hops: 0, skipped: 0 };
+    let tallest = 0, secs = 0, back = [Infinity, 0];
+    for (const [name, L] of levels) {
+      const v = validateLadders(L, P);
+      errors.push(...v.errors.map((e) => `${name}: ${e}`));
+      if (v.errors.length) continue;
+      tallest = Math.max(tallest, v.stats.tallest);
+      /** Someone at (x, y, z), and one frame of them: the ladder if it holds them, the controller otherwise. */
+      const actor = (x, y, z, yaw = 0) => {
+        const ctl = new CharacterController(L, P), lad = new Ladders(L, P);
+        ctl.teleport(x, y + 0.05, z, yaw);
+        return { ctl, lad, step: (input = {}, dt = 1 / 60) => lad.update(dt, ctl, input) || ctl.update(dt, input) };
+      };
+      const stands = (x, y, z) => {
+        if (overlaps(L, { x, y: y + 0.06, z }, P.radius, P.height)) return false;
+        const c = new CharacterController(L, P);
+        c.teleport(x, y + 0.3, z, 0);
+        return c.grounded && Math.abs(c.pos.y - y) < 0.15;
+      };
+      for (const l of L.ladders) {
+        count.ladders++;
+        const what = `${name}, ladder ${l.id}`, f = ladderFrame(l), g = ladderGrip(l, 0, P), H = l.y1 - l.y0, t = ladderTop(l);
+        const expect = (ok, text) => { if (!ok) errors.push(`${what}: ${text}`); };
+        /** A place by its foot: `out` m further from the wall than a climber's feet, `side` m to the climber's right, at height y. */
+        const at = (out, side, y = l.y0) => [g.x + f.nx * out + f.rx * side, y, g.z + f.nz * out + f.rz * side];
+        const push = { wishX: -f.nx, wishZ: -f.nz, stickY: 1 }; // (the stick straight at it, the camera behind you)
+        /** On the ladder `h` m up, having climbed there. */
+        const onAt = (h) => {
+          const a = actor(g.x, l.y0, g.z, f.yaw);
+          for (let i = 0; i < 1200 && !(a.ctl.ladder?.mode === 'on' && a.ctl.ladder.h >= h); i++) a.step(push);
+          return a;
+        };
+        // up it from the foot, whatever the frame rate
+        for (const fps of [30, 60, 144]) {
+          const a = actor(...at(0.3, 0));
+          let time = 0, took = -1, fell = false;
+          for (; time < 15 && !(a.ctl.grounded && time > 0.2 && Math.abs(a.ctl.pos.y - l.y1) < 0.1); time += 1 / fps) {
+            if (a.step(push, 1 / fps).took) took = time;
+            if (took >= 0 && !a.ctl.ladder && !a.ctl.grounded) fell = true;
+          }
+          expect(took >= 0 && took < 0.3, `walking into its foot doesn't take hold of it (${fps} frames a second)`);
+          expect(!fell, `the climber came off it on the way up (${fps} frames a second)`);
+          expect(time > H / A.up && time < H / A.up + 1.3, `the climb takes ${time.toFixed(2)} s at ${fps} frames a second (${(H / A.up).toFixed(2)} s of climbing, and a moment at each end)`);
+          expect(Math.hypot(a.ctl.pos.x - t.x, a.ctl.pos.z - t.z) < 0.1, `the climb ends ${Math.hypot(a.ctl.pos.x - t.x, a.ctl.pos.z - t.z).toFixed(2)} m from its top (${fps} frames a second)`);
+        }
+        // from the head: the way down is offered there and nowhere else; down slides to the foot, onto your feet
+        {
+          const a = actor(t.x, t.y, t.z);
+          expect(a.lad.headAt(a.ctl) === l, 'standing at its head, the way down is not offered');
+          expect(a.lad.headAt(actor(...at(0.3, 0)).ctl) !== l, 'the way down is offered at its foot');
+          a.lad.mount(a.ctl, l);
+          let time = 0, fastest = 0, landed = 0;
+          for (; time < 15 && !a.ctl.grounded; time += 1 / 60) { const ev = a.step({ stickY: -1 }); fastest = Math.max(fastest, -a.ctl.vel.y); landed = Math.max(landed, ev.landed || 0); }
+          expect(a.ctl.grounded && Math.abs(a.ctl.pos.y - l.y0) < 0.1 && Math.hypot(a.ctl.pos.x - g.x, a.ctl.pos.z - g.z) < 0.1, `sliding down it leaves you at ${a.ctl.pos.x.toFixed(1)}, ${a.ctl.pos.y.toFixed(1)}, ${a.ctl.pos.z.toFixed(1)}, not on your feet at its foot`);
+          expect(fastest <= A.slide + 1e-6 && fastest > A.slide * 0.8, `the slide reaches ${fastest.toFixed(1)} m/s (up to ${A.slide})`);
+          expect(landed > 1 && landed <= A.slide + 1e-6, `the slide ends with a landing of ${landed.toFixed(1)} m/s (a squash, no harder than ${A.slide})`);
+          expect(time < H / A.slide + 1.5, `the slide takes ${time.toFixed(1)} s`);
+          // letting go of the stick on the way down stops you there
+          const b = actor(t.x, t.y, t.z);
+          b.lad.mount(b.ctl, l);
+          for (let i = 0; i < 30; i++) b.step({ stickY: -1 });
+          for (let i = 0; i < 30; i++) b.step({});
+          const y = b.ctl.pos.y;
+          for (let i = 0; i < 120; i++) b.step({});
+          expect(b.ctl.ladder && b.ctl.ladder.h > 0.3 && Math.abs(b.ctl.pos.y - y) < 1e-6, 'letting go of the stick on the way down should stop you where you are');
+        }
+        // walking off its head, or falling past it, never takes hold
+        {
+          const a = actor(t.x, t.y, t.z);
+          let held = false;
+          for (let i = 0; i < 150; i++) { a.step({ wishX: f.nx, wishZ: f.nz, stickY: -1 }); held ||= !!a.ctl.ladder; }
+          expect(!held, 'walking off the ledge at its head takes hold of it');
+          const b = actor(...at(0.2, 0, l.y0 + H * 0.6));
+          for (let i = 0; i < 240 && !b.ctl.grounded; i++) { b.step({}); held ||= !!b.ctl.ladder; }
+          expect(!held, 'falling past it with the stick let go takes hold of it');
+        }
+        // on it: the stick let go hangs still; at the foot, down or a step aside lets go
+        {
+          const a = onAt(H / 2), y = a.ctl.pos.y;
+          for (let i = 0; i < 180; i++) a.step({});
+          expect(a.ctl.ladder && Math.abs(a.ctl.pos.y - y) < 1e-6, 'with the stick let go you should hang still');
+          for (const [input, how] of [[{ stickY: -1, wishX: f.nx, wishZ: f.nz }, 'down on the stick'], [{ stickX: 1, wishX: f.rx, wishZ: f.rz }, 'a step to one side']]) {
+            const b = actor(g.x, l.y0, g.z, f.yaw);
+            b.step(push);
+            for (let i = 0; i < 20; i++) b.step({});
+            expect(b.ctl.ladder?.h === 0, 'holding its foot with the stick let go, you should stay there');
+            for (let i = 0; i < 30; i++) b.step(input);
+            expect(!b.ctl.ladder && b.ctl.grounded, `at its foot, ${how} doesn't let go of it`);
+          }
+          // a bump (nothing on a ladder can reach you today, but if one does): you let go, and it runs its course
+          const c = onAt(Math.min(1, H / 2));
+          c.ctl.knock(f.nx, f.nz, P.critter.push, P.critter.hop, P.critter.reel);
+          c.step({});
+          expect(!c.ctl.ladder, 'a bump should knock you off it');
+        }
+        // jump kicks you off backwards, about 1.5 m by the time you are back at the height you left; you land somewhere
+        {
+          const a = onAt(H / 2), y = a.ctl.pos.y;
+          let hop = null, again = false;
+          for (let i = 0; i < 900 && !a.ctl.grounded; i++) {
+            a.step({ jumpPressed: i === 0, jumpHeld: true });
+            again ||= !!a.ctl.ladder;
+            if (hop == null && i > 3 && a.ctl.pos.y <= y) hop = (a.ctl.pos.x - g.x) * f.nx + (a.ctl.pos.z - g.z) * f.nz;
+          }
+          expect(a.ctl.grounded && !again, 'jumping off it should leave you on your feet somewhere, not back on a ladder');
+          if (hop != null) { back = [Math.min(back[0], hop), Math.max(back[1], hop)]; expect(hop > 1.2 && hop < 1.9, `jumping off it carries you ${hop.toFixed(2)} m back (about 1.5)`); }
+        }
+        // a hop that misses beside it catches it, and so does a fall into it
+        {
+          const side = [1, -1].find((s) => stands(...at(0.25, s * (l.w / 2 + 0.4))));
+          if (side) {
+            count.hops++;
+            const a = actor(...at(0.25, side * (l.w / 2 + 0.4)));
+            let caught = false, jumped = false;
+            for (let i = 0; i < 60 && !caught; i++) { const ev = a.step({ ...push, jumpPressed: i === 0, jumpHeld: true }); jumped ||= !!ev.jumped; caught = jumped && a.ctl.ladder?.l === l; }
+            expect(caught, 'a hop at the wall beside it should catch it');
+            for (let i = 0; i < 1200 && !a.ctl.grounded; i++) a.step(push);
+            expect(a.ctl.grounded && Math.abs(a.ctl.pos.y - l.y1) < 0.1, 'caught from a hop, it should still climb to its head');
+          } else count.skipped++;
+          const b = actor(...at(0.3, 0, l.y0 + H * 0.6));
+          for (let i = 0; i < 30 && !b.ctl.ladder; i++) b.step(push);
+          expect(b.ctl.ladder?.l === l && b.ctl.ladder.h > H * 0.4, 'falling into it with the stick towards it should catch it');
+        }
+        // walking along the wall past its foot doesn't take hold
+        {
+          if (stands(...at(0, -1.6)) && stands(...at(0, 1.6))) {
+            const a = actor(...at(0, -1.6));
+            let held = false;
+            for (let i = 0; i < 70; i++) { a.step({ wishX: f.rx, wishZ: f.rz, stickX: 1 }); held ||= !!a.ctl.ladder; }
+            expect(!held && (a.ctl.pos.x - g.x) * f.rx + (a.ctl.pos.z - g.z) * f.rz > 1, 'walking along the wall past its foot takes hold of it');
+          } else count.skipped++;
+        }
+      }
+      // two side by side: a jump with the stick to one side crosses from each to the other
+      for (const a of L.ladders) for (const b of L.ladders) {
+        if (ladderPair(a, b, P) < 0) continue;
+        count.pairs++;
+        const f = ladderFrame(a), g = ladderGrip(a, 0, P), s = Math.sign((b.x - a.x) * f.rx + (b.z - a.z) * f.rz);
+        const c = new CharacterController(L, P), lad = new Ladders(L, P), mid = (Math.max(a.y0, b.y0) + Math.min(a.y1, b.y1)) / 2 - a.y0;
+        c.teleport(g.x, a.y0 + 0.05, g.z, f.yaw);
+        for (let i = 0; i < 1200 && !(c.ladder?.mode === 'on' && c.ladder.h >= mid); i++) lad.update(1 / 60, c, { wishX: -f.nx, wishZ: -f.nz, stickY: 1 });
+        const across = { stickX: s, wishX: f.rx * s, wishZ: f.rz * s, jumpHeld: true };
+        lad.update(1 / 60, c, { ...across, jumpPressed: true });
+        for (let i = 0; i < 90 && !c.ladder && !c.grounded; i++) lad.update(1 / 60, c, across) || c.update(1 / 60, across);
+        if (c.ladder?.l !== b) errors.push(`${name}, ladders ${a.id} and ${b.id}: a jump to one side from ${a.id} doesn't reach ${b.id}`);
+      }
+      // the test climber, through the whole level
+      const climber = await testClimber(), was = climber.stats.ladders, steps = L.route.filter((n) => n.edge === 'ladder').length;
+      const before = errors.length;
+      secs += climber(L, L.route, name, errors, 1);
+      if (errors.length === before && climber.stats.ladders - was !== steps) errors.push(`${name}: the climber used ${climber.stats.ladders - was} ladders on a way that has ${steps}`);
+    }
+    return { errors, note: `${count.ladders} ladders on ${levels.length} level, the tallest ${tallest.toFixed(1)} m, ${count.pairs / 2} pair; a jump off carries ${back[0].toFixed(2)} to ${back[1].toFixed(2)} m back; ${count.hops} caught from a hop beside them (${count.skipped} trials had no room); the climber through the test level in ${secs.toFixed(0)} s` };
+  },
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,
   // the ground under it and round it, the Stairway to Heaven long, straight and going down, the real
@@ -3548,17 +3718,55 @@ function critterGround(L, P, what, errors) {
  * the rest for the gust to die away (stats.gusts, stats.waited). Caught on a
  * rail or a corner, it steps aside for a moment (stats.dodges). A level's
  * crabs and gulls (critters.js) are about as in the game, and bump it back
- * when it walks into them (stats.bumps, stats.swoops).
+ * when it walks into them (stats.bumps, stats.swoops). A node reached by a
+ * ladder (`edge: 'ladder'`, `ladder: id`) it climbs, or slides down from its
+ * head (stats.ladders).
  */
 async function testClimber() {
   const { footGap, nodeFoot, supportAt } = await load('ashore/grove-layout.js');
   const { CharacterController } = await load('ashore/controller.js');
   const { Hazards, inGust } = await load('ashore/hazards.js');
   const { Critters } = await load('ashore/critters.js');
+  const { Ladders, ladderFrame, ladderGrip } = await load('ashore/ladders.js');
   const { ASHORE } = await load('config.js');
+  /**
+   * A ladder step: to node B by the ladder it names (`edge: 'ladder'`). Up: walk into its foot, the stick at
+   * it, and climb until it sets you down at its head. Down: at its head take the way down that is offered,
+   * and slide. Returns what went wrong, or null; `clock.t` runs on.
+   */
+  const rungs = (L, ctl, lad, B, clock) => {
+    const l = (L.ladders || []).find((k) => k.id === B.ladder);
+    if (!l) return `no ladder "${B.ladder}" on this level`;
+    const f = ladderFrame(l), down = B.y < ctl.pos.y - 0.5, g = ladderGrip(l, 0, ASHORE);
+    let held = false;
+    for (let k = 0; k < 60 * 25; k++) {
+      const p = ctl.pos;
+      let input;
+      if (ctl.ladder) { held = true; input = down ? { stickY: -1 } : { wishX: -f.nx, wishZ: -f.nz, stickY: 1 }; }
+      else if (held) { if (ctl.grounded) break; input = {}; }
+      else if (down) {
+        // to the top spot, then the prompt
+        const dx = l.top.x - p.x, dz = l.top.z - p.z, d = Math.hypot(dx, dz);
+        if (d < 0.25 && ctl.grounded) { if (lad.headAt(ctl) !== l) return `the way down ladder ${l.id} isn't offered at its head`; lad.mount(ctl, l); continue; }
+        input = { wishX: dx / (d || 1), wishZ: dz / (d || 1) };
+      } else {
+        // square up to the foot, then straight at it
+        const dx = g.x - p.x, dz = g.z - p.z, d = Math.hypot(dx, dz);
+        input = d > 0.15 ? { wishX: dx / d, wishZ: dz / d } : { wishX: -f.nx, wishZ: -f.nz, stickY: 1 };
+      }
+      if (!lad.update(1 / 60, ctl, input)) ctl.update(1 / 60, input);
+      clock.t += 1 / 60;
+    }
+    if (!held) return `the climber never took hold of ladder ${l.id}`;
+    if (ctl.ladder || !ctl.grounded) return `the climber is still on ladder ${l.id}, or in the air, after 25 s`;
+    if (Math.hypot(B.x - ctl.pos.x, B.z - ctl.pos.z) > 0.7 || Math.abs(ctl.pos.y - B.y) > 0.3) return `ladder ${l.id} left the climber at ${ctl.pos.x.toFixed(1)}, ${ctl.pos.y.toFixed(1)}, ${ctl.pos.z.toFixed(1)}, not at ${B.x.toFixed(1)}, ${B.y.toFixed(1)}, ${B.z.toFixed(1)}`;
+    climb.stats.ladders++;
+    return null;
+  };
   const climb = (L, nodes, label, errors, tries = 1) => {
     const ctl = new CharacterController(L, ASHORE);
     const hz = new Hazards(L, ASHORE);
+    const lad = new Ladders(L, ASHORE);
     const cr = L.critters ? new Critters(L, ASHORE) : null;
     const critters = () => { const ev = cr?.update(1 / 60, ctl); if (ev?.bumped) climb.stats.bumps++; if (ev?.swooped) climb.stats.swoops++; };
     ctl.teleport(nodes[0].x, nodes[0].y + 0.05, nodes[0].z, 0);
@@ -3566,6 +3774,13 @@ async function testClimber() {
     for (let i = 1; i < nodes.length; i++) {
       const A = nodes[i - 1], B = nodes[i], wide = footGap(nodeFoot(A), nodeFoot(B)) > 1.5;
       const what = `${label}[${i}] ${A.piece?.kind || 'ground'}→${B.piece?.kind || 'ground'}`;
+      // by a ladder, up or down (ladders.js)
+      if (B.edge === 'ladder') {
+        const clock = { t }, wrong = rungs(L, ctl, lad, B, clock);
+        t = clock.t;
+        if (wrong) { errors.push(`${what}: ${wrong}`); return t; }
+        continue;
+      }
       // a gust blows across this hop: `first` if it is the hop off the rest, where you wait
       const gust = hz.gusts.find((g) => g.hops && inGust(g, (A.x + B.x) / 2, Math.max(A.y, B.y) + 0.5, (A.z + B.z) / 2));
       const first = gust && A.piece?.id === gust.from;
@@ -3616,7 +3831,7 @@ async function testClimber() {
     }
     return t;
   };
-  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0 };
+  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0, ladders: 0 };
   return climb;
 }
 
