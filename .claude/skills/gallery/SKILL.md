@@ -16,6 +16,7 @@ gallery.show({ show: 'outfit', top: 'coat', extra: 'satchel', view: 'back' })
 gallery.set({ light: 'sunset' })           // change some parameters, keep the rest
 gallery.show({ show: 'ship', tier: 4, view: 'sail' })   // the game's own lens and distance
 gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea without its large features
+gallery.set({ view: 'sun', day: 0.735 })                // into the sun at any hour (0.5 = noon); the `sun` sheet has dawn to sunset
 gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
 gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
 await gallery.sheet('tops-back')           // contact sheet: every top with every bag, from behind

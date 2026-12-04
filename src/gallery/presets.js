@@ -69,6 +69,7 @@ export const VIEWS = {
   sail: { kind: 'game', yaw: Math.PI, pitch: 0.3, dist: 30, fov: 55 },   // game.js: the chase camera
   foot: { kind: 'game', yaw: Math.PI, pitch: 0.28, dist: 7.5, fov: 55 }, // ashore/camera.js
   horizon: { kind: 'game', yaw: Math.PI, pitch: 0.09, dist: 30, fov: 55 }, // low over the water, out to the haze
+  sun: { kind: 'game', yaw: Math.PI, pitch: 0.09, dist: 30, fov: 55 },     // into the sun, wherever it is: the subject against it when it is low
   aloft: { kind: 'game', yaw: Math.PI - 0.6, pitch: 0.6, dist: 170, fov: 55 }, // from a masthead far taller than hers: the run of the crests
   high: { kind: 'game', yaw: Math.PI - 0.6, pitch: 0.62, dist: 430, fov: 55 }, // a gull's view, just under the clouds: gusts, cloud shadows, shallows
   face: { kind: 'face', yaw: 0.3, pitch: 0.05 },

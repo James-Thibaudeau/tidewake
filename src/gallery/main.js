@@ -44,12 +44,12 @@ zone=<${Object.keys(SEA_PLACES).join('|')}> is where on the map the sea is (shal
 rough: the worst of rough water, offing: just outside it looking in, with severity=<${Object.keys(ROUGH_PLACES).join('|')}> for which zone),
 rogue=<seconds> is a rogue wave that many seconds before it reaches the subject (${ROGUE.warn} = just called, 0 = on it; -1 = a second
 past), coming from from=<degrees> off the bow (50, to starboard, unless said; negative = port); its size follows severity,
-fx=0 (or fx=edges,bloom) as in the game.`;
+fx=0 (or fx=edges,bloom) as in the game, day=<0-1> is the hour (0.5 = noon) in place of the light's own.`;
 
 const $ = (id) => document.getElementById(id);
 const rad = (deg) => ((parseFloat(deg) || 0) * Math.PI) / 180;
 // Parameters that change how a subject is seen, not what is built.
-const SEEN = new Set(['view', 'light', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx']);
+const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx']);
 const size = () => [Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)]; // a hidden tab can report 0
 
 function boot() {
@@ -85,7 +85,18 @@ function boot() {
     // over the sea, ride above the swell as the game's camera does (game.js, updateCamera)
     if (ocean.mesh.visible) camera.position.y = Math.max(camera.position.y, waveHeight(camera.position.x, camera.position.z) + 1.8);
     camera.lookAt(T);
+    if (orbit.name === 'sun') lookSunward();
     if (camera.fov !== orbit.fov) { camera.fov = orbit.fov; camera.updateProjectionMatrix(); }
+  }
+
+  /** `view=sun`: from astern of the subject on the sun's bearing, looking most of the way up to the disc. */
+  const _sun = new THREE.Vector3();
+  function lookSunward() {
+    const S = env.sunAt(dayT, _sun), T = orbit.target, h = Math.hypot(S.x, S.z) || 1, up = Math.max(0, Math.asin(clamp(S.y, -1, 1))) * 0.75;
+    const off = 0.16; // a little off the bearing, so the mast is not across the disc
+    camera.position.set(T.x - ((S.x * Math.cos(off) - S.z * Math.sin(off)) / h) * orbit.dist, camera.position.y, T.z - ((S.z * Math.cos(off) + S.x * Math.sin(off)) / h) * orbit.dist);
+    if (ocean.mesh.visible) camera.position.y = Math.max(camera.position.y, waveHeight(camera.position.x, camera.position.z) + 1.8);
+    camera.lookAt(camera.position.x + (S.x / h) * Math.cos(up), camera.position.y + Math.sin(up), camera.position.z + (S.z / h) * Math.cos(up));
   }
 
   /** One step of everything that moves, in the order game.js does it. */
@@ -215,7 +226,7 @@ function boot() {
     let P = LIGHTS[name];
     if (!P) { warn(`light=${name} is not a light (${Object.keys(LIGHTS).join(', ')})`); P = LIGHTS.noon; }
     if (weather && !WEATHERS.includes(weather)) { warn(`weather=${weather} is not a weather (${WEATHERS.join(', ')})`); weather = null; }
-    dayT = P.dayT;
+    dayT = isFinite(parseFloat(q.day)) ? clamp(parseFloat(q.day), 0, 1) : P.dayT;
     stub.weather.p = { ...WEATHER[weather || P.weather], flash: 0 };
   }
 

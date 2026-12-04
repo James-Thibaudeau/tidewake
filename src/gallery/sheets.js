@@ -23,7 +23,7 @@ export const PAINT_PARAMS = { hullPaint: 'hull', trim: 'trim', deck: 'deck', clo
 const PORTRAIT = [250, 330], LANDSCAPE = [420, 300], SQUARE = [300, 300], SMALL = [200, 200];
 
 // A sheet of another subject keeps only how things are lit, not what was showing.
-const LIT = ['light', 'weather', 'sun', 'ink', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'fx'];
+const LIT = ['light', 'day', 'weather', 'sun', 'ink', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'fx'];
 function carry(base, fixed) {
   if (!fixed.show || fixed.show === (base.show || 'outfit')) return { ...base, ...fixed };
   return { ...Object.fromEntries(LIT.filter((k) => k in base).map((k) => [k, base[k]])), ...fixed };
@@ -112,6 +112,7 @@ export const SHEETS = {
   // ---- the sea
   'sea': { about: 'The sea in every weather: from the helm, low over the water, from a tall masthead and from a gull', tile: LANDSCAPE, make: grid('view', ['sail', 'horizon', 'aloft', 'high'], 'weather', WEATHERS, { show: 'ship', tier: '2' }) },
   'sea-lights': { about: 'The sea under every light: from the helm, a tall masthead and a gull', tile: LANDSCAPE, make: grid('view', ['sail', 'aloft', 'high'], 'light', Object.keys(LIGHTS), { show: 'ship', tier: '2' }) },
+  'sun': { about: 'Looking into the sun from dawn to its setting, in clear weather and in haze (open the page with fx=0 for the sun as Low draws it, with no bloom)', tile: LANDSCAPE, make: grid('weather', ['clear', 'haze'], 'day', ['0.262', '0.28', '0.4', '0.69', '0.71', '0.735', '0.75'], { show: 'ship', tier: '2', view: 'sun' }) },
   'sea-features': { about: "The sea's large features one at a time: none, the shallows, gusts, cloud shadows, all", tile: LANDSCAPE, make: grid('view', ['sail', 'high'], 'sea', ['0', 'shallows', 'gusts', 'shade', 'shallows,gusts,shade'], { show: 'ship', tier: '2', weather: 'breezy' }) },
   'sea-zones': { about: 'Every kind of sea under every light, from the helm: the plain coast, home waters and their edge, the open sea, and the three rough zones at their worst', tile: LANDSCAPE, make: rows(ZONES, 'light', Object.keys(LIGHTS), { show: 'ship', tier: '2', view: 'sail' }) },
   'rough': { about: 'Rough water in clear weather, from inside each zone and from 500 m outside it: from the helm, low over the water, a tall masthead and a gull', tile: LANDSCAPE, make: rows(ROUGH_VIEWS, 'view', ['sail', 'horizon', 'aloft', 'high'], { show: 'ship', tier: '2' }) },

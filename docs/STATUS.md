@@ -506,6 +506,15 @@ Updated 2026-12-04.
   the sand whenever the sea reaches it, transom first, and rights itself once
   wholly afloat (`ashore/rowboat.js`; the stake and the painter on the sand
   stay the level's). Its collider stays where it lies.
+- [x] **A sun that looks like the sun:** it was a hard-edged disc in its own
+  colour, flat orange at sunset with almost no glow. It is now a small core
+  too bright to have a colour, soft at its edge, inside a halo that has the
+  colour (`sky.js`); with bloom on the core is six times white (`uSunHDR` in
+  `fx.js`), so tone mapping burns it out and the bloom carries the gold. On
+  Low it is a pale core in the painted halo. The gallery can look at it:
+  `view=sun` faces the sun at any hour, `day=<0-1>` sets the hour, and the
+  `sun` sheet runs dawn to sunset in clear weather and haze. Not done: a
+  cloud in front still hides it completely, with no glow through thin cloud.
 
 ## Next up
 

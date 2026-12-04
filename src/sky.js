@@ -94,17 +94,19 @@ void main() {
   col = mix(col, uGold2 * 0.75 + col * 0.35, uGolden * belt * 0.45);
 
   float vis = 1.0 - uOvercast * 0.97;
-  // sun: antialiased disc, soft glow that widens near the horizon
+  // sun: a small core too bright to have a colour, melting into a halo that
+  // has the sun's colour (the gold of a sunset is in the glow round it, not in
+  // the disc), and a soft glow that widens near the horizon
   float sd = dot(d, uSunDir);
   float sa = sqrt(max(0.0, 2.0 * (1.0 - sd)));
   float wide = 0.05 + uGolden * 0.3;
-  float sunGlow = exp(-sa * sa / 0.004) * 0.45 + exp(-sa * sa / wide) * (0.18 + uGolden * 0.35);
+  float sunGlow = exp(-sa / 0.04) * 0.6 + exp(-sa * sa / wide) * (0.18 + uGolden * 0.35);
   col += uSunCol * sunGlow * vis * (1.0 - uNight);
-  // near sunset, drop the white lift and most of the HDR boost: tone mapping
-  // squeezes a very bright disc towards white, and it should stay gold
-  vec3 sunDisc = mix(uSunCol * 1.35 + 0.18, uSunCol * 1.15, uGolden);
-  float sunGain = mix(uSunHDR, 1.0 + (uSunHDR - 1.0) * 0.35, uGolden);
-  col = mix(col, sunDisc * sunGain, (1.0 - smoothstep(0.050, 0.057, sa)) * vis);
+  // the core stays pale at sunset too: with bloom on (uSunHDR) it is far over
+  // white, tone mapping burns it out and the bloom round it carries its tint
+  vec3 hot = mix(vec3(1.0, 0.97, 0.9), vec3(1.0, 0.84, 0.56), uGolden);
+  float sr = sa / 0.04;
+  col = mix(col, mix(uSunCol, hot, 0.8) * uSunHDR, exp(-sr * sr * sr * sr) * vis);
   // moon with a crescent bite and a gentle falloff glow
   float md = dot(d, uMoonDir);
   float ma = sqrt(max(0.0, 2.0 * (1.0 - md)));
@@ -310,9 +312,15 @@ export class Environment {
     M.needsUpdate = true;
   }
 
+  /** Where the sun stands at an hour of the day (0-1, noon 0.5): a unit vector, written to `out`. */
+  sunAt(dayT, out) {
+    const ang = (dayT - 0.25) * TAU;
+    return out.set(Math.cos(ang), Math.sin(ang), 0.38).normalize();
+  }
+
   update(dt, dayT, w, camera, wind, elapsed) {
     const ang = (dayT - 0.25) * TAU;
-    this.sunDir.set(Math.cos(ang), Math.sin(ang), 0.38).normalize();
+    this.sunAt(dayT, this.sunDir);
     this.moonDir.set(-Math.cos(ang), -Math.sin(ang), 0.3).normalize();
     const elev = this.sunDir.y;
     const day = smoothstep(-0.14, 0.22, elev);

@@ -311,7 +311,7 @@ export class FX {
       }
     }
 
-    if (f.bloom) { env.uniforms.uSunHDR.value = 1.7; env.uniforms.uAuroraHDR.value = 1.3; }
+    if (f.bloom) { env.uniforms.uSunHDR.value = 6; env.uniforms.uAuroraHDR.value = 1.3; }
 
     if (f.rim) {
       const day = 1 - env.night;
