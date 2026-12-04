@@ -5,7 +5,7 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the town system
-and all nine port towns from Phase 14), the ridge walk (an easter egg), all seven
+and all nine port towns from Phase 14, ladders from Phase 17), the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
@@ -32,6 +32,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
 [Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
+[Phase 17.1, ladders](#phase-171-ladders) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
@@ -3339,6 +3340,118 @@ to light in them by day.
 **Decided 2026-12-01:** the report pays 200 gold, and the barrete's colours
 are free like the other hats (its pattern band takes the colour's dark
 partner).
+
+---
+
+## Phase 17.1: Ladders
+
+The first of Phase 17's four moves (the rest of the phase is in
+[feature-plan.md](feature-plan.md): its rules for all four, boulders,
+vines, the run and Tumbledown Key). This is the design as it was written;
+*As built* below says where the build differs.
+
+**What it is:** a ladder up a wall. Walk into its foot and you take hold.
+Up on the stick climbs, hand over hand; down slides you to the bottom.
+Jump kicks you off backwards. At the top you climb over onto the ledge by
+yourself.
+
+- **Taking hold:** walk into the foot with the stick pointing at the
+  ladder (within 45° of straight at it). In the air, a jump or a fall
+  into a ladder catches it (within 0.5 m), so a hop that misses beside a
+  ladder isn't a fall.
+- **From the top:** stand at its head and a prompt offers *Climb down*
+  (the action button). Walking to the edge never grabs it, so you can't
+  step onto a ladder you meant to jump past.
+- **On it:** up climbs at about 2.4 m/s, a rung at a time. Let go of the
+  stick and you hang still. Down slides at up to 7 m/s, hands and boots
+  on the rails, and you land on your feet with a squash (`feel.js`).
+- **Up is up:** with the camera behind you, W/Up and the stick's up
+  always climb, and S/Down always slides, whichever way the camera faced
+  before you took hold.
+- **Jumping off:** a hop of about 1.5 m straight back from the ladder. A
+  hand-built level can use that to reach a ledge behind you. Two ladders
+  side by side, less than 1.2 m apart: a jump with the stick to one side
+  reaches the other.
+- **The camera:** behind you and a little above, looking square at the
+  wall, pulled back far enough to see the top. It works like the cliff
+  faces' camera (`level.faces`), turned square-on. A drag is kept as an
+  offset while you hold on, and it ducks under an overhang as it does now.
+- **The controller:** `ctl.ladder`, held to the ladder's line the way an
+  ice slide holds you to its path (`ctl.ride`). The usual physics takes
+  over when you let go.
+- **The explorer:** a `ladder` pose (hands and feet on the rungs, cycled
+  by the height climbed) and a `ladderSlide` pose.
+- **Sound:** a creak per rung on wood, a clink on iron, a hiss sliding
+  down.
+
+Each biome's ladders are its own:
+
+| Biome | Ladder |
+| --- | --- |
+| Temperate | Wooden, on the scaffold and up the cliffs |
+| Rocky | Iron rungs bolted into the sheer face, a fisherman's way down to the water |
+| Tropical | Rope ladders that sway a little (only the look: the climb is the same), up a giant palm to its chest |
+| Volcanic | None: wood burns, and the vents already throw you up the walls |
+| Cold | Iron rungs, frosted. A gust sways you, but you hold on; let go in a gust and it carries you, as in any jump |
+
+A ladder climbs a wall 3 to 8 m tall, or two climb a taller one with a
+rest ledge between them. Ladders let a level go straight up, which
+nothing does today: the Temple's *climb down to the beach* and
+Frostspire's walls are candidates, though not in this phase.
+
+**Data:** `level.ladders [{ id, x, z, y0, y1, rot, w, kind, top }]`: the
+foot at (x, y0, z), facing `rot`; its head at `y1`; `top` the place you
+step onto at the head; `kind` is `'wood'`, `'rope'` or `'iron'`.
+
+**Limits:** no single ladder taller than 8 m (`design.ladder`); a flat
+place at least 1.2 m deep at the head; the foot reached by a walk;
+nothing over the ladder within the explorer's width.
+
+### As built (17.1)
+
+- **Where it lives:** the rules are `ashore/ladders.js` (`Ladders`: `take`,
+  `update`, `headAt`, `mount`; `validateLadders`), the look
+  `ashore/ladder-art.js`, the pose `explorer-ladder.js`, the camera's mode in
+  `ashore/camera.js`, the tuning `ASHORE.ladder` and the limits
+  `ASHORE.design` (`ladder`, `ladderMin`, `ladderHead`, `ladderPair`).
+  `ashore.js` draws any level's `ladders` itself, so a level only lists them.
+- **The controller rests while you hold on**, as it does on an ice slide:
+  `Ladders.update` runs before it each frame and carries it along the
+  ladder's line, leaving `ctl.ladder` for the camera and the pose. A ladder
+  has no collider of its own: the wall behind it is the level's.
+- **Up is up, and so is the way you walked up to it.** The stick as it was
+  when you took hold goes on meaning *up* until you move it or let it go,
+  so walking into a ladder with the camera to one side doesn't stop you at
+  its foot while the camera comes round.
+- **At the foot** down on the stick, or a step to either side, lets go.
+  Without that you could stand holding the foot and wonder why left and
+  right did nothing.
+- **In the air** a ladder catches you only if you are going into it, or
+  pushing the stick at it: falling past one with the stick let go doesn't.
+  A jump from one ladder of a pair is caught by the other whichever way you
+  are going.
+- **From the head** you step down onto the ladder 0.6 m below it, facing
+  the wall; nothing happens until you push down (slide) or up (back over).
+- **The head** is climbed over when your feet reach its height: the rails
+  (wood) or a hoop (iron) stand on above it. `top` defaults to 0.7 m in
+  from the head.
+- **Limits added:** a ladder is at least 2 m tall and 0.5 to 1.2 m wide.
+- **Frost** is `frost: true` on an iron ladder (the look only).
+- **Not built yet:** Sable on a ladder (`pacer.js`: no raced island has one
+  until Phase 18), the gallery's `moves` subject, and nobody has heard the
+  three sounds (`rung` for wood and iron, `ladderSlide`).
+- **The test level** (`ashore/moves-layout.js`, `moves.js`): a wooden
+  ladder up a block and an iron one down its far side; a tower climbed by
+  two with a ledge between them; a perch 1.5 m behind the second, to kick
+  off backwards onto; a pair side by side down the far side; a rope ladder
+  from the ledge below them. Boulders and vines go on to the east of it.
+- **The check** (`node tools/check.mjs ladders`) holds every ladder to its
+  limits and tries each one: up at 30, 60 and 144 frames a second, the way
+  down offered at the head and nowhere else, the slide, hanging still,
+  letting go at the foot, the jump off (1.48 m back), a catch from a hop
+  beside it and from a fall into it, no hold from walking off the head,
+  falling past or walking along the wall, a bump, and the pair. Then the
+  test climber goes through the level by its new `ladder` step.
 
 ---
 

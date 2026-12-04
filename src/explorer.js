@@ -3,7 +3,8 @@
 // outlines) and animated procedurally. At the helm the arms reach for the
 // tiller or wheel with two-bone IK; on foot the feet follow a stride and the
 // legs are solved from them, so the knees, hips and shoulders move the way a
-// body does rather than swinging on their own.
+// body does rather than swinging on their own. On a ladder the hands and
+// feet go from rung to rung (explorer-ladder.js).
 //
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
@@ -16,6 +17,7 @@ import {
   part, mergeParts, buildOutfit, backRadius, faceParams, acquireFace, releaseFace, faceGeometry, BONES,
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
+import { poseLadder } from './explorer-ladder.js';
 
 export { part, mergeParts };
 
@@ -431,6 +433,7 @@ export class Explorer {
    */
   update(dt, t, ctx) {
     if (this.pose === 'helm') this.updateHelm(dt, t, ctx);
+    else if (ctx?.ladder) poseLadder(this, dt, t, ctx); // (on a ladder: explorer-ladder.js)
     else this.updateGround(dt, t, ctx);
   }
 

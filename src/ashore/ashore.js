@@ -16,7 +16,8 @@
 // basalt and gusts of wind (level.vents, level.crumbles, level.gusts) are run
 // by hazards.js; a level with `lava` has lava for water; ice slides because
 // its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
-// ridden down by slide.js. The anchor dragging in a storm is anchor-drag.js.
+// ridden down by slide.js; ladders (level.ladders) are climbed by ladders.js
+// and drawn by ladder-art.js. The anchor dragging in a storm is anchor-drag.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
@@ -50,6 +51,8 @@ import { Hazards } from './hazards.js';
 import { Critters } from './critters.js';
 import { AnchorDrag } from './anchor-drag.js';
 import { Sliding } from './slide.js';
+import { Ladders } from './ladders.js';
+import { buildLadders } from './ladder-art.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -167,7 +170,8 @@ export class Ashore {
   }
 
   // ------------------------------------------------------------- arrive
-  async enter(I) {
+  /** opts.build: a level builder to use in place of the island's own (the test level: debug.js). */
+  async enter(I, opts = {}) {
     const g = this.game;
     if (this.active || g.mode !== 'sailing') return;
     g.boat.speed = 0; g.boat.sailLevel = 0;
@@ -181,7 +185,7 @@ export class Ashore {
     this.island = I;
     // the rowboat is drawn up on the beach facing the anchored ship
     const landingAngle = Math.atan2(g.boat.pos.z - I.z, g.boat.pos.x - I.x);
-    const build = I.wreck ? buildWreckLevel : LANDMARK_LEVELS[I.landmark] || SECRET_LEVELS[I.name] || generateLevel;
+    const build = opts.build || (I.wreck ? buildWreckLevel : LANDMARK_LEVELS[I.landmark] || SECRET_LEVELS[I.name] || generateLevel);
     this.level = build(I, { quality: g.settings.quality, landingAngle });
     this.syncStory();
     this.hintsShown = new Set();
@@ -206,6 +210,10 @@ export class Ashore {
     this.ctl.teleport(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw);
     this.hazards = new Hazards(L, ASHORE);
     this.critters = L.critters ? new Critters(L, ASHORE) : null;
+    this.ladders = new Ladders(L, ASHORE);
+    this.ladderArt = L.ladders?.length ? buildLadders(L.ladders) : null;
+    if (this.ladderArt) this.scene.add(this.ladderArt.group);
+    this.hissT = 0;
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -277,6 +285,8 @@ export class Ashore {
     if (this.rowboat) { this.scene.remove(this.rowboat.group); this.rowboat.dispose(); this.rowboat = null; }
     this.shadow.dispose();
     this.feel.dispose();
+    this.ladderArt?.dispose();
+    this.ladderArt = null; this.ladders = null;
     this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.feel = null; this.hazards = null; this.critters = null;
     document.body.classList.remove('ashore');
     g.ui.setAshore(null);
@@ -409,8 +419,19 @@ export class Ashore {
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
     const riding = this.sliding.update(dt);
     const wasGrounded = ctl.grounded;
-    const ev = riding ? {} : ctl.update(dt, { wishX: wish.x, wishZ: wish.z, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch }) || {};
-    if (!riding) this.sliding.watch();
+    // (stickX, stickY: the stick as it is held. On a ladder up is up, whichever way the camera looks)
+    const input = { wishX: wish.x, wishZ: wish.z, stickX: hold ? 0 : mv.x, stickY: hold ? 0 : mv.y, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch };
+    // (on a ladder the ladder holds you, and the controller rests: ladders.js)
+    const rungs = riding ? null : this.ladders.update(dt, ctl, input);
+    const ev = riding ? {} : rungs || ctl.update(dt, input) || {};
+    if (!riding && !rungs) this.sliding.watch();
+    if (rungs) {
+      // a creak or a clink as each hand goes up, a hiss all the way down; and the rung you are on is the ground you left
+      this.lastGroundY = ctl.pos.y;
+      if (rungs.took || rungs.rung) g.audio.play('rung', { kind: rungs.kind, volume: rungs.took ? 0.7 : 1 });
+      if (rungs.sliding && (this.hissT -= dt) <= 0) { this.hissT = 0.16; g.audio.play('ladderSlide'); }
+      if (!rungs.sliding) this.hissT = 0;
+    }
 
     // keep within the island
     const r = Math.hypot(ctl.pos.x, ctl.pos.z), R = L.bounds.r;
@@ -433,7 +454,7 @@ export class Ashore {
     if (ctl.onIce && !tips.iceTip) { tips.iceTip = true; g.ui.toast(LINES.ice, 'info'); }
     if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
     // crabs and gulls: a bump back, and the first time, what to do about them (not while a race is run)
-    const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || this.race?.state === 'countdown' || this.race?.state === 'racing' });
+    const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || !!ctl.ladder || this.race?.state === 'countdown' || this.race?.state === 'racing' });
     if (cr?.bumped) { g.audio.play('pinch'); if (!tips.crabTip) { tips.crabTip = true; g.ui.toast(LINES.crab, 'info'); } }
     if (cr?.cry) { g.audio.play('gull'); if (!tips.gullTip) { tips.gullTip = true; g.ui.toast(LINES.gull, 'info'); } }
     if (cr?.swooped) g.audio.play('swoop');
@@ -453,7 +474,9 @@ export class Ashore {
     const hs = Math.hypot(ctl.vel.x, ctl.vel.z);
     // (in a gust the scarf and hair fly with it, whichever way you face)
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
-    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown });
+    // (on a ladder a gust leans you to one side, and you hold on)
+    const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
+    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway });
     // sliding: lying back against the ice, feet first
     const lean = this.sliding.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -464,6 +487,7 @@ export class Ashore {
     this.lastFoot = foot;
     this.race?.update(dt, t, acts);
     this.rowboat?.update();
+    this.ladderArt?.update(dt, t, ctl.ladder?.l);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
     if (this.active) this.drag.update(dt);
 
@@ -626,7 +650,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
-    if (this.sliding.active) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
+    if (this.sliding.active || this.ctl.ladder) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r) { prompt = 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
@@ -639,6 +663,9 @@ export class Ashore {
     }
     // the top of an ice slide
     if (near(L.slide?.mouth)) { prompt = L.slide.prompt || 'Slide down the ice'; action = () => this.sliding.begin(0); }
+    // the head of a ladder: the way down it (walking to the edge never takes hold)
+    const head = this.ladders.headAt(this.ctl);
+    if (head) { prompt = 'Climb down'; action = () => this.ladders.mount(this.ctl, head); }
     if (L.spots && st) {
       if (near(L.spots.table)) {
         if (!st.has('I')) { prompt = 'Search the chart table'; action = () => { st.findJournal('I'); this.syncStory(); }; }

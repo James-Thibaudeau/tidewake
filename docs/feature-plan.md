@@ -14,8 +14,8 @@ Designs for work that **hasn't shipped yet**:
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
 of everything that has shipped (phases 0–9, 11 and 12, the paint yard and
-fireworks, the town system and the six ports built on it, the ridge walk, the
-first platforming improvements and the gallery) are in
+fireworks, the town system and the six ports built on it, the ridge walk,
+ladders from Phase 17, the first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
 
@@ -1108,62 +1108,12 @@ Rules for all four:
 
 ### Ladders
 
-**What it is:** a ladder up a wall. Walk into its foot and you take hold.
-Up on the stick climbs, hand over hand; down slides you to the bottom.
-Jump kicks you off backwards. At the top you climb over onto the ledge by
-yourself.
-
-- **Taking hold:** walk into the foot with the stick pointing at the
-  ladder (within 45° of straight at it). In the air, a jump or a fall
-  into a ladder catches it (within 0.5 m), so a hop that misses beside a
-  ladder isn't a fall.
-- **From the top:** stand at its head and a prompt offers *Climb down*
-  (the action button). Walking to the edge never grabs it, so you can't
-  step onto a ladder you meant to jump past.
-- **On it:** up climbs at about 2.4 m/s, a rung at a time. Let go of the
-  stick and you hang still. Down slides at up to 7 m/s, hands and boots
-  on the rails, and you land on your feet with a squash (`feel.js`).
-- **Up is up:** with the camera behind you, W/Up and the stick's up
-  always climb, and S/Down always slides, whichever way the camera faced
-  before you took hold.
-- **Jumping off:** a hop of about 1.5 m straight back from the ladder. A
-  hand-built level can use that to reach a ledge behind you. Two ladders
-  side by side, less than 1.2 m apart: a jump with the stick to one side
-  reaches the other.
-- **The camera:** behind you and a little above, looking square at the
-  wall, pulled back far enough to see the top. It works like the cliff
-  faces' camera (`level.faces`), turned square-on. A drag is kept as an
-  offset while you hold on, and it ducks under an overhang as it does now.
-- **The controller:** `ctl.ladder`, held to the ladder's line the way an
-  ice slide holds you to its path (`ctl.ride`). The usual physics takes
-  over when you let go.
-- **The explorer:** a `ladder` pose (hands and feet on the rungs, cycled
-  by the height climbed) and a `ladderSlide` pose.
-- **Sound:** a creak per rung on wood, a clink on iron, a hiss sliding
-  down.
-
-Each biome's ladders are its own:
-
-| Biome | Ladder |
-| --- | --- |
-| Temperate | Wooden, on the scaffold and up the cliffs |
-| Rocky | Iron rungs bolted into the sheer face, a fisherman's way down to the water |
-| Tropical | Rope ladders that sway a little (only the look: the climb is the same), up a giant palm to its chest |
-| Volcanic | None: wood burns, and the vents already throw you up the walls |
-| Cold | Iron rungs, frosted. A gust sways you, but you hold on; let go in a gust and it carries you, as in any jump |
-
-A ladder climbs a wall 3 to 8 m tall, or two climb a taller one with a
-rest ledge between them. Ladders let a level go straight up, which
-nothing does today: the Temple's *climb down to the beach* and
-Frostspire's walls are candidates, though not in this phase.
-
-**Data:** `level.ladders [{ id, x, z, y0, y1, rot, w, kind, top }]`: the
-foot at (x, y0, z), facing `rot`; its head at `y1`; `top` the place you
-step onto at the head; `kind` is `'wood'`, `'rope'` or `'iron'`.
-
-**Limits:** no single ladder taller than 8 m (`design.ladder`); a flat
-place at least 1.2 m deep at the head; the foot reached by a walk;
-nothing over the ladder within the explorer's width.
+Shipped as 17.1. The design, and where the build differs, is in
+[shipped-plans.md](shipped-plans.md) (*Phase 17.1: Ladders*). In short: a
+level lists `level.ladders`, the rules are `ashore/ladders.js`, and the test
+level (`tidewake.debug.moves()`) has seven of them. Boulders and vines
+follow its pattern: a held state on the controller, a camera mode, a pose
+and a stretch of the test level.
 
 ### Boulders to push
 
@@ -1426,7 +1376,7 @@ that nobody has listened.
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 17.1 | `feature/ladders` | Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
+| 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
 | 17.2 | `feature/boulders` | Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
 | 17.3 | `feature/vines` | Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
 | 17.4 | `feature/boulder-run` | The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |

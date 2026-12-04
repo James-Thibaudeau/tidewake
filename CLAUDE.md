@@ -51,7 +51,9 @@ vents' throws, and the climber from the beach down into the crater, out by
 the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
-the ice slide from the summit to the beach, `frostspire`) and the mountain behind Saltmarsh
+the ice slide from the summit to the beach, `frostspire`), ladders (every ladder on every level that has one
+within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
+by walking past, and the test climber through the test level, `ladders`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -164,6 +166,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   they do (`Critters`, run by `ashore.js` and by the test climber alike); `ashore/critter-art.js`
   draws them. A bump is `ctl.knock()` and nothing more. One may only be placed where `clearGround`
   says a bump is safe; anything new that can hurt underfoot has to be added there.
+- **Ladders** (17.1; the pattern for boulders and vines): a level lists `level.ladders` and nothing more.
+  `ashore/ladders.js` is the rules (`Ladders.update` runs before the controller each frame and, while you
+  hold on, moves it in the controller's place, leaving `ctl.ladder` for the camera and the pose; `validateLadders`
+  holds a level's to `ASHORE.design`), `ashore/ladder-art.js` the look, `explorer-ladder.js` the pose. A ladder
+  has no collider. The test level (`ashore/moves-layout.js`, `moves.js`; `tidewake.debug.moves()`) has every
+  move of Phase 17 in a row; a level with ladders goes in the `ladders` check's list.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`; Climb, today's layer cake, for every island so far) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
@@ -173,7 +181,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
