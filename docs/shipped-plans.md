@@ -1405,7 +1405,7 @@ only.
   Scaffolding stands on her far side from the pier until she is finished.
 - **The plaque** is read from the boat by the rock, as the wreck's walk
   aboard was offered: *"Here an old captain ran aground a few hours from
-  home. His ship was raised by his grandchild, {captain}, and is home
+  home. His ship was raised by his grandchild and is home
   again."*
 
 ### Phase 10.4: Launching his ship and sailing her

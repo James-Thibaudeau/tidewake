@@ -61,7 +61,7 @@ export const RESTORE = {
     eyebrow: 'On the rock past the point',
     title: 'A brass plaque',
     name: 'Bolted to the rock',
-    text: "\"Here an old captain ran aground a few hours from home. His ship was raised by his grandchild, {captain}, and is home again.\"",
+    text: "\"Here an old captain ran aground a few hours from home. His ship was raised by his grandchild and is home again.\"",
   },
   // his journal's voice: one card a stage, read in the cabin once the shipwright is done
   // (art: the slipway at that stage, ui/icons.js STORY_ART ship1-ship6)
