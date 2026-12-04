@@ -12,6 +12,7 @@
 //   4  masts and yards, a bowsprit, and her old figurehead back on the bow
 //   5  sails furled on the yards, shrouds and stays, a red pennant and her flag
 //   6  his cabin put back, the scaffolding gone, and his lamp lit at the stern after dusk
+//   7  launched (launch.js): the ways are empty again, and she is a ship you sail (boat/his-ship.js)
 // Where it all stands is restore-rules.js (slipwayFrame); which stage is the islands'
 // `env.restore` (restore.js seaEnv). The ship is rebuilt only when the stage changes.
 //
@@ -19,7 +20,7 @@
 // and a plaque on the rock her bow was jammed on.
 import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from './props.js';
-import { SHIP, HULL_Y, WAYS, slipwayFrame } from './restore-rules.js';
+import { SHIP, HULL_Y, WAYS, LAUNCH_RULES, slipwayFrame } from './restore-rules.js';
 import { smoothstep } from './util.js';
 
 const C = {
@@ -252,7 +253,7 @@ function inked(parts, own) {
  * ground as drawn, both in island space), with grandfather's ship on it at whatever stage
  * `env.restore` says. `glowMap`: the soft dot for his lamp's glow.
  * Returns { group, frame, update(time, night, boat, env), dispose(), stage, setStage(n) }.
- * (10.4's launch slides `ship` down the ways along `frame`.)
+ * `slide(d, time)`: the launch (launch.js): she is `d` metres down the ways, stern first.
  */
 export function buildSlipway({ lot, ground, glowMap }) {
   const F = slipwayFrame(lot, ground);
@@ -302,8 +303,22 @@ export function buildSlipway({ lot, ground, glowMap }) {
     for (const o of built) ship.add(o);
   }
 
+  /**
+   * The launch: she is `d` metres down the ways, stern first. She follows their slope until her
+   * keel is `draft` under the water, then floats on level, and rocks a little. 0 puts her back.
+   */
+  function slide(d, time = 0) {
+    const sp = Math.sin(F.pitch), cp = Math.cos(F.pitch);
+    const deep = Math.max(0.01, F.y + LAUNCH_RULES.draft), fall = d * sp;
+    const lift = Math.max(0, fall - deep), afloat = smoothstep(deep * 0.6, deep * 1.15, fall);
+    // (the frame is tipped by the ways' slope: the world's up is (0, cp, sp) in ship space)
+    ship.position.set(0, lift * cp + afloat * Math.sin(time * 1.3) * 0.12, -d + lift * sp);
+    ship.rotation.set(F.pitch * afloat + afloat * Math.sin(time * 0.9) * 0.015, 0, afloat * Math.sin(time * 1.1) * 0.03);
+  }
+
   function update(time, night = 0, boat = null, env = {}) {
-    setStage(Math.max(0, Math.min(6, env.restore | 0)));
+    const n = env.restore | 0;
+    setStage(n > 6 ? 0 : Math.max(0, n));   // (launched: the ways are empty again)
     if (!panes) return;
     const on = smoothstep(0.15, 0.45, night) * (env.dim ?? 1);
     paneMat.color.set('#2b3a44').lerp(new THREE.Color('#ffc46a'), on);
@@ -317,7 +332,7 @@ export function buildSlipway({ lot, ground, glowMap }) {
   }
 
   update(0, 0, null, { restore: 0 });
-  return { group, frame: F, ship, update, dispose, get stage() { return stage; }, setStage };
+  return { group, frame: F, ship, update, dispose, get stage() { return stage; }, setStage, slide };
 }
 
 // ------------------------------------------------------------- the rock she lay on

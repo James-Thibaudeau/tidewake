@@ -153,6 +153,7 @@ function outfit(q, stage) {
 
 // ----------------------------------------------------------------- the ship
 // `tier` sets every upgrade at once; a key of its own (`hull=5`) overrides it.
+// `hull=his` is grandfather's ship (boat/his-ship.js) on those upgrades.
 // `canvas` is how much sail is up (0 furled, 1 reefed, 2 full), `anchor` the
 // refit tier (0-4, or `none`), `livery=redwing` is Sable's ship, `crew=0`
 // hides the explorer, and the outfit parameters dress them. The paint yard's
@@ -171,6 +172,7 @@ function ship(q, stage) {
   }
   const livery = redwing ? SABLE_LIVERY : liveryFor(painted);
   const boat = new Boat(stage, redwing ? { npc: true, profile: SABLE_PROFILE, livery } : { livery });
+  if (q.hull === 'his') boat.ship = 'his';
   if (!redwing) boat.explorer.setAppearance(profileFrom(q, warnings));
   const tier = clamp(int(q.tier, 0), 0, MAX_TIER);
   const levels = {};
@@ -192,6 +194,8 @@ function ship(q, stage) {
     helm: { x: ex.x, y: ex.y + 1.1, z: ex.z, span: 3.2 },
     bow: { x: 0.8 * boat.sizeScale, y: 0.75 * boat.sizeScale, z: 2.7 * boat.sizeScale, span: 4.6 * boat.sizeScale },
     stem: { y: 0.95 * boat.sizeScale, z: 4.0 * boat.sizeScale, span: 2.4 * boat.sizeScale },
+    stern: { y: 1.5 * boat.sizeScale, z: -3.3 * boat.sizeScale, span: 5.6 * boat.sizeScale },
+    waist: { y: 1.2 * boat.sizeScale, z: 0, span: 11 * boat.sizeScale },
     masthead: { y: (boat.mastTop.y - 0.8) * boat.sizeScale, z: (0.9 + 1.3) * boat.sizeScale, span: 4.2 * boat.sizeScale },
     update(dt, t, env) {
       // a steady beam reach: the wind over the port side, sails drawing
@@ -1151,7 +1155,7 @@ export function controlsFor(show) {
   const dress = SLOTS.map((slot) => [slot, styles(slot)]);
   switch (show) {
     case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable', 'grandma']], ['dust', DUST], ['surface', SURFACES]];
-    case 'ship': return [['tier', TIERS], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']],
+    case 'ship': return [['tier', TIERS], ['hull', [...TIERS, 'his']], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']],
       ...Object.entries(PAINT_PARAMS).map(([key, part]) => [key, paintsOf(LIVERY_PARTS.find((p) => p.id === part).kind).map((p) => p.id)])];
     case 'prop': return [['id', Object.keys(initProps())]];
     case 'grove': return [['kind', [...new Set(buildGroveLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

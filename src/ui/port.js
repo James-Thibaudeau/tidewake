@@ -344,9 +344,11 @@ export class PortUI {
     if (!c) return '';
     const pips = Array.from({ length: c.stages }, (_, i) => `<span class="pip${i < c.stage ? ' on' : ''}"></span>`).join('');
     const b = c.button;
+    // (once she is launched the button changes ships: launch.js)
     const btn = !b ? '' : b.cost != null
       ? `<button class="btn${b.enabled ? ' primary' : ''}" data-restore="1" ${b.enabled ? '' : 'disabled'}>${esc(b.label)} <span class="ico">${ICONS.coin}</span> ${fmt(b.cost)}</button>`
-      : `<button class="btn" disabled>${esc(b.label)}</button>`;
+      : b.act === 'ship' ? `<button class="btn primary" data-ship="1">${esc(b.label)}</button>`
+        : `<button class="btn" disabled>${esc(b.label)}</button>`;
     return `<div class="card${c.next ? '' : ' maxed'}">
       <div class="cardHead"><div class="cardIcon">${ICONS.hull}</div>
         <div><div class="cardName">${esc(RESTORE.card.name)}</div><div class="cardStat">${esc(RESTORE.card.stat)}</div></div></div>

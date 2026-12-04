@@ -5,7 +5,9 @@ Every line Phase 15.1 (Grandma's porch) needs, and her lines for Phase 16
 2026-12-03.** The lines live in `src/home-text.js`; a change to a line is
 made there and here together. `node tools/check.mjs home` holds them to the
 rules below. Lines 49 and 50 (his ship, Phase 10.3) came after that and are
-not yet approved.
+not yet approved. Nor are her lines at the launch and on the sail round
+the point (Phase 10.4): those are in `LAUNCH` in `src/restore-text.js`, with
+the scene's other words.
 
 Blanks the game fills in: `{captain}` your name.
 

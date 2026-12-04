@@ -2,7 +2,9 @@
 // shipwright, putting them on the ship, the earned ones turning up, and the
 // side view of your ship that the paint yard shows (preview).
 // What there is and what it costs is in paints.js; game.state.paints holds
-// what you own ('kind:id'), game.state.livery what the ship wears.
+// what you own ('kind:id'), game.state.livery what your own ship wears and
+// game.state.restore.livery what grandfather's ship does: each keeps its own
+// (`livery` below is the one for the ship you sail).
 import * as THREE from 'three';
 import { Boat } from './boat.js';
 import { keyOf, paintInfo, kindOf, ownsPaint, newlyEarned, liveryFor, blankLivery } from './paints.js';
@@ -22,6 +24,14 @@ export class PaintYard {
     const g = this.game, seen = g.state.discovered;
     const charted = g.world.islands.every((I) => I.isReef || I.wreck || seen.has(I.id));
     return { charted };
+  }
+
+  /** The ship you sail: 'own', or 'his' once grandfather's ship is launched and chosen (restore.js). */
+  get ship() { return this.game.state.restore?.ship === 'his' ? 'his' : 'own'; }
+  /** The saved livery of the ship you sail. */
+  get livery() {
+    const s = this.game.state;
+    return this.ship === 'his' ? (s.restore.livery ||= blankLivery()) : s.livery;
   }
 
   owns(kind, id) { return ownsPaint(this.game.state, kind, id, this.ctx()); }
@@ -45,17 +55,22 @@ export class PaintYard {
     const g = this.game, s = g.state, kind = kindOf(part);
     if (!kind) return false;
     if (id != null && !this.owns(kind, id)) return false;
-    s.livery = { ...blankLivery(), ...s.livery, [part]: id ?? null };
+    const L = { ...blankLivery(), ...this.livery, [part]: id ?? null };
+    if (this.ship === 'his') s.restore.livery = L; else s.livery = L;
     this.apply();
     if (g.mode === 'docked') g.savePortState(); else g.saveVoyage();
     return true;
   }
 
-  /** Paint the player's ship (and the preview) from the saved livery. */
+  /** The player's ship (and the preview): which ship she is, painted from her saved livery. */
   apply() {
-    const L = liveryFor(this.game.state.livery);
-    this.game.boat.setLivery(L);
-    this.preview?.boat.setLivery(L);
+    const L = liveryFor(this.livery);
+    for (const b of [this.game.boat, this.preview?.boat]) {
+      if (!b) continue;
+      b.livery = L;          // (so a change of ship draws once, in its own colours)
+      b.setShip(this.ship);
+      b.setLivery(L);
+    }
   }
 
   /** Earned items that turned up since the last port: say so, once each. */
@@ -75,10 +90,11 @@ export class PaintYard {
    * figurehead alone, for the tiles). A second, still Boat in a little scene of its own, rendered
    * by the game's renderer into a small target and copied out.
    */
-  drawPreview(canvas, livery = this.game.state.livery, focus = 'ship') {
+  drawPreview(canvas, livery = this.livery, focus = 'ship') {
     const g = this.game, r = g.renderer;
     if (!r || !canvas) return;
     const P = this.preview || (this.preview = this.buildPreview());
+    P.boat.ship = this.ship;
     P.boat.applyUpgrades({ ...g.state.upgrades }, g.upv);
     P.boat.setLivery(liveryFor(livery));
     P.boat.setAnchor('none');
@@ -91,7 +107,7 @@ export class PaintYard {
     if (focus === 'masthead') { cam.position.set(-9 * k, (top - 0.4) * k, 2.2 * k); cam.lookAt(0, (top - 0.8) * k, 2.0 * k); }
     else if (focus === 'stem') {
       // right on the figurehead, wherever this hull's mount puts it
-      const m = P.boat.figureMounts[P.boat.levels.hull]?.mount;
+      const m = P.boat.figureMounts[P.boat.style]?.mount;
       const at = m ? m.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0.6 * k, 4 * k);
       const f = m ? m.getWorldScale(new THREE.Vector3()).x : k;
       at.y += 0.2 * f;
@@ -131,12 +147,12 @@ export class PaintYard {
 
   /** A small picture of a figurehead on this ship's bow (a data URL), kept per hull tier and paint. */
   figureThumb(id) {
-    const L = this.game.state.livery;
-    const key = [id, this.game.state.upgrades.hull, L.hull, L.trim, L.deck].join(':');
+    const L = this.livery;
+    const key = [id, this.ship, this.game.state.upgrades.hull, L.hull, L.trim, L.deck].join(':');
     this.thumbs ||= {};
     if (this.thumbs[key]) return this.thumbs[key];
     const big = document.createElement('canvas'), small = document.createElement('canvas');
-    this.drawPreview(big, { ...this.game.state.livery, figurehead: id }, 'stem');
+    this.drawPreview(big, { ...L, figurehead: id }, 'stem');
     small.width = 128; small.height = 80;
     const g = small.getContext('2d');
     g.fillStyle = '#bfe0f2'; g.fillRect(0, 0, 128, 80);

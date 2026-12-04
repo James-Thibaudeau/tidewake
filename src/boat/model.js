@@ -15,6 +15,8 @@ export class BoatModel {
     this.model = new THREE.Group();
     this.group.add(this.model);
     this.sizeScale = 1;
+    this.ship = 'own';     // 'own' | 'his': which ship this is (setShip)
+    this.style = 0;        // the hull style showing: the hull tier, or HIS
     const g = this.model;
     const s = hullShape();
     // Hull: extruded top-view outline, tapered toward the keel, with plank banding
@@ -236,6 +238,8 @@ export class BoatModel {
     }
     // tiers 4 and 5: galleon and royal flagship (the whole model also scales up)
     for (const royal of [false, true]) tiers.push(this.grandHull(royal));
+    // grandfather's ship: a style of its own after the tiers (HIS; boat/his-ship.js)
+    tiers.push(this.hisHull());
     // a figurehead mount on every hull that has a stem for one (boat/livery.js swaps what's on it)
     this.figureMounts = tiers.map((t, i) => {
       const F = HULL_STYLE[i].figure;
