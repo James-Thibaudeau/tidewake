@@ -8,7 +8,7 @@
 import { TAU } from './shared.js';
 import { revealed } from '../sightings.js';
 
-const INK = '#0b1830';
+export const INK = '#0b1830';
 
 /**
  * One picture per `I.landmark` key, in the chart's style (flat fills, a dark
@@ -141,7 +141,7 @@ const PICTURES = {
 };
 
 /** Round shapes filled as one, with the ink round the outside only. */
-function blobs(g, lw, list, fill) {
+export function blobs(g, lw, list, fill) {
   g.save();
   g.lineWidth = lw * 2;
   for (const [x, y, r] of list) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke(); }
@@ -151,7 +151,7 @@ function blobs(g, lw, list, fill) {
 }
 
 /** A strip of sea with a wavy top, from x0 to x1 and y0 down to y1. */
-function water(g, x0, x1, y0, y1) {
+export function water(g, x0, x1, y0, y1) {
   const n = 4, w = (x1 - x0) / n;
   g.beginPath(); g.moveTo(x0, y0);
   for (let i = 0; i < n; i++) g.quadraticCurveTo(x0 + w * (i + 0.5), y0 - 0.1, x0 + w * (i + 1), y0);

@@ -2841,13 +2841,13 @@ Updated 2026-12-03.
       the town growing back, Sable's later chapters remembering.
   - [ ] 13.3 Old Saltmarsh: not started. The refugees' five quests' words
     are in `eruption-text.js` (approved 2026-11-30).
-- [ ] **Phase 14, port towns:** every port becomes a full town seen from
+- [x] **Phase 14, port towns:** every port becomes a full town seen from
   the sea, in the style of its part of the world (British in the north,
   Spanish Caribbean in the south, a fishing village in between), each with
   one feature of its own (a clock tower, a lantern stair, a bull ring,
   windmills…), and windows and lanterns that light at dusk. Designed
   2026-11-29. Four PRs, 14.1–14.4: see *Phase 14* in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md).
   - [x] 14.1 The system, and Port Haven
     ([#86](https://github.com/James-Thibaudeau/tidewake/pull/86), built
     2026-11-30). Its design is *Phase 14.1* in
@@ -3100,7 +3100,28 @@ Updated 2026-12-03.
       - One of Windrest's mills is half behind the island's palms from
         the deck.
       - The paper lanterns' colours by day.
-  - [ ] 14.4 the features on the chart: not started.
+  - [x] 14.4 The features on the chart (built 2026-12-03). Each port's
+    feature is a small picture on the sea chart and the minimap once the
+    port is discovered, as the landmarks' are: `ui/port-pictures.js`
+    (`PORT_PICTURES`, one per feature in `PORTS`, and `portPictureKey`).
+    - **Where:** beside the anchor, on the side towards the island's
+      middle, never over it; the island's name moves up to clear it.
+      Slightly smaller than a landmark's (10 px at the least, against 11).
+    - **After the eruption:** New Saltmarsh shows its camp (two tents and
+      a cook fire, `camp`), Old Saltmarsh keeps the volcano and no port
+      picture. It follows `I.camp`, so old and new saves get the right one
+      (`movePort()` marks Saffron Reach discovered).
+    - **Checked:** `towns` holds every feature to a picture and the camp
+      to its tents. Seen in the browser by day and night, on the chart
+      and the minimap; undiscovered ports show only their anchor.
+    - **The lights' streaks on the water** were not held back: 14.1 built
+      them (see *For a person to judge* under 14.1), so nothing was left.
+    - **For a person to judge:** whether the pictures read at the chart's
+      opening zoom (about 20 px), and the lantern stair's green hill
+      against a tropical island's green. A treasure's cross can sit over a
+      port's picture when zoomed out.
+    - **Still open from the phase (ideas, in no PR):** washing and flags
+      that fly with the wind, gulls over the quay, a town's sounds.
 - [x] **The ridge walk (an easter egg):** Madeira's PR1 mountain path,
   built from real map and height data, as the level on Spindle Highlands:
   a walk above a sea of cloud down the Stairway to Heaven, with a couple

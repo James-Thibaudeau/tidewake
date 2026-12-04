@@ -2471,6 +2471,11 @@ const checks = {
     for (const k of Object.keys(S.PORTS)) expect(world.ports.some((P) => P.name === k), `PORTS has "${k}", which is not a port`);
     const feats = Object.values(S.PORTS).map((E) => E.feature);
     expect(new Set(feats).size === feats.length, 'two ports share a feature');
+    // ---- the chart (14.4): every port's feature has its picture, and the camp after the eruption has one too
+    const { PORT_PICTURES, portPictureKey } = await load('ui/port-pictures.js');
+    for (const [k, E] of Object.entries(S.PORTS)) expect(typeof PORT_PICTURES[E.feature] === 'function', `${k}'s ${E.feature} has no picture for the chart (ui/port-pictures.js)`);
+    for (const P of world.ports) expect(portPictureKey(P) === S.PORTS[P.name]?.feature, `${P.name} should show its ${S.PORTS[P.name]?.feature} on the chart`);
+    expect(portPictureKey({ port: true, camp: true, name: 'New Saltmarsh' }) === 'camp' && !portPictureKey({ port: false, name: 'Old Saltmarsh' }), 'after the eruption the camp should show its tents on the chart, and Old Saltmarsh no port picture');
     // ---- the kits: houses the size the plan asks for, and every colour a part names is in every palette
     for (const [style, K] of Object.entries(S.KITS)) {
       for (const [k, per] of [['cottage', 1], ['house', 1], ['tall', 1], ['row', 3]]) {
