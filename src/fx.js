@@ -165,6 +165,9 @@ float toonShadowMask(const in float s) {
 	toonShadow = 1.0;`);
 }
 
+// Where each shadow cascade ends, in metres from the camera; the last is where shadows stop.
+const SHADOW_SPLITS = { desktop: [39, 88, 700], touch: [39, 140] };
+
 // ------------------------------------------------------------ the system
 const _v = new THREE.Vector3();
 const _c = new THREE.Color();
@@ -225,11 +228,16 @@ export class FX {
     r.shadowMap.type = THREE.PCFShadowMap;
     this.rig = new THREE.Group();
     this.rig.name = 'fx-shadow-rig';
+    // The cel band turns the last cascade's fade into a step: where shadows stop, a mountainside that
+    // should be in shade shows a lit slab with a hard edge that slides as you sail. So the last cascade
+    // reaches past a big island seen from offshore, and the near ones stay as fine as they were.
+    const splits = isTouch ? SHADOW_SPLITS.touch : SHADOW_SPLITS.desktop;
     this.csm = new CSM({
       camera, parent: this.rig,
-      cascades: isTouch ? 2 : 3,
-      maxFar: isTouch ? 140 : 220,
-      mode: 'practical',
+      cascades: splits.length,
+      maxFar: splits.at(-1),
+      mode: 'custom',
+      customSplitsCallback: (n, near, far, breaks) => { for (const m of splits) breaks.push(Math.min(1, m / far)); },
       shadowMapSize: isTouch ? 1024 : 2048,
       lightDirection: new THREE.Vector3(-1, -1, -1).normalize(),
       lightIntensity: 2,

@@ -3712,9 +3712,26 @@ Updated 2026-12-04.
     without; the sea's own shader is about 3 ms of either.
   - [ ] Shadows on the ocean: the boat and cliffs cast none on the water
     (the custom water shader needs the shadow chunks and the cel band).
-  - [ ] Shadows stop at 220 m (140 m on touch); check whether the cut-off
-    line shows while sailing and tune `maxFar` or the fade.
-  - [ ] Ink edges: check storm swells for stray lines on wave crests.
+  - [x] Shadows stopped at 220 m and the cut-off showed: the cel band turns
+    the last cascade's fade into a step, so a mountainside about 200 m off
+    that should be in shade (Frostspire at golden hour, Mount Cinderhorn in
+    the morning, camera pulled back) had a lit slab with a hard edge that
+    slid as you sailed, and Port Haven's far trees had no shadows. On
+    desktop the last cascade now reaches 700 m (`SHADOW_SPLITS` in
+    `src/fx.js`; the two near cascades still end at 39 m and 88 m, so
+    shadows near the boat are as fine as before): the same views match a
+    1,500 m range. It costs 2 to 4% more draw calls and 5 to 13% more
+    triangles off a big island, and no frame time that could be measured.
+    Touch still stops at 140 m, where the same slab shows on Frostspire
+    (tried with touch's range on desktop; no phone): settle it with the
+    phone test above.
+  - [x] Ink edges on storm swells: nothing stray. In a storm at noon and at
+    dawn, in plain sea and in the Reach's rough water, stopped and under
+    sail, with the camera low, default and pulled right back, a frame with
+    the ink pass was compared with one without. Ink falls on the water
+    only where a near crest hides the sea behind it (a thin outline of the
+    swell), and nowhere on a wave's face, the foam, the wake or the far
+    swells. No change.
   - [x] Thinner, lighter ink lines in the creator close-up.
     Also the sunset sun now stays gold, and freckles are bigger
     ([#24](https://github.com/James-Thibaudeau/tidewake/pull/24)).
