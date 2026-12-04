@@ -4,7 +4,8 @@ Every line Phase 15.1 (Grandma's porch) needs, and her lines for Phase 16
 (the northern lights, castaways, the pen pal). **Her voice was approved on
 2026-12-03.** The lines live in `src/home-text.js`; a change to a line is
 made there and here together. `node tools/check.mjs home` holds them to the
-rules below.
+rules below. Lines 49 and 50 (his ship, Phase 10.3) came after that and are
+not yet approved.
 
 Blanks the game fills in: `{captain}` your name.
 
@@ -78,6 +79,8 @@ Blanks the game fills in: `{captain}` your name.
 | 37 | `sable:letter` | You tell her you gave Sable the letter he wrote to Sable's grandmother. | "He wrote to her? Of course he did. Forty years of trying to have the last word." |
 | 38 | `sable:kraken` | You tell her about the thing in the Deep, and how you and Sable saw it off together. | "Together! Her grandmother and yours never managed that in forty years. Bring that child here for supper. I mean it this time." |
 | 39 | `first:hull5` | You tell her the shipwright has nothing finer left to sell you. | "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it." |
+| 49 | `ship:raised` | You tell her his ship is off the rock and up on the slipway. | "I watched them tow her past the porch. I had to sit down. Go on, tell me everything the shipwright said, and don't leave out the rude bits." |
+| 50 | `ship:cabin` | You tell her his cabin is finished, lamp and all. | "His lamp lit in the harbor again. I can see it from my kitchen window, you know. I've been doing the washing up very slowly." |
 | 40 | `first:finale` | You tell her about your grand finale over the water. | "I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years." |
 | 41 | `walk:moon (waits)` | You tell her you walked the bowl of Moon Island after dark. | "The flowers that open at night? He brought me one, pressed flat, and swore it glowed. It didn't. I kept it anyway." |
 | 42 | `seen:castaway (waits)` | You tell her about the castaway you brought home off a sandbar. | "Off a sandbar! He spent a night on one once. He said he was surveying it." |

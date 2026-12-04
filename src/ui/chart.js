@@ -6,6 +6,7 @@
 import { MAP_RES, MAP_CELL, WORLD_HALF } from '../config.js';
 import { bearingDeg } from '../util.js';
 import { $, TAU, clampN } from './shared.js';
+import { RESTORE } from '../restore-text.js';
 
 const MINI_RANGE = 900; // world units from the boat to the minimap rim
 
@@ -154,12 +155,20 @@ export class ChartUI {
   }
 
   /** Grandfather's wreck: a little broken hull on its rocks (always on the chart). */
+  /** Grandfather's wreck on her rock; once she is raised (restore.js), the rock and a buoy where she lay. */
   drawWreck(g, x, y, s) {
     g.save();
     g.translate(x, y);
     g.lineJoin = 'round'; g.lineWidth = Math.max(1.2, s / 6); g.strokeStyle = '#0b1830';
     g.fillStyle = '#9a938a';
     g.beginPath(); g.arc(s * 0.7, -s * 0.35, s * 0.45, 0, TAU); g.fill(); g.stroke();
+    if (this.game.restore?.raised) {
+      g.fillStyle = '#d8342c';
+      g.beginPath(); g.moveTo(-s * 0.45, s * 0.35); g.lineTo(s * 0.15, s * 0.35); g.lineTo(-s * 0.15, -s * 0.45); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#f4efe4'; g.fillRect(-s * 0.3, -s * 0.05, s * 0.3, s * 0.14);
+      g.restore();
+      return;
+    }
     g.rotate(-0.35);
     g.beginPath(); g.moveTo(-s, -s * 0.15); g.lineTo(s * 0.7, -s * 0.15); g.lineTo(s * 0.45, s * 0.4); g.lineTo(-s * 0.75, s * 0.4); g.closePath();
     g.fillStyle = '#7a4a24'; g.fill(); g.stroke();
@@ -438,8 +447,9 @@ export class ChartUI {
       this.drawWreck(g, X(Wk.x), Y(Wk.z), 10 * dpr);
       const ty = Y(Wk.z) - 14 * dpr;
       g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(255,248,231,0.9)'; g.lineJoin = 'round';
-      g.strokeText(Wk.name, X(Wk.x), ty);
-      g.fillStyle = '#6a2a14'; g.fillText(Wk.name, X(Wk.x), ty);
+      const name = game.restore?.raised ? RESTORE.site : Wk.name;
+      g.strokeText(name, X(Wk.x), ty);
+      g.fillStyle = '#6a2a14'; g.fillText(name, X(Wk.x), ty);
     }
     this.drawQuestMarkers(g, X, Y, z, 14 * dpr);
     this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true);

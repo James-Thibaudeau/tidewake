@@ -333,7 +333,7 @@ export class QuestSystem {
   /** Story-track steps (main story, grandfather's anchor, the rival captain, sightings to report): never take a side-quest slot. */
   get storyQuests() {
     const g = this.game;
-    return [...(g.story?.quests() || []), ...(g.refits?.quests() || []), ...(g.rival?.quests() || []), ...(g.reports?.quests() || []), ...(g.seaEvents?.chain.quests() || []), ...(g.eruption?.quests() || [])];
+    return [...(g.story?.quests() || []), ...(g.refits?.quests() || []), ...(g.restore?.quests() || []), ...(g.rival?.quests() || []), ...(g.reports?.quests() || []), ...(g.seaEvents?.chain.quests() || []), ...(g.eruption?.quests() || [])];
   }
   /** Everything worth tracking: story steps first, then side quests. */
   get tracked() { return [...this.storyQuests, ...this.active]; }
@@ -462,16 +462,17 @@ export class QuestSystem {
   }
 
   // --------------------------------------------------------------- retrieve
-  /** Quest items waiting on this island right now: retrieve quests, and an anchor refit's fitting. */
+  /** Quest items waiting on this island right now: retrieve quests, an anchor refit's fitting, a piece of grandfather's ship. */
   itemsOn(islandId) {
     return [...this.active.filter((q) => q.type === 'retrieve' && q.state === 'active' && q.target === islandId),
-      ...(this.game.refits?.itemsOn(islandId) || []), ...(this.game.seaEvents?.chain.itemsOn(islandId) || [])];
+      ...(this.game.refits?.itemsOn(islandId) || []), ...(this.game.restore?.itemsOn(islandId) || []), ...(this.game.seaEvents?.chain.itemsOn(islandId) || [])];
   }
 
   /** Picked up ashore: aboard until you hand it in (or wreck). */
   pickUp(q) {
     const g = this.game;
     if (q.id === 'refit') return g.refits.pickUp();
+    if (q.id === 'restore') return g.restore.pickUp();
     if (q.id === 'ghostLog') return g.seaEvents.chain.pickUp();
     q.state = 'ready';
     this.syncHold();
@@ -505,6 +506,7 @@ export class QuestSystem {
     if (q.type === 'story' && q.kind) return this.game.reports.target(q); // a sighting to report
     if (q.type === 'story' && q.id === 'ghost') return this.game.seaEvents.chain.target();
     if (q.type === 'story' && q.id === 'eruption') return this.game.eruption.target(); // the mountain behind Saltmarsh
+    if (q.type === 'story' && q.id === 'restore') return this.game.restore.target(); // grandfather's ship
     if (q.type === 'story') return q.id === 'rival' ? this.game.rival.target() : q.id === 'refit' ? this.game.refits.target() : this.game.story.target(q.id);
     const b = this.game.boat.pos;
     const nearestPort = () => {

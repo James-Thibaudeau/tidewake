@@ -560,6 +560,11 @@ function bridgePlanks() {
  * Returns { group, terrain, ship, outline, stern (group in pre-break ship
  * space: put things that sit in the cabin here), props, geos }.
  */
+/** The rocks round her bow and the reef's teeth alone, for the rock once she is raised (sea-slipway.js, world.js). */
+export function wreckRocks() {
+  return merge2(rockParts());
+}
+
 export function buildWreckModel(opts = {}) {
   const group = new THREE.Group();
   group.name = 'wreck';

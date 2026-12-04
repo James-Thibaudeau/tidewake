@@ -16,6 +16,7 @@ import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { blankEruption } from './eruption-rules.js';
 import { blankHome } from './home-news.js';
+import { blankRestore } from './restore-rules.js';
 import { lampDim } from './town-styles.js';
 import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
@@ -100,6 +101,8 @@ export class Game {
       eruption: blankEruption(),
       // Grandma's porch (home.js): the day you last came home, what she's heard, her gifts
       home: blankHome(),
+      // grandfather's ship, restored at Port Haven's slipway (restore.js)
+      restore: blankRestore(),
     };
   }
 
@@ -135,6 +138,7 @@ export class Game {
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
+    d.restore = s.restore;
     migrate(d); // stamps the current version
     return d;
   }
@@ -207,6 +211,7 @@ export class Game {
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
+    s.restore = d.restore;
     this.state = s;
     this.saveData = d;
     this.paintYard?.apply();
@@ -692,6 +697,7 @@ export class Game {
       isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
       isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
       isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
+      isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }

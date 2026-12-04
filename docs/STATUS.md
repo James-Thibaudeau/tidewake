@@ -1813,8 +1813,8 @@ Updated 2026-12-04.
   ship stage by stage at Port Haven and sail her; a paint yard for the
   ship (paints, sail cloth, emblems, figureheads); fireworks. Nothing adds
   stats. Four PRs, 10.1–10.4: see *Phase 10* in
-  [feature-plan.md](feature-plan.md). 10.1 and 10.2 are built; 10.3 and
-  10.4 are not started.
+  [feature-plan.md](feature-plan.md). 10.1, 10.2 and 10.3 are built; 10.4
+  is not started.
   - [x] **10.1 The paint yard** ([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)):
     - **A Paint Yard tab at every port** (its own tab since
       [#66](https://github.com/James-Thibaudeau/tidewake/pull/66); it began below the upgrades). Pick a part
@@ -1999,6 +1999,64 @@ Updated 2026-12-04.
       climb: { easy: 180, medium: 270, hard: 360 } } }`), and
       `debug.restoreSave()` when done. `debug.income('flotsam')` measures
       salvage adrift alone.
+  - [x] **10.3 Restoring grandfather's ship** (`feature/restore-ship`). Its
+    design is *Phase 10.3* in [shipped-plans.md](shipped-plans.md).
+    - **The offer:** the first dock at Port Haven after the epilogue (not
+      the dock the epilogue plays at) the shipwright brings it up. It is
+      tracked like the anchor refit: no side-quest slot, pinned on the
+      tracker until she is finished.
+    - **Six stages** at the plan's prices (2,000 / 4,000 / 4,000 / 5,000 /
+      5,000 / 3,000: 23,000), paid on a card of its own in the shipwright's
+      grid at every port (it says so when you aren't at Port Haven). Stages
+      2–6 first need a piece from a landmark's vault: oak heartwood (the
+      Elder Grove's root gate), iron bolts (Archway Isle's storm cave), her
+      figurehead (the Sunken Temple's tide shrine), sailcloth (Mount
+      Cinderhorn's old forge) and his logbook's last page (Frostspire's ice
+      cave). The piece waits there only while its stage is the one being
+      worked on, and a wreck doesn't take it. Each stage ends with a card
+      in his journal's voice, with a drawing of the slipway at that stage.
+    - **The slipway:** the town's reserved `slipway` lot at Port Haven,
+      beside the pier, gets ways from the top of the beach into the water
+      and a capstan. She grows on them: broken in two with barrels (1),
+      whole and patched but listing (2), a new keel and upright (3), masts,
+      yards, bowsprit and her gilded figurehead (4), furled sails, rigging
+      and a red flag (5), and her cabin with its panes and lamp lit at
+      night (6). Scaffolding stands on her far side from the pier until she
+      is finished. The nameboard stays blank.
+    - **The rock:** once she is raised the wreck at sea keeps only its
+      rocks, with a red buoy and a brass plaque on a post; the walk aboard
+      her is retired, and the plaque can be read from the boat ("Read the
+      plaque"). The chart calls the place "Where she lay".
+    - **Grandma** has two new lines for it (`ship:raised`, `ship:cabin`,
+      rows 49 and 50 in [grandma-text.md](grandma-text.md)), **not yet
+      approved**.
+    - **Code:** `restore-rules.js` (pure: stages, the save's record, where
+      the ways and the ship stand), `restore-text.js` (the words),
+      `restore.js` (the game's side, `game.restore`, emits `restore`) and
+      `sea-slipway.js` (the ways and the ship at each stage, and the buoy
+      and plaque at the rock). The slipway reads the stage from the
+      islands' `env.restore`.
+    - **Save:** `restore = { open, stage: 0–7, have, ship: 'own' | 'his' }`;
+      an old save gets `{ open: false, stage: 0 }`, so she is still on the
+      rock and the walk aboard works. Stage 7 (launched) and `ship` are for
+      10.4.
+    - **Checks:** `check.mjs restore`: stages, costs and pieces, the
+      texts, the save's record (old saves, odd values, twice migrated), and
+      the ways: on the beach at the top, in the water at the foot, her keel
+      clear of the ground, clear of the town's lots and the pier.
+    - **Gallery:** `show=town&port=Port Haven&restore=0–6&at=ship|stern`,
+      `show=wreck&raised=1`; sheets `restore` (every stage close by day,
+      from the sea and close at night) and `restore-site`.
+    - **Tested in the game:** a chapter-10 save docked at Port Haven, got
+      the offer, fetched each piece from its vault ashore, paid all six
+      stages and saw her grow on the slipway; read the plaque at the rock.
+    - **For a person to judge:** the prices (the late-game income above
+      suggests 15,000 in all; they are still the plan's 23,000), the
+      cards' words and Grandma's two lines; how she looks from the deck as
+      you sail in.
+    - **For 10.4:** stage 6 is the launch waiting to happen; `ship` says
+      which ship you sail. `sea-slipway.js`'s frame (`slipwayFrame` in
+      `restore-rules.js`) gives the line she slides down.
 - [x] **Phase 11, islands with shapes:** variety in the archipelago, as
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a
@@ -2930,9 +2988,9 @@ Updated 2026-12-04.
       - The smoke is three small translucent puffs a chimney: still, it
         reads as dots.
       - The lighthouse's own glow (unchanged) is large beside a town.
-      - The slipway's lot is bare beach until 10.3: is that the right
-        place for it, on the far side of the pier from where the boat
-        lies?
+      - The slipway's lot (bare beach until 10.3, now his ship's): is
+        that the right place for it, on the far side of the pier from where
+        the boat lies?
     - **Not done:** washing and flags that fly, gulls over the quay
       (4.12's gull is in `ashore/critter-art.js`), a town's sounds. A port's cheer for a firework is still
       only a sound; the launch's finale (10.4) can be fired from
