@@ -3649,8 +3649,39 @@ Updated 2026-12-04.
       lava; whether 1.1 m is enough of a pull back to see the seat; and
       the four new sounds (a grind, a thud, a splash, a hiss), which
       nobody has listened to.
-  - [ ] 17.3 vines, 17.4 the boulder run, 17.5 Tumbledown Key: not
-    started. 17.3 and 17.4 can be built at once; 17.5 needs all four.
+  - [x] 17.4 the boulder run, for any level (built 2026-12-04, PR open,
+    not yet played by a person): a level lists `level.run` and `ashore.js`
+    runs it. Take the idol off its plinth and a boulder rolls out of the
+    door behind you: forward is automatic, you steer across the gully,
+    jump logs and gaps, duck under bars (S/Down, B on a pad, a duck
+    button on a phone), go round rocks and pick up coins. A mistake is a
+    stumble; two close together and the boulder has you (a fade, and you
+    are back at the plinth, nothing lost). Through the gate it jams, and
+    the idol is yours; the best tally is kept.
+    - The rules are `ashore/run.js` (pure), the look `ashore/run-art.js`,
+      the game's side `ashore/run-play.js`, the pose `explorer-run.js`;
+      tuning and limits in `ASHORE.chase`. The record is
+      `state.ashore[id].run = { done, best }`, filled when first needed.
+      A level with a run gets no land race.
+    - The test gully (`ashore/gully-layout.js`, `gully.js`;
+      `tidewake.debug.run()`, and `run('auto')` for a test runner): 305 m,
+      41 s, 20 rows of obstacles with one of everything, 88 coins.
+      `node tools/check.mjs run` runs it every way.
+    - The `run` cue: the main theme, fast, with drums. Measured within
+      about 1 dB of the other cues, no clipping. **Nobody has listened
+      to it.**
+    - **Differs from the design** (see *As built* in shipped-plans.md):
+      the boulder keeps 1.4 s behind on a clean run rather than 2.4, so
+      mistakes matter; the jump is always the full arc.
+    - **Not done:** the chart card's mark for every coin in one run and
+      what the idol is (17.5); the gallery's `moves` subject; sounds of
+      its own (it borrows the pushed boulder's).
+    - **Still for a person to judge:** the feel on a real phone (the
+      gully's width, 6 m; the duck button; the camera on an upright
+      screen), the pace and how fair the boulder is, the look of the
+      obstacles and the squash, and the cue.
+  - [ ] 17.3 vines, 17.5 Tumbledown Key: not started here (17.3 is being
+    built on `feature/vines`); 17.5 needs all four.
     The test level's west half, north and south of the ladders, is free
     for the vines.
 - [ ] **Phase 18, a level of its own for every island:** today every

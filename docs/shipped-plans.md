@@ -3938,6 +3938,131 @@ in the groove; the boulder at its start doesn't block the way round it.
 
 ---
 
+## Phase 17.4: Outrunning the boulder
+
+The fourth of Phase 17's four moves (the rest of the phase is in
+[feature-plan.md](feature-plan.md)). This is the design as it was written;
+*As built* below says where the build differs.
+
+**What it is:** lift an idol off its plinth at the top of a ruin and a
+huge boulder breaks loose behind you. You run down a winding gully to
+the beach with it on your heels. Forward is automatic: you steer across
+the gully, jump, duck, and pick up coins on the way.
+
+- **The start:** taking the idol shakes the ground and dust falls. For
+  two seconds the camera looks back up the gully as the boulder rolls out
+  of the ruin's door, then it swings in behind you and you're off, up to
+  speed over the first second.
+- **Controls:** forward is automatic, at about 7.5 m/s (a little over
+  your run).
+  - The stick (or A/D) steers across the gully, at up to 4.5 m/s.
+  - Jump is the usual jump, with the same arc as everywhere else.
+  - Duck is down on the stick (S/Down): a running slide under things,
+    about 0.7 s, the explorer half height. Hold it to slide up to 1.2 s.
+    You can steer while sliding but not jump.
+  - On a touch screen the run button becomes a duck button for the run,
+    and a flick down on the stick ducks too. On a gamepad, B ducks.
+- **On rails:** like an ice slide, the run is a ride along a path (a
+  curve made the way `slidePath()` makes one). You are `s` metres along
+  it and `u` across it, and the usual physics does the jumping. Bends are
+  followed by themselves. Every obstacle is placed in (s, u), so the
+  whole run can be checked in Node.
+- **What's in the way:**
+  - *logs* to jump, up to 0.8 m high: fallen trunks, broken columns;
+  - *gaps* to jump, up to 3 m: a crack, a stream;
+  - *bars* to duck under, 1.0 to 1.2 m up: a low branch, a fallen
+    lintel, a mat of hanging roots;
+  - *rocks* to steer round, leaving a lane at least 1.8 m wide;
+  - *forks* where the gully splits round a pillar: both ways reach the
+    bottom, and one of them has the coins;
+  - *coins* in lines and arcs that show the way: an arc over a log says
+    jump.
+- **A mistake is a stumble, not the end.** Hitting something costs about
+  0.6 s, a stagger at half speed. Falling into a gap, you scramble out
+  the far side in about a second.
+- **The boulder** starts about 2.4 s behind and rolls at your speed, so
+  on a clean run it stays right there: its rumble, its shadow and a
+  shake of the camera say how close it is. It only gains while you
+  stumble, so two mistakes close together and it catches you. It smashes
+  whatever you've already passed.
+- **Caught:** flattened, cartoon style (squashed flat, a few stars), a
+  fade, and you're back at the plinth with the idol on it. Nothing is
+  lost.
+- **The camera:** behind and above you, looking down the gully about 3 s
+  ahead. When the boulder is close it fills the bottom of the screen, but
+  the camera stays above it, so it never comes between the camera and
+  you.
+- **The end:** the gully runs out through a gate onto the beach. You dive
+  through and the boulder jams in the gate with a boom and a cloud of
+  dust. The idol is yours.
+- **Again:** the idol is back on its plinth next visit, and the run can
+  be run again. Its coins pay once each, as everywhere; on a run after
+  you've picked one up it shows pale and still counts towards the run's
+  tally. Your best tally is kept, and every coin in one run marks the
+  island's card on the chart.
+- **The score:** a `run` cue, fast and bright, drums under the main
+  theme's tune in the strings. It ends on a sting at the gate, or a
+  falling phrase if you're caught. Upbeat and adventurous, never
+  frantic.
+- **The explorer:** `duck` (the running slide), `stumble` and `flat`
+  poses.
+
+**Data:** `level.run { path, half, idol, gate, obstacles: [{ s, kind,
+u0, u1, h }], coins, boulder: { r, lag } }`: `half` the gully's half
+width; `lag` how far behind the boulder starts, in seconds.
+
+**Limits** (`ASHORE.run`): obstacles at least 1 s apart, and a jump and
+a duck at least 1.2 s apart; every obstacle in sight 2 s before you
+reach it (no blind bends); gaps no wider than 3 m, bars 1.0 to 1.2 m up,
+lanes at least 1.8 m; the run 35 to 60 s long.
+
+### As built
+
+- **Files:** the rules are `ashore/run.js` (pure: `BoulderRun`, the test
+  runner `runPilot`, `validateRun`), the look `ashore/run-art.js`, the
+  game's side `ashore/run-play.js` (`Running`: sounds, dust, coins, the
+  record, the fade when caught), the pose `explorer-run.js`. The test
+  gully is `ashore/gully-layout.js` (pure) and `ashore/gully.js`, reached
+  only by `tidewake.debug.run()`.
+- **`ASHORE.chase`, not `ASHORE.run`:** `ASHORE.run` was already the
+  running speed on foot.
+- **The boulder's lead.** The design says the boulder rolls at your speed
+  and only gains while you stumble. Built like that, the 2.4 s it starts
+  with could never be lost by one mistake (0.6 s) or even three, so
+  nothing was at stake. As built it starts 2.4 s behind (`lag`), closes
+  to 1.4 s (`close`) over the first seconds and stays there on a clean
+  run; a mistake costs about 0.6 s (a stumble) or more (a gap), and it
+  gives the ground back slowly (`forgive`, 0.05 s a second). One mistake
+  never ends a run (the check holds the boulder at least half a second
+  off after any single one); two close together do.
+- **The jump** is always the full arc (a tap is not a short hop), so one
+  press clears a 3 m gap or a 0.8 m log every time.
+- **Ducking** is a state of the run, not a shorter capsule in the
+  controller: the run is on rails, so nothing else needs to know.
+  `controller.js` only gained the field `ctl.run`.
+- **Idle and gate:** before the idol is taken, sinking posts across the
+  gully keep you in the court (`fence`); they drop as the run starts. The
+  gate's posts are 2.6 m apart and the boulder 4.4 m wide.
+- **The save** is filled lazily (`Running.record()`), not in `migrate()`:
+  an island with no run has no `run` on its record, and `save.js` was
+  left alone.
+- **The camera** looks less far ahead on a phone held upright
+  (`cam.tall`), or the explorer sits under the thumbs.
+- **Music:** the `run` cue is the main theme at 136, strings an octave
+  down, a fiddle and a whistle joining as the boulder closes, drums all
+  through; cues can now be `eager` (start on the tune, never rest).
+  Stings `run-gate` and `run-caught`.
+- **Sounds** are ones the game already had (the pushed boulder's grind,
+  crumbling, the rumble, a thud), not new ones.
+- **Left for 17.5:** the mark on the island's chart card for every coin
+  in one run (the best tally is kept; nothing reads it yet), and what the
+  idol is. **Not done:** the gallery's `moves` subject.
+- **The check** (`node tools/check.mjs run`): limits, sight lines, a
+  runner reacting 0.35 s late finishes clean at 30, 60 and 144 frames a
+  second and can take every coin in one run; missing every third
+  obstacle, any two in a row, or doing nothing is caught; any single
+  mistake is survived; 40 runners mashing buttons don't get through.
+
 ## Platforming feel: what has shipped
 
 Ideas, not decisions. The on-foot controller already has coyote time, jump

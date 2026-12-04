@@ -410,6 +410,46 @@ export const ASHORE = {
   // of the way. Basalt in lava glows for `cool` s. The camera stands `pull` m
   // further back while you push.
   boulder: { lean: 0.25, reach: 0.14, behind: 0.8, cone: 0.766, speed: 1.6, slide: 3.2, tip: 2.6, drop: 1.1, cool: 4, pull: 1.1 },
+  // The boulder run (ashore/run.js): a ride down a gully with a boulder behind you
+  // (`chase`, since `run` is the speed you run at).
+  //   start    seconds the boulder takes to roll out of its door before you set off;
+  //            `ramp`: seconds you take to get up to `speed` (m/s, forward by itself)
+  //   steer    m/s across the gully at most, reached at `steerAccel` m/s²
+  //   duck     a slide lasts this long at least, and this long at most if held (s);
+  //            `duckBuffer`: a duck asked for in the air happens on landing if it was
+  //            this lately; `duckRest`: seconds before the next one
+  //   coyote   seconds over a gap's edge in which a jump still counts
+  //   stumble  seconds a hit staggers you, at `slow` of your speed (it costs
+  //            stumble × (1 − slow) s of your lead); `scramble`: seconds to climb out
+  //            of a gap you fell into, `sink` m down in it
+  //   close    the lead (s) the boulder keeps on a clean run. Further ahead than that
+  //            and it gains `gain` s a second; nearer, it gives back `forgive` s a
+  //            second, so two mistakes close together are the end and two far apart
+  //            aren't. It has you when it is within `touch` m of rolling over you
+  //   hit      how far to each side of your middle counts as you (m): less than the
+  //            capsule, so a brush isn't a hit; `lip`: how far short of a gap's far
+  //            edge still lands; `coin`: how near a coin is picked up (along, across, up)
+  //   out      m past the gate over which you come to a stop; `after`: seconds the
+  //            view stays on the gate once the boulder has jammed in it; `flat`:
+  //            seconds you lie flat before the fade
+  //   look     seconds ahead down the gully the camera turns to face
+  //   cam      the view on a run: `pitch` above level on a clean run, up to `close` as the
+  //            boulder closes (so it is never between the camera and you), `back` while it
+  //            looks back up the gully; `extra` m further off than usual; its target `ahead`
+  //            m in front of you (times `tall` on a screen held upright); it swings round at `turn` and follows bends at `follow`
+  //   shake    how far the boulder shakes the view when it is on your heels (m)
+  // Limits for a level's run (validateRun): `apart`, the least time between two
+  // obstacles, and `apartMixed`, between a jump and a duck (s); `sight`: every
+  // obstacle can be seen this long before you reach it, and `react` is how late the
+  // test runner reacts; `gap`: the widest gap (m); `log`: the tallest log; `bar`: how
+  // high a bar's underside may be; `lane`: the narrowest way past a rock; `length`:
+  // how long a run may last (s); `half`: the narrowest and widest a gully's half
+  // width may be
+  chase: { start: 2, ramp: 1, speed: 7.5, steer: 4.5, steerAccel: 34, duck: [0.7, 1.2], duckBuffer: 0.2, duckRest: 0.12, coyote: 0.1,
+    stumble: 1.2, slow: 0.5, scramble: 1, sink: 0.9, close: 1.4, gain: 0.15, forgive: 0.05, touch: 0.2,
+    hit: 0.22, lip: 0.3, coin: [0.9, 0.8, 1.2], out: 8, after: 1.1, flat: 1.3, look: 3,
+    cam: { pitch: 0.5, close: 0.98, back: 0.24, extra: 1.6, ahead: 3, tall: 0.2, turn: 5, follow: 3.5 }, shake: 0.09,
+    apart: 1, apartMixed: 1.2, sight: 2, react: 0.35, gap: 3, log: 0.8, bar: [1.0, 1.2], lane: 1.8, length: [35, 60], half: [2.6, 4] },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again

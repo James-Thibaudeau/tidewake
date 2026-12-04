@@ -39,6 +39,7 @@ export class Input {
     this.actions = Object.fromEntries(ACTIONS.map((a) => [a, 0]));
     this.stick = { x: 0, y: 0 };   // touch joystick, -1..1 (y up = forward)
     this.runButton = false;
+    this.duckButton = false;   // the touch button held on a boulder run (ashore/run.js)
     this.look = { dx: 0, dy: 0, zoom: 0 };
     this.tiller = 0;
     this.spyButton = false;
@@ -91,6 +92,7 @@ export class Input {
     this.keys.clear();
     this.spyButton = false;
     this.runButton = false;
+    this.duckButton = false;
     this.runOn = false;
     this.shiftAt = -Infinity;
     this.pad.clear();
@@ -177,6 +179,11 @@ export class Input {
     if (!this.enabled || this.scheme !== 'land') return false;
     return this.runOn || this.runButton || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ||
       Math.hypot(this.stick.x, this.stick.y) > TOUCH.runAt || this.pad.run;
+  }
+
+  /** Ducking on a boulder run: its touch button, or B on a gamepad (down on the stick or the keys ducks too: ashore/run.js). */
+  get duck() {
+    return this.enabled && this.scheme === 'land' && (this.duckButton || this.pad.duck);
   }
 
   /** Held jump (for variable jump height); the jump action is the edge. */
@@ -329,6 +336,15 @@ export class Input {
       jump.addEventListener('pointerup', off);
       jump.addEventListener('pointercancel', off);
       jump.addEventListener('lostpointercapture', off);
+    }
+    const duck = document.getElementById('btnDuck');
+    if (duck) {
+      const on = (e) => { e.preventDefault(); e.stopPropagation(); this.duckButton = true; duck.classList.add('held'); try { duck.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ } };
+      const off = () => { this.duckButton = false; duck.classList.remove('held'); };
+      duck.addEventListener('pointerdown', on);
+      duck.addEventListener('pointerup', off);
+      duck.addEventListener('pointercancel', off);
+      duck.addEventListener('lostpointercapture', off);
     }
     const spy = document.getElementById('btnSpy');
     if (spy) {

@@ -7,7 +7,8 @@
 // ice that slides underfoot: a surface tagged 'ice', and wind that carries
 // you: `wind`). On a ladder it rests, held to the ladder's line: `ladder`,
 // ladders.js. Pushing a boulder it walks as usual, into a collider that moves
-// ahead of it: `push`, boulders.js.
+// ahead of it: `push`, boulders.js. On a boulder run it rests too, carried down
+// the gully: `run`, run.js.
 // Physics runs in fixed steps; drawn() gives the place between the last two to
 // draw at, so a screen that refreshes at 90 or 144 Hz doesn't stutter. Pure JS
 // so it can be tested in Node; the tuning constants (config.js ASHORE) are
@@ -68,6 +69,7 @@ export class CharacterController {
     this.ride = null;         // on an ice slide: { heading, steep }, set by slide.js, which moves us then (the camera reads it)
     this.ladder = null;       // on a ladder: { l, h, v, mode, sliding, yaw }, set by ladders.js, which moves us then (the camera and the pose read it)
     this.push = null;         // pushing a boulder: { b, dx, dz, yaw }, set by boulders.js (the camera and the pose read it)
+    this.run = null;          // on a boulder run: { state, s, u, h, heading, look, back, duck, stumble, flat, close, boulder }, set by run.js, which moves us then
     this.splashed = false;    // fired once per fall into the water
     this.acc = 0;
     this.prev = { x: 0, y: 0, z: 0 }; // where the step before the last one left us (drawn)
@@ -87,6 +89,7 @@ export class CharacterController {
     this.reel = 0;
     this.ladder = null;
     this.push = null;
+    this.run = null;
     this.wind.x = this.wind.z = 0;
     this.acc = 0;
     // settle onto whatever is below so we start grounded

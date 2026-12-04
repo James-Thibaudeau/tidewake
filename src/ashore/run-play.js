@@ -1,0 +1,201 @@
+// The game's side of a boulder run (the rules are run.js, the look run-art.js):
+// `enter()` as a level with a run is built, `update()` each frame before the
+// ladders and the controller (while a run is on it returns the frame's events
+// in the controller's place), `prompt()` for taking the idol, `leave()` on the
+// way out. It plays what happens: the ground shaking as the idol is lifted,
+// the boulder's rumble (louder the nearer it is), dust where it smashes
+// through things, a stumble, a splash, the boom as it jams in the gate, the
+// score's stings; it pays the run's coins (once each, as everywhere), keeps
+// the best tally on the island's record (state.ashore[id].run = { done, best })
+// and, when the boulder has you, fades and puts everything back.
+import { ASHORE } from '../config.js';
+import { BoulderRun, runAt } from './run.js';
+import { buildRun } from './run-art.js';
+
+const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
+
+export class Running {
+  constructor(ashore) {
+    this.ashore = ashore;
+    this.run = null;       // the level's BoulderRun, if it has a run
+    this.art = null;
+    this.lean = 0;         // how far the explorer lies back (−, a slide) or pitches forward (+, a stumble; flat on their face), eased
+    this.rumbleT = 0;
+    this.busy = false;     // fading out after being caught
+    this.pilot = null;     // a test runner playing in the player's place (debug.js: runPilot)
+    this._at = {};
+  }
+
+  /** Is a run on? (The controller rests, and there are no prompts.) */
+  get active() { return !!this.run?.active; }
+
+  /** The island's saved record of its run. */
+  record() {
+    const P = this.ashore.progress(this.ashore.island);
+    return (P.run ||= { done: false, best: 0 });
+  }
+
+  /** A level has been built: its run, if it has one, and what it looks like. */
+  enter(level) {
+    const A = this.ashore;
+    this.leave();
+    if (!level.run) return;
+    this.run = new BoulderRun(level, ASHORE);
+    this.record();
+    this.art = buildRun(this.run, A.progress(A.island).coins);
+    A.scene.add(this.art.group);
+  }
+
+  leave() {
+    this.art?.dispose();
+    this.art = null; this.run = null; this.lean = 0; this.busy = false; this.pilot = null;
+    if (this.ashore.ctl) this.ashore.ctl.run = null;
+    document.body.classList.remove('boulder-run');
+  }
+
+  /** Coins of the run that have yet to pay (the island's count of what is left). */
+  unpaid() {
+    if (!this.run) return 0;
+    const paid = this.ashore.progress(this.ashore.island).coins;
+    return this.run.coins.filter((c) => !paid.includes(c.c.id)).length;
+  }
+
+  /** What the music's director should know: null, or { close: 0-1, how near the boulder is }. */
+  musicMoment() {
+    const st = this.run?.state;
+    return st === 'start' || st === 'run' ? { close: this.ashore.ctl?.run?.close || 0 } : null;
+  }
+
+  /** The prompt by the plinth. */
+  prompt(ctl) {
+    if (!this.run?.near(ctl) || this.busy) return null;
+    return { prompt: 'Take the idol', action: () => this.begin() };
+  }
+
+  /** Lift the idol off its plinth (or, from debug.js, set off wherever you stand). */
+  begin() {
+    const A = this.ashore, g = A.game, ctl = A.ctl;
+    if (!this.run || !ctl || !this.run.begin(ctl)) return false;
+    g.audio.play('treasure');
+    g.audio.play('crumble', { volume: 1, fall: true });
+    g.audio.play('rumble');
+    document.body.classList.add('boulder-run');
+    A.sliding.stop();
+    return true;
+  }
+
+  /** Put the run back as it was, with you beside the plinth (after being caught; debug.js). */
+  restart() {
+    const A = this.ashore, R = this.run?.R, ctl = A.ctl;
+    if (!R || !ctl) return;
+    this.run.reset();
+    ctl.run = null;
+    document.body.classList.remove('boulder-run');
+    const at = runAt(R, this.run.from - 2.2, 0.9, 0, this._at);
+    ctl.teleport(at.x, at.y + 0.1, at.z, at.yaw);
+    A.cam?.snap(ctl, at.yaw);
+    A.lastGroundY = ctl.pos.y;
+    this.lean = 0;
+  }
+
+  /**
+   * Once a frame. input: { stickX, stickY, jumpPressed, duck, touch }. Returns
+   * null when no run is on, or the frame's events as the controller gives them
+   * ({ jumped, landed, splashed, tag }).
+   */
+  update(dt, t, ctl, input) {
+    const B = this.run;
+    if (!B) return null;
+    const A = this.ashore, g = A.game;
+    const ev = this.busy ? null : B.update(dt, ctl, this.pilot && B.active ? this.pilot(dt) : input);
+    const H = ctl.run;
+    // the pose: lying back in a slide, pitched forward in a stumble, flat on your face under the boulder
+    const want = !H ? 0 : H.flat ? 1.5 : H.duck ? -1.05 : H.fell ? 0.5 : H.stumble > 0.15 ? 0.42 : 0;
+    this.lean = damp(this.lean, want, want && !H?.flat ? 16 : H?.flat ? 30 : 10, dt);
+    this.art.update(dt, t, ctl);
+    if (!ev) return null;
+    A.lastGroundY = ctl.pos.y;
+    const p = ctl.pos, b = H?.boulder || B.boulder();
+    // the boulder: a grinding you hear all the way down, and feel when it is close
+    if ((B.state === 'start' || B.state === 'run' || (B.state === 'out' && B.jam < 0)) && (this.rumbleT -= dt) <= 0) {
+      this.rumbleT = 0.21;
+      g.audio.play('boulderRoll', { kind: 'stone', volume: 0.45 + 0.75 * (H?.close || 0) });
+      A.feel.kick(b.x, b.y - b.r, b.z, 'stone', { n: 2, power: 0.5 });
+    }
+    if (ev.ducked) g.audio.play('ladderSlide');
+    if (ev.hit) {
+      g.audio.play('pinch');
+      g.audio.play('land', { surface: 'wood', volume: 1 });
+      A.feel.kick(p.x, p.y, p.z, 'stone', { n: 7, power: 0.7 });
+      g.boat.explorer.land(0.6);
+    }
+    if (ev.fell) {
+      g.audio.play(ev.fell.look === 'crack' ? 'crumble' : 'splash', { volume: 0.7 });
+      A.feel.kick(p.x, p.y, p.z, ev.fell.look === 'crack' ? 'stone' : 'water', { n: 9, power: 0.8 });
+    }
+    if (ev.out) A.feel.kick(p.x, p.y, p.z, 'stone', { n: 4, power: 0.4 });
+    for (const o of ev.smashed) {
+      if (o.kind === 'gap') continue;
+      const at = runAt(B.R, o.s, ((o.u0 ?? -B.R.half) + (o.u1 ?? B.R.half)) / 2, 0.6, this._at);
+      g.audio.play('crumble', { volume: 0.5 });
+      A.feel.kick(at.x, at.y, at.z, 'stone', { n: 8, power: 1 });
+    }
+    // coins: each pays once; one that has paid still counts towards the run's tally
+    if (ev.coins.length) {
+      const rec = A.progress(A.island);
+      for (const c of ev.coins) {
+        A.coinRun = t - (A.coinAt ?? -9) < 1.6 ? A.coinRun + 1 : 0;
+        A.coinAt = t;
+        g.audio.play('chime', { n: A.coinRun });
+        if (rec.coins.includes(c.id)) continue;
+        rec.coins.push(c.id);
+        g.state.cargo += c.value || 1; A.trip += c.value || 1;
+      }
+      g.ui.setAshore(A.island.name, A.trip, A.remaining());
+      A.saveT = 0.4;
+    }
+    if (ev.caught) {
+      g.audio.play('boulderSeat');
+      g.audio.play('slam', { volume: 0.5 });
+      g.audio.musicPhrase?.('run-caught');
+      A.feel.kick(p.x, p.y, p.z, 'stone', { n: 10, power: 1 });
+      if (g.ui.touch) try { navigator.vibrate?.(60); } catch { /* no buzz here */ }
+    }
+    if (ev.over) this.again();
+    if (ev.jammed) {
+      const at = runAt(B.R, B.R.gate - 0.6, 0, 1.2, this._at);
+      g.audio.play('boulderSeat');
+      g.audio.play('crumble', { volume: 1, fall: true });
+      g.audio.play('rumble');
+      g.audio.musicPhrase?.('run-gate');
+      A.feel.kick(at.x, at.y, at.z, 'stone', { n: 14, power: 1 });
+      A.feel.kick(at.x, at.y + 1.4, at.z, 'stone', { n: 10, power: 1 });
+    }
+    if (ev.done) this.finish();
+    return ev;
+  }
+
+  /** Flattened: a fade, and you are back at the plinth with the idol on it. Nothing is lost. */
+  async again() {
+    const A = this.ashore, g = A.game, level = A.level;
+    this.busy = true;
+    await g.ui.fade(1, 0.35);
+    if (A.level === level && this.run) {
+      this.restart();
+      g.ui.toast('Flattened! The idol is back on its plinth.', 'info');
+    }
+    this.busy = false;
+    await g.ui.fade(0, 0.4);
+  }
+
+  /** Through the gate with the idol: the tally, and the best kept. */
+  finish() {
+    const A = this.ashore, g = A.game, B = this.run, rec = this.record(), all = B.coins.length;
+    document.body.classList.remove('boulder-run');
+    const best = B.tally > rec.best;
+    rec.done = true; rec.best = Math.max(rec.best, B.tally);
+    g.audio.play('fanfare');
+    g.ui.banner('The idol is yours', all ? `${B.tally} of ${all} coins${B.tally === all ? ': every one!' : best ? ': your best run' : ''}` : 'Out in one piece');
+    g.saveVoyage();
+  }
+}

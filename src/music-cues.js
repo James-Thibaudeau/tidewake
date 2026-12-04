@@ -46,6 +46,8 @@ const RULES = [
   { cue: (s) => eruptionCue(s.eruption), when: (s) => !!(s.eruption && eruptionCue(s.eruption)), intensity: (s) => eruptionLevel(s.eruption), urgent: (s) => s.eruption.kind !== 'beach' },
   // Sable, wherever they turn up: at sea above any weather, and ashore for the foot race.
   { cue: (s) => SABLE[s.sable.kind], when: (s) => SABLE[s.sable?.kind], intensity: (s) => sableLevel(s.sable), urgent: (s) => s.sable.kind !== 'meet' && s.sable.kind !== 'tow' },
+  // A boulder on your heels (ashore/run.js): everything once it is close.
+  { cue: () => 'run', when: (s) => s.ashore && s.run, intensity: (s) => ((s.run.close || 0) > 0.5 ? 3 : 2), urgent: true },
   // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
   { cue: ashoreCue, when: (s) => s.ashore, intensity: ashoreLevel, urgent: true },
   // In port the weather is outside: Port Haven's own tune, or the harbour's.
@@ -89,6 +91,7 @@ export function seaPlace(x, z, islands) {
 /**
  * What should be playing. `s` is the situation:
  *   title, ashore, docked, homePort   where the player is (true or not)
+ *   run         ashore, with a boulder behind you, or null: { close: 0-1, how near it is }
  *   biome, landmark, wreck, climb, cave   ashore: the island's biome and landmark, aboard the
  *               wreck or not, how far up the level the player is (0 the beach, 1 the
  *               summit), and whether they are in a storm cave
