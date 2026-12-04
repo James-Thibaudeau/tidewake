@@ -206,7 +206,8 @@ src/
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
-                  landmarks.js (the landmarks' pictures on the chart), port.js (port screen, journal),
+                  landmarks.js (the landmarks' pictures on the chart),
+                  port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
