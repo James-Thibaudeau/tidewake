@@ -679,7 +679,7 @@ export class Rival {
       if (g.mode !== 'sailing' || this.sinceLetter < 25 || !(dusk || d < 800)) return;
       R.flags.flare = true;
       g.ui.banner(...DEEP.flareBanner);
-      g.audio.play('discover');
+      if (d <= D.r + 200) g.audio.play('flare'); // too near for one to go up: heard all the same
       g.quests.pin('rival');
       g.saveVoyage();
       this.flareT = 0;
@@ -711,6 +711,7 @@ export class Rival {
     group.position.set(b.x + ux * far, 0, b.z + uz * far);
     this.game.scene.add(group);
     this.flare = { group, core, halo, t: 0, h: 150 * sc + 40 };
+    this.game.audio.play('flare', { volume: 1.15 - 0.75 * sc });
   }
 
   endFlare() {

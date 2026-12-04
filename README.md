@@ -243,7 +243,8 @@ src/
   audio/          the rest of the sound: ashore.js (footsteps, jump and land, coin chime, chest fanfare,
                   island ambience), eruption.js (the mountain's boom, a fireball's whistle and splash, a
                   hit on the hull, the flank sliding, the bell), fireworks.js (a rocket's whoosh, a shell's
-                  boom and crackle, a port's cheer), instruments.js (the score's instruments and reverb),
+                  boom and crackle, a port's cheer), rival.js (the kraken, a race buoy's bell, Sable's distress
+                  flare), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
