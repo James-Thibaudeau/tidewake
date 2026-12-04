@@ -3,7 +3,7 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
-- Phase 16: more of the living sea (castaways and a pen pal; the northern lights have shipped);
+- Phase 16: more of the living sea (a pen pal; the northern lights and castaways have shipped);
 - Phase 17: more ways to move ashore (ladders, boulders to push, vines, outrunning a
   boulder, and Tumbledown Key, a level that uses all four);
 - Phase 18: a level of its own for every ordinary island (plans that follow
@@ -13,7 +13,7 @@ Designs for work that **hasn't shipped yet**:
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
 of everything that has shipped (phases 0–12, the town system and the six ports built on it, the northern lights,
-the ridge walk, ladders from Phase 17, the
+the castaways, the ridge walk, ladders from Phase 17, the
 first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
@@ -700,8 +700,8 @@ ship's deck; and nothing in the phase changes a stat.
 
 ## Phase 16: More of the living sea
 
-Three new things for the Phase 7 director to roll (the first, the northern
-lights, has shipped). Each fills a gap: the
+Three new things for the Phase 7 director to roll (the first two, the
+northern lights and castaways, have shipped). Each fills a gap: the
 cold north has little to see at night, the sea has no people in trouble to
 help, and a note in a bottle has been asking for an answer since Phase 7.
 
@@ -719,53 +719,10 @@ how the build differs are in
 
 ### A castaway on a sandbar
 
-Somebody is waving from a sandbar in the middle of the sea. You slow down,
-take them aboard, and carry them home.
-
-**When:** a new kind, `castaway`. Temperate or tropical water, by day, in
-clear, breezy or cloudy weather. Not in rough water, and not before Journal
-I. Weight 0.5. Placed like the bottle but further off (`min 170, max 300,
-clear 60`), so the waving is what you notice first.
-
-**The sandbar:** a low spit of sand 10–14u long, just clear of the swell,
-with foam round its edge, a driftwood post with a shirt flapping on it, and
-the castaway on it, waving both arms and jumping. In the afternoon, a thin
-curl of smoke from a little fire.
-- The sand is solid to the boat (`ctx.bump(x, z, r, 'sand')`), but a
-  **soft** stop: the boat runs aground and stops, with no damage to the
-  hull.
-- **The prompt:** within about 16u and slow: *"Take them aboard."* They
-  wade out and climb up, and stand on deck, forward of the helm, for the
-  trip (a figure on the explorer rig).
-- When the event leaves, the tide covers the sandbar: it sinks out of
-  sight.
-
-**Nobody is left behind.** If you sail on, or the event times out, a fishing
-boat comes for them, and you get a toast: *"A fishing boat has picked up the
-castaway."* The log still counts the sighting.
-
-**Carrying them home:** a quest like a report: no side-quest slot, no
-stale date, and never lost in a wreck (they row back with you, and they
-wait aboard). It's marked on the chart at their home port. Dock there for a
-card: their thanks, some gold, and sometimes something to wear.
-
-**Who** (in this order, then round again with a plain fisherman who needs a
-lift):
-
-| Who | Why they're there | Home |
-| --- | --- | --- |
-| A birdwatcher | Rowed out to count terns. The tide took the boat. *"Twelve terns. Worth it."* | Windrest |
-| A goat | She swims out every summer. Nobody knows why. She rides at the bow the whole way and eats a rope | Driftwood Landing |
-| Two newlyweds | Their borrowed dinghy sank under them. They are still very happy | Lanternfall |
-| A mapmaker | Measuring the sandbar. *"Thirty-one paces long. It was forty this morning."* | Northwatch |
-| A fisherman | The skiff slipped its knot while he slept. He gives you his cap | Brightwater |
-| A hermit | Doesn't want rescuing at all, thank you. Asks you to carry a letter instead: *"Tell my sister I'm fine, and I'm not coming to her wedding."* | Coralgate (the letter) |
-
-**Rewards:** 80–150 gold a rescue. **Five rescued:** an earned emblem for
-the paint yard, a cork lifebuoy.
-
-**Grandma:** *"Off a sandbar! He spent a night on one once. He said he was
-surveying it."*
+Shipped in 16.2: somebody waving from a sandbar, taken aboard and carried
+home, with a fishing boat for anybody you leave. The design and how the build
+differs are in
+[shipped-plans.md](shipped-plans.md#phase-162-a-castaway-on-a-sandbar).
 
 ### Pen pal
 
@@ -816,13 +773,12 @@ in this family had to."*
 
 ### Saves
 
-Both rescues and letters live with the sightings
-(`state.sightings`, already saved), so `migrate()` only fills defaults:
+Letters live with the sightings (`state.sightings`, already saved, where the
+castaways' `rescue` lives too), so `migrate()` only fills a default:
 
 ```js
 sightings: {
   // …seen, miss, chain as now
-  rescue: { next: 0, aboard: null },          // aboard: { who, port, day } while you carry someone
   penpal: { stage: 0, topic: null, due: 0 },  // stage 0–6, 7 = met; topic: the news key you wrote about;
                                               // due: the day the answer can wash up
 }
@@ -832,43 +788,32 @@ sightings: {
 
 ```
 src/
-  sightings.js       castaway in EVENTS, LOG and eventWeights; the pen pal's boost
-  sea-wonders.js     Sandbar, as an actor
-  castaways.js       who's aboard, where they're going, the quest, the fishing boat, the roster
+  sightings.js       the pen pal's boost
   pen-pal.js         the letters: writing back, the answer's due day, the meeting at Lanternfall
-  story-text.js      CASTAWAYS and PEN_PAL text, beside BOTTLES
+  story-text.js      PEN_PAL text, beside BOTTLES
 ```
 
-`castaways.js` and `pen-pal.js` stay small and import no three.js, so the
-checks can run them in Node.
+`pen-pal.js` stays small and imports no three.js, so the checks can run it
+in Node.
 
 ### Checks and tools
 
-- **`events`** (with the living sea's rules): the castaway never in rough
-  water, in a storm or at night; 3,000 placements in a toy sea with it in,
-  and every sandbar in open water. The director now has kinds with no place
-  on the sea (`EVENTS[kind].sky`, the northern lights): placement skips
-  them, and `clear(true)` keeps one alive when you step ashore.
-- **`castaway`:** every one on the roster has a real home port and text;
-  a castaway aboard survives a wreck and a reload; one left behind is
-  always picked up.
 - **`penpal`:** every topic Grandma's news can offer has an answer or falls
   back to the line for anything; the six letters come in order; old saves
   that have read the note get the card.
-- **Gallery:** the sandbar with its castaway, in the sea subjects.
 
 ### Phase 16 in smaller PRs
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 16.1 | `feature/northern-lights` | **Shipped.** The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
-| 16.2 | `feature/castaways` | The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
+| 16.2 | `feature/castaways` | **Shipped.** The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
 | 16.3 | `feature/pen-pal` | The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
 
-- 16.2 doesn't need 16.3 and can be built now.
+- 16.3 can be built now: 15.1, which it needs, is done.
 - Grandma's lines for all three are written in 15.1's text. The lights' line
-  went live with 16.1; the castaway's and the pen pal's go live with their
-  own steps (take `ready: false` off the key in `home-news.js`).
+  went live with 16.1 and the castaway's with 16.2; the pen pal's goes live
+  with its own step (take `ready: false` off the key in `home-news.js`).
 
 **Done when:** the cold north at night has something to see; there's
 someone at sea to help, and nobody is ever left; the note in the bottle gets
