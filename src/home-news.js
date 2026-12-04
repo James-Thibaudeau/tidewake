@@ -17,7 +17,7 @@
 // missed when it happened somewhere she couldn't hear. NEWS is in the order a
 // voyage usually meets them: an old save's newest news is the last of it.
 // `ready: false` marks news the game can't make yet (a landmark with no level,
-// Phase 16's lights, castaways and letters): the line is written, and it is
+// Phase 16's castaways and letters): the line is written, and it is
 // news the day it can happen. Until then it isn't part of "everything".
 
 const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
@@ -50,6 +50,7 @@ export const NEWS = [
   { key: 'journal:VI', when: journal('VI') },
   { key: 'walk:cinderhorn', when: walk('hat:goggles') },
   { key: 'seen:iceberg', when: seen('iceberg') },
+  { key: 'seen:aurora', when: seen('aurora') },
   { key: 'first:rogue', when: noted('first:rogue') },
   { key: 'journal:VII', when: journal('VII') },
   { key: 'walk:frostspire', when: walk('hat:furHood') },
@@ -58,9 +59,8 @@ export const NEWS = [
   { key: 'sable:kraken', when: rival(8) },
   { key: 'first:hull5', when: (d) => (d.upgrades?.hull || 0) >= 5 },
   { key: 'first:finale', when: noted('first:finale') },
-  // not yet: Moon Island has no level; the northern lights, castaways and the pen pal are Phase 16
+  // not yet: Moon Island has no level; castaways and the pen pal are the rest of Phase 16
   { key: 'walk:moon', when: () => false, ready: false },
-  { key: 'seen:aurora', when: seen('aurora'), ready: false },
   { key: 'seen:castaway', when: seen('castaway'), ready: false },
   { key: 'penpal:wrote', when: (d) => (d.sightings?.penpal?.stage || 0) >= 1, ready: false },
   { key: 'penpal:met', when: (d) => (d.sightings?.penpal?.stage || 0) >= 7, ready: false },

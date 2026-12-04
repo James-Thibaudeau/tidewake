@@ -24,7 +24,7 @@ export class MusicPlayer {
     this.lastBar = null;     // the bar most lately written out
     this.musicForce = null;  // { cue, intensity } from debug.music() or the jukebox, instead of the game's
     this.musicRests = true;  // false: statements back to back (the jukebox, measuring)
-    this.colour = { rain: false, night: false };
+    this.colour = { rain: false, night: false, aurora: false };
   }
 
   /**
@@ -36,7 +36,7 @@ export class MusicPlayer {
     const F = this.musicForce;
     this.score.setCue(F ? F.cue : held);
     this.intensity = F?.intensity ?? want?.intensity ?? 1;
-    this.colour = { rain: F?.rain ?? !!want?.rain, night: F?.night ?? !!want?.night };
+    this.colour = { rain: F?.rain ?? !!want?.rain, night: F?.night ?? !!want?.night, aurora: F?.aurora ?? !!want?.aurora };
     if (this.musicOn) this.writeMusic(t, t + MUSIC.ahead);
   }
 
@@ -54,7 +54,7 @@ export class MusicPlayer {
 
   /**
    * Play this cue whatever the game wants (intensity 0-3, or none to leave
-   * that to the game; `colour` { rain, night } likewise); no argument hands
+   * that to the game; `colour` { rain, night, aurora } likewise); no argument hands
    * it back.
    */
   forceMusic(cue, intensity, colour = {}) {
@@ -90,7 +90,7 @@ export class MusicPlayer {
     return {
       cue: b?.cue ?? null, wanted: this.score.want, forced: !!this.musicForce, intensity: this.intensity,
       phase: b?.phase ?? 'silent', layers: b?.layers ?? [], key: b?.key ?? null, bar: b?.bar ?? 0, on: this.musicOn,
-      rain: !!b?.rain, night: !!b?.night,
+      rain: !!b?.rain, night: !!b?.night, aurora: !!b?.aurora,
     };
   }
 }

@@ -182,6 +182,7 @@ uniform vec4 uLantern;
 uniform float uLanternR;
 uniform float uRain;
 uniform vec4 uBloom; // (x, z, radius, strength): a patch of glowing sea; strength 0 = off
+uniform float uAurora; // 0-1: the northern lights overhead (sky.js): green on the water that mirrors the northern sky
 uniform vec4 uBurst; // (x, z, radius, strength): a firework's light on the water under it; strength 0 = off
 uniform vec3 uBurstCol;
 uniform vec2 uWindDir;
@@ -433,6 +434,15 @@ void main() {
     lit += vec3(0.08, 0.5, 0.95) * bk * (cel(bn, 0.5) * 0.45 + smoothstep(0.2, 0.9, hn) * 0.35 + foam * 1.1 + mote * 1.4);
   }
 
+  // ---- the northern lights: the water takes their green where it mirrors the northern sky
+  // (north is -z), in slow patches, and a little of it everywhere. Gentler than the bloom.
+  if (uAurora > 0.001) {
+    vec3 ar = reflect(-v, n);
+    float an = smoothstep(0.05, 0.85, -ar.z) * smoothstep(-0.05, 0.3, ar.y);
+    float patchy = 0.55 + 0.45 * vnoise(p * 0.02 + vec2(uTime * 0.015, -uTime * 0.01));
+    lit += vec3(0.07, 0.5, 0.3) * uAurora * (0.02 + an * patchy * 0.2 + smoothstep(0.3, 0.9, hn) * 0.04) * (1.0 - foam * 0.8);
+  }
+
   gl_FragColor = vec4(lit, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -467,6 +477,7 @@ export class Ocean {
       uRain: { value: 0 },
       uCalm: { value: new THREE.Vector3(0, 0, 0) }, // (x, z, radius): still water inside; radius 0 = off
       uBloom: { value: new THREE.Vector4(0, 0, 0, 0) }, // (x, z, radius, strength): the glowing bloom; strength 0 = off
+      uAurora: { value: 0 },                              // 0-1: the northern lights overhead (set by the game from the sky's)
       uShallow: { value: new THREE.Color('#2fb3ab') },
       uShoreMap: { value: OPEN_SEA },
       uShore: { value: 0 },                                // 1 / the map's width in metres

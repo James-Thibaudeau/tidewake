@@ -48,6 +48,9 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `at=data`, or `data=1` with a place, shows the baked data it stands on instead.
 - `fireworks`: one shell held at its best moment over a ship:
   `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it.
+- `aurora`: the northern lights over the cold sea at night:
+  `show=aurora&at=north|wide|side|south`, `k=0.5` for how bright, `low=1` for
+  the Low sky, `ship=<tier>`.
 - A big subject takes `at=<place>` with `view=spot` for a close look at one place
   (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
   `at=moat|cliff|mesa|chest|top|crab|gull`, with `critter=alert|snap|sulk|hang|dive`
@@ -60,7 +63,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`,
-`fireworks-ages`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
+`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`,

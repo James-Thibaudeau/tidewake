@@ -15,6 +15,7 @@ jukebox.play('home', 3)                    // a cue at intensity 0-3; another pl
 jukebox.play('grove', 1)                   // an island's cue: 1 is the beach, 2 the way up, 3 the top (0: Archway's storm cave)
 jukebox.set({ rests: true, low: true })    // the long rests between statements, as in the game; the Low quality score
 jukebox.set({ rain: true, night: true })   // a cue's colours (a cue without one plays as it is)
+jukebox.set({ night: true, aurora: true }) // the northern lights' celesta and strings over the night's cue
 jukebox.sting('whale')                     // a one-off phrase over whatever is on
 jukebox.note('fiddle', 'A4')               // one instrument; no note = a run up its range
 await jukebox.measure(30, ['storm', 'fog'])   // those cues (default: all, 60 s each), offline: loudness, peak, clipped

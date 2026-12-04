@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-03.
+Updated 2026-12-04.
 
 ## Done
 
@@ -3290,8 +3290,9 @@ Updated 2026-12-03.
       journals, sea events, Sable's chapters, the eruption, the first wreck,
       rogue wave, finest hull and grand finale, and the five landmark walks,
       counted when the landmark's chest is opened), worked out from the save
-      so nothing is missed. Five more are written and wait for what makes
-      them (Moon Island's walk; Phase 16's lights, castaways and pen pal).
+      so nothing is missed. Four more are written and wait for what makes
+      them (Moon Island's walk; Phase 16's castaways and pen pal). The
+      northern lights' line went live with 16.1, which makes 31.
       Rogue waves and finales aren't otherwise saved: `rogue` and `finale`
       events note them in `state.home.noted`. Not told: the ridge walk,
       flowers and crew (15.2 and 15.3 write their own).
@@ -3321,9 +3322,59 @@ Updated 2026-12-03.
   cold north at night, a castaway on a sandbar to carry home, and a pen
   pal at Lanternfall who answers the bottle note. Design in
   [feature-plan.md](feature-plan.md).
-  - [ ] 16.1 the northern lights, 16.2 castaways, 16.3 the pen pal: not
-    started. 16.1 and 16.2 can be built at once; 16.3 can follow (15.1 is
-    done, and Grandma's lines for 16 are written and wait).
+  - [x] 16.1 the northern lights (`feature/northern-lights`). On a clear
+    night in the cold north the sky lights up: curtains of green that fold
+    and drift, violet at their tops, for about three minutes. Nothing to do
+    but look. Design and how the build differs:
+    [shipped-plans.md](shipped-plans.md#phase-161-the-northern-lights).
+    - **When** (`sea-aurora.js`, numbers in `AURORA` in `config.js`): a sea
+      event of a new sort, with no place on the sea (`EVENTS.aurora.sky`).
+      Only in the cold north, after dark, in clear or breezy weather; weight
+      0.8 (an iceberg is 1.2). When a clear night falls up there the
+      director looks within 20 to 50 s, and that look is the lights six times
+      in ten, so about two northern nights in three have them. It swells for
+      30 s, ripples, and fades in 25 s; cloud, rain, fog, dawn or sailing
+      south fade it early. It is seen once it is half bright, and nothing
+      else is rolled while it's up.
+    - **The sky** (`sky.js`, `uAurora`): three curtains on High, two on Low,
+      green at the foot and violet at the head, with rays and gaps that
+      drift. They dim the stars behind them, hide behind cloud, and on High
+      feed the bloom pass.
+    - **The sea** (`ocean.js`, `uAurora`): green on the water that mirrors
+      the northern sky, and the wake glows green, fainter than in the bloom.
+    - **Ashore:** the lights stay up when you step ashore, and can begin
+      while you're ashore on a cold island (levels borrow the sea's sky).
+    - **Music:** a colour, like rain and night, over whatever the night is
+      playing: a slow celesta arpeggio and a pad of warm strings (`SKY` in
+      `music/score.js`), in the cue's own chords, through the rests too. On
+      Low, the celesta alone. Measured offline over seven cues (the cold
+      sea's, the Reach, Frostspire from the sea, a cold island ashore, plain
+      sea): 0.4 to 1.1 dB louder than the same cue at night, all within
+      0.8 dB of each other, no clipping; in the rests the bed comes up 3 to
+      7 dB and stays 5 dB under the tune. **Nobody has listened.**
+    - **Told and earned:** a naturalist at the nearest port pays 100 gold for
+      the first report (stale after 2 days). The third sighting gives a sail
+      cloth for the paint yard, *Northern lights*, green at the foot into
+      violet at the head (a new cloth pattern, `fade`). Grandma has her line.
+      No bounty is posted for them.
+    - **Tools:** `tidewake.debug.sea('aurora')` (it makes a clear night in
+      the cold north first); gallery subject `aurora`
+      (`at=north|wide|side|south`, `k`, `low`, `ship`) and sheets `aurora`
+      and `aurora-swell`; the jukebox's *Northern lights* tick
+      (`jukebox.set({ aurora: true })`); `node tools/check.mjs aurora`.
+    - **Frame time:** no difference that can be measured with the lights up
+      (5.3 to 6.2 ms a frame on High either way, the development Mac).
+    - **Saves:** nothing new; `sightings.seen.aurora` as for any sighting.
+    - **Known:** Frostspire keeps the small curtains of its own that hang
+      over the spire every night (`sea-spire.js`); on a night of northern
+      lights both show.
+    - **Needs the person who plays it:** listen to the celesta and strings;
+      how bright the curtains and the green on the water are from the helm,
+      on High and on Low; whether two northern nights in three is too often
+      for a wonder; the cloth on a real sail.
+  - [ ] 16.2 castaways, 16.3 the pen pal: not started. 16.2 can be built
+    now; 16.3 can follow (15.1 is done, and Grandma's lines for both are
+    written and wait).
 - [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
   camera behind you and slide down, boulders you push into place to make
   a step or a bridge, vines you swing across on, and a run down a gully

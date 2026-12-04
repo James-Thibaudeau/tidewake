@@ -19,8 +19,8 @@ import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
 import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
-import { FIREWORKS } from './config.js';
-import { revealed } from './sightings.js';
+import { FIREWORKS, WORLD_HALF } from './config.js';
+import { revealed, regionAt, openWater } from './sightings.js';
 import { ASHORE } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
@@ -68,7 +68,9 @@ const HELP = `tidewake.debug
                            time went, what each kind of job paid. Set up a late game first: give({ upgrades: 'max' }),
                            journals(7, { anchor: true }), refit(4). income('flotsam') = salvage adrift a kilometre
   sea(kind?, { at })       the living sea: bring on whale | dolphins | turtles | bottle | bloom | iceberg |
-                           waterspout | ghostShip now (the bloom and the ghost ship make it night first);
+                           waterspout | ghostShip | aurora now (the bloom and the ghost ship make it night first;
+                           the northern lights make it a clear night, and move the boat to the cold north if it is
+                           not there: step(35) to see them at their brightest);
                            no argument = what's out there, the next roll, bounties, the log, the ghost's chain.
                            at: { ahead, side } puts it that many metres ahead and to the right instead
   music(cue?, intensity?)  the score: no argument = what's playing (cue, intensity, layers, key, bar); a cue's name
@@ -310,7 +312,16 @@ export function installDebug(game) {
     sea(kind, { at = null } = {}) {
       const se = g.seaEvents;
       if (kind == null) return se.debugState();
-      if ((kind === 'ghostShip' || kind === 'bloom') && g.env.night < 0.6) { api.time(0); api.step(0.1); }
+      if ((kind === 'ghostShip' || kind === 'bloom' || kind === 'aurora') && g.env.night < 0.6) { api.time(0); api.step(0.1); }
+      if (kind === 'aurora') {
+        // the lights need the cold north and a clear sky, or they go out at once
+        api.weather('clear');
+        if (regionAt(g.boat.pos.z) !== 'cold') {
+          const spot = [0, 1, -1, 2, -2, 3, -3].flatMap((i) => [0.62, 0.7, 0.8].map((k) => ({ x: g.boat.pos.x * 0.5 + i * 500, z: -WORLD_HALF * k }))).find((p) => openWater(g.world, p.x, p.z, 150));
+          if (!spot) throw new Error('No open water found in the cold north: debug.teleport() to a northern island first.');
+          api.teleport(spot, 0);
+        }
+      }
       if (!se.spawn(kind, { say: false })) throw new Error(`No "${kind}" here: unknown kind, or no open water off the bow.`);
       if (at) {
         const b = g.boat, a = se.live.actor, f = at.ahead ?? 120, r = at.side ?? 0;

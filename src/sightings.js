@@ -1,8 +1,8 @@
 // The living sea's rules (Phase 7): which events can turn up where, how one is
 // picked and placed, what counts as seeing it, and the Sightings log. The
 // director that runs them is sea-events.js; the things themselves are
-// sea-life.js (animals), sea-wonders.js (weather, ice, the bloom, the bottle)
-// and ghost-ship.js. This file imports no three.js and touches no DOM, so
+// sea-life.js (animals), sea-wonders.js (weather, ice, the bloom, the bottle),
+// sea-aurora.js (the northern lights, which keeps its own rules) and ghost-ship.js. This file imports no three.js and touches no DOM, so
 // tools/check.mjs can run it in Node.
 //
 // state.sightings = {
@@ -11,12 +11,14 @@
 //   miss: { [kind]: n },                  rolls a kind could have won but didn't (the pity timer)
 //   chain: null | { stage, island? },     the ghost ship's side chain (ghost-chain.js)
 // }
-import { WORLD_HALF } from './config.js';
+import { WORLD_HALF, AURORA } from './config.js';
 import { TAU, clamp } from './util.js';
+import { auroraWeight } from './sea-aurora.js';
 
 // What the director can roll. `rare` kinds get the stronger pity timer;
 // `place` changes where one appears (see placeEvent); `near` is how close
-// counts as seeing it, where that isn't NEAR.
+// counts as seeing it, where that isn't NEAR. A `sky` kind has no place on the
+// sea at all: it is overhead, and seen once it is bright.
 export const EVENTS = {
   whale: { place: { min: 180, max: 320, clear: 80 } },            // she is 30 m long and needs sea room
   dolphins: {},
@@ -26,12 +28,13 @@ export const EVENTS = {
   iceberg: { place: { min: 170, max: 300, clear: 90 } },
   waterspout: { place: { min: 190, max: 320, clear: 70 } },
   ghostShip: { rare: true },
+  aurora: { sky: true },
 };
 // The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js).
-export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
+export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
-  bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart' };
+  bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart', aurora: 'report' };
 // Kinds nothing may point to until they have been reported (the ridge walk, an easter egg): no card in the
 // log, no picture on the chart and no dome at sea before then. `reports` is state.quests.reports.
 export const SECRETS = ['ridge'];
@@ -41,10 +44,12 @@ export function logKinds(reports) { return LOG.filter((k) => revealed(reports, k
 // Kinds a quest board can ask for ("Sighting wanted"): the ones you can go looking for.
 export const BOUNTY_KINDS = ['whale', 'dolphins', 'turtles', 'iceberg', 'bloom', 'ghostShip'];
 const BOUNTY_BOOST = 4; // how much likelier a wanted kind is inside its search circle
-// Seeing a kind this often earns a piece for the wardrobe.
+// Seeing a kind this often earns a piece for the wardrobe (`cosmetic`), or a
+// `paint` for the paint yard (a key from paints.js, whose own rule counts the same sightings).
 export const MILESTONES = {
   whale: { n: 5, cosmetic: 'neck:whaleTail' },
   ghostShip: { n: 3, cosmetic: 'hat:lantern' },
+  aurora: { n: AURORA.paint, paint: 'cloth:northernLights' },
 };
 
 export const NEAR = 80;                               // this close counts as seeing it
@@ -85,6 +90,8 @@ export function eventWeights(ctx) {
     waterspout: w === 'storm' ? 3 * (1 + rough) : 0,
     // the ghost ship: any water, only at night, likelier in fog, and not before the first journal
     ghostShip: night && (ctx.chapter || 0) >= 2 ? (w === 'fog' ? 0.9 : 0.3) : 0,
+    // the northern lights: the cold north, on a clear or breezy night (sea-aurora.js)
+    aurora: auroraWeight(region, ctx.night, w),
   };
 }
 

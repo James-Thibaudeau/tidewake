@@ -350,6 +350,19 @@ export const REPORTS = {
     page: '"Loose ice? Out there?" A pin goes into the harbor chart, and a lookout is sent up the tower.',
     gold: 'For the warning. It may save a ship.',
   },
+  aurora: {
+    added: 'The naturalist at {port} keeps a book of the night sky. Tell them about the northern lights.',
+    title: 'The northern lights',
+    text: 'Tell the naturalist at {port} about the lights you saw in the northern sky.',
+    label: 'A sighting to report',
+    status: 'Tell the naturalist at {port}',
+    stale: 'Your news of the northern lights has gone stale. The naturalist wants last night, not last week.',
+    eyebrow: 'The naturalist at {port}',
+    done: 'A night in the sky book',
+    pageName: "A page in the naturalist's sky book",
+    page: '"Green? With violet at the top? And they folded?" The naturalist draws them the way you tell it, gets the green wrong, and is delighted anyway.',
+    gold: 'For the news, while it was fresh.',
+  },
   waterspout: {
     added: 'The harbormaster at {port} posts warnings for other ships. Tell them about the waterspout.',
     title: 'A waterspout warning',
@@ -445,6 +458,13 @@ export const SIGHTINGS = {
     about: 'A slab splits off with a crack like thunder, and leaves loose ice in the water for a while.',
     wanted: 'an iceberg breaking up',
   },
+  aurora: {
+    name: 'The northern lights',
+    hint: 'Seen in the cold north, on a clear night.',
+    cue: 'Look up! There are lights in the northern sky.',
+    tip: 'There is nothing to do but look. Stop the boat, if you like.',
+    about: 'Curtains of green that fold and drift across the northern sky, violet at their tops. They last a few minutes.',
+  },
   waterspout: {
     name: 'A waterspout',
     hint: 'Seen in storms.',
@@ -483,6 +503,7 @@ export const SIGHTINGS = {
   intro: 'What you have seen out at sea. Sail close, or hold it in the spyglass for a moment, and it goes in the book.',
   toGo: '{n} of {of} towards the {item}',
   earned: 'You earned the {item}',
+  cloth: 'sail cloth',
   news: 'News to tell at {port}',
   ride: 'The dolphins are riding your bow wave. They pull you along!',
   rideEnd: 'The dolphins peel away.',
@@ -507,6 +528,7 @@ export const SIGHTINGS = {
   rewardEyebrow: 'Sightings',
   rewards: {
     whale: { title: 'Five whales', text: "A whale's tail carved from driftwood, on a cord. For someone the whales have got used to. Find it in the Tailor's wardrobe." },
+    aurora: { title: 'Three nights of northern lights', text: 'You know the colours by heart now: green at the foot, violet at the top. The paint yard can dye a sail cloth to match. Ask for Northern lights at any port.' },
     ghostShip: { title: 'Three times, the ghost ship', text: "It was hanging from your own mast this morning: a sailor's cap with a little green lantern on it. Find it in the Tailor's wardrobe." },
   },
 };
