@@ -4,7 +4,8 @@
 // tiller or wheel with two-bone IK; on foot the feet follow a stride and the
 // legs are solved from them, so the knees, hips and shoulders move the way a
 // body does rather than swinging on their own. On a ladder the hands and
-// feet go from rung to rung (explorer-ladder.js).
+// feet go from rung to rung (explorer-ladder.js); pushing a boulder they lean
+// in with both hands on it (explorer-push.js).
 //
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
@@ -18,6 +19,7 @@ import {
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
 import { poseLadder } from './explorer-ladder.js';
+import { posePush } from './explorer-push.js';
 
 export { part, mergeParts };
 
@@ -434,7 +436,10 @@ export class Explorer {
   update(dt, t, ctx) {
     if (this.pose === 'helm') this.updateHelm(dt, t, ctx);
     else if (ctx?.ladder) poseLadder(this, dt, t, ctx); // (on a ladder: explorer-ladder.js)
-    else this.updateGround(dt, t, ctx);
+    else {
+      this.updateGround(dt, t, ctx);
+      if (ctx?.push) posePush(this, dt, t, ctx); else this.pushing = 0; // (pushing a boulder: explorer-push.js)
+    }
   }
 
   /** Head and torso twist toward ctx.lookRel (relative to the root), or idle glances. */

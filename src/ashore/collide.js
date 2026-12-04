@@ -16,6 +16,10 @@
 //     shallowest axis.
 //   - Movement is substepped to at most r * 0.45 per step, so nothing
 //     tunnels even at maxFall speed.
+//
+// The grid is built once per level. What moves (a boulder: boulders.js) is
+// kept out of it, in a short list, `level.movers`, that every query checks
+// beside the grid: move such a collider by changing its numbers.
 
 const EPS = 1e-6;
 const CELL = 4; // broadphase grid cell (m)
@@ -72,6 +76,9 @@ export function query(level, x0, z0, x1, z1, out = []) {
       }
     }
   }
+  // …and whatever moves (level.movers), which the grid doesn't hold
+  const M = level.movers;
+  if (M) for (const c of M) { const b = xzBounds(c); if (b[0] <= x1 && b[2] >= x0 && b[1] <= z1 && b[3] >= z0) out.push(c); }
   return out;
 }
 

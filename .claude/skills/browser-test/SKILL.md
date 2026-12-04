@@ -15,7 +15,7 @@ tidewake.debug.start()                    // new voyage, prologue skipped; backs
 tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns every paint-yard item; fireworks: 'max' fills the hold
 tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
 tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
-tidewake.debug.moves('l3')                // the test level (ladders so far): no argument = ashore on it, or where you stand and what you hold; a ladder's id (l1 to l7) = at its foot. Drive it with key events (KeyW/KeyS/Space/KeyE) and step()
+tidewake.debug.moves('l3')                // the test level (ladders and boulders so far): no argument = ashore on it, or where you stand, what you hold and where every boulder is; a ladder's id (l1 to l7) = at its foot; a boulder's (b1 to b4) = it is put back and you stand behind it. Drive it with key events (KeyW/KeyS/Space/KeyE) and step()
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
 tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip | aurora (it makes a clear night in the cold north first); sea() says what's out there
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors

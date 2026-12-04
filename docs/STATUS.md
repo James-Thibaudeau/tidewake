@@ -2815,8 +2815,7 @@ Updated 2026-12-04.
       - Judge whether a rumble every minute or so is too often while
         shopping in port.
       - The drying nets read more like boards than nets from a distance.
-  - [ ] 13.2 The eruption (built 2026-12-03, PR not merged yet: the user
-    plays it first). The call, three trips under fire, the beach, and the
+  - [x] 13.2 The eruption (built 2026-12-03, merged as PR 108). The call, three trips under fire, the beach, and the
     port moved to a camp on Saffron Reach.
     - **The call.** Once the relic scramble is over, on a new day with
       nothing of Sable's going on and neither island needed by a quest: at
@@ -3579,9 +3578,57 @@ Updated 2026-12-04.
     the test climber has a `ladder` step. Design moved to shipped-plans.md.
     Left for later: Sable on a ladder (when a raced island has one), the
     gallery's `moves` subject, and nobody has listened to the new sounds.
-  - [ ] 17.2 boulders, 17.3 vines, 17.4 the boulder run, 17.5 Tumbledown
-    Key: not started. 17.2 to 17.4 can be built at once; 17.5 needs all
-    four.
+  - [x] 17.2 boulders to push, for any level (built and played 2026-12-04,
+    PR 117). A level lists them
+    (`level.boulders`) and `ashore.js` draws and runs them. Walk into one
+    from behind and keep pushing: after a quarter of a second, with the
+    stick within 40° of along its groove, it rolls ahead of you at 1.6 m/s,
+    and the stick is held to the groove's line so you don't slide off
+    round it. Let go and it stops; there is no pulling; it doesn't move
+    while you stand on it. A groove is one line or two with a bend, drawn
+    as a worn strip with kerbs, and its end is the seat.
+    - **A step:** the seat is at the foot of a wall 1.7 to 2.2 m tall (a
+      jump climbs 1.55 m at most), marked by a ring of flags; with the
+      boulder there, two hops.
+    - **A bridge:** the groove runs off the edge of a gap (`edge`), marked
+      by two kerb stones. Pushed that far the boulder goes on by itself,
+      down to its seat, and sits level with the ground for good. You stop
+      at the lip until you let go of the stick. A gap has to be more than
+      a running jump: 5.0 m is the most one crosses, so the test level's
+      are 5.6 m, with a stone 2 m across in the middle.
+    - **Basalt into lava** is a bridge that hisses and glows for 4 s;
+      **a block of ice** slides on to its groove's end by itself after one
+      shove, and stops short of anyone standing in its way.
+    - The rules are `ashore/boulders.js` (pure), the look
+      `ashore/boulder-art.js`, the pose `explorer-push.js`; tuning in
+      `ASHORE.boulder`, limits in `ASHORE.design` (`stepWall`, `boulderR`,
+      `groove`, `grooveBend`). A boulder is a moving collider
+      (`level.movers`, checked beside `collide.js`'s grid). The camera
+      stands 1.1 m further back while you push. Nothing is saved: a new
+      visit finds every boulder back at its start.
+    - On **the test level** (`tidewake.debug.moves('b1')` to `'b4'`): a
+      stone round a bend to a shelf, a millstone into a pond out to an
+      islet, basalt into a channel of lava, a block of ice to a frosted
+      shelf. `node tools/check.mjs boulders` tries every one every way,
+      and the test climber has a `push` step and goes through all four.
+    - Crabs and gulls keep off grooves (`clearGround`), and an island with
+      a boulder gets no land race (Sable can't push one).
+    - **Not done:** the gallery's `moves` subject (still left from 17.1);
+      plates that open a door (not in this phase). Design moved to
+      shipped-plans.md (see *As built* there).
+    - **Still for a person to judge** (played once, and it plays well):
+      how pushing feels on a pad and on a
+      phone (the quarter second's lean, the pace, being held to the
+      groove's line, stopping at the lip); whether a boulder that rocks
+      but doesn't turn reads as rolling; the look of the three kinds, the
+      grooves and the seat marks, and of the test level's flat orange
+      lava; whether 1.1 m is enough of a pull back to see the seat; and
+      the four new sounds (a grind, a thud, a splash, a hiss), which
+      nobody has listened to.
+  - [ ] 17.3 vines, 17.4 the boulder run, 17.5 Tumbledown Key: not
+    started. 17.3 and 17.4 can be built at once; 17.5 needs all four.
+    The test level's west half, north and south of the ladders, is free
+    for the vines.
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
@@ -3615,7 +3662,7 @@ Updated 2026-12-04.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
   - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
     islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
-    to 18.4 need 17.2 and 17.3 (17.1 is done) and can be built at once. A plan is a file in
+    to 18.4 need 17.2 and 17.3 (17.1 and 17.2 are done) and can be built at once. A plan is a file in
     `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
     `PLANS`; an island whose level changes gets the next `lv` not yet used.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person

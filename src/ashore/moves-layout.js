@@ -4,24 +4,39 @@
 // up a block and an iron one down its far side; a tower climbed by two with
 // a ledge to rest on between them, and a perch behind the second to kick off
 // backwards onto; a pair side by side down the tower's far side, and a rope
-// ladder from the ledge below them to the ground. Boulders (17.2) and vines
-// (17.3) go on to the east of that, where there is room left for them.
+// ladder from the ledge below them to the ground. East of that are the
+// boulders (17.2): a stone rolled round a bend to the foot of a shelf, a step;
+// a millstone pushed off the bank of a pond, a stepping stone out to its
+// islet; a block of basalt pushed into a channel of lava, the same; and a
+// block of ice that slides down its groove to the foot of a frosted shelf.
+// Vines (17.3) have the west half to themselves, north and south of the
+// ladders' row.
 //
 // This file says where everything stands; moves.js draws it. Pure data (no
 // three.js), so it runs in Node. Follows the level contract in shapes.js,
 // plus `blocks` (what moves.js draws), `pieces` (what the test climber
-// stands on) and `route` (its way through: an `edge: 'ladder'` node is
-// reached by the ladder it names, up or down).
+// stands on: a boulder's seat is one, for when the boulder is there) and
+// `route` (its way through: an `edge: 'ladder'` node is reached by the ladder
+// it names, up or down; an `edge: 'push'` node by pushing the boulder it
+// names to its seat), and `channels` (the gaps cut in the ground: moves.js).
 import { box, cyl } from './shapes.js';
 import { ASHORE } from '../config.js';
 import { ladderGrip, ladderTop } from './ladders.js';
+import { boulderPiece } from './boulders.js';
 
 // G: the flat ground's height; flat: how far out it is flat; shore: where the beach meets the sea bed
 export const MOVES = { G: 1.2, flat: 34, shore: 46, bed: -3 };
+// The gaps cut in the flat ground, each with an islet in it: the pond (the sea comes into it), and the
+// channel of lava (`y`: its surface). `bed` is the ground's height inside one.
+export const CHANNELS = [
+  { id: 'pond', kind: 'water', x0: 18, z0: -5.5, x1: 29, z1: 5.5, bed: MOVES.bed },
+  { id: 'lava', kind: 'lava', x0: 8, z0: -14, x1: 17.4, z1: -8, bed: MOVES.G - 1.6, y: MOVES.G - 0.45 },
+];
 
-/** The ground's height at (x, z): flat, then a beach down into the sea. */
+/** The ground's height at (x, z): flat (but for the channels), then a beach down into the sea. */
 export function movesGround(x, z) {
   const M = MOVES, r = Math.hypot(x, z);
+  for (const c of CHANNELS) if (x > c.x0 && x < c.x1 && z > c.z0 && z < c.z1) return c.bed;
   if (r > M.shore + 1) return -Infinity;
   return r <= M.flat ? M.G : Math.max(M.bed, M.G - ((r - M.flat) * (M.G - M.bed)) / (M.shore - M.flat));
 }
@@ -62,6 +77,33 @@ export function buildMovesLayout() {
   for (const x of [-8.4, -8, -7.6]) coin(x, perch.top, 1.2);
   for (const y of [2, 3.2, 4.4]) coin(first.x0 - ASHORE.ladder.hold, G + y - 0.5, 0);
 
+  // ---- the boulders (17.2)
+  // a channel's banks are walls under the ground's edge: the ground is a field of heights, and would lift
+  // whoever walked into a bank from below straight up onto it
+  for (const c of CHANNELS) {
+    const t = 0.6, y0 = c.bed - 0.5, y1 = G - 0.02;
+    colliders.push(box(c.x0 - t, y0, c.z0 - t, c.x0, y1, c.z1 + t, 'grass'), box(c.x1, y0, c.z0 - t, c.x1 + t, y1, c.z1 + t, 'grass'));
+    colliders.push(box(c.x0, y0, c.z0 - t, c.x1, y1, c.z0, 'grass'), box(c.x0, y0, c.z1, c.x1, y1, c.z1 + t, 'grass'));
+  }
+  const shelf = block('shelf', 11, 4, 15, 10, G + 2);                       // a wall 2 m tall: the stone is its step
+  const islet = block('islet', 23.6, -1.5, 26.6, 1.5, G, MOVES.bed);        // in the pond, 5.6 m from the bank
+  const rock = block('rock', 13.6, -12.2, 16, -9.8, G, G - 1.8);            // in the lava, the same
+  const frost = block('frost', 19, 9, 23, 15, G + 2, 0, 'snow');            // the block of ice is its step
+  rock.look = 'basalt';
+  const boulders = [
+    { id: 'b1', kind: 'stone', track: [[7.6, 2.4], [7.6, 7], [shelf.x0 - 0.78, 7]], y: G, r: 0.75, top: 1, at: 1, serves: { x: shelf.x0 + 0.8, y: shelf.top, z: 7 } },
+    { id: 'b2', kind: 'stone', track: [[12.5, 0], [20.8, 0]], y: G, r: 1, top: 1, at: 1.4, edge: 5.5, serves: { x: islet.x0 + 0.6, y: G, z: 0 } },
+    { id: 'b3', kind: 'basalt', track: [[4.4, -11], [10.8, -11]], y: G, r: 1, top: 1, at: 1, edge: 3.6, serves: { x: rock.x0 + 0.6, y: G, z: -11 } },
+    { id: 'b4', kind: 'ice', track: [[11.5, 12], [frost.x0 - 0.78, 12]], y: G, r: 0.75, top: 1, at: 1, serves: { x: frost.x0 + 0.8, y: frost.top, z: 12 } },
+  ];
+  // (the seat is the groove's end)
+  for (const b of boulders) b.seat = b.track.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - b.track[i][0], q[1] - b.track[i][1]), 0);
+  const seats = Object.fromEntries(boulders.map((b) => [b.id, boulderPiece(b)]));
+  pieces.push(...Object.values(seats));
+  const lava = CHANNELS.find((c) => c.kind === 'lava');
+  const pools = [{ x: (lava.x0 + lava.x1) / 2, z: (lava.z0 + lava.z1) / 2, r: Math.hypot(lava.x1 - lava.x0, lava.z1 - lava.z0) / 2 + 0.1, y: lava.y }];
+  for (const x of [12.2, 13, 13.8]) coin(x, shelf.top, 7);
+
   // ---- the climber's way through, in the order you meet them
   const foot = (l, piece) => ({ ...ladderGrip(l, 0, ASHORE), piece, walk: true });
   const head = (l, piece) => ({ ...l.top, piece, walk: true });
@@ -76,18 +118,34 @@ export function buildMovesLayout() {
     head(L.l7, ledge), by(foot(L.l7), L.l7),
     { x: 5, y: G, z: 0, walk: true },
   ];
+  // …then the boulders: each pushed to its seat, and used
+  const on = (id) => ({ x: seats[id].cx, y: seats[id].top, z: seats[id].cz, piece: seats[id] });
+  const push = (id, x, z) => ({ x, y: G, z, edge: 'push', boulder: id });
+  route.push(
+    { x: 7.6, y: G, z: 2, walk: true },
+    push('b1', 9.1, 7), on('b1'), { ...boulders[0].serves, piece: shelf },
+    { x: 12.2, y: shelf.top, z: 4.6, piece: shelf, walk: true }, { x: 12.2, y: G, z: 2.4, walk: true }, { x: 12.6, y: G, z: 0, walk: true },
+    push('b2', 17.1, 0), on('b2'), { ...boulders[1].serves, piece: islet }, on('b2'), { x: 17.3, y: G, z: 0 },
+    { x: 6, y: G, z: -6, walk: true }, { x: 4.2, y: G, z: -11, walk: true },
+    push('b3', 7.1, -11), on('b3'), { ...boulders[2].serves, piece: rock }, on('b3'), { x: 7.3, y: G, z: -11 },
+    { x: 6, y: G, z: -6, walk: true }, { x: 6, y: G, z: 1, walk: true }, { x: 9, y: G, z: 11.6, walk: true }, { x: 11.3, y: G, z: 12, walk: true },
+    push('b4', 17.2, 12), on('b4'), { ...boulders[3].serves, piece: frost },
+  );
 
   return {
-    colliders, blocks, pieces, post, ladders, route,
+    colliders, blocks, pieces, post, ladders, boulders, pools, route, channels: CHANNELS,
     groundAt: movesGround,
     groundTag: (x, z) => (Math.hypot(x, z) > MOVES.flat - 3 ? 'sand' : 'grass'),
     waterY: 0,
     bounds: { r: MOVES.shore - 2 },
     spawn: { x: -29, y: G, z: 0, yaw: Math.PI / 2 },
     exit: { x: -32.5, y: G, z: 0, r: 1.8 },
-    checkpoints: [{ id: 'm-l0', x: -11, y: G, z: -2.5 }, { id: 'm-l1', x: 3, y: G, z: -2.5 }],
+    checkpoints: [{ id: 'm-l0', x: -11, y: G, z: -2.5 }, { id: 'm-l1', x: 3, y: G, z: -2.5 }, { id: 'm-b0', x: 16.5, y: G, z: -2.5 }, { id: 'm-b1', x: 3, y: G, z: -7 }, { id: 'm-b2', x: 9.5, y: G, z: 14 }],
     coins,
-    caches: [{ id: 'm-g0', x: tower.cx, y: tower.top, z: tower.cz, value: 25 }],
+    caches: [
+      { id: 'm-g0', x: tower.cx, y: tower.top, z: tower.cz, value: 25 },
+      { id: 'm-g1', x: islet.x1 - 0.9, y: G, z: 0, value: 15 }, { id: 'm-g2', x: rock.x1 - 0.8, y: G, z: -11, value: 15 }, { id: 'm-g3', x: frost.cx + 0.6, y: frost.top, z: frost.cz, value: 15 },
+    ],
     chests: [],
     summit: { x: tower.cx, y: tower.top, z: tower.cz },
     vault: null,

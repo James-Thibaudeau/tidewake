@@ -356,9 +356,14 @@ export const ASHORE = {
   // gust may blow across; ladder and ladderMin: the tallest and the shortest
   // a ladder may be; ladderHead: how deep the flat place at its head must be;
   // ladderPair: two ladders side by side with no more than this between them
-  // are a pair (a jump to one side reaches from one to the other)
+  // are a pair (a jump to one side reaches from one to the other);
+  // stepWall: the lowest and the tallest wall a boulder may be the step up
+  // (more than any jump climbs, no more than two hops with it); boulderR: the
+  // least and the most a boulder's radius may be; groove: the longest a groove
+  // may be; grooveBend: the sharpest its one bend may be (radians)
   design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
-    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2 },
+    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2,
+    stepWall: [1.7, 2.2], boulderR: [0.6, 1], groove: 14, grooveBend: 1.5708 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
   // what it serves, so there is time at the top to step across; while still
   // rising faster than `steerAbove` m/s you only drift (`steer` of your speed
@@ -396,6 +401,15 @@ export const ASHORE = {
   // the head. Rungs are `rung` m apart.
   ladder: { up: 2.4, slide: 7, drop: 22, brake: 40, hold: 0.36, reach: 0.5, cone: 0.7071, catch: 0.5,
     kick: 4, hop: 5.2, side: 3.6, rest: 0.35, take: 0.12, over: 0.3, head: 1.3, mount: 0.6, rung: 0.3 },
+  // Boulders (ashore/boulders.js): lean into one for `lean` s, within `reach` m
+  // of it, standing behind it (`behind`: the cosine of how far off its line you
+  // may stand) with the stick within the cone (`cone`: its cosine, 40°) of along
+  // its groove, and it rolls ahead of you at `speed` m/s for as long as you push.
+  // A block of ice slides on at `slide` m/s by itself; a boulder pushed off its
+  // groove's edge goes on down to its seat at `tip` m/s, sinking over `drop` m
+  // of the way. Basalt in lava glows for `cool` s. The camera stands `pull` m
+  // further back while you push.
+  boulder: { lean: 0.25, reach: 0.14, behind: 0.8, cone: 0.766, speed: 1.6, slide: 3.2, tip: 2.6, drop: 1.1, cool: 4, pull: 1.1 },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again

@@ -17,7 +17,8 @@
 // by hazards.js; a level with `lava` has lava for water; ice slides because
 // its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
 // ridden down by slide.js; ladders (level.ladders) are climbed by ladders.js
-// and drawn by ladder-art.js. The anchor dragging in a storm is anchor-drag.js.
+// and drawn by ladder-art.js; boulders (level.boulders) are pushed by boulders.js
+// and drawn by boulder-art.js. The anchor dragging in a storm is anchor-drag.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
@@ -53,6 +54,8 @@ import { AnchorDrag } from './anchor-drag.js';
 import { Sliding } from './slide.js';
 import { Ladders } from './ladders.js';
 import { buildLadders } from './ladder-art.js';
+import { Boulders } from './boulders.js';
+import { buildBoulders } from './boulder-art.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -213,7 +216,10 @@ export class Ashore {
     this.ladders = new Ladders(L, ASHORE);
     this.ladderArt = L.ladders?.length ? buildLadders(L.ladders) : null;
     if (this.ladderArt) this.scene.add(this.ladderArt.group);
-    this.hissT = 0;
+    this.boulders = new Boulders(L, ASHORE);
+    this.boulderArt = this.boulders.list.length ? buildBoulders(this.boulders) : null;
+    if (this.boulderArt) this.scene.add(this.boulderArt.group);
+    this.hissT = 0; this.grindT = 0;
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -224,7 +230,8 @@ export class Ashore {
     this.checkpointId = null;
     this.reported = false;
     // a land race, if the rival is waiting on this island (never aboard the wreck)
-    const enc = !I.wreck && L.layout ? g.rival?.landEncounter(I) : null;
+    // (nor where there is a boulder to push: Sable can't)
+    const enc = !I.wreck && L.layout && !L.boulders?.length ? g.rival?.landEncounter(I) : null;
     this.race = enc ? new LandRace(this, L, enc) : null;
     this.trip = 0;
     this.coinRun = 0; this.coinAt = null;
@@ -287,6 +294,8 @@ export class Ashore {
     this.feel.dispose();
     this.ladderArt?.dispose();
     this.ladderArt = null; this.ladders = null;
+    this.boulderArt?.dispose();
+    this.boulderArt = null; this.boulders = null;
     this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.feel = null; this.hazards = null; this.critters = null;
     document.body.classList.remove('ashore');
     g.ui.setAshore(null);
@@ -421,9 +430,13 @@ export class Ashore {
     const wasGrounded = ctl.grounded;
     // (stickX, stickY: the stick as it is held. On a ladder up is up, whichever way the camera looks)
     const input = { wishX: wish.x, wishZ: wish.z, stickX: hold ? 0 : mv.x, stickY: hold ? 0 : mv.y, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch };
+    // (a boulder you lean into rolls ahead of you, and the stick is held to its groove: boulders.js)
+    const rolls = this.boulders.update(dt, ctl, input, !riding);
+    const held = rolls.input;
     // (on a ladder the ladder holds you, and the controller rests: ladders.js)
-    const rungs = riding ? null : this.ladders.update(dt, ctl, input);
-    const ev = riding ? {} : rungs || ctl.update(dt, input) || {};
+    const rungs = riding ? null : this.ladders.update(dt, ctl, held);
+    const ev = riding ? {} : rungs || ctl.update(dt, held) || {};
+    this.boulderSounds(dt, rolls);
     if (!riding && !rungs) this.sliding.watch();
     if (rungs) {
       // a creak or a clink as each hand goes up, a hiss all the way down; and the rung you are on is the ground you left
@@ -476,7 +489,7 @@ export class Ashore {
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
     // (on a ladder a gust leans you to one side, and you hold on)
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
-    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway });
+    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push });
     // sliding: lying back against the ice, feet first
     const lean = this.sliding.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -488,6 +501,7 @@ export class Ashore {
     this.race?.update(dt, t, acts);
     this.rowboat?.update();
     this.ladderArt?.update(dt, t, ctl.ladder?.l);
+    this.boulderArt?.update(dt);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
     if (this.active) this.drag.update(dt);
 
@@ -646,6 +660,28 @@ export class Ashore {
       this.saveT = 0.4; // batch saves
     }
     if (this.saveT > 0 && (this.saveT -= dt) <= 0) g.saveVoyage();
+  }
+
+  /** What the boulders did this frame (boulders.js), heard and seen: a grind, a thud, a splash or a hiss. */
+  boulderSounds(dt, ev) {
+    const g = this.game;
+    const moving = ev.pushing || ev.slid > 0;
+    if (moving && (this.grindT -= dt) <= 0) {
+      const st = ev.pushing || this.boulders.list.find((k) => k.moved > 0);
+      this.grindT = 0.2;
+      g.audio.play('boulderRoll', { kind: st?.b.kind, volume: ev.pushing ? 1 : 0.8 });
+      if (st && !st.falling) this.feel.kick(st.x - st.dx * st.b.r * 0.8, st.b.y, st.z - st.dz * st.b.r * 0.8, st.b.kind === 'ice' ? 'snow' : 'stone', { n: 2, power: 0.2, dir: { x: -st.dx, z: -st.dz } });
+    }
+    if (!moving) this.grindT = 0;
+    const sunk = ev.sunk, seated = ev.seated || ev.stopped;
+    if (sunk) {
+      const lava = sunk.b.kind === 'basalt';
+      g.audio.play(lava ? 'boulderHiss' : 'boulderSplash');
+      this.feel.kick(sunk.x, sunk.y + sunk.b.top - 0.3, sunk.z, lava ? 'stone' : 'water', { n: 12, power: 1 });
+    } else if (seated) {
+      g.audio.play('boulderSeat');
+      this.feel.kick(seated.x, seated.b.y, seated.z, seated.b.kind === 'ice' ? 'snow' : 'stone', { n: 7, power: 0.5 });
+    }
   }
 
   updatePrompt(acts) {

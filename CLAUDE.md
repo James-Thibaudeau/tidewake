@@ -56,7 +56,10 @@ rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
 the ice slide from the summit to the beach, `frostspire`), ladders (every ladder on every level that has one
 within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
-by walking past, and the test climber through the test level, `ladders`) and the mountain behind Saltmarsh
+by walking past, and the test climber through the test level, `ladders`), boulders (every boulder on every level that has one
+within its limits and a real puzzle: no way up or over without it, two easy hops with it; not moved by brushing past,
+rolled at its pace and stopped when you let go, never pulled, never left where it can't be pushed on, still while you
+stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good, `boulders`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -188,6 +191,15 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   holds a level's to `ASHORE.design`), `ashore/ladder-art.js` the look, `explorer-ladder.js` the pose. A ladder
   has no collider. The test level (`ashore/moves-layout.js`, `moves.js`; `tidewake.debug.moves()`) has every
   move of Phase 17 in a row; a level with ladders goes in the `ladders` check's list.
+- **Boulders** (17.2): a level lists `level.boulders` (a groove, where the boulder starts, its seat at the
+  groove's end, and `serves`, the place it lets you reach; `edge` makes it a bridge: pushed that far it goes
+  on down into the gap by itself). `ashore/boulders.js` is the rules: `Boulders.update` runs before the
+  ladders and the controller each frame, moves the boulders, and hands back the stick to give the controller
+  (`ev.input`: held to the groove while you lean and push), leaving `ctl.push` for the camera and the pose.
+  A boulder is a moving collider: `level.movers`, a short list `collide.js` checks beside its grid, so one
+  `Boulders` per level at a time. `validateBoulders` holds a level's to `ASHORE.design` and proves each is a
+  puzzle with the real controller (`reaches`). `ashore/boulder-art.js` is the look, `explorer-push.js` the
+  pose. A level with boulders goes in the `boulders` check's list, and gets no race (Sable can't push).
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`; Climb, today's layer cake, for every island so far) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
@@ -197,7 +209,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
