@@ -16,7 +16,7 @@ tidewake.debug.give({ gold: 5000, upgrades: 'max' })   // paints: 'all' owns eve
 tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
 tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
-tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip; sea() says what's out there
+tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip | aurora (it makes a clear night in the cold north first); sea() says what's out there
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
 tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went

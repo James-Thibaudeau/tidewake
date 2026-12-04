@@ -663,7 +663,7 @@ export class Game {
       if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.home?.update(this.elapsed); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       this.updateCamera(dt);
-    }
+    } else this.seaEvents?.updateAshore(dt); // (the sky goes ashore with you: the northern lights)
     this.env.update(dt, s.dayT, w.p, this.camera, w.wind, this.elapsed);
     if (!onLand) this.eruption?.afterEnv(); // the ash cuts how far you can see
     if (this.spyOn) this.scene.fog.far *= 1.35; // the glass cuts through haze
@@ -678,6 +678,7 @@ export class Game {
     this.ocean.setWind(w.wind.x, w.wind.y, w.windStrength);
     this.ocean.setSky(this.env, w.p);
     ou.uSkyColor.value.copy(this.env.horizon);
+    ou.uAurora.value = this.env.auroraLit; // the northern lights' green on the water
     const L = ringUniforms.uLight.value.copy(this.env.oceanAmbient).add(this.env.oceanLight);
     L.r = Math.min(L.r, 1.1); L.g = Math.min(L.g, 1.1); L.b = Math.min(L.b, 1.1);
     boat.wakeMat.uniforms.uLight.value.copy(L);
@@ -716,6 +717,7 @@ export class Game {
       docked: this.mode === 'docked', homePort: this.dockedIsland === this.world.home,
       sable: this.rival?.musicMoment() ?? null,
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
+      aurora: this.env.auroraLit,
       eruption: this.eruption?.musicMoment() ?? null,
       band: bandAt(b.x, b.z), zone: sea.rough >= 0.5 && sea.roughZone !== ASHFALL.id ? sea.roughZone : null, rough: sea.rough,
       region: P.region, landmark: P.landmark, near: P.near,

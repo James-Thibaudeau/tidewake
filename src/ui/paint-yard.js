@@ -18,6 +18,7 @@ function swatchStyle(p) {
   const c = p.color, c2 = p.color2;
   if (p.pattern === 'stripe') return `background: repeating-linear-gradient(90deg, ${c} 0 7px, ${c2} 7px 14px)`;
   if (p.pattern === 'chequer') return `background: conic-gradient(${c} 25%, ${c2} 0 50%, ${c} 0 75%, ${c2} 0) 0 0 / 14px 14px`;
+  if (p.pattern === 'fade') return `background: linear-gradient(${c2}, ${c})`;
   if (p.pattern === 'band') return `background: linear-gradient(${c} 36%, ${c2} 0 64%, ${c} 0)`;
   return `background: ${c}`;
 }

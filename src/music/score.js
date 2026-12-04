@@ -20,29 +20,41 @@ import { parseKey, parseChords, parseTune, parseBars, chordTone, stepAbove, shif
 
 const compiled = new Map();
 
-// The layers Low quality leaves out: everything but the bed, the bass and the tune.
-export const EXTRAS = ['counter', 'rhythm', 'drums', 'descant', 'night'];
+// The layers Low quality leaves out: everything but the bed, the bass and the tune
+// (and, under the northern lights, the celesta: SKY below).
+export const EXTRAS = ['counter', 'rhythm', 'drums', 'descant', 'night', 'glow'];
 
 // The colour a cue takes in the rain: a major key turns to the Dorian on the
 // same note (its third and seventh drop: wistful, with the fourth chord still
 // bright). Other keys keep their notes.
 const RAIN_MODE = 'dorian';
 const NIGHT_SLOW = 0.85;
+// The colour a cue takes under the northern lights: two layers laid over whatever
+// is playing, in its own chords, through the rests as well as the tune. `aurora`
+// is a slow, glassy arpeggio on the celesta (one pattern for each way a bar
+// divides); `glow` is a pad of warm strings under it.
+export const SKY = {
+  aurora: { voice: 'celesta', vol: 0.5, oct: 5, patterns: { 8: '1 - 5 - 8 - 3 -', 6: '1 - 5 8 - 3' } },
+  glow: { voice: 'strings', vol: 0.26, oct: 3 },
+};
 
 /**
  * A cue with its notation parsed: what nextBar() reads. Throws if the cue or
  * its theme is badly written. `colour` is { rain, night }: in the rain a cue
  * takes its minor colour and loses its drums; at night a calm cue slows,
- * loses its drums and gains a celesta on the tune. A cue marked `plain` (a
- * storm, the fog) has no colours.
+ * loses its drums and gains a celesta on the tune; under the northern lights
+ * (`aurora`) it gains the two layers in SKY. A cue marked `plain` (a storm, the
+ * fog) has no colours.
  */
 export function compileCue(name, colour = null) {
   const cue = CUES[name];
   if (!cue) throw new Error(`no cue called "${name}"`);
   const rain = !!colour?.rain && !cue.plain, night = !!colour?.night && !!cue.calm;
-  const id = name + (rain ? '~rain' : '') + (night ? '~night' : '');
+  const aurora = !!colour?.aurora && !cue.plain && !!cue.layers.bed && !!SKY.aurora.patterns[THEMES[cue.theme]?.steps];
+  const id = name + (rain ? '~rain' : '') + (night ? '~night' : '') + (aurora ? '~aurora' : '');
   if (compiled.has(id)) return compiled.get(id);
-  const C = rain || night ? coloured(compileCue(name), rain, night) : parseCue(name, cue);
+  // (the lights are laid over the cue as the rain and the night have already coloured it)
+  const C = aurora ? lights(compileCue(name, { rain, night })) : rain || night ? coloured(compileCue(name), rain, night) : parseCue(name, cue);
   compiled.set(id, C);
   return C;
 }
@@ -76,7 +88,7 @@ function parseCue(name, cue) {
   return {
     name, key: cue.key || theme.key, keyInfo, steps, barSec, stepSec: barSec / steps,
     gain: cue.gain ?? 1, form: cue.form, pick: cue.pick || 0, rest: cue.rest, phrases, drift: chordsOf(cue.drift), layers,
-    rain: false, night: false, urgent: !!cue.urgent,
+    rain: false, night: false, aurora: false, urgent: !!cue.urgent,
   };
 }
 
@@ -103,6 +115,15 @@ function coloured(C, rain, night) {
     const shift = [12, 0, 24, -12].find((s) => notes.every((m) => m + s >= lo && m + s <= hi));
     if (M && shift !== undefined) out.layers.night = { voice: 'celesta', vol: M.vol * 0.45, from: M.from, shift: (M.shift || 0) + shift, steps: null };
   }
+  return out;
+}
+
+// The same cue under the northern lights: SKY's two layers over it, and nothing of its own changed.
+// (`sky`: they play through the rests too; their level is their own, not the cue's.)
+function lights(C) {
+  const A = SKY.aurora, G = SKY.glow, out = { ...C, aurora: true, layers: { ...C.layers } };
+  out.layers.aurora = { voice: A.voice, vol: A.vol / C.gain, from: 0, shift: 0, oct: A.oct, steps: parseBars(A.patterns[C.steps], C.steps)[0], sky: true };
+  out.layers.glow = { voice: G.voice, vol: G.vol / C.gain, from: 0, shift: 0, oct: G.oct, steps: null, pad: true, sky: true };
   return out;
 }
 
@@ -166,10 +187,10 @@ export class Score {
    * is { voice, midi, at, dur, vol, layer } with `at` and `dur` in seconds
    * from the bar line (a drum has no midi). `intensity` 0-3 picks the layers;
    * `low` drops the layers in EXTRAS; `rests: false` plays
-   * statements back to back (for listening and measuring); `rain` and
-   * `night` give the cue those colours (see compileCue).
+   * statements back to back (for listening and measuring); `rain`, `night`
+   * and `aurora` give the cue those colours (see compileCue).
    */
-  nextBar(intensity = 1, { low = false, rests = true, rain = false, night = false } = {}) {
+  nextBar(intensity = 1, { low = false, rests = true, rain = false, night = false, aurora = false } = {}) {
     if (!this.turn && this.want !== (this.cue?.name ?? null)) {
       const to = this.want ? compileCue(this.want) : null;
       if (!this.cue) this.begin(to);
@@ -181,7 +202,7 @@ export class Score {
       } else this.turn = { kind: 'key', left: to.urgent ? 1 : 2 }; // a storm skips the bar of bed and goes by the pivot alone
     }
     if (!this.cue) return { cue: null, key: null, bar: this.bar, seconds: 0.5, phase: 'silent', layers: [], events: [] };
-    const C = compileCue(this.cue.name, { rain, night }); // the cue playing, in the colour of the moment
+    const C = compileCue(this.cue.name, { rain, night, aurora }); // the cue playing, in the colour of the moment
 
     const events = [];
     let phase, layers;
@@ -211,7 +232,7 @@ export class Score {
         if (--T.left <= 0) this.tail = null;
       }
     }
-    return { cue: C.name, key: C.key, bar: this.bar++, seconds: C.barSec, phase, layers, events, rain: C.rain, night: C.night };
+    return { cue: C.name, key: C.key, bar: this.bar++, seconds: C.barSec, phase, layers, events, rain: C.rain, night: C.night, aurora: C.aurora };
   }
 
   // One bar of the cue playing: its bed, and the tune's layers while a statement is on.
@@ -227,8 +248,12 @@ export class Score {
     }
     const k = this.fresh ? (this.fresh-- === 2 ? 0.6 : 0.85) : 1;
     if (st.phase === 'rest') {
+      // (the northern lights' layers don't rest: they go on over the bed's chords)
+      const sky = Object.keys(L).filter((id) => L[id].sky && !(low && EXTRAS.includes(id)));
+      const chords = C.drift[st.drift % C.drift.length];
       this.bed(C, st, C.barSec, k, events);
-      return { phase: 'rest', layers: L.bed ? ['bed'] : [] };
+      for (const id of sky) this.over(C, id, chords, L[id].vol * C.gain * k, events);
+      return { phase: 'rest', layers: [...(L.bed ? ['bed'] : []), ...sky] };
     }
 
     const P = C.phrases[st.phrase];
@@ -237,6 +262,7 @@ export class Score {
     for (const id of on) {
       const Y = L[id], vol = Y.vol * C.gain * k;
       if (id === 'bed') this.chord(Y, chords, C.barSec, vol, events);
+      else if (Y.sky) this.over(C, id, chords, vol, events);
       else if (!Y.steps) { // the tune, or a second instrument doubling it
         for (const n of P.tune[st.i]) {
           const midi = n.midi + Y.shift, at = n.step * C.stepSec + this.rnd() * 0.012;
@@ -272,11 +298,23 @@ export class Score {
     this.chord(C.layers.bed, chords, seconds, C.layers.bed.vol * C.gain * k, events);
   }
 
-  chord(B, chords, seconds, vol, events) {
+  chord(B, chords, seconds, vol, events, layer = 'bed') {
     const part = seconds / chords.length;
     chords.forEach((ch, i) => {
-      for (const t of ['1', '3', '5']) events.push({ voice: B.voice, midi: chordTone(ch, t, B.oct), at: i * part, dur: part, vol, layer: 'bed' });
+      for (const t of ['1', '3', '5']) events.push({ voice: B.voice, midi: chordTone(ch, t, B.oct), at: i * part, dur: part, vol, layer });
     });
+  }
+
+  // One bar of a layer of the northern lights (SKY) over a bar's chords: the pad holds them, the
+  // arpeggio walks them. It takes nothing from the dice, so the cue under it plays as it would have.
+  over(C, id, chords, vol, events) {
+    const Y = C.layers[id];
+    if (Y.pad) { this.chord(Y, chords, C.barSec, vol, events, id); return; }
+    for (const n of Y.steps) {
+      const ch = chords[Math.min(chords.length - 1, Math.floor((n.step / C.steps) * chords.length))];
+      // (each note a little softer than the one before, like a hand run up the keys)
+      events.push({ voice: Y.voice, midi: chordTone(ch, n.what, Y.oct), at: n.step * C.stepSec, dur: n.len * C.stepSec, vol: vol * (1 - 0.35 * (n.step / C.steps)), layer: id });
+    }
   }
 
   pickPhrases(C) {

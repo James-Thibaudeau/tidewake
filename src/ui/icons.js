@@ -195,6 +195,21 @@ export const SIGHTING_ART = {
     return sightSky(seen, 'sgBloom', '#0f1535', '#232c5c', '#131b40', '#0e1533') + night
       + `<path d="${swirl}" stroke="${shade(seen, '#9ff4ff')}" stroke-width="3" fill="none" stroke-linecap="round" opacity="${seen ? 0.9 : 0.7}"/>`;
   },
+  // the northern lights: three curtains over a night sea, green at the foot and violet at the top, and a boat stopped to look
+  aurora: (seen) => {
+    const curtain = (d, w, o) => (seen
+      ? `<path d="${d}" stroke="url(#sgAuroraC)" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${o}"/>`
+      : `<path d="${d}" stroke="${DARK}" stroke-width="${w * 0.5}" fill="none" stroke-linecap="round"/>`);
+    const night = seen ? `<defs><linearGradient id="sgAuroraC" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="104"><stop offset="0" stop-color="#8a5cf0" stop-opacity="0"/><stop offset=".35" stop-color="#8a5cf0"/><stop offset=".8" stop-color="#3dffa0"/><stop offset="1" stop-color="#c8ffe0"/></linearGradient></defs>
+      <path d="M22 26 h.1 M70 12 h.1 M118 30 h.1 M188 10 h.1 M246 22 h.1 M300 40 h.1 M40 70 h.1 M286 84 h.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <rect y="118" width="320" height="52" fill="#3dffa0" opacity=".12"/>
+      <path d="M96 134 h44 M150 146 h60 M60 152 h30 M214 132 h38" stroke="#7dffc0" stroke-width="3" stroke-linecap="round" opacity=".55"/>` : '';
+    return sightSky(seen, 'sgAurora', '#0b1030', '#1b2a5a', '#12314a', '#0d2338') + night
+      + curtain('M20 92 V44 M32 96 V40 M44 98 V46 M56 96 V38 M68 90 V30 M80 86 V34 M92 88 V40 M104 94 V44', 10, 0.9)
+      + curtain('M124 84 V30 M136 78 V22 M148 76 V18 M160 80 V24 M172 88 V30 M184 94 V38 M196 96 V44', 10, 0.95)
+      + curtain('M218 90 V40 M230 84 V30 M242 82 V26 M254 86 V32 M266 92 V38 M278 96 V44 M290 98 V50 M302 96 V52', 10, 0.85)
+      + `<g transform="translate(160 122)"><path d="M-24 0 H24 L17 10 H-17 Z" fill="${shade(seen, '#0a0f24')}"/><path d="M0 0 V-36" stroke="${shade(seen, '#0a0f24')}" stroke-width="3"/><path d="M2 -34 L24 -5 H2 Z" fill="${shade(seen, '#0a0f24')}"/></g>`;
+  },
   waterspout: (seen) => sightSky(seen, 'sgSpout', '#7f8b98', '#bcc6cf', '#3d5f78', '#2f4c62') + `
     <ellipse cx="154" cy="114" rx="36" ry="7" fill="${shade(seen, '#dfe8f0')}" opacity=".8"/>
     <g transform="translate(0 -37) scale(1 1.33)"><path d="M124 40 C138 66 164 74 162 90 C160 100 150 104 146 113 H160 C162 104 172 98 174 88 C178 72 198 64 216 40 Z" fill="${shade(seen, '#e3ecf3')}" ${inkFor(seen)}/>

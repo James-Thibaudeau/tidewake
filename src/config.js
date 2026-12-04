@@ -435,6 +435,23 @@ export const MUSIC = {
   storm: 0.3, stormLevels: [0.6, 0.85], roughLevels: [0.7, 0.9], fog: 0.4, rain: 0.3,
   ahead: 0.25, level: 1, sableLead: 30,
   islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
+  aurora: 0.25, // the northern lights' layer plays once they are this bright (0-1)
+};
+
+// The northern lights (sea-aurora.js; the sky is sky.js, the sea's tint ocean.js).
+//   life     seconds one lasts, shortest and longest: about three minutes
+//   swell    seconds it takes to come up; `fade` seconds to go out
+//   seen     how bright (0-1) counts as seeing it: nobody misses the northern lights
+//   night    it goes out below this much night (0-1), and can't begin below `begins`
+//   weather  the skies it shows in: never cloud, rain, fog or a storm
+//   wake     how far the boat's wake takes its light (the glowing bloom's is 1)
+//   dusk     when a clear night falls in the cold north the director looks soon, and looks up
+//            first: this is the chance that look is the lights (otherwise it is an ordinary roll)
+//   paint    seen this often, the paint yard has a cloth for it
+export const AURORA = {
+  life: [165, 195], swell: 30, fade: 25, seen: 0.5,
+  night: 0.4, begins: 0.6, weather: ['clear', 'breezy'],
+  wake: 0.4, dusk: 0.6, paint: 3,
 };
 
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it
