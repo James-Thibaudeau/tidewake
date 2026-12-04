@@ -18,8 +18,9 @@
 // its surface is tagged 'ice' (controller.js); an ice slide (level.slide) is
 // ridden down by slide.js; ladders (level.ladders) are climbed by ladders.js
 // and drawn by ladder-art.js; boulders (level.boulders) are pushed by boulders.js
-// and drawn by boulder-art.js; a boulder run (level.run) is run by run-play.js
-// by the rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
+// and drawn by boulder-art.js; vines (level.vines) are swung on by vines.js and
+// drawn by vine-art.js; a boulder run (level.run) is run by run-play.js by the
+// rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
@@ -58,6 +59,8 @@ import { Ladders } from './ladders.js';
 import { buildLadders } from './ladder-art.js';
 import { Boulders } from './boulders.js';
 import { buildBoulders } from './boulder-art.js';
+import { Vines } from './vines.js';
+import { buildVines } from './vine-art.js';
 import { Running } from './run-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
@@ -214,6 +217,9 @@ export class Ashore {
     this.boulders = new Boulders(L, ASHORE);
     this.boulderArt = this.boulders.list.length ? buildBoulders(this.boulders) : null;
     if (this.boulderArt) this.scene.add(this.boulderArt.group);
+    this.vines = new Vines(L, ASHORE);
+    this.vineArt = L.vines?.length ? buildVines(L.vines) : null;
+    if (this.vineArt) this.scene.add(this.vineArt.group);
     this.hissT = 0; this.grindT = 0;
     this.running.enter(L);
     this.cam = new FollowCamera(g.camera, L);
@@ -293,6 +299,8 @@ export class Ashore {
     this.ladderArt = null; this.ladders = null;
     this.boulderArt?.dispose();
     this.boulderArt = null; this.boulders = null;
+    this.vineArt?.dispose();
+    this.vineArt = null; this.vines = null;
     this.level = null; this.ctl = null; this.cam = null; this.shadow = null; this.feel = null; this.hazards = null; this.critters = null;
     document.body.classList.remove('ashore');
     g.ui.setAshore(null);
@@ -434,10 +442,19 @@ export class Ashore {
     const rolls = this.boulders.update(dt, ctl, input, !riding && !chase);
     const held = rolls.input;
     // (on a ladder the ladder holds you, and the controller rests: ladders.js)
-    const rungs = riding || chase ? null : this.ladders.update(dt, ctl, held);
-    const ev = riding ? {} : chase || rungs || ctl.update(dt, held) || {};
+    // (on a vine the vine holds you, the same way: vines.js)
+    const swings = riding || chase ? null : this.vines.update(dt, ctl, held);
+    const rungs = riding || swings || chase ? null : this.ladders.update(dt, ctl, held);
+    const ev = riding ? {} : chase || swings || rungs || ctl.update(dt, held) || {};
     this.boulderSounds(dt, rolls);
-    if (!riding && !rungs && !chase) this.sliding.watch();
+    if (!riding && !rungs && !swings && !chase) this.sliding.watch();
+    if (swings) {
+      // a rustle as you catch it, a creak at each end of the swing, a whoosh through the bottom; and where you hang is the ground you left
+      this.lastGroundY = ctl.pos.y;
+      if (swings.took) g.audio.play('vineCatch');
+      if (swings.creak) g.audio.play('vineCreak');
+      if (swings.whoosh) g.audio.play('vineWhoosh', { volume: Math.min(1, swings.whoosh / 8) });
+    }
     if (rungs) {
       // a creak or a clink as each hand goes up, a hiss all the way down; and the rung you are on is the ground you left
       this.lastGroundY = ctl.pos.y;
@@ -467,7 +484,7 @@ export class Ashore {
     if (ctl.onIce && !tips.iceTip) { tips.iceTip = true; g.ui.toast(LINES.ice, 'info'); }
     if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
     // crabs and gulls: a bump back, and the first time, what to do about them (not while a race is run)
-    const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || !!ctl.ladder || !!ctl.run || this.race?.state === 'countdown' || this.race?.state === 'racing' });
+    const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || !!ctl.ladder || !!ctl.vine || !!ctl.run || this.race?.state === 'countdown' || this.race?.state === 'racing' });
     if (cr?.bumped) { g.audio.play('pinch'); if (!tips.crabTip) { tips.crabTip = true; g.ui.toast(LINES.crab, 'info'); } }
     if (cr?.cry) { g.audio.play('gull'); if (!tips.gullTip) { tips.gullTip = true; g.ui.toast(LINES.gull, 'info'); } }
     if (cr?.swooped) g.audio.play('swoop');
@@ -489,7 +506,7 @@ export class Ashore {
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
     // (on a ladder a gust leans you to one side, and you hold on)
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
-    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, run: ctl.run });
+    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -502,6 +519,7 @@ export class Ashore {
     this.rowboat?.update();
     this.ladderArt?.update(dt, t, ctl.ladder?.l);
     this.boulderArt?.update(dt);
+    this.vineArt?.update(dt, t, this.vines, ctl.vine);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
     if (this.active) this.drag.update(dt);
 
@@ -669,7 +687,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
-    if (this.sliding.active || this.ctl.ladder || this.running.active) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
+    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r) { prompt = 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;

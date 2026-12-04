@@ -797,7 +797,7 @@ Shipped as 17.1. The design, and where the build differs, is in
 [shipped-plans.md](shipped-plans.md) (*Phase 17.1: Ladders*). In short: a
 level lists `level.ladders`, the rules are `ashore/ladders.js`, and the test
 level (`tidewake.debug.moves()`) has seven of them. Boulders and vines
-follow its pattern: a held state on the controller, a camera mode, a pose
+followed its pattern: a held state on the controller, a camera mode, a pose
 and a stretch of the test level.
 
 ### Boulders to push
@@ -811,46 +811,12 @@ block of ice.
 
 ### Vines
 
-**What it is:** vines hang from a bough over water or a drop. Jump at
-one and you catch it. It swings; jump again to let go, and you fly off
-with the swing.
-
-- **Catching:** touch the lower two thirds of a vine in the air (within
-  0.6 m) and you take hold at its grip, a knot near the end. You always
-  hang at the same place, so every swing on a vine is the same swing.
-  Vines hang out of reach from the bank: you have to jump to them.
-- **Swinging:** a vine swings in one plane, set by the level, from the
-  near side to the far one. You keep the speed you arrive with along that
-  plane, so a running jump swings higher. Push the stick along the swing
-  to pump it a little higher each time, up to 65° out. Stop pumping and
-  it slowly dies down.
-- **Letting go:** jump. You leave with the swing's speed and a small lift
-  (about 2 m/s up). Let go near the top of the forward swing and you fly
-  furthest.
-- **Chains:** up to three vines in a row (`design.vineChain`): catch the
-  next one in flight.
-- **Underneath:** water (a splash puts you back on the near side, as
-  everywhere) or a short drop onto the tier below. Never a long fall.
-- **Fair:** with a standing jump and no pumping, there is a window of at
-  least 0.3 s in every swing in which letting go lands you on the far
-  side (or on the next vine). Pumping and a running start make it wider:
-  they help, but they're never needed.
-- **The camera:** side-on, like the cliff faces, so the swing goes across
-  the screen and you can judge the far side. Pumping is then left and
-  right on the stick, whichever way the camera faced before.
-- **The controller:** `ctl.vine`, held to the pendulum while you hang.
-- **The explorer:** a `hang` pose, both hands up, legs trailing the
-  swing.
-- **Sound:** a creak at each end of the swing, a whoosh at the bottom, a
-  rustle as you catch it.
-
-A vine hangs from something that reaches out over the gap: a palm
-leaning over a lagoon, an oak's bough, a stone beam. The Elder Grove's
-hanging roots could become vines on an optional way round, later.
-
-**Data:** `level.vines [{ id, x, y, z, len, dx, dz, grip, sway }]`: hung
-from (x, y, z), `len` long, swinging along (dx, dz); `sway` how much it
-moves on its own in the wind.
+Shipped as 17.3. The design, and where the build differs, is in
+[shipped-plans.md](shipped-plans.md) (*Phase 17.3: Vines*). In short: a
+level lists `level.vines`, the rules are `ashore/vines.js`, the camera
+comes round side-on while you hang, and the test level
+(`tidewake.debug.moves('v1')` to `'v5'`) has one over a creek, one over a
+short drop and three in a row over a mere.
 
 ### Outrunning the boulder
 
@@ -955,7 +921,7 @@ that nobody has listened.
 | --- | --- | --- | --- |
 | 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
 | 17.2 | `feature/boulders` | **Shipped.** Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
-| 17.3 | `feature/vines` | Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
+| 17.3 | `feature/vines` | **Shipped.** Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
 | 17.4 | `feature/boulder-run` | **Shipped.** The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
 | 17.5 | `feature/tumbledown` | Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
 

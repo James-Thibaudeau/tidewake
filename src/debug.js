@@ -24,6 +24,7 @@ import { revealed, regionAt, openWater } from './sightings.js';
 import { ASHORE } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
+import { vineBase } from './ashore/vines.js';
 import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run.js';
 
@@ -92,7 +93,8 @@ const HELP = `tidewake.debug
                            report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
   moves(at?)               the test level (async): every move of Phase 17 in a row. No argument = go ashore on it, or say
                            where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it;
-                           a boulder's id (b1 to b4) = put it back and stand behind it
+                           a boulder's id (b1 to b4) = put it back and stand behind it;
+                           a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
   run(what?)               the test gully (async): a boulder run. No argument = go ashore on it, beside the idol, or say
                            how the run stands; 'go' = take the idol now; 'auto' = a test runner plays it (step() to
                            watch); 'coins' = one that goes for the coins; 'miss' = one that gets every third obstacle
@@ -394,7 +396,9 @@ export function installDebug(game) {
     /**
      * The test level (ashore/moves.js): every move of Phase 17 in a row, on an island of its own that nothing
      * in the game leads to. A ladder's id stands you at its foot, facing it; a boulder's id (b1 to b4) puts it back
-     * where it started and stands you behind it. Says where you are, what you hold and where every boulder is.
+     * where it started and stands you behind it. A vine's id (v1 to v5) stands you where you jump to it, facing it
+     * (v3 and v4 are caught from the vine before: you are hung on them). Says where you are, what you hold and where
+     * every boulder is.
      */
     async moves(at) {
       const A = g.ashore;
@@ -404,7 +408,15 @@ export function installDebug(game) {
         await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
       }
       const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at), st = at == null ? null : A.boulders.get(at);
-      if (at != null && !l && !st) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}, or a boulder's, ${L.boulders.map((k) => k.id).join(', ')}.`;
+      const vn = at == null ? null : A.vines.get(at);
+      if (at != null && !l && !st && !vn) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}, a boulder's, ${L.boulders.map((k) => k.id).join(', ')}, or a vine's, ${L.vines.map((k) => k.id).join(', ')}.`;
+      if (vn) {
+        const v = vn.v, yaw = Math.atan2(v.dx, v.dz);
+        A.vines.reset();
+        if (v.from) { ctl.teleport(v.from.x, v.from.y + 0.1, v.from.z, yaw); A.lastGroundY = ctl.pos.y; }
+        else { ctl.teleport(v.x, v.y - v.grip - ASHORE.vine.hang, v.z, yaw); A.vines.hang(ctl, vn, -vineBase(v, ASHORE), 0, 1); }
+        A.cam.snap(ctl, yaw);
+      }
       if (l) {
         const f = ladderFrame(l), p = ladderGrip(l, 0, ASHORE);
         ctl.teleport(p.x + f.nx * 0.6, l.y0 + 0.1, p.z + f.nz * 0.6, f.yaw); A.cam.snap(ctl, f.yaw); A.lastGroundY = ctl.pos.y;
@@ -420,6 +432,8 @@ export function installDebug(game) {
         me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded, on: ctl.groundOn?.boulder || null },
         ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null,
         pushing: ctl.push?.b.id || null,
+        vine: ctl.vine ? { id: ctl.vine.v.id, a: round(ctl.vine.a * 57.3, 1), w: round(ctl.vine.w, 2), dir: ctl.vine.dir } : null,
+        vines: L.vines.map((k) => k.id),
         prompt: A.prompt, ladders: L.ladders.map((k) => k.id),
         boulders: A.boulders.list.map((k) => ({ id: k.b.id, kind: k.b.kind, s: round(k.s, 2), seat: round(k.G.len, 2), x: round(k.x, 2), y: round(k.y, 2), z: round(k.z, 2), home: k.home, sunk: k.sunk, sliding: k.sliding, falling: k.falling })),
       };

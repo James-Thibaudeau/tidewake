@@ -360,10 +360,16 @@ export const ASHORE = {
   // stepWall: the lowest and the tallest wall a boulder may be the step up
   // (more than any jump climbs, no more than two hops with it); boulderR: the
   // least and the most a boulder's radius may be; groove: the longest a groove
-  // may be; grooveBend: the sharpest its one bend may be (radians)
+  // may be; grooveBend: the sharpest its one bend may be (radians);
+  // vine: the shortest and the longest a vine may be; vineChain: the most
+  // vines in a row; vineWindow: in every swing, with a standing jump and no
+  // pumping, letting go must land you across for at least this long (s);
+  // vineClear: the least room under your feet and round you all the way
+  // along a vine's swing
   design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
     ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2,
-    stepWall: [1.7, 2.2], boulderR: [0.6, 1], groove: 14, grooveBend: 1.5708 },
+    stepWall: [1.7, 2.2], boulderR: [0.6, 1], groove: 14, grooveBend: 1.5708,
+    vine: [3, 9], vineChain: 3, vineWindow: 0.3, vineClear: 0.15 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
   // what it serves, so there is time at the top to step across; while still
   // rising faster than `steerAbove` m/s you only drift (`steer` of your speed
@@ -410,6 +416,20 @@ export const ASHORE = {
   // of the way. Basalt in lava glows for `cool` s. The camera stands `pull` m
   // further back while you push.
   boulder: { lean: 0.25, reach: 0.14, behind: 0.8, cone: 0.766, speed: 1.6, slide: 3.2, tip: 2.6, drop: 1.1, cool: 4, pull: 1.1 },
+  // Vines (ashore/vines.js): in the air within `catch` m of a vine's lower two
+  // thirds you take hold, and hang with your feet `hang` m under its knot,
+  // sliding to it at `slide` m/s (`take` s at least). It swings as a pendulum
+  // under `gravity` m/s² (less than a fall's, so a swing has time in it), with
+  // the speed you came with along its plane, and never less than `least` m/s:
+  // that swing goes on for as long as you hang. The stick along the swing adds
+  // `pump` rad/s² while you go that way, up to `max` radians out (65°); what
+  // you pumped dies away at `damp` a second. Jump lets go, with the swing's
+  // speed and `lift` m/s up; the vine you left can't be caught again until you
+  // land or catch another, and swings on by itself, dying away at `still` a
+  // second. A swing short of the least is fed at `feed` rad/s². The camera
+  // stands `pull` m further back, side-on.
+  vine: { catch: 0.6, hang: 1.78, slide: 9, take: 0.14, gravity: 16, least: 5, pump: 0.4, max: 1.1345, damp: 0.22, feed: 0.8,
+    lift: 2, still: 0.9, pull: 3.2 },
   // The boulder run (ashore/run.js): a ride down a gully with a boulder behind you
   // (`chase`, since `run` is the speed you run at).
   //   start    seconds the boulder takes to roll out of its door before you set off;

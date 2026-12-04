@@ -36,6 +36,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 16.2, castaways](#phase-162-a-castaway-on-a-sandbar) ·
 [Phase 16.3, the pen pal](#phase-163-the-pen-pal) ·
 [Phase 17.1, ladders](#phase-171-ladders) ·
+[Phase 17.3, vines](#phase-173-vines) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
@@ -4065,6 +4066,108 @@ in the groove; the boulder at its start doesn't block the way round it.
   step takes it through all four.
 
 ---
+
+## Phase 17.3: Vines
+
+The third of Phase 17's four moves (the rest of the phase is in
+[feature-plan.md](feature-plan.md)). This is the design as it was written;
+*As built* below says where the build differs.
+
+**What it is:** vines hang from a bough over water or a drop. Jump at
+one and you catch it. It swings; jump again to let go, and you fly off
+with the swing.
+
+- **Catching:** touch the lower two thirds of a vine in the air (within
+  0.6 m) and you take hold at its grip, a knot near the end. You always
+  hang at the same place, so every swing on a vine is the same swing.
+  Vines hang out of reach from the bank: you have to jump to them.
+- **Swinging:** a vine swings in one plane, set by the level, from the
+  near side to the far one. You keep the speed you arrive with along that
+  plane, so a running jump swings higher. Push the stick along the swing
+  to pump it a little higher each time, up to 65° out. Stop pumping and
+  it slowly dies down.
+- **Letting go:** jump. You leave with the swing's speed and a small lift
+  (about 2 m/s up). Let go near the top of the forward swing and you fly
+  furthest.
+- **Chains:** up to three vines in a row (`design.vineChain`): catch the
+  next one in flight.
+- **Underneath:** water (a splash puts you back on the near side, as
+  everywhere) or a short drop onto the tier below. Never a long fall.
+- **Fair:** with a standing jump and no pumping, there is a window of at
+  least 0.3 s in every swing in which letting go lands you on the far
+  side (or on the next vine). Pumping and a running start make it wider:
+  they help, but they're never needed.
+- **The camera:** side-on, like the cliff faces, so the swing goes across
+  the screen and you can judge the far side. Pumping is then left and
+  right on the stick, whichever way the camera faced before.
+- **The controller:** `ctl.vine`, held to the pendulum while you hang.
+- **The explorer:** a `hang` pose, both hands up, legs trailing the
+  swing.
+- **Sound:** a creak at each end of the swing, a whoosh at the bottom, a
+  rustle as you catch it.
+
+A vine hangs from something that reaches out over the gap: a palm
+leaning over a lagoon, an oak's bough, a stone beam. The Elder Grove's
+hanging roots could become vines on an optional way round, later.
+
+**Data:** `level.vines [{ id, x, y, z, len, dx, dz, grip, sway }]`: hung
+from (x, y, z), `len` long, swinging along (dx, dz); `sway` how much it
+moves on its own in the wind.
+
+### As built
+
+- **Files:** the rules are `src/ashore/vines.js` (pure: `Vines`, and what
+  the checks ask of it, `vineFlight`, `vineWindows`, `vineApproach`,
+  `validateVines`), the look `src/ashore/vine-art.js`, the pose
+  `src/explorer-vine.js`; tuning in `ASHORE.vine`, limits in
+  `ASHORE.design` (`vine`, `vineChain`, `vineWindow`, `vineClear`).
+  `Vines.update` runs before the ladders and the controller each frame.
+- **Data:** as designed, plus `from` and `to` (where you jump from and
+  where it takes you: the checks need them), `next` (the vine you catch
+  from this one, in a chain) and `view` (the side the camera takes when
+  you come straight at it).
+- **A swing that never dies under you.** Catching a vine gives you the
+  speed you came with along its plane, and never less than 5 m/s
+  (`least`). That fair swing goes on for as long as you hang: only what
+  you pumped on top of it dies away. So nobody is left hanging over the
+  water on a still vine, and "a window in every swing" holds however long
+  you wait.
+- **A vine swings slower than you fall** (`gravity` 16 against the
+  jump's 30), so a swing takes 3 to 4.1 s and there is time in it.
+- **You hang straight down from the knot,** feet 1.78 m under it, not
+  along the vine: the capsule stays upright. A level hangs a vine so the
+  feet clear the banks by 0.2 m at the bottom of the swing.
+- **"A standing jump" is a walking jump with the button held.** A vine
+  2.5 to 3 m out from the bank is caught by a held jump at a walk or a
+  run, and by a tapped one at a run. A tapped hop at a walk falls short
+  (it reaches about 1.8 m): a splash, and back on the bank. Hanging
+  vines that near would leave gaps hardly wider than a running jump.
+- **Letting go** clears the jump's state: no hang at the top, and how
+  long the button is held makes no difference, so the same moment always
+  flies the same. The vine you left can't be caught again until you land
+  or catch another.
+- **The stick.** Along the swing, by where it points in the world. But
+  the camera turns a quarter round as you catch on, so the stick as it
+  was held when you caught the vine goes on meaning "the way I'm going"
+  until you move it, on the vine and in the air after it (as "up" does
+  on a ladder).
+- **The camera** goes side-on when you catch a vine, not as you come up
+  to it; it looks more at the middle of the swing than at you, holds the
+  height of the bottom of the swing, and stays side-on after you let go
+  until you land.
+- **Underneath** is checked, not assumed: `validateVines` lets go at every
+  moment of the fair swing and of the hardest pumped one, and misses the
+  catch altogether, and each must end across, on a vine, in the water or
+  on your feet no more than `safeDrop` below.
+- **The test level:** v1 over a creek 6 m across; steps up to a deck and
+  v5 across 5 m to the next, 3 m up; v2, v3 and v4 over a mere 15 m
+  across, 4.5 m apart on longer vines (so only the top of the swing
+  reaches the next: at 3.7 m, letting go half a second after catching
+  on did). Each hangs from a timber frame that stands to one
+  side.
+- **Not built:** Sable on a vine (no raced island has one yet); crabs and
+  gulls are kept from under vines by `clearGround`, though no generated
+  island has a vine yet; the gallery's `moves` subject.
 
 ## Phase 17.4: Outrunning the boulder
 
