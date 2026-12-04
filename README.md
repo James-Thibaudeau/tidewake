@@ -262,7 +262,7 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
-                  aurora-view.js (the northern lights over the cold sea)
+                  aurora-view.js (the northern lights over the cold sea), rival-view.js (the kraken, and Sable on foot in a land race)
 tools/
   serve.py        static dev server, caching off
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data

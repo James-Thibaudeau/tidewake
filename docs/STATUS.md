@@ -113,6 +113,21 @@ Updated 2026-12-04.
   ([#40](https://github.com/James-Thibaudeau/tidewake/pull/40)).
   - Not yet done: live sliders, and before/after in one image (see
     [feature-plan.md](feature-plan.md)).
+  - Two more subjects, for the rival's set pieces (`gallery/rival-view.js`;
+    no game file changed): `show=kraken` runs the game's own `Kraken` round
+    a held Redwing up to one moment and holds it there
+    (`moment=warn|risen|slam|lie|sink|group`, `at=coil|eyes|arm`), and
+    `show=pacer` runs the game's own `LandRace` on a generated island and
+    holds Sable there
+    (`moment=wait|ready|run|crouch|hop|search|top`,
+    `side=front|quarter|side|back|wide`, with `view=spot`). Sheets `kraken`
+    (15 cells) and `pacer` (28). Both sheets looked at, every cell.
+    - Seen in the `pacer` sheet, not changed: in the relic scramble Sable
+      stops on the relic itself, so they search standing in its light with
+      the idol at their feet.
+    - The held Sable is drawn by their own rig, not by `LandRace.update`, so
+      anything the race adds each frame (a lantern at night, say) needs
+      adding to `pacerView`'s `update` to show there.
 
 - [x] **Phase 5, polish:** sound on foot, the sea's larger features and a
   retuned wave set, bigger touch targets, and a performance pass
