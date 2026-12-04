@@ -279,6 +279,7 @@ function beamMaterial(r, g, b) {
 
 // ------------------------------------------------------------------ race
 const COUNT_STEP = 1.2;                 // seconds between "3", "2", "1" and "Go!"
+const BELL_RANGE = 170;                 // a buoy's bell carries this far (m)
 const BAND_FAR = 150;                   // a lead this long (m) gets the full rubber band
 const BAND_AHEAD = 0.93, BAND_BEHIND = 1.06;
 
@@ -392,6 +393,10 @@ export class SeaRace {
       B.buoy.position.y = waveHeight(p.x, p.z) + Math.sin(t * 1.5 + B.phase) * 0.08;
       B.buoy.rotation.x = Math.sin(t * 1.1 + B.phase) * 0.06;
       B.buoy.rotation.z = Math.cos(t * 0.9 + B.phase) * 0.06;
+      // its bell tolls each time the swell rocks it over, for a boat near enough to hear
+      const roll = Math.sin(t * 1.1 + B.phase), near = 1 - Math.hypot(p.x - g.boat.pos.x, p.z - g.boat.pos.z) / BELL_RANGE;
+      if (roll * (B.roll ?? roll) < 0 && near > 0) g.audio?.play('buoy', { volume: 0.25 + 0.75 * near * near });
+      B.roll = roll;
     }
     if (this.phase === 'ready' || this.phase === 'done') {
       if (this.clearAt != null && (this.clock += dt) >= this.clearAt) { this.clearAt = null; g.ui.countdown?.(null); }
@@ -440,7 +445,7 @@ export class SeaRace {
     const pgate = G[this.pg];
     if (Math.hypot(pgate.x - pb.x, pgate.z - pb.z) < pgate.r) {
       this.pg++;
-      g.audio?.play('coin');
+      g.audio?.play('buoy', { pass: true });
       if (this.pg >= G.length) return this.finish(true);
       this.syncBeams();
       this.bearingT = 0;

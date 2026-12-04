@@ -259,7 +259,7 @@ export class Kraken {
       this.flinch(T);
     }
     this.flashT = 0;
-    this.game.audio.play('upgrade');
+    this.game.audio.play('recoil');
   }
 
   threatening(T) { return T.state === 'tele' || T.state === 'rise' || T.state === 'slam'; }
@@ -339,7 +339,7 @@ export class Kraken {
     T.t += dt;
     switch (T.state) {
       case 'wait':
-        if (T.t >= T.wait && canStart && this.pickTarget(T)) { T.state = 'tele'; T.t = 0; T.bub = 0; }
+        if (T.t >= T.wait && canStart && this.pickTarget(T)) { T.state = 'tele'; T.t = 0; T.bub = 0; this.sound('boil', T, 0.6); }
         break;
       case 'tele': {
         // a boil of bubbles over the strip, thickest where it will break the surface
@@ -351,7 +351,7 @@ export class Kraken {
           const x = T.tx + T.dx * along - T.dz * across, z = T.tz + T.dz * along + T.dx * across;
           this.bubble(x, waveHeight(x, z) + 0.1, z, 0, 2 + Math.random() * 1.5, 0, 0.7 + Math.random() * 0.5, 0.12 + Math.random() * 0.2);
         }
-        if (T.t >= T_TELE) { T.state = 'rise'; T.t = 0; }
+        if (T.t >= T_TELE) { T.state = 'rise'; T.t = 0; this.sound('tentacle', T, 0.9); }
         break;
       }
       case 'rise':
@@ -537,10 +537,16 @@ export class Kraken {
   }
 
   // -------------------------------------------------------------- the slam
+  /** A tentacle's sound, quieter the farther its strip is from the boat. */
+  sound(name, T, loud) {
+    const b = this.game.boat.pos;
+    this.game.audio.play(name, { volume: loud * clamp(1.1 - this.stripDist(T, b.x, b.z) / 110, 0.12, 1) });
+  }
+
   splash(T) {
     const g = this.game, b = g.boat.pos;
     const d = this.stripDist(T, b.x, b.z);
-    g.audio.play('slam', { volume: clamp(1.1 - d / 110, 0.12, 0.9) });
+    g.audio.play('krakenslam', { volume: clamp(1.1 - d / 110, 0.12, 0.9) });
     g.cam.shake = Math.max(g.cam.shake, 0.6 * clamp(1 - d / 55, 0, 1));
     T.splashT = 0;
     for (let i = 0; i < 16; i++) {
@@ -564,7 +570,7 @@ export class Kraken {
     this.caught = true;
     const g = this.game, site = this.site;
     g.cam.shake = 1.2;
-    g.audio.play('crash');
+    g.audio.play('caught');
     await g.ui.fade(1, 0.4);
     if (!this.disposed) {
       this.tow?.dispose(); this.tow = null;

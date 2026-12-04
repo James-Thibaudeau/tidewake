@@ -3724,8 +3724,12 @@ Updated 2026-12-04.
     landed on (Phase 4.6, [#57](https://github.com/James-Thibaudeau/tidewake/pull/57)).
   - [x] Hand encounter delivery to the Phase 7 event director
     ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
-  - [ ] Sounds for the kraken, the buoys' bells and the flare (they reuse
-    existing sounds).
+  - [x] Sounds for the kraken, the buoys' bells and the flare
+    (`src/audio/rival.js`): the boil, a tentacle rising, its slam, being
+    caught and the lantern's flash; a buoy's bell that tolls with the swell
+    when you are near and rings twice as you round it; the flare's hiss, pop
+    and fizz. Levels were measured offline beside the sounds they replace.
+    **Nobody has listened to them yet.**
   - [x] The towed Redwing has no collision with land, and Sable carries no
     lantern ashore at night. A ship in tow is pushed back out to sea when the
     line drags her within 5 m (× her size) of a coast, so she slides round the
