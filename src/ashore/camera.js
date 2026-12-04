@@ -31,6 +31,10 @@
 // the swing goes across the screen and you can judge the far side. It looks at
 // the middle of the swing more than at you, and stays side-on after you let
 // go until you land: left and right on the stick go on meaning what they did.
+// On a boulder run (ctrl.run, set by run.js) it is behind and above you,
+// looking down the gully a few seconds ahead; it looks back up the gully as
+// the boulder rolls out and as it jams in the gate, climbs as the boulder
+// closes so the boulder is never between it and you, and shakes with it.
 //
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
@@ -73,6 +77,7 @@ export class FollowCamera {
     this.floorY = 0;       // feet height of the last ground stood on (held through a jump)
     this.swing = null;     // the vine you are on, or last let go of and haven't landed from
     this.vineYaw = 0;      // …and the side-on view of it
+    this.shake = 0;        // on a boulder run: how hard the boulder shakes the view (m)
   }
 
   /**
@@ -200,8 +205,20 @@ export class FollowCamera {
     else if (this.swing && (ctrl.grounded || ladder || ride)) this.swing = null;
     const vine = this.swing;
     if (vine) hub = null;
-    const face = hub || ride || ladder || vine ? null : this.faceAt(p);
-    if (vine) {
+    // on a boulder run (run.js): behind and above, looking down the gully
+    const run = ctrl.run;
+    if (run) hub = null;
+    this.shake = run ? ASHORE.chase.shake * run.close ** 1.5 : 0;
+    const face = hub || ride || ladder || vine || run ? null : this.faceAt(p);
+    if (run) {
+      // (no dragging the view round on a run: it comes straight back)
+      const C = ASHORE.chase.cam, want = run.back ? run.heading + Math.PI : run.look;
+      this.yaw += wrap(want - this.yaw) * (1 - Math.exp(-(run.back ? C.turn : C.follow) * dt));
+      pitchT = C.pitch + (C.close - C.pitch) * run.close - (run.back ? C.pitch - C.back : 0);
+      this.pitch = damp(this.pitch, pitchT, 4, dt);
+      extraT = C.extra + C.loom * run.close;
+      this.lastLook = this.time;
+    } else if (vine) {
       // arriving: the side nearer the view we had, and come round to it; a drag is kept
       if (this.hub !== vine) {
         const along = Math.atan2(vine.dx, vine.dz), d = wrap(this.yaw - along);
@@ -269,13 +286,16 @@ export class FollowCamera {
     // pushing a boulder (boulders.js): back a little, to see its seat
     if (ctrl.push) extraT += ASHORE.boulder.pull;
     if (!hub && !face && !ladder && !vine) this.hub = null;
-    if (idle > 1.2) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
-    this.extra = damp(this.extra, extraT, ride ? 4 : 1.5, dt);
+    if (idle > 1.2 && !run) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
+    this.extra = damp(this.extra, extraT, ride || run ? 4 : 1.5, dt);
 
-    // ---- follow target: head height plus a little look-ahead
-    // (on a vine: none, and more at the middle of the swing than at you, so the view holds still while you go across it)
-    const held = ctrl.vine ? 0.6 : 0, lead = vine ? 0 : 0.22;
-    const ax = ctrl.vel.x * lead, az = ctrl.vel.z * lead;
+    // ---- follow target: head height plus a little look-ahead (a long one on a run, so you sit low in the view)
+    // (on a vine: none, and more at the middle of the swing than at you, so the view holds still while you go across it;
+    // with the boulder on your heels the view comes back to take it in;
+    // a phone held upright looks less far ahead, or you would be down under your own thumbs)
+    const held = ctrl.vine ? 0.6 : 0, drift = vine ? 0 : 0.22;
+    const lead = run && !run.back ? ASHORE.chase.cam.ahead * (this.camera.aspect < 1 ? ASHORE.chase.cam.tall : 1) - ASHORE.chase.cam.behind * run.close : 0;
+    const ax = ctrl.vel.x * drift + Math.sin(this.yaw) * lead, az = ctrl.vel.z * drift + Math.cos(this.yaw) * lead;
     this.ahead.x = damp(this.ahead.x, ax, 3, dt);
     this.ahead.z = damp(this.ahead.z, az, 3, dt);
     // (where the explorer is drawn, between physics steps, so the view doesn't stutter)
@@ -286,7 +306,7 @@ export class FollowCamera {
     // the ground you left, so a hop doesn't bob the view, and moves only to keep
     // you in frame: below that ground, or thrown more than camHold above it
     // (on a vine it keeps the height of the bottom of the swing)
-    if (ctrl.grounded || ride || ladder) this.floorY = at.y;
+    if (ctrl.grounded || ride || ladder || run) this.floorY = at.y;
     else if (ctrl.vine) this.floorY = vine.y - vine.grip - ASHORE.vine.hang;
     const keep = Math.max(at.y - ASHORE.feel.camHold, Math.min(this.floorY, at.y));
     t.y = damp(t.y, keep + this.headHeight, 8, dt);
@@ -317,7 +337,10 @@ export class FollowCamera {
     const g = this.level.groundAt(x, z);
     const floor = Math.max(Number.isFinite(g) ? g : -Infinity, this.level.waterY ?? 0) + 0.3;
     if (y < floor) y = floor;
+    // (the boulder's rumble: a small quick shudder, up and down more than side to side)
+    const k = this.shake, w = this.time * 47;
+    if (k > 0) { x += Math.sin(w * 1.3) * k * 0.5; y += Math.sin(w) * k; }
     cam.position.set(x, y, z);
-    cam.lookAt(t.x, t.y, t.z);
+    cam.lookAt(t.x, t.y + (k > 0 ? Math.sin(w + 1) * k * 0.6 : 0), t.z);
   }
 }

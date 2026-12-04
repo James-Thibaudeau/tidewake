@@ -170,6 +170,11 @@ src/
                   + boulder-art.js (stone, basalt and ice, their grooves and seats),
                   vines.js (vines: a level's `vines`, caught in the air, swung on and let
                   go of; the rules, and what makes one fair) + vine-art.js,
+                  run.js (the boulder run: a level's `run`, ridden on rails with the boulder
+                  behind; the rules, the test runner) + run-art.js (obstacles, idol, boulder,
+                  coins) + run-play.js (the game's side: sounds, coins, the record),
+                  gully.js + gully-layout.js (the test gully: a run with one of everything,
+                  reached only by tidewake.debug.run()),
                   moves.js + moves-layout.js (the test level: every move of Phase 17 in a
                   row, reached only by tidewake.debug.moves()),
                   ridge.js + ridge-layout.js + ridge-validate.js + ridge-art.js + ridge-ground.js + ridge-cloud.js (one
@@ -219,6 +224,7 @@ src/
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down
   explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   explorer-vine.js    the explorer on a vine: hanging by both hands, legs trailing the swing
+  explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; rough water's whitecaps; a rogue wave's dark wall; the map of the world's shores
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting

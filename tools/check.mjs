@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -24,7 +24,9 @@
 // a summit at the wrong height, a Stairway to Heaven that climbs or bends),
 // and a ladder you can't get onto, get off, or that takes hold of you when
 // you only meant to walk by, and a boulder that moves when you brush past it,
-// can be left where it can't be pushed on, or serves a ledge you could jump to.
+// can be left where it can't be pushed on, or serves a ledge you could jump to,
+// and a boulder run with an obstacle round a blind bend, a way past too narrow,
+// a mistake that ends it by itself, or anywhere a runner is left stuck.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -1224,6 +1226,8 @@ const checks = {
         t += b.seconds;
         if (b.phase === 'play') { if (played && run) rests.push(run); run = 0; played = true; } else { run += b.seconds; expect(b.layers.join() === (C.layers.bed ? 'bed' : ''), `cue ${name}: ${b.layers.join(', ') || 'nothing'} playing during a rest`); }
       }
+      // (an `eager` cue is for something that won't wait: it starts on its tune and never rests)
+      if (C.eager) { expect(!rests.length && S.nextBar(2).phase === 'play', `cue ${name}: it is eager, and rested ${rests.length} times in twenty minutes`); continue; }
       expect(rests.length >= 2, `cue ${name}: only ${rests.length} rests in twenty minutes`);
       for (const r of rests) expect(r >= C.rest[0] - 0.01 && r <= C.rest[1] + C.barSec, `cue ${name}: a rest of ${r.toFixed(0)} s, outside ${C.rest.join('-')} s`);
     }
@@ -4102,6 +4106,158 @@ const checks = {
       if (errors.length === before && climber.stats.vines - was !== steps) errors.push(`${name}: the climber swung on ${climber.stats.vines - was} vines on a way that has ${steps}`);
     }
     return { errors, note: `${count.vines} vines on ${levels.length} level, ${count.chains} chain (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s` };
+  },
+  // The boulder run (ashore/run.js), on every level that has one (so far the test gully, ashore/gully-layout.js):
+  // within its limits (validateRun: spacing, sizes, ways past, every obstacle in plain sight 2 s ahead); nobody
+  // walks into the gully before the idol is taken, and the idol can be taken; a test runner that reacts 0.35 s
+  // after an obstacle comes into sight gets through without a stumble, at any frame rate, in the same time, and is
+  // handed back standing on the beach; one that goes for the coins gets every one; one that misses every third
+  // obstacle is caught, and so is one that does nothing; any one obstacle got wrong is a stumble or a fall and
+  // never the end, so every obstacle is real; two in a row got wrong is the end; runners that mash the buttons
+  // at random are always through or caught in good time, never outside the gully or under its floor; and after
+  // being caught everything is put back.
+  async run() {
+    const errors = [];
+    const { ASHORE } = await load('config.js');
+    const { BoulderRun, validateRun, runPilot, runWhere } = await load('ashore/run.js');
+    const { CharacterController } = await load('ashore/controller.js');
+    const { buildGullyLayout } = await load('ashore/gully-layout.js');
+    const { mulberry32 } = await load('util.js');
+    const levels = [['the test gully', buildGullyLayout()]];
+    const Q = ASHORE.chase, notes = [];
+    // the score: its own cue while the boulder is behind you, everything when it is close
+    const { cueFor } = await load('music-cues.js');
+    const on = { ashore: true, biome: 'temperate', climb: 1 }, far = cueFor({ ...on, run: { close: 0 } }), near = cueFor({ ...on, run: { close: 0.8 } });
+    if (far.cue !== 'run' || far.intensity !== 2 || !far.urgent || near.intensity !== 3) errors.push(`the score on a run: ${far.cue} at ${far.intensity}, and at ${near.intensity} with the boulder close (run at 2, then 3, and at once)`);
+    if (cueFor({ ...on, run: null }).cue === 'run') errors.push('the score plays the run with no boulder about');
+    for (const [name, L] of levels) {
+      const before = errors.length;
+      const { errors: bad, stats } = validateRun(L, ASHORE);
+      for (const e of bad) errors.push(`${name}: ${e}`);
+      if (bad.length) continue;
+      const R = L.run;
+      /** A run from the plinth with what `drive(dt)` gives as the input: { B, ctl, t, why } when it is over. */
+      const play = (make, fps = 60, watch = null) => {
+        const ctl = new CharacterController(L, ASHORE), B = new BoulderRun(L, ASHORE);
+        ctl.teleport(R.idol.x + 0.6, R.idol.y + 0.2, R.idol.z + 0.6, 0);
+        if (!B.near(ctl) || !B.begin(ctl)) return { B, ctl, t: 0, why: 'the idol could not be taken from beside its plinth' };
+        const drive = make(B), dt = 1 / fps, limit = Q.length[1] + 30;
+        let t = 0, why = null, over = false;
+        for (; t < limit && B.state !== 'done' && !over; t += dt) {
+          const ev = B.update(dt, ctl, drive(dt));
+          over = !!ev?.over;
+          const p = ctl.pos;
+          if (![p.x, p.y, p.z, ctl.yaw].every(Number.isFinite)) why = 'the runner was nowhere';
+          else if (Math.abs(B.u) > R.half - ASHORE.radius + 1e-6) why = 'the runner was outside the gully';
+          else if (B.h < -Q.sink - 1e-6 || B.h > B.arc.up + 0.2) why = `the runner was ${B.h.toFixed(2)} m off the floor`;
+          else if (B.state === 'run' && B.s < B.sb) why = 'the boulder passed the runner without catching them';
+          watch?.(B, ev, ctl);
+          if (why) break;
+        }
+        if (!why && t >= limit) why = `still going after ${limit} s`;
+        return { B, ctl, t, why };
+      };
+      const pilot = (opts) => (B) => runPilot(B, opts);
+      const rows = new BoulderRun(L, ASHORE).rows;
+
+      // ---- on foot, before: the posts keep you out of the gully, and the idol is there to take
+      {
+        const ctl = new CharacterController(L, ASHORE), B = new BoulderRun(L, ASHORE), w = {};
+        ctl.teleport(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw);
+        if (!ctl.grounded) errors.push(`${name}: you don't arrive standing on anything`);
+        let near = false, far = 0;
+        for (let t = 0; t < 14; t += 1 / 60) {
+          B.update(1 / 60, ctl, {});
+          const f = runWhere(R, ctl.pos.x, ctl.pos.z, w), k = Math.min(R.path.pts.length - 1, Math.round(f.s / R.path.step)), q = R.path.pts[k], l = Math.hypot(q.tx, q.tz);
+          ctl.update(1 / 60, { wishX: q.tx / l, wishZ: q.tz / l, run: true, jumpPressed: t > 3 && Math.floor(t * 1.5) !== Math.floor((t - 1 / 60) * 1.5), jumpHeld: true }); // (and jumping at the posts)
+          near ||= B.near(ctl); far = Math.max(far, w.s);
+        }
+        if (!near) errors.push(`${name}: walking down from where you arrive never brings you beside the idol`);
+        if (far > B.keep) errors.push(`${name}: you can walk ${(far - B.keep).toFixed(1)} m past the posts into the gully without taking the idol`);
+      }
+
+      // ---- a clean run: the runner who reacts late, at three frame rates
+      const times = [];
+      let clean = null;
+      for (const fps of [30, 60, 144]) {
+        let seenLate = 0;
+        const r = play(pilot({}), fps, (B) => { if (B.state === 'run' && B.time > 6 && B.held.lead < Q.close - 0.05) seenLate++; });
+        clean ||= r;
+        const what = `${name}, a clean run at ${fps} frames a second`;
+        if (r.why) { errors.push(`${what}: ${r.why}`); continue; }
+        if (r.B.state !== 'done') errors.push(`${what}: the runner was ${r.B.state} ${((r.B.s - r.B.from) / Q.speed).toFixed(1)} s in`);
+        if (r.B.hits || r.B.falls) errors.push(`${what}: ${r.B.hits} stumbles and ${r.B.falls} falls`);
+        if (seenLate) errors.push(`${what}: the boulder came nearer than ${Q.close} s behind`);
+        const p = r.ctl.pos, g = L.groundAt(p.x, p.z);
+        if (r.ctl.run || !r.ctl.grounded || Math.abs(p.y - g) > 0.1 || g < L.waterY + 0.3) errors.push(`${what}: not handed back standing on dry ground past the gate (at ${p.y.toFixed(2)} m, the ground ${g.toFixed(2)})`);
+        if (runWhere(R, p.x, p.z).s < R.gate + 1) errors.push(`${what}: handed back on the wrong side of the gate`);
+        times.push(r.B.time);
+      }
+      if (times.length === 3 && Math.max(...times) - Math.min(...times) > 0.1) errors.push(`${name}: a clean run takes ${times.map((x) => x.toFixed(2)).join(', ')} s at 30, 60 and 144 frames a second`);
+      if (clean && !clean.why && !(clean.B.time >= Q.length[0] && clean.B.time <= Q.length[1] + 6)) errors.push(`${name}: a clean run takes ${clean.B.time.toFixed(0)} s`);
+      // …and afterwards the boulder is in the gate: nobody walks back up through it
+      if (clean && !clean.why && clean.B.state === 'done') {
+        const { B, ctl } = clean, w = {};
+        let least = Infinity;
+        for (let t = 0; t < 6; t += 1 / 60) {
+          B.update(1 / 60, ctl, {});
+          ctl.update(1 / 60, { wishX: 0, wishZ: -1, run: true });
+          least = Math.min(least, runWhere(R, ctl.pos.x, ctl.pos.z, w).s);
+        }
+        if (least < R.gate) errors.push(`${name}: after the run you can walk back up through the gate the boulder is jammed in`);
+      }
+
+      // ---- every coin in one run
+      const greedy = play(pilot({ coins: true }));
+      if (greedy.why || greedy.B.state !== 'done' || greedy.B.hits || greedy.B.falls) errors.push(`${name}: the runner who goes for the coins: ${greedy.why || `${greedy.B.state}, ${greedy.B.hits} stumbles, ${greedy.B.falls} falls`}`);
+      else if (greedy.B.tally !== R.coins.length) errors.push(`${name}: the runner who goes for the coins gets ${greedy.B.tally} of ${R.coins.length} (missed ${greedy.B.coins.filter((c) => !c.taken).map((c) => c.c.id).join(', ')})`);
+
+      // ---- mistakes: every third, all of them, each one alone, two in a row
+      const third = play(pilot({ miss: (row, i) => i % 3 === 2 }));
+      if (third.why || third.B.state !== 'caught') errors.push(`${name}: the runner who gets every third obstacle wrong ${third.why || `is ${third.B.state}, not caught`}`);
+      const none = play(() => () => ({}));
+      if (none.why || none.B.state !== 'caught') errors.push(`${name}: the runner who does nothing ${none.why || `is ${none.B.state}, not caught`}`);
+      let closest = Infinity;
+      rows.forEach((row, i) => {
+        const what = `${name}, the ${row.kind} at ${row.s0.toFixed(0)} m got wrong`;
+        const r = play(pilot({ miss: (_, j) => j === i }));
+        if (r.why) errors.push(`${what}: ${r.why}`);
+        else if (r.B.state !== 'done') errors.push(`${what}: one mistake alone ended the run (${r.B.state})`);
+        else if (r.B.hits + r.B.falls !== 1) errors.push(`${what}: ${r.B.hits} stumbles and ${r.B.falls} falls (it should cost exactly one)`);
+        else closest = Math.min(closest, r.B.least);
+        if (i + 1 >= rows.length || rows[i + 1].list.some((k) => k.gate) || (rows[i + 1].s0 - row.s1) / Q.speed > 2.5) return;
+        const two = play(pilot({ miss: (_, j) => j === i || j === i + 1 }));
+        if (two.why || two.B.state !== 'caught') errors.push(`${what}, and the one after it: ${two.why || `the runner is ${two.B.state}: two mistakes close together should be the end`}`);
+      });
+
+      // ---- caught: flat, then everything put back
+      if (!none.why && none.B.state === 'caught') {
+        const B = none.B;
+        if (!(B.t >= Q.flat)) errors.push(`${name}: caught, the runner lay flat ${B.t.toFixed(2)} s (${Q.flat})`);
+        B.reset();
+        if (B.state !== 'idle' || B.list.some((k) => k.gone || k.hit) || B.coins.some((c) => c.taken) || Math.abs(B.sb - B.start0()) > 1e-9) errors.push(`${name}: after being caught, not everything is put back`);
+      }
+
+      // ---- mashing the buttons: through or caught, never stuck
+      let through = 0;
+      for (let seed = 1; seed <= 40; seed++) {
+        const rnd = mulberry32(seed * 7919), inp = { stickX: 0, stickY: 0, jumpPressed: false, duck: false };
+        let hold = 0;
+        const r = play(() => (dt) => {
+          inp.jumpPressed = rnd() < dt * 2.5;
+          if ((hold -= dt) <= 0) { hold = 0.1 + rnd() * 0.7; inp.stickX = rnd() * 2 - 1; inp.stickY = rnd() < 0.25 ? -1 : 0; inp.duck = rnd() < 0.15; }
+          return inp;
+        }, seed % 2 ? 60 : 37);
+        if (r.why) errors.push(`${name}, a runner mashing the buttons (seed ${seed}): ${r.why}`);
+        else if (r.B.state === 'done') through++;
+        else if (r.B.state !== 'caught') errors.push(`${name}, a runner mashing the buttons (seed ${seed}): left ${r.B.state}`);
+      }
+      if (errors.length === before) {
+        const o = stats.obstacles;
+        notes.push(`${name}: ${stats.metres.toFixed(0)} m, ${stats.seconds.toFixed(0)} s at a run, ${o.log || 0} logs, ${o.gap || 0} gaps, ${o.bar || 0} bars and ${o.rock || 0} rocks in ${stats.rows} rows, never less than ${stats.tightest.toFixed(2)} s apart, the narrowest way past ${stats.lane.toFixed(1)} m; ${stats.coins} coins, all of them in one run; one mistake leaves the boulder ${closest.toFixed(2)} s behind at the least; ${through} of 40 runners mashing the buttons got through`);
+      }
+    }
+    return { errors, note: `${levels.length} run; the runner reacts ${Q.react} s late and finishes without a stumble at 30, 60 and 144 frames a second, is caught getting every third obstacle wrong, any two in a row, or doing nothing; ${notes.join('; ')}` };
   },
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,

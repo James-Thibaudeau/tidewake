@@ -820,77 +820,13 @@ short drop and three in a row over a mere.
 
 ### Outrunning the boulder
 
-**What it is:** lift an idol off its plinth at the top of a ruin and a
-huge boulder breaks loose behind you. You run down a winding gully to
-the beach with it on your heels. Forward is automatic: you steer across
-the gully, jump, duck, and pick up coins on the way.
-
-- **The start:** taking the idol shakes the ground and dust falls. For
-  two seconds the camera looks back up the gully as the boulder rolls out
-  of the ruin's door, then it swings in behind you and you're off, up to
-  speed over the first second.
-- **Controls:** forward is automatic, at about 7.5 m/s (a little over
-  your run).
-  - The stick (or A/D) steers across the gully, at up to 4.5 m/s.
-  - Jump is the usual jump, with the same arc as everywhere else.
-  - Duck is down on the stick (S/Down): a running slide under things,
-    about 0.7 s, the explorer half height. Hold it to slide up to 1.2 s.
-    You can steer while sliding but not jump.
-  - On a touch screen the run button becomes a duck button for the run,
-    and a flick down on the stick ducks too. On a gamepad, B ducks.
-- **On rails:** like an ice slide, the run is a ride along a path (a
-  curve made the way `slidePath()` makes one). You are `s` metres along
-  it and `u` across it, and the usual physics does the jumping. Bends are
-  followed by themselves. Every obstacle is placed in (s, u), so the
-  whole run can be checked in Node.
-- **What's in the way:**
-  - *logs* to jump, up to 0.8 m high: fallen trunks, broken columns;
-  - *gaps* to jump, up to 3 m: a crack, a stream;
-  - *bars* to duck under, 1.0 to 1.2 m up: a low branch, a fallen
-    lintel, a mat of hanging roots;
-  - *rocks* to steer round, leaving a lane at least 1.8 m wide;
-  - *forks* where the gully splits round a pillar: both ways reach the
-    bottom, and one of them has the coins;
-  - *coins* in lines and arcs that show the way: an arc over a log says
-    jump.
-- **A mistake is a stumble, not the end.** Hitting something costs about
-  0.6 s, a stagger at half speed. Falling into a gap, you scramble out
-  the far side in about a second.
-- **The boulder** starts about 2.4 s behind and rolls at your speed, so
-  on a clean run it stays right there: its rumble, its shadow and a
-  shake of the camera say how close it is. It only gains while you
-  stumble, so two mistakes close together and it catches you. It smashes
-  whatever you've already passed.
-- **Caught:** flattened, cartoon style (squashed flat, a few stars), a
-  fade, and you're back at the plinth with the idol on it. Nothing is
-  lost.
-- **The camera:** behind and above you, looking down the gully about 3 s
-  ahead. When the boulder is close it fills the bottom of the screen, but
-  the camera stays above it, so it never comes between the camera and
-  you.
-- **The end:** the gully runs out through a gate onto the beach. You dive
-  through and the boulder jams in the gate with a boom and a cloud of
-  dust. The idol is yours.
-- **Again:** the idol is back on its plinth next visit, and the run can
-  be run again. Its coins pay once each, as everywhere; on a run after
-  you've picked one up it shows pale and still counts towards the run's
-  tally. Your best tally is kept, and every coin in one run marks the
-  island's card on the chart.
-- **The score:** a `run` cue, fast and bright, drums under the main
-  theme's tune in the strings. It ends on a sting at the gate, or a
-  falling phrase if you're caught. Upbeat and adventurous, never
-  frantic.
-- **The explorer:** `duck` (the running slide), `stumble` and `flat`
-  poses.
-
-**Data:** `level.run { path, half, idol, gate, obstacles: [{ s, kind,
-u0, u1, h }], coins, boulder: { r, lag } }`: `half` the gully's half
-width; `lag` how far behind the boulder starts, in seconds.
-
-**Limits** (`ASHORE.run`): obstacles at least 1 s apart, and a jump and
-a duck at least 1.2 s apart; every obstacle in sight 2 s before you
-reach it (no blind bends); gaps no wider than 3 m, bars 1.0 to 1.2 m up,
-lanes at least 1.8 m; the run 35 to 60 s long.
+Shipped as 17.4. The design, and where the build differs, is in
+[shipped-plans.md](shipped-plans.md) (*Phase 17.4: Outrunning the
+boulder*). In short: a level lists `level.run` (a path, the idol, the
+gate, obstacles and coins placed along and across the path), and
+`ashore/run.js` rides you down it with the boulder behind. Tuning and
+limits are `ASHORE.chase`. The test gully (`tidewake.debug.run()`) has one
+of everything.
 
 ### Tumbledown Key
 
@@ -986,7 +922,7 @@ that nobody has listened.
 | 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
 | 17.2 | `feature/boulders` | **Shipped.** Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
 | 17.3 | `feature/vines` | **Shipped.** Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
-| 17.4 | `feature/boulder-run` | The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
+| 17.4 | `feature/boulder-run` | **Shipped.** The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
 | 17.5 | `feature/tumbledown` | Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
 
 - 17.1 first: it's the smallest, and it sets the pattern (a held state,

@@ -88,7 +88,7 @@ function parseCue(name, cue) {
   return {
     name, key: cue.key || theme.key, keyInfo, steps, barSec, stepSec: barSec / steps,
     gain: cue.gain ?? 1, form: cue.form, pick: cue.pick || 0, rest: cue.rest, phrases, drift: chordsOf(cue.drift), layers,
-    rain: false, night: false, aurora: false, urgent: !!cue.urgent,
+    rain: false, night: false, aurora: false, urgent: !!cue.urgent, eager: !!cue.eager,
   };
 }
 
@@ -179,7 +179,8 @@ export class Score {
 
   begin(C) {
     this.cue = C;
-    this.st = C && { phase: 'rest', rest: 1 + Math.floor(this.rnd() * 2), drift: 0, queue: [], phrase: null, i: 0 };
+    // (an `eager` cue goes straight into its tune: a boulder won't wait a bar or two)
+    this.st = C && { phase: 'rest', rest: C.eager ? 0 : 1 + Math.floor(this.rnd() * 2), drift: 0, queue: [], phrase: null, i: 0 };
   }
 
   /**

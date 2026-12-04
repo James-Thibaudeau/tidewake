@@ -5,7 +5,8 @@
 // legs are solved from them, so the knees, hips and shoulders move the way a
 // body does rather than swinging on their own. On a ladder the hands and
 // feet go from rung to rung (explorer-ladder.js); pushing a boulder they lean
-// in with both hands on it (explorer-push.js).
+// in with both hands on it (explorer-push.js); on a boulder run they slide,
+// stagger and are flattened (explorer-run.js).
 //
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
@@ -21,6 +22,7 @@ import {
 import { poseLadder } from './explorer-ladder.js';
 import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
+import { poseRun } from './explorer-run.js';
 
 export { part, mergeParts };
 
@@ -441,6 +443,7 @@ export class Explorer {
     else {
       this.updateGround(dt, t, ctx);
       if (ctx?.push) posePush(this, dt, t, ctx); else this.pushing = 0; // (pushing a boulder: explorer-push.js)
+      if (ctx?.run) poseRun(this, dt, t, ctx); // (on a boulder run: explorer-run.js)
     }
   }
 

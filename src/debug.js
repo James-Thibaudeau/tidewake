@@ -25,6 +25,8 @@ import { ASHORE } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 import { vineBase } from './ashore/vines.js';
+import { buildGullyLevel } from './ashore/gully.js';
+import { runPilot } from './ashore/run.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -92,7 +94,11 @@ const HELP = `tidewake.debug
   moves(at?)               the test level (async): every move of Phase 17 in a row. No argument = go ashore on it, or say
                            where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it;
                            a boulder's id (b1 to b4) = put it back and stand behind it;
-                           a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it)
+                           a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
+  run(what?)               the test gully (async): a boulder run. No argument = go ashore on it, beside the idol, or say
+                           how the run stands; 'go' = take the idol now; 'auto' = a test runner plays it (step() to
+                           watch); 'coins' = one that goes for the coins; 'miss' = one that gets every third obstacle
+                           wrong; 'reset' = everything put back
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -430,6 +436,37 @@ export function installDebug(game) {
         vines: L.vines.map((k) => k.id),
         prompt: A.prompt, ladders: L.ladders.map((k) => k.id),
         boulders: A.boulders.list.map((k) => ({ id: k.b.id, kind: k.b.kind, s: round(k.s, 2), seat: round(k.G.len, 2), x: round(k.x, 2), y: round(k.y, 2), z: round(k.z, 2), home: k.home, sunk: k.sunk, sliding: k.sliding, falling: k.falling })),
+      };
+    },
+
+    /**
+     * The test gully (ashore/gully.js): a boulder run on an island of its own that nothing in the game leads to.
+     * 'go' lifts the idol; 'auto', 'coins' and 'miss' hand the run to a test runner (run.js, runPilot), which plays
+     * through the game's own loop; 'reset' puts everything back. Says how the run stands.
+     */
+    async run(what) {
+      const A = g.ashore;
+      if (!A.active || !A.level?.gully) {
+        if (A.active) await A.leave();
+        const b = g.boat;
+        await A.enter({ id: 'gully', name: 'The test gully', biome: 'temperate', seed: 2, x: b.pos.x + 80, z: b.pos.z }, { build: buildGullyLevel });
+        A.running.restart();
+      }
+      const K = A.running, B = K.run, P = ASHORE.chase;
+      const pilots = { auto: {}, coins: { coins: true }, miss: { miss: (row, i) => i % 3 === 2 } };
+      if (what != null && what !== 'reset' && what !== 'go' && !pilots[what]) return `run(${JSON.stringify(what)}): try 'go', 'auto', 'coins', 'miss' or 'reset'.`;
+      if (what != null) {
+        if (B.state !== 'idle' || what === 'reset') K.restart();
+        K.pilot = pilots[what] ? runPilot(B, pilots[what]) : null;
+        if (what !== 'reset') K.begin();
+      }
+      const p = A.ctl.pos, H = A.ctl.run;
+      return {
+        state: B.state, time: round(B.time, 2), along: round(B.s - B.from, 1), of: round(B.R.gate - B.from, 1), u: round(B.u, 2), h: round(B.h, 2),
+        speed: round(B.v, 2), lead: round((B.s - B.sb) / P.speed, 2), close: round(H?.close || 0, 2), duck: !!H?.duck, stumbling: B.stumble > 0, fell: !!B.fall,
+        hits: B.hits, falls: B.falls, coins: B.tally, coinsOf: B.coins.length, smashed: B.list.filter((k) => k.gone).length,
+        me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: A.ctl.grounded }, prompt: A.prompt, pilot: !!K.pilot,
+        record: { ...K.record() }, unpaid: K.unpaid(),
       };
     },
 

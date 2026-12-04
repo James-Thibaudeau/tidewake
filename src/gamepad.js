@@ -1,7 +1,7 @@
 // A gamepad, through the standard Gamepad API. input.js reads it once a frame
 // (poll), and only while one is connected, so it costs nothing without one.
 // On foot: left stick moves, right stick looks, A jumps, X acts, a trigger
-// runs. At sea: left stick steers, the D-pad raises and lowers the sail, A or
+// runs, B ducks on a boulder run. At sea: left stick steers, the D-pad raises and lowers the sail, A or
 // X acts, RB sets off a firework and LB changes which. Anywhere: Start
 // pauses, Back opens the chart, Y the journal. Button numbers are the
 // standard mapping's (most pads, as the browser reports them).
@@ -14,7 +14,7 @@ const BUTTONS = {
   land: { ...COMMON, 0: 'jump', 2: 'action' },
   menu: { ...COMMON },
 };
-const A = 0, LT = 6, RT = 7;
+const A = 0, B = 1, LT = 6, RT = 7;
 // how far the view turns for a pixel of drag (game.js, ashore/camera.js): the right stick is fed in as a drag
 const DRAG_X = 0.006, DRAG_Y = 0.004;
 
@@ -33,6 +33,7 @@ export class Pad {
     this.y = 0;         // …and forward (up on the stick)
     this.jump = false;  // A held
     this.run = false;   // a trigger pulled
+    this.duck = false;  // B held
     this.down = [];     // which buttons were down at the last poll (for presses)
     if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
     window.addEventListener('gamepadconnected', () => { this.count++; document.body.classList.add('pad'); });
@@ -44,7 +45,7 @@ export class Pad {
 
   clear() {
     this.x = this.y = 0;
-    this.jump = this.run = false;
+    this.jump = this.run = this.duck = false;
   }
 
   /** Read the first connected pad into `input` (an Input): held state here, presses and look there. */
@@ -62,6 +63,7 @@ export class Pad {
     }
     const held = (i) => !!b[i] && (b[i].pressed || b[i].value > 0.5);
     this.jump = held(A);
+    this.duck = held(B);
     this.run = (b[LT]?.value || 0) > PAD.trigger || (b[RT]?.value || 0) > PAD.trigger;
     const map = BUTTONS[input.scheme] || COMMON;
     for (let i = 0; i < b.length; i++) {

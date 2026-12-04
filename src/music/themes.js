@@ -365,6 +365,27 @@ export const CUES = {
   },
 };
 
+// The boulder run (ashore/run.js): the main theme at a gallop, its tune in the
+// strings over drums that never let up, a fiddle joining them once you are
+// off and a tin whistle on top when the boulder is on your heels. Fast and
+// bright, never frantic. `eager`: it starts on its tune, and never rests.
+Object.assign(CUES, {
+  run: {
+    theme: 'tidewake', tempo: 136, gain: 0.9, plain: true, urgent: true, eager: true,
+    form: ['a', 'a2', 'b', 'a3'], rest: [0, 0],
+    drift: 'D | G | A | D',
+    layers: {
+      bed: { voice: 'strings', vol: 0.3, oct: 3 },
+      bass: { voice: 'guitar', vol: 0.8, from: 0, oct: 2, pattern: '1 - 1 5 8 - 5 1' },
+      melody: { voice: 'strings', vol: 1.1, from: 1, shift: -12 },
+      counter: { voice: 'fiddle', vol: 0.5, from: 2 },
+      rhythm: { vol: 0.36, from: 0, pattern: 'b . s b . s b s' },
+      drums: { vol: 0.34, from: 1, pattern: 'd . . d . . d .' },
+      descant: { voice: 'whistle', vol: 0.4, from: 3, shift: 12 },
+    },
+  },
+});
+
 // Sable's theme. The director plays it from the moment the Redwing turns
 // up (the horn sting comes first, before the sails are in sight) until
 // Sable sails off: an encounter, a race, the tow and the kraken. Races are
@@ -540,4 +561,7 @@ export const STINGS = {
   // a race won, or lost
   'sable-won': { voice: 'fiddle', theme: 'sable', phrase: 'won', tempo: 116, shift: 0, vol: 1.1 },
   'sable-lost': { voice: 'fiddle', theme: 'sable', phrase: 'lost', tempo: 116, shift: 0, vol: 1.1 },
+  // a boulder run: through the gate with the idol, a run up to the octave; flattened, a tumble back down
+  'run-gate': { voice: 'fiddle', oct: 4, steps: [0, 2, 4, 7, 4, 7], each: 0.15, vol: 1.1 },
+  'run-caught': { voice: 'horn', oct: 3, steps: [7, 5, 4, 2, 0], each: 0.22, vol: 0.9 },
 };
