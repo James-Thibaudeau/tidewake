@@ -29,6 +29,8 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`, `cloth`,
   `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`); `view=stem` is
   close on the figurehead, `view=masthead` the flags.
+  `hull=his` is grandfather's ship (with any `tier` for the sails); `view=stern` and
+  `view=waist` are close on her gallery and her rails.
 - `outfit`, `ship`, `prop`, `rowboat`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`.
 - `island`: one real island at sea, by name:
@@ -62,7 +64,8 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 **After changing how something looks, take the contact sheet that covers it**
 and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
-`emblems`, `flags`, `figureheads`, `fireworks`, `fireworks-low`,
+`emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
+`his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,

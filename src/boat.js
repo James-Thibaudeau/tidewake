@@ -13,6 +13,7 @@
 //   boat/parts.js     shared constants, textures, ropes and decoration helpers
 //   boat/marks.js     the paint yard's sail emblems and flag cloths
 //   boat/figureheads.js  the figureheads and each hull's mount for one
+//   boat/his-ship.js  grandfather's ship: a hull style of its own (setShip('his'))
 // Every method is called as this.method() whichever file it lives in; grep
 // for the method name to find it.
 import * as THREE from 'three';
@@ -23,6 +24,7 @@ import { BoatModel } from './boat/model.js';
 import { BoatFittings } from './boat/fittings.js';
 import { BoatRig } from './boat/rig.js';
 import { BoatLivery } from './boat/livery.js';
+import { BoatHisShip } from './boat/his-ship.js';
 
 // Efficiency by angle between bow and where the wind comes from (0 = into wind).
 export function pointOfSail(a) {
@@ -47,6 +49,7 @@ export class Boat {
    * opts.npc      not the player's boat: no PointLights (adding lights at
    *               runtime recompiles every shader), lantern glow meshes only
    * opts.profile  appearance profile for the explorer at the helm
+   * opts.ship     'his': grandfather's ship (setShip); your own by default
    * opts.livery   { hull, trim, deck, sail, flag, pennant, emblem, figurehead }
    *               that replace the tier's look (see setLivery)
    */
@@ -215,4 +218,4 @@ export class Boat {
   }
 }
 
-mixin(Boat, BoatModel, BoatFittings, BoatRig, BoatLivery);
+mixin(Boat, BoatModel, BoatFittings, BoatRig, BoatLivery, BoatHisShip);

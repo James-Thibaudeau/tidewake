@@ -135,7 +135,8 @@ src/
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
   restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and
                   the ship on them stand (pure)
-  restore-text.js everything the shipwright says, the stage cards in his journal's voice, the plaque
+  restore-text.js everything the shipwright says, the stage cards in his journal's voice, the plaque, the launch's words
+  launch.js       his ship's launch at Port Haven, the sail with Grandma, switching ships at the shipwright's
   race.js         the AI helmsman, race courses and buoy races
   tow.js          a tow line between two boats
   kraken.js       the finale set piece
@@ -202,7 +203,8 @@ src/
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,
                   which figurehead), parts.js (shared textures and helpers, each hull's look), marks.js (sail
-                  emblems, flag cloths), figureheads.js (the figureheads and each hull's mount)
+                  emblems, flag cloths), figureheads.js (the figureheads and each hull's mount),
+                  his-ship.js (grandfather's ship: a hull style bigger and grander than any tier)
   wake.js         the wake ribbons behind a boat
   explorer.js     the anime explorer character: rig, poses (helm / on foot), animation
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down

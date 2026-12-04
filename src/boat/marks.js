@@ -116,6 +116,23 @@ const EMBLEMS = {
       g.beginPath(); g.arc(Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), 0.2, a - 1.3, a + 1.3); g.stroke();
     }
   },
+  // the pressed flower from Grandma's book: grandfather's ship's own mark (not sold; boat/his-ship.js)
+  flower(g, c) {
+    g.lineCap = 'round';
+    g.strokeStyle = c.ink; g.lineWidth = 0.09;
+    g.beginPath(); g.moveTo(0, -0.1); g.quadraticCurveTo(0.12, 0.5, -0.08, 0.98); g.stroke();   // the stem
+    g.fillStyle = c.ink;
+    for (const [s, y] of [[1, 0.5], [-1, 0.68]]) {                                             // two leaves
+      g.beginPath(); g.moveTo(0.04 * s, y); g.quadraticCurveTo(0.5 * s, y - 0.3, 0.62 * s, y + 0.02); g.quadraticCurveTo(0.3 * s, y + 0.14, 0.04 * s, y); g.fill();
+    }
+    g.fillStyle = c.accent;
+    for (let k = 0; k < 5; k++) {                                                              // five petals
+      const a = -Math.PI / 2 + (k * Math.PI * 2) / 5;
+      g.beginPath(); g.ellipse(Math.cos(a) * 0.4, -0.38 + Math.sin(a) * 0.4, 0.34, 0.2, a, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = c.gold; circle(g, 0, -0.38, 0.17); g.fill();
+    g.strokeStyle = c.ink; g.lineWidth = 0.05; circle(g, 0, -0.38, 0.17); g.stroke();
+  },
 };
 
 /** The emblem ids this file draws ('compass' and Sable's 'wing' are drawn in parts.js). */

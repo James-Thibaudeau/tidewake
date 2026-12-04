@@ -77,16 +77,16 @@ export class PaintYardUI {
     // only while its tab is showing (refreshPort also runs behind the scenes): the pictures cost a render each
     if (!box || !Y || !st || this.portTab !== 'paintyard' || this.el.portScreen?.classList.contains('hidden')) return;
     const part = this.yardPart, kind = kindOf(part), K = KINDS[kind];
-    const worn = st.livery?.[part] ?? null;
+    const worn = Y.livery?.[part] ?? null;
     const trying = this.yardTry !== undefined && this.yardTry !== worn ? this.yardTry : undefined;
     const showing = trying !== undefined ? trying : worn;
 
     const parts = LIVERY_PARTS.map((p) => `<button class="chip${p.id === part ? ' on' : ''}" data-part="${p.id}">${esc(p.name)}</button>`).join('');
     // what this ship can't show yet: no stem for a figurehead, no pennant
     let note = K.about;
-    const stem = !!g.boat.figureMounts?.[g.boat.levels.hull];
+    const stem = !!g.boat.figureMounts?.[g.boat.style];
     if (part === 'figurehead' && !stem) note = `There's no stem for a figurehead until the ${tierName('hull', 2)}.`;
-    if (part === 'pennant' && g.boat.levels.sail < 2) note = `The pennant flies from the ${tierName('sail', 2)} up.`;
+    if (part === 'pennant' && g.boat.levels.sail < 2 && Y.ship !== 'his') note = `The pennant flies from the ${tierName('sail', 2)} up.`;
 
     const tile = (p) => {
       const id = p ? p.id : '';
@@ -118,7 +118,7 @@ export class PaintYardUI {
     box.querySelector('.yardBar').innerHTML = bar;
     box.querySelector('.yardBar').classList.toggle('hidden', !bar);
     box.querySelector('.yardTiles').innerHTML = tiles;
-    const livery = { ...st.livery, [part]: showing };
+    const livery = { ...Y.livery, [part]: showing };
     Y.drawPreview(this.el.yardPreview, livery, { figurehead: 'bow', flag: 'masthead', pennant: 'masthead' }[part] || 'ship');
   }
 }

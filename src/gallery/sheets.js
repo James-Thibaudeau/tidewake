@@ -56,6 +56,7 @@ function paired(named, keys, cols, fixed) {
     cells: Object.entries(named).flatMap(([name, r]) => cols.map((c) => ({ label: `${name} · ${c}`, q: { ...carry(base, fixed), ...r, ...Object.fromEntries(keys.map((k) => [k, c])) } }))),
   });
 }
+const HIS_ROWS = { 'his ship': { hull: 'his' }, 'hull 5': { hull: null } };
 const TIER_ROWS = (tiers) => Object.fromEntries(tiers.map((t) => [`tier ${t}`, { tier: t }]));
 /** One value after another, `cols` to a row. */
 function strip(key, values, fixed, cols = values.length) {
@@ -78,6 +79,15 @@ export const SHEETS = {
   // ---- ships
   'ships': { about: 'Every upgrade tier, from the bow quarter and the side', tile: LANDSCAPE, make: grid('view', ['quarter', 'side'], 'tier', ['0', '1', '2', '3', '4', '5'], { show: 'ship' }) },
   'anchors': { about: 'Every anchor refit, close on the bow', tile: LANDSCAPE, make: strip('anchor', ['0', '1', '2', '3', '4'], { show: 'ship', view: 'bow', canvas: '0' }) },
+  // ---- grandfather's ship (boat/his-ship.js): a hull style, beside the biggest tier for scale
+  'his-ship': { about: "Grandfather's ship beside the Leviathan Flagship, both on every upgrade's top tier: from the bow quarter, the side, the stern quarter, astern, the game's own camera (the same distance for both, so her size shows) and above; then close on her stern, her whole hull and her figurehead", tile: LANDSCAPE, make: rows(HIS_ROWS, 'view', ['quarter', 'side', 'rear', 'back', 'sail', 'top', 'stern', 'waist', 'stem'], { show: 'ship', tier: '5' }) },
+  'his-ship-lights': { about: "Grandfather's ship and the Leviathan Flagship from the game's camera in every light: her gallery windows and lantern lit at night", tile: LANDSCAPE, make: rows(HIS_ROWS, 'light', ['dawn', 'noon', 'sunset', 'night', 'overcast'], { show: 'ship', tier: '5', view: 'sail' }) },
+  'his-ship-tiers': { about: "Grandfather's ship on every upgrade tier (your upgrades set her rig, helm, keel and lantern, never her hull), sails up and furled", tile: LANDSCAPE, make: rows({ 'full sail': { canvas: '2' }, furled: { canvas: '0' } }, 'tier', ['0', '1', '2', '3', '4', '5'], { show: 'ship', hull: 'his', view: 'quarter' }) },
+  'his-ship-paints': { about: "The paint yard on grandfather's ship: every paint on her hull, her trim and her deck, from the stern quarter", tile: LANDSCAPE, make: (base) => ({ cols: paintIds('paint').length,
+    cells: ['hullPaint', 'trim', 'deck'].flatMap((k) => paintIds('paint').map((c) => ({ label: `${k} · ${c}`, q: { ...carry(base, { show: 'ship', hull: 'his', view: 'rear', tier: '3', anchor: 'none' }), [k]: c } }))) }) },
+  'his-ship-marks': { about: "The paint yard on grandfather's ship: every cloth and every emblem from the side, every flag with its pennant at the masthead, every figurehead on her stem", tile: LANDSCAPE, make: (base) => ({ cols: 8,
+    cells: [['cloth', 'side', ['cloth']], ['emblem', 'side', ['emblem']], ['flag', 'masthead', ['flag', 'pennant']], ['figurehead', 'stem', ['figurehead']]].flatMap(([kind, view, keys]) => paintIds(kind).map((c) => ({ label: `${kind} · ${c}`,
+      q: { ...carry(base, { show: 'ship', hull: 'his', tier: '3', view, anchor: 'none' }), ...Object.fromEntries(keys.map((k) => [k, c])) } }))) }) },
   // ---- the paint yard (paints.js)
   'paints': { about: 'Every hull paint on hull tiers 0, 2 and 4, from the side', tile: LANDSCAPE, make: grid('tier', ['0', '2', '4'], 'hullPaint', paintIds('paint'), { show: 'ship', view: 'side' }) },
   'paint-parts': { about: 'Every paint on the hull, the trim and the deck of a tier 3 ship, close on the bow', tile: LANDSCAPE, make: (base) => ({ cols: paintIds('paint').length,
