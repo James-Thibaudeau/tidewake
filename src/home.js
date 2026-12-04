@@ -3,8 +3,8 @@
 // up to three pieces of news and her answers, and now and then something she
 // has knitted. The Grandma tab (ui/porch.js) shows the visit; looking at it is
 // telling her. From the sea: a lamp in her window every night you're away (the
-// town draws it: sea-town.js), and after two days or more away she is at the
-// end of the pier, waving, when you sail in: on the explorer's own rig, as Sable is,
+// town draws it: sea-town.js), and after two days or more away (or whenever
+// you sail in on grandfather's ship) she is at the end of the pier, waving: on the explorer's own rig, as Sable is,
 // dressed from the wardrobe (GRANDMA_PROFILE).
 //
 // What counts as news, and the save's record of it, is home-news.js; her words
@@ -28,7 +28,7 @@ export class Home {
     this.waving = false;
     this.ex = null;        // Grandma on the pier (explorer.js), made the first time she's needed
     game.events.on('dock', (I) => this.onDock(I));
-    game.events.on('setSail', () => { this.visit = null; this.waving = false; });
+    game.events.on('setSail', () => { this.visit = null; this.waving = false; this.sailedOut = false; });
     // news the save doesn't otherwise keep
     game.events.on('rogue', () => this.note('first:rogue'));
     game.events.on('finale', () => this.note('first:finale'));
@@ -118,7 +118,7 @@ export class Home {
 
   /** The wardrobe colour nearest your sail's cloth, or null for a plain sail. */
   sailCloth() {
-    const id = this.game.state.livery?.sail, P = id && paintInfo('cloth', id), hex = P && (P.color2 || P.color);   // (a striped sail: its stripe)
+    const id = (this.game.paintYard?.livery || this.game.state.livery)?.sail, P = id && paintInfo('cloth', id), hex = P && (P.color2 || P.color);   // (a striped sail: its stripe)
     if (!hex) return 'cream';
     const c = new THREE.Color(hex), k = new THREE.Color();
     let best = null, bd = Infinity;
@@ -143,8 +143,13 @@ export class Home {
     const dt = Math.min(0.1, Math.max(0, time - (this.lastT ?? time)));
     this.lastT = time;
     if (!st || g.mode === 'title' || !I?.dock) return this.hide();
+    if (this.posed) return this.stand(this.posed, dt, time);
+    if (g.launch?.aboard) return this.hide();   // (she is at the helm beside you: launch.js)
     const D = I.dock, d = Math.hypot(D.x - b.x, D.z - b.z);
-    if (!this.waving && g.mode === 'sailing' && d < NEAR && (st.day || 1) - (this.H.lastDay || 0) >= WAVE_DAYS) this.waving = true;
+    // after two days or more away, or whenever you sail in on his ship
+    const due = (st.day || 1) - (this.H.lastDay || 0) >= WAVE_DAYS || (g.boat.ship === 'his' && this.sailedOut);
+    if (g.mode === 'sailing' && d > NEAR) this.sailedOut = true;
+    if (!this.waving && g.mode === 'sailing' && d < NEAR && due) this.waving = true;
     if (this.waving && d > NEAR * 1.6) this.waving = false;
     if (!this.waving || g.mode === 'ashore' || g.mode === 'landing') return this.hide();
     const ex = this.grandma(), P = this.pierEnd(I);
@@ -155,6 +160,16 @@ export class Home {
     ex.root.rotation.y += wrapAngle(want - ex.root.rotation.y) * Math.min(1, dt * 3);
     ex.update(dt, time, { footSpeed: 0, grounded: true, vy: 0, turn: 0 });
     if (g.mode !== 'docked' && d < WAVE_FROM) this.waveArm(ex, time);
+  }
+
+  /** The launch (launch.js): she stands where the scene puts her, { x, y, z, face }, with her arm up. */
+  stand(P, dt, time) {
+    const ex = this.grandma();
+    ex.root.visible = true;
+    ex.root.position.set(P.x, P.y, P.z);
+    ex.root.rotation.y = P.face;
+    ex.update(dt, time, { footSpeed: 0, grounded: true, vy: 0, turn: 0 });
+    this.waveArm(ex, time);
   }
 
   /** Her right hand up over her head, waving side to side. */

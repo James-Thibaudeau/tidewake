@@ -219,6 +219,7 @@ export class UI {
       this.el.upgradeGrid.addEventListener('click', (e) => {
         if (e.target.closest('button[data-refit]:not([disabled])')) { this.click(); g.refits.fit(); return; }
         if (e.target.closest('button[data-restore]:not([disabled])')) { this.click(); g.restore.pay(); return; }
+        if (e.target.closest('button[data-ship]:not([disabled])')) { this.click(); g.launch.switchShip(); return; }
         const b = e.target.closest('button[data-key]');
         if (!b || b.disabled) return;
         this.click();

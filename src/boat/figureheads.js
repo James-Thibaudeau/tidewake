@@ -84,7 +84,27 @@ function mermaid() {
   return P;
 }
 
+/** Grandfather's ship's own: a gilded lady leaning out over the water, holding a lamp ahead of her. */
+function lady() {
+  const gold = GOLD, deep = '#d9a02e', P = [];
+  P.push(part(SPHERE(0.16), deep, { y: -0.14, z: -0.3, sy: 0.9, sz: 1.9, rx: 0.45 }));     // her skirts, swept back along the stem
+  P.push(part(SPHERE(0.15), gold, { y: 0.0, z: 0.0, sx: 1.05, sy: 0.95, sz: 1.15 }));
+  P.push(part(SPHERE(0.125), gold, { y: 0.18, z: 0.14, sx: 1.05, sy: 1.25 }));            // body
+  P.push(part(SPHERE(0.1), gold, { y: 0.41, z: 0.29 }));                                  // head
+  P.push(part(SPHERE(0.115), deep, { y: 0.44, z: 0.24, sz: 1.1 }));                       // hair, blown back
+  P.push(part(SPHERE(0.1), deep, { y: 0.33, z: 0.08, sx: 1.1, sy: 1.4, sz: 0.9 }));
+  P.push(part(SPHERE(0.08), deep, { y: 0.2, z: -0.06, sx: 1.2, sy: 1.2, sz: 0.8 }));
+  for (const s of [-1, 1]) P.push(part(SPHERE(0.017), EYE, { x: s * 0.04, y: 0.43, z: 0.38 }));
+  P.push(part(new THREE.CylinderGeometry(0.03, 0.035, 0.3, 6), gold, { x: -0.13, y: 0.2, z: 0.02, rx: 0.9, rz: -0.2 }));   // one arm swept back
+  P.push(part(new THREE.CylinderGeometry(0.03, 0.035, 0.36, 6), gold, { x: 0.13, y: 0.3, z: 0.34, rx: -1.1, rz: 0.1 }));   // the other held out ahead
+  P.push(part(new THREE.BoxGeometry(0.1, 0.13, 0.1), '#fff2b8', { x: 0.14, y: 0.36, z: 0.56 }));                           // …with her lamp
+  P.push(part(CONE(0.075, 0.07, 4), deep, { x: 0.14, y: 0.46, z: 0.56, ry: Math.PI / 4 }));
+  P.push(part(new THREE.BoxGeometry(0.12, 0.025, 0.12), deep, { x: 0.14, y: 0.29, z: 0.56 }));
+  return P;
+}
+
 const BUILD = {
+  lady: () => decoMesh(lady(), true),
   whiteEagle: () => figurehead(false),
   gildedEagle: () => figurehead(true),
   royalEagle: () => figurehead(true, true),

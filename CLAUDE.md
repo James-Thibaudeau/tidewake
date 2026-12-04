@@ -72,7 +72,9 @@ going down, the credits; and its level: the paving's steps, railings, tunnels, l
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
 lost in it), the climber from the beach to Pico Ruivo on foot, every step walked into at an angle, nowhere off the path you can't get out of, and its reward: the
 report on Pico Ruivo, the barrete at the nest, and nothing showing before the report,
-`ridge`). One group at a time:
+`ridge`) and grandfather's ship (the restoration's stages and saves, `restore`; her hull style bigger than any tier,
+no stat differing between the two ships, the launch's words, old saves keeping their own boat, water under her all
+the way down the ways, open water round the rock, her berth clear of every pier, `launch`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -100,7 +102,7 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rough  .paintYard  .fireworks  .eruption  .home  .restore  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rough  .paintYard  .fireworks  .eruption  .home  .restore  .launch  .debug
 game.state     everything that is saved (see below)
 game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
@@ -158,6 +160,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
   `game.fireworks.finale({ free: true, from })` runs one from code without spending the player's.
+- **Grandfather's ship** (Phase 10): `restore.js` is the six stages at the slipway, `launch.js` what comes
+  after (the launch, the sail with Grandma, switching ships); the rules and the save's record are
+  `restore-rules.js`, the words `restore-text.js`. His ship is a hull *style*, not a tier (`HIS` in
+  `boat/parts.js`, built by `boat/his-ship.js`): `boat.setShip('his' | 'own')` picks the look and
+  `boat.style` is the index into `HULL_STYLE`, `SIZE_SCALE` and the figurehead mounts; stats still come
+  only from `applyUpgrades`. Each ship has its own livery (`paintYard.livery`). She is never named.
 - **`UI`, `Boat` and `SoundSystem` are each one class split over several
   files.** The core is `src/ui.js` / `src/boat.js` / `src/audio.js`; the rest
   is mixed in from `src/ui/`, `src/boat/` and `src/audio/` (see the header of

@@ -2,9 +2,8 @@
 
 The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
-level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
-the parts of later phases that have shipped (the paint yard and fireworks
-from Phase 10, the town system
+level rules, the sea and the score. Phases 0–12 are here whole; so are
+the parts of later phases that have shipped (the town system
 and all nine port towns from Phase 14, the northern lights from Phase 16,
 ladders from Phase 17), the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
@@ -25,7 +24,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 7, a living sea](#phase-7-a-living-sea-random-ocean-events) ·
 [Phase 8, the rival captain](#phase-8-the-rival-captain) ·
 [Phase 9, sea zones](#phase-9-sea-zones-calm-home-waters-rough-far-waters) ·
-[Phase 10, the paint yard and fireworks](#phase-10-so-far-the-paint-yard-and-fireworks) ·
+[Phase 10, things worth buying at the end](#phase-10-things-worth-buying-at-the-end) ·
 [Phase 11, islands with shapes](#phase-11-islands-with-shapes) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
@@ -1185,16 +1184,34 @@ and the world itself hasn't moved.
 
 ---
 
-## Phase 10, so far: the paint yard, fireworks and the restoration
+## Phase 10: Things worth buying at the end
 
-Phase 10 gives gold somewhere to go late in the game. Its aims and rules,
-and launching grandfather's ship and sailing her (10.4), are still to come:
-they are in [feature-plan.md](feature-plan.md). These three parts have
-shipped: the paint yard in 10.1
+Late in the game, gold has nowhere to go. Every upgrade together costs about
+23,600, the refits 1,750 and everything at the Tailor about 1,200. After
+that, the only thing left to buy is repairs. Meanwhile quests and treasure
+keep paying 60–400 a time.
+
+This phase adds three things to spend on, each a different size:
+- **Restoring grandfather's ship:** one long project you work towards, with
+  a story ending.
+- **The paint yard:** your ship's look, bought a piece at a time.
+- **Fireworks:** small, repeatable fun.
+
+All four parts have shipped: the paint yard in 10.1
 ([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)), fireworks in
-10.2 ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)) and
-restoring his ship in 10.3. What was built is under Phase 10 in
-[STATUS.md](STATUS.md).
+10.2 ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)), restoring
+his ship in 10.3 and launching and sailing her in 10.4. What was built is
+under Phase 10 in [STATUS.md](STATUS.md).
+
+Rules for all three:
+- **Nothing makes the ship stronger.** Upgrades stay the only stats, so the
+  sea zones' damage targets (Phase 9) and the story's soft gates still
+  hold.
+- **What you see is what you paid for.** Every purchase shows on the ship,
+  at Port Haven or in the sky.
+- **Prices follow measured income.** Before tuning, log the gold earned per
+  hour in late-game play. Set the restoration's total at about 5–8 hours of
+  that. The numbers below are starting points.
 
 ### The paint yard
 
@@ -1325,8 +1342,7 @@ the above in these ways:
 Grandfather's ship lies wrecked on the rock just past the point, where the
 game begins. The epilogue ends with Grandma saying *"Just remember to come
 home."* This project lets you bring *him* home: raise his ship and rebuild
-her at Port Haven (the launch and sailing her are 10.4, in
-[feature-plan.md](feature-plan.md)).
+her at Port Haven (the launch and sailing her are 10.4, below).
 
 **When it opens:** after the epilogue (the chest's letters read). The
 shipwright at Port Haven brings it up the next time you dock: *"I've been
@@ -1391,6 +1407,87 @@ only.
   aboard was offered: *"Here an old captain ran aground a few hours from
   home. His ship was raised by his grandchild, {captain}, and is home
   again."*
+
+### Phase 10.4: Launching his ship and sailing her
+
+As designed. What was built, and where it differs, is under 10.4 in
+[STATUS.md](STATUS.md): the hull style is `boat/his-ship.js`, not
+`boat/model.js`; each ship's livery is saved (`restore.livery` is hers); and
+`restore.sail` remembers the sail with Grandma.
+
+**The launch:** with stage 6 paid for, the next dock at Port Haven plays a
+scene: the harbor gathers, Grandma breaks a bottle on the bow, she slides
+down the slipway, and the town sets off fireworks (*Fireworks* in
+[shipped-plans.md](shipped-plans.md)). Then you sail
+her once round the point at sunset with Grandma aboard, past the rock where
+she lay.
+
+**Afterwards: she is yours to sail.**
+- At Port Haven's shipwright you can switch between your own ship and his.
+  She takes **your current upgrades**, so she is never stronger or weaker.
+  The choice is a look and a feeling, not stats.
+- Grandma waves from the dock when you sail in on her.
+
+**Her model: bigger and grander than any tier.** She has to look special
+next to even a maxed ship.
+- **How:** a hull style in `boat/model.js`, built from the wreck's lines
+  (`ashore/wreck.js`), made whole. Switching ships swaps the hull style, so
+  everything already built on the boat keeps working: the rig, the sails,
+  the explorer at the helm, the anchor, the livery and the wake.
+- **Size:** `sizeScale` 1.4, against 1.25 for the largest tier (the
+  Leviathan Flagship, `SIZE_SCALE` in `boat/parts.js`).
+- **Ornate:**
+  - a raised stern castle with his cabin's gallery windows, lit at night;
+  - carved and gilded scrollwork along the rails and round the stern;
+  - her own figurehead, the one brought back from the Sunken Temple;
+  - always a bowsprit;
+  - a small mizzen mast aft, just for looks;
+  - a brass bell by the helm, his lantern at the stern;
+  - a long red pennant like his scarf;
+  - the pressed-flower emblem from Grandma's book on the mainsail.
+- **What stays yours:** your sail tier still sets the sail size and cloth,
+  and your upgrades set every stat. The mizzen sail doesn't add speed.
+- **Paint:** her default colours are his: dark varnished wood and cream
+  trim. The paint yard works on her as on any ship, and each ship keeps its
+  own livery. Her figurehead can be swapped like any other.
+
+**What being bigger touches.** `sizeScale` already scales the terrain
+probes (`boat.js`), the wake, where the explorer stands, the tow line
+(`tow.js`) and how close Sable sails (`rival.js`). So most of it follows by
+itself. Check:
+- **Tight water:** she is bigger, so narrow gaps are tighter: Archway Isle's
+  bay, the sea arch and the reefs. That's a fair trade for the look, but
+  every landmark approach and the kraken trench must still be passable.
+- **Docks:** she has to fit at every port without poking through the pier.
+  Scale the berth offset with `sizeScale` if needed.
+- **Camera:** the sailing camera pulls back in proportion, as it should
+  already for hull 4–5.
+- **Landing and hauling:** distances are measured from the boat's centre,
+  so a bigger hull puts its edge closer to the shore. Check that the landing
+  and treasure prompts still feel right.
+- **Gallery:** `gallery.show({ show: 'ship', hull: 'his', view: 'sail' })`
+  and a `his-ship` sheet: every view and every light, beside hull 5 for
+  scale.
+
+**Save:** `restore = { open, stage: 0–7, have, ship: 'own' | 'his' }` is
+already saved (10.3, `restore-rules.js`): 10.4 sets stage 7 at the launch
+and `ship` when you switch. `normalizeRestore` keeps `ship` at `'own'`
+until stage 7.
+
+### Phase 10 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 10.1 | (done, #65) | The paint yard: paints, cloth, emblems, flags, figureheads, earned paints; the crimson dye moved in; gallery sheets | — |
+| 10.2 | (done, #69) | Stores, rockets, specials and the finale; the sea flash; Sable's answer | — |
+| 10.3 | (done) | The restoration quest and its six stages at the slipway; the wreck site retired; the stage cards | The epilogue and the five landmarks (all done) |
+| 10.4 | (done) | His ship as a hull style (bigger and more ornate than any tier); the launch scene with the town's fireworks; the sail with Grandma; switching ships at Port Haven | 10.2 (done), 10.3 |
+
+**Done when:** a late-game captain has something worth saving up for; the
+paint yard's choices show on every hull tier and on his ship; fireworks
+work at sea and at anchor, day and night, on Low; his ship is raised,
+rebuilt stage by stage in sight of the harbor, launched and sailed; and no
+purchase changes a stat.
 
 ---
 

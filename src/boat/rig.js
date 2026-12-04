@@ -7,7 +7,7 @@ import { glowBoost } from '../toon.js';
 import { waveHeight } from '../waves.js';
 import { clamp, damp, wrapAngle } from '../util.js';
 import { part, mergeParts } from '../explorer.js';
-import { SAIL_U, SAIL_V, JIB_U, JIB_V, TOP_U, TOP_V, BOOM_Y, BOOM_LEN, MAST_Z, MAST_BASE, SAIL_H, MAST_TOP, SIZE_SCALE, MAX_TIER, GOLD, BRASS, halfW, makeFlag, decoMat, ropePart, coilPart, setSeg, V3, STUB_H } from './parts.js';
+import { SAIL_U, SAIL_V, JIB_U, JIB_V, TOP_U, TOP_V, BOOM_Y, BOOM_LEN, MAST_Z, MAST_BASE, SAIL_H, MAST_TOP, SIZE_SCALE, MAX_TIER, HIS, GOLD, BRASS, halfW, makeFlag, decoMat, ropePart, coilPart, setSeg, V3, STUB_H } from './parts.js';
 
 export class BoatRig {
   applyUpgrades(levels, values) {
@@ -16,18 +16,23 @@ export class BoatRig {
     const lv = this.levels;
     this._values = values;
     // hull (tiers 4-5 also make the whole ship bigger)
-    this.hullTiers.forEach((t, i) => { t.visible = i === lv.hull; });
-    this.sizeScale = SIZE_SCALE[lv.hull];
+    // (grandfather's ship is a style of its own: your hull tier still sets every stat)
+    const his = this.ship === 'his';
+    this.style = his ? HIS : lv.hull;
+    this.hullTiers.forEach((t, i) => { t.visible = i === this.style; });
+    this.sizeScale = SIZE_SCALE[this.style];
     this.model.scale.setScalar(this.sizeScale);
-    this.hasBowsprit = lv.hull >= 4;
+    this.hasBowsprit = this.style >= 4;
     // sails & rig
     this.jib.visible = lv.sail >= 1;
     this.topsail.visible = lv.sail >= 4;
-    this.pennant.mesh.visible = lv.sail >= 2;
+    this.pennant.mesh.visible = lv.sail >= 2 || his;   // his long red pennant, whatever the rig
+    this.pennant.mesh.scale.z = his ? 1.7 : 1;
     for (const p of this.extraPennants || []) p.mesh.visible = lv.sail >= 4;
     // helm
     this.tiller.visible = lv.rudder <= 1;
     this.rudderBlade.visible = lv.rudder >= 1;
+    this.rudderBlade.position.set(0, his ? -0.3 : 0.35, his ? -3.95 : -3.42);   // (hung under his cabin's gallery)
     this.helm.visible = lv.rudder >= 2;
     this.wheels.forEach((w, i) => { w.visible = i === lv.rudder - 2; });
     this.binnacle.visible = lv.rudder >= 5;
@@ -68,6 +73,14 @@ export class BoatRig {
 
     this.maxHealth = values.hull;
     this.lanternRange = values.lantern;
+  }
+
+  /** Which ship this is: 'own' (the hull tier's look) or 'his' (grandfather's: boat/his-ship.js). The stats don't change. */
+  setShip(ship) {
+    ship = ship === 'his' ? 'his' : 'own';
+    if (ship === this.ship) return;
+    this.ship = ship;
+    if (this._values) this.applyUpgrades(this.levels, this._values);
   }
 
   /** Mast gone by the board: a broken stub, no sails or rigging, a spar and canvas across the deck. */
@@ -310,6 +323,7 @@ export class BoatRig {
       this.waterGlowMat.opacity = (0.25 + 0.2 * Math.sin(t * 2.4 + 1) + night * 0.35) * (0.6 + 0.4 * Math.min(1, Math.abs(this.speed) / 10));
     }
 
+    if (this.ship === 'his') this.animateHis(t, night);
     this.updateWake(dt, fx, fz);
   }
 

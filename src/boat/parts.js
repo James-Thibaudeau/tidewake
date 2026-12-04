@@ -14,8 +14,10 @@ export const BOOM_Y = 1.55, BOOM_LEN = 3.1, MAST_Z = 0.9, MAST_BASE = 0.7;
 export const SAIL_H = [6.2, 6.2, 6.9, 7.3, 7.6, 8.0];
 export const MAST_TOP = [8.4, 8.4, 9.5, 9.9, 11.5, 12.3];
 // Hull tiers 4-5 build a visibly bigger ship: the whole model scales up.
-export const SIZE_SCALE = [1, 1, 1, 1, 1.12, 1.25];
+// The last entry is grandfather's ship (HIS): a hull style, not a tier, bigger than any of them.
+export const SIZE_SCALE = [1, 1, 1, 1, 1.12, 1.25, 1.4];
 export const MAX_TIER = 5;
+export const HIS = 6;   // grandfather's ship's place in HULL_STYLE, SIZE_SCALE and the boat's hullTiers
 export const SAIL_BASE = ['#e3d4b1', '#fbf8ef', '#fbf9f2', '#fff1cc', '#9c2f27', '#fffaf0'];
 export const ROPE = '#5a4632';
 
@@ -31,6 +33,9 @@ export const HULL_STYLE = [
   { hull: '#2e1f1a', trim: '#ffcf4a', deck: '#b88a55', figure: { base: 'gildedEagle', at: STEM, scale: 1 } },
   { hull: '#4a1d13', trim: '#f3e7c9', deck: '#c08a52', figure: { base: 'gildedEagle', at: STEM, scale: 1 } },   // mahogany galleon
   { hull: '#123c5c', trim: '#ffd75e', deck: '#cfa168', figure: { base: 'royalEagle', at: STEM, scale: 1.25 } },  // royal flagship
+  // grandfather's ship (boat/his-ship.js): dark varnished wood and cream trim, a red flag and a long red
+  // pennant, the pressed flower on her mainsail, and her own figurehead
+  { hull: '#3a2416', trim: '#f1e6c8', deck: '#b98f5c', flag: '#c8322b', pennant: '#c8322b', emblem: 'flower', figure: { base: 'lady', at: STEM, scale: 1.2 } },
 ];
 export const GOLD = '#ffcf4a', BRASS = '#d9a441', COPPER = '#c8743a';
 

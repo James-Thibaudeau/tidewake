@@ -1809,12 +1809,12 @@ Updated 2026-12-04.
   - [ ] Only a person can do: judge the shallows on a real screen and
     sailing (so far: the gallery's sheets and stills from the game); run
     for home in a storm by hand; frame times on a real phone.
-- [ ] **Phase 10, things worth buying at the end:** restore grandfather's
+- [x] **Phase 10, things worth buying at the end:** restore grandfather's
   ship stage by stage at Port Haven and sail her; a paint yard for the
   ship (paints, sail cloth, emblems, figureheads); fireworks. Nothing adds
-  stats. Four PRs, 10.1–10.4: see *Phase 10* in
-  [feature-plan.md](feature-plan.md). 10.1, 10.2 and 10.3 are built; 10.4
-  is not started.
+  stats. Four PRs, 10.1–10.4, all built: see *Phase 10* in
+  [shipped-plans.md](shipped-plans.md). 10.4 is waiting to be played before
+  it merges.
   - [x] **10.1 The paint yard** ([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)):
     - **A Paint Yard tab at every port** (its own tab since
       [#66](https://github.com/James-Thibaudeau/tidewake/pull/66); it began below the upgrades). Pick a part
@@ -2038,8 +2038,8 @@ Updated 2026-12-04.
       islands' `env.restore`.
     - **Save:** `restore = { open, stage: 0–7, have, ship: 'own' | 'his' }`;
       an old save gets `{ open: false, stage: 0 }`, so she is still on the
-      rock and the walk aboard works. Stage 7 (launched) and `ship` are for
-      10.4.
+      rock and the walk aboard works. Stage 7 (launched) and `ship` are set
+      by 10.4.
     - **Checks:** `check.mjs restore`: stages, costs and pieces, the
       texts, the save's record (old saves, odd values, twice migrated), and
       the ways: on the beach at the top, in the water at the foot, her keel
@@ -2054,9 +2054,76 @@ Updated 2026-12-04.
       suggests 15,000 in all; they are still the plan's 23,000), the
       cards' words and Grandma's two lines; how she looks from the deck as
       you sail in.
-    - **For 10.4:** stage 6 is the launch waiting to happen; `ship` says
-      which ship you sail. `sea-slipway.js`'s frame (`slipwayFrame` in
-      `restore-rules.js`) gives the line she slides down.
+  - [x] **10.4 His ship: the launch, the sail with Grandma, switching
+    ships** (`feature/his-ship`). Its design is *Phase 10.4* in
+    [shipped-plans.md](shipped-plans.md).
+    - **The launch:** with stage 6 paid for, the next dock at Port Haven
+      plays it: a card (the harbor at the slipway, Grandma and the bottle),
+      the bottle breaks, she slides down the ways into the harbor, and the
+      town fires a finale of its own (`fireworks.finale({ free: true })`,
+      nothing from your hold). The clock is set to just before sunset. It
+      runs on the game's clock (`debug.step` plays it).
+    - **The sail with Grandma:** you are handed her wheel with Grandma
+      standing beside the helm. The tracker points round the point to the
+      rock where she lay (she has a line there), then home; docking at
+      Port Haven ends it with a card. Until then you can't change ships;
+      a save made part-way picks the sail up where it was.
+    - **Switching ships:** afterwards the shipwright's card at Port Haven
+      has one button: sail his ship, or your own. Other ports say where to
+      change. She takes your upgrades as they are: every stat comes from
+      `applyUpgrades(levels, values)` as before, and the check holds that
+      the same levels give the same numbers on either ship.
+    - **Her model:** hull style 6 (`HIS` in `boat/parts.js`,
+      `boat/his-ship.js`), 1.4× against the biggest tier's 1.25×: bulwarks,
+      gilded rails and scrolls, a stern castle with a gallery of windows
+      lit at night, a balustrade, his lantern, a brass bell, always a
+      bowsprit, a small mizzen (for looks), a long red pennant, a gilded
+      figurehead of her own (`lady`) and the pressed flower on the
+      mainsail (`flower`; neither is sold). Her nameboard is blank: she is
+      never named.
+    - **Paint:** each ship keeps its own livery (yours `state.livery`, hers
+      `state.restore.livery`); the Paint Yard works on whichever you sail,
+      and what you own is shared.
+    - **Grandma waves** from the end of the pier whenever you sail in on
+      his ship (and after two days away, as before).
+    - **Code:** `launch.js` (`game.launch`: the scene, the sail, switching;
+      asked by `restore.js` once the stages are done), `boat/his-ship.js`,
+      `boat.setShip()`; `LAUNCH_RULES`, `SAIL` and `canSwitch` in
+      `restore-rules.js`; the words are `LAUNCH` in `restore-text.js`.
+      The `restore` event also says `7` (launched), `'home'` (the sail
+      done) and `'ship'` (switched).
+    - **Save:** `restore` gains `sail: 0 | 1 | 2` (out, back, done) and
+      `livery` (hers); `ship` is `'his'` from the launch until the sail is
+      done, then your choice. An old save gets `ship: 'own'`: its boat is
+      the one it had. Nothing new in `freshState()` or `save.js`:
+      `normalizeRestore` does it.
+    - **Checks:** `check.mjs launch`: the hull style and its size, that no
+      stat differs between ships, the words (nobody named), ten saves old
+      and new, the slide (afloat before the end of the ways, water under
+      her all the way), the rock (open water round it on every bearing)
+      and her berth (clear of the pier at every port's dock).
+    - **Gallery:** `show=ship&hull=his`, views `stern` and `waist`; sheets
+      `his-ship` (every view), `his-ship-lights`, `his-ship-tiers` (beside
+      each tier), `his-ship-paints`, `his-ship-marks`. All read, with the
+      old `ships`, `paints` and `figureheads` sheets (unchanged).
+    - **Tested in the game:** paid stage 6, docked, watched the launch,
+      sailed past the rock with Grandma aboard and home; switched both
+      ways (same stats), painted each ship differently, saw the button
+      refuse at another port, saw Grandma wave, and Continue after a
+      reload kept his ship and her paint. `debug.ship()` sets any of it up.
+    - **Not as designed:** nobody is drawn at the slipway (the crowd is in
+      the card's words and the cheer); the ship on the ways is the
+      slipway's own model, a little longer than the one you sail (the
+      scene cuts between them); Grandma stands at the helm; the HUD stays
+      up during the scene. No music changed.
+    - **For a person to judge:** the scene's timing, camera and light
+      (fireworks before dark); her looks, by day and at night, beside a
+      Leviathan; the three cards, Grandma's line at the rock and the
+      shipwright's card (none approved; her voice was approved for the
+      porch only); how a 1.4× hull feels in tight water: only her berths
+      and the rock were checked, not every landmark approach or the
+      kraken trench by hand; landing and hauling distances; the sounds of
+      the launch, which nobody has heard.
 - [x] **Phase 11, islands with shapes:** variety in the archipelago, as
   Archway Isle's bay gave it a shape: crescents, rings, coves, hooks, twins
   and more, spread so neighbours differ. Moon Island is the first, a

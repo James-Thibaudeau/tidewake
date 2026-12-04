@@ -665,7 +665,7 @@ export class Game {
       this.pointOfSail = pointOfSailName(boat.relWind);
       if (this.mode !== 'title') this.updateFlotsam(dt);
       this.updateEffects(dt);
-      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.home?.update(this.elapsed); }
+      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       this.updateCamera(dt);
     } else this.seaEvents?.updateAshore(dt); // (the sky goes ashore with you: the northern lights)
@@ -880,6 +880,9 @@ export class Game {
       this.setFov(55, dt);
       return;
     }
+
+    // the launch of grandfather's ship is watched from the harbor (launch.js)
+    if (this.launch?.camera(cam, dt)) { L.dx = L.dy = 0; this.setFov(55, dt); return; }
 
     // ---- spyglass: first person from the explorer's eyes, looking where he looks
     const tier = this.state.upgrades.spyglass;

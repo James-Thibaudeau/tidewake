@@ -1,4 +1,5 @@
-// Restoring grandfather's ship (Phase 10.3): everything the shipwright says,
+// Restoring grandfather's ship (Phase 10.3) and launching her (10.4, LAUNCH
+// below): everything the shipwright says,
 // the six stages' names and the pieces they need, the stage cards in his
 // journal's voice, and the plaque where she lay. Kept apart from restore.js.
 // Rules (as story-text.js): the grandparents and his ship are never named; the
@@ -73,4 +74,45 @@ export const RESTORE = {
     { art: 'ship5', title: 'Canvas and rope', text: "Canvas bent on, every rope rove, and her flag at the masthead. His log: \"New sails today. She leaned into the first puff like a dog that has heard its name.\"" },
     { art: 'ship6', title: 'His cabin', text: "The cabin is put back as he kept it: the bunk, the chart table, his lamp. The last page of his log goes back in the drawer. It says: \"Turning for home tomorrow. Tell her to put the kettle on.\"" },
   ],
+};
+
+// The launch (launch.js): the scene at the slipway, the sail round the point with Grandma
+// aboard, and switching ships at Port Haven's shipwright. Grandma's lines here follow
+// home-text.js's rules (warm and dry, four short sentences at most).
+export const LAUNCH = {
+  giver: 'Grandma',
+  role: "Grandfather's ship",
+  cards: {
+    // (art: the slipway with her finished on it, ui/icons.js STORY_ART ship6)
+    gather: { art: 'ship6', title: 'Launch day', text: "The whole harbor is down at the slipway. Grandma has a bottle he was saving for something. \"He'd have made a speech,\" she says. \"I'll just hit her with it.\"" },
+    aboard: { art: 'boat', title: 'Once round the point', text: "The shipwright hands you her wheel. Grandma is aboard already, standing where he stood. \"Once round the point, {captain}. Past that rock. I want to see it from this side.\"" },
+    home: { art: 'boat', title: 'Home', text: "You bring her alongside as the lamps come on. Grandma pats the rail twice, the way he did. \"She's yours now, {captain}. He'd say so too. Mind you bring her home.\"" },
+  },
+  afloat: 'She floats!',
+  afloatSub: 'Port Haven cheers her down the ways',
+  sailToast: 'Sail her round the point, past the rock where she lay',
+  rock: {
+    title: 'Where she lay',
+    sub: 'Grandma looks for a long time',
+    says: "\"Smaller than I'd pictured. All those years, and it's a rock. Take us home, {captain}.\"",
+  },
+  yours: 'She is yours to sail. The shipwright keeps your other ship.',
+  quest: {
+    launch: { title: "Grandfather's ship: Launch day", text: 'She is finished. Dock at Port Haven to see her launched.', label: 'Ready to launch', target: 'Her launch: Port Haven' },
+    out: { title: "Grandfather's ship: Once round the point", text: 'Sail her past the rock where she lay, with Grandma aboard.', label: 'Grandma is aboard', target: 'The rock where she lay' },
+    back: { title: "Grandfather's ship: Home", text: 'Bring her home to Port Haven.', label: 'Grandma is aboard', target: 'Home: Port Haven' },
+  },
+  // the shipwright's card once she is finished
+  card: {
+    waiting: 'Finished. Come back to Port Haven to see her launched.',
+    sail: 'Launched. Grandma is aboard: once round the point, and home.',
+    yours: 'She takes your upgrades as they are, and keeps her own paint.',
+    sailingHis: "You sail grandfather's ship",
+    sailingOwn: 'You sail your own ship',
+    takeHis: 'Sail his ship',
+    takeOwn: 'Sail your own ship',
+    elsewhere: "Change ships at Port Haven",
+    tookHis: "You take grandfather's ship",
+    tookOwn: 'Back aboard your own ship',
+  },
 };
