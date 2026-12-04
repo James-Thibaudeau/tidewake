@@ -62,9 +62,9 @@ export const NEWS = [
   { key: 'ship:raised', when: (d) => (d.restore?.stage || 0) >= 1 },
   { key: 'ship:cabin', when: (d) => (d.restore?.stage || 0) >= 6 },
   { key: 'first:finale', when: noted('first:finale') },
-  // not yet: Moon Island has no level; castaways and the pen pal are the rest of Phase 16
+  // not yet: Moon Island has no level; the pen pal is the rest of Phase 16 (castaways went live with 16.2)
   { key: 'walk:moon', when: () => false, ready: false },
-  { key: 'seen:castaway', when: seen('castaway'), ready: false },
+  { key: 'seen:castaway', when: (d) => (d.sightings?.rescue?.saved || 0) > 0 }, // (brought home, not only seen: castaways.js)
   { key: 'penpal:wrote', when: (d) => (d.sightings?.penpal?.stage || 0) >= 1, ready: false },
   { key: 'penpal:met', when: (d) => (d.sightings?.penpal?.stage || 0) >= 7, ready: false },
 ];

@@ -67,8 +67,9 @@ const HELP = `tidewake.debug
                            boards with everything charted and sails to the nearest stop; gold an hour by source, where the
                            time went, what each kind of job paid. Set up a late game first: give({ upgrades: 'max' }),
                            journals(7, { anchor: true }), refit(4). income('flotsam') = salvage adrift a kilometre
-  sea(kind?, { at })       the living sea: bring on whale | dolphins | turtles | bottle | bloom | iceberg |
-                           waterspout | ghostShip | aurora now (the bloom and the ghost ship make it night first;
+  sea(kind?, { at })       the living sea: bring on whale | dolphins | turtles | bottle | castaway | bloom | iceberg |
+                           waterspout | ghostShip | aurora now (a castaway makes it a clear day first;
+                           the bloom and the ghost ship make it night first;
                            the northern lights make it a clear night, and move the boat to the cold north if it is
                            not there: step(35) to see them at their brightest);
                            no argument = what's out there, the next roll, bounties, the log, the ghost's chain.
@@ -313,6 +314,8 @@ export function installDebug(game) {
       const se = g.seaEvents;
       if (kind == null) return se.debugState();
       if ((kind === 'ghostShip' || kind === 'bloom' || kind === 'aurora') && g.env.night < 0.6) { api.time(0); api.step(0.1); }
+      if (kind === 'castaway' && g.env.night > 0.2) { api.time(0.6); api.step(0.1); }
+      if (kind === 'castaway') api.weather('clear');
       if (kind === 'aurora') {
         // the lights need the cold north and a clear sky, or they go out at once
         api.weather('clear');

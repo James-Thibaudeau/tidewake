@@ -465,6 +465,13 @@ export const SIGHTINGS = {
     tip: 'There is nothing to do but look. Stop the boat, if you like.',
     about: 'Curtains of green that fold and drift across the northern sky, violet at their tops. They last a few minutes.',
   },
+  castaway: {
+    name: 'A castaway',
+    hint: 'Seen by day, in warm and temperate water, when the sea is calm.',
+    cue: 'Somebody is waving, ahead to the {side}!',
+    tip: 'Slow down beside the sandbar and take them aboard.',
+    about: 'Somebody stuck on a sandbar, waving both arms. Take them aboard and carry them home. If you sail on, a fishing boat comes for them.',
+  },
   waterspout: {
     name: 'A waterspout',
     hint: 'Seen in storms.',

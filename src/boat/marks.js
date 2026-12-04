@@ -1,5 +1,5 @@
 // Boat part: the paint yard's painted marks. The sail emblems (star, wave,
-// anchor, crab, owl; the compass rose is drawEmblem in parts.js) drawn into
+// anchor, crab, owl, lifebuoy; the compass rose is drawEmblem in parts.js) drawn into
 // the mainsail's canvas, and the flag cloths (chequered, banded, swallowtail)
 // as textures. Plain canvas drawing: no materials or meshes here.
 import * as THREE from 'three';
@@ -98,6 +98,22 @@ const EMBLEMS = {
     g.strokeStyle = c.light; g.lineWidth = 0.06; g.lineCap = 'round';                // breast feathers
     for (const [x, y] of [[-0.22, 0.35], [0.22, 0.35], [0, 0.5], [-0.22, 0.65], [0.22, 0.65]]) {
       g.beginPath(); g.arc(x, y, 0.1, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    }
+  },
+  lifebuoy(g, c) {
+    // the castaways' thanks (castaways.js): a cork ring in four red and cream quarters, roped round
+    const R = 0.78, r = 0.42;
+    for (let k = 0; k < 4; k++) {
+      const a0 = -Math.PI / 4 + (k * Math.PI) / 2, a1 = a0 + Math.PI / 2;
+      g.beginPath(); g.arc(0, 0, R, a0, a1); g.arc(0, 0, r, a1, a0, true); g.closePath();
+      g.fillStyle = k % 2 ? c.light : c.accent; g.fill();
+    }
+    g.strokeStyle = c.ink; g.lineWidth = 0.08;
+    circle(g, 0, 0, R); g.stroke(); circle(g, 0, 0, r); g.stroke();
+    g.lineWidth = 0.05; g.lineCap = 'round';                        // the grab line, in four loops
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2;
+      g.beginPath(); g.arc(Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), 0.2, a - 1.3, a + 1.3); g.stroke();
     }
   },
 };

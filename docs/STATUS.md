@@ -3430,9 +3430,59 @@ Updated 2026-12-04.
       how bright the curtains and the green on the water are from the helm,
       on High and on Low; whether two northern nights in three is too often
       for a wonder; the cloth on a real sail.
-  - [ ] 16.2 castaways, 16.3 the pen pal: not started. 16.2 can be built
-    now; 16.3 can follow (15.1 is done, and Grandma's lines for both are
-    written and wait).
+  - [x] 16.2 castaways (`feature/castaways`). Somebody waving from a
+    sandbar in the middle of the sea: slow down, take them aboard, carry
+    them home. Nobody is ever left behind.
+    - **When** (`EVENTS.castaway` in `sightings.js`, numbers in `CASTAWAY`
+      in `config.js`): temperate or tropical water, by day, in clear, breezy
+      or cloudy weather; never in rough water, not before Journal I, and not
+      while somebody is already aboard. Weight 0.5. Placed like the bottle
+      but further off (170-300 m, 60 m clear), on the director's own dice.
+    - **The sandbar** (`sea-castaway.js`, its phases `CastawayEvent` in
+      `castaways.js`): a low spit 10-14 m long, just clear of the swell, foam
+      round its edge, a driftwood post with a red shirt flapping, a fire with
+      a curl of smoke in the afternoon, and the castaway waving both arms and
+      jumping. The sand is a soft stop: the boat runs aground and stops, no
+      harm done (`bump(…, 'sand', 0)`). Within 16 m and slow: *Take them
+      aboard*; they wade out and stand forward of the helm (the goat at the
+      bow) for the trip. When it's over the tide covers the sand.
+    - **Nobody left behind:** sail on, time out (4 minutes), or the director
+      clears the sea, and a fishing boat comes in from the far side, takes
+      them off and sails away, with a toast. Dropped mid-way (docking, a
+      wreck, going ashore), the toast still comes (`rescue.ended`). The
+      director's call for Sable waits while you are within 220 m, so a
+      meeting never takes them from under your bow.
+    - **Carrying them home** (`rescue.js`): a quest like a report, no
+      side-quest slot, never stale, marked on the chart at their port; they
+      stay aboard through a wreck and a reload. Dock there (or wash up there
+      after a wreck) for a card: thanks, 80-150 gold, the fisherman's cap.
+      The roster in order: the birdwatcher (Windrest), the goat (Driftwood
+      Landing), the newlyweds (Lanternfall), the mapmaker (Northwatch), the
+      fisherman (Brightwater), the hermit, who stays and gives you a letter
+      for Coralgate (a fishing boat takes him off anyway); then a plain
+      fisherman, round seven ports. The fifth rescue earns the cork lifebuoy
+      emblem for the paint yard. Grandma's line is live (`seen:castaway`,
+      news once you have brought one home).
+    - **Saves:** `state.sightings.rescue = { next, aboard, saved }`, filled
+      by `migrate()`; `aboard` is `{ who, port, day }`.
+    - **Tools:** `tidewake.debug.sea('castaway')` (makes it a clear day);
+      gallery `show=sealife&kind=sandbar&who=…` (`fire=1`), `kind=fishing`,
+      `kind=goat`, sheet `castaways`; `node tools/check.mjs castaway`, and
+      the castaway's weights in `sea`.
+    - **Built differently from the plan:** the words are their own file,
+      `castaway-text.js` (`story-text.js` was already over 600 lines); the
+      sandbar is `sea-castaway.js`, not `sea-wonders.js` (near 500 lines),
+      and the game's side `rescue.js`, so `castaways.js` stays pure. The
+      plan's save has a `saved` count beside `next` and `aboard`, for the
+      lifebuoy. The hermit's line from the plan is his card; the fisherman's
+      cap is a new hat (`hat:fisher`, a knitted watch cap).
+    - **Needs the person who plays it:** whether the waving reads from the
+      helm at 200 m; the size and look of the sandbar and the fishing boat;
+      whether four minutes is long enough to notice them; the passenger on
+      deck on every hull tier (the goat at the bow on the small hulls); the
+      words.
+  - [ ] 16.3 the pen pal: not started, ready to build (15.1 is done, and
+    Grandma's line waits behind `ready: false`).
 - [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
   camera behind you and slide down, boulders you push into place to make
   a step or a bridge, vines you swing across on, and a run down a gully

@@ -1277,6 +1277,20 @@ const HATS = {
     }
     return group(parts, { y: HC - 0.02, z: -0.02, rx: -0.3 });
   },
+  fisher(c) {
+    // A castaway's thanks (rescue.js): a fisherman's knitted watch cap, snug and short, its ribbed cuff turned up twice
+    const h = c.hat;
+    const parts = [
+      part(sph(0.382, 20, 10, 0, TAU, 0, 1.36), h.base, { sx: 1.03, sz: 1.04 }),
+      part(cyl(0.398, 0.402, 0.15, 22, true), h.base, { y: 0.12, sz: 1.04 }),
+      part(tor(0.402, 0.016, 4, 22), h.dark, { y: 0.195, rx: PI / 2, sy: 1.04 }),
+    ];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * TAU;
+      parts.push(part(box(0.012, 0.13, 0.012), h.dark, { x: Math.sin(a) * 0.404, y: 0.12, z: Math.cos(a) * 0.404 * 1.04, ry: a }));
+    }
+    return group(parts, { y: HC - 0.02, z: -0.02, rx: -0.26 });
+  },
   bandana(c) {
     const h = c.hat;
     const parts = [
