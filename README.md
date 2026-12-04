@@ -157,6 +157,9 @@ src/
                   frozen fall off the summit),
                   ladders.js (ladders: a level's `ladders`, climbed, slid down and jumped
                   off; the rules) + ladder-art.js (wood, iron and rope),
+                  boulders.js (boulders: a level's `boulders`, pushed along their grooves
+                  to be a step or a stepping stone; the rules, and the moving colliders)
+                  + boulder-art.js (stone, basalt and ice, their grooves and seats),
                   moves.js + moves-layout.js (the test level: every move of Phase 17 in a
                   row, reached only by tidewake.debug.moves()),
                   ridge.js + ridge-layout.js + ridge-validate.js + ridge-art.js + ridge-ground.js + ridge-cloud.js (one
@@ -202,6 +205,7 @@ src/
   wake.js         the wake ribbons behind a boat
   explorer.js     the anime explorer character: rig, poses (helm / on foot), animation
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down
+  explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; rough water's whitecaps; a rogue wave's dark wall; the map of the world's shores
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting

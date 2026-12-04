@@ -1310,7 +1310,7 @@ that nobody has listened.
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
-| 17.2 | `feature/boulders` | Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
+| 17.2 | `feature/boulders` | **Built, PR open.** Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
 | 17.3 | `feature/vines` | Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
 | 17.4 | `feature/boulder-run` | The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
 | 17.5 | `feature/tumbledown` | Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
