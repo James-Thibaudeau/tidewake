@@ -21,6 +21,7 @@ import { ICONS } from './ui/icons.js';
 import { ChartUI } from './ui/chart.js';
 import { SeasUI } from './ui/chart-seas.js';
 import { LandmarksUI } from './ui/landmarks.js';
+import { PortPicturesUI } from './ui/port-pictures.js';
 import { PortUI } from './ui/port.js';
 import { StoryUI } from './ui/story.js';
 import { PaintYardUI } from './ui/paint-yard.js';
@@ -545,4 +546,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI);
+mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI);
