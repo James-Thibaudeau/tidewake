@@ -5,7 +5,8 @@ reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–9, 11 and 12 are here whole; so are
 the parts of later phases that have shipped (the paint yard and fireworks
 from Phase 10, the town system
-and all nine port towns from Phase 14), the ridge walk (an easter egg), all seven
+and all nine port towns from Phase 14, the northern lights from Phase 16),
+the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
@@ -32,6 +33,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
 [Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
+[Phase 16.1, the northern lights](#phase-161-the-northern-lights) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
@@ -3339,6 +3341,110 @@ to light in them by day.
 **Decided 2026-12-01:** the report pays 200 gold, and the barrete's colours
 are free like the other hats (its pattern band takes the colour's dark
 partner).
+
+---
+
+## Phase 16.1: The northern lights
+
+The first of Phase 16's three new things for the Phase 7 director to roll
+(castaways and the pen pal are still in [feature-plan.md](feature-plan.md)).
+The cold north had little to see at night. As with every event: one thing at
+a time, rolled by the director with its own dice, nothing about a live event
+saved, a card in the Sightings log and a line on Grandma's porch.
+
+
+On a clear night in the cold north, the sky lights up: curtains of green
+that fold and drift, violet at their tops, for a few minutes. Nothing to do
+but look, and maybe stop the boat.
+
+**When:** a new kind, `aurora`, in `EVENTS` (`sightings.js`). It can only
+happen in the cold region, at night, in clear or breezy weather, never in
+cloud, rain, fog or a storm. Weight 0.8 (an iceberg is 1.2). It isn't
+`rare`: you should see it on most northern night crossings.
+
+- It has no place on the sea (it's the sky). It is "seen" as soon as it is
+  bright: nobody misses the northern lights.
+- **It lasts** about three minutes of real time. It swells for half a
+  minute, ripples, and fades. While it's live, the director rolls nothing
+  else. Sailing south out of the cold region fades it early.
+
+**How it looks:**
+- **The sky:** a new uniform, `uAurora` (0–1), in the sky dome's shader
+  (`sky.js`). Two or three bands of `fbm` stretched along an arc across the
+  northern sky, green at the foot and violet at the top, with folds that
+  drift slowly in time. It dims the stars behind it. On High, it is bright
+  enough to feed the bloom pass, as the sun does (`uSunHDR`). On Low, fewer
+  octaves.
+- **The sea:** the water picks up a green tint where it reflects the sky,
+  and the wake glows faintly, as it does in the bloom
+  (`WAKE_GLOW` in `sea-events.js`). Gentler than the bloom.
+- **Ashore:** if you are ashore on a cold island when it starts, the sky
+  there shows it too, if the level shares the sky dome. Otherwise that's
+  for later.
+
+**Music:** a layer over the night sea's cue while it's out: a slow,
+glassy arpeggio on a bell or celesta, over warm strings. Wonder, not sorrow:
+the score stays upbeat. Measured in the jukebox like every cue.
+
+**Reported** to a naturalist (`HEARS.aurora = 'report'`), 100 gold, stale
+after 2 days. **Seen three times:** an earned paint for the paint yard,
+*Northern lights* (green into violet), on the cloth list.
+
+**Grandma:** *"He wrote me about those. He said it was the sky showing off,
+and that it was very nearly as good as our kitchen."*
+
+**Saves:** none beyond `sightings.seen.aurora`.
+
+**As built** (16.1, `feature/northern-lights`). Where the build differs from
+the design above:
+
+- **Its own file.** The rules and the actor are `sea-aurora.js` (pure: no
+  three.js), not `sea-wonders.js`, so the checks can run a whole display in
+  Node and 16.2 has less to collide with. The numbers are `AURORA` in
+  `config.js`. `sightings.js` only lists the kind (`EVENTS.aurora = { sky: true }`)
+  and asks `auroraWeight()` for its weight.
+- **A look at nightfall.** Weight 0.8 against the other northern kinds, with
+  the director rolling every few minutes, showed the lights on fewer than half
+  of northern nights. So when a clear night falls in the cold north the
+  director looks within 20 to 50 seconds, and that look is the lights six
+  times in ten (`AURORA.dusk`); otherwise it is an ordinary roll. On paper
+  about two northern nights in three have them.
+- **When it holds.** It begins once night is past 0.6 and goes on while night
+  is over 0.4 (`AURORA.begins`, `AURORA.night`), so one that starts late isn't
+  cut off at once. 165 to 195 s: 30 s to swell, 25 s to fade. Cloud, rain,
+  fog, dawn or leaving the cold north fade it early, in those same 25 s.
+- **Ashore.** Every ashore level borrows the sea's sky, so the lights stay up
+  when you step ashore, and a display can begin while you're ashore on a cold
+  island (the director keeps a sky kind across `ashore:enter`, and
+  `updateAshore` rolls sky kinds only). Docking still clears it.
+- **The sky.** Three curtains on High, two on Low (`BANDS`), four octaves of
+  noise or three (`OCT`), set by `Environment.setDetail`. The folds are two
+  smooth noises, not `fbm`: `fbm` drew a jagged foot. `uAuroraHDR` is 1.3 with
+  the bloom pass and 1 without.
+- **The sea.** `uAurora` in the ocean's shader: green where the water mirrors
+  the northern sky (north is −z), patchy, most on the crests' faces. The wake
+  glows green at 0.4 of the bloom's glow (`AURORA.wake`).
+- **The music is a colour, not a cue.** Like rain and night
+  (`compileCue(name, { rain, night, aurora })`): two layers from `SKY` in
+  `music/score.js` laid over whatever cue the night has, in that cue's own
+  chords, so it is always in key. `aurora` is a slow celesta arpeggio; `glow`
+  is a pad of warm strings (left out on Low). They play through the rests
+  between statements. So the lights sound over plain sea, over Frostspire
+  from the sea, and over a cold island's theme ashore. The game asks for it
+  when the lights are a quarter bright (`MUSIC.aurora`).
+- **The paint** needed a new cloth pattern, `fade`: the sail runs from the
+  cloth's colour at the foot into `color2` at the head. The third sighting's
+  card ("Three nights of northern lights") gives the cloth; milestones can now
+  give a paint (`MILESTONES[kind].paint`).
+- **Not a bounty.** A naturalist pays for the report, but no board posts a
+  bounty for the lights (`BOUNTY_KINDS`): you can't go and find them by day.
+- **Checks:** `node tools/check.mjs aurora` runs 40 displays on paper (swell,
+  ripple, fade, early endings), and reads the shaders and the director for
+  the wiring; `sea` holds the weights and the look at nightfall; `music`
+  plays every cue under the lights; `paints` and `home` hold the cloth and
+  Grandma's line. Gallery: subject `aurora`, sheets `aurora` and
+  `aurora-swell`. `tidewake.debug.sea('aurora')` makes it a clear night in
+  the cold north and lights them.
 
 ---
 

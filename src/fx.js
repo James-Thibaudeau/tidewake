@@ -289,7 +289,7 @@ export class FX {
     const shadowView = view.scene === game.scene || view.scene === game.ashore?.scene;
     if (!this.enabled) {
       if (this.csm) env.sun.visible = true;
-      env.uniforms.uSunHDR.value = 1;
+      env.uniforms.uSunHDR.value = env.uniforms.uAuroraHDR.value = 1;
       this.frame++;
       return;
     }
@@ -311,7 +311,7 @@ export class FX {
       }
     }
 
-    if (f.bloom) env.uniforms.uSunHDR.value = 1.7;
+    if (f.bloom) { env.uniforms.uSunHDR.value = 1.7; env.uniforms.uAuroraHDR.value = 1.3; }
 
     if (f.rim) {
       const day = 1 - env.night;

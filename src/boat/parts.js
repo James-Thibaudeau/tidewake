@@ -199,10 +199,11 @@ export function drawWing(g, S, H, { u = 0.37, v = 0.5, R = 1.35 } = {}) {
 }
 
 // emblem: a livery's own mark in place of the tier's stripes and roses ('wing',
-// 'compass', or one of marks.js). look: a patterned cloth ({ pattern: 'stripe', color2 }).
+// 'compass', or one of marks.js). look: a patterned cloth ({ pattern: 'stripe' | 'fade', color2 }).
 export function sailTexture(tier, plain = false, cloth = null, emblem = null, look = null) {
   const stripe = look?.pattern === 'stripe' ? look.color2 : null;
-  const key = tier + (plain ? 'p' : '') + (cloth || '') + (emblem || '') + (stripe || '');
+  const fade = look?.pattern === 'fade' ? look.color2 : null;
+  const key = tier + (plain ? 'p' : '') + (cloth || '') + (emblem || '') + (stripe || '') + (fade ? 'f' + fade : '');
   if (sailTexCache[key]) return sailTexCache[key];
   const H = SAIL_H[tier];
   const CREAM = '#f3e7c9';
@@ -211,6 +212,12 @@ export function sailTexture(tier, plain = false, cloth = null, emblem = null, lo
   const tex = canvasTex(256, 256, (g, S) => {
     g.fillStyle = cloth || SAIL_BASE[tier];
     g.fillRect(0, 0, S, S);
+    // a cloth that fades: its colour at the foot, the second at the head (the northern lights)
+    if (fade) {
+      const grad = g.createLinearGradient(0, 0, 0, S);
+      grad.addColorStop(0.05, fade); grad.addColorStop(0.55, cloth); grad.addColorStop(1, cloth);
+      g.fillStyle = grad; g.fillRect(0, 0, S, S);
+    }
     // a striped cloth: broad panels of the second colour, sewn in along the luff
     if (stripe) { g.fillStyle = stripe; for (let x = 32; x < S; x += 64) g.fillRect(x, 0, 32, S); }
     for (let i = 0; i < 1400; i++) {

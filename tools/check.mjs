@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | paints | fireworks | sea | aurora | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -10,7 +10,8 @@
 // doesn't export, a helper left behind when code moved to another file, a
 // text key or element id that doesn't exist, a save that no longer migrates,
 // a firework that makes no sparks or a finale too big for the sky to hold,
-// a sea event that could turn up in the wrong place, a tune with a note out
+// a sea event that could turn up in the wrong place, northern lights by day,
+// through cloud or south of the cold, or that never go out, a tune with a note out
 // of its key or its instrument's range, music that flips at a zone's edge, sea zones that leave home
 // out, put rough water over a port or a landing, or disagree between the CPU
 // and the shaders, a rogue wave that the boat and the shaders see differently,
@@ -455,7 +456,7 @@ const checks = {
     const middle = { story: { chapter: 4, journals: ['I', 'II', 'III'] }, rival: { chapter: 2, flags: { met: true } }, sightings: { seen: { whale: { n: 2 }, dolphins: { n: 1 } } },
       stats: { wrecks: 3 }, upgrades: { hull: 2 }, wardrobe: ['hat:flowerCrown'], eruption: { stage: 'none' } };
     const all = { story: { chapter: 10, journals: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] }, rival: { chapter: 8, flags: { met: true } },
-      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])) },
+      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])) },
       stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' },
       home: { noted: { 'first:rogue': 4, 'first:finale': 9 } } };
     if (happened(fresh).length) errors.push(`a fresh save has news already: ${happened(fresh).join(', ')}`);
@@ -523,8 +524,12 @@ const checks = {
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [] };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } } } };
     for (const p of earned) if (!isEarned(done, p, { charted: true })) errors.push(`${keyOf(p)}: not earned when its rule is met`);
+    // the northern lights' cloth: the third sighting, not the second; green at the foot into violet at the head
+    const lights = P.paintInfo('cloth', 'northernLights');
+    if (!lights || isEarned({ sightings: { seen: { aurora: { n: 2 } } } }, lights) || !isEarned({ sightings: { seen: { aurora: { n: 3 } } } }, lights)) errors.push('the Northern lights cloth should be earned by the third sighting of the northern lights, and not before');
+    if (lights?.pattern !== 'fade' || !lights.color2 || liveryFor({ sail: 'northernLights' })?.sailLook?.pattern !== 'fade') errors.push('the Northern lights cloth should fade from one colour into a second, and the boat should be told so');
     if (newlyEarned(done, { charted: true }).length !== earned.length) errors.push('newlyEarned should list every earned item not yet claimed');
     if (newlyEarned({ ...done, paints: earned.map(keyOf) }, { charted: true }).length) errors.push('newlyEarned should skip claimed items');
     if (!ownsPaint({ paints: ['emblem:owl'] }, 'emblem', 'owl') || ownsPaint({ paints: ['emblem:owl'] }, 'figurehead', 'owl')) errors.push('the owl emblem and the owl figurehead should be owned apart');
@@ -679,6 +684,24 @@ const checks = {
     expect(W({ weather: 'storm' }).waterspout > 0 && ['clear', 'breezy', 'cloudy', 'rain', 'fog'].every((w) => W({ weather: w }).waterspout === 0), 'waterspouts should turn up in storms only');
     expect(W().bottle > 0 && W({ z: north }).bottle > 0 && W({ z: south, night: 1 }).bottle > 0 && W({ weather: 'storm' }).bottle === 0, 'a bottle should turn up anywhere, but not in a storm');
     expect(W().bottle < W().whale, 'a bottle should be less common than a whale');
+    // the northern lights: the cold north only, at night, in clear or breezy weather; common there, but less so than ice
+    const up = { z: north, night: 1 };
+    expect(W(up).aurora > 0 && W({ ...up, weather: 'breezy' }).aurora > 0, 'the northern lights should turn up in the cold north on a clear or breezy night');
+    for (const w of ['cloudy', 'rain', 'storm', 'fog']) expect(W({ ...up, weather: w }).aurora === 0, `the northern lights turn up in ${w}`);
+    expect(W({ z: north }).aurora === 0 && W({ z: north, night: 0.5 }).aurora === 0, 'the northern lights turn up by day');
+    expect(W({ night: 1 }).aurora === 0 && W({ z: south, night: 1 }).aurora === 0, 'the northern lights turn up south of the cold');
+    expect(W(up).aurora === 0.8 && W(up).aurora < W(up).iceberg && !EVENTS.aurora.rare, 'the northern lights should weigh 0.8 (an iceberg is 1.2) and not be rare');
+    expect(EVENTS.aurora.sky && !EVENTS.aurora.place && kinds.filter((k) => EVENTS[k].sky).join() === 'aurora', 'the northern lights should be the one thing with no place on the sea (sky)');
+    expect(canHappenAt('aurora', north) && !canHappenAt('aurora', 0) && !canHappenAt('aurora', south), 'canHappenAt: the northern lights are the cold north\'s');
+    expect(!BOUNTY_KINDS.includes('aurora'), 'a quest board should not ask for the northern lights: there is nowhere to look for them but up');
+    {
+      // most cold, clear nights: the look at dusk looks up first (AURORA.dusk), and is an ordinary roll otherwise
+      const { AURORA } = await load('config.js');
+      const dice = mulberry32(1602), missed = {};
+      let nights = 0;
+      for (let i = 0; i < 10000; i++) if (dice() < AURORA.dusk || pickKind(dice, W(up), missed) === 'aurora') nights++;
+      expect(nights > 5500 && nights < 8500, `the northern lights came out on ${nights} of 10000 clear northern nights: should be most of them, not all`);
+    }
     // the sea zones (sea-zones.js): rough water breeds waterspouts, but only in a storm; turtles and the bloom favour the home shallows
     const inRough = { shallow: 0, rough: 1 }, atHome = { shallow: 1, rough: 0 }, plainSea = { shallow: 0, rough: 0 };
     expect(W({ weather: 'storm', sea: inRough }).waterspout > W({ weather: 'storm' }).waterspout && W({ sea: inRough }).waterspout === 0, 'waterspouts should be likelier in rough water, and still only in a storm');
@@ -729,9 +752,10 @@ const checks = {
     let placed = 0;
     for (let i = 0; i < count; i++) {
       const boat = { x: (rng() * 2 - 1) * 6200, z: (rng() * 2 - 1) * 6200, heading: rng() * 6.283 };
-      // each kind has its own distances (a bottle is close, a waterspout is not)
-      const P = { min: 150, max: 300, clear: 60, ...EVENTS[kinds[i % kinds.length]].place };
-      const at = placeEvent(rng, sea, boat, EVENTS[kinds[i % kinds.length]].place);
+      // each kind has its own distances (a bottle is close, a waterspout is not); the sky needs no place
+      const onSea = kinds.filter((k) => !EVENTS[k].sky), kind = onSea[i % onSea.length];
+      const P = { min: 150, max: 300, clear: 60, ...EVENTS[kind].place };
+      const at = placeEvent(rng, sea, boat, EVENTS[kind].place);
       if (!at) continue;
       placed++;
       const d = Math.hypot(at.x - boat.x, at.z - boat.z);
@@ -765,11 +789,100 @@ const checks = {
     expect(BOTTLES.notes?.length >= 4 && BOTTLES.letter?.text && BOTTLES.chart?.text && BOTTLES.note?.title, 'BOTTLES needs a letter, a chart, a note title and a few notes');
     expect(GHOST_LOG.cards?.length >= 3 && GHOST_LOG.cards.every((c) => c.art && c.text) && GHOST_LOG.text && GHOST_LOG.noAnchor && GHOST_LOG.found?.text, "GHOST_LOG needs its steps, its find and the log's cards");
     for (const k of LOG) for (const key of ['name', 'hint', 'about']) expect(SIGHTINGS[k]?.[key], `SIGHTINGS.${k}.${key} is missing`);
+    const { paintInfo, isEarned } = await load('paints.js');
     for (const [k, M] of Object.entries(MILESTONES)) {
-      expect(STYLES.some((s) => s.id === M.cosmetic), `milestone ${k}: no cosmetic "${M.cosmetic}"`);
+      if (M.paint) {
+        // a paint is earned by its own rule in paints.js: the two must count alike
+        const p = paintInfo(...M.paint.split(':'));
+        expect(p?.earn, `milestone ${k}: no earned paint "${M.paint}"`);
+        if (p) expect(isEarned({ sightings: { seen: { [k]: { n: M.n } } } }, p) && !isEarned({ sightings: { seen: { [k]: { n: M.n - 1 } } } }, p), `milestone ${k}: paints.js should earn ${M.paint} at the same ${M.n} sightings`);
+      } else expect(STYLES.some((s) => s.id === M.cosmetic), `milestone ${k}: no cosmetic "${M.cosmetic}"`);
       expect(SIGHTINGS.rewards[k]?.title && SIGHTINGS.rewards[k]?.text, `SIGHTINGS.rewards.${k} needs a title and text`);
     }
     return { errors, note: `${kinds.length} kinds; ${placed} of ${count} placements in open water; the ghost ship at most ${longest} rolls apart` };
+  },
+
+  // The northern lights (sea-aurora.js): a whole display run on paper. It comes up
+  // in half a minute, is seen as soon as it is bright, lasts about three minutes and
+  // goes out by itself; sailing south, cloud and dawn put it out early; the wake takes
+  // less of it than of the glowing bloom. The sky and the sea both have its uniform
+  // (fewer curtains on Low), Grandma has her line, and the gallery has its sheets.
+  async aurora() {
+    const errors = [];
+    const expect = (ok, what) => { if (!ok) errors.push(what); };
+    const { Aurora, auroraWeight, auroraHolds, AURORA_WAKE } = await load('sea-aurora.js');
+    const { AURORA, MUSIC } = await load('config.js');
+    const { mulberry32 } = await load('util.js');
+    const { SIGHTINGS } = await load('story-text.js');
+    const { READY_KEYS } = await load('home-news.js');
+    const { NEWS_LINES } = await load('home-text.js');
+    const { SHEETS } = await load('gallery/sheets.js');
+    const { cueFor } = await load('music-cues.js');
+    const rng = mulberry32(1601), dt = 0.1;
+    const cold = { boat: { x: 40, z: -5000 }, region: 'cold', night: 1, weather: 'clear' };
+    /** One display: `change(t)` gives what differs from a clear cold night at second t. Returns what happened. */
+    const show = (change = () => null, leaveAt = Infinity) => {
+      const A = new Aurora(), out = { seen: null, full: null, end: null, peak: 0, last: null, wake: 0, steady: true, calls: 0 };
+      A.start({ at: { x: 0, z: 0 }, rng });
+      let was = 0;
+      for (let t = dt; t < 400 && !A.done; t += dt) {
+        if (t >= leaveAt) A.leave();
+        A.update(dt, { ...cold, ...change(t), lights: (k) => { out.last = k; out.calls++; } });
+        if (A.bright && out.seen == null) out.seen = t;
+        if (A.k >= 1 && out.full == null) out.full = t;
+        if ((A.phase === 'swell' || A.phase === 'ripple') && A.k < was - 1e-9) out.steady = false;
+        was = A.k;
+        out.peak = Math.max(out.peak, A.k); out.wake = Math.max(out.wake, A.wake);
+        if (A.done) { out.end = t; out.pos = { ...A.pos }; }
+      }
+      return out;
+    };
+    let shortest = Infinity, longest = 0;
+    for (let i = 0; i < 40; i++) {
+      const D = show();
+      expect(D.end != null, 'a display never ended');
+      if (D.end == null) break;
+      shortest = Math.min(shortest, D.end); longest = Math.max(longest, D.end);
+      expect(D.seen != null && D.seen < AURORA.swell && D.seen > 5, `the lights were bright enough to be seen after ${D.seen?.toFixed(0)} s: should be while they swell, not at once`);
+      expect(D.full != null && Math.abs(D.full - AURORA.swell) < 1, `the lights took ${D.full?.toFixed(0)} s to come up, not half a minute`);
+      expect(D.steady && D.peak <= 1 + 1e-9, 'the lights should swell steadily and never go past full');
+      expect(D.last === 0 && D.calls > 100, 'the sky should be told how bright the lights are every frame, and told 0 at the end');
+      expect(D.pos.x === cold.boat.x && D.pos.z === cold.boat.z, 'the lights are the sky: they should stay over the boat');
+      expect(D.wake > 0 && D.wake <= AURORA.wake + 1e-9, 'the wake should take a little of the lights');
+    }
+    expect(shortest >= 160 && longest <= 200, `displays lasted ${shortest.toFixed(0)}-${longest.toFixed(0)} s: should be about three minutes`);
+    expect(AURORA.wake < 0.6, `the wake takes ${AURORA.wake} of the lights: should be gentler than the glowing bloom's 1`);
+    expect(AURORA_WAKE.length === 3 && AURORA_WAKE[1] > AURORA_WAKE[0] && AURORA_WAKE[1] > AURORA_WAKE[2], 'the wake under the lights should be green');
+    // put out early: sailing south, cloud, dawn, and the director's leave() (Sable is coming)
+    const early = { 'sailing south out of the cold': { region: 'temperate' }, cloud: { weather: 'cloudy' }, rain: { weather: 'rain' }, fog: { weather: 'fog' }, 'a storm': { weather: 'storm' }, dawn: { night: 0.2 } };
+    for (const [what, c] of Object.entries(early)) {
+      const D = show((t) => (t > 70 ? c : null));
+      expect(D.peak >= 1 && D.end != null && D.end > 70 + AURORA.fade * 0.5 && D.end < 70 + AURORA.fade + 2, `${what} should fade the lights out over about ${AURORA.fade} s (they went at ${D.end?.toFixed(0)} s, ${what} came at 70)`);
+    }
+    { const D = show(() => null, 50); expect(D.end != null && D.end < 50 + AURORA.fade + 2, 'leave() should fade the lights out'); }
+    { const D = show((t) => (t > 10 ? { weather: 'cloudy' } : null)); expect(D.end != null && D.end < 10 + AURORA.fade && D.peak < 0.5, 'lights still coming up should go out sooner than full ones'); }
+    // breezy weather and the dusk of the night hold them; they can't begin as late as they can last
+    { const D = show((t) => (t > 60 ? { weather: 'breezy', night: 0.5 } : null)); expect(D.end > 160, 'breezy weather and a night that is thinning should not put the lights out'); }
+    expect(auroraWeight('cold', 0.5, 'clear') === 0 && auroraHolds('cold', 0.5, 'clear') && !auroraHolds('cold', 0.3, 'clear'), 'the lights should not begin at night 0.5, should hold there, and should be gone by 0.3');
+    for (const region of ['cold', 'temperate', 'tropical']) for (const night of [0, 0.3, 0.5, 0.7, 1]) for (const w of ['clear', 'breezy', 'cloudy', 'rain', 'storm', 'fog']) {
+      if (auroraWeight(region, night, w) > 0 && !auroraHolds(region, night, w)) errors.push(`the lights could begin in ${region} water, night ${night}, ${w}, and go out at once`);
+    }
+    // the sky and the sea both draw it, Low draws less; the director sends it ashore and nothing else
+    const sky = source[join(SRC, 'sky.js')], ocean = source[join(SRC, 'ocean.js')], game = source[join(SRC, 'game.js')], director = source[join(SRC, 'sea-events.js')];
+    expect(/uniform float uAurora;/.test(sky) && /i < BANDS/.test(sky) && /bands = low \? 2 : 3/.test(sky), "sky.js: the dome's shader needs uAurora, and fewer curtains (BANDS) on Low");
+    expect(/uniform float uAurora;/.test(ocean) && /uAurora: \{ value: 0 \}/.test(ocean), 'ocean.js: the sea needs uAurora for its green');
+    expect(/ou\.uAurora\.value = this\.env\.auroraLit/.test(game) && /seaEvents\?\.updateAshore\(dt\)/.test(game), 'game.js should hand the sky\'s lights to the sea, and run them ashore');
+    expect(/ev\.on\('ashore:enter', \(\) => this\.clear\(true\)\)/.test(director), 'sea-events.js: going ashore should clear everything but the sky');
+    // the words, Grandma's line, the music's colour and the gallery
+    for (const key of ['name', 'hint', 'cue', 'tip', 'about']) expect(SIGHTINGS.aurora?.[key], `SIGHTINGS.aurora.${key} is missing`);
+    expect(!/\{side\}/.test(SIGHTINGS.aurora?.cue || ''), 'the lights are overhead: their cue should not say which side');
+    expect(SIGHTINGS.rewards.aurora?.title && SIGHTINGS.rewards.aurora?.text && SIGHTINGS.cloth, 'SIGHTINGS.rewards.aurora (the cloth) needs a title and text');
+    expect(READY_KEYS.includes('seen:aurora') && NEWS_LINES['seen:aurora']?.says, 'Grandma should have her line about the northern lights, and it should be news the game can make');
+    expect(cueFor({ band: 'open', night: 1, aurora: 1 }).aurora && !cueFor({ band: 'open', night: 1, aurora: 0 }).aurora && !cueFor({ band: 'open', night: 1, aurora: MUSIC.aurora * 0.9 }).aurora, 'the music should take the lights\' colour once they show, and not before');
+    expect(cueFor({ band: 'open', night: 1, aurora: 1 }).cue === cueFor({ band: 'open', night: 1 }).cue, 'the lights are a layer: the cue under them should be the night sea\'s own');
+    for (const name of ['aurora', 'aurora-swell']) expect(SHEETS[name]?.make({}).cells.every((c) => c.q.show === 'aurora' && c.q.light === 'night'), `the gallery needs its ${name} sheet, at night`);
+    expect(SHEETS.aurora?.make({}).cells.some((c) => c.q.low === '1') && SHEETS.aurora?.make({}).cells.some((c) => !c.q.low), 'the aurora sheet should show High and Low');
+    return { errors, note: `40 displays of ${shortest.toFixed(0)}-${longest.toFixed(0)} s, seen while they swell; ${Object.keys(early).length} ways to put them out early` };
   },
 
   // The score (music/, music-cues.js): every theme is written properly and
@@ -786,7 +899,7 @@ const checks = {
     const expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const N = await load('music/notation.js');
     const { THEMES, CUES, RANGES, DRUMS, STINGS } = await load('music/themes.js');
-    const { Score, compileCue, EXTRAS, stingNotes } = await load('music/score.js');
+    const { Score, compileCue, EXTRAS, SKY, stingNotes } = await load('music/score.js');
     const { cueFor, CueHold, seaPlace } = await load('music-cues.js');
     const { VOICES } = await load('audio/instruments.js');
     const { MUSIC, ASHORE_BIOMES, WORLD_HALF } = await load('config.js');
@@ -947,6 +1060,45 @@ const checks = {
       }
     }
     expect(coloured >= 4, `only ${coloured} coloured versions of cues: the calm cues should have rain and night`);
+
+    // the northern lights: a celesta's arpeggio and a pad of strings laid over whatever cue is
+    // on, in its chords and on their instruments, through the rests too; on Low the celesta
+    // alone. The cue under them plays as it did. A plain cue (a storm, the fog) has none.
+    let lit = 0;
+    for (const name of Object.keys(CUES)) {
+      if (errors.length) break;
+      const Q = CUES[name];
+      for (const colour of [{ aurora: true }, { aurora: true, night: true }, { aurora: true, rain: true }]) {
+        const V = compileCue(name, colour), U = compileCue(name, { ...colour, aurora: false }), what = `cue ${name} under the northern lights${colour.night ? ' at night' : colour.rain ? ' in the rain' : ''}`;
+        if (Q.plain || !Q.layers.bed) { expect(V === U && !V.aurora, `${what}: a plain cue, or one with no bed, should have no such colour`); continue; }
+        lit++;
+        expect(V.aurora && V.layers.aurora?.voice === SKY.aurora.voice && V.layers.glow?.voice === SKY.glow.voice, `${what}: should gain a ${SKY.aurora.voice} and ${SKY.glow.voice}`);
+        expect(V.key === U.key && V.barSec === U.barSec && Object.keys(U.layers).every((id) => V.layers[id] === U.layers[id]), `${what}: the cue under them should be unchanged`);
+        for (const low of [false, true]) {
+          const S = new Score(13), T = new Score(13), heard = new Set();
+          S.setCue(name); T.setCue(name);
+          for (let i = 0; i < 48; i++) {
+            const b = S.nextBar(2, { low, rests: true, ...colour }), plain = T.nextBar(2, { low, rests: true, ...colour, aurora: false });
+            bars++;
+            inRange(what, b);
+            const sky = b.events.filter((e) => e.layer === 'aurora' || e.layer === 'glow');
+            for (const e of sky) { heard.add(e.layer); expect(V.keyInfo.scale.includes(e.midi % 12), `${what}: ${N.noteName(e.midi)} (${e.layer}) is not in ${V.key}`); }
+            if (b.phase === 'rest' || b.phase === 'play') {
+              expect(sky.some((e) => e.layer === 'aurora') && b.layers.includes('aurora'), `${what}${low ? ' on Low' : ''}: no celesta in a bar of ${b.phase}`);
+              expect(sky.some((e) => e.layer === 'glow') === !low, `${what}${low ? ' on Low: the strings should be left out' : ': no strings in a bar of ' + b.phase}`);
+            }
+            // the same seed without the lights plays the same bars of the cue itself
+            expect(b.phase === plain.phase && b.events.length - sky.length === plain.events.length, `${what}: the cue itself played differently (${b.phase}, ${b.events.length - sky.length} notes; without the lights ${plain.phase}, ${plain.events.length})`);
+          }
+          expect(heard.has('aurora'), `${what}: the celesta never played`);
+        }
+      }
+    }
+    expect(lit >= 30, `only ${lit} cues take the northern lights' colour`);
+    for (const cue of ['open', 'open-cold', 'coastal-cold', 'reach', 'frostspire-sea', 'cold']) expect(CUES[cue] && compileCue(cue, { aurora: true, night: true }).aurora, `the ${cue} cue is heard in the cold north and should take the northern lights' colour`);
+    for (const [steps, pattern] of Object.entries(SKY.aurora.patterns)) expect(N.parseBars(pattern, Number(steps)).length === 1, `SKY.aurora.patterns[${steps}] should be one bar of ${steps} steps`);
+    for (const T of Object.values(THEMES)) expect(SKY.aurora.patterns[T.steps], `no northern lights arpeggio for a bar of ${T.steps} steps`);
+    expect(EXTRAS.includes('glow') && !EXTRAS.includes('aurora'), 'Low should keep the celesta and leave out the strings');
 
     // the one-off phrases: over a cue in any key, every note on its instrument and in that key
     let stung = 0;
@@ -1140,7 +1292,7 @@ const checks = {
     quick.update(0.1, 'home');
     expect(quick.update(0.1, null) === null && quick.update(0.1, 'open') === 'open', 'CueHold: silence (going ashore) and the first cue after it are taken at once');
 
-    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${biomes.length} biomes and ${landmarks.length} landmarks with themes of their own, ${ashoreCues.length} cues that follow the climb; ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times, and ${edges.join(', ')} across an island's, a landmark's and the north's` };
+    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${lit} under the northern lights, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${biomes.length} biomes and ${landmarks.length} landmarks with themes of their own, ${ashoreCues.length} cues that follow the climb; ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times, and ${edges.join(', ')} across an island's, a landmark's and the north's` };
   },
 
   // The sea zones (sea-zones.js): home waters hold Port Haven and grandfather's

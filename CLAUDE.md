@@ -39,7 +39,8 @@ catches whoever stands still, and every one of them on 8 islands per biome bumpi
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
 every ordinary island in the game's own world is laid out by its plan and climbed, and old
 saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
-placements in a toy sea), the score (themes parse and stay in key, every
+placements in a toy sea), the northern lights (only on a clear night in the cold north, a
+display from swell to fade, the sky's and the sea's shaders wired to it, `aurora`), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
 biome and landmark, more of it the higher you climb, no flip-flopping at a
@@ -109,7 +110,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
 - **Writing is kept apart from logic**: `story-text.js`, `rival-text.js`.
   Sea events are rolled by `sea-events.js` from the rules in `sightings.js`;
   each one is an actor with `start`, `update`, `leave`, `stop` and `done`
-  (`sea-life.js`, `sea-wonders.js`, `ghost-ship.js`). The director also
+  (`sea-life.js`, `sea-wonders.js`, `sea-aurora.js`, `ghost-ship.js`). A kind with
+  `sky: true` (the northern lights) has no place on the sea and is the one
+  event kept when you step ashore. The director also
   gives Sable their cue (`rival.spawn()`), so only one thing is out there.
   The grandparents are never named.
 - **The score**: `music-cues.js` says which cue the game wants
@@ -174,7 +177,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

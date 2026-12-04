@@ -105,6 +105,7 @@ function boot() {
     ou.uLantern.value.set(0, 0, 0, subject?.boat ? env.night : 0);
     ou.uLanternR.value = subject?.boat?.lanternRange || 30;
     ou.uSkyColor.value.copy(env.horizon);
+    ou.uAurora.value = env.auroraLit;
     ocean.setWind(wind.x, wind.y, w.wind);
     ocean.setSky(env, w);
     ocean.update(camera);
@@ -250,6 +251,9 @@ function boot() {
       subject.built = [...subject.warnings];
       t = 0;
       env.cloudUniforms.uOffset.value.set(0, 0); // the same sky every time
+      // the northern lights, held at the brightness the subject asks for (none: a dark sky), as High or Low draws them
+      env.aurora = env.uniforms.uAurora.value = subject.sky?.aurora || 0;
+      env.setDetail(subject.sky?.low ? 'low' : 'high');
       floor.visible = subject.ground === 'floor';
       ocean.mesh.visible = subject.ground === 'sea';
       ocean.setShoal(subject.shoal || null);

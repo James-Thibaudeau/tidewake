@@ -8,6 +8,7 @@
 // Each field is a paint id, or null for the hull tier's own look.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
+import { AURORA } from './config.js';
 
 // ------------------------------------------------------------------ parts
 // The parts of a ship you can paint, in the order the paint yard lists them,
@@ -37,7 +38,8 @@ export const KINDS = {
 // price: gold at the paint yard (bought once, then free to use on any part
 // of its kind). earn: unlocked by playing instead, never sold.
 // Colours are CSS hex. Cloth and flags may add a second colour and a pattern
-// (`stripe`, `chequer`, `band`); a flag may have a `swallow` (forked) tail.
+// (`stripe`, `chequer`, `band`; a cloth may `fade` from its colour at the foot
+// to the second at the head); a flag may have a `swallow` (forked) tail.
 const P = (kind, id, name, price, look = {}, extra = {}) => ({ kind, id, name, price, ...look, ...extra });
 const EARN = (rule, hint) => ({ price: 0, earn: { rule, hint } });
 
@@ -61,6 +63,7 @@ export const PAINTS = [
   P('cloth', 'midnight', 'Midnight', 900, { color: '#243653' }),
   P('cloth', 'striped', 'Striped', 1000, { color: '#fbf6ea', color2: '#c8433a', pattern: 'stripe' }),
   P('cloth', 'crimson', 'Crimson', 0, { color: CRIMSON }, EARN('sable', 'A gift from a rival')),
+  P('cloth', 'northernLights', 'Northern lights', 0, { color: '#2fbf7f', color2: '#7a4fc9', pattern: 'fade' }, EARN('aurora', 'See the northern lights three times')),
   // sail emblems
   P('emblem', 'star', 'Star', 500),
   P('emblem', 'wave', 'Wave', 600),
@@ -104,6 +107,7 @@ const RULES = {
   deep: (s) => (s.rival?.chapter || 0) >= 8,                          // the tow out of the Deep (rival.js FINAL_CHAPTER)
   grove: (s) => (s.wardrobe || []).includes('hat:flowerCrown'),      // the Elder Grove's chest, at the crown
   charted: (s, ctx) => !!ctx?.charted,
+  aurora: (s) => (s.sightings?.seen?.aurora?.n || 0) >= AURORA.paint,          // the northern lights, seen three times (sightings.js MILESTONES)
 };
 /** Has this earned item been unlocked? (Bought items are never "earned".) */
 export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx)); }

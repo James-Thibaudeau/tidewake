@@ -70,16 +70,16 @@ Blanks the game fills in: `{captain}` your name.
 | 29 | `journal:VI` | You tell her about the smoking mountain, and what he wrote there about you. | "He sent you a present from there for your first birthday. A lump of black rock. You chewed it for a year." |
 | 30 | `walk:cinderhorn` | You tell her you climbed the Horn of Mount Cinderhorn. | "He came home from that mountain with no eyebrows. Not a single one. I've a picture somewhere, if you'd like a laugh." |
 | 31 | `seen:iceberg` | You tell her about the iceberg. | "Bigger than the church? They always are. He used to say the trick with ice is to be somewhere else." |
-| 32 | `first:rogue` | You tell her about the rogue wave. | "Bow into it, I hope? He took one on the side once. The ship was never quite straight again, and neither was he." |
-| 33 | `journal:VII` | You tell her about the ice at the top of the map, and his last page. | "The cups go on the left. Forty years, and he never once remembered. Put the kettle on, love, and put them where they go." |
-| 34 | `walk:frostspire` | You tell her you stood on the Tooth, past the top of Frostspire. | "Past the top of the map? He'll be furious. Wherever he is, he's furious, and I'm delighted." |
-| 35 | `seen:ghostShip` | You tell her about the ghost ship. | "Oh, her. He swore she followed him home one winter. I told him to stop leaving a lantern lit for strangers." |
-| 36 | `sable:letter` | You tell her you gave Sable the letter he wrote to Sable's grandmother. | "He wrote to her? Of course he did. Forty years of trying to have the last word." |
-| 37 | `sable:kraken` | You tell her about the thing in the Deep, and how you and Sable saw it off together. | "Together! Her grandmother and yours never managed that in forty years. Bring that child here for supper. I mean it this time." |
-| 38 | `first:hull5` | You tell her the shipwright has nothing finer left to sell you. | "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it." |
-| 39 | `first:finale` | You tell her about your grand finale over the water. | "I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years." |
-| 40 | `walk:moon (waits)` | You tell her you walked the bowl of Moon Island after dark. | "The flowers that open at night? He brought me one, pressed flat, and swore it glowed. It didn't. I kept it anyway." |
-| 41 | `seen:aurora (waits)` | You tell her about the lights over the cold sea. | "He wrote me about those. He said it was the sky showing off, and that it was very nearly as good as our kitchen." |
+| 32 | `seen:aurora` | You tell her about the lights over the cold sea. | "He wrote me about those. He said it was the sky showing off, and that it was very nearly as good as our kitchen." |
+| 33 | `first:rogue` | You tell her about the rogue wave. | "Bow into it, I hope? He took one on the side once. The ship was never quite straight again, and neither was he." |
+| 34 | `journal:VII` | You tell her about the ice at the top of the map, and his last page. | "The cups go on the left. Forty years, and he never once remembered. Put the kettle on, love, and put them where they go." |
+| 35 | `walk:frostspire` | You tell her you stood on the Tooth, past the top of Frostspire. | "Past the top of the map? He'll be furious. Wherever he is, he's furious, and I'm delighted." |
+| 36 | `seen:ghostShip` | You tell her about the ghost ship. | "Oh, her. He swore she followed him home one winter. I told him to stop leaving a lantern lit for strangers." |
+| 37 | `sable:letter` | You tell her you gave Sable the letter he wrote to Sable's grandmother. | "He wrote to her? Of course he did. Forty years of trying to have the last word." |
+| 38 | `sable:kraken` | You tell her about the thing in the Deep, and how you and Sable saw it off together. | "Together! Her grandmother and yours never managed that in forty years. Bring that child here for supper. I mean it this time." |
+| 39 | `first:hull5` | You tell her the shipwright has nothing finer left to sell you. | "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it." |
+| 40 | `first:finale` | You tell her about your grand finale over the water. | "I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years." |
+| 41 | `walk:moon (waits)` | You tell her you walked the bowl of Moon Island after dark. | "The flowers that open at night? He brought me one, pressed flat, and swore it glowed. It didn't. I kept it anyway." |
 | 42 | `seen:castaway (waits)` | You tell her about the castaway you brought home off a sandbar. | "Off a sandbar! He spent a night on one once. He said he was surveying it." |
 | 43 | `penpal:wrote (waits)` | You tell her you have been writing to somebody in Lanternfall. | "You're writing letters? Sending them, I mean? Good. Somebody in this family had to." |
 | 44 | `penpal:met (waits)` | You tell her you met your pen pal at Lanternfall, and show her their drawing of your ship. | "Let me see. Oh, that's very good. That's better than any chart he ever drew." |

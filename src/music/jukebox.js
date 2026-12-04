@@ -16,19 +16,19 @@ const HELP = `jukebox
   play(cue, intensity?)   play a cue (${Object.keys(CUES).join(' | ')}); the change comes on the next bar line.
                           intensity 0-3: a bed only, up to every layer (default: the slider's)
   stop()                  fade to silence on the next bar line
-  set({ intensity, rests, low, volume, rain, night })   rests: true = the long rests on the bed between
+  set({ intensity, rests, low, volume, rain, night, aurora })   rests: true = the long rests on the bed between
                           statements, as in the game (default false, so there is always a tune to hear); low: the
-                          Low quality score; volume: 1 = as loud as in the game; rain, night: the cue's colours
-                          (a cue with no such colour plays as it is)
+                          Low quality score; volume: 1 = as loud as in the game; rain, night, aurora: the cue's colours
+                          (a cue with no such colour plays as it is); aurora is the northern lights' layer
   sting(name?)            a one-off phrase over whatever is on, in its key: sting('whale')
   note(voice, note?)      one note on one instrument: note('fiddle', 'A4'); no note = a run up its range
   state()                 what is playing: cue, intensity, phase, layers, key, bar
   measure(seconds?, cues?, colour?)   every cue (or those named) at full intensity through an offline context
                           (default 60 s each): its loudness (RMS, dB), its peak, and whether it clipped.
-                          colour: { rain, night }. Works with the tab hidden`;
+                          colour: { rain, night, aurora }. Works with the tab hidden`;
 
 const A = new SoundSystem();
-const set = { intensity: 2, rests: false, low: false, volume: 1, rain: false, night: false };
+const set = { intensity: 2, rests: false, low: false, volume: 1, rain: false, night: false, aurora: false };
 let cue = null, timer = null, last = 0;
 const drums = Object.values(DRUMS);
 
@@ -51,7 +51,7 @@ function ready() {
   return true;
 }
 
-const force = () => A.forceMusic(cue, set.intensity, { rain: set.rain, night: set.night });
+const force = () => A.forceMusic(cue, set.intensity, { rain: set.rain, night: set.night, aurora: set.aurora });
 
 function play(name, intensity = set.intensity) {
   if (name != null && !CUES[name]) return `No cue called "${name}". Choose from: ${Object.keys(CUES).join(', ')}.`;
@@ -124,7 +124,7 @@ function paint() {
   const s = state();
   status.textContent = s.phase === 'not started' ? 'Choose a cue.'
     : `playing: ${s.cue ?? 'silence'}${s.wanted !== s.cue ? `  →  ${s.wanted ?? 'silence'} on the next bar` : ''}\n`
-      + `key: ${s.key ?? '-'}   bar: ${s.bar}   ${s.phase}   layers: ${s.layers.join(', ') || '-'}   intensity: ${s.intensity}${s.rain ? '   in the rain' : ''}${s.night ? '   at night' : ''}`;
+      + `key: ${s.key ?? '-'}   bar: ${s.bar}   ${s.phase}   layers: ${s.layers.join(', ') || '-'}   intensity: ${s.intensity}${s.rain ? '   in the rain' : ''}${s.night ? '   at night' : ''}${s.aurora ? '   under the northern lights' : ''}`;
 }
 
 const sliders = []; // kept in step with `set`, which the console can change too
@@ -181,8 +181,9 @@ function build() {
       tick('Long rests between statements, as in the game', 'rests'),
       tick('Low quality', 'low'),
       tick('Rain', 'rain'),
-      tick('Night', 'night')),
-    el('p', { className: 'small', textContent: 'Intensity: 0 is the bed alone, 3 is every layer. Volume 1 is as loud as the music is in the game, where it sits under the sea. Rain and night are colours: they change on the next bar, and a cue without one plays as it is.' }),
+      tick('Night', 'night'),
+      tick('Northern lights', 'aurora')),
+    el('p', { className: 'small', textContent: 'Intensity: 0 is the bed alone, 3 is every layer. Volume 1 is as loud as the music is in the game, where it sits under the sea. Rain, night and the northern lights are colours: they change on the next bar, and a cue without one plays as it is.' }),
     el('h2', { textContent: 'One-off phrases' }), stings,
     el('p', { className: 'small', textContent: 'Played once over whatever cue is on, in its key. The whale\'s is what the score plays when a whale breaches.' }),
     el('h2', { textContent: 'Instruments' }), voices,

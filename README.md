@@ -45,7 +45,7 @@ for the journal. The pause screen lists them once a pad is connected.
 - **Going ashore:** buy the Oak Planking hull and the shipwright tells you about your grandfather's anchor, lying beside his wreck. Haul it up and have it fitted, then slow down by any green (temperate) island and drop anchor. Climb to the summit for gold, light lanterns as checkpoints, and look for each island's hidden chest. Gold found ashore goes in your hold until you bank it.
 - Every port has a **Quest Board**: chart rumoured islands, carry parcels between ports and salvage wrecks (cyan beams). Up to three at a time; rewards are paid when you dock. A parcel or salvage aboard sinks with your ship, just like gold.
 - **Captain Sable:** once you have your grandfather's first journal, the Redwing, a ship with crimson sails, starts turning up. She is rigged to match your own upgrades, and her captain will race you at sea (round buoys, and once through fog by compass bearing) and on foot, and the story moves on whether you win or lose. Harbor talk on the Quest Board says where the crimson sails were last seen.
-- **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue or a pale ship with green lanterns. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
+- **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue, a pale ship with green lanterns, or the northern lights over the cold north. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
 - **Fireworks:** every port has **Stores** that sell rockets, a festival crate with specials in it (a heart, a star, an owl's face) and a grand finale. At sea, press `F` (or tap the rocket) to set one off and `G` (or tap its label) to change what is loaded. They are best at night, a port will cheer one set off beside it after dark, and a wreck doesn't take them.
 - **Port Haven is a town:** a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. (The other ports' towns are on the way.)
 - Every new voyage starts with the character creator. Restyle any time for free at a port's **Tailor** tab, where new hats, coats and boots are sold. Rarer pieces are hidden on the islands.
@@ -115,6 +115,7 @@ src/
   sightings.js    its rules (what turns up where, picking, placing, milestones); no three.js
   sea-life.js     the whale, the dolphin pod and the sea turtles, and the spray they throw up
   sea-wonders.js  the waterspout, the iceberg that calves, the glowing bloom and the bottle
+  sea-aurora.js   the northern lights: when they can be out, and a display from swell to fade (pure; sky.js draws them)
   sea-ambient.js  always-on life: gulls that follow the boat near land, seabirds over reefs, jumping fish
   ghost-ship.js   the ghost ship: how she sails, leads you and fades
   ghost-model.js  her model: hull, decks, rig, torn sails, and the two passes that draw her see-through
@@ -192,7 +193,7 @@ src/
   explorer.js     the anime explorer character: rig, poses (helm / on foot), animation
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; rough water's whitecaps; a rogue wave's dark wall; the map of the world's shores
-  sky.js          sky dome, sun/moon/stars, clouds, lighting
+  sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
   weather.js      weather states, wind, rain, lightning, wind streaks
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather (pure)
@@ -226,7 +227,8 @@ src/
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
                   landmarks' themes, their cues ashore and at sea, and the sea's colour near an island),
-                  score.js (the sequencer: what the next bar holds, and changes of cue on the bar) (all pure);
+                  score.js (the sequencer: what the next bar holds, changes of cue on the bar, and the
+                  colours laid over a cue: rain, night, the northern lights) (all pure);
                   jukebox.js (the jukebox page)
   music-cues.js   the music's director: which cue the game wants and how much of it, where the boat is
                   among the islands, and the hold that stops it flipping at a zone's edge (pure)
@@ -238,7 +240,8 @@ src/
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
-                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side)
+                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
+                  aurora-view.js (the northern lights over the cold sea)
 tools/
   serve.py        static dev server, caching off
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
