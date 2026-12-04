@@ -1371,8 +1371,8 @@ are not built and not scheduled:
   as done, ideally with a reference image, before the work starts.
 - **Before and after in one image:** keep a sheet from `main` and draw it
   beside the same sheet from the branch (today: two screenshots).
-- **More subjects** as they are needed: the kraken, the rival's foot-race
-  pacer, sea props placed as on an island, weather (rain, fog).
+- **More subjects** as they are needed: sea props placed as on an island,
+  weather (rain, fog).
 - The gallery is also where an imported model or painted texture would be
   judged, if the game ever takes assets as well as code.
 

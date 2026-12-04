@@ -102,6 +102,15 @@ export const SHEETS = {
     make: (base) => ({ cols: 4, cells: [...['birdwatcher', 'goat', 'newlyweds', 'mapmaker', 'fisherman', 'hermit', 'fisher'].map((who) => ({ label: who, q: { ...carry(base, { show: 'sealife', view: 'quarter' }), kind: 'sandbar', who } })),
       { label: 'afternoon fire', q: { ...carry(base, { show: 'sealife', view: 'quarter' }), kind: 'sandbar', who: 'mapmaker', fire: '1' } },
       ...['fishing', 'goat'].map((kind) => ({ label: kind, q: { ...carry(base, { show: 'sealife', view: 'quarter' }), kind } }))] }) },
+  // ---- the rival captain's set pieces (kraken.js, ashore/pacer.js)
+  'kraken': { about: "The kraken round the held Redwing: one tentacle from its warning to going under again, and from the side as it stands; five at once, from above, in the rain and at night; then close on the tentacle, the coil over her foredeck and the eyes", tile: LANDSCAPE,
+    make: (base) => ({ cols: 4, cells: [...['warn', 'risen', 'slam', 'lie', 'sink'].map((moment) => [moment, { moment }]), ['risen, from the side', { moment: 'risen', view: 'side' }],
+      ['group', {}], ['group, from above', { view: 'top' }], ['group, rain', { weather: 'rain' }], ['group, night', { light: 'night' }],
+      ['arm', { moment: 'risen', view: 'spot', at: 'arm' }], ['arm, coming down', { moment: 'slam', view: 'spot', at: 'arm' }], ['coil', { view: 'spot', at: 'coil' }], ['eyes', { view: 'spot', at: 'eyes' }], ['eyes, night', { view: 'spot', at: 'eyes', light: 'night' }]]
+      .map(([label, q]) => ({ label, q: { ...carry(base, { show: 'kraken', view: 'quarter', moment: 'group' }), ...q } })) }) },
+  'pacer': { about: "Sable on foot in a land race: waiting on the beach, at the countdown, running (held mid-stride), the crouch before a jump, mid-air, searching for a relic and at the summit, from the front, the side, behind, and from further off", tile: SQUARE,
+    make: (base) => ({ cols: 4, cells: ['wait', 'ready', 'run', 'crouch', 'hop', 'search', 'top'].flatMap((moment) => ['front', 'side', 'back', 'wide'].map((side) => (
+      { label: `${moment} · ${side}`, q: { ...carry(base, { show: 'pacer', view: 'spot' }), moment, side, ...(moment === 'run' ? { phase: '0.15' } : {}) } }))) }) },
   // ---- the northern lights (sea-aurora.js, sky.js)
   'aurora': { about: 'The northern lights over a night sea, on High and on Low: from astern, with more of the sky, the east end of the display, and looking away from it', tile: LANDSCAPE, make: rows({ High: { low: null }, Low: { low: '1' } }, 'at', ['north', 'wide', 'side', 'south'], { show: 'aurora', view: 'spot', light: 'night' }) },
   'aurora-swell': { about: 'The northern lights coming up, from a dark sky to their brightest, in clear and in breezy weather', tile: LANDSCAPE, make: grid('weather', ['clear', 'breezy'], 'k', ['0', '0.25', '0.5', '0.75', '1'], { show: 'aurora', view: 'spot', light: 'night' }) },

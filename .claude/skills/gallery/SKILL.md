@@ -1,6 +1,6 @@
 ---
 name: gallery
-description: Look at Tidewake's art in gallery.html, the look-dev page that shows one subject (outfits, ships and paints, props, islands, towns, landmarks, the ridge walk, sea life, fireworks, the sea) from fixed cameras under fixed light, and takes contact sheets. Use whenever a change affects how something looks, for before/after screenshots, visual polish passes, or when adding a gallery subject or sheet.
+description: Look at Tidewake's art in gallery.html, the look-dev page that shows one subject (outfits, ships and paints, props, islands, towns, landmarks, the ridge walk, sea life, the kraken, Sable on foot, fireworks, the sea) from fixed cameras under fixed light, and takes contact sheets. Use whenever a change affects how something looks, for before/after screenshots, visual polish passes, or when adding a gallery subject or sheet.
 ---
 
 # Look at the art
@@ -33,7 +33,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `hull=his` is grandfather's ship (with any `tier` for the sails); `view=stern` and
   `view=waist` are close on her gallery and her rails.
 - `outfit`, `ship`, `prop`, `rowboat`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
-  `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`.
+  `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `kraken`, `pacer`.
 - `island`: one real island at sea, by name:
   `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`,
   or `form=twin` for the biggest island of a form;
@@ -54,6 +54,13 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 - `aurora`: the northern lights over the cold sea at night:
   `show=aurora&at=north|wide|side|south`, `k=0.5` for how bright, `low=1` for
   the Low sky, `ship=<tier>`.
+- `kraken`: the kraken round the held Redwing, run by the game's own `Kraken` up to
+  one moment and held: `show=kraken&moment=warn|risen|slam|lie|sink|group`;
+  `at=coil|eyes|arm&view=spot` is close on the coil, the eyes or the one tentacle.
+- `pacer`: Sable on foot in a land race, run by the game's own `LandRace` on a
+  generated island (`biome`, `seed`, `dist` as `level`):
+  `show=pacer&moment=wait|ready|run|crouch|hop|search|top&side=front|quarter|side|back|wide&view=spot`;
+  `phase=<0-1>` holds the stride.
 - A big subject takes `at=<place>` with `view=spot` for a close look at one place
   (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
   `at=moat|cliff|mesa|chest|top|crab|gull`, with `critter=alert|snap|sulk|hang|dive`
@@ -67,7 +74,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
-`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
+`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `kraken`, `pacer`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
