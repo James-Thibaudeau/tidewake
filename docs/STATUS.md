@@ -3732,7 +3732,8 @@ Updated 2026-12-04.
     point instead of across the land (`keepOffLand` in `rival.js`, the kraken's
     tow too); Sable hangs the same hip lantern you do in a foot race
     (`ashore/hand-lantern.js`, shared by both).
-  - [ ] In the fog run the panel shows the bearing but not who's ahead.
+  - [x] In the fog run the panel shows the bearing but not who's ahead: it
+    now reads "Ahead" or "Behind" before the bearing, as the other races do.
 
 ## Known issues
 
