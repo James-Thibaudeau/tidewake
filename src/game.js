@@ -14,6 +14,7 @@ import { Emitter } from './events.js';
 import { STYLES, normalizeProfile } from './cosmetics.js';
 import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
+import { SKY_VIEW } from './fireworks.js';
 import { blankEruption } from './eruption-rules.js';
 import { blankHome } from './home-news.js';
 import { blankRestore } from './restore-rules.js';
@@ -28,10 +29,6 @@ const SPYGLASS_HINT = LINES.spyglassHint;
 // Sea camera: the lowest it orbits (radians above the boat), and how far past
 // that the view can tilt up to take in tall landmarks.
 const CAM_LOW = 0.04, CAM_LOOK_UP = 0.55;
-// Where the sea camera goes to watch your fireworks: at least this far back (further on a
-// screen taller than it is wide), this low, and tipped up this much: the ship stays in the
-// bottom of the picture, clear of the gauges, with a burst 60 m up whole above her.
-const SKY_VIEW = { dist: 110, tall: 1.3, pitch: 0.1, up: 0.27, upTall: 0.2 };
 
 const TUTORIAL = isTouch ? [
   'Raise your sail with the ▲ button.',

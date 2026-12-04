@@ -609,6 +609,16 @@ body.creator-open #hud, body.creator-open #spyOverlay, body.creator-open #vignet
   display: inline-block; min-width: 18px; height: 18px; line-height: 15px; border-radius: 9px; padding: 0 5px; font-size: 12px;
   background: #6ff0ff; color: var(--ink); text-shadow: none; border: 1.5px solid var(--ink); margin-left: 2px; text-align: center;
 }
+/* a phone held upright: the port's tabs in two even rows (three and three, or three and two
+   stretched across), each with its icon over its name and its badge on the corner */
+@media (max-width: 480px) {
+  #portTabs { gap: 5px; margin: 10px 0 8px; }
+  #portTabs .tab {
+    flex: 1 1 30%; flex-direction: column; justify-content: center; gap: 2px; position: relative;
+    padding: 5px 4px; font-size: 13px; line-height: 1.15; text-align: center;
+  }
+  #portTabs .tabBadge { position: absolute; top: -7px; right: -5px; margin: 0; }
+}
 .questCount { font-size: 14px; opacity: 0.85; margin: 2px 0 10px; }
 .questCount b { color: var(--gold); }
 .qCard .giver { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: 0.85; }

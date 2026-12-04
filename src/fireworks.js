@@ -23,6 +23,13 @@ import { FIREWORK } from './rival-text.js';
 import { STORES } from './story-text.js';
 
 const LOADS = ['rocket', 'special', 'finale'];
+// Where the sea camera goes to watch your fireworks (game.js): at least this far back (further on a
+// screen taller than it is wide), this low, and tipped up this much: the ship stays in the
+// bottom of the picture, clear of the gauges, with a burst 60 m up whole above her.
+export const SKY_VIEW = { dist: 110, tall: 1.3, pitch: 0.1, up: 0.27, upTall: 0.2 };
+// The grand finale's side-by-side shells: metres a side at most, and how far the widest shell's
+// sparks (a willow, a crossette) reach sideways from its burst when it is at its fullest.
+const FINALE_SPREAD = 30, REACH = 24;
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 const _v = new THREE.Vector3(), _light = new THREE.Color();
 
@@ -178,6 +185,17 @@ export class Fireworks {
     return true;
   }
 
+  /**
+   * How far apart the finale's side-by-side shells stand. Side by side they need a wide
+   * picture: on a screen taller than it is wide they come in until the outermost, at 0.9 of
+   * the spread, has its sparks inside the picture as the camera stands back to watch (SKY_VIEW).
+   */
+  finaleSpread(cam) {
+    if (cam.aspect >= 1) return FINALE_SPREAD;
+    const half = SKY_VIEW.dist * SKY_VIEW.tall * Math.tan(cam.fov * Math.PI / 360) * cam.aspect;
+    return clamp((0.95 * half - REACH) / 0.9, 0, FINALE_SPREAD);
+  }
+
   // -------------------------------------------------------------- each frame
   /** Every frame at sea. `acts`: this frame's key presses (input.js). */
   update(dt, acts = {}) {
@@ -192,8 +210,7 @@ export class Fireworks {
     const S = this.show;
     if (S) {
       S.t += dt;
-      // (side by side they need a wide picture: closer together on a screen taller than it is wide)
-      const spread = 30 * clamp(g.camera.aspect, 0.55, 1);
+      const spread = this.finaleSpread(g.camera);
       while (S.i < S.list.length && S.list[S.i].t <= S.t) {
         const r = S.list[S.i++], F = S.from;
         this.launch(r.kind, F

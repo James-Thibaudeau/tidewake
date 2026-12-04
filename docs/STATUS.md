@@ -1918,9 +1918,9 @@ Updated 2026-12-04.
       shells, the hold and the finale. `debug.fireworks()` sets one off;
       `debug.give({ fireworks: 'max' })` fills the hold.
   - [ ] Fireworks follow-ups: tune prices against measured late-game
-    income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
-    side-by-side shells run off the sides of the picture, and the port's
-    five tabs take three rows.
+    income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17). On a phone held upright the finale's
+    side-by-side shells now come in to fit the picture (`finaleSpread`: from the camera's width as it stands back
+    to watch; landscape unchanged), and the port's tabs sit in two even rows, the icon over the name (`fix/phone-upright`).
   - [x] **Late-game income, measured** (`chore/late-game-income`), as the
     plan asks before any prices are tuned. **No prices are changed yet:**
     the numbers below are for the user to decide on.
