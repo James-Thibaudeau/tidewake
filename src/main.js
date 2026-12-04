@@ -21,6 +21,7 @@ import { Launch } from './launch.js';
 import { Reports } from './reports.js';
 import { SeaEvents } from './sea-events.js';
 import { Rescue } from './rescue.js';
+import { PenPal } from './pen-pal.js';
 import { RoughWater } from './rough-water.js';
 import { Ashore } from './ashore/ashore.js';
 import { Rival } from './rival.js';
@@ -89,6 +90,7 @@ async function boot() {
   game.reports = new Reports(game);
   game.seaEvents = new SeaEvents(game);
   game.rescue = new Rescue(game);
+  game.penPal = new PenPal(game);
   game.rough = new RoughWater(game);
   game.paintYard = new PaintYard(game);
   game.fireworks = new Fireworks(game);

@@ -95,7 +95,28 @@ const slipArt = (n) => {
       ${poles}${shores}${blocks}${n === 1 ? broken : ship(null, 0, n < 3 ? 2 : 0, n < 3 ? -2 : 0)}
       ${n < 4 ? stump : masts}${n >= 5 ? rig : ''}${n >= 6 ? cabin : ruin}</g>${barrels}`;
 };
+// Lanternfall at night (the pen pal, pen-pal.js): the lantern stair going up from the quay, paper lanterns
+// strung across it, and at the top somebody small waving a lantern, under a lit window with a shelf of bottles
+const lanternStair = () => {
+  const steps = [...Array(9)].map((_, i) => `<rect x="${40 + i * 22}" y="${150 - i * 11}" width="${290 - (40 + i * 22)}" height="11" fill="${i % 2 ? '#d9cbb0' : '#e6d9be'}" stroke="#2a1d12" stroke-width="1.5"/>`).join('');
+  const lamps = [[70, 112], [116, 92], [162, 72], [208, 52]].map(([x, y], i) => `<path d="M${x - 26} ${y - 14} Q${x} ${y - 2} ${x + 26} ${y - 14}" stroke="#2a1d12" stroke-width="1.2" fill="none"/>
+    <circle cx="${x}" cy="${y}" r="11" fill="#ffb347" opacity=".3"/><ellipse cx="${x}" cy="${y}" rx="5.5" ry="7" fill="${['#ff7a5a', '#ffd54a', '#ff9ec4', '#9fe0a0'][i]}" stroke="#2a1d12" stroke-width="1.5"/>`).join('');
+  const bottles = [0, 1, 2, 3, 4, 5].map((i) => `<rect x="${266 + i * 8}" y="${16 + (i % 2) * 2}" width="6" height="${14 - (i % 2) * 2}" rx="2" fill="${['#3f9a6a', '#6fbf8f', '#3f86c9', '#3f9a6a', '#8fd0b0', '#3f86c9'][i]}" stroke="#2a1d12" stroke-width="1"/>`).join('');
+  return sky('#141a3a', '#3a3570', '#1a2450', '#131b40', 'skStair') + `
+    <path d="M18 24 h.1 M60 14 h.1 M120 30 h.1 M168 12 h.1 M30 60 h.1" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="252" y="-4" width="72" height="66" fill="#e8dcc0" stroke="#2a1d12" stroke-width="2.5"/>
+    <rect x="262" y="8" width="52" height="34" fill="#ffd36a" stroke="#2a1d12" stroke-width="2"/><path d="M262 32 H314" stroke="#8a6238" stroke-width="3"/>${bottles}
+    <circle cx="288" cy="25" r="36" fill="#ffd36a" opacity=".18"/>
+    ${steps}<path d="M40 150 L238 62" stroke="#8a6238" stroke-width="3"/>${lamps}
+    <g transform="translate(232 62)"><path d="M-7 0 L-5 -22 H5 L7 0 Z" fill="#ff7a5a" stroke="#2a1d12" stroke-width="1.8"/>
+      <circle cy="-28" r="7" fill="#f0c49a" stroke="#2a1d12" stroke-width="1.8"/><path d="M-7 -31 q7 -8 14 0" fill="#6a4527" stroke="#2a1d12" stroke-width="1.5"/>
+      <path d="M4 -18 L14 -34" stroke="#2a1d12" stroke-width="3" stroke-linecap="round"/><path d="M14 -34 v-6" stroke="#2a1d12" stroke-width="1.2"/>
+      <circle cx="14" cy="-30" r="10" fill="#ffd36a" opacity=".45"/><rect x="10" y="-34" width="8" height="9" rx="2" fill="#ffe27a" stroke="#2a1d12" stroke-width="1.5"/>
+      <path d="M-4 -18 L-12 -10" stroke="#2a1d12" stroke-width="3" stroke-linecap="round"/></g>
+    <rect y="156" width="320" height="14" fill="#1a2450"/><path d="M20 162 h30 M90 166 h24 M200 164 h40" stroke="#ffd36a" stroke-width="3" stroke-linecap="round" opacity=".5"/>`;
+};
 export const STORY_ART = {
+  lanternStair,
   ship1: () => slipArt(1), ship2: () => slipArt(2), ship3: () => slipArt(3), ship4: () => slipArt(4), ship5: () => slipArt(5), ship6: () => slipArt(6),
   ghost: () => SIGHTING_ART.ghostShip(true),
   redwing: () => sky('#ffd9a8', '#bfe0f2') + `<circle cx="258" cy="42" r="16" fill="#ffd54a" ${INK}/>${redwingArt(150, 116, 1.35)}${smallBoat(262, 118, 0.6)}`,
@@ -264,6 +285,28 @@ export const SIGHTING_ART = {
     <path d="M38 116 l6 -8 10 2 4 6 Z M278 118 l5 -7 9 1 3 6 Z M106 124 l4 -5 7 1 2 4 Z" fill="${shade(seen, '#eaf6ff')}" ${inkFor(seen)}/>
     ${foam(seen, 'M222 112 q-4 -16 -14 -20 M246 110 q2 -18 12 -24 M262 114 q8 -12 18 -12 M232 118 q14 -6 28 0')}
     ${foam(seen, 'M30 140 q10 -6 20 0 M150 146 q10 -6 20 0')}`,
+  // a castaway: somebody on a sandbar in the middle of the sea, waving both arms
+  castaway: (seen) => sightSky(seen, 'sgCastaway', '#ffe9b8', '#bfe6f6', '#2f9bc0', '#1f7fa6') + (seen ? `<circle cx="270" cy="38" r="15" fill="#ffd54a" ${INK}/>` : '') + `
+    <path d="M90 124 Q160 100 236 124 Z" fill="${shade(seen, '#e8cf8f')}" ${inkFor(seen)}/>
+    <g transform="translate(160 112)"><path d="M-6 0 L-5 -24 H5 L6 0 Z" fill="${shade(seen, '#3f86c9')}" ${inkFor(seen)}/>
+      <circle cy="-31" r="7" fill="${shade(seen, '#f0c49a')}" ${inkFor(seen)}/>
+      <path d="M-4 -20 L-16 -40 M4 -20 L16 -40" stroke="${shade(seen, '#2a1d12')}" stroke-width="3.5" stroke-linecap="round"/></g>
+    ${seen ? '<path d="M138 66 q-6 -4 -10 -12 M182 66 q6 -4 10 -12" stroke="#2a1d12" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}
+    ${foam(seen, 'M80 126 q10 -6 20 0 M226 126 q10 -6 20 0 M40 146 q10 -6 20 0 M262 144 q10 -6 20 0')}`,
+  // the pen pal: Ollie's letter, a crayon drawing of your ship on it, signed (a letter, not a sighting: pen-pal.js)
+  penpal: (seen) => {
+    const paper = shade(seen, '#fbf3dc'), sea = shade(seen, '#2f6fd0'), hull = shade(seen, '#9a5a2a'), sail = shade(seen, '#e0453a'), sun = shade(seen, '#f2c14a');
+    return sightSky(seen, 'sgPenpal', '#ffe3b0', '#bfe4ff') + `
+    <g transform="translate(160 86) rotate(-5)">
+      <rect x="-92" y="-62" width="184" height="124" fill="${paper}" ${inkFor(seen)}/>
+      <path d="M-80 -44 h70 M-80 -34 h54 M-80 -24 h62" stroke="${shade(seen, '#8a8aa0')}" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="60" cy="-34" r="16" fill="${sun}"/>
+      ${seen ? '<path d="M60 -56 v-4 M82 -34 h4 M76 -50 l3 -3 M44 -50 l-3 -3 M76 -18 l3 3" stroke="#e8962a" stroke-width="3" stroke-linecap="round"/>' : ''}
+      <path d="M-50 22 H34 L22 40 H-38 Z" fill="${hull}"/><path d="M-6 22 V-18" stroke="${shade(seen, '#3a2412')}" stroke-width="3"/>
+      <path d="M-2 -16 L28 18 H-2 Z" fill="${sail}"/>
+      <path d="M-80 46 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="${sea}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>`;
+  },
   bottle: (seen) => {
     const glint = seen ? '<path d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" transform="translate(134 72)" fill="#ffffff" stroke="#2a1d12" stroke-width="1.5" stroke-linejoin="round"/>' : '';
     const paper = seen ? '<rect x="-34" y="-7" width="40" height="14" rx="4" fill="#fff4dc" stroke="#2a1d12" stroke-width="1.5"/><path d="M-26 -7 V7 M-2 -7 V7" stroke="#c9a26a" stroke-width="2"/>' : '';

@@ -11,10 +11,12 @@
 //   miss: { [kind]: n },                  rolls a kind could have won but didn't (the pity timer)
 //   chain: null | { stage, island? },     the ghost ship's side chain (ghost-chain.js)
 //   rescue: { next, aboard, saved },      castaways taken aboard and carried home (castaways.js)
+//   penpal: { read, stage, topic, due, told }, letters to and from Lanternfall (pen-pal-rules.js)
 // }
 import { WORLD_HALF, AURORA, CASTAWAY } from './config.js';
 import { TAU, clamp } from './util.js';
 import { auroraWeight } from './sea-aurora.js';
+import { bottleBoost } from './pen-pal-rules.js';
 
 // What the director can roll. `rare` kinds get the stronger pity timer;
 // `place` changes where one appears (see placeEvent); `near` is how close
@@ -33,8 +35,9 @@ export const EVENTS = {
   aurora: { sky: true },
   castaway: { place: { min: 170, max: 300, clear: 60 }, rescue: true }, // further off than the bottle: the waving is what you notice first
 };
-// The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js).
-export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
+// The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js;
+// the pen pal's letters are counted as they come: pen-pal.js).
+export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'penpal', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
   bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart', aurora: 'report' };
@@ -99,6 +102,14 @@ export function eventWeights(ctx) {
     // water, not before the first journal, and not while you have somebody aboard already
     castaway: region !== 'cold' && day && !rough && (ctx.chapter || 0) >= 2 && !ctx.carrying && ['clear', 'breezy', 'cloudy'].includes(w) ? CASTAWAY.weight : 0,
   };
+}
+
+/**
+ * The pen pal's answer, while it is due: bottles are PENPAL.boost times as likely (as the ghost
+ * ship's chain does for her). `weights` is changed in place; `penpal` is state.sightings.penpal.
+ */
+export function applyPenPal(weights, penpal, day) {
+  if (penpal && weights.bottle > 0) weights.bottle *= bottleBoost(penpal, day);
 }
 
 /** Can this kind ever turn up at this latitude, given the right hour and weather? */

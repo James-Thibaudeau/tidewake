@@ -8,6 +8,7 @@ import { normalizeEruption, movePort } from './eruption-rules.js';
 import { normalizeHome } from './home-news.js';
 import { normalizeRestore } from './restore-rules.js';
 import { normalizeRescue } from './castaways.js';
+import { normalizePenPal, fromOldSave } from './pen-pal-rules.js';
 
 export function loadSave() {
   try {
@@ -41,6 +42,15 @@ export function migrate(d) {
   const sg = d.sightings && typeof d.sightings === 'object' ? d.sightings : {};
   d.sightings = { seen: sg.seen && typeof sg.seen === 'object' ? sg.seen : {}, miss: sg.miss && typeof sg.miss === 'object' ? sg.miss : {},
     chain: sg.chain && typeof sg.chain === 'object' ? sg.chain : null, rescue: normalizeRescue(sg.rescue) }; // (rescue: castaways, castaways.js)
+  // the pen pal (pen-pal-rules.js). A save from before it read its notes in the old order, Lanternfall's third.
+  const bottle = d.sightings.seen.bottle;
+  if (sg.penpal && typeof sg.penpal === 'object') d.sightings.penpal = normalizePenPal(sg.penpal);
+  else {
+    const old = fromOldSave(bottle?.notes);
+    d.sightings.penpal = old.rec;
+    if (bottle?.notes) bottle.notes = old.notes;
+    if (old.rec.read && !d.sightings.seen.penpal) d.sightings.seen.penpal = { n: 1, day: bottle.day || 1, near: '' };
+  }
   const crabs = d.quests.reports.archCrabs;
   if (crabs && !d.sightings.seen.archCrabs) d.sightings.seen.archCrabs = { n: 1, day: crabs.day || 1, near: 'at Archway Isle' };
   // the paint yard (paints.js): what you own ('kind:id') and what the ship wears.

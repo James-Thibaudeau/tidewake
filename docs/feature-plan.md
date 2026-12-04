@@ -3,7 +3,7 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
-- Phase 16: more of the living sea (a pen pal; the northern lights and castaways have shipped);
+- Phase 16: more of the living sea (all three have shipped: the section points to them);
 - Phase 17: more ways to move ashore (ladders, boulders to push, vines, outrunning a
   boulder, and Tumbledown Key, a level that uses all four);
 - Phase 18: a level of its own for every ordinary island (plans that follow
@@ -700,8 +700,7 @@ ship's deck; and nothing in the phase changes a stat.
 
 ## Phase 16: More of the living sea
 
-Three new things for the Phase 7 director to roll (the first two, the
-northern lights and castaways, have shipped). Each fills a gap: the
+Three new things for the Phase 7 director to roll, all three shipped. Each fills a gap: the
 cold north has little to see at night, the sea has no people in trouble to
 help, and a note in a bottle has been asking for an answer since Phase 7.
 
@@ -726,81 +725,11 @@ differs are in
 
 ### Pen pal
 
-One of the notes in a bottle already says: *"I am seven. I live at
-Lanternfall. Please write back. I do not know how you would."* Now you
-can. You write back, throw your bottle over the side, and bottles come
-back. It's the only letter-writing in the game that arrives. After six
-letters, you meet them.
-
-**Who:** a child at Lanternfall who signs their letters *"Ollie (7)"*. Later
-it's *"Ollie (8). I had a birthday."* (The name is a suggestion. The text
-never needs a pronoun for them.)
-
-**How it goes:**
-1. **The first note.** Move the Lanternfall note to the front of
-   `BOTTLES.notes`, so it's the first note you read (old saves that have
-   read three notes or more have already seen it). Once read, a card on the
-   Quest Board at any port: *"Write back to Lanternfall."*
-2. **Writing back.** The card offers three things to tell, taken from your
-   own newest news (the same news keys as Grandma's porch, 15.1): *"Tell
-   them about the whale," "…about the arch," "…about Sable."* You pick
-   one. The letter is written for you, in two lines. When you next set
-   sail, the explorer throws a bottle over the side.
-3. **The answer.** After two days or more, the director's next bottle is
-   Ollie's, and while one is due, bottles are three times as likely (as the
-   ghost ship's chain does with `boost`). Ollie answers what you told them:
-   *"A WHALE. How big. Bigger than a house? Bigger than two houses? I have
-   drawn it. I have run out of paper."* (One line per topic, for the common
-   ones, and a line that fits anything.)
-4. **Six letters,** each answer asking something new. Ollie is saving up for
-   a boat (*"I have four coins and a button"*), learns to swim, and starts
-   to ask what it's like to sail at night.
-5. **The meeting.** The sixth letter: *"Mum says I can come to the harbor
-   and see your ship if you come at night."* The next time you dock at
-   Lanternfall after dusk, a card: a small figure at the top of the lantern
-   stair waving a lantern, with every one of your bottles on a shelf in the
-   window behind them. Ollie gives you a drawing of your ship.
-
-**Reward:** Ollie's drawing becomes a **flag** in the paint yard (earned),
-which shows at your masthead: a child's drawing of a boat, in crayon colours.
-A card in the Sightings log, *Pen pal*.
-
-**How bottles find you:** they always do. Nobody knows how. Ollie says it's
-because they ask them nicely.
-
-**Grandma:** *"You're writing letters? Sending them, I mean? Good. Somebody
-in this family had to."*
-
-### Saves
-
-Letters live with the sightings (`state.sightings`, already saved, where the
-castaways' `rescue` lives too), so `migrate()` only fills a default:
-
-```js
-sightings: {
-  // …seen, miss, chain as now
-  penpal: { stage: 0, topic: null, due: 0 },  // stage 0–6, 7 = met; topic: the news key you wrote about;
-                                              // due: the day the answer can wash up
-}
-```
-
-### Modules
-
-```
-src/
-  sightings.js       the pen pal's boost
-  pen-pal.js         the letters: writing back, the answer's due day, the meeting at Lanternfall
-  story-text.js      PEN_PAL text, beside BOTTLES
-```
-
-`pen-pal.js` stays small and imports no three.js, so the checks can run it
-in Node.
-
-### Checks and tools
-
-- **`penpal`:** every topic Grandma's news can offer has an answer or falls
-  back to the line for anything; the six letters come in order; old saves
-  that have read the note get the card.
+Shipped in 16.3: write back to the note in the bottle, six answers from a
+child at Lanternfall, a meeting at the top of the lantern stair after dark, and
+their crayon drawing of your ship as a flag. The design and how the build
+differs are in
+[shipped-plans.md](shipped-plans.md#phase-163-the-pen-pal).
 
 ### Phase 16 in smaller PRs
 
@@ -808,12 +737,10 @@ in Node.
 | --- | --- | --- | --- |
 | 16.1 | `feature/northern-lights` | **Shipped.** The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
 | 16.2 | `feature/castaways` | **Shipped.** The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
-| 16.3 | `feature/pen-pal` | The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
+| 16.3 | `feature/pen-pal` | **Shipped.** The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
 
-- 16.3 can be built now: 15.1, which it needs, is done.
 - Grandma's lines for all three are written in 15.1's text. The lights' line
-  went live with 16.1 and the castaway's with 16.2; the pen pal's goes live
-  with its own step (take `ready: false` off the key in `home-news.js`).
+  went live with 16.1, the castaway's with 16.2 and the pen pal's with 16.3.
 
 **Done when:** the cold north at night has something to see; there's
 someone at sea to help, and nobody is ever left; the note in the bottle gets

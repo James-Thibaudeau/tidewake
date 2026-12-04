@@ -120,6 +120,9 @@ src/
   sea-castaway.js the sandbar as an actor: the sand, the post and shirt, the fire, the people waving, the goat, the fishing boat
   rescue.js       carrying a castaway home: the prompt, the passenger on deck, the quest, the card at their port
   castaway-text.js the castaways' words
+  pen-pal-rules.js the pen pal: what you can tell them, your letter, when the answer washes up, the six letters, the meeting (pure)
+  pen-pal.js      the pen pal's game side: the card on the Quest Board, the bottle over the side, the answer, the meeting at Lanternfall
+  pen-pal-text.js the pen pal's letters and words
   sea-ambient.js  always-on life: gulls that follow the boat near land, seabirds over reefs, jumping fish
   ghost-ship.js   the ghost ship: how she sails, leads you and fades
   ghost-model.js  her model: hull, decks, rig, torn sails, and the two passes that draw her see-through

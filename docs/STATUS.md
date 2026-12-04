@@ -3464,10 +3464,9 @@ Updated 2026-12-04.
       whether 3 a visit is right.
   - [ ] 15.2 the pressed-flower book, 15.3 the old crew: not started,
     ready to build (15.1 is done); they can be built at once.
-- [ ] **Phase 16, more of the living sea:** the northern lights over the
+- [x] **Phase 16, more of the living sea:** the northern lights over the
   cold north at night, a castaway on a sandbar to carry home, and a pen
-  pal at Lanternfall who answers the bottle note. The pen pal's design is in
-  [feature-plan.md](feature-plan.md); the shipped two are in
+  pal at Lanternfall who answers the bottle note. All three are in
   [shipped-plans.md](shipped-plans.md).
   - [x] 16.1 the northern lights (`feature/northern-lights`). On a clear
     night in the cold north the sky lights up: curtains of green that fold
@@ -3570,8 +3569,46 @@ Updated 2026-12-04.
       whether four minutes is long enough to notice them; the passenger on
       deck on every hull tier (the goat at the bow on the small hulls); the
       words.
-  - [ ] 16.3 the pen pal: not started, ready to build (15.1 is done, and
-    Grandma's line waits behind `ready: false`).
+  - [x] 16.3 the pen pal (`feature/pen-pal`). The note in the bottle (now
+    the first note there is) asks you to write back, and you can.
+    - **Writing back** (`pen-pal.js`, rules in `pen-pal-rules.js`, words in
+      `pen-pal-text.js`, numbers in `PENPAL` in `config.js`): a card on the
+      Quest Board at any port offers three things to tell, your newest news
+      first (Grandma's news keys, as topics), none twice; your letter is
+      written for you in two lines, and goes over the side in a bottle a few
+      seconds after you set sail.
+    - **The answers:** two days later the director's next bottle is Ollie's,
+      and bottles are three times as likely while one is due. Ollie answers
+      what you told them and asks something new: six letters (saving up for a
+      boat, learning to swim, a birthday, the sea at night), each one counted
+      on the *Pen pal* card in the Sightings log.
+    - **The meeting:** the sixth asks you to Lanternfall at night (a quest on
+      the tracker). Dock there after dark: two cards at the top of the lantern
+      stair, and Ollie's drawing of your ship, an earned flag at the paint
+      yard (`flag:drawing`, drawn in crayon by `boat/marks.js`). By day a
+      toast says to come back after dark. Grandma's two lines are live
+      (`penpal:wrote`, `penpal:met`).
+    - **Saves:** `state.sightings.penpal = { read, stage, topic, due, told }`,
+      filled by `migrate()`. An old save that had read the Lanternfall note
+      (three notes or more, in the old order) gets the card; one that read
+      fewer gets the note next and no note twice.
+    - **Fixed on the way:** the castaway had no picture for its Sightings
+      card, so the Sightings tab threw and wouldn't open; it has one now.
+    - **Tools:** `node tools/check.mjs penpal` (every topic has words or the
+      line for anything, the six letters in order on their days, the meeting
+      only at night, old saves and their notes, the boost touches only
+      bottles, and every log card has its picture); `tidewake.debug.sea('bottle')`
+      for a bottle. Played through in the game: the note, the card, the
+      bottle over the side, a reload with the letter at sea, all six answers,
+      Lanternfall by day and at night, the flag on the masthead, and an old
+      save getting the card.
+    - **Built differently from the plan:** see *As built (16.3)* in
+      [shipped-plans.md](shipped-plans.md#phase-163-the-pen-pal): its own
+      text file, `read` and `told` in the save, no throwing pose.
+    - **Needs the person who plays it:** the letters are a first draft (Ollie's
+      voice, the topics' lines); whether two days between letters is right;
+      whether the bottle over the side is noticeable from the helm; the
+      lantern stair card's picture.
 - [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
   camera behind you and slide down, boulders you push into place to make
   a step or a bridge, vines you swing across on, and a run down a gully

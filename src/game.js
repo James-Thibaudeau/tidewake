@@ -22,6 +22,7 @@ import { lampDim } from './town-styles.js';
 import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
 import { blankRescue } from './castaways.js';
+import { blankPenPal } from './pen-pal-rules.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 import { RUN } from './eruption-text.js';
 
@@ -90,7 +91,7 @@ export class Game {
       // the rival captain (rival.js)
       rival: { chapter: 0, wins: 0, losses: 0, flags: {}, log: [] },
       // the living sea's log: what you've seen, and the pity counts (sea-events.js)
-      sightings: { seen: {}, miss: {}, chain: null, rescue: blankRescue() },
+      sightings: { seen: {}, miss: {}, chain: null, rescue: blankRescue(), penpal: blankPenPal() },
       // the paint yard (paint-yard.js): what you own ('kind:id') and what the ship wears
       paints: [], livery: blankLivery(),
       // fireworks in the hold, and the ports that have cheered one (fireworks.js)
@@ -666,6 +667,7 @@ export class Game {
       if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       if (this.mode !== 'title') this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
+      if (this.mode !== 'title') this.penPal?.update(dt); // (a letter over the side)
       this.updateCamera(dt);
     } else this.seaEvents?.updateAshore(dt); // (the sky goes ashore with you: the northern lights)
     this.env.update(dt, s.dayT, w.p, this.camera, w.wind, this.elapsed);
