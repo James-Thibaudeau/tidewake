@@ -8,7 +8,7 @@
 // Each field is a paint id, or null for the hull tier's own look.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
-import { AURORA } from './config.js';
+import { AURORA, CASTAWAY } from './config.js';
 
 // ------------------------------------------------------------------ parts
 // The parts of a ship you can paint, in the order the paint yard lists them,
@@ -71,6 +71,7 @@ export const PAINTS = [
   P('emblem', 'anchor', 'Anchor', 800),
   P('emblem', 'crab', 'Crab', 1000),
   P('emblem', 'owl', 'Owl', 0, {}, EARN('grove', 'At the top of the Elder Grove')),
+  P('emblem', 'lifebuoy', 'Cork lifebuoy', 0, {}, EARN('rescue', 'Carry five castaways home')),
   // flags and pennants
   P('flag', 'red', 'Red', 150, { color: '#d64a3a' }),
   P('flag', 'blue', 'Blue', 150, { color: '#2f6fd0' }),
@@ -108,6 +109,7 @@ const RULES = {
   grove: (s) => (s.wardrobe || []).includes('hat:flowerCrown'),      // the Elder Grove's chest, at the crown
   charted: (s, ctx) => !!ctx?.charted,
   aurora: (s) => (s.sightings?.seen?.aurora?.n || 0) >= AURORA.paint,          // the northern lights, seen three times (sightings.js MILESTONES)
+  rescue: (s) => (s.sightings?.rescue?.saved || 0) >= CASTAWAY.buoy,         // five castaways carried home (castaways.js)
 };
 /** Has this earned item been unlocked? (Bought items are never "earned".) */
 export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx)); }

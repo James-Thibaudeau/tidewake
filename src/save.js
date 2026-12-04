@@ -7,6 +7,7 @@ import { normalizeStock } from './fireworks/shells.js';
 import { normalizeEruption, movePort } from './eruption-rules.js';
 import { normalizeHome } from './home-news.js';
 import { normalizeRestore } from './restore-rules.js';
+import { normalizeRescue } from './castaways.js';
 
 export function loadSave() {
   try {
@@ -39,7 +40,7 @@ export function migrate(d) {
   // the Sightings log (sea-events.js). Crabs seen before the log was kept go in it.
   const sg = d.sightings && typeof d.sightings === 'object' ? d.sightings : {};
   d.sightings = { seen: sg.seen && typeof sg.seen === 'object' ? sg.seen : {}, miss: sg.miss && typeof sg.miss === 'object' ? sg.miss : {},
-    chain: sg.chain && typeof sg.chain === 'object' ? sg.chain : null };
+    chain: sg.chain && typeof sg.chain === 'object' ? sg.chain : null, rescue: normalizeRescue(sg.rescue) }; // (rescue: castaways, castaways.js)
   const crabs = d.quests.reports.archCrabs;
   if (crabs && !d.sightings.seen.archCrabs) d.sightings.seen.archCrabs = { n: 1, day: crabs.day || 1, near: 'at Archway Isle' };
   // the paint yard (paints.js): what you own ('kind:id') and what the ship wears.

@@ -116,6 +116,10 @@ src/
   sea-life.js     the whale, the dolphin pod and the sea turtles, and the spray they throw up
   sea-wonders.js  the waterspout, the iceberg that calves, the glowing bloom and the bottle
   sea-aurora.js   the northern lights: when they can be out, and a display from swell to fade (pure; sky.js draws them)
+  castaways.js    castaways on a sandbar: who (the roster), what a rescue pays, the save's record, the event's phases (pure)
+  sea-castaway.js the sandbar as an actor: the sand, the post and shirt, the fire, the people waving, the goat, the fishing boat
+  rescue.js       carrying a castaway home: the prompt, the passenger on deck, the quest, the card at their port
+  castaway-text.js the castaways' words
   sea-ambient.js  always-on life: gulls that follow the boat near land, seabirds over reefs, jumping fish
   ghost-ship.js   the ghost ship: how she sails, leads you and fades
   ghost-model.js  her model: hull, decks, rig, torn sails, and the two passes that draw her see-through

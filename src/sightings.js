@@ -10,15 +10,17 @@
 //                                         (the bottle's entry also counts those `opened`, and the `notes` read)
 //   miss: { [kind]: n },                  rolls a kind could have won but didn't (the pity timer)
 //   chain: null | { stage, island? },     the ghost ship's side chain (ghost-chain.js)
+//   rescue: { next, aboard, saved },      castaways taken aboard and carried home (castaways.js)
 // }
-import { WORLD_HALF, AURORA } from './config.js';
+import { WORLD_HALF, AURORA, CASTAWAY } from './config.js';
 import { TAU, clamp } from './util.js';
 import { auroraWeight } from './sea-aurora.js';
 
 // What the director can roll. `rare` kinds get the stronger pity timer;
 // `place` changes where one appears (see placeEvent); `near` is how close
 // counts as seeing it, where that isn't NEAR. A `sky` kind has no place on the
-// sea at all: it is overhead, and seen once it is bright.
+// sea at all: it is overhead, and seen once it is bright. A `rescue` kind's news is a
+// quest of its own (rescue.js), not a report.
 export const EVENTS = {
   whale: { place: { min: 180, max: 320, clear: 80 } },            // she is 30 m long and needs sea room
   dolphins: {},
@@ -29,9 +31,10 @@ export const EVENTS = {
   waterspout: { place: { min: 190, max: 320, clear: 70 } },
   ghostShip: { rare: true },
   aurora: { sky: true },
+  castaway: { place: { min: 170, max: 300, clear: 60 }, rescue: true }, // further off than the bottle: the waving is what you notice first
 };
 // The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js).
-export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
+export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
   bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart', aurora: 'report' };
@@ -92,6 +95,9 @@ export function eventWeights(ctx) {
     ghostShip: night && (ctx.chapter || 0) >= 2 ? (w === 'fog' ? 0.9 : 0.3) : 0,
     // the northern lights: the cold north, on a clear or breezy night (sea-aurora.js)
     aurora: auroraWeight(region, ctx.night, w),
+    // a castaway on a sandbar (castaways.js): temperate or tropical water, by day, in fine or cloudy weather, never in rough
+    // water, not before the first journal, and not while you have somebody aboard already
+    castaway: region !== 'cold' && day && !rough && (ctx.chapter || 0) >= 2 && !ctx.carrying && ['clear', 'breezy', 'cloudy'].includes(w) ? CASTAWAY.weight : 0,
   };
 }
 

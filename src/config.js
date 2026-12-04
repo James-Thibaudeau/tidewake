@@ -485,6 +485,21 @@ export const AURORA = {
   wake: 0.4, dusk: 0.6, paint: 3,
 };
 
+// A castaway on a sandbar (Phase 16.2, castaways.js; the sandbar is sea-castaway.js, the game's side rescue.js).
+//   weight   how likely, where it can happen (an iceberg is 1.2)
+//   life     seconds they wait to be noticed before the fishing boat comes anyway
+//   sailOn   once you have come within `near` metres, sailing this far off is sailing on
+//   reach    metres from the middle of the sandbar where "Take them aboard" is offered, below `slow` knots
+//   wade     seconds to wade out and climb aboard
+//   fisher   the fishing boat: where it comes from, how fast, how long it waits alongside
+//   gold     a rescue pays between these; `buoy` rescues earn the cork lifebuoy
+export const CASTAWAY = {
+  weight: 0.5, life: 240, near: 220, sailOn: 460,
+  reach: 16, slow: 7, wade: 2.6,
+  fisher: { from: 150, speed: 9, wait: 4 },
+  gold: [80, 150], buoy: 5,
+};
+
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it
 // touches a stat: it is gold spent on the sky.
 //   items    what the Stores sell at every port, and what each one puts in the hold

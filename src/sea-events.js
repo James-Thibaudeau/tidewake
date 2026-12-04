@@ -1,7 +1,7 @@
 // The living sea's event director (Phase 7). Every few minutes of sailing it
 // rolls for something to turn up between the islands (a whale, dolphins, sea
-// turtles, a bottle, the glowing bloom, an iceberg, a waterspout, the ghost
-// ship), places it off the bow quarter in open water, and keeps the Sightings
+// turtles, a bottle, a castaway on a sandbar, the glowing bloom, an iceberg, a
+// waterspout, the ghost ship), places it off the bow quarter in open water, and keeps the Sightings
 // log. The northern lights are rolled here too, but they are the sky: they have
 // no place on the sea, they are seen once they are bright, and they are the one
 // thing that goes ashore with you (the island borrows the sea's sky). One thing at a time: the next roll waits until the last has gone, and
@@ -9,7 +9,8 @@
 // the Redwing never lands on top of a whale.
 //
 // The rules (what can happen where, picking, placing, the log) are in
-// sightings.js; the actors are sea-life.js, sea-wonders.js, sea-aurora.js and ghost-ship.js;
+// sightings.js; the actors are sea-life.js, sea-wonders.js, sea-castaway.js, sea-aurora.js and ghost-ship.js;
+// carrying a castaway home is rescue.js;
 // the always-on gulls and fish are sea-ambient.js; the ghost ship's side
 // chain is ghost-chain.js; the words are in story-text.js. Seeing a kind for
 // the first time starts a report quest (reports.js), and a quest board can ask
@@ -35,6 +36,7 @@ import { Puffs, Whale, DolphinPod, Turtles } from './sea-life.js';
 import { Waterspout, Iceberg, Bloom, Bottle } from './sea-wonders.js';
 import { Aurora, auroraWeight, AURORA_WAKE } from './sea-aurora.js';
 import { GhostShip } from './ghost-ship.js';
+import { Sandbar } from './sea-castaway.js';
 import { paintInfo } from './paints.js';
 import { GhostChain } from './ghost-chain.js';
 import { SeaAmbient } from './sea-ambient.js';
@@ -97,7 +99,7 @@ export class SeaEvents {
   /** Where and when, for the weights. */
   conditions() {
     const g = this.game;
-    return { z: g.boat.pos.z, night: g.env.night, weather: g.weather.type, chapter: g.story?.chapter ?? g.state.story?.chapter ?? 0, sea: g.sea };
+    return { z: g.boat.pos.z, night: g.env.night, weather: g.weather.type, chapter: g.story?.chapter ?? g.state.story?.chapter ?? 0, sea: g.sea, carrying: !!g.rescue?.aboard };
   }
 
   /** Sightings a quest board has asked for, still to be made: [{ kind, x, z, r }]. */
@@ -203,7 +205,7 @@ export class SeaEvents {
     const g = this.game, b = g.boat;
     return {
       boat: { x: b.pos.x, z: b.pos.z, heading: b.heading, speed: g.mode === 'sailing' ? b.speed : 0 },
-      sea: g.world, night: g.env.night, weather: g.weather.type, region: regionAt(b.pos.z),
+      sea: g.world, night: g.env.night, weather: g.weather.type, region: regionAt(b.pos.z), dayT: g.state.dayT,
       lights: (k) => { g.env.aurora = k; }, // the northern lights: the sky's curtains, and the green they put on the water
       play: (name, x, z) => this.play(name, x, z),
       say: (text) => g.ui.toast(text, 'info'),
@@ -224,8 +226,9 @@ export class SeaEvents {
   /**
    * Something solid in the water (ice, a whale): the boat is kept out of it,
    * and a hard knock costs hull, as a rock does (`soft` scales that: a whale
-   * gives). Returns false if the boat is clear of it, 'hit' for a hard knock,
-   * true for a touch.
+   * gives; 0 is sand, where the boat runs aground and stops with no harm done).
+   * Returns false if the boat is clear of it, 'hit' for a hard knock, 'aground'
+   * on sand, true for a touch.
    */
   bump(x, z, r, kind, soft = 1) {
     const g = this.game, b = g.boat;
@@ -236,6 +239,11 @@ export class SeaEvents {
     nx /= d; nz /= d;
     const into = -(Math.sin(b.heading) * nx + Math.cos(b.heading) * nz) * b.speed;
     b.pos.x += nx * (reach - d); b.pos.z += nz * (reach - d);
+    if (soft === 0) {
+      if (into <= 0.5) return true;
+      b.speed = 0; b.push.set(0, 0);
+      return 'aground';
+    }
     if (into > 3 && b.hitCooldown <= 0) {
       b.hitCooldown = 0.8;
       b.push.set(nx * into * 0.7, nz * into * 0.7);
@@ -300,6 +308,7 @@ export class SeaEvents {
       whale: () => new Whale(scene, puffs), dolphins: () => new DolphinPod(scene, puffs), turtles: () => new Turtles(scene),
       waterspout: () => new Waterspout(scene, puffs), iceberg: () => new Iceberg(scene, puffs), bloom: () => new Bloom(),
       bottle: () => new Bottle(scene), ghostShip: () => new GhostShip(scene), aurora: () => new Aurora(),
+      castaway: () => new Sandbar(scene, () => this.game.rescue.whoNext()),
     };
     return (this.actors[kind] ||= make[kind]());
   }
@@ -310,6 +319,7 @@ export class SeaEvents {
     if (!ev) return;
     this.live = null;
     ev.actor.stop();
+    this.game.rescue?.ended(ev.actor); // (anybody left on a sandbar: the fishing boat had them)
     this.game.ocean.uniforms.uBloom.value.w = 0;
     this.game.env.aurora = 0;
     if (ev.actor.cacheAt) { this.dropCache(ev.actor.cacheAt); ev.actor.cacheAt = null; }
@@ -320,7 +330,7 @@ export class SeaEvents {
   /** Drop everything at once (port, island, wreck, another voyage). `keepSky`: all but the northern lights. */
   clear(keepSky = false) {
     const sky = keepSky && this.live && EVENTS[this.live.kind].sky;
-    if (this.live && !sky) { this.live.actor.stop(); this.live = null; this.timer = nextRoll(this.rng); }
+    if (this.live && !sky) { this.live.actor.stop(); this.game.rescue?.ended(this.live.actor); this.live = null; this.timer = nextRoll(this.rng); }
     this.game.ocean.uniforms.uBloom.value.w = 0;
     if (!sky) this.game.env.aurora = 0; // (the sky lets it down gently: sky.js)
     this.wakeGlow = 0;
@@ -372,8 +382,8 @@ export class SeaEvents {
       g.audio.play('sighting');
       g.ui.banner(T.name, r.first ? SIGHTINGS.first : fill(SIGHTINGS.again, { n: r.n }));
       if (r.first) setTimeout(() => g.ui.toast(T.tip, 'info'), 1200);
-      // the bottle's news is inside it (openBottle); the rest is worth telling as it is
-      if (e.kind !== 'bottle') g.reports?.start(e.kind, e);
+      // the bottle's news is inside it (openBottle), a castaway's is carrying them home (rescue.js); the rest is worth telling as it is
+      if (e.kind !== 'bottle' && !EVENTS[e.kind].rescue) g.reports?.start(e.kind, e);
     }
     if (e.kind === 'ghostShip') this.chain.onSighting(r.n);
     if (r.milestone) this.reward(e.kind, r.milestone);
@@ -442,9 +452,10 @@ export class SeaEvents {
   }
 
   // -------------------------------------------------------------- the bottle
-  /** Contextual action while sailing: haul up a bottle, or what the ghost ship left. */
+  /** Contextual action while sailing: haul up a bottle, take a castaway aboard, or what the ghost ship left. */
   interaction(x, z, speed) {
     const ev = this.live, c = this.cache, slow = Math.abs(speed) < 7;
+    if (ev?.kind === 'castaway') return this.game.rescue?.interaction(ev.actor, x, z, speed) || null;
     if (ev?.kind === 'bottle' && !ev.actor.done && ev.actor.phase === 'bob' && Math.hypot(ev.actor.pos.x - x, ev.actor.pos.z - z) < 13) {
       return slow ? { prompt: SIGHTINGS.bottlePrompt, action: () => this.openBottle() } : { prompt: SIGHTINGS.bottleSlow };
     }
@@ -513,7 +524,7 @@ export class SeaEvents {
       live: ev ? { kind: ev.kind, seen: ev.seen, phase: ev.actor.phase, x: Math.round(ev.actor.pos.x), z: Math.round(ev.actor.pos.z), dist: Math.round(Math.hypot(ev.actor.pos.x - b.x, ev.actor.pos.z - b.z)) } : null,
       nextRoll: Math.round(this.timer), blocked: this.blocked, weights: this.weights().w, bounties: this.bounties(),
       cache: this.cache ? { x: Math.round(this.cache.x), z: Math.round(this.cache.z), gold: this.cache.gold } : null,
-      seen: JSON.parse(JSON.stringify(this.S.seen)), miss: { ...this.S.miss }, chain: this.S.chain,
+      seen: JSON.parse(JSON.stringify(this.S.seen)), miss: { ...this.S.miss }, chain: this.S.chain, rescue: this.game.rescue ? { ...this.game.rescue.R } : null,
     };
   }
 }

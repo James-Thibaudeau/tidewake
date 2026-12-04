@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -459,7 +459,7 @@ const checks = {
     const middle = { story: { chapter: 4, journals: ['I', 'II', 'III'] }, rival: { chapter: 2, flags: { met: true } }, sightings: { seen: { whale: { n: 2 }, dolphins: { n: 1 } } },
       stats: { wrecks: 3 }, upgrades: { hull: 2 }, wardrobe: ['hat:flowerCrown'], eruption: { stage: 'none' } };
     const all = { story: { chapter: 10, journals: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] }, rival: { chapter: 8, flags: { met: true } },
-      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])) },
+      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])), rescue: { saved: 1 } },
       stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' },
       home: { noted: { 'first:rogue': 4, 'first:finale': 9 } } };
     all.restore = { stage: 6 }; // (grandfather's ship, finished on the slipway: restore-rules.js)
@@ -528,7 +528,7 @@ const checks = {
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } } } };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 } } };
     for (const p of earned) if (!isEarned(done, p, { charted: true })) errors.push(`${keyOf(p)}: not earned when its rule is met`);
     // the northern lights' cloth: the third sighting, not the second; green at the foot into violet at the head
     const lights = P.paintInfo('cloth', 'northernLights');
@@ -706,6 +706,12 @@ const checks = {
       for (let i = 0; i < 10000; i++) if (dice() < AURORA.dusk || pickKind(dice, W(up), missed) === 'aurora') nights++;
       expect(nights > 5500 && nights < 8500, `the northern lights came out on ${nights} of 10000 clear northern nights: should be most of them, not all`);
     }
+    // a castaway: temperate or tropical water, by day, in fine or cloudy weather; not rough water, not before Journal I, not with somebody aboard
+    expect(W().castaway === 0.5 && W({ z: south }).castaway > 0 && W({ weather: 'cloudy' }).castaway > 0 && W({ weather: 'breezy' }).castaway > 0, 'a castaway should turn up in temperate and tropical water by day, weight 0.5');
+    expect(W({ z: north }).castaway === 0 && W({ night: 1 }).castaway === 0 && W({ night: 0.5 }).castaway === 0, 'a castaway turns up in the cold north or at night');
+    for (const w of ['rain', 'storm', 'fog']) expect(W({ weather: w }).castaway === 0, `a castaway turns up in ${w}`);
+    expect(W({ sea: { shallow: 0, rough: 0.4 } }).castaway === 0 && W({ chapter: 1 }).castaway === 0 && W({ carrying: true }).castaway === 0, 'a castaway turns up in rough water, before Journal I, or while somebody is aboard already');
+    expect(EVENTS.castaway.place?.min === 170 && EVENTS.castaway.place.max === 300 && EVENTS.castaway.place.clear === 60, 'a sandbar is placed 170-300 m off with 60 m clear');
     // the sea zones (sea-zones.js): rough water breeds waterspouts, but only in a storm; turtles and the bloom favour the home shallows
     const inRough = { shallow: 0, rough: 1 }, atHome = { shallow: 1, rough: 0 }, plainSea = { shallow: 0, rough: 0 };
     expect(W({ weather: 'storm', sea: inRough }).waterspout > W({ weather: 'storm' }).waterspout && W({ sea: inRough }).waterspout === 0, 'waterspouts should be likelier in rough water, and still only in a storm');
@@ -785,9 +791,10 @@ const checks = {
     // the words: every kind has its lines, its card and (the living sea's own) its report
     for (const k of kinds) {
       for (const key of ['name', 'hint', 'cue', 'tip', 'about']) expect(SIGHTINGS[k]?.[key], `SIGHTINGS.${k}.${key} is missing`);
+      expect(LOG.includes(k), `${k} has no card in the Sightings tab (LOG)`);
+      if (EVENTS[k].rescue) { expect(!REPORTS[k] && !HEARS[k], `${k} is a rescue: carrying them home is its quest (rescue.js), not a report`); continue; }
       for (const key of ['added', 'title', 'text', 'label', 'status', 'eyebrow', 'done', 'pageName', 'page', 'gold']) expect(REPORTS[k]?.[key], `REPORTS.${k}.${key} is missing`);
       expect(k === 'bottle' || REPORTS[k]?.stale, `REPORTS.${k}.stale is missing`); // the bottle's letter keeps
-      expect(LOG.includes(k), `${k} has no card in the Sightings tab (LOG)`);
       expect(ROLES[HEARS[k]], `${k} has nobody to hear about it (HEARS)`);
     }
     expect(BOTTLES.notes?.length >= 4 && BOTTLES.letter?.text && BOTTLES.chart?.text && BOTTLES.note?.title, 'BOTTLES needs a letter, a chart, a note title and a few notes');
@@ -887,6 +894,127 @@ const checks = {
     for (const name of ['aurora', 'aurora-swell']) expect(SHEETS[name]?.make({}).cells.every((c) => c.q.show === 'aurora' && c.q.light === 'night'), `the gallery needs its ${name} sheet, at night`);
     expect(SHEETS.aurora?.make({}).cells.some((c) => c.q.low === '1') && SHEETS.aurora?.make({}).cells.some((c) => !c.q.low), 'the aurora sheet should show High and Low');
     return { errors, note: `40 displays of ${shortest.toFixed(0)}-${longest.toFixed(0)} s, seen while they swell; ${Object.keys(early).length} ways to put them out early` };
+  },
+
+  // Castaways (castaways.js, rescue.js, sea-castaway.js): every one on the roster has a real
+  // home port and their words; the sandbar is run on paper with a toy boat: taken aboard, sailed
+  // past, timed out, sent on by the director, or dropped mid-way, and nobody is ever left on it;
+  // the boat runs aground on it without harm; somebody aboard survives a wreck and a reload; and
+  // the fifth rescue earns the lifebuoy.
+  async castaway() {
+    const errors = [];
+    const expect = (ok, what) => { if (!ok) errors.push(what); };
+    const { ROSTER, FISHER_HOMES, whoAt, whoById, blankRescue, normalizeRescue, buoyEarned, CastawayEvent } = await load('castaways.js');
+    const { CASTAWAY } = await load('config.js');
+    const { CASTAWAY_TEXT: T } = await load('castaway-text.js');
+    const { STYLES, normalizeProfile } = await load('cosmetics.js');
+    const { paintInfo, isEarned } = await load('paints.js');
+    const { migrate } = await load('save.js');
+    const { mulberry32 } = await load('util.js');
+    const { READY_KEYS, happened } = await load('home-news.js');
+    const { NEWS_LINES } = await load('home-text.js');
+    const { world } = await realWorld();
+    const portNames = new Set(world.ports.map((P) => P.name));
+
+    // the roster: in the plan's order, real ports, words, real looks; then a plain fisherman, round again
+    expect(ROSTER.map((R) => `${R.id}:${R.home}`).join() === 'birdwatcher:Windrest,goat:Driftwood Landing,newlyweds:Lanternfall,mapmaker:Northwatch,fisherman:Brightwater,hermit:Coralgate', 'the roster should be the birdwatcher, the goat, the newlyweds, the mapmaker, the fisherman and the hermit, each to their own port');
+    for (let n = 0; n < ROSTER.length + FISHER_HOMES.length * 2; n++) {
+      const W = whoAt(n), words = T.who[W.id];
+      expect(portNames.has(W.home), `castaway ${n} (${W.id}) lives at "${W.home}", which is not a port`);
+      expect(W.gold >= CASTAWAY.gold[0] && W.gold <= CASTAWAY.gold[1], `castaway ${n} (${W.id}) pays ${W.gold}: should be ${CASTAWAY.gold.join('-')}`);
+      expect(words?.name && words.met && words.done && words.thanks, `castaway ${n} (${W.id}) is missing words in CASTAWAY_TEXT.who`);
+      expect(whoById(W.id)?.id === W.id, `whoById can't find ${W.id}`);
+      for (const p of W.goat ? [] : [W.profile, W.partner].filter(Boolean)) {
+        const N = normalizeProfile(p);
+        for (const slot of ['hat', 'top', 'bottom', 'boots', 'neck', 'extra']) expect(N[slot].style === p[slot].style && N[slot].color === p[slot].color, `${W.id}'s ${slot} (${p[slot].style}, ${p[slot].color}) is not in the wardrobe`);
+        expect(N.hair.style === p.hair.style && N.skin === p.skin && N.head === p.head, `${W.id}'s hair, skin or head is not one the explorer has`);
+      }
+    }
+    expect(whoAt(ROSTER.length).id === 'fisher' && whoAt(ROSTER.length + 1).home !== whoAt(ROSTER.length).home, 'after the roster: a plain fisherman, a different port each time');
+    for (const W of ROSTER) if (W.gift) expect(STYLES.some((x) => x.id === W.gift && x.source === 'quest:castaway'), `${W.id}'s gift ${W.gift} is not in the wardrobe`);
+    expect(ROSTER.find((R) => R.id === 'fisherman')?.gift === 'hat:fisher', 'the fisherman gives you his cap');
+    for (const k of ['prompt', 'slow', 'aground', 'picked', 'hermitPicked', 'eyebrow', 'gold', 'wear']) expect(typeof T[k] === 'string' && T[k], `CASTAWAY_TEXT.${k} is missing`);
+    for (const k of ['title', 'label', 'text', 'status', 'added']) expect(T.quest[k] && T.letter[k], `CASTAWAY_TEXT.quest.${k} or .letter.${k} is missing`);
+
+    // the sandbar on paper. A toy boat that sails as it's told; bump() stops it on the sand.
+    const run = (plan, { who = 0, stopAt = Infinity, leaveAt = Infinity } = {}) => {
+      const E = new CastawayEvent(() => whoAt(who)), rng = mulberry32(1620 + who), said = [];
+      const boat = { x: 0, z: -200, heading: 0, speed: 0 };
+      E.start({ at: { x: 0, z: 0 }, rng, boat });
+      let aground = 0, end = null, fisherAt = null, t = 0;
+      const ctx = { boat, say: (s) => said.push(s), bump: (x, z, r, kind, soft) => {
+        const d = Math.hypot(boat.x - x, boat.z - z);
+        if (d >= r + 2.4) return false;
+        expect(kind === 'sand' && soft === 0, 'the sand should be a soft stop (bump with soft 0)');
+        aground++; boat.speed = 0; return 'aground';
+      } };
+      for (t = 0.1; t < 900 && !E.done; t += 0.1) {
+        plan(t, boat, E);
+        boat.x += Math.sin(boat.heading) * boat.speed * 0.1; boat.z += Math.cos(boat.heading) * boat.speed * 0.1;
+        if (t >= leaveAt && t < leaveAt + 0.1) E.leave();
+        if (t >= stopAt) { E.stop(); break; }
+        E.update(0.1, ctx);
+        if (E.fisher?.step === 'wait' && !fisherAt) fisherAt = { ...E.fisher, at: t };
+      }
+      end = E.done ? t : null;
+      return { E, said, aground, end, fisherAt };
+    };
+    const sit = () => {}; // stays where it is, 200 m off
+    const pickedOnce = (R, line = T.picked) => R.E.picked && !R.E.taken === (line === T.picked) && R.said.filter((s) => s === line).length === 1 && !R.E.unsaid;
+    // nobody comes: it waits its life, the fishing boat comes, and it's said once
+    { const R = run(sit); expect(R.end != null && pickedOnce(R) && R.fisherAt && R.fisherAt.at > CASTAWAY.life, `left alone, the castaway should be picked up after ${CASTAWAY.life} s, and the toast said once (${R.said.join(' / ')})`);
+      expect(R.fisherAt && Math.hypot(R.fisherAt.x, R.fisherAt.z) < 12, 'the fishing boat should come alongside the sandbar to take them off'); }
+    // you come close and sail on
+    { const R = run((t, b) => { b.heading = 0; b.speed = t < 30 ? 6 : 10; if (t > 30) b.x = 30; }); expect(R.end != null && pickedOnce(R) && R.fisherAt.at < CASTAWAY.life, 'sailing on should send the fishing boat at once'); }
+    // the director sends it on (Sable is coming), and drops it mid-way (you dock, or wreck)
+    { const R = run(sit, { leaveAt: 20 }); expect(R.end != null && pickedOnce(R), 'leave() should send the fishing boat'); }
+    { // …but not while you are on your way to them: within CASTAWAY.near it waits until you sail off
+      let off = false;
+      const R = run((t, b) => { if (t < 25) { b.x = 0; b.z = -60; b.speed = 0; } else if (!off) { off = true; b.heading = Math.PI; b.speed = 12; } }, { leaveAt: 20 });
+      expect(R.E.picked && R.fisherAt?.at > 25 + (CASTAWAY.near - 60) / 12 - 1, 'leave() while you are close to the sandbar should wait until you have sailed off');
+    }
+    for (const at of [5, 60, CASTAWAY.life + 5]) {
+      const R = run(sit, { stopAt: at });
+      expect(R.E.picked && R.E.unsaid && !R.said.includes(T.picked), `stopped at ${at} s, the castaway should count as picked up, with the toast still to say (rescue.js ended)`);
+    }
+    // taken aboard: sail up slowly, run aground, take them, wade, and sail off; the sand goes under
+    for (let who = 0; who < ROSTER.length + 1; who++) {
+      let took = false;
+      const R = run((t, b, E) => {
+        const d = Math.hypot(b.x - E.pos.x, b.z - E.pos.z);
+        // in slowly until the sand stops you, then ask them aboard
+        if (!took && !E.saidAground) { b.heading = Math.atan2(E.pos.x - b.x, E.pos.z - b.z); b.speed = d > 30 ? 8 : 3; }
+        if (!took && E.saidAground && d < CASTAWAY.reach && Math.abs(b.speed) < CASTAWAY.slow) took = E.takeAboard();
+        if (took && E.phase !== 'wade' && E.phase !== 'letter') { b.heading = Math.PI; b.speed = 8; }
+      }, { who });
+      const W = whoAt(who);
+      expect(took && R.aground > 0, `${W.id}: the boat should run aground on the sand and stop`);
+      expect(R.said.filter((s) => s === T.aground).length === 1, `${W.id}: running aground should be said once`);
+      expect(R.end != null, `${W.id}: the sandbar never went under`);
+      if (W.letter) expect(pickedOnce(R, T.hermitPicked) && R.E.taken, 'the hermit stays, gives you his letter, and a fishing boat takes him off anyway');
+      else expect(R.E.taken && !R.E.picked && !R.said.includes(T.picked) && R.E.wadeK === 1, `${W.id}: taken aboard should wade out to you, and nobody else should come`);
+    }
+    { const R = run(sit, { stopAt: 1e9 }); const E = R.E; expect(!E.takeAboard(), 'nobody to take aboard once the fishing boat has them'); }
+
+    // the save: somebody aboard survives a reload and anything odd in the record; the wreck never touches it
+    const aboard = { next: 3, aboard: { who: 'newlyweds', port: 7, day: 12 }, saved: 2 };
+    expect(JSON.stringify(migrate({ sightings: { seen: {}, rescue: aboard } }).sightings.rescue) === JSON.stringify(aboard), 'a reload should keep the castaway aboard, and the count');
+    expect(JSON.stringify(migrate({}).sightings.rescue) === JSON.stringify(blankRescue()), 'an old save should have nobody aboard and none saved');
+    expect(normalizeRescue({ next: -2, aboard: { who: 'pirate', port: 3 }, saved: 'x' }).aboard === null && normalizeRescue({ next: -2 }).next === 0, 'normalizeRescue should drop a castaway it does not know');
+    const game = source[join(SRC, 'game.js')], wreck = game.slice(game.indexOf('  wreck() {'), game.indexOf('  async respawn() {'));
+    expect(!/sightings|this\.rescue/.test(wreck) && /d\.sightings = s\.sightings/.test(game) && /rescue: blankRescue\(\)/.test(game), 'game.js: a wreck should leave the castaway aboard, and the save write them out');
+    const director = source[join(SRC, 'sea-events.js')], rescue = source[join(SRC, 'rescue.js')];
+    expect((director.match(/rescue\?\.ended\(/g) || []).length === 2, "sea-events.js: end() and clear() should both tell rescue.js, so a castaway dropped mid-way is still picked up");
+    expect(/on\('respawn'/.test(rescue) && /on\('dock'/.test(rescue), 'rescue.js: they should be carried home by docking there, or by washing up there after a wreck');
+
+    // the reward, and Grandma
+    const buoy = paintInfo('emblem', 'lifebuoy');
+    expect(buoy?.earn && !isEarned({ sightings: { rescue: { saved: CASTAWAY.buoy - 1 } } }, buoy) && isEarned({ sightings: { rescue: { saved: CASTAWAY.buoy } } }, buoy) && buoyEarned({ sightings: { rescue: { saved: 5 } } }), 'the cork lifebuoy should be earned by the fifth rescue, and not before');
+    const { MARK_IDS } = await import('data:text/javascript,' + encodeURIComponent(`export const MARK_IDS = ${JSON.stringify([...source[join(SRC, 'boat', 'marks.js')].matchAll(/^  (\w+)\(g, c\) \{/gm)].map((m) => m[1]))};`));
+    expect(MARK_IDS.includes('lifebuoy'), 'boat/marks.js should draw the lifebuoy emblem');
+    expect(READY_KEYS.includes('seen:castaway') && NEWS_LINES['seen:castaway']?.says, "Grandma should have her line about the castaway, and it should be news the game can make");
+    expect(!happened({ sightings: { seen: { castaway: { n: 2 } } } }).includes('seen:castaway') && happened({ sightings: { rescue: { saved: 1 } } }).includes('seen:castaway'), 'Grandma hears about a castaway you brought home, not one you only saw');
+    return { errors, note: `${ROSTER.length} on the roster and a fisherman to ${FISHER_HOMES.length} ports; the sandbar run left alone, sailed past, sent on, dropped 3 ways and taken aboard ${ROSTER.length + 1} times: nobody left` };
   },
 
   // The score (music/, music-cues.js): every theme is written properly and

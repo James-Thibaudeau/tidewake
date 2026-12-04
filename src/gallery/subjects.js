@@ -60,6 +60,8 @@ import { buildFrostspireLayout, FROST } from '../ashore/frostspire-layout.js';
 import { pieceArt as frostPieceArt } from '../ashore/frostspire-art.js';
 import { buildWhale, buildDolphin, buildTurtle } from '../sea-life.js';
 import { buildWaterspout, buildIceberg, buildBottle } from '../sea-wonders.js';
+import { Sandbar, buildFishingBoat, buildGoat } from '../sea-castaway.js';
+import { ROSTER, whoAt, whoById } from '../castaways.js';
 import { buildGull, buildFish } from '../sea-ambient.js';
 import { buildGhostShip } from '../ghost-model.js';
 import { generateLevel } from '../ashore/levelgen.js';
@@ -881,13 +883,41 @@ function spire(q, stage) {
 // `kind` picks one. The animals stand on the floor, whole, so the parts the sea
 // hides in the game can be checked; the ghost ship, the iceberg and the
 // waterspout stand in the sea, as they do there. (The glowing bloom is drawn
-// by the ocean itself, so it can only be looked at in the game.)
-const SEALIFE = ['whale', 'dolphin', 'turtle', 'gull', 'fish', 'bottle', 'berg', 'spout', 'ghost'];
+// by the ocean itself, so it can only be looked at in the game.) The castaway's
+// sandbar (sea-castaway.js) stands in the sea too: `who` is who is on it (a
+// roster id from castaways.js, or `fisher`), `fire=1` lights the afternoon
+// fire; `fishing` is the fishing boat that comes for them and `goat` the goat.
+const SEALIFE = ['whale', 'dolphin', 'turtle', 'gull', 'fish', 'bottle', 'berg', 'spout', 'ghost', 'sandbar', 'fishing', 'goat'];
+export const CASTAWAY_WHO = [...ROSTER.map((R) => R.id), 'fisher'];
 function sealife(q, stage) {
   initProps();
   const warnings = [];
   let kind = q.kind || 'whale';
   if (!SEALIFE.includes(kind)) { warnings.push(`kind=${kind} is not sea life (${SEALIFE.join(', ')})`); kind = 'whale'; }
+  if (kind === 'sandbar') {
+    if (q.who && !whoById(q.who)) warnings.push(`who=${q.who} is not a castaway (${CASTAWAY_WHO.join(', ')})`);
+    const who = q.who === 'fisher' ? whoAt(ROSTER.length) : whoById(q.who) || ROSTER[0];
+    const S = new Sandbar(stage, () => who), toCamera = { x: 64, z: 76, heading: 0, speed: 0 }; // (they face the camera: VIEWS.quarter)
+    const ctx = { boat: toCamera, dayT: q.fire === '1' ? 0.65 : 0.45 };
+    S.start({ at: { x: 0, z: 0 }, rng: () => 0.5, boat: toCamera });
+    S.angle = 0.7 + Math.PI / 2; S.group.rotation.y = S.angle; // (the spit across the view: the post at one end, not in front of them)
+    S.update(0.016, ctx);
+    // the views frame the people and the post, not the whole spit and its foam
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(7, 2.8, 7), new THREE.MeshBasicMaterial({ visible: false }));
+    frame.position.y = 1.4;
+    stage.add(frame);
+    return {
+      group: frame, ground: 'sea', warnings, look: { y: 1.4 },
+      update(dt) { S.life = 999; S.update(dt, ctx); },
+      dispose() { S.stop(); frame.geometry.dispose(); for (const o of [frame, S.group, ...S.people.map((e) => e.root), S.goat?.group]) o?.removeFromParent(); },
+    };
+  }
+  if (kind === 'fishing' || kind === 'goat') {
+    const M = kind === 'fishing' ? buildFishingBoat() : buildGoat();
+    if (kind === 'fishing') M.group.position.y = -0.2;
+    stage.add(M.group);
+    return { group: M.group, ground: kind === 'fishing' ? 'sea' : 'floor', warnings, look: { y: kind === 'fishing' ? 1.5 : 0.6 }, dispose() { M.group.traverse((o) => o.geometry?.dispose()); } };
+  }
   if (kind === 'ghost') {
     const G = buildGhostShip();
     G.setFade(1);
@@ -1137,7 +1167,7 @@ const PARAMS = {
   frostspire: ['kind', 'n', 'at', 'journal'],
   ridge: ['at', 'data', 'deck', 'low'],
   level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
-  sealife: ['kind'],
+  sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],
 };
@@ -1172,7 +1202,7 @@ export function controlsFor(show) {
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
-    case 'sealife': return [['kind', SEALIFE]];
+    case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];

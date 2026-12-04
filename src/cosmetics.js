@@ -132,6 +132,7 @@ export const STYLES = [
   S('hat', 'lantern', 'Lantern hat', 'sighting:ghostShip', { hint: 'For someone who keeps meeting the ghost ship' }),
   S('hat', 'barrete', 'Barrete de orelhas', 'found:ridge', { secret: true, hint: 'Found above the clouds' }),
   S('hat', 'bobble', 'Bobble hat', 'grandma', { hint: 'Grandma is knitting something' }),
+  S('hat', 'fisher', "Fisherman's cap", 'quest:castaway', { hint: 'A castaway would give you the cap off his head' }),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
