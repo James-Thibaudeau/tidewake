@@ -9,6 +9,7 @@
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
 import { AURORA, CASTAWAY } from './config.js';
+import { drawingEarned } from './pen-pal-rules.js';
 
 // ------------------------------------------------------------------ parts
 // The parts of a ship you can paint, in the order the paint yard lists them,
@@ -38,7 +39,7 @@ export const KINDS = {
 // price: gold at the paint yard (bought once, then free to use on any part
 // of its kind). earn: unlocked by playing instead, never sold.
 // Colours are CSS hex. Cloth and flags may add a second colour and a pattern
-// (`stripe`, `chequer`, `band`; a cloth may `fade` from its colour at the foot
+// (`stripe`, `chequer`, `band`, or a flag's `drawing`; a cloth may `fade` from its colour at the foot
 // to the second at the head); a flag may have a `swallow` (forked) tail.
 const P = (kind, id, name, price, look = {}, extra = {}) => ({ kind, id, name, price, ...look, ...extra });
 const EARN = (rule, hint) => ({ price: 0, earn: { rule, hint } });
@@ -81,6 +82,7 @@ export const PAINTS = [
   P('flag', 'black', 'Black', 200, { color: '#221e26' }),
   P('flag', 'chequered', 'Chequered', 300, { color: '#221e26', color2: '#f4efe4', pattern: 'chequer' }),
   P('flag', 'swallowtail', 'Swallowtail', 400, { color: '#c8433a', color2: '#f4efe4', pattern: 'band', shape: 'swallow' }),
+  P('flag', 'drawing', "Ollie's drawing", 0, { color: '#fbf3dc', pattern: 'drawing' }, EARN('penpal', 'A gift from a pen pal')), // (a child's crayon drawing of your ship: boat/marks.js)
   // figureheads
   P('figurehead', 'gildedEagle', 'Gilded eagle', 1500),
   P('figurehead', 'dolphin', 'Dolphin', 2000),
@@ -110,6 +112,7 @@ const RULES = {
   charted: (s, ctx) => !!ctx?.charted,
   aurora: (s) => (s.sightings?.seen?.aurora?.n || 0) >= AURORA.paint,          // the northern lights, seen three times (sightings.js MILESTONES)
   rescue: (s) => (s.sightings?.rescue?.saved || 0) >= CASTAWAY.buoy,         // five castaways carried home (castaways.js)
+  penpal: (s) => drawingEarned(s),                                           // met the pen pal at Lanternfall (pen-pal-rules.js)
 };
 /** Has this earned item been unlocked? (Bought items are never "earned".) */
 export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx)); }

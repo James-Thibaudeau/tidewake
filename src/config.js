@@ -500,6 +500,13 @@ export const CASTAWAY = {
   gold: [80, 150], buoy: 5,
 };
 
+// The pen pal (Phase 16.3, pen-pal-rules.js; the game's side pen-pal.js).
+//   letters  Ollie's answers before you meet; the last one asks you to Lanternfall
+//   days     an answer can wash up this many days after your letter goes over the side
+//   boost    while one is due, bottles are this much likelier
+//   dusk     how dark it has to be at Lanternfall to meet (env.night, 0-1)
+export const PENPAL = { letters: 6, days: 2, boost: 3, dusk: 0.5 };
+
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it
 // touches a stat: it is gold spent on the sky.
 //   items    what the Stores sell at every port, and what each one puts in the hold

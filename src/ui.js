@@ -167,6 +167,8 @@ export class UI {
     });
     // Quests: board, tracker, journal
     this.el.questOffers?.addEventListener('click', (e) => {
+      const pal = e.target.closest('button[data-penpal]');
+      if (pal) { this.click(); g.penPal?.write(pal.dataset.penpal); this.refreshPort(); return; }
       const b = e.target.closest('button[data-accept]');
       if (!b || b.disabled) return;
       this.click();
