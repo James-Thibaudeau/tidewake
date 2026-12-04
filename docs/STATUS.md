@@ -1813,8 +1813,7 @@ Updated 2026-12-04.
   ship stage by stage at Port Haven and sail her; a paint yard for the
   ship (paints, sail cloth, emblems, figureheads); fireworks. Nothing adds
   stats. Four PRs, 10.1–10.4, all built: see *Phase 10* in
-  [shipped-plans.md](shipped-plans.md). 10.4 is waiting to be played before
-  it merges.
+  [shipped-plans.md](shipped-plans.md).
   - [x] **10.1 The paint yard** ([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)):
     - **A Paint Yard tab at every port** (its own tab since
       [#66](https://github.com/James-Thibaudeau/tidewake/pull/66); it began below the upgrades). Pick a part
@@ -2055,7 +2054,7 @@ Updated 2026-12-04.
       cards' words and Grandma's two lines; how she looks from the deck as
       you sail in.
   - [x] **10.4 His ship: the launch, the sail with Grandma, switching
-    ships** (`feature/his-ship`). Its design is *Phase 10.4* in
+    ships** ([#115](https://github.com/James-Thibaudeau/tidewake/pull/115)). Its design is *Phase 10.4* in
     [shipped-plans.md](shipped-plans.md).
     - **The launch:** with stage 6 paid for, the next dock at Port Haven
       plays it: a card (the harbor at the slipway, Grandma and the bottle),
