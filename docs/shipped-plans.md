@@ -4,7 +4,7 @@ The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–12 are here whole; so are
 the parts of later phases that have shipped (the town system
-and all nine port towns from Phase 14, the northern lights from Phase 16,
+and all nine port towns from Phase 14, the northern lights and castaways from Phase 16,
 ladders from Phase 17), the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
@@ -33,6 +33,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
 [Phase 16.1, the northern lights](#phase-161-the-northern-lights) ·
+[Phase 16.2, castaways](#phase-162-a-castaway-on-a-sandbar) ·
 [Phase 17.1, ladders](#phase-171-ladders) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
@@ -3518,7 +3519,8 @@ partner).
 ## Phase 16.1: The northern lights
 
 The first of Phase 16's three new things for the Phase 7 director to roll
-(castaways and the pen pal are still in [feature-plan.md](feature-plan.md)).
+(the castaways are in [Phase 16.2](#phase-162-a-castaway-on-a-sandbar) below,
+and the pen pal is still in [feature-plan.md](feature-plan.md)).
 The cold north had little to see at night. As with every event: one thing at
 a time, rolled by the director with its own dice, nothing about a live event
 saved, a card in the Sightings log and a line on Grandma's porch.
@@ -3616,6 +3618,103 @@ the design above:
   Grandma's line. Gallery: subject `aurora`, sheets `aurora` and
   `aurora-swell`. `tidewake.debug.sea('aurora')` makes it a clear night in
   the cold north and lights them.
+
+---
+
+## Phase 16.2: A castaway on a sandbar
+
+The second of Phase 16's three new things for the Phase 7 director to roll
+(the pen pal is still in [feature-plan.md](feature-plan.md)). The sea had no
+people in trouble to help. This is the design as it was written; *As built*
+below says where the build differs.
+
+
+Somebody is waving from a sandbar in the middle of the sea. You slow down,
+take them aboard, and carry them home.
+
+**When:** a new kind, `castaway`. Temperate or tropical water, by day, in
+clear, breezy or cloudy weather. Not in rough water, and not before Journal
+I. Weight 0.5. Placed like the bottle but further off (`min 170, max 300,
+clear 60`), so the waving is what you notice first.
+
+**The sandbar:** a low spit of sand 10–14u long, just clear of the swell,
+with foam round its edge, a driftwood post with a shirt flapping on it, and
+the castaway on it, waving both arms and jumping. In the afternoon, a thin
+curl of smoke from a little fire.
+- The sand is solid to the boat (`ctx.bump(x, z, r, 'sand')`), but a
+  **soft** stop: the boat runs aground and stops, with no damage to the
+  hull.
+- **The prompt:** within about 16u and slow: *"Take them aboard."* They
+  wade out and climb up, and stand on deck, forward of the helm, for the
+  trip (a figure on the explorer rig).
+- When the event leaves, the tide covers the sandbar: it sinks out of
+  sight.
+
+**Nobody is left behind.** If you sail on, or the event times out, a fishing
+boat comes for them, and you get a toast: *"A fishing boat has picked up the
+castaway."* The log still counts the sighting.
+
+**Carrying them home:** a quest like a report: no side-quest slot, no
+stale date, and never lost in a wreck (they row back with you, and they
+wait aboard). It's marked on the chart at their home port. Dock there for a
+card: their thanks, some gold, and sometimes something to wear.
+
+**Who** (in this order, then round again with a plain fisherman who needs a
+lift):
+
+| Who | Why they're there | Home |
+| --- | --- | --- |
+| A birdwatcher | Rowed out to count terns. The tide took the boat. *"Twelve terns. Worth it."* | Windrest |
+| A goat | She swims out every summer. Nobody knows why. She rides at the bow the whole way and eats a rope | Driftwood Landing |
+| Two newlyweds | Their borrowed dinghy sank under them. They are still very happy | Lanternfall |
+| A mapmaker | Measuring the sandbar. *"Thirty-one paces long. It was forty this morning."* | Northwatch |
+| A fisherman | The skiff slipped its knot while he slept. He gives you his cap | Brightwater |
+| A hermit | Doesn't want rescuing at all, thank you. Asks you to carry a letter instead: *"Tell my sister I'm fine, and I'm not coming to her wedding."* | Coralgate (the letter) |
+
+**Rewards:** 80–150 gold a rescue. **Five rescued:** an earned emblem for
+the paint yard, a cork lifebuoy.
+
+**Grandma:** *"Off a sandbar! He spent a night on one once. He said he was
+surveying it."*
+
+**Saves:** with the sightings (`state.sightings`, already saved), so
+`migrate()` only fills a default: `rescue: { next: 0, aboard: null }`, where
+`aboard` is `{ who, port, day }` while you carry someone.
+
+**Modules:** `castaway` in `EVENTS`, `LOG` and `eventWeights` in
+`sightings.js`; the sandbar as an actor in `sea-wonders.js`; `castaways.js`
+for who's aboard, where they're going, the quest, the fishing boat and the
+roster, importing no three.js; the words as `CASTAWAYS` in `story-text.js`.
+
+**Checks:** in `events`, the castaway never in rough water, in a storm or at
+night, and every sandbar in open water in 3,000 placements in a toy sea;
+`castaway`: every one on the roster has a real home port and text, a castaway
+aboard survives a wreck and a reload, and one left behind is always picked
+up. Gallery: the sandbar with its castaway, in the sea subjects.
+
+### As built (16.2)
+
+- **Where it lives:** the words are their own file, `castaway-text.js`
+  (`story-text.js` was already over 600 lines); the sandbar is
+  `sea-castaway.js`, not `sea-wonders.js` (near 500 lines); the game's side
+  (the passenger and the hand-in) is `rescue.js`, so `castaways.js` stays
+  pure and holds the rules and the sandbar's phases (`CastawayEvent`). The
+  numbers are `CASTAWAY` in `config.js`.
+- **When:** as designed, and also not while somebody is already aboard.
+- **Nobody left behind:** sail on, time out (4 minutes) or the director
+  clears the sea, and the fishing boat comes in from the far side; dropped
+  mid-way (docking, a wreck, going ashore), the toast still comes
+  (`rescue.ended`). The director's call for Sable waits while you are within
+  220 m, so a meeting never takes them from under your bow.
+- **The hermit's** line is his card; he gives you the letter for Coralgate
+  and a fishing boat takes him off anyway. The **fisherman's cap** is a new
+  hat (`hat:fisher`, a knitted watch cap).
+- **Saves:** `state.sightings.rescue = { next, aboard, saved }`: a `saved`
+  count beside `next` and `aboard`, for the lifebuoy.
+- **Tools:** `tidewake.debug.sea('castaway')`; gallery
+  `show=sealife&kind=sandbar`, `kind=fishing`, `kind=goat`, sheet
+  `castaways`; `node tools/check.mjs castaway`, and the castaway's weights
+  in `sea`.
 
 ---
 

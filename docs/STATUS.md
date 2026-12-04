@@ -1911,8 +1911,7 @@ Updated 2026-12-04.
   - [ ] Fireworks follow-ups: tune prices against measured late-game
     income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17); on a phone held upright the finale's
     side-by-side shells run off the sides of the picture, and the port's
-    five tabs take three rows; rockets can't be set off at a dock or from an
-    island.
+    five tabs take three rows.
   - [x] **Late-game income, measured** (`chore/late-game-income`), as the
     plan asks before any prices are tuned. **No prices are changed yet:**
     the numbers below are for the user to decide on.
@@ -3443,8 +3442,9 @@ Updated 2026-12-04.
     ready to build (15.1 is done); they can be built at once.
 - [ ] **Phase 16, more of the living sea:** the northern lights over the
   cold north at night, a castaway on a sandbar to carry home, and a pen
-  pal at Lanternfall who answers the bottle note. Design in
-  [feature-plan.md](feature-plan.md).
+  pal at Lanternfall who answers the bottle note. The pen pal's design is in
+  [feature-plan.md](feature-plan.md); the shipped two are in
+  [shipped-plans.md](shipped-plans.md).
   - [x] 16.1 the northern lights (`feature/northern-lights`). On a clear
     night in the cold north the sky lights up: curtains of green that fold
     and drift, violet at their tops, for about three minutes. Nothing to do
