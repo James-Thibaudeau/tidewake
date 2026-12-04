@@ -194,7 +194,7 @@ export class FollowCamera {
     // on a boulder run (run.js): behind and above, looking down the gully
     const run = ctrl.run;
     if (run) hub = null;
-    this.shake = run ? ASHORE.chase.shake * run.close * run.close : 0;
+    this.shake = run ? ASHORE.chase.shake * run.close ** 1.5 : 0;
     const face = hub || ride || ladder || run ? null : this.faceAt(p);
     if (run) {
       // (no dragging the view round on a run: it comes straight back)
@@ -202,7 +202,7 @@ export class FollowCamera {
       this.yaw += wrap(want - this.yaw) * (1 - Math.exp(-(run.back ? C.turn : C.follow) * dt));
       pitchT = C.pitch + (C.close - C.pitch) * run.close - (run.back ? C.pitch - C.back : 0);
       this.pitch = damp(this.pitch, pitchT, 4, dt);
-      extraT = C.extra;
+      extraT = C.extra + C.loom * run.close;
       this.lastLook = this.time;
     } else if (ladder) {
       // arriving: start from the view we had and come round; a drag is kept
@@ -264,8 +264,9 @@ export class FollowCamera {
     this.extra = damp(this.extra, extraT, ride || run ? 4 : 1.5, dt);
 
     // ---- follow target: head height plus a little look-ahead (a long one on a run, so you sit low in the view)
-    // (a phone held upright looks less far ahead, or you would be down under your own thumbs)
-    const lead = run && !run.back ? ASHORE.chase.cam.ahead * (this.camera.aspect < 1 ? ASHORE.chase.cam.tall : 1) : 0;
+    // (with the boulder on your heels the view comes back to take it in;
+    // a phone held upright looks less far ahead, or you would be down under your own thumbs)
+    const lead = run && !run.back ? ASHORE.chase.cam.ahead * (this.camera.aspect < 1 ? ASHORE.chase.cam.tall : 1) - ASHORE.chase.cam.behind * run.close : 0;
     const ax = ctrl.vel.x * 0.22 + Math.sin(this.yaw) * lead, az = ctrl.vel.z * 0.22 + Math.cos(this.yaw) * lead;
     this.ahead.x = damp(this.ahead.x, ax, 3, dt);
     this.ahead.z = damp(this.ahead.z, az, 3, dt);

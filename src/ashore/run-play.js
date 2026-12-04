@@ -21,6 +21,7 @@ export class Running {
     this.art = null;
     this.lean = 0;         // how far the explorer lies back (−, a slide) or pitches forward (+, a stumble; flat on their face), eased
     this.rumbleT = 0;
+    this.shade = 0;        // how dark the bottom of the screen is (0-1)
     this.busy = false;     // fading out after being caught
     this.pilot = null;     // a test runner playing in the player's place (debug.js: runPilot)
     this._at = {};
@@ -51,6 +52,17 @@ export class Running {
     this.art = null; this.run = null; this.lean = 0; this.busy = false; this.pilot = null;
     if (this.ashore.ctl) this.ashore.ctl.run = null;
     document.body.classList.remove('boulder-run');
+    this.loom(null, 0);
+  }
+
+  /** The screen darkens from below as the boulder closes, throbbing when it is nearly on you. */
+  loom(H, t) {
+    const k = H && (H.state === 'run' || H.state === 'caught') ? H.close : 0;
+    const v = k <= 0.02 ? 0 : Math.min(1, k * (0.85 + 0.15 * Math.sin(t * (8 + 8 * k))));
+    if (Math.abs(v - this.shade) < 0.004 && (v > 0 || this.shade === 0)) return;
+    this.shade = v;
+    this.shadeEl ||= document.getElementById('chaseShade');
+    if (this.shadeEl) this.shadeEl.style.opacity = v.toFixed(3);
   }
 
   /** Coins of the run that have yet to pay (the island's count of what is left). */
@@ -113,6 +125,7 @@ export class Running {
     const want = !H ? 0 : H.flat ? 1.5 : H.duck ? -1.05 : H.fell ? 0.5 : H.stumble > 0.15 ? 0.42 : 0;
     this.lean = damp(this.lean, want, want && !H?.flat ? 16 : H?.flat ? 30 : 10, dt);
     this.art.update(dt, t, ctl);
+    this.loom(H, t);
     if (!ev) return null;
     A.lastGroundY = ctl.pos.y;
     const p = ctl.pos, b = H?.boulder || B.boulder();

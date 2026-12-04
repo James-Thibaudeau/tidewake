@@ -435,7 +435,7 @@ export const ASHORE = {
   //   look     seconds ahead down the gully the camera turns to face
   //   cam      the view on a run: `pitch` above level on a clean run, up to `close` as the
   //            boulder closes (so it is never between the camera and you), `back` while it
-  //            looks back up the gully; `extra` m further off than usual; its target `ahead`
+  //            looks back up the gully; `extra` m further off than usual, and `loom` m more with the boulder on your heels with its target `behind` m back (so it comes up into the bottom of the view); its target `ahead`
   //            m in front of you (times `tall` on a screen held upright); it swings round at `turn` and follows bends at `follow`
   //   shake    how far the boulder shakes the view when it is on your heels (m)
   // Limits for a level's run (validateRun): `apart`, the least time between two
@@ -448,7 +448,7 @@ export const ASHORE = {
   chase: { start: 2, ramp: 1, speed: 7.5, steer: 4.5, steerAccel: 34, duck: [0.7, 1.2], duckBuffer: 0.2, duckRest: 0.12, coyote: 0.1,
     stumble: 1.2, slow: 0.5, scramble: 1, sink: 0.9, close: 1.4, gain: 0.15, forgive: 0.05, touch: 0.2,
     hit: 0.22, lip: 0.3, coin: [0.9, 0.8, 1.2], out: 8, after: 1.1, flat: 1.3, look: 3,
-    cam: { pitch: 0.5, close: 0.98, back: 0.24, extra: 1.6, ahead: 3, tall: 0.2, turn: 5, follow: 3.5 }, shake: 0.09,
+    cam: { pitch: 0.5, close: 1.22, back: 0.24, extra: 1.6, loom: 3.2, behind: 4, ahead: 3, tall: 0.2, turn: 5, follow: 3.5 }, shake: 0.16,
     apart: 1, apartMixed: 1.2, sight: 2, react: 0.35, gap: 3, log: 0.8, bar: [1.0, 1.2], lane: 1.8, length: [35, 60], half: [2.6, 4] },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or

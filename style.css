@@ -278,8 +278,10 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 @keyframes promptIn2 { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ------------------------------------------------------- overlays */
-#vignette, #damageFlash, #fade { position: fixed; inset: 0; pointer-events: none; }
+#vignette, #chaseShade, #damageFlash, #fade { position: fixed; inset: 0; pointer-events: none; }
 #vignette { z-index: 9; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse at center, transparent 55%, rgba(170, 0, 0, 0.55) 100%); }
+/* a boulder run: the boulder's shadow comes up the screen as it closes on you (run-play.js sets the opacity) */
+#chaseShade { z-index: 9; opacity: 0; background: linear-gradient(to top, rgba(8, 10, 18, 0.85) 0%, rgba(8, 10, 18, 0.35) 22%, transparent 48%), radial-gradient(ellipse at center, transparent 60%, rgba(8, 10, 18, 0.5) 100%); }
 #vignette.low { opacity: 1; animation: pulse 1.1s infinite alternate; }
 #damageFlash { z-index: 9; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 60, 40, 0.15) 30%, rgba(200, 0, 0, 0.75) 100%); }
 #fade { z-index: 50; background: #061430; opacity: 0; }

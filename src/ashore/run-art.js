@@ -204,11 +204,18 @@ export function buildRun(run, paid = []) {
       right.set(Math.cos(b.yaw), 0, -Math.sin(b.yaw));
       ball.quaternion.setFromAxisAngle(right, b.roll);
       const close = ctl?.run?.close || 0;
-      runAt(R, Math.min(R.path.length, b.s + B.r * (0.5 + 1.8 * close)), 0, 0, at);
-      shade.position.set(at.x, at.y + 0.06, at.z);
-      shade.rotation.y = at.yaw;
-      shade.scale.set(B.r * 1.05, 1, B.r * (1.1 + 1.6 * close));
-      shadeMat.opacity = 0.24 + 0.22 * close;
+      // its shadow lies on the gully's floor (tilted to its slope), from under the boulder out ahead of it:
+      // the nearer the boulder, the longer and darker, until it falls over you
+      const long = B.r * (1.15 + 2.1 * close), mid = Math.min(R.path.length - 0.5, b.s + long - B.r * 0.9);
+      runAt(R, mid + 0.5, 0, 0, at);
+      const y1 = at.y;
+      runAt(R, mid - 0.5, 0, 0, at);
+      const y0 = at.y;
+      runAt(R, mid, 0, 0, at);
+      shade.position.set(at.x, at.y + 0.07, at.z);
+      shade.rotation.set(-Math.atan2(y1 - y0, 1), at.yaw, 0, 'YXZ');
+      shade.scale.set(B.r * 1.05, 1, long);
+      shadeMat.opacity = 0.26 + 0.3 * close;
       // coins turn and bob, as everywhere
       for (const K of coins) {
         let n = 0;
