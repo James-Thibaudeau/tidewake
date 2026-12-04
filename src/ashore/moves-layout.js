@@ -9,8 +9,10 @@
 // a millstone pushed off the bank of a pond, a stepping stone out to its
 // islet; a block of basalt pushed into a channel of lava, the same; and a
 // block of ice that slides down its groove to the foot of a frosted shelf.
-// Vines (17.3) have the west half to themselves, north and south of the
-// ladders' row.
+// West of all that are the vines (17.3). South of the ladders' row: one over
+// a creek, then steps up to a platform and one across to the next, over a
+// short drop. North of it: three in a row over a mere, caught one from the
+// other. Each hangs from a timber frame that stands to one side of its swing.
 //
 // This file says where everything stands; moves.js draws it. Pure data (no
 // three.js), so it runs in Node. Follows the level contract in shapes.js,
@@ -18,11 +20,14 @@
 // stands on: a boulder's seat is one, for when the boulder is there) and
 // `route` (its way through: an `edge: 'ladder'` node is reached by the ladder
 // it names, up or down; an `edge: 'push'` node by pushing the boulder it
-// names to its seat), and `channels` (the gaps cut in the ground: moves.js).
+// names to its seat; an `edge: 'vine'` node by swinging on the vine it names:
+// onto the next vine, or to its far side), `channels` (the gaps cut in the
+// ground: moves.js) and `timbers` (the frames the vines hang from: moves.js).
 import { box, cyl } from './shapes.js';
 import { ASHORE } from '../config.js';
 import { ladderGrip, ladderTop } from './ladders.js';
 import { boulderPiece } from './boulders.js';
+import { vineFeet } from './vines.js';
 
 // G: the flat ground's height; flat: how far out it is flat; shore: where the beach meets the sea bed
 export const MOVES = { G: 1.2, flat: 34, shore: 46, bed: -3 };
@@ -31,6 +36,9 @@ export const MOVES = { G: 1.2, flat: 34, shore: 46, bed: -3 };
 export const CHANNELS = [
   { id: 'pond', kind: 'water', x0: 18, z0: -5.5, x1: 29, z1: 5.5, bed: MOVES.bed },
   { id: 'lava', kind: 'lava', x0: 8, z0: -14, x1: 17.4, z1: -8, bed: MOVES.G - 1.6, y: MOVES.G - 0.45 },
+  // (the vines': a creek 6 m across, and a mere 15 m across with three over it)
+  { id: 'creek', kind: 'water', x0: -24.5, z0: -13.5, x1: -18.5, z1: -8.5, bed: MOVES.bed },
+  { id: 'mere', kind: 'water', x0: -25, z0: 8.5, x1: -10, z1: 13.5, bed: MOVES.bed },
 ];
 
 /** The ground's height at (x, z): flat (but for the channels), then a beach down into the sea. */
@@ -104,12 +112,57 @@ export function buildMovesLayout() {
   const pools = [{ x: (lava.x0 + lava.x1) / 2, z: (lava.z0 + lava.z1) / 2, r: Math.hypot(lava.x1 - lava.x0, lava.z1 - lava.z0) / 2 + 0.1, y: lava.y }];
   for (const x of [12.2, 13, 13.8]) coin(x, shelf.top, 7);
 
+  // ---- the vines (17.3)
+  const creek = CHANNELS.find((c) => c.id === 'creek'), mere = CHANNELS.find((c) => c.id === 'mere');
+  const step1 = block('step1', -15.5, -12.5, -14, -9.5, G + 1), step2 = block('step2', -14, -12.5, -12.5, -9.5, G + 2);
+  const deck = block('deck', -12.5, -12.5, -9.5, -9.5, G + 3);              // …and 5 m across from it, 3 m up:
+  const far = block('far', -4.5, -12.5, -1.5, -9.5, G + 3);
+  const timbers = [], vines = [];
+  /**
+   * A vine over a gap from x = a to x = b at height `y`, in the plane z: hung so your feet clear the banks by
+   * 0.2 m at the bottom of the swing, from a frame that stands `off` m to one side (the camera takes the other). `xs`: where along x (one
+   * for each vine); `dir`: +1 swinging east, -1 west.
+   */
+  const hang = (ids, xs, a, b, y, z, grip, dir, off) => {
+    const top = y + 0.2 + ASHORE.vine.hang + grip, t = 0.15, zf = z + off;
+    for (const x of [a - 0.7, b + 0.7]) {
+      const g = movesGround(x, zf);
+      timbers.push({ x0: x - t, y0: g, z0: zf - t, x1: x + t, y1: top + 0.3, z1: zf + t });
+      colliders.push(box(x - t, g, zf - t, x + t, top + 0.3, zf + t, 'wood'));
+    }
+    timbers.push({ x0: a - 1, y0: top, z0: zf - t, x1: b + 1, y1: top + 0.3, z1: zf + t });
+    ids.forEach((id, i) => {
+      timbers.push({ x0: xs[i] - 0.1, y0: top + 0.02, z0: Math.min(z, zf) - 0.2, x1: xs[i] + 0.1, y1: top + 0.22, z1: Math.max(z, zf) + 0.2 });
+      vines.push({ id, x: xs[i], y: top, z, len: grip + 0.4, grip, dx: dir, dz: 0, sway: 0.03 + 0.01 * i, view: -dir * Math.sign(off) });
+    });
+    return ids.map((id) => vines.find((v) => v.id === id));
+  };
+  const [v1] = hang(['v1'], [-21.5], creek.x0, creek.x1, G, -11, 5, 1, 2.2);
+  v1.from = { x: creek.x0 - 1, y: G, z: -11 }; v1.to = { x: creek.x1 + 1, y: G, z: -11 };
+  const [v5] = hang(['v5'], [-7], deck.x1, far.x0, deck.top, -11, 3.5, 1, 2.2);
+  v5.from = { x: deck.x1 - 1, y: deck.top, z: -11 }; v5.to = { x: far.x0 + 1, y: far.top, z: -11 };
+  const [v2, v3, v4] = hang(['v2', 'v3', 'v4'], [-13, -17.5, -22], mere.x0, mere.x1, G, 11, 6.5, -1, -2);
+  v2.from = { x: mere.x1 + 1, y: G, z: 11 }; v2.next = 'v3'; v3.next = 'v4'; v4.to = { x: mere.x0 - 1, y: G, z: 11 };
+  // coins along the swings: they show the way
+  for (const a of [-0.35, 0, 0.35]) { const f = vineFeet(v1, a, ASHORE); coin(f.x, f.y + 0.2, f.z); }
+  for (const v of [v2, v3, v4]) { const f = vineFeet(v, 0, ASHORE); coin(f.x, f.y + 0.2, f.z); }
+  for (const x of [-3.6, -3, -2.4]) coin(x, far.top, -11);
+
   // ---- the climber's way through, in the order you meet them
   const foot = (l, piece) => ({ ...ladderGrip(l, 0, ASHORE), piece, walk: true });
   const head = (l, piece) => ({ ...l.top, piece, walk: true });
   const by = (n, l) => ({ ...n, edge: 'ladder', ladder: l.id });
+  const swing = (n, v) => ({ ...n, edge: 'vine', vine: v.id });
   const route = [
     { x: -29, y: G, z: 0 },
+    // the vines first: over the creek, up the steps and across to the far platform, round to the mere and over it
+    { x: -27, y: G, z: -8, walk: true }, { ...v1.from, walk: true }, swing(v1.to, v1),
+    { x: -16.6, y: G, z: -11, walk: true },
+    { x: step1.cx, y: step1.top, z: -11, piece: step1 }, { x: step2.cx, y: step2.top, z: -11, piece: step2 }, { ...v5.from, piece: deck },
+    swing({ ...v5.to, piece: far }, v5),
+    { x: -0.3, y: G, z: -11, walk: true }, { x: 2, y: G, z: -6, walk: true }, { x: 2, y: G, z: 7, walk: true }, { x: -6, y: G, z: 11, walk: true },
+    { ...v2.from, walk: true }, swing(vineFeet(v3, 0, ASHORE), v2), swing(vineFeet(v4, 0, ASHORE), v3), swing(v4.to, v4),
+    { x: -25.5, y: G, z: 5, walk: true },
     foot(L.l1), by(head(L.l1, first), L.l1),
     head(L.l2, first), by(foot(L.l2), L.l2),
     foot(L.l3), by(head(L.l3, rest), L.l3),
@@ -133,18 +186,19 @@ export function buildMovesLayout() {
   );
 
   return {
-    colliders, blocks, pieces, post, ladders, boulders, pools, route, channels: CHANNELS,
+    colliders, blocks, pieces, post, ladders, boulders, vines, timbers, pools, route, channels: CHANNELS,
     groundAt: movesGround,
     groundTag: (x, z) => (Math.hypot(x, z) > MOVES.flat - 3 ? 'sand' : 'grass'),
     waterY: 0,
     bounds: { r: MOVES.shore - 2 },
     spawn: { x: -29, y: G, z: 0, yaw: Math.PI / 2 },
     exit: { x: -32.5, y: G, z: 0, r: 1.8 },
-    checkpoints: [{ id: 'm-l0', x: -11, y: G, z: -2.5 }, { id: 'm-l1', x: 3, y: G, z: -2.5 }, { id: 'm-b0', x: 16.5, y: G, z: -2.5 }, { id: 'm-b1', x: 3, y: G, z: -7 }, { id: 'm-b2', x: 9.5, y: G, z: 14 }],
+    checkpoints: [{ id: 'm-v0', x: -26.8, y: G, z: -9.2 }, { id: 'm-v1', x: -17, y: G, z: -8 }, { id: 'm-v2', x: -7.6, y: G, z: 9.4 }, { id: 'm-l0', x: -11, y: G, z: -2.5 }, { id: 'm-l1', x: 3, y: G, z: -2.5 }, { id: 'm-b0', x: 16.5, y: G, z: -2.5 }, { id: 'm-b1', x: 3, y: G, z: -7 }, { id: 'm-b2', x: 9.5, y: G, z: 14 }],
     coins,
     caches: [
       { id: 'm-g0', x: tower.cx, y: tower.top, z: tower.cz, value: 25 },
       { id: 'm-g1', x: islet.x1 - 0.9, y: G, z: 0, value: 15 }, { id: 'm-g2', x: rock.x1 - 0.8, y: G, z: -11, value: 15 }, { id: 'm-g3', x: frost.cx + 0.6, y: frost.top, z: frost.cz, value: 15 },
+      { id: 'm-g4', x: far.x1 - 0.7, y: far.top, z: far.cz + 0.8, value: 15 }, { id: 'm-g5', x: mere.x0 - 2.2, y: G, z: 11, value: 15 },
     ],
     chests: [],
     summit: { x: tower.cx, y: tower.top, z: tower.cz },

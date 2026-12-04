@@ -19,6 +19,7 @@ import {
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
 import { poseLadder } from './explorer-ladder.js';
+import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
 
 export { part, mergeParts };
@@ -436,6 +437,7 @@ export class Explorer {
   update(dt, t, ctx) {
     if (this.pose === 'helm') this.updateHelm(dt, t, ctx);
     else if (ctx?.ladder) poseLadder(this, dt, t, ctx); // (on a ladder: explorer-ladder.js)
+    else if (ctx?.vine) poseVine(this, dt, t, ctx); // (on a vine: explorer-vine.js)
     else {
       this.updateGround(dt, t, ctx);
       if (ctx?.push) posePush(this, dt, t, ctx); else this.pushing = 0; // (pushing a boulder: explorer-push.js)
