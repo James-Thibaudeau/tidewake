@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | paints | fireworks | sea | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | paints | fireworks | sea | aurora | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -10,7 +10,8 @@
 // doesn't export, a helper left behind when code moved to another file, a
 // text key or element id that doesn't exist, a save that no longer migrates,
 // a firework that makes no sparks or a finale too big for the sky to hold,
-// a sea event that could turn up in the wrong place, a tune with a note out
+// a sea event that could turn up in the wrong place, northern lights by day,
+// through cloud or south of the cold, or that never go out, a tune with a note out
 // of its key or its instrument's range, music that flips at a zone's edge, sea zones that leave home
 // out, put rough water over a port or a landing, or disagree between the CPU
 // and the shaders, a rogue wave that the boat and the shaders see differently,
@@ -20,7 +21,9 @@
 // out, a world that moved when Saltmarsh's mountain was raised, and a port
 // town with a house in the water, on the slipway or over its budget, and
 // baked data for the ridge walk that is no longer the PR1 (a gap in the path,
-// a summit at the wrong height, a Stairway to Heaven that climbs or bends).
+// a summit at the wrong height, a Stairway to Heaven that climbs or bends),
+// and a ladder you can't get onto, get off, or that takes hold of you when
+// you only meant to walk by.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -455,7 +458,7 @@ const checks = {
     const middle = { story: { chapter: 4, journals: ['I', 'II', 'III'] }, rival: { chapter: 2, flags: { met: true } }, sightings: { seen: { whale: { n: 2 }, dolphins: { n: 1 } } },
       stats: { wrecks: 3 }, upgrades: { hull: 2 }, wardrobe: ['hat:flowerCrown'], eruption: { stage: 'none' } };
     const all = { story: { chapter: 10, journals: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] }, rival: { chapter: 8, flags: { met: true } },
-      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])) },
+      sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])) },
       stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' },
       home: { noted: { 'first:rogue': 4, 'first:finale': 9 } } };
     all.restore = { stage: 6 }; // (grandfather's ship, finished on the slipway: restore-rules.js)
@@ -524,8 +527,12 @@ const checks = {
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [] };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } } } };
     for (const p of earned) if (!isEarned(done, p, { charted: true })) errors.push(`${keyOf(p)}: not earned when its rule is met`);
+    // the northern lights' cloth: the third sighting, not the second; green at the foot into violet at the head
+    const lights = P.paintInfo('cloth', 'northernLights');
+    if (!lights || isEarned({ sightings: { seen: { aurora: { n: 2 } } } }, lights) || !isEarned({ sightings: { seen: { aurora: { n: 3 } } } }, lights)) errors.push('the Northern lights cloth should be earned by the third sighting of the northern lights, and not before');
+    if (lights?.pattern !== 'fade' || !lights.color2 || liveryFor({ sail: 'northernLights' })?.sailLook?.pattern !== 'fade') errors.push('the Northern lights cloth should fade from one colour into a second, and the boat should be told so');
     if (newlyEarned(done, { charted: true }).length !== earned.length) errors.push('newlyEarned should list every earned item not yet claimed');
     if (newlyEarned({ ...done, paints: earned.map(keyOf) }, { charted: true }).length) errors.push('newlyEarned should skip claimed items');
     if (!ownsPaint({ paints: ['emblem:owl'] }, 'emblem', 'owl') || ownsPaint({ paints: ['emblem:owl'] }, 'figurehead', 'owl')) errors.push('the owl emblem and the owl figurehead should be owned apart');
@@ -680,6 +687,24 @@ const checks = {
     expect(W({ weather: 'storm' }).waterspout > 0 && ['clear', 'breezy', 'cloudy', 'rain', 'fog'].every((w) => W({ weather: w }).waterspout === 0), 'waterspouts should turn up in storms only');
     expect(W().bottle > 0 && W({ z: north }).bottle > 0 && W({ z: south, night: 1 }).bottle > 0 && W({ weather: 'storm' }).bottle === 0, 'a bottle should turn up anywhere, but not in a storm');
     expect(W().bottle < W().whale, 'a bottle should be less common than a whale');
+    // the northern lights: the cold north only, at night, in clear or breezy weather; common there, but less so than ice
+    const up = { z: north, night: 1 };
+    expect(W(up).aurora > 0 && W({ ...up, weather: 'breezy' }).aurora > 0, 'the northern lights should turn up in the cold north on a clear or breezy night');
+    for (const w of ['cloudy', 'rain', 'storm', 'fog']) expect(W({ ...up, weather: w }).aurora === 0, `the northern lights turn up in ${w}`);
+    expect(W({ z: north }).aurora === 0 && W({ z: north, night: 0.5 }).aurora === 0, 'the northern lights turn up by day');
+    expect(W({ night: 1 }).aurora === 0 && W({ z: south, night: 1 }).aurora === 0, 'the northern lights turn up south of the cold');
+    expect(W(up).aurora === 0.8 && W(up).aurora < W(up).iceberg && !EVENTS.aurora.rare, 'the northern lights should weigh 0.8 (an iceberg is 1.2) and not be rare');
+    expect(EVENTS.aurora.sky && !EVENTS.aurora.place && kinds.filter((k) => EVENTS[k].sky).join() === 'aurora', 'the northern lights should be the one thing with no place on the sea (sky)');
+    expect(canHappenAt('aurora', north) && !canHappenAt('aurora', 0) && !canHappenAt('aurora', south), 'canHappenAt: the northern lights are the cold north\'s');
+    expect(!BOUNTY_KINDS.includes('aurora'), 'a quest board should not ask for the northern lights: there is nowhere to look for them but up');
+    {
+      // most cold, clear nights: the look at dusk looks up first (AURORA.dusk), and is an ordinary roll otherwise
+      const { AURORA } = await load('config.js');
+      const dice = mulberry32(1602), missed = {};
+      let nights = 0;
+      for (let i = 0; i < 10000; i++) if (dice() < AURORA.dusk || pickKind(dice, W(up), missed) === 'aurora') nights++;
+      expect(nights > 5500 && nights < 8500, `the northern lights came out on ${nights} of 10000 clear northern nights: should be most of them, not all`);
+    }
     // the sea zones (sea-zones.js): rough water breeds waterspouts, but only in a storm; turtles and the bloom favour the home shallows
     const inRough = { shallow: 0, rough: 1 }, atHome = { shallow: 1, rough: 0 }, plainSea = { shallow: 0, rough: 0 };
     expect(W({ weather: 'storm', sea: inRough }).waterspout > W({ weather: 'storm' }).waterspout && W({ sea: inRough }).waterspout === 0, 'waterspouts should be likelier in rough water, and still only in a storm');
@@ -730,9 +755,10 @@ const checks = {
     let placed = 0;
     for (let i = 0; i < count; i++) {
       const boat = { x: (rng() * 2 - 1) * 6200, z: (rng() * 2 - 1) * 6200, heading: rng() * 6.283 };
-      // each kind has its own distances (a bottle is close, a waterspout is not)
-      const P = { min: 150, max: 300, clear: 60, ...EVENTS[kinds[i % kinds.length]].place };
-      const at = placeEvent(rng, sea, boat, EVENTS[kinds[i % kinds.length]].place);
+      // each kind has its own distances (a bottle is close, a waterspout is not); the sky needs no place
+      const onSea = kinds.filter((k) => !EVENTS[k].sky), kind = onSea[i % onSea.length];
+      const P = { min: 150, max: 300, clear: 60, ...EVENTS[kind].place };
+      const at = placeEvent(rng, sea, boat, EVENTS[kind].place);
       if (!at) continue;
       placed++;
       const d = Math.hypot(at.x - boat.x, at.z - boat.z);
@@ -766,11 +792,100 @@ const checks = {
     expect(BOTTLES.notes?.length >= 4 && BOTTLES.letter?.text && BOTTLES.chart?.text && BOTTLES.note?.title, 'BOTTLES needs a letter, a chart, a note title and a few notes');
     expect(GHOST_LOG.cards?.length >= 3 && GHOST_LOG.cards.every((c) => c.art && c.text) && GHOST_LOG.text && GHOST_LOG.noAnchor && GHOST_LOG.found?.text, "GHOST_LOG needs its steps, its find and the log's cards");
     for (const k of LOG) for (const key of ['name', 'hint', 'about']) expect(SIGHTINGS[k]?.[key], `SIGHTINGS.${k}.${key} is missing`);
+    const { paintInfo, isEarned } = await load('paints.js');
     for (const [k, M] of Object.entries(MILESTONES)) {
-      expect(STYLES.some((s) => s.id === M.cosmetic), `milestone ${k}: no cosmetic "${M.cosmetic}"`);
+      if (M.paint) {
+        // a paint is earned by its own rule in paints.js: the two must count alike
+        const p = paintInfo(...M.paint.split(':'));
+        expect(p?.earn, `milestone ${k}: no earned paint "${M.paint}"`);
+        if (p) expect(isEarned({ sightings: { seen: { [k]: { n: M.n } } } }, p) && !isEarned({ sightings: { seen: { [k]: { n: M.n - 1 } } } }, p), `milestone ${k}: paints.js should earn ${M.paint} at the same ${M.n} sightings`);
+      } else expect(STYLES.some((s) => s.id === M.cosmetic), `milestone ${k}: no cosmetic "${M.cosmetic}"`);
       expect(SIGHTINGS.rewards[k]?.title && SIGHTINGS.rewards[k]?.text, `SIGHTINGS.rewards.${k} needs a title and text`);
     }
     return { errors, note: `${kinds.length} kinds; ${placed} of ${count} placements in open water; the ghost ship at most ${longest} rolls apart` };
+  },
+
+  // The northern lights (sea-aurora.js): a whole display run on paper. It comes up
+  // in half a minute, is seen as soon as it is bright, lasts about three minutes and
+  // goes out by itself; sailing south, cloud and dawn put it out early; the wake takes
+  // less of it than of the glowing bloom. The sky and the sea both have its uniform
+  // (fewer curtains on Low), Grandma has her line, and the gallery has its sheets.
+  async aurora() {
+    const errors = [];
+    const expect = (ok, what) => { if (!ok) errors.push(what); };
+    const { Aurora, auroraWeight, auroraHolds, AURORA_WAKE } = await load('sea-aurora.js');
+    const { AURORA, MUSIC } = await load('config.js');
+    const { mulberry32 } = await load('util.js');
+    const { SIGHTINGS } = await load('story-text.js');
+    const { READY_KEYS } = await load('home-news.js');
+    const { NEWS_LINES } = await load('home-text.js');
+    const { SHEETS } = await load('gallery/sheets.js');
+    const { cueFor } = await load('music-cues.js');
+    const rng = mulberry32(1601), dt = 0.1;
+    const cold = { boat: { x: 40, z: -5000 }, region: 'cold', night: 1, weather: 'clear' };
+    /** One display: `change(t)` gives what differs from a clear cold night at second t. Returns what happened. */
+    const show = (change = () => null, leaveAt = Infinity) => {
+      const A = new Aurora(), out = { seen: null, full: null, end: null, peak: 0, last: null, wake: 0, steady: true, calls: 0 };
+      A.start({ at: { x: 0, z: 0 }, rng });
+      let was = 0;
+      for (let t = dt; t < 400 && !A.done; t += dt) {
+        if (t >= leaveAt) A.leave();
+        A.update(dt, { ...cold, ...change(t), lights: (k) => { out.last = k; out.calls++; } });
+        if (A.bright && out.seen == null) out.seen = t;
+        if (A.k >= 1 && out.full == null) out.full = t;
+        if ((A.phase === 'swell' || A.phase === 'ripple') && A.k < was - 1e-9) out.steady = false;
+        was = A.k;
+        out.peak = Math.max(out.peak, A.k); out.wake = Math.max(out.wake, A.wake);
+        if (A.done) { out.end = t; out.pos = { ...A.pos }; }
+      }
+      return out;
+    };
+    let shortest = Infinity, longest = 0;
+    for (let i = 0; i < 40; i++) {
+      const D = show();
+      expect(D.end != null, 'a display never ended');
+      if (D.end == null) break;
+      shortest = Math.min(shortest, D.end); longest = Math.max(longest, D.end);
+      expect(D.seen != null && D.seen < AURORA.swell && D.seen > 5, `the lights were bright enough to be seen after ${D.seen?.toFixed(0)} s: should be while they swell, not at once`);
+      expect(D.full != null && Math.abs(D.full - AURORA.swell) < 1, `the lights took ${D.full?.toFixed(0)} s to come up, not half a minute`);
+      expect(D.steady && D.peak <= 1 + 1e-9, 'the lights should swell steadily and never go past full');
+      expect(D.last === 0 && D.calls > 100, 'the sky should be told how bright the lights are every frame, and told 0 at the end');
+      expect(D.pos.x === cold.boat.x && D.pos.z === cold.boat.z, 'the lights are the sky: they should stay over the boat');
+      expect(D.wake > 0 && D.wake <= AURORA.wake + 1e-9, 'the wake should take a little of the lights');
+    }
+    expect(shortest >= 160 && longest <= 200, `displays lasted ${shortest.toFixed(0)}-${longest.toFixed(0)} s: should be about three minutes`);
+    expect(AURORA.wake < 0.6, `the wake takes ${AURORA.wake} of the lights: should be gentler than the glowing bloom's 1`);
+    expect(AURORA_WAKE.length === 3 && AURORA_WAKE[1] > AURORA_WAKE[0] && AURORA_WAKE[1] > AURORA_WAKE[2], 'the wake under the lights should be green');
+    // put out early: sailing south, cloud, dawn, and the director's leave() (Sable is coming)
+    const early = { 'sailing south out of the cold': { region: 'temperate' }, cloud: { weather: 'cloudy' }, rain: { weather: 'rain' }, fog: { weather: 'fog' }, 'a storm': { weather: 'storm' }, dawn: { night: 0.2 } };
+    for (const [what, c] of Object.entries(early)) {
+      const D = show((t) => (t > 70 ? c : null));
+      expect(D.peak >= 1 && D.end != null && D.end > 70 + AURORA.fade * 0.5 && D.end < 70 + AURORA.fade + 2, `${what} should fade the lights out over about ${AURORA.fade} s (they went at ${D.end?.toFixed(0)} s, ${what} came at 70)`);
+    }
+    { const D = show(() => null, 50); expect(D.end != null && D.end < 50 + AURORA.fade + 2, 'leave() should fade the lights out'); }
+    { const D = show((t) => (t > 10 ? { weather: 'cloudy' } : null)); expect(D.end != null && D.end < 10 + AURORA.fade && D.peak < 0.5, 'lights still coming up should go out sooner than full ones'); }
+    // breezy weather and the dusk of the night hold them; they can't begin as late as they can last
+    { const D = show((t) => (t > 60 ? { weather: 'breezy', night: 0.5 } : null)); expect(D.end > 160, 'breezy weather and a night that is thinning should not put the lights out'); }
+    expect(auroraWeight('cold', 0.5, 'clear') === 0 && auroraHolds('cold', 0.5, 'clear') && !auroraHolds('cold', 0.3, 'clear'), 'the lights should not begin at night 0.5, should hold there, and should be gone by 0.3');
+    for (const region of ['cold', 'temperate', 'tropical']) for (const night of [0, 0.3, 0.5, 0.7, 1]) for (const w of ['clear', 'breezy', 'cloudy', 'rain', 'storm', 'fog']) {
+      if (auroraWeight(region, night, w) > 0 && !auroraHolds(region, night, w)) errors.push(`the lights could begin in ${region} water, night ${night}, ${w}, and go out at once`);
+    }
+    // the sky and the sea both draw it, Low draws less; the director sends it ashore and nothing else
+    const sky = source[join(SRC, 'sky.js')], ocean = source[join(SRC, 'ocean.js')], game = source[join(SRC, 'game.js')], director = source[join(SRC, 'sea-events.js')];
+    expect(/uniform float uAurora;/.test(sky) && /i < BANDS/.test(sky) && /bands = low \? 2 : 3/.test(sky), "sky.js: the dome's shader needs uAurora, and fewer curtains (BANDS) on Low");
+    expect(/uniform float uAurora;/.test(ocean) && /uAurora: \{ value: 0 \}/.test(ocean), 'ocean.js: the sea needs uAurora for its green');
+    expect(/ou\.uAurora\.value = this\.env\.auroraLit/.test(game) && /seaEvents\?\.updateAshore\(dt\)/.test(game), 'game.js should hand the sky\'s lights to the sea, and run them ashore');
+    expect(/ev\.on\('ashore:enter', \(\) => this\.clear\(true\)\)/.test(director), 'sea-events.js: going ashore should clear everything but the sky');
+    // the words, Grandma's line, the music's colour and the gallery
+    for (const key of ['name', 'hint', 'cue', 'tip', 'about']) expect(SIGHTINGS.aurora?.[key], `SIGHTINGS.aurora.${key} is missing`);
+    expect(!/\{side\}/.test(SIGHTINGS.aurora?.cue || ''), 'the lights are overhead: their cue should not say which side');
+    expect(SIGHTINGS.rewards.aurora?.title && SIGHTINGS.rewards.aurora?.text && SIGHTINGS.cloth, 'SIGHTINGS.rewards.aurora (the cloth) needs a title and text');
+    expect(READY_KEYS.includes('seen:aurora') && NEWS_LINES['seen:aurora']?.says, 'Grandma should have her line about the northern lights, and it should be news the game can make');
+    expect(cueFor({ band: 'open', night: 1, aurora: 1 }).aurora && !cueFor({ band: 'open', night: 1, aurora: 0 }).aurora && !cueFor({ band: 'open', night: 1, aurora: MUSIC.aurora * 0.9 }).aurora, 'the music should take the lights\' colour once they show, and not before');
+    expect(cueFor({ band: 'open', night: 1, aurora: 1 }).cue === cueFor({ band: 'open', night: 1 }).cue, 'the lights are a layer: the cue under them should be the night sea\'s own');
+    for (const name of ['aurora', 'aurora-swell']) expect(SHEETS[name]?.make({}).cells.every((c) => c.q.show === 'aurora' && c.q.light === 'night'), `the gallery needs its ${name} sheet, at night`);
+    expect(SHEETS.aurora?.make({}).cells.some((c) => c.q.low === '1') && SHEETS.aurora?.make({}).cells.some((c) => !c.q.low), 'the aurora sheet should show High and Low');
+    return { errors, note: `40 displays of ${shortest.toFixed(0)}-${longest.toFixed(0)} s, seen while they swell; ${Object.keys(early).length} ways to put them out early` };
   },
 
   // The score (music/, music-cues.js): every theme is written properly and
@@ -787,7 +902,7 @@ const checks = {
     const expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const N = await load('music/notation.js');
     const { THEMES, CUES, RANGES, DRUMS, STINGS } = await load('music/themes.js');
-    const { Score, compileCue, EXTRAS, stingNotes } = await load('music/score.js');
+    const { Score, compileCue, EXTRAS, SKY, stingNotes } = await load('music/score.js');
     const { cueFor, CueHold, seaPlace } = await load('music-cues.js');
     const { VOICES } = await load('audio/instruments.js');
     const { MUSIC, ASHORE_BIOMES, WORLD_HALF } = await load('config.js');
@@ -948,6 +1063,45 @@ const checks = {
       }
     }
     expect(coloured >= 4, `only ${coloured} coloured versions of cues: the calm cues should have rain and night`);
+
+    // the northern lights: a celesta's arpeggio and a pad of strings laid over whatever cue is
+    // on, in its chords and on their instruments, through the rests too; on Low the celesta
+    // alone. The cue under them plays as it did. A plain cue (a storm, the fog) has none.
+    let lit = 0;
+    for (const name of Object.keys(CUES)) {
+      if (errors.length) break;
+      const Q = CUES[name];
+      for (const colour of [{ aurora: true }, { aurora: true, night: true }, { aurora: true, rain: true }]) {
+        const V = compileCue(name, colour), U = compileCue(name, { ...colour, aurora: false }), what = `cue ${name} under the northern lights${colour.night ? ' at night' : colour.rain ? ' in the rain' : ''}`;
+        if (Q.plain || !Q.layers.bed) { expect(V === U && !V.aurora, `${what}: a plain cue, or one with no bed, should have no such colour`); continue; }
+        lit++;
+        expect(V.aurora && V.layers.aurora?.voice === SKY.aurora.voice && V.layers.glow?.voice === SKY.glow.voice, `${what}: should gain a ${SKY.aurora.voice} and ${SKY.glow.voice}`);
+        expect(V.key === U.key && V.barSec === U.barSec && Object.keys(U.layers).every((id) => V.layers[id] === U.layers[id]), `${what}: the cue under them should be unchanged`);
+        for (const low of [false, true]) {
+          const S = new Score(13), T = new Score(13), heard = new Set();
+          S.setCue(name); T.setCue(name);
+          for (let i = 0; i < 48; i++) {
+            const b = S.nextBar(2, { low, rests: true, ...colour }), plain = T.nextBar(2, { low, rests: true, ...colour, aurora: false });
+            bars++;
+            inRange(what, b);
+            const sky = b.events.filter((e) => e.layer === 'aurora' || e.layer === 'glow');
+            for (const e of sky) { heard.add(e.layer); expect(V.keyInfo.scale.includes(e.midi % 12), `${what}: ${N.noteName(e.midi)} (${e.layer}) is not in ${V.key}`); }
+            if (b.phase === 'rest' || b.phase === 'play') {
+              expect(sky.some((e) => e.layer === 'aurora') && b.layers.includes('aurora'), `${what}${low ? ' on Low' : ''}: no celesta in a bar of ${b.phase}`);
+              expect(sky.some((e) => e.layer === 'glow') === !low, `${what}${low ? ' on Low: the strings should be left out' : ': no strings in a bar of ' + b.phase}`);
+            }
+            // the same seed without the lights plays the same bars of the cue itself
+            expect(b.phase === plain.phase && b.events.length - sky.length === plain.events.length, `${what}: the cue itself played differently (${b.phase}, ${b.events.length - sky.length} notes; without the lights ${plain.phase}, ${plain.events.length})`);
+          }
+          expect(heard.has('aurora'), `${what}: the celesta never played`);
+        }
+      }
+    }
+    expect(lit >= 30, `only ${lit} cues take the northern lights' colour`);
+    for (const cue of ['open', 'open-cold', 'coastal-cold', 'reach', 'frostspire-sea', 'cold']) expect(CUES[cue] && compileCue(cue, { aurora: true, night: true }).aurora, `the ${cue} cue is heard in the cold north and should take the northern lights' colour`);
+    for (const [steps, pattern] of Object.entries(SKY.aurora.patterns)) expect(N.parseBars(pattern, Number(steps)).length === 1, `SKY.aurora.patterns[${steps}] should be one bar of ${steps} steps`);
+    for (const T of Object.values(THEMES)) expect(SKY.aurora.patterns[T.steps], `no northern lights arpeggio for a bar of ${T.steps} steps`);
+    expect(EXTRAS.includes('glow') && !EXTRAS.includes('aurora'), 'Low should keep the celesta and leave out the strings');
 
     // the one-off phrases: over a cue in any key, every note on its instrument and in that key
     let stung = 0;
@@ -1141,7 +1295,7 @@ const checks = {
     quick.update(0.1, 'home');
     expect(quick.update(0.1, null) === null && quick.update(0.1, 'open') === 'open', 'CueHold: silence (going ashore) and the first cue after it are taken at once');
 
-    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${biomes.length} biomes and ${landmarks.length} landmarks with themes of their own, ${ashoreCues.length} cues that follow the climb; ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times, and ${edges.join(', ')} across an island's, a landmark's and the north's` };
+    return { errors, note: `${Object.keys(THEMES).length} themes, ${Object.keys(CUES).length} cues, ${coloured} more in the rain or at night, ${lit} under the northern lights, ${bars} bars played on paper, ${Object.keys(STINGS).length} stings in every key (${stung} notes); ${biomes.length} biomes and ${landmarks.length} landmarks with themes of their own, ${ashoreCues.length} cues that follow the climb; ${changes} changes of cue in ${legs} crossings of a band's edge, where the band flipped ${raw} times, and ${edges.join(', ')} across an island's, a landmark's and the north's` };
   },
 
   // The sea zones (sea-zones.js): home waters hold Port Haven and grandfather's
@@ -3165,6 +3319,174 @@ const checks = {
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
     return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
   },
+  // Ladders (ashore/ladders.js), on every level that has any (so far the test level, ashore/moves-layout.js):
+  // each within its limits; climbed from its foot at any frame rate; offered at its head and slid down; held
+  // still with the stick let go; left at the foot by stepping down or aside; jumped off backwards, about 1.5 m;
+  // caught from a hop beside it and from a fall into it; never taken hold of by walking off its head, by
+  // falling past it or by walking along the wall; let go of when something bumps you; a pair crossed by a
+  // jump to one side. Then the test climber goes through the whole level, up and down every ladder on its way.
+  async ladders() {
+    const errors = [];
+    const { ASHORE: P } = await load('config.js');
+    const { Ladders, validateLadders, ladderFrame, ladderGrip, ladderTop, ladderPair } = await load('ashore/ladders.js');
+    const { CharacterController } = await load('ashore/controller.js');
+    const { overlaps } = await load('ashore/collide.js');
+    const { buildMovesLayout } = await load('ashore/moves-layout.js');
+    const A = P.ladder, levels = [['the test level', buildMovesLayout()]];
+    const count = { ladders: 0, pairs: 0, hops: 0, skipped: 0 };
+    let tallest = 0, secs = 0, back = [Infinity, 0];
+    for (const [name, L] of levels) {
+      const v = validateLadders(L, P);
+      errors.push(...v.errors.map((e) => `${name}: ${e}`));
+      if (v.errors.length) continue;
+      tallest = Math.max(tallest, v.stats.tallest);
+      /** Someone at (x, y, z), and one frame of them: the ladder if it holds them, the controller otherwise. */
+      const actor = (x, y, z, yaw = 0) => {
+        const ctl = new CharacterController(L, P), lad = new Ladders(L, P);
+        ctl.teleport(x, y + 0.05, z, yaw);
+        return { ctl, lad, step: (input = {}, dt = 1 / 60) => lad.update(dt, ctl, input) || ctl.update(dt, input) };
+      };
+      const stands = (x, y, z) => {
+        if (overlaps(L, { x, y: y + 0.06, z }, P.radius, P.height)) return false;
+        const c = new CharacterController(L, P);
+        c.teleport(x, y + 0.3, z, 0);
+        return c.grounded && Math.abs(c.pos.y - y) < 0.15;
+      };
+      for (const l of L.ladders) {
+        count.ladders++;
+        const what = `${name}, ladder ${l.id}`, f = ladderFrame(l), g = ladderGrip(l, 0, P), H = l.y1 - l.y0, t = ladderTop(l);
+        const expect = (ok, text) => { if (!ok) errors.push(`${what}: ${text}`); };
+        /** A place by its foot: `out` m further from the wall than a climber's feet, `side` m to the climber's right, at height y. */
+        const at = (out, side, y = l.y0) => [g.x + f.nx * out + f.rx * side, y, g.z + f.nz * out + f.rz * side];
+        const push = { wishX: -f.nx, wishZ: -f.nz, stickY: 1 }; // (the stick straight at it, the camera behind you)
+        /** On the ladder `h` m up, having climbed there. */
+        const onAt = (h) => {
+          const a = actor(g.x, l.y0, g.z, f.yaw);
+          for (let i = 0; i < 1200 && !(a.ctl.ladder?.mode === 'on' && a.ctl.ladder.h >= h); i++) a.step(push);
+          return a;
+        };
+        // up it from the foot, whatever the frame rate
+        for (const fps of [30, 60, 144]) {
+          const a = actor(...at(0.3, 0));
+          let time = 0, took = -1, fell = false;
+          for (; time < 15 && !(a.ctl.grounded && time > 0.2 && Math.abs(a.ctl.pos.y - l.y1) < 0.1); time += 1 / fps) {
+            if (a.step(push, 1 / fps).took) took = time;
+            if (took >= 0 && !a.ctl.ladder && !a.ctl.grounded) fell = true;
+          }
+          expect(took >= 0 && took < 0.3, `walking into its foot doesn't take hold of it (${fps} frames a second)`);
+          expect(!fell, `the climber came off it on the way up (${fps} frames a second)`);
+          expect(time > H / A.up && time < H / A.up + 1.3, `the climb takes ${time.toFixed(2)} s at ${fps} frames a second (${(H / A.up).toFixed(2)} s of climbing, and a moment at each end)`);
+          expect(Math.hypot(a.ctl.pos.x - t.x, a.ctl.pos.z - t.z) < 0.1, `the climb ends ${Math.hypot(a.ctl.pos.x - t.x, a.ctl.pos.z - t.z).toFixed(2)} m from its top (${fps} frames a second)`);
+        }
+        // from the head: the way down is offered there and nowhere else; down slides to the foot, onto your feet
+        {
+          const a = actor(t.x, t.y, t.z);
+          expect(a.lad.headAt(a.ctl) === l, 'standing at its head, the way down is not offered');
+          expect(a.lad.headAt(actor(...at(0.3, 0)).ctl) !== l, 'the way down is offered at its foot');
+          a.lad.mount(a.ctl, l);
+          let time = 0, fastest = 0, landed = 0;
+          for (; time < 15 && !a.ctl.grounded; time += 1 / 60) { const ev = a.step({ stickY: -1 }); fastest = Math.max(fastest, -a.ctl.vel.y); landed = Math.max(landed, ev.landed || 0); }
+          expect(a.ctl.grounded && Math.abs(a.ctl.pos.y - l.y0) < 0.1 && Math.hypot(a.ctl.pos.x - g.x, a.ctl.pos.z - g.z) < 0.1, `sliding down it leaves you at ${a.ctl.pos.x.toFixed(1)}, ${a.ctl.pos.y.toFixed(1)}, ${a.ctl.pos.z.toFixed(1)}, not on your feet at its foot`);
+          expect(fastest <= A.slide + 1e-6 && fastest > A.slide * 0.8, `the slide reaches ${fastest.toFixed(1)} m/s (up to ${A.slide})`);
+          expect(landed > 1 && landed <= A.slide + 1e-6, `the slide ends with a landing of ${landed.toFixed(1)} m/s (a squash, no harder than ${A.slide})`);
+          expect(time < H / A.slide + 1.5, `the slide takes ${time.toFixed(1)} s`);
+          // letting go of the stick on the way down stops you there
+          const b = actor(t.x, t.y, t.z);
+          b.lad.mount(b.ctl, l);
+          for (let i = 0; i < 30; i++) b.step({ stickY: -1 });
+          for (let i = 0; i < 30; i++) b.step({});
+          const y = b.ctl.pos.y;
+          for (let i = 0; i < 120; i++) b.step({});
+          expect(b.ctl.ladder && b.ctl.ladder.h > 0.3 && Math.abs(b.ctl.pos.y - y) < 1e-6, 'letting go of the stick on the way down should stop you where you are');
+        }
+        // walking off its head, or falling past it, never takes hold
+        {
+          const a = actor(t.x, t.y, t.z);
+          let held = false;
+          for (let i = 0; i < 150; i++) { a.step({ wishX: f.nx, wishZ: f.nz, stickY: -1 }); held ||= !!a.ctl.ladder; }
+          expect(!held, 'walking off the ledge at its head takes hold of it');
+          const b = actor(...at(0.2, 0, l.y0 + H * 0.6));
+          for (let i = 0; i < 240 && !b.ctl.grounded; i++) { b.step({}); held ||= !!b.ctl.ladder; }
+          expect(!held, 'falling past it with the stick let go takes hold of it');
+        }
+        // on it: the stick let go hangs still; at the foot, down or a step aside lets go
+        {
+          const a = onAt(H / 2), y = a.ctl.pos.y;
+          for (let i = 0; i < 180; i++) a.step({});
+          expect(a.ctl.ladder && Math.abs(a.ctl.pos.y - y) < 1e-6, 'with the stick let go you should hang still');
+          for (const [input, how] of [[{ stickY: -1, wishX: f.nx, wishZ: f.nz }, 'down on the stick'], [{ stickX: 1, wishX: f.rx, wishZ: f.rz }, 'a step to one side']]) {
+            const b = actor(g.x, l.y0, g.z, f.yaw);
+            b.step(push);
+            for (let i = 0; i < 20; i++) b.step({});
+            expect(b.ctl.ladder?.h === 0, 'holding its foot with the stick let go, you should stay there');
+            for (let i = 0; i < 30; i++) b.step(input);
+            expect(!b.ctl.ladder && b.ctl.grounded, `at its foot, ${how} doesn't let go of it`);
+          }
+          // a bump (nothing on a ladder can reach you today, but if one does): you let go, and it runs its course
+          const c = onAt(Math.min(1, H / 2));
+          c.ctl.knock(f.nx, f.nz, P.critter.push, P.critter.hop, P.critter.reel);
+          c.step({});
+          expect(!c.ctl.ladder, 'a bump should knock you off it');
+        }
+        // jump kicks you off backwards, about 1.5 m by the time you are back at the height you left; you land somewhere
+        {
+          const a = onAt(H / 2), y = a.ctl.pos.y;
+          let hop = null, again = false;
+          for (let i = 0; i < 900 && !a.ctl.grounded; i++) {
+            a.step({ jumpPressed: i === 0, jumpHeld: true });
+            again ||= !!a.ctl.ladder;
+            if (hop == null && i > 3 && a.ctl.pos.y <= y) hop = (a.ctl.pos.x - g.x) * f.nx + (a.ctl.pos.z - g.z) * f.nz;
+          }
+          expect(a.ctl.grounded && !again, 'jumping off it should leave you on your feet somewhere, not back on a ladder');
+          if (hop != null) { back = [Math.min(back[0], hop), Math.max(back[1], hop)]; expect(hop > 1.2 && hop < 1.9, `jumping off it carries you ${hop.toFixed(2)} m back (about 1.5)`); }
+        }
+        // a hop that misses beside it catches it, and so does a fall into it
+        {
+          const side = [1, -1].find((s) => stands(...at(0.25, s * (l.w / 2 + 0.4))));
+          if (side) {
+            count.hops++;
+            const a = actor(...at(0.25, side * (l.w / 2 + 0.4)));
+            let caught = false, jumped = false;
+            for (let i = 0; i < 60 && !caught; i++) { const ev = a.step({ ...push, jumpPressed: i === 0, jumpHeld: true }); jumped ||= !!ev.jumped; caught = jumped && a.ctl.ladder?.l === l; }
+            expect(caught, 'a hop at the wall beside it should catch it');
+            for (let i = 0; i < 1200 && !a.ctl.grounded; i++) a.step(push);
+            expect(a.ctl.grounded && Math.abs(a.ctl.pos.y - l.y1) < 0.1, 'caught from a hop, it should still climb to its head');
+          } else count.skipped++;
+          const b = actor(...at(0.3, 0, l.y0 + H * 0.6));
+          for (let i = 0; i < 30 && !b.ctl.ladder; i++) b.step(push);
+          expect(b.ctl.ladder?.l === l && b.ctl.ladder.h > H * 0.4, 'falling into it with the stick towards it should catch it');
+        }
+        // walking along the wall past its foot doesn't take hold
+        {
+          if (stands(...at(0, -1.6)) && stands(...at(0, 1.6))) {
+            const a = actor(...at(0, -1.6));
+            let held = false;
+            for (let i = 0; i < 70; i++) { a.step({ wishX: f.rx, wishZ: f.rz, stickX: 1 }); held ||= !!a.ctl.ladder; }
+            expect(!held && (a.ctl.pos.x - g.x) * f.rx + (a.ctl.pos.z - g.z) * f.rz > 1, 'walking along the wall past its foot takes hold of it');
+          } else count.skipped++;
+        }
+      }
+      // two side by side: a jump with the stick to one side crosses from each to the other
+      for (const a of L.ladders) for (const b of L.ladders) {
+        if (ladderPair(a, b, P) < 0) continue;
+        count.pairs++;
+        const f = ladderFrame(a), g = ladderGrip(a, 0, P), s = Math.sign((b.x - a.x) * f.rx + (b.z - a.z) * f.rz);
+        const c = new CharacterController(L, P), lad = new Ladders(L, P), mid = (Math.max(a.y0, b.y0) + Math.min(a.y1, b.y1)) / 2 - a.y0;
+        c.teleport(g.x, a.y0 + 0.05, g.z, f.yaw);
+        for (let i = 0; i < 1200 && !(c.ladder?.mode === 'on' && c.ladder.h >= mid); i++) lad.update(1 / 60, c, { wishX: -f.nx, wishZ: -f.nz, stickY: 1 });
+        const across = { stickX: s, wishX: f.rx * s, wishZ: f.rz * s, jumpHeld: true };
+        lad.update(1 / 60, c, { ...across, jumpPressed: true });
+        for (let i = 0; i < 90 && !c.ladder && !c.grounded; i++) lad.update(1 / 60, c, across) || c.update(1 / 60, across);
+        if (c.ladder?.l !== b) errors.push(`${name}, ladders ${a.id} and ${b.id}: a jump to one side from ${a.id} doesn't reach ${b.id}`);
+      }
+      // the test climber, through the whole level
+      const climber = await testClimber(), was = climber.stats.ladders, steps = L.route.filter((n) => n.edge === 'ladder').length;
+      const before = errors.length;
+      secs += climber(L, L.route, name, errors, 1);
+      if (errors.length === before && climber.stats.ladders - was !== steps) errors.push(`${name}: the climber used ${climber.stats.ladders - was} ladders on a way that has ${steps}`);
+    }
+    return { errors, note: `${count.ladders} ladders on ${levels.length} level, the tallest ${tallest.toFixed(1)} m, ${count.pairs / 2} pair; a jump off carries ${back[0].toFixed(2)} to ${back[1].toFixed(2)} m back; ${count.hops} caught from a hop beside them (${count.skipped} trials had no room); the climber through the test level in ${secs.toFixed(0)} s` };
+  },
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,
   // the ground under it and round it, the Stairway to Heaven long, straight and going down, the real
@@ -3472,17 +3794,55 @@ function critterGround(L, P, what, errors) {
  * the rest for the gust to die away (stats.gusts, stats.waited). Caught on a
  * rail or a corner, it steps aside for a moment (stats.dodges). A level's
  * crabs and gulls (critters.js) are about as in the game, and bump it back
- * when it walks into them (stats.bumps, stats.swoops).
+ * when it walks into them (stats.bumps, stats.swoops). A node reached by a
+ * ladder (`edge: 'ladder'`, `ladder: id`) it climbs, or slides down from its
+ * head (stats.ladders).
  */
 async function testClimber() {
   const { footGap, nodeFoot, supportAt } = await load('ashore/grove-layout.js');
   const { CharacterController } = await load('ashore/controller.js');
   const { Hazards, inGust } = await load('ashore/hazards.js');
   const { Critters } = await load('ashore/critters.js');
+  const { Ladders, ladderFrame, ladderGrip } = await load('ashore/ladders.js');
   const { ASHORE } = await load('config.js');
+  /**
+   * A ladder step: to node B by the ladder it names (`edge: 'ladder'`). Up: walk into its foot, the stick at
+   * it, and climb until it sets you down at its head. Down: at its head take the way down that is offered,
+   * and slide. Returns what went wrong, or null; `clock.t` runs on.
+   */
+  const rungs = (L, ctl, lad, B, clock) => {
+    const l = (L.ladders || []).find((k) => k.id === B.ladder);
+    if (!l) return `no ladder "${B.ladder}" on this level`;
+    const f = ladderFrame(l), down = B.y < ctl.pos.y - 0.5, g = ladderGrip(l, 0, ASHORE);
+    let held = false;
+    for (let k = 0; k < 60 * 25; k++) {
+      const p = ctl.pos;
+      let input;
+      if (ctl.ladder) { held = true; input = down ? { stickY: -1 } : { wishX: -f.nx, wishZ: -f.nz, stickY: 1 }; }
+      else if (held) { if (ctl.grounded) break; input = {}; }
+      else if (down) {
+        // to the top spot, then the prompt
+        const dx = l.top.x - p.x, dz = l.top.z - p.z, d = Math.hypot(dx, dz);
+        if (d < 0.25 && ctl.grounded) { if (lad.headAt(ctl) !== l) return `the way down ladder ${l.id} isn't offered at its head`; lad.mount(ctl, l); continue; }
+        input = { wishX: dx / (d || 1), wishZ: dz / (d || 1) };
+      } else {
+        // square up to the foot, then straight at it
+        const dx = g.x - p.x, dz = g.z - p.z, d = Math.hypot(dx, dz);
+        input = d > 0.15 ? { wishX: dx / d, wishZ: dz / d } : { wishX: -f.nx, wishZ: -f.nz, stickY: 1 };
+      }
+      if (!lad.update(1 / 60, ctl, input)) ctl.update(1 / 60, input);
+      clock.t += 1 / 60;
+    }
+    if (!held) return `the climber never took hold of ladder ${l.id}`;
+    if (ctl.ladder || !ctl.grounded) return `the climber is still on ladder ${l.id}, or in the air, after 25 s`;
+    if (Math.hypot(B.x - ctl.pos.x, B.z - ctl.pos.z) > 0.7 || Math.abs(ctl.pos.y - B.y) > 0.3) return `ladder ${l.id} left the climber at ${ctl.pos.x.toFixed(1)}, ${ctl.pos.y.toFixed(1)}, ${ctl.pos.z.toFixed(1)}, not at ${B.x.toFixed(1)}, ${B.y.toFixed(1)}, ${B.z.toFixed(1)}`;
+    climb.stats.ladders++;
+    return null;
+  };
   const climb = (L, nodes, label, errors, tries = 1) => {
     const ctl = new CharacterController(L, ASHORE);
     const hz = new Hazards(L, ASHORE);
+    const lad = new Ladders(L, ASHORE);
     const cr = L.critters ? new Critters(L, ASHORE) : null;
     const critters = () => { const ev = cr?.update(1 / 60, ctl); if (ev?.bumped) climb.stats.bumps++; if (ev?.swooped) climb.stats.swoops++; };
     ctl.teleport(nodes[0].x, nodes[0].y + 0.05, nodes[0].z, 0);
@@ -3490,6 +3850,13 @@ async function testClimber() {
     for (let i = 1; i < nodes.length; i++) {
       const A = nodes[i - 1], B = nodes[i], wide = footGap(nodeFoot(A), nodeFoot(B)) > 1.5;
       const what = `${label}[${i}] ${A.piece?.kind || 'ground'}→${B.piece?.kind || 'ground'}`;
+      // by a ladder, up or down (ladders.js)
+      if (B.edge === 'ladder') {
+        const clock = { t }, wrong = rungs(L, ctl, lad, B, clock);
+        t = clock.t;
+        if (wrong) { errors.push(`${what}: ${wrong}`); return t; }
+        continue;
+      }
       // a gust blows across this hop: `first` if it is the hop off the rest, where you wait
       const gust = hz.gusts.find((g) => g.hops && inGust(g, (A.x + B.x) / 2, Math.max(A.y, B.y) + 0.5, (A.z + B.z) / 2));
       const first = gust && A.piece?.id === gust.from;
@@ -3540,7 +3907,7 @@ async function testClimber() {
     }
     return t;
   };
-  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0 };
+  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0, ladders: 0 };
   return climb;
 }
 

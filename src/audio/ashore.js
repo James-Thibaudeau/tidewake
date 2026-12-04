@@ -3,7 +3,7 @@
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
 // a volcano's steam vents, crumbling rock and the hiss of lava, a gust of
-// wind on a cold island, and a bump from a crab or a gull. Made from the same oscillators and noise as the rest;
+// wind on a cold island, a bump from a crab or a gull, and a ladder's rungs. Made from the same oscillators and noise as the rest;
 // no samples. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
@@ -268,6 +268,21 @@ export class AshoreSounds {
         this.noise(t, 0.4, { type: 'bandpass', freq: 1400, sweep: 500, q: 0.9, vol: 0.16 * v, attack: 0.05 });
         this.tone(170, t + 0.02, 0.16, { type: 'sine', vol: 0.2 * v, attack: 0.004, glide: 80 });
         this.tone(1100, t + 0.12, 0.2, { type: 'triangle', vol: 0.05 * v, attack: 0.02, glide: 760 });
+        return true;
+      case 'rung':
+        // a hand on a rung: wood creaks, iron clinks (kind: 'wood' | 'rope' | 'iron')
+        if (opts.kind === 'iron') {
+          this.tone(rand(1900, 2300), t, 0.1, { type: 'triangle', vol: 0.028 * v, attack: 0.002 });
+          this.tone(rand(3200, 3700), t, 0.06, { type: 'sine', vol: 0.014 * v, attack: 0.002 });
+          this.noise(t, 0.02, { type: 'highpass', freq: 4200, vol: 0.03 * v, attack: 0.002 });
+        } else {
+          this.tone(rand(170, 215), t, 0.08, { type: 'triangle', vol: 0.045 * v, attack: 0.006, glide: rand(250, 320) });
+          this.noise(t, 0.05, { type: 'bandpass', freq: rand(650, 1000), q: 3, vol: 0.07 * v, attack: 0.004 });
+        }
+        return true;
+      case 'ladderSlide':
+        // hands and boots down a ladder's rails: a hiss (ashore.js keeps them coming while you slide)
+        this.noise(t, 0.3, { type: 'bandpass', freq: rand(2100, 2700), q: 0.8, vol: 0.06 * v, attack: 0.06 });
         return true;
       case 'sizzle':
         // falling into the lava: a hiss and a puff of steam

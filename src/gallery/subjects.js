@@ -72,6 +72,7 @@ import { Feel, SURFACES } from '../ashore/feel.js';
 import { clamp } from '../util.js';
 import { RIDGE } from '../ashore/ridge-data.js';
 import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
+import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
 import { buildRidgeLayout } from '../ashore/ridge-layout.js';
 import { POSES } from './presets.js';
@@ -1106,7 +1107,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks, aurora: auroraView };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1134,6 +1135,7 @@ const PARAMS = {
   level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
+  aurora: ['at', 'k', 'low', 'ship'],
 };
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
@@ -1167,6 +1169,7 @@ export function controlsFor(show) {
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE]];
+    case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];
   }

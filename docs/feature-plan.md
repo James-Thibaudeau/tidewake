@@ -4,7 +4,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 10: launching grandfather's ship and sailing her (10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
-- Phase 16: more of the living sea (the northern lights, castaways, a pen pal);
+- Phase 16: more of the living sea (castaways and a pen pal; the northern lights have shipped);
 - Phase 17: more ways to move ashore (ladders, boulders to push, vines, outrunning a
   boulder, and Tumbledown Key, a level that uses all four);
 - Phase 18: a level of its own for every ordinary island (plans that follow
@@ -14,7 +14,8 @@ Designs for work that **hasn't shipped yet**:
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
 of everything that has shipped (phases 0–9, 11 and 12, the paint yard and
-fireworks, restoring grandfather's ship, the town system and the six ports built on it, the ridge walk, the
+fireworks, restoring grandfather's ship, the town system and the six ports built on it, the northern lights,
+the ridge walk, ladders from Phase 17, the
 first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
@@ -819,7 +820,8 @@ ship's deck; and nothing in the phase changes a stat.
 
 ## Phase 16: More of the living sea
 
-Three new things for the Phase 7 director to roll. Each fills a gap: the
+Three new things for the Phase 7 director to roll (the first, the northern
+lights, has shipped). Each fills a gap: the
 cold north has little to see at night, the sea has no people in trouble to
 help, and a note in a bottle has been asking for an answer since Phase 7.
 
@@ -829,45 +831,11 @@ the Sightings log and a line on Grandma's porch (15.1).
 
 ### The northern lights
 
-On a clear night in the cold north, the sky lights up: curtains of green
-that fold and drift, violet at their tops, for a few minutes. Nothing to do
-but look, and maybe stop the boat.
-
-**When:** a new kind, `aurora`, in `EVENTS` (`sightings.js`). It can only
-happen in the cold region, at night, in clear or breezy weather, never in
-cloud, rain, fog or a storm. Weight 0.8 (an iceberg is 1.2). It isn't
-`rare`: you should see it on most northern night crossings.
-
-- It has no place on the sea (it's the sky). It is "seen" as soon as it is
-  bright: nobody misses the northern lights.
-- **It lasts** about three minutes of real time. It swells for half a
-  minute, ripples, and fades. While it's live, the director rolls nothing
-  else. Sailing south out of the cold region fades it early.
-
-**How it looks:**
-- **The sky:** a new uniform, `uAurora` (0–1), in the sky dome's shader
-  (`sky.js`). Two or three bands of `fbm` stretched along an arc across the
-  northern sky, green at the foot and violet at the top, with folds that
-  drift slowly in time. It dims the stars behind it. On High, it is bright
-  enough to feed the bloom pass, as the sun does (`uSunHDR`). On Low, fewer
-  octaves.
-- **The sea:** the water picks up a green tint where it reflects the sky,
-  and the wake glows faintly, as it does in the bloom
-  (`WAKE_GLOW` in `sea-events.js`). Gentler than the bloom.
-- **Ashore:** if you are ashore on a cold island when it starts, the sky
-  there shows it too, if the level shares the sky dome. Otherwise that's
-  for later.
-
-**Music:** a layer over the night sea's cue while it's out: a slow,
-glassy arpeggio on a bell or celesta, over warm strings. Wonder, not sorrow:
-the score stays upbeat. Measured in the jukebox like every cue.
-
-**Reported** to a naturalist (`HEARS.aurora = 'report'`), 100 gold, stale
-after 2 days. **Seen three times:** an earned paint for the paint yard,
-*Northern lights* (green into violet), on the cloth list.
-
-**Grandma:** *"He wrote me about those. He said it was the sky showing off,
-and that it was very nearly as good as our kitchen."*
+Shipped in 16.1: curtains of green and violet over the cold north on a clear
+night, green on the water under them, a celesta over the night's music, a
+report for a naturalist and a sail cloth for the third night. The design and
+how the build differs are in
+[shipped-plans.md](shipped-plans.md#phase-161-the-northern-lights).
 
 ### A castaway on a sandbar
 
@@ -980,17 +948,14 @@ sightings: {
 }
 ```
 
-The aurora needs no save beyond `seen`.
-
 ### Modules
 
 ```
 src/
-  sightings.js       aurora and castaway in EVENTS, LOG and eventWeights; the pen pal's boost
-  sea-wonders.js     Aurora (it drives sky.js and the sea's tint) and Sandbar, as actors
+  sightings.js       castaway in EVENTS, LOG and eventWeights; the pen pal's boost
+  sea-wonders.js     Sandbar, as an actor
   castaways.js       who's aboard, where they're going, the quest, the fishing boat, the roster
   pen-pal.js         the letters: writing back, the answer's due day, the meeting at Lanternfall
-  sky.js             uAurora
   story-text.js      CASTAWAYS and PEN_PAL text, beside BOTTLES
 ```
 
@@ -999,31 +964,31 @@ checks can run them in Node.
 
 ### Checks and tools
 
-- **`events`** (with the living sea's rules): the aurora only in the cold
-  north on clear and breezy nights; the castaway never in rough water, in a
-  storm or at night; 3,000 placements in a toy sea with both kinds in, and
-  every sandbar in open water.
+- **`events`** (with the living sea's rules): the castaway never in rough
+  water, in a storm or at night; 3,000 placements in a toy sea with it in,
+  and every sandbar in open water. The director now has kinds with no place
+  on the sea (`EVENTS[kind].sky`, the northern lights): placement skips
+  them, and `clear(true)` keeps one alive when you step ashore.
 - **`castaway`:** every one on the roster has a real home port and text;
   a castaway aboard survives a wreck and a reload; one left behind is
   always picked up.
 - **`penpal`:** every topic Grandma's news can offer has an answer or falls
   back to the line for anything; the six letters come in order; old saves
   that have read the note get the card.
-- **`music`:** the aurora's layer is in key and in range, and has a cue.
-- **Gallery:** an `aurora` subject (the sky over the cold sea at night,
-  High and Low) and the sandbar with its castaway, in the sea subjects.
+- **Gallery:** the sandbar with its castaway, in the sea subjects.
 
 ### Phase 16 in smaller PRs
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 16.1 | `feature/northern-lights` | The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
+| 16.1 | `feature/northern-lights` | **Shipped.** The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
 | 16.2 | `feature/castaways` | The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
 | 16.3 | `feature/pen-pal` | The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
 
-- 16.1 and 16.2 don't touch each other and can be built at once.
-- Grandma's lines for all three are written in 15.1's text and land with
-  whichever ships second.
+- 16.2 doesn't need 16.3 and can be built now.
+- Grandma's lines for all three are written in 15.1's text. The lights' line
+  went live with 16.1; the castaway's and the pen pal's go live with their
+  own steps (take `ready: false` off the key in `home-news.js`).
 
 **Done when:** the cold north at night has something to see; there's
 someone at sea to help, and nobody is ever left; the note in the bottle gets
@@ -1076,62 +1041,12 @@ Rules for all four:
 
 ### Ladders
 
-**What it is:** a ladder up a wall. Walk into its foot and you take hold.
-Up on the stick climbs, hand over hand; down slides you to the bottom.
-Jump kicks you off backwards. At the top you climb over onto the ledge by
-yourself.
-
-- **Taking hold:** walk into the foot with the stick pointing at the
-  ladder (within 45° of straight at it). In the air, a jump or a fall
-  into a ladder catches it (within 0.5 m), so a hop that misses beside a
-  ladder isn't a fall.
-- **From the top:** stand at its head and a prompt offers *Climb down*
-  (the action button). Walking to the edge never grabs it, so you can't
-  step onto a ladder you meant to jump past.
-- **On it:** up climbs at about 2.4 m/s, a rung at a time. Let go of the
-  stick and you hang still. Down slides at up to 7 m/s, hands and boots
-  on the rails, and you land on your feet with a squash (`feel.js`).
-- **Up is up:** with the camera behind you, W/Up and the stick's up
-  always climb, and S/Down always slides, whichever way the camera faced
-  before you took hold.
-- **Jumping off:** a hop of about 1.5 m straight back from the ladder. A
-  hand-built level can use that to reach a ledge behind you. Two ladders
-  side by side, less than 1.2 m apart: a jump with the stick to one side
-  reaches the other.
-- **The camera:** behind you and a little above, looking square at the
-  wall, pulled back far enough to see the top. It works like the cliff
-  faces' camera (`level.faces`), turned square-on. A drag is kept as an
-  offset while you hold on, and it ducks under an overhang as it does now.
-- **The controller:** `ctl.ladder`, held to the ladder's line the way an
-  ice slide holds you to its path (`ctl.ride`). The usual physics takes
-  over when you let go.
-- **The explorer:** a `ladder` pose (hands and feet on the rungs, cycled
-  by the height climbed) and a `ladderSlide` pose.
-- **Sound:** a creak per rung on wood, a clink on iron, a hiss sliding
-  down.
-
-Each biome's ladders are its own:
-
-| Biome | Ladder |
-| --- | --- |
-| Temperate | Wooden, on the scaffold and up the cliffs |
-| Rocky | Iron rungs bolted into the sheer face, a fisherman's way down to the water |
-| Tropical | Rope ladders that sway a little (only the look: the climb is the same), up a giant palm to its chest |
-| Volcanic | None: wood burns, and the vents already throw you up the walls |
-| Cold | Iron rungs, frosted. A gust sways you, but you hold on; let go in a gust and it carries you, as in any jump |
-
-A ladder climbs a wall 3 to 8 m tall, or two climb a taller one with a
-rest ledge between them. Ladders let a level go straight up, which
-nothing does today: the Temple's *climb down to the beach* and
-Frostspire's walls are candidates, though not in this phase.
-
-**Data:** `level.ladders [{ id, x, z, y0, y1, rot, w, kind, top }]`: the
-foot at (x, y0, z), facing `rot`; its head at `y1`; `top` the place you
-step onto at the head; `kind` is `'wood'`, `'rope'` or `'iron'`.
-
-**Limits:** no single ladder taller than 8 m (`design.ladder`); a flat
-place at least 1.2 m deep at the head; the foot reached by a walk;
-nothing over the ladder within the explorer's width.
+Shipped as 17.1. The design, and where the build differs, is in
+[shipped-plans.md](shipped-plans.md) (*Phase 17.1: Ladders*). In short: a
+level lists `level.ladders`, the rules are `ashore/ladders.js`, and the test
+level (`tidewake.debug.moves()`) has seven of them. Boulders and vines
+follow its pattern: a held state on the controller, a camera mode, a pose
+and a stretch of the test level.
 
 ### Boulders to push
 
@@ -1394,7 +1309,7 @@ that nobody has listened.
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
-| 17.1 | `feature/ladders` | Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
+| 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
 | 17.2 | `feature/boulders` | Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
 | 17.3 | `feature/vines` | Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
 | 17.4 | `feature/boulder-run` | The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |

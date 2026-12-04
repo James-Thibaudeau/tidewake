@@ -88,6 +88,9 @@ export const SHEETS = {
   'figureheads': { about: 'Every figurehead on every hull with a stem (tiers 2-5), close on the bow', tile: LANDSCAPE, make: grid('tier', ['2', '3', '4', '5'], 'figurehead', paintIds('figurehead'), { show: 'ship', view: 'stem', canvas: '0', anchor: 'none' }) },
   // ---- the living sea
   'sealife': { about: 'Everything the living sea turns up, one of each', tile: LANDSCAPE, make: strip('kind', ['whale', 'dolphin', 'turtle', 'gull', 'fish', 'bottle', 'berg', 'spout', 'ghost'], { show: 'sealife', view: 'quarter' }, 3) },
+  // ---- the northern lights (sea-aurora.js, sky.js)
+  'aurora': { about: 'The northern lights over a night sea, on High and on Low: from astern, with more of the sky, the east end of the display, and looking away from it', tile: LANDSCAPE, make: rows({ High: { low: null }, Low: { low: '1' } }, 'at', ['north', 'wide', 'side', 'south'], { show: 'aurora', view: 'spot', light: 'night' }) },
+  'aurora-swell': { about: 'The northern lights coming up, from a dark sky to their brightest, in clear and in breezy weather', tile: LANDSCAPE, make: grid('weather', ['clear', 'breezy'], 'k', ['0', '0.25', '0.5', '0.75', '1'], { show: 'aurora', view: 'spot', light: 'night' }) },
   // ---- fireworks (fireworks/shells.js)
   'fireworks': { about: 'Every firework at its best moment, by night and by day: the five kinds, then the specials', tile: [300, 330], make: grid('light', ['night', 'noon'], 'kind', [...KINDS, ...SPECIALS], { show: 'fireworks', view: 'spot' }) },
   'fireworks-low': { about: 'Every firework on Low quality (fewer sparks), by night and by day', tile: [300, 330], make: grid('light', ['night', 'noon'], 'kind', [...KINDS, ...SPECIALS], { show: 'fireworks', view: 'spot', low: '1' }) },

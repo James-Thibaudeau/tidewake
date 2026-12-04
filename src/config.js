@@ -353,8 +353,12 @@ export const ASHORE = {
   // from the vent's middle what it throws you to may start
   // iceGap and iceWidth: the widest gap a required jump onto or off ice may
   // cross, and the narrowest that ice may be; gustHops: the most hops one
-  // gust may blow across
-  design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2 },
+  // gust may blow across; ladder and ladderMin: the tallest and the shortest
+  // a ladder may be; ladderHead: how deep the flat place at its head must be;
+  // ladderPair: two ladders side by side with no more than this between them
+  // are a pair (a jump to one side reaches from one to the other)
+  design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
+    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
   // what it serves, so there is time at the top to step across; while still
   // rising faster than `steerAbove` m/s you only drift (`steer` of your speed
@@ -379,6 +383,19 @@ export const ASHORE = {
   // ends) nor faster than `max`; once it is on the ground, a ride slower than
   // `stall` is over; at the bottom you keep at most `exit` m/s
   slide: { push: 2.5, gravity: 13, grip: 0.04, drag: 0.033, min: 3, max: 20, stall: 5, exit: 6.5 },
+  // Ladders (ashore/ladders.js): you climb at `up` m/s and slide down at up to
+  // `slide` m/s, gathering speed at `drop` m/s² and stopping at `brake` m/s²
+  // when you let go of the stick. On one your feet are `hold` m out from the
+  // wall. You take hold from the ground within `reach` m of that, the stick
+  // within the cone (`cone`: its cosine, 45°) of straight at the ladder; in
+  // the air within `catch` m. Jump kicks you off backwards at `kick` m/s with
+  // a hop of `hop` m/s (about 1.5 m back), or with the stick to one side, that
+  // way at `side` m/s; the ladder you left can't be taken again for `rest` s.
+  // Taking hold takes `take` s and climbing over the head `over` s; from the
+  // ledge (within `head` m of the head) you step down onto it `mount` m below
+  // the head. Rungs are `rung` m apart.
+  ladder: { up: 2.4, slide: 7, drop: 22, brake: 40, hold: 0.36, reach: 0.5, cone: 0.7071, catch: 0.5,
+    kick: 4, hop: 5.2, side: 3.6, rest: 0.35, take: 0.12, over: 0.3, head: 1.3, mount: 0.6, rung: 0.3 },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again
@@ -435,6 +452,23 @@ export const MUSIC = {
   storm: 0.3, stormLevels: [0.6, 0.85], roughLevels: [0.7, 0.9], fog: 0.4, rain: 0.3,
   ahead: 0.25, level: 1, sableLead: 30,
   islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
+  aurora: 0.25, // the northern lights' layer plays once they are this bright (0-1)
+};
+
+// The northern lights (sea-aurora.js; the sky is sky.js, the sea's tint ocean.js).
+//   life     seconds one lasts, shortest and longest: about three minutes
+//   swell    seconds it takes to come up; `fade` seconds to go out
+//   seen     how bright (0-1) counts as seeing it: nobody misses the northern lights
+//   night    it goes out below this much night (0-1), and can't begin below `begins`
+//   weather  the skies it shows in: never cloud, rain, fog or a storm
+//   wake     how far the boat's wake takes its light (the glowing bloom's is 1)
+//   dusk     when a clear night falls in the cold north the director looks soon, and looks up
+//            first: this is the chance that look is the lights (otherwise it is an ordinary roll)
+//   paint    seen this often, the paint yard has a cloth for it
+export const AURORA = {
+  life: [165, 195], swell: 30, fade: 25, seen: 0.5,
+  night: 0.4, begins: 0.6, weather: ['clear', 'breezy'],
+  wake: 0.4, dusk: 0.6, paint: 3,
 };
 
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it

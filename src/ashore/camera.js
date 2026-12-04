@@ -18,6 +18,10 @@
 // Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
 // above, and where the ice is steep it swings out to one side of it.
 //
+// On a ladder (ctrl.ladder, set by ladders.js) it comes round behind you and
+// a little above, square to the wall, and stands back far enough to see the
+// ladder's head. A drag is kept as an offset until you let go of the ladder.
+//
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
 // follows you down only once you drop below it (or up, past ASHORE.feel.camHold,
@@ -175,8 +179,20 @@ export class FollowCamera {
     const ride = ctrl.ride;
     if (ride) hub = null;
     else { this.rideSide = 0; this.rideHead = null; }
-    const face = hub || ride ? null : this.faceAt(p);
-    if (ride) {
+    // on a ladder (ladders.js): from behind, square to the wall
+    const ladder = ctrl.ladder;
+    if (ladder) hub = null;
+    const face = hub || ride || ladder ? null : this.faceAt(p);
+    if (ladder) {
+      // arriving: start from the view we had and come round; a drag is kept
+      if (this.hub !== ladder.l) { this.hub = ladder.l; this.hubOff = wrap(this.yaw - ladder.yaw); this.hubManual = false; }
+      if (look.dx) { this.hubOff = wrap(this.yaw - ladder.yaw); this.hubManual = true; }
+      else if (!this.hubManual) this.hubOff = damp(this.hubOff, 0, 4.5, dt);
+      this.yaw = ladder.yaw + this.hubOff;
+      // the more of the ladder there is above you, the further back
+      pitchT = 0.34; extraT = Math.min(3.6, Math.max(0.8, (ladder.l.y1 - p.y) * 0.45));
+      if (idle > 0.6) this.pitch = damp(this.pitch, pitchT, 3, dt);
+    } else if (ride) {
       // Where the ice is steep, "behind" is inside it: swing out to one side and a little ahead, and look
       // back across the fall. As it runs out, come round behind again, unhurried: the view follows the way
       // the slide runs on the whole (rideHead), not each bend of it
@@ -220,7 +236,7 @@ export class FollowCamera {
       // walking straight at the camera shouldn't spin it round
       if (Math.abs(off) < 2.3) this.yaw += off * (1 - Math.exp(-(0.8 + 2.4 * Math.min(1, sp / 4.5)) * dt));
     }
-    if (!hub && !face) this.hub = null;
+    if (!hub && !face && !ladder) this.hub = null;
     if (idle > 1.2) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
     this.extra = damp(this.extra, extraT, ride ? 4 : 1.5, dt);
 
@@ -232,10 +248,10 @@ export class FollowCamera {
     const t = this.target, at = ctrl.drawn();
     t.x = damp(t.x, at.x + this.ahead.x, 14, dt);
     t.z = damp(t.z, at.z + this.ahead.z, 14, dt);
-    // height: on the ground (or a slide) it follows the feet; in the air it holds
+    // height: on the ground (or a slide, or a ladder) it follows the feet; in the air it holds
     // the ground you left, so a hop doesn't bob the view, and moves only to keep
     // you in frame: below that ground, or thrown more than camHold above it
-    if (ctrl.grounded || ride) this.floorY = at.y;
+    if (ctrl.grounded || ride || ladder) this.floorY = at.y;
     const held = Math.max(at.y - ASHORE.feel.camHold, Math.min(this.floorY, at.y));
     t.y = damp(t.y, held + this.headHeight, 8, dt);
 

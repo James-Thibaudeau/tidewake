@@ -39,7 +39,8 @@ catches whoever stands still, and every one of them on 8 islands per biome bumpi
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
 every ordinary island in the game's own world is laid out by its plan and climbed, and old
 saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
-placements in a toy sea), the score (themes parse and stay in key, every
+placements in a toy sea), the northern lights (only on a clear night in the cold north, a
+display from swell to fade, the sky's and the sea's shaders wired to it, `aurora`), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
 biome and landmark, more of it the higher you climb, no flip-flopping at a
@@ -51,7 +52,9 @@ vents' throws, and the climber from the beach down into the crater, out by
 the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
-the ice slide from the summit to the beach, `frostspire`) and the mountain behind Saltmarsh
+the ice slide from the summit to the beach, `frostspire`), ladders (every ladder on every level that has one
+within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
+by walking past, and the test climber through the test level, `ladders`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -109,7 +112,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
 - **Writing is kept apart from logic**: `story-text.js`, `rival-text.js`.
   Sea events are rolled by `sea-events.js` from the rules in `sightings.js`;
   each one is an actor with `start`, `update`, `leave`, `stop` and `done`
-  (`sea-life.js`, `sea-wonders.js`, `ghost-ship.js`). The director also
+  (`sea-life.js`, `sea-wonders.js`, `sea-aurora.js`, `ghost-ship.js`). A kind with
+  `sky: true` (the northern lights) has no place on the sea and is the one
+  event kept when you step ashore. The director also
   gives Sable their cue (`rival.spawn()`), so only one thing is out there.
   The grandparents are never named.
 - **The score**: `music-cues.js` says which cue the game wants
@@ -164,6 +169,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   they do (`Critters`, run by `ashore.js` and by the test climber alike); `ashore/critter-art.js`
   draws them. A bump is `ctl.knock()` and nothing more. One may only be placed where `clearGround`
   says a bump is safe; anything new that can hurt underfoot has to be added there.
+- **Ladders** (17.1; the pattern for boulders and vines): a level lists `level.ladders` and nothing more.
+  `ashore/ladders.js` is the rules (`Ladders.update` runs before the controller each frame and, while you
+  hold on, moves it in the controller's place, leaving `ctl.ladder` for the camera and the pose; `validateLadders`
+  holds a level's to `ASHORE.design`), `ashore/ladder-art.js` the look, `explorer-ladder.js` the pose. A ladder
+  has no collider. The test level (`ashore/moves-layout.js`, `moves.js`; `tidewake.debug.moves()`) has every
+  move of Phase 17 in a row; a level with ladders goes in the `ladders` check's list.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`; Climb, today's layer cake, for every island so far) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
@@ -173,8 +184,8 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

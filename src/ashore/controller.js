@@ -5,7 +5,8 @@
 // that clips a ceiling's edge slides past it),
 // a launch from a steam vent: launch(), a bump from a crab or a gull: knock(),
 // ice that slides underfoot: a surface tagged 'ice', and wind that carries
-// you: `wind`).
+// you: `wind`). On a ladder it rests, held to the ladder's line: `ladder`,
+// ladders.js.
 // Physics runs in fixed steps; drawn() gives the place between the last two to
 // draw at, so a screen that refreshes at 90 or 144 Hz doesn't stutter. Pure JS
 // so it can be tested in Node; the tuning constants (config.js ASHORE) are
@@ -64,6 +65,7 @@ export class CharacterController {
     this.wind = { x: 0, z: 0 }; // the air's own speed here (m/s): a gust, set each frame by hazards.js
     this.reel = 0;            // seconds left off balance after a bump (knock): no steering, no jumping
     this.ride = null;         // on an ice slide: { heading, steep }, set by slide.js, which moves us then (the camera reads it)
+    this.ladder = null;       // on a ladder: { l, h, v, mode, sliding, yaw }, set by ladders.js, which moves us then (the camera and the pose read it)
     this.splashed = false;    // fired once per fall into the water
     this.acc = 0;
     this.prev = { x: 0, y: 0, z: 0 }; // where the step before the last one left us (drawn)
@@ -81,6 +83,7 @@ export class CharacterController {
     this.grounded = false; this.coyote = 0; this.buffer = 0; this.jump = null; this.splashed = false;
     this.groundOn = null;
     this.reel = 0;
+    this.ladder = null;
     this.wind.x = this.wind.z = 0;
     this.acc = 0;
     // settle onto whatever is below so we start grounded

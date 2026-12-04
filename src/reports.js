@@ -4,7 +4,7 @@
 // wants them written down. Everything the living sea turns up (sea-events.js)
 // has somebody who cares too: a cartographer for whales and turtles, a
 // merchant for dolphins, a harbormaster for ice and waterspouts, a naturalist
-// for the glowing sea, an old salt for the ghost ship. A letter found in a
+// for the glowing sea and the northern lights, an old salt for the ghost ship. A letter found in a
 // bottle is carried the same way.
 //
 // state.quests.reports = { [kind]: { state: 'active' | 'done', port, day } }
@@ -33,6 +33,7 @@ const KINDS = {
   turtles: { gold: 70, stale: 3 },
   bloom: { gold: 80, stale: 3 },
   iceberg: { gold: 100, stale: 3 },
+  aurora: { gold: 100, stale: 2 },
   waterspout: { gold: 110, stale: 2 },
   ghostShip: { gold: 150, stale: 3 },
   bottle: { gold: 80 },

@@ -1,8 +1,9 @@
 // Sky dome (gradient, golden-hour scattering, sun & moon, stars, distant cloud
-// banks), a stylised wispy cloud layer, and all scene lighting. Everything is
-// driven by the time of day plus the current weather.
+// banks, the northern lights), a stylised wispy cloud layer, and all scene
+// lighting. Everything is driven by the time of day plus the current weather;
+// the northern lights by `aurora` (0-1), which sea-aurora.js sets while they are out.
 import * as THREE from 'three';
-import { clamp, lerp, smoothstep, TAU } from './util.js';
+import { clamp, lerp, smoothstep, damp, TAU } from './util.js';
 
 const NOISE = /* glsl */ `
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -44,8 +45,33 @@ uniform float uOvercast;
 uniform float uCover;
 uniform float uTime;
 uniform float uFlash;
+uniform float uAurora;    // 0-1: the northern lights (sea-aurora.js)
+uniform float uAuroraHDR; // >1 lets them feed the bloom pass, as the sun does
 varying vec3 vDir;
 ${NOISE}
+// The northern lights: BANDS curtains hung along arcs across the northern sky
+// (north is -z). Each has a foot that folds and drifts, a hard green lower edge,
+// rays that shimmer, and a long fade upwards into violet.
+vec3 aurora(vec3 d) {
+  float az = atan(d.x, -d.z); // 0 due north, +-PI due south
+  float facing = 1.0 - smoothstep(1.1, 2.3, abs(az));
+  if (facing <= 0.0 || d.y <= 0.0) return vec3(0.0);
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < BANDS; i++) {
+    float fi = float(i);
+    // (two slow waves, so the foot runs in smooth folds and never jagged)
+    float fold = vnoise(vec2(az * (1.7 + fi * 0.6) + fi * 7.3, uTime * 0.035 + fi * 3.1)) * 0.7 + vnoise(vec2(az * (4.3 + fi) - fi * 2.9, uTime * 0.05 + fi * 1.7)) * 0.3;
+    float foot = 0.17 + fi * 0.15 + (fold - 0.5) * 0.24 - az * az * 0.03;
+    float h = (d.y - foot) / (0.17 + fi * 0.04); // 0 at the foot, 1 at the top
+    float body = smoothstep(-0.025, 0.015, h) * (exp(-max(h, 0.0) * 3.4) * 0.85 + exp(-max(h, 0.0) * 1.3) * 0.15);
+    float rays = 0.5 + 0.5 * vnoise(vec2(az * 42.0 + fold * 9.0 + fi * 11.0, uTime * 0.22 + fi));
+    // it comes and goes along its length, slowly
+    float lump = smoothstep(0.4, 0.66, fbm(vec2(az * 1.4 - uTime * 0.02 + fi * 5.0, uTime * 0.013 + fi * 2.0)));
+    vec3 c = mix(vec3(0.14, 0.95, 0.5), vec3(0.6, 0.3, 1.0) * 1.5, smoothstep(0.1, 0.7, h));
+    sum += c * body * (0.3 + 0.7 * rays) * (0.08 + 0.92 * lump) * (0.75 - fi * 0.13);
+  }
+  return sum * facing;
+}
 float hash13(vec3 p3) { p3 = fract(p3 * 0.1031); p3 += dot(p3, p3.zyx + 31.32); return fract((p3.x + p3.y) * p3.z); }
 void main() {
   vec3 d = normalize(vDir);
@@ -89,14 +115,22 @@ void main() {
   float moonGlow = exp(-ma * ma / 0.0035) * 0.32 + exp(-ma * ma / 0.03) * 0.12;
   col += vec3(0.55, 0.62, 0.85) * moonGlow * uNight * vis;
   col = mix(col, vec3(0.96, 0.95, 0.84), disc * (1.0 - bite * 0.82) * uNight * vis);
-  // stars
+  // the northern lights, and a green glow low in the north under them
+  vec3 lights = vec3(0.0);
+  if (uAurora > 0.001) {
+    lights = aurora(d) * uAurora * uNight * vis;
+    float north = clamp(-d.z, 0.0, 1.0);
+    col += vec3(0.1, 0.5, 0.3) * uAurora * uNight * vis * north * north * exp(-yp * 7.0) * 0.09;
+  }
+  // stars (dimmer behind the lights)
   vec3 sp = d * 170.0;
   vec3 cell = floor(sp);
   float h = hash13(cell);
   vec3 fp = fract(sp) - 0.5;
   float st = step(0.986, h) * (1.0 - smoothstep(0.05, 0.11, length(fp)));
   float tw = 0.6 + 0.4 * sin(uTime * 3.0 + h * 200.0);
-  col += vec3(st * tw) * uNight * vis * smoothstep(0.02, 0.2, y);
+  col += vec3(st * tw) * uNight * vis * smoothstep(0.02, 0.2, y) * (1.0 - min(0.8, dot(lights, vec3(0.6))));
+  col += lights * uAuroraHDR;
 
   // Distant cloud banks sitting on the horizon (the cloud layer fades out
   // before it reaches the horizon, these fill the gap)
@@ -208,18 +242,20 @@ export class Environment {
       uCloudLit: { value: new THREE.Color() }, uCloudShade: { value: new THREE.Color() },
       uGolden: { value: 0 }, uNight: { value: 0 }, uOvercast: { value: 0 }, uCover: { value: 0 },
       uTime: { value: 0 }, uFlash: { value: 0 },
+      uAurora: { value: 0 }, uAuroraHDR: { value: 1 },
     };
     this.sky = new THREE.Mesh(
       new THREE.SphereGeometry(1000, 32, 16),
       new THREE.ShaderMaterial({
         uniforms: this.uniforms, vertexShader: skyVert, fragmentShader: skyFrag,
-        defines: { OCT: Math.min(oct, 4) },
+        defines: { OCT: 4, BANDS: 3 }, // (setDetail, below)
         side: THREE.BackSide, depthWrite: false, fog: false,
       })
     );
     this.sky.renderOrder = -2;
     this.sky.frustumCulled = false;
     this.sky.name = 'sky';
+    this.setDetail(quality);
     scene.add(this.sky);
 
     this.sun = new THREE.DirectionalLight(0xffffff, 2);
@@ -239,6 +275,8 @@ export class Environment {
     this.night = 0;
     this.golden = 0;
     this.overcast = 0;
+    this.aurora = 0;    // 0-1, asked for: the northern lights (sea-aurora.js, through the director)
+    this.auroraLit = 0; // …and what shows: it comes and goes gently, and not through cloud or by day
 
     // Cloud layer
     this.cloudUniforms = {
@@ -262,6 +300,14 @@ export class Environment {
     // Streaks are stretched along a fixed prevailing direction: rotating the
     // noise frame with the wind would swing distant clouds across the sky.
     this.windDir = new THREE.Vector2(0.94, 0.34).normalize();
+  }
+
+  /** How much the sky dome's shader draws: Low has fewer octaves of noise and one curtain of northern lights fewer. */
+  setDetail(quality) {
+    const M = this.sky.material, low = quality === 'low', oct = low ? 3 : 4, bands = low ? 2 : 3;
+    if (M.defines.OCT === oct && M.defines.BANDS === bands) return;
+    M.defines.OCT = oct; M.defines.BANDS = bands;
+    M.needsUpdate = true;
   }
 
   update(dt, dayT, w, camera, wind, elapsed) {
@@ -320,6 +366,10 @@ export class Environment {
     u.uOvercast.value = overcast;
     u.uCover.value = w.cloud;
     u.uTime.value = elapsed;
+    // the northern lights: eased, so being dropped at a dock or a wreck is a fade and not a cut
+    u.uAurora.value = damp(u.uAurora.value, this.aurora, 1.2, dt);
+    if (u.uAurora.value < 0.002 && !this.aurora) u.uAurora.value = 0;
+    this.auroraLit = u.uAurora.value * night * (1 - overcast * 0.97);
 
     // --- cloud tones
     const lit = this.cloudUniforms.uLit.value, shade = this.cloudUniforms.uShade.value;

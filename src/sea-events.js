@@ -2,12 +2,14 @@
 // rolls for something to turn up between the islands (a whale, dolphins, sea
 // turtles, a bottle, the glowing bloom, an iceberg, a waterspout, the ghost
 // ship), places it off the bow quarter in open water, and keeps the Sightings
-// log. One thing at a time: the next roll waits until the last has gone, and
+// log. The northern lights are rolled here too, but they are the sky: they have
+// no place on the sea, they are seen once they are bright, and they are the one
+// thing that goes ashore with you (the island borrows the sea's sky). One thing at a time: the next roll waits until the last has gone, and
 // Captain Sable (rival.js) is delivered through here too, so a meeting with
 // the Redwing never lands on top of a whale.
 //
 // The rules (what can happen where, picking, placing, the log) are in
-// sightings.js; the actors are sea-life.js, sea-wonders.js and ghost-ship.js;
+// sightings.js; the actors are sea-life.js, sea-wonders.js, sea-aurora.js and ghost-ship.js;
 // the always-on gulls and fish are sea-ambient.js; the ghost ship's side
 // chain is ghost-chain.js; the words are in story-text.js. Seeing a kind for
 // the first time starts a report quest (reports.js), and a quest board can ask
@@ -22,16 +24,18 @@
 // world's. Nothing about a live event is saved; state.sightings (the log, the
 // pity counts and the ghost ship's chain) is.
 import * as THREE from 'three';
-import { WORLD_SEED } from './config.js';
+import { WORLD_SEED, AURORA } from './config.js';
 import { mulberry32, wrapAngle, damp } from './util.js';
 import { waveHeight } from './waves.js';
 import { propMesh } from './props.js';
 import { STYLES } from './cosmetics.js';
 import { siteBeam, dirWord } from './quests.js';
-import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, pickKind, placeEvent, nextRoll, recordSighting } from './sightings.js';
+import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, pickKind, placeEvent, nextRoll, recordSighting, regionAt } from './sightings.js';
 import { Puffs, Whale, DolphinPod, Turtles } from './sea-life.js';
 import { Waterspout, Iceberg, Bloom, Bottle } from './sea-wonders.js';
+import { Aurora, auroraWeight, AURORA_WAKE } from './sea-aurora.js';
 import { GhostShip } from './ghost-ship.js';
+import { paintInfo } from './paints.js';
 import { GhostChain } from './ghost-chain.js';
 import { SeaAmbient } from './sea-ambient.js';
 import { SIGHTINGS, BOTTLES, GHOST_LOG } from './story-text.js';
@@ -39,6 +43,7 @@ import { SIGHTINGS, BOTTLES, GHOST_LOG } from './story-text.js';
 const CACHE_LIFE = 240; // seconds the ghost ship's find waits for you
 const HEAR = 320;       // sounds from an event carry this far
 const WAKE_GLOW = new THREE.Color(0.3, 0.92, 1.05); // the wake's light inside the bloom
+const WAKE_AURORA = new THREE.Color(...AURORA_WAKE); // …and under the northern lights
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -54,12 +59,17 @@ export class SeaEvents {
     this.timer = 200;
     this.hitCd = 0;      // seconds before the waterspout can batter the hull again
     this.wakeGlow = 0;
+    this.wakeColor = WAKE_GLOW; // the colour of whatever lit the wake last
     this.stormy = false;
+    this.fineNight = false; // a clear night in the cold north: the lights could come out
+    this.dusk = false;      // …and the next roll looks up first
     this.rng = mulberry32(WORLD_SEED * 53 + 7);
     const ev = game.events;
     ev.on('sighting', (e) => this.record(e));
     // nothing follows you into port, onto an island or through a wreck
-    for (const name of ['dock', 'wreck', 'respawn', 'ashore:enter']) ev.on(name, () => this.clear());
+    for (const name of ['dock', 'wreck', 'respawn']) ev.on(name, () => this.clear());
+    // …but the sky does: the northern lights stay up over an island
+    ev.on('ashore:enter', () => this.clear(true));
   }
 
   /** The saved part: the log, how often each kind has missed its roll, and the ghost ship's chain. */
@@ -77,6 +87,7 @@ export class SeaEvents {
   reset(state) {
     this.syncedState = state;
     this.clear();
+    this.fineNight = this.dusk = false;
     const seen = Object.values(this.S.seen).reduce((n, s) => n + (s.n || 0), 0);
     this.rng = mulberry32((WORLD_SEED * 53 + (state.day || 1) * 7919 + seen * 131 + Math.floor(state.stats?.distance || 0)) | 0);
     // the first one comes a little sooner than the rest
@@ -122,21 +133,58 @@ export class SeaEvents {
     this.meetSable();
     const ev = this.live;
     this.wakeGlow = damp(this.wakeGlow, ev?.actor.wake || 0, 2, dt);
+    if (ev?.actor.wake > 0) this.wakeColor = ev.actor.wakeColor ? WAKE_AURORA : WAKE_GLOW;
     // a storm doesn't last: when one blows up, look for its waterspout soon (once a storm)
     const stormy = g.weather.type === 'storm' && g.weather.p.storm > 0.6;
     if (stormy && !this.stormy) this.timer = Math.min(this.timer, 15 + this.rng() * 25);
     this.stormy = stormy;
-    if (ev) {
-      ev.actor.update(dt, ctx);
-      if (!ev.seen && !ev.actor.done && this.sees(ev, dt)) this.witness(ev);
-      if (ev.actor.done) this.end();
-      return;
-    }
+    this.lookUp();
+    if (ev) { this.run(ev, dt, ctx); return; }
     // sailing time only: not at anchor, in port, or drifting with the sail down
     if (g.mode !== 'sailing' || this.blocked || Math.abs(g.boat.speed) < 2) return;
     // inside a search circle a board has posted, the clock runs at twice the speed
     this.timer -= dt * (this.weights().wanted ? 2 : 1);
     if (this.timer <= 0) this.roll();
+  }
+
+  /** One frame of the live event: it moves, it is seen or not, and it ends. */
+  run(ev, dt, ctx) {
+    ev.actor.update(dt, ctx);
+    if (!ev.seen && !ev.actor.done && this.sees(ev, dt)) this.witness(ev);
+    if (ev.actor.done) this.end();
+  }
+
+  /**
+   * A clear night in the cold north doesn't last either: when one falls (or
+   * you sail up into one), look soon, and that roll looks up first, so the
+   * lights are out on most northern night crossings.
+   */
+  lookUp() {
+    const g = this.game, fine = auroraWeight(regionAt(g.boat.pos.z), g.env.night, g.weather.type) > 0;
+    if (fine && !this.fineNight) { this.timer = Math.min(this.timer, 20 + this.rng() * 30); this.dusk = true; }
+    this.fineNight = fine;
+  }
+
+  /**
+   * Every frame ashore. The sea stands still while you are on an island, but
+   * the sky doesn't: lights that are out stay out, and on a cold island on a
+   * clear night they can begin (the level borrows the sea's sky dome).
+   */
+  updateAshore(dt) {
+    const g = this.game;
+    if (g.mode !== 'ashore') return;
+    this.lookUp();
+    const ev = this.live;
+    if (ev) { if (EVENTS[ev.kind].sky) this.run(ev, dt, this.context()); return; }
+    if (!this.fineNight || this.blocked) return;
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    // only the sky is rolled here: nothing turns up on a sea nobody is sailing
+    const w = this.weights().w;
+    for (const k of Object.keys(w)) if (!EVENTS[k].sky) w[k] = 0;
+    const kind = pickKind(this.rng, w, this.S.miss);
+    this.dusk = false; // (this was the night's look up)
+    if (!kind || !this.spawn(kind)) this.timer = 45 + this.rng() * 45;
   }
 
   /**
@@ -155,7 +203,8 @@ export class SeaEvents {
     const g = this.game, b = g.boat;
     return {
       boat: { x: b.pos.x, z: b.pos.z, heading: b.heading, speed: g.mode === 'sailing' ? b.speed : 0 },
-      sea: g.world, night: g.env.night,
+      sea: g.world, night: g.env.night, weather: g.weather.type, region: regionAt(b.pos.z),
+      lights: (k) => { g.env.aurora = k; }, // the northern lights: the sky's curtains, and the green they put on the water
       play: (name, x, z) => this.play(name, x, z),
       say: (text) => g.ui.toast(text, 'info'),
       bump: (x, z, r, kind, soft) => this.bump(x, z, r, kind, soft),
@@ -212,11 +261,15 @@ export class SeaEvents {
     g.damage(damage * (1 - g.upv.keel * 0.5), 'spout');
   }
 
-  /** The wake's light: blue while the boat is in the glowing bloom. (Called by the game after it sets the day's light.) */
-  tintWake(color) { if (this.wakeGlow > 0.01) color.lerp(WAKE_GLOW, this.wakeGlow); }
+  /** The wake's light: blue while the boat is in the glowing bloom, a little green under the northern lights. (Called by the game after it sets the day's light.) */
+  tintWake(color) { if (this.wakeGlow > 0.01) color.lerp(this.wakeColor, this.wakeGlow); }
 
   roll() {
-    const kind = pickKind(this.rng, this.weights().w, this.S.miss);
+    const w = this.weights().w;
+    // the look at nightfall in the cold north looks up first (lookUp)
+    const lights = this.dusk && w.aurora > 0 && this.rng() < AURORA.dusk;
+    this.dusk = false;
+    const kind = lights ? 'aurora' : pickKind(this.rng, w, this.S.miss);
     // nothing can happen here and now, or there's no room: look again in a minute
     if (!kind || !this.spawn(kind)) this.timer = 45 + this.rng() * 45;
   }
@@ -227,7 +280,8 @@ export class SeaEvents {
     if (!EVENTS[kind]) return false;
     if (this.live) this.end();
     const boat = { x: b.pos.x, z: b.pos.z, heading: b.heading, speed: b.speed };
-    const at = placeEvent(this.rng, g.world, boat, EVENTS[kind].place);
+    // (the sky needs no room on the sea)
+    const at = EVENTS[kind].sky ? { x: boat.x, z: boat.z, side: 0, dist: 0 } : placeEvent(this.rng, g.world, boat, EVENTS[kind].place);
     if (!at) return false;
     const actor = this.actor(kind);
     // with the chain begun, the ghost ship has somewhere to take you
@@ -245,7 +299,7 @@ export class SeaEvents {
     const make = {
       whale: () => new Whale(scene, puffs), dolphins: () => new DolphinPod(scene, puffs), turtles: () => new Turtles(scene),
       waterspout: () => new Waterspout(scene, puffs), iceberg: () => new Iceberg(scene, puffs), bloom: () => new Bloom(),
-      bottle: () => new Bottle(scene), ghostShip: () => new GhostShip(scene),
+      bottle: () => new Bottle(scene), ghostShip: () => new GhostShip(scene), aurora: () => new Aurora(),
     };
     return (this.actors[kind] ||= make[kind]());
   }
@@ -257,15 +311,18 @@ export class SeaEvents {
     this.live = null;
     ev.actor.stop();
     this.game.ocean.uniforms.uBloom.value.w = 0;
+    this.game.env.aurora = 0;
     if (ev.actor.cacheAt) { this.dropCache(ev.actor.cacheAt); ev.actor.cacheAt = null; }
     if (ev.actor.ledTo) { this.followed(ev.actor.ledTo); ev.actor.ledTo = null; }
     this.timer = nextRoll(this.rng);
   }
 
-  /** Drop everything at once (port, island, wreck, another voyage). */
-  clear() {
-    if (this.live) { this.live.actor.stop(); this.live = null; this.timer = nextRoll(this.rng); }
+  /** Drop everything at once (port, island, wreck, another voyage). `keepSky`: all but the northern lights. */
+  clear(keepSky = false) {
+    const sky = keepSky && this.live && EVENTS[this.live.kind].sky;
+    if (this.live && !sky) { this.live.actor.stop(); this.live = null; this.timer = nextRoll(this.rng); }
     this.game.ocean.uniforms.uBloom.value.w = 0;
+    if (!sky) this.game.env.aurora = 0; // (the sky lets it down gently: sky.js)
     this.wakeGlow = 0;
     this.puffs?.clear();
     this.ambient?.clear();
@@ -275,6 +332,7 @@ export class SeaEvents {
   // ----------------------------------------------------------------- seeing
   /** Close enough, or held in the spyglass for long enough. */
   sees(ev, dt) {
+    if (EVENTS[ev.kind].sky) return ev.actor.bright; // nobody misses the northern lights
     const g = this.game, b = g.boat.pos, p = ev.actor.pos;
     const dx = p.x - b.x, dz = p.z - b.z, d = Math.hypot(dx, dz);
     if (d < (EVENTS[ev.kind].near ?? NEAR)) return true;
@@ -324,12 +382,14 @@ export class SeaEvents {
 
   /** A milestone's piece for the wardrobe, shown once the banner has had its moment. */
   async reward(kind, M) {
-    const g = this.game, T = SIGHTINGS.rewards[kind], item = STYLES.find((s) => s.id === M.cosmetic);
-    if (!T || !item || !g.unlockCosmetic(M.cosmetic, 'sighting')) return;
+    const g = this.game, T = SIGHTINGS.rewards[kind];
+    // a piece for the wardrobe, or a paint: the paint yard has it from the next port on (paints.js counts the same sightings)
+    const item = M.paint ? paintInfo(...M.paint.split(':')) : STYLES.find((s) => s.id === M.cosmetic);
+    if (!T || !item || (M.cosmetic && !g.unlockCosmetic(M.cosmetic, 'sighting'))) return;
     await sleep(2600);
     while (g.ui.isStoryOpen || g.ui.isFoundOpen) await sleep(200);
     g.audio.play('treasure');
-    await g.ui.showFound({ eyebrow: SIGHTINGS.rewardEyebrow, title: T.title, items: [{ icon: 'needle', name: item.name, text: T.text }], main: 'Wonderful!' });
+    await g.ui.showFound({ eyebrow: SIGHTINGS.rewardEyebrow, title: T.title, items: [{ icon: M.paint ? 'sail' : 'needle', name: item.name, text: T.text }], main: 'Wonderful!' });
   }
 
   // ------------------------------------------------- the ghost ship's leads

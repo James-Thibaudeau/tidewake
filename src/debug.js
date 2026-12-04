@@ -19,8 +19,11 @@ import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
 import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
-import { FIREWORKS } from './config.js';
-import { revealed } from './sightings.js';
+import { FIREWORKS, WORLD_HALF } from './config.js';
+import { revealed, regionAt, openWater } from './sightings.js';
+import { ASHORE } from './config.js';
+import { buildMovesLevel } from './ashore/moves.js';
+import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -65,7 +68,9 @@ const HELP = `tidewake.debug
                            time went, what each kind of job paid. Set up a late game first: give({ upgrades: 'max' }),
                            journals(7, { anchor: true }), refit(4). income('flotsam') = salvage adrift a kilometre
   sea(kind?, { at })       the living sea: bring on whale | dolphins | turtles | bottle | bloom | iceberg |
-                           waterspout | ghostShip now (the bloom and the ghost ship make it night first);
+                           waterspout | ghostShip | aurora now (the bloom and the ghost ship make it night first;
+                           the northern lights make it a clear night, and move the boat to the cold north if it is
+                           not there: step(35) to see them at their brightest);
                            no argument = what's out there, the next roll, bounties, the log, the ghost's chain.
                            at: { ahead, side } puts it that many metres ahead and to the right instead
   music(cue?, intensity?)  the score: no argument = what's playing (cue, intensity, layers, key, bar); a cue's name
@@ -78,6 +83,8 @@ const HELP = `tidewake.debug
   ridge(what?)             the ridge walk (async): 'ruivo' = ashore on Spindle Highlands, a step short of Pico Ruivo's
                            top (walk on to start the report); 'nest' = by the chest at the Ninho da Manta; 'told' = the
                            report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
+  moves(at?)               the test level (async): every move of Phase 17 in a row. No argument = go ashore on it, or say
+                           where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -305,7 +312,16 @@ export function installDebug(game) {
     sea(kind, { at = null } = {}) {
       const se = g.seaEvents;
       if (kind == null) return se.debugState();
-      if ((kind === 'ghostShip' || kind === 'bloom') && g.env.night < 0.6) { api.time(0); api.step(0.1); }
+      if ((kind === 'ghostShip' || kind === 'bloom' || kind === 'aurora') && g.env.night < 0.6) { api.time(0); api.step(0.1); }
+      if (kind === 'aurora') {
+        // the lights need the cold north and a clear sky, or they go out at once
+        api.weather('clear');
+        if (regionAt(g.boat.pos.z) !== 'cold') {
+          const spot = [0, 1, -1, 2, -2, 3, -3].flatMap((i) => [0.62, 0.7, 0.8].map((k) => ({ x: g.boat.pos.x * 0.5 + i * 500, z: -WORLD_HALF * k }))).find((p) => openWater(g.world, p.x, p.z, 150));
+          if (!spot) throw new Error('No open water found in the cold north: debug.teleport() to a northern island first.');
+          api.teleport(spot, 0);
+        }
+      }
       if (!se.spawn(kind, { say: false })) throw new Error(`No "${kind}" here: unknown kind, or no open water off the bow.`);
       if (at) {
         const b = g.boat, a = se.live.actor, f = at.ahead ?? 120, r = at.side ?? 0;
@@ -342,6 +358,27 @@ export function installDebug(game) {
         crabs: K.crabs.map((k) => ({ id: k.id, place: k.place, state: k.state, x: round(k.x, 1), z: round(k.z, 1), alert: round(k.alert, 2), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1) })),
         gulls: K.gulls.map((k) => ({ id: k.id, place: k.place, state: k.state, asleep: k.asleep, r: round(k.r, 1), wait: round(k.wait, 1), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1), up: round(k.py - k.y, 1) })),
       };
+    },
+
+    /**
+     * The test level (ashore/moves.js): every move of Phase 17 in a row, on an island of its own that nothing
+     * in the game leads to. A ladder's id stands you at its foot, facing it. Says where you are and what you hold.
+     */
+    async moves(at) {
+      const A = g.ashore;
+      if (!A.active || !A.level?.moves) {
+        if (A.active) await A.leave();
+        const b = g.boat;
+        await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
+      }
+      const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at);
+      if (at != null && !l) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}.`;
+      if (l) {
+        const f = ladderFrame(l), p = ladderGrip(l, 0, ASHORE);
+        ctl.teleport(p.x + f.nx * 0.6, l.y0 + 0.1, p.z + f.nz * 0.6, f.yaw); A.cam.snap(ctl, f.yaw); A.lastGroundY = ctl.pos.y;
+      }
+      const p = ctl.pos, H = ctl.ladder;
+      return { me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded }, ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null, prompt: A.prompt, ladders: L.ladders.map((k) => k.id) };
     },
 
     /**

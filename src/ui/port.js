@@ -6,6 +6,7 @@ import { STYLES, owns } from '../cosmetics.js';
 import { MAX_ACTIVE, fmtDist } from '../quests.js';
 import { JOURNALS, LETTERS, LINES, SIGHTINGS } from '../story-text.js';
 import { logKinds, MILESTONES } from '../sightings.js';
+import { paintInfo } from '../paints.js';
 import { $, ROMAN, esc, fmt } from './shared.js';
 import { ICONS, SIGHTING_ART } from './icons.js';
 import { RESTORE } from '../restore-text.js';
@@ -201,8 +202,10 @@ export class PortUI {
       if (!s) return `<div class="card qCard sCard unseen">${art}<div class="qTitle">${esc(SIGHTINGS.unseen)}</div><div class="qText">${esc(T.hint)}</div></div>`;
       // (a walk is walked, not seen: its card says so where it has the words)
       const meta = [`<span>${esc(s.n === 1 ? T.once || SIGHTINGS.countOnce : put(T.count || SIGHTINGS.count, { n: s.n }))}</span>`];
-      const M = MILESTONES[kind], item = M && STYLES.find((x) => x.id === M.cosmetic);
-      if (item) meta.push(`<span class="cos">${esc(put(s.n >= M.n ? SIGHTINGS.earned : SIGHTINGS.toGo, { n: s.n, of: M.n, item: item.name.toLowerCase() }))}</span>`);
+      // (a milestone earns a piece for the wardrobe, or a paint for the paint yard)
+      const M = MILESTONES[kind], paint = M?.paint ? paintInfo(...M.paint.split(':')) : null;
+      const item = paint ? { name: `${paint.name} ${SIGHTINGS.cloth}` } : M && STYLES.find((x) => x.id === M.cosmetic);
+      if (item) meta.push(`<span class="cos">${esc(put(s.n >= M.n ? SIGHTINGS.earned : SIGHTINGS.toGo, { n: Math.min(s.n, M.n), of: M.n, item: item.name.toLowerCase() }))}</span>`);
       const r = reports[kind], port = r?.state === 'active' ? g.world.islands[r.port] : null;
       // the ghost ship's card follows her side chain, and keeps her captain's log once you have it
       const chain = kind === 'ghostShip' ? g.seaEvents?.chain.card() : null;

@@ -104,9 +104,11 @@ export function seaPlace(x, z, islands) {
  *   storm, rain 0-1, and fog: the weather's own number, 1 clear down to 0.18 in thick fog
  *   night       0-1
  *   speed       the boat's
- * Returns { cue, intensity, rain, night, urgent }: a name from CUES (or null for no
+ *   aurora      0-1: how bright the northern lights are overhead
+ * Returns { cue, intensity, rain, night, aurora, urgent }: a name from CUES (or null for no
  * score), 0-3 from a bed only up to every layer, and the colours of the
- * moment (a cue that has no such colour ignores them). On plain sea, the
+ * moment (a cue that has no such colour ignores them): the northern lights
+ * lay a celesta and warm strings over whatever cue the night has. On plain sea, the
  * faster she sails the more plays; a storm and rough water go by how bad it
  * is, a landmark by how near, an island underfoot by how high.
  */
@@ -117,6 +119,7 @@ export function cueFor(s) {
     intensity: (rule?.intensity || bySpeed)(s),
     rain: (s.rain || 0) >= MUSIC.rain,
     night: (s.night || 0) > 0.5,
+    aurora: (s.aurora || 0) >= MUSIC.aurora,
     urgent: typeof rule?.urgent === 'function' ? rule.urgent(s) : !!rule?.urgent,
   };
 }
