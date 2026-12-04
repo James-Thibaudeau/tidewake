@@ -375,6 +375,8 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 .pips { display: flex; gap: 4px; margin-left: auto; }
 .pip { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink); background: rgba(255, 255, 255, 0.15); }
 .pip.on { background: var(--gold); }
+/* a long name and six stages don't fit on one line: the stages get a row of their own (grandfather's ship) */
+.pips.row { margin: 2px 0 0; }
 .cardCur { font-size: 14px; }
 .cardNext { font-size: 13px; opacity: 0.85; }
 .card .btn { margin-top: 4px; font-size: 15px; padding: 7px 12px; }

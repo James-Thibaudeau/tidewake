@@ -1182,15 +1182,16 @@ and the world itself hasn't moved.
 
 ---
 
-## Phase 10, so far: the paint yard and fireworks
+## Phase 10, so far: the paint yard, fireworks and the restoration
 
 Phase 10 gives gold somewhere to go late in the game. Its aims and rules,
-and restoring grandfather's ship and sailing her (10.3 and 10.4), are still
-to come: they are in [feature-plan.md](feature-plan.md). These two parts
-have shipped: the paint yard in 10.1
-([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)) and fireworks
-in 10.2 ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)). What
-was built is under Phase 10 in [STATUS.md](STATUS.md).
+and launching grandfather's ship and sailing her (10.4), are still to come:
+they are in [feature-plan.md](feature-plan.md). These three parts have
+shipped: the paint yard in 10.1
+([#65](https://github.com/James-Thibaudeau/tidewake/pull/65)), fireworks in
+10.2 ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)) and
+restoring his ship in 10.3. What was built is under Phase 10 in
+[STATUS.md](STATUS.md).
 
 ### The paint yard
 
@@ -1315,6 +1316,78 @@ the above in these ways:
   `fireworks/sky.js` (the sparks). The sounds are `audio/fireworks.js`.
 - **For 10.4:** `game.fireworks.finale({ free: true, from: { x, z, heading } })`
   runs the town's show from a fixed place without touching the hold.
+
+### Phase 10.3: Restoring grandfather's ship
+
+Grandfather's ship lies wrecked on the rock just past the point, where the
+game begins. The epilogue ends with Grandma saying *"Just remember to come
+home."* This project lets you bring *him* home: raise his ship and rebuild
+her at Port Haven (the launch and sailing her are 10.4, in
+[feature-plan.md](feature-plan.md)).
+
+**When it opens:** after the epilogue (the chest's letters read). The
+shipwright at Port Haven brings it up the next time you dock: *"I've been
+looking at her from the harbor wall for years. She's not as broken as she
+looks."* It is tracked like the refit quest: no side-quest slot, always on
+the tracker.
+
+**Stages.** Each stage costs gold at Port Haven's shipwright, and most also
+need something brought from out in the world, using the Phase 4 retrieve
+mechanic: it waits in a landmark's vault while that stage is active, and is
+never lost in a wreck.
+
+| Stage | What happens | Gold | Brought from |
+| --- | --- | --- | --- |
+| 1. Raise her | Barrels and a salvage crew float her off the rock; she is towed into a slipway beside Port Haven's dock | 2,000 | — |
+| 2. Mend the hull | New planks over the broken back; the stern section is joined back on | 4,000 | Oak heartwood from the Elder Grove |
+| 3. A new keel | A new keel is laid under her, and she sits upright in the slipway | 4,000 | Iron bolts from Archway Isle's storm cave |
+| 4. Step the mast | A new mast and yards; her old figurehead goes back on the bow | 5,000 | Her figurehead, from the Sunken Temple |
+| 5. Sails and rigging | Canvas, rope and her flag | 5,000 | Sailcloth from Mount Cinderhorn's traders' cache |
+| 6. His cabin | The cabin restored: bunk, chart table, his lamp | 3,000 | His logbook's last page, from Frostspire |
+| Launch | The slipway scene (below) | — | — |
+
+About 23,000 in all: roughly what the upgrades cost, spent again on
+something that isn't a stat. The items are suggestions, to settle with each
+landmark's design. A stage whose landmark isn't walkable yet asks for gold
+only.
+
+**Seeing it happen:**
+- **At sea:** once raised, the wreck site keeps only its rocks, with a buoy
+  where she lay. In the slipway at Port Haven you can see each stage from
+  the water as you sail in: bare ribs, a planked hull, the mast, sails
+  furled, the cabin lamp lit at night.
+- **The walkable wreck** (the first ashore level, `ashore/wreck.js`) is
+  only needed before the epilogue, so raising her retires it. The rocks stay
+  as a small landing spot with a plaque.
+- **Each stage ends** with a short card in the journal's voice, read from
+  the cabin: what he wrote about this part of her. The text goes in
+  `story-text.js`.
+- **Writing rule:** his ship is never named, like the grandparents. The
+  nameboard on her stern stays blank. At the launch, Grandma explains why:
+  *"He said a name was for a ship that might not come back."*
+
+**As built:**
+- **The pieces' vaults:** the root gate (the Elder Grove), the storm cave
+  (Archway Isle), the tide shrine (the Sunken Temple), the old forge (Mount
+  Cinderhorn, in place of the traders' cache) and the ice cave
+  (Frostspire). Every landmark is walkable, so every stage but the first
+  asks for its piece.
+- **The cards' text** is in `restore-text.js`, not `story-text.js`, with
+  the shipwright's words and the plaque's, as Grandma's are in
+  `home-text.js`.
+- **The slipway** is the town's reserved `slipway` lot (Phase 14), beside
+  the pier. The bow points up the beach and the stern to the sea, as a ship
+  is launched; `slipwayFrame` (`restore-rules.js`) says where the ways and
+  every point of her stand, so 10.4's launch can slide her down the same
+  line.
+- **She grows a stage at a time:** broken in two on barrels, whole and
+  patched (the new oak pale) but listing, upright on a new keel, masts and
+  figurehead, furled sails and rigging, and the cabin lit at night.
+  Scaffolding stands on her far side from the pier until she is finished.
+- **The plaque** is read from the boat by the rock, as the wreck's walk
+  aboard was offered: *"Here an old captain ran aground a few hours from
+  home. His ship was raised by his grandchild, {captain}, and is home
+  again."*
 
 ---
 

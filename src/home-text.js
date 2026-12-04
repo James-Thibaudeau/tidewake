@@ -173,6 +173,14 @@ export const NEWS_LINES = {
     did: 'You tell her the shipwright has nothing finer left to sell you.',
     says: "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it.",
   },
+  'ship:raised': {
+    did: 'You tell her his ship is off the rock and up on the slipway.',
+    says: "I watched them tow her past the porch. I had to sit down. Go on, tell me everything the shipwright said, and don't leave out the rude bits.",
+  },
+  'ship:cabin': {
+    did: 'You tell her his cabin is finished, lamp and all.',
+    says: "His lamp lit in the harbor again. I can see it from my kitchen window, you know. I've been doing the washing up very slowly.",
+  },
   'first:finale': {
     did: 'You tell her about your grand finale over the water.',
     says: 'I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years.',

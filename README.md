@@ -126,6 +126,11 @@ src/
                   the lamp in her window, her wave from the end of the pier
   home-news.js    what counts as news for Grandma, what a save has to tell, her gifts, old saves (pure)
   home-text.js    everything Grandma says, and how she looks (GRANDMA_PROFILE)
+  restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
+                  paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
+  restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and
+                  the ship on them stand (pure)
+  restore-text.js everything the shipwright says, the stage cards in his journal's voice, the plaque
   race.js         the AI helmsman, race courses and buoy races
   tow.js          a tow line between two boats
   kraken.js       the finale set piece
@@ -183,6 +188,7 @@ src/
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
+  sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,

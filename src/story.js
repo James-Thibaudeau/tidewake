@@ -278,6 +278,8 @@ export class Story {
         return { prompt: "Search grandfather's camp", action: () => this.findJournal(id) };
       }
     }
+    // once she is raised the rocks where she lay keep only a plaque (restore.js)
+    if (W && this.game.restore?.raised) return this.game.restore.interaction(x, z, speed);
     // the wreck can be walked any time: it needs no anchor, you tie up alongside
     if (W && ch >= 1 && Math.hypot(W.searchPoint.x - x, W.searchPoint.z - z) < 26) {
       if (Math.abs(speed) >= 7) return { prompt: 'Slow down to climb aboard' };

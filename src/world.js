@@ -9,7 +9,7 @@ import { placeSeaZones, seaAt } from './sea-zones.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, waveUniforms } from './waves.js';
-import { buildWreckModel, WRECK_STACKS, WRECK_SOLID, WRECK_MOORING } from './ashore/wreck.js';
+import { buildWreckModel, wreckRocks, WRECK_STACKS, WRECK_SOLID, WRECK_MOORING } from './ashore/wreck.js';
 import { buildElderTree } from './elder-tree.js';
 import { buildSeaArch, ARCH } from './sea-arch.js';
 import { buildSeaTemple, buildSeaTempleRocks, TEMPLE_SEA } from './sea-temple.js';
@@ -20,6 +20,7 @@ import { buildSaltmarshFire } from './sea-eruption.js';
 import { buildCamp } from './sea-camp.js';
 import { buildRidgeDome } from './sea-ridge.js';
 import { buildSeaTown } from './sea-town.js';
+import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
 
@@ -865,6 +866,21 @@ export class IslandStreamer {
       for (const m of [M.terrain, M.ship, M.sternShip]) m.userData.own = true;
       for (const o of [M.outline, M.sternOutline, ...M.props]) if (o.material === thinOutline) o.userData.lod = 'outline';
       group.add(M.group);
+      // once she is raised (restore.js) only her rocks are left, with a buoy where she lay and a plaque
+      const rocks = wreckRocks(), site = buildWreckSite();
+      const rockMesh = new THREE.Mesh(rocks, propMaterial), rockInk = new THREE.Mesh(rocks, thinOutline);
+      rockMesh.userData.own = true; rockInk.userData.lod = 'outline';
+      site.group.add(rockMesh, rockInk);
+      M.group.add(site.group);
+      const hull = new THREE.Group();   // (her two halves, under one switch the outlines' level of detail can't turn back on)
+      hull.add(M.ship, M.outline, M.stern.parent);
+      M.group.add(hull);
+      this.anims.push({ owner: F, dispose: site.dispose, update: (time, night, boat, env) => {
+        const raised = (env?.restore || 0) >= 1;
+        site.group.visible = raised; hull.visible = !raised;
+        if (raised) site.update(time);
+      } });
+      site.group.visible = false;
     }
     this.buildRocks(F, group);
     this.scene.add(group);
@@ -1076,6 +1092,13 @@ export class IslandStreamer {
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M, layout: T });
     exclusions.push(...T.exclusions);
+    // Port Haven's slipway, and grandfather's ship on it as far as she is rebuilt (sea-slipway.js, restore.js)
+    const lot = T.reserved.find((R) => R.name === 'slipway');
+    if (lot) {
+      const S = buildSlipway({ lot, ground: drawnHeight(I), glowMap: glowTexture() });
+      group.add(S.group);
+      this.anims.push({ owner: I, update: S.update, dispose: S.dispose, slipway: S });
+    }
   }
 
   /** The ridge walk's radar dome on Spindle Highlands' peak (sea-ridge.js): built always, shown once the walk is reported. */

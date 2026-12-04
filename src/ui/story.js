@@ -101,7 +101,8 @@ export class StoryUI {
     this.el.storyArt.innerHTML = `<svg viewBox="0 0 320 170" aria-hidden="true">${(STORY_ART[c.art] || STORY_ART.boat)()}</svg>`;
     this.el.storyTitle.textContent = c.title ? fillVars(c.title, vars) : '';
     this.el.storyText.textContent = fillVars(c.text, vars);
-    this.el.storyDots.innerHTML = this.storyDeck.map((_, i) => `<i class="${i === this.storyIndex ? 'on' : ''}"></i>`).join('');
+    // one card alone needs no dot to say which page it is
+    this.el.storyDots.innerHTML = this.storyDeck.length < 2 ? '' : this.storyDeck.map((_, i) => `<i class="${i === this.storyIndex ? 'on' : ''}"></i>`).join('');
     const last = this.storyIndex === this.storyDeck.length - 1;
     this.el.storyNext.textContent = last ? (this.storyDeck === PROLOGUE ? 'Set sail' : 'Onward') : 'Next';
     this.el.storySkip.classList.toggle('hidden', last);

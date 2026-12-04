@@ -8,6 +8,7 @@ import { JOURNALS, LETTERS, LINES, SIGHTINGS } from '../story-text.js';
 import { logKinds, MILESTONES } from '../sightings.js';
 import { $, ROMAN, esc, fmt } from './shared.js';
 import { ICONS, SIGHTING_ART } from './icons.js';
+import { RESTORE } from '../restore-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -313,7 +314,7 @@ export class PortUI {
         <div class="cardCur">${esc(cur.label)}</div>
         <div class="cardNext">${next ? `Next: <b>${esc(next.label)}</b>` : 'The finest on the seas.'}</div>
         ${btn}</div>`;
-    }).join('') + this.anchorCard();
+    }).join('') + this.anchorCard() + this.restoreCard();
   }
 
   /** Grandfather's anchor at the shipwright: its refit tier, and the refit button when the fitting is aboard. */
@@ -329,6 +330,24 @@ export class PortUI {
       <div class="cardHead"><div class="cardIcon">${ICONS.anchor}</div>
         <div><div class="cardName">Anchor</div><div class="cardStat">Where you can land</div></div>
         <div class="pips">${pips}</div></div>
+      <div class="cardCur">${esc(c.cur)}</div>
+      <div class="cardNext">${c.next ? `Next: <b>${esc(c.next)}</b>` : esc(c.note || '')}</div>
+      ${btn}</div>`;
+  }
+
+  /** Grandfather's ship at the shipwright, once the restoration is open: the stages paid for, and the next one's button (restore.js). */
+  restoreCard() {
+    const c = this.game.restore?.card();
+    if (!c) return '';
+    const pips = Array.from({ length: c.stages }, (_, i) => `<span class="pip${i < c.stage ? ' on' : ''}"></span>`).join('');
+    const b = c.button;
+    const btn = !b ? '' : b.cost != null
+      ? `<button class="btn${b.enabled ? ' primary' : ''}" data-restore="1" ${b.enabled ? '' : 'disabled'}>${esc(b.label)} <span class="ico">${ICONS.coin}</span> ${fmt(b.cost)}</button>`
+      : `<button class="btn" disabled>${esc(b.label)}</button>`;
+    return `<div class="card${c.next ? '' : ' maxed'}">
+      <div class="cardHead"><div class="cardIcon">${ICONS.hull}</div>
+        <div><div class="cardName">${esc(RESTORE.card.name)}</div><div class="cardStat">${esc(RESTORE.card.stat)}</div></div></div>
+      <div class="pips row">${pips}</div>
       <div class="cardCur">${esc(c.cur)}</div>
       <div class="cardNext">${c.next ? `Next: <b>${esc(c.next)}</b>` : esc(c.note || '')}</div>
       ${btn}</div>`;

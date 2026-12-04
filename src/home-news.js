@@ -57,6 +57,9 @@ export const NEWS = [
   { key: 'sable:letter', when: rival(7) },
   { key: 'sable:kraken', when: rival(8) },
   { key: 'first:hull5', when: (d) => (d.upgrades?.hull || 0) >= 5 },
+  // grandfather's ship (restore-rules.js): off the rock, and his cabin put back
+  { key: 'ship:raised', when: (d) => (d.restore?.stage || 0) >= 1 },
+  { key: 'ship:cabin', when: (d) => (d.restore?.stage || 0) >= 6 },
   { key: 'first:finale', when: noted('first:finale') },
   // not yet: Moon Island has no level; the northern lights, castaways and the pen pal are Phase 16
   { key: 'walk:moon', when: () => false, ready: false },

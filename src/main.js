@@ -16,6 +16,7 @@ import { Creator } from './creator.js';
 import { QuestSystem } from './quests.js';
 import { Story } from './story.js';
 import { Refits } from './refits.js';
+import { Restore } from './restore.js';
 import { Reports } from './reports.js';
 import { SeaEvents } from './sea-events.js';
 import { RoughWater } from './rough-water.js';
@@ -90,6 +91,7 @@ async function boot() {
   game.fireworks = new Fireworks(game);
   game.eruption = new Eruption(game);
   game.home = new Home(game);
+  game.restore = new Restore(game);
 
   loadingText('Raising the sails…');
   await nextFrame();

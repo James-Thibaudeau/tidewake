@@ -6,6 +6,7 @@ import { normalizeLivery } from './paints.js';
 import { normalizeStock } from './fireworks/shells.js';
 import { normalizeEruption, movePort } from './eruption-rules.js';
 import { normalizeHome } from './home-news.js';
+import { normalizeRestore } from './restore-rules.js';
 
 export function loadSave() {
   try {
@@ -57,6 +58,8 @@ export function migrate(d) {
   if (d.eruption.stage === 'done') movePort(d);
   // Grandma's porch (home-news.js): a save from before it has told her everything but its three newest pieces of news
   d.home = normalizeHome(d.home, d);
+  // grandfather's ship (restore-rules.js): still on the rock, before there was anything to save
+  d.restore = normalizeRestore(d.restore);
   d.v = SAVE_VERSION;
   return d;
 }

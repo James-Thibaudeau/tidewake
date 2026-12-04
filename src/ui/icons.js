@@ -58,7 +58,45 @@ const redwingArt = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${
   <path d="M3 -52 L36 -6 H3 Z" fill="#b81f2e" ${INK}/><path d="M-3 -46 L-26 -6 H-3 Z" fill="#b81f2e" ${INK}/>
   <path d="M6 -16 q6 -12 20 -13 l-6 5 5 2 -7 3 4 3 q-9 3 -16 0z" fill="#221c26"/>
   <path d="M0 -54 l10 3 -10 3" fill="#fff4dc" stroke="#2a1d12" stroke-width="1.5"/></g>`;
+// Grandfather's ship on Port Haven's slipway at each stage of her restoring (restore.js): the bow up the beach,
+// the stern to the sea. 1 off the rock and still broken in two, 2 her hull mended (new oak pale on her side),
+// 3 a new keel and upright, 4 masts and her figurehead, 5 sails furled and rigged, 6 his cabin, lit at dusk
+const slipArt = (n) => {
+  const dusk = n >= 6, W = '#6a4527', NEW = '#c99a62', CREAM = '#e3d6b4';
+  const hull = 'M-112 -8 Q-60 2 84 -2 L86 22 Q10 42 -84 22 Q-104 12 -112 -8 Z';
+  const poles = n < 6 ? [-74, -24, 26, 70].map((x) => `<path d="M${x} 46 V-22" stroke="#8a6a44" stroke-width="3"/>`).join('') + '<path d="M-80 -14 H76 M-80 14 H76" stroke="#a07a4e" stroke-width="4"/>' : '';
+  const shores = [-70, -30, 20, 60].map((x) => `<path d="M${x} 46 L${x + 10} 24" stroke="#7a5333" stroke-width="3"/>`).join('');
+  const blocks = [-60, -20, 20, 60].map((x) => `<rect x="${x - 6}" y="${n >= 3 ? 34 : 30}" width="12" height="${n >= 3 ? 12 : 16}" fill="#8a6238" ${INK}/>`).join('');
+  const ship = (clip, dx = 0, dy = 0, r = 0) => `<g transform="translate(${dx} ${dy}) rotate(${r})"${clip ? ` clip-path="url(#${clip})"` : ''}>
+    <path d="${hull}" fill="${W}" ${INK}/><path d="M-104 4 Q-10 14 84 8" stroke="#3b2614" stroke-width="3" fill="none"/>
+    ${n === 2 ? `<path d="M-24 -2 H22 V31 Q0 34 -24 32 Z" fill="${NEW}"/><path d="M-24 8 H22 M-24 18 H22" stroke="#a87a48" stroke-width="1.5"/>` : ''}
+    ${n >= 3 ? `<path d="M-84 24 Q10 44 86 24" stroke="#d9b27a" stroke-width="6" fill="none"/>` : ''}
+    ${n >= 5 ? `<path d="M-110 -6 Q-60 4 84 0" stroke="${CREAM}" stroke-width="3" fill="none"/>` : ''}
+    <path d="M80 -2 V18" stroke="#3b2614" stroke-width="2"/><rect x="62" y="2" width="16" height="6" fill="${n >= 2 ? '#c9a46a' : '#4a3423'}" stroke="#2a1d12" stroke-width="1.5"/></g>`;
+  const broken = `<defs><clipPath id="slipFore"><rect x="-130" y="-60" width="124" height="120"/></clipPath><clipPath id="slipAft"><rect x="2" y="-60" width="100" height="120"/></clipPath></defs>
+    ${ship('slipFore', 0, 0, -3)}${ship('slipAft', 8, 6, 5)}
+    <path d="M-6 0 q-4 14 0 30 M-2 2 q-4 12 0 24 M4 4 q4 12 0 26" stroke="#7a5333" stroke-width="3" fill="none"/>
+    <path d="M-8 -2 l4 6 -3 4 4 5 M8 4 l-3 5 3 5" stroke="#2a1d12" stroke-width="2" fill="none"/>`;
+  const stump = '<path d="M-14 0 V-30 L-11 -34 L-8 -29 L-6 -33 V0 Z" fill="#3b2614" stroke="#2a1d12" stroke-width="2"/>';
+  const masts = `<path d="M-10 0 V-92 M-64 -4 V-74" stroke="#4a3423" stroke-width="5"/><path d="M-36 -78 H16 M-32 -50 H12 M-84 -62 H-44 M-80 -38 H-48" stroke="#4a3423" stroke-width="3.5"/>
+    <path d="M-112 -8 L-144 -24" stroke="#4a3423" stroke-width="4"/><path d="M-116 -12 q-10 4 -8 14 q8 2 10 -4z" fill="#d9a93a" ${INK}/>`;
+  const rig = `<path d="M-10 -92 L-112 -8 M-10 -92 L60 -2 M-64 -74 L-140 -22 M-64 -74 L-30 0 M-10 -92 L-64 -74" stroke="#2a1d12" stroke-width="1.2" fill="none"/>
+    ${[[-36, 16, -78], [-32, 12, -50], [-84, -44, -62], [-80, -48, -38]].map(([a, b, y]) => `<rect x="${a}" y="${y}" width="${b - a}" height="6" rx="3" fill="${CREAM}" stroke="#2a1d12" stroke-width="1.5"/>`).join('')}
+    <path d="M-10 -92 l26 4 -26 4z" fill="#c8322b" stroke="#2a1d12" stroke-width="1.5"/><path d="M84 -2 V-30" stroke="#4a3423" stroke-width="2.5"/><path d="M84 -30 h16 v10 h-16z" fill="#c8322b" stroke="#2a1d12" stroke-width="1.5"/><path d="M84 -25 h16" stroke="${CREAM}" stroke-width="3"/>`;
+  const cabin = `<rect x="34" y="-20" width="42" height="18" fill="#8a623c" ${INK}/><path d="M30 -20 H80" stroke="#3b2614" stroke-width="4"/>
+    ${[40, 52, 64].map((x) => `<rect x="${x}" y="-15" width="8" height="8" fill="${dusk ? '#ffd54a' : '#2b3a44'}" stroke="#2a1d12" stroke-width="1.5"/>`).join('')}
+    ${dusk ? '<circle cx="86" cy="-8" r="14" fill="#ffd36a" opacity=".35"/><circle cx="86" cy="-8" r="3.5" fill="#fff2b0" stroke="#2a1d12" stroke-width="1.5"/>' : ''}`;
+  const ruin = '<path d="M34 -2 V-14 H44 V-2 M66 -2 V-16 H76 V-2" fill="#8a623c" stroke="#2a1d12" stroke-width="2"/>';
+  const barrels = n === 1 ? [[36, 128], [52, 132], [44, 120]].map(([x, y]) => `<rect x="${x}" y="${y}" width="13" height="14" rx="4" fill="#8a5a32" ${INK}/>`).join('') : '';
+  return (dusk ? sky('#5a3c7a', '#ffb36a', '#3a4f8a', '#2c3c70', 'skSlip') : sky('#bfe4ff', '#eef8ff', '#3f86c9', '#2c6aa8', 'skSlip'))
+    + `<path d="M0 170 V84 Q60 92 120 104 T230 126 V170 Z" fill="#e8cf8f" ${INK}/>
+    <g transform="translate(158 82) scale(0.72) rotate(6)">
+      <path d="M-170 46 H200 V54 H-170 Z" fill="#7a5333" ${INK}/>${[-150, -90, -30, 30, 90, 150].map((x) => `<path d="M${x} 54 V90" stroke="#5a3b22" stroke-width="5"/>`).join('')}
+      ${poles}${shores}${blocks}${n === 1 ? broken : ship(null, 0, n < 3 ? 2 : 0, n < 3 ? -2 : 0)}
+      ${n < 4 ? stump : masts}${n >= 5 ? rig : ''}${n >= 6 ? cabin : ruin}</g>${barrels}`;
+};
 export const STORY_ART = {
+  ship1: () => slipArt(1), ship2: () => slipArt(2), ship3: () => slipArt(3), ship4: () => slipArt(4), ship5: () => slipArt(5), ship6: () => slipArt(6),
   ghost: () => SIGHTING_ART.ghostShip(true),
   redwing: () => sky('#ffd9a8', '#bfe0f2') + `<circle cx="258" cy="42" r="16" fill="#ffd54a" ${INK}/>${redwingArt(150, 116, 1.35)}${smallBoat(262, 118, 0.6)}`,
   deep: () => sky('#2a2a52', '#5a4a7a', '#1d2a55', '#141d40') + `<circle cx="250" cy="34" r="12" fill="#e8ecff" ${INK}/>

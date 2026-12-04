@@ -37,7 +37,8 @@ import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit } from './town-kit.js';
 import { islandHeight, SHAPED, FORMS } from '../island-forms.js';
-import { buildWreckModel } from '../ashore/wreck.js';
+import { buildWreckModel, wreckRocks } from '../ashore/wreck.js';
+import { buildWreckSite } from '../sea-slipway.js';
 import { buildGroveLevel } from '../ashore/grove.js';
 import { buildGroveLayout } from '../ashore/grove-layout.js';
 import { pieceArt } from '../ashore/grove-art.js';
@@ -241,11 +242,17 @@ function tree(q, stage) {
   };
 }
 
+// Grandfather's wreck; `raised=1` the rock once she is raised (restore.js): her rocks, the buoy where she lay and the plaque.
 function wreck(q, stage) {
   initProps();
   const M = buildWreckModel({ sea: q.sea !== '0' });
   stage.add(M.group);
-  return { group: M.group, ground: 'sea', warnings: [], dispose() { M.group.traverse((o) => o.geometry?.dispose()); } };
+  if (q.raised !== '1') return { group: M.group, ground: 'sea', warnings: [], dispose() { M.group.traverse((o) => o.geometry?.dispose()); } };
+  for (const o of [M.ship, M.outline, M.stern.parent]) o.visible = false;
+  const site = buildWreckSite(), rocks = wreckRocks();
+  site.group.add(new THREE.Mesh(rocks, propMaterial), new THREE.Mesh(rocks, thinOutline));
+  M.group.add(site.group);
+  return { group: M.group, ground: 'sea', warnings: [], note: 'where she lay', update(dt, t) { site.update(t); }, dispose() { M.group.traverse((o) => o.geometry?.dispose()); } };
 }
 
 /** The nth piece of a kind, moved so it stands at the origin with its foot on the floor. */
@@ -746,7 +753,7 @@ function island(q, stage) {
 // `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
 // `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
 // and `ship=<tier>` lies a ship of that tier at the pier, for scale.
-const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'beach', 'pans', 'stilts', 'stair', 'mills'];
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'ship', 'stern', 'beach', 'pans', 'stilts', 'stair', 'mills'];
 function town(q, stage) {
   initProps();
   const warnings = [];
@@ -788,6 +795,10 @@ function town(q, stage) {
     chart: { x: 0, y: 0, z: 0, span: Math.min(I.bound * 2.1, 700), yaw: 0, pitch: 1.5, fov: 86 },
   };
   const PLACES = { town: { x: foot.x * 0.6, y: 12, z: foot.z * 0.6, span: 230, yaw: ahead + 0.45, pitch: 0.3 } };
+  // grandfather's ship on Port Haven's slipway: `restore=0-6` the stages paid for (sea-slipway.js)
+  const restore = q.restore == null ? 0 : clamp(int(q.restore, 0), 0, 6);
+  const slip = S.anims.find((A) => A.slipway)?.slipway;
+  if (q.restore != null && !slip) warnings.push(`${I.name} has no slipway: restore=${q.restore} shows nothing`);
   if (T) {
     const at = (s, d, y = 0) => { const P = T.at(s, d); return { x: P.x, y: H(P.x, P.z) + y, z: P.z }; };
     const of = (L, y) => ({ x: L.x, y: L.floor + y, z: L.z });
@@ -798,6 +809,7 @@ function town(q, stage) {
       square: { x: T.square.x, y: H(T.square.x, T.square.z) + 5, z: T.square.z, span: 58, yaw: ahead - 0.5, pitch: 0.5 },
       feature: { ...of(T.feature, T.feature.h * 0.55), span: Math.max(T.feature.h * 1.5, T.feature.hw * 2.6), yaw: ahead + 0.4, pitch: 0.1 },
       slipway: { ...at(-24, 6, 4), span: 70, yaw: ahead - 0.3, pitch: 0.3 },
+      ...(slip ? { ship: { ...slip.frame.ship(0, 5, 2), span: 30, yaw: slip.frame.yaw + Math.PI / 2 - 0.35, pitch: 0.3 }, stern: { ...slip.frame.ship(0, 4, -6), span: 28, yaw: slip.frame.yaw + Math.PI - 0.5, pitch: 0.2 } } : {}),
       beach: { ...at(-42, 7, 3), span: 52, yaw: ahead - 0.2, pitch: 0.25 },
     });
     if (T.cottage) PLACES.cottage = { ...of(T.cottage, 2), span: 34, yaw: ahead + 0.35, pitch: 0.22 };
@@ -820,7 +832,7 @@ function town(q, stage) {
     group: root, ground: 'sea', warnings, spot: PLACES[at], ...frames, town: T,
     note: `${I.name}${q.at ? ', ' + at : ''}${T && cost ? `: ${T.lots.length} buildings; by count ${cost.calls} draws, ${Math.round(cost.triangles)} triangles (${lod})` : ''}`,
     update(dt, t, env) {
-      S.animate(t, env.night, away, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 });
+      S.animate(t, env.night, away, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1, restore });
       if (boat) { boat.relWind = 1.8; boat.efficiency = 0; boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt, t, { angle: 0, strength: 0.85 }, 1, env.night, values); }
     },
     dispose() { for (const [F, r] of [...S.built]) S.destroy(F, r); boat?.dispose(); },
@@ -1104,7 +1116,7 @@ const PARAMS = {
   prop: ['id'],
   rowboat: [],
   tree: [],
-  wreck: ['sea'],
+  wreck: ['sea', 'raised'],
   grove: ['kind', 'n'],
   arch: [],
   temple: ['at'],
@@ -1112,7 +1124,7 @@ const PARAMS = {
   spire: ['at'],
   eruption: ['at', 'trip', 'after'],
   island: ['name', 'form', 'pick', 'at', 'reported'],
-  town: ['port', 'at', 'low', 'lod', 'ship'],
+  town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
   kit: ['port', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
@@ -1147,7 +1159,7 @@ export function controlsFor(show) {
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
-    case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS]];
+    case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

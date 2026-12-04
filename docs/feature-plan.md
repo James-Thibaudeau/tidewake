@@ -1,7 +1,7 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 10: restoring grandfather's ship and sailing her (10.3 and 10.4);
+- Phase 10: launching grandfather's ship and sailing her (10.4);
 - Phase 13: the mountain wakes (13.2 and 13.3);
 - Phase 15: coming home (Grandma's porch, the pressed-flower book, the old crew);
 - Phase 16: more of the living sea (the northern lights, castaways, a pen pal);
@@ -14,7 +14,7 @@ Designs for work that **hasn't shipped yet**:
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md). The designs
 of everything that has shipped (phases 0–9, 11 and 12, the paint yard and
-fireworks, the town system and the six ports built on it, the ridge walk, the
+fireworks, restoring grandfather's ship, the town system and the six ports built on it, the ridge walk, the
 first platforming improvements and the gallery) are in
 [shipped-plans.md](shipped-plans.md). When a piece
 ships, move its design there in the same PR.
@@ -37,7 +37,8 @@ This phase adds three things to spend on, each a different size:
 The paint yard (10.1, [#65](https://github.com/James-Thibaudeau/tidewake/pull/65))
 and fireworks (10.2, [#69](https://github.com/James-Thibaudeau/tidewake/pull/69))
 have shipped; their designs are in [shipped-plans.md](shipped-plans.md).
-What is left is the restoration and his ship.
+The restoration (10.3) has shipped too. What is left is launching his ship
+and sailing her (10.4).
 
 Rules for all three:
 - **Nothing makes the ship stronger.** Upgrades stay the only stats, so the
@@ -56,46 +57,11 @@ game begins. The epilogue ends with Grandma saying *"Just remember to come
 home."* This project lets you bring *him* home: raise his ship, rebuild her
 at Port Haven and sail her again.
 
-**When it opens:** after the epilogue (the chest's letters read). The
-shipwright at Port Haven brings it up the next time you dock: *"I've been
-looking at her from the harbor wall for years. She's not as broken as she
-looks."* It is tracked like the refit quest: no side-quest slot, always on
-the tracker.
-
-**Stages.** Each stage costs gold at Port Haven's shipwright, and most also
-need something brought from out in the world, using the Phase 4 retrieve
-mechanic: it waits in a landmark's vault while that stage is active, and is
-never lost in a wreck.
-
-| Stage | What happens | Gold | Brought from |
-| --- | --- | --- | --- |
-| 1. Raise her | Barrels and a salvage crew float her off the rock; she is towed into a slipway beside Port Haven's dock | 2,000 | — |
-| 2. Mend the hull | New planks over the broken back; the stern section is joined back on | 4,000 | Oak heartwood from the Elder Grove |
-| 3. A new keel | A new keel is laid under her, and she sits upright in the slipway | 4,000 | Iron bolts from Archway Isle's storm cave |
-| 4. Step the mast | A new mast and yards; her old figurehead goes back on the bow | 5,000 | Her figurehead, from the Sunken Temple |
-| 5. Sails and rigging | Canvas, rope and her flag | 5,000 | Sailcloth from Mount Cinderhorn's traders' cache |
-| 6. His cabin | The cabin restored: bunk, chart table, his lamp | 3,000 | His logbook's last page, from Frostspire |
-| Launch | The slipway scene (below) | — | — |
-
-About 23,000 in all: roughly what the upgrades cost, spent again on
-something that isn't a stat. The items are suggestions, to settle with each
-landmark's design. A stage whose landmark isn't walkable yet asks for gold
-only.
-
-**Seeing it happen:**
-- **At sea:** once raised, the wreck site keeps only its rocks, with a buoy
-  where she lay. In the slipway at Port Haven you can see each stage from
-  the water as you sail in: bare ribs, a planked hull, the mast, sails
-  furled, the cabin lamp lit at night.
-- **The walkable wreck** (the first ashore level, `ashore/wreck.js`) is
-  only needed before the epilogue, so raising her retires it. The rocks stay
-  as a small landing spot with a plaque.
-- **Each stage ends** with a short card in the journal's voice, read from
-  the cabin: what he wrote about this part of her. The text goes in
-  `story-text.js`.
-- **Writing rule:** his ship is never named, like the grandparents. The
-  nameboard on her stern stays blank. At the launch, Grandma explains why:
-  *"He said a name was for a ship that might not come back."*
+Raising her and rebuilding her at the slipway, stage by stage (10.3), has
+shipped: its design is *Phase 10.3* in [shipped-plans.md](shipped-plans.md),
+and what was built is under Phase 10 in [STATUS.md](STATUS.md). The stages
+are paid for and she waits, finished, on the ways at Port Haven
+(`state.restore.stage` 6). What is left is the launch and sailing her.
 
 **The launch:** with stage 6 paid for, the next dock at Port Haven plays a
 scene: the harbor gathers, Grandma breaks a bottle on the bow, she slides
@@ -151,9 +117,10 @@ itself. Check:
   and a `his-ship` sheet: every view and every light, beside hull 5 for
   scale.
 
-**Save:** `restore = { stage: 0–7, ship: 'own' | 'his' }`, added the usual
-three ways (`freshState()`, `migrate()`, `continueGame()` /
-`savePortState()`). Stage 7 means launched.
+**Save:** `restore = { open, stage: 0–7, have, ship: 'own' | 'his' }` is
+already saved (10.3, `restore-rules.js`): 10.4 sets stage 7 at the launch
+and `ship` when you switch. `normalizeRestore` keeps `ship` at `'own'`
+until stage 7.
 
 ### Phase 10 in smaller PRs
 
@@ -161,7 +128,7 @@ three ways (`freshState()`, `migrate()`, `continueGame()` /
 | --- | --- | --- | --- |
 | 10.1 | (done, #65) | The paint yard: paints, cloth, emblems, flags, figureheads, earned paints; the crimson dye moved in; gallery sheets | — |
 | 10.2 | (done, #69) | Stores, rockets, specials and the finale; the sea flash; Sable's answer | — |
-| 10.3 | `feature/restore-ship` | The restoration quest and its six stages at the slipway; the wreck site retired; the stage cards | The epilogue and the five landmarks (all done) |
+| 10.3 | (done) | The restoration quest and its six stages at the slipway; the wreck site retired; the stage cards | The epilogue and the five landmarks (all done) |
 | 10.4 | `feature/his-ship` | His ship as a hull style (bigger and more ornate than any tier); the launch scene with the town's fireworks; the sail with Grandma; switching ships at Port Haven | 10.2 (done), 10.3 |
 
 **Done when:** a late-game captain has something worth saving up for; the
@@ -781,7 +748,8 @@ that crew member.
   cried. He cried at everything."* Crew you find after the launch join her
   then.
 - **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
-  there. Chips's part at the slipway waits for 10.3.
+  there. Chips's part at the slipway can stand on 10.3's slipway
+  (`sea-slipway.js`; 10.3 is done).
 
 ### Saves
 
@@ -1721,7 +1689,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P10 | 10.3 and 10.4: see *Phase 10 in smaller PRs* | P2b's epilogue and the five landmarks, all done |
+| P10 | 10.4: see *Phase 10 in smaller PRs* (10.3 is done) | P2b's epilogue and the five landmarks, all done |
 | P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
 | P15 | 15.1 to 15.3: see *Phase 15 in smaller PRs* | — (15.3's launch part waits for 10.4) |
 | P16 | 16.1 to 16.3: see *Phase 16 in smaller PRs* | P7 (the director, done); 16.3 needs 15.1 |
