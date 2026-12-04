@@ -172,7 +172,8 @@ src/
                   the ground round it, at the game's scale),
                   controller.js + collide.js (movement), camera.js, ground-shadow.js (the
                   spot under the explorer), feel.js (dust at the feet, the landing squash, a
-                  phone's buzz), pacer.js (races on foot),
+                  phone's buzz), pacer.js (races on foot), hand-lantern.js (the lantern
+                  at the explorer's hip, and Sable's),
                   shapes.js (the collider shapes they all share)
   cosmetics.js    wardrobe catalogue: palettes, styles, unlock sources, appearance profile
   paints.js       the paint yard's catalogue: paints, cloth, emblems, flags, figureheads, what's earned, liveries (pure)

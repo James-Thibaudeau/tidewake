@@ -48,6 +48,7 @@ import { FollowCamera } from './camera.js';
 import { GroundShadow } from './ground-shadow.js';
 import { Feel } from './feel.js';
 import { LandRace } from './pacer.js';
+import { hangLantern, lightLantern } from './hand-lantern.js';
 import { Hazards } from './hazards.js';
 import { Critters } from './critters.js';
 import { AnchorDrag } from './anchor-drag.js';
@@ -64,8 +65,7 @@ const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins
 const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel };
 
 // ------------------------------------------------------------- pickup art
-let coinGeo = null, pileGeo = null, postGeo = null, handGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
-const handGlow = new THREE.MeshBasicMaterial({ color: '#ffd98a' });
+let coinGeo = null, pileGeo = null, postGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
 const coinMat = toonMaterial({ color: '#ffd54a', emissive: '#6a4a00', emissiveIntensity: 0.35 });
 const glowOff = new THREE.MeshBasicMaterial({ color: '#6b5a3a' });
 const glowOn = new THREE.MeshBasicMaterial({ color: '#ffe8a0' });
@@ -79,14 +79,6 @@ function pickupGeometry() {
   }
   P.push(part(new THREE.SphereGeometry(0.42, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), '#e8b33a', { y: 0, sy: 0.55 }));
   pileGeo = merge(P);
-  // a little brass lantern that hangs at the explorer's hip ashore
-  handGeo = merge([
-    part(new THREE.BoxGeometry(0.16, 0.03, 0.16), '#7a5426', { y: 0.0 }),
-    part(new THREE.BoxGeometry(0.16, 0.03, 0.16), '#7a5426', { y: 0.2 }),
-    part(new THREE.ConeGeometry(0.12, 0.08, 4), '#7a5426', { y: 0.25, ry: Math.PI / 4 }),
-    part(new THREE.TorusGeometry(0.05, 0.012, 4, 8), '#c9a44a', { y: 0.32 }),
-    ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([a, b]) => part(new THREE.BoxGeometry(0.02, 0.2, 0.02), '#7a5426', { x: a * 0.07, y: 0.1, z: b * 0.07 })),
-  ]);
   // quest items: a cloth bundle tied with twine, and a rolled chart with a ribbon
   bundleGeo = merge([
     part(new THREE.BoxGeometry(0.62, 0.42, 0.5), '#cdb68a', { y: 0.21 }),
@@ -543,20 +535,7 @@ export class Ashore {
 
   // --------------------------------------------------------------- lights
   addHandLantern(ex) {
-    pickupGeometry();
-    const g = new THREE.Group(), body = new THREE.Group();
-    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), handGlow);
-    flame.position.y = 0.1;
-    body.add(new THREE.Mesh(handGeo, propMaterial), new THREE.Mesh(handGeo, thinOutline), flame);
-    const light = new THREE.PointLight(0xffc878, 0, 16, 1.5);
-    light.position.y = 0.12;
-    // the lantern is put away by day (body), but its light stays in the scene, dark: a
-    // light that comes and goes has every shader on the island built again, at dusk
-    g.add(body, light);
-    // at the left hip, just in front of the satchel (it rides on the pelvis)
-    g.position.set(0.23, -0.06, 0.09);
-    ex.pelvis.add(g);
-    this.hand = { group: g, body, light, flame };
+    this.hand = hangLantern(ex);
   }
 
   removeHandLantern(ex) {
@@ -569,11 +548,7 @@ export class Ashore {
   updateLights(t) {
     const night = this.game.env.night;
     const flick = 1 + Math.sin(t * 9) * 0.04 + Math.sin(t * 23) * 0.03;
-    if (this.hand) {
-      this.hand.light.intensity = night * 7 * flick;
-      this.hand.body.visible = night > 0.05;
-      this.hand.group.rotation.x = Math.sin(t * 3.1) * 0.12 * Math.min(1, Math.hypot(this.ctl.vel.x, this.ctl.vel.z) / 3);
-    }
+    if (this.hand) lightLantern(this.hand, night, t, Math.hypot(this.ctl.vel.x, this.ctl.vel.z));
     // follows the bloom boost, which the Effects switch changes at runtime
     if (this.glowBoost !== glowBoost.value) {
       this.glowBoost = glowBoost.value;

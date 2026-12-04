@@ -3726,8 +3726,12 @@ Updated 2026-12-04.
     ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
   - [ ] Sounds for the kraken, the buoys' bells and the flare (they reuse
     existing sounds).
-  - [ ] The towed Redwing has no collision with land, and Sable carries no
-    lantern ashore at night.
+  - [x] The towed Redwing has no collision with land, and Sable carries no
+    lantern ashore at night. A ship in tow is pushed back out to sea when the
+    line drags her within 5 m (× her size) of a coast, so she slides round the
+    point instead of across the land (`keepOffLand` in `rival.js`, the kraken's
+    tow too); Sable hangs the same hip lantern you do in a foot race
+    (`ashore/hand-lantern.js`, shared by both).
   - [ ] In the fog run the panel shows the bearing but not who's ahead.
 
 ## Known issues

@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF } from './config.js';
 import { mulberry32, headingOf, bearingDeg, clamp, TAU } from './util.js';
-import { sheltered } from './island-forms.js';
+import { sheltered, formSdf } from './island-forms.js';
 import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
 import { AutoHelm, planCourse, raceWater, SeaRace } from './race.js';
@@ -37,6 +37,7 @@ const HORN_FAR = 450;     // Sable's horn carries this much further than the sai
 const HORN_LEAD = 5;      // seconds from the horn to the Redwing coming across your bows
 const HORN_STALE = 40;    // a horn this long ago with no Sable to follow it is sounded again
 const TOW_DRIVE = 0.72;   // how much of your sail's drive is left with a ship in tow
+const TOW_CLEAR = 5;      // a ship in tow keeps this far off any coast (× her size): her hull, and the shallows she'd ground in
 const LOG_MAX = 80;       // conversations kept in the journal
 // Sable's ship keeps up with yours: every part is at least this tier, and
 // matches yours once you've passed it (so she grows into a galleon when you do).
@@ -338,6 +339,7 @@ export class Rival {
     const s = this.redwing;
     if (s && s.group.visible) {
       this.keepApart(s);
+      if (this.towing) this.keepOffLand(s);
       s.animate(dt, elapsed, wind, 1, g.env.night, s.up);
       const u = s.wakeMat.uniforms, pu = this.player.wakeMat.uniforms;
       u.uLight.value.copy(pu.uLight.value);
@@ -371,6 +373,33 @@ export class Rival {
     const k = (min - d) / d, fixed = ['waiting', 'adrift'].includes(this.act?.type);
     if (!fixed) { s.pos.x += dx * k * 0.6; s.pos.z += dz * k * 0.6; }
     p.pos.x -= dx * k * (fixed ? 1 : 0.4); p.pos.z -= dz * k * (fixed ? 1 : 0.4);
+  }
+
+  /** How far (x, z) is from the nearest island's coast (negative ashore). */
+  landDist(x, z) {
+    let d = Infinity;
+    for (const F of this.game.world.near(x, z)) if (!F.isReef) d = Math.min(d, formSdf(F, x, z));
+    return d;
+  }
+
+  /**
+   * A ship in tow never rides up over an island: when the line drags her too
+   * close to a coast she is pushed back out to sea, and slides round the point
+   * on the rope instead of across the land.
+   */
+  keepOffLand(s) {
+    const clear = TOW_CLEAR * s.sizeScale, x = s.pos.x, z = s.pos.z;
+    const sd = this.landDist(x, z);
+    if (sd >= clear) return;
+    // out to sea: down the slope of the distance to land
+    let nx = this.landDist(x + 1, z) - this.landDist(x - 1, z), nz = this.landDist(x, z + 1) - this.landDist(x, z - 1);
+    const n = Math.hypot(nx, nz);
+    if (!(n > 1e-6)) return;
+    nx /= n; nz /= n;
+    s.pos.x += nx * (clear - sd); s.pos.z += nz * (clear - sd);
+    // the way into the shore comes off her
+    const into = -(Math.sin(s.heading) * nx + Math.cos(s.heading) * nz);
+    if (into > 0) s.speed *= 1 - into * 0.5;
   }
 
   /**

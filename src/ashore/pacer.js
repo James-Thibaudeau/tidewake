@@ -19,6 +19,7 @@ import { part, merge, propMaterial, thinOutline } from '../props.js';
 import { waveUniforms } from '../waves.js';
 import { clamp, lerp, dampAngle, wrapAngle } from '../util.js';
 import { walkableEdge } from './modules.js';
+import { hangLantern, lightLantern } from './hand-lantern.js';
 
 // Tuning. The player walks 4.3 m/s and runs 7.0 (config.js ASHORE).
 export const PACE = {
@@ -215,6 +216,8 @@ export class LandRace {
     ex.root.rotation.set(0, this.yaw, 0);
     ashore.scene.add(ex.root);
     this.ex = ex;
+    // the same lantern you carry, lit at dusk (made with the level, so its light is no new one mid-island)
+    this.lantern = hangLantern(ex);
 
     this.relics = [];
     this.stops = [];
@@ -395,6 +398,7 @@ export class LandRace {
       lookRel: moving || this.searchT > 0 ? null : Math.atan2(p.x - this.pos.x, p.z - this.pos.z),
       windStrength: (g.weather?.windStrength || 0) * 0.6, windRel: Math.PI,
     });
+    lightLantern(this.lantern, g.env?.night || 0, t, this.speed, 1.7);
   }
 
   /** How far along Sable's path the player is, roughly: the nearest point of the path. */
