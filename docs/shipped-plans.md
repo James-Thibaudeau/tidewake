@@ -4005,7 +4005,7 @@ moves on its own in the wind.
   water on a still vine, and "a window in every swing" holds however long
   you wait.
 - **A vine swings slower than you fall** (`gravity` 16 against the
-  jump's 30), so a swing takes 3 to 3.6 s and there is time in it.
+  jump's 30), so a swing takes 3 to 4.1 s and there is time in it.
 - **You hang straight down from the knot,** feet 1.78 m under it, not
   along the vine: the capsule stays upright. A level hangs a vine so the
   feet clear the banks by 0.2 m at the bottom of the swing.
@@ -4032,8 +4032,10 @@ moves on its own in the wind.
   catch altogether, and each must end across, on a vine, in the water or
   on your feet no more than `safeDrop` below.
 - **The test level:** v1 over a creek 6 m across; steps up to a deck and
-  v5 across 5 m to the next, 3 m up; v2, v3 and v4 over a mere 13.4 m
-  across, 3.7 m apart. Each hangs from a timber frame that stands to one
+  v5 across 5 m to the next, 3 m up; v2, v3 and v4 over a mere 15 m
+  across, 4.5 m apart on longer vines (so only the top of the swing
+  reaches the next: at 3.7 m, letting go half a second after catching
+  on did). Each hangs from a timber frame that stands to one
   side.
 - **Not built:** Sable on a vine (no raced island has one yet); crabs and
   gulls are kept from under vines by `clearGround`, though no generated

@@ -3682,7 +3682,7 @@ Updated 2026-12-04.
     - **Not done:** Sable on a vine (when a raced island has one); the
       gallery's `moves` subject (still left from 17.1).
     - **Still for a person to judge:** the feel of the swing (its pace,
-      3 to 3.6 s a swing; how much a pump adds; the 2 m/s of lift; the
+      3 to 4.1 s a swing; how much a pump adds; the 2 m/s of lift; the
       moment to let go); the camera (side-on only once you catch on, how
       fast it comes round, how far back it stands, whether it should
       stay side-on in the air); whether a tapped hop missing is fair;

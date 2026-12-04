@@ -383,7 +383,8 @@ export function vineChains(level) {
  * stand. And fair, by the real controller: walking off the bank never catches
  * it, a walking jump and a running one both do, and from either, never
  * touching the stick, every swing has `vineWindow` s in which letting go
- * lands you across (or on the next vine, and so on down the chain); whenever
+ * lands you across (or on the next vine, and so on down the chain, where
+ * letting go the moment you catch on must not reach the next); whenever
  * you let go, however hard you pumped, and if you miss it altogether, you
  * come down in the water or on your feet no more than `safeDrop` below.
  * Returns { errors, stats: { vines, chains, longest, window: the shortest, s } }.
@@ -427,6 +428,8 @@ export function validateVines(level, P) {
   if (errors.length) return { errors, stats };
   /** Hanging on v from an arrival: a window in every swing, and no bad moment to let go; then at its hardest pumped. Returns the first swing's catches. */
   const fair = (v, at, how) => {
+    // (a chain is swung along: letting go the moment you catch on mustn't carry you to the next vine)
+    if (v.next != null && vineLands(v, at.dir, vineFlight(level, P, v, at.a, at.w, at.dir))) errors.push(`vine ${v.id}, ${how}: letting go the moment you catch it reaches vine ${v.next} (hang them further apart: a chain should need the swing)`);
     const W = vineWindows(level, P, v, at.a, at.w, at.dir, 3), least = Math.min(...W.windows);
     stats.window = Math.min(stats.window, least);
     if (!(least >= D.vineWindow - 1e-6)) errors.push(`vine ${v.id}, ${how}: never touching the stick, the moment to let go lasts ${W.windows.map((s) => s.toFixed(2)).join(', ')} s in its first swings (at least ${D.vineWindow} in each)`);

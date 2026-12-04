@@ -36,9 +36,9 @@ export const MOVES = { G: 1.2, flat: 34, shore: 46, bed: -3 };
 export const CHANNELS = [
   { id: 'pond', kind: 'water', x0: 18, z0: -5.5, x1: 29, z1: 5.5, bed: MOVES.bed },
   { id: 'lava', kind: 'lava', x0: 8, z0: -14, x1: 17.4, z1: -8, bed: MOVES.G - 1.6, y: MOVES.G - 0.45 },
-  // (the vines': a creek 6 m across, and a mere 13.4 m across with three over it)
+  // (the vines': a creek 6 m across, and a mere 15 m across with three over it)
   { id: 'creek', kind: 'water', x0: -24.5, z0: -13.5, x1: -18.5, z1: -8.5, bed: MOVES.bed },
-  { id: 'mere', kind: 'water', x0: -23.4, z0: 8.5, x1: -10, z1: 13.5, bed: MOVES.bed },
+  { id: 'mere', kind: 'water', x0: -25, z0: 8.5, x1: -10, z1: 13.5, bed: MOVES.bed },
 ];
 
 /** The ground's height at (x, z): flat (but for the channels), then a beach down into the sea. */
@@ -141,7 +141,7 @@ export function buildMovesLayout() {
   v1.from = { x: creek.x0 - 1, y: G, z: -11 }; v1.to = { x: creek.x1 + 1, y: G, z: -11 };
   const [v5] = hang(['v5'], [-7], deck.x1, far.x0, deck.top, -11, 3.5, 1, 2.2);
   v5.from = { x: deck.x1 - 1, y: deck.top, z: -11 }; v5.to = { x: far.x0 + 1, y: far.top, z: -11 };
-  const [v2, v3, v4] = hang(['v2', 'v3', 'v4'], [-13, -16.7, -20.4], mere.x0, mere.x1, G, 11, 4.5, -1, -2);
+  const [v2, v3, v4] = hang(['v2', 'v3', 'v4'], [-13, -17.5, -22], mere.x0, mere.x1, G, 11, 6.5, -1, -2);
   v2.from = { x: mere.x1 + 1, y: G, z: 11 }; v2.next = 'v3'; v3.next = 'v4'; v4.to = { x: mere.x0 - 1, y: G, z: 11 };
   // coins along the swings: they show the way
   for (const a of [-0.35, 0, 0.35]) { const f = vineFeet(v1, a, ASHORE); coin(f.x, f.y + 0.2, f.z); }
