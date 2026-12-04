@@ -41,7 +41,8 @@ every ordinary island in the game's own world is laid out by its plan and climbe
 saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
-the fifth rescue's lifebuoy, `castaway`), the northern lights (only on a clear night in the cold north, a
+the fifth rescue's lifebuoy, `castaway`), the pen pal (every topic has words, the six letters in order on their days,
+the meeting only at night, old saves' notes, every Sightings card with its picture, `penpal`), the northern lights (only on a clear night in the cold north, a
 display from swell to fade, the sky's and the sea's shaders wired to it, `aurora`), the score (themes parse and stay in key, every
 note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
@@ -110,7 +111,7 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .rough  .paintYard  .fireworks  .eruption  .home  .restore  .launch  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .restore  .launch  .debug
 game.state     everything that is saved (see below)
 game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
@@ -127,7 +128,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   event kept when you step ashore. A kind with `rescue: true` (the castaway) has
   a quest of its own instead of a report: `castaways.js` holds its rules and the
   sandbar's phases (pure), `rescue.js` the passenger and the hand-in, and when it
-  ends with somebody still on the sand a fishing boat has them. The director also
+  ends with somebody still on the sand a fishing boat has them. The pen pal has no actor:
+  its answer is the director's next bottle once due (`applyPenPal` makes bottles likelier),
+  `pen-pal-rules.js` the rules, `pen-pal.js` the card, the letter over the side and the meeting. The director also
   gives Sable their cue (`rival.spawn()`), so only one thing is out there.
   The grandparents are never named.
 - **The score**: `music-cues.js` says which cue the game wants
@@ -222,7 +225,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

@@ -4,7 +4,7 @@ The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
 level rules, the sea and the score. Phases 0–12 are here whole; so are
 the parts of later phases that have shipped (the town system
-and all nine port towns from Phase 14, the northern lights and castaways from Phase 16,
+and all nine port towns from Phase 14, the northern lights, castaways and the pen pal from Phase 16,
 ladders from Phase 17), the ridge walk (an easter egg), all seven
 platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
@@ -34,6 +34,7 @@ Contents: [The original plan](#the-original-plan) ·
 [The ridge walk](#the-ridge-walk-an-easter-egg-madeiras-pr1) ·
 [Phase 16.1, the northern lights](#phase-161-the-northern-lights) ·
 [Phase 16.2, castaways](#phase-162-a-castaway-on-a-sandbar) ·
+[Phase 16.3, the pen pal](#phase-163-the-pen-pal) ·
 [Phase 17.1, ladders](#phase-171-ladders) ·
 [Phase 17.3, vines](#phase-173-vines) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
@@ -3625,7 +3626,7 @@ the design above:
 ## Phase 16.2: A castaway on a sandbar
 
 The second of Phase 16's three new things for the Phase 7 director to roll
-(the pen pal is still in [feature-plan.md](feature-plan.md)). The sea had no
+(the pen pal is 16.3, below). The sea had no
 people in trouble to help. This is the design as it was written; *As built*
 below says where the build differs.
 
@@ -3716,6 +3717,133 @@ up. Gallery: the sandbar with its castaway, in the sea subjects.
   `show=sealife&kind=sandbar`, `kind=fishing`, `kind=goat`, sheet
   `castaways`; `node tools/check.mjs castaway`, and the castaway's weights
   in `sea`.
+
+---
+
+## Phase 16.3: The pen pal
+
+The last of Phase 16's three new things for the Phase 7 director to roll. A
+note in a bottle had been asking for an answer since Phase 7. This is the
+design as it was written; *As built* below says where the build differs.
+
+One of the notes in a bottle already says: *"I am seven. I live at
+Lanternfall. Please write back. I do not know how you would."* Now you
+can. You write back, throw your bottle over the side, and bottles come
+back. It's the only letter-writing in the game that arrives. After six
+letters, you meet them.
+
+**Who:** a child at Lanternfall who signs their letters *"Ollie (7)"*. Later
+it's *"Ollie (8). I had a birthday."* (The name is a suggestion. The text
+never needs a pronoun for them.)
+
+**How it goes:**
+1. **The first note.** Move the Lanternfall note to the front of
+   `BOTTLES.notes`, so it's the first note you read (old saves that have
+   read three notes or more have already seen it). Once read, a card on the
+   Quest Board at any port: *"Write back to Lanternfall."*
+2. **Writing back.** The card offers three things to tell, taken from your
+   own newest news (the same news keys as Grandma's porch, 15.1): *"Tell
+   them about the whale," "…about the arch," "…about Sable."* You pick
+   one. The letter is written for you, in two lines. When you next set
+   sail, the explorer throws a bottle over the side.
+3. **The answer.** After two days or more, the director's next bottle is
+   Ollie's, and while one is due, bottles are three times as likely (as the
+   ghost ship's chain does with `boost`). Ollie answers what you told them:
+   *"A WHALE. How big. Bigger than a house? Bigger than two houses? I have
+   drawn it. I have run out of paper."* (One line per topic, for the common
+   ones, and a line that fits anything.)
+4. **Six letters,** each answer asking something new. Ollie is saving up for
+   a boat (*"I have four coins and a button"*), learns to swim, and starts
+   to ask what it's like to sail at night.
+5. **The meeting.** The sixth letter: *"Mum says I can come to the harbor
+   and see your ship if you come at night."* The next time you dock at
+   Lanternfall after dusk, a card: a small figure at the top of the lantern
+   stair waving a lantern, with every one of your bottles on a shelf in the
+   window behind them. Ollie gives you a drawing of your ship.
+
+**Reward:** Ollie's drawing becomes a **flag** in the paint yard (earned),
+which shows at your masthead: a child's drawing of a boat, in crayon colours.
+A card in the Sightings log, *Pen pal*.
+
+**How bottles find you:** they always do. Nobody knows how. Ollie says it's
+because they ask them nicely.
+
+**Grandma:** *"You're writing letters? Sending them, I mean? Good. Somebody
+in this family had to."*
+
+### Saves (as designed)
+
+Letters live with the sightings (`state.sightings`, already saved, where the
+castaways' `rescue` lives too), so `migrate()` only fills a default:
+
+```js
+sightings: {
+  // …seen, miss, chain as now
+  penpal: { stage: 0, topic: null, due: 0 },  // stage 0–6, 7 = met; topic: the news key you wrote about;
+                                              // due: the day the answer can wash up
+}
+```
+
+### Modules (as designed)
+
+```
+src/
+  sightings.js       the pen pal's boost
+  pen-pal.js         the letters: writing back, the answer's due day, the meeting at Lanternfall
+  story-text.js      PEN_PAL text, beside BOTTLES
+```
+
+`pen-pal.js` stays small and imports no three.js, so the checks can run it
+in Node.
+
+### Checks and tools (as designed)
+
+- **`penpal`:** every topic Grandma's news can offer has an answer or falls
+  back to the line for anything; the six letters come in order; old saves
+  that have read the note get the card.
+
+### As built (16.3)
+
+- **Where it lives:** the rules and the save's record are
+  `pen-pal-rules.js` (pure), the words `pen-pal-text.js` (not `story-text.js`,
+  which is over 600 lines), the game's side `pen-pal.js` (`game.penPal`); the
+  numbers are `PENPAL` in `config.js`. The card on the Quest Board is
+  `penPalCard()` in `ui/port.js`, above the posted work: it takes no slot.
+- **The save** has two more fields than designed: `read` (the note has been
+  read; a save can have read it and not written yet) and `told` (the topics
+  you have written about, so the card offers new ones):
+  `state.sightings.penpal = { read, stage, topic, due, told }`. `stage`
+  counts Ollie's answers (0-6), 7 once you have met. `due` is 0 while your
+  letter is still aboard and is set when it goes over the side.
+- **The note:** Lanternfall's is first in `BOTTLES.notes`. An old save that
+  read three or more notes (the old order put it third) has read it and gets
+  the card; one that read one or two gets it next, and its count moves on so
+  no note comes twice before the rest (`fromOldSave`, `nextNote`). Once you
+  are writing, the notes go round again without it.
+- **Topics:** Grandma's news keys, grouped (`topicOf`: every journal is one
+  topic, Sable's chapters one, the arch and its crabs one), newest first,
+  never one you have told them before; three spare ones (the gulls, the stars,
+  the rain) when there is little news. Every topic but Moon Island's has an
+  answer of its own; the rest get the line for anything.
+- **Letters:** yours is two lines, what you told and the answer to what they
+  asked last; theirs is their answer, their own news and a new question,
+  signed. The answer doesn't take a turn from the letter, chart and note
+  rotation (`opened` doesn't count it).
+- **Over the side:** a small bottle arcs off the beam and splashes, a few
+  seconds after you set sail, with a toast. There is no throwing pose for the
+  explorer at the helm.
+- **The meeting:** docking at Lanternfall with the night past `PENPAL.dusk`;
+  by day a toast says to come back after dark. The tracker carries a quest
+  (*Ollie at Lanternfall*) once the sixth letter has come. Two story cards
+  (`lanternStair` art), then the drawing.
+- **The flag:** `flag:drawing`, *Ollie's drawing*, earned (rule `penpal`),
+  drawn by `drawCrayonShip` in `boat/marks.js` on the flag and its tile.
+- **The log:** each letter from Ollie (the note included) is a `penpal`
+  sighting, so the card counts letters; it says when you are asked and when
+  you have met.
+- **Fixed on the way:** the castaway had no picture for its Sightings card,
+  so the Sightings tab couldn't open; it has one now, and the `penpal` check
+  holds every card in the log to having one.
 
 ---
 

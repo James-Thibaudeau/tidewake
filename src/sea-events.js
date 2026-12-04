@@ -10,7 +10,7 @@
 //
 // The rules (what can happen where, picking, placing, the log) are in
 // sightings.js; the actors are sea-life.js, sea-wonders.js, sea-castaway.js, sea-aurora.js and ghost-ship.js;
-// carrying a castaway home is rescue.js;
+// carrying a castaway home is rescue.js; the pen pal's letters (a bottle of their own) pen-pal.js;
 // the always-on gulls and fish are sea-ambient.js; the ghost ship's side
 // chain is ghost-chain.js; the words are in story-text.js. Seeing a kind for
 // the first time starts a report quest (reports.js), and a quest board can ask
@@ -31,7 +31,7 @@ import { waveHeight } from './waves.js';
 import { propMesh } from './props.js';
 import { STYLES } from './cosmetics.js';
 import { siteBeam, dirWord } from './quests.js';
-import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, pickKind, placeEvent, nextRoll, recordSighting, regionAt } from './sightings.js';
+import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, applyPenPal, pickKind, placeEvent, nextRoll, recordSighting, regionAt } from './sightings.js';
 import { Puffs, Whale, DolphinPod, Turtles } from './sea-life.js';
 import { Waterspout, Iceberg, Bloom, Bottle } from './sea-wonders.js';
 import { Aurora, auroraWeight, AURORA_WAKE } from './sea-aurora.js';
@@ -112,6 +112,8 @@ export class SeaEvents {
     const b = this.game.boat.pos, w = eventWeights(this.conditions());
     const wanted = applyBounties(w, this.bounties(), b.x, b.z);
     w.ghostShip *= this.chain.boost;
+    // the pen pal's answer is out there: bottles come more often (pen-pal.js)
+    if (this.game.penPal) applyPenPal(w, this.game.penPal.R, this.game.state.day);
     return { w, wanted };
   }
 
@@ -467,6 +469,7 @@ export class SeaEvents {
    * What's in the bottle. The first holds a letter to carry to a harbor some
    * way off (a report that never goes stale); after that, turn about, a scrap
    * of chart showing an island you haven't found, and a note from a stranger.
+   * While the pen pal's answer is due, the bottle is theirs (pen-pal.js).
    */
   async openBottle() {
     const g = this.game, ev = this.live;
@@ -475,8 +478,11 @@ export class SeaEvents {
     const at = { x: ev.actor.pos.x, z: ev.actor.pos.z };
     ev.actor.stop();
     this.end();
-    const s = this.S.seen.bottle, n = (s.opened = (s.opened || 0) + 1);
     g.audio.play('treasure');
+    // (an answer from Lanternfall: it doesn't take a turn from the letter, the charts and the notes)
+    const pal = g.penPal?.answerNow();
+    if (pal) { g.saveVoyage(); await this.showBottle(pal); return; }
+    const s = this.S.seen.bottle, n = (s.opened = (s.opened || 0) + 1);
     let page;
     const port = this.letterPort(at), isle = n % 2 === 0 ? this.uncharted(at) : null;
     if (!g.reports.R.bottle && port && g.reports.start('bottle', port.dock)) {
@@ -488,14 +494,22 @@ export class SeaEvents {
       g.events.emit('discover', isle, 'map');
       page = { title: BOTTLES.chart.title, items: [{ icon: 'map', name: isle.name, text: fill(BOTTLES.chart.text, { place: isle.name }) }] };
     } else {
-      // the notes come in order, and round again
-      const notes = BOTTLES.notes, k = (s.notes = (s.notes || 0) + 1) - 1;
-      page = { title: BOTTLES.note.title, items: [{ icon: 'scroll', name: BOTTLES.note.name, text: notes[k % notes.length] }] };
+      // the notes come in order (Lanternfall's first: pen-pal.js), and round again
+      const N = g.penPal ? g.penPal.nextNote(s.notes || 0, BOTTLES.notes.length) : { index: (s.notes || 0) % BOTTLES.notes.length, notes: (s.notes || 0) + 1 };
+      s.notes = N.notes;
+      page = { title: BOTTLES.note.title, items: [{ icon: 'scroll', name: BOTTLES.note.name, text: BOTTLES.notes[N.index] }], then: N.then };
     }
     g.saveVoyage();
-    await sleep(700); // the sighting's banner first
+    await this.showBottle(page);
+  }
+
+  /** What was in the bottle, once the sighting's banner has had its moment; then whatever comes of it (`then`). */
+  async showBottle({ then, ...page }) {
+    const g = this.game;
+    await sleep(700);
     while (g.ui.isStoryOpen || g.ui.isFoundOpen) await sleep(200);
     await g.ui.showFound({ eyebrow: BOTTLES.eyebrow, main: 'Wonderful!', ...page });
+    then?.();
   }
 
   /** Who the letter is for: a harbor a fair sail away (the third nearest), so carrying it is a voyage. */
@@ -525,6 +539,7 @@ export class SeaEvents {
       nextRoll: Math.round(this.timer), blocked: this.blocked, weights: this.weights().w, bounties: this.bounties(),
       cache: this.cache ? { x: Math.round(this.cache.x), z: Math.round(this.cache.z), gold: this.cache.gold } : null,
       seen: JSON.parse(JSON.stringify(this.S.seen)), miss: { ...this.S.miss }, chain: this.S.chain, rescue: this.game.rescue ? { ...this.game.rescue.R } : null,
+      penpal: this.game.penPal ? JSON.parse(JSON.stringify(this.game.penPal.R)) : null,
     };
   }
 }
