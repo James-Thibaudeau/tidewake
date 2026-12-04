@@ -3649,10 +3649,47 @@ Updated 2026-12-04.
       lava; whether 1.1 m is enough of a pull back to see the seat; and
       the four new sounds (a grind, a thud, a splash, a hiss), which
       nobody has listened to.
-  - [ ] 17.3 vines, 17.4 the boulder run, 17.5 Tumbledown Key: not
-    started. 17.3 and 17.4 can be built at once; 17.5 needs all four.
-    The test level's west half, north and south of the ladders, is free
-    for the vines.
+  - [x] 17.3 vines, for any level (built 2026-12-04; not yet played by a
+    person): a level lists them (`level.vines`) and `ashore.js` draws and
+    runs them. Jump at a vine and you catch it (in the air, within 0.6 m
+    of its lower two thirds) and slide to its knot. It swings with the
+    speed you came with, and never less than a fair swing, which goes on
+    for as long as you hang. The stick along the swing pumps it, up to
+    65° out; what you pumped dies away. Jump lets go, with the swing's
+    speed and 2 m/s of lift. Up to three in a row, caught one from the
+    other.
+    - The camera comes round side-on when you catch one (on the side
+      nearer the view you had), looks at the middle of the swing and
+      stays side-on until you land. The stick as you held it when you
+      caught on goes on meaning "the way I'm going" until you move it.
+    - The rules are `ashore/vines.js` (pure), the look
+      `ashore/vine-art.js`, the pose `explorer-vine.js`; tuning in
+      `ASHORE.vine`, limits in `ASHORE.design` (`vine`, `vineChain`,
+      `vineWindow`, `vineClear`). Vines save nothing.
+    - On the test level (`tidewake.debug.moves('v1')` to `'v5'`): one
+      over a creek 6 m across, one between two platforms over a 3 m
+      drop, and three in a row over a mere. `node tools/check.mjs vines`
+      holds every vine to its limits with the real controller (out of
+      reach from the bank, caught by a walking and a running jump, at
+      least 0.3 s to let go in every swing without touching the stick,
+      every miss and every letting go ending in the water or on your
+      feet) and the test climber has a `vine` step. Swung in the running
+      game from the console: all five crossed, the chain caught vine to
+      vine, pumping from 39° to 52° in 15 s with the stick held one way.
+    - **Known:** a tapped hop at a walk falls short of a vine (a held
+      jump, or a tap at a run, catches it). Design moved to
+      shipped-plans.md (see *As built* there).
+    - **Not done:** Sable on a vine (when a raced island has one); the
+      gallery's `moves` subject (still left from 17.1).
+    - **Still for a person to judge:** the feel of the swing (its pace,
+      3 to 3.6 s a swing; how much a pump adds; the 2 m/s of lift; the
+      moment to let go); the camera (side-on only once you catch on, how
+      fast it comes round, how far back it stands, whether it should
+      stay side-on in the air); whether a tapped hop missing is fair;
+      the hang pose and the look of the vines; and the three new sounds
+      (a rustle, a creak, a whoosh), which nobody has listened to.
+  - [ ] 17.4 the boulder run (its own branch, `feature/boulder-run`),
+    17.5 Tumbledown Key: 17.5 needs all four.
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its

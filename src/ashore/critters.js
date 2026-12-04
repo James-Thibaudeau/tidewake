@@ -68,6 +68,12 @@ export function clearGround(L, ax, az, bx, bz, reach, y0) {
   }
   // nor at the foot of a ladder, where you stand to take hold
   for (const l of L.ladders || []) if (Math.abs(l.y0 - y0) < 2.5 && toSegment(l.x, l.z, ax, az, bx, bz, _seg).d < reach + 1) return false;
+  // nor under a vine, or where you set off for one or come down from it (vines.js)
+  for (const v of L.vines || []) {
+    const r = v.grip + 1.5;
+    if (toSegment(ax, az, v.x - v.dx * r, v.z - v.dz * r, v.x + v.dx * r, v.z + v.dz * r, _seg).d < reach + 1 || toSegment(bx, bz, v.x - v.dx * r, v.z - v.dz * r, v.x + v.dx * r, v.z + v.dz * r, _seg).d < reach + 1) return false;
+    for (const q of [v.from, v.to]) if (q && Math.abs(q.y - y0) < 2.5 && toSegment(q.x, q.z, ax, az, bx, bz, _seg).d < reach + 1) return false;
+  }
   // nor on a boulder's groove or its seat, which aren't plain ground (boulders.js)
   for (const b of L.boulders || []) {
     if (Math.abs(b.y - y0) > 2.5) continue;

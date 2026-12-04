@@ -3,7 +3,7 @@
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
 // a volcano's steam vents, crumbling rock and the hiss of lava, a gust of
-// wind on a cold island, a bump from a crab or a gull, a ladder's rungs, and a boulder grinding along and coming to rest. Made from the same oscillators and noise as the rest;
+// wind on a cold island, a bump from a crab or a gull, a ladder's rungs, a vine's rustle, creak and whoosh, and a boulder grinding along and coming to rest. Made from the same oscillators and noise as the rest;
 // no samples. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
@@ -283,6 +283,20 @@ export class AshoreSounds {
       case 'ladderSlide':
         // hands and boots down a ladder's rails: a hiss (ashore.js keeps them coming while you slide)
         this.noise(t, 0.3, { type: 'bandpass', freq: rand(2100, 2700), q: 0.8, vol: 0.06 * v, attack: 0.06 });
+        return true;
+      case 'vineCatch':
+        // hands closing on a vine: a rustle of leaves
+        this.noise(t, 0.16, { type: 'highpass', freq: rand(2600, 3400), vol: 0.07 * v, attack: 0.01 });
+        this.noise(t + 0.05, 0.12, { type: 'bandpass', freq: rand(1200, 1700), q: 1.5, vol: 0.05 * v, attack: 0.02 });
+        return true;
+      case 'vineCreak':
+        // the vine taking your weight at the end of a swing
+        this.tone(rand(120, 150), t, 0.22, { type: 'sawtooth', vol: 0.022 * v, attack: 0.03, glide: rand(170, 210) });
+        this.noise(t, 0.12, { type: 'bandpass', freq: rand(500, 800), q: 4, vol: 0.035 * v, attack: 0.02 });
+        return true;
+      case 'vineWhoosh':
+        // through the bottom of the swing: the air going by
+        this.noise(t, 0.42, { type: 'bandpass', freq: 500, sweep: 1300, q: 0.7, vol: 0.085 * v, attack: 0.16 });
         return true;
       case 'boulderRoll':
         // a boulder grinding along its groove (ashore.js keeps them coming while you push); ice scrapes

@@ -1,11 +1,12 @@
 // The test level, drawn: a flat round island of sand and grass with plain
 // blocks on it, and every move of Phase 17 in a row (moves-layout.js says
 // where). Nothing in the game leads here: tidewake.debug.moves() does. Its
-// ladders and boulders are drawn by ashore.js, as any level's are
-// (ladder-art.js, boulder-art.js); the channels the boulders bridge (a pond,
-// a channel of lava) are cut out of the ground here.
+// ladders, boulders and vines are drawn by ashore.js, as any level's are
+// (ladder-art.js, boulder-art.js, vine-art.js); the channels the boulders
+// bridge and the vines cross (ponds, a channel of lava) are cut out of the
+// ground here, and the timber frames the vines hang from stand here.
 // Follows the level contract in shapes.js, plus `ladders` (ladders.js),
-// `boulders` (boulders.js), `pools` (hazards.js) and `moves: true`, which
+// `boulders` (boulders.js), `vines` (vines.js), `pools` (hazards.js) and `moves: true`, which
 // says this is the test level.
 import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from '../props.js';
@@ -83,6 +84,8 @@ export function buildMovesLevel(I) {
     parts.push(part(new THREE.BoxGeometry(sx, 0.08, sz), cap, { x: b.cx, y: b.top - 0.04, z: b.cz }));
   }
   for (const h of L.channels) parts.push(...channelParts(h));
+  // the frames the vines hang from: posts and beams of timber
+  for (const b of L.timbers) parts.push(part(new THREE.BoxGeometry(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0), b.y1 - b.y0 > 1 ? '#6e4622' : '#8a5a2b', { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, z: (b.z0 + b.z1) / 2 }));
   const p = L.post;
   parts.push(part(new THREE.CylinderGeometry(p.r, p.r, p.y1 - p.y0, 8), '#6e4622', { x: p.x, y: (p.y0 + p.y1) / 2, z: p.z }));
   const blocks = merge(parts);
@@ -120,6 +123,7 @@ export function buildMovesLevel(I) {
     vault: L.vault,
     ladders: L.ladders,
     boulders: L.boulders,
+    vines: L.vines,
     pools: L.pools,
     dispose() {
       group.removeFromParent();
