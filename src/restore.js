@@ -11,8 +11,8 @@
 // walk aboard her is retired (story.js asks `raised`).
 //
 // Nothing here changes a stat: what you pay for shows on the slipway.
-// 10.4 follows on: stage 6 is the launch waiting to happen, and `ship` which
-// ship you sail.
+// Once she is finished launch.js takes over: the launch, the sail with Grandma
+// and which ship you sail.
 import { STAGES, LAST_STAGE, blankRestore, nextStage, needsPiece, raised } from './restore-rules.js';
 import { RESTORE } from './restore-text.js';
 import { FINAL_CHAPTER } from './story.js';
@@ -43,6 +43,7 @@ export class Restore {
   get next() { return nextStage(this.R); }
   /** For what lives on the islands (sea-slipway.js, and the wreck site in world.js): the stages paid for. */
   seaEnv() { return this.R.stage; }
+  get launch() { return this.game.launch; }
 
   /** The landmark island whose vault holds a stage's piece. */
   pieceIsland(n) {
@@ -149,7 +150,7 @@ export class Restore {
   /** The stage being worked on as a story-track step for the tracker and journal. */
   quests() {
     const n = this.next;
-    if (!n) return [];
+    if (!n) return this.launch?.quests() || [];
     const v = this.vars(n), T = RESTORE.stages[n];
     return [{ id: 'restore', type: 'story', state: 'active', title: fill(RESTORE.questTitle, { label: T.label }),
       text: `${T.ask} ${fill(needsPiece(this.R) ? RESTORE.questFetch : RESTORE.questPay, v)}`,
@@ -159,7 +160,7 @@ export class Restore {
   /** Where it points: the landmark (by the camp, where you drop anchor), or Port Haven's dock. */
   target() {
     const n = this.next;
-    if (!n) return null;
+    if (!n) return this.launch?.target() || null;
     if (needsPiece(this.R)) {
       const I = this.pieceIsland(n);
       const camp = Object.values(this.game.story?.camps || {}).find((c) => c.island === I.id);
@@ -176,8 +177,8 @@ export class Restore {
     const R = this.R;
     if (!R.open) return null;
     const n = this.next, C = RESTORE.card, why = this.blocker();
-    const out = { stage: R.stage, stages: LAST_STAGE, cur: R.stage ? RESTORE.stages[R.stage].did : C.onRock, next: null, note: null, button: null };
-    if (!n) { out.note = C.done; return out; }
+    const out = { stage: Math.min(R.stage, LAST_STAGE), stages: LAST_STAGE, cur: R.stage ? RESTORE.stages[Math.min(R.stage, LAST_STAGE)].did : C.onRock, next: null, note: null, button: null };
+    if (!n) { out.note = C.done; return this.launch ? this.launch.card(out) : out; }
     out.next = RESTORE.stages[n].label;
     if (why === 'piece') out.button = { label: fill(C.needs, { piece: lower(RESTORE.stages[n].piece) }), enabled: false };
     else if (why === 'elsewhere') out.button = { label: C.elsewhere, enabled: false };

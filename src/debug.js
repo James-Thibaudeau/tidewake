@@ -47,6 +47,10 @@ const HELP = `tidewake.debug
   journals(n, { anchor })  story: the first n journals found (0-7); anchor: true fits grandfather's anchor
   refit(tier, { open })    grandfather's anchor at refit tier 0-4 (fits the anchor too); open: biomes to
                            treat as having levels, e.g. ['rocky'], so their refit is offered (until reload)
+  ship(what?)              grandfather's ship (restore.js, launch.js): 0-6 = the restoration open with that many stages
+                           paid for and the boat off Port Haven's dock (at 6, docking plays the launch); 'launch' =
+                           launched, Grandma aboard, at the dock at sunset; 'his' | 'own' = launched and sailed home,
+                           sailing that ship; no argument = where it stands. Finish the story first: journals(7)
   rival(chapter)           the rival captain: jump to a chapter (same as tidewake.rival.debug)
   eruption(what?)          the mountain behind Saltmarsh Harbor: 'omen' = Journal IV found and the boat at Saltmarsh's
                            dock, ready to dock and wait for a rumble; 'rumble' = one now (docked there); 'call' = it
@@ -258,6 +262,23 @@ export function installDebug(game) {
     },
 
     rival(chapter) { return g.rival.debug(chapter); },
+
+    /** Grandfather's ship (restore.js, launch.js): jump to a stage of her restoring, her launch, or a ship to sail. */
+    ship(what) {
+      const R = g.restore.R, L = g.launch, home = g.world.home;
+      if (what != null) {
+        if (g.mode === 'title') g.beginSailing();
+        if (g.mode === 'docked') g.setSail();
+        R.open = true; R.have = false;
+        if (Number.isInteger(what)) { R.stage = Math.max(0, Math.min(6, what)); R.sail = 0; L.setShip('own'); }
+        else if (what === 'launch') { R.stage = 6; L.scene = { S: null }; g.mode = 'docked'; g.dockedIsland = home; L.finish(); }
+        else if (what === 'his' || what === 'own') { R.stage = 7; R.sail = 2; L.setShip(what); }
+        else throw new Error(`ship(${what})? Try 0-6, 'launch', 'his' or 'own'.`);
+        if (what !== 'launch') { g.placeAtDock(home); g.boat.speed = 0; g.dockCooldown = 0; }
+        g.quests.version++;
+      }
+      return { stage: R.stage, sail: R.sail, ship: R.ship, aboard: L.aboard, playing: L.playing, scale: g.boat.sizeScale, card: g.restore.card() };
+    },
 
     /** The mountain behind Saltmarsh Harbor (eruption.js, debug-eruption.js): jump to a stage, or say where it stands. */
     eruption(what) {

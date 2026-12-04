@@ -1,4 +1,4 @@
-// Restoring grandfather's ship (Phase 10.3), pure: the six stages, what each
+// Restoring grandfather's ship (Phase 10.3) and launching her (10.4), pure: the six stages, what each
 // costs and where its piece waits, the save's record of it, and where the
 // slipway's ways and the ship on them sit at Port Haven. No three.js and no
 // DOM, so tools/check.mjs can run it in Node. The words are restore-text.js;
@@ -7,10 +7,14 @@
 // state.restore = {
 //   open    the shipwright has brought it up (the first dock at Port Haven after the epilogue)
 //   stage   0-7: the stages paid for. 0 she is on the rock; 1-6 at the slipway, one stage
-//           more each time; 7 launched (10.4)
+//           more each time; 7 launched (launch.js)
+//   sail    once launched, the sail round the point with Grandma aboard: 0 out to the rock,
+//           1 past it and bound for home, 2 done (she is yours, and the shipwright switches ships)
 //   have    the next stage's piece is aboard (never lost in a wreck)
-//   ship    'own' | 'his': which ship you sail (10.4)
+//   ship    'own' | 'his': which ship you sail, once she is launched
+//   livery  what his ship wears (paints.js): each ship keeps its own paint
 // }
+import { blankLivery, normalizeLivery } from './paints.js';
 
 /**
  * The stages, 1-6. `from` is the landmark whose vault holds the stage's piece while it is the
@@ -29,8 +33,20 @@ export const STAGES = [
 export const LAST_STAGE = STAGES.length - 1;   // 6: she is finished, waiting on the ways
 export const LAUNCHED = LAST_STAGE + 1;        // 7: launched (10.4)
 export const SHIPS = ['own', 'his'];
+export const SAIL = { out: 0, back: 1, done: 2 };
 
-export const blankRestore = () => ({ open: false, stage: 0, have: false, ship: 'own' });
+/**
+ * The launch (launch.js), in seconds and metres: the pause after the bottle, how long she takes
+ * down the ways and how far she runs (`run`) and then drifts, how long the town's fireworks are
+ * watched, how close to the rock where she lay the sail with Grandma has to pass, and the hour
+ * it is sailed at (sunset; the launch is `early` by that much of a day). `draft`: how deep her keel floats.
+ */
+export const LAUNCH_RULES = { bottle: 1.2, slide: 8, run: 46, drift: 10, sky: 15, rock: 70, sunset: 0.715, early: 0.02, draft: 1.5 };
+
+/** Can you change ships? Once she is launched and has been sailed home with Grandma. */
+export const canSwitch = (r) => (r?.stage || 0) >= LAUNCHED && (r.sail || 0) >= SAIL.done;
+
+export const blankRestore = () => ({ open: false, stage: 0, have: false, sail: SAIL.out, ship: 'own', livery: blankLivery() });
 
 /** A save's record of the restoration, whatever it held (a save from before it: she is still on the rock). */
 export function normalizeRestore(r) {
@@ -39,7 +55,12 @@ export function normalizeRestore(r) {
   out.stage = Number.isInteger(r.stage) ? Math.max(0, Math.min(LAUNCHED, r.stage)) : 0;
   out.open = !!r.open || out.stage > 0;
   out.have = !!r.have && out.stage < LAST_STAGE;
-  out.ship = SHIPS.includes(r.ship) && out.stage >= LAUNCHED ? r.ship : 'own';
+  // launched: the sail with Grandma is on his ship; after it, whichever you chose. Before: your own.
+  if (out.stage >= LAUNCHED) {
+    out.sail = Number.isInteger(r.sail) ? Math.max(SAIL.out, Math.min(SAIL.done, r.sail)) : SAIL.out;
+    out.ship = out.sail < SAIL.done ? 'his' : SHIPS.includes(r.ship) ? r.ship : 'own';
+  }
+  out.livery = normalizeLivery(r.livery);
   return out;
 }
 
