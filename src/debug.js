@@ -88,7 +88,8 @@ const HELP = `tidewake.debug
                            top (walk on to start the report); 'nest' = by the chest at the Ninho da Manta; 'told' = the
                            report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
   moves(at?)               the test level (async): every move of Phase 17 in a row. No argument = go ashore on it, or say
-                           where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it
+                           where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it;
+                           a boulder's id (b1 to b4) = put it back and stand behind it
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -383,7 +384,8 @@ export function installDebug(game) {
 
     /**
      * The test level (ashore/moves.js): every move of Phase 17 in a row, on an island of its own that nothing
-     * in the game leads to. A ladder's id stands you at its foot, facing it. Says where you are and what you hold.
+     * in the game leads to. A ladder's id stands you at its foot, facing it; a boulder's id (b1 to b4) puts it back
+     * where it started and stands you behind it. Says where you are, what you hold and where every boulder is.
      */
     async moves(at) {
       const A = g.ashore;
@@ -392,14 +394,26 @@ export function installDebug(game) {
         const b = g.boat;
         await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
       }
-      const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at);
-      if (at != null && !l) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}.`;
+      const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at), st = at == null ? null : A.boulders.get(at);
+      if (at != null && !l && !st) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}, or a boulder's, ${L.boulders.map((k) => k.id).join(', ')}.`;
       if (l) {
         const f = ladderFrame(l), p = ladderGrip(l, 0, ASHORE);
         ctl.teleport(p.x + f.nx * 0.6, l.y0 + 0.1, p.z + f.nz * 0.6, f.yaw); A.cam.snap(ctl, f.yaw); A.lastGroundY = ctl.pos.y;
       }
+      if (st) {
+        // put back where it started, and you behind it, facing the way it goes
+        A.boulders.place(st, st.b.at);
+        const t = A.boulders.heading(st, 1), d = st.b.r + ASHORE.radius + 0.25, yaw = Math.atan2(t.x, t.z);
+        ctl.teleport(st.x - t.x * d, st.b.y + 0.1, st.z - t.z * d, yaw); A.cam.snap(ctl, yaw); A.lastGroundY = ctl.pos.y;
+      }
       const p = ctl.pos, H = ctl.ladder;
-      return { me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded }, ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null, prompt: A.prompt, ladders: L.ladders.map((k) => k.id) };
+      return {
+        me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded, on: ctl.groundOn?.boulder || null },
+        ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null,
+        pushing: ctl.push?.b.id || null,
+        prompt: A.prompt, ladders: L.ladders.map((k) => k.id),
+        boulders: A.boulders.list.map((k) => ({ id: k.b.id, kind: k.b.kind, s: round(k.s, 2), seat: round(k.G.len, 2), x: round(k.x, 2), y: round(k.y, 2), z: round(k.z, 2), home: k.home, sunk: k.sunk, sliding: k.sliding, falling: k.falling })),
+      };
     },
 
     /**

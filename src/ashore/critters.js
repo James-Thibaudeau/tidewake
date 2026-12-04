@@ -68,6 +68,12 @@ export function clearGround(L, ax, az, bx, bz, reach, y0) {
   }
   // nor at the foot of a ladder, where you stand to take hold
   for (const l of L.ladders || []) if (Math.abs(l.y0 - y0) < 2.5 && toSegment(l.x, l.z, ax, az, bx, bz, _seg).d < reach + 1) return false;
+  // nor on a boulder's groove or its seat, which aren't plain ground (boulders.js)
+  for (const b of L.boulders || []) {
+    if (Math.abs(b.y - y0) > 2.5) continue;
+    for (const [x, z] of b.track) if (toSegment(x, z, ax, az, bx, bz, _seg).d < reach + b.r + 0.5) return false;
+    for (let i = 1; i < b.track.length; i++) for (const [x, z] of [[ax, az], [bx, bz]]) if (toSegment(x, z, b.track[i - 1][0], b.track[i - 1][1], b.track[i][0], b.track[i][1], _seg).d < reach + b.r + 0.5) return false;
+  }
   const gusts = (L.gusts || []).filter((g) => g.y - 0.5 < y0 + 2.5 && g.y + g.up > y0 - 0.5);
   const bad = (x, z) => harm(L, x, z, y0) || gusts.some((g) => inGust(g, x, g.y, z, 0.3));
   // the far edge first (most of what fails, fails there), then all of it

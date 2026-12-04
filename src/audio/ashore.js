@@ -3,7 +3,7 @@
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
 // a volcano's steam vents, crumbling rock and the hiss of lava, a gust of
-// wind on a cold island, a bump from a crab or a gull, and a ladder's rungs. Made from the same oscillators and noise as the rest;
+// wind on a cold island, a bump from a crab or a gull, a ladder's rungs, and a boulder grinding along and coming to rest. Made from the same oscillators and noise as the rest;
 // no samples. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
@@ -283,6 +283,29 @@ export class AshoreSounds {
       case 'ladderSlide':
         // hands and boots down a ladder's rails: a hiss (ashore.js keeps them coming while you slide)
         this.noise(t, 0.3, { type: 'bandpass', freq: rand(2100, 2700), q: 0.8, vol: 0.06 * v, attack: 0.06 });
+        return true;
+      case 'boulderRoll':
+        // a boulder grinding along its groove (ashore.js keeps them coming while you push); ice scrapes
+        if (opts.kind === 'ice') { this.noise(t, 0.3, { type: 'bandpass', freq: rand(3000, 3800), q: 1.2, vol: 0.05 * v, attack: 0.05 }); return true; }
+        this.noise(t, 0.32, { type: 'lowpass', freq: rand(240, 330), vol: 0.2 * v, attack: 0.05, buf: this.brown });
+        this.noise(t + rand(0, 0.12), 0.07, { type: 'bandpass', freq: rand(700, 1300), q: 2.5, vol: 0.05 * v, attack: 0.005 });
+        return true;
+      case 'boulderSeat':
+        // it comes to rest where it is needed: a thud you feel
+        this.tone(74, t, 0.3, { type: 'sine', vol: 0.3 * v, attack: 0.004, glide: 40 });
+        this.noise(t, 0.16, { type: 'lowpass', freq: 420, vol: 0.2 * v, attack: 0.003, buf: this.brown });
+        return true;
+      case 'boulderSplash':
+        // …or goes into the water
+        this.noise(t, 0.7, { type: 'bandpass', freq: 900, sweep: 320, q: 0.7, vol: 0.26 * v, attack: 0.01 });
+        this.noise(t + 0.08, 0.9, { type: 'highpass', freq: 3200, vol: 0.07 * v, attack: 0.08 });
+        this.tone(96, t, 0.25, { type: 'sine', vol: 0.16 * v, attack: 0.005, glide: 52 });
+        return true;
+      case 'boulderHiss':
+        // …or into lava: a long hiss as it settles
+        this.noise(t, 1.6, { type: 'highpass', freq: 2200, sweep: 5600, vol: 0.13 * v, attack: 0.02 });
+        this.noise(t, 0.6, { type: 'lowpass', freq: 520, vol: 0.14 * v, attack: 0.01, buf: this.brown });
+        this.tone(82, t, 0.3, { type: 'sine', vol: 0.14 * v, attack: 0.005, glide: 48 });
         return true;
       case 'sizzle':
         // falling into the lava: a hiss and a puff of steam

@@ -22,6 +22,9 @@
 // a little above, square to the wall, and stands back far enough to see the
 // ladder's head. A drag is kept as an offset until you let go of the ladder.
 //
+// Pushing a boulder (ctrl.push, set by boulders.js) it stands back a little,
+// so you can see where the groove ends.
+//
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
 // follows you down only once you drop below it (or up, past ASHORE.feel.camHold,
@@ -236,6 +239,8 @@ export class FollowCamera {
       // walking straight at the camera shouldn't spin it round
       if (Math.abs(off) < 2.3) this.yaw += off * (1 - Math.exp(-(0.8 + 2.4 * Math.min(1, sp / 4.5)) * dt));
     }
+    // pushing a boulder (boulders.js): back a little, to see its seat
+    if (ctrl.push) extraT += ASHORE.boulder.pull;
     if (!hub && !face && !ladder) this.hub = null;
     if (idle > 1.2) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
     this.extra = damp(this.extra, extraT, ride ? 4 : 1.5, dt);

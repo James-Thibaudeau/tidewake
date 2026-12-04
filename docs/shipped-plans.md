@@ -3731,6 +3731,114 @@ nothing over the ladder within the explorer's width.
 
 ---
 
+## Phase 17.2: Boulders to push
+
+The second of Phase 17's four moves (the rest of the phase is in
+[feature-plan.md](feature-plan.md)). This is the design as it was written;
+*As built* below says where the build differs.
+
+**What it is:** a boulder sits in a groove worn in the ground. Walk into
+it and keep pushing, and it rolls slowly ahead of you along the groove.
+Roll it under a ledge too high to jump and it's a step; roll it off the
+groove's end into a gap and it's a stepping stone.
+
+- **Pushing:** lean into it for a quarter of a second (so brushing past
+  doesn't move it), with the stick within 40° of along the groove. It
+  rolls at about 1.6 m/s while you push. Let go and it stops: no rolling
+  on, no running away. You can't pull it.
+- **It only goes along its groove:** a straight line, or two with one
+  bend. The groove is cut into the ground, so you can see where the
+  boulder will go before you touch it, and its end, the **seat**, is
+  marked (a notch under the ledge it serves, a gap it fits).
+- **It can't get stuck.** Anywhere but its seat there is room to stand on
+  both sides of it, so it can always be pushed back the other way; at its
+  seat it's where it's needed. Leaving the island puts every boulder
+  back, so nothing about them is saved.
+- **Standing on it:** it's solid, with a flattish top, and it doesn't
+  move while you stand on it.
+- **The puzzles:**
+  - *A step:* a wall 1.7 to 2.2 m tall, too high to jump; with the
+    boulder at its foot, two easy hops.
+  - *A bridge:* the groove runs off the edge of a gap (a channel across
+    the moat, a ditch). Pushed off, the boulder drops in and sits level
+    with the ground as a stepping stone, at its seat for good (until you
+    leave).
+  - *Into lava* (volcanic): a block of basalt pushed into a lava channel
+    hisses, settles and is a stepping stone at once, its glow fading over
+    a few seconds.
+  - *On ice* (cold): a block of ice on an icy groove slides on to the end
+    by itself once pushed. Still one line, still one seat.
+  - Not in this phase: plates that open a cache's door when a boulder
+    sits on them.
+- **The camera** pulls back a little while you push, so you can see the
+  seat.
+- **The explorer:** a `push` pose, leaning in with short steps.
+- **Sound:** a grinding roll, a thud at the seat, a splash or a hiss.
+- **Moving colliders:** `collide.js` builds its grid once per level. A
+  boulder's collider lives in a short list of moving colliders checked
+  beside the grid.
+- **Crabs:** a groove and a seat aren't plain ground, so `clearGround`
+  keeps crabs and gulls off them.
+
+**Data:** `level.boulders [{ id, track: [[x, z], …], y, r, top, at,
+seat, kind }]`: `at` where it starts and `seat` where it's needed, both
+in metres along the track.
+
+**Limits:** a step's wall is more than a jump (the climber must fail
+without the boulder) and no more than a hop from its top; nothing stands
+in the groove; the boulder at its start doesn't block the way round it.
+
+### As built (17.2)
+
+- **Where it lives:** the rules are `ashore/boulders.js` (`Boulders`:
+  `leaning`, `move`, `update`, `place`, `heading`; `validateBoulders`,
+  `reaches`), the look `ashore/boulder-art.js`, the pose `explorer-push.js`,
+  the camera's pull back two lines in `ashore/camera.js`, the tuning
+  `ASHORE.boulder` and the limits `ASHORE.design` (`stepWall`, `boulderR`,
+  `groove`, `grooveBend`).
+- **Data:** as designed, plus `serves` { x, y, z } (the place the boulder at
+  its seat lets you reach: the limits need it), and for a bridge `edge`
+  (metres along the track where the ground ends) and `sink` (how much lower
+  it sits at its seat; by default `top`, level with the ground). The seat is
+  always the track's end.
+- **Moving colliders:** `level.movers`, set by `Boulders`; `collide.js`'s
+  `query` adds them to what the grid gives, so standing on one, walking into
+  one and rays all work without rebuilding the grid.
+- **Held to the groove:** while you lean and while you push, `update` hands
+  back the stick to give the controller (`ev.input`): along the groove, onto
+  its line, at the boulder's pace. Without it the capsule slides off round
+  the boulder. The controller itself gained only the `push` field.
+- **A bridge's stone goes on by itself.** A running jump crosses 5.0 m (with
+  a late jump off the lip), so a gap has to be wider than a boulder dropped
+  at the bank would close. Pushed to the edge, it rolls on down to a seat
+  out in the gap (the test level's gaps are 5.6 m, the stone 2 m across in
+  the middle). You stop at the lip until you let go of the stick: holding it
+  would walk you in after the boulder.
+- **A step's wall** is 1.7 to 2.2 m as designed: a jump climbs 1.55 m at
+  most, measured with the real controller.
+- **It never moves into anyone, or from under them:** `move` refuses. That
+  is also what stops a block of ice short of whoever stands in its way.
+- **Room to push:** "room on both sides" can't hold in the last stretch
+  before a wall or an edge, so the limit is room behind it everywhere short
+  of its seat (it can always be pushed on) and room ahead everywhere but
+  the last stretch (it can be pushed back).
+- **A block of ice** has a cap of frost: its top is tagged `snow`, so
+  standing on it doesn't slide.
+- **It rocks, it doesn't turn:** a boulder has a flat top to stand on, so it
+  is drawn rocking from side to side as it grinds along.
+- **Races:** no land race on a level with any boulder, not only where the
+  way up needs one (`ashore.js`).
+- **Not built:** the gallery's `moves` subject.
+- **The check** (`boulders`): the limits and the puzzle (`reaches`: not
+  without the boulder, two hops with it); brushing past, a stick 50° off the
+  groove, the pace, letting go, no pulling; to the seat at 30, 60 and 144
+  frames a second with nobody ever inside anything; back the other way;
+  standing on it; ice sliding, stopped by standing on it or in its way; a
+  held stick at a bridge's lip; sunk for good. The test climber's `push`
+  step takes it through all four.
+
+---
+
 ## Platforming feel: what has shipped
 
 Ideas, not decisions. The on-foot controller already has coyote time, jump
