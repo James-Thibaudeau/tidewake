@@ -146,6 +146,11 @@ Tooth.
 
 ## The ice slide (added after the first play by hand)
 
+**To change:** Phase 19 in [feature-plan.md](feature-plan.md) keeps the
+fall and turns the ride into a run, with an avalanche behind you and a
+slide round the mountain to the beach. What follows is the slide as it is
+today.
+
 The quick way down, and the level's one ride: a **frozen fall** off the
 summit's south side. A tongue of packed snow reaches out from the summit
 between two horns of ice. Step off its end, or use the prompt on it, and

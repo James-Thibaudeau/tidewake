@@ -3883,6 +3883,21 @@ Updated 2026-12-04.
     by the test climber and looked at in the gallery's sheets, not played);
     whether the levels are too short (about 20 to 35 s at a walk for the
     test climber, Climb is about 30); race Sable on one.
+- [ ] **Phase 19, the avalanche on Frostspire:** the ice slide off the
+  summit becomes a run like Tumbledown Key's. You go down the frozen fall
+  as now, the summit's snow breaks away behind you, and you slide once
+  round the mountain steering, jumping and ducking, out between two horns
+  of rock onto the beach. Same rules as the boulder run (`ashore/run.js`),
+  with a plunge to open it and snow in place of the stone. Design, and
+  which model suits each piece, in [feature-plan.md](feature-plan.md).
+  - [ ] 19.1 the seam: a run can have its own tuning, a mouth in place of
+    an idol, a plunge to open it and a chaser that isn't a boulder; an ice
+    gully to try it in. Nothing in the game changes.
+  - [ ] 19.2 Frostspire's trough on paper, checked in Node.
+  - [ ] 19.3 the avalanche, the ice kit and the poses.
+  - [ ] 19.4 the `avalanche` cue and the sounds.
+  - [ ] 19.5 together on the mountain, and played by a person.
+
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
