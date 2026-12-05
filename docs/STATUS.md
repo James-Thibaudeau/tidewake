@@ -3637,7 +3637,7 @@ Updated 2026-12-04.
   a step or a bridge, vines you swing across on, and a run down a gully
   with a boulder on your heels. All four are built for any level and come
   together at Tumbledown Key, a new hand-built jungle ruin. Design in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md#phase-17-more-ways-to-move-ashore).
   - [x] 17.1 ladders, for any level: a level lists them (`level.ladders`)
     and `ashore.js` draws and runs them. Walk into a ladder's foot with the
     stick pointing at it and you take hold; up climbs at 2.4 m/s, down
