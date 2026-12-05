@@ -3960,6 +3960,10 @@ Updated 2026-12-05.
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
   - [ ] 20.5 together, and played by a person on a phone.
+- [ ] **The Sightings log as a list:** the Sightings tab's big cards become
+  a list, a row a kind with a small picture beside a few words; unseen rows
+  greyed as the cards are now; a click opens the card at full size, with
+  arrows to the next. Design in [feature-plan.md](feature-plan.md).
 
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
