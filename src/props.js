@@ -287,6 +287,21 @@ function rock(color = '#8f8a84', seed = 3) {
   return merge([part(g, color, { y: 0.25 })]);
 }
 
+// A natural rock arch for Climb's meadows (plans/climb.js, meadowArch): ten rough
+// boulders round a half-ellipse 6 m to each side and 7 m tall at scale 1, each
+// radius 2.1, where the layout puts its colliders (a little inside them). Local x
+// runs across the path.
+function arch() {
+  const parts = [];
+  for (let i = 0; i <= 9; i++) {
+    const a = (i / 9) * Math.PI, g = jitter(new THREE.DodecahedronGeometry(1, 0), 0.35, i + 20);
+    parts.push(part(g, i % 2 ? '#9a938a' : '#8a837b', { x: Math.cos(a) * 6, y: Math.sin(a) * 7, s: 2.1, ry: i * 1.3 }));
+  }
+  // a little turf on the crown
+  parts.push(part(new THREE.SphereGeometry(1.1, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), '#6fae55', { y: 8.7, sy: 0.35 }));
+  return merge(parts);
+}
+
 function seaStack() {
   const body = jitter(new THREE.CylinderGeometry(0.7, 1.0, 1, 7, 3).toNonIndexed(), 0.12, 9);
   const top = jitter(new THREE.CylinderGeometry(0.78, 0.7, 0.07, 7, 1).toNonIndexed(), 0.04, 4);
@@ -420,7 +435,7 @@ export function initProps() {
     berryBush: berryBush(), grassTuft: grassTuft(), pebble: pebble(), rock: rock(), darkRock: rock('#4d4440', 7),
     snowRock: rock('#c9d3dc', 11), seaStack: seaStack(), hut: hut(), lighthouse: lighthouse(),
     pillar: pillar(), barrel: barrel(), crate: crate(), chest: chest(), bigTree: bigTree(),
-    camp: camp(),
+    camp: camp(), arch: arch(),
   });
   return PROPS;
 }
