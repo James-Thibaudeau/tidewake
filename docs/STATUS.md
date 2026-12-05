@@ -4001,9 +4001,17 @@ From Phase 18.2 (the plans that follow a coast):
   chain two plans.
 - [ ] The sea round Islets and outside a Ring is not stilled: stepping
   stones there stand in the swell (only a Ring's lagoon is calm).
-- [ ] Seen while testing, not from this change: a rocky Climb island with
+- [x] Seen while testing, not from this change: a rocky Climb island with
   a rock arch has no `arch` prop to draw (`PROPS.arch` is missing), and the
-  gallery's `level` throws on one (`biome=rocky&dist=5000`).
+  gallery's `level` throws on one (`biome=rocky&dist=5000`). The prop went
+  with Archway Isle's old arch (Phase 4.5a) but Climb's meadow arch still
+  asks for it (Plover Spire has one). It is back in `props.js`, as the
+  layout's colliders expect: ten rough boulders round a half-ellipse 6 m
+  each side and 7 m tall at scale 1, with turf on the crown. The gallery
+  shows it close (`show=level&biome=rocky&dist=5000&at=arch&view=spot`), and
+  the `props` check holds every prop a level or the sea asks for by name to
+  one `props.js` makes (the landmark levels left a missing one out quietly).
+  Nobody but Claude has looked at it yet.
 
 From Phase 18.1 (level plans):
 - [x] Sprat Islet didn't lay out cleanly from one side: landing from

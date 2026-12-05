@@ -67,7 +67,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `phase=<0-1>` holds the stride.
 - A big subject takes `at=<place>` with `view=spot` for a close look at one place
   (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
-  `at=moat|cliff|mesa|chest|top|crab|gull`, with `critter=alert|snap|sulk|hang|dive`
+  `at=moat|cliff|mesa|chest|top|crab|gull|arch`, with `critter=alert|snap|sulk|hang|dive`
   to hold its first crab or gull at one moment, and a cold one `at=pond|gust`
   with `gust=calm|warn|blow`.
 
