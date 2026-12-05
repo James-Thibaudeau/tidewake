@@ -22,6 +22,9 @@
 //   sighting: active (see that kind of sea event inside the search circle,
 //            sea-events.js) → ready → done at any port. While it is active
 //            the director makes that kind likelier in the circle.
+// A favour for one of his old crew (crew.js) is one of these marked `crew: <id>`:
+// it takes no slot, never goes stale, isn't lost or undone in a wreck, and is
+// handed back to them at their port (Pip's parcel: to Grandma at Port Haven).
 import * as THREE from 'three';
 import { toonMaterial } from './toon.js';
 import { WORLD_HALF, WORLD_SEED } from './config.js';
@@ -299,7 +302,9 @@ export class QuestSystem {
     return { reward: { gold: base.reward.gold, cosmetic: s.id } };
   }
 
-  canAccept() { return this.active.length < MAX_ACTIVE; }
+  /** The side quests: everything active but the old crew's favours, which take no slot. */
+  get side() { return this.active.filter((q) => !q.crew); }
+  canAccept() { return this.side.length < MAX_ACTIVE; }
 
   accept(offerId, port) {
     if (!this.canAccept()) return false;
@@ -320,7 +325,7 @@ export class QuestSystem {
 
   abandon(id) {
     const Q = this.Q, i = Q.active.findIndex((q) => q.id === id);
-    if (i < 0) return;
+    if (i < 0 || Q.active[i].crew) return;   // (an old shipmate's favour can't be given up)
     Q.active.splice(i, 1);
     Q.done.push(id); // abandoned offers don't come back today
     if (Q.pinned === id) Q.pinned = Q.active[0]?.id ?? null;
@@ -354,7 +359,7 @@ export class QuestSystem {
     for (const q of this.active) {
       if (q.type === 'chart' && q.state === 'active' && q.target === I.id) {
         q.state = 'ready';
-        this.game.ui.toast(`${I.name} charted! Return to any port for your reward.`, 'gold');
+        if (!q.crew) this.game.ui.toast(`${I.name} charted! Return to any port for your reward.`, 'gold');   // (crew.js says where an old shipmate's goes)
         this.game.events.emit('quest:progress', q);
       }
     }
@@ -366,7 +371,7 @@ export class QuestSystem {
       if (q.type !== 'sighting' || q.state !== 'active' || q.kind !== e.kind || Math.hypot(q.area.x - e.x, q.area.z - e.z) > q.area.r + 150) continue;
       q.state = 'ready';
       this.version++;
-      setTimeout(() => this.game.ui.toast(fill(BOUNTY.seen, { what: SIGHTINGS[q.kind].wanted }), 'gold'), 3600);
+      if (!q.crew) setTimeout(() => this.game.ui.toast(fill(BOUNTY.seen, { what: SIGHTINGS[q.kind].wanted }), 'gold'), 3600);
       this.game.events.emit('quest:progress', q);
     }
   }
@@ -378,7 +383,7 @@ export class QuestSystem {
       const done =
         (q.type === 'deliver' && q.state === 'active' && q.target === port.id) ||
         (q.type === 'retrieve' && q.state === 'ready' && q.from === port.id) ||
-        ((q.type === 'chart' || q.type === 'salvage' || q.type === 'sighting') && q.state === 'ready');
+        ((q.type === 'chart' || q.type === 'salvage' || q.type === 'sighting') && q.state === 'ready' && (!q.crew || q.from === port.id));
       if (done) { this.complete(q, port); changed = true; continue; }
       if (q.type === 'deliver' && q.state === 'lost' && q.from === port.id) {
         q.state = 'active';
@@ -395,6 +400,14 @@ export class QuestSystem {
 
   complete(q, port) {
     const g = this.game, s = g.state, Q = this.Q;
+    if (q.crew) {
+      // an old shipmate's favour: no pay, and crew.js tells their story
+      Q.active.splice(Q.active.indexOf(q), 1);
+      Q.done.push(q.id);
+      if (Q.pinned === q.id) Q.pinned = Q.active[0]?.id ?? null;
+      g.events.emit('quest:complete', q, port);
+      return;
+    }
     let gold = q.reward.gold;
     let note = '';
     if (q.type === 'deliver' && q.days && (s.day - q.acceptedDay) <= q.days) { gold += q.bonus; note = ` (+${q.bonus} on time)`; }
@@ -436,6 +449,7 @@ export class QuestSystem {
   onWreck() {
     let changed = false;
     for (const q of this.active) {
+      if (q.crew) continue;   // (an old shipmate's parcel, plank or peppers ride out a wreck)
       if (q.type === 'deliver' && q.state === 'active') {
         q.state = 'lost'; changed = true;
         this.game.ui.toast(`The ${lc(q.item)} went down with the ship. Collect another at ${this.island(q.from).name}.`, 'warn');
@@ -479,7 +493,7 @@ export class QuestSystem {
     this.version++;
     g.audio.play('treasure');
     g.ui.banner(q.item, 'Found it!');
-    g.ui.toast(`Bring it back to ${this.island(q.from).name}`, 'info');
+    if (!q.crew) g.ui.toast(`Bring it back to ${this.island(q.from).name}`, 'info');
     g.events.emit('quest:progress', q);
     g.events.emit('pickup', q);
   }
@@ -491,7 +505,7 @@ export class QuestSystem {
     this.version++;
     g.audio.play('treasure');
     g.ui.banner(q.item, 'Salvage hauled aboard!');
-    g.ui.toast('Bring it to any harbor for your reward', 'info');
+    if (!q.crew) g.ui.toast('Bring it to any harbor for your reward', 'info');
     g.events.emit('quest:progress', q);
     g.spawnChestRise?.();
     g.saveVoyage();
@@ -510,6 +524,7 @@ export class QuestSystem {
     if (q.type === 'story' && q.id === 'eruption') return this.game.eruption.target(); // the mountain behind Saltmarsh
     if (q.type === 'story' && q.id === 'restore') return this.game.restore.target(); // grandfather's ship
     if (q.type === 'story') return q.id === 'rival' ? this.game.rival.target() : q.id === 'refit' ? this.game.refits.target() : this.game.story.target(q.id);
+    if (q.crew) { const t = this.game.crew?.target(q); if (t) return t; }   // back to them (crew.js)
     const b = this.game.boat.pos;
     const nearestPort = () => {
       let best = null, bd = Infinity;

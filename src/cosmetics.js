@@ -101,7 +101,8 @@ export function color(palette, id) {
 // ------------------------------------------------------------------- styles
 // source: 'starter' (owned from the start), 'tailor' (buy at a port for `price`),
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
-// 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS).
+// 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS),
+// 'crew' (a keepsake from one of his old crew: crew-rules.js CREW).
 // `hint` is shown on locked items. `secret`: not listed anywhere until you own it
 // (the ridge walk's hat: nothing may point to the walk before you find it).
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
@@ -133,6 +134,8 @@ export const STYLES = [
   S('hat', 'barrete', 'Barrete de orelhas', 'found:ridge', { secret: true, hint: 'Found above the clouds' }),
   S('hat', 'bobble', 'Bobble hat', 'grandma', { hint: 'Grandma is knitting something' }),
   S('hat', 'fisher', "Fisherman's cap", 'quest:castaway', { hint: 'A castaway would give you the cap off his head' }),
+  S('hat', 'lookout', "Lookout's cap", 'crew', { hint: 'An old lookout at Windrest' }),
+  S('hat', 'pencil', "Carpenter's pencil", 'crew', { hint: 'An old carpenter at Driftwood Landing' }),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -163,18 +166,23 @@ export const STYLES = [
   S('neck', 'whaleTail', 'Whale-tail pendant', 'sighting:whale', { hint: 'For someone who has seen five whales' }),
   S('neck', 'ashKerchief', 'Ash-grey neckerchief', 'story', { hint: 'The thanks of a town' }), // the mountain behind Saltmarsh (eruption.js)
   S('neck', 'shawl', "Grandma's shawl", 'grandma', { hint: 'For telling Grandma everything' }),
+  S('neck', 'whistle', "Bosun's whistle", 'crew', { hint: 'An old bosun at Northwatch' }),
+  S('neck', 'spotted', 'Spotted neckerchief', 'crew', { hint: 'An old cabin hand at Coralgate' }),
 
   // extras
   S('extra', 'satchel', 'Satchel'),
   S('extra', 'none', 'Nothing'),
   S('extra', 'backpack', 'Backpack', 'tailor', { price: 150 }),
   S('extra', 'crabPin', 'Crab pin', 'quest:archCrabs', { hint: 'A naturalist would know' }),
+  S('extra', 'apron', "Cook's apron", 'crew', { hint: 'An old cook at Brightwater' }),
+  S('extra', 'dividers', 'Brass dividers', 'crew', { hint: 'An old navigator at Frostharbor' }),
 ];
 
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
-  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'extra:none', 'extra:crabPin']);
+  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'extra:none', 'extra:crabPin',
+  'hat:pencil', 'neck:whistle', 'extra:dividers']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }
