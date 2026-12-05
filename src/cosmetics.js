@@ -102,7 +102,8 @@ export function color(palette, id) {
 // source: 'starter' (owned from the start), 'tailor' (buy at a port for `price`),
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
 // 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS),
-// 'crew' (a keepsake from one of his old crew: crew-rules.js CREW).
+// 'crew' (a keepsake from one of his old crew: crew-rules.js CREW), 'flowers' (from Grandma, for the pressed-flower book's
+// pages: ashore/flowers.js BOOK_REWARDS).
 // `hint` is shown on locked items. `secret`: not listed anywhere until you own it
 // (the ridge walk's hat: nothing may point to the walk before you find it).
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
@@ -177,13 +178,14 @@ export const STYLES = [
   S('extra', 'crabPin', 'Crab pin', 'quest:archCrabs', { hint: 'A naturalist would know' }),
   S('extra', 'apron', "Cook's apron", 'crew', { hint: 'An old cook at Brightwater' }),
   S('extra', 'dividers', 'Brass dividers', 'crew', { hint: 'An old navigator at Frostharbor' }),
+  S('extra', 'buttonhole', 'Buttonhole flower', 'flowers', { hint: 'Ten pages in your book of pressed flowers' }),
 ];
 
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
   'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'extra:none', 'extra:crabPin',
-  'hat:pencil', 'neck:whistle', 'extra:dividers']);
+  'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

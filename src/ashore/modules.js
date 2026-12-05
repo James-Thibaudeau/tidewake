@@ -1,6 +1,7 @@
 // Ashore levels for ordinary islands: the island's plan (plans.js) lays it
 // out (ashore/plans/), the layout is held to its limits here (validateLayout)
-// and a rare failure re-rolled, and its crabs and gulls go in last. Also the
+// and a rare failure re-rolled, and its crabs and gulls go in last, then its
+// flower for the pressed-flower book (flowers.js). Also the
 // route's numbers (routeStats) and what counts as a walk (walkableEdge), for
 // any plan. Pure data (no three.js) so it can be generated and checked in
 // Node; the geometry is built from it in levelgen.js. Follows the contract in
@@ -11,6 +12,7 @@ import { ASHORE } from '../config.js';
 import { SOLID, polysOverlap } from './stairs.js';
 import { inGust } from './hazards.js';
 import { placeCritters } from './critters.js';
+import { placeFlower } from './flowers.js';
 import { validateLadders } from './ladders.js';
 import { LIMITS, insidePoly, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor } from './plans.js';
@@ -46,6 +48,8 @@ export function layoutLevel(I, opts = {}) {
   if (!L.validation.ok && plan.fallback) return { ...layoutLevel(I, { ...opts, plan: plan.fallback }), wanted: name };
   // the crabs and gulls go in last, with dice of their own: the island is as it was without them
   L.critters = placeCritters(L, I.seed);
+  // …and its flower for the pressed-flower book after them, the same way (flowers.js)
+  L.flower = placeFlower(L, I.seed);
   L.plan = name;
   return L;
 }

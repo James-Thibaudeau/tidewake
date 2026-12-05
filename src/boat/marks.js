@@ -1,5 +1,5 @@
 // Boat part: the paint yard's painted marks. The sail emblems (star, wave,
-// anchor, crab, owl, lifebuoy; the compass rose is drawEmblem in parts.js) drawn into
+// anchor, crab, owl, lifebuoy, pressed; the compass rose is drawEmblem in parts.js) drawn into
 // the mainsail's canvas, and the flag cloths (chequered, banded, swallowtail)
 // as textures. Plain canvas drawing: no materials or meshes here.
 import * as THREE from 'three';
@@ -115,6 +115,25 @@ const EMBLEMS = {
       const a = (k * Math.PI) / 2;
       g.beginPath(); g.arc(Math.cos(a) * (R + 0.02), Math.sin(a) * (R + 0.02), 0.2, a - 1.3, a + 1.3); g.stroke();
     }
+  },
+  // a flower from your own book of pressed flowers (ashore/flowers.js: twenty-five pages): a sprig of
+  // sea thrift pressed flat, three round heads on bare stalks, a tuft of leaves, under a strip of tape
+  pressed(g, c) {
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.strokeStyle = c.ink; g.lineWidth = 0.07;
+    const heads = [[-0.42, -0.42], [0.05, -0.68], [0.45, -0.3]];
+    for (const [x, y] of heads) { g.beginPath(); g.moveTo(0, 0.85); g.quadraticCurveTo(x * 0.3, 0.2, x, y); g.stroke(); }
+    g.fillStyle = c.ink;
+    for (const s of [-1, 1]) for (const k of [0, 1]) {
+      g.beginPath(); g.moveTo(0, 0.85); g.quadraticCurveTo(s * (0.25 + k * 0.2), 0.62 - k * 0.1, s * (0.4 + k * 0.25), 0.52 - k * 0.12); g.lineWidth = 0.05; g.stroke();
+    }
+    for (const [x, y] of heads) {
+      g.fillStyle = c.accent; circle(g, x, y, 0.24); g.fill();
+      g.strokeStyle = c.ink; g.lineWidth = 0.05; g.stroke();
+      g.fillStyle = c.light; for (const [dx, dy] of [[-0.08, -0.06], [0.07, -0.08], [0.02, 0.08]]) { circle(g, x + dx, y + dy, 0.045); g.fill(); }
+    }
+    g.save(); g.translate(0, 0.62); g.rotate(-0.12);                                            // the tape across the stalks
+    g.fillStyle = c.gold; g.globalAlpha = 0.75; g.fillRect(-0.32, -0.08, 0.64, 0.16); g.restore();
   },
   // the pressed flower from Grandma's book: grandfather's ship's own mark (not sold; boat/his-ship.js)
   flower(g, c) {

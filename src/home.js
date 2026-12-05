@@ -8,7 +8,9 @@
 // dressed from the wardrobe (GRANDMA_PROFILE).
 //
 // What counts as news, and the save's record of it, is home-news.js; her words
-// are home-text.js. Once the restoration opens, a visit also has his old crew's
+// are home-text.js. Flowers you carry home for the book she presses as you dock
+// (pressFlowers; the rules are ashore/flowers.js), with a card about them, and
+// gives what the book's pages earn. Once the restoration opens, a visit also has his old crew's
 // cards for you (crew.js deals them as you hear her). Nothing here changes a stat or gates the story.
 import * as THREE from 'three';
 import { Explorer } from './explorer.js';
@@ -17,6 +19,7 @@ import { toTell, giftDue, porchOpen, normalizeHome, PER_VISIT, AWAY_DAYS, WAVE_D
 import { CLOTH_COLORS } from './cosmetics.js';
 import { paintInfo } from './paints.js';
 import { GRANDMA_PROFILE } from './home-text.js';
+import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerOf } from './ashore/flowers.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEAR = 900;          // she comes down to the pier when you're this close to the harbor
@@ -25,7 +28,7 @@ const WAVE_FROM = 420;     // …and waves once you're this close
 export class Home {
   constructor(game) {
     this.game = game;
-    this.visit = null;     // this dock's visit: { first, away, news, more, quiet, heard, gift, crew }
+    this.visit = null;     // this dock's visit: { first, away, news, more, quiet, heard, gift, crew, pressed }
     this.waving = false;
     this.ex = null;        // Grandma on the pier (explorer.js), made the first time she's needed
     game.events.on('dock', (I) => this.onDock(I));
@@ -58,14 +61,16 @@ export class Home {
     const away = day - (H.lastDay || 0);
     H.lastDay = day;
     this.visit = null;
+    const pressed = this.pressFlowers();
     if (this.open) {
       const news = toTell(st);
       this.visit = {
-        first: !H.taught && news.length > 0,
+        first: !H.taught && (news.length > 0 || !!pressed),
         away: H.taught && away >= AWAY_DAYS ? day : null,
         news: news.slice(0, PER_VISIT), more: news.length > PER_VISIT,
         quiet: day, heard: false, gift: null,
         crew: !!g.crew?.cardsDue,   // his old crew's cards (crew.js)
+        pressed,                    // the flowers she pressed as you came in: { n, first, kind, island }, or null
       };
     }
     g.savePortState();
@@ -88,7 +93,7 @@ export class Home {
   /** Is there something on the porch you haven't looked at? (the tab's badge) */
   get waiting() {
     const V = this.visit;
-    return V && !V.heard ? V.news.length + (giftDue(this.H) || V.first ? 1 : 0) + (V.crew ? 1 : 0) : 0;
+    return V && !V.heard ? V.news.length + (giftDue(this.H) || V.first ? 1 : 0) + (V.crew ? 1 : 0) + (V.pressed ? 1 : 0) : 0;
   }
 
   /** Looking at the tab is telling her: this visit's news is heard, and a gift that's due is given. */
@@ -132,6 +137,29 @@ export class Home {
     }
     return best;
   }
+
+  // -------------------------------------------------------------- the pressed-flower book
+  /**
+   * Docking at home: every flower in your hat band becomes a page of the book (dated the
+   * day it was picked), and what the book's pages earn is given: the buttonhole flower,
+   * and the note that the book has every kind (the paint yard's are earned by its own
+   * rules, paints.js). Returns { n, first, kind, island } for her card, or null.
+   */
+  pressFlowers() {
+    const g = this.game, st = g.state, F = this.H.flowers, ids = Object.keys(F.picked);
+    if (!ids.length) return null;
+    const first = !Object.keys(F.pressed).length, I = this.world.islands[ids[0]];
+    for (const id of ids) { F.pressed[id] = F.picked[id]; delete F.picked[id]; }
+    const pages = bookPages(st);
+    for (const R of BOOK_REWARDS) {
+      if (R.cosmetic && pages >= R.at) g.unlockCosmetic(R.cosmetic, 'flowers');
+      if (R.at === 'all' && everyKind(st, this.world.islands, this.kinds)) this.note(R.key);
+    }
+    return { n: ids.length, first, kind: flowerOf(I), island: I?.name || '' };
+  }
+
+  /** The kinds of flower that grow in this world (every biome and every landmark you can land on). */
+  get kinds() { return (this._kinds ||= worldKinds(this.world.islands)); }
 
   // -------------------------------------------------------------- from the sea
   /** For the town (sea-town.js): the lamp burns in her window every night you're away, and goes out the night you dock. */

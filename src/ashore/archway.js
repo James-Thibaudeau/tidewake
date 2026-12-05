@@ -224,6 +224,7 @@ export function buildArchwayLevel(I, opts = {}) {
     caches: L.caches,
     chests: L.chests.map((c) => ({ ...c, text: LINES.souwester })),
     summit: L.summit,
+    flower: L.flower,   // rock samphire, for the book (flowers.js)
     vault: L.vault,
     cave: L.cave, // the storm cave: the score drops to its drone in here (ashore.js, musicPlace)
     spots: {

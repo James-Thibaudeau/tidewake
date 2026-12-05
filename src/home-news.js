@@ -10,7 +10,7 @@
 //   gifts,     her gifts given (cosmetic ids)
 //   noted,     { [key]: day } news that happened somewhere the save doesn't keep (a rogue wave, the grand finale)
 //   taught,    the tab has opened by itself once
-//   flowers    (15.2)
+//   flowers    { picked: { [islandId]: day }, pressed: { [islandId]: day } }: the pressed-flower book (15.2, ashore/flowers.js)
 //   crew       { [id]: 'lead' | 'asked' | 'done' }: his old crew (15.3, crew-rules.js)
 // }
 //
@@ -19,8 +19,11 @@
 // voyage usually meets them: an old save's newest news is the last of it.
 // `ready: false` marks news the game can't make yet (Moon Island, which has no
 // level): the line is written, and it is news the day it can happen. Until then it isn't part of "everything".
+// `book: true` marks the pressed-flower book's news (15.2): told like the rest, but not part of "everything"
+// either, so her shawl never waits on sixty-one pages.
 
 import { CREW_IDS, normalizeCrew } from './crew-rules.js';
+import { BOOK_REWARDS, normalizeFlowers } from './ashore/flowers.js';
 
 const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
 const journal = (id) => (d) => (d.story?.journals || []).includes(id);
@@ -28,6 +31,8 @@ const rival = (ch) => (d) => (d.rival?.chapter || 0) >= ch;
 const noted = (key) => (d) => !!d.home?.noted?.[key];
 // a landmark's walk: its chest, at the real top of the level, opened (what was in it is in the wardrobe)
 const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
+// the pressed-flower book (ashore/flowers.js): a page count reached, or (`all`) a page from every kind of island, noted as it's pressed (home.js)
+const pages = (key) => { const R = BOOK_REWARDS.find((B) => B.key === key); return R.at === 'all' ? noted(key) : (d) => Object.keys(d.home?.flowers?.pressed || {}).length >= R.at; };
 
 
 export const NEWS = [
@@ -45,6 +50,7 @@ export const NEWS = [
   { key: 'seen:archCrabs', when: seen('archCrabs') },
   { key: 'journal:IV', when: journal('IV') },
   { key: 'walk:arch', when: walk('hat:souwester') },
+  { key: 'flowers:10', when: pages('flowers:10'), book: true },
   { key: 'sable:house', when: rival(4) },           // after the fog run (rival-text.js ENCOUNTERS[3])
   { key: 'journal:V', when: journal('V') },
   { key: 'walk:temple', when: walk('hat:circlet') },
@@ -52,6 +58,7 @@ export const NEWS = [
   { key: 'seen:waterspout', when: seen('waterspout') },
   { key: 'journal:VI', when: journal('VI') },
   { key: 'walk:cinderhorn', when: walk('hat:goggles') },
+  { key: 'flowers:25', when: pages('flowers:25'), book: true },
   { key: 'seen:iceberg', when: seen('iceberg') },
   { key: 'seen:aurora', when: seen('aurora') },
   { key: 'first:rogue', when: noted('first:rogue') },
@@ -65,6 +72,8 @@ export const NEWS = [
   { key: 'ship:raised', when: (d) => (d.restore?.stage || 0) >= 1 },
   { key: 'ship:cabin', when: (d) => (d.restore?.stage || 0) >= 6 },
   { key: 'first:finale', when: noted('first:finale') },
+  { key: 'flowers:all', when: pages('flowers:all'), book: true },
+  { key: 'flowers:his', when: pages('flowers:his'), book: true },
   // his old crew (crew-rules.js): Pip's parcel comes home, and all six have stood on his deck
   { key: 'crew:parcel', when: (d) => d.home?.crew?.pip === 'done' },
   { key: 'crew:all', when: (d) => CREW_IDS.every((id) => d.home?.crew?.[id] === 'done') && (d.restore?.stage || 0) >= 7 },
@@ -77,7 +86,7 @@ export const NEWS = [
 ];
 export const NEWS_KEYS = NEWS.map((n) => n.key);
 /** The news the game can make today: "everything she can be told". */
-export const READY_KEYS = NEWS.filter((n) => n.ready !== false).map((n) => n.key);
+export const READY_KEYS = NEWS.filter((n) => n.ready !== false && !n.book).map((n) => n.key);
 
 export const PER_VISIT = 3;     // cards a visit; the rest wait for the next time you dock
 export const AWAY_DAYS = 3;     // away this long, and the visit opens with a line about it
@@ -134,7 +143,7 @@ export function normalizeHome(h, d) {
   out.gifts = Array.isArray(h.gifts) ? h.gifts.filter((k) => typeof k === 'string') : [];
   out.noted = h.noted && typeof h.noted === 'object' ? h.noted : {};
   out.taught = !!h.taught;
-  if (h.flowers && typeof h.flowers === 'object') out.flowers = { picked: h.flowers.picked || {}, pressed: h.flowers.pressed || {} };
+  out.flowers = normalizeFlowers(h.flowers);
   out.crew = normalizeCrew(h.crew);
   return out;
 }

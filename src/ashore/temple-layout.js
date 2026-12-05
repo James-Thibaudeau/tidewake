@@ -264,6 +264,8 @@ export function buildTempleLayout() {
   node(route, band, -4.4, 21.6);
   const westA = add(rect('floor', -6.5, 22.9, F, 2.5, 0.7, 0));
   const westB = add(rect('floor', -6.5, 26.15, F, 2.5, 1.05, 0));
+  // (the pressed-flower book's water lily floats at its far end, on the water over it: flowers.js. `lift`: from the floor to the water)
+  const lily = { x: westB.cx - 1.8, y: F, z: westB.cz, lift: -F, way: [] };
   add(rect('floor', 6.5, 24.4, F, 2.5, 2.2, 0));
   node(route, westA, -6.5, 23.2);
   node(route, westB, -6.5, 25.8);
@@ -408,6 +410,7 @@ export function buildTempleLayout() {
     spawn, exit, rowboat, camp, shrine, checkpoints, coins, caches,
     chests: [chest],
     summit: { x: journal.x, y: journal.y, z: journal.z }, vault,
+    flower: { ...lily, after: route.findIndex((n) => n.piece === westB) },
     spots, crate, stool, statue, roof, head, breach, plinths, slabs, gate, stumps, ramp, caps, cross, stairs, deck, landing, blocks, fallen, pile, cornice, apex, dais, steps,
     turtles, shoals, glow, coastX, clear,
     // the far end of the walk: the lanterns there offer the quick way back to the beach

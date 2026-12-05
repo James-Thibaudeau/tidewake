@@ -3,8 +3,7 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 13: the mountain wakes (13.3, Old Saltmarsh: the level, the
   refugees' quests, the new town growing back);
-- Phase 15: coming home (15.2, the pressed-flower book);
-- Phases 16 and 17 have shipped: their sections point to the designs;
+- Phases 15, 16 and 17 have shipped: their sections point to the designs;
 - Phase 18: a level of its own for every ordinary island (the plans for
   round islands, set pieces, and which moves each island is about);
 - Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
@@ -12,8 +11,8 @@ Designs for work that **hasn't shipped yet**:
 - the platforming ideas not yet tried, and what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of everything that has shipped (phases 0–12, 16 and 17, and the
-shipped parts of 13, 14, 15 and 18, the ridge walk, the first platforming
+The designs of everything that has shipped (phases 0–12, 15, 16 and 17, and the
+shipped parts of 13, 14 and 18, the ridge walk, the first platforming
 improvements and the gallery) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
 
@@ -162,167 +161,17 @@ finished and the town shows it; and Sable's later chapters remember it.
 
 ## Phase 15: Coming home
 
-The story is about coming home. Grandfather sailed past the edge of the
-chart and wrecked a few hours from the harbor. His letter to Sable's
-grandmother ends *"Go home sometimes. I should have."* Grandma's last line
-is *"Just remember to come home and tell us about them."*
-
-The game rewards going out: further islands, rougher water, rarer sightings.
-Nothing yet rewards coming back. This phase gives Port Haven three reasons
-to come home, all about Grandma:
-- **Grandma's porch:** you tell her what you've seen, and she tells you
-  about him.
-- **The pressed-flower book:** he brought her a flower from every island he
-  named. You carry that on, and she presses them.
-- **The old crew:** the people who sailed with him are still out there, in
-  the port towns. You find them, and they come home for his ship's launch.
-
-Rules for all three:
-- **Nothing makes the ship stronger, and nothing gates the story.** It is
-  all something to see, read and wear.
-- **The grandparents and his ship are never named**, as everywhere else.
-- **Port Haven stays a menu.** Grandma is a tab and some cards. Nothing
-  here is walkable.
-- **Grandma never tells you off for being away.** She is warm and dry, she
-  teases, and she is proud of you. Each of her lines is two or three short
-  sentences at most.
-- **Writing stays apart from logic:** her lines, the flowers' labels and
-  the crew's stories go in `home-text.js`.
-
-### Grandma's porch
-
-Built (15.1): its design is *Phase 15.1* in
-[shipped-plans.md](shipped-plans.md#phase-151-grandmas-porch).
-
-### The pressed-flower book
-
-At the bottom of his chest was *"a little book of pressed flowers, one from
-every island he ever named,"* with the note *"For her, so she can see where
-I've been."* Yours is the next book. It's a collection to fill, one island
-at a time, and it gives you a reason to land on islands the story never
-sends you to.
-
-**On the island.** Every island you can land on has one flower growing
-somewhere on its level. Ports don't (they are menus). Walk up to it and the
-prompt is *"Pick the sea thrift"*: the explorer kneels and picks it, and
-you carry it until you are home.
-- On an **easy island**, near Port Haven, it grows beside the main path.
-  Further out, it's on a side branch. On the hardest islands it is at the
-  summit. So it never asks for a jump the island didn't already ask for.
-- It glows faintly at night, like the moonflowers, so you can find it with
-  your lantern.
-
-**At home.** Flowers ride with you until you dock at Port Haven, and they
-are **never lost**, wreck or no wreck. At Port Haven, Grandma presses them:
-each is a page in the book the next time you open it. Her news cards say so
-(*"Three more for the book. I've run out of heavy dictionaries. I'm using
-the cookbook."*).
-
-**What grows where.** One flower for each biome, and one of its own on each
-landmark:
-
-| Where | Flower (suggested) |
-| --- | --- |
-| Temperate islands | Sea thrift, pink |
-| Rocky islands | Sea campion, white |
-| Tropical islands | Hibiscus, red |
-| Volcanic islands | Fireweed, magenta (it is the first thing to grow on new lava) |
-| Cold islands | Arctic poppy, yellow |
-| The Elder Grove | Forget-me-nots, at the foot of the tree with the carving |
-| Archway Isle | Rock samphire, in a crack beside the keystone |
-| Sunken Temple Isle | A water lily, in the temple's pool |
-| Mount Cinderhorn | Mountain heather, on the shoulder he wrote about |
-| Frostspire | Purple saxifrage, at the summit |
-| Moon Island | A moonflower, from the bowl |
-
-The ridge walk has no flower: nothing in the game may point to it.
-
-**The book** is a page in the journal's Grandfather's Journals tab, after
-the letters: *Your Book of Pressed Flowers*. It has one page per island
-pressed, each with the flower's picture (eleven SVG drawings, in the style of
-`STORY_ART`), the island's name, and the day, all labelled in Grandma's
-neat hand, against his crooked one. A line at the top counts the pages
-against his book: *"27 islands. He had 60. Keep going."* About 95 islands
-can be landed on, so his count can be passed, and that is the last reward.
-
-**The chart.** A pressed island gets a small flower by its name, so you can
-see what's left.
-
-**Rewards:**
-
-| Pages | Reward (suggested) |
-| --- | --- |
-| 10 | A flower for your buttonhole, at the Tailor |
-| 25 | An emblem for the paint yard: a pressed flower (your book's, not his: his is the one his ship carries in 10.4) |
-| Every biome and every landmark | Grandma puts your book on the shelf next to his. A card, and the title *Keeper of the Book* |
-| 60, more than his | A garland for the bow, at the paint yard (a figurehead), and Grandma: *"Well. Don't tell him."* |
-
-**How it's placed.** `placeFlower(L, rng)` in a new pure module
-`ashore/flowers.js` picks the spot. Like `placeCritters`, it's called last
-by `layoutLevel`, with dice of its own from the island's seed, so every
-island is laid out as it was and coins and caches keep their ids. It only
-uses ground the test climber reaches and that `clearGround` calls safe. The
-hand-built landmarks place theirs by hand, in their layout files
-(`grove-layout.js` and the rest), at the spots in the table.
-
-### The old crew
-
-Built (15.3): its design and how the build differs are *Phase 15.3* in
-[shipped-plans.md](shipped-plans.md#phase-153-the-old-crew).
-
-### Saves
-
-One new field, `state.home`, added the usual three ways (`freshState()`,
-`migrate()`, `continueGame()` / `savePortState()`):
-
-```js
-home: {
-  lastDay: 0,                 // the day you last docked at Port Haven
-  told: [],                   // news keys Grandma has heard
-  gifts: [],                  // her gifts given, by told-count
-  flowers: { picked: {}, pressed: {} },   // { [islandId]: day }: in your hat band, and in the book
-  crew: {},                   // { [id]: 'lead' | 'asked' | 'done' }
-}
-```
-
-`migrate()` marks everything that already happened as told except the
-three newest (see *Old saves* in *Phase 15.1* in [shipped-plans.md](shipped-plans.md)).
-
-### Modules
-
-```
-src/
-  home.js            the game's side: the porch tab and its badge, news as it comes in,
-                     gifts, the lamp and the wave, flowers home, the crew's quests and leads
-  home-news.js       pure: the news keys, what the save says has happened, what's left to tell
-  home-text.js       every line Grandma says, the flowers' labels, the crew's stories
-  ashore/flowers.js  pure: placeFlower(L, rng) and the flower list
-  ashore/flower-art.js   the flowers ashore; the book's pictures go in ui/icons.js
-```
-
-### Checks and tools
-
-A `home` group in `tools/check.mjs`:
-- every news key has a line in `home-text.js`, and every line has a key;
-- `home-news.js` gives the same news from a fresh save, an old save and a
-  finished save as expected, and old saves are left with three to tell;
-- 150 generated islands per landable biome each get exactly one flower, on
-  ground the test climber reaches and `clearGround` calls safe, near the
-  path on easy islands; and every island lays out exactly as it did without
-  it (coins and caches keep their ids);
-- every landmark has its flower, within its own limits;
-- every crew member's port is a real port, their favour a real quest type,
-  and their keepsake a real cosmetic.
-
-The gallery gets a `flowers` subject (all eleven, by day and by night) and
-the jukebox nothing: no new music.
+Shipped: Grandma's porch, the pressed-flower book and the old crew. The
+phase's design (its rules for all three, saves, modules, checks) and each
+part's design and *As built* notes are *Phase 15* to *Phase 15.3* in
+[shipped-plans.md](shipped-plans.md#phase-15-coming-home).
 
 ### Phase 15 in smaller PRs
 
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 15.1 | `feature/grandmas-porch` | **Shipped.** The Grandma tab, the news and its lines, the gifts, the lamp in the window, her wave from the pier, old saves | — |
-| 15.2 | `feature/pressed-flowers` | Flowers on every landable island and landmark, picking, pressing at home, the book's page, the chart's marks, the rewards | 15.1 (her cards about the book) |
+| 15.2 | `feature/pressed-flowers` | **Shipped.** Flowers on every landable island and landmark, picking, pressing at home, the book's page, the chart's marks, the rewards | 15.1 (her cards about the book) |
 | 15.3 | `feature/old-crew` | **Shipped.** Grandma's cards, the six crew and their favours, *The Crew* page, their keepsakes. The launch part waits for 10.4 | 15.1; the epilogue (done) |
 
 - 15.2 and 15.3 can be built at once, each after 15.1.

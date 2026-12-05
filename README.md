@@ -131,9 +131,9 @@ src/
   rival.js        the rival captain: chapters, where and when Sable appears, the Redwing, rewards
   rival-text.js   everything Sable says, quest steps and story cards
   home.js         Grandma's porch, the game's side: a visit when you dock at Port Haven, her gifts,
-                  the lamp in her window, her wave from the end of the pier
+                  the lamp in her window, her wave from the end of the pier, pressing the flowers you bring home
   home-news.js    what counts as news for Grandma, what a save has to tell, her gifts, old saves (pure)
-  home-text.js    everything Grandma says, and how she looks (GRANDMA_PROFILE)
+  home-text.js    everything Grandma says, and how she looks (GRANDMA_PROFILE); the pressed-flower book's words (FLOWER_TEXT)
   crew.js         his old crew, the game's side: Grandma's cards, meeting them, their favours (quests marked
                   crew), their stories and keepsakes, standing on his ship's deck and by the ways at the launch
   crew-rules.js   the six, their ports, where each favour sends you, where they stand, the save's record (pure)
@@ -154,7 +154,10 @@ src/
                   level's version in the save) + kit.js (what plans share) + plans/climb.js +
                   plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + coast-art.js (how that ground is drawn), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
-                  pieces and gusts of wind, on any level), critters.js (crabs that bump you
+                  pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the eleven flowers,
+                  which island grows which, where on its level, the book's counts and rewards; pure)
+                  + flower-art.js (a flower ashore, glowing after dark) + flower-play.js (picking it),
+                  critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
                   they do) + critter-art.js (how they look, by biome), anchor-drag.js (the anchor in a storm while
                   you're ashore), wreck.js (grandfather's wreck, hand-built),
@@ -233,6 +236,7 @@ src/
   explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   explorer-vine.js    the explorer on a vine: hanging by both hands, legs trailing the swing
   explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder
+  explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; rough water's whitecaps; a rogue wave's dark wall; the map of the world's shores
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
@@ -257,6 +261,8 @@ src/
                   port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
                   porch.js (the Grandma tab at Port Haven), crew.js (his old crew's cards, page and chart marks),
+                  book.js (the pressed-flower book's page, Grandma's card as she presses, the chart's flowers)
+                  + flower-pictures.js (the book's eleven drawings),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected
@@ -284,7 +290,7 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
-                  aurora-view.js (the northern lights over the cold sea), rival-view.js (the kraken, and Sable on foot in a land race)
+                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race)
 tools/
   serve.py        static dev server, caching off
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data

@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-04.
+Updated 2026-12-05.
 
 ## Done
 
@@ -3427,11 +3427,11 @@ Updated 2026-12-04.
       lies under the cloud by a tunnel mouth; it did on main too).
     - **Needs the person who walked it:** walk it again for the flicker and
       the steps, and listen to the paving.
-- [ ] **Phase 15, coming home:** reasons to come back to Port Haven. You
+- [x] **Phase 15, coming home:** reasons to come back to Port Haven. You
   tell Grandma what you've seen and she tells you about him; you press a
   flower from every island for her; and you find his old crew in the port
   towns and bring them home for his ship's launch. Design in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md#phase-15-coming-home).
   - [x] 15.1 Grandma's porch (`feature/grandmas-porch`). A Grandma tab at
     Port Haven, from the first dock after Journal I. Each dock there is a
     visit: a line if you've been away three days or more, up to three pieces
@@ -3468,8 +3468,42 @@ Updated 2026-12-04.
       lines, the news order, the gifts and the migration.
     - **Needs the person who plays it:** her voice over a whole voyage, and
       whether 3 a visit is right.
-  - [ ] 15.2 the pressed-flower book: not started, ready to build (15.1 is
-    done).
+  - [x] 15.2 the pressed-flower book (`feature/pressed-flowers`). One flower
+    grows on every island you can land on (99 in the world): by biome (sea
+    thrift, sea campion, hibiscus, fireweed, arctic poppy), one of its own on
+    each landmark (forget-me-nots, rock samphire, a water lily, mountain
+    heather, purple saxifrage) and a moonflower on Moon Island. None on ports,
+    the ridge walk or Tumbledown Key. "Pick the sea thrift": the explorer
+    kneels and picks it, it rides in your hat band (never lost in a wreck)
+    and Grandma presses it the next time you dock at Port Haven, with a card
+    of her own. *Your Book of Pressed Flowers* is a page in the journal's
+    Grandfather's Journals tab, one leaf a flower (its picture, the island,
+    the day), counted against his 60; a pressed island gets a small flower by
+    its name on the chart. It glows faintly at night. Rewards: a buttonhole
+    at 10 pages (the Tailor), a pressed-flower emblem at 25 (the paint yard),
+    *Keeper of the Book* once every kind is in it, and a garland for the bow
+    at 61, more than his ("Well. Don't tell him."). Design and how the build
+    differs: [shipped-plans.md](shipped-plans.md#phase-152-the-pressed-flower-book).
+    - **Where it grows:** beside the path on easy islands, up a side branch
+      on medium ones, by the summit on hard ones; never asks for a jump the
+      island didn't. Placed after the crabs and gulls with dice of its own, so
+      every island lays out as before.
+    - **Saves:** `state.home.flowers` (it was already in 15.1's record);
+      a page keeps the day it was picked. `check.mjs flowers` climbs the test
+      climber to every flower in the world, on generated islands by every
+      plan and on the five landmarks.
+    - **Tested in the game:** picked on Wren Island, through a wreck and a
+      reload, pressed at Port Haven (the porch card, the book page, the
+      chart's mark). The gallery has `show=flower` (`kind=all`, `explorer=1`),
+      the `pick` pose and a `flowers` sheet (all eleven by day and night).
+    - **Not built:** a flower on Tumbledown Key (it isn't in the design's
+      table).
+    - **Needs the person who plays it:** nobody has judged the flower
+      drawings, the book's pictures or the glow by eye on a real screen;
+      Grandma's new lines (`FLOWER_TEXT` and the four `flowers:*` news lines,
+      a first draft, not approved); whether the flower is easy enough to
+      spot by day; the kneel's look in play; the buttonhole, the emblem and
+      the garland.
   - [x] 15.3 the old crew (`feature/old-crew`). Once the restoration opens,
     Grandma gives you six midwinter cards on the porch: his old crew, each
     marked on the chart at their port. At that port's Quest Board their card

@@ -12,6 +12,7 @@ import { ASHORE_BIOMES } from '../config.js';
 import { paintsOf } from '../paints.js';
 import { KINDS, SPECIALS } from '../fireworks/shells.js';
 import { PORTS } from '../town-styles.js';
+import { FLOWER_KINDS } from '../ashore/flowers.js';
 
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
@@ -113,6 +114,8 @@ export const SHEETS = {
   'pacer': { about: "Sable on foot in a land race: waiting on the beach, at the countdown, running (held mid-stride), the crouch before a jump, mid-air, searching for a relic and at the summit, from the front, the side, behind, and from further off", tile: SQUARE,
     make: (base) => ({ cols: 4, cells: ['wait', 'ready', 'run', 'crouch', 'hop', 'search', 'top'].flatMap((moment) => ['front', 'side', 'back', 'wide'].map((side) => (
       { label: `${moment} · ${side}`, q: { ...carry(base, { show: 'pacer', view: 'spot' }), moment, side, ...(moment === 'run' ? { phase: '0.15' } : {}) } }))) }) },
+  // ---- the pressed-flower book (ashore/flower-art.js)
+  'flowers': { about: 'Every flower of the pressed-flower book as it grows ashore, by day and glowing at night', tile: SMALL, make: grid('light', ['noon', 'night'], 'kind', FLOWER_KINDS, { show: 'flower', view: 'quarter' }) },
   // ---- the northern lights (sea-aurora.js, sky.js)
   'aurora': { about: 'The northern lights over a night sea, on High and on Low: from astern, with more of the sky, the east end of the display, and looking away from it', tile: LANDSCAPE, make: rows({ High: { low: null }, Low: { low: '1' } }, 'at', ['north', 'wide', 'side', 'south'], { show: 'aurora', view: 'spot', light: 'night' }) },
   'aurora-swell': { about: 'The northern lights coming up, from a dark sky to their brightest, in clear and in breezy weather', tile: LANDSCAPE, make: grid('weather', ['clear', 'breezy'], 'k', ['0', '0.25', '0.5', '0.75', '1'], { show: 'aurora', view: 'spot', light: 'night' }) },

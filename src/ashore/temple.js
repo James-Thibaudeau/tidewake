@@ -260,6 +260,7 @@ export function buildTempleLevel(I, opts = {}) {
     caches: L.caches,
     chests: L.chests.map((c) => ({ ...c, text: LINES.circlet })),
     summit: L.summit,
+    flower: L.flower,   // a water lily, for the book (flowers.js)
     vault: L.vault,
     spots: {
       note: { ...L.spots.note, prompt: 'Read the note on the camp table', title: 'A note on the camp table', line: LINES.templeNote, text: LINES.templeNoteText },

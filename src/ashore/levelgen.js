@@ -5,7 +5,7 @@
 // a cold one its ice, pennants and falling snow (cold-life.js), and both the
 // lists of what crumbles, throws you up and blows (hazards.js). Every island
 // has its crabs and gulls (critters.js; drawn by critter-art.js), and nothing
-// grows where a crab walks.
+// grows where a crab walks, nor on the book's flower or the way to it (flowers.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PROPS, propMaterial, propOutline, thinOutline } from '../props.js';
@@ -152,6 +152,12 @@ function buildTerrain(T, pal, seed) {
 }
 
 // ------------------------------------------------------------------ decor
+/** The distance from (x, z) to the line from a to b ([x, z] each). */
+function toSegment(x, z, [x0, z0], [x1, z1]) {
+  const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1;
+  const t = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1);
+  return Math.hypot(x - (x0 + dx * t), z - (z0 + dz * t));
+}
 const TALL = new Set(['roundTree', 'pine', 'birch', 'fruitTree', 'deadTree', 'palm', 'snowPine']);
 
 function buildDecor(L, group, colliders, quality, seed) {
@@ -173,6 +179,9 @@ function buildDecor(L, group, colliders, quality, seed) {
   // after the dice are thrown for it, so everything else on the island is where it was
   // before there were crabs)
   const crabWalk = (x, z, pad) => onCrabLine(L.critters, x, z, pad);
+  // (nor on the pressed-flower book's flower, nor across the way to it from the path: the same)
+  const F = L.flower, way = F?.from ? [F.from, [F.x, F.z]] : [[F?.x, F?.z], [F?.x, F?.z]];
+  const byFlower = (x, z, pad) => !!F && toSegment(x, z, way[0], way[1]) < pad;
   const put = (type, x, z, s, rotX = 0) => {
     const h = T.groundAt(x, z);
     if (!Number.isFinite(h)) return false;
@@ -182,6 +191,7 @@ function buildDecor(L, group, colliders, quality, seed) {
     m.compose(v, q, sc);
     if (type !== 'grassTuft' && type !== 'pebble' && crabWalk(x, z, 0.5 + (TALL.has(type) ? 0.4 : 0.6) * s)) return true;
     if (TALL.has(type) && onGullPatch(L.critters, x, z)) return true;
+    if (type !== 'grassTuft' && type !== 'pebble' && byFlower(x, z, 0.7 + (TALL.has(type) ? 0.4 : 0.6) * s)) return true;
     (buckets[type] ||= []).push(m.clone());
     if (TALL.has(type)) colliders.push(cyl(x, z, 0.32 * s, h - 0.3, h + 3.2 * s, 'wood'));
     return true;
@@ -208,7 +218,7 @@ function buildDecor(L, group, colliders, quality, seed) {
     e.set(rng() * 0.6, rng() * TAU, rng() * 0.4); q.setFromEuler(e);
     v.set(x, h - s * 0.25, z); sc.set(s, s * (0.8 + rng() * 0.6), s);
     m.compose(v, q, sc);
-    if (crabWalk(x, z, 0.5 + 0.85 * s)) return;
+    if (crabWalk(x, z, 0.5 + 0.85 * s) || byFlower(x, z, 0.7 + 0.85 * s)) return;
     (buckets[D.boulder || 'rock'] ||= []).push(m.clone());
     colliders.push(cyl(x, z, 0.8 * s, h - 1, h + s * 1.1, 'stone'));
   };
@@ -383,6 +393,8 @@ export function generateLevel(island, opts = {}) {
     ladders: L.ladders || [],
     // crabs and gulls (critters.js)
     critters: L.critters,
+    // the pressed-flower book's flower (flowers.js; picked by flower-play.js)
+    flower: L.flower,
     update: life || critters ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,

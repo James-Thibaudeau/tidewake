@@ -338,6 +338,10 @@ export function buildArchwayLayout() {
   const mark = { x: key.cx, y: key.top, z: A.archZ + 0.05 };
   const pouch = { x: key.cx - 0.9, y: key.top, z: A.archZ + 0.5 };
   const spots = { note, journal: { id: 'IV', ...mark, r: 1.25 } };
+  // the pressed-flower book's flower (flowers.js): rock samphire in a crack beside the keystone, on the
+  // step before it, by its seaward lip (`after`: the route's node on that step)
+  const crack = steps[steps.indexOf(key) - 1];
+  const flower = { x: crack.cx, y: crack.top, z: crack.cz - crack.hz + 0.6, after: route.findIndex((n) => n.piece === crack), way: [] };
   // the flagstone his mark is scratched into: a low step on the keystone. The
   // writing runs across the walk, so it is the right way up as you come out to it
   const flag = { cx: mark.x, cz: mark.z, hx: 0.55, hz: 0.72, top: key.top + 0.06 };
@@ -381,7 +385,7 @@ export function buildArchwayLayout() {
     spawn, exit, rowboat, camp, checkpoints, coins, caches,
     chests: [chest],
     summit: { x: key.cx, y: key.top, z: A.archZ }, vault, keystone: { x: key.cx, y: key.top, z: A.archZ },
-    spots, flag, pouch,
+    spots, flower, flag, pouch,
     hubs: [{ x: S.x, z: S.z, orbit: S.r + 0.9, base: groundH(A.archX + 4, A.archZ - 3) + 0.6, top: S.top - 0.6 }],
     // the traverse's wall; and the storm cave, which the camera looks straight into
     faces: [{ path: facePath, base: 7, top: 15.5, reach: 2.6 },

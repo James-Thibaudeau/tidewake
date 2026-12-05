@@ -92,3 +92,25 @@ Blanks the game fills in: `{captain}` your name.
 | 46 | `gift 15: boots:woolSocks` | Wool socks | "Wool socks, for the night watches. His feet were like ice, and he used to warm them on me." |
 | 47 | `gift 24: top:jumper` | A fisherman's jumper | "A proper fisherman's jumper. Every family knits its own stitch, so if you ever wash up somewhere, they'll know whose you are." |
 | 48 | `gift all: neck:shawl` | Her shawl | "You've told me everything now. Take my shawl. He bought it at Brightwater, and I never told him it itched." |
+
+## The pressed-flower book (15.2): a first draft, not approved
+
+Her cards about the book (`NEWS_LINES`, told like any other news but never
+part of "everything" her shawl waits for) and what she says as she presses
+the flowers you bring home (`FLOWER_TEXT.press`, a card of its own at the top
+of the visit).
+
+| Key | What you did | Her answer |
+|---|---|---|
+| `flowers:10` | You tell her the book has ten pages now. | "Ten! He took a year to get to ten. I've a flower for your buttonhole, so the Tailor knows you're one of us." |
+| `flowers:25` | You tell her the book has twenty-five pages. | "Twenty-five. I had the paint yard copy one onto sailcloth for you. It'll look better on your sail than in my cookbook." |
+| `flowers:all` | You tell her the book has a flower from every kind of island, and every landmark. | "Every kind there is. It's going on the shelf, next to his. Keeper of the Book, that's you now." |
+| `flowers:his` | You tell her your book has more pages than his. | "More than his. There's a garland for your bow at the paint yard, from me. Well. Don't tell him." |
+| `press.first` | You give her the sea thrift from Wren Island. | "A flower? For a book of your own? Give it here. I'll press it under the big dictionary, the way I did his." |
+| `press.single` | (one flower) | "Lovely. Under the dictionary it goes, at P for pretty. Don't look at me like that." |
+| `press.two` | You give her 2 flowers from your hat band. | "Two! I'll put them side by side, so they've got company." |
+| `press.lots` | You give her 3 flowers from your hat band. | "Three more for the book. I've run out of heavy dictionaries. I'm using the cookbook." |
+
+The book's page: *Your Book of Pressed Flowers*, "In Grandma's hand" (then
+"Keeper of the Book"), "27 islands. He had 60. Keep going." and, past his,
+"61 islands. He had 60. You passed him."
