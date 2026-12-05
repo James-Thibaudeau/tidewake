@@ -951,23 +951,22 @@ Rules:
 
 ### The plans
 
-Twelve to start with, today's layer cake among them. Each one says which
+Twelve to start with, today's layer cake among them (six are left to build). Each one says which
 coasts and sizes it suits, and which moves it is good for.
 
 | Plan | The walk | Coasts | Moves it suits |
 | --- | --- | --- | --- |
 | **Climb** | Today's layer cake: moat, cliff, terrace, mesa. Kept, but now one plan of twelve | Round, kidney, lobed | Any |
-| **Ring** | Round the reef of an atoll, to a stack in the lagoon reached across stepping stones or vines | Ring | Vines, boulder bridges, ice floes |
-| **Twin peaks** | Up the lower hill, across the saddle (a rope bridge, vines or a boulder to push into the gap), up the higher. The chest is on the first, the top is the second | Twin | Vines, boulders, gusts on the saddle |
-| **Islets** | Hop from islet to islet across the shallows, the highest last | Cluster | Vines, boulder bridges, crumbling basalt, floes |
-| **Spine** | End to end along a long ridge: knolls, notches to cross, a tower at the far end | Bar, long, point | Ladders down and up the notches, gusts |
-| **Horn** | Out along the arm of a crescent or a hook, climbing as it narrows, to a lookout at its tip over the bay | Crescent, hook, teardrop | Ladders, gusts, vines across breaks in the arm |
-| **Cove** | Down to a sheltered harbour and up the cliffs round it on ladders: a smugglers' way. Not Archway Isle's traverse: you go down first, then up the back | Cove | Ladders, boulders |
 | **Gorge** | The island is split by a ravine with a stream at the bottom: down one side, across, up the other | Any but the smallest | Ladders, vines, boulder bridges |
 | **Tower** | One tall ruin in the middle (a lighthouse, a watchtower, a windmill), climbed inside and out, floor by floor | Small and round | Ladders, crumbling floors |
 | **Falls** | Up beside a stream in steps: pools, falls, a spring at the top | Any with height | Vines over the pools, boulders to dam a channel, ice |
 | **Sinkhole** | Down into a hole in the middle, through a cave, out up a ladder or a vent, then up to a rim above it | Round, lobed | Ladders, vents, ice |
 | **Terraces** | Old farm terraces up the hill, each a small puzzle, with boulders to push into the steps | Round, kidney, teardrop | Boulders, ladders |
+
+Ring, Twin peaks, Islets, Spine, Horn and Cove, the six that follow a
+coast, are built (18.2): their design is in
+[shipped-plans.md](shipped-plans.md). Their moves (vines, boulders,
+floes) come with 18.5.
 
 - **Biome by biome:** every plan works in every landable biome, but each
   biome leans towards some of them:
@@ -1118,7 +1117,7 @@ any set piece and moves.
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 18.1 | `chore/level-plans` | The seam: today's layout moved into `plans/climb.js`, `kit.js`, `planFor(I)` (Climb for every island), `lv` in the save, the checks over any plan. Nothing in the game changes | — |
-| 18.2 | `feature/plans-coasts` | The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
+| 18.2 | `feature/plans-coasts` | **Shipped.** The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
 | 18.3 | `feature/plans-inland` | The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
 | 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |

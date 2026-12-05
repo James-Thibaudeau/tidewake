@@ -155,7 +155,8 @@ export function pacerView(q, stage) {
   let side = q.side || 'quarter';
   if (!SIDES[side]) { warnings.push(`side=${side} is not one of ${PACER_SIDES.join(', ')}`); side = 'quarter'; }
   const I = { id: 1, name: 'gallery', seed: Math.round(num(q.seed, 4401)), x: num(q.dist, 2500), z: 0, r: num(q.r, 120), biome: q.biome || 'temperate', landmark: null };
-  const lv = generateLevel(I, { quality: 'high', landingAngle: Math.PI / 2 });
+  // (plan=<a level plan's name>: on an island laid out by that plan, on a coast that suits it)
+  const lv = generateLevel(I, { quality: 'high', landingAngle: Math.PI / 2, ...(q.plan ? { plan: q.plan } : {}) });
   stage.add(lv.group);
 
   // you: where the race thinks the player is. On the beach, or keeping pace with Sable so they neither wait nor hurry.

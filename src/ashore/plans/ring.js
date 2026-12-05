@@ -1,0 +1,55 @@
+// The Ring plan (Phase 18): an atoll, walked round its reef to a stack of
+// rock standing in the lagoon. You land on the outer shore, walk round the
+// ring (away from the pass through it), and cross the still water of the
+// lagoon to the stack (a footbridge near home; stepping stones, planks, tide
+// pools or ice floes further out); a staircase winds up the stack to the
+// summit. The chest's tree and the second pile of gold are round the ring
+// the other way. The stack is land of the plan's own: at sea the lagoon is
+// open water.
+// Pure data (no three.js); what it shares with the other coast plans is in
+// coast.js, coast-links.js and coast-ground.js.
+import { clamp } from '../../util.js';
+import { coastPlan, NoRoom } from './coast.js';
+import { cross } from './coast-links.js';
+import { GROUND } from './coast-ground.js';
+import { STAIRS } from '../stairs.js';
+
+const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes'];
+// rise: how much taller the stack is than a first rock face; arc: how far round the ring you walk before you cross (radians)
+const DIALS = { easy: { rise: 1.3, arc: 1.5 }, medium: { rise: 1.7, arc: 1.9 }, hard: { rise: 2, arc: 2.2 } };
+/** The stack's own land in the lagoon: [{ x, z, r }] (and the lagoon's middle and radius, in the level). */
+const lagoon = (I, toLevel, k) => { const c = toLevel(I.form.x, I.form.z), rl = I.form.r * k; return { ...c, rl, r: clamp(rl * 0.46, 10.5, 14) }; };
+
+function build(C) {
+  const { T, I, tier, k, toLevel, dir } = C, K = DIALS[tier], G = lagoon(I, toLevel, k);
+  const hill = C.addHill(G, 9.5, 1, { room: 5.2, least: 3.6 });
+  if (hill < 0) throw new NoRoom('no room for the stack');
+  const H = T.hills[hill];
+  H.top = H.foot + Math.min(C.faceHeight() * K.rise, 1.12 * (H.Rmin + 1.7));
+  C.B.colliders.push(...T.hillWalls(H));
+  C.calm = { x: G.x, z: G.z, r: G.rl * 0.9 };
+  // round the ring to where you cross: the ring's inner shore at a bearing from the lagoon's middle
+  const a0 = Math.atan2(C.spawn.z - G.z, C.spawn.x - G.x);
+  for (const arc of [K.arc, K.arc - 0.5, K.arc + 0.5, 1, 0.5].flatMap((a) => [a * dir, -a * dir])) {
+    const a = a0 + arc, c = Math.cos(a), s = Math.sin(a);
+    let r = G.r;
+    while (r < T.E * 1.4 && T.d(G.x + c * r, G.z + s * r) > -0.6) r += 0.5; // (off the stack's own shore)
+    while (r < T.E * 1.4 && T.d(G.x + c * r, G.z + s * r) < GROUND.shore + 0.6) r += 0.5; // (…and onto the ring's)
+    const q = { x: G.x + c * r, z: G.z + s * r }, near = { x: G.x + c * (H.Rf(a) + 3), z: G.z + s * (H.Rf(a) + 3) };
+    if (r >= T.E * 1.4 || r - G.r > 26 || !T.path(C.pos, q, { blocked: C.blocked })) continue;
+    C.walkTo(q);
+    C.lantern();
+    cross(C, near, q);
+    C.lantern();
+    C.climb(hill, { parts: 2, wall: 'mesa', lantern: true });
+    C.summit();
+    C.chest(C.spare());
+    C.cache([C.farEnd(4), ...C.spare(6).slice(2)]);
+    return;
+  }
+  throw new NoRoom('no way round the ring to a crossing');
+}
+
+/** The Ring plan (plans.js). */
+export const RING = { name: 'ring', lv: 2, kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+  layout: coastPlan({ salt: 0x9a70, kinds: ['ring'], deep: 15, extra: (I, toLevel, k) => [lagoon(I, toLevel, k)] }, build) };

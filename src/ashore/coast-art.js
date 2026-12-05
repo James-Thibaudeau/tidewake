@@ -1,0 +1,153 @@
+// How the ground of a level that follows its island's coast is drawn (Phase
+// 18: plans/coast-ground.js says where it is), and where its trees, rocks
+// and tufts go. The low ground is one grid over the whole level; every hill
+// is a patch of its own laid over it, with rows close together down its rock
+// face, so rock meets grass at a crisp line. levelgen.js builds the rest of
+// the level round these, as it does round Climb's rings.
+import * as THREE from 'three';
+import { toonGradient, toonMaterial } from '../toon.js';
+import { noise2, TAU, clamp } from '../util.js';
+import { GROUND } from './plans/coast-ground.js';
+
+const EDGE = 0.04; // m between the last row of rock and the first of grass
+const SEG = 96;    // columns round a hill
+
+/** The terrain of coast ground T, in palette `pal`: one mesh. */
+export function buildCoastTerrain(T, pal, seed) {
+  const W = GROUND.face, E = T.E, C = Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, new THREE.Color(v)]));
+  const pos = [], col = [], idx = [], tmp = new THREE.Color();
+  const push = (x, h, z) => {
+    pos.push(x, h, z);
+    const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.035;
+    col.push(tmp.r * v, tmp.g * v, tmp.b * v);
+  };
+  const grass = (x, z, top) => {
+    const n = noise2(x * 0.11, z * 0.11, seed + 5);
+    if (top && C.snow) tmp.copy(n < -0.25 ? C.snowShade : n > 0.15 ? C.snow2 : C.snow);
+    else if (C.scree && n < -0.12) tmp.copy(C.scree);
+    else if (C.patch && n > 0.7) tmp.copy(C.patch);
+    else tmp.copy(n > 0.1 ? C.grass2 : C.grass);
+  };
+  // ---- the low ground: seabed, beach and plain
+  const n = Math.round((2 * E) / 1) + 1, hs = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const x = -E + i, z = -E + j, h = Math.max(T.base(x, z), -7);
+    hs[j * n + i] = h;
+    if (h < -0.4) tmp.copy(C.seabed);
+    else if (h < 0.35) tmp.copy(C.wet);
+    else if (T.sandy || T.d(x, z) < GROUND.beach + 1) tmp.copy(C.sand);
+    else grass(x, z, false);
+    push(x, h, z);
+  }
+  for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+    const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
+    if (hs[a] < -5 && hs[b] < -5 && hs[c] < -5 && hs[d] < -5) continue;
+    idx.push(a, c, b, b, c, d);
+  }
+  // ---- every hill: its top, its rock face, and a skirt run in under the ground at its foot
+  T.hills.forEach((H, hi) => {
+    const rows = [];
+    const inner = Math.max(2, Math.round((H.Rmax - W) / 1.2));
+    for (let m = 0; m < inner; m++) rows.push((R) => 0.4 + (R - W - 0.6 - 0.4) * (m / inner));
+    rows.push((R) => R - W - 0.6, (R) => R - W - EDGE, (R) => R - W, (R) => R - W * 0.8, (R) => R - W * 0.6, (R) => R - W * 0.4, (R) => R - W * 0.2, (R) => R, (R) => R + 0.35);
+    const base0 = pos.length / 3, cols = SEG + 1, last = rows.length - 1;
+    for (let i = 0; i < rows.length; i++) for (let j = 0; j < cols; j++) {
+      const a = (j / SEG) * TAU, R = H.Rf(a), r = rows[i](R), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
+      const under = T.heightUnder(x, z, hi);
+      const h = i === last ? under - 0.5 : r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : under + (H.top - under) * smooth((R - r) / W);
+      if (r >= R - W - 1e-4) { const k = noise2(x * 0.11, z * 0.11, seed + 5); tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); } // strata
+      else grass(x, z, true);
+      push(x, h, z);
+    }
+    const mid = pos.length / 3;
+    grass(H.x, H.z, true);
+    push(H.x, H.top + H.crown, H.z);
+    for (let j = 0; j < SEG; j++) idx.push(mid, base0 + j + 1, base0 + j);
+    for (let i = 0; i < last; i++) for (let j = 0; j < SEG; j++) {
+      const a = base0 + i * cols + j, b = a + 1, c = a + cols, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  const m = new THREE.Mesh(g, toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false }));
+  m.name = 'terrain';
+  return m;
+}
+
+function smooth(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
+
+/**
+ * What grows and lies about on coast layout L. `D`: the biome's decor
+ * (levelgen.js); `rng`: the level's dice; `free(x, z, pad)`: clear of the
+ * ways and of what the layout keeps clear; `put(type, x, z, size)`,
+ * `boulder(x, z, size)` and `stack(x, z)` stand one thing each.
+ */
+export function coastDecor(L, { D, rng, free, put, boulder, stack, low, tall }) {
+  const T = L.T, E = T.E, G = GROUND, k = low ? 0.5 : 1;
+  const highest = T.hills.reduce((b, H, i) => (b < 0 || H.top > T.hills[b].top ? i : b), -1);
+  const roll = (table) => {
+    let r = rng() * table.reduce((a, [, w]) => a + w, 0);
+    for (const [t, w] of table) { r -= w; if (r <= 0) return t; }
+    return table[0][0];
+  };
+  /** `count` things from `table` where `fits(x, z)`, by throwing at the whole level. */
+  const scatter = (count, fits, table, scale, pad) => {
+    let placed = 0;
+    for (let n = 0; n < count * 40 && placed < count; n++) {
+      const x = (rng() * 2 - 1) * E, z = (rng() * 2 - 1) * E;
+      if (!fits(x, z)) continue;
+      const type = roll(table), big = tall.has(type);
+      if (!free(x, z, big ? pad + 2.2 : pad)) continue;
+      const sz = type === 'flower' ? 0.45 + rng() * 0.2 : type.includes('ush') ? 0.55 + rng() * 0.25 : scale * (0.8 + rng() * 0.35);
+      if (put(type, x, z, sz)) placed++;
+    }
+  };
+  // how much there is of each kind of ground, from a coarse look at it
+  let plainArea = 0, topArea = 0;
+  for (let x = -E; x <= E; x += 3) for (let z = -E; z <= E; z += 3) {
+    const on = T.levelAt(x, z);
+    if (on >= 0) topArea += 9; else if (T.d(x, z) > G.beach + 1.5) plainArea += 9;
+  }
+  const plain = (x, z) => T.levelAt(x, z) < 0 && T.d(x, z) > G.beach + 1.5 && !T.byFace(x, z, 1.6);
+  const top = (x, z) => { const on = T.levelAt(x, z); return on >= 0 && on !== highest && T.within(T.hills[on], x, z) > 2.2 && !T.byFace(x, z, 1.6); };
+  const crown = (x, z) => T.levelAt(x, z) === highest && T.within(T.hills[highest], x, z) > 1.2;
+  const beach = (x, z) => { const d = T.d(x, z); return d > 1.5 && d < G.beach + 0.5 && T.levelAt(x, z) < 0; };
+  // (a sand bar grows little: what its beach has, and a palm or a pine here and there)
+  const trees = T.sandy ? [...(D.beach || [['rock', 0.6], ['bush', 0.4]]), [D.trees[0][0], 0.5]] : D.trees;
+  scatter(Math.round(clamp(plainArea / 45, 8, 90) * k * D.density * (T.sandy ? 0.5 : 1)), plain, trees, 0.85, 0.4);
+  scatter(Math.round(clamp(topArea / 60, 4, 50) * k * D.density), top, D.trees, 0.78, 0.4);
+  if (highest >= 0) scatter(Math.round(8 * k), crown, D.summit || [['flower', 0.6], ['bush', 0.25], ['rock', 0.15]], 0.5, 0.2);
+  scatter(Math.round(12 * k), beach, D.beach || [['rock', 0.6], ['bush', 0.4]], 0.6, 0.3);
+  scatter(Math.round(10 * k * D.flowers), (x, z) => { const d = T.d(x, z); return d > G.beach && d < G.beach + 2.5 && T.levelAt(x, z) < 0; }, [['flower', 1]], 0.5, 0.2);
+  if (D.beachPalms) scatter(Math.round(D.beachPalms * k), (x, z) => { const d = T.d(x, z); return d > 3 && d < G.beach + 1.5 && T.levelAt(x, z) < 0; }, [['palm', 1]], 0.8, 0.6);
+  if (!low) {
+    scatter(40, (x, z) => { const d = T.d(x, z); return d > 0.6 && d < 3; }, [['pebble', 1]], 1, 0.1);
+    scatter(Math.round(clamp(plainArea / 28, 20, 130) * D.tufts * (T.sandy ? 0.4 : 1)), (x, z) => T.levelAt(x, z) < 0 && T.d(x, z) > G.beach + 0.5 && !T.byFace(x, z, 0.8), [['grassTuft', 1]], 1, 0.1);
+    scatter(Math.round(clamp(topArea / 14, 10, 90) * D.tufts), (x, z) => { const on = T.levelAt(x, z); return on >= 0 && T.within(T.hills[on], x, z) > 0.6 && !T.byFace(x, z, 0.6); }, [['grassTuft', 1]], 1, 0.1);
+  }
+  // boulders tumbled against the foot of each rock face
+  T.hills.forEach((H, hi) => {
+    const every = D.boulders[H.on >= 0 ? 1 : 0], n = Math.round((TAU * H.Rmax) / every);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + (rng() - 0.5) * 0.04, s = (H.on >= 0 ? 0.9 : 1.3) + rng() * (H.on >= 0 ? 0.8 : 1.4), r = H.Rf(a) + 0.5 + s * 0.35;
+      const x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
+      if (rng() < 0.35 || !free(x, z, 0.6 + s * 0.6)) continue;
+      if (T.levelAt(x, z) !== H.on || T.byFace(x, z, -0.1) && T.hills.some((K, ki) => ki !== hi && T.within(K, x, z) > -GROUND.face - 0.3 && T.within(K, x, z) < 0.3)) continue;
+      if (H.on < 0 ? T.d(x, z) < 2.5 : T.within(T.hills[H.on], x, z) < 1.6) continue;
+      boulder(x, z, s);
+    }
+  });
+  // sea stacks standing off the shore, in water too deep to wade
+  const stacks = Math.round(D.seaStacks * k);
+  for (let n = 0, placed = 0; n < stacks * 30 && placed < stacks; n++) {
+    const x = (rng() * 2 - 1) * (E - 2), z = (rng() * 2 - 1) * (E - 2), d = T.d(x, z);
+    if (d > -7 || d < -34 || !free(x, z, 3)) continue;
+    stack(x, z);
+    placed++;
+  }
+}

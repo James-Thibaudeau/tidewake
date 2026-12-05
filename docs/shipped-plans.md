@@ -4662,3 +4662,56 @@ src/
   kraken.js            (P8) finale set piece
   ashore/pacer.js      (P8) Sable on foot: summit race, relic scramble
 ```
+
+---
+
+## Phase 18.2: the plans that follow a coast (shipped)
+
+The rest of Phase 18 (its rules, the plans for round islands, set pieces,
+moves) is still in [feature-plan.md](feature-plan.md). These six plans are
+built; each is a generator with dials, laid out from the island's coast.
+
+| Plan | The walk | Coasts | Moves it suits |
+| --- | --- | --- | --- |
+| **Ring** | Round the reef of an atoll, to a stack in the lagoon reached across stepping stones or vines | Ring | Vines, boulder bridges, ice floes |
+| **Twin peaks** | Up the lower hill, across the saddle (a rope bridge, vines or a boulder to push into the gap), up the higher. The chest is on the first, the top is the second | Twin | Vines, boulders, gusts on the saddle |
+| **Islets** | Hop from islet to islet across the shallows, the highest last | Cluster | Vines, boulder bridges, crumbling basalt, floes |
+| **Spine** | End to end along a long ridge: knolls, notches to cross, a tower at the far end | Bar, long, point | Ladders down and up the notches, gusts |
+| **Horn** | Out along the arm of a crescent or a hook, climbing as it narrows, to a lookout at its tip over the bay | Crescent, hook, teardrop | Ladders, gusts, vines across breaks in the arm |
+| **Cove** | Down to a sheltered harbour and up the cliffs round it on ladders: a smugglers' way. Not Archway Isle's traverse: you go down first, then up the back | Cove | Ladders, boulders |
+
+As built:
+
+- **The ground** (`ashore/plans/coast-ground.js`): the level is the
+  island's own outline, scaled so its widest ground is a set depth across.
+  How far inland a place is comes from `formSdf`; the low ground is a beach
+  and a plain; hills are flat-topped, with a rock face all round, and never
+  nearer the shore than 6.5 m. Walks are found over it cell by cell, clear
+  of the faces and the water.
+- **The kit** (`plans/coast.js`): landing, walking, lanterns, a climb up a
+  hill by Climb's own staircases, a crown on a hilltop, the summit and its
+  vault, the chest's tree, a second cache, the coins, where crabs and gulls
+  may go. `plans/coast-links.js`: over water (`cross`), from hilltop to
+  hilltop (`span`: a railed bridge near home, tree tops, stacks, palms or
+  pines further out, one plank over a narrow notch) and up a rock face by
+  a ladder (`ladderUp`).
+- **Near home** every plan is mostly walking: bridges for gaps, steps
+  for ladders, both knolls level.
+- **Which island gets what** (`planFor` in `plans.js`): by its coast. Where
+  a neighbour within 1.5 km has the same plan, a point or a long island
+  takes Horn instead of Spine; five islands that still clash stay on Climb
+  until 18.3 brings plans for any coast. Round, kidney and lobed islands
+  are Climb's, and so is every volcanic island (all craters).
+- **No room.** A plan that can't fit an island from one landing tries
+  again, then puts the rowboat in a little along the shore, and after
+  forty tries hands the island to Climb. No island in the game's world
+  needs that from the landings checked.
+- **Saves:** the six plans are at `lv` 2, so 68 islands' coins and caches
+  start fresh; visited and the chest are kept.
+- **Sable** races on these islands by their routes, with relics along
+  the way; not on a Cove with a ladder.
+- **Drawing** (`ashore/coast-art.js`): one grid for the low ground and a
+  patch per hill, with the biome's trees, rocks and tufts scattered by the
+  ground they suit.
+- **Not built here:** vines, boulder bridges and floes on these plans
+  (18.5), set pieces (18.4), chaining two plans on a big island.

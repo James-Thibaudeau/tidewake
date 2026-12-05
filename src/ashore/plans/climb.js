@@ -53,7 +53,7 @@ export const MODULES = ['moat:stones', 'moat:log', 'moat:planks', 'moat:bridge',
 // `gusts`: where the wind blows (cold islands): across a walk on the terrace
 // (`walk`), or across the hops after this many of the mesa's and the cliff's
 // rests, `hops` hops each in turn.
-const POOLS = {
+export const POOLS = {
   temperate: {
     // stone stairs are listed twice: gentle islands are mostly a walk with a few hops
     easy: { moat: ['bridge'], cliff: ['steps', 'steps', 'terracesWide', 'ruinsWide'], mesa: ['steps', 'ledgesRail', 'steps', 'terracesWide'] },

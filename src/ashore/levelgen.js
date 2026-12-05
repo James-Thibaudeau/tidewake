@@ -19,6 +19,7 @@ import { buildVolcanicLife } from './volcanic-life.js';
 import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
 import { onCrabLine, onGullPatch } from './critters.js';
+import { buildCoastTerrain, coastDecor } from './coast-art.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -161,7 +162,7 @@ function buildDecor(L, group, colliders, quality, seed) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
   // distance from a point to any walked path
   const segs = [];
-  for (const w of walks) for (let i = 1; i < w.length; i++) segs.push([w[i - 1], w[i]]);
+  for (const w of [...walks, ...(L.paths || [])]) for (let i = 1; i < w.length; i++) segs.push([w[i - 1], w[i]]);
   const nearWalk = (x, z, r) => segs.some(([[x0, z0], [x1, z1]]) => {
     const dx = x1 - x0, dz = z1 - z0, l2 = dx * dx + dz * dz || 1;
     const t = clamp(((x - x0) * dx + (z - z0) * dz) / l2, 0, 1);
@@ -200,47 +201,54 @@ function buildDecor(L, group, colliders, quality, seed) {
       if (put(type, p.x, p.z, sz)) placed++;
     }
   };
-  const k = low ? 0.5 : 1;
-  const c = (v) => () => v;
-  const meadowIn = (a) => T.R1(a) + 2.5, meadowOut = (a) => T.moatIn(a) - 1.0;
-  const terIn = (a) => T.R2(a) + 2.5, terOut = (a) => T.R1(a) - T.W1 - 1.5;
-  const meadowArea = Math.PI * ((T.Sm - T.MW - T.BANK) ** 2 - (T.S1 + 2.5) ** 2);
-  scatter(Math.round(clamp(meadowArea / 45, 20, 90) * k * D.density), meadowIn, meadowOut, D.trees, 0.85, 0.4);
-  const terraceArea = Math.PI * ((T.S1 - T.W1 - 1.5) ** 2 - (T.S2 + 2.5) ** 2);
-  scatter(Math.round(clamp(terraceArea / 60, 10, 50) * k * D.density), terIn, terOut, D.trees, 0.78, 0.4);
-  // (round a crater, on its rim)
-  const topIn = (pad) => (T.Rc ? (a) => T.Rc(a) + pad : c(pad));
-  scatter(Math.round(10 * k), topIn(1.2), (a) => T.R2(a) - T.W2 - 1.2, D.summit || [['flower', 0.6], ['bush', 0.25], ['rock', 0.15]], 0.5, 0.2);
-  // beach: rocks and bushes; flowers along the outer moat bank
-  scatter(Math.round(10 * k), (a) => T.moatOut(a) + 0.5, (a) => T.Rs(a) - 1, D.beach || [['rock', 0.6], ['bush', 0.4]], 0.6, 0.3);
-  scatter(Math.round(10 * k * D.flowers), (a) => T.moatOut(a) - 1.2, (a) => T.moatOut(a) + 0.8, [['flower', 1]], 0.5, 0.2);
-  // palms leaning out over the beach
-  if (D.beachPalms) scatter(Math.round(D.beachPalms * k), (a) => T.moatOut(a) + 1.5, (a) => T.Rb(a) + 1, [['palm', 1]], 0.8, 0.6);
-  if (!low) {
-    scatter(40, (a) => T.Rb(a) - 2, (a) => T.Rs(a) - 0.6, [['pebble', 1]], 1, 0.1);
-    scatter(Math.round(130 * D.tufts), meadowIn, (a) => T.moatIn(a) - 0.6, [['grassTuft', 1]], 1, 0.1);
-    scatter(Math.round(80 * D.tufts), (a) => T.R2(a) + 1.5, (a) => T.R1(a) - T.W1 - 0.8, [['grassTuft', 1]], 1, 0.1);
-    scatter(16, topIn(0.8), (a) => T.R2(a) - T.W2 - 0.6, [['grassTuft', 1]], 1, 0.1);
-  }
-  // boulders tumbled against the foot of each rock face break up the rings
-  const boulders = (Rf, every) => {
-    const R0 = Rf(0), n = Math.round((TAU * R0) / every);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU + (rng() - 0.5) * 0.04, s = 1.3 + rng() * 1.4;
-      const p = T.at(Rf(a) + 0.5 + s * 0.35, a);
-      if (rng() < 0.35 || !free(p.x, p.z, 0.6 + s * 0.6)) continue;
-      const h = T.groundAt(p.x, p.z);
-      if (!Number.isFinite(h)) continue;
-      e.set(rng() * 0.6, rng() * TAU, rng() * 0.4); q.setFromEuler(e);
-      v.set(p.x, h - s * 0.25, p.z); sc.set(s, s * (0.8 + rng() * 0.6), s);
-      m.compose(v, q, sc);
-      if (crabWalk(p.x, p.z, 0.5 + 0.85 * s)) continue;
-      (buckets[D.boulder || 'rock'] ||= []).push(m.clone());
-      colliders.push(cyl(p.x, p.z, 0.8 * s, h - 1, h + s * 1.1, 'stone'));
-    }
+  /** A boulder of size s at (x, z), half sunk, and solid. */
+  const boulder = (x, z, s) => {
+    const h = T.groundAt(x, z);
+    if (!Number.isFinite(h)) return;
+    e.set(rng() * 0.6, rng() * TAU, rng() * 0.4); q.setFromEuler(e);
+    v.set(x, h - s * 0.25, z); sc.set(s, s * (0.8 + rng() * 0.6), s);
+    m.compose(v, q, sc);
+    if (crabWalk(x, z, 0.5 + 0.85 * s)) return;
+    (buckets[D.boulder || 'rock'] ||= []).push(m.clone());
+    colliders.push(cyl(x, z, 0.8 * s, h - 1, h + s * 1.1, 'stone'));
   };
-  boulders(T.R1, D.boulders[0]);
-  boulders(T.R2, D.boulders[1]);
+  const k = low ? 0.5 : 1;
+  if (T.coast) coastDecor(L, { D, rng, free, put, boulder, stack: (x, z) => stack(x, z), low, tall: TALL });
+  else {
+    const c = (v) => () => v;
+    const meadowIn = (a) => T.R1(a) + 2.5, meadowOut = (a) => T.moatIn(a) - 1.0;
+    const terIn = (a) => T.R2(a) + 2.5, terOut = (a) => T.R1(a) - T.W1 - 1.5;
+    const meadowArea = Math.PI * ((T.Sm - T.MW - T.BANK) ** 2 - (T.S1 + 2.5) ** 2);
+    scatter(Math.round(clamp(meadowArea / 45, 20, 90) * k * D.density), meadowIn, meadowOut, D.trees, 0.85, 0.4);
+    const terraceArea = Math.PI * ((T.S1 - T.W1 - 1.5) ** 2 - (T.S2 + 2.5) ** 2);
+    scatter(Math.round(clamp(terraceArea / 60, 10, 50) * k * D.density), terIn, terOut, D.trees, 0.78, 0.4);
+    // (round a crater, on its rim)
+    const topIn = (pad) => (T.Rc ? (a) => T.Rc(a) + pad : c(pad));
+    scatter(Math.round(10 * k), topIn(1.2), (a) => T.R2(a) - T.W2 - 1.2, D.summit || [['flower', 0.6], ['bush', 0.25], ['rock', 0.15]], 0.5, 0.2);
+    // beach: rocks and bushes; flowers along the outer moat bank
+    scatter(Math.round(10 * k), (a) => T.moatOut(a) + 0.5, (a) => T.Rs(a) - 1, D.beach || [['rock', 0.6], ['bush', 0.4]], 0.6, 0.3);
+    scatter(Math.round(10 * k * D.flowers), (a) => T.moatOut(a) - 1.2, (a) => T.moatOut(a) + 0.8, [['flower', 1]], 0.5, 0.2);
+    // palms leaning out over the beach
+    if (D.beachPalms) scatter(Math.round(D.beachPalms * k), (a) => T.moatOut(a) + 1.5, (a) => T.Rb(a) + 1, [['palm', 1]], 0.8, 0.6);
+    if (!low) {
+      scatter(40, (a) => T.Rb(a) - 2, (a) => T.Rs(a) - 0.6, [['pebble', 1]], 1, 0.1);
+      scatter(Math.round(130 * D.tufts), meadowIn, (a) => T.moatIn(a) - 0.6, [['grassTuft', 1]], 1, 0.1);
+      scatter(Math.round(80 * D.tufts), (a) => T.R2(a) + 1.5, (a) => T.R1(a) - T.W1 - 0.8, [['grassTuft', 1]], 1, 0.1);
+      scatter(16, topIn(0.8), (a) => T.R2(a) - T.W2 - 0.6, [['grassTuft', 1]], 1, 0.1);
+    }
+    // boulders tumbled against the foot of each rock face break up the rings
+    const boulders = (Rf, every) => {
+      const R0 = Rf(0), n = Math.round((TAU * R0) / every);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + (rng() - 0.5) * 0.04, s = 1.3 + rng() * 1.4;
+        const p = T.at(Rf(a) + 0.5 + s * 0.35, a);
+        if (rng() < 0.35 || !free(p.x, p.z, 0.6 + s * 0.6)) continue;
+        boulder(p.x, p.z, s);
+      }
+    };
+    boulders(T.R1, D.boulders[0]);
+    boulders(T.R2, D.boulders[1]);
+  }
   // a couple of barrels and a crate by the rowboat
   const bt = L.rowboat;
   for (const [type, dx, dz] of [['barrel', -2.2, 1.6], ['crate', -2.6, -1.8], ['barrel', -1.4, 2.4]]) {
@@ -255,21 +263,24 @@ function buildDecor(L, group, colliders, quality, seed) {
     (buckets.arch ||= []).push(m.compose(v, q, sc).clone());
   }
   // sea stacks standing off the shore, in water too deep to wade
-  const stacks = Math.round(D.seaStacks * k);
-  for (let n = 0, placed = 0; n < stacks * 5 && placed < stacks; n++) {
-    const a = rng() * TAU, p = T.at(T.Rs(a) + 7 + rng() * 26, a);
-    if (T.heightAt(p.x, p.z) > -3) continue;
+  function stack(x, z) {
     const w = 1.6 + rng() * 2.6, hgt = 4 + rng() * 11;
     e.set((rng() - 0.5) * 0.12, rng() * TAU, (rng() - 0.5) * 0.12); q.setFromEuler(e);
     if (D.dark || D.ice) {
       // on a volcano, tall lumps of dark rock (a sea stack's top is turf); in the cold, of ice
       const sy = (hgt + 4) / 2 * (D.ice ? 0.6 : 1);
-      v.set(p.x, -4 + 0.75 * sy, p.z); sc.set(w * 0.6, sy, w * 0.6);
+      v.set(x, -4 + 0.75 * sy, z); sc.set(w * 0.6, sy, w * 0.6);
       (buckets[D.ice ? 'snowRock' : 'darkRock'] ||= []).push(m.compose(v, q, sc).clone());
     } else {
-      v.set(p.x, -4, p.z); sc.set(w, hgt + 4, w);
+      v.set(x, -4, z); sc.set(w, hgt + 4, w);
       (buckets.seaStack ||= []).push(m.compose(v, q, sc).clone());
     }
+  }
+  const stacks = T.coast ? 0 : Math.round(D.seaStacks * k);
+  for (let n = 0, placed = 0; n < stacks * 5 && placed < stacks; n++) {
+    const a = rng() * TAU, p = T.at(T.Rs(a) + 7 + rng() * 26, a);
+    if (T.heightAt(p.x, p.z) > -3) continue;
+    stack(p.x, p.z);
     placed++;
   }
 
@@ -317,7 +328,7 @@ export function generateLevel(island, opts = {}) {
   group.name = `ashore:${island.name || island.id}`;
   const own = []; // geometries and materials this level created
 
-  const terrain = buildTerrain(T, pal, island.seed | 0);
+  const terrain = T.coast ? buildCoastTerrain(T, pal, island.seed | 0) : buildTerrain(T, pal, island.seed | 0);
   group.add(terrain);
   own.push(terrain.geometry, terrain.material);
 
@@ -361,13 +372,15 @@ export function generateLevel(island, opts = {}) {
     summit: L.summit,
     vault: L.vault,
     // still water: the moat lies inside this radius, the beach takes the swell
-    calm: { x: 0, z: 0, r: calmRadius(T) },
+    calm: T.coast ? L.calm : { x: 0, z: 0, r: calmRadius(T) },
     // hazards (hazards.js): steam vents, crumbling basalt, lava for water, gusts of wind
     vents: L.vents,
     crumbles: L.crumbles,
     pools: L.pools,
     lava: L.lava,
     gusts: L.gusts,
+    // ladders up a rock face (ladders.js), on the plans that have them
+    ladders: L.ladders || [],
     // crabs and gulls (critters.js)
     critters: L.critters,
     update: life || critters ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); } : undefined,

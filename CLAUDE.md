@@ -22,7 +22,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 node tools/check.mjs
 ```
 
-About two seconds, no browser. Run it after every change. It checks syntax,
+About a minute, no browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
@@ -38,7 +38,8 @@ walks 12 generated islands per biome (by every level plan) to the summit, how hi
 really goes, crabs and gulls (what a bump does to the real controller, the ways past a crab, a gull that only
 catches whoever stands still, and every one of them on 8 islands per biome bumping a test explorer who is
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
-every ordinary island in the game's own world is laid out by its plan and climbed, and old
+every ordinary island in the game's own world is laid out by its plan and climbed, the ones on a plan that
+follows their coast from four landings and no two neighbours on the same one, and old
 saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
@@ -226,13 +227,20 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   gully (`ashore/gully-layout.js`, `gully.js`; `tidewake.debug.run()`) has one of everything; a level with a
   run goes in the `run` check's list, and gets no race.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
-  says which (`planFor(I)`; Climb, today's layer cake, for every island so far) and holds `PLANS`;
+  says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
-  share is `ashore/kit.js`. `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
+  share is `ashore/kit.js`. The six that follow a coast (Ring, Twin peaks, Islets, Spine, Horn, Cove: 18.2)
+  are short files over `plans/coast-ground.js` (ground from `formSdf`, flat-topped hills, ways on foot),
+  `plans/coast.js` (the kit: `startCoast`, landing, walks, climbs, the chest, `finish`) and
+  `plans/coast-links.js` (`cross` water, `span` two hilltops, `ladderUp`); a step that finds no room
+  throws `NoRoom`, the layout is rolled again, and after forty tries the island goes to the plan's
+  `fallback`. Such a plan says its `kinds` (coasts) and `biomes`; `coast-art.js` draws its ground and
+  `levelgen.js` asks `T.coast`. No two neighbours within 1.5 km share one (`OWN` in `plans.js`). `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
   validates the layout and places its crabs and gulls, so levelgen, the pacer and the checks work on
   any plan. `lv` is the version of an island's level, saved in its record (`state.ashore[id].lv`):
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
-  `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use.
+  `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
+  plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
