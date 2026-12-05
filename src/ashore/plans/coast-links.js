@@ -11,6 +11,7 @@ import { ASHORE } from '../../config.js';
 import { rectPiece, discPiece, pick, STAIRS, rr, polysOverlap } from '../stairs.js';
 import { GROUND } from './coast-ground.js';
 import { NoRoom } from './coast.js';
+import { validateLadders } from '../ladders.js';
 
 const D = ASHORE.design;
 // What stands between two hilltops, by biome: a staircase style's pieces (stairs.js), free of any wall.
@@ -38,9 +39,13 @@ export function cross(C, to, from = C.pos) {
   const { T, B, rng, diff, pool, tier, look } = C, { route, modules, keepOut, groundNode, pieceNode, addPieces, coinAt } = B;
   const po = bank(T, from, to), pi = bank(T, to, from);
   const span = Math.hypot(pi.x - po.x, pi.z - po.z);
-  if (span < 1.2) { C.walkTo(to); return; }
-  const ux = (pi.x - po.x) / span, uz = (pi.z - po.z) / span, rot = -Math.atan2(uz, ux);
-  let style = pick(rng, pool.moat);
+  // (shores that nearly touch: walk over, where there is a way on foot; where the neck between them is too
+  // narrow to walk, a short footbridge over it, from where the shore is two metres off on each side)
+  const neck = span < 1.2;
+  if (neck && C.T.path(C.pos, to, { on: C.on, blocked: C.blocked })) { C.walkTo(to); return; }
+  if (neck) { const m = { x: (po.x + pi.x) / 2, z: (po.z + pi.z) / 2 }, L = Math.hypot(to.x - from.x, to.z - from.z) || 1, ex = (to.x - from.x) / L, ez = (to.z - from.z) / L; po.x = m.x - ex; po.z = m.z - ez; pi.x = m.x + ex; pi.z = m.z + ez; }
+  const ux = (pi.x - po.x) / (neck ? 2 : span), uz = (pi.z - po.z) / (neck ? 2 : span), rot = -Math.atan2(uz, ux);
+  let style = neck ? (look.palm ? 'ropeBridge' : 'bridge') : pick(rng, pool.moat);
   // (a frozen moat is Climb's; over lava nobody goes here)
   if (style === 'frozen' || style === 'causeway' || tier === 'easy') style = look.palm ? 'ropeBridge' : 'bridge';
   if (style === 'basalt' || style === 'basaltCrumble') style = 'stacks';
@@ -133,6 +138,12 @@ export function span(C, h, { bridge = C.tier === 'easy' } = {}) {
       const r2 = (gapAt - 2 * ge0 - gT * (k - 1)) / (2 * k);
       if (k > 1 && r2 >= S.r[0] * 0.85 && r2 <= S.r[1] * 1.15) { n = k; r = r2; gi = gT; ge = ge0; }
     }
+    // (or, where a gap falls between those, k tops of any size the style allows, the room left shared out evenly)
+    for (let k = 2; !n && k <= 5; k++) for (let i = 0; !n && i <= 4; i++) {
+      const r2 = S.r[0] * 0.85 + (S.r[1] * 1.15 - S.r[0] * 0.85) * (i / 4), rest = gapAt - 2 * r2 * k;
+      const e2 = clamp(rest / (k + 1), 0.25, lim.gap - 0.15 - edge), g2 = (rest - 2 * e2) / (k - 1);
+      if (g2 >= 0.3 && g2 <= lim.gap - 0.15) { n = k; r = r2; gi = g2; ge = e2; }
+    }
     if (!n && gapAt <= 7 && Math.abs(rise) / 2 <= lim.up - 0.25) {
       // a notch too narrow for a tree: one long plank across it, a step up (or down) at each end
       const s0 = rA + 0.3, s1 = L0 - rZ - 0.3, mid = (s0 + s1) / 2, x = A.x + ux * mid, z = A.z + uz * mid;
@@ -181,6 +192,9 @@ export function ladderUp(C, h, { at = null, kind = null } = {}) {
       kind: kind || (look.snow ? 'iron' : look.palm ? 'rope' : 'wood'), ...(look.snow ? { frost: true } : {}) };
     // (you step off past the rock face, onto the top itself)
     { const x = F.x - c * 1.15, z = F.z - s * 1.15; l.top = { x, y: T.groundAt(x, z), z }; }
+    // (held to the ladders' own limits here, so a spot where the climber can't stand at the head, where two
+    // of the face's unseen walls meet, is passed over for the next one along: no ladder that passed moves)
+    if (validateLadders({ colliders: B.colliders, ladders: [l], groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors.length) continue;
     C.walkTo(foot);
     C.ladders.push(l);
     route.push({ type: 'ground', x: l.top.x, z: l.top.z, y: l.top.y, edge: 'ladder', ladder: l.id });

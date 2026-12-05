@@ -4026,13 +4026,35 @@ From Phase 18.2 (the plans that follow a coast):
 - [ ] The whole of `node tools/check.mjs` takes about a minute now, up
   from about 22 s: laying out a coast plan costs more than Climb (it reads
   the coast on a grid and finds its walks cell by cell).
-- [ ] A plan that finds no room from one landing puts the rowboat in up
+- [x] A plan that finds no room from one landing puts the rowboat in up
   to about 80° round the shore from the ship, and after forty tries the
-  island is laid out by Climb instead (at its coast plan's `lv`). No
-  island does that from the four landings the check tries on each (sixteen
-  were tried by hand while building); a landing in between still could.
-- [ ] Of made-up coves, about one in six finds no room for its ladder and
+  island is laid out by Climb instead (at its coast plan's `lv`). A sweep
+  of every 2° round all 68 islands (12,240 landings) sent none to Climb,
+  but 1,828 were rolled again (up to 24 times) and 249 put the rowboat in
+  more than 35° round from the ship (up to 88°). Six causes, each mended
+  only where it failed: a horn's middle is its bay, so the line in from
+  the ship missed the land (it now aims at the deepest ground); through a
+  reef's pass the boat landed on the stack in the lagoon (the Ring plan
+  now refuses the lagoon); islets joined by a neck of sand too narrow to
+  walk (`cross` puts a short bridge over it); no room for the chest's tree
+  (it now tries more open ground and the hilltops, on ground a little less
+  level); hilltops 7 to 8 m apart fitting neither two tree tops nor three
+  (`span` sizes them to fit); and a span's end at the very edge of a top
+  that the walk couldn't reach (`T.path`). Now none goes to Climb, none
+  puts in more than 32° round (the edge of a reef's pass), 469 are rolled
+  again, eight times at most. 47 islands lay out differently from some
+  bearing and are at level 3 (`RELEVELED`); the 21 others are as they
+  were. The `plans` check puts the rowboat in from every degree round
+  every island (the ground laid once: a fifth of a second) and lays out
+  four landings an island, three of them turned by a bearing of the
+  island's own so that between them the islands cover the circle; none
+  may go to Climb, put in more than 35° round or take eight tries.
+- [x] Of made-up coves, about one in six finds no room for its ladder and
   goes to Climb (the check allows one in five); the four real coves don't.
+  A ladder's head could fall where two of the hill's unseen walls meet,
+  and the climber couldn't stand there; `ladderUp` now holds each spot to
+  the ladders' own limits and moves along the face. None of 400 made-up
+  coves goes to Climb now (30 did), and the check allows one in twenty.
 - [ ] Five shaped islands (Amber Isle, Crab Island, Rowan Islet, Spindle
   Reach, Star Reach) are still Climb's, and Climb neighbours within 1.5 km
   of each other still share a plan: both wait for 18.3.

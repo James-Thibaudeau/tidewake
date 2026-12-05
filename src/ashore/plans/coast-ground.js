@@ -177,7 +177,10 @@ export function coastGround(I, k, opts = {}) {
     const ok = (x, z) => walkable(x, z, on) && !(blocked && blocked(x, z));
     const open = (i, j) => ok(cx(i), cx(j));
     const cost = (i, j) => { const x = cx(i), z = cx(j); return 1 + (on < 0 ? Math.max(0, 6 - d(x, z)) * 0.35 : 0) + (byFace(x, z, 2.4) ? 1.2 : 0); };
-    const S = spread(from, open, cost, to);
+    let S = spread(from, open, cost, to);
+    // (a goal at the very edge of a top can round to a cell whose neighbours are all too near the rock face: then
+    // the cells close round it may be stepped on too)
+    if (!(S.dist[S.goal] < Infinity)) S = spread(from, (i, j) => open(i, j) || (Math.hypot(cx(i) - to.x, cx(j) - to.z) < 1.5 && levelAt(cx(i), cx(j)) === on), cost, to);
     if (!(S.dist[S.goal] < Infinity)) return null;
     const cells = [];
     for (let c = S.goal; c >= 0; c = S.prev[c]) cells.push([cx(c % m), cx(Math.floor(c / m))]);

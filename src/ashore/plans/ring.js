@@ -52,4 +52,6 @@ function build(C) {
 
 /** The Ring plan (plans.js). */
 export const RING = { name: 'ring', lv: 2, kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
-  layout: coastPlan({ salt: 0x9a70, kinds: ['ring'], deep: 15, extra: (I, toLevel, k) => [lagoon(I, toLevel, k)] }, build) };
+  layout: coastPlan({ salt: 0x9a70, kinds: ['ring'], deep: 15, extra: (I, toLevel, k) => [lagoon(I, toLevel, k)],
+    // (never on the stack, or anywhere in the lagoon: a ship lying off the pass sees the stack through it)
+    landOff: (C, S) => { const G = lagoon(C.I, C.toLevel, C.k); return Math.hypot(S.x - G.x, S.z - G.z) < G.rl; } }, build) };
