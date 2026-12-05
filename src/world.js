@@ -2,7 +2,7 @@
 // island meshes around the player. What an island's coast and heights are is
 // in island-forms.js.
 import * as THREE from 'three';
-import { WORLD_HALF, ERUPTION, SECRET_ISLANDS } from './config.js';
+import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
 import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
 import { placeSeaZones, seaAt } from './sea-zones.js';
@@ -19,6 +19,7 @@ import { buildSummitWisp, buildFishingJetty } from './sea-saltmarsh.js';
 import { buildSaltmarshFire } from './sea-eruption.js';
 import { buildCamp } from './sea-camp.js';
 import { buildRidgeDome } from './sea-ridge.js';
+import { buildTumbledownSea } from './sea-tumbledown.js';
 import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
@@ -380,6 +381,21 @@ export class World {
       for (let x = -I.r; x <= I.r; x += 5) for (let z = -I.r; z <= I.r; z += 5) { const h = islandHeight(I, I.x + x, I.z + z); if (h > top.h) top = { x, z, h }; }
       I.secret = 'ridge';
       I.landmarkAt = { x: I.x + top.x, z: I.z + top.z, y: top.h, rot: 0 };
+    }
+    // Tumbledown Key (ashore/tumbledown.js): an ordinary tropical island (no landmark: no chapter, no cue of its
+    // own at sea) with a ruin on its hilltop and a gate on its beach (sea-tumbledown.js), and a picture on the
+    // chart (`mark`, ui/landmarks.js). It takes its name here, by the name the dice gave it and with no rng(), so
+    // nothing else in the world moves.
+    if (I.name === TUMBLEDOWN.was) {
+      I.name = SECRET_ISLANDS.tumbledown;
+      I.mark = 'tumbledown';
+      this.tumbledown = I;
+      I.landmarkAt = { x: I.x, z: I.z, y: islandHeight(I, I.x, I.z), rot: 0 };
+      // the gate: on the dry sand, in from the coast along its line
+      const ca = Math.cos(TUMBLEDOWN.gate), sa = Math.sin(TUMBLEDOWN.gate);
+      let d = I.r * 1.3;
+      while (d > 0 && islandHeight(I, I.x + ca * d, I.z + sa * d) < 1.1) d -= 0.5;
+      I.gateAt = { x: I.x + ca * d, z: I.z + sa * d, y: islandHeight(I, I.x + ca * d, I.z + sa * d), rot: Math.atan2(ca, sa) };
     }
   }
 
@@ -844,6 +860,7 @@ export class IslandStreamer {
       if (F.ashen) this.buildOldSaltmarsh(F, group, exclusions);
       if (F.landmark) this.buildLandmark(F, group, exclusions);
       if (F.secret === 'ridge') this.buildRidgeDome(F, group, exclusions);
+      if (F.mark === 'tumbledown') this.buildTumbledown(F, group, exclusions);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
@@ -1108,6 +1125,15 @@ export class IslandStreamer {
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
     exclusions.push([ox, oz, 16]);
+  }
+
+  /** Tumbledown Key's ruin on its hill and gate on its beach (sea-tumbledown.js); the great stone moves once the idol is out. */
+  buildTumbledown(I, group, exclusions) {
+    const P = I.landmarkAt, G = I.gateAt, ruin = { x: P.x - I.x, z: P.z - I.z, rot: G.rot }, gate = { x: G.x - I.x, z: G.z - I.z, rot: G.rot };
+    const M = buildTumbledownSea(ruin, gate, drawnHeight(I));
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    exclusions.push([ruin.x, ruin.z, TUMBLEDOWN.base * 0.8], [gate.x, gate.z, 12]);
   }
 
   buildLandmark(I, group, exclusions) {

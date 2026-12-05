@@ -178,6 +178,8 @@ src/
                   run.js (the boulder run: a level's `run`, ridden on rails with the boulder
                   behind; the rules, the test runner) + run-art.js (obstacles, idol, boulder,
                   coins) + run-play.js (the game's side: sounds, coins, the record),
+                  tumbledown.js + tumbledown-layout.js + tumbledown-art.js + tumbledown-ground.js (Tumbledown Key: a ruin
+                  climbed by boulder, ladder and vine, and run down with the boulder behind),
                   gully.js + gully-layout.js (the test gully: a run with one of everything,
                   reached only by tidewake.debug.run()),
                   moves.js + moves-layout.js (the test level: every move of Phase 17 in a
@@ -208,6 +210,7 @@ src/
   sea-camp.js     the refugees' camp on Saffron Reach, the port after the eruption: tents, cook fires, timber, the bell
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
+  sea-tumbledown.js  Tumbledown Key's ruin on its hill and gate on its beach, and where the great stone is
   sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
   town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights); the home kit (pure)
   town-north.js   the northern kit: its templates, small things and palettes (pure)

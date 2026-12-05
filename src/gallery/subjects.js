@@ -80,6 +80,14 @@ import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
+import { buildTumbledownLevel } from '../ashore/tumbledown.js';
+import { buildTumbledownLayout, TUMBLE, TIERS as TUMBLE_TIERS } from '../ashore/tumbledown-layout.js';
+import { Boulders } from '../ashore/boulders.js';
+import { BoulderRun } from '../ashore/run.js';
+import { buildLadders } from '../ashore/ladder-art.js';
+import { buildBoulders } from '../ashore/boulder-art.js';
+import { buildVines } from '../ashore/vine-art.js';
+import { buildRun } from '../ashore/run-art.js';
 import { buildRidgeLayout } from '../ashore/ridge-layout.js';
 import { POSES } from './presets.js';
 
@@ -510,6 +518,57 @@ function frostspire(q, stage) {
 }
 const FROST_PLACES = ['overview', 'sea', 'beach', 'snowshoes', 'glacier', 'pool', 'cave', 'foot', 'ice', 'low', 'gust', 'balcony', 'camp', 'pillars', 'upper', 'half', 'shoulder', 'needle', 'summit', 'block', 'slide', 'tongue', 'landing', 'bridge', 'tooth', 'tip', 'lantern'];
 
+// Tumbledown Key (ashore/tumbledown.js): the level, place by place, with its ladders, boulder, vines and run
+// drawn as the game draws them. `fallen=1`: the gate's stone down on the sand, as it lies once a run has begun.
+function tumbledown(q, stage) {
+  initProps();
+  const warnings = [];
+  const L = buildTumbledownLayout(), T = TUMBLE_TIERS, M = TUMBLE;
+  const level = buildTumbledownLevel({ name: 'Tumbledown Key' }, { quality: 'high' });
+  stage.add(level.group);
+  const boulders = new Boulders(level, ASHORE), run = new BoulderRun(level, ASHORE);
+  const arts = [buildLadders(level.ladders), buildBoulders(boulders), buildVines(level.vines), buildRun(run, [])];
+  for (const a of arts) level.group.add(a.group);
+  const P = (x, y, z, span, yaw, pitch = 0.3) => ({ x, y, z, span, yaw, pitch });
+  const b = L.boulders[0], v = L.vines, G = L.gully, I = L.run.idol, lad = (n) => L.ladders[n];
+  const mid = G.path.pts[Math.floor(G.path.pts.length * 0.52)], late = G.path.pts[Math.floor(G.path.pts.length * 0.8)];
+  const PLACES = {
+    overview: P(M.cx, 8, M.cz, 300, Math.PI - 0.5, 0.75),
+    sea: P(M.cx, 8, M.cz, 300, 0.25, 0.12),
+    beach: P(L.spawn.x + 6, 2.5, L.spawn.z - 6, 26, 0.5, 0.3),
+    gate: P(L.gateStone.x, 3, L.gateStone.z, 16, 0.35, 0.2),
+    boulder: P(b.track[b.at][0] + 1, 2.5, b.track[b.at][1] - 2, 15, 0.5, 0.45),
+    court: P(22, T.t1 + 2, 84, 26, 0.6, 0.45),
+    ladder: P(lad(0).x, (lad(0).y0 + lad(0).y1) / 2, lad(0).z + 1, 13, lad(0).rot + 0.5, 0.25),
+    terrace: P(25, T.t2 + 2, 68, 30, 0.25, 0.5),
+    gorge: P(v[0].x, T.t3 + 1, (L.gorge.z0 + L.gorge.z1) / 2, 24, Math.PI / 2, 0.15),
+    vines: P(v[0].x, T.t3 + 2.5, (L.gorge.z0 + L.gorge.z1) / 2, 16, Math.PI / 2 + 0.7, 0.3),
+    fig: P(L.tree.x + 6, T.t3 + 5, L.tree.z, 30, 0.5, 0.2),
+    fall: P(L.gorge.x0 + 2, 9, (L.gorge.z0 + L.gorge.z1) / 2, 30, Math.PI / 2, 0.25),
+    chest: P(L.chests[0].x - 1, L.chests[0].y + 1, L.chests[0].z + 1, 9, Math.PI / 2 - 0.2, 0.35),
+    upper: P(24, T.t5 + 2, 12, 34, 0.8, 0.5),
+    shrine: P(I.x + 6, I.y + 1, I.z, 26, Math.PI / 2 + 0.5, 0.5),
+    idol: P(I.x, I.y + 1, I.z, 7, Math.PI / 2, 0.25),
+    last: P(lad(3).x, lad(3).y0 + 2.5, lad(3).z, 12, Math.PI / 2 + 0.5, 0.25),
+    door: P(G.door.x, G.door.y + 4, G.door.z + 6, 18, 0.25, 0.15),
+    gully: P(G.door.x, G.door.y + 2, G.door.z - 22, 34, Math.PI, 0.35),
+    bend: P(mid.x, mid.y + 2, mid.z, 40, Math.PI + 0.6, 0.6),
+    run: P(late.x, late.y + 2, late.z, 30, 0.1, 0.85),
+  };
+  let at = q.at || 'overview';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place on Tumbledown Key (${Object.keys(PLACES).join(', ')})`); at = 'overview'; }
+  const chase = q.fallen === '1' ? 'run' : null;
+  return {
+    group: level.group, ground: 'sea', warnings, spot: PLACES[at], note: `Tumbledown Key, ${at}${chase ? ', the gate open' : ''}`,
+    update(dt, t) {
+      level.update(dt, t, { chase });
+      arts[1].update?.(dt, t); arts[2].update?.(dt, t, null, null); arts[3].update?.(dt, t);
+    },
+    dispose() { for (const a of arts) a.dispose(); level.dispose(); },
+  };
+}
+const TUMBLE_PLACES = ['overview', 'sea', 'beach', 'gate', 'boulder', 'court', 'ladder', 'terrace', 'gorge', 'vines', 'fig', 'fall', 'chest', 'upper', 'shrine', 'last', 'idol', 'door', 'gully', 'bend', 'run'];
+
 // The ridge walk (ashore/ridge.js): the level, place by place. `at=data` (or `data=1` with a place) shows the
 // baked data it stands on instead: the real ground and the real path, before anything is built (ridge-view.js).
 function ridge(q, stage) {
@@ -715,9 +774,10 @@ function eruption(q, stage) {
 // (its far shore, from the way in) and `mouth` (the way in); a crescent has `horn` (the
 // end of one) and Moon Island `flowers` (the bowl's shore, close). Spindle Highlands has
 // `dome` (its peak, close), and `reported=1` shows the dome the ridge walk's report puts
-// there (sea-ridge.js).
-const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers', 'dome'];
-const ISLAND_NAMES = [...Object.keys(SHAPED), 'Archway Isle', 'Port Haven', 'Saffron Reach'];
+// there (sea-ridge.js). Tumbledown Key has `ruin` and `gate`, and `tumbled=1` shows the great stone down
+// in the gate, as it is once the idol has been carried out (sea-tumbledown.js).
+const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers', 'dome', 'ruin', 'gate'];
+const ISLAND_NAMES = [...Object.keys(SHAPED), 'Archway Isle', 'Port Haven', 'Saffron Reach', 'Tumbledown Key'];
 function island(q, stage) {
   initProps();
   const warnings = [];
@@ -760,7 +820,13 @@ function island(q, stage) {
   }
   // the ridge walk's dome on its peak, close, as you'd see it from the side facing home
   if (I.secret) PLACES.dome = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 4), span: 60, yaw: from(I, home) + 0.4, pitch: 0.16 };
-  const env = { ridge: q.reported === '1' };
+  // Tumbledown Key's ruin on its hill and its gate on the beach, each from the sea's side
+  if (I.mark === 'tumbledown') {
+    const G = I.gateAt, side = { x: G.x + Math.sin(G.rot) * 100, z: G.z + Math.cos(G.rot) * 100 };
+    PLACES.ruin = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 8), span: 70, yaw: from(I, side) + 0.35, pitch: 0.16 };
+    PLACES.gate = { ...P(G.x, G.z, G.y + 4), span: 40, yaw: from(G, side) + 0.4, pitch: 0.14 };
+  }
+  const env = { ridge: q.reported === '1', tumbled: q.tumbled === '1' };
   if (q.reported != null && !I.secret) warnings.push(`reported=${q.reported}: ${I.name} has no secret to report`);
   let at = q.at || 'crow';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place on ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'crow'; }
@@ -1172,7 +1238,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, level, sealife, fireworks, aurora: auroraView, kraken: krakenView, pacer: pacerView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, level, sealife, fireworks, aurora: auroraView, kraken: krakenView, pacer: pacerView };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1189,7 +1255,7 @@ const PARAMS = {
   volcano: ['at'],
   spire: ['at'],
   eruption: ['at', 'trip', 'after'],
-  island: ['name', 'form', 'pick', 'at', 'reported'],
+  island: ['name', 'form', 'pick', 'at', 'reported', 'tumbled'],
   town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
   kit: ['port', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
@@ -1197,6 +1263,7 @@ const PARAMS = {
   cinderhorn: ['kind', 'n', 'at', 'journal'],
   frostspire: ['kind', 'n', 'at', 'journal'],
   ridge: ['at', 'data', 'deck', 'low'],
+  tumbledown: ['at', 'fallen'],
   level: ['biome', 'seed', 'r', 'dist', 'plan', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
@@ -1233,6 +1300,7 @@ export function controlsFor(show) {
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
+    case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];

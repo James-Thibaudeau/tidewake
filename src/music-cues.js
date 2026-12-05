@@ -26,8 +26,9 @@ const sableLevel = ({ kind, start, lead = 0 }) => {
 // The landmarks (an island's `landmark`, world.js) and what their cues are called:
 // `grove` ashore, `grove-sea` from the sea.
 const LANDMARKS = { grove: 'grove', arch: 'archway', ruins: 'temple', volcano: 'cinderhorn', frost: 'frostspire' };
-// Ashore: the wreck's, the landmark's own if it has one yet, or the island's biome's.
-const ashoreCue = (s) => (s.wreck ? 'wreck' : CUES[LANDMARKS[s.landmark]] ? LANDMARKS[s.landmark] : CUES[s.biome] ? s.biome : 'temperate');
+// Ashore: the wreck's, the level's own (`cue`: a level on an island that is no landmark, Tumbledown Key),
+// the landmark's own if it has one yet, or the island's biome's.
+const ashoreCue = (s) => (s.wreck ? 'wreck' : s.cue && CUES[s.cue] ? s.cue : CUES[LANDMARKS[s.landmark]] ? LANDMARKS[s.landmark] : CUES[s.biome] ? s.biome : 'temperate');
 // It follows the climb: the tune on the beach, more on the way up, everything at
 // the top. In a storm cave it drops to the bed alone.
 const ashoreLevel = (s) => (s.cave ? 0 : s.wreck ? 1 : level(s.climb || 0, MUSIC.climbLevels));
@@ -92,8 +93,8 @@ export function seaPlace(x, z, islands) {
  * What should be playing. `s` is the situation:
  *   title, ashore, docked, homePort   where the player is (true or not)
  *   run         ashore, with a boulder behind you, or null: { close: 0-1, how near it is }
- *   biome, landmark, wreck, climb, cave   ashore: the island's biome and landmark, aboard the
- *               wreck or not, how far up the level the player is (0 the beach, 1 the
+ *   biome, landmark, cue, wreck, climb, cave   ashore: the island's biome and landmark, the level's
+ *               own cue if it names one, aboard the wreck or not, how far up the level the player is (0 the beach, 1 the
  *               summit), and whether they are in a storm cave
  *   region, landmark, near   at sea: seaPlace() below
  *   sable       what Sable is up to, or null: { kind: meet | race | fog | pacer | tow | kraken,

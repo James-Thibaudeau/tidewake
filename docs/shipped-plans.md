@@ -4372,14 +4372,132 @@ lanes at least 1.8 m; the run 35 to 60 s long.
   Stings `run-gate` and `run-caught`.
 - **Sounds** are ones the game already had (the pushed boulder's grind,
   crumbling, the rumble, a thud), not new ones.
-- **Left for 17.5:** the mark on the island's chart card for every coin
-  in one run (the best tally is kept; nothing reads it yet), and what the
-  idol is. **Not done:** the gallery's `moves` subject.
+- **Left for 17.5** (and done there): the mark for every coin in one run,
+  and what the idol is. **Not done:** the gallery's `moves` subject.
 - **The check** (`node tools/check.mjs run`): limits, sight lines, a
   runner reacting 0.35 s late finishes clean at 30, 60 and 144 frames a
   second and can take every coin in one run; missing every third
   obstacle, any two in a row, or doing nothing is caught; any single
   mistake is survived; 40 runners mashing buttons don't get through.
+
+## Phase 17.5: Tumbledown Key
+
+The design as it was written, then where the build differs.
+
+**What it is:** a new hand-built level, a ruined temple-mountain in the
+jungle, on a tropical island (so it needs the coral flukes, refit 2).
+It uses all four: you climb it by boulder, ladder and vine, and run down
+it with the boulder behind you.
+
+It isn't a story landmark: no journal and no chapter. Like the ridge
+walk, it's an island already in the world, picked by name in `ashore.js`,
+so the world doesn't move (`tools/world-baseline.json`). Unlike the
+ridge, it's on the chart and meant to be found.
+
+A sketch, to become `docs/tumbledown-level.md` before it's built, as the
+landmarks were:
+- **The beach:** you land beside the gate where the run will end, shut
+  by a fallen stone. A hint of what's coming.
+- **The way up:** a boulder to push for the first terrace; old wooden
+  ladders lashed with rope up the ruin's terraces; two vines across a
+  gorge with a river in it; a ladder up the shrine.
+- **The top:** the idol on its plinth, and a view down the gully to the
+  sea.
+- **The way down:** the run, about 350 m and 45 s, from the shrine down
+  the gully to the gate.
+- **At sea:** a stepped ruin over the jungle with a great round boulder
+  perched on top, readable from far off. When it has come down, it sits
+  in the gate on the beach.
+- **The reward:** the idol, and the coins. What the idol is (a cosmetic,
+  something on the ship) is an open question.
+
+Also thought about: the run as the way back down Mount Cinderhorn
+(reworks a landmark that has shipped), or at Old Saltmarsh in Phase 13
+(that level is generated, and the phase is about fairness under fire).
+A level of its own keeps the run from bending either.
+
+### As built
+
+- **The island** is the one the world's dice called Shell Islet (tropical,
+  plain, 52 m across its middle, 800 m from Windrest). `world.js` gives it
+  its name by that name, with no dice, so nothing else in the world moves;
+  the `forms` check reads the baseline's old name (`TUMBLEDOWN.was`).
+  `ashore.js` picks the level by name (`SECRET_ISLANDS.tumbledown`), which
+  also keeps it out of Phase 18's plans.
+- **No `docs/tumbledown-level.md`:** the level was laid out in
+  `ashore/tumbledown-layout.js` directly, and this section is its record.
+- **The level** (`tumbledown-layout.js` pure, `tumbledown.js` the builder,
+  `tumbledown-art.js` the look): a sandy key with a jungle hill and the ruin
+  on its east side. From the rowboat you pass the shut gate, push a boulder
+  along a groove with a corner in it to make a step onto the first court,
+  climb two wooden ladders up the terraces, pump one long vine (two in a chain at first; changed after the first
+  play, see below) over a gorge with the river's fall at its head, climb a third ladder and
+  walk the upper terrace to a fourth, up to the court where the idol
+  stands. A fifth ladder, of rope, goes down into the gorge to the chest's
+  ledge. The climb takes the test climber 68 s.
+- **The look** (`tumbledown-ground.js`): detail is painted in shaders
+  over the vertex colours, as on the ridge walk. The sand has ripples, a
+  damp band and a tide line, shells and specks; the jungle floor leaf
+  litter; the gully flagstones; the ruin dressed blocks in courses, slabs
+  on its tops, rain streaks and moss in ragged patches. The river leaves a
+  stone spout and falls in an arc of moving water with foam and spray.
+  Shells, starfish, driftwood and stones lie on the beach, ferns and rubble
+  at the parapets' feet and along the gully (none with a collider). The
+  ground is drawn no higher than just under the blocks beside it: on a
+  coarse grid it otherwise sloped across the gap between the shrine and
+  the walkway, over the last ladder.
+- **One vine to pump, not two in a row:** played, the chain was a hop
+  from one vine to the next and across. Now one vine of 8 m hangs 3 m out
+  over a gorge 10.5 m wide: a plain swing falls short into the water, and
+  leaning on the stick for two swings gets you across. This is new to the
+  rules: a vine with `pump: true` is held to the opposite of 17.3's
+  window (left alone it must not get you across; pumped it must, within
+  `ASHORE.design.vinePump` swings, and in every swing after). A line on
+  screen says how, once a visit.
+- **The run** is 327 m and about 44 s on a clean run: out of the court
+  north, round a wide bend and back south down the island's west side to
+  the gate on the beach, with 21 rows of obstacles and 92 coins. The
+  gate's stone falls as the idol is lifted, so the way out is open when you
+  get there.
+- **A way back down:** the vines only go one way, and not everyone wants
+  the run. The lanterns past the gorge offer "Climb back down to the
+  beach" (`level.fallBack`).
+- **The idol is a pendant** (`neck:idol`, "Stone idol"), unlocked the first
+  time you bring it out through the gate, with a card. It is a keepsake:
+  no stat, nothing on the ship.
+- **Every coin in one run** is kept as `state.ashore[id].run.all`, beside
+  `done` and `best` from 17.4. Like them it is filled when first needed, so
+  `migrate()` has nothing to do.
+- **On the chart** the island has a picture once discovered (`I.mark`): a
+  stepped ruin with the boulder on top; the boulder at its foot once the
+  idol is out; a star over it for every coin in one run. This is on the
+  chart's picture, not on a card.
+- **At sea** (`sea-tumbledown.js`): the stepped ruin on the hilltop with
+  the great stone in its doorway, and a gate on the beach shut by a slab
+  with a face. Once the idol is out (`env.tumbled`, from the run's record)
+  the doorway is empty, the slab lies on the sand and the stone is jammed
+  in the gate. The ruin at sea is drawn much larger for the island than
+  the level's is, so it reads from the deck.
+- **The level starts fresh every visit:** the boulder is back in its
+  groove, the idol on its plinth, the gate shut. Only the record, the
+  coins and the chest are kept.
+- **Music:** a cue of its own, `tumbledown` (the tropical tune at 100, a
+  layer more on the way up and at the top), asked for by the level
+  (`level.cue`; `ashoreCue` in `music-cues.js` now takes a level's cue
+  before its biome's). The run keeps 17.4's `run` cue.
+- **Old saves:** a save that had walked Shell Islet keeps it visited and
+  its chest found, as any island whose level changes does; its coins start
+  fresh because the ids differ.
+- **The check** (`node tools/check.mjs tumbledown`): the level's limits,
+  the test climber from the beach to the idol by every move, the test
+  runner down the run with every coin, the island in the game's own world
+  with its mark, dry ground under the ruin and the gate, the pendant in the
+  Tailor's list and the cue at the beach and the top. The level is also in
+  the `ladders`, `boulders`, `vines` and `run` checks' lists.
+- **For testing:** `tidewake.debug.tumbledown()` lands you on it
+  (`'idol'`: beside the idol), and `moves()` and `run()` then work on its
+  own ladders, boulder, vines and run. The gallery has a `tumbledown`
+  subject and the sheets `tumbledown-places` and `tumbledown-sea`.
 
 ## Platforming feel: what has shipped
 

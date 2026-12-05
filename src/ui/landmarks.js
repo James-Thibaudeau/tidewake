@@ -91,6 +91,22 @@ const PICTURES = {
     blobs(g, lw, [[-0.1, -0.6, 0.15], [-0.32, -0.74, 0.17], [-0.58, -0.84, 0.12]], '#d8d2cc');
   },
 
+  /** Tumbledown Key: a stepped ruin in the green with the great stone on top; once the idol is out the stone lies at its foot, with a star for every coin of the run. */
+  tumbledown(g, lw, rec) {
+    blobs(g, lw, [[-0.62, 0.42, 0.3], [0.64, 0.4, 0.3], [0, 0.56, 0.34]], '#4f9d45');
+    for (const [w, y, c] of [[0.8, 0.5, '#a39c8a'], [0.58, 0.22, '#8f8876'], [0.36, -0.06, '#a39c8a']]) {
+      g.beginPath(); g.rect(-w, y - 0.14, w * 2, 0.3); g.fillStyle = c; g.fill(); g.stroke();
+    }
+    g.beginPath(); g.rect(-0.1, -0.2, 0.2, 0.84); g.fillStyle = '#cbc4b0'; g.fill(); g.stroke();
+    const done = !!rec?.done, bx = done ? 0.66 : 0, by = done ? 0.5 : -0.44;
+    g.beginPath(); g.arc(bx, by, 0.25, 0, TAU); g.fillStyle = '#7f7868'; g.fill(); g.stroke();
+    if (rec?.all) {
+      g.beginPath();
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU - Math.PI / 2, r = k % 2 ? 0.1 : 0.24; g.lineTo(Math.cos(a) * r, -0.5 + Math.sin(a) * r); }
+      g.closePath(); g.fillStyle = '#ffd54a'; g.fill(); g.stroke();
+    }
+  },
+
   /** The ridge walk: two peaks with a dotted path along the ridge between them, a small white dome on the left one. */
   ridge(g, lw) {
     const crest = [[-0.45, -0.42], [-0.25, -0.1], [0, 0.04], [0.22, -0.2], [0.5, -0.74]];
@@ -216,7 +232,7 @@ export class LandmarksUI {
     g.save();
     g.translate(x, y); g.rotate(turnOf(I)); g.scale(s, s);
     g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = lw / s; g.strokeStyle = INK;
-    draw(g, lw / s);
+    draw(g, lw / s, I.mark === 'tumbledown' ? this.game.state?.ashore?.[I.id]?.run : null);
     g.restore();
   }
 }

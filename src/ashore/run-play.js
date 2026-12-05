@@ -6,11 +6,13 @@
 // the boulder's rumble (louder the nearer it is), dust where it smashes
 // through things, a stumble, a splash, the boom as it jams in the gate, the
 // score's stings; it pays the run's coins (once each, as everywhere), keeps
-// the best tally on the island's record (state.ashore[id].run = { done, best })
+// the best tally on the island's record (state.ashore[id].run = { done, best, all })
 // and, when the boulder has you, fades and puts everything back.
 import { ASHORE } from '../config.js';
 import { BoulderRun, runAt } from './run.js';
 import { buildRun } from './run-art.js';
+import { STYLES } from '../cosmetics.js';
+import { LINES } from '../story-text.js';
 
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 
@@ -207,8 +209,12 @@ export class Running {
     document.body.classList.remove('boulder-run');
     const best = B.tally > rec.best;
     rec.done = true; rec.best = Math.max(rec.best, B.tally);
+    if (all && B.tally === all) rec.all = true; // (every coin in one run: the island's picture on the chart gets a star, ui/landmarks.js)
     g.audio.play('fanfare');
     g.ui.banner('The idol is yours', all ? `${B.tally} of ${all} coins${B.tally === all ? ': every one!' : best ? ': your best run' : ''}` : 'Out in one piece');
     g.saveVoyage();
+    // a level's idol may be something to keep (level.idol: Tumbledown Key's goes on a cord), the first time out
+    const prize = STYLES.find((s) => s.id === A.level.idol?.cosmetic);
+    if (prize && g.unlockCosmetic(prize.id, 'idol')) g.ui.showFound({ eyebrow: A.island.name, title: 'The idol is yours', items: [{ icon: 'needle', name: prize.name, text: LINES.idol }], main: 'Onward' });
   }
 }

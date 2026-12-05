@@ -335,6 +335,26 @@ export const ISLAND_CUES = {
     },
   },
 
+  // Tumbledown Key (no landmark: the level names this cue itself). The
+  // tropical tune, slower and lower, on a marimba over hand drums: the
+  // beach. Up the terraces a ukulele and a shaker join; at the shrine a
+  // steel drum takes the tune back up, with a horn under it.
+  tumbledown: {
+    theme: 'palm', tempo: 100, gain: 1,
+    form: ['sway', 'kite', 'splash', 'kite'], rest: [10, 25],
+    drift: 'G | F | G | C',
+    layers: {
+      bed: { voice: 'strings', vol: 0.3, oct: 2 },
+      bass: { voice: 'marimba', vol: 0.8, from: 1, oct: 2, pattern: '1 - - 5 - - 8 -' },
+      melody: { voice: 'marimba', vol: 1.1, from: 1, shift: -12 },
+      rhythm: { vol: 0.3, from: 1, pattern: 'd . . d . d . .' },
+      counter: { voice: 'ukulele', vol: 0.5, from: 2, oct: 4, pattern: '. 3 5 . 3 5 . 3' },
+      shaker: { vol: 0.24, from: 2, pattern: 's . s s . s s .' },
+      descant: { voice: 'steeldrum', vol: 0.8, from: 3 },
+      horn: { voice: 'horn', vol: 0.5, from: 3, shift: -12 },
+    },
+  },
+
   // The walkable wreck: grandfather's tune, slowly, on one guitar and
   // nothing else.
   wreck: {

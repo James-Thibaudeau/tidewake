@@ -99,6 +99,8 @@ const HELP = `tidewake.debug
                            where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it;
                            a boulder's id (b1 to b4) = put it back and stand behind it;
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
+  tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
+                           (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
   run(what?)               the test gully (async): a boulder run. No argument = go ashore on it, beside the idol, or say
                            how the run stands; 'go' = take the idol now; 'auto' = a test runner plays it (step() to
                            watch); 'coins' = one that goes for the coins; 'miss' = one that gets every third obstacle
@@ -425,7 +427,7 @@ export function installDebug(game) {
      */
     async moves(at) {
       const A = g.ashore;
-      if (!A.active || !A.level?.moves) {
+      if (!A.active || !(A.level?.moves || A.level?.ladders?.length)) { // (on a level with moves of its own, Tumbledown Key, it works there)
         if (A.active) await A.leave();
         const b = g.boat;
         await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
@@ -469,7 +471,7 @@ export function installDebug(game) {
      */
     async run(what) {
       const A = g.ashore;
-      if (!A.active || !A.level?.gully) {
+      if (!A.active || !A.level?.run) { // (on a level with a run of its own, Tumbledown Key, it works there)
         if (A.active) await A.leave();
         const b = g.boat;
         await A.enter({ id: 'gully', name: 'The test gully', biome: 'temperate', seed: 2, x: b.pos.x + 80, z: b.pos.z }, { build: buildGullyLevel });
@@ -491,6 +493,25 @@ export function installDebug(game) {
         me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: A.ctl.grounded }, prompt: A.prompt, pilot: !!K.pilot,
         record: { ...K.record() }, unpaid: K.unpaid(),
       };
+    },
+
+    /**
+     * Tumbledown Key (ashore/tumbledown.js): ashore on it, at its rowboat. 'idol' stands you in the court beside
+     * the idol; a lantern's id (t-l0 to t-l6) stands you by it. Once there, moves() and run() work on its own
+     * ladders, boulder, vines and run. Says where you are and how the island's record stands.
+     */
+    async tumbledown(at) {
+      const A = g.ashore, I = g.world.tumbledown;
+      if (!A.active || A.island !== I) {
+        if (A.active) await A.leave();
+        await api.ashore(I.id);
+      }
+      const L = A.level, ctl = A.ctl, lamp = L.checkpoints.find((c) => c.id === at);
+      if (at != null && at !== 'idol' && !lamp) return `tumbledown(${JSON.stringify(at)}): try 'idol' or a lantern, ${L.checkpoints.map((c) => c.id).join(', ')}.`;
+      if (at === 'idol') A.running.restart();
+      if (lamp) { ctl.teleport(lamp.x + 0.8, lamp.y + 0.1, lamp.z + 0.8, 0); A.cam.snap(ctl, 0); A.lastGroundY = ctl.pos.y; }
+      const p = ctl.pos;
+      return { island: `${I.name} (${I.id})`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt, run: A.running.run?.state, record: { ...A.progress(I) }, idol: (g.state.wardrobe || []).includes(L.idol.cosmetic) };
     },
 
     /**

@@ -9,7 +9,7 @@
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
 // news is worth telling (level.report: reports.js) and life of its own
-// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js.
+// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js, tumbledown.js.
 // Quest items (retrieve quests, an anchor refit's fitting) wait at the level's
 // vault; their state lives in the quest, not here. Which islands the anchor
 // will hold at, and from how far out, is refits.js. Steam vents, crumbling
@@ -41,6 +41,7 @@ import { buildTempleLevel } from './temple.js';
 import { buildCinderhornLevel } from './cinderhorn.js';
 import { buildFrostspireLevel } from './frostspire.js';
 import { buildRidgeLevel } from './ridge.js';
+import { buildTumbledownLevel } from './tumbledown.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
 import { buildRowboat } from './rowboat.js';
@@ -67,7 +68,8 @@ import { Running } from './run-play.js';
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
 // A level nothing points to, picked by the island's name: the island has no landmark, so its music, its place
 // on the chart and how hard it counts as stay an ordinary island's (the ridge walk: ridge.js).
-const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel };
+// (Tumbledown Key is picked the same way, though it is no secret: tumbledown.js)
+const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel, [SECRET_ISLANDS.tumbledown]: buildTumbledownLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
@@ -412,10 +414,11 @@ export class Ashore {
    */
   musicPlace() {
     const I = this.island, L = this.level, p = this.ctl?.pos;
-    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null };
+    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null };
     const top = L.summit?.y || 0, C = L.cave; // { x, z, r }: only Archway Isle has one
     return {
       biome: I.biome || null, landmark: I.landmark || null, wreck: !!I.wreck,
+      cue: L.cue || null, // (a level with a cue of its own: Tumbledown Key)
       climb: top > 0 ? clamp(p.y / top, 0, 1) : 0,
       cave: !!C && Math.hypot(p.x - C.x, p.z - C.z) < C.r,
       run: this.running.musicMoment(), // (a boulder on your heels: run-play.js)
@@ -452,6 +455,8 @@ export class Ashore {
       // a rustle as you catch it, a creak at each end of the swing, a whoosh through the bottom; and where you hang is the ground you left
       this.lastGroundY = ctl.pos.y;
       if (swings.took) g.audio.play('vineCatch');
+      // (a vine too far from its far side for a plain swing says how to get more out of it, once a visit)
+      if (swings.took && ctl.vine?.v.pump && this.vineHint !== this.level) { this.vineHint = this.level; g.ui.toast(LINES.vinePump, 'info'); }
       if (swings.creak) g.audio.play('vineCreak');
       if (swings.whoosh) g.audio.play('vineWhoosh', { volume: Math.min(1, swings.whoosh / 8) });
     }
@@ -520,7 +525,7 @@ export class Ashore {
     this.ladderArt?.update(dt, t, ctl.ladder?.l);
     this.boulderArt?.update(dt);
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
-    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters });
+    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null });
     if (this.active) this.drag.update(dt);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);

@@ -697,6 +697,7 @@ export class Game {
       const isle = (this._isle ||= {});
       isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
       isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
+      isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js)
       isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
       isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
