@@ -530,6 +530,12 @@ Updated 2026-12-04.
   `view=sun` faces the sun at any hour, `day=<0-1>` sets the hour, and the
   `sun` sheet runs dawn to sunset in clear weather and haze. Not done: a
   cloud in front still hides it completely, with no glow through thin cloud.
+- [x] **No beam over treasure already hauled:** the islands round Port Haven
+  are built behind the title screen, before a save is read, so on Continue
+  their beams stayed lit over treasure the save had already taken (no glint
+  on the chart, no prompt to haul) until you sailed far enough for the
+  island to be built again. Loading a save or starting a new voyage now sets
+  every built island's beam (`streamer.syncTreasures`).
 
 ## Next up
 
