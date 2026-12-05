@@ -1398,4 +1398,12 @@ export class IslandStreamer {
     const rec = this.built.get(I);
     if (rec && rec.beacon) rec.beacon.visible = vis;
   }
+
+  /**
+   * Show or hide every built island's beam by its `treasureTaken`. The islands round Port Haven are
+   * built behind the title screen, before a save says which treasures are gone.
+   */
+  syncTreasures() {
+    for (const [F, rec] of this.built) if (rec.beacon) rec.beacon.visible = !F.treasureTaken;
+  }
 }

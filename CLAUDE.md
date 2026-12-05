@@ -25,7 +25,7 @@ node tools/check.mjs
 About a minute, no browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
-ids, save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
+ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
 record, `home`), his old crew (each at a real port before and after the eruption, every favour finishable in the
 game's own world, their keepsakes, words and looks, old saves, `crew`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
 wreck; the CPU and the shaders agree, `seazones`), how the boat rides the

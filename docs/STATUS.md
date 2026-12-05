@@ -530,6 +530,12 @@ Updated 2026-12-05.
   `view=sun` faces the sun at any hour, `day=<0-1>` sets the hour, and the
   `sun` sheet runs dawn to sunset in clear weather and haze. Not done: a
   cloud in front still hides it completely, with no glow through thin cloud.
+- [x] **No beam over treasure already hauled:** the islands round Port Haven
+  are built behind the title screen, before a save is read, so on Continue
+  their beams stayed lit over treasure the save had already taken (no glint
+  on the chart, no prompt to haul) until you sailed far enough for the
+  island to be built again. Loading a save or starting a new voyage now sets
+  every built island's beam (`streamer.syncTreasures`).
 
 ## Next up
 
@@ -3425,7 +3431,7 @@ Updated 2026-12-05.
   tell Grandma what you've seen and she tells you about him; you press a
   flower from every island for her; and you find his old crew in the port
   towns and bring them home for his ship's launch. Design in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md#phase-15-coming-home).
   - [x] 15.1 Grandma's porch (`feature/grandmas-porch`). A Grandma tab at
     Port Haven, from the first dock after Journal I. Each dock there is a
     visit: a line if you've been away three days or more, up to three pieces
@@ -3671,7 +3677,7 @@ Updated 2026-12-05.
   a step or a bridge, vines you swing across on, and a run down a gully
   with a boulder on your heels. All four are built for any level and come
   together at Tumbledown Key, a new hand-built jungle ruin. Design in
-  [feature-plan.md](feature-plan.md).
+  [shipped-plans.md](shipped-plans.md#phase-17-more-ways-to-move-ashore).
   - [x] 17.1 ladders, for any level: a level lists them (`level.ladders`)
     and `ashore.js` draws and runs them. Walk into a ladder's foot with the
     stick pointing at it and you take hold; up climbs at 2.4 m/s, down
@@ -4035,9 +4041,17 @@ From Phase 18.2 (the plans that follow a coast):
   chain two plans.
 - [ ] The sea round Islets and outside a Ring is not stilled: stepping
   stones there stand in the swell (only a Ring's lagoon is calm).
-- [ ] Seen while testing, not from this change: a rocky Climb island with
+- [x] Seen while testing, not from this change: a rocky Climb island with
   a rock arch has no `arch` prop to draw (`PROPS.arch` is missing), and the
-  gallery's `level` throws on one (`biome=rocky&dist=5000`).
+  gallery's `level` throws on one (`biome=rocky&dist=5000`). The prop went
+  with Archway Isle's old arch (Phase 4.5a) but Climb's meadow arch still
+  asks for it (Plover Spire has one). It is back in `props.js`, as the
+  layout's colliders expect: ten rough boulders round a half-ellipse 6 m
+  each side and 7 m tall at scale 1, with turf on the crown. The gallery
+  shows it close (`show=level&biome=rocky&dist=5000&at=arch&view=spot`), and
+  the `props` check holds every prop a level or the sea asks for by name to
+  one `props.js` makes (the landmark levels left a missing one out quietly).
+  Nobody but Claude has looked at it yet.
 
 From Phase 18.1 (level plans):
 - [x] Sprat Islet didn't lay out cleanly from one side: landing from

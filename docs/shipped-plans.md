@@ -2,11 +2,12 @@
 
 The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
-level rules, the sea and the score. Phases 0–12 are here whole; so are
-the parts of later phases that have shipped (the town system
-and all nine port towns from Phase 14, the northern lights, castaways and the pen pal from Phase 16,
-ladders from Phase 17), the ridge walk (an easter egg), all seven
-platforming improvements and the look-dev gallery. Many sections end with an
+level rules, the sea and the score. Phases 0–12, 16 and 17 are here
+whole; so are the parts of later phases that have shipped (Saltmarsh's
+mountain and the eruption from Phase 13, the town system and all nine port
+towns from Phase 14, Grandma's porch and the old crew from Phase 15, the
+seam and the plans that follow a coast from Phase 18), the ridge walk (an
+easter egg), all seven platforming improvements and the look-dev gallery. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
 [STATUS.md](STATUS.md); designs for work still to come are in
@@ -28,6 +29,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 11, islands with shapes](#phase-11-islands-with-shapes) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
+[Phase 13.1 and 13.2, the eruption](#phase-131-and-132-the-mountain-wakes-the-eruption) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
 [Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
@@ -35,15 +37,24 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 16.1, the northern lights](#phase-161-the-northern-lights) ·
 [Phase 16.2, castaways](#phase-162-a-castaway-on-a-sandbar) ·
 [Phase 16.3, the pen pal](#phase-163-the-pen-pal) ·
+[Phase 15, coming home](#phase-15-coming-home) ·
+[Phase 15.1, Grandma's porch](#phase-151-grandmas-porch) ·
 [Phase 15.2, the pressed-flower book](#phase-152-the-pressed-flower-book) ·
+[Phase 15.3, the old crew](#phase-153-the-old-crew) ·
+[Phase 17, more ways to move ashore](#phase-17-more-ways-to-move-ashore) ·
 [Phase 17.1, ladders](#phase-171-ladders) ·
+[Phase 17.2, boulders](#phase-172-boulders-to-push) ·
 [Phase 17.3, vines](#phase-173-vines) ·
+[Phase 17.4, the boulder run](#phase-174-outrunning-the-boulder) ·
+[Phase 17.5, Tumbledown Key](#phase-175-tumbledown-key) ·
 [Platforming feel](#platforming-feel-what-has-shipped) ·
 [The look-dev gallery](#tooling-the-look-dev-gallery) ·
 [Platforming: ledges and controls](#platforming-feel-forgiveness-at-ledges-and-smaller-things) ·
 [Delivery](#delivery) ·
 [Risks that were settled](#risks-that-were-settled) ·
-[File plan](#file-plan)
+[File plan](#file-plan) ·
+[Phase 18.1, the seam](#phase-181-the-seam-shipped) ·
+[Phase 18.2, the plans that follow a coast](#phase-182-the-plans-that-follow-a-coast-shipped)
 
 ---
 
@@ -2078,6 +2089,287 @@ it runs on Low with no drop in frame rate.
 
 ---
 
+## Phase 13.1 and 13.2: The mountain wakes (the eruption)
+
+Saltmarsh's mountain (13.1) and the eruption itself (13.2): the call, the
+three trips, the beach, and the port moved to a camp on Saffron Reach. What
+is left, 13.3 Old Saltmarsh (the old island as a level, the refugees'
+quests, the new town growing back), is still in [feature-plan.md](feature-plan.md),
+with the phase's saves, modules and checks. This is the design as it was
+written; STATUS.md's 13.1 and 13.2 entries say where the build differs.
+
+A mid-game set piece. The mountain behind a port town turns out to be a
+volcano. You answer the town's call, and so does Sable: for once you sail
+on the same side. Between you, you carry the town to the next island in
+three trips, each under heavier fire and on a rougher sea. Afterwards the
+town rebuilds there, the old island becomes a volcanic level, and the
+refugees ask you to fetch what they left behind.
+
+It is the first thing in the game that changes the world for good.
+
+Decisions (open to change):
+- **The town is Saltmarsh Harbor**, and it moves to **Saffron Reach**.
+  See *Where* below.
+- **It belongs to Sable's story**, between the relic scramble and
+  *Dismasted*. It is the first time Sable drops the rivalry, and the
+  reason the next chapters make sense.
+- **Nobody is lost, and the run can't be failed.** The danger is to your
+  hull, not to the townsfolk. Sinking costs you the trip, not the town.
+- **Damage is a share of the hull**, as rogue waves are, so it is fair at
+  the hull you are expected to have and still bites on a better one.
+- **The town repairs your ship for free at the end**, as thanks, so the
+  run never costs gold on top of hull.
+
+### Where
+
+| | Saltmarsh Harbor (island 6) | Saffron Reach (island 71) |
+| --- | --- | --- |
+| Position | 3300, 1100 | 3951, 744 |
+| Radius, peak | 177u, 31u today | 139u, 97u |
+| Biome | Temperate | Tropical |
+| From Port Haven | 3,480u | 4,020u |
+| From Mount Cinderhorn | 2,420u | 2,240u |
+
+- They are 742u apart, centre to centre: about 430u of open channel, and
+  a crossing of about 600u from dock to jetty. Short enough for three
+  round trips, long enough for things to go wrong.
+- Saltmarsh is in Mount Cinderhorn's part of the sea, with small volcanic
+  islands round it (Willow Rest is 1,070u off). The town calls it
+  *"Cinderhorn's little sister"* afterwards.
+- It sits on the way to chapter VI, so the eruption happens where the
+  story is already sending you.
+- Neither island is in rough water or home waters, and no race course or
+  landmark is near.
+
+**The mountain has to be there first.** Saltmarsh's hill is 31u high
+today: nobody would call it a mountain. Raise the island's `peak` to
+about 95u in `world.js`, keeping the `rng()` call so nothing else in the
+world shifts. An island's coast comes from its radius, not its peak, so
+the shore and the dock should stay put: check that they do, and look at
+where the town's houses land.
+
+**Omens**, so the eruption is a surprise but not a cheat. All small:
+- a wisp of "cloud" that always sits on the summit;
+- harbour talk at Saltmarsh: warm springs, the well tasting of matches,
+  goats that won't graze the top;
+- from Journal IV on, a low rumble now and then while docked there.
+
+### When
+
+It opens when all of these hold:
+- the relic scramble is over (`rival.chapter >= 5`), which means Journal V
+  is found and the hull is at least 2;
+- a new day has started since the last meeting with Sable;
+- nothing else of Sable's is live.
+
+*Dismasted* (chapter 5's encounter) then waits until the eruption is done.
+`rival.chapter` is **not** renumbered, so saves stay as they are; the
+eruption keeps its own state (see *Saves* in Phase 13 of [feature-plan.md](feature-plan.md)).
+
+| chapter | Next encounter | Opens when |
+| --- | --- | --- |
+| 4 | 5 Relic scramble | Journal V |
+| 5 | **The mountain wakes** | A new day |
+| 5 | 6 Dismasted | Journal VI, Hull 2, **the eruption done** |
+
+An old save that is already past chapter 5 gets the eruption at the next
+chance. Sable's lines have a second set for when you are already friends.
+
+### The call
+
+1. **Smoke.** Within about 2,500u of Saltmarsh, or at the next port you
+   dock at: a boom from over the horizon, a column of smoke that wasn't
+   there, the town's bell. A tracked quest appears, *"Smoke over
+   Saltmarsh"*, with a mark on the chart. At ports it is the top card on
+   the Quest Board.
+2. **No clock.** The mountain smokes and rumbles until you come. Nothing
+   is lost by finishing what you were doing first.
+3. **Arrival.** Within about 500u, the run begins. The Redwing comes in
+   from the other side under full sail. Sable hails you: no race today,
+   there are people on that dock. Sable's theme plays, then gives way.
+
+### The evacuation
+
+Three trips. A trip is: take townsfolk aboard at Saltmarsh's dock, cross
+to a jetty of fishing boats on Saffron Reach's near shore, put them
+ashore, come back. Sable does the same, half a trip out of step, so you
+pass the Redwing in mid-channel each way.
+
+- **Boarding and landing:** come alongside under 6 kn and hold the prompt
+  (*"Take townsfolk aboard"*, *"Put them ashore"*) for about 4 s. The port
+  menu does not open. Nothing is aimed at a boat while it is alongside.
+- **A loaded boat is heavier:** about 10% slower and slower to turn, so
+  the loaded crossings are the hard ones and the empty runs back are a
+  breather.
+- **The HUD** shows the count in the race panel (`ui.setRace`): *"Safe
+  ashore: 24 of 90. You 14, Sable 10."* The numbers always work out: what
+  you don't carry on a trip, Sable does.
+- **Each trip is worse than the last:**
+
+| | Trip 1 | Trip 2 | Trip 3 |
+| --- | --- | --- | --- |
+| The mountain | Smoke and sparks | Lava on the flank, the town's edge alight | The summit goes; ash turns day to dusk |
+| Fireballs aimed at you | One every 9–12 s | One every 6–8 s, sometimes a pair | A volley of three every 5–6 s |
+| Warning before each lands | 3.5 s | 3.0 s | 2.5 s |
+| Stray fireballs in the channel | Few | Some | Many |
+| The sea | Severity 1: a heavy swell | Severity 2: steep chop | Severity 3: as bad as the Reach |
+| Seeing | Clear | Haze | Ashfall: about 250u |
+| Set piece | — | — | The flank slides into the sea: one great wave |
+
+The empty run back after a trip already has the next trip's sea and fire,
+so the step up is felt before the boat is full again.
+
+**Fireballs.** Built like rogue waves: announced, then dodged or paid for.
+- Each one shows where it will land before it does: a glowing ring on the
+  water that tightens, a streak across the sky and a falling whistle.
+- **Aimed** ones lead the boat: they land where you will be if you hold
+  your course and speed. Turning, reefing or letting the sails out all
+  work. **Strays** fall at random in the channel so the sea looks under
+  fire; they hurt the same if you sail into one.
+- **A direct hit** (within about 6u of the hull) costs a share of the
+  hull and starts a small fire on deck for show. **A near miss** (out to
+  about 14u) costs a little, shoves the boat and throws spray over the
+  camera. Outside that: a column of steam.
+- **Always a way out.** A volley lands in a line across your course with
+  one gap wide enough for the slowest rudder to reach in the warning
+  time. The rules are a pure module, so the check proves the gap exists.
+- Fireballs are pooled, with glow meshes and bloom, and **no lights
+  added at runtime** (that recompiles every shader).
+
+**The sea.** A new zone, `ashfall`, in `sea-zones.js`: a disc over both
+islands and the channel, with a strength the game sets (0 at rest, rising
+by trip, fading over about 20 s so the boat's motion never jumps). It
+reuses rough water's swell floor and battering. Both docks get a small
+calm, like the calm in a moat (`uCalm`). At strength 0 it is not there,
+which is how it passes the check that no rough zone covers a port.
+
+**The great wave**, once, on the last loaded crossing. The mountain's
+flank goes into the sea behind you: a warning, Sable shouting to turn
+into it, and one rogue wave (`rogue.js`) from astern. Run before it and
+it costs double, as any rogue wave does. Turn, meet it bow-on with the
+sails reefed, then turn back for the jetty. This is the moment the run
+is remembered for.
+
+**Sable in the run.** The Redwing is sailed by `AutoHelm` between the two
+landings. Fireballs fall round her but don't damage her, except once, by
+script: on trip 3 one clips her mainmast. She carries on. That is the
+mast that comes down in the next chapter. Each pass in mid-channel has a
+short hail: a boast on trip 1, a warning on trip 2, on trip 3 only *"Go!"*
+On the last trip Sable waits at the dock for the harbourmaster, who won't
+leave the bell, and is the last ship out of the ash.
+
+**If the hull runs out.** No wreck: your last port may be the one on
+fire. The screen fades; the Redwing or a fishing boat pulls everyone out
+of the water; you come to at the jetty on Saffron Reach with the hull
+patched to 30%. The people aboard count as Sable's, the trip is sailed
+again, and no gold or cargo is lost.
+
+**A floor between trips.** Each time you put people ashore, the town's
+fishermen patch a hull that is under 25% back up to 25%. It keeps trip 3
+possible after a bad trip 2 without making damage free.
+
+**Quitting mid-run** saves the trip number. Loading puts you at the
+landing you last touched, at the start of that trip.
+
+**Everything else waits.** The sea events director sends nothing. The
+weather is the eruption's own: no storm or fog starts. Parcels and other
+cargo in the hold are untouched.
+
+### Damage by hull
+
+The quest is meant for Hull 2 with the first keel. Damage is a share of
+the hull's full strength, so a stronger hull doesn't simply shrug it off,
+but upgrades past the expected ones still buy something:
+
+- **Hull:** the share falls by a tenth for each hull tier above 2, and by
+  no more than 30%. Below Hull 2 can't happen: the gate needs it.
+- **Keel:** counts for `keel × 0.3`. Less than in rough water (`× 0.6`),
+  because this is the hull's test.
+- **Rudder and sails** help the honest way: a boat that turns faster
+  dodges more.
+
+| Hull | Direct hit, no keel | Near miss |
+| --- | --- | --- |
+| 2 (the expected boat) | 14% | 4% |
+| 3 | 12.6% | 3.6% |
+| 4 | 11.2% | 3.2% |
+| 5 and up | 9.8% | 2.8% |
+
+**Targets for the whole run**: three trips, the sea's battering and the
+great wave included, the patch between trips not. A test pilot tunes to
+these, as `debug.cross()` does for the Reach.
+
+| Boat | Sailed well (dodging, reefed when it's rough, bow-on to the wave) | Sailed badly (straight lines, full sail, wave from astern) |
+| --- | --- | --- |
+| Hull 2, keel 1 (expected) | 30–45% of the hull | Sunk once, on trip 3 |
+| Hull 3, keel 2 | 25–35% | 75–90% |
+| Max hull and keel | 15–25% | 55–70% |
+
+So the expected boat finishes shaken but afloat if sailed with care, and
+a maxed boat sailed carelessly still loses more than half. All the
+numbers are `ERUPTION` in `config.js`. The channel is short, so most of
+the cost should come from fireballs and the wave, not the battering: if
+the steady wear alone passes about 10% for the expected boat, turn the
+zone's wear down and keep its swell.
+
+### Afterwards
+
+- **On the beach.** A story card on Saffron Reach: the town counted and
+  whole, the mountain burning across the water. Sable, sooty, reads out
+  the tally. If you carried more, they say so, grudgingly. It goes in
+  the journal's Captain Sable tab, and what you learn about them is the
+  point: Sable turns toward smoke, not away from it.
+  The first card gets a picture of its own (`STORY_ART`): the beach,
+  the town on it, the mountain burning across the water.
+- **Thanks.** The hull is repaired in full, free, there and then
+  (*"Hull repaired: the town's thanks"*). You also get a keepsake to
+  wear (suggested: an ash-grey neckerchief). No gold: nobody there has
+  any.
+- **The friendship.** `rival.flags.eruption = { you, sable }` is kept,
+  and later text can lean on it: *Dismasted* (you stop for Sable because
+  Sable stopped for Saltmarsh), the letter, and the Deep.
+
+**The world changes**, and stays changed:
+
+| | Before | After |
+| --- | --- | --- |
+| Saltmarsh's island | A port, temperate, a green mountain | Not a port. Volcanic, a crater, lava to the sea, a plume you can see for miles. Suggested name: **Old Saltmarsh** |
+| Saffron Reach | A tropical island you could land on | The port. Suggested name: **New Saltmarsh** |
+| The chart | A port mark at Saltmarsh | A volcano mark there; the port mark on Saffron Reach |
+| The channel | Plain sea | Plain sea again, with pumice and steam near the old shore |
+
+- **The new town's growth** (a camp that becomes a town that is never
+  finished, as the refugees' quests are done) is 13.3's, in
+  [feature-plan.md](feature-plan.md) (*The new town grows*).
+- **The old island at sea** uses the parts built for Mount Cinderhorn
+  (`sea-volcano.js`, 4.9) at a smaller size: the crater's rim, the lava
+  river, the smoke. The old dock and a few roofs still show through the
+  ash on the harbour side.
+- **How it is done:** the world is still generated from its seed. Both
+  islands get a dock at generation (the second placed with its own RNG,
+  like the wreck, so nothing else moves), and `world.applyEruption()`
+  swaps the two islands' roles when the save says the eruption is done.
+- **Everything keyed to the port follows it** from island 6 to island
+  71: the Quest Board, parcels addressed to Saltmarsh, the last port for
+  wrecks, the discovered set, the ports that have cheered a firework,
+  where Sable refits and visits, where a sighting is reported. One
+  helper does the mapping; about ten loops over `world.ports` and thirty
+  uses of `.port` need a look.
+
+### Music and sound
+
+- A cue of its own in `music-cues.js`, above the weather and below the
+  title: urgent, like the storm's (the 1.5 s hold), rising a layer each
+  trip, with Sable's theme in it once the Redwing is in sight. A quiet,
+  warm version on the beach afterwards.
+- New sounds: the first boom, the whistle and splash of a fireball, a
+  hit on the hull, the flank coming down, the town's bell.
+- Nobody can hear them from here: measure them offline and in the
+  jukebox, say so in the PR, and they need the user's ears before they
+  count as done.
+
+---
+
 ## Phase 14: Port towns
 
 Today every port looks the same from the sea: a pier, a lighthouse and up
@@ -2221,7 +2513,7 @@ harbour sounds.
 | `buildPort` | Hands over to `sea-town.js`. The pier, the dock and the lighthouse's lamp and beam (`streamer.lamps`) stay as they are |
 | The docked view | Check that the camera behind the port menu shows the town, not open sea |
 | Fireworks | A port's cheer and the launch's finale now go up over a real town: check where they are fired from |
-| **The eruption (Phase 13)** | Saltmarsh's town is the one that burns. 13.2 buries this town's roofs in ash and leaves the bell tower standing as a stump. New Saltmarsh's four looks (*Afterwards* in Phase 13) are built from the home kit with palms and awnings, plus a building set of its own: frames, scaffolding, ladders, a crane, tents. It is never finished: the bell is hung in a tower still in scaffolding, and that scaffolding is New Saltmarsh's feature, as the bell tower was the old town's. The town follows `I.port`, so `applyEruption()` moves it with everything else |
+| **The eruption (Phase 13)** | Saltmarsh's town is the one that burns. 13.2 buries this town's roofs in ash and leaves the bell tower standing as a stump. New Saltmarsh's four looks (*The new town grows* in Phase 13 of [feature-plan.md](feature-plan.md)) are built from the home kit with palms and awnings, plus a building set of its own: frames, scaffolding, ladders, a crane, tents. It is never finished: the bell is hung in a tower still in scaffolding, and that scaffolding is New Saltmarsh's feature, as the bell tower was the old town's. The town follows `I.port`, so `applyEruption()` moves it with everything else |
 | **Grandfather's ship (Phase 10)** | The slipway's lot is reserved at Port Haven; the stages are seen against the town; "the harbor gathers" has a harbour to gather in |
 | Islands with shapes (Phase 11) | Nothing: ports keep their round coast |
 | The gallery's `eruption` subject | Its `town` and `dock` places show the new town; retake the `saltmarsh` sheet |
@@ -3523,7 +3815,7 @@ partner).
 
 The first of Phase 16's three new things for the Phase 7 director to roll
 (the castaways are in [Phase 16.2](#phase-162-a-castaway-on-a-sandbar) below,
-and the pen pal is still in [feature-plan.md](feature-plan.md)).
+and the pen pal is [Phase 16.3](#phase-163-the-pen-pal) below).
 The cold north had little to see at night. As with every event: one thing at
 a time, rolled by the director with its own dice, nothing about a live event
 saved, a card in the Sightings log and a line on Grandma's porch.
@@ -3848,90 +4140,168 @@ in Node.
 
 ---
 
-## Phase 15.3: The old crew
+## Phase 15: Coming home
+
+The whole phase has shipped. This is its overview as it was written: the
+rules for all three parts, saves, modules and checks. Each part has its own
+section below, with *As built* notes. Its "in smaller PRs" table stays in
+[feature-plan.md](feature-plan.md).
+
+The story is about coming home. Grandfather sailed past the edge of the
+chart and wrecked a few hours from the harbor. His letter to Sable's
+grandmother ends *"Go home sometimes. I should have."* Grandma's last line
+is *"Just remember to come home and tell us about them."*
+
+The game rewards going out: further islands, rougher water, rarer sightings.
+Nothing yet rewards coming back. This phase gives Port Haven three reasons
+to come home, all about Grandma:
+- **Grandma's porch:** you tell her what you've seen, and she tells you
+  about him.
+- **The pressed-flower book:** he brought her a flower from every island he
+  named. You carry that on, and she presses them.
+- **The old crew:** the people who sailed with him are still out there, in
+  the port towns. You find them, and they come home for his ship's launch.
+
+Rules for all three:
+- **Nothing makes the ship stronger, and nothing gates the story.** It is
+  all something to see, read and wear.
+- **The grandparents and his ship are never named**, as everywhere else.
+- **Port Haven stays a menu.** Grandma is a tab and some cards. Nothing
+  here is walkable.
+- **Grandma never tells you off for being away.** She is warm and dry, she
+  teases, and she is proud of you. Each of her lines is two or three short
+  sentences at most.
+- **Writing stays apart from logic:** her lines, the flowers' labels and
+  the crew's stories go in `home-text.js`.
+
+### Saves
+
+One new field, `state.home`, added the usual three ways (`freshState()`,
+`migrate()`, `continueGame()` / `savePortState()`):
+
+```js
+home: {
+  lastDay: 0,                 // the day you last docked at Port Haven
+  told: [],                   // news keys Grandma has heard
+  gifts: [],                  // her gifts given, by told-count
+  flowers: { picked: {}, pressed: {} },   // { [islandId]: day }: in your hat band, and in the book
+  crew: {},                   // { [id]: 'lead' | 'asked' | 'done' }
+}
+```
+
+`migrate()` marks everything that already happened as told except the
+three newest (see *Old saves* in *Phase 15.1* below).
+
+### Modules
+
+```
+src/
+  home.js            the game's side: the porch tab and its badge, news as it comes in,
+                     gifts, the lamp and the wave, flowers home, the crew's quests and leads
+  home-news.js       pure: the news keys, what the save says has happened, what's left to tell
+  home-text.js       every line Grandma says, the flowers' labels, the crew's stories
+  ashore/flowers.js  pure: placeFlower(L, rng) and the flower list
+  ashore/flower-art.js   the flowers ashore; the book's pictures go in ui/icons.js
+```
+
+### Checks and tools
+
+A `home` group in `tools/check.mjs`:
+- every news key has a line in `home-text.js`, and every line has a key;
+- `home-news.js` gives the same news from a fresh save, an old save and a
+  finished save as expected, and old saves are left with three to tell;
+- 150 generated islands per landable biome each get exactly one flower, on
+  ground the test climber reaches and `clearGround` calls safe, near the
+  path on easy islands; and every island lays out exactly as it did without
+  it (coins and caches keep their ids);
+- every landmark has its flower, within its own limits;
+- every crew member's port is a real port, their favour a real quest type,
+  and their keepsake a real cosmetic.
+
+The gallery gets a `flowers` subject (all eleven, by day and by night) and
+the jukebox nothing: no new music.
+
+---
+
+## Phase 15.1: Grandma's porch
+
+The first of Phase 15's three parts (the phase's rules for all three, the
+pressed-flower book, and the phase's saves, modules and checks are in
+[feature-plan.md](feature-plan.md); the old crew is [Phase 15.3](#phase-153-the-old-crew) below). This is the
+design as it was written; STATUS.md's 15.1 entry says where the build
+differs (30 kinds of news, her gifts at 5, 15 and 24 told and when
+you've told her everything).
 
 
-He didn't sail alone. Journal II's cook, the crew who *"laughed"* at the
-carving and the ones who sang on deck in Journal V were real people. Six of
-them are still alive, retired to the port towns that Phase 14 built. You
-find each one, do them a favour, and they tell you a story about him that
-the journals left out. Then they come home for his ship's launch.
+**What it is:** a **Grandma** tab in the port sheet, at Port Haven only.
+When you've done something she hasn't heard about, the tab carries a badge,
+like the Quest Board's. Opening it shows a card (`art: 'home'`) for each
+piece of news, oldest first, **three at most a visit**; the rest wait for
+the next time you dock. Each card is one line on what you did and her
+answer, which is often a memory of him.
 
-**When it opens:** after the epilogue, at the same time as the restoration
-(10.3). On your next visit to the porch, Grandma brings it up: *"He had a
-crew, you know. Six of them at the end. They still send me a card every
-midwinter. Here, take the cards. They'll be glad to see a face like his."*
-Each card is a lead: a small mark on the chart at a port, until you meet
-that crew member.
+- **When it opens:** the first time you dock at Port Haven after finding
+  Journal I. The first time there's news, the tab opens by itself once, to
+  teach it. After that it only shows a badge: a card that pops up at every
+  dock would get old fast.
+- **She waits for the rest.** On a dock that plays a scene (the epilogue,
+  Sable's letter, a restoration stage), the tab waits until the scene is
+  over, as Sable's dock dialogs do (`afterDockDialogs`).
+- **Being away counts.** If you've been away three days or more, the visit
+  opens with a line about that, before the news (*"There you are. I've been
+  saving the good biscuits. Not his kind."*).
 
-**The crew** (names, ports and favours are suggestions):
+**News** is anything worth telling, each told once. A piece of news is a
+key, and most are worked out from the save rather than from events, so
+nothing is missed when it happened somewhere she couldn't hear:
 
-| Who | Where | The favour (an existing quest type) | Their story | Keepsake |
-| --- | --- | --- | --- | --- |
-| **Hattie, the cook** | Brightwater, a soup stall by the bull ring | *Retrieve:* peppers from a tropical island's vault | *"Apologies made of flour, he called my biscuits. He ate eleven a day."* (The bottle note says *"The soup at Brightwater is not as good as they say. Go anyway."* That was him.) | A cook's apron |
-| **Bram, the bosun** | Northwatch, keeper of the great light | *Sighting:* an iceberg, in a circle off Northwatch | The squall, from the deck: *"He'll have written that he steered us through. I steered. He held on to the mast and sang."* | A bosun's whistle on a lanyard |
-| **Wren, the lookout** | Windrest, minding one of the mills | *Sighting:* a whale | The first sight of a new shore at dawn: *"He always made me call it, then pretended he'd seen it first."* | A lookout's knitted cap |
-| **Chips, the carpenter** | Driftwood Landing, living in the upturned hull | *Salvage:* timber hauled up from a salvage site | Patching the mast after the squall. Chips is the one who says his ship can be mended, and turns up at the slipway for 10.3's stages | A carpenter's pencil behind the ear |
-| **Ingrid, the navigator** | Frostharbor, by the longhall's fire | *Chart:* an island in the far north | Journal VII from below decks: *"He came down from the summit and said one word. Home. We never sailed so fast."* | A brass pair of dividers on a cord |
-| **Pip, the cabin hand** | Coralgate, now its harbormaster | *Deliver:* a parcel to Port Haven, for Grandma | *"He let me steer once, in a flat calm, and told everyone I'd brought us through a gale."* Pip has meant to visit her for forty years. The parcel is news on the porch | A cabin hand's neckerchief |
+| Kind of news | Keys | How it's known |
+| --- | --- | --- |
+| A journal found | `journal:I` … `journal:VII` | `story.journals` |
+| A landmark walked to the top | `walk:grove`, `walk:arch`, `walk:temple`, `walk:cinderhorn`, `walk:frostspire`, `walk:moon` | each level's summit find |
+| Something seen at sea | `seen:whale` … `seen:ghostShip`, `seen:aurora`, `seen:castaway` | `sightings.seen` |
+| Sable | `sable:met`, `sable:house`, `sable:letter`, `sable:kraken` | `rival.chapter` and its flags |
+| Firsts | `first:wreck`, `first:rogue`, `first:finale`, `first:hull5` | `stats`, the rough water's flag, the fireworks, `upgrades` |
+| The eruption | `eruption:done` | `eruption` |
+| Flowers and crew (below) | `flowers:10`, `flowers:25`, `crew:<id>` | `home` |
 
-- **Each favour is an ordinary quest** of a type that exists (`quests.js`),
-  marked `crew`. It takes no side-quest slot (like a report), never goes
-  stale, and isn't lost in a wreck.
-- **The card on the Quest Board** at their port is in their name, under its
-  own heading. They can be found in any order.
-- **Their stories** go on a page of their own in the journal's
-  Grandfather's Journals tab, *The Crew*, one entry each.
-- **At the launch** (10.4): every crew member you've found stands on the
-  slipway, and afterwards they stand on his ship's deck when you sail her
-  (figures on the explorer rig, with outfits of their own; they don't
-  change a stat). With all six there, Grandma: *"Look at that. He'd have
-  cried. He cried at everything."* Crew you find after the launch join her
-  then.
-- **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
-  there. Chips's part at the slipway can stand on 10.3's slipway
-  (`sea-slipway.js`; 10.3 is done).
+About 45 keys in all, so about 45 lines to write. Some examples of the
+voice:
+- `journal:II` (naming islands): *"He named a rock after me once. The
+  ugliest rock in the sea. He said it was the only one that would stand up
+  to me."*
+- `seen:whale`: *"A whale! He saw one his first week out, and wrote me six
+  pages about it. Five of them were about the whale."*
+- `first:wreck`: *"Everybody's first. His was in the harbor, in front of
+  the whole town. Don't tell anyone I told you."*
+- `sable:met`: *"The crimson sails. Oh, I know that ship. Well, her
+  grandmother's. Forty years of him coming home sulking, or coming home
+  insufferable."*
+- `walk:arch`: *"He made me promise to write it down somewhere official that
+  he sailed through. Consider it written."*
 
-### As built (15.3)
+**Gifts.** Every so often she has something for you, knitted while you were
+away. It goes in the Tailor's wardrobe like any other piece:
 
-- **Files:** the rules are `crew-rules.js` (pure: the six, where they live,
-  where each favour sends you, the save's record), the words `crew-text.js`
-  (not `home-text.js`: the crew's lines are their own file, a first draft),
-  the game's side `crew.js`, the board's cards, *The Crew* page and the
-  chart's marks `ui/crew.js`, and the keepsakes' art `outfit-crew.js` (called
-  from `outfits.js`). Grandma gives you the cards on the porch (`home.js`
-  asks `crew.cardsDue` and deals them as you hear her).
-- **The save:** `state.home.crew` as planned (`normalizeCrew` cleans it in
-  `normalizeHome`); a favour is a quest `crew:<id>` in `state.quests.active`.
-  Anyone `asked` whose quest is gone becomes a lead again (`mendCrew`).
-- **The favours** are found in the game's own world (`favourPlace`), the same
-  every time: Hattie's peppers on the nearest tropical island to Brightwater;
-  Bram's iceberg and Wren's sighting in a circle off their ports where that
-  sea event turns up all across it; Chips's timber from open water off the
-  Landing; Ingrid's island the northernmost one you haven't charted (if
-  you've charted them all, the northernmost, and her favour is ready at
-  once); Pip's parcel to Port Haven. Everything but Pip's is handed back to
-  them at their port. `quests.js` runs them as ordinary quests with a `crew`
-  mark: no slot (`side` is the slots), no gold, no abandoning, nothing lost
-  or undone in a wreck.
-- **Wren watches for dolphins, not a whale:** Windrest is in the tropics,
-  where whales never come.
-- **Their stories** are story cards when the favour is done (Pip's is a
-  note in the parcel, read at Port Haven), then the keepsake. Two news keys
-  are Grandma's: `crew:parcel` (Pip's parcel) and `crew:all` (all six, once
-  her launched: *"Look at that. He'd have cried..."*). Ollie has a `crew`
-  topic for them.
-- **Keepsakes** (source `crew`): a cook's apron and brass dividers (the
-  extra slot), a bosun's whistle and a spotted neckerchief (neck), a
-  lookout's stocking cap and a carpenter's pencil behind the ear (hat; the
-  pencil keeps your hair as it is).
-- **On his deck:** each stands at a place of their own (`deck` in `CREW`);
-  at the launch, those found stand in a row by the ways behind Grandma.
-- **Not built:** Chips at the slipway during 10.3's stages (his second card
-  only tells the shipwright to use oak pegs).
-- **Checks and tools:** `check.mjs crew`; `debug.crew()`; the gallery's
-  `profile=<id>`, `aboard=all` on a ship, and the `crew` and
-  `his-ship-crew` sheets.
+| Told | Gift (suggested) |
+| --- | --- |
+| 5 | A knitted bobble hat, in your sail's colour |
+| 15 | Fingerless mittens, *"for the ropes"* |
+| 30 | A thick fisherman's jumper |
+| Everything she can be told | Her own shawl, *"he bought it at Brightwater and I never told him it itched"* |
+
+**From the sea**, it costs almost nothing and says everything:
+- While you are away, a lamp burns in the window of Grandma's cottage
+  (`cottage: true` in Port Haven's town, 14.1) every night. It goes out the
+  night you dock.
+- When you sail in after two days or more away, she is at the end of the
+  pier, waving (a figure on the explorer rig, like Sable's crew). 10.4's
+  *"Grandma waves from the dock when you sail in on her"* is the same
+  figure.
+
+**Old saves:** everything that has already happened counts as told, except
+the three newest pieces of news, so an old captain gets one full visit and
+not forty cards.
 
 ---
 
@@ -4045,11 +4415,242 @@ hand-built landmarks place theirs by hand, in their layout files
 
 ---
 
+## Phase 15.3: The old crew
+
+
+He didn't sail alone. Journal II's cook, the crew who *"laughed"* at the
+carving and the ones who sang on deck in Journal V were real people. Six of
+them are still alive, retired to the port towns that Phase 14 built. You
+find each one, do them a favour, and they tell you a story about him that
+the journals left out. Then they come home for his ship's launch.
+
+**When it opens:** after the epilogue, at the same time as the restoration
+(10.3). On your next visit to the porch, Grandma brings it up: *"He had a
+crew, you know. Six of them at the end. They still send me a card every
+midwinter. Here, take the cards. They'll be glad to see a face like his."*
+Each card is a lead: a small mark on the chart at a port, until you meet
+that crew member.
+
+**The crew** (names, ports and favours are suggestions):
+
+| Who | Where | The favour (an existing quest type) | Their story | Keepsake |
+| --- | --- | --- | --- | --- |
+| **Hattie, the cook** | Brightwater, a soup stall by the bull ring | *Retrieve:* peppers from a tropical island's vault | *"Apologies made of flour, he called my biscuits. He ate eleven a day."* (The bottle note says *"The soup at Brightwater is not as good as they say. Go anyway."* That was him.) | A cook's apron |
+| **Bram, the bosun** | Northwatch, keeper of the great light | *Sighting:* an iceberg, in a circle off Northwatch | The squall, from the deck: *"He'll have written that he steered us through. I steered. He held on to the mast and sang."* | A bosun's whistle on a lanyard |
+| **Wren, the lookout** | Windrest, minding one of the mills | *Sighting:* a whale | The first sight of a new shore at dawn: *"He always made me call it, then pretended he'd seen it first."* | A lookout's knitted cap |
+| **Chips, the carpenter** | Driftwood Landing, living in the upturned hull | *Salvage:* timber hauled up from a salvage site | Patching the mast after the squall. Chips is the one who says his ship can be mended, and turns up at the slipway for 10.3's stages | A carpenter's pencil behind the ear |
+| **Ingrid, the navigator** | Frostharbor, by the longhall's fire | *Chart:* an island in the far north | Journal VII from below decks: *"He came down from the summit and said one word. Home. We never sailed so fast."* | A brass pair of dividers on a cord |
+| **Pip, the cabin hand** | Coralgate, now its harbormaster | *Deliver:* a parcel to Port Haven, for Grandma | *"He let me steer once, in a flat calm, and told everyone I'd brought us through a gale."* Pip has meant to visit her for forty years. The parcel is news on the porch | A cabin hand's neckerchief |
+
+- **Each favour is an ordinary quest** of a type that exists (`quests.js`),
+  marked `crew`. It takes no side-quest slot (like a report), never goes
+  stale, and isn't lost in a wreck.
+- **The card on the Quest Board** at their port is in their name, under its
+  own heading. They can be found in any order.
+- **Their stories** go on a page of their own in the journal's
+  Grandfather's Journals tab, *The Crew*, one entry each.
+- **At the launch** (10.4): every crew member you've found stands on the
+  slipway, and afterwards they stand on his ship's deck when you sail her
+  (figures on the explorer rig, with outfits of their own; they don't
+  change a stat). With all six there, Grandma: *"Look at that. He'd have
+  cried. He cried at everything."* Crew you find after the launch join her
+  then.
+- **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
+  there. Chips's part at the slipway can stand on 10.3's slipway
+  (`sea-slipway.js`; 10.3 is done).
+
+### As built (15.3)
+
+- **Files:** the rules are `crew-rules.js` (pure: the six, where they live,
+  where each favour sends you, the save's record), the words `crew-text.js`
+  (not `home-text.js`: the crew's lines are their own file, a first draft),
+  the game's side `crew.js`, the board's cards, *The Crew* page and the
+  chart's marks `ui/crew.js`, and the keepsakes' art `outfit-crew.js` (called
+  from `outfits.js`). Grandma gives you the cards on the porch (`home.js`
+  asks `crew.cardsDue` and deals them as you hear her).
+- **The save:** `state.home.crew` as planned (`normalizeCrew` cleans it in
+  `normalizeHome`); a favour is a quest `crew:<id>` in `state.quests.active`.
+  Anyone `asked` whose quest is gone becomes a lead again (`mendCrew`).
+- **The favours** are found in the game's own world (`favourPlace`), the same
+  every time: Hattie's peppers on the nearest tropical island to Brightwater;
+  Bram's iceberg and Wren's sighting in a circle off their ports where that
+  sea event turns up all across it; Chips's timber from open water off the
+  Landing; Ingrid's island the northernmost one you haven't charted (if
+  you've charted them all, the northernmost, and her favour is ready at
+  once); Pip's parcel to Port Haven. Everything but Pip's is handed back to
+  them at their port. `quests.js` runs them as ordinary quests with a `crew`
+  mark: no slot (`side` is the slots), no gold, no abandoning, nothing lost
+  or undone in a wreck.
+- **Wren watches for dolphins, not a whale:** Windrest is in the tropics,
+  where whales never come.
+- **Their stories** are story cards when the favour is done (Pip's is a
+  note in the parcel, read at Port Haven), then the keepsake. Two news keys
+  are Grandma's: `crew:parcel` (Pip's parcel) and `crew:all` (all six, once
+  her launched: *"Look at that. He'd have cried..."*). Ollie has a `crew`
+  topic for them.
+- **Keepsakes** (source `crew`): a cook's apron and brass dividers (the
+  extra slot), a bosun's whistle and a spotted neckerchief (neck), a
+  lookout's stocking cap and a carpenter's pencil behind the ear (hat; the
+  pencil keeps your hair as it is).
+- **On his deck:** each stands at a place of their own (`deck` in `CREW`);
+  at the launch, those found stand in a row by the ways behind Grandma.
+- **Not built:** Chips at the slipway during 10.3's stages (his second card
+  only tells the shipwright to use oak pegs).
+- **Checks and tools:** `check.mjs crew`; `debug.crew()`; the gallery's
+  `profile=<id>`, `aboard=all` on a ship, and the `crew` and
+  `his-ship-crew` sheets.
+
+---
+
+## Phase 17: More ways to move ashore
+
+The whole phase has shipped. This is its overview as it was written: the
+rules for all four moves, what they touch, saves and checks. Each part has
+its own section below, with *As built* notes. Its "in smaller PRs" table
+stays in [feature-plan.md](feature-plan.md).
+
+On foot today you walk, run and jump, and the island does things to you:
+a steam vent throws you up, basalt crumbles, ice slides, a gust carries
+you, a crab bumps you back. The vents worked because they were something
+new to *do*, not only something new to avoid. This phase adds four more:
+- **Ladders:** walk up to one and push up to climb it, the camera behind
+  you; push down to slide down.
+- **Boulders to push:** roll one along its groove into place, and it's
+  the step up a wall too tall to jump, or a stepping stone in a gap.
+- **Vines:** jump at one, swing, and let go at the right moment to fly
+  across.
+- **Outrunning a boulder:** the big one. Lift an idol, and a boulder
+  chases you down a gully to the sea. Forward is automatic; you steer,
+  jump and duck, and pick up coins on the way.
+
+All four are built for any level. The run needs a place made for it, so
+the phase ends with a new hand-built level that uses all four:
+**Tumbledown Key** (a working name), a jungle ruin you climb by ladder,
+boulder and vine, then run down. Putting ladders, boulders and vines on
+the ordinary islands is Phase 18's job: it gives every island a level of
+its own, so the islands change once, not twice.
+
+Rules for all four:
+- **Built for any level**, the way vents, crumbling basalt and gusts
+  were: a level lists them (`level.ladders`, `level.boulders`,
+  `level.vines`, `level.run`), and the rules live in a pure module that
+  the game and the test climber share. A hand-built level only has to
+  list them.
+- **Nothing hurts.** A slip lands you on the tier below or in water, as
+  now. The worst the run does is start you over.
+- **No new buttons outside the run.** Ladders take the stick, boulders
+  are walked into, vines are jumped at. Ducking exists only in the run,
+  where forward is automatic and down on the stick is free.
+- **Every one has design limits** in `ASHORE.design`, the checks hold
+  every level to them, and the test climber uses every one on its way up.
+- **Gentle near home.** Wherever they go (Phase 18), easy islands get a
+  ladder or a boulder only as a shortcut beside the stairs, never as the
+  only way. Vines are medium and hard only.
+- **Seen before Phase 18** at Tumbledown Key, and on a test level that
+  `tidewake.debug` lands you on, which has every move in a row.
+
+### The five parts
+
+- [Phase 17.1: Ladders](#phase-171-ladders). A level lists `level.ladders`,
+  the rules are `ashore/ladders.js`, and the test level
+  (`tidewake.debug.moves()`) has seven of them. Boulders and vines followed
+  its pattern: a held state on the controller, a camera mode, a pose and a
+  stretch of the test level.
+- [Phase 17.2: Boulders to push](#phase-172-boulders-to-push). A level lists
+  `level.boulders`, the rules are `ashore/boulders.js`, a boulder is a moving
+  collider (`level.movers`), and the test level (`tidewake.debug.moves('b1')`
+  to `'b4'`) has a step, two bridges and a block of ice.
+- [Phase 17.3: Vines](#phase-173-vines). A level lists `level.vines`, the
+  rules are `ashore/vines.js`, the camera comes round side-on while you hang,
+  and the test level (`tidewake.debug.moves('v1')` to `'v5'`) has one over a
+  creek, one over a short drop and three in a row over a mere.
+- [Phase 17.4: Outrunning the boulder](#phase-174-outrunning-the-boulder). A
+  level lists `level.run` (a path, the idol, the gate, obstacles and coins
+  placed along and across the path), and `ashore/run.js` rides you down it
+  with the boulder behind. Tuning and limits are `ASHORE.chase`. The test
+  gully (`tidewake.debug.run()`) has one of everything.
+- [Phase 17.5: Tumbledown Key](#phase-175-tumbledown-key). The island the
+  world's dice called Shell Islet, 800 m from Windrest, with a hand-built
+  level (`ashore/tumbledown-layout.js`) that lists one boulder, five ladders,
+  one vine and a run of 327 m; the idol is a pendant for the Tailor.
+
+### What it touches
+
+- `ashore/controller.js`: the held states (`ladder`, `vine`, the run's
+  ride) beside `ride`, ducking (a shorter capsule), and pushing.
+- `ashore/collide.js`: moving colliders, for boulders.
+- `ashore/camera.js`: behind you on a ladder, side-on on a vine, behind
+  and above in the run, pulled back while pushing.
+- `explorer.js`: the poses above.
+- `input.js` and `gamepad.js`: ducking in the run only (S/Down, the run
+  button as a duck button, B).
+- `ashore/critters.js`: `clearGround` keeps crabs and gulls off grooves,
+  away from a ladder's foot and from under vines.
+- `ashore/pacer.js`: Sable climbs ladders and swings on vines with set
+  moves. Sable can't push a boulder, so no race is set on an island whose
+  way up needs one (`rival.js`).
+- `ashore/ashore.js`: runs it all, the idol's prompt, the run's start and
+  end.
+- `music-cues.js` and `music/themes.js`: the `run` cue.
+- The sounds above, in `audio/`.
+
+### Saves
+
+Ladders, boulders and vines save nothing. The run keeps one thing on the
+island's own record: `state.ashore[id].run = { done: false, best: 0 }`,
+filled for old saves in `migrate()`.
+
+### Checks and tools
+
+New groups in `tools/check.mjs`:
+- `ladders`: every ladder on every level that has one within its limits; the climber climbs it, slides down it, and catches
+  it from a hop that misses beside it.
+- `boulders`: every step is a real puzzle (the climber can't get up
+  without the boulder) and easy with it; from every point of a groove
+  but its seat there's room to push it back; nothing stands in a groove;
+  a boulder doesn't block the way round it.
+- `vines`: every vine lets go into a window of at least 0.3 s with a
+  standing jump and no pumping; a missed catch lands in water or on the
+  tier below; no chain longer than three.
+- `run`: spacing, sight lines and sizes; a test runner that reacts 0.35
+  s after an obstacle comes into sight finishes without a stumble; one
+  that misses every third obstacle is caught.
+- `tumbledown`: its limits, the climber from the beach to the idol, and
+  the test runner down the gully.
+- The test climber learns `ladder`, `push` and `vine` steps and walks
+  the test level; every island and landmark lays out exactly as before.
+- `music`: the `run` cue, like every other cue.
+
+`tidewake.debug` gets the test level (every move in a row) and a way to
+start the run straight away. The gallery gets a `moves` subject (a ladder
+of each kind, the boulders, vines, the run's obstacles) and, with 17.5,
+the level. The jukebox gets the `run` cue: measure it, and say in the PR
+that nobody has listened.
+
+### How it was split
+
+The PRs, 17.1 to 17.5, are the table in [feature-plan.md](feature-plan.md).
+
+- 17.1 first: it's the smallest, and it sets the pattern (a held state,
+  a camera mode, a pose, the test level) that 17.2 and 17.3 follow.
+- After it, 17.2, 17.3 and 17.4 can be built at once. Each keeps its
+  rules in its own file (`ashore/ladders.js`, `boulders.js`, `vines.js`,
+  `run.js`, each with its art beside it), but all of them touch the
+  controller, the camera and the explorer, so expect small merges.
+- Try 17.4 on a phone early: it decides how wide the gully has to be.
+
+**Done when:** you can climb a ladder and slide down it, push a boulder
+into place and climb on it, swing across on a vine, and outrun the
+boulder at Tumbledown Key; the test climber uses every one; every level
+that was there before is laid out as it was; and nobody can get stuck, or
+hurt, doing any of it. Phase 18 takes them to the ordinary islands.
+
+---
+
 ## Phase 17.1: Ladders
 
-The first of Phase 17's four moves (the rest of the phase is in
-[feature-plan.md](feature-plan.md): its rules for all four, boulders,
-vines, the run and Tumbledown Key). This is the design as it was written;
+The first of Phase 17's four moves (the phase's rules for all four are
+[Phase 17](#phase-17-more-ways-to-move-ashore) above). This is the design as it was written;
 *As built* below says where the build differs.
 
 **What it is:** a ladder up a wall. Walk into its foot and you take hold.
@@ -4159,8 +4760,8 @@ nothing over the ladder within the explorer's width.
 
 ## Phase 17.2: Boulders to push
 
-The second of Phase 17's four moves (the rest of the phase is in
-[feature-plan.md](feature-plan.md)). This is the design as it was written;
+The second of Phase 17's four moves (the phase's rules for all four are
+[Phase 17](#phase-17-more-ways-to-move-ashore) above). This is the design as it was written;
 *As built* below says where the build differs.
 
 **What it is:** a boulder sits in a groove worn in the ground. Walk into
@@ -4267,8 +4868,8 @@ in the groove; the boulder at its start doesn't block the way round it.
 
 ## Phase 17.3: Vines
 
-The third of Phase 17's four moves (the rest of the phase is in
-[feature-plan.md](feature-plan.md)). This is the design as it was written;
+The third of Phase 17's four moves (the phase's rules for all four are
+[Phase 17](#phase-17-more-ways-to-move-ashore) above). This is the design as it was written;
 *As built* below says where the build differs.
 
 **What it is:** vines hang from a bough over water or a drop. Jump at
@@ -4369,8 +4970,8 @@ moves on its own in the wind.
 
 ## Phase 17.4: Outrunning the boulder
 
-The fourth of Phase 17's four moves (the rest of the phase is in
-[feature-plan.md](feature-plan.md)). This is the design as it was written;
+The fourth of Phase 17's four moves (the phase's rules for all four are
+[Phase 17](#phase-17-more-ways-to-move-ashore) above). This is the design as it was written;
 *As built* below says where the build differs.
 
 **What it is:** lift an idol off its plinth at the top of a ruin and a
@@ -4891,6 +5492,47 @@ src/
   kraken.js            (P8) finale set piece
   ashore/pacer.js      (P8) Sable on foot: summit race, relic scramble
 ```
+
+---
+
+## Phase 18.1: the seam (shipped)
+
+The first step of Phase 18, in which nothing in the game changes. The rest of
+Phase 18 (its rules, the plans for round islands, set pieces, moves) is in
+[feature-plan.md](feature-plan.md); the plans that follow a coast are
+[Phase 18.2](#phase-182-the-plans-that-follow-a-coast-shipped) below. This is
+the design as it was written; STATUS.md's 18.1 entry says where the build
+differs (forty tries at a layout, Sprat Islet at `lv` 1, Climb held to
+`tools/level-baseline.json`).
+
+### How a plan is built
+
+- **A plan is a pure module** in `ashore/plans/`, one file per plan,
+  each under about 600 lines: `climb.js` (today's layout, moved out of
+  `modules.js`), `ring.js`, `twin.js`, and so on. A plan's
+  `layout(I, ctx)` returns the same layout as today (terrain, pieces,
+  route, branches, coins, checkpoints, the vault, the chest). So
+  `levelgen.js`, the validator, the test climber, critters and Sable's
+  pacer all work on any plan without knowing which it is.
+- **What plans share** goes in `ashore/kit.js`: terrain from the coast,
+  staircases (`stairs.js`), lanterns, coin lines, the vault, the chest
+  branch, the approach to a climb.
+
+### Saves
+
+New levels move coins, so an island's saved record can't simply carry
+over. `state.ashore[id]` gains `lv`, the version of the island's level.
+When the level an island now has isn't the one its record was made on
+(`migrate()` fills `lv: 0` for every old record):
+- the island stays **visited**;
+- its **chest stays found**, because you own its cosmetic, and the new
+  chest spot holds coins instead;
+- its **coins and caches start fresh**. The chart's count for it starts
+  again, and the gold you already had stays yours.
+
+Every island that changes in a PR gets a new `lv`, so a save that has
+been to an island in 18.2 isn't reset again in 18.3 unless that
+island's level changed again.
 
 ---
 
