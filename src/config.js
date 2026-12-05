@@ -137,12 +137,12 @@ export const UPGRADES = [
   {
     key: 'sail', name: 'Sails', stat: 'Top speed', icon: 'sail',
     tiers: [
-      { label: 'Patched Canvas', cost: 0, value: 1.0 },
-      { label: 'Sturdy Canvas', cost: 120, value: 1.25 },
-      { label: 'Clipper Rig', cost: 400, value: 1.5 },
-      { label: 'Windweaver Silk', cost: 1000, value: 1.8 },
-      { label: 'Clipper Topsails', cost: 1200, value: 2.05 },
-      { label: 'Royal Sunsilk', cost: 1800, value: 2.3 },
+      { label: 'Patched Canvas', cost: 0, value: 1.3 },
+      { label: 'Sturdy Canvas', cost: 120, value: 1.55 },
+      { label: 'Clipper Rig', cost: 400, value: 1.85 },
+      { label: 'Windweaver Silk', cost: 1000, value: 2.2 },
+      { label: 'Clipper Topsails', cost: 1200, value: 2.55 },
+      { label: 'Royal Sunsilk', cost: 1800, value: 2.9 },
     ],
   },
   {

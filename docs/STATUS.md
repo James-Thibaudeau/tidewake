@@ -536,6 +536,15 @@ Updated 2026-12-05.
   on the chart, no prompt to haul) until you sailed far enough for the
   island to be built again. Loading a save or starting a new voyage now sets
   every built island's beam (`streamer.syncTreasures`).
+- [x] **Faster sails:** the boat felt slow at the start and in the late game.
+  Every Sails tier is quicker, most at the two ends: Patched Canvas 1.0 → 1.3
+  (+30%), Sturdy 1.25 → 1.55, Clipper Rig 1.5 → 1.85, Windweaver 1.8 → 2.2,
+  Clipper Topsails 2.05 → 2.55, Royal Sunsilk 2.3 → 2.9 (+26%). On a clear
+  beam reach that is about 14.6 m/s to start and 32.5 m/s at the top (was
+  11.2 and 25.8). Sable's least sail value when coming to meet you and when
+  sailing off went up by the same 30% (1.3 → 1.7, 1.5 → 1.95, `rival.js`) so
+  Sable still outpaces a new boat; races pace from your own sail value and
+  scale by themselves.
 
 ## Next up
 

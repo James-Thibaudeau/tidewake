@@ -509,7 +509,7 @@ export class Rival {
   updateApproach(dt, wind, act) {
     const s = this.redwing, p = this.player, d = dist(s.pos, p.pos);
     act.t += dt;
-    s.up.sail = Math.max(1.3, this.game.upv.sail * 1.05);
+    s.up.sail = Math.max(1.7, this.game.upv.sail * 1.05);
     s.up.rudder = Math.max(1.5, this.game.upv.rudder);
     let tx, tz, opts = { sail: 2 };
     if (act.home && !act.hailed && d > 340) {
@@ -617,7 +617,7 @@ export class Rival {
   updateDepart(dt, wind, act) {
     const s = this.redwing;
     act.t += dt;
-    s.up.sail = Math.max(1.5, this.game.upv.sail * 1.1);
+    s.up.sail = Math.max(1.95, this.game.upv.sail * 1.1);
     s.simulate(dt, this.helm.update(dt, act.x, act.z, wind, { sail: 2 }), wind, this.world, s.up);
     if (act.t > 70 || dist(s.pos, this.player.pos) > 1100) { this.clearAct(); this.cool = 20; }
   }
