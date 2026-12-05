@@ -202,6 +202,23 @@ export const NEWS_LINES = {
     did: 'You tell her you have been writing to somebody in Lanternfall.',
     says: "You're writing letters? Sending them, I mean? Good. Somebody in this family had to.",
   },
+  // the pressed-flower book (ashore/flowers.js BOOK_REWARDS): what its pages earn
+  'flowers:10': {
+    did: 'You tell her the book has ten pages now.',
+    says: "Ten! He took a year to get to ten. I've a flower for your buttonhole, so the Tailor knows you're one of us.",
+  },
+  'flowers:25': {
+    did: 'You tell her the book has twenty-five pages.',
+    says: "Twenty-five. I had the paint yard copy one onto sailcloth for you. It'll look better on your sail than in my cookbook.",
+  },
+  'flowers:all': {
+    did: 'You tell her the book has a flower from every kind of island, and every landmark.',
+    says: "Every kind there is. It's going on the shelf, next to his. Keeper of the Book, that's you now.",
+  },
+  'flowers:his': {
+    did: 'You tell her your book has more pages than his.',
+    says: "More than his. There's a garland for your bow at the paint yard, from me. Well. Don't tell him.",
+  },
   'penpal:met': {
     did: 'You tell her you met your pen pal at Lanternfall, and show her their drawing of your ship.',
     says: "Let me see. Oh, that's very good. That's better than any chart he ever drew.",
@@ -221,4 +238,40 @@ export const GIFT = {
   item: "Knitted while you were away. Find it in the Tailor's wardrobe.",
   wear: 'Put it on',
   later: 'Later',
+};
+
+// The pressed-flower book (Phase 15.2; the rules are ashore/flowers.js): the flowers' names, the
+// prompt ashore, Grandma pressing them at home, the book's page and its marks. {flower}: a flower's
+// name, {island}: an island's, {n}: a count, {Count}: a count as a word.
+export const FLOWER_TEXT = {
+  names: {
+    thrift: 'sea thrift', campion: 'sea campion', hibiscus: 'hibiscus', fireweed: 'fireweed', poppy: 'arctic poppy',
+    forgetMeNot: 'forget-me-nots', samphire: 'rock samphire', lily: 'water lily', heather: 'mountain heather',
+    saxifrage: 'purple saxifrage', moonflower: 'moonflower',
+  },
+  pick: 'Pick the {flower}',
+  picked: '{flower}, for the book. It rides in your hat band until you are home.',
+  grows: 'a flower grows here',
+  // docking at Port Haven with flowers in your hat band: she presses them (home.js)
+  press: {
+    one: 'You give her the {flower} from {island}.',
+    many: 'You give her {n} flowers from your hat band.',
+    first: "A flower? For a book of your own? Give it here. I'll press it under the big dictionary, the way I did his.",
+    single: "Lovely. Under the dictionary it goes, at P for pretty. Don't look at me like that.",
+    two: "Two! I'll put them side by side, so they've got company.",
+    lots: "{Count} more for the book. I've run out of heavy dictionaries. I'm using the cookbook.",
+  },
+  // the book's page, in the journal's Grandfather's Journals tab (ui/book.js)
+  book: {
+    title: 'Your Book of Pressed Flowers',
+    tab: 'Pressed flowers',
+    eyebrow: "In Grandma's hand",
+    keeper: 'Keeper of the Book',
+    count: '{n} islands. He had {his}. Keep going.',
+    one: '1 island. He had {his}. Keep going.',
+    passed: '{n} islands. He had {his}. You passed him.',
+    empty: 'Nothing pressed yet. Pick a flower ashore and bring it home to Grandma.',
+    carried: 'In your hat band: {n}. Grandma will press them when you dock at {home}.',
+    day: 'Picked on day {day}',
+  },
 };

@@ -522,74 +522,8 @@ not forty cards.
 
 ### The pressed-flower book
 
-At the bottom of his chest was *"a little book of pressed flowers, one from
-every island he ever named,"* with the note *"For her, so she can see where
-I've been."* Yours is the next book. It's a collection to fill, one island
-at a time, and it gives you a reason to land on islands the story never
-sends you to.
-
-**On the island.** Every island you can land on has one flower growing
-somewhere on its level. Ports don't (they are menus). Walk up to it and the
-prompt is *"Pick the sea thrift"*: the explorer kneels and picks it, and
-you carry it until you are home.
-- On an **easy island**, near Port Haven, it grows beside the main path.
-  Further out, it's on a side branch. On the hardest islands it is at the
-  summit. So it never asks for a jump the island didn't already ask for.
-- It glows faintly at night, like the moonflowers, so you can find it with
-  your lantern.
-
-**At home.** Flowers ride with you until you dock at Port Haven, and they
-are **never lost**, wreck or no wreck. At Port Haven, Grandma presses them:
-each is a page in the book the next time you open it. Her news cards say so
-(*"Three more for the book. I've run out of heavy dictionaries. I'm using
-the cookbook."*).
-
-**What grows where.** One flower for each biome, and one of its own on each
-landmark:
-
-| Where | Flower (suggested) |
-| --- | --- |
-| Temperate islands | Sea thrift, pink |
-| Rocky islands | Sea campion, white |
-| Tropical islands | Hibiscus, red |
-| Volcanic islands | Fireweed, magenta (it is the first thing to grow on new lava) |
-| Cold islands | Arctic poppy, yellow |
-| The Elder Grove | Forget-me-nots, at the foot of the tree with the carving |
-| Archway Isle | Rock samphire, in a crack beside the keystone |
-| Sunken Temple Isle | A water lily, in the temple's pool |
-| Mount Cinderhorn | Mountain heather, on the shoulder he wrote about |
-| Frostspire | Purple saxifrage, at the summit |
-| Moon Island | A moonflower, from the bowl |
-
-The ridge walk has no flower: nothing in the game may point to it.
-
-**The book** is a page in the journal's Grandfather's Journals tab, after
-the letters: *Your Book of Pressed Flowers*. It has one page per island
-pressed, each with the flower's picture (eleven SVG drawings, in the style of
-`STORY_ART`), the island's name, and the day, all labelled in Grandma's
-neat hand, against his crooked one. A line at the top counts the pages
-against his book: *"27 islands. He had 60. Keep going."* About 95 islands
-can be landed on, so his count can be passed, and that is the last reward.
-
-**The chart.** A pressed island gets a small flower by its name, so you can
-see what's left.
-
-**Rewards:**
-
-| Pages | Reward (suggested) |
-| --- | --- |
-| 10 | A flower for your buttonhole, at the Tailor |
-| 25 | An emblem for the paint yard: a pressed flower (your book's, not his: his is the one his ship carries in 10.4) |
-| Every biome and every landmark | Grandma puts your book on the shelf next to his. A card, and the title *Keeper of the Book* |
-| 60, more than his | A garland for the bow, at the paint yard (a figurehead), and Grandma: *"Well. Don't tell him."* |
-
-**How it's placed.** `placeFlower(L, rng)` in a new pure module
-`ashore/flowers.js` picks the spot. Like `placeCritters`, it's called last
-by `layoutLevel`, with dice of its own from the island's seed, so every
-island is laid out as it was and coins and caches keep their ids. It only
-uses ground the test climber reaches and that `clearGround` calls safe. The
-hand-built landmarks place theirs by hand, in their layout files
-(`grove-layout.js` and the rest), at the spots in the table.
+Built (15.2): its design and how the build differs are *Phase 15.2* in
+[shipped-plans.md](shipped-plans.md#phase-152-the-pressed-flower-book).
 
 ### The old crew
 

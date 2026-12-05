@@ -169,6 +169,7 @@ export function buildGroveLayout() {
   // ---- twice round the trunk
   walkTo(-6.8, 15.5);
   walkTo(...pol(11.6, GATE + G.start + 0.14));
+  const foot = route.length - 1;   // (where the way to the forget-me-nots leaves the route: below)
   const END = 2 * TAU - 0.36;                        // where the hollow's landing begins
   const K = (G.hollowY - G.hill) / (END - G.start);  // rise per radian
   const helix = (rel) => G.hill + (rel - G.start) * K;
@@ -273,6 +274,11 @@ export function buildGroveLayout() {
   const note = { id: 'note', x: camp.x + door[0] * 2.5, z: camp.z + door[1] * 2.5, r: 2.1 };
   note.y = groveGround(note.x, note.z).h;
   const spots = { note, journal: { id: 'III', ...carving, r: 1.7 } };
+  // the pressed-flower book's flower (flowers.js): forget-me-nots at the foot of the tree, right under the
+  // carving. `after`: the route's node you leave it at; `way`: on round the foot of the trunk to it
+  const footA = Math.atan2(route[foot].z, route[foot].x), aU = footA + (((aB - footA) % TAU) + TAU) % TAU, wayTo = [];
+  for (let a2 = footA + 0.25; a2 < aU - 0.05; a2 += 0.25) wayTo.push(pol(11.4, a2));
+  const flower = { ...xz(pol(11.2, aU)), y: G.hill, after: foot, way: wayTo };
 
   // ---- the owl's perches, in the order of the climb (grove-life.js). `a` keeps
   // counting round the trunk, so the owl flies the way you climb; `near` is
@@ -325,7 +331,7 @@ export function buildGroveLayout() {
     bounds: { r: G.R + 3 }, calm: { x: 0, z: 0, r: 72 },
     spawn, exit, rowboat, camp, checkpoints, coins, caches,
     chests: [{ id: 'chest', x: 0, y: G.crownY, z: 0, yaw: aP, cosmetic: 'hat:flowerCrown' }],
-    summit: { x: 0, y: G.crownY, z: 0 }, vault, carving, spots, perches, hollow: { a: hollowA, y: G.hollowY },
+    summit: { x: 0, y: G.crownY, z: 0 }, vault, carving, spots, flower, perches, hollow: { a: hollowA, y: G.hollowY },
     hubs: [{ x: 0, z: 0, orbit: 12, base: G.hill + 0.5, top: G.crownY - 1.2 }],
     // a long fall puts you back at your last lantern, except the dive into the pool
     // and a lantern up the tree offers a quick way back down to the gate

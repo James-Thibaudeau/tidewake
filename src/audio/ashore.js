@@ -221,6 +221,16 @@ export class AshoreSounds {
         this.tone(f * 2, t + 0.05, 0.3, { type: 'triangle', vol: 0.02 });
         return true;
       }
+      case 'pick': {
+        // a flower for the book (flower-play.js): the stalk snaps, a rustle, and two soft bells up the scale
+        this.noise(t, 0.03, { type: 'highpass', freq: 3400, vol: 0.06 * v, attack: 0.002 });
+        this.noise(t + 0.01, 0.2, { type: 'bandpass', freq: 1600, q: 1.4, vol: 0.05 * v, attack: 0.02 });
+        [74, 81].forEach((n, i) => {
+          this.tone(midi(n), t + 0.12 + i * 0.16, 0.9, { type: 'sine', vol: 0.05 });
+          this.tone(midi(n + 12), t + 0.12 + i * 0.16, 0.4, { type: 'triangle', vol: 0.012 });
+        });
+        return true;
+      }
       case 'fanfare': {
         // a chest: three rising notes and a chord that rings on, with a glitter over it
         [62, 66, 69].forEach((n, i) => {

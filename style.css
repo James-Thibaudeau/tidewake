@@ -872,3 +872,19 @@ body.touch #btnFireworkKind { min-height: 30px; padding: 2px 9px; }
 .crewEntry h4 span { font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #8a6a3c; }
 .crewEntry .crewNote { color: #8a6a3c; }
 .crewEntry.unmet h4 { color: #8a6a3c; }
+
+/* The pressed-flower book (ui/book.js): a page per island, the flower taped down,
+   labelled in Grandma's neat hand (against his crooked Caveat on the other pages) */
+.jPage.book .bookCount { font-size: 26px; color: #6a3a1a; }
+.bookLeaves { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; margin-top: 8px; }
+.bookLeaf { position: relative; display: flex; flex-direction: column; align-items: center; padding: 10px 6px 8px; background: #fbf4e2;
+  border: 1px solid #d8c49a; border-radius: 3px; box-shadow: 1px 2px 0 rgba(90, 58, 28, 0.12); }
+.bookLeaf::before { content: ''; position: absolute; top: -5px; left: 50%; width: 34px; height: 11px; margin-left: -17px; background: rgba(240, 226, 180, 0.8);
+  border: 1px solid rgba(176, 144, 96, 0.4); transform: rotate(-4deg); }
+.bookLeaf svg { width: 72px; height: 90px; }
+.bookLeaf b, .bookLeaf span { font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: normal; line-height: 1.2; text-align: center; color: #4a3a2a; }
+.bookLeaf b { font-size: 14px; text-transform: capitalize; }
+.bookLeaf span { font-size: 12px; }
+.bookLeaf .day { color: #8a6a3c; font-size: 11px; }
+.porchGift.bookGift svg { width: 34px; height: 42px; flex: none; }
+.jPage.book .crewNote { color: #8a6a3c; }

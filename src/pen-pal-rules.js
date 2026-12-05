@@ -34,6 +34,7 @@ export function topicOf(key) {
   if (kind === 'ship') return 'ship';
   if (kind === 'eruption') return 'eruption';
   if (kind === 'crew') return 'crew';
+  if (kind === 'flowers') return 'flowers';
   if (key === 'first:wreck') return 'wreck';
   if (key === 'first:rogue') return 'rogue';
   if (key === 'first:hull5') return 'hull';

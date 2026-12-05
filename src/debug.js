@@ -92,6 +92,8 @@ const HELP = `tidewake.debug
   critters(what?, n?)      ashore on a generated island: no argument = its crabs and gulls and what each is doing;
                            'crab' = stand you in front of crab n's line, facing it; 'gull' = on gull n's patch, with
                            the gull about to dive
+  flower(what?)            the pressed-flower book: no argument = this island's flower (ashore), and what's picked and pressed;
+                           'by' = stand you a step from it, facing it (E picks it); 'pick' = and pick it
   ridge(what?)             the ridge walk (async): 'ruivo' = ashore on Spindle Highlands, a step short of Pico Ruivo's
                            top (walk on to start the report); 'nest' = by the chest at the Ninho da Manta; 'told' = the
                            report handed in (the chart's trail, the dome, the log); 'forget' = all of it taken back
@@ -415,6 +417,21 @@ export function installDebug(game) {
         me: { x: round(p.x, 1), y: round(p.y, 1), z: round(p.z, 1), grounded: A.ctl.grounded },
         crabs: K.crabs.map((k) => ({ id: k.id, place: k.place, state: k.state, x: round(k.x, 1), z: round(k.z, 1), alert: round(k.alert, 2), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1) })),
         gulls: K.gulls.map((k) => ({ id: k.id, place: k.place, state: k.state, asleep: k.asleep, r: round(k.r, 1), wait: round(k.wait, 1), away: round(Math.hypot(k.x - p.x, k.z - p.z), 1), up: round(k.py - k.y, 1) })),
+      };
+    },
+
+    /** The pressed-flower book (ashore/flower-play.js): where this island's flower is; 'by' stands you beside it, 'pick' picks it too. */
+    flower(what) {
+      const A = g.ashore, P = A.picking, F = P?.F, book = g.state.home?.flowers || {};
+      if (A.active && F && (what === 'by' || what === 'pick')) {
+        const x = F.x + 0.9, yaw = Math.atan2(F.x - x, 0); // (facing it)
+        A.ctl.teleport(x, F.y + 0.1, F.z, yaw); A.cam.snap(A.ctl, yaw); A.lastGroundY = A.ctl.pos.y;
+        if (what === 'pick') P.pick();
+      }
+      const p = A.active ? A.ctl.pos : null;
+      return {
+        here: F ? { kind: F.kind, place: F.place, x: round(F.x, 1), y: round(F.y, 1), z: round(F.z, 1), away: p ? round(Math.hypot(F.x - p.x, F.z - p.z), 1) : null, busy: P.busy } : null,
+        picked: { ...book.picked }, pressed: { ...book.pressed },
       };
     },
 

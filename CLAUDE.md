@@ -40,7 +40,7 @@ catches whoever stands still, and every one of them on 8 islands per biome bumpi
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
 every ordinary island in the game's own world is laid out by its plan and climbed, the ones on a plan that
 follows their coast from four landings and no two neighbours on the same one, and old
-saves keep visited and their chests when an island's level changes, `plans`), the living sea's rules (what turns up where, bounties, 3,000
+saves keep visited and their chests when an island's level changes, `plans`), the pressed-flower book (one flower on every island it grows on, in the game's own world and on generated islands by every plan, and the test climber to each of them and to every landmark's; none on a port, the ridge walk or Tumbledown; every kind named and drawn; the rewards real; old saves, `flowers`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
 the fifth rescue's lifebuoy, `castaway`), the pen pal (every topic has words, the six letters in order on their days,
@@ -118,7 +118,7 @@ game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEven
 game.state     everything that is saved (see below)
 game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
-game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore
+game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower
 ```
 
 - **Systems react to events** (`src/events.js`) instead of patching game
@@ -189,6 +189,14 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   each core file for the map). Methods are
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
+- **The pressed-flower book** (15.2): `ashore/flowers.js` (pure) says which flower grows on an island
+  (`flowerOf(I)`: by landmark, Moon Island's moonflower, then biome; none on ports, the ridge walk or
+  Tumbledown) and where on a generated level (`placeFlower`, called by `layoutLevel` after the critters
+  with dice of its own: `L.flower`); a landmark's layout gives its own (`flower: { x, y, z, after, way }`).
+  Ashore, `ashore/flower-play.js` (`Picking`) offers it and plays the pick (`explorer-pick.js`); the record
+  is `state.home.flowers` (`picked` in your hat band, `pressed` in the book), pressed by `home.js` at Port
+  Haven. The book's page, the porch card and the chart's mark are `ui/book.js`, its pictures
+  `ui/flower-pictures.js`, the words `FLOWER_TEXT` in `home-text.js`.
 - **Crabs and gulls** (4.12): `ashore/critters.js` says where a generated island's go (`placeCritters`,
   called last by `layoutLevel` with dice of its own, so islands are laid out as they were) and what
   they do (`Critters`, run by `ashore.js` and by the test climber alike); `ashore/critter-art.js`
@@ -251,7 +259,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
   plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

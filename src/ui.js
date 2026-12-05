@@ -11,6 +11,8 @@
 //   ui/stores.js  the Stores tab at port (fireworks) and the firework button at sea
 //   ui/porch.js   the Grandma tab at Port Haven (home.js)
 //   ui/crew.js    his old crew: their cards on the quest board, The Crew page, the chart's marks (crew.js)
+//   ui/book.js    the pressed-flower book: its page in the journal, Grandma's card, the chart's flowers
+//   ui/flower-pictures.js   the book's eleven pressed flowers (SVG)
 //   ui/story.js   ashore panel, Found! pop-up, story cards, quest tracker, races and hails
 //   ui/icons.js   SVG icons and story card art
 //   ui/shared.js  esc(), fmt() and other small helpers
@@ -29,6 +31,7 @@ import { PaintYardUI } from './ui/paint-yard.js';
 import { StoresUI } from './ui/stores.js';
 import { PorchUI } from './ui/porch.js';
 import { CrewUI } from './ui/crew.js';
+import { BookUI } from './ui/book.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -553,4 +556,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI);
+mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI);

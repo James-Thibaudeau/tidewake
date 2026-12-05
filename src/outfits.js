@@ -799,6 +799,19 @@ function buildExtra(B, p, c, R) {
       for (let k = 0; k < 2; k++) parts.push(part(box(0.024, 0.008, 0.006), RED2, { x: s * 0.04, y: -0.006 - k * 0.015, z: 0.008, rz: -s * (0.2 + k * 0.45) }));
     }
     T.push(rigid(group(parts, { x, y, z, ry: Math.atan2(x, z), rx: -0.12, s: 1.3, order: 'YXZ' })));
+  } else if (st === 'buttonhole') {
+    // Grandma's flower for your buttonhole (the pressed-flower book's tenth page, home.js): a round head
+    // of sea thrift on a short stalk with two leaves, tucked in high on the left of the chest
+    const PINK = '#f28cb8', DEEP = '#c8507e', LEAF = '#5d8c4a', a = -0.6, y = 0.47;
+    const r = R(y) + 0.004, x = r * Math.sin(a) * bodyWidth(y), z = r * Math.cos(a) * bodyDepth(y);
+    const parts = [
+      part(cyl(0.005, 0.005, 0.07, 5), LEAF, { y: -0.03, z: 0.006, rz: 0.15 }),
+      part(sph(0.026, 10, 8), PINK, { y: 0.012, z: 0.02 }),
+      part(sph(0.008, 5, 4), DEEP, { x: 0.012, y: 0.026, z: 0.04 }),
+      part(sph(0.008, 5, 4), DEEP, { x: -0.01, y: 0.004, z: 0.042 }),
+    ];
+    for (const s of [-1, 1]) parts.push(part(sph(0.02, 6, 4), LEAF, { x: s * 0.014, y: -0.03, z: 0.008, sx: 0.35, sz: 0.2, rz: s * 0.6 }));
+    T.push(rigid(group(parts, { x, y, z, ry: Math.atan2(x, z), rx: -0.12, s: 1.3, order: 'YXZ' })));
   }
 }
 

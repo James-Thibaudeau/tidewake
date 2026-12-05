@@ -12,6 +12,7 @@ import { ICONS, SIGHTING_ART } from './icons.js';
 import { RESTORE } from '../restore-text.js';
 import { PEN_PAL } from '../pen-pal-text.js';
 import { CREW_TEXT } from '../crew-text.js';
+import { FLOWER_TEXT } from '../home-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -191,18 +192,21 @@ export class PortUI {
     // (his old crew's page follows the letters, once Grandma has given you their cards: ui/crew.js)
     const pages = [...ROMAN.map((id) => ({ id, j: JOURNALS.find((x) => x.id === id) })), { id: 'letters', j: LETTERS }];
     if (this.crewPageOpen) pages.push({ id: 'crew', j: { title: CREW_TEXT.page.title } });
-    const have = (id) => (id === 'letters' ? !!S.flags.letters : id === 'crew' ? this.crewPageOpen : found.has(id));
+    // (and the pressed-flower book, once there's a flower for it: ui/book.js)
+    if (this.bookPageOpen) pages.push({ id: 'book', j: { title: FLOWER_TEXT.book.tab } });
+    const have = (id) => (id === 'letters' ? !!S.flags.letters : id === 'crew' ? this.crewPageOpen : id === 'book' ? this.bookPageOpen : found.has(id));
     let cur = this.journalPage;
     if (!cur || !have(cur)) cur = [...pages].reverse().find((p) => have(p.id))?.id || null;
     this.journalPage = cur;
     const list = pages.map((p) => {
       const ok = have(p.id);
-      const label = p.id === 'crew' ? esc(p.j.title) : p.id === 'letters' ? (ok ? esc(p.j.title) : 'A sealed chest…') : `<span class="num">${p.id}</span>${ok ? esc(p.j.title) : 'Not yet found'}`;
+      const label = p.id === 'crew' || p.id === 'book' ? esc(p.j.title) : p.id === 'letters' ? (ok ? esc(p.j.title) : 'A sealed chest…') : `<span class="num">${p.id}</span>${ok ? esc(p.j.title) : 'Not yet found'}`;
       return `<button data-page="${p.id}" class="${ok ? '' : 'missing'}${p.id === cur ? ' on' : ''}">${label}</button>`;
     }).join('');
     let page;
     if (!cur) page = '<div class="jPage torn">His first journal is still aboard the wreck, just past the point.</div>';
     else if (cur === 'crew') page = this.crewPage();
+    else if (cur === 'book') page = this.bookPage();
     else {
       const p = pages.find((x) => x.id === cur).j;
       const paras = p.body.split('\n\n');

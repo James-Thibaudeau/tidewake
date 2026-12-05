@@ -277,6 +277,9 @@ export function buildFrostspireLayout() {
   node(route, top, ...pol(0.8, aTop + 4.0));
   caches.push({ id: 'g2', ...xz(pol(1.9, aTop + 3.15)), y: F.summit, value: 60 });   // (between the cairn and the block, clear of the slide's mouth)
   for (const k of [0.4, 5.3]) coinAt(pol(2.0, aTop + k), F.summit, 2);
+  // the pressed-flower book's flower (flowers.js): purple saxifrage at the summit, between the coins and
+  // the cairn, clear of the slide's mouth (`after`: the route's node where you step up onto the top)
+  const saxifrage = { ...xz(pol(1.5, aTop + 1.5)), y: F.summit, after: route.findIndex((n) => n.piece === top), way: [] };
 
   // ---- the Tooth (optional): out from the balcony along a bridge of ice, then up the column tops round it
   const TT = F.tooth, aB = balcony.a, rB0 = spireR(F.balcony) + 3.2 - 0.3, rB1 = rB0 + TT.bridge;
@@ -396,6 +399,7 @@ export function buildFrostspireLayout() {
     spawn, exit, rowboat, camp, sledge, snowshoes, cave, pool, highCamp, checkpoints, coins, caches,
     chests: [chest],
     summit: { x: journal.x, y: journal.y, z: journal.z }, vault,
+    flower: saxifrage,
     spots, cairn, block, ropes, gusts, clear, shoreR, slide, heap, tongue,
     balcony, shoulder, top, bridge, landing, tip, caps, rests: [R0, R1, R2, R3, RT], toothAt: { x: tc[0], z: tc[1] },
     // how high you are, for the music: 0 at the spire's foot, 1 on the summit
