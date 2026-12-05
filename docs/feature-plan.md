@@ -8,6 +8,9 @@ Designs for work that **hasn't shipped yet**:
   round islands, set pieces, and which moves each island is about);
 - Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
   slide round the mountain with the snow behind you);
+- Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
+  Yeti tangled in ropes on a plateau, and untying him under a hail of
+  snowballs);
 - the platforming ideas not yet tried, and what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -815,6 +818,359 @@ has played it on a phone.
 
 ---
 
+## Phase 20: The wailing in the north
+
+Sailors coming into Frostharbor talk about a wailing out on the ice at night,
+and a pair of seal hunters swear they saw something big and white on a hill:
+a Yeti. They're right. Up on a plateau of one of the northern islands a Yeti
+is caught in the rigging of a whaler's wreck: a cargo net and a tangle of
+rope, pegged down round him by its stakes. The wailing is him calling for
+help. He's frightened and furious, and anyone who comes near gets snowballs.
+You run round him, untying the ropes one at a time while he throws, and when
+the last one comes off he's free.
+
+It's a short climb and then an arena, the first in the game: a fight with
+nobody to hit. You never hurt him; you dodge, and you untie.
+
+Decisions (open to change):
+- **One island, built by hand**, like Tumbledown Key: a cold island near
+  Frostharbor that the world's dice already placed, renamed with no dice
+  (`YETI.was`), so nothing else in the world moves.
+- **Nothing gates it but the ice spikes** (refit 4, the cold biome). The
+  rumour on the board is how you hear of it, not a key: land there first and
+  the Yeti is there anyway, and the news still goes to Frostharbor.
+- **Three hits and you're out**, as asked. Being knocked out costs nothing
+  but the try: you come round at the plateau's lantern and the ropes are as
+  tangled as before (he thrashed while you were dazed).
+- **Nothing hurts**, as everywhere ashore. A hit is a knock-back
+  (`ctl.knock`), a splat of snow on the screen and one of three mittens gone
+  from the corner of the screen. No gold, no cosmetics, nothing in the hold.
+- **No combat.** You can't throw back. The only way to win is to untie him.
+- **He stays.** Once freed, he lives on the island: friendly, seen from the
+  sea on his plateau, and the wailing stops.
+
+### The rumour
+
+- **Who:** the Old Salt on Frostharbor's board, with a line of their own:
+  *"Wailing out past the point, three nights running. The Haugen brothers
+  say they saw it on the hill. Big as a door, white as the ice. Nobody's
+  going to look. You've got the spikes for it."*
+- **When:** offered once the ice spikes are fitted. It takes no side-quest
+  slot, never goes stale and isn't lost in a wreck, like a report (it is
+  listed and marked on the chart with them).
+- **On the chart:** a search circle round the island, as a sighting quest
+  has, about 600 m across. Not the island itself: hearing it is part of
+  finding it.
+- **At sea:** within about 900 m of the island, at night or in fog, you
+  hear the wail, faint and from its bearing. The nearer, the clearer.
+  It plays whether or not you have the quest: the first omen, as Saltmarsh's
+  mountain had (13.1). It stops once he's free.
+- **Handing in:** dock at Frostharbor after freeing him. The Old Salt pays
+  **250 gold**, and the hunters give you the keepsake (see *The reward*).
+  Freeing him without the quest offers the quest at Frostharbor already
+  *ready*, the way the map-fragment variant does.
+
+### The island
+
+A small cold island (radius 60–90 m), within about 1.5 km of Frostharbor and
+2 km of nothing that already has a level of its own. Its level, built by
+hand in `ashore/yeti-layout.js`:
+
+1. **The beach**, with the whaler's wreck on its side in the shallows (the
+   ropes' source, so the story reads from the landing), and grandfather's
+   rowboat beside it.
+2. **The climb** (about 35 s at a walk, easy tier). Up from the beach in
+   three short goes: a path of snow-covered ledges; a ladder (17.1) up a
+   rock face with a lantern at its top; a patch of ice to cross and a gust
+   or two at the rim. On the way up you find what came loose: a torn net on
+   a rock, a crate, the whaler's bell. The wail is louder with every turn.
+   The climb is held to the same limits (`ASHORE.design`) as any level.
+3. **The plateau**, about 32 m across, nearly flat, with a low bank of snow
+   all round its rim. A lantern where the path comes up is the checkpoint.
+   In the middle the Yeti sits in the net, six ropes running out from his
+   harness to six stakes round the plateau.
+
+```
+            stake
+       .  -  o  -  .          o  stakes, 11 m from the middle, 60° apart
+    o'      /|       'o       ─  taut ropes: from his shoulders (1.4 m up)
+   /  ▲   /  |   \    ▲ \        down to the knot (0.3 m up); at 9 m out
+  |    \ /   |    \  /   |       they're about 0.5 m off the snow: a hop
+  |  -- (Y) -------      |    ▲  three rocks for cover, 2 m tall
+  |    / \   |    / \    |    L  the lantern where the path comes up
+   \  /   \  |   /   \  /
+    o'  ▲   \|  /     'o
+       ' -  o  - L
+```
+
+**Seen from the sea:** before, nothing on the island but the wreck. After,
+a big white figure on the plateau's rim, sometimes waving, now and then
+throwing a snowball at nothing.
+
+**A flower:** the cold biome's, on the bank at the plateau's rim, off the
+way up (`flower` in the layout, as landmarks do).
+
+### Untying him
+
+- **A knot** is at the foot of each stake. Stand by it and the prompt is
+  *"Untie"*. Press it once (no holding: easier on a phone) and you kneel and
+  work the knot for **1.2 s**. Move, jump or get hit and it stops; the knot
+  keeps what you'd done, so going back finishes it.
+- **Untied,** the rope whips back across the snow to him and lies slack.
+  Slack ropes are nothing to hop over.
+- **The ropes are the platforming.** Running round inside the stakes you
+  cross every taut rope at about half a metre: a hop each time, the
+  rhythm of the arena. Running round outside the stakes there's nothing to
+  hop, but it's longer and in the open. The fewer ropes left, the clearer the
+  inner ring.
+- **Order:** any. Each knot untied makes him angrier (*How he throws*).
+
+### How he throws
+
+He throws only at you, from where he sits, and he always shows you first.
+
+- **Wind-up:** he scoops snow and lifts his arm, about **0.7 s**. A shadow
+  ring appears on the snow where it will land, as the jump shadow does
+  (`ground-shadow.js`), and grows as it falls.
+- **Flight:** a high lob of **about 1 s**. The splash is **1.2 m** across.
+  At 7 m/s, reacting 0.35 s late, you can be over 4 m away by then.
+- **Cover:** the three rocks stop a snowball. Hide behind one for more than
+  about 3 s and his next is a high lob over it.
+- **Getting angrier,** by knots left:
+
+| Knots left | He throws | About |
+| --- | --- | --- |
+| 6–5 | One snowball at where you are | Every 2.2 s |
+| 4–3 | At where you'll be, if you keep running that way; now and then two | Every 1.8 s |
+| 2–1 | A fan of three; and a great snowball rolled along the ground at you, which you jump or step aside from | Every 1.5 s; a roller every 6 s |
+
+- **Kneeling is the risk.** He doesn't save throws for a kneeling explorer,
+  but 1.2 s is longer than his gap at the end. The way to do it is to read
+  his rhythm: untie just after a throw lands.
+- **Always a way out** (the eruption's volleys, 13.1, set the pattern): no
+  two snowballs land within 0.5 s of each other in the same place, a fan
+  always leaves a gap a runner can reach, and nothing he throws can be
+  dodged only by a jump off the plateau.
+- **A hit:** a cartoon splat, a knock-back (`ctl.knock`, with `reel`) that
+  never sends you over the rim, into a stake or down onto the path:
+  the bank round the rim and `clearGround` see to that, as for crabs. One
+  mitten goes from the three in the corner. Hits don't come back within a
+  try.
+- **Knocked out:** the third hit sits you down with stars round your head,
+  he roars, the screen fades, and you come round by the lantern with three
+  mittens and six knots. He's still angry: he throws as soon as you're back
+  in the ring (about 3 m in from the lantern), not before.
+- **A gentler second go:** after two knock-outs in one visit his wind-up
+  and flight are 15% slower, quietly. After four, the knots you've untied
+  stay untied. Nobody should be stuck here.
+
+### Freed
+
+The last rope whips back and the net slides off. He stands: three metres of
+him, the camera pulling back to fit him in. He looks at you, picks up one
+more snowball, and drops it gently on your head (no mitten). He laughs, a
+great huff, shakes the snow off like a dog, and lopes to the rim of the
+plateau. He wails once more, long and loud, and from somewhere far across
+the ice another answers. Then he sits down on the rim and watches the sea.
+
+- On later landings he's there, friendly: he waves, and a snowball now and
+  then sails past you and splashes, nowhere near (*Later, maybe* below).
+- The music at sea round the island loses its wail.
+
+### The reward
+
+- **250 gold** from the Old Salt at Frostharbor.
+- **A keepsake** from the hunters, with a card: the **Yeti flag**
+  (`flag:footprint`), a great white footprint on blue. No stat, as ever.
+- **A Sightings card** with a picture: him on the plateau's rim.
+- **Grandma's line** (15.1), on the next visit home: the news key `yeti`.
+- **On the chart:** a small footprint on the island once he's free.
+
+### The camera and controls
+
+- **The arena camera:** once you're on the plateau the camera keeps you and
+  him both in shot: behind and above you, turned a little towards him, so
+  you always see the wind-up. On a phone held upright it pulls further
+  back. It is the platform camera with a second subject, not a lock-on:
+  the stick still moves you as it does everywhere.
+- **Controls** are the same as everywhere ashore: move, run, jump, and the
+  action button for *"Untie"*. Nothing new to learn.
+- **The mittens** (three, top left) only show on the plateau.
+
+### Saves
+
+`state.yeti = { stage, tries, best }`:
+- `stage`: `none` → `heard` (the quest taken) → `freed` → `told` (handed
+  in at Frostharbor);
+- `tries`: knock-outs this visit (for the gentler second go; reset on
+  leaving the island, so not saved);
+- `best`: the fewest hits taken in a try that freed him (for the card).
+
+Added in `freshState()`, defaulted in `migrate()` (old saves: `none`),
+copied in `continueGame()` and written at ports, as usual. The quest
+entry itself lives with the reports.
+
+### Modules
+
+```
+src/
+  yeti.js                 the game's side at sea: the rumour, the wail at sea,
+                          the hand-in, the card, Grandma's news key
+  yeti-text.js            every line: the board, the hunters, the card, the
+                          prompts, the knock-out, the freeing (pure)
+  sea-yeti.js             the wail's bearing and fade, him on the rim at sea
+  ashore/yeti-layout.js   the level: beach, wreck, climb, plateau, stakes,
+                          ropes, rocks, lantern, flower (pure)
+  ashore/yeti-rules.js    the fight: knots, aim, throws by stage, the gap in a
+                          fan, hits, knock-out, the gentler go; yetiPilot,
+                          the test runner (pure)
+  ashore/yeti.js          builds the level
+  ashore/yeti-art.js      the Yeti, the net and ropes, stakes, snowballs, the
+                          splash, the wreck
+  ashore/yeti-play.js     the prompt, untying, the mittens, the knock-out fade,
+                          the freeing, the record
+  explorer-yeti.js        kneeling at a knot, the splat, dazed with stars
+  config.js               YETI (the island, the numbers above)
+```
+
+`yeti-text.js`, `ashore/yeti-layout.js` and `ashore/yeti-rules.js` join the
+list of pure modules. The level is picked by name in `ashore.js`, beside
+Tumbledown Key's (`SECRET_LEVELS`, though it is no secret: that map is
+for any level picked by name). It goes in the `ladders` check's list, and
+gets no race.
+
+### Checks and tools
+
+A `yeti` group in `tools/check.mjs`:
+- **the island in the game's own world:** cold, the size and distance this
+  plan says, renamed with no dice, nothing else in the world moved
+  (`tools/world-baseline.json`), not a port, a landmark, a refit fitting's
+  island or a flower that clashes;
+- **the climb:** the level within `ASHORE.design`, and the test climber from
+  the beach to the plateau's lantern and to the flower;
+- **every throw has a way out:** from every spot on the plateau, a runner
+  reacting 0.35 s late can leave a splash in time; every fan leaves a gap
+  reachable in time; every roller can be jumped or stepped round; none needs
+  leaving the plateau;
+- **a hit is safe:** a knock from any throw, anywhere on the plateau, never
+  lands you over the rim, on a stake, in a rock or on the path;
+- **the test runner** (`yetiPilot`, reacting 0.35 s late, untying just after
+  a throw lands) frees him with at most two hits, at 30, 60 and 144 frames a
+  second; one standing still is knocked out; one untying knots as fast as
+  it can without looking is knocked out at least nine times in ten;
+- **the ropes:** every taut rope can be hopped where the inner ring crosses
+  it (over `stepUp`, under `design.jumpUp`), and the outer ring has nothing
+  to hop;
+- **saves:** an old save loads with `stage: 'none'`; `freed` survives a wreck
+  and a reload; the quest is never stale;
+- every line in `yeti-text.js` is used and every key it asks for exists; the
+  flag is in the Tailor's list; the card has a picture; Grandma has a line.
+
+`music` covers the new cue like any other.
+
+**Debug:** `tidewake.debug.yeti(at?)`: ashore on the island, at `'beach'`,
+`'plateau'` (by the lantern, him angry) or with `knots: n` already untied;
+`debug.yeti('freed')` skips to after. **Gallery:** a `yeti` subject (him
+sitting tangled, winding up, throwing, standing, waving; the net and ropes
+taut and slack; a snowball, its shadow and its splash) and a sheet of it
+under each light.
+
+### Phase 20 in smaller PRs
+
+Five PRs. The first is the fight on paper, checked in Node, and changes
+nothing you can see; the next three can be built at once, each tried on the
+debug island before the real one is wired up; the last puts them together.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 20.1 | `feature/yeti-rules` | The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
+| 20.2 | `feature/yeti-level` | The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
+| 20.3 | `feature/yeti-art` | The Yeti, the net and ropes, snowballs and splashes, the explorer's poses, the gallery subject | 20.1 | Fable 5.2, high |
+| 20.4 | `feature/yeti-sound` | The `yeti` cue and its two stings, the wail (near and far), snowball sounds; measured in the jukebox | — | Fable 5.2, high |
+| 20.5 | `feature/yeti` | Together: the rumour, the wail at sea, the arena camera, the mittens, the freeing, the reward, the save, feel on a phone, the docs | 20.2, 20.3, 20.4; the text approved | Fable 5.2, high |
+
+The pieces of each, in the order to do them. The model is the one to give
+the piece to if it is handed out by itself; a PR done in one session uses
+the model in the table above.
+
+**Before any of it: the words** (to approve first, as the eruption's were)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `docs/yeti-text.md`: the Old Salt's rumour, the hunters, the prompts, the knock-out, the freeing, the card, the keepsake's card, Grandma's line. About 25 lines | Fable 5.2, high |
+
+**20.1, the fight on paper** (the risk is a fight that isn't fair)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `YETI` in `config.js`: the numbers in this section, first values | Sonnet 5.5, medium |
+| 2 | `yeti-layout.js`: the plateau (rim bank, stakes, ropes as lines with heights, rocks, lantern); the climb left as a stub | Opus 5.5, high |
+| 3 | `yeti-rules.js`: knots and untying, the stages, aiming (where you are, where you'll be, over cover), fans with a gap, rollers, hits and the knock-out, the gentler go | Opus 5.5, high |
+| 4 | `yetiPilot`: the test runner on the real controller, reacting late, hopping ropes, reading the rhythm | Opus 5.5, high |
+| 5 | The `yeti` check: a way out of every throw, safe knocks, the pilot at three frame rates, the stander and the masher, the ropes' heights | Opus 5.5, high |
+
+**20.2, the island** (level design; plain art)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | Choosing the island in the real world (a cold one near Frostharbor, by this plan's rules), `YETI.was` and the rename in `world.js` | Opus 5.5, medium |
+| 2 | The climb in `yeti-layout.js`: the ledges, the ladder, the ice and gusts, the wreck on the beach, what came loose on the way up, the flower | Fable 5.2, high |
+| 3 | `ashore/yeti.js`: building it, the ground and rocks in the cold kit, picked by name in `ashore.js`; plain shapes for him and the snowballs | Fable 5.2, medium |
+| 4 | The climber's lines in the `yeti` check; the island in the `ladders` and `flowers` lists | Sonnet 5.5, medium |
+| 5 | `debug.yeti(at?)` | Sonnet 5.5, medium |
+
+**20.3, the look** (gallery work; read every cell of its sheet)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The Yeti in the props style: shaggy, white, a blue-grey face, big hands and feet; sitting tangled, scooping, throwing, rolling, standing, waving, loping. Funny, never scary | Fable 5.2, high |
+| 2 | The net and the six ropes: taut with a little sag, whipping back slack; the stakes and knots | Fable 5.2, high |
+| 3 | Snowballs, their shadow ring, the splash, the great roller, snow on the screen after a hit | Fable 5.2, medium |
+| 4 | The explorer's poses in `explorer-yeti.js`: kneeling at a knot, the splat, dazed with stars, the snowball on the head | Fable 5.2, high |
+| 5 | The gallery's `yeti` subject and sheet | Sonnet 5.5, medium |
+
+**20.4, the sound** (small; nobody will have heard it)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The wail: one voice, mournful far off, raw near, and the happy call at the end with its answer | Fable 5.2, high |
+| 2 | The `yeti` cue in `music/themes.js`: a scampering cold tune, a layer more as knots come off; the stings (freed; knocked out) | Fable 5.2, high |
+| 3 | The whoosh, the splat, the rope's whip, his roar and huff | Fable 5.2, medium |
+| 4 | `jukebox.measure()`, the `music` check, the note in the PR that nobody has listened | Sonnet 5.5, medium |
+
+**20.5, together** (the one a person has to play)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `state.yeti`: `freshState`, `migrate`, `continueGame`, ports; the save lines of the check | Sonnet 5.5, medium |
+| 2 | `yeti.js` and `sea-yeti.js`: the rumour on Frostharbor's board, the search circle, the wail at sea, the hand-in, the figure on the rim | Opus 5.5, high |
+| 3 | `ashore/yeti-play.js`: the prompt, untying, the mittens, the knock-out fade, the gentler go, the freeing scene, the record | Opus 5.5, high |
+| 4 | `camera.js`: the arena camera, with no cut on reaching the plateau, and at phone sizes | Fable 5.2, high |
+| 5 | The flag, its card, the Sightings card, Grandma's line, the chart's footprint (`cosmetics.js`, `ui/landmarks.js`, `home-text.js`) | Sonnet 5.5, medium |
+| 6 | Feel, in the browser at desktop and phone sizes: how fair the throws feel, the hop over the ropes, how long a try takes | Fable 5.2, high |
+| 7 | The `browser-test` skill's recipe for the island | Sonnet 5.5, medium |
+| 8 | Docs: `STATUS.md`, `CLAUDE.md`'s lines, `README.md`'s file list, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
+
+- 20.2, 20.3 and 20.4 touch different files, except `tools/check.mjs` (each
+  adds to its own lines) and `config.js` (`YETI`: 20.1 owns it).
+- 20.4 needs nothing from 20.1 and can start at once.
+- If 20.1 finds the fan can't leave a fair gap on a 32 m plateau, widen the
+  plateau or drop the fan to two before slowing the throws.
+
+**Later, maybe:** once he's free, a snowball fight for fun on later
+landings (you throw too, he laughs when hit; first to five), and a card for
+winning. Not needed for the phase to be done.
+
+**Done when:** Frostharbor's board has the rumour once the ice spikes are
+fitted; the wail can be heard and followed at sea; the climb is walked to
+the plateau by the test climber; every throw has a way out and every hit is
+safe; three hits is a knock-out that costs nothing but the try; the test
+runner frees him at every frame rate; he's free, stays free and waves from
+the rim; the flag and the gold are paid at Frostharbor; old saves load; and
+a person has played it on a phone.
+
+---
+
 ## Platforming feel: possible improvements
 
 All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
@@ -860,6 +1216,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P17 | 17.1 to 17.5: see *Phase 17 in smaller PRs* | — (17.5 needs 17.1 to 17.4) |
 | P18 | 18.1 to 18.5: see *Phase 18 in smaller PRs* | 18.1: —; the rest need 17.1 to 17.3 |
 | P19 | 19.1 to 19.5: see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
+| P20 | 20.1 to 20.5: see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -974,6 +1331,20 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   first build keeps the run's steering exactly, so the test runner's proof
   holds; any slip is a dial in `ASHORE.avalanche` tried in 19.5 on a
   phone, and dropped if thumbs lose.
+- **A fight in a game without one** (Phase 20): until now nothing ashore
+  counts hits. Three mittens is a new rule, and it must read as a game of
+  tag, not a fight to the death. Keep every hit a cartoon (a splat, stars,
+  a laugh), never a red flash; and if playtests find knock-outs sour, give
+  a mitten back for each knot untied before adding a fourth.
+- **Snowballs nobody saw coming** (Phase 20): a lob from behind the camera
+  feels unfair however fair the numbers. The arena camera has to keep his
+  wind-up in shot at every size; if it can't on a phone held upright, add a
+  marker at the screen's edge before slowing him down.
+- **Kneeling while he throws** (Phase 20): a 1.2 s untie against a 1.5 s
+  gap is tight by design. If the last two knots turn into luck, shorten the
+  untie before widening the gap.
+- **Names:** the Yeti's island and the hunters are working names, and so is
+  the flag.
 - **Retiring the walkable wreck:** it is the first ashore level. Raising her
   removes it, so make sure nothing after the epilogue still points there
   (quests, hints, the chart's markers).

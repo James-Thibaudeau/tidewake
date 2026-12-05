@@ -3946,6 +3946,20 @@ Updated 2026-12-05.
   - [ ] 19.3 the avalanche, the ice kit and the poses.
   - [ ] 19.4 the `avalanche` cue and the sounds.
   - [ ] 19.5 together on the mountain, and played by a person.
+- [ ] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
+  board of a wailing on the ice and a Yeti on a hill. On a cold island near
+  Frostharbor, after a short climb, a Yeti sits on a plateau tangled in a
+  whaler's ropes. You run round him untying six knots while he throws
+  snowballs; three hits and you're knocked out and start again. Freed, he
+  stays on the island. Design, and which model suits each piece, in
+  [feature-plan.md](feature-plan.md).
+  - [ ] The words, approved first.
+  - [ ] 20.1 the fight on paper: rules, the plateau, a test runner, checked
+    in Node. Nothing in the game changes.
+  - [ ] 20.2 the island and the climb, playable from `debug.yeti()`.
+  - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
+  - [ ] 20.4 the wail, the `yeti` cue and the sounds.
+  - [ ] 20.5 together, and played by a person on a phone.
 
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
