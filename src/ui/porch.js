@@ -5,6 +5,7 @@
 // (see ../ui.js), so `this` is the UI instance.
 import { STYLES } from '../cosmetics.js';
 import { PORCH, NEWS_LINES, GIFT_LINES, GIFT } from '../home-text.js';
+import { CREW_TEXT } from '../crew-text.js';
 import { ICONS, STORY_ART } from './icons.js';
 import { esc } from './shared.js';
 
@@ -34,12 +35,17 @@ export class PorchUI {
     if (V.first) cards.push(card(PORCH.first.did, PORCH.first.says));
     if (V.away) cards.push(card('', PORCH.away[V.away % PORCH.away.length]));
     for (const k of V.news) { const L = NEWS_LINES[k]; if (L) cards.push(card(L.did, L.says)); }
+    // his old crew's midwinter cards (crew.js), once the restoration has opened
+    if (V.crew) {
+      const T = CREW_TEXT.cards;
+      cards.push(card(T.did, T.says, `<div class="porchGift"><span class="ico">${ICONS.letters}</span><div><b>${esc(CREW_TEXT.page.title)}</b><span>${esc(T.item)}</span></div></div>`));
+    }
     if (V.gift) {
       const G = GIFT_LINES[V.gift], item = STYLES.find((s) => s.id === V.gift), worn = this.wearing(V.gift);
       cards.push(card('', G.says, `<div class="porchGift"><span class="ico">${ICONS.needle}</span><div><b>${esc(item?.name || G.title)}</b><span>${esc(GIFT.item)}</span></div>
         <button class="btn${worn ? '' : ' primary'}" data-wear="${esc(V.gift)}" ${worn ? 'disabled' : ''}>${worn ? 'Wearing it' : esc(GIFT.wear)}</button></div>`));
     }
-    if (!V.news.length && !V.first) cards.push(card('', PORCH.quiet[V.quiet % PORCH.quiet.length]));
+    if (!V.news.length && !V.first && !V.crew) cards.push(card('', PORCH.quiet[V.quiet % PORCH.quiet.length]));
     else if (V.more) cards.push(card('', PORCH.more));
     return `${art}<div class="porchList">${cards.join('')}</div>`;
   }

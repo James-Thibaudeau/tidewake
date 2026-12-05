@@ -10,6 +10,7 @@
 //   ui/paint-yard.js   the paint yard tab at port
 //   ui/stores.js  the Stores tab at port (fireworks) and the firework button at sea
 //   ui/porch.js   the Grandma tab at Port Haven (home.js)
+//   ui/crew.js    his old crew: their cards on the quest board, The Crew page, the chart's marks (crew.js)
 //   ui/story.js   ashore panel, Found! pop-up, story cards, quest tracker, races and hails
 //   ui/icons.js   SVG icons and story card art
 //   ui/shared.js  esc(), fmt() and other small helpers
@@ -27,6 +28,7 @@ import { StoryUI } from './ui/story.js';
 import { PaintYardUI } from './ui/paint-yard.js';
 import { StoresUI } from './ui/stores.js';
 import { PorchUI } from './ui/porch.js';
+import { CrewUI } from './ui/crew.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -157,6 +159,7 @@ export class UI {
     this.wirePaintYard();
     this.wireStores();
     this.wirePorch();
+    this.wireCrew();
     this.el.rivalNotes?.addEventListener('click', (e) => {
       const t = e.target.closest('button[data-eruption]');
       if (t) { this.click(); g.eruption?.track(); return; }
@@ -550,4 +553,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI);
+mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI);

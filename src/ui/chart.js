@@ -451,6 +451,7 @@ export class ChartUI {
       g.strokeText(name, X(Wk.x), ty);
       g.fillStyle = '#6a2a14'; g.fillText(name, X(Wk.x), ty);
     }
+    this.drawCrewMarks(g, X, Y, dpr);   // his old crew's cards, waiting at their ports (ui/crew.js)
     this.drawQuestMarkers(g, X, Y, z, 14 * dpr);
     this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true);
     // ship

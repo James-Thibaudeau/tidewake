@@ -3462,8 +3462,31 @@ Updated 2026-12-04.
       lines, the news order, the gifts and the migration.
     - **Needs the person who plays it:** her voice over a whole voyage, and
       whether 3 a visit is right.
-  - [ ] 15.2 the pressed-flower book, 15.3 the old crew: not started,
-    ready to build (15.1 is done); they can be built at once.
+  - [ ] 15.2 the pressed-flower book: not started, ready to build (15.1 is
+    done).
+  - [x] 15.3 the old crew (`feature/old-crew`). Once the restoration opens,
+    Grandma gives you six midwinter cards on the porch: his old crew, each
+    marked on the chart at their port. At that port's Quest Board their card
+    is under its own heading; say you'll help and their favour is an ordinary
+    quest (no slot, no gold, never lost in a wreck), handed back to them:
+    Hattie's peppers (Brightwater), Bram's iceberg (Northwatch), Wren's
+    dolphins (Windrest), Chips's timber (Driftwood Landing), Ingrid's island
+    in the far north (Frostharbor), Pip's parcel to Grandma (Coralgate). Then
+    their story about him on story cards and on *The Crew* page (the
+    journal's Grandfather's Journals tab), a keepsake for the wardrobe, and
+    they stand on his ship's deck whenever you sail her (and by the ways at
+    the launch). Design and how the build differs:
+    [shipped-plans.md](shipped-plans.md#phase-153-the-old-crew).
+    - **Saves:** `state.home.crew`; favours are `crew:<id>` quests.
+      `check.mjs crew` holds the six to real ports (before and after the
+      eruption), every favour finishable in the game's world, keepsakes,
+      words, looks and old saves.
+    - **Not built:** Chips at the slipway during 10.3's stages.
+    - **Needs the person who plays it:** every word in `crew-text.js` and
+      the two new lines of Grandma's (a first draft, not approved); whether
+      the favours are worth the trips (Pip's parcel crosses most of the
+      map); the keepsakes' looks in the wardrobe (the apron and the dividers
+      are listed under "Bag").
 - [x] **Phase 16, more of the living sea:** the northern lights over the
   cold north at night, a castaway on a sandbar to carry home, and a pen
   pal at Lanternfall who answers the bottle note. All three are in
