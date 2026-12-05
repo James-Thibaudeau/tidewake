@@ -179,6 +179,7 @@ export class Game {
     this.paintYard?.apply();
     this.saveData = {};
     for (const I of this.world.islands) I.treasureTaken = false;
+    this.streamer.syncTreasures();
     this.eruption?.load(); // (the world as it was before the mountain woke)
     this.applyUpgrades();
     this.state.health = this.boat.maxHealth;
@@ -224,6 +225,7 @@ export class Game {
       s.pending = new Set(v.pending || []);
     }
     for (const I of this.world.islands) I.treasureTaken = s.treasures.has(I.id) || s.pending.has(I.id);
+    this.streamer.syncTreasures();
     this.weather.set(Math.random() < 0.6 ? 'clear' : 'breezy', true);
     // a save from before the islands had shapes (Phase 11): a boat left where there is land or a
     // shoal now is put in the nearest deep water, and so is a salvage site

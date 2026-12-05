@@ -189,6 +189,7 @@ export function buildCinderhornLevel(I, opts = {}) {
     caches: L.caches,
     chests: L.chests.map((c) => ({ ...c, text: LINES.goggles })),
     summit: L.summit,
+    flower: L.flower,   // mountain heather, for the book (flowers.js)
     vault: L.vault,
     spots: {
       note: { ...L.spots.note, prompt: 'Read the note on the sailcloth', title: 'A note on the sailcloth', line: LINES.cinderNote, text: LINES.cinderNoteText },

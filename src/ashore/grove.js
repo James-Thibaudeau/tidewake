@@ -331,6 +331,7 @@ export function buildGroveLevel(I, opts = {}) {
     summit: at(L.summit),
     vault: at(L.vault),
     spots: { note: at(L.spots.note), journal: at(L.spots.journal) },
+    flower: at(L.flower),   // forget-me-nots, for the book (flowers.js)
     syncStory({ journal = false } = {}) { book.visible = journal; },
     update(dt, t, { pos, night, play }) {
       const s = toS(pos.x, pos.z);

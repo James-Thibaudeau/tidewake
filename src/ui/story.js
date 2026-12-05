@@ -21,6 +21,7 @@ export class StoryUI {
     const bits = [];
     bits.push(left.coins ? `${left.coins} coin${left.coins === 1 ? '' : 's'} left` : 'All coins found');
     if (left.chest) bits.push('a chest is hidden here');
+    if (left.flower) bits.push(left.flower);   // (a flower for the book grows here: ashore/flower-play.js)
     this.el.apLeft.textContent = bits.join(' · ');
   }
 

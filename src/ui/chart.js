@@ -439,6 +439,7 @@ export class ChartUI {
         g.strokeText(I.name, sx, ty);
         g.fillStyle = I.port ? '#12284a' : '#3a2a14';
         g.fillText(I.name, sx, ty);
+        this.drawBookMark(g, I, sx, ty, fs, dpr);   // a flower in the book from here (ui/book.js)
       }
     }
 

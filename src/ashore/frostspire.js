@@ -193,6 +193,7 @@ export function buildFrostspireLevel(I, opts = {}) {
     caches: L.caches,
     chests: L.chests.map((c) => ({ ...c, text: LINES.furHood })),
     summit: L.summit,
+    flower: L.flower,   // purple saxifrage, for the book (flowers.js)
     vault: L.vault,
     spots: {
       note: { ...L.spots.note, prompt: 'Read the note on the sledge', title: 'A note on the sledge', line: LINES.frostNote, text: LINES.frostNoteText },

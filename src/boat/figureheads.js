@@ -2,7 +2,7 @@
 // frame (+z out over the water, +y up), built the size of the eagle the hull
 // tiers carry, so any of them sits on any hull's mount (HULL_STYLE.figure).
 // The eagles (white, gilded, royal) are the tiers' own; the rest are sold in
-// the paint yard (paints.js).
+// the paint yard (paints.js), but for the garland, earned with the pressed-flower book.
 import * as THREE from 'three';
 import { part } from '../explorer.js';
 import { GOLD, decoMesh, figurehead } from './parts.js';
@@ -103,6 +103,24 @@ function lady() {
   return P;
 }
 
+/** A garland of flowers hung round the stem: one from every kind in the pressed-flower book (ashore/flowers.js), on a green rope. */
+function garland() {
+  const P = [], leaf = '#4f8a46';
+  const blooms = ['#f28cb8', '#fbf7ee', '#e0323a', '#d63c9a', '#f6d43a', '#6aa8e8', '#d6dc72', '#f8e0ee', '#b86ac2', '#9a52d0', '#f4f6ff'];
+  const n = 15;
+  for (let i = 0; i < n; i++) {
+    // a loop round the stem, dipping low at the front
+    const t = i / (n - 1), a = (t - 0.5) * Math.PI * 1.5, x = Math.sin(a) * 0.24, z = Math.cos(a) * 0.16 + 0.06, y = -0.14 * Math.cos(a) ** 2 + 0.04;
+    P.push(part(SPHERE(0.045), leaf, { x, y, z, sx: 1.3, sy: 0.7 }));
+    P.push(part(SPHERE(0.042), blooms[i % blooms.length], { x: x * 1.08, y: y + 0.03, z: z + 0.03 }));
+    P.push(part(SPHERE(0.014), '#ffd54a', { x: x * 1.12, y: y + 0.045, z: z + 0.06 }));
+  }
+  // a knot and two tails at the back
+  P.push(part(SPHERE(0.05), leaf, { y: 0.06, z: -0.1 }));
+  for (const s of [-1, 1]) P.push(part(new THREE.CylinderGeometry(0.014, 0.01, 0.2, 5), leaf, { x: s * 0.05, y: -0.04, z: -0.12, rz: s * 0.35 }));
+  return P;
+}
+
 const BUILD = {
   lady: () => decoMesh(lady(), true),
   whiteEagle: () => figurehead(false),
@@ -112,6 +130,7 @@ const BUILD = {
   owl: () => decoMesh(owl(), true),
   seaSerpent: () => decoMesh(seaSerpent(), true),
   mermaid: () => decoMesh(mermaid(), true),
+  garland: () => decoMesh(garland(), true),
 };
 
 /** A figurehead by id, at the mount's origin, or null for one there isn't. */

@@ -278,6 +278,9 @@ export function buildCinderhornLayout() {
   walkTo(route, ...sh(25.6, 0.06));
   for (const [r, t] of [[27, 0.08], [24.6, -0.04]]) { const [x, z] = sh(r, t); coin(x, C.notch, z); }
   caches.push({ id: 'g1', x: sh(27.6, -0.13)[0], y: C.notch, z: sh(27.6, -0.13)[1], value: 25 });
+  // the pressed-flower book's flower (flowers.js): mountain heather on the shoulder he wrote about, on the
+  // crater's side of the notch, clear of its coins, its gold, the lantern and the view (`after`: the route's node by it)
+  const heather = { x: 0.8, y: C.notch, z: -24.2, after: route.length - 1, way: [] };
 
   // ---- the descent: down the inside of the crater's wall, eastwards round it
   walkTo(route, ...sh(22.6, 0.15));
@@ -478,7 +481,7 @@ export function buildCinderhornLayout() {
     bounds: { r: 96 },
     spawn, exit, rowboat, camp, kettle, forge, checkpoints, coins, caches,
     chests: [chest],
-    summit: { x: journal.x, y: journal.y, z: journal.z }, vault,
+    summit: { x: journal.x, y: journal.y, z: journal.z }, vault, flower: heather,
     spots, bedroll, ring, tally, knoll, fall, hook, arrows, hornAt: { x: hc[0], z: hc[1] }, aF,
     steps, stair, spiral, crags, spires, discs, tip, hFoot, lip, shelves: [A, Bs, Cs], chimney: [F, P1, P2],
     vents, crumbles, pools, clear, shoreR,

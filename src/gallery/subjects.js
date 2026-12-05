@@ -78,6 +78,7 @@ import { clamp } from '../util.js';
 import { RIDGE } from '../ashore/ridge-data.js';
 import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { auroraView, AURORA_PLACES } from './aurora-view.js';
+import { flowerView, FLOWER_CHOICES } from './flower-view.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
 import { buildTumbledownLevel } from '../ashore/tumbledown.js';
@@ -1195,8 +1196,8 @@ function level(q, stage) {
  * outside the island: the moat crossing, the start of the climbs up cliff 1
  * and the mesa, the chest's branch, and the top (on a volcano, the crater
  * and the outcrop over it); on a cold island its first gust of wind and its
- * frozen pond; the first crab, from in front of its line, and the first
- * gull's patch.
+ * frozen pond; the first crab, from in front of its line, the first
+ * gull's patch, and Climb's rock arch over a meadow walk.
  */
 function levelPlaces(L) {
   const main = L.pieces.filter((p) => p.route === 'main' && p.kind !== 'vista');
@@ -1232,13 +1233,15 @@ function levelPlaces(L) {
   if (P) { const a = Math.atan2(P.z, P.x); out.pond = { x: P.x, y: P.y + 0.5, z: P.z, span: P.r * 2 + 5, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.5 }; }
   const C = L.critters.crabs[0];
   if (C) out.crab = { x: C.ax + (C.bx - C.ax) * C.start, y: C.y + 0.4, z: C.az + (C.bz - C.az) * C.start, span: 3.4, yaw: Math.atan2(C.bz - C.az, -(C.bx - C.ax)) + 0.9, pitch: 0.3 };
+  const A = (L.arches || [])[0];
+  if (A) out.arch = { x: A.x, y: A.y + 3.5 * A.s, z: A.z, span: 18 * A.s, yaw: A.rot + 0.5, pitch: 0.4 };
   const B = L.critters.gulls[0];
   if (B) { const a = Math.atan2(B.z, B.x) + 0.5; out.gull = { x: B.x, y: B.y + ASHORE.critter.gull.height * 0.85, z: B.z, span: B.r * 2 + 1, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.12 }; }
   { const a = Math.atan2(L.summit.z, L.summit.x) + 0.8; out.top = { x: L.T.coast ? L.summit.x : 0, y: L.summit.y - 1, z: L.T.coast ? L.summit.z : 0, span: (L.T.coast ? 14 : L.T.S2) * 2.2, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.7 }; }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, level, sealife, fireworks, aurora: auroraView, kraken: krakenView, pacer: pacerView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1268,6 +1271,7 @@ const PARAMS = {
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],
+  flower: ['kind', 'explorer'],
   kraken: ['moment', 'at'],
   pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
 };
@@ -1302,9 +1306,10 @@ export function controlsFor(show) {
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
-    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
+    case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];
     case 'kraken': return [['moment', KRAKEN_MOMENTS], ['at', KRAKEN_PLACES]];
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];

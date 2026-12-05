@@ -10,6 +10,7 @@
 import { CRIMSON } from './rival-text.js';
 import { AURORA, CASTAWAY } from './config.js';
 import { drawingEarned } from './pen-pal-rules.js';
+import { BOOK_REWARDS } from './ashore/flowers.js';
 
 // ------------------------------------------------------------------ parts
 // The parts of a ship you can paint, in the order the paint yard lists them,
@@ -73,6 +74,7 @@ export const PAINTS = [
   P('emblem', 'crab', 'Crab', 1000),
   P('emblem', 'owl', 'Owl', 0, {}, EARN('grove', 'At the top of the Elder Grove')),
   P('emblem', 'lifebuoy', 'Cork lifebuoy', 0, {}, EARN('rescue', 'Carry five castaways home')),
+  P('emblem', 'pressed', 'Pressed flower', 0, {}, EARN('book', 'Twenty-five pages in your book of pressed flowers')),   // (yours: his is 'flower', boat/marks.js)
   // flags and pennants
   P('flag', 'red', 'Red', 150, { color: '#d64a3a' }),
   P('flag', 'blue', 'Blue', 150, { color: '#2f6fd0' }),
@@ -89,6 +91,7 @@ export const PAINTS = [
   P('figurehead', 'owl', 'Owl', 2500),
   P('figurehead', 'seaSerpent', 'Sea serpent', 2500),
   P('figurehead', 'mermaid', 'Mermaid', 3000),
+  P('figurehead', 'garland', 'Garland', 0, {}, EARN('bookPassed', 'More pages in your book of pressed flowers than in his')),
 ];
 
 // Ids are unique within a kind (there is an owl emblem and an owl figurehead),
@@ -113,7 +116,12 @@ const RULES = {
   aurora: (s) => (s.sightings?.seen?.aurora?.n || 0) >= AURORA.paint,          // the northern lights, seen three times (sightings.js MILESTONES)
   rescue: (s) => (s.sightings?.rescue?.saved || 0) >= CASTAWAY.buoy,         // five castaways carried home (castaways.js)
   penpal: (s) => drawingEarned(s),                                           // met the pen pal at Lanternfall (pen-pal-rules.js)
+  book: (s) => pagesFor(s) >= rewardAt('emblem:pressed'),                    // the pressed-flower book (ashore/flowers.js BOOK_REWARDS)
+  bookPassed: (s) => pagesFor(s) >= rewardAt('figurehead:garland'),
 };
+const pagesFor = (s) => Object.keys(s.home?.flowers?.pressed || {}).length;
+const rewardAt = (key) => BOOK_REWARDS.find((R) => R.paint === key).at;
+
 /** Has this earned item been unlocked? (Bought items are never "earned".) */
 export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx)); }
 

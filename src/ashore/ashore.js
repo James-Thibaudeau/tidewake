@@ -21,6 +21,7 @@
 // and drawn by boulder-art.js; vines (level.vines) are swung on by vines.js and
 // drawn by vine-art.js; a boulder run (level.run) is run by run-play.js by the
 // rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
+// A level's flower for the pressed-flower book (level.flower) is picked by flower-play.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
@@ -63,6 +64,7 @@ import { buildBoulders } from './boulder-art.js';
 import { Vines } from './vines.js';
 import { buildVines } from './vine-art.js';
 import { Running } from './run-play.js';
+import { Picking } from './flower-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -127,6 +129,7 @@ export class Ashore {
     this.drag = new AnchorDrag(this);
     this.sliding = new Sliding(this);
     this.running = new Running(this);
+    this.picking = new Picking(this);
   }
 
   // ----------------------------------------------------------- at sea
@@ -224,6 +227,7 @@ export class Ashore {
     if (this.vineArt) this.scene.add(this.vineArt.group);
     this.hissT = 0; this.grindT = 0;
     this.running.enter(L);
+    this.picking.enter(L, I);
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -279,6 +283,7 @@ export class Ashore {
     this.drag.stop();
     this.sliding.stop();
     this.running.leave();
+    this.picking.leave();
     g.events.emit('ashore:leave', this.island);
     await g.ui.fade(1, 0.5);
     this.borrowSky(false);
@@ -403,7 +408,7 @@ export class Ashore {
   }
 
   remaining() {
-    return { coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).length > 0 };
+    return { coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).length > 0, flower: this.picking.left };
   }
 
   /**
@@ -432,7 +437,7 @@ export class Ashore {
     const t = g.elapsed;
     // stick / WASD relative to the camera: up = away from the camera
     const mv = g.input.move;
-    const hold = !!this.race?.hold; // a race's countdown: stay on the start line
+    const hold = !!this.race?.hold || this.picking.busy; // a race's countdown: stay on the start line (and kneeling by a flower)
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
     const riding = this.sliding.update(dt);
@@ -511,7 +516,7 @@ export class Ashore {
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
     // (on a ladder a gust leans you to one side, and you hold on)
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
-    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run });
+    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, pick: this.picking.pose });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -527,6 +532,7 @@ export class Ashore {
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null });
     if (this.active) this.drag.update(dt);
+    this.picking.update(dt, t, g.env.night);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
     this.updateLights(t);
@@ -692,7 +698,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
-    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
+    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r) { prompt = 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
@@ -741,6 +747,9 @@ export class Ashore {
       if (c.opened || Math.hypot(c.x - p.x, c.z - p.z) > 1.8 || Math.abs(c.y - p.y) > 1.5) continue;
       prompt = 'Open the chest'; action = () => this.openChest(c);
     }
+    // the flower for the book (flower-play.js)
+    const fl = this.picking.prompt(p);
+    if (fl) { prompt = fl.prompt; action = fl.action; }
     // the rival's challenge comes first; nothing else during a countdown
     const rp = this.race?.prompt();
     if (rp) { prompt = rp.prompt; action = rp.action; }

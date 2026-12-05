@@ -34,6 +34,7 @@ export class PorchUI {
     const cards = [];
     if (V.first) cards.push(card(PORCH.first.did, PORCH.first.says));
     if (V.away) cards.push(card('', PORCH.away[V.away % PORCH.away.length]));
+    if (V.pressed) cards.push(this.pressedCard(V.pressed, card));   // the flowers you brought home (ui/book.js)
     for (const k of V.news) { const L = NEWS_LINES[k]; if (L) cards.push(card(L.did, L.says)); }
     // his old crew's midwinter cards (crew.js), once the restoration has opened
     if (V.crew) {
@@ -45,7 +46,7 @@ export class PorchUI {
       cards.push(card('', G.says, `<div class="porchGift"><span class="ico">${ICONS.needle}</span><div><b>${esc(item?.name || G.title)}</b><span>${esc(GIFT.item)}</span></div>
         <button class="btn${worn ? '' : ' primary'}" data-wear="${esc(V.gift)}" ${worn ? 'disabled' : ''}>${worn ? 'Wearing it' : esc(GIFT.wear)}</button></div>`));
     }
-    if (!V.news.length && !V.first && !V.crew) cards.push(card('', PORCH.quiet[V.quiet % PORCH.quiet.length]));
+    if (!V.news.length && !V.first && !V.crew && !V.pressed) cards.push(card('', PORCH.quiet[V.quiet % PORCH.quiet.length]));
     else if (V.more) cards.push(card('', PORCH.more));
     return `${art}<div class="porchList">${cards.join('')}</div>`;
   }

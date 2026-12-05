@@ -53,6 +53,7 @@ export const PEN_PAL = {
     ghostShip: { about: 'the ghost ship', wrote: 'I have seen a ghost ship at night, pale and glowing, with nobody aboard.', answer: 'I am not scared. I am a bit scared. Was it a nice ghost?' },
     hull: { about: 'my ship', wrote: 'My ship has a new hull, thick as a wall. She is the biggest she has ever been.', answer: 'Is there room for me? I am quite small. I would not take up much.' },
     ship: { about: "grandfather's ship", wrote: "We are putting my grandfather's old ship back together, plank by plank.", answer: 'Can I help? I am good at holding things.' },
+    flowers: { about: 'my flowers', wrote: 'I pick a flower on every island I land on, and my grandma presses them flat in a book.', answer: 'Can you pick a yellow one for me? Yellow is my best colour. Press it in a letter.' },
     crew: { about: "grandfather's old crew", wrote: 'I have been finding the people who sailed with my grandfather. They each have a story about him.', answer: 'Are any of them pirates? Ask them. Ask them for me.' },
     finale: { about: 'the fireworks', wrote: 'I set off a whole show of fireworks over the sea, forty of them.', answer: 'Were they loud? I like loud ones. Mum likes the quiet ones.' },
     moon: { about: 'Moon Island', wrote: 'There is an island shaped like the moon, and I mean to land on it.' },
