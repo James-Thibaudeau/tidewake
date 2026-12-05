@@ -231,14 +231,16 @@ export class LandRace {
   placeRelics() {
     relicArt();
     const L = this.level.layout, W = L.walks, gy = this.groundY;
-    const spots = [];
+    const spots = L.relics ? L.relics.slice(0, 5) : [];
     const onWalk = (w, f) => { if (!w?.length) return null; const p = w[Math.min(w.length - 1, Math.round((w.length - 1) * f))]; return { x: p[0], z: p[1] }; };
-    spots.push(onWalk(W[1], 0.6));                          // 1 the meadow
-    spots.push(onWalk(W[2], 0));                            // 2 just past the first cliff's rim
-    spots.push(onWalk(W[2], 0.5));                          // 3 the terrace
-    spots.push(this.level.vault ? { x: this.level.vault.x, z: this.level.vault.z } : null); // 4 by the summit
-    const a = L.a0 - L.dir * 0.4;                           // 5 off the route, round the meadow the other way
-    spots.push(L.T.at(L.T.meadowR(a), a));
+    if (!L.relics) {
+      spots.push(onWalk(W[1], 0.6));                          // 1 the meadow
+      spots.push(onWalk(W[2], 0));                            // 2 just past the first cliff's rim
+      spots.push(onWalk(W[2], 0.5));                          // 3 the terrace
+      spots.push(this.level.vault ? { x: this.level.vault.x, z: this.level.vault.z } : null); // 4 by the summit
+      const a = L.a0 - L.dir * 0.4;                           // 5 off the route, round the meadow the other way
+      spots.push(L.T.at(L.T.meadowR(a), a));
+    }
     spots.forEach((s, i) => {
       if (!s) return;
       const y = gy(s.x, s.z, 0);

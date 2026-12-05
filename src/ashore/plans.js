@@ -13,22 +13,49 @@
 // Pure data (no three.js) so it runs in Node.
 import { SECRET_ISLANDS } from '../config.js';
 import { CLIMB } from './plans/climb.js';
+import { RING } from './plans/ring.js';
+import { TWIN } from './plans/twin.js';
+import { ISLETS } from './plans/islets.js';
+import { SPINE } from './plans/spine.js';
+import { HORN } from './plans/horn.js';
+import { COVE } from './plans/cove.js';
 
 // Every plan, by name.
-export const PLANS = { climb: CLIMB };
+export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 2.
+// version it is now. The next change takes 3.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
+//   2  Phase 18.2: every island that went from Climb to a plan that follows
+//      its coast. Those are not listed here by name: the plans themselves are
+//      at 2 (their `lv`), and an island's version is its plan's or the one
+//      listed here, whichever is later.
 export const RELEVELED = { 'Sprat Islet': 1 };
 
+// The plans a coast suits, the likeliest first (island-forms.js names the
+// coasts). A round, kidney or lobed island is Climb's.
+const SUITS = {
+  ring: ['ring'], twin: ['twin'], cluster: ['islets'], cove: ['cove'],
+  bar: ['spine'], long: ['spine', 'horn'], point: ['spine', 'horn'],
+  crescent: ['horn'], hook: ['horn'], teardrop: ['horn', 'spine'],
+};
+// Islands that don't take their coast's likeliest plan, because a neighbour
+// within 1.5 km has it (no two neighbours share a plan that follows a coast;
+// tools/check.mjs holds the world to that). The ones on Climb are waiting
+// for a plan that suits any coast (18.3).
+const OWN = {
+  'Otter Islet': 'horn', 'Otter Point': 'horn', 'Whale Spire': 'horn',
+  'Amber Isle': 'climb', 'Crab Island': 'climb', 'Rowan Islet': 'climb', 'Spindle Reach': 'climb', 'Star Reach': 'climb',
+};
+
 /**
- * The plan for an ordinary island: { plan, piece, moves, lv }. For now Climb,
- * today's layer cake, for every island, with no set piece and no moves of its own.
+ * The plan for an ordinary island: { plan, piece, moves, lv }. By its coast
+ * (SUITS, OWN), and Climb for the rest; no set piece and no moves of its own yet.
  */
 export function planFor(I) {
-  return { plan: CLIMB.name, piece: null, moves: [], lv: RELEVELED[I.name] ?? CLIMB.lv };
+  const want = OWN[I.name] || SUITS[I.form?.kind]?.[0], plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
+  return { plan: plan.name, piece: null, moves: [], lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
 }
 
 /** The version of the level on island I: 0 for a landmark, the wreck and a secret level, which don't change with plans. */

@@ -2120,17 +2120,23 @@ const checks = {
     const { ASHORE_BIOMES } = await load('config.js');
     const { ASHORE } = await load('config.js');
     const notes = [];
-    let retries = 0, crabs = 0, gulls = 0, gullless = 0, looked = 0;
+    let retries = 0, crabs = 0, gulls = 0, gullless = 0, looked = 0, all = 0;
+    const fellBack = {};
     for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
+      // (a plan that follows a coast: the biomes it has, fewer islands (each is shaped first), and a few that find no room go to Climb)
+      if (PLANS[plan].biomes && !PLANS[plan].biomes.includes(biome)) continue;
+      const many = PLANS[plan].fallback ? Math.ceil(count / 10) : count;
       const rng = mulberry32(20261125);
       const tiers = {};
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < many; i++) {
         const a = rng() * Math.PI * 2, dist = 300 + rng() * 6500;
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
         const what = `${plan}: ${biome} island seed ${I.seed} (r ${I.r.toFixed(0)}, ${dist.toFixed(0)} m out)`;
         let L;
         try { L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan }); }
         catch (e) { errors.push(`${what}: threw ${e.message}`); continue; }
+        all++;
+        if (L.wanted) { fellBack[plan] = (fellBack[plan] || 0) + 1; continue; }
         tiers[L.tier] = (tiers[L.tier] || 0) + 1;
         retries += L.attempt;
         if (!L.validation.ok) errors.push(`${what}, ${L.tier}: ${L.validation.errors.slice(0, 3).join('; ')}`);
@@ -2141,11 +2147,11 @@ const checks = {
         if (K.gulls.length < nGulls) gullless++;
         looked += critterGround(L, ASHORE, what, errors);
       }
+      if (PLANS[plan].fallback && biome === PLANS[plan].biomes.at(-1) && (fellBack[plan] || 0) > many * PLANS[plan].biomes.length * 0.2) errors.push(`${plan}: ${fellBack[plan]} of ${many * PLANS[plan].biomes.length} made-up islands found no room and went to Climb: too many`);
       notes.push(`${plan} ${biome} ${Object.entries(tiers).map(([t, n]) => `${n} ${t}`).join(' ')}`);
     }
-    const all = count * ASHORE_BIOMES.size * Object.keys(PLANS).length;
     if (gullless > all * 0.03) errors.push(`${gullless} of ${all} islands are short of a gull: too many`);
-    return { errors, note: `${count} islands per biome and plan (${notes.join('; ')}; ${retries} re-rolls); ${crabs} crabs and ${gulls} gulls (${gullless} islands a gull short), the ground round every one looked over at ${looked} points` };
+    return { errors, note: `${count} islands per biome by Climb, ${Math.ceil(count / 10)} by each plan that follows a coast (${notes.join('; ')}; ${retries} re-rolls; went to Climb for want of room: ${Object.entries(fellBack).map(([k, n]) => `${n} ${k}`).join(', ') || 'none'}); ${crabs} crabs and ${gulls} gulls (${gullless} islands a gull short), the ground round every one looked over at ${looked} points` };
   },
 
   // A test climber walks generated levels from the beach to the summit, on
@@ -2249,9 +2255,11 @@ const checks = {
     const climber = await testClimber();
     const notes = [];
     for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
+      if (PLANS[plan].biomes && !PLANS[plan].biomes.includes(biome)) continue;
       const rng = mulberry32(4401);
       let secs = 0, jumps = 0;
-      for (let i = 0; i < count; i++) {
+      const many = PLANS[plan].fallback ? Math.ceil(count / 2) : count; // (half as many by a plan that follows a coast)
+      for (let i = 0; i < many; i++) {
         // spread evenly out from Port Haven, so every tier gets climbed
         const a = rng() * Math.PI * 2, dist = 400 + (i + rng()) * (6400 / count);
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
@@ -2260,7 +2268,7 @@ const checks = {
         secs += climber(level, generatedRoute(L), `${plan}: ${biome} seed ${I.seed} (${L.tier}) main`, errors, 3);
         jumps += routeStats(L).jumps;
       }
-      notes.push(`${plan} ${biome} ${Math.round(secs / count)} s, ${Math.round(jumps / count)} jumps`);
+      notes.push(`${plan} ${biome} ${Math.round(secs / many)} s, ${Math.round(jumps / many)} jumps`);
     }
     if (!climber.stats.bumps) errors.push('the climber met no crab on the way up: are there any?');
     return { errors, note: `a held jump ${arc.up.toFixed(2)} m up, ${arc.air.toFixed(2)} s in the air; ${count} islands per biome and plan to the summit, on average ${notes.join('; ')}; bumped back by ${climber.stats.bumps} crabs and ${climber.stats.swoops} gulls on the way; ${climber.stats.launches} throws from steam vents, ${climber.stats.ice} hops onto ice, ${climber.stats.gusts} hops across a gust after waiting ${climber.stats.waited.toFixed(0)} s for the lull; ${climber.stats.retries} hops needed a second try, ${climber.stats.dodges} a step aside; ${physics}` };
@@ -2378,8 +2386,10 @@ const checks = {
     const steers = Object.entries(STEER);
     let bumps = 0, islands = 0, far = 0;
     for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
+      if (PLANS[plan].biomes && !PLANS[plan].biomes.includes(biome)) continue;
       const rng = mulberry32(4412);
-      for (let i = 0; i < count; i++) {
+      const many = PLANS[plan].fallback ? Math.ceil(count / 2) : count;
+      for (let i = 0; i < many; i++) {
         const a = rng() * Math.PI * 2, dist = 400 + (i + rng()) * (6400 / count);
         const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
         const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan });
@@ -2495,6 +2505,25 @@ const checks = {
       secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
     }
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
+    // ---- the plans that follow a coast: only on a coast that suits, at a level past Climb's, no two neighbours
+    // on the same one, and from any side you land (four are tried; the first is climbed above)
+    let landings = 0;
+    const coastal = ordinary.filter((I) => PLANS[planFor(I).plan]?.kinds);
+    for (const I of coastal) {
+      const c = planFor(I), P = PLANS[c.plan];
+      if (!P.kinds.includes(I.form?.kind)) errors.push(`${I.name}: the ${c.plan} plan on a ${I.form?.kind || 'round'} island (it suits ${P.kinds.join(', ')})`);
+      if (!P.biomes.includes(I.biome)) errors.push(`${I.name}: the ${c.plan} plan on a ${I.biome} island`);
+      if (c.lv < 2) errors.push(`${I.name}: its level changed with its plan, and is still at ${c.lv}`);
+      for (const J of coastal) if (J.id > I.id && planFor(J).plan === c.plan && Math.hypot(I.x - J.x, I.z - J.z) < 1500) errors.push(`${I.name} and ${J.name} are ${Math.round(Math.hypot(I.x - J.x, I.z - J.z))} m apart and both laid out by ${c.plan}`);
+      for (let k = 0; k < 4; k++) {
+        const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) + (k / 4) * Math.PI * 2 });
+        landings++;
+        if (L.plan !== c.plan || !L.validation.ok) errors.push(`${I.name} (${c.plan}), landed on ${k * 90}° round from the side facing home: ${L.wanted ? 'no room for it, laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`);
+        if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${I.name} (${c.plan}), ${k * 90}° round: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
+        if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
+      }
+    }
+    const waiting = ordinary.filter((I) => I.form?.kind && !['kidney', 'lobed', 'crater'].includes(I.form.kind) && planFor(I).plan === 'climb').map((I) => I.name);
     // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
     for (const [name, lv] of Object.entries(RELEVELED)) {
       if (!ordinary.some((I) => I.name === name)) errors.push(`RELEVELED names "${name}", which is not an ordinary island in the world`);
@@ -2526,7 +2555,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; ${coastal.length} islands on a plan that follows their coast, no two within 1.5 km on the same one, laid out from ${landings} landings; ${waiting.length} shaped islands on Climb until a plan suits them (${waiting.join(', ')}); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The Elder Grove: the layout keeps its design limits, and a test climber
@@ -3668,6 +3697,17 @@ const checks = {
     const { overlaps } = await load('ashore/collide.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
     const A = P.ladder, levels = [['the test level', buildMovesLayout()]];
+    // (and the ladders of every island in the game's own world whose plan has them: the Cove's)
+    {
+      const { layoutLevel } = await load('ashore/modules.js');
+      const { planFor } = await load('ashore/plans.js');
+      const { world } = await realWorld();
+      for (const I of world.islands) {
+        if (I.port || I.isReef || I.landmark || planFor(I).plan !== 'cove') continue;
+        const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
+        if (L.ladders?.length) levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }]);
+      }
+    }
     const count = { ladders: 0, pairs: 0, hops: 0, skipped: 0 };
     let tallest = 0, secs = 0, back = [Infinity, 0];
     for (const [name, L] of levels) {
@@ -3817,7 +3857,7 @@ const checks = {
       // the test climber, through the whole level
       const climber = await testClimber(), was = climber.stats.ladders, steps = L.route.filter((n) => n.edge === 'ladder').length;
       const before = errors.length;
-      secs += climber(L, L.route, name, errors, 2);
+      secs += climber(L, L.plan ? generatedRoute(L) : L.route, name, errors, L.plan ? 3 : 2);
       if (errors.length === before && climber.stats.ladders - was !== steps) errors.push(`${name}: the climber used ${climber.stats.ladders - was} ladders on a way that has ${steps}`);
     }
     return { errors, note: `${count.ladders} ladders on ${levels.length} level, the tallest ${tallest.toFixed(1)} m, ${count.pairs / 2} pair; a jump off carries ${back[0].toFixed(2)} to ${back[1].toFixed(2)} m back; ${count.hops} caught from a hop beside them (${count.skipped} trials had no room); the climber through the test level in ${secs.toFixed(0)} s` };

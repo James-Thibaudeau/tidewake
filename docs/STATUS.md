@@ -3789,11 +3789,35 @@ Updated 2026-12-04.
     laying out from 157.5° to 160.5° (and climbs it from 160°), and checks
     the save rules.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
-  - [ ] 18.2 the plans that follow a coast, 18.3 the plans for round
-    islands, 18.4 set pieces, 18.5 every island's moves: not started. 18.2
-    to 18.4 need 17.2 and 17.3 (17.1 and 17.2 are done) and can be built at once. A plan is a file in
-    `ashore/plans/` exporting `{ name, lv, modules, layout }`, added to
-    `PLANS`; an island whose level changes gets the next `lv` not yet used.
+  - [x] 18.2 the plans that follow a coast: Ring (atolls), Twin peaks,
+    Islets (clusters), Spine (bars, long islands, points), Horn (crescents,
+    hooks, teardrops) and Cove, each a file in `ashore/plans/`. 68 of the 95
+    ordinary islands are now walked by their shape (25 Spine, 18 Horn, 10
+    Islets, 7 Twin peaks, 4 Ring, 4 Cove) and are at level 2: an old save
+    keeps them visited with their chests, and their coins start fresh. The
+    27 others keep Climb exactly as it was (`tools/level-baseline.json`):
+    round, kidney and lobed islands, every volcanic one, and five shaped
+    islands whose neighbour within 1.5 km has the plan they would take
+    (`OWN` in `plans.js`). What the plans share is `plans/coast-ground.js`
+    (ground from `formSdf`, hills, ways on foot), `plans/coast.js` (the kit)
+    and `plans/coast-links.js` (crossings, spans, ladders); `coast-art.js`
+    draws the ground. The Cove's medium and hard islands have a ladder, so
+    no race there. The `plans` check lays out and climbs every island by
+    its plan, tries four landings on each coast-plan island, and holds
+    neighbours apart; `layout`, `climb` and `critters` run over every plan
+    in the biomes it has; `ladders` takes the real coves. The gallery's
+    `level` takes `plan=`, with sheets `plans` and `plans-biomes`. The
+    design moved to [shipped-plans.md](shipped-plans.md).
+  - [ ] 18.3 the plans for round islands, 18.4 set pieces, 18.5 every
+    island's moves: not started. They can be built at once. A plan is a
+    file in `ashore/plans/` exporting `{ name, lv, modules, layout }`, added
+    to `PLANS`; an island whose level changes gets the next `lv` not yet
+    used (3).
+  - [ ] Only a person can do: play one island of each new plan and say
+    whether the walk is fun and reads at a glance (they have been walked
+    by the test climber and looked at in the gallery's sheets, not played);
+    whether the levels are too short (about 20 to 35 s at a walk for the
+    test climber, Climb is about 30); race Sable on one.
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):
   - [ ] Listen to the new sounds on real speakers and set their levels
@@ -3877,6 +3901,29 @@ Updated 2026-12-04.
     now reads "Ahead" or "Behind" before the bearing, as the other races do.
 
 ## Known issues
+
+From Phase 18.2 (the plans that follow a coast):
+- [ ] The whole of `node tools/check.mjs` takes about a minute now, up
+  from about 22 s: laying out a coast plan costs more than Climb (it reads
+  the coast on a grid and finds its walks cell by cell).
+- [ ] A plan that finds no room from one landing puts the rowboat in up
+  to about 80° round the shore from the ship, and after forty tries the
+  island is laid out by Climb instead (at its coast plan's `lv`). No
+  island does that from the four landings the check tries on each (sixteen
+  were tried by hand while building); a landing in between still could.
+- [ ] Of made-up coves, about one in six finds no room for its ladder and
+  goes to Climb (the check allows one in five); the four real coves don't.
+- [ ] Five shaped islands (Amber Isle, Crab Island, Rowan Islet, Spindle
+  Reach, Star Reach) are still Climb's, and Climb neighbours within 1.5 km
+  of each other still share a plan: both wait for 18.3.
+- [ ] The plans' own moves from the design (vines, boulder bridges, floes,
+  ladders down a Spine's notches) are not built: 18.5. Big islands don't
+  chain two plans.
+- [ ] The sea round Islets and outside a Ring is not stilled: stepping
+  stones there stand in the swell (only a Ring's lagoon is calm).
+- [ ] Seen while testing, not from this change: a rocky Climb island with
+  a rock arch has no `arch` prop to draw (`PROPS.arch` is missing), and the
+  gallery's `level` throws on one (`biome=rocky&dist=5000`).
 
 From Phase 18.1 (level plans):
 - [x] Sprat Islet didn't lay out cleanly from one side: landing from

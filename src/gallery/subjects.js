@@ -66,6 +66,7 @@ import { buildGull, buildFish } from '../sea-ambient.js';
 import { buildGhostShip } from '../ghost-model.js';
 import { generateLevel } from '../ashore/levelgen.js';
 import { layoutLevel } from '../ashore/modules.js';
+import { PLANS } from '../ashore/plans.js';
 import { pieceParts } from '../ashore/pieces.js';
 import { rowboatParts } from '../ashore/rowboat-art.js';
 import { shoalOf } from '../ashore/shapes.js';
@@ -1070,6 +1071,9 @@ function level(q, stage) {
   const dist = num(q.dist, 2500);
   const I = { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: q.biome || 'temperate', landmark: null };
   const opts = { quality: 'high', landingAngle: Math.PI / 2 };
+  // (plan=ring|twin|islets|spine|horn|cove: laid out by that plan, on a coast that suits it)
+  if (q.plan && !PLANS[q.plan]) warnings.push(`plan=${q.plan} is not one of ${Object.keys(PLANS).join(', ')}`);
+  else if (q.plan) opts.plan = q.plan;
   if (q.kind) {
     const L = layoutLevel(I, opts);
     const { holder, geo } = onePiece(L.pieces, q, (p) => pieceParts(p), warnings);
@@ -1126,8 +1130,19 @@ function levelPlaces(L) {
   };
   out.moat = around(main.filter((p) => p.base === -2.4), 3);
   const climb = main.filter((p) => p.base !== -2.4);
-  out.cliff = around(climb.filter((p) => p.top <= L.T.h1 + 0.1).slice(0, 4), 3);
-  out.mesa = around(climb.filter((p) => p.top > L.T.h1 + 0.1).slice(0, 4), 3);
+  if (L.T.coast) {
+    // a level that follows its coast: the whole of it from the side you land on, the landing, the first of the way up and the last of it
+    const a = Math.atan2(L.spawn.z, L.spawn.x), yaw = Math.atan2(Math.cos(a), Math.sin(a));
+    out.whole = { x: 0, y: 3, z: 0, span: L.T.E * 1.5, yaw, pitch: 0.75 };
+    out.landing = { x: L.spawn.x, y: L.spawn.y + 1, z: L.spawn.z, span: 16, yaw, pitch: 0.3 };
+    out.cliff = around(main.slice(0, 5), 5);
+    out.mesa = around(main.slice(-5), 5);
+    const l = (L.ladders || [])[0];
+    if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };
+  } else {
+    out.cliff = around(climb.filter((p) => p.top <= L.T.h1 + 0.1).slice(0, 4), 3);
+    out.mesa = around(climb.filter((p) => p.top > L.T.h1 + 0.1).slice(0, 4), 3);
+  }
   const chest = L.branches.find((b) => b.name === 'chest');
   if (chest) out.chest = { ...around(chest.nodes.filter((n) => n.piece).map((n) => n.piece), 4), y: (chest.tree.base + chest.tree.top) / 2 };
   const G = (L.gusts || [])[0];
@@ -1138,7 +1153,7 @@ function levelPlaces(L) {
   if (C) out.crab = { x: C.ax + (C.bx - C.ax) * C.start, y: C.y + 0.4, z: C.az + (C.bz - C.az) * C.start, span: 3.4, yaw: Math.atan2(C.bz - C.az, -(C.bx - C.ax)) + 0.9, pitch: 0.3 };
   const B = L.critters.gulls[0];
   if (B) { const a = Math.atan2(B.z, B.x) + 0.5; out.gull = { x: B.x, y: B.y + ASHORE.critter.gull.height * 0.85, z: B.z, span: B.r * 2 + 1, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.12 }; }
-  { const a = Math.atan2(L.summit.z, L.summit.x) + 0.8; out.top = { x: 0, y: L.summit.y - 1, z: 0, span: L.T.S2 * 2.2, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.7 }; }
+  { const a = Math.atan2(L.summit.z, L.summit.x) + 0.8; out.top = { x: L.T.coast ? L.summit.x : 0, y: L.summit.y - 1, z: L.T.coast ? L.summit.z : 0, span: (L.T.coast ? 14 : L.T.S2) * 2.2, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.7 }; }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
@@ -1167,12 +1182,12 @@ const PARAMS = {
   cinderhorn: ['kind', 'n', 'at', 'journal'],
   frostspire: ['kind', 'n', 'at', 'journal'],
   ridge: ['at', 'data', 'deck', 'low'],
-  level: ['biome', 'seed', 'r', 'dist', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['biome', 'seed', 'r', 'dist', 'plan', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],
   kraken: ['moment', 'at'],
-  pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'phase'],
+  pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
 };
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {

@@ -149,16 +149,19 @@ export function placeCritters(L, seed, P = ASHORE) {
     const p = T.at((lo + hi) / 2, a);
     return { x: p.x, z: p.z, nx: -Math.sin(a), nz: Math.cos(a) };
   };
-  const beachR = T.Rb(L.a0);
-  /** Off the walks, when they have no room: eight places round a ring, across it. */
-  const round = (rf) => Array.from({ length: 8 }, (_, i) => { const a = L.a0 + ((i * 3) % 8 + 0.5) * TAU / 8, p = T.at(rf(a), a); return { x: p.x, z: p.z, nx: Math.cos(a), nz: Math.sin(a) }; });
-  // the candidates, by place: the best first (where you are sure to pass)
-  const [beachWalk, meadowWalk, terraceWalk] = L.walks;
-  const SPOTS = {
-    beach: [...[0.55, 0.45, 0.65, 0.38].map((f) => along(beachWalk, f)), ...[9, -9, 13, -13, 18, -18].map((m) => beachAt(L.a0 + m / beachR))],
-    meadow: [...[0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8].map((f) => along(meadowWalk, f)), ...round(T.meadowR)],
-    terrace: [...[0.5, 0.36, 0.64, 0.26, 0.74, 0.18, 0.82].map((f) => along(terraceWalk, f)), ...round(T.terraceR)],
+  // the candidates, by place: the best first (where you are sure to pass). A plan that isn't laid in rings gives its own (L.spots: plans/coast.js)
+  const ringSpots = () => {
+    const beachR = T.Rb(L.a0);
+    /** Off the walks, when they have no room: eight places round a ring, across it. */
+    const round = (rf) => Array.from({ length: 8 }, (_, i) => { const a = L.a0 + ((i * 3) % 8 + 0.5) * TAU / 8, p = T.at(rf(a), a); return { x: p.x, z: p.z, nx: Math.cos(a), nz: Math.sin(a) }; });
+    const [beachWalk, meadowWalk, terraceWalk] = L.walks;
+    return {
+      beach: [...[0.55, 0.45, 0.65, 0.38].map((f) => along(beachWalk, f)), ...[9, -9, 13, -13, 18, -18].map((m) => beachAt(L.a0 + m / beachR))],
+      meadow: [...[0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8].map((f) => along(meadowWalk, f)), ...round(T.meadowR)],
+      terrace: [...[0.5, 0.36, 0.64, 0.26, 0.74, 0.18, 0.82].map((f) => along(terraceWalk, f)), ...round(T.terraceR)],
+    };
   };
+  const SPOTS = L.spots ? { beach: [...L.spots.beach], meadow: [...L.spots.meadow], terrace: [...L.spots.terrace] } : ringSpots();
   for (const k of Object.keys(SPOTS)) SPOTS[k] = SPOTS[k].filter(Boolean);
 
   const crabAt = (s) => {
