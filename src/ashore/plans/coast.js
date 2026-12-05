@@ -43,7 +43,8 @@ function shifted(c, dx, dz) {
  * Begin a level on island I0's coast. spec: { salt (the plan's own number,
  * for its dice), kinds (the shapes it suits), reach (how big the level is
  * beside Climb's), deep (the least the widest land may be from shore to
- * middle, m), sandy(I), extra(I, toLevel, k) → [{ x, z, r }] }.
+ * middle, m), sandy(I), extra(I, toLevel, k) → [{ x, z, r }], landOff(C, S):
+ * true where the rowboat may not put in at shore point S }.
  */
 export function startCoast(I0, opts, spec) {
   const attempt = opts.attempt || 0;
@@ -86,15 +87,26 @@ export function startCoast(I0, opts, spec) {
   /**
    * The rowboat, drawn up on the shore that faces the ship (angle a0 from the
    * island's middle; a little to one side where that shore is too thin to
-   * land on), and where you stand beside it.
+   * land on), and where you stand beside it. Where the island's middle is
+   * water (a horn's bay) and the line in from the ship misses the land, it
+   * is aimed at the deepest ground instead, so the boat still puts in on the
+   * side the ship lies.
    */
+  let deepest = null;
+  const shoreFrom = (a) => {
+    let r = T.E * 1.4;
+    while (r > 0 && T.d(Math.cos(a) * r, Math.sin(a) * r) < 0) r -= 0.4;
+    if (r > 0) return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+    if (!deepest) { deepest = { x: 0, z: 0, d: -Infinity }; for (let x = -T.E; x <= T.E; x += 2) for (let z = -T.E; z <= T.E; z += 2) { const dd = T.d(x, z); if (dd > deepest.d) deepest = { x, z, d: dd }; } }
+    for (r = T.E * 2; r > 0; r -= 0.4) { const x = deepest.x + Math.cos(a) * r, z = deepest.z + Math.sin(a) * r; if (T.d(x, z) >= 0) return { x, z }; }
+    return null;
+  };
   C.land = (a0) => {
     for (let j = 0; j < 40; j++) {
       const a = a0 + (j ? (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 0.11 : 0);
-      let r = T.E * 1.4;
-      while (r > 0 && T.d(Math.cos(a) * r, Math.sin(a) * r) < 0) r -= 0.4;
-      if (r <= 0) continue;
-      const S = { x: Math.cos(a) * r, z: Math.sin(a) * r }, n = T.inland(S.x, S.z), t = { x: -n.z * dir, z: n.x * dir };
+      const S = shoreFrom(a);
+      if (!S || spec.landOff?.(C, S)) continue;
+      const n = T.inland(S.x, S.z), t = { x: -n.z * dir, z: n.x * dir };
       const sp = { x: S.x + n.x * 4.4 + t.x * 2.2, z: S.z + n.z * 4.4 + t.z * 2.2 };
       if (T.d(S.x + n.x * 8, S.z + n.z * 8) < 5 || T.d(sp.x, sp.z) < 3 || T.d(S.x + n.x * 4.4 - t.x * 2.2, S.z + n.z * 4.4 - t.z * 2.2) < 3) continue;
       const bp = { x: S.x + n.x * 1.1, z: S.z + n.z * 1.1 };
@@ -282,16 +294,22 @@ export function startCoast(I0, opts, spec) {
   };
   /**
    * The chest, in the crown of a lookout tree (kit.js) at the first of the
-   * places `spots` with room for it and a way to it, off the main way.
+   * places `spots` with room for it and a way to it, off the main way; where
+   * none of them has, at the first of any open low ground nearer the shore or
+   * any hilltop that has (so the plan has room for it from any landing).
    */
   C.chest = (spots) => {
+    if (chestAt(spots) || chestAt([...C.spare(6), ...T.hills.flatMap((H, h) => C.onTop(h))], true)) return true;
+    throw new NoRoom('nowhere for the chest');
+  };
+  const chestAt = (spots, loose = false) => {
     const TC = cfg.tree, need = TC.orbit + TC.top + 1.2;
     for (const c of spots) {
       if (!c) continue;
       const on = T.levelAt(c.x, c.z), g0 = groundAt(c.x, c.z);
       if (!Number.isFinite(g0) || Math.hypot(c.x - C.spawn.x, c.z - C.spawn.z) < need + 4) continue;
       let ok = true;
-      for (let i = 0; i < 12 && ok; i++) { const a = (i / 12) * TAU, x = c.x + Math.cos(a) * need, z = c.z + Math.sin(a) * need; ok = T.walkable(x, z, on) && Math.abs(groundAt(x, z) - g0) < 0.45 && (on >= 0 || T.d(x, z) >= 3.4); }
+      for (let i = 0; i < 12 && ok; i++) { const a = (i / 12) * TAU, x = c.x + Math.cos(a) * need, z = c.z + Math.sin(a) * need; ok = T.walkable(x, z, on) && Math.abs(groundAt(x, z) - g0) < (loose ? 0.9 : 0.45) && (on >= 0 || T.d(x, z) >= (loose ? GROUND.shore : 3.4)); }
       if (!ok || pieces.some((p) => Math.hypot(p.cx - c.x, p.cz - c.z) < need + ext(p)) || checkpoints.some((k2) => Math.hypot(k2.x - c.x, k2.z - c.z) < need + 1)) continue;
       if ([...walks, C.lastWalk || []].some((w) => w.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < need + 0.8))) continue;
       if (C.summitAt && Math.hypot(C.summitAt.x - c.x, C.summitAt.z - c.z) < need + 3) continue;
@@ -307,7 +325,7 @@ export function startCoast(I0, opts, spec) {
       paths.push(way);
       return true;
     }
-    throw new NoRoom('nowhere for the chest');
+    return false;
   };
   /** A second pile of gold at the first of `spots` you can walk to, well off the main way. */
   C.cache = (spots) => {
@@ -470,7 +488,8 @@ const ALONG = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4, 2];
  * then rolls it again with the next attempt).
  */
 export function coastPlan(spec, build) {
-  return (I, opts) => {
+  // (spec rides along on the layout, so tools/check.mjs can put a rowboat in from every bearing without building)
+  return Object.assign((I, opts) => {
     let C = null;
     try {
       C = startCoast(I, opts, spec);
@@ -486,5 +505,5 @@ export function coastPlan(spec, build) {
         coins: [], caches: [], chests: [], checkpoints: [], keepOut: [], spawn: p, exit: C.exit || { x: p.x, y: p.y, z: p.z, r: 2.8 }, rowboat: C.rowboat || { x: p.x, y: 0, z: p.z, rot: 0 }, summit: { x: p.x, y: p.y, z: p.z }, vault: null,
         arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
     }
-  };
+  }, { spec });
 }

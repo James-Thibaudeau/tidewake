@@ -2246,7 +2246,7 @@ const checks = {
     let retries = 0, crabs = 0, gulls = 0, gullless = 0, looked = 0, all = 0;
     const fellBack = {};
     for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
-      // (a plan that follows a coast: the biomes it has, fewer islands (each is shaped first), and a few that find no room go to Climb)
+      // (a plan that follows a coast: the biomes it has, fewer islands (each is shaped first), and one in twenty at most that find no room go to Climb)
       if (PLANS[plan].biomes && !PLANS[plan].biomes.includes(biome)) continue;
       const many = PLANS[plan].fallback ? Math.ceil(count / 10) : count;
       const rng = mulberry32(20261125);
@@ -2270,7 +2270,7 @@ const checks = {
         if (K.gulls.length < nGulls) gullless++;
         looked += critterGround(L, ASHORE, what, errors);
       }
-      if (PLANS[plan].fallback && biome === PLANS[plan].biomes.at(-1) && (fellBack[plan] || 0) > many * PLANS[plan].biomes.length * 0.2) errors.push(`${plan}: ${fellBack[plan]} of ${many * PLANS[plan].biomes.length} made-up islands found no room and went to Climb: too many`);
+      if (PLANS[plan].fallback && biome === PLANS[plan].biomes.at(-1) && (fellBack[plan] || 0) > many * PLANS[plan].biomes.length * 0.05) errors.push(`${plan}: ${fellBack[plan]} of ${many * PLANS[plan].biomes.length} made-up islands found no room and went to Climb: too many`);
       notes.push(`${plan} ${biome} ${Object.entries(tiers).map(([t, n]) => `${n} ${t}`).join(' ')}`);
     }
     if (gullless > all * 0.03) errors.push(`${gullless} of ${all} islands are short of a gull: too many`);
@@ -2629,8 +2629,13 @@ const checks = {
     }
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
     // ---- the plans that follow a coast: only on a coast that suits, at a level past Climb's, no two neighbours
-    // on the same one, and from any side you land (four are tried; the first is climbed above)
-    let landings = 0;
+    // on the same one, and from any side you land: the rowboat put in from every degree round (cheap: the ground is
+    // laid once), and four whole layouts (the first, facing home, is climbed above), the others a quarter round and
+    // more by a bearing of the island's own, so that between them the islands cover the circle; none goes to Climb, strays far from the ship, or is rolled
+    // again more than a few times (docs/STATUS.md has the sweep every 2° this stands in for)
+    const { startCoast } = await load('ashore/plans/coast.js');
+    const STRAY = 35, angOff = (a, b) => (Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180) / Math.PI;
+    let landings = 0, puts = 0, strayMost = 0, rolls = 0;
     const coastal = ordinary.filter((I) => PLANS[planFor(I).plan]?.kinds);
     for (const I of coastal) {
       const c = planFor(I), P = PLANS[c.plan];
@@ -2638,11 +2643,26 @@ const checks = {
       if (!P.biomes.includes(I.biome)) errors.push(`${I.name}: the ${c.plan} plan on a ${I.biome} island`);
       if (c.lv < 2) errors.push(`${I.name}: its level changed with its plan, and is still at ${c.lv}`);
       for (const J of coastal) if (J.id > I.id && planFor(J).plan === c.plan && Math.hypot(I.x - J.x, I.z - J.z) < 1500) errors.push(`${I.name} and ${J.name} are ${Math.round(Math.hypot(I.x - J.x, I.z - J.z))} m apart and both laid out by ${c.plan}`);
+      for (const attempt of [0, 1]) {
+        const C = startCoast(I, { attempt }, P.layout.spec);
+        let most = 0, at = 0;
+        for (let deg = 0; deg < 360; deg++) {
+          const a = (deg * Math.PI) / 180;
+          try { C.land(a); } catch (e) { errors.push(`${I.name} (${c.plan}): nowhere to land from ${deg}°`); break; }
+          puts++;
+          if (angOff(C.a0, a) > most) { most = angOff(C.a0, a); at = deg; }
+        }
+        strayMost = Math.max(strayMost, most);
+        if (most > STRAY) errors.push(`${I.name} (${c.plan}): from ${at}° the rowboat puts in ${most.toFixed(0)}° round the shore from the ship (at most ${STRAY}°)`);
+      }
+      const home = Math.atan2(-I.z, -I.x), own = ((17 + ((I.id * 29) % 56)) * Math.PI) / 180;
       for (let k = 0; k < 4; k++) {
-        const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) + (k / 4) * Math.PI * 2 });
-        landings++;
-        if (L.plan !== c.plan || !L.validation.ok) errors.push(`${I.name} (${c.plan}), landed on ${k * 90}° round from the side facing home: ${L.wanted ? 'no room for it, laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`);
-        if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${I.name} (${c.plan}), ${k * 90}° round: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
+        const deg = k * 90 + (k ? (own * 180) / Math.PI : 0), L = layoutLevel(I, { landingAngle: home + (deg * Math.PI) / 180 });
+        landings++; rolls += L.attempt;
+        const what = `${I.name} (${c.plan}), landed on ${deg.toFixed(0)}° round from the side facing home`;
+        if (L.plan !== c.plan || !L.validation.ok) { errors.push(`${what}: ${L.wanted ? 'no room for it, laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`); continue; }
+        if (angOff(L.a0, home + (deg * Math.PI) / 180) > STRAY || L.attempt >= 8) errors.push(`${what}: the rowboat put in ${angOff(L.a0, home + (deg * Math.PI) / 180).toFixed(0)}° round from the ship after ${L.attempt + 1} tries`);
+        if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${what}: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
         if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
       }
     }
@@ -2678,7 +2698,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; ${coastal.length} islands on a plan that follows their coast, no two within 1.5 km on the same one, laid out from ${landings} landings; ${waiting.length} shaped islands on Climb until a plan suits them (${waiting.join(', ')}); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; ${coastal.length} islands on a plan that follows their coast, no two within 1.5 km on the same one, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; ${waiting.length} shaped islands on Climb until a plan suits them (${waiting.join(', ')}); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The Elder Grove: the layout keeps its design limits, and a test climber
