@@ -27,6 +27,7 @@ import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 import { vineBase } from './ashore/vines.js';
 import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run.js';
+import { CREW, crewById } from './crew-rules.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -54,6 +55,9 @@ const HELP = `tidewake.debug
                            paid for and the boat off Port Haven's dock (at 6, docking plays the launch); 'launch' =
                            launched, Grandma aboard, at the dock at sunset; 'his' | 'own' = launched and sailed home,
                            sailing that ship; no argument = where it stands. Finish the story first: journals(7)
+  crew(what?)              his old crew (crew.js): 'deal' = Grandma's cards given (the restoration opened too);
+                           an id (hattie | bram | wren | chips | ingrid | pip) = the boat at their port's dock, ready to
+                           dock; 'all' = all six helped, keepsakes and all; no argument = where each of them stands
   rival(chapter)           the rival captain: jump to a chapter (same as tidewake.rival.debug)
   eruption(what?)          the mountain behind Saltmarsh Harbor: 'omen' = Journal IV found and the boat at Saltmarsh's
                            dock, ready to dock and wait for a rumble; 'rumble' = one now (docked there); 'call' = it
@@ -274,6 +278,25 @@ export function installDebug(game) {
     },
 
     rival(chapter) { return g.rival.debug(chapter); },
+
+    /** His old crew (crew.js): deal Grandma's cards, sail to one of them, or find them all. */
+    crew(what) {
+      const Cr = g.crew;
+      if (what != null) {
+        if (g.mode === 'title') g.beginSailing();
+        if (g.mode === 'docked') g.setSail();
+        g.restore.R.open = true;
+        Cr.deal();
+        if (what === 'all') for (const M of CREW) { Cr.C[M.id] = 'done'; g.unlockCosmetic(M.keepsake, 'crew'); }
+        else if (what !== 'deal') {
+          const M = crewById(what);
+          if (!M) throw new Error(`crew(${what})? Try 'deal', 'all' or one of ${CREW.map((x) => x.id).join(', ')}.`);
+          g.placeAtDock(Cr.port(M)); g.boat.speed = 0; g.dockCooldown = 0;
+        }
+        g.quests.version++;
+      }
+      return { crew: { ...Cr.C }, quests: g.quests.active.filter((q) => q.crew).map((q) => ({ id: q.id, type: q.type, state: q.state, target: g.quests.target(q)?.label })), aboard: Cr.aboard.map((M) => M.id) };
+    },
 
     /** Grandfather's ship (restore.js, launch.js): jump to a stage of her restoring, her launch, or a ship to sail. */
     ship(what) {

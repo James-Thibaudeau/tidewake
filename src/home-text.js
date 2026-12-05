@@ -185,6 +185,15 @@ export const NEWS_LINES = {
     did: 'You tell her about your grand finale over the water.',
     says: 'I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years.',
   },
+  // his old crew (crew-text.js has theirs): a first draft
+  'crew:parcel': {
+    did: "You give her Pip's parcel from Coralgate.",
+    says: "Pip! That little scrap who brought them through a gale. Tea, and a picture of all of them. He's in the middle, looking at the sky.",
+  },
+  'crew:all': {
+    did: 'You tell her all six of his old crew have stood on his deck.',
+    says: "Look at that. He'd have cried. He cried at everything.",
+  },
   'eruption:done': {
     did: 'You tell her about the night the mountain went up, and the boats across to Saffron Reach.',
     says: "Three trips. Through that. I'm so proud of you I could burst, and so cross I could spit. Sit still and let me look at you.",

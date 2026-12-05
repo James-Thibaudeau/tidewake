@@ -664,7 +664,7 @@ export class Game {
       this.pointOfSail = pointOfSailName(boat.relWind);
       if (this.mode !== 'title') this.updateFlotsam(dt);
       this.updateEffects(dt);
-      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); this.crew?.update(dt, this.elapsed); }
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       if (this.mode !== 'title') this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
       if (this.mode !== 'title') this.penPal?.update(dt); // (a letter over the side)

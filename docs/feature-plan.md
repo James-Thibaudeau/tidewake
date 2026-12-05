@@ -591,46 +591,8 @@ hand-built landmarks place theirs by hand, in their layout files
 
 ### The old crew
 
-He didn't sail alone. Journal II's cook, the crew who *"laughed"* at the
-carving and the ones who sang on deck in Journal V were real people. Six of
-them are still alive, retired to the port towns that Phase 14 built. You
-find each one, do them a favour, and they tell you a story about him that
-the journals left out. Then they come home for his ship's launch.
-
-**When it opens:** after the epilogue, at the same time as the restoration
-(10.3). On your next visit to the porch, Grandma brings it up: *"He had a
-crew, you know. Six of them at the end. They still send me a card every
-midwinter. Here, take the cards. They'll be glad to see a face like his."*
-Each card is a lead: a small mark on the chart at a port, until you meet
-that crew member.
-
-**The crew** (names, ports and favours are suggestions):
-
-| Who | Where | The favour (an existing quest type) | Their story | Keepsake |
-| --- | --- | --- | --- | --- |
-| **Hattie, the cook** | Brightwater, a soup stall by the bull ring | *Retrieve:* peppers from a tropical island's vault | *"Apologies made of flour, he called my biscuits. He ate eleven a day."* (The bottle note says *"The soup at Brightwater is not as good as they say. Go anyway."* That was him.) | A cook's apron |
-| **Bram, the bosun** | Northwatch, keeper of the great light | *Sighting:* an iceberg, in a circle off Northwatch | The squall, from the deck: *"He'll have written that he steered us through. I steered. He held on to the mast and sang."* | A bosun's whistle on a lanyard |
-| **Wren, the lookout** | Windrest, minding one of the mills | *Sighting:* a whale | The first sight of a new shore at dawn: *"He always made me call it, then pretended he'd seen it first."* | A lookout's knitted cap |
-| **Chips, the carpenter** | Driftwood Landing, living in the upturned hull | *Salvage:* timber hauled up from a salvage site | Patching the mast after the squall. Chips is the one who says his ship can be mended, and turns up at the slipway for 10.3's stages | A carpenter's pencil behind the ear |
-| **Ingrid, the navigator** | Frostharbor, by the longhall's fire | *Chart:* an island in the far north | Journal VII from below decks: *"He came down from the summit and said one word. Home. We never sailed so fast."* | A brass pair of dividers on a cord |
-| **Pip, the cabin hand** | Coralgate, now its harbormaster | *Deliver:* a parcel to Port Haven, for Grandma | *"He let me steer once, in a flat calm, and told everyone I'd brought us through a gale."* Pip has meant to visit her for forty years. The parcel is news on the porch | A cabin hand's neckerchief |
-
-- **Each favour is an ordinary quest** of a type that exists (`quests.js`),
-  marked `crew`. It takes no side-quest slot (like a report), never goes
-  stale, and isn't lost in a wreck.
-- **The card on the Quest Board** at their port is in their name, under its
-  own heading. They can be found in any order.
-- **Their stories** go on a page of their own in the journal's
-  Grandfather's Journals tab, *The Crew*, one entry each.
-- **At the launch** (10.4): every crew member you've found stands on the
-  slipway, and afterwards they stand on his ship's deck when you sail her
-  (figures on the explorer rig, with outfits of their own; they don't
-  change a stat). With all six there, Grandma: *"Look at that. He'd have
-  cried. He cried at everything."* Crew you find after the launch join her
-  then.
-- **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
-  there. Chips's part at the slipway can stand on 10.3's slipway
-  (`sea-slipway.js`; 10.3 is done).
+Built (15.3): its design and how the build differs are *Phase 15.3* in
+[shipped-plans.md](shipped-plans.md#phase-153-the-old-crew).
 
 ### Saves
 
@@ -964,23 +926,22 @@ Rules:
 
 ### The plans
 
-Twelve to start with, today's layer cake among them. Each one says which
+Twelve to start with, today's layer cake among them (six are left to build). Each one says which
 coasts and sizes it suits, and which moves it is good for.
 
 | Plan | The walk | Coasts | Moves it suits |
 | --- | --- | --- | --- |
 | **Climb** | Today's layer cake: moat, cliff, terrace, mesa. Kept, but now one plan of twelve | Round, kidney, lobed | Any |
-| **Ring** | Round the reef of an atoll, to a stack in the lagoon reached across stepping stones or vines | Ring | Vines, boulder bridges, ice floes |
-| **Twin peaks** | Up the lower hill, across the saddle (a rope bridge, vines or a boulder to push into the gap), up the higher. The chest is on the first, the top is the second | Twin | Vines, boulders, gusts on the saddle |
-| **Islets** | Hop from islet to islet across the shallows, the highest last | Cluster | Vines, boulder bridges, crumbling basalt, floes |
-| **Spine** | End to end along a long ridge: knolls, notches to cross, a tower at the far end | Bar, long, point | Ladders down and up the notches, gusts |
-| **Horn** | Out along the arm of a crescent or a hook, climbing as it narrows, to a lookout at its tip over the bay | Crescent, hook, teardrop | Ladders, gusts, vines across breaks in the arm |
-| **Cove** | Down to a sheltered harbour and up the cliffs round it on ladders: a smugglers' way. Not Archway Isle's traverse: you go down first, then up the back | Cove | Ladders, boulders |
 | **Gorge** | The island is split by a ravine with a stream at the bottom: down one side, across, up the other | Any but the smallest | Ladders, vines, boulder bridges |
 | **Tower** | One tall ruin in the middle (a lighthouse, a watchtower, a windmill), climbed inside and out, floor by floor | Small and round | Ladders, crumbling floors |
 | **Falls** | Up beside a stream in steps: pools, falls, a spring at the top | Any with height | Vines over the pools, boulders to dam a channel, ice |
 | **Sinkhole** | Down into a hole in the middle, through a cave, out up a ladder or a vent, then up to a rim above it | Round, lobed | Ladders, vents, ice |
 | **Terraces** | Old farm terraces up the hill, each a small puzzle, with boulders to push into the steps | Round, kidney, teardrop | Boulders, ladders |
+
+Ring, Twin peaks, Islets, Spine, Horn and Cove, the six that follow a
+coast, are built (18.2): their design is in
+[shipped-plans.md](shipped-plans.md). Their moves (vines, boulders,
+floes) come with 18.5.
 
 - **Biome by biome:** every plan works in every landable biome, but each
   biome leans towards some of them:
@@ -1131,7 +1092,7 @@ any set piece and moves.
 | PR | Branch | What it adds | Depends on |
 | --- | --- | --- | --- |
 | 18.1 | `chore/level-plans` | The seam: today's layout moved into `plans/climb.js`, `kit.js`, `planFor(I)` (Climb for every island), `lv` in the save, the checks over any plan. Nothing in the game changes | — |
-| 18.2 | `feature/plans-coasts` | The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
+| 18.2 | `feature/plans-coasts` | **Shipped.** The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
 | 18.3 | `feature/plans-inland` | The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
 | 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |

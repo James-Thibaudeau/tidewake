@@ -8,7 +8,8 @@
 // dressed from the wardrobe (GRANDMA_PROFILE).
 //
 // What counts as news, and the save's record of it, is home-news.js; her words
-// are home-text.js. Nothing here changes a stat or gates the story.
+// are home-text.js. Once the restoration opens, a visit also has his old crew's
+// cards for you (crew.js deals them as you hear her). Nothing here changes a stat or gates the story.
 import * as THREE from 'three';
 import { Explorer } from './explorer.js';
 import { headingOf, wrapAngle } from './util.js';
@@ -24,7 +25,7 @@ const WAVE_FROM = 420;     // …and waves once you're this close
 export class Home {
   constructor(game) {
     this.game = game;
-    this.visit = null;     // this dock's visit: { first, away, news, more, quiet, heard, gift }
+    this.visit = null;     // this dock's visit: { first, away, news, more, quiet, heard, gift, crew }
     this.waving = false;
     this.ex = null;        // Grandma on the pier (explorer.js), made the first time she's needed
     game.events.on('dock', (I) => this.onDock(I));
@@ -64,6 +65,7 @@ export class Home {
         away: H.taught && away >= AWAY_DAYS ? day : null,
         news: news.slice(0, PER_VISIT), more: news.length > PER_VISIT,
         quiet: day, heard: false, gift: null,
+        crew: !!g.crew?.cardsDue,   // his old crew's cards (crew.js)
       };
     }
     g.savePortState();
@@ -86,7 +88,7 @@ export class Home {
   /** Is there something on the porch you haven't looked at? (the tab's badge) */
   get waiting() {
     const V = this.visit;
-    return V && !V.heard ? V.news.length + (giftDue(this.H) || V.first ? 1 : 0) : 0;
+    return V && !V.heard ? V.news.length + (giftDue(this.H) || V.first ? 1 : 0) + (V.crew ? 1 : 0) : 0;
   }
 
   /** Looking at the tab is telling her: this visit's news is heard, and a gift that's due is given. */
@@ -95,6 +97,7 @@ export class Home {
     if (!V || V.heard || !this.atHome) return;
     V.heard = true;
     for (const k of V.news) if (!H.told.includes(k)) H.told.push(k);
+    if (V.crew) g.crew?.deal();
     const G = giftDue(H);
     if (G) {
       H.gifts.push(G.id);

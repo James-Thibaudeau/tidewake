@@ -10,7 +10,8 @@
 //   gifts,     her gifts given (cosmetic ids)
 //   noted,     { [key]: day } news that happened somewhere the save doesn't keep (a rogue wave, the grand finale)
 //   taught,    the tab has opened by itself once
-//   flowers, crew   (15.2, 15.3)
+//   flowers    (15.2)
+//   crew       { [id]: 'lead' | 'asked' | 'done' }: his old crew (15.3, crew-rules.js)
 // }
 //
 // A piece of news is a key. Most are worked out from the save, so nothing is
@@ -19,12 +20,15 @@
 // `ready: false` marks news the game can't make yet (Moon Island, which has no
 // level): the line is written, and it is news the day it can happen. Until then it isn't part of "everything".
 
+import { CREW_IDS, normalizeCrew } from './crew-rules.js';
+
 const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
 const journal = (id) => (d) => (d.story?.journals || []).includes(id);
 const rival = (ch) => (d) => (d.rival?.chapter || 0) >= ch;
 const noted = (key) => (d) => !!d.home?.noted?.[key];
 // a landmark's walk: its chest, at the real top of the level, opened (what was in it is in the wardrobe)
 const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
+
 
 export const NEWS = [
   { key: 'journal:I', when: journal('I') },
@@ -61,6 +65,9 @@ export const NEWS = [
   { key: 'ship:raised', when: (d) => (d.restore?.stage || 0) >= 1 },
   { key: 'ship:cabin', when: (d) => (d.restore?.stage || 0) >= 6 },
   { key: 'first:finale', when: noted('first:finale') },
+  // his old crew (crew-rules.js): Pip's parcel comes home, and all six have stood on his deck
+  { key: 'crew:parcel', when: (d) => d.home?.crew?.pip === 'done' },
+  { key: 'crew:all', when: (d) => CREW_IDS.every((id) => d.home?.crew?.[id] === 'done') && (d.restore?.stage || 0) >= 7 },
   // not yet: Moon Island has no level (castaways went live with 16.2, the pen pal with 16.3)
   { key: 'walk:moon', when: () => false, ready: false },
   { key: 'seen:castaway', when: (d) => (d.sightings?.rescue?.saved || 0) > 0 }, // (brought home, not only seen: castaways.js)
@@ -128,6 +135,6 @@ export function normalizeHome(h, d) {
   out.noted = h.noted && typeof h.noted === 'object' ? h.noted : {};
   out.taught = !!h.taught;
   if (h.flowers && typeof h.flowers === 'object') out.flowers = { picked: h.flowers.picked || {}, pressed: h.flowers.pressed || {} };
-  if (h.crew && typeof h.crew === 'object') out.crew = h.crew;
+  out.crew = normalizeCrew(h.crew);
   return out;
 }

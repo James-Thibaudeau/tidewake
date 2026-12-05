@@ -134,6 +134,11 @@ src/
                   the lamp in her window, her wave from the end of the pier
   home-news.js    what counts as news for Grandma, what a save has to tell, her gifts, old saves (pure)
   home-text.js    everything Grandma says, and how she looks (GRANDMA_PROFILE)
+  crew.js         his old crew, the game's side: Grandma's cards, meeting them, their favours (quests marked
+                  crew), their stories and keepsakes, standing on his ship's deck and by the ways at the launch
+  crew-rules.js   the six, their ports, where each favour sends you, where they stand, the save's record (pure)
+  crew-text.js    everything the crew say, and how they look (CREW_PROFILES)
+  outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
   restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and
@@ -147,7 +152,7 @@ src/
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
                   (island levels), plans.js (which plan lays out each island, and its
                   level's version in the save) + kit.js (what plans share) + plans/climb.js +
-                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + volcanic-life.js (lava, steam, crumbling basalt) +
+                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + coast-art.js (how that ground is drawn), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
                   pieces and gusts of wind, on any level), critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
@@ -251,7 +256,7 @@ src/
                   landmarks.js (the landmarks' pictures on the chart),
                   port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
-                  porch.js (the Grandma tab at Port Haven),
+                  porch.js (the Grandma tab at Port Haven), crew.js (his old crew's cards, page and chart marks),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected

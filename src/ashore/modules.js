@@ -11,6 +11,7 @@ import { ASHORE } from '../config.js';
 import { SOLID, polysOverlap } from './stairs.js';
 import { inGust } from './hazards.js';
 import { placeCritters } from './critters.js';
+import { validateLadders } from './ladders.js';
 import { LIMITS, insidePoly, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor } from './plans.js';
 
@@ -41,6 +42,8 @@ export function layoutLevel(I, opts = {}) {
     L.validation = v;
     if (v.ok) break;
   }
+  // a plan that found no room on this island from this side in forty tries hands it to another (plans/coast.js)
+  if (!L.validation.ok && plan.fallback) return { ...layoutLevel(I, { ...opts, plan: plan.fallback }), wanted: name };
   // the crabs and gulls go in last, with dice of their own: the island is as it was without them
   L.critters = placeCritters(L, I.seed);
   L.plan = name;
@@ -63,7 +66,7 @@ export function routeStats(L) {
     const A = R[i - 1], B = R[i];
     length += Math.hypot(B.x - A.x, B.z - A.z);
     if (B.edge === 'launch') { launches++; run = 0; continue; }
-    if (walkableEdge(A, B)) { run = 0; continue; }
+    if (B.edge === 'ladder' || walkableEdge(A, B)) { run = 0; continue; }
     jumps++; run++; maxRun = Math.max(maxRun, run);
     if (B.piece?.tag === 'ice') ice++;
     maxGap = Math.max(maxGap, lineGap(A, B));
@@ -86,12 +89,14 @@ const THIN = new Set(['disc', 'ledge', 'plank', 'vista', 'palm', 'rope', 'pine']
 export function validateLayout(L) {
   const errors = [];
   const { T } = L;
+  if (L.noRoom) errors.push(`no room: ${L.noRoom}`);
   const slopeTan = Math.tan(ASHORE.slopeMax);
   const plans = L.colliders.map(colliderPlan);
   const check = (nodes, lim, label) => {
     for (let i = 1; i < nodes.length; i++) {
       const A = nodes[i - 1], B = nodes[i];
       if (B.edge === 'walk' && A.type === 'ground' && B.type === 'ground') continue; // checked with the walk polylines
+      if (B.edge === 'ladder') continue; // checked with the ladders (ladders.js)
       const dy = B.y - A.y;
       const gap = lineGap(A, B);
       const where = `${label}[${i}] ${A.piece?.kind || 'ground'}→${B.piece?.kind || 'ground'}`;
@@ -133,7 +138,7 @@ export function validateLayout(L) {
   }
   // ice slides: wide, and never a long hop onto or off it; near home never a hop at all
   const icy = (n) => n.type === 'piece' && n.piece.tag === 'ice';
-  const hop = (i) => L.route[i].edge !== 'launch' && !walkableEdge(L.route[i - 1], L.route[i]);
+  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && !walkableEdge(L.route[i - 1], L.route[i]);
   for (let i = 1; i < L.route.length; i++) {
     const A = L.route[i - 1], B = L.route[i];
     if (!hop(i) || (!icy(A) && !icy(B))) continue;
@@ -162,11 +167,16 @@ export function validateLayout(L) {
     if (L.checkpoints.some((c) => inGust(g, c.x, c.y + 0.5, c.z))) errors.push(`gust ${g.id}: blows over a lantern`);
   }
   for (const b of L.branches) check(b.nodes, LIMITS.optional, b.name);
+  // ladders: within their limits, and every one on the way up (ladders.js)
+  if (L.ladders?.length) {
+    errors.push(...validateLadders({ colliders: L.colliders, ladders: L.ladders, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
+    if (L.tier === 'easy') errors.push('a ladder on an island near home');
+  }
   // gentle islands: never more than a few jumps without a walkable rest
   if (mainLim.maxRun) {
     let run = 0;
     for (let i = 1; i < L.route.length; i++) {
-      if (L.route[i].edge === 'launch' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
+      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
       else if (++run > mainLim.maxRun) { errors.push(`main[${i}]: ${run} jumps in a row (max ${mainLim.maxRun})`); break; }
     }
   }

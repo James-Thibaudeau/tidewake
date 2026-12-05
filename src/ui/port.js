@@ -1,4 +1,4 @@
-// UI part: the port screen (shipwright, quest board and the pen pal's card on it, tailor, harbor talk) and
+// UI part: the port screen (shipwright, quest board and the pen pal's and his old crew's cards on it, tailor, harbor talk) and
 // the journal. (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
 // instance.
 import { UPGRADES } from '../config.js';
@@ -11,6 +11,7 @@ import { $, ROMAN, esc, fmt } from './shared.js';
 import { ICONS, SIGHTING_ART } from './icons.js';
 import { RESTORE } from '../restore-text.js';
 import { PEN_PAL } from '../pen-pal-text.js';
+import { CREW_TEXT } from '../crew-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -100,7 +101,7 @@ export class PortUI {
       const pinned = Qs.pinned?.id === q.id;
       foot = `<div class="qStatus">${esc(Qs.status(q))}</div>
         <div class="row2"><button class="btn" data-pin="${q.id}" ${pinned ? 'disabled' : ''}>${pinned ? 'Tracking' : 'Track'}</button>
-        <button class="btn danger" data-abandon="${q.id}">Abandon</button></div>`;
+        ${q.crew ? '' : `<button class="btn danger" data-abandon="${q.id}">Abandon</button>`}</div>`;
     }
     const from = g.world.islands[q.from];
     return `<div class="card qCard${mode !== 'offer' && Qs.pinned?.id === q.id ? ' pinned' : ''}">
@@ -115,11 +116,11 @@ export class PortUI {
     const g = this.game, Qs = g.quests, port = this.portIsland;
     if (!Qs || !port || !this.el.questOffers) return;
     const offers = Qs.board(port);
-    const n = Qs.active.length;
+    const n = Qs.side.length;   // (his old crew's favours take no slot)
     this.el.questCount.innerHTML = `Active quests: <b>${n}/${MAX_ACTIVE}</b>${n ? ' · open the journal (<kbd>J</kbd>) to track or abandon them' : ''}. Rewards are paid when you dock.`;
     // (the pen pal's card, to write back to Lanternfall, sits above the work: it takes no slot)
-    const pal = this.penPalCard();
-    this.el.questOffers.innerHTML = pal + (offers.length
+    const pal = this.penPalCard(), crew = this.crewBoardHTML(port);
+    this.el.questOffers.innerHTML = pal + crew + (crew ? '<h3 class="sectionTitle">Work posted today</h3>' : '') + (offers.length
       ? offers.map((o) => this.questCard(o, 'offer')).join('')
       : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>');
     const badge = this.el.questBadge;
@@ -172,9 +173,11 @@ export class PortUI {
     let html = '';
     const sq = Qs.storyQuests;
     if (sq.length) html += `<h3 class="sectionTitle">Main story</h3><div class="grid">${sq.map((q) => this.questCard(q, 'active')).join('')}</div>`;
-    html += `<h3 class="sectionTitle">Active (${Qs.active.length}/${MAX_ACTIVE})</h3>`;
-    html += Qs.active.length
-      ? `<div class="grid">${Qs.active.map((q) => this.questCard(q, 'active')).join('')}</div>`
+    const crew = Qs.active.filter((q) => q.crew), side = Qs.side;
+    if (crew.length) html += `<h3 class="sectionTitle">${esc(CREW_TEXT.board.heading)}</h3><div class="grid">${crew.map((q) => this.questCard(q, 'active')).join('')}</div>`;
+    html += `<h3 class="sectionTitle">Active (${side.length}/${MAX_ACTIVE})</h3>`;
+    html += side.length
+      ? `<div class="grid">${side.map((q) => this.questCard(q, 'active')).join('')}</div>`
       : '<div class="qEmpty">No quests yet. Quest boards are posted in every port.</div>';
     const done = (this.game.state.stats?.quests || 0);
     html += `<h3 class="sectionTitle">Completed</h3><div class="qEmpty">${done ? `${done} quest${done === 1 ? '' : 's'} completed.` : 'None yet.'}</div>`;
@@ -185,18 +188,21 @@ export class PortUI {
     const story = this.game.story, S = story?.S;
     if (!S) return '';
     const found = new Set(S.journals);
+    // (his old crew's page follows the letters, once Grandma has given you their cards: ui/crew.js)
     const pages = [...ROMAN.map((id) => ({ id, j: JOURNALS.find((x) => x.id === id) })), { id: 'letters', j: LETTERS }];
-    const have = (id) => (id === 'letters' ? !!S.flags.letters : found.has(id));
+    if (this.crewPageOpen) pages.push({ id: 'crew', j: { title: CREW_TEXT.page.title } });
+    const have = (id) => (id === 'letters' ? !!S.flags.letters : id === 'crew' ? this.crewPageOpen : found.has(id));
     let cur = this.journalPage;
     if (!cur || !have(cur)) cur = [...pages].reverse().find((p) => have(p.id))?.id || null;
     this.journalPage = cur;
     const list = pages.map((p) => {
       const ok = have(p.id);
-      const label = p.id === 'letters' ? (ok ? esc(p.j.title) : 'A sealed chest…') : `<span class="num">${p.id}</span>${ok ? esc(p.j.title) : 'Not yet found'}`;
+      const label = p.id === 'crew' ? esc(p.j.title) : p.id === 'letters' ? (ok ? esc(p.j.title) : 'A sealed chest…') : `<span class="num">${p.id}</span>${ok ? esc(p.j.title) : 'Not yet found'}`;
       return `<button data-page="${p.id}" class="${ok ? '' : 'missing'}${p.id === cur ? ' on' : ''}">${label}</button>`;
     }).join('');
     let page;
     if (!cur) page = '<div class="jPage torn">His first journal is still aboard the wreck, just past the point.</div>';
+    else if (cur === 'crew') page = this.crewPage();
     else {
       const p = pages.find((x) => x.id === cur).j;
       const paras = p.body.split('\n\n');

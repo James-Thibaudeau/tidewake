@@ -235,7 +235,7 @@ export class Ashore {
     this.reported = false;
     // a land race, if the rival is waiting on this island (never aboard the wreck)
     // (nor where there is a boulder to push: Sable can't; nor where there is one to outrun)
-    const enc = !I.wreck && L.layout && !L.boulders?.length && !L.run ? g.rival?.landEncounter(I) : null;
+    const enc = !I.wreck && L.layout && !L.boulders?.length && !L.ladders?.length && !L.run ? g.rival?.landEncounter(I) : null;
     this.race = enc ? new LandRace(this, L, enc) : null;
     this.trip = 0;
     this.coinRun = 0; this.coinAt = null;
