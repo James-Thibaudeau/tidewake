@@ -3756,8 +3756,50 @@ Updated 2026-12-04.
       gully's width, 6 m; the duck button; the camera on an upright
       screen), the pace and how fair the boulder is, the look of the
       obstacles and the squash, and the cue.
-  - [ ] 17.5 Tumbledown Key: not started. It needs all four moves, which
-    are now built.
+  - [x] 17.5 Tumbledown Key (built 2026-12-04, PR open, not yet played by
+    a person): a ruined temple in the jungle on a small tropical island
+    800 m from Windrest (the one the world called Shell Islet; nothing else
+    moved). Push a boulder to make a step, climb two ladders, pump one long
+    vine over a gorge, climb two more ladders to the idol, lift it, and
+    run 327 m down the gully with the boulder behind you to the gate on
+    the beach.
+    - The level is `ashore/tumbledown-layout.js` (pure),
+      `tumbledown.js` and `tumbledown-art.js`; at sea `sea-tumbledown.js`
+      (a stepped ruin with the great stone on top; once the idol is out the
+      stone is in the gate on the beach). The chart draws the same story,
+      with a star for every coin in one run (`run.all`).
+    - The idol is a pendant for the Tailor (`neck:idol`), given the first
+      time you bring it out. Lanterns past the gorge offer a climb back
+      down to the beach, since the vines go one way.
+    - After the first play (2026-12-05): textures on the sand, the ground
+      and the masonry, a waterfall that moves, small things on the beach
+      and the ruin, and the green slope that covered the last ladder gone
+      (it was the ground's coarse grid, not a bush).
+    - The gorge has one vine, not two in a row (after the first play: the
+      chain was a jump from one to the next and across). It hangs near the
+      near side, so a plain swing falls short and you pump it: two swings
+      with the stick, then let go. A vine can now say `pump: true`, and
+      `validateVines` holds it to that (`ASHORE.design.vinePump`). A line
+      on screen says how the first time you catch it.
+    - `node tools/check.mjs tumbledown` climbs it and runs it; it is also
+      in the `ladders`, `boulders`, `vines` and `run` checks.
+      `tidewake.debug.tumbledown()` lands you on it.
+    - Its cue, `tumbledown`, measured within 1 dB of the other cues, no
+      clipping. **Nobody has listened to it.**
+    - Checked in the running game through the console: the boulder, a
+      ladder, the vine, the idol by its prompt, a failed run (back at the
+      plinth, nothing lost), a clean one with every coin (the pendant, the
+      record, the stone down at sea and on the chart), the climb back down.
+      The runs were played by the test runner, not by hand.
+    - **Still for a person to judge:** whether the climb reads (where to
+      push the boulder, that the vines are the way on), the run's pace and
+      length on this gully and on a phone, the look of the ruin, the jungle
+      and the fall close up and of the ruin from the sea (it is large for
+      the island), the gate's size on the beach, the pendant on the
+      explorer (the Tailor's picture was not looked at), the name
+      (a working one), and the cue.
+    - **Not done:** sounds of its own (the fall is silent); a night look
+      (no lamps beyond the lanterns); the gallery's `moves` subject.
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its

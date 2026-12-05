@@ -49,6 +49,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 - `ridge`: the ridge walk:
   `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`;
   `at=data`, or `data=1` with a place, shows the baked data it stands on instead.
+- `tumbledown`: Tumbledown Key's level:
+  `show=tumbledown&at=overview|sea|beach|gate|boulder|court|ladder|terrace|gorge|vines|fig|fall|chest|upper|shrine|last|idol|door|gully|bend|run&view=spot`;
+  `fallen=1` has the gate's stone down. At sea: `show=island&name=Tumbledown Key&at=ruin|gate&tumbled=1`
+  (sheets `tumbledown-places`, `tumbledown-sea`).
 - `fireworks`: one shell held at its best moment over a ship:
   `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it.
 - `aurora`: the northern lights over the cold sea at night:

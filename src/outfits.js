@@ -705,6 +705,22 @@ function buildNeck(B, p, c, tail) {
     // the two flukes, sweeping out and up from the bottom of the stock
     for (const s of [-1, 1]) tailParts.push(part(sph(0.03, 8, 5), WOOD, { x: s * 0.027, y: -0.066, sx: 1.0, sy: 0.42, sz: 0.3, rz: s * 0.55 }));
     T.push(group(tailParts, { y, z, rx: -0.2, s: 1.1 }));
+  } else if (st === 'idol') {
+    // Tumbledown Key's idol on a plaited cord: a squat little figure of green stone, all head, with gold eyes
+    const rr = p.top.style === 'coat' ? 0.255 : 0.24, tilt = 0.38, CORD = '#7a5426', JADE = '#5fae8c', JADE2 = '#3f8a6c', GOLD = '#f2c94c';
+    T.push(part(new THREE.TorusGeometry(rr, 0.008, 4, 16, PI), CORD, { y: 0.56, rx: PI / 2 + tilt }));
+    T.push(part(tor(0.08, 0.008, 4, 14), CORD, { y: 0.585, rx: PI / 2 }));
+    const y = 0.56 - rr * Math.sin(tilt), z = rr * Math.cos(tilt) + 0.014;
+    const idol = [
+      part(sph(0.011, 6, 4), CORD, { y: -0.002 }),
+      part(box(0.05, 0.016, 0.03), JADE2, { y: -0.016 }),                              // its flat crown
+      part(box(0.058, 0.044, 0.034), JADE, { y: -0.046 }),                             // the head
+      part(box(0.044, 0.026, 0.03), JADE2, { y: -0.08 }),                              // the body, arms folded
+      part(box(0.064, 0.012, 0.032), JADE, { y: -0.075 }),
+    ];
+    for (const s of [-1, 1]) idol.push(part(sph(0.008, 6, 4), GOLD, { x: s * 0.014, y: -0.042, z: 0.017, sz: 0.5 }));
+    idol.push(part(box(0.026, 0.006, 0.006), JADE2, { y: -0.058, z: 0.017 }));        // a straight mouth
+    T.push(group(idol, { y, z, rx: -0.2, s: 1.15 }));
   }
 }
 

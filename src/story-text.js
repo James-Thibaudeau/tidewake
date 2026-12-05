@@ -194,6 +194,8 @@ export const LINES = {
   archNote: '"Glass dropping. Up to the arch for a look. If it\'s coming, I\'m going through first."',
   archNoteText: 'Pinned to his weather board, under a column of chalked readings, each lower than the last. Little cairns lead up the gully and round the cliff.',
   keystone: 'Scratched into the rock: two initials worn smooth, "SAILED THROUGH", and an arrow pointing out to sea.',
+  vinePump: 'Too far for one swing. Push the way you are swinging to go higher, then jump.',
+  idol: "Heavier than it looks, and it looks pleased with itself. On a cord, it will go round your neck. Try it on at any port's Tailor.",
   souwester: "An oilskin storm hat, stiff with salt. Somebody sat out a squall up here. Try it on at any port's Tailor.",
   templeNote: '"Gone in to count it. Every room, every carving, every coin."',
   templeNoteText: 'Weighted down with a shell on his camp table, on top of a stack of charcoal rubbings. Strips of red sailcloth are tied round the columns out along the causeway.',

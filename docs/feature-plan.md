@@ -830,37 +830,12 @@ of everything.
 
 ### Tumbledown Key
 
-**What it is:** a new hand-built level, a ruined temple-mountain in the
-jungle, on a tropical island (so it needs the coral flukes, refit 2).
-It uses all four: you climb it by boulder, ladder and vine, and run down
-it with the boulder behind you.
-
-It isn't a story landmark: no journal and no chapter. Like the ridge
-walk, it's an island already in the world, picked by name in `ashore.js`,
-so the world doesn't move (`tools/world-baseline.json`). Unlike the
-ridge, it's on the chart and meant to be found.
-
-A sketch, to become `docs/tumbledown-level.md` before it's built, as the
-landmarks were:
-- **The beach:** you land beside the gate where the run will end, shut
-  by a fallen stone. A hint of what's coming.
-- **The way up:** a boulder to push for the first terrace; old wooden
-  ladders lashed with rope up the ruin's terraces; two vines across a
-  gorge with a river in it; a ladder up the shrine.
-- **The top:** the idol on its plinth, and a view down the gully to the
-  sea.
-- **The way down:** the run, about 350 m and 45 s, from the shrine down
-  the gully to the gate.
-- **At sea:** a stepped ruin over the jungle with a great round boulder
-  perched on top, readable from far off. When it has come down, it sits
-  in the gate on the beach.
-- **The reward:** the idol, and the coins. What the idol is (a cosmetic,
-  something on the ship) is an open question.
-
-Also thought about: the run as the way back down Mount Cinderhorn
-(reworks a landmark that has shipped), or at Old Saltmarsh in Phase 13
-(that level is generated, and the phase is about fairness under fire).
-A level of its own keeps the run from bending either.
+Shipped as 17.5. The design, and where the build differs, is in
+[shipped-plans.md](shipped-plans.md) (*Phase 17.5: Tumbledown Key*). In
+short: the island the world's dice called Shell Islet, 800 m from
+Windrest, is Tumbledown Key, with a hand-built level
+(`ashore/tumbledown-layout.js`) that lists one boulder, five ladders, one
+vine and a run of 327 m; the idol is a pendant for the Tailor.
 
 ### What it touches
 
@@ -923,7 +898,7 @@ that nobody has listened.
 | 17.2 | `feature/boulders` | **Shipped.** Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
 | 17.3 | `feature/vines` | **Shipped.** Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
 | 17.4 | `feature/boulder-run` | **Shipped.** The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
-| 17.5 | `feature/tumbledown` | Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
+| 17.5 | `feature/tumbledown` | **Shipped.** Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
 
 - 17.1 first: it's the smallest, and it sets the pattern (a held state,
   a camera mode, a pose, the test level) that 17.2 and 17.3 follow.

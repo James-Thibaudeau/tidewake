@@ -386,6 +386,8 @@ export function vineChains(level) {
  * lands you across (or on the next vine, and so on down the chain, where
  * letting go the moment you catch on must not reach the next); whenever
  * you let go, however hard you pumped, and if you miss it altogether, you
+ * (a vine with `pump: true` is the other way about: a plain swing must not
+ * get you across, and leaning on the stick must, within `vinePump` swings)
  * come down in the water or on your feet no more than `safeDrop` below.
  * Returns { errors, stats: { vines, chains, longest, window: the shortest, s } }.
  */
@@ -405,6 +407,7 @@ export function validateVines(level, P) {
     if (v.next != null && !list.some((k) => k.id === v.next)) errors.push(`${what}: no vine "${v.next}" to catch from it`);
     if (v.next != null && v.to) errors.push(`${what}: it leads to another vine, so it has no far side of its own (to)`);
     if (v.next == null && !v.to) errors.push(`${what}: it needs the place it takes you (to)`);
+    if (v.pump && v.next != null) errors.push(`${what}: a vine you have to pump leads to the far side, not to another vine`);
     for (const [k, q] of [['from', v.from], ['to', v.to]]) {
       if (q && Math.abs(stand(q) - q.y) > 0.15) errors.push(`${what}: its "${k}" isn't a place you can stand`);
     }
@@ -430,6 +433,18 @@ export function validateVines(level, P) {
   const fair = (v, at, how) => {
     // (a chain is swung along: letting go the moment you catch on mustn't carry you to the next vine)
     if (v.next != null && vineLands(v, at.dir, vineFlight(level, P, v, at.a, at.w, at.dir))) errors.push(`vine ${v.id}, ${how}: letting go the moment you catch it reaches vine ${v.next} (hang them further apart: a chain should need the swing)`);
+    if (v.pump) {
+      // a vine you have to pump: left alone it never gets you across; leaning on the stick does, within a few swings, and from then on in every one
+      const idle = vineWindows(level, P, v, at.a, at.w, at.dir, 3), hard = vineWindows(level, P, v, at.a, at.w, at.dir, D.vinePump + 2, true);
+      const first = hard.windows.findIndex((s) => s >= D.vineWindow - 1e-6), after = first < 0 ? [] : hard.windows.slice(first);
+      if (Math.max(...idle.windows) > 0) errors.push(`vine ${v.id}, ${how}: it is meant to be pumped, but never touching the stick gets you across (move its far side further off)`);
+      if (first < 0 || first >= D.vinePump) errors.push(`vine ${v.id}, ${how}: leaning on the stick all the time, the moment to let go lasts ${hard.windows.map((s) => s.toFixed(2)).join(', ')} s swing by swing (at least ${D.vineWindow} within ${D.vinePump} swings)`);
+      else if (Math.min(...after) < D.vineWindow - 1e-6) errors.push(`vine ${v.id}, ${how}: once pumped far enough, a later swing has only ${Math.min(...after).toFixed(2)} s to let go in (at least ${D.vineWindow} in each)`);
+      else { stats.window = Math.min(stats.window, ...after); stats.pumps = Math.max(stats.pumps || 0, first + 1); }
+      const bad = idle.unsafe || hard.unsafe;
+      if (bad) errors.push(`vine ${v.id}, ${how}: letting go ${(bad.a * 57.3).toFixed(0)}° out ends badly (${bad.res.lost ? 'never comes down' : `a drop of ${bad.res.drop?.toFixed(1)} m`})`);
+      return [];
+    }
     const W = vineWindows(level, P, v, at.a, at.w, at.dir, 3), least = Math.min(...W.windows);
     stats.window = Math.min(stats.window, least);
     if (!(least >= D.vineWindow - 1e-6)) errors.push(`vine ${v.id}, ${how}: never touching the stick, the moment to let go lasts ${W.windows.map((s) => s.toFixed(2)).join(', ')} s in its first swings (at least ${D.vineWindow} in each)`);

@@ -308,7 +308,13 @@ export const ANCHOR_DRAG = { start: 0.6, end: 0.3, time: 90, hull: 0.2 };
 export const ASHORE_BIOMES = new Set(['temperate', 'rocky', 'tropical', 'volcanic', 'cold']);
 // Islands with a secret level, by name (an easter egg: nothing in the game points to it). The ridge walk
 // (ashore/ridge.js) is Spindle Highlands' level; world.js gives the island its dome and its chart picture.
-export const SECRET_ISLANDS = { ridge: 'Spindle Highlands' };
+// Tumbledown Key is here too, though it is no secret (it is on the chart, and meant to be found): its level
+// (ashore/tumbledown.js) is picked by name the same way, and it is an ordinary island otherwise.
+export const SECRET_ISLANDS = { ridge: 'Spindle Highlands', tumbledown: 'Tumbledown Key' };
+// Tumbledown Key at sea (world.js, sea-tumbledown.js). `was`: the name the world's dice gave the island, which
+// world.js changes (so nothing else in the world moves); `base`: how wide the ruin's foot is (m); `gate`: where
+// round the island the gate stands on the beach (radians).
+export const TUMBLEDOWN = { was: 'Shell Islet', base: 30, gate: 2.3 };
 export const AGROUND = -0.7;  // a boat runs aground where the sea bed is higher than this (boat.js); nothing in a town stands over water deeper (town-layout.js)
 export const LAND_RANGE = 46; // how close to the shore the boat must be to land (before the grapnel)
 export const LAND_SPEED = 5;  // boat speed (m/s) below which you can drop anchor (before the coral flukes)
@@ -365,11 +371,13 @@ export const ASHORE = {
   // vines in a row; vineWindow: in every swing, with a standing jump and no
   // pumping, letting go must land you across for at least this long (s);
   // vineClear: the least room under your feet and round you all the way
-  // along a vine's swing
+  // along a vine's swing; vinePump: a vine that says `pump: true` is too far
+  // from its far side for a plain swing, and leaning on the stick must get
+  // you across within this many swings
   design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
     ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2,
     stepWall: [1.7, 2.2], boulderR: [0.6, 1], groove: 14, grooveBend: 1.5708,
-    vine: [3, 9], vineChain: 3, vineWindow: 0.3, vineClear: 0.15 },
+    vine: [3, 9], vineChain: 3, vineWindow: 0.3, vineClear: 0.15, vinePump: 6 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
   // what it serves, so there is time at the top to step across; while still
   // rising faster than `steerAbove` m/s you only drift (`steer` of your speed

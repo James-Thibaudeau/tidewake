@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | eruption | towns | forms | ridge
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | rogue | ride | layout | climb | critters | plans | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | eruption | towns | forms | ridge
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -3356,7 +3356,7 @@ const checks = {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
     const { world, islandHeight, formSdf, edgeFactor, nearShore, coastPoint, traceLoops, sheltered, SHAPED, CARVED, FORMS, WATER_FORMS, SPREAD } = await realWorld();
-    const { LAND_RANGE } = await load('config.js');
+    const { LAND_RANGE, SECRET_ISLANDS, TUMBLEDOWN } = await load('config.js');
     const Zones = await load('sea-zones.js');
     Zones.placeSeaZones(world.islands);
     const was = worldBaseline();
@@ -3381,7 +3381,8 @@ const checks = {
       const I = world.islands[B.id];
       if (!I) continue;
       const shaped = !!I.form && !I.form.rings;   // (Archway Isle's cove is its old self, rings and all)
-      const same = I.name === B.name && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
+      // (one island has taken a name since: Tumbledown Key, world.js. It is where and what it was)
+      const same = I.name === (B.name === TUMBLEDOWN.was ? SECRET_ISLANDS.tumbledown : B.name) && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
       expect(same, `${B.name} (island ${B.id}) is not where or what it was`);
       expect(shaped || (near(I.treasure.x, B.treasure[0]) && near(I.treasure.z, B.treasure[1])), `${B.name}'s treasure has moved`);
       // (Saffron Reach's fishing jetty follows its new shore; `eruption` checks where it stands)
@@ -3654,7 +3655,7 @@ const checks = {
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
     return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
   },
-  // Ladders (ashore/ladders.js), on every level that has any (so far the test level, ashore/moves-layout.js):
+  // Ladders (ashore/ladders.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key):
   // each within its limits; climbed from its foot at any frame rate; offered at its head and slid down; held
   // still with the stick let go; left at the foot by stepping down or aside; jumped off backwards, about 1.5 m;
   // caught from a hop beside it and from a fall into it; never taken hold of by walking off its head, by
@@ -3667,7 +3668,8 @@ const checks = {
     const { CharacterController } = await load('ashore/controller.js');
     const { overlaps } = await load('ashore/collide.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
-    const A = P.ladder, levels = [['the test level', buildMovesLayout()]];
+    const { buildTumbledownLayout } = await load('ashore/tumbledown-layout.js');
+    const A = P.ladder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', buildTumbledownLayout()]];
     const count = { ladders: 0, pairs: 0, hops: 0, skipped: 0 };
     let tallest = 0, secs = 0, back = [Infinity, 0];
     for (const [name, L] of levels) {
@@ -3822,7 +3824,7 @@ const checks = {
     }
     return { errors, note: `${count.ladders} ladders on ${levels.length} level, the tallest ${tallest.toFixed(1)} m, ${count.pairs / 2} pair; a jump off carries ${back[0].toFixed(2)} to ${back[1].toFixed(2)} m back; ${count.hops} caught from a hop beside them (${count.skipped} trials had no room); the climber through the test level in ${secs.toFixed(0)} s` };
   },
-  // Boulders (ashore/boulders.js), on every level that has any (so far the test level, ashore/moves-layout.js):
+  // Boulders (ashore/boulders.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key):
   // each within its limits and a real puzzle (validateBoulders: not without the boulder, easily with it; room
   // to push it on from everywhere short of its seat; nothing in its groove; a way round it); not moved by
   // brushing past it or by a stick across its groove; rolled at its pace while you push and stopped when you
@@ -3837,7 +3839,7 @@ const checks = {
     const { CharacterController } = await load('ashore/controller.js');
     const { overlaps } = await load('ashore/collide.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
-    const B = P.boulder, levels = [['the test level', buildMovesLayout()]];
+    const B = P.boulder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
     const count = { boulders: 0, steps: 0, bridges: 0, kinds: new Set() };
     let longest = 0, secs = 0, slowest = 0, retries = 0;
     for (const [name, L] of levels) {
@@ -3990,7 +3992,7 @@ const checks = {
     if (count.boulders && count.kinds.size < BOULDER_KINDS.length) errors.push(`no level shows every kind of boulder (${BOULDER_KINDS.filter((k) => !count.kinds.has(k)).join(', ')} missing)`);
     return { errors, note: `${count.boulders} boulders on ${levels.length} level (${count.steps} steps, ${count.bridges} bridges), the longest groove ${longest.toFixed(1)} m; to its seat in ${slowest.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s (${retries} hops needed a second try)` };
   },
-  // Vines (ashore/vines.js), on every level that has any (so far the test level, ashore/moves-layout.js): each
+  // Vines (ashore/vines.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key): each
   // within its limits and fair (validateVines, by the real controller: out of reach from the bank, caught by a
   // walking jump and a running one, a moment of 0.3 s or more to let go in every swing without touching the
   // stick, down every chain; a miss, or letting go at any moment however hard you pumped, ends in the water or
@@ -4005,7 +4007,7 @@ const checks = {
     const { Vines, validateVines, vineBase, vineChains } = await load('ashore/vines.js');
     const { CharacterController } = await load('ashore/controller.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
-    const V = P.vine, levels = [['the test level', buildMovesLayout()]];
+    const V = P.vine, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
     const count = { vines: 0, chains: 0, longest: 0 };
     let window = Infinity, secs = 0, period = [Infinity, 0], pumped = 0;
     for (const [name, L] of levels) {
@@ -4107,7 +4109,7 @@ const checks = {
     }
     return { errors, note: `${count.vines} vines on ${levels.length} level, ${count.chains} chain (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s` };
   },
-  // The boulder run (ashore/run.js), on every level that has one (so far the test gully, ashore/gully-layout.js):
+  // The boulder run (ashore/run.js), on every level that has one (the test gully, ashore/gully-layout.js, and Tumbledown Key):
   // within its limits (validateRun: spacing, sizes, ways past, every obstacle in plain sight 2 s ahead); nobody
   // walks into the gully before the idol is taken, and the idol can be taken; a test runner that reacts 0.35 s
   // after an obstacle comes into sight gets through without a stumble, at any frame rate, in the same time, and is
@@ -4123,7 +4125,8 @@ const checks = {
     const { CharacterController } = await load('ashore/controller.js');
     const { buildGullyLayout } = await load('ashore/gully-layout.js');
     const { mulberry32 } = await load('util.js');
-    const levels = [['the test gully', buildGullyLayout()]];
+    // (a level you don't arrive on in the court says where its court is: `gully.court`)
+    const levels = [['the test gully', buildGullyLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
     const Q = ASHORE.chase, notes = [];
     // the score: its own cue while the boulder is behind you, everything when it is close
     const { cueFor } = await load('music-cues.js');
@@ -4163,7 +4166,8 @@ const checks = {
       // ---- on foot, before: the posts keep you out of the gully, and the idol is there to take
       {
         const ctl = new CharacterController(L, ASHORE), B = new BoulderRun(L, ASHORE), w = {};
-        ctl.teleport(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw);
+        const court = L.gully?.court || L.spawn;
+        ctl.teleport(court.x, court.y, court.z, court.yaw || 0);
         if (!ctl.grounded) errors.push(`${name}: you don't arrive standing on anything`);
         let near = false, far = 0;
         for (let t = 0; t < 14; t += 1 / 60) {
@@ -4258,6 +4262,72 @@ const checks = {
       }
     }
     return { errors, note: `${levels.length} run; the runner reacts ${Q.react} s late and finishes without a stumble at 30, 60 and 144 frames a second, is caught getting every third obstacle wrong, any two in a row, or doing nothing; ${notes.join('; ')}` };
+  },
+  // Tumbledown Key (ashore/tumbledown-layout.js): the level keeps its limits (its ladders, boulder, vines and run
+  // by their own rules; the jungle and the gully out of reach from the beach); the test climber gets from the
+  // beach to the idol by boulder, ladder and vine; the test runner takes the idol and is through the gate without
+  // a stumble; the island is in the game's own world where the level expects it, with its ruin on dry ground
+  // at sea; the idol's keepsake exists; and the score has its cue.
+  async tumbledown() {
+    const { ASHORE, SECRET_ISLANDS, TUMBLEDOWN } = await load('config.js');
+    const { buildTumbledownLayout, validateTumbledown } = await load('ashore/tumbledown-layout.js');
+    const { BoulderRun, runPilot } = await load('ashore/run.js');
+    const { CharacterController } = await load('ashore/controller.js');
+    const L = buildTumbledownLayout();
+    const v = validateTumbledown(L, ASHORE);
+    const errors = [...v.errors];
+    // the climb
+    const climber = await testClimber();
+    const secs = climber(L, L.route, 'climb', errors, 2);
+    const used = climber.stats;
+    if (!errors.length && !(used.pushes === 1 && used.ladders === 4 && used.vines === 1)) errors.push(`the climber should push one boulder, climb four ladders and swing on one vine: ${used.pushes}, ${used.ladders}, ${used.vines}`);
+    // the last node is beside the idol: take it, and run
+    let ran = 0, tally = 0;
+    if (!errors.length) {
+      const end = L.route[L.route.length - 1], ctl = new CharacterController(L, ASHORE), B = new BoulderRun(L, ASHORE);
+      ctl.teleport(end.x, end.y + 0.05, end.z, 0);
+      if (!B.near(ctl) || !B.begin(ctl)) errors.push('where the climb ends, the idol is not within reach');
+      else {
+        const drive = runPilot(B, { coins: true });
+        for (let t = 0; t < 120 && B.state !== 'done' && B.state !== 'caught'; t += 1 / 60) B.update(1 / 60, ctl, drive(1 / 60));
+        if (B.state !== 'done' || B.hits || B.falls) errors.push(`the runner from the idol: ${B.state}, ${B.hits} stumbles, ${B.falls} falls`);
+        ran = B.time; tally = B.tally;
+        // …and is set down on the beach, a walk from the rowboat
+        const p = ctl.pos;
+        if (Math.hypot(p.x - L.exit.x, p.z - L.exit.z) > 40 || Math.abs(p.y - L.exit.y) > 2) errors.push(`the run ends ${Math.hypot(p.x - L.exit.x, p.z - L.exit.z).toFixed(0)} m from the rowboat`);
+      }
+    }
+    // the way back for whoever doesn't run: offered at the lanterns past the gorge, to a place on the sand
+    for (const id of L.fallBack.from) if (!L.checkpoints.some((c) => c.id === id)) errors.push(`fallBack: no lantern "${id}"`);
+    // every pickup has an id of its own, and they start with t-
+    const ids = [...L.coins, ...L.caches, ...L.chests, ...L.checkpoints, ...L.run.coins].map((c) => c.id);
+    if (new Set(ids).size !== ids.length || ids.some((id) => !/^t-/.test(id))) errors.push('every pickup needs an id of its own that starts with t-');
+    // the island: in the world by name, tropical, landable, an ordinary island otherwise; its ruin stands on dry ground
+    const { world, islandHeight } = await realWorld();
+    const I = world.islands.find((K) => K.name === SECRET_ISLANDS.tumbledown);
+    if (!I) errors.push(`no island called ${SECRET_ISLANDS.tumbledown} in the world`);
+    else {
+      if (I.biome !== 'tropical' || I.port || I.landmark || I.isReef) errors.push(`${I.name} should be an ordinary tropical island (${I.biome}${I.port ? ', a port' : ''}${I.landmark ? ', a landmark' : ''})`);
+      if (I.mark !== 'tumbledown' || !I.landmarkAt) errors.push(`${I.name} should carry its mark and where the ruin stands (world.js)`);
+      else {
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2, h = islandHeight(I, I.landmarkAt.x + Math.cos(a) * TUMBLEDOWN.base * 0.71, I.landmarkAt.z + Math.sin(a) * TUMBLEDOWN.base * 0.71);
+          if (h < 0.5) { errors.push(`at sea the ruin's foot is in the water (${h.toFixed(1)} m)`); break; }
+        }
+        const g = I.gateAt;
+        if (!g || islandHeight(I, g.x, g.z) < 0.3 || islandHeight(I, g.x, g.z) > 3.5) errors.push('at sea the gate should stand on the beach');
+      }
+    }
+    // the keepsake, and the score
+    const { STYLES } = await load('cosmetics.js');
+    const { IDOL } = await load('ashore/tumbledown-layout.js');
+    if (!STYLES.some((s) => s.id === IDOL.cosmetic)) errors.push(`no cosmetic "${IDOL.cosmetic}" for the idol`);
+    const { cueFor } = await load('music-cues.js');
+    const { CUES } = await load('music/themes.js');
+    const beach = cueFor({ ashore: true, biome: 'tropical', cue: L.cue, climb: 0 }), top = cueFor({ ashore: true, biome: 'tropical', cue: L.cue, climb: 1 });
+    if (beach.cue !== 'tumbledown' || !CUES.tumbledown || beach.intensity !== 1 || top.intensity !== 3) errors.push(`the score ashore: ${beach.cue} at ${beach.intensity}, ${top.intensity} at the top (tumbledown, 1 then 3)`);
+    const s = v.stats;
+    return { errors, note: `${s.blocks} blocks, ${s.ladders} ladders (the tallest ${s.tallest} m), ${s.vines} vines (${s.window.toFixed(2)} s to let go), ${s.coins} coins; beach to idol in ${secs.toFixed(0)} s, then ${s.metres.toFixed(0)} m down the gully in ${ran.toFixed(0)} s with ${tally} of ${L.run.coins.length} coins` };
   },
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,
@@ -4601,7 +4671,9 @@ async function testClimber() {
       if (H && H.v === v) {
         held = true;
         good = vineLands(v, H.dir, vineFlight(L, ASHORE, v, st.a, st.w, H.dir)) ? good + 1 : 0;
-        input = good >= 6 ? { jumpPressed: true, wishX: v.dx * H.dir, wishZ: v.dz * H.dir } : {};
+        // (a vine that has to be pumped: lean the way it is going until letting go will do)
+        const lean = v.pump ? Math.sign(st.w || H.dir) : 0;
+        input = good >= 6 ? { jumpPressed: true, wishX: v.dx * H.dir, wishZ: v.dz * H.dir } : { wishX: v.dx * lean, wishZ: v.dz * lean };
       } else if (H) break; // (on the next vine)
       else if (held) { if (ctl.grounded) break; input = { wishX: v.dx, wishZ: v.dz }; }
       else input = { wishX: v.dx, wishZ: v.dz, jumpHeld: true, jumpPressed: ctl.grounded && supportAt(L, p.x + v.dx * 0.4, p.z + v.dz * 0.4, p.y + 0.4) < p.y - 0.5 };
