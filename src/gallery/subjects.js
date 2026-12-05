@@ -21,6 +21,8 @@ import { Explorer } from '../explorer.js';
 import { DEFAULT_PROFILE, SLOTS, STYLES, normalizeProfile } from '../cosmetics.js';
 import { SABLE_PROFILE, SABLE_LIVERY } from '../rival-text.js';
 import { GRANDMA_PROFILE } from '../home-text.js';
+import { CREW_PROFILES } from '../crew-text.js';
+import { CREW, DECK_Y } from '../crew-rules.js';
 import { Boat, pointOfSail } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { LIVERY_PARTS, paintsOf, paintInfo, liveryFor } from '../paints.js';
@@ -86,13 +88,13 @@ const num = (v, d = 0) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : d);
 
 // ------------------------------------------------------------- the explorer
 /**
- * An appearance profile from URL parameters: `profile=sable` (or `grandma`) to start from
+ * An appearance profile from URL parameters: `profile=sable` (or `grandma`, or one of his old crew: `hattie`) to start from
  * Sable, then a style per slot (`top=coat`), a colour per slot
  * (`topColor=crimson`), and `shirt`, `skin`, `head`, `eyeColor`, `eyeShape`,
  * `hairColor`, `blush`, `freckles`. Unknown ids are reported, not guessed.
  */
 export function profileFrom(q, warnings = []) {
-  const p = clone(q.profile === 'sable' ? SABLE_PROFILE : q.profile === 'grandma' ? GRANDMA_PROFILE : DEFAULT_PROFILE);
+  const p = clone(q.profile === 'sable' ? SABLE_PROFILE : q.profile === 'grandma' ? GRANDMA_PROFILE : CREW_PROFILES[q.profile] || DEFAULT_PROFILE);
   const asked = [];
   const set = (obj, key, value, label) => { if (value != null) { obj[key] = value; asked.push([label, value]); } };
   for (const slot of SLOTS) {
@@ -159,7 +161,8 @@ function outfit(q, stage) {
 // `hull=his` is grandfather's ship (boat/his-ship.js) on those upgrades.
 // `canvas` is how much sail is up (0 furled, 1 reefed, 2 full), `anchor` the
 // refit tier (0-4, or `none`), `livery=redwing` is Sable's ship, `crew=0`
-// hides the explorer, and the outfit parameters dress them. The paint yard's
+// hides the explorer, `aboard=all` (or `aboard=hattie,pip`) stands his old crew on
+// the deck where crew.js puts them, and the outfit parameters dress them. The paint yard's
 // choices (paints.js) each have a parameter of their own (PAINT_PARAMS):
 // `hullPaint=harborBlue&cloth=striped&emblem=owl&figurehead=mermaid`.
 function ship(q, stage) {
@@ -185,6 +188,17 @@ function ship(q, stage) {
   if (q.anchor === 'none') boat.setAnchor('none');
   else { boat.setAnchorTier(clamp(int(q.anchor, 0), 0, 4)); boat.setAnchor(q.anchor === 'down' ? 'down' : 'stowed'); }
   boat.setCharacterVisible(q.crew !== '0');
+  // his old crew on the deck (crew.js onDeck), looking where they look
+  const aboard = q.aboard === 'all' ? CREW : CREW.filter((M) => (q.aboard || '').split(',').includes(M.id));
+  if (q.aboard && q.aboard !== 'all') for (const id of q.aboard.split(',')) if (!CREW.some((M) => M.id === id)) warnings.push(`aboard=${id} is not one of the crew (${CREW.map((M) => M.id).join(', ')})`);
+  const crew = aboard.map((M) => {
+    const ex = new Explorer(CREW_PROFILES[M.id]), k = boat.sizeScale;
+    ex.setPose('ground');
+    ex.root.position.set(M.deck.x * k, DECK_Y * k, M.deck.z * k);
+    ex.root.rotation.y = M.deck.face;
+    boat.group.add(ex.root);
+    return ex;
+  });
   boat.place(0, 0, 0);
   boat.lookYaw = 0; // eyes ahead: no idle glances
   boat.sailLevel = clamp(int(q.canvas, 2), 0, 2);
@@ -206,8 +220,9 @@ function ship(q, stage) {
       boat.efficiency = pointOfSail(boat.relWind);
       boat.wakeMat.uniforms.uLight.value.copy(env.light);
       boat.animate(dt, t, wind, 1, env.night, values);
+      for (const ex of crew) ex.update(dt, t, { footSpeed: 0, grounded: true, vy: 0, turn: 0 });
     },
-    dispose() { boat.dispose(); },
+    dispose() { for (const ex of crew) ex.dispose(); boat.dispose(); },
   };
 }
 
@@ -1148,7 +1163,7 @@ export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volca
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
 const PARAMS = {
   outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel', 'dust', 'surface', 'age'],
-  ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
+  ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'aboard', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
   prop: ['id'],
   rowboat: [],
   tree: [],
@@ -1187,8 +1202,8 @@ export function controlsFor(show) {
   const styles = (slot) => STYLES.filter((s) => s.slot === slot).map((s) => s.style);
   const dress = SLOTS.map((slot) => [slot, styles(slot)]);
   switch (show) {
-    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable', 'grandma']], ['dust', DUST], ['surface', SURFACES]];
-    case 'ship': return [['tier', TIERS], ['hull', [...TIERS, 'his']], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']],
+    case 'outfit': return [...dress, ['pose', Object.keys(POSES)], ['profile', ['sable', 'grandma', ...Object.keys(CREW_PROFILES)]], ['dust', DUST], ['surface', SURFACES]];
+    case 'ship': return [['tier', TIERS], ['hull', [...TIERS, 'his']], ['canvas', ['0', '1', '2']], ['anchor', ['none', '0', '1', '2', '3', '4', 'down']], ['livery', ['redwing']], ['crew', ['0']], ['aboard', ['all', ...CREW.map((M) => M.id)]],
       ...Object.entries(PAINT_PARAMS).map(([key, part]) => [key, paintsOf(LIVERY_PARTS.find((p) => p.id === part).kind).map((p) => p.id)])];
     case 'prop': return [['id', Object.keys(initProps())]];
     case 'grove': return [['kind', [...new Set(buildGroveLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

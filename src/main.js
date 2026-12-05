@@ -29,6 +29,7 @@ import { PaintYard } from './paint-yard.js';
 import { Fireworks } from './fireworks.js';
 import { Eruption } from './eruption.js';
 import { Home } from './home.js';
+import { Crew } from './crew.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { installDebug } from './debug.js';
@@ -96,6 +97,7 @@ async function boot() {
   game.fireworks = new Fireworks(game);
   game.eruption = new Eruption(game);
   game.home = new Home(game);
+  game.crew = new Crew(game);
   game.restore = new Restore(game);
   game.launch = new Launch(game);
 

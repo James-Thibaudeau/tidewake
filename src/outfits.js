@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SKIN_TONES, HAIR_COLORS, EYE_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
+import { CREW_HATS, HATLESS, whistle, spots, apron, dividers } from './outfit-crew.js';
 
 const PI = Math.PI, TAU = Math.PI * 2;
 
@@ -249,6 +250,8 @@ const onBody = (R, a, y, off = 0) => ({ x: (R(y) + off) * Math.sin(a), y, z: (R(
 
 /** Mark a torso part as rigid: it is authored on the shaped body and isn't reshaped with the clothes. */
 const rigid = (g) => { g.userData.rigid = true; return g; };
+/** What outfit-crew.js builds the old crew's keepsakes with: the same helpers as everything here. */
+const crewKit = (R) => ({ part, group, rigid, band, R, bodyWidth, bodyDepth });
 
 /** Narrow a torso-space part into the body's shape, in place. */
 function shapeBody(geo) {
@@ -649,7 +652,7 @@ function buildNeck(B, p, c, tail) {
         part(box(0.1, 0.03, 0.03), dark, { z: 0.19 }),
       );
     }
-  } else if (st === 'neckerchief' || st === 'ashKerchief') {
+  } else if (st === 'neckerchief' || st === 'ashKerchief' || st === 'spotted') {
     // (the ash-grey one is cut from a sail that came through the ash: grey, with a scorched hem)
     const ash = st === 'ashKerchief', base = ash ? '#8e8986' : nc.base, dark = ash ? '#4a4442' : nc.dark;
     T.push(
@@ -658,6 +661,9 @@ function buildNeck(B, p, c, tail) {
       part(sph(0.04, 8, 6), dark, { y: 0.51, z: 0.15 }),
     );
     if (ash) T.push(part(cone(0.03, 0.05, 3), '#3a3230', { y: 0.37, z: 0.232, rz: PI, rx: -0.12, sz: 0.35 }));
+    if (st === 'spotted') spots(T, crewKit());   // Pip's (the old crew: outfit-crew.js)
+  } else if (st === 'whistle') {
+    whistle(T, p, crewKit(), CHEST_R);   // Bram's bosun's whistle
   } else if (st === 'shawl') {
     // Grandma's shawl: heather wool draped from the neck over the shoulders, open at the front with its two
     // ends hanging down, a point down the back, and a cream fringe
@@ -753,6 +759,10 @@ function buildExtra(B, p, c, R) {
       }
       T.push(band(ec.dark, R, [...front, ...rear], 0.04, STRAP, 2));
     }
+  } else if (st === 'apron') {
+    apron(T, p, c, crewKit(R));   // Hattie's (the old crew: outfit-crew.js)
+  } else if (st === 'dividers') {
+    dividers(T, crewKit(R));      // Ingrid's
   } else if (st === 'crabPin') {
     // A little enamel crab pinned high on the chest, on a brass back: red
     // shell, two raised claws, legs either side. A solid thing, placed on the
@@ -914,9 +924,9 @@ function buildHead(B, p, c) {
     part(sph(0.055, 10, 8), c.skinShade, { x: -0.305, y: HC - 0.03, z: -0.01, sx: 0.5, sy: 1.25, sz: 0.8, rx: -0.25 }),
   );
   const hat = p.hat.style;
-  const fit = hat === 'none' || BANDS[hat] ? 'none' : hat === 'furHood' ? 'hood' : 'hat';
+  const fit = hat === 'none' || BANDS[hat] || HATLESS.has(hat) ? 'none' : hat === 'furHood' ? 'hood' : 'hat';
   HAIR[p.hair.style](H, c, fit, BANDS[hat]);
-  if (hat !== 'none') H.push(HATS[hat](c));
+  if (hat !== 'none') H.push(HATS[hat] ? HATS[hat](c) : CREW_HATS[hat](c, crewKit(), HC));
   // shape everything on the head (the field leaves the crown, and so hats, alone)
   for (let i = first; i < H.length; i++) shapeHeadGeometry(H[i], p.head);
 }

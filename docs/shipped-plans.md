@@ -3847,6 +3847,93 @@ in Node.
 
 ---
 
+## Phase 15.3: The old crew
+
+
+He didn't sail alone. Journal II's cook, the crew who *"laughed"* at the
+carving and the ones who sang on deck in Journal V were real people. Six of
+them are still alive, retired to the port towns that Phase 14 built. You
+find each one, do them a favour, and they tell you a story about him that
+the journals left out. Then they come home for his ship's launch.
+
+**When it opens:** after the epilogue, at the same time as the restoration
+(10.3). On your next visit to the porch, Grandma brings it up: *"He had a
+crew, you know. Six of them at the end. They still send me a card every
+midwinter. Here, take the cards. They'll be glad to see a face like his."*
+Each card is a lead: a small mark on the chart at a port, until you meet
+that crew member.
+
+**The crew** (names, ports and favours are suggestions):
+
+| Who | Where | The favour (an existing quest type) | Their story | Keepsake |
+| --- | --- | --- | --- | --- |
+| **Hattie, the cook** | Brightwater, a soup stall by the bull ring | *Retrieve:* peppers from a tropical island's vault | *"Apologies made of flour, he called my biscuits. He ate eleven a day."* (The bottle note says *"The soup at Brightwater is not as good as they say. Go anyway."* That was him.) | A cook's apron |
+| **Bram, the bosun** | Northwatch, keeper of the great light | *Sighting:* an iceberg, in a circle off Northwatch | The squall, from the deck: *"He'll have written that he steered us through. I steered. He held on to the mast and sang."* | A bosun's whistle on a lanyard |
+| **Wren, the lookout** | Windrest, minding one of the mills | *Sighting:* a whale | The first sight of a new shore at dawn: *"He always made me call it, then pretended he'd seen it first."* | A lookout's knitted cap |
+| **Chips, the carpenter** | Driftwood Landing, living in the upturned hull | *Salvage:* timber hauled up from a salvage site | Patching the mast after the squall. Chips is the one who says his ship can be mended, and turns up at the slipway for 10.3's stages | A carpenter's pencil behind the ear |
+| **Ingrid, the navigator** | Frostharbor, by the longhall's fire | *Chart:* an island in the far north | Journal VII from below decks: *"He came down from the summit and said one word. Home. We never sailed so fast."* | A brass pair of dividers on a cord |
+| **Pip, the cabin hand** | Coralgate, now its harbormaster | *Deliver:* a parcel to Port Haven, for Grandma | *"He let me steer once, in a flat calm, and told everyone I'd brought us through a gale."* Pip has meant to visit her for forty years. The parcel is news on the porch | A cabin hand's neckerchief |
+
+- **Each favour is an ordinary quest** of a type that exists (`quests.js`),
+  marked `crew`. It takes no side-quest slot (like a report), never goes
+  stale, and isn't lost in a wreck.
+- **The card on the Quest Board** at their port is in their name, under its
+  own heading. They can be found in any order.
+- **Their stories** go on a page of their own in the journal's
+  Grandfather's Journals tab, *The Crew*, one entry each.
+- **At the launch** (10.4): every crew member you've found stands on the
+  slipway, and afterwards they stand on his ship's deck when you sail her
+  (figures on the explorer rig, with outfits of their own; they don't
+  change a stat). With all six there, Grandma: *"Look at that. He'd have
+  cried. He cried at everything."* Crew you find after the launch join her
+  then.
+- **If 15.3 ships before 10.4**, the launch part waits for 10.4 and is built
+  there. Chips's part at the slipway can stand on 10.3's slipway
+  (`sea-slipway.js`; 10.3 is done).
+
+### As built (15.3)
+
+- **Files:** the rules are `crew-rules.js` (pure: the six, where they live,
+  where each favour sends you, the save's record), the words `crew-text.js`
+  (not `home-text.js`: the crew's lines are their own file, a first draft),
+  the game's side `crew.js`, the board's cards, *The Crew* page and the
+  chart's marks `ui/crew.js`, and the keepsakes' art `outfit-crew.js` (called
+  from `outfits.js`). Grandma gives you the cards on the porch (`home.js`
+  asks `crew.cardsDue` and deals them as you hear her).
+- **The save:** `state.home.crew` as planned (`normalizeCrew` cleans it in
+  `normalizeHome`); a favour is a quest `crew:<id>` in `state.quests.active`.
+  Anyone `asked` whose quest is gone becomes a lead again (`mendCrew`).
+- **The favours** are found in the game's own world (`favourPlace`), the same
+  every time: Hattie's peppers on the nearest tropical island to Brightwater;
+  Bram's iceberg and Wren's sighting in a circle off their ports where that
+  sea event turns up all across it; Chips's timber from open water off the
+  Landing; Ingrid's island the northernmost one you haven't charted (if
+  you've charted them all, the northernmost, and her favour is ready at
+  once); Pip's parcel to Port Haven. Everything but Pip's is handed back to
+  them at their port. `quests.js` runs them as ordinary quests with a `crew`
+  mark: no slot (`side` is the slots), no gold, no abandoning, nothing lost
+  or undone in a wreck.
+- **Wren watches for dolphins, not a whale:** Windrest is in the tropics,
+  where whales never come.
+- **Their stories** are story cards when the favour is done (Pip's is a
+  note in the parcel, read at Port Haven), then the keepsake. Two news keys
+  are Grandma's: `crew:parcel` (Pip's parcel) and `crew:all` (all six, once
+  her launched: *"Look at that. He'd have cried..."*). Ollie has a `crew`
+  topic for them.
+- **Keepsakes** (source `crew`): a cook's apron and brass dividers (the
+  extra slot), a bosun's whistle and a spotted neckerchief (neck), a
+  lookout's stocking cap and a carpenter's pencil behind the ear (hat; the
+  pencil keeps your hair as it is).
+- **On his deck:** each stands at a place of their own (`deck` in `CREW`);
+  at the launch, those found stand in a row by the ways behind Grandma.
+- **Not built:** Chips at the slipway during 10.3's stages (his second card
+  only tells the shipwright to use oak pegs).
+- **Checks and tools:** `check.mjs crew`; `debug.crew()`; the gallery's
+  `profile=<id>`, `aboard=all` on a ship, and the `crew` and
+  `his-ship-crew` sheets.
+
+---
+
 ## Phase 17.1: Ladders
 
 The first of Phase 17's four moves (the rest of the phase is in

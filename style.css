@@ -863,3 +863,12 @@ body.touch #btnFireworkKind { min-height: 30px; padding: 2px 9px; }
 .swTag { font-size: 11px; opacity: 0.85; line-height: 1.2; display: inline-flex; align-items: center; gap: 3px; }
 .swTag .ico { width: 13px; height: 13px; }
 .yardTile.on .swTag { color: var(--green); opacity: 1; }
+
+/* his old crew (ui/crew.js): their cards on the quest board, and The Crew page in the journal */
+.crewQ { border-color: rgba(255, 213, 74, 0.55); }
+.crewHead { margin-top: 4px; }
+.crewEntry { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed #b09060; }
+.crewEntry h4 { margin: 0 0 4px; font-size: 24px; color: #5a3a1c; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.crewEntry h4 span { font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: #8a6a3c; }
+.crewEntry .crewNote { color: #8a6a3c; }
+.crewEntry.unmet h4 { color: #8a6a3c; }
