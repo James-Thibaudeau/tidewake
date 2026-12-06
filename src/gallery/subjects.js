@@ -573,7 +573,7 @@ function tumbledown(q, stage) {
 }
 const TUMBLE_PLACES = ['overview', 'sea', 'beach', 'gate', 'boulder', 'court', 'ladder', 'terrace', 'gorge', 'vines', 'fig', 'fall', 'chest', 'upper', 'shrine', 'last', 'idol', 'door', 'gully', 'bend', 'run'];
 
-// Old Saltmarsh (ashore/saltmarsh.js): the level, place by place, from the strand to the bell.
+// Old Saltmarsh (ashore/saltmarsh.js): the level, place by place, from the strand to the bell, and its chest.
 // The sea is to the south (+z); `yaw` is where the camera stands, as a heading from the spot.
 function oldsaltmarsh(q, stage) {
   initProps();
@@ -581,6 +581,10 @@ function oldsaltmarsh(q, stage) {
   const L = buildSaltmarshLayout(), R = SALT.rows, S = L.questSpots;
   const level = buildSaltmarshLevel({ name: 'Old Saltmarsh' }, { quality: 'high' });
   stage.add(level.group);
+  // the chest, as ashore.js stands it (the level doesn't draw its pickups)
+  const chest = propMesh('chest'), C0 = L.chests[0];
+  chest.position.set(C0.x, C0.y, C0.z); chest.rotation.y = C0.yaw || 0; chest.scale.setScalar(0.55);
+  level.group.add(chest);
   const P = (x, y, z, span, yaw, pitch = 0.3) => ({ x, y, z, span, yaw, pitch });
   const PLACES = {
     overview: P(0, 12, 14, 150, 0.45, 0.7),
@@ -590,12 +594,14 @@ function oldsaltmarsh(q, stage) {
     dock: P(0, 3, 56, 18, -0.6, 0.35),
     quay: P(8, R.quay.top + 1.5, 42, 28, 0.3, 0.45),
     roofs: P(13, 5.5, 36, 20, 0.35, 0.45),
-    chest: P(26.9, 7.5, 35, 10, -0.6, 0.45),
+    chest: P(-25.6, 8.5, 25, 13, -0.35, 1.05),
+    fifth: P(26.9, 7.5, 35, 10, -0.6, 0.45),
     street: P(S.seeds.x, R.first.top + 1.5, 27, 22, 0.3, 0.45),
     stair: P(-8, R.first.top + 2.5, 23.5, 12, 0.5, 0.4),
     square: P(4, R.square.top + 1.5, 13, 36, 0.35, 0.55),
     stones: P(-18, R.square.top + 0.5, 19, 12, 0.3, 0.5),
     office: P(S.charts.x + 0.9, R.square.top + 1.5, 10, 13, 0.25, 0.6),
+    breach: P(L.breach.x0 + 0.8, R.square.top + 0.6, 21.6, 8, 2.75, 0.45),
     climb: P(-18.5, 15, 10.5, 18, 1.1, 0.45),
     falls: P(-18, 10, 26, 36, 0.15, 0.3),
     shore: P(-18, 1, 60, 20, 0.7, 0.4),
@@ -613,7 +619,7 @@ function oldsaltmarsh(q, stage) {
     dispose() { level.dispose(); },
   };
 }
-const SALT_PLACES = ['overview', 'sea', 'back', 'strand', 'dock', 'quay', 'roofs', 'chest', 'street', 'stair', 'square', 'stones', 'office', 'climb', 'falls', 'shore', 'yard', 'tools', 'vent', 'bell', 'top'];
+const SALT_PLACES = ['overview', 'sea', 'back', 'strand', 'dock', 'quay', 'roofs', 'fifth', 'street', 'stair', 'square', 'stones', 'office', 'breach', 'chest', 'climb', 'falls', 'shore', 'yard', 'tools', 'vent', 'bell', 'top'];
 
 // The ridge walk (ashore/ridge.js): the level, place by place. `at=data` (or `data=1` with a place) shows the
 // baked data it stands on instead: the real ground and the real path, before anything is built (ridge-view.js).

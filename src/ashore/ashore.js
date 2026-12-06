@@ -201,7 +201,7 @@ export class Ashore {
     this.syncStory();
     this.hintsShown = new Set();
     const calm = this.level.calm;
-    g.ocean.uniforms.uCalm.value.set(calm?.x || 0, calm?.z || 0, calm?.r || 0);
+    g.ocean.setCalm(calm);
     // the sea's shallows: a ring round this island (the world's shore map is in sea space)
     g.ocean.setShoal(shoalOf(this.level));
     setSeaOrigin(I.x, I.z); // …and its waves are those of where the island lies (sea-zones.js)
@@ -292,7 +292,7 @@ export class Ashore {
     g.events.emit('ashore:leave', this.island);
     await g.ui.fade(1, 0.5);
     this.borrowSky(false);
-    g.ocean.uniforms.uCalm.value.set(0, 0, 0);
+    g.ocean.setCalm(null);
     g.ocean.setShoal(null);
     setSeaOrigin(0, 0);
     const ex = g.boat.explorer;

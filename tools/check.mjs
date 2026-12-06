@@ -2141,6 +2141,93 @@ const checks = {
     return { errors, note: `the ridge on the shader and the CPU agree at ${compared} points; a wave costs ${(little * 100).toFixed(1)}% of the hull bow-on and reefed, ${(lot * 100).toFixed(0)}% side-on under full sail; one crossing of the Reach on paper: ${told.join('; ')}; fog × ${fog} in the Reach` };
   },
 
+  // Still water ashore (still-water.js): the sea by every stepping stone, plank
+  // and floe that stands in it on a level following a coast is still, so a hop
+  // between islets or out to a lagoon's stack is never made over the swell. On
+  // every coast island of the game's own world, landed from four sides (the
+  // Islets and the Ring plans' above all), and on generated islands by every
+  // coast plan. The still water fades out to the swell over metres, not at a
+  // line, and the CPU (the rowboat) and the ocean's shaders read the same
+  // numbers.
+  async still(count = 6) {
+    const errors = [];
+    const { CALM, CALM_GLSL, calmK, stillWater, segDist } = await load('ashore/still-water.js');
+    const { PLANS, planFor } = await load('ashore/plans.js');
+    const { layoutLevel } = await load('ashore/modules.js');
+    const { mulberry32 } = await load('util.js');
+    const { ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
+    // ---- the shaders: one copy of the sums, built from CALM, in both of the ocean's shaders; the rowboat asks calmK
+    const g = CALM_GLSL.replace(/\s+/g, ' ');
+    const num = (re) => Number(g.match(re)?.[1]);
+    if (num(/smoothstep\(uCalm\.z, uCalm\.z \+ ([\d.]+),/) !== CALM.fade || num(/uStillR\[i\] \+ ([\d.]+),/) !== CALM.spread || num(/uStill\[(\d+)\]/) !== CALM.max || num(/i < (\d+);/) !== CALM.max) errors.push('still-water.js: CALM_GLSL does not read CALM as calmK does (its fade, its strips\' spread, how many)');
+    if (!/k = min\(k, smoothstep\(uStillR\[i\], uStillR\[i\] \+ [\d.]+, stillSeg\(p, uStill\[i\]\)\)\)/.test(g)) errors.push('still-water.js: CALM_GLSL\'s strips are not written as this check reads them');
+    const ocean = source[join(SRC, 'ocean.js')];
+    if ((ocean.match(/\$\{CALM_GLSL\}/g) || []).length !== 2 || /uCalm\.z \+|uniform vec3 uCalm/.test(ocean) || !/waveHeightK\(wp\.xz, seaK\) \* calmK\(wp\.xz\)/.test(ocean) || !/float calm = calmK\(p\);/.test(ocean)) errors.push('ocean.js: both shaders should take the still water from CALM_GLSL (calmK), with no sums of their own');
+    if (!/calmK\(calm, x, z\)/.test(source[join(SRC, 'ashore', 'rowboat.js')])) errors.push('rowboat.js: the rowboat should ride the still water by calmK');
+    if (!/calm: T\.coast \? stillWater\(L\)/.test(source[join(SRC, 'ashore', 'levelgen.js')])) errors.push('levelgen.js: a coast level\'s calm should be stillWater(L)');
+    // ---- one level: every piece standing in the sea still, round its foot as well as its middle; at most CALM.max strips;
+    // and from every strip out to the open sea, no step steeper than a fade over CALM.spread metres allows
+    let stones = 0, levels = 0, strips = 0, steep = 0;
+    const byPlan = {};
+    const hold = (L, what) => {
+      const calm = stillWater(L), T = L.T;
+      levels++;
+      if (calm.rows > CALM.max) errors.push(`${what}: ${calm.rows} rows of stepping stones in the sea, still water for ${CALM.max}`);
+      for (const p of L.pieces) {
+        if (!(T.groundAt(p.cx, p.cz) < 0 || p.foot.some(([x, z]) => T.groundAt(x, z) < 0))) continue;
+        stones++; byPlan[L.plan] = (byPlan[L.plan] || 0) + 1;
+        const worst = Math.max(...[[p.cx, p.cz], ...p.foot].map(([x, z]) => calmK(calm, x, z)));
+        if (worst > 1e-6) errors.push(`${what}: the ${p.kind} at ${p.cx.toFixed(1)}, ${p.cz.toFixed(1)} stands in ${(worst * 100).toFixed(0)}% of the swell`);
+      }
+      for (const s of calm.strips) {
+        strips++;
+        // (the strips alone: the lagoon's circle keeps the moat's fade, at a beach)
+        const mx = (s.ax + s.bx) / 2, mz = (s.az + s.bz) / 2, own = { r: 0, strips: calm.strips };
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          let prev = calmK(own, mx, mz);
+          for (let d = 0.5; d < s.r + CALM.spread + Math.hypot(s.bx - s.ax, s.bz - s.az) / 2 + 6; d += 0.5) {
+            const k = calmK(own, mx + Math.cos(a) * d, mz + Math.sin(a) * d);
+            steep = Math.max(steep, Math.abs(k - prev) / 0.5);
+            prev = k;
+          }
+          // (and the open sea beyond it: the swell all there once clear of the strip)
+          const far = s.r + CALM.spread + 0.01, x = mx + Math.cos(a) * (far + Math.hypot(s.bx - s.ax, s.bz - s.az)), z = mz + Math.sin(a) * (far + Math.hypot(s.bx - s.ax, s.bz - s.az));
+          if (segDist(x, z, s.ax, s.az, s.bx, s.bz) >= far && calm.strips.every((o) => segDist(x, z, o.ax, o.az, o.bx, o.bz) >= o.r + CALM.spread) && (calm.r <= 0 || Math.hypot(x - calm.x, z - calm.z) >= calm.r + CALM.fade) && calmK(calm, x, z) !== 1) errors.push(`${what}: the swell is not back past a strip of still water`);
+        }
+      }
+    };
+    // ---- every island of the game's own world that follows its coast, from four sides (as the plans check lands)
+    const { world } = await realWorld();
+    const secret = new Set(Object.values(SECRET_ISLANDS));
+    const coastal = world.islands.filter((I) => !I.port && !I.isReef && !I.landmark && !I.wreck && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome) && PLANS[planFor(I).plan]?.kinds);
+    const seen = { islets: 0, ring: 0 };
+    for (const I of coastal) {
+      const home = Math.atan2(-I.z, -I.x), own = ((17 + ((I.id * 29) % 56)) * Math.PI) / 180;
+      if (planFor(I).plan in seen) seen[planFor(I).plan]++;
+      for (let k = 0; k < 4; k++) {
+        const deg = k * 90 + (k ? (own * 180) / Math.PI : 0), L = await worldLayout(I, home + (deg * Math.PI) / 180);
+        if (L.T?.coast) hold(L, `${I.name} (${L.plan}), landed ${deg.toFixed(0)}° round from the side facing home`);
+      }
+    }
+    if (!seen.islets || !seen.ring) errors.push(`the world has ${seen.islets} Islets and ${seen.ring} Ring islands: is the filter right?`);
+    const world0 = stones;
+    // ---- generated islands by every plan that follows a coast
+    for (const plan of Object.keys(PLANS)) for (const biome of ASHORE_BIOMES) {
+      if (!PLANS[plan].kinds || !PLANS[plan].biomes.includes(biome)) continue;
+      const rng = mulberry32(20261206);
+      for (let i = 0; i < count; i++) {
+        const a = rng() * Math.PI * 2, dist = 300 + rng() * 6500;
+        const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
+        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan });
+        if (L.T?.coast) hold(L, `${plan}: ${biome} island seed ${I.seed}`);
+      }
+    }
+    if (steep > 1.5 / CALM.spread + 0.01) errors.push(`the still water's edge is steeper than its fade: ${steep.toFixed(2)} of the swell in a metre (at most ${(1.5 / CALM.spread).toFixed(2)})`);
+    if (!byPlan.islets || !byPlan.ring) errors.push(`no Islets or no Ring stepping stones in the sea to look at (${JSON.stringify(byPlan)})`);
+    return { errors, note: `the water by every stepping stone in the sea is still: ${world0} in the world (on ${seen.islets} Islets and ${seen.ring} Ring islands from four sides) and ${stones - world0} on generated islands, ${Object.entries(byPlan).map(([p, n]) => `${n} ${p}`).join(', ')}; ${strips} strips on ${levels} levels, fading out at most ${steep.toFixed(2)} of the swell a metre` };
+  },
+
   // How a boat rides the wave set (WAVE_DEFS in config.js): pitch and bow slams
   // by the same sums as boat/rig.js (animate) and game.js (checkBowSlam), at
   // 9 m/s on eight headings, in clear weather and in a storm (their `wave` and
@@ -4811,12 +4898,14 @@ const checks = {
   // Old Saltmarsh (ashore/saltmarsh-layout.js, Phase 13.3): the level keeps its limits (every hop, the vent's
   // throw, what crumbles, the lava's beds, the hill out of reach); the test climber gets from the strand to the
   // bell by the dock, the roofs, the stair, the stones, the columns and the vent, coming within reach of each of
-  // the refugees' four spots in the quests' order, and to the chest; the island in the game's own world is the
+  // the refugees' four spots in the quests' order, to the fifth roof, and down to the chest and back up; the chest
+  // is a secret (from nowhere on the way up, at eye height or well above it, is there a clear line to it against
+  // the level's colliders), and saves keep their record of it; the island in the game's own world is the
   // one the mountain woke on, volcanic and landed on with the tempered chain and not before, with its own line
   // until then; its level is picked by its name and is no plan's; nothing else is sent to fetch from it.
   async saltmarsh() {
     const { ASHORE, ERUPTION, REFITS, refitFor } = await load('config.js');
-    const { buildSaltmarshLayout, validateSaltmarsh, SALTMARSH_SPOTS } = await load('ashore/saltmarsh-layout.js');
+    const { buildSaltmarshLayout, validateSaltmarsh, chestSight, SALTMARSH_SPOTS } = await load('ashore/saltmarsh-layout.js');
     const { NAMES, AFTER } = await load('eruption-text.js');
     const L = buildSaltmarshLayout();
     const v = validateSaltmarsh(L, ASHORE);
@@ -4828,7 +4917,20 @@ const checks = {
     const secs = climber(L, L.route, 'climb', errors, 2);
     const used = climber.stats;
     expect(errors.length || used.launches - before.launches === 1, `the climber should be thrown once, by the vent under the bell tower: ${used.launches - before.launches}`);
-    const chest = climber(L, L.chestWay, 'chest', errors, 2);
+    const roof = climber(L, L.roofWay, 'roof', errors, 2);
+    const chest = climber(L, L.chestWay, 'chest', errors, 2) + climber(L, L.chestBack, 'chest back', errors, 2);
+    // the chest: hidden from the way up (validateSaltmarsh holds it at eye height; here, from a camera's height
+    // over it too), off the way up, and its way down a stair nobody climbs to get to the bell
+    const sight = chestSight(L, ASHORE), high = chestSight(L, { ...ASHORE, height: 4.5 });
+    expect(sight.looks > 300 && !sight.seen.length, `the chest should be out of sight from all of the way up: seen from ${sight.seen.length} of ${sight.looks} places`);
+    expect(!high.seen.length, `the chest should be out of sight 4.4 m over the way up too: seen from ${high.seen.length} places, the first at ${high.seen[0] && [high.seen[0].x, high.seen[0].y, high.seen[0].z].map((v) => v.toFixed(1)).join(', ')}`);
+    expect(L.chestWay.slice(3).every((q) => !L.route.some((r) => r.piece && r.piece === q.piece)), 'the chest\'s way should leave the way up: no piece of it is on the route');
+    expect(chestSight({ ...L, chests: [{ x: 27.6, y: 6.8, z: 35.2 }] }, ASHORE).seen.length > 0, 'the sight test should see the old chest on the fifth roof (it was in plain view)');
+    // saves: the chest keeps its id, the coins that were there keep theirs, and anything new has an id of its own
+    const ids = L.coins.map((c) => c.id), plain = ids.filter((id) => /^os-c\d+$/.test(id));
+    expect(L.chests.length === 1 && L.chests[0].id === 'os-chest', 'Old Saltmarsh has one chest, os-chest');
+    expect(plain.length === 58 && plain.every((id, i) => id === `os-c${i}`), `the coins from before the chest moved keep their ids, os-c0 to os-c57: ${plain.length}`);
+    expect(['os-h0', 'os-h1'].every((id) => ids.includes(id)) && L.caches.some((c) => c.id === 'os-g5' && Math.abs(c.y - L.roofs[4].top) < 0.01), 'the hint\'s coins (os-h0, os-h1) and the fifth roof\'s gold (os-g5) have ids of their own');
     // each of the four spots is passed within reach of its item (ashore.js takes one within 1.1 m; the climber stops within 0.7 m of a node)
     expect(SALTMARSH_SPOTS.join() === 'seeds,charts,tools,bell' && SALTMARSH_SPOTS.every((k) => L.questSpots[k]), 'the four spots: seeds, charts, tools, bell');
     for (const k of SALTMARSH_SPOTS) {
@@ -4879,7 +4981,7 @@ const checks = {
     const { AFTERMATH } = await load('rival-text.js');
     expect(AFTERMATH && ['rival', 'friend'].every((k) => Array.isArray(AFTERMATH[k]) && AFTERMATH[k].length >= 2 && AFTERMATH[k].every((t) => typeof t === 'string' && t.length > 10)), 'rival-text.js: AFTERMATH needs a rival set and a friend set');
     const s = v.stats;
-    return { errors, note: `${s.blocks} blocks, ${s.pieces} pieces, ${s.coins} coins, ${s.crumbles} that crumble; strand to the bell in ${secs.toFixed(0)} s (${s.jumps} jumps, ${s.launches} throw), the chest's roof in ${chest.toFixed(0)} s; ${used.retries - before.retries} hops needed a second try` };
+    return { errors, note: `${s.blocks} blocks, ${s.pieces} pieces, ${s.coins} coins, ${s.crumbles} that crumble; strand to the bell in ${secs.toFixed(0)} s (${s.jumps} jumps, ${s.launches} throw), the fifth roof in ${roof.toFixed(0)} s, the chest and back in ${chest.toFixed(0)} s (out of sight from ${sight.looks} places, the nearest ${sight.nearest.toFixed(1)} m off); ${used.retries - before.retries} hops needed a second try` };
   },
   // The ridge walk's baked data (ashore/ridge-data.js, from tools/bake-ridge.mjs): the real PR1 as one
   // line from Pico do Areeiro to Pico Ruivo with no gaps, its two summits at their surveyed heights,

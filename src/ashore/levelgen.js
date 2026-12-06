@@ -21,6 +21,7 @@ import { buildCritterLife } from './critter-art.js';
 import { onCrabLine, onGullPatch } from './critters.js';
 import { buildCoastTerrain, coastDecor } from './coast-art.js';
 import { buildInlandArt } from './inland-art.js';
+import { stillWater } from './still-water.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -385,8 +386,9 @@ export function generateLevel(island, opts = {}) {
     chests: L.chests,
     summit: L.summit,
     vault: L.vault,
-    // still water: the moat lies inside this radius, the beach takes the swell
-    calm: T.coast ? L.calm : { x: 0, z: 0, r: calmRadius(T) },
+    // still water: the moat lies inside this radius, the beach takes the swell (on a coast: the plan's
+    // lagoon or bay, and a strip along every row of stepping stones standing in the sea: still-water.js)
+    calm: T.coast ? stillWater(L) : { x: 0, z: 0, r: calmRadius(T) },
     // hazards (hazards.js): steam vents, crumbling basalt, lava for water, gusts of wind
     vents: L.vents,
     crumbles: L.crumbles,

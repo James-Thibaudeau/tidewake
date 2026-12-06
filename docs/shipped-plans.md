@@ -2,8 +2,8 @@
 
 The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
-level rules, the sea and the score. Phases 0–17 are here whole (Phase 13
-but for one follow-up, hiding Old Saltmarsh's chest); so are the parts of
+level rules, the sea and the score. Phases 0–17 are here whole (with Phase
+13's follow-up, hiding Old Saltmarsh's chest); so are the parts of
 later phases that have shipped (the seam and the plans that follow a coast
 from Phase 18, the run's seam from Phase 19, the Yeti's fight on paper from
 Phase 20), the ridge walk (an easter egg), the Sightings log as a list, all
@@ -32,6 +32,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 13.1 and 13.2, the eruption](#phase-131-and-132-the-mountain-wakes-the-eruption) ·
 [Phase 13.3a, the refugees' quests and the new town](#phase-133a-the-refugees-quests-and-the-new-town-growing) ·
 [Phase 13.3b, Old Saltmarsh](#phase-133b-old-saltmarsh-the-level) ·
+[Old Saltmarsh's chest](#old-saltmarshs-chest-phase-13-follow-up) ·
 [Phase 14, port towns](#phase-14-port-towns) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
@@ -5913,6 +5914,91 @@ the volcanic cue, by biome, rising with the climb; no theme was written.
 Ordinary retrieve quests and a refit's fitting never pick it. Before the
 tempered chain it says *"Still too hot to land. The shipwright may know a
 way."*
+
+
+## Old Saltmarsh's chest (Phase 13 follow-up)
+
+Phase 13 has shipped whole: the mountain, the eruption, the refugees' quests,
+the new town and Old Saltmarsh as a level (*Phase 13.1 and 13.2* to *Phase
+13.3b* in [shipped-plans.md](shipped-plans.md#phase-131-and-132-the-mountain-wakes-the-eruption)).
+This was the one thing left.
+
+From the first playtest (2026-12-05): **the chest is not very hidden.** It
+stands on a fifth buried roof beside the four you climb in the first
+minute (`roofs[4]`, `os-chest` at about (27.6, 6.8, 35.2) in
+`ashore/saltmarsh-layout.js`), in plain sight from the quay and one running
+jump off the way up. It should be a secret: something most players walk
+past the first time and find on a later visit, when a quest brings them
+back.
+
+- **Out of sight of the way up.** Nowhere on the route from the strand to
+  the bell should the chest be in view. Places that would do, each for a
+  look in the gallery before one is picked:
+  - inside what is left of a house, behind a wall that still stands, with
+    the way in round the back or down through the broken roof from the
+    terrace above;
+  - under the overhang of a terrace, on a ledge reached by dropping off
+    the street above it (a blind drop onto ground you can't see from
+    above, with a coin on the lip as the only hint);
+  - behind the bell tower's stump or the harbour office, where the hill's
+    cut face hides it from below and the camera has to be turned to see it;
+  - across the lava on the far bank, by a second crossing that isn't on
+    the route (a stone that only shows from higher up).
+- **One small hint, no sign.** A coin or two leading off the route, or a
+  glint seen once from the bell looking back down. No lantern beside it,
+  no prompt.
+- **Fair to reach.** Its way stays inside `SALT_LIMITS.chest` (up 1.1 m,
+  gap 2.6 m, down 2.5 m), and a miss lands you on ground or in the lava
+  with a lantern to go back to, as everywhere on the level. A blind drop
+  must land on ground the validator has stood on.
+- **What changes:** the chest's place and `chestWay` in
+  `saltmarsh-layout.js` (the fifth roof can stay as a roof, with a cache on
+  it or nothing), whatever the art needs to hide it (`saltmarsh-art.js`),
+  the gallery's `chest` place (`src/gallery/subjects.js`), and the
+  `saltmarsh` check: besides reaching the chest, it should hold that the
+  chest can't be seen from the route (no clear line from any route node's
+  eye height to the chest, against the level's colliders).
+- **Saves:** keep the id `os-chest`. A save that already opened it keeps it
+  open; the level is pinned (`lv: 0`), so nothing else in its record
+  moves. Coins and caches that move need new ids, or old saves count them
+  twice.
+- **Done when:** a player who climbs to the bell without leaving the route
+  never sees the chest; one who looks for it finds a way that feels
+  meant; the check and the gallery cover the new place.
+
+*As built* (2026-12-06): **the far bank.** West of the stream, on the
+first street's level under the square's wall, was a pocket of ash nobody
+stood on (`firstW`): lava on one side, the hill's cut face on another, a
+drop to the quay on the third, and the square's wall over it. What is left
+of the net loft stands there now (`houses` id `loft`): its back is the
+square's wall, its wall to the stream stands to its full height (`tall`),
+and four steps (`lofts`) go down inside it, along its back, from a breach
+at the west end of the wall along the square's edge (`officeWall` is two
+blocks now, with `breach` between them), by the harbour office and its
+lantern. The chest (`os-chest`, still) is on the loft's floor by the
+stair's foot, against the wall to the stream. The hint is one coin in the breach (`os-h0`) and
+one on the top step (`os-h1`), seen once you stand in it. No lantern, no
+prompt. The four steps are 0.9 m each, so the way back is the way down;
+nothing on it is a gap, and a miss can only be the floor.
+
+Why there and not the others, after a look at each in the gallery:
+behind the office was a strip two metres deep, open to the columns up the
+stream unless something new was piled at its end; behind the bell tower's
+stump the camera has no room (the hill is right behind it) and the gold
+by the hull is a step away; under a terrace's overhang meant a ledge over
+the open square, seen from all of it. The far bank was already hidden on
+three sides by the square's edge, so it needed one wall, and the breach
+beside a quest spot (the charts) is the "later visit, when a quest brings
+them back".
+
+The fifth roof keeps its coin and has 10 gold (`os-g5`) for the jump
+(`roofWay`, held to the chest's limits). `chestSight(L)` in
+`saltmarsh-layout.js` is the line-of-sight test: every half metre of the
+way up (the vent's throw up its column and then over), from eye height, to
+nine points on the chest, against the colliders and the ground. It finds
+the old chest from 244 of 440 places; the new one from none, and from none
+at 4.4 m over the way up. The `saltmarsh` check runs it, sends the test
+climber down to the chest and back up, and keeps the old coins' ids.
 
 ## The Sightings log as a list
 

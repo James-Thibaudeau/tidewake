@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { WAVE_GLSL, WAVE_LOD_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
 import { ROGUE } from './config.js';
 import { clamp, smoothstep } from './util.js';
+import { CALM, CALM_GLSL } from './ashore/still-water.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
 // waves are shared): where the burst is, how far its light reaches and how strong it is now.
@@ -81,11 +82,10 @@ varying float vH;
 varying float vCloud;
 varying vec3 vSeaK;
 varying vec3 vSea;
-uniform vec3 uCalm;
 uniform vec4 uCloud;
 uniform vec2 uCloudDir;
-// Ashore, water inside the island (a moat) lies still: no swell within uCalm.z of uCalm.xy.
-float calmK(vec2 p) { return uCalm.z > 0.0 ? smoothstep(uCalm.z, uCalm.z + 4.0, distance(p, uCalm.xy)) : 1.0; }
+// Ashore, the level's still water (a moat, a lagoon, the sea by its stepping stones) has no swell.
+${CALM_GLSL}
 // How thick the cloud between a point on the water and the sun is: the sky's own cloud
 // pattern (sky.js: the same frame, drift and warp), with fewer octaves. Clouds are hundreds
 // of metres across, so this is worked out at each corner of the grid, not at every pixel.
@@ -187,7 +187,6 @@ uniform vec4 uBurst; // (x, z, radius, strength): a firework's light on the wate
 uniform vec3 uBurstCol;
 uniform vec2 uWindDir;
 uniform float uWindStr;
-uniform vec3 uCalm;
 uniform vec3 uShallow;
 uniform sampler2D uShoreMap;
 uniform float uShore;
@@ -219,6 +218,7 @@ float cel(float field, float thr) {
   return smoothstep(thr - w, thr + w, field);
 }
 ${SHALLOWS_GLSL}
+${CALM_GLSL}
 void main() {
   vec2 p = vWorld.xz;
   // the weather's wave scale and swell as the sea zones leave them here (half in home
@@ -226,7 +226,7 @@ void main() {
   float seaWave = uWaveScale * vSeaK.x, seaSwell = swellAt(vSeaK);
   // how much of rough water and of the open sea's darker water is here
   float rough = vSea.y * uBig.x, openK = vSea.z * uBig.x;
-  float calm = uCalm.z > 0.0 ? smoothstep(uCalm.z, uCalm.z + 4.0, distance(p, uCalm.xy)) : 1.0;
+  float calm = calmK(p);
   float dist = length(cameraPosition - vWorld);
   // Far water: waves too small for a pixel drop out, and the rest lose contrast with distance.
   float px = max(length(dFdx(p)), length(dFdy(p))); // metres of sea under this pixel
@@ -476,6 +476,9 @@ export class Ocean {
       uLanternR: { value: 30 },
       uRain: { value: 0 },
       uCalm: { value: new THREE.Vector3(0, 0, 0) }, // (x, z, radius): still water inside; radius 0 = off
+      uStill: { value: Array.from({ length: CALM.max }, () => new THREE.Vector4()) }, // strips of still water (still-water.js): (ax, az, bx, bz)…
+      uStillR: { value: new Array(CALM.max).fill(0) },                               // …how far each reaches…
+      uStills: { value: 0 },                                                         // …and how many there are
       uBloom: { value: new THREE.Vector4(0, 0, 0, 0) }, // (x, z, radius, strength): the glowing bloom; strength 0 = off
       uAurora: { value: 0 },                              // 0-1: the northern lights overhead (set by the game from the sky's)
       uShallow: { value: new THREE.Color('#2fb3ab') },
@@ -511,6 +514,15 @@ export class Ocean {
   setFeatures(spec) {
     const on = spec == null || spec === '' ? SEA_FEATURES : String(spec).split(',');
     this.uniforms.uBig.value.set(...SEA_FEATURES.map((f) => (on.includes(f) ? 1 : 0)));
+  }
+  /**
+   * Ashore, the level's still water (its `calm`: still-water.js), in its own space; null for none.
+   */
+  setCalm(calm) {
+    const U = this.uniforms, S = calm?.strips || [];
+    U.uCalm.value.set(calm?.x || 0, calm?.z || 0, calm?.r || 0);
+    U.uStills.value = Math.min(S.length, CALM.max);
+    for (let i = 0; i < U.uStills.value; i++) { U.uStill.value[i].set(S[i].ax, S[i].az, S[i].bx, S[i].bz); U.uStillR.value[i] = S[i].r; }
   }
   /**
    * Ashore the sea is drawn in the level's own space, where the map doesn't fit: the
