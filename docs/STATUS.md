@@ -554,6 +554,15 @@ Updated 2026-12-05.
   the top shrinks (no eyebrow, a smaller title, the tabs on one row) and on an
   upright phone the gold bar keeps to one row. The character creator already
   worked this way.
+- [x] **Tailor, one row per slot:** with everything owned the Accessories tab
+  was 37 chips (19 hats), and on a phone the hats alone filled the panel. In
+  the creator and the Tailor each clothing slot (hair style, top, bottoms,
+  boots, hat, neck, bag) is now one row: what you wear, a dot for each of its
+  colours, and ‹ › that flip through the pieces you own (never one to buy).
+  Tapping the name opens that slot's chips and colours in place, one slot at
+  a time, so the model stays in view while you try things on; buying works
+  from the open list as before. On an upright phone the row tightens and a
+  long name wraps to two lines. The Body tab keeps its chips.
 
 ## Next up
 
