@@ -3020,7 +3020,7 @@ Updated 2026-12-05.
       the town growing back, Sable's later chapters remembering.
   - [ ] 13.3 Old Saltmarsh: not started. The refugees' five quests' words
     are in `eruption-text.js` (approved 2026-11-30).
-    - [x] 13.3b Old Saltmarsh, the level (built 2026-12-05, PR open, not
+    - [x] 13.3b Old Saltmarsh, the level (built 2026-12-05, PR 146 open, not
       merged until a person has played it): what is left of the town,
       landed on with the tempered chain and climbed from the old dock to
       the bell. A level of its own, picked by the island's name
