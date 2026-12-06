@@ -1,5 +1,7 @@
 // Character creator and port wardrobe: a little studio scene with the
-// explorer on a turntable, plus the side panel of swatches and styles.
+// explorer on a turntable, plus the side panel of swatches and styles. Each
+// clothing slot is one row showing what you wear (‹ › flip through what you
+// own); tapping its name opens that slot's full list and colours in place.
 // One Explorer instance is borrowed from the boat while the screen is open.
 import * as THREE from 'three';
 import { toon, outlineMaterial } from './toon.js';
@@ -7,7 +9,7 @@ import { propMesh } from './props.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import {
   SKIN_TONES, HAIR_COLORS, EYE_COLORS, EYE_SHAPES, HEAD_SHAPES, CLOTH_COLORS, FIXED_COLOR,
-  stylesFor, styleInfo, owns, listed, lockText, normalizeProfile, randomProfile,
+  stylesFor, styleInfo, owns, listed, lockText, normalizeProfile, randomProfile, color,
 } from './cosmetics.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,6 +107,7 @@ export class Creator {
     this.profile = normalizeProfile(profile || g.state.profile);
     this.original = clone(this.profile);
     this.tab = 'body';
+    this.openSlot = null;
     this.frame = 'body';
     this.yaw = 0.35; this.spinVel = 0; this.idle = 0;
     const ex = g.boat.explorer;
@@ -179,6 +182,21 @@ export class Creator {
     this.say(`${s.name}: ${lockText(s)}`);
   }
 
+  /** ‹ › on a slot's row: the next piece you own in that slot, round and round. Never one to buy. */
+  step(slot, dir) {
+    const mine = this.owned(slot);
+    if (mine.length < 2) return;
+    const at = mine.findIndex((s) => s.style === this.profile[slot].style);
+    const next = mine[(at + dir + mine.length) % mine.length];
+    this.set(`${slot}.style`, next.style);
+  }
+
+  /** The pieces you own in a slot, in the list's order. */
+  owned(slot) {
+    const w = this.game.state.wardrobe;
+    return stylesFor(slot).filter((s) => owns(w, slot, s.style));
+  }
+
   /** A short message under the tabs (the HUD's toasts are hidden behind the creator). */
   say(text) {
     const el = $('creatorMsg');
@@ -214,15 +232,22 @@ export class Creator {
       if (!b) return;
       this.game.ui.click();
       this.tab = b.dataset.tab;
+      this.openSlot = null;
       this.frame = this.tab === 'body' || this.tab === 'hair' ? 'face' : 'body';
       this.renderTabs(); this.renderPanel(); this.syncFrameButtons();
       $('creatorBody').scrollTop = 0;
     });
     $('creatorBody')?.addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-set], button[data-style], button[data-toggle]');
+      const b = e.target.closest('button[data-set], button[data-style], button[data-toggle], button[data-open], button[data-step]');
       if (!b) return;
       this.game.ui.click();
-      if (b.dataset.style) { const [slot, style] = b.dataset.style.split(':'); this.tryStyle(slot, style); }
+      if (b.dataset.open) {
+        this.openSlot = this.openSlot === b.dataset.open ? null : b.dataset.open;
+        this.renderPanel();
+        $('creatorBody').querySelector('.slot.open')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+      else if (b.dataset.step) { const [slot, d] = b.dataset.step.split(':'); this.step(slot, +d); }
+      else if (b.dataset.style) { const [slot, style] = b.dataset.style.split(':'); this.tryStyle(slot, style); }
       else if (b.dataset.toggle) { const [a, k] = b.dataset.toggle.split('.'); this.set(b.dataset.toggle, !this.profile[a][k]); }
       else this.set(b.dataset.set, b.dataset.val);
     });
@@ -276,6 +301,38 @@ export class Creator {
 
   section(title, body) { return `<div class="cSection"><h4>${title}</h4>${body}</div>`; }
 
+  /**
+   * One clothing slot: a row with what you wear and ‹ › through what you own; tapped, the name
+   * opens the slot's chips and colours below it (one slot open at a time). `colors` lists the
+   * colour paths ([path, label]) the open slot shows, unless the piece has a colour of its own.
+   */
+  slot(slot, title, colors = [[`${slot}.color`, '']]) {
+    const cur = this.profile[slot], info = styleInfo(slot, cur.style);
+    const open = this.openSlot === slot;
+    const fixed = FIXED_COLOR.has(`${slot}:${cur.style}`);
+    const shown = fixed ? [] : colors;
+    const dots = shown.map(([path]) => {
+      const [a, k] = path.split('.');
+      return `<span class="slotDot" style="background:${color(CLOTH_COLORS, this.profile[a][k]).base}"></span>`;
+    }).join('');
+    const many = this.owned(slot).length > 1;
+    const arrow = (d, label) => `<button class="slotStep" data-step="${slot}:${d}" aria-label="${label} ${title.toLowerCase()}"${many ? '' : ' disabled'}>${d < 0 ? '‹' : '›'}</button>`;
+    let html = `<div class="slot${open ? ' open' : ''}">
+      <div class="slotRow"><span class="slotLabel">${title}</span>
+        ${arrow(-1, 'Previous')}
+        <button class="slotName" data-open="${slot}" aria-expanded="${open}"><span class="slotText">${esc(info?.name || cur.style)}</span>${dots}<span class="slotCaret" aria-hidden="true"></span></button>
+        ${arrow(1, 'Next')}</div>`;
+    if (open) {
+      html += `<div class="slotBody">${this.chips(slot, cur.style)}`;
+      for (const [path, label] of shown) {
+        const [a, k] = path.split('.');
+        html += `${label ? `<div class="slotSub">${label}</div>` : ''}${this.swatches(path, CLOTH_COLORS, this.profile[a][k])}`;
+      }
+      html += '</div>';
+    }
+    return `${html}</div>`;
+  }
+
   renderPanel() {
     const p = this.profile;
     let html = '';
@@ -290,19 +347,13 @@ export class Creator {
         <button class="chip toggle${p.face.blush ? ' on' : ''}" data-toggle="face.blush">Rosy cheeks</button>
         <button class="chip toggle${p.face.freckles ? ' on' : ''}" data-toggle="face.freckles">Freckles</button></div>`);
     } else if (this.tab === 'hair') {
-      html += this.section('Style', this.chips('hair', p.hair.style));
+      html += `<div class="slots">${this.slot('hair', 'Style', [])}</div>`;
       html += this.section('Colour', this.swatches('hair.color', HAIR_COLORS, p.hair.color, 'hair'));
     } else if (this.tab === 'outfit') {
-      html += this.section('Top', this.chips('top', p.top.style) + this.swatches('top.color', CLOTH_COLORS, p.top.color));
-      html += this.section('Shirt &amp; trim', this.swatches('top.shirt', CLOTH_COLORS, p.top.shirt));
-      html += this.section('Bottoms', this.chips('bottom', p.bottom.style) + this.swatches('bottom.color', CLOTH_COLORS, p.bottom.color));
-      html += this.section('Boots', this.chips('boots', p.boots.style) + this.swatches('boots.color', CLOTH_COLORS, p.boots.color));
+      html += `<div class="slots">${this.slot('top', 'Top', [['top.color', 'Colour'], ['top.shirt', 'Shirt &amp; trim']])}
+        ${this.slot('bottom', 'Bottoms')}${this.slot('boots', 'Boots')}</div>`;
     } else {
-      for (const [slot, title] of [['hat', 'Hat'], ['neck', 'Neck'], ['extra', 'Bag']]) {
-        const st = p[slot].style;
-        const fixed = FIXED_COLOR.has(`${slot}:${st}`);
-        html += this.section(title, this.chips(slot, st) + (fixed ? '' : this.swatches(`${slot}.color`, CLOTH_COLORS, p[slot].color)));
-      }
+      html += `<div class="slots">${this.slot('hat', 'Hat')}${this.slot('neck', 'Neck')}${this.slot('extra', 'Bag')}</div>`;
     }
     if (this.mode === 'new') html += '<p class="cHint">More hats, coats and boots are sold at port tailors, and rarer ones are hidden on the islands.</p>';
     $('creatorBody').innerHTML = html;
