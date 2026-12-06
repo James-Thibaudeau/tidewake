@@ -185,6 +185,9 @@ src/
                   coins) + run-play.js (the game's side: sounds, coins, the record),
                   tumbledown.js + tumbledown-layout.js + tumbledown-art.js + tumbledown-ground.js (Tumbledown Key: a ruin
                   climbed by boulder, ladder and vine, and run down with the boulder behind),
+                  saltmarsh.js + saltmarsh-layout.js + saltmarsh-art.js (Old Saltmarsh: what is left of the
+                  town after its mountain woke, climbed from the old dock to the bell; the refugees'
+                  quests keep their things at its four spots),
                   gully.js + gully-layout.js (the test gully: a run with one of everything,
                   reached only by tidewake.debug.run(); and the ice gully, a run with a plunge
                   and an avalanche, by tidewake.debug.run('ice')),

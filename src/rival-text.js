@@ -260,6 +260,21 @@ export const EVACUATION = {
   },
 };
 
+// Afterwards (13.3): Sable's later chapters remember the mountain. `rival`: said on the
+// tow in Dismasted, after "I'd have left me": it isn't true any more. `friend`: one a day
+// in port after the Deep, before the usual greetings come round again. Only once the
+// eruption is over. (Written for 13.3b; the user has still to approve the wording.)
+export const AFTERMATH = {
+  rival: [
+    "No. That isn't true any more, is it? I didn't leave Saltmarsh.",
+    'I can still hear that bell, {captain}. I think I always will.',
+  ],
+  friend: [
+    "I sailed past Old Saltmarsh on the way in. Still smoking. I'd have taken my hat off to it, if you weren't wearing it.",
+    'New Saltmarsh will have its bell tower before it has a roof on every house. I like a town that knows what it wants.',
+  ],
+};
+
 export const LINES = {
   questRole: 'The rival captain',
   rumourEyebrow: 'Harbor talk',

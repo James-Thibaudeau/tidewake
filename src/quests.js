@@ -225,7 +225,7 @@ export class QuestSystem {
       if (!A || !this.game.story?.canGoAshore) return null;
       const taken = new Set(this.active.filter((q) => q.type === 'retrieve').map((q) => q.target));
       const cands = this.world.islands.filter((I) => {
-        if (!A.canLandNow(I) || taken.has(I.id)) return false;
+        if (!A.canLandNow(I) || I.ashen || taken.has(I.id)) return false; // (nobody left a picnic on Old Saltmarsh)
         const d = Math.hypot(I.x - P.x, I.z - P.z);
         return d >= dmin * 0.7 && d <= dmax * 1.2;
       });

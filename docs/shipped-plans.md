@@ -5590,6 +5590,68 @@ As built:
 
 ---
 
+## Phase 13.3b: Old Saltmarsh, the level
+
+The design as it was written, then where the build differs.
+
+Once the old island is volcanic, it is landed on like any volcanic
+island: with the **tempered chain** (refit 3). That is the refit of
+chapter VI, so the eruption gives a second reason to earn it, and the
+refugees' quests open at the same time as Mount Cinderhorn.
+
+- It is a **generated volcanic level** (4.8: lava, crumbling basalt,
+  steam vents), not a hand-built landmark, with a few pieces of its own
+  in `ashore/modules.js`: the old dock as the landing, roofs half under
+  ash to hop across, the stump of the bell tower, the market square
+  split by a lava stream.
+- Before the tempered chain, the landing line is its own: *"Still too
+  hot to land. The shipwright may know a way."*
+- The test climber walks it to the top, like every other level.
+
+**Where the build differs: it is pinned, not generated.** The plan above
+was written before Phase 18. By the time it was built, a generated
+island's level came from a plan (`planFor`, `PLANS`, `RELEVELED`,
+`tools/level-baseline.json`), and a level whose whole point is five fixed
+places in a fixed order (the dock, the roofs, the square split by lava,
+the yard, the bell tower's stump) and four named spots for the refugees'
+quests, each further up than the last, is not something a plan's dice can
+promise. So, as decided before the build, Old Saltmarsh is a level of its
+own, picked by the island's name in `ashore.js` once
+`world.applyEruption()` has run, the way Tumbledown Key is: a pure layout
+(`ashore/saltmarsh-layout.js`), a builder (`saltmarsh.js`) and its art
+(`saltmarsh-art.js`). It stays out of `planFor`, `PLANS`, `RELEVELED` and
+the level baseline, so no other island's level moves, and its record
+keeps `lv: 0`.
+
+What it is, as built: four terraces of the old town cut into the hill, a
+stream of lava down the west side of all of them to the sea.
+
+- **The strand and the old dock.** The rowboat lies west of the dock.
+  Ash has drifted against the dock's outer stretch: up it, along the
+  planks, a hop over the gap to its inner end and onto the quay.
+- **The roofs.** The lowest row of houses is buried to the eaves; four
+  roofs, each a hop higher than the last, lead to the first street. A
+  fifth, a running jump away, has the chest.
+- **The first street** (`seeds`): a cold frame in a garden before the
+  first houses.
+- **The broken stair** to the market square, and the square: its well,
+  its stalls fallen in. Three stones cross the lava, the middle one a
+  crust that crumbles, to the harbour office (`charts`).
+- **The columns.** New basalt stands in the lava before its fall, every
+  other one a cap that crumbles, up to the shipwright's yard (`tools`: his
+  bench, by the shed; the hull that was on the stocks is still there).
+- **The bell tower's stump** (`bell`): a steam vent at its foot throws
+  you onto it, where the bell lies.
+
+The lava is `level.pools` with straight sides (`hazards.js` learned a
+box-shaped pool with a floor for it). Nothing lives there: no crabs, no
+gulls, no pressed flower (`flowerOf` already gave an ashen island none),
+and no race with Sable (her rematch on the board skips it). Its music is
+the volcanic cue, by biome, rising with the climb; no theme was written.
+Ordinary retrieve quests and a refit's fitting never pick it. Before the
+tempered chain it says *"Still too hot to land. The shipwright may know a
+way."*
+
 ## The Sightings log as a list
 
 The Sightings tab (`J`, then *Sightings*) is a grid of big cards, one for

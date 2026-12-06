@@ -46,9 +46,10 @@ export class Refits {
   get landSpeed() { return refitPerk(this.tier, 'speed', LAND_SPEED); }
   /** What a shore you can't land on says (null if the anchor holds there). */
   cantLand(I) {
-    if (I.ashen) return AFTER.tooHot; // Old Saltmarsh, still burning
     if (!ASHORE_BIOMES.has(I.biome)) return `${I.name} is too treacherous to land on (yet)`;
-    return this.holds(I) ? null : (REFIT.cantLand[I.biome] || `${I.name} is too treacherous to land on (yet)`);
+    if (this.holds(I)) return null;
+    if (I.ashen) return AFTER.tooHot; // Old Saltmarsh, until the tempered chain: a line of its own
+    return REFIT.cantLand[I.biome] || `${I.name} is too treacherous to land on (yet)`;
   }
 
   // -------------------------------------------------------------- offer
@@ -84,15 +85,15 @@ export class Refits {
 
   /**
    * Where the fitting waits: the island of biome `from` nearest the boat that
-   * you can land on, with a vault, that isn't a landmark (they keep their own
-   * story) or already holding a quest item.
+   * you can land on, with a vault, that isn't a landmark or Old Saltmarsh (they
+   * keep their own story) or already holding a quest item.
    */
   fittingIsland(from) {
     const g = this.game, b = g.boat.pos, A = g.ashore;
     const busy = new Set(g.quests.active.filter((q) => q.type === 'retrieve').map((q) => q.target));
     let best = null, bd = Infinity;
     for (const I of this.world.islands) {
-      if (I.biome !== from || I.landmark || busy.has(I.id) || !A.canLand(I) || !this.holds(I)) continue;
+      if (I.biome !== from || I.landmark || I.ashen || busy.has(I.id) || !A.canLand(I) || !this.holds(I)) continue; // (nor Old Saltmarsh: its things are the town's)
       const d = Math.hypot(I.x - b.x, I.z - b.z);
       if (d < bd) { bd = d; best = I; }
     }

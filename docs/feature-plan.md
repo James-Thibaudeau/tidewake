@@ -52,19 +52,11 @@ town going up for as long as the game lasts.
 
 ### Old Saltmarsh, the level
 
-Once the old island is volcanic, it is landed on like any volcanic
-island: with the **tempered chain** (refit 3). That is the refit of
-chapter VI, so the eruption gives a second reason to earn it, and the
-refugees' quests open at the same time as Mount Cinderhorn.
-
-- It is a **generated volcanic level** (4.8: lava, crumbling basalt,
-  steam vents), not a hand-built landmark, with a few pieces of its own
-  in `ashore/modules.js`: the old dock as the landing, roofs half under
-  ash to hop across, the stump of the bell tower, the market square
-  split by a lava stream.
-- Before the tempered chain, the landing line is its own: *"Still too
-  hot to land. The shipwright may know a way."*
-- The test climber walks it to the top, like every other level.
+Built (13.3b): see *Phase 13.3b: Old Saltmarsh, the level* in
+[shipped-plans.md](shipped-plans.md). It is a level of its own, picked by
+the island's name, not a generated one. The refugees' quests 2 to 5 keep
+their things at its four spots (`level.questSpots`: `seeds`, `charts`,
+`tools`, `bell`).
 
 ### The refugees' quests
 
