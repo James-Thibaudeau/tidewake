@@ -2787,11 +2787,12 @@ Updated 2026-12-05.
   - [x] 12.4 listened to in `jukebox.html` (2026-11-27): "sounds good",
     no changes asked for. Still to hear in the game: the horn before the
     crimson sails come into sight.
-- [ ] **Phase 13, the mountain wakes:** Saltmarsh Harbor's mountain turns
+- [x] **Phase 13, the mountain wakes:** Saltmarsh Harbor's mountain turns
   out to be a volcano. You and Sable carry the town to Saffron Reach in
   three trips under falling fire on a rising sea; the port moves there, the
   old island becomes a volcanic level, and the refugees send you back for
-  what they left. Designed 2026-11-28. Three PRs, 13.1–13.3: see *Phase 13*
+  what they left. Designed 2026-11-28. Three PRs, 13.1–13.3 (the last in
+  two halves), all shipped; one follow-up is open, at the end. See *Phase 13*
   in [feature-plan.md](feature-plan.md).
   - [x] 13.1 Saltmarsh's mountain
     ([#75](https://github.com/James-Thibaudeau/tidewake/pull/75), built
@@ -3088,8 +3089,9 @@ Updated 2026-12-05.
       the island with its spot, picked up, lost in a wreck, handed in,
       every reward, the town's look after each); the bell's toast on a
       later docking.
-    - **Not tested:** quests 2 to 5 on the real level (13.3b had not
-      merged): nobody has walked to a spot and picked an item up there.
+    - **Not tested on this branch:** quests 2 to 5 on the real level
+      (13.3b had not merged). Done since, with the two together: see *The
+      join with 13.3a* under 13.3b.
     - **For the user to judge:**
       - Whether the town reads from the sea at each look, and whether
         the scaffolded tower is the landmark it should be.
@@ -3105,8 +3107,67 @@ Updated 2026-12-05.
         seed box of their own would be better.
       - A heading on the Quest Board now takes a row of its own (it sat
         in the grid beside the cards; the old crew's did too).
-  - [ ] 13.3 Old Saltmarsh: not started. The refugees' five quests' words
-    are in `eruption-text.js` (approved 2026-11-30).
+  - [x] 13.3b Old Saltmarsh, the level (built and played 2026-12-05,
+    [#146](https://github.com/James-Thibaudeau/tidewake/pull/146)): what is left of the town,
+    landed on with the tempered chain and climbed from the old dock to
+    the bell. A level of its own, picked by the island's name
+    (`ashore/saltmarsh-layout.js`, pure; `saltmarsh.js`;
+    `saltmarsh-art.js`), not a plan's: see *Phase 13.3b* in
+    [shipped-plans.md](shipped-plans.md) for why.
+    - The way up: the ash against the old dock, the quay, four roofs
+      buried to the eaves, the first street, a broken stair, the market
+      square, three stones over the lava (one crumbles), the harbour
+      office, columns of new basalt in the stream (every other one
+      crumbles), the shipwright's yard, a steam vent, the bell tower's
+      stump. 22 jumps and one throw; six lanterns; 58 coins, five caches
+      and a chest on a fifth roof.
+    - `level.questSpots` (`seeds`, `charts`, `tools`, `bell`) is where
+      the refugees' quests 2 to 5 keep their things: `ashore.js` puts a
+      quest item with `q.spot` there, and one without at the vault as
+      before. The names are `SALTMARSH_SPOTS`.
+    - Landing: below the tempered chain it says "Still too hot to land.
+      The shipwright may know a way."; from it, it lands like any
+      volcanic island. Ordinary retrieve quests, a refit's fitting and
+      Sable's rematch on the board skip it.
+    - Sable remembers: two lines when the tow runs out (rival), two more
+      in port (friend), in `rival-text.js` (`AFTERMATH`). Wording approved
+      2026-12-05.
+    - `hazards.js`: a pool of lava can be a box in plan with a floor.
+    - No crabs, gulls or flower; no new theme (the volcanic cue, by
+      biome).
+    - `node tools/check.mjs saltmarsh` holds it to its limits and walks
+      it; `tidewake.debug.oldSaltmarsh('bell')` lands you on it; the
+      gallery has `show=oldsaltmarsh` and the sheets `oldsaltmarsh-places`
+      and `oldsaltmarsh-night`.
+    - Checked in the running game through the console: the landing line
+      below the chain and the prompt with it; a test pilot through the
+      game's own input from the strand to the bell in 47 s (all six
+      lanterns, 51 coins on the way); falling in the lava and a cap
+      crumbling both put you back at your lantern; a made-up quest item
+      at each of the four spots, picked up by walking into it. Every
+      place in the gallery looked at by day; two of the nine night
+      cells.
+    - **The join with 13.3a**, run through the console on the two
+      branches merged: each of quests 2 to 5 taken from New Saltmarsh's
+      real board, its item waiting at its own spot on the level, picked up
+      by walking into it, carried back and handed in (the count going 1 to
+      2, 2 to 3, 3 to 4 and 4 to 5). A story card after a hand-in holds the
+      game still until it is closed, which is as everywhere.
+    - **Played by hand** on 2026-12-05. What came back: **the chest is not
+      very hidden** (on its fifth roof it is in plain sight from the quay).
+      A follow-up is written in the plan: *Follow-up: hide Old Saltmarsh's
+      chest* in [feature-plan.md](feature-plan.md).
+    - **Still for a person to judge:** whether the town reads as
+      Saltmarsh (the houses are plain boxes of wall; the buried roofs
+      read as low flat-roofed houses more than as roofs in ash); whether
+      the way up is clear without the coins; how the columns feel (two
+      caps that crumble, 0.85 m up each time); the camera on the bell
+      tower's stump, under the hill's cut face; and the lava at night,
+      which glows but casts no light on the town.
+  - [ ] Old Saltmarsh follow-up: **hide the chest.** It stands on a fifth
+    roof in plain sight of the quay; it should be a secret, out of sight of
+    the whole way up, with one small hint. Written up as *Follow-up: hide
+    Old Saltmarsh's chest* in [feature-plan.md](feature-plan.md).
 - [x] **Phase 14, port towns:** every port becomes a full town seen from
   the sea, in the style of its part of the world (British in the north,
   Spanish Caribbean in the south, a fishing village in between), each with

@@ -2,6 +2,7 @@
 // jumps to a stage, and `tidewake.debug.evacuate()` is the test pilot that sails the whole
 // run and says what each trip cost. The damage targets in docs/feature-plan.md (Phase 13,
 // "Damage by hull") are tuned with it, as debug.cross() tunes the Reach.
+// `tidewake.debug.oldSaltmarsh()` goes ashore on what is left of the town (ashore/saltmarsh.js).
 //
 // The pilot sails the real boat through the real game, one of two ways:
 //   well    dodges every fireball it is shown (the helm wayOut gives), reefs in rough
@@ -13,7 +14,7 @@
 // Its own dice are seeded, so the same call gives the same run. The fishermen's patch
 // between trips is not counted: what it reports is everything the hull took.
 import { ERUPTION, ROUGH } from './config.js';
-import { wayOut, sailOn, hitKind, REFUGEE_QUESTS, townStage, bellHung } from './eruption-rules.js';
+import { wayOut, sailOn, hitKind, movePort, REFUGEE_QUESTS, townStage, bellHung } from './eruption-rules.js';
 import { clamp, mulberry32, wrapAngle, headingOf } from './util.js';
 
 const DT = 1 / 60;
@@ -210,4 +211,39 @@ function steer(g, r, badly, visible, setDodge, getDodge, setWave, getWave) {
   }
   g.input.tiller = helm ?? clamp(wrapAngle(b.heading - head) * 2.5, -1, 1);
   b.sailLevel = sail;
+}
+
+/**
+ * Old Saltmarsh, the level (ashore/saltmarsh.js): ashore on it, at its rowboat, with the mountain
+ * already woken and the tempered chain fitted if they weren't. `at`: one of the refugees' quests'
+ * spots (seeds | charts | tools | bell) or a lantern's id (os-l0 to os-l5) stands you a step from it.
+ * `api`: debug.js's own helpers (refit, ashore). Says where you are, the spots and what waits at them.
+ */
+export async function oldSaltmarsh(g, api, at) {
+  const er = g.eruption, E = er.E, A = g.ashore, I = er.from, round = (n) => Math.round(n * 10) / 10;
+  if (E.stage !== 'done') {
+    if (A.active) await A.leave();
+    if (g.paused) g.setPaused(false);
+    if (g.mode === 'title') g.beginSailing();
+    if (g.mode === 'docked') g.setSail();
+    Object.assign(E, { stage: 'done', trip: 0 });
+    er.load();
+    movePort(g.state);
+  }
+  if (!g.refits.holds(I)) api.refit(3);
+  if (!A.active || A.island !== I) {
+    if (A.active) await A.leave();
+    await api.ashore(I.id);
+  }
+  const L = A.level, ctl = A.ctl, spot = L.questSpots?.[at], lamp = L.checkpoints.find((c) => c.id === at);
+  if (at != null && !spot && !lamp) return `oldSaltmarsh(${JSON.stringify(at)}): try ${Object.keys(L.questSpots).join(', ')} or a lantern, ${L.checkpoints.map((c) => c.id).join(', ')}.`;
+  const to = spot ? { x: spot.x, y: spot.y, z: spot.z + 1.5 } : lamp ? { x: lamp.x + 0.8, y: lamp.y, z: lamp.z + 0.8 } : null;
+  if (to) { ctl.teleport(to.x, to.y + 0.1, to.z, Math.PI); A.cam.snap(ctl, Math.PI); A.lastGroundY = ctl.pos.y; }
+  const p = ctl.pos;
+  return {
+    island: `${I.name} (${I.id})`, me: { x: round(p.x), y: round(p.y), z: round(p.z), grounded: ctl.grounded }, prompt: A.prompt,
+    spots: Object.fromEntries(Object.entries(L.questSpots).map(([k, s]) => [k, { x: round(s.x), y: round(s.y), z: round(s.z) }])),
+    waiting: (A.questItems || []).map((q) => ({ quest: q.q.id ?? q.q.title ?? q.item, spot: q.q.spot || 'vault', x: round(q.x), y: round(q.y), z: round(q.z) })),
+    record: { ...A.progress(I) },
+  };
 }
