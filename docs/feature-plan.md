@@ -1,8 +1,8 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 13: the mountain wakes (13.3, Old Saltmarsh: the level, the
-  refugees' quests, the new town growing back);
+- Phase 13 has shipped (13.1 to 13.3); one follow-up is left: Old
+  Saltmarsh's chest, which is not hidden enough;
 - Phases 15, 16 and 17 have shipped: their sections point to the designs;
 - Phase 18: a level of its own for every ordinary island (the plans for
   round islands, set pieces, and which moves each island is about);
@@ -14,8 +14,8 @@ Designs for work that **hasn't shipped yet**:
 - the platforming ideas not yet tried, and what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of everything that has shipped (phases 0–12, 15, 16 and 17, and the
-shipped parts of 13, 14 and 18, the ridge walk, the first platforming
+The designs of everything that has shipped (phases 0–13, 15, 16 and 17, and the
+shipped parts of 14 and 18, the ridge walk, the first platforming
 improvements and the gallery) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
 
@@ -28,8 +28,8 @@ the beach, the port moved to a camp on Saffron Reach) have shipped. Their
 design (the decisions, where and when, the call, the evacuation, damage by
 hull, the aftermath at sea, the music) is *Phase 13.1 and 13.2* in
 [shipped-plans.md](shipped-plans.md#phase-131-and-132-the-mountain-wakes-the-eruption).
-What is left is 13.3, Old Saltmarsh: the old island as a level, the
-refugees' quests, and the new town growing back.
+13.3 has shipped too, in two halves (below). What is left is one
+follow-up: a better hiding place for Old Saltmarsh's chest.
 
 ### The new town grows, and the refugees' quests
 
@@ -42,19 +42,56 @@ until the old island can be landed on.
 
 ### Old Saltmarsh, the level
 
-Once the old island is volcanic, it is landed on like any volcanic
-island: with the **tempered chain** (refit 3). That is the refit of
-chapter VI, so the eruption gives a second reason to earn it, and the
-refugees' quests open at the same time as Mount Cinderhorn.
+Built (13.3b): see *Phase 13.3b: Old Saltmarsh, the level* in
+[shipped-plans.md](shipped-plans.md). It is a level of its own, picked by
+the island's name, not a generated one. The refugees' quests 2 to 5 keep
+their things at its four spots (`level.questSpots`: `seeds`, `charts`,
+`tools`, `bell`).
 
-- It is a **generated volcanic level** (4.8: lava, crumbling basalt,
-  steam vents), not a hand-built landmark, with a few pieces of its own
-  in `ashore/modules.js`: the old dock as the landing, roofs half under
-  ash to hop across, the stump of the bell tower, the market square
-  split by a lava stream.
-- Before the tempered chain, the landing line is its own: *"Still too
-  hot to land. The shipwright may know a way."*
-- The test climber walks it to the top, like every other level.
+#### Follow-up: hide Old Saltmarsh's chest (not built)
+
+From the first playtest (2026-12-05): **the chest is not very hidden.** It
+stands on a fifth buried roof beside the four you climb in the first
+minute (`roofs[4]`, `os-chest` at about (27.6, 6.8, 35.2) in
+`ashore/saltmarsh-layout.js`), in plain sight from the quay and one running
+jump off the way up. It should be a secret: something most players walk
+past the first time and find on a later visit, when a quest brings them
+back.
+
+- **Out of sight of the way up.** Nowhere on the route from the strand to
+  the bell should the chest be in view. Places that would do, each for a
+  look in the gallery before one is picked:
+  - inside what is left of a house, behind a wall that still stands, with
+    the way in round the back or down through the broken roof from the
+    terrace above;
+  - under the overhang of a terrace, on a ledge reached by dropping off
+    the street above it (a blind drop onto ground you can't see from
+    above, with a coin on the lip as the only hint);
+  - behind the bell tower's stump or the harbour office, where the hill's
+    cut face hides it from below and the camera has to be turned to see it;
+  - across the lava on the far bank, by a second crossing that isn't on
+    the route (a stone that only shows from higher up).
+- **One small hint, no sign.** A coin or two leading off the route, or a
+  glint seen once from the bell looking back down. No lantern beside it,
+  no prompt.
+- **Fair to reach.** Its way stays inside `SALT_LIMITS.chest` (up 1.1 m,
+  gap 2.6 m, down 2.5 m), and a miss lands you on ground or in the lava
+  with a lantern to go back to, as everywhere on the level. A blind drop
+  must land on ground the validator has stood on.
+- **What changes:** the chest's place and `chestWay` in
+  `saltmarsh-layout.js` (the fifth roof can stay as a roof, with a cache on
+  it or nothing), whatever the art needs to hide it (`saltmarsh-art.js`),
+  the gallery's `chest` place (`src/gallery/subjects.js`), and the
+  `saltmarsh` check: besides reaching the chest, it should hold that the
+  chest can't be seen from the route (no clear line from any route node's
+  eye height to the chest, against the level's colliders).
+- **Saves:** keep the id `os-chest`. A save that already opened it keeps it
+  open; the level is pinned (`lv: 0`), so nothing else in its record
+  moves. Coins and caches that move need new ids, or old saves count them
+  twice.
+- **Done when:** a player who climbs to the bell without leaving the route
+  never sees the chest; one who looks for it finds a way that feels
+  meant; the check and the gallery cover the new place.
 
 ### Saves
 
@@ -118,7 +155,7 @@ src/
 | --- | --- | --- | --- |
 | 13.1 | (done, #75) | **Shipped.** Saltmarsh's mountain and its omens; both docks; `eruption-rules.js`, `ERUPTION` and the `eruption` check. Nothing erupts yet | — |
 | 13.2 | `feature/eruption` | **Shipped.** The call, Sable, the three trips, fireballs, the `ashfall` zone, the great wave, the damage targets and the test pilot, the beach, the free repair, the port moved to a camp on Saffron Reach, the old island burning at sea (not yet landable), the music and sounds | 13.1, 4.9 (the volcano's sea art), the text (approved 2026-11-30, `docs/eruption-text.md`) |
-| 13.3 | `feature/old-saltmarsh` | Old Saltmarsh as a level with its town pieces; the five refugees' quests; the new town growing | 13.2 |
+| 13.3 | (done, #145 and #146) | **Shipped**, in two halves: 13.3a, the five refugees' quests and the new town growing; 13.3b, Old Saltmarsh as a level with its town pieces. One follow-up: hide its chest (above) | 13.2 |
 
 13.2 is the big one and can't sensibly be split: a run without its
 aftermath leaves the world half changed.

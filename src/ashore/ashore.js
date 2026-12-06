@@ -9,9 +9,10 @@
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
 // news is worth telling (level.report: reports.js) and life of its own
-// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js, tumbledown.js.
+// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js, tumbledown.js, saltmarsh.js.
 // Quest items (retrieve quests, an anchor refit's fitting) wait at the level's
-// vault; their state lives in the quest, not here. Which islands the anchor
+// vault, or at the place of its own a quest names (`q.spot`, one of the level's
+// `questSpots`: Old Saltmarsh's); their state lives in the quest, not here. Which islands the anchor
 // will hold at, and from how far out, is refits.js. Steam vents, crumbling
 // basalt and gusts of wind (level.vents, level.crumbles, level.gusts) are run
 // by hazards.js; a level with `lava` has lava for water; ice slides because
@@ -33,6 +34,7 @@ import { propMesh, part, merge, propMaterial, thinOutline } from '../props.js';
 import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
 import { LINES } from '../story-text.js';
+import { NAMES } from '../eruption-text.js';
 import { generateLevel } from './levelgen.js';
 import { levelVersion, meetLevel } from './plans.js';
 import { buildWreckLevel } from './wreck.js';
@@ -43,6 +45,7 @@ import { buildCinderhornLevel } from './cinderhorn.js';
 import { buildFrostspireLevel } from './frostspire.js';
 import { buildRidgeLevel } from './ridge.js';
 import { buildTumbledownLevel } from './tumbledown.js';
+import { buildSaltmarshLevel } from './saltmarsh.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
 import { buildRowboat } from './rowboat.js';
@@ -70,8 +73,10 @@ import { Picking } from './flower-play.js';
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
 // A level nothing points to, picked by the island's name: the island has no landmark, so its music, its place
 // on the chart and how hard it counts as stay an ordinary island's (the ridge walk: ridge.js).
-// (Tumbledown Key is picked the same way, though it is no secret: tumbledown.js)
-const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel, [SECRET_ISLANDS.tumbledown]: buildTumbledownLevel };
+// (Tumbledown Key is picked the same way, though it is no secret: tumbledown.js. So is Old Saltmarsh, the name
+// Saltmarsh's island takes once its mountain has woken: saltmarsh.js. Its level is its own, whatever plans.js
+// would lay out on a round volcanic island.)
+const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel, [SECRET_ISLANDS.tumbledown]: buildTumbledownLevel, [NAMES.old]: buildSaltmarshLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
@@ -134,7 +139,7 @@ export class Ashore {
 
   // ----------------------------------------------------------- at sea
   /** Islands that have a level to explore on foot: not ports, reefs or the wreck, in a biome with levels. */
-  canLand(I) { return !I.isReef && !I.port && !I.wreck && !I.ashen && ASHORE_BIOMES.has(I.biome); } // (Old Saltmarsh: not yet, Phase 13.3)
+  canLand(I) { return !I.isReef && !I.port && !I.wreck && ASHORE_BIOMES.has(I.biome); } // (Old Saltmarsh is volcanic: the tempered chain, refits.js)
   /** ...and that grandfather's anchor, as refitted so far, will hold at. */
   canLandNow(I) { return this.canLand(I) && !!this.game.refits?.holds(I); }
 
@@ -172,7 +177,7 @@ export class Ashore {
   /** The island's saved record, made or brought to the level it has now (plans.js: a new level keeps visited and the chest). */
   progress(I) {
     const A = this.game.state.ashore || (this.game.state.ashore = {});
-    return (A[I.id] = meetLevel(A[I.id], levelVersion(I)));
+    return (A[I.id] = meetLevel(A[I.id], I.ashen ? 0 : levelVersion(I))); // (Old Saltmarsh's level is no plan's)
   }
 
   // ------------------------------------------------------------- arrive

@@ -56,6 +56,9 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `show=tumbledown&at=overview|sea|beach|gate|boulder|court|ladder|terrace|gorge|vines|fig|fall|chest|upper|shrine|last|idol|door|gully|bend|run&view=spot`;
   `fallen=1` has the gate's stone down. At sea: `show=island&name=Tumbledown Key&at=ruin|gate&tumbled=1`
   (sheets `tumbledown-places`, `tumbledown-sea`).
+- `oldsaltmarsh`: Old Saltmarsh's level (what is left of the town):
+  `show=oldsaltmarsh&at=overview|sea|back|strand|dock|quay|roofs|chest|street|stair|square|stones|office|climb|falls|shore|yard|tools|vent|bell|top&view=spot`
+  (sheets `oldsaltmarsh-places`, `oldsaltmarsh-night`). The island at sea is `eruption` with `after=1`.
 - `fireworks`: one shell held at its best moment over a ship:
   `show=fireworks&kind=willow&view=spot&light=night`; `age=loop` plays it.
 - `aurora`: the northern lights over the cold sea at night:
@@ -84,7 +87,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `kraken`, `pacer`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
-`dust`, `volcano`, `saltmarsh`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
+`dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`… (`gallery.list()` has
 them all), or `views` / `lights` / `distance` for the subject showing. A sheet

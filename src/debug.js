@@ -13,7 +13,7 @@ import { UPGRADES, SAVE_KEY, REFITS, ASHORE_BIOMES, ROUGH } from './config.js';
 import { SEA_ZONES, bandAt, seaAt, swellAt, roughWear } from './sea-zones.js';
 import { SEAS } from './story-text.js';
 import { crossing, openSides } from './debug-pilot.js';
-import { jumpTo, standing, evacuate, refugees } from './debug-eruption.js';
+import { jumpTo, standing, evacuate, oldSaltmarsh, refugees } from './debug-eruption.js';
 import { lateGameIncome, measureFlotsam } from './debug-income.js';
 import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
@@ -107,6 +107,9 @@ const HELP = `tidewake.debug
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
+  oldSaltmarsh(at?)        Old Saltmarsh, the level (async): ashore on it, the mountain woken and the tempered chain fitted
+                           if they weren't; seeds | charts | tools | bell = a step from that quest's spot; a lantern's id
+                           (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them
   run(what?)               the test gully (async): a boulder run. No argument = go ashore on it, beside the idol, or say
                            how the run stands; 'ice' = the ice gully instead (a mouth, a plunge, an avalanche: Phase 19),
                            'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
@@ -332,6 +335,9 @@ export function installDebug(game) {
       else if (what != null) jumpTo(g, what, (n) => api.journals(Math.max(n, g.state.story.journals.length)));
       return standing(g);
     },
+
+    /** Old Saltmarsh, the level (ashore/saltmarsh.js, debug-eruption.js): ashore on it, or a step from one of its spots. Async. */
+    oldSaltmarsh(at) { return oldSaltmarsh(g, api, at); },
 
     /** The refugees' quests and the new town's looks (eruption-quests.js, debug-eruption.js). */
     refugees(what) { return refugees(g, what); },
