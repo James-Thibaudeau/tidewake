@@ -195,6 +195,7 @@ export class UI {
       this.journalTab = b.dataset.jtab;
       this.sightingOpen = null;
       this.renderJournal();
+      this.el.journalBody.scrollTop = 0;
     });
     // story cards: buttons, tap anywhere on the card, or Space / Enter / E / →
     this.on('foundMain', () => this.closeFound('main'));

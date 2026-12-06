@@ -316,6 +316,44 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
   touch-action: pan-y; text-shadow: var(--outline-sm);
 }
 .sheet h2 { margin: 0 0 6px; font-size: 32px; font-weight: 700; text-shadow: var(--outline); }
+/* A long sheet (port, journal, pause) is .split: everything above .sheetBody (the title row with the
+   way out on its right, a bar, the tabs) stays put, and only the body scrolls. */
+.sheet.split { display: flex; flex-direction: column; overflow: hidden; }
+.sheet.split > * { flex: none; }
+.sheetTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.sheetTop > :first-child { min-width: 0; }
+.sheetTop > .btn, .sheetTop > .iconBtn { flex: none; }
+.sheet.split > .sheetBody {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain;
+  border-top: 2px solid rgba(244, 213, 141, 0.25); padding: 10px 8px 2px 0; margin-right: -8px;
+  scrollbar-width: thin; scrollbar-color: rgba(244, 213, 141, 0.55) transparent;
+}
+.sheetBody::-webkit-scrollbar { width: 8px; }
+.sheetBody::-webkit-scrollbar-track { background: transparent; }
+.sheetBody::-webkit-scrollbar-thumb { background: rgba(244, 213, 141, 0.55); border-radius: 4px; }
+/* A phone held upright: the gold and the hull on one row, so the part that stays put stays small. */
+@media (max-width: 480px) {
+  .sheet.split .portBar { flex-wrap: nowrap; gap: 8px; padding: 6px 10px; }
+  .sheet.split .goldBig { font-size: 20px; gap: 5px; }
+  .sheet.split .goldBig .ico { width: 22px; height: 22px; }
+  .sheet.split .repairBox { gap: 6px; min-width: 0; }
+  .sheet.split .hullMini { font-size: 12px; line-height: 1.2; }
+  .sheet.split .portBar .btn { font-size: 14px; padding: 5px 10px; }
+  .sheet.split .saved { font-size: 12px; }
+}
+/* Short screens (a phone on its side): the part that stays put gives the body the room. */
+@media (max-height: 560px) {
+  .sheet.split { padding: 10px 14px 12px; }
+  .sheet.split .eyebrow { display: none; }
+  .sheet.split h2 { font-size: 24px; margin: 0 0 2px; }
+  .sheet.split .portBar { padding: 5px 10px; }
+  .sheet.split .goldBig { font-size: 20px; }
+  .sheet.split .goldBig .ico { width: 22px; height: 22px; }
+  .sheet.split .portBar .btn { font-size: 14px; padding: 5px 12px; }
+  .sheet.split > .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 8px 0 6px; }
+  .sheet.split > .tabs::-webkit-scrollbar { display: none; }
+  .sheet.split > .tabs .tab { flex: none; font-size: 13px; padding: 5px 10px; }
+}
 .sectionTitle { font-size: 15px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); margin: 16px 0 8px; }
 .eyebrow { font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; display: flex; align-items: center; gap: 5px; }
 .saved { font-size: 13px; color: var(--green); display: flex; align-items: center; gap: 4px; }
@@ -340,6 +378,7 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 .btn.danger { border-color: var(--red); color: #ffd9d3; }
 .btn.big { font-size: 21px; padding: 12px 26px; border-radius: 18px; }
 .btn .ico { width: 20px; height: 20px; }
+.btn.primary kbd { color: var(--ink); border-color: rgba(11, 24, 48, 0.55); background: rgba(255, 255, 255, 0.35); }
 
 /* title */
 #title { background: linear-gradient(180deg, rgba(6, 16, 40, 0) 35%, rgba(6, 16, 40, 0.7) 100%); align-items: stretch; }
@@ -392,7 +431,6 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 .cardCur { font-size: 14px; }
 .cardNext { font-size: 13px; opacity: 0.85; }
 .card .btn { margin-top: 4px; font-size: 15px; padding: 7px 12px; }
-.sheetFoot { display: flex; justify-content: center; margin-top: 16px; }
 
 /* map */
 #mapScreen { padding: 0; background: #cdb57e; }
@@ -410,8 +448,11 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 }
 
 /* pause */
-.sheet.pause { max-width: 520px; display: flex; flex-direction: column; align-items: stretch; }
-.sheet.pause h2 { text-align: center; }
+.sheet.pause { max-width: 520px; }
+.sheet.pause h2 { margin: 0; }
+.sheet.pause .sheetTop { align-items: center; margin-bottom: 12px; }
+.pause .sheetBody { display: flex; flex-direction: column; align-items: stretch; }
+.pause .sheetBody > * { flex: none; }
 .settings { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
 .toggle:disabled { opacity: 0.45; cursor: default; }
 .toggle {
@@ -575,6 +616,30 @@ body.creator-open #hud, body.creator-open #spyOverlay, body.creator-open #vignet
 .chip .lock svg { width: 100%; height: 100%; display: block; }
 .chip .price { font-size: 12px; color: var(--gold); }
 .chip .price::before { content: '● '; font-size: 9px; vertical-align: 1px; }
+/* a clothing slot: one row with what you wear, ‹ › through what you own; tap the name to open its list */
+.slots { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+.slot { border-radius: 14px; border: 2px solid rgba(244, 213, 141, 0.22); background: rgba(0, 0, 0, 0.14); }
+.slot.open { border-color: rgba(244, 213, 141, 0.55); }
+.slotRow { display: flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; }
+.slotLabel { flex: 0 0 64px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 600; }
+.slotName {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 10px;
+  font: 600 15px var(--font); color: var(--text); text-shadow: var(--outline-sm); text-align: left;
+  background: rgba(255, 248, 231, 0.06); border: 2px solid rgba(244, 213, 141, 0.4);
+}
+.slotText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slotDot { flex: 0 0 auto; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); }
+.slotCaret { flex: 0 0 auto; width: 8px; height: 8px; border-right: 2px solid var(--gold); border-bottom: 2px solid var(--gold); transform: rotate(45deg) translate(-2px, -2px); transition: transform 0.15s; }
+.slot.open .slotCaret { transform: rotate(-135deg) translate(-2px, -2px); }
+.slotStep {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; padding: 0 0 3px; font: 700 22px/1 var(--font); color: var(--gold);
+  background: rgba(255, 248, 231, 0.06); border: 2px solid rgba(244, 213, 141, 0.4); text-shadow: var(--outline-sm);
+}
+.slotStep:disabled { opacity: 0.3; }
+.slotBody { padding: 4px 10px 12px; border-top: 1px solid rgba(244, 213, 141, 0.2); margin-top: 2px; padding-top: 10px; }
+.slotSub { margin: 10px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); opacity: 0.85; }
+body.touch .slotStep { width: 44px; height: 44px; }
+body.touch .slotName { min-height: 44px; }
 #creatorMsg { font-size: 13px; background: rgba(255, 213, 74, 0.16); border: 1px solid rgba(255, 213, 74, 0.5); border-radius: 10px; padding: 5px 10px; margin-bottom: 4px; }
 .cHint { font-size: 12px; opacity: 0.7; margin: 6px 0 0; }
 .creatorFoot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding-top: 10px; border-top: 1px solid rgba(244, 213, 141, 0.25); margin-top: 6px; }
@@ -592,6 +657,11 @@ body.creator-open #hud, body.creator-open #spyOverlay, body.creator-open #vignet
   .nameField input { font-size: 16px; padding: 5px 9px; }
   #creatorTabs { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 4px; scrollbar-width: none; }
   #creatorTabs .tab { flex: 0 0 auto; font-size: 14px; padding: 6px 11px; }
+  .slotRow { gap: 4px; padding: 4px 4px 4px 9px; }
+  .slotLabel { flex-basis: 54px; font-size: 11px; letter-spacing: 0.06em; }
+  .slotName { gap: 5px; padding: 4px 8px; font-size: 14px; line-height: 1.15; }
+  .slotText { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .slotDot { width: 12px; height: 12px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   #creatorPanel { width: 380px; padding: 10px 14px; }
