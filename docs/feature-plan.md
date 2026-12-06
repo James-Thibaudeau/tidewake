@@ -31,24 +31,14 @@ hull, the aftermath at sea, the music) is *Phase 13.1 and 13.2* in
 What is left is 13.3, Old Saltmarsh: the old island as a level, the
 refugees' quests, and the new town growing back.
 
-### The new town grows
+### The new town grows, and the refugees' quests
 
-**The new port works from the first day**: Quest Board, repairs,
-shipwright, tailor. Ports are menus, so nothing is held back. What
-grows is the look, and **it is never finished**: New Saltmarsh is a
-town going up for as long as the game lasts.
-
-| Refugees' quests done | What you see from the sea |
-| --- | --- |
-| 0–1 | A camp: tents, cook fires, the fishing jetty, stacks of salvaged timber. Four posts mark where the bell tower will stand |
-| 2 | Gardens dug behind the camp; the first house frames; the tower's first stage, in scaffolding |
-| 3–4 | The first finished houses among the frames; a crane on the quay; the tower at its full height, scaffolded, its belfry empty |
-| 5 | The bell hangs in the tower, **still in its scaffolding**, and rings when you dock. About half the houses are finished; the rest are frames, with ladders, timber and a few tents still standing |
-
-- The last look is where it stays. No quest and no passing of days
-  takes the scaffolding down.
-- At night: lit windows in the finished houses, lanterns hung on the
-  scaffolding, and the camp's fires.
+Built as 13.3a: the five quests on New Saltmarsh's board and the town's
+four looks. Their design is *Phase 13.3a* in
+[shipped-plans.md](shipped-plans.md#phase-133a-the-refugees-quests-and-the-new-town-growing).
+Quests 2 to 5 fetch from four named places on the level below
+(`level.questSpots`: `seeds`, `charts`, `tools`, `bell`) and are not offered
+until the old island can be landed on.
 
 ### Old Saltmarsh, the level
 
@@ -66,34 +56,15 @@ refugees' quests open at the same time as Mount Cinderhorn.
   hot to land. The shipwright may know a way."*
 - The test climber walks it to the top, like every other level.
 
-### The refugees' quests
-
-Retrieve quests (built in 4.0) on New Saltmarsh's board, under their own
-heading. The item is only on the island while its quest is active, rides
-in the hold, and goes back to the island if you are wrecked. One at a
-time, each further up the level than the last.
-
-| # | Quest | Where on Old Saltmarsh | Needs | Reward |
-| --- | --- | --- | --- | --- |
-| 1 | **What floats**: fish the town's crates out of the channel | At sea, five pickups | Nothing: open the day after | Gold |
-| 2 | **The seed box**, for the new gardens | The first houses above the dock | Tempered chain | Gold; gardens at the new port |
-| 3 | **The harbourmaster's charts** | The harbour office, across the lava stream | Quest 2 | Gold; an uncharted island is revealed (the map-fragment variant); the town grows |
-| 4 | **The shipwright's tools** | The yard, along the crumbling basalt | Quest 3 | Gold; a paint for the paint yard (suggested: cinder black) |
-| 5 | **The bell** | The tower's stump, near the top, by steam vent | Quest 4 | No gold. The bell is hung in the scaffolded tower; the port rings it when you dock. The town has its voice back, and goes on building |
-
-- Quest 1 needs no landing, so there is something to do for the town on
-  day one, before the tempered chain.
-- **Later, maybe:** Sable is on the island for the bell and you bring it
-  down together (`LandRace` with a new kind where finds are shared, not
-  raced). Not needed for the phase to be done.
-
 ### Saves
 
-`state.eruption = { stage, trip, you, sable, quests }`:
+`state.eruption = { stage, trip, you, sable, quests, day }`:
 - `stage`: `none` → `omen` → `called` → `run` → `done`;
 - `trip`: 1–3 during the run;
 - `you`, `sable`: how many each carried;
-- `quests`: how many of the refugees' quests are done (the town's look).
+- `quests`: how many of the refugees' quests are done (the town's look);
+- `day`: the day the mountain was done (13.3a: the first quest opens the
+  day after; 0 in a save from before, which opens it at once).
 
 Added in `freshState()`, defaulted in `migrate()`, copied in
 `continueGame()` and written at ports, as usual. The run itself is

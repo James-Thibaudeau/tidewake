@@ -57,6 +57,7 @@ export const PAINTS = [
   P('paint', 'plum', 'Plum', 600, { color: '#6b3a5e' }),
   P('paint', 'goldLeaf', 'Gold leaf', 0, { color: '#e8b53a' }, EARN('charted', 'Chart every island')),
   P('paint', 'krakenInk', 'Kraken ink', 0, { color: '#2a2140' }, EARN('deep', 'Earned in the Deep')),
+  P('paint', 'cinderBlack', 'Cinder black', 0, { color: '#4a4543' }, EARN('refugees', 'A gift from a shipwright')),
   // sail cloth
   P('cloth', 'cream', 'Cream', 400, { color: '#f3e7c9' }),
   P('cloth', 'skyBlue', 'Sky blue', 600, { color: '#a9d2f0' }),
@@ -118,6 +119,7 @@ const RULES = {
   penpal: (s) => drawingEarned(s),                                           // met the pen pal at Lanternfall (pen-pal-rules.js)
   book: (s) => pagesFor(s) >= rewardAt('emblem:pressed'),                    // the pressed-flower book (ashore/flowers.js BOOK_REWARDS)
   bookPassed: (s) => pagesFor(s) >= rewardAt('figurehead:garland'),
+  refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
 };
 const pagesFor = (s) => Object.keys(s.home?.flowers?.pressed || {}).length;
 const rewardAt = (key) => BOOK_REWARDS.find((R) => R.paint === key).at;

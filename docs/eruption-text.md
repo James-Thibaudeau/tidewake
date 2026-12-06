@@ -284,3 +284,17 @@ top
 - 94 · Done: They hang it in the new tower that same evening, scaffolding
   and all. The harbormaster rings it once, then again, and the whole camp
   stops to listen. Saltmarsh has its voice back.
+
+**Added in 13.3a** (not in the copy approved on 2026-11-30; plain labels the
+quests needed, for the user to read)
+
+| # | Where | Line |
+|---|---|---|
+| 95 | `REFUGEES.accept` (the card's button) | Accept |
+| 96 | `REFUGEES.slow` (beside a crate, sailing too fast) | Slow down to fish out the crate |
+| 97 | `REFUGEES.back` (all five crates aboard: the tracker and a toast) | Bring the crates to New Saltmarsh |
+| 98 | `REFUGEES.charted` (after the charts' card) | The charts show {island}. It is on your chart now. |
+
+Elsewhere the quests use words the game already had: "Quest taken: {title}",
+"+{n} gold", "In the area" under the tracker, and the hold's "Saltmarsh
+crate × 3".

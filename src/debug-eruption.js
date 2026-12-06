@@ -9,10 +9,11 @@
 //   badly   straight lines under full sail, and the great wave from astern
 // Sailed well, it sees a ring only `react` seconds after it appears (0.6 by default: a
 // player's eye and hand), so the tightest volleys can still catch it.
+// `tidewake.debug.refugees()` is for what comes after: the town's quests and its four looks.
 // Its own dice are seeded, so the same call gives the same run. The fishermen's patch
 // between trips is not counted: what it reports is everything the hull took.
 import { ERUPTION, ROUGH } from './config.js';
-import { wayOut, sailOn, hitKind } from './eruption-rules.js';
+import { wayOut, sailOn, hitKind, REFUGEE_QUESTS, townStage, bellHung } from './eruption-rules.js';
 import { clamp, mulberry32, wrapAngle, headingOf } from './util.js';
 
 const DT = 1 / 60;
@@ -67,6 +68,44 @@ export function standing(g) {
     run: r.active ? { aboard: r.aboard, yourLoads: r.pLanded, sableLoads: r.sLanded, sable: r.sable?.phase, ash: Math.round(r.ash * 100) / 100, fireballs: r.fire.shots.length, waveDone: r.slid, holding: r.op?.kind || null } : null,
     ports: g.world.ports.map((P) => P.name), dock: { island: `${A.name} (${A.id})`, ...at(A.dock) }, jetty: { island: `${B.name} (${B.id})`, ...at(B.dock) },
     crossing: round(dist(A.dock, B.dock)),
+  };
+}
+
+/**
+ * The refugees' quests and the new town (eruption-quests.js), once the mountain is done:
+ * 0-5 = that many quests done (whichever was under way is dropped, the town is drawn at
+ * that look, and the next quest is on the board today); 'crate' = the boat beside the
+ * nearest crate still afloat, slow enough to fish it out; no argument = where it stands.
+ */
+export function refugees(g, what) {
+  const er = g.eruption, T = er.refugees, E = er.E, Qs = g.quests;
+  if (what != null && E.stage !== 'done') throw new Error("The mountain isn't done: await eruption('done') first, and close its cards.");
+  if (Number.isInteger(what)) {
+    Qs.Q.active = Qs.Q.active.filter((q) => !q.refugee);
+    Qs.Q.done = Qs.Q.done.filter((id) => !String(id).startsWith('refugee.'));
+    E.quests = Math.max(0, Math.min(REFUGEE_QUESTS.length, what));
+    E.day = (g.state.day || 1) - ERUPTION.quests.after;
+    Qs.syncHold();
+    Qs.version++;
+    T.grow();
+    if (g.mode === 'docked') g.ui.refreshPort?.();
+  } else if (what === 'crate') {
+    const q = T.quest, S = T.spots(), b = g.boat.pos;
+    if (q?.type !== 'gather' || q.state !== 'active') throw new Error("Take 'What floats' at New Saltmarsh's board first (refugees(0), dock there, accept).");
+    if (g.mode === 'docked') g.setSail();
+    const left = S.map((p, i) => ({ ...p, i })).filter((p) => !q.got.includes(p.i)).sort((p, r) => dist(p, b) - dist(r, b))[0];
+    g.boat.place(left.x - 6, left.z, 0);
+    g.boat.speed = 0;
+    g.dockCooldown = 0;
+    g.streamer.buildAll(left.x, left.z);
+  } else if (what != null) throw new Error("refugees(0-5 | 'crate'), or no argument for where it stands.");
+  const q = T.quest, C = T.card(er.to);
+  return {
+    done: E.quests, day: E.day, today: g.state.day || 1, look: townStage(E.stage === 'done' ? E.quests : 0), bell: bellHung(E),
+    board: C ? { quest: C.id, state: C.state, gold: C.gold, status: C.status } : null,
+    quest: q ? { id: q.refugee, type: q.type, state: q.state, got: q.got?.length, tracker: Qs.target(q)?.label } : null,
+    crates: q?.type === 'gather' ? T.spots().map((p, i) => ({ x: Math.round(p.x), z: Math.round(p.z), aboard: q.got.includes(i) })) : undefined,
+    hold: g.state.hold.map((h) => h.name),
   };
 }
 

@@ -7,16 +7,19 @@
 //   - the run, within ERUPTION.arrive of its dock: eruption-run.js;
 //   - afterwards: the beach, the free repair, the keepsake, and the world changed for good
 //     (world.applyEruption: Old Saltmarsh burning at sea, the port moved to a camp on
-//     Saffron Reach, and everything keyed to the port moved with it: movePort).
+//     Saffron Reach, and everything keyed to the port moved with it: movePort);
+//   - and after that, the refugees' five quests and the town growing back (13.3:
+//     eruption-quests.js, held here as `refugees`), and the bell rung when you dock.
 // The mountain itself on fire is sea-eruption.js: stood on the summit here while the town
 // is still there, and built by the island streamer for Old Saltmarsh afterwards.
-// state.eruption = { stage, trip, you, sable, quests } (see eruption-rules.js).
+// state.eruption = { stage, trip, you, sable, quests, day } (see eruption-rules.js).
 import { ERUPTION } from './config.js';
-import { reached, canOpen, atTripStart, movePort, tallyKey } from './eruption-rules.js';
+import { reached, canOpen, atTripStart, movePort, tallyKey, bellHung } from './eruption-rules.js';
 import { OMENS, NAMES, CALL, BEACH, AFTER } from './eruption-text.js';
 import { EVACUATION } from './rival-text.js';
 import { FINAL_CHAPTER } from './rival.js';
 import { Run } from './eruption-run.js';
+import { Refugees } from './eruption-quests.js';
 import { buildSaltmarshFire } from './sea-eruption.js';
 import { drawnHeight, glowTexture } from './world.js';
 import { setAshfall } from './sea-zones.js';
@@ -35,6 +38,7 @@ export class Eruption {
     this.rumbles = 0;    // how many this visit
     this.look = 0;       // seconds until the call next looks whether it may open
     this.run = new Run(this);
+    this.refugees = new Refugees(this);   // the town's five quests afterwards (eruption-quests.js)
     this.mountain = null; // the mountain on fire, while the town is still there (sea-eruption.js)
     this.beachT = 0;      // seconds of the beach's music left
     game.events.on('dock', (I) => this.onDock(I));
@@ -83,6 +87,7 @@ export class Eruption {
     if (E.stage === 'run') Object.assign(E, atTripStart(E));
     const done = E.stage === 'done';
     if (W.applyEruption(done, NAMES)) { g.streamer.rebuild(this.from); g.streamer.rebuild(this.to); }
+    this.refugees.grow();   // the new town, as far along as this save has it
     this.stir(E.stage === 'called' || E.stage === 'run');
     setAshfall(0, 1);
     this.run.ash = 0;
@@ -116,6 +121,11 @@ export class Eruption {
     this.timer = I.id === ERUPTION.from && this.rumbling ? lerp(...ERUPTION.omen.first, Math.random()) : null;
     // the call, docked somewhere else: a story card, then the top card on the board
     if (I.id !== ERUPTION.from && this.mayOpen()) this.call(I);
+    // New Saltmarsh's bell, once it hangs in the tower (not on the evening it is hung: its card rings it)
+    if (I.id === ERUPTION.to && bellHung(this.E) && !this.refugees.hungNow) {
+      this.game.audio.play('bell', { n: 3, volume: 0.45 });
+      this.game.ui.toast(AFTER.bell, 'info');
+    }
   }
 
   /** The ground rumbles under the harbor: a sound, a line, and the first one is remembered. */
@@ -136,6 +146,7 @@ export class Eruption {
       if (this.timer <= 0) this.rumble();
     }
     this.mountain?.update(g.elapsed, g.env.night);
+    this.refugees.update(dt, g.elapsed);
     if (this.beachT > 0) this.beachT -= dt;
     if (E.stage === 'run') return this.run.update(dt);
     if (this.run.ash > 0) { this.run.ease(dt, 0, 1); }
@@ -226,6 +237,7 @@ export class Eruption {
     this.ending = true;
     E.stage = 'done';
     E.trip = 0;
+    E.day = g.state.day || 1;   // (the town asks for nothing until tomorrow)
     R.flags.eruption = { you: E.you, sable: E.sable };
     // the fade: the whole town on the beach, the mountain burning across the water
     await g.ui.fade(1, 1.2);
@@ -262,8 +274,8 @@ export class Eruption {
   rescued() { return this.run.rescued(); }
 
   // ------------------------------------------------------- what is shown
-  /** The run's prompt at either dock ({ prompt, action? }), or null. */
-  interaction(x, z, speed) { return this.busy ? this.run.interaction(x, z, speed) : null; }
+  /** The run's prompt at either dock ({ prompt, action? }), or a crate's afterwards, or null. */
+  interaction(x, z, speed) { return this.busy ? this.run.interaction(x, z, speed) : this.refugees.interaction(x, z, speed); }
 
   /** After the sky has set the fog: the ash cuts how far you can see. */
   afterEnv() {

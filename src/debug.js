@@ -13,7 +13,7 @@ import { UPGRADES, SAVE_KEY, REFITS, ASHORE_BIOMES, ROUGH } from './config.js';
 import { SEA_ZONES, bandAt, seaAt, swellAt, roughWear } from './sea-zones.js';
 import { SEAS } from './story-text.js';
 import { crossing, openSides } from './debug-pilot.js';
-import { jumpTo, standing, evacuate } from './debug-eruption.js';
+import { jumpTo, standing, evacuate, refugees } from './debug-eruption.js';
 import { lateGameIncome, measureFlotsam } from './debug-income.js';
 import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
@@ -64,6 +64,10 @@ const HELP = `tidewake.debug
                            wakes, with the boat at sea in sight of it; 1 | 2 | 3 = the run, at the start of that trip;
                            'done' = the run over (the beach, the moved port); 'jetty' = the boat at Saffron Reach's
                            jetty; 'none' = all of it undone; no argument = where it stands, the run, both docks
+  refugees(what?)          New Saltmarsh's quests and looks, once the mountain is done (await eruption('done') and close
+                           its cards): 0-5 = that many of the refugees' quests done (the town drawn at that look: 0-1 the
+                           camp, 2 gardens and frames, 3-4 houses and the tower, 5 the bell; the next quest on the board
+                           today); 'crate' = the boat beside the nearest crate still afloat; no argument = where it stands
   evacuate({ badly, seed })  the test pilot sails the whole run from the call (async) and says what each trip cost:
                            the share of the hull to fireballs, the great wave and the sea, hits, near misses, sinkings.
                            badly: straight lines under full sail and the wave from astern (else it dodges and reefs)
@@ -328,6 +332,9 @@ export function installDebug(game) {
       else if (what != null) jumpTo(g, what, (n) => api.journals(Math.max(n, g.state.story.journals.length)));
       return standing(g);
     },
+
+    /** The refugees' quests and the new town's looks (eruption-quests.js, debug-eruption.js). */
+    refugees(what) { return refugees(g, what); },
 
     /** The test pilot (debug-eruption.js): the whole run, and what each trip cost the hull. Async. */
     evacuate(opts = {}) { return evacuate(g, opts); },

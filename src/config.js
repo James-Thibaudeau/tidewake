@@ -254,6 +254,11 @@ export const UPGRADES = [
 //              for the harbormaster on the last trip once you are loaded, and `after` seconds
 //              after your last boatload is ashore before hers counts too (she comes in behind)
 //   deck       seconds a fire on deck burns after a direct hit
+//   quests     the refugees' five quests (13.3, eruption-rules.js REFUGEE_QUESTS): `gold` for
+//              each in order (the bell pays none); the first is `crates` crates afloat in the
+//              channel, laid from `seed` within `wide` metres of the line from dock to jetty
+//              and `apart` from each other, fished out within `reach` metres at under `speed`
+//              m/s; `after`: days after the mountain before the first is asked
 // The damage targets these are to be tuned to are in docs/feature-plan.md (Phase 13).
 export const ERUPTION = {
   from: 6, to: 71,
@@ -282,6 +287,7 @@ export const ERUPTION = {
   slide: { at: 0.4, warn: 9 },
   sable: { loaded: 7.5, empty: 9, lane: 45, board: 6, pass: 160, hold: 3, after: 3 },
   deck: 6,
+  quests: { gold: [150, 180, 220, 260, 0], crates: 5, seed: 1303, wide: 150, apart: 120, reach: 15, speed: 7, after: 1 },
 };
 
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,

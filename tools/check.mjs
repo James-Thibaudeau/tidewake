@@ -685,8 +685,11 @@ const checks = {
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } } };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 } };
     for (const p of earned) if (!isEarned(done, p, { charted: true })) errors.push(`${keyOf(p)}: not earned when its rule is met`);
+    // cinder black: the shipwright's tools (the refugees' fourth quest), and not the third
+    const cinder = P.paintInfo('paint', 'cinderBlack');
+    if (!cinder || isEarned({ eruption: { stage: 'done', quests: 3 } }, cinder) || isEarned({ eruption: { stage: 'run', quests: 4 } }, cinder)) errors.push("Cinder black should be earned by the refugees' fourth quest, and not before");
     // the northern lights' cloth: the third sighting, not the second; green at the foot into violet at the head
     const lights = P.paintInfo('cloth', 'northernLights');
     if (!lights || isEarned({ sightings: { seen: { aurora: { n: 2 } } } }, lights) || !isEarned({ sightings: { seen: { aurora: { n: 3 } } } }, lights)) errors.push('the Northern lights cloth should be earned by the third sighting of the northern lights, and not before');
@@ -3150,7 +3153,7 @@ const checks = {
       const e = migrate(structuredClone(old)).eruption;
       expect(e.stage === 'none' && JSON.stringify(e) === blank, `a save with eruption ${JSON.stringify(old.eruption)} should load with the mountain asleep: ${JSON.stringify(e)}`);
     }
-    const mid = { stage: 'run', trip: 2, you: 15, sable: 30, quests: 0 }, twice = migrate(migrate({ eruption: structuredClone(mid) })).eruption;
+    const mid = { stage: 'run', trip: 2, you: 15, sable: 30, quests: 0, day: 0 }, twice = migrate(migrate({ eruption: structuredClone(mid) })).eruption;
     expect(JSON.stringify(twice) === JSON.stringify(mid), `a save in the middle of the run should come back as it was: ${JSON.stringify(twice)}`);
     expect(R.STAGES.join() === 'none,omen,called,run,done' && R.reached({ stage: 'run' }, 'called') && !R.reached({ stage: 'omen' }, 'called'), 'the stages should run none, omen, called, run, done');
     for (const stage of R.STAGES) {
@@ -3244,13 +3247,90 @@ const checks = {
     expect(NAMES.old && NAMES.new && CALL.banner?.length === 2 && CALL.card && RUN.trips?.length >= 4 && RESCUE && BEACH.first?.length && BEACH.repair && AFTER.tooHot && AFTER.talk, 'the eruption\'s words: names, the call, the run, the rescue, the beach and afterwards');
     const icons = source[join(SRC, 'ui', 'icons.js')];
     expect(/\bbeach:/.test(icons) && BEACH.first.some((C) => C.art === 'beach'), 'the beach should have its story picture (STORY_ART.beach in ui/icons.js)');
-    for (const f of ['eruption-run.js', 'eruption-fire.js', 'sea-eruption.js', 'sea-camp.js', 'debug-eruption.js', join('audio', 'eruption.js')]) expect(source[join(SRC, f)], `src/${f} is missing`);
+    for (const f of ['eruption-run.js', 'eruption-fire.js', 'eruption-quests.js', 'camp-layout.js', 'sea-eruption.js', 'sea-camp.js', 'debug-eruption.js', join('audio', 'eruption.js')]) expect(source[join(SRC, f)], `src/${f} is missing`);
+
+    // ---- the refugees' quests (13.3): five, each with its words and a reward that is real; one at a time
+    const { REFUGEES } = await load('eruption-text.js');
+    const RQ = R.REFUGEE_QUESTS, { PAINTS, isEarned, keyOf } = await load('paints.js');
+    expect(RQ.length === 5 && REFUGEES.quests.length === 5 && RQ.every((Q, i) => Q.id === REFUGEES.quests[i].id && Q.n === i + 1), `the refugees' five quests and their words should be the same five in the same order: ${RQ.map((Q) => Q.id).join(', ')} / ${REFUGEES.quests.map((T) => T.id).join(', ')}`);
+    expect(REFUGEES.heading && REFUGEES.lost.includes('{item}') && REFUGEES.accept && REFUGEES.slow && REFUGEES.back && REFUGEES.charted.includes('{island}'), 'the refugees\' board needs its heading, the line for an item lost in a wreck, and the small lines round the quests');
+    for (const [i, Q] of RQ.entries()) {
+      const T = REFUGEES.quests[i];
+      expect(T.giver && /^The /.test(T.giver) && T.title && T.text && T.item && T.status && T.done, `refugee quest ${Q.id}: needs who asks (a role), a title, the board's text, the item, the tracker's line and the card when it is done`);
+      expect(Q.kind === (i ? 'retrieve' : 'gather') && (i ? Q.spot === Q.id : !Q.spot), `refugee quest ${Q.id}: the first is crates at sea, the rest wait at Old Saltmarsh's spot of their own name (${Q.kind}, ${Q.spot})`);
+      expect(Q.bell ? Q.gold === 0 : Q.gold >= 100 && Q.gold <= 400 && (!i || Q.gold > RQ[i - 1].gold), `refugee quest ${Q.id}: ${Q.gold} gold (the bell pays none; the others more each time, 100-400)`);
+    }
+    expect(REFUGEES.quests[0].prompt && REFUGEES.quests[0].status.includes('{n}') && ERUPTION.quests.crates === 5, 'the crates need their prompt, a count in the tracker, and to be five');
+    const paintOf = RQ.find((Q) => Q.paint), painted = PAINTS.find((p) => keyOf(p) === paintOf?.paint);
+    expect(painted?.earn && isEarned({ eruption: { stage: 'done', quests: paintOf.n } }, painted) && !isEarned({ eruption: { stage: 'done', quests: paintOf.n - 1 } }, painted) && REFUGEES.quests[paintOf.n - 1].paint, `the shipwright's paint (${paintOf?.paint}) should be in the paint yard's catalogue, earned by that quest, with its line`);
+    expect(RQ.filter((Q) => Q.chart).length === 1 && RQ.filter((Q) => Q.bell).length === 1 && RQ[4].bell && /chartNearest\(/.test(source[join(SRC, 'quests.js')]) && /chartNearest\(/.test(source[join(SRC, 'eruption-quests.js')]), 'the charts should put an island on the chart (quests.js chartNearest), and the bell be the last');
+    expect(!R.bellHung({ stage: 'done', quests: 4 }) && R.bellHung({ stage: 'done', quests: 5 }) && !R.bellHung({ stage: 'run', quests: 5 }) && AFTER.bell && /bellHung\(/.test(eruptSrc), 'the bell should ring at the dock once the fifth quest is done, and not before');
+    // the chain: nothing before the mountain is done or on the day itself; the crates first, with no landing; the rest
+    // only once the old island has a level, locked until the anchor holds there; one at a time, in order, and none after the fifth
+    const offer = (quests, more = {}) => R.refugeeOffer({ eruption: { stage: 'done', quests, day: 3 }, day: 4, active: null, landable: true, holds: true, ...more });
+    expect(R.refugeeOffer({ eruption: { stage: 'run', quests: 0, day: 0 }, day: 9, active: null, landable: true, holds: true }) === null && offer(0, { day: 3 }) === null, 'the town should ask for nothing during the run, nor on the day the mountain woke');
+    expect(R.refugeeOffer({ eruption: { stage: 'done', quests: 0, day: 0 }, day: 1, active: null }).quest.id === 'floats', 'a save from before the day was kept should be offered the crates at once');
+    for (let n = 0; n <= 5; n++) {
+      const O = offer(n), want = RQ[n]?.id ?? null;
+      expect((O?.quest.id ?? null) === want && (!O || O.state === 'offer'), `with ${n} of the refugees' quests done the board should offer ${want}: ${O?.quest.id} (${O?.state})`);
+      if (!want) continue;
+      expect(offer(n, { active: want })?.state === 'active' && offer(n, { active: 'other' }) === null, `refugee quest ${want}: once taken it is the only one, until it is handed in`);
+      const bare = offer(n, { landable: false, holds: false }), cold = offer(n, { holds: false });
+      expect(n ? bare === null && cold?.state === 'locked' : bare?.state === 'offer' && cold?.state === 'offer', `refugee quest ${want}: ${n ? 'waits for Old Saltmarsh to have a level, and shows locked until the anchor holds' : 'needs no landing'}`);
+    }
+    // a save from any count loads with that count (and none in a save where the mountain is not done)
+    for (let n = 0; n <= 5; n++) {
+      const e = migrate(migrate({ eruption: { stage: 'done', trip: 0, you: 45, sable: 45, quests: n, day: 12 } })).eruption;
+      expect(e.quests === n && e.day === 12 && e.stage === 'done', `a save with ${n} of the refugees' quests done should load with ${n}: ${JSON.stringify(e)}`);
+    }
+    expect(migrate({ eruption: { stage: 'done', quests: 9 } }).eruption.quests === 5 && migrate({ eruption: { stage: 'done', quests: -2 } }).eruption.quests === 0 && migrate({ eruption: { stage: 'done', quests: 2 } }).eruption.day === 0 && migrate({ eruption: { stage: 'called', quests: 3 } }).eruption.quests === 0, 'a save\'s count of refugee quests should come back as 0-5, with day 0 if it was never kept, and 0 before the mountain is done');
+    // a save with one of them under way comes through whole, at New Saltmarsh
+    const under = migrate({ eruption: { stage: 'done', quests: 1, day: 2 }, quests: { active: [{ id: R.refugeeQuestId('seeds'), refugee: 'seeds', type: 'retrieve', from: ERUPTION.to, target: ERUPTION.from, spot: 'seeds', state: 'ready' }, { id: R.refugeeQuestId('floats'), refugee: 'floats', type: 'gather', from: ERUPTION.to, state: 'active', got: [0, 3] }] } }).quests.active;
+    expect(under.length === 2 && under[0].spot === 'seeds' && under[0].from === ERUPTION.to && under[0].target === ERUPTION.from && under[1].got.join() === '0,3', `a save with a refugee quest under way should come back as it was: ${JSON.stringify(under)}`);
+    const questSrc = source[join(SRC, 'quests.js')];
+    expect(/!q\.crew && !q\.refugee/.test(questSrc) && /q\.type === 'gather'/.test(questSrc) && /q\.spot \? L\.questSpots\?\.\[q\.spot\]/.test(source[join(SRC, 'ashore', 'ashore.js')]) && /I\.ashen/.test(questSrc), 'quests.js should give a refugee quest no slot and hand the crates in at the dock, ashore.js stand its item on the level\'s spot, and no board send you up Old Saltmarsh for a fiddle');
+    expect(R.townStage(0) === 0 && R.townStage(1) === 0 && R.townStage(2) === 1 && R.townStage(3) === 2 && R.townStage(4) === 2 && R.townStage(5) === 3, 'the new town\'s look should go by quests done: 0-1 the camp, 2 gardens and frames, 3-4 houses and the tower, 5 the bell');
+
+    // ---- the crates and the new town, on the real islands
+    let townNote = '';
+    if (A?.dock && B?.dock) {
+      const openWater = (x, z) => world.heightAt(x, z) < -9 && !world.rockHit(x, z, 30);
+      const crates = R.crateSpots(A.dock, B.dock, openWater), waters = R.crateWaters(A.dock, B.dock), same = R.crateSpots(A.dock, B.dock, openWater);
+      expect(crates.length === ERUPTION.quests.crates && JSON.stringify(crates) === JSON.stringify(same), `there should be ${ERUPTION.quests.crates} crates in the channel, in the same places every time: ${crates.length}`);
+      for (const [i, C] of crates.entries()) {
+        expect(openWater(C.x, C.z) && Math.hypot(C.x - waters.x, C.z - waters.z) < waters.r - 20, `crate ${i} should float in open water inside the circle the tracker shows`);
+        expect(Math.hypot(C.x - A.dock.x, C.z - A.dock.z) > 50 && Math.hypot(C.x - B.dock.x, C.z - B.dock.z) > 50 && world.islands.every((I) => Math.hypot(I.x - C.x, I.z - C.z) > I.r + 12), `crate ${i} should be clear of both docks and every shore`);
+        for (const [j, D] of crates.entries()) if (j > i) expect(Math.hypot(C.x - D.x, C.z - D.z) >= ERUPTION.quests.apart - 0.01, `crates ${i} and ${j} are ${Math.hypot(C.x - D.x, C.z - D.z).toFixed(0)} m apart (${ERUPTION.quests.apart} at the least)`);
+      }
+      // New Saltmarsh's four looks (camp-layout.js): each stands on ground that takes it, clear of the pier, and only ever grows
+      const CL = await load('camp-layout.js');
+      world.applyEruption(true, NAMES);
+      const looks = Array.from({ length: CL.CAMP.stages }, (_, st) => CL.layoutCamp(B, st));
+      for (const L of looks) errors.push(...CL.validateCamp(L).map((m) => `New Saltmarsh, ${m}`));
+      const at = (P) => `${P.x.toFixed(2)},${P.z.toFixed(2)}`;
+      for (let st = 1; st < looks.length; st++) {
+        const was = looks[st - 1], now = looks[st];
+        expect(was.lots.every((P, i) => at(now.lots[i] || {}) === at(P) && (P.state !== 'house' || now.lots[i].state === 'house')), `New Saltmarsh, stage ${st}: every lot of the look before should still be there, and no finished house a frame again`);
+        expect(now.tents.every((P) => was.tents.some((Q) => at(Q) === at(P))) && now.tents.length <= was.tents.length, `New Saltmarsh, stage ${st}: tents only come down as the town goes up, and none moves`);
+        expect(at(now.tower) === at(was.tower) && now.tower.height >= was.tower.height && was.beds.every((P, i) => at(now.beds[i] || {}) === at(P)), `New Saltmarsh, stage ${st}: the tower and the gardens stay where they are`);
+      }
+      const last = looks[looks.length - 1], houses = last.lots.filter((P) => P.state === 'house').length;
+      expect(!looks[0].tower.height && !looks[0].lots.length && !looks[0].beds.length && looks[1].beds.length && looks[1].tower.height > 0 && looks[2].tower.height > looks[1].tower.height && !looks[2].tower.bell && last.tower.bell && last.tower.height === looks[2].tower.height, 'New Saltmarsh: four posts, then the tower\'s first stage and the gardens, then its full height with no bell, then the bell');
+      expect(Math.abs(houses / last.lots.length - 0.5) <= 0.1 && last.tents.length >= 2 && looks[2].lots.some((P) => P.state === 'house') && looks[2].lots.some((P) => P.state === 'frame'), `New Saltmarsh's last look should have about half its houses finished and a few tents standing: ${houses} of ${last.lots.length}, ${last.tents.length} tents`);
+      // (nothing of it in the water a boat sails in, nor where the player's boat lies at the pier's end)
+      for (const L of looks) for (const P of [...L.tents, ...L.fires, ...L.stacks, ...L.lots, ...L.beds, L.tower, ...(L.crane ? [L.crane] : [])]) {
+        expect(Math.hypot(B.x + P.x - B.dock.x, B.z + P.z - B.dock.z) > 20, `New Saltmarsh, stage ${L.stage}: something stands within 20 m of where the boat lies at the pier`);
+      }
+      expect(/layoutCamp\(/.test(source[join(SRC, 'sea-camp.js')]) && /stage: I\.grown/.test(source[join(SRC, 'world.js')]) && /growTown\(/.test(source[join(SRC, 'eruption-quests.js')]) && !/rng\(/.test(bare(source[join(SRC, 'camp-layout.js')])), 'sea-camp.js should draw what camp-layout.js lays out, at the stage the world has (world.growTown, from eruption-quests.js), with no draw from the world\'s rng()');
+      world.applyEruption(false, NAMES);
+      townNote = `; the refugees' 5 quests, their crates ${crates.map((C) => Math.round(Math.hypot(C.x - A.dock.x, C.z - A.dock.z))).join(', ')} m from the old dock; New Saltmarsh ${looks.map((L) => `${L.tents.length} tents ${L.lots.filter((P) => P.state === 'frame').length} frames ${L.lots.filter((P) => P.state === 'house').length} houses`).join(' / ')}`;
+    }
 
     // ---- the omens' words
     expect(OMENS.talk.length >= 3 && OMENS.talk.every((T) => T.title && T.text) && OMENS.rumble.length >= 1 && OMENS.eyebrow, 'the omens need their harbor talk (three pieces) and a line for the rumble');
     const journals = (source[join(SRC, 'eruption.js')].match(/const JOURNALS = \[([^\]]+)\]/)?.[1] || '');
     expect(journals.includes(`'${ERUPTION.omen.journal}'`) && ERUPTION.omen.every[0] > 0 && ERUPTION.omen.first[0] > 0, 'the rumble should wait for a journal the story has, and come now and then');
-    return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), always truly aimed from ${aimedFrom.slice(1).join(', ')} m/s (from 12 m/s ${at12.slice(1).map((A) => Math.round((A.aimed / A.of) * 100) + '%').join(', ')}); a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}` };
+    return { errors, note: `${volleys} volleys on 3 trips all leave the slowest rudder a way out (the tightest by ${(tightest - ERUPTION.near).toFixed(1)} m; ${gained} still do if she gains speed), always truly aimed from ${aimedFrom.slice(1).join(', ')} m/s (from 12 m/s ${at12.slice(1).map((A) => Math.round((A.aimed / A.of) * 100) + '%').join(', ')}); a direct hit costs hull 2 ${(R.hitShare('direct', 2) * 100).toFixed(1)}%, the best boat ${(R.hitShare('direct', top, keels[keels.length - 1]) * 100).toFixed(1)}%; ${note}${townNote}` };
   },
   // Grandfather's ship (Phase 10.3, restore-rules.js): six stages that add up to what the plan asks, each
   // piece waiting at a landmark the world has, every stage with its words and its card; a save of any age

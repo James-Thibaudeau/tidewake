@@ -388,10 +388,12 @@ export class Ashore {
       beam.scale.set(0.3, 0.3, 0.3);
       beam.userData.shared = true; // the beam's geometry belongs to the salvage sites
       m.add(item, beam);
-      const x = V.x + i * 1.1, z = V.z;
-      m.position.set(x, V.y, z);
+      // (at the vault, side by side; or at the place of its own the quest names, if this level has it)
+      const own = q.spot ? L.questSpots?.[q.spot] : null, at = own || V;
+      const x = own ? at.x : V.x + i * 1.1, z = at.z;
+      m.position.set(x, at.y, z);
       this.scene.add(m);
-      return { q, x, y: V.y, z, mesh: m, item };
+      return { q, x, y: at.y, z, mesh: m, item };
     });
     this.owned = [this.coinMesh, ...this.caches.map((c) => c.mesh), ...this.chests.map((c) => c.mesh), ...this.lanterns.map((c) => c.mesh),
       ...this.questItems.map((c) => c.mesh)];

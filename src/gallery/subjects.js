@@ -35,6 +35,7 @@ import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer, drawnHeight } from '../world.js';
 import { buildSaltmarshFire } from '../sea-eruption.js';
 import { NAMES } from '../eruption-text.js';
+import { campFrame } from '../camp-layout.js';
 import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit } from './town-kit.js';
@@ -718,7 +719,11 @@ function volcano(q, stage) {
 // does: smoke and sparks, then the lava and the town's edge alight, then the summit
 // gone); `after=1` is the world afterwards (world.applyEruption): Old Saltmarsh burning,
 // and New Saltmarsh's camp round the jetty. The ash sky is `weather=haze | ashfall`.
-const ERUPTION_PLACES = ['mountain', 'summit', 'town', 'dock', 'reach', 'jetty', 'camp', 'channel'];
+// `grown=0-3` (with after=1) is how far the new town has got (camp-layout.js): the camp,
+// gardens and frames, houses and the tower, the bell. `newtown` is all of it as you sail
+// in, `tower`, `houses`, `gardens` and `crane` close looks.
+const ERUPTION_PLACES = ['mountain', 'summit', 'town', 'dock', 'reach', 'jetty', 'camp', 'newtown', 'tower', 'houses', 'gardens', 'crane', 'channel'];
+const NEW_TOWN_PLACES = ['jetty', 'camp', 'newtown', 'tower', 'houses', 'gardens', 'crane'];
 let galleryWorld = null;
 function eruption(q, stage) {
   initProps();
@@ -726,15 +731,18 @@ function eruption(q, stage) {
   const trip = ['0', '1', '2', '3'].includes(q.trip ?? '0') ? Number(q.trip ?? 0) : (warnings.push(`trip=${q.trip} is not 0-3`), 0);
   const after = q.after === '1';
   if (after && trip) warnings.push('after=1 is the world afterwards: trip is ignored');
+  const grown = ['0', '1', '2', '3'].includes(q.grown ?? '0') ? Number(q.grown ?? 0) : (warnings.push(`grown=${q.grown} is not 0-3`), 0);
+  if (grown && !after) warnings.push('grown is how far New Saltmarsh has got: it needs after=1');
   galleryWorld ||= new World(WORLD_SEED);
   const W = galleryWorld, A = W.islands[ERUPTION.from], B = W.islands[ERUPTION.to];
   W.applyEruption(after, NAMES);
+  W.growTown(after ? grown : 0);
   A.mountain = !after && !trip;
   let at = q.at || 'mountain';
   if (!ERUPTION_PLACES.includes(at)) { warnings.push(`at=${at} is not a place here (${ERUPTION_PLACES.join(', ')})`); at = 'mountain'; }
   // the island being looked at stands in the middle; the channel view has the water between them there
   const mid = { x: (A.dock.x + B.dock.x) / 2, z: (A.dock.z + B.dock.z) / 2 };
-  const c = at === 'channel' ? mid : at === 'reach' || at === 'jetty' || at === 'camp' ? B : A;
+  const c = at === 'channel' ? mid : at === 'reach' || NEW_TOWN_PLACES.includes(at) ? B : A;
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-c.x, 0, -c.z);
   root.add(holder);
@@ -759,11 +767,20 @@ function eruption(q, stage) {
     camp: { ...P(B.x + Math.cos(B.dock.angle) * (B.dock.coastR - 25), B.z + Math.sin(B.dock.angle) * (B.dock.coastR - 25), 4), span: 64, yaw: from(B, B.dock) - 0.3, pitch: 0.3 },
     channel: { ...P(mid.x, mid.z, 20), span: 640, yaw: from(A, B) + Math.PI / 2, pitch: 0.2 },
   };
+  // New Saltmarsh, by its own measures (camp-layout.js): s along the shore from the pier, d inland
+  const F = campFrame(B), town = (s, d, y, span, turn, pitch) => { const p = F.at(s, d); return { ...P(B.x + p.x, B.z + p.z, y), span, yaw: from(B, B.dock) + turn, pitch }; };
+  Object.assign(PLACES, {
+    newtown: town(44, 22, 9, 118, 0.12, 0.2),    // all of it, as you sail in
+    tower: town(0, 24, 17, 44, -0.35, 0.16),
+    houses: town(38, 28, 9, 62, 0.3, 0.26),
+    gardens: town(82, 34, 10, 52, 0.45, 0.3),
+    crane: town(-4, 6, 4, 26, -0.7, 0.22),
+  });
   if (trip >= 3 && !after && at === 'mountain') PLACES.mountain = { ...PLACES.mountain, y: 140, span: 820 };   // the column of ash
   return {
     group: root, ground: 'sea', warnings, spot: PLACES[at], note: q.at ? at : undefined,
     update(dt, t, env) { S.animate(t, env.night, null); M?.update(t, env.night); },
-    dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); M?.dispose(); W.applyEruption(false); A.mountain = true; },
+    dispose() { for (const [K, rec] of [...S.built]) S.destroy(K, rec); M?.dispose(); W.applyEruption(false); W.growTown(0); A.mountain = true; },
   };
 }
 
@@ -1257,7 +1274,7 @@ const PARAMS = {
   temple: ['at'],
   volcano: ['at'],
   spire: ['at'],
-  eruption: ['at', 'trip', 'after'],
+  eruption: ['at', 'trip', 'after', 'grown'],
   island: ['name', 'form', 'pick', 'at', 'reported', 'tumbled'],
   town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
   kit: ['port', 'ship'],
@@ -1297,7 +1314,7 @@ export function controlsFor(show) {
     case 'temple': return [['at', TEMPLE_SEA_PLACES]];
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
-    case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']]];
+    case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']], ['grown', ['0', '1', '2', '3']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];

@@ -11,6 +11,7 @@ import { RESTORE } from '../restore-text.js';
 import { PEN_PAL } from '../pen-pal-text.js';
 import { CREW_TEXT } from '../crew-text.js';
 import { FLOWER_TEXT } from '../home-text.js';
+import { REFUGEES } from '../eruption-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -100,9 +101,18 @@ export class PortUI {
       const pinned = Qs.pinned?.id === q.id;
       foot = `<div class="qStatus">${esc(Qs.status(q))}</div>
         <div class="row2"><button class="btn" data-pin="${q.id}" ${pinned ? 'disabled' : ''}>${pinned ? 'Tracking' : 'Track'}</button>
-        ${q.crew ? '' : `<button class="btn danger" data-abandon="${q.id}">Abandon</button>`}</div>`;
+        ${q.crew || q.refugee ? '' : `<button class="btn danger" data-abandon="${q.id}">Abandon</button>`}</div>`;
     }
     const from = g.world.islands[q.from];
+    if (q.refugee) {
+      // one of the town's (eruption-quests.js): asked by a role, not a name, and the bell pays no gold
+      return `<div class="card qCard storyQ${Qs.pinned?.id === q.id ? ' pinned' : ''}">
+        <div class="giver">${this.avatar({ name: q.giver.name.replace(/^The /, '').toUpperCase() })}<span><b>${esc(q.giver.name)}</b> · ${esc(q.giver.role)}</span></div>
+        <div class="qTitle">${esc(q.title)}</div>
+        <div class="qText">${esc(q.text)}</div>
+        ${q.reward.gold ? `<div class="qMeta">${meta[0]}</div>` : ''}
+        ${foot}</div>`;
+    }
     return `<div class="card qCard${mode !== 'offer' && Qs.pinned?.id === q.id ? ' pinned' : ''}">
       <div class="giver">${this.avatar(q.giver)}<span><b>${esc(q.giver.name)}</b> · ${esc(q.giver.role)}${mode !== 'offer' && from ? `, ${esc(from.name)}` : ''}</span></div>
       <div class="qTitle">${esc(q.title)}</div>
@@ -118,12 +128,25 @@ export class PortUI {
     const n = Qs.side.length;   // (his old crew's favours take no slot)
     this.el.questCount.innerHTML = `Active quests: <b>${n}/${MAX_ACTIVE}</b>${n ? ' · open the journal (<kbd>J</kbd>) to track or abandon them' : ''}. Rewards are paid when you dock.`;
     // (the pen pal's card, to write back to Lanternfall, sits above the work: it takes no slot)
-    const pal = this.penPalCard(), crew = this.crewBoardHTML(port);
+    // (and the town's own quest at New Saltmarsh, under its own heading: eruption-quests.js)
+    const pal = this.penPalCard(), crew = this.crewBoardHTML(port) + this.refugeeBoardHTML(port);
     this.el.questOffers.innerHTML = pal + crew + (crew ? '<h3 class="sectionTitle">Work posted today</h3>' : '') + (offers.length
       ? offers.map((o) => this.questCard(o, 'offer')).join('')
       : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>');
     const badge = this.el.questBadge;
     if (badge) { badge.textContent = offers.length; badge.classList.toggle('hidden', !offers.length || !Qs.canAccept()); }
+  }
+
+  /** The refugees' quest on New Saltmarsh's board (eruption-quests.js): one card under its own heading, to take, being done, or waiting on your anchor. */
+  refugeeBoardHTML(port) {
+    const C = this.game.eruption?.refugees.card(port);
+    if (!C) return '';
+    const coin = ICONS.coin.replace('<svg', '<svg class="ico" style="width:13px;height:13px;vertical-align:-2px"');
+    const foot = C.state === 'offer' ? `<div class="row2"><button class="btn primary" data-refugee="${esc(C.id)}">${esc(REFUGEES.accept)}</button></div>` : `<div class="qStatus">${esc(C.status)}</div>`;
+    return `<h3 class="sectionTitle crewHead">${esc(REFUGEES.heading)}</h3><div class="card qCard storyQ">
+      <div class="giver">${this.avatar({ name: C.giver.replace(/^The /, '').toUpperCase() })}<span><b>${esc(C.giver)}</b> · ${esc(port.name)}</span></div>
+      <div class="qTitle">${esc(C.title)}</div><div class="qText">${esc(C.text)}</div>
+      ${C.gold ? `<div class="qMeta"><span class="gold">${coin} ${fmt(C.gold)}</span></div>` : ''}${foot}</div>`;
   }
 
   /** The pen pal's card on the Quest Board (pen-pal.js): three things to tell them, or the letter you wrote. */
@@ -172,8 +195,9 @@ export class PortUI {
     let html = '';
     const sq = Qs.storyQuests;
     if (sq.length) html += `<h3 class="sectionTitle">Main story</h3><div class="grid">${sq.map((q) => this.questCard(q, 'active')).join('')}</div>`;
-    const crew = Qs.active.filter((q) => q.crew), side = Qs.side;
+    const crew = Qs.active.filter((q) => q.crew), town = Qs.active.filter((q) => q.refugee), side = Qs.side;
     if (crew.length) html += `<h3 class="sectionTitle">${esc(CREW_TEXT.board.heading)}</h3><div class="grid">${crew.map((q) => this.questCard(q, 'active')).join('')}</div>`;
+    if (town.length) html += `<h3 class="sectionTitle">${esc(REFUGEES.heading)}</h3><div class="grid">${town.map((q) => this.questCard(q, 'active')).join('')}</div>`;
     html += `<h3 class="sectionTitle">Active (${side.length}/${MAX_ACTIVE})</h3>`;
     html += side.length
       ? `<div class="grid">${side.map((q) => this.questCard(q, 'active')).join('')}</div>`
