@@ -282,10 +282,13 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   share is `ashore/kit.js`. The six that follow a coast (Ring, Twin peaks, Islets, Spine, Horn, Cove: 18.2)
   are short files over `plans/coast-ground.js` (ground from `formSdf`, flat-topped hills, ways on foot),
   `plans/coast.js` (the kit: `startCoast`, landing, walks, climbs, the chest, `finish`) and
-  `plans/coast-links.js` (`cross` water, `span` two hilltops, `ladderUp`); a step that finds no room
+  `plans/coast-links.js` (`cross` water, `span` two hilltops, `ladderUp`); the five for round islands (Tower,
+  Terraces, Gorge, Sinkhole, Falls: 18.3) are laid on the same kit through `plans/inland.js` and `plans/coast-down.js` (`descend`, `ventUp`) (`up`: the way up by
+  tier and biome; `relax`: sizes eased try by try; `snug` walls), may lay water of their own before the ground
+  (`cuts`: a stream, a pool) and hand what to draw to `L.inland`, drawn by `inland-art.js`; a step that finds no room
   throws `NoRoom`, the layout is rolled again, and after forty tries the island goes to the plan's
   `fallback`. Such a plan says its `kinds` (coasts) and `biomes`; `coast-art.js` draws its ground and
-  `levelgen.js` asks `T.coast`. No two neighbours within 1.5 km share one (`OWN` in `plans.js`). `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
+  `levelgen.js` asks `T.coast`. No two neighbours within 1.5 km share a plan, Climb included (`OWN` in `plans.js`). `modules.js` runs the plan (`layoutLevel`, `opts.plan` to force one),
   validates the layout and places its crabs and gulls, so levelgen, the pacer and the checks work on
   any plan. `lv` is the version of an island's level, saved in its record (`state.ashore[id].lv`):
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);

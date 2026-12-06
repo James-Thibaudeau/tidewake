@@ -219,8 +219,9 @@ export const rr = (rng, [a, b], t = rng()) => a + (b - a) * t;
  * Pieces climbing a wall (cliff or mesa) along its ring: from yFrom (ground)
  * to yTo - 0.6, so the last hop onto the rim is ≤ 0.95 up. If `prevHalf` is
  * given, the first piece keeps a proper gap from whatever ends at aStart.
+ * `side` -1: the wall faces in (a hole's), and the pieces stand inside its ring.
  */
-export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route, groundAt, prevHalf = 0, lim, restEvery = 0, rails = false, wallTop = yTo }) {
+export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route, groundAt, prevHalf = 0, lim, restEvery = 0, rails = false, wallTop = yTo, side = 1 }) {
   const S = STAIRS[style];
   const pieces = [];
   const total = Math.max(0.3, yTo - 0.6 - yFrom);
@@ -241,8 +242,8 @@ export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route,
     const depth = ROUND.has(S.kind) ? half * 2 : rr(rng, S.d);
     // a long straight deck (a rope bridge) stands off the wall's furthest
     // point along its length, so a bulge in the rock can't cut into it
-    const wallAt = S.rope ? (ang) => Math.max(...[-1, -0.5, 0, 0.5, 1].map((k) => Rw(ang + (k * half) / Rw(ang)))) : Rw;
-    const radial = (ang) => wallAt(ang) + S.off + depth / 2;
+    const wallAt = S.rope ? (ang) => (side > 0 ? Math.max : Math.min)(...[-1, -0.5, 0, 0.5, 1].map((k) => Rw(ang + (k * half) / Rw(ang)))) : Rw;
+    const radial = side > 0 ? (ang) => wallAt(ang) + S.off + depth / 2 : (ang) => wallAt(ang) - S.off - depth / 2;
     if (half0 > 0) {
       // a landing butts straight onto the piece before it (a walk, not a jump)
       let gap = slot.landing ? 0.04 : Math.min(lim.gap - 0.12, rr(rng, S.gap, clamp(0.25 + diff * 0.6 + (rng() - 0.5) * 0.5, 0, 1)));
@@ -261,7 +262,7 @@ export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route,
     const extra = { tag: S.tag, base: Number.isFinite(base) ? base : -2, route, style, angle: sp.a, wallTop, ...(S.crumble ? { crumble: true } : {}),
       joined: !!S.joined || sp.landing || !!specs[i + 1]?.landing, landing: sp.landing, rail: (rails && !ROUND.has(S.kind)) || !!S.rope, carved: !!S.carved };
     if (ROUND.has(S.kind)) { pieces.push(discPiece(S.kind, sp.cx, sp.cz, sp.top, sp.half, S.kind === 'disc' ? { ...extra, trunk: 0.42 } : extra)); continue; }
-    let rot = rotOf(sp.a);
+    let rot = rotOf(sp.a) + (side > 0 ? 0 : Math.PI);
     if (specs.length > 1) {
       const A = specs[Math.max(0, i - 1)], B = specs[Math.min(specs.length - 1, i + 1)];
       const dx = (B.cx - A.cx) * dir, dz = (B.cz - A.cz) * dir;
@@ -269,7 +270,7 @@ export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route,
       const t = Math.atan2(dz, dx);
       rot = -t;
       const [zx, zz] = toWorld(0, 1, rot);
-      if (zx * sp.cx + zz * sp.cz > 0) rot = -t + Math.PI;
+      if (side * (zx * sp.cx + zz * sp.cz) > 0) rot = -t + Math.PI;
     }
     const p = rectPiece(S.kind, sp.cx, sp.cz, sp.top, sp.half, sp.depth / 2, rot, extra);
     if (S.joined) p.minWidth = sp.depth; // walked up, so it's as wide as it is deep
@@ -280,13 +281,12 @@ export function stair(T, { Rw, aStart, dir, yFrom, yTo, style, rng, diff, route,
   return { pieces, aEnd: a, lastHalf: half0 };
 }
 
-/** A wide resting pad against a wall, `gap` along the ring after a piece of half-length `prevHalf`. */
-export function vistaAfter(T, { Rw, a, dir, prevHalf, top, route, gap = 0.9, wide = false }) {
-  const hx = wide ? 1.7 : 1.4, hz = wide ? 1.4 : 1.3, R = Rw(a) + hz;
-  const a2 = stepAlong((ang) => Rw(ang) + hz, a, dir, prevHalf + gap + hx);
-  const R2 = Rw(a2) + hz;
-  void R;
-  const v = rectPiece('vista', Math.cos(a2) * R2, Math.sin(a2) * R2, top, hx, hz, rotOf(a2), { tag: 'stone', base: -2, route, angle: a2 });
+/** A wide resting pad against a wall, `gap` along the ring after a piece of half-length `prevHalf` (`side` as stair's). */
+export function vistaAfter(T, { Rw, a, dir, prevHalf, top, route, gap = 0.9, wide = false, side = 1 }) {
+  const hx = wide ? 1.7 : 1.4, hz = wide ? 1.4 : 1.3;
+  const a2 = stepAlong((ang) => Rw(ang) + side * hz, a, dir, prevHalf + gap + hx);
+  const R2 = Rw(a2) + side * hz;
+  const v = rectPiece('vista', Math.cos(a2) * R2, Math.sin(a2) * R2, top, hx, hz, rotOf(a2) + (side > 0 ? 0 : Math.PI), { tag: 'stone', base: -2, route, angle: a2 });
   const back = backTo(T, v);
   if (back) v.back = back;
   return v;
@@ -309,7 +309,8 @@ export function stepAlong(rf, a, dir, dist) {
 // centre stands out from the wall's foot (out), so the column you rise in
 // clears the face; how far along the ring from its centre a shelf may start
 // (clear), so the column clears the shelf too; and how high its rim stands.
-export const VENT = { r: 0.85, mouth: 0.55, out: 1.0, clear: 1.0, rise: 0.15 };
+// `column`: how far round the vent's middle nothing may stand over it (the validator's, ASHORE.radius + 0.3).
+export const VENT = { r: 0.85, mouth: 0.55, out: 1.0, clear: 1.0, rise: 0.15, column: 0.85 };
 
 /**
  * A steam vent at the foot of a wall (at aStart), and what it throws you up
@@ -333,11 +334,19 @@ export function ventClimb(T, { Rw, aStart, dir, yTo, toRim, groundAt, route, lau
   // the shelf: some way up what is left (the climb goes on from it), and never above what the vent can reach
   const top = vTop + clamp((yTo - 0.6 - vTop) * 0.4, 2.2, launchUp - 0.2);
   const hx = 1.3, hz = 1.0;
-  const a2 = stepAlong(R, aStart, dir, VENT.clear + hx);
-  const Rs = Rw(a2) + hz;
-  const sg = groundAt(Math.cos(a2) * Rs, Math.sin(a2) * Rs);
-  const shelf = rectPiece('shelf', Math.cos(a2) * Rs, Math.sin(a2) * Rs, top, hx, hz, rotOf(a2),
-    { tag: 'stone', style: 'vent', base: Number.isFinite(sg) ? sg : -2, route, angle: a2, wallTop });
+  // (stepped on along the wall until it is clear of the vent and of the column it throws you up: where the
+  // face bulges just past the vent, a shelf square to the middle can turn a corner into it)
+  const column = [];
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * TAU; column.push([vx + Math.cos(a) * VENT.column, vz + Math.sin(a) * VENT.column]); }
+  let a2 = stepAlong(R, aStart, dir, VENT.clear + hx), shelf = null;
+  for (let i = 0; i < 24; i++) {
+    const Rs = Rw(a2) + hz;
+    const sg = groundAt(Math.cos(a2) * Rs, Math.sin(a2) * Rs);
+    shelf = rectPiece('shelf', Math.cos(a2) * Rs, Math.sin(a2) * Rs, top, hx, hz, rotOf(a2),
+      { tag: 'stone', style: 'vent', base: Number.isFinite(sg) ? sg : -2, route, angle: a2, wallTop });
+    if (!polysOverlap(shelf.foot, column)) break;
+    a2 = stepAlong(R, a2, dir, 0.25);
+  }
   vent.lift = top - vTop + over;
   return { pieces: [vent, shelf], aEnd: a2, lastHalf: hx, top, rim: false };
 }

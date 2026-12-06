@@ -63,7 +63,7 @@ const BIOME_EASE = { rocky: 800, tropical: 300, volcanic: 1000, cold: 2500 };
  * behind it (along the ring, away from the wall) that's within 1.2 m of it,
  * reached by a clear straight line from the ring path (`via`).
  */
-export function approachPoint(T, p0, dir, wallF, ringF, colliders, maxGap = 1.2) {
+export function approachPoint(T, p0, dir, wallF, ringF, colliders, maxGap = 1.2, side = 1) {
   const plans = colliders.map(colliderPlan);
   const rb = Math.hypot(p0.cx, p0.cz);
   const clearAt = (x, z) => {
@@ -80,8 +80,8 @@ export function approachPoint(T, p0, dir, wallF, ringF, colliders, maxGap = 1.2)
   for (let d = 0.2; d < 4; d += 0.1) {
     const half = p0.r || p0.hx;
     const ab = p0.angle - dir * (half + d) / rb;
-    for (const rr2 of [rb, Math.max(rb, wallF(ab) + 1.0), rb + 0.6]) {
-      if (rr2 < wallF(ab) + 0.9) continue; // stay off the foot of the rock face
+    for (const rr2 of side > 0 ? [rb, Math.max(rb, wallF(ab) + 1.0), rb + 0.6] : [rb, Math.min(rb, wallF(ab) - 1.0), rb - 0.6]) {
+      if (side > 0 ? rr2 < wallF(ab) + 0.9 : rr2 > wallF(ab) - 0.9) continue; // stay off the foot of the rock face (outside it, or inside a hole's)
       const back = { x: Math.cos(ab) * rr2, z: Math.sin(ab) * rr2 };
       const via = T.at(ringF(ab), ab);
       if (!clearAt(back.x, back.z) || !clearLine(via.x, via.z, back.x, back.z)) continue;
