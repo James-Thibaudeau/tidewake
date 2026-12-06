@@ -3019,7 +3019,9 @@ Updated 2026-12-05.
     - **Not done (13.3):** landing on Old Saltmarsh, the refugees' quests,
       the town growing back, Sable's later chapters remembering.
   - [x] 13.3a The refugees' quests, and the new town growing (built
-    2026-12-05; PR open, not merged: the user plays it first). 13.3 was
+    2026-12-05;
+    [#145](https://github.com/James-Thibaudeau/tidewake/pull/145), open, not
+    merged: the user plays it first). 13.3 was
     split in two: this half, and 13.3b, Old Saltmarsh as a level, built at
     the same time in another PR. Its design is *Phase 13.3a* in
     [shipped-plans.md](shipped-plans.md#phase-133a-the-refugees-quests-and-the-new-town-growing).
