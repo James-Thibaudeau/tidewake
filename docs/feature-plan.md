@@ -11,8 +11,6 @@ Designs for work that **hasn't shipped yet**:
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
   snowballs);
-- the Sightings log as a list (a row a kind, a small picture beside a few
-  words, and the full card on a click);
 - the platforming ideas not yet tried, and what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -1173,126 +1171,6 @@ a person has played it on a phone.
 
 ---
 
-## The Sightings log as a list
-
-The Sightings tab (`J`, then *Sightings*) is a grid of big cards, one for
-each kind in `LOG` (`sightings.js`): thirteen today, more to come (Phase
-20's Yeti adds one). Each card is a 320×170 picture with the name, what it
-is, when you first saw it, the count, a milestone and up to three lines of
-news under it. At desktop size that is three cards a row and a long scroll;
-on a phone it is one card a screen, thirteen screens of it. Finding the one
-you want, or seeing at a glance what is still unseen, is hard.
-
-The tab becomes a **list**: a small picture on the left, a few words on the
-right, one short row for each kind. A click on a row opens its card at
-full size, bigger than today's, over the list.
-
-### The list
-
-- **One row a kind**, in `LOG`'s order as now, so a row never moves when
-  something is seen. A secret (the ridge walk) still has no row until it's
-  reported (`logKinds`).
-- **On the left, the picture**: the same `SIGHTING_ART` drawing, whole and
-  scaled down (the 320×170 view box, about 112×60 at desktop size and
-  84×45 on a phone), with the card's rounded border.
-- **On the right, the words**, at most three lines:
-  - the name (`T.name`);
-  - the count (`Seen 3 times`, or the kind's own words, as the card has
-    them now) and, if the kind has a milestone, how far along it is as a
-    small chip (`3 of 5 towards the whale-tail pendant`, today's
-    `toGo` words; gold once earned);
-  - one line of news, if there is any, cut short with an ellipsis: a port
-    that wants to hear about it, the ghost ship's chain, the pen pal's
-    step. A gold dot at the row's right edge says there is something to do,
-    so it isn't missed when the line is cut.
-- **Not yet seen** looks as it does today: the dark shape in place of the
-  picture, a dashed grey border, *Not yet seen* (`SIGHTINGS.unseen`) in
-  place of the name, dimmed, and the hint under it (two lines at most).
-- **A heading** over the list: the intro as now, and how many you have seen
-  (`8 of 13 seen`, counting only the rows there are).
-- At desktop size the list is two columns (each row about 330 px wide), so
-  thirteen rows are seven deep and fit the journal without much scrolling;
-  below about 600 px it is one column.
-- Rows are buttons: they take focus, Enter opens them, and a hover or focus
-  lifts the border as the journal's page list does (`.jList`).
-
-### The full card
-
-- A click on a row (seen or not) opens its card over the list, inside the
-  journal sheet: the picture as large as the sheet allows (up to about
-  560 px wide at desktop size; the sheet's width less its margins on a
-  phone), and under it everything today's card has: the name, what it is,
-  when and where you first saw it, the count, the milestone, the news. The
-  ghost ship's button to read her captain's log (`GHOST_LOG.read`) lives
-  here and only here.
-- An unseen card opens too: the big dark shape, *Not yet seen* and the hint.
-- **Moving on**: arrows either side (and ← and → on a keyboard; a gamepad
-  needs its d-pad's left and right, 14 and 15, added to `gamepad.js`) step to the previous and next card in the
-  list's order, unseen ones included, without closing.
-- **Closing**: the ✕ in its corner, a click outside the card, or Escape (or
-  the gamepad's pause), which closes the card and leaves the journal open;
-  a second Escape closes the journal as today. `J` closes the journal, card
-  and all.
-- Closed, you are back on the list where you were: the list keeps its
-  scroll, and the row you opened has focus. Switching tabs or closing the
-  journal forgets the open card; the journal opens on the list.
-
-### How it's built
-
-- A new part file, `src/ui/sightings.js`, mixed into `UI` like the rest of
-  `src/ui/`, takes `renderSightings` out of `ui/port.js` and splits it in
-  three: `sightingInfo(kind)` gathers what a card says (the text, the
-  count, the milestone, the news; the code that is in `renderSightings`
-  now), `sightingRow(kind)` and `sightingCard(kind)` draw it two ways. The
-  row and the card can't disagree because they read the same info.
-- The open card is `this.sightingOpen` (a kind, or null), like
-  `journalPage`: `renderSightings` draws the list and, if it's set, the
-  card over it in the same `journalBody`, so there are no new element ids.
-  `journalBody`'s click handler in `ui.js` gets `button[data-sighting]`
-  (open), `[data-snext]` (step) and the ✕ and the backdrop (close), as it
-  has `data-page` for the story's pages.
-- Escape: `game.js` asks `ui.isSightingOpen` before `isJournalOpen`, as it
-  does for the story cards and the found card, and the arrow keys are
-  taken while the card is open, as the story cards take them.
-- The card is `role="dialog"` with a label; focus goes to it on opening
-  and back to its row on closing.
-- New words in `SIGHTINGS` (`story-text.js`): the heading's count
-  (`seenOf`), and labels for the arrows and the ✕. Nothing else in the text
-  changes.
-- CSS in `style.css` beside today's `.sCard` lines: `.sList`, `.sRow`
-  (with `.unseen` as today) and `.sBig`. `.sGrid` goes.
-- Nothing is saved; no save changes.
-
-### Checks and tools
-
-- `node tools/check.mjs`: the text keys and element ids as always. A
-  line in the Sightings checks that every kind in `LOG` has a name, a hint,
-  `about` and a picture (today a missing picture stops the tab opening, as
-  the castaway's did).
-- In the browser (the `browser-test` skill), with a save that has seen some
-  kinds and not others, a milestone part way and one earned, a port's news,
-  the ghost ship part way through her chain and the pen pal under way: the
-  list and the full card at desktop and phone sizes; every way in and out
-  of the card; the ghost log's button from the card; the arrows from the
-  first card and the last. Screenshots of the list and a card on the PR.
-
-### In one PR
-
-| PR | Branch | What it adds | Depends on | Model, effort |
-| --- | --- | --- | --- | --- |
-| S.1 | `feature/sightings-list` | The list, the full card, the keys, the check's line | — | Sonnet 5.5, medium |
-
-Phase 20's Sightings card (20.5, piece 5) needs nothing from this; whichever
-lands second adds its kind the other's way.
-
-**Done when:** the Sightings tab is a list a row a kind; seen and unseen
-rows look as the cards do today; a click opens the full card larger than
-today's; the arrows, Escape, the ✕ and a click outside all do what they
-should; the ghost log can be read from her card; it reads well on a phone;
-and the console is clean.
-
----
-
 ## Platforming feel: possible improvements
 
 All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
@@ -1339,7 +1217,6 @@ One feature branch and PR per phase, matching how the repo already works
 | P18 | 18.1 to 18.5: see *Phase 18 in smaller PRs* | 18.1: —; the rest need 17.1 to 17.3 |
 | P19 | 19.1 to 19.5: see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.1 to 20.5: see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
-| S | S.1: see *The Sightings log as a list* | — |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 

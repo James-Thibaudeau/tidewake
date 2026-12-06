@@ -777,13 +777,65 @@ body.touch #hail { bottom: calc(var(--sab) + 232px); }
 .qCard.rivalNote .row2 { flex-wrap: wrap; }
 .qCard.rivalNote .row2 .btn { flex: 1 1 140px; font-size: 14px; }
 .rivalLog { border-color: rgba(232, 65, 58, 0.7); }
-/* the journal's Sightings tab */
-.sGrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.sCard { border-color: rgba(111, 240, 255, 0.55); }
-.sCard .sArt svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid rgba(11, 24, 48, 0.55); }
-.sCard .sFirst { opacity: 0.75; font-style: italic; }
-.sCard.unseen { border-style: dashed; border-color: rgba(255, 255, 255, 0.3); }
-.sCard.unseen .qTitle { opacity: 0.7; }
+/* the journal's Sightings tab (ui/sightings.js): a list, a row a kind, and the full card over it */
+.sHead b { color: var(--gold); white-space: nowrap; }
+.sList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sRow {
+  position: relative; display: flex; align-items: center; gap: 10px; text-align: left; font: inherit; color: var(--text);
+  padding: 6px 14px 6px 6px; border-radius: 14px; border: 2px solid rgba(111, 240, 255, 0.4); background: rgba(255, 248, 231, 0.05);
+  text-shadow: var(--outline-sm); cursor: pointer; min-width: 0;
+}
+.sRow:hover, .sRow:focus-visible { border-color: rgba(111, 240, 255, 0.95); background: rgba(111, 240, 255, 0.1); outline: none; }
+.sPic { flex: none; width: 112px; }
+.sPic svg, .sBig .sArt svg { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid rgba(11, 24, 48, 0.55); }
+.sWords { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.sName { font-weight: 700; font-size: 16px; line-height: 1.15; }
+.sCount { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 12px; opacity: 0.9; }
+.sChip { background: rgba(0, 0, 0, 0.28); border-radius: 8px; padding: 1px 7px; color: #ffb3e6; }
+.sChip.done { color: var(--gold); }
+.sNews, .sHint { font-size: 12px; line-height: 1.3; }
+.sNews { color: #9ff4ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sHint { opacity: 0.8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sDot { position: absolute; top: 50%; right: 5px; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 1.5px var(--ink); }
+.sRow.unseen { border-style: dashed; border-color: rgba(255, 255, 255, 0.3); }
+.sRow.unseen:hover, .sRow.unseen:focus-visible { border-color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.06); }
+.sRow.unseen .sName { opacity: 0.7; }
+/* the full card, over the list */
+.sBack {
+  position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+  background: rgba(6, 16, 34, 0.55); animation: fadeIn 0.15s ease-out;
+}
+.sBack.still { animation: none; }
+.sBig {
+  position: relative; width: 100%; max-width: 600px; max-height: 100%; overflow-y: auto; gap: 6px; padding: 14px 16px 16px;
+  border-color: rgba(111, 240, 255, 0.75); background: linear-gradient(180deg, rgba(20, 44, 80, 0.98), rgba(12, 28, 54, 0.98));
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.4), 0 20px 60px rgba(0, 0, 0, 0.5); outline: none;
+}
+.sBig.unseen { border-style: dashed; border-color: rgba(255, 255, 255, 0.45); }
+.sBig.unseen .qTitle { opacity: 0.7; }
+.sBig .sArt { max-width: 560px; margin: 0 auto; width: 100%; }
+.sBig .qTitle { font-size: 22px; }
+.sBig .qText, .sBig .qStatus { font-size: 15px; }
+.sBig .qMeta { font-size: 13px; }
+.sBig .sFirst { opacity: 0.75; font-style: italic; }
+.sX {
+  position: absolute; top: 6px; right: 6px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 17px;
+  color: var(--text); background: rgba(12, 28, 54, 0.9); border: 2px solid var(--border); cursor: pointer;
+}
+.sBig .sArt { position: relative; }
+.sStep {
+  position: absolute; top: 50%; width: 40px; height: 52px; margin-top: -26px; border-radius: 12px; font: inherit; font-size: 30px; line-height: 1;
+  color: var(--text); text-shadow: var(--outline-sm); background: rgba(12, 28, 54, 0.75); border: 2px solid var(--border); cursor: pointer;
+}
+.sStep:hover, .sStep:focus-visible { background: rgba(40, 80, 130, 0.9); outline: none; }
+.sStep.prev { left: 6px; }
+.sStep.next { right: 6px; }
+.sOf { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); font-size: 12px; padding: 1px 8px; border-radius: 8px; background: rgba(12, 28, 54, 0.75); }
+@media (max-width: 600px) {
+  .sList { grid-template-columns: 1fr; }
+  .sPic { width: 84px; }
+}
 
 /* Grandma's porch (ui/porch.js): the porch at the top, then the visit's cards */
 .porch { display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 12px; align-items: start; }

@@ -569,6 +569,9 @@ export class Game {
     const acts = this.input.consumeActions(dt);
     if (acts.pause && this.ui.isStoryOpen) { this.ui.storyStep(Infinity); acts.pause = 0; }
     if (acts.pause && this.ui.isFoundOpen) { this.ui.closeFound('later'); acts.pause = 0; }
+    // (the Sightings card closes first and leaves the journal open; the d-pad steps through it)
+    if (acts.pause && this.ui.isSightingOpen) { this.ui.closeSighting(); acts.pause = 0; }
+    if ((acts.prev || acts.next) && this.ui.isSightingOpen) this.ui.stepSighting(acts.next ? 1 : -1);
     if (acts.pause && this.mode !== 'title') {
       if (this.ui.isJournalOpen) this.ui.closeJournal();
       else if (this.ui.isMapOpen) this.ui.closeMap();

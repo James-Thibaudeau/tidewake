@@ -25,8 +25,8 @@ const KEYMAPS = {
   },
   menu: { ...COMMON_KEYS },
 };
-const ACTIONS = ['sailUp', 'sailDown', 'action', 'map', 'pause', 'jump', 'journal', 'firework', 'fireworkNext'];
-const ALWAYS = new Set(['map', 'pause', 'journal']);
+const ACTIONS = ['sailUp', 'sailDown', 'action', 'map', 'pause', 'jump', 'journal', 'firework', 'fireworkNext', 'prev', 'next'];
+const ALWAYS = new Set(['map', 'pause', 'journal', 'prev', 'next']);
 const PREVENT = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const SHIFT = new Set(['ShiftLeft', 'ShiftRight']);
 
