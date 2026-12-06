@@ -17,13 +17,13 @@
 // hard over or holding the course (wayOut). A boat too slow to dodge has the volley laid
 // further ahead of it instead, where it is only something to look at.
 import { ERUPTION, UPGRADES } from './config.js';
-import { lerp } from './util.js';
+import { lerp, mulberry32 } from './util.js';
 
 // ---------------------------------------------------------------- what is saved
 export const STAGES = ['none', 'omen', 'called', 'run', 'done'];
 
 /** state.eruption for a new voyage (and for a save from before there was one). */
-export const blankEruption = () => ({ stage: 'none', trip: 0, you: 0, sable: 0, quests: 0 });
+export const blankEruption = () => ({ stage: 'none', trip: 0, you: 0, sable: 0, quests: 0, day: 0 });
 
 /** Whatever a save holds, as a whole and sensible state.eruption. */
 export function normalizeEruption(e) {
@@ -34,7 +34,8 @@ export function normalizeEruption(e) {
   out.trip = out.stage === 'run' ? Math.max(1, whole(e.trip, TRIPS)) : 0; // (a trip only means something during the run)
   out.you = whole(e.you, ERUPTION.people);
   out.sable = whole(e.sable, ERUPTION.people - out.you);
-  out.quests = whole(e.quests, 5);
+  out.quests = out.stage === 'done' ? whole(e.quests, REFUGEE_QUESTS.length) : 0; // (nobody asks before there are refugees)
+  out.day = out.stage === 'done' ? whole(e.day, 1e6) : 0;                           // (the day it ended; 0 in a save from before this was kept)
   return out;
 }
 
@@ -264,3 +265,80 @@ export function hitShare(kind, hull, keel = 0) {
 
 /** The hull after putting people ashore: one under the patch line is patched up to it. */
 export const patched = (health, full) => Math.max(health, full * ERUPTION.patch);
+
+// ---------------------------------------------------------------- the refugees' quests
+// Five, on New Saltmarsh's board, one at a time (13.3). state.eruption.quests is how many
+// are done; the one being done is an ordinary quest in state.quests.active, marked
+// `refugee: <id>` (quests.js), so it is saved, tracked and carried like any other.
+//   kind      'gather': crates fished out of the channel at sea (no landing);
+//             'retrieve': an item carried down from Old Saltmarsh, waiting at the level's
+//             spot of the name `spot` (ashore.js) only while its quest is active
+//   chart     handing it in puts an uncharted island on your chart (the map fragment's way)
+//   paint     handing it in puts this paint in the paint yard (paints.js)
+//   bell      handing it in hangs the bell: the port rings it when you dock
+// The words are REFUGEES.quests in eruption-text.js, in the same order.
+export const REFUGEE_QUESTS = [
+  { id: 'floats', kind: 'gather' },
+  { id: 'seeds', kind: 'retrieve', spot: 'seeds' },
+  { id: 'charts', kind: 'retrieve', spot: 'charts', chart: true },
+  { id: 'tools', kind: 'retrieve', spot: 'tools', paint: 'paint:cinderBlack' },
+  { id: 'bell', kind: 'retrieve', spot: 'bell', bell: true },
+].map((Q, i) => ({ ...Q, n: i + 1, gold: ERUPTION.quests.gold[i] }));
+
+/** A refugee quest's id as a quest (state.quests.active). */
+export const refugeeQuestId = (id) => `refugee.${id}`;
+
+/**
+ * What New Saltmarsh's board has for the town, or null: one quest at the most.
+ *   ctx = { eruption   state.eruption
+ *           day        today
+ *           active     the refugee quest being done (its `refugee` id), or null
+ *           landable   Old Saltmarsh has a level to land on (ashore.js canLand)
+ *           holds      the anchor you have holds there (the tempered chain) }
+ * Returns { quest, state }: 'active' (taken, not yet handed in), 'offer' (to take), or
+ * 'locked' (it is there to see, but the old island is still too hot to land on). A quest
+ * whose island has no level yet is not there at all: the chain waits.
+ */
+export function refugeeOffer(ctx) {
+  const E = ctx.eruption;
+  if (!reached(E, 'done')) return null;
+  const quest = REFUGEE_QUESTS[E.quests | 0];
+  if (!quest) return null;
+  if (ctx.active) return ctx.active === quest.id ? { quest, state: 'active' } : null;
+  if (!(ctx.day >= (E.day | 0) + ERUPTION.quests.after)) return null;
+  if (quest.kind === 'gather') return { quest, state: 'offer' };
+  if (!ctx.landable) return null;
+  return { quest, state: ctx.holds ? 'offer' : 'locked' };
+}
+
+/** The bell hangs in the new tower (the port rings it when you dock). */
+export const bellHung = (eruption) => reached(eruption, 'done') && (eruption.quests | 0) >= REFUGEE_QUESTS.findIndex((Q) => Q.bell) + 1;
+
+/** How far the new town has got, by quests done: 0 the camp, 1 gardens and frames, 2 houses and the tower, 3 the bell (camp-layout.js). */
+export const townStage = (quests) => (quests >= 5 ? 3 : quests >= 3 ? 2 : quests >= 2 ? 1 : 0);
+
+/**
+ * Where the crates float: `ERUPTION.quests.crates` places spread along the channel from
+ * dock `A` to jetty `B`, each `clear(x, z)` (open water, as the caller's world has it).
+ * Always the same places: the stream is its own, and nothing is drawn from the world's.
+ */
+export function crateSpots(A, B, clear = () => true) {
+  const Q = ERUPTION.quests, rng = mulberry32(Q.seed), out = [];
+  const dx = B.x - A.x, dz = B.z - A.z, len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len;
+  for (let i = 0; i < Q.crates; i++) {
+    for (let tries = 0; tries < 80; tries++) {
+      const t = lerp(0.12, 0.88, (i + rng()) / Q.crates), w = (rng() * 2 - 1) * Q.wide;
+      const x = A.x + ux * len * t - uz * w, z = A.z + uz * len * t + ux * w;
+      if (!clear(x, z) || out.some((p) => Math.hypot(p.x - x, p.z - z) < Q.apart)) continue;
+      out.push({ x, z });
+      break;
+    }
+  }
+  return out;
+}
+
+/** The water the crates are in, for the chart and the tracker: { x, z, r }. */
+export function crateWaters(A, B) {
+  const len = Math.hypot(B.x - A.x, B.z - A.z);
+  return { x: (A.x + B.x) / 2, z: (A.z + B.z) / 2, r: Math.hypot(len * 0.38 + 60, ERUPTION.quests.wide) + 60 };
+}

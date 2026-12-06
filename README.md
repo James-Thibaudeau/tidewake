@@ -216,7 +216,8 @@ src/
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
   sea-eruption.js  Saltmarsh's mountain on fire (Cinderhorn's top, smaller): the ash column, the town's edge alight, Old Saltmarsh's roofs
-  sea-camp.js     the refugees' camp on Saffron Reach, the port after the eruption: tents, cook fires, timber, the bell
+  camp-layout.js  New Saltmarsh on Saffron Reach, as a layout: its four looks by refugees' quests done (tents, fires, timber, gardens, house frames and houses, the tower, the crane), placed from the coast, and what ground each takes (pure)
+  sea-camp.js     New Saltmarsh as drawn from that layout: the camp, the houses going up, the scaffolded tower and its bell, the crane; windows, lanterns and fires after dark
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
   sea-tumbledown.js  Tumbledown Key's ruin on its hill and gate on its beach, and where the great stone is
@@ -251,14 +252,15 @@ src/
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather (pure)
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
-  eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs (pure)
+  eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs; the refugees' quests (the chain, what is offered when, the town's look, where the crates float) (pure)
   eruption.js     the mountain behind Saltmarsh Harbor in the game: its omens, the call, the end of the run (the beach, the port moved) and the quest
   eruption-run.js  the run: three trips across the channel, Sable's shuttle, the fire, the great wave, sinking and the rescue
   eruption-fire.js  fireballs: the ring on the water, the streak, the splash, a fire on deck (pooled; no lights)
   eruption-folk.js  the townsfolk during the run: queueing on Saltmarsh's pier, walking out to the boat, safe on the beach at Saffron Reach
   eruption-folk-art.js  how the townsfolk look and move: little people in instanced, inked pieces that walk, wave and differ
-  debug-eruption.js  tidewake.debug.eruption() and the test pilot, debug.evacuate()
-  eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach and afterwards in use; the refugees' quests for 13.3 (pure)
+  eruption-quests.js  the refugees' quests in the game: the card on New Saltmarsh's board, the crates afloat in the channel, handing in (gold, a chart, a paint, the bell) and the town grown by a look
+  debug-eruption.js  tidewake.debug.eruption(), the test pilot debug.evacuate(), and debug.refugees() for the quests done
+  eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach, afterwards, and the refugees' quests (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens

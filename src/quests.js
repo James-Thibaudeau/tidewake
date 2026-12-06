@@ -25,6 +25,10 @@
 // A favour for one of his old crew (crew.js) is one of these marked `crew: <id>`:
 // it takes no slot, never goes stale, isn't lost or undone in a wreck, and is
 // handed back to them at their port (Pip's parcel: to Grandma at Port Haven).
+// One of the refugees' five (eruption-quests.js) is marked `refugee: <id>`: it takes no
+// slot either and can't be given up; four are retrieve quests whose item waits at a
+// named spot on Old Saltmarsh (`spot`), and the first is a `gather`: crates fished out
+// of the channel (`got`), ready when all are aboard, handed in at New Saltmarsh.
 import * as THREE from 'three';
 import { toonMaterial } from './toon.js';
 import { WORLD_HALF, WORLD_SEED } from './config.js';
@@ -302,8 +306,8 @@ export class QuestSystem {
     return { reward: { gold: base.reward.gold, cosmetic: s.id } };
   }
 
-  /** The side quests: everything active but the old crew's favours, which take no slot. */
-  get side() { return this.active.filter((q) => !q.crew); }
+  /** The side quests: everything active but the old crew's favours and the refugees' quest, which take no slot. */
+  get side() { return this.active.filter((q) => !q.crew && !q.refugee); }
   canAccept() { return this.side.length < MAX_ACTIVE; }
 
   accept(offerId, port) {
@@ -325,7 +329,7 @@ export class QuestSystem {
 
   abandon(id) {
     const Q = this.Q, i = Q.active.findIndex((q) => q.id === id);
-    if (i < 0 || Q.active[i].crew) return;   // (an old shipmate's favour can't be given up)
+    if (i < 0 || Q.active[i].crew || Q.active[i].refugee) return;   // (an old shipmate's favour can't be given up, nor the town's)
     Q.active.splice(i, 1);
     Q.done.push(id); // abandoned offers don't come back today
     if (Q.pinned === id) Q.pinned = Q.active[0]?.id ?? null;
@@ -349,9 +353,10 @@ export class QuestSystem {
 
   /** Quest items aboard (mirrored into state.hold for the save). */
   syncHold() {
+    const town = this.game.eruption?.refugees;
     this.game.state.hold = this.active
-      .filter((q) => (q.type === 'deliver' && q.state === 'active') || ((q.type === 'salvage' || q.type === 'retrieve') && q.state === 'ready'))
-      .map((q) => ({ quest: q.id, name: q.item }));
+      .filter((q) => (q.refugee ? !!town?.aboard(q) : (q.type === 'deliver' && q.state === 'active') || ((q.type === 'salvage' || q.type === 'retrieve') && q.state === 'ready')))
+      .map((q) => ({ quest: q.id, name: q.refugee ? town.aboard(q) : q.item }));
   }
 
   // ----------------------------------------------------------------- events
@@ -382,7 +387,7 @@ export class QuestSystem {
     for (const q of [...this.active]) {
       const done =
         (q.type === 'deliver' && q.state === 'active' && q.target === port.id) ||
-        (q.type === 'retrieve' && q.state === 'ready' && q.from === port.id) ||
+        ((q.type === 'retrieve' || q.type === 'gather') && q.state === 'ready' && q.from === port.id) ||
         ((q.type === 'chart' || q.type === 'salvage' || q.type === 'sighting') && q.state === 'ready' && (!q.crew || q.from === port.id));
       if (done) { this.complete(q, port); changed = true; continue; }
       if (q.type === 'deliver' && q.state === 'lost' && q.from === port.id) {
@@ -400,8 +405,8 @@ export class QuestSystem {
 
   complete(q, port) {
     const g = this.game, s = g.state, Q = this.Q;
-    if (q.crew) {
-      // an old shipmate's favour: no pay, and crew.js tells their story
+    if (q.crew || q.refugee) {
+      // an old shipmate's favour: no pay, and crew.js tells their story (the town's: eruption-quests.js pays and tells)
       Q.active.splice(Q.active.indexOf(q), 1);
       Q.done.push(q.id);
       if (Q.pinned === q.id) Q.pinned = Q.active[0]?.id ?? null;
@@ -431,19 +436,25 @@ export class QuestSystem {
 
   /** The map fragment's island: the uncharted one nearest where it was found. */
   chartFromFragment(q) {
-    const g = this.game, s = g.state, at = this.island(q.target);
+    const best = this.chartNearest(this.island(q.target));
+    if (best) this.game.ui.toast(`The fragment shows ${best.name}. It's on your chart now.`, 'gold');
+  }
+
+  /** Put the uncharted island nearest `at` on the chart (the harbormaster's charts do too). Returns it, or null. */
+  chartNearest(at) {
+    const g = this.game, s = g.state;
     let best = null, bd = Infinity;
     for (const J of this.world.islands) {
       if (J.port || J.isReef || J.wreck || s.discovered.has(J.id)) continue;
       const d = Math.hypot(J.x - at.x, J.z - at.z);
       if (d < bd) { bd = d; best = J; }
     }
-    if (!best) return;
+    if (!best) return null;
     s.discovered.add(best.id);
     s.stats.discoveries = s.discovered.size;
     g.revealAround(best.x, best.z, best.r + 160);
-    g.ui.toast(`The fragment shows ${best.name}. It's on your chart now.`, 'gold');
     g.events.emit('discover', best, 'map');
+    return best;
   }
 
   onWreck() {
@@ -460,7 +471,7 @@ export class QuestSystem {
       }
       if (q.type === 'retrieve' && q.state === 'ready') {
         q.state = 'active'; changed = true;
-        this.game.ui.toast(`The ${lc(q.item)} washed back up on ${this.island(q.target).name}.`, 'warn');
+        this.game.ui.toast(q.refugee ? this.game.eruption.refugees.lostLine(q) : `The ${lc(q.item)} washed back up on ${this.island(q.target).name}.`, 'warn');
       }
     }
     if (changed) { this.syncHold(); this.version++; this.game.saveVoyage(); }
@@ -525,6 +536,7 @@ export class QuestSystem {
     if (q.type === 'story' && q.id === 'restore') return this.game.restore.target(); // grandfather's ship
     if (q.type === 'story') return q.id === 'rival' ? this.game.rival.target() : q.id === 'refit' ? this.game.refits.target() : this.game.story.target(q.id);
     if (q.crew) { const t = this.game.crew?.target(q); if (t) return t; }   // back to them (crew.js)
+    if (q.refugee) { const t = this.game.eruption?.refugees.target(q); if (t) return t; }   // the town's (eruption-quests.js)
     const b = this.game.boat.pos;
     const nearestPort = () => {
       let best = null, bd = Infinity;

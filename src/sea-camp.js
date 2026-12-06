@@ -1,82 +1,208 @@
-// New Saltmarsh's camp, as seen from the sea (docs/feature-plan.md, Phase 13): the town
-// that came across the channel, on the beach at Saffron Reach round the fishing jetty.
-// Tents of sailcloth, cook fires, stacks of salvaged timber, and four posts at the top of
-// the beach where the bell tower will stand (nobody builds anything inside them). This is
-// the camp's first look; the refugees' quests (13.3) grow a town out of it.
+// New Saltmarsh as seen from the sea (docs/shipped-plans.md, "The new town grows"): the
+// town that came across the channel, on the beach at Saffron Reach round the fishing
+// jetty, and what it builds there as the refugees' quests are done. camp-layout.js says
+// what stands where at each of the four looks; this draws it:
+//   the camp      tents of sailcloth, cook fires, stacks of salvaged timber, and four
+//                 posts where the bell tower will stand
+//   the gardens   beds of furrows along the slope, green coming up, a scarecrow
+//   the houses    timber frames on stone footings (ladders against them, a lantern on a
+//                 post), and finished ones among them: plaster, a tiled roof, a chimney
+//   the tower     a stone stage in scaffolding, then its full height with an empty
+//                 belfry, then the bell hung; the scaffolding never comes down
+//   the crane     a derrick on a staging beside the pier's root
+// After dark the finished houses' windows light one at a time, lanterns show on the
+// scaffolding and the frames, and the fires burn. No lights are added to the scene:
+// everything lit is a bright flat colour that the bloom picks up.
 // The fishing jetty itself is sea-saltmarsh.js's, and its pier world.js's.
 // Built in island space (the island's centre at the origin, sea level at y = 0);
-// `ground(x, z)` is the island's terrain as drawn. No lights: the fires are flat bright
-// colours and glow sprites that the bloom picks up, brighter after dark.
+// `ground(x, z)` is the island's terrain as drawn. A dozen draws at the most.
 import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from './props.js';
 import { glowBoost } from './toon.js';
-import { hash2, smoothstep, headingOf, TAU } from './util.js';
+import { layoutCamp, CAMP } from './camp-layout.js';
+import { hash2, smoothstep, TAU } from './util.js';
 
 const CLOTH = ['#ebe4d2', '#d9cba9', '#cdb68e', '#e3d6b8', '#bca582'];
-const TENTS = 11, FIRES = 3, STACKS = 3;
+const WOOD = '#a17a4e', NEW = '#c79b62', DARK = '#6e4f33', CHAR = '#3f3430', STONE = '#b7ae9f', FOOT = '#8f877a', ROPE = '#d9c79a';
+const PLASTER = ['#efe6d2', '#e6d4b0', '#dcc9a6'], TILE = ['#b5553c', '#a8493a', '#8d5a48'], SOIL = '#6b4a33', GREEN = '#6fae4a';
+const WALL = 3.0, RISE = 2.0;   // a house's walls and the rise of its roof
+const _z = new THREE.Vector3(0, 0, 1), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
 
-/** Where the camp's things go: spots on the beach either side of the pier's root, and the bell posts' square behind. */
-export function campSpots(I, ground) {
-  const D = I.dock, a0 = D.angle, root = D.coastR;
-  const flat = (x, z) => Math.abs(ground(x + 2, z) - ground(x - 2, z)) + Math.abs(ground(x, z + 2) - ground(x, z - 2)) < 2.4;
-  const pier = (x, z) => { const along = x * Math.cos(a0) + z * Math.sin(a0), across = -x * Math.sin(a0) + z * Math.cos(a0); return Math.abs(across) < 9 && along > root - 22; };
-  const spots = [];
-  for (let ring = 0; ring < 5; ring++) for (let k = 1; k < 14; k++) {
-    const a = a0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (0.07 + ring * 0.01), d = root - 14 - ring * 9 - hash2(k, ring, I.seed) * 4;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d, h = ground(x, z);
-    if (h < 0.8 || h > 9 || !flat(x, z) || pier(x, z)) continue;
-    if (spots.some((p) => Math.hypot(p.x - x, p.z - z) < 9)) continue;
-    spots.push({ x, z, h, yaw: headingOf(Math.cos(a), Math.sin(a)) + (hash2(k, ring, 7) - 0.5) * 0.8 });
-  }
-  // the posts: on higher ground behind the camp, on the pier's own line
-  let posts = null;
-  for (let d = root - 40; d > root - 120 && !posts; d -= 4) {
-    const x = Math.cos(a0) * d, z = Math.sin(a0) * d, h = ground(x, z);
-    if (h > 2 && h < 16 && flat(x, z) && !spots.some((p) => Math.hypot(p.x - x, p.z - z) < 8)) posts = { x, z, h, yaw: headingOf(Math.cos(a0), Math.sin(a0)) };
-  }
-  return { spots, posts };
-}
-
-/** Returns { group, outlines, exclusions ([x, z, r] in island space), update(time, night), dispose() }. */
-export function buildCamp({ I, ground, glowMap = null }) {
+/** Returns { group, outlines, exclusions ([x, z, r] in island space), layout, update(time, night), dispose() }. */
+export function buildCamp({ I, ground, glowMap = null, stage = 0 }) {
   const group = new THREE.Group();
   group.name = 'camp';
-  const { spots, posts } = campSpots(I, ground), parts = [], exclusions = [], fires = [];
-  let n = 0;
-  for (const p of spots) {
-    const i = n++;
-    if (i < TENTS) {
-      // a ridge tent: a three-sided prism lying on its side, its door towards the sea
-      const w = 3.2 + hash2(i, 1, I.seed) * 1.6, len = 4 + hash2(i, 2, I.seed) * 2.5, col = CLOTH[i % CLOTH.length];
-      const g = new THREE.CylinderGeometry(w * 0.62, w * 0.62, len, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 3).translate(0, w * 0.3, 0);
-      parts.push(part(g, col, { x: p.x, y: p.h - 0.2, z: p.z, ry: p.yaw, c2: '#9c8a6c', split: 0.15 }));
-      parts.push(part(new THREE.CylinderGeometry(0.1, 0.1, w * 0.95, 4), '#6e4f33', { x: p.x + Math.sin(p.yaw) * len * 0.5, y: p.h + w * 0.4, z: p.z + Math.cos(p.yaw) * len * 0.5 }));
-      exclusions.push([p.x, p.z, len * 0.6 + 2]);
-    } else if (i < TENTS + FIRES) {
-      // a cook fire: a ring of stones, a pot on a tripod, the flame and its glow
-      for (let k = 0; k < 6; k++) parts.push(part(new THREE.DodecahedronGeometry(0.32, 0), '#7c7670', { x: p.x + Math.cos(k / 6 * TAU) * 0.9, y: p.h + 0.1, z: p.z + Math.sin(k / 6 * TAU) * 0.9 }));
-      for (let k = 0; k < 3; k++) parts.push(part(new THREE.CylinderGeometry(0.07, 0.07, 2.4, 4), '#5e4226', { x: p.x + Math.cos(k / 3 * TAU) * 0.55, y: p.h + 1.1, z: p.z + Math.sin(k / 3 * TAU) * 0.55, rx: Math.sin(k / 3 * TAU) * 0.35, rz: -Math.cos(k / 3 * TAU) * 0.35 }));
-      parts.push(part(new THREE.CylinderGeometry(0.45, 0.35, 0.6, 8), '#2d2a28', { x: p.x, y: p.h + 1.1, z: p.z }));
-      fires.push(p);
-      exclusions.push([p.x, p.z, 4]);
-    } else if (i < TENTS + FIRES + STACKS) {
-      // a stack of salvaged timber, some of it charred
-      for (let k = 0; k < 7; k++) {
-        const row = Math.floor(k / 3), col = k % 3;
-        parts.push(part(new THREE.BoxGeometry(0.5, 0.5, 5 + hash2(i, k, 3)), (k + i) % 4 ? '#a17a4e' : '#3f3430', { x: p.x + Math.cos(p.yaw) * (col - 1 + row * 0.5) * 0.55, y: p.h + 0.25 + row * 0.5, z: p.z - Math.sin(p.yaw) * (col - 1 + row * 0.5) * 0.55, ry: p.yaw }));
+  const L = layoutCamp(I, stage), parts = [], fires = L.fires.map((p) => ({ x: p.x, z: p.z, h: ground(p.x, p.z) })), lights = [];
+  // a piece's own space: x along its front, z out of its door (towards the water), y up from the sea
+  const W = (P, lx, y, lz) => [P.x + lx * Math.cos(P.yaw) + lz * Math.sin(P.yaw), y, P.z - lx * Math.sin(P.yaw) + lz * Math.cos(P.yaw)];
+  const box = (P, col, w, h, d, lx, y, lz, o = {}) => { const [x, , z] = W(P, lx, 0, lz); parts.push(part(new THREE.BoxGeometry(w, h, d), col, { x, y: y + h / 2, z, ry: P.yaw + (o.ry || 0), c2: o.c2, split: o.split })); };
+  // a square timber from one point to another (world points, as W gives them)
+  const strut = (col, th, a, b) => {
+    _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const len = _d.length();
+    _q.setFromUnitVectors(_z, _d.normalize());
+    parts.push(part(new THREE.BoxGeometry(th, th, len).applyQuaternion(_q), col, { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2 }));
+  };
+  const ladder = (P, lx, y0, lz, y1, lean = 1.1) => {
+    for (const u of [-0.3, 0.3]) strut(NEW, 0.09, W(P, lx + u, y0, lz + lean), W(P, lx + u, y1, lz));
+    for (let k = 1, n = Math.floor((y1 - y0) / 0.45); k < n; k++) strut(NEW, 0.06, W(P, lx - 0.3, y0 + (y1 - y0) * k / n, lz + lean * (1 - k / n)), W(P, lx + 0.3, y0 + (y1 - y0) * k / n, lz + lean * (1 - k / n)));
+  };
+  // a lantern (lit after dark) or a window pane (lit at its own moment): one instance each of the lights' mesh
+  const lantern = (P, lx, y, lz) => { const [x, , z] = W(P, lx, 0, lz); lights.push({ x, y, z, ry: P.yaw, s: [0.3, 0.36, 0.3], pane: false, at: 0.25 + 0.2 * hash2(lights.length, 5, I.seed) }); };
+  const pane = (P, lx, y, lz, ry = 0) => { const [x, , z] = W(P, lx, 0, lz); lights.push({ x, y, z, ry: P.yaw + ry, s: [0.85, 0.95, 0.1], pane: true, at: 0.35 + 0.4 * hash2(lights.length, 6, I.seed) }); };
+  // the lowest and highest ground, as drawn, under a piece
+  const under = (P) => {
+    let lo = Infinity, hi = -Infinity;
+    for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const [x, , z] = W(P, u * P.hw, 0, v * P.hd), h = ground(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+    return { lo, hi };
+  };
+
+  // ---- the camp: tents, cook fires, timber
+  for (const p of L.tents) {
+    // a ridge tent: a three-sided prism lying on its side, its door towards the sea
+    const h = ground(p.x, p.z), col = CLOTH[p.cloth % CLOTH.length];
+    const g = new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.62, p.len, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 3).translate(0, p.w * 0.3, 0);
+    parts.push(part(g, col, { x: p.x, y: h - 0.2, z: p.z, ry: p.yaw, c2: '#9c8a6c', split: 0.15 }));
+    parts.push(part(new THREE.CylinderGeometry(0.1, 0.1, p.w * 0.95, 4), DARK, { x: p.x + Math.sin(p.yaw) * p.len * 0.5, y: h + p.w * 0.4, z: p.z + Math.cos(p.yaw) * p.len * 0.5 }));
+  }
+  for (const p of fires) {
+    // a ring of stones, a pot on a tripod; the flame and its glow are below
+    for (let k = 0; k < 6; k++) parts.push(part(new THREE.DodecahedronGeometry(0.32, 0), '#7c7670', { x: p.x + Math.cos(k / 6 * TAU) * 0.9, y: p.h + 0.1, z: p.z + Math.sin(k / 6 * TAU) * 0.9 }));
+    for (let k = 0; k < 3; k++) parts.push(part(new THREE.CylinderGeometry(0.07, 0.07, 2.4, 4), '#5e4226', { x: p.x + Math.cos(k / 3 * TAU) * 0.55, y: p.h + 1.1, z: p.z + Math.sin(k / 3 * TAU) * 0.55, rx: Math.sin(k / 3 * TAU) * 0.35, rz: -Math.cos(k / 3 * TAU) * 0.35 }));
+    parts.push(part(new THREE.CylinderGeometry(0.45, 0.35, 0.6, 8), '#2d2a28', { x: p.x, y: p.h + 1.1, z: p.z }));
+  }
+  for (const [i, p] of L.stacks.entries()) {
+    // salvaged timber, some of it charred
+    const h = ground(p.x, p.z);
+    for (let k = 0; k < 7; k++) {
+      const row = Math.floor(k / 3), col = k % 3;
+      box(p, (k + i) % 4 ? WOOD : CHAR, 0.5, 0.5, 5 + hash2(i, k, 3), (col - 1 + row * 0.5) * 0.55, h + row * 0.5, 0);
+    }
+  }
+
+  // ---- the gardens: furrows along the slope, each on its own ground, and what is coming up
+  for (const [i, p] of L.beds.entries()) {
+    const gap = CAMP.bed.gap;
+    for (let r = 0; r < p.rows; r++) {
+      const lz = (r - (p.rows - 1) / 2) * gap, [fx, , fz] = W(p, 0, 0, lz), h = Math.min(ground(fx, fz), ...[-1, 1].map((u) => { const [x, , z] = W(p, u * p.hw, 0, lz); return ground(x, z); }));
+      box(p, SOIL, p.hw * 2, 0.7, 0.62, 0, h - 0.3, lz, { c2: '#4f3626', split: 0.5 });
+      for (let k = 0; k < 6; k++) {
+        const lx = (k - 2.5) * (p.hw * 2 / 6.4) + (hash2(k, r, i + 9) - 0.5) * 0.3, [x, , z] = W(p, lx, 0, lz), tall = 0.3 + 0.5 * hash2(k, r, i + 31);
+        parts.push(part(new THREE.ConeGeometry(0.2, tall, 4), GREEN, { x, y: h + 0.4 + tall / 2, z, c2: '#4c8a3a', split: 0.3 }));
       }
-      exclusions.push([p.x, p.z, 4]);
+    }
+    // a fence along the foot of the bed, and a scarecrow in every third
+    const lz = p.hd + 0.7, rail = [];
+    for (const u of [-1, -0.33, 0.33, 1]) { const [x, , z] = W(p, u * p.hw, 0, lz), h = ground(x, z); box(p, DARK, 0.14, 1.1, 0.14, u * p.hw, h - 0.15, lz); rail.push([x, h + 0.7, z]); }
+    for (let k = 0; k < rail.length - 1; k++) strut(WOOD, 0.09, rail[k], rail[k + 1]);
+    if (i % 3 === 0) {
+      const [x, , z] = W(p, p.hw * 0.4, 0, 0), h = ground(x, z);
+      box(p, DARK, 0.1, 2.3, 0.1, p.hw * 0.4, h, 0);
+      box(p, WOOD, 1.5, 0.09, 0.09, p.hw * 0.4, h + 1.6, 0);
+      box(p, '#b4563e', 0.7, 0.75, 0.3, p.hw * 0.4, h + 1.05, 0);
+      parts.push(part(new THREE.SphereGeometry(0.24, 6, 5), '#d9c79a', { x, y: h + 2.25, z }), part(new THREE.ConeGeometry(0.42, 0.3, 6), '#c9a55a', { x, y: h + 2.55, z }));
     }
   }
-  if (posts) {
-    // four posts at the corners of where the bell tower will stand, a rope between them
-    const c = Math.cos(posts.yaw), s = Math.sin(posts.yaw), half = 3;
-    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-      const x = posts.x + (u * c + v * s) * half, z = posts.z + (-u * s + v * c) * half;
-      parts.push(part(new THREE.BoxGeometry(0.45, 4.2, 0.45), '#8a6238', { x, y: ground(x, z) + 1.9, z }));
+
+  // ---- the houses: a stone footing cut into the hill, and on it a frame, or a house
+  for (const p of L.lots) {
+    const G = under(p), fl = Math.max(G.lo + 0.3, G.hi - CAMP.lot.sink), hw = p.hw, hd = p.hd, top = fl + WALL;
+    box(p, FOOT, hw * 2 + 0.4, fl - G.lo + 0.9, hd * 2 + 0.4, 0, G.lo - 0.9, 0, { c2: '#756e63', split: 0.3 });
+    if (p.state === 'house') {
+      const k = p.n % PLASTER.length;
+      box(p, PLASTER[k], hw * 2, WALL, hd * 2, 0, fl, 0, { c2: '#c9b999', split: 0.12 });
+      // the roof: one long prism, its ridge along the front, the eaves a little proud of the walls
+      const R = 1, B = hd * 2 + 0.9;
+      const roof = new THREE.CylinderGeometry(R, R, hw * 2 + 0.8, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 3).translate(0, R * 0.5, 0).scale(B / (Math.sqrt(3) * R), RISE / (1.5 * R), 1);
+      const [rx, , rz] = W(p, 0, 0, 0);
+      parts.push(part(roof, TILE[p.n % TILE.length], { x: rx, y: top, z: rz, ry: p.yaw + Math.PI / 2, c2: '#7d3a2c', split: 0.1 }));
+      box(p, '#9a9184', 0.7, 1.5, 0.7, hw * 0.45, top + RISE * 0.45, -hd * 0.4);
+      // the door, and a window either side of it (and one in the gable end)
+      box(p, '#5a3f2a', 1.0, 2.0, 0.12, -hw * 0.1, fl, hd);
+      pane(p, -hw * 0.62, fl + 1.75, hd + 0.02); pane(p, hw * 0.55, fl + 1.75, hd + 0.02);
+      pane(p, hw + 0.02, fl + 1.75, 0, Math.PI / 2);
+      box(p, FOOT, 1.5, 0.3, 0.9, -hw * 0.1, fl - 0.3, hd + 0.5);
+    } else {
+      // a floor of new boards, posts, the plates round their tops, and the rafters up
+      box(p, NEW, hw * 2, 0.14, hd * 2, 0, fl, 0);
+      for (const u of [-1, 0, 1]) for (const v of [-1, 1]) box(p, NEW, 0.26, WALL, 0.26, u * (hw - 0.13), fl, v * (hd - 0.13));
+      for (const v of [-1, 1]) box(p, NEW, hw * 2, 0.22, 0.26, 0, top, v * (hd - 0.13));
+      for (const u of [-1, 1]) box(p, NEW, 0.26, 0.22, hd * 2, u * (hw - 0.13), top, 0);
+      const raft = (p.n % 2 ? [-1, -0.33, 0.33, 1] : [-1, -0.33]).map((u) => u * (hw - 0.13));
+      for (const lx of raft) for (const v of [-1, 1]) strut(NEW, 0.2, W(p, lx, top + 0.2, v * hd), W(p, lx, top + RISE, 0));
+      box(p, NEW, raft[raft.length - 1] - raft[0] + 0.3, 0.2, 0.2, (raft[0] + raft[raft.length - 1]) / 2, top + RISE - 0.1, 0);
+      // a brace or two, a wall half boarded on every third, a ladder, and a lantern on the corner post
+      strut(WOOD, 0.14, W(p, -hw + 0.13, fl + 0.2, hd - 0.13), W(p, -hw * 0.3, top, hd - 0.13));
+      if (p.n % 3 === 0) box(p, WOOD, 0.12, WALL * 0.6, hd * 2 - 0.3, hw - 0.13, fl, 0);
+      ladder(p, hw * 0.45, fl, hd + 0.1, top + 0.3);
+      lantern(p, hw - 0.13, top - 0.55, hd + 0.2);
     }
-    exclusions.push([posts.x, posts.z, 8]);
   }
+
+  // ---- the bell tower: four posts; then stone in scaffolding; then all of it, and the bell
+  const T = L.tower;
+  let lampsAt = 0;   // the height of the scaffolding's lanterns, for their glow
+  if (T && !T.height) {
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, , z] = W(T, u * 3, 0, v * 3); box(T, '#8a6238', 0.45, 4.2, 0.45, u * 3, ground(x, z) - 0.2, v * 3); }
+  } else if (T) {
+    const G = under(T), foot = Math.max(G.lo + 0.3, G.hi - 1), h = T.hw, top = foot + T.height, whole = L.stage >= 2, out = h + 1.25;
+    box(T, FOOT, h * 2 + 0.7, foot - G.lo + 1.2, h * 2 + 0.7, 0, G.lo - 1.2, 0, { c2: '#756e63', split: 0.3 });
+    box(T, STONE, h * 2, T.height, h * 2, 0, foot, 0, { c2: '#9a9184', split: 0.08 });
+    box(T, '#4a3a2c', 1.2, 2.3, 0.14, 0, foot, h);
+    if (!whole) {
+      // the top course is still going up: a corner here, a corner there
+      box(T, STONE, h * 0.9, 0.9, h * 0.9, -h * 0.55, top, -h * 0.55); box(T, STONE, h * 0.8, 0.5, h * 0.8, h * 0.6, top, h * 0.6);
+    } else {
+      for (const y of [top * 0.45 + foot * 0.55, top * 0.8 + foot * 0.2]) box(T, '#3d3a44', 0.5, 1.3, 0.14, 0, y, h);
+      // the belfry: four posts open to the wind, and a roof over them
+      box(T, FOOT, h * 2 + 0.6, 0.35, h * 2 + 0.6, 0, top, 0);
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(T, STONE, 0.5, 3.2, 0.5, u * (h - 0.25), top + 0.35, v * (h - 0.25));
+      box(T, FOOT, h * 2 + 0.6, 0.35, h * 2 + 0.6, 0, top + 3.55, 0);
+      const [x, , z] = W(T, 0, 0, 0);
+      parts.push(part(new THREE.ConeGeometry((h + 0.55) * Math.SQRT2, 3.1, 4).rotateY(Math.PI / 4), TILE[1], { x, y: top + 3.9 + 1.55, z, ry: T.yaw, c2: '#7d3a2c', split: 0.1 }));
+      if (T.bell) {
+        // the bell of Saltmarsh, on its beam
+        box(T, DARK, h * 2 - 0.4, 0.3, 0.3, 0, top + 3.0, 0);
+        parts.push(part(new THREE.CylinderGeometry(0.42, 0.95, 1.35, 10), '#c9a24a', { x, y: top + 2.2, z, c2: '#8f6f2c', split: 0.3 }));
+        parts.push(part(new THREE.SphereGeometry(0.2, 6, 5), '#6b5320', { x, y: top + 1.42, z }));
+      }
+    }
+    // the scaffolding, from the ground to the top of the stone: poles, ledgers every stage, planks to stand on, braces
+    const upTo = top + (whole ? 1.2 : 1.6), poles = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+    for (const [u, v] of poles) { const [x, , z] = W(T, u * out, 0, v * out), g = ground(x, z) - 0.3; box(T, NEW, 0.16, upTo - g, 0.16, u * out, g, v * out); }
+    let level = 0;
+    lampsAt = (foot + upTo) / 2 + 1;
+    for (let y = foot + 2.4; y < upTo - 0.4; y += 2.7, level++) {
+      for (const v of [-1, 1]) box(T, NEW, out * 2 + 0.3, 0.13, 0.13, 0, y, v * out);
+      for (const u of [-1, 1]) box(T, NEW, 0.13, 0.13, out * 2 + 0.3, u * out, y, 0);
+      box(T, WOOD, out * 2, 0.1, 1.05, 0, y + 0.13, h + 0.62);
+      if (level % 2) box(T, WOOD, 1.05, 0.1, out * 2, h + 0.62, y + 0.13, 0); else box(T, WOOD, 1.05, 0.1, out * 2, -h - 0.62, y + 0.13, 0);
+      const side = level % 2 ? 1 : -1;
+      strut(NEW, 0.1, W(T, -side * out, y - 2.5, out), W(T, 0, y, out));
+      strut(NEW, 0.1, W(T, out, y - 2.5, side * out), W(T, out, y, 0));
+      lantern(T, side * out, y + 1.0, out + 0.2);
+      if (level % 2 === 0) lantern(T, -side * out * 0.2, y + 1.0, out + 0.2);
+    }
+    { const [x, , z] = W(T, -out * 0.5, 0, out + 1.1); ladder(T, -out * 0.5, ground(x, z), out, foot + 2.5, 1.1); }
+  }
+
+  // ---- the crane: a staging on piles beside the pier's root, a mast, a jib out over the water, a crate on the hook
+  const C = L.crane;
+  if (C) {
+    const y = C.deck, g = under(C).lo;
+    box(C, WOOD, C.hw * 2, 0.25, C.hd * 2, 0, y - 0.25, 0, { c2: '#8a6238', split: 0.5 });
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) box(C, DARK, 0.3, y - g + 1.2, 0.3, u * (C.hw - 0.3), g - 1.2, v * (C.hd - 0.3));
+    box(C, DARK, 1.3, 0.5, 1.3, 0, y, -0.3);
+    box(C, DARK, 0.34, 6.4, 0.34, 0, y, -0.3);
+    const head = W(C, 0, y + 6.3, -0.3), tip = W(C, 0, y + 5.4, 5.4), heel = W(C, 0, y + 1.6, -0.3);
+    strut(DARK, 0.26, heel, tip);
+    strut(ROPE, 0.07, head, tip);
+    strut(DARK, 0.16, W(C, 0, y + 0.4, -1.6), W(C, 0, y + 3.4, -0.3));
+    strut(ROPE, 0.06, tip, W(C, 0, y + 2.6, 5.4));
+    box(C, '#b98a56', 1.0, 0.9, 1.0, 0, y + 1.7, 5.4, { ry: 0.5 });
+    lantern(C, 0.35, y + 3.0, -0.1);
+  }
+
   const outlines = [], own = [];
   if (parts.length) {
     const g = merge(parts), mesh = new THREE.Mesh(g, propMaterial), ink = new THREE.Mesh(g, thinOutline);
@@ -91,9 +217,19 @@ export function buildCamp({ I, ground, glowMap = null }) {
   flames.count = fires.length;
   const glowMat = new THREE.SpriteMaterial({ color: 0xffa050, map: glowMap, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   const glows = fires.map((p) => { const s = new THREE.Sprite(glowMat); s.position.set(p.x, p.h + 1.4, p.z); s.scale.set(9, 7, 1); group.add(s); return s; });
+  if (T?.height) { const s = new THREE.Sprite(glowMat); s.position.set(T.x, lampsAt, T.z); s.scale.set(14, T.height + 6, 1); group.add(s); glows.push(s); }
   group.add(flames);
   own.push(flameMat, flameGeo, glowMat);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  // the windows and the lanterns: one mesh, each lit in its own colour at its own moment after dusk
+  const lightGeo = new THREE.BoxGeometry(1, 1, 1), lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const lit = new THREE.InstancedMesh(lightGeo, lightMat, Math.max(1, lights.length));
+  lit.count = lights.length;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+  for (const [i, l] of lights.entries()) lit.setMatrixAt(i, m.compose(v.set(l.x, l.y, l.z), q.setFromEuler(e.set(0, l.ry, 0)), sc.set(...l.s)));
+  group.add(lit);
+  own.push(lightGeo, lightMat);
+  const glass = new THREE.Color('#51697a'), dim = new THREE.Color('#bfae86'), warm = new THREE.Color('#ffcf7a'), lamp = new THREE.Color('#ffb45a');
+  let shown = -1;
   function update(time, night = 0) {
     const dark = smoothstep(0.3, 0.7, night);
     for (const [i, p] of fires.entries()) {
@@ -101,10 +237,22 @@ export function buildCamp({ I, ground, glowMap = null }) {
       flames.setMatrixAt(i, m.compose(v.set(p.x, p.h + 0.15, p.z), q.identity(), sc.set(f, f * 1.2, f)));
     }
     flames.instanceMatrix.needsUpdate = true;
-    flameMat.color.set(0xff8a30).multiplyScalar(Math.min(glowBoost.value, 1.8));
+    const boost = Math.min(glowBoost.value, 1.8);
+    flameMat.color.set(0xff8a30).multiplyScalar(boost);
     glowMat.opacity = (0.15 + dark * 0.6) * (0.9 + 0.1 * Math.sin(time * 6));
     for (const s of glows) s.visible = dark > 0.05;
+    // (only when the hour has moved: a window's colour is set, not animated)
+    const key = Math.round(night * 200) + boost;
+    if (key !== shown && lights.length) {
+      shown = key;
+      for (const [i, l] of lights.entries()) {
+        const on = smoothstep(l.at, l.at + 0.06, night);
+        c.copy(l.pane ? glass : dim).lerp(l.pane ? warm : lamp, on).multiplyScalar(1 + (boost - 1) * on);
+        lit.setColorAt(i, c);
+      }
+      lit.instanceColor.needsUpdate = true;
+    }
   }
   update(0, 0);
-  return { group, outlines, exclusions, update, dispose() { for (const o of own) o.dispose(); flames.dispose(); } };
+  return { group, outlines, exclusions: L.exclusions, layout: L, update, dispose() { for (const o of own) o.dispose(); flames.dispose(); lit.dispose(); } };
 }

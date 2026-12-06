@@ -70,7 +70,9 @@ reacting late finishes clean at any frame rate and can take every coin, one mist
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
-the score's cues, the keepsake and the beach's picture, `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
+the score's cues, the keepsake and the beach's picture, the refugees' five quests (words, a real reward each,
+offered one at a time, a save from any count, the crates in open water) and New Saltmarsh's four looks (each on ground that takes it, clear of the pier,
+nothing taken down as it grows), `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
 plain islands' heights to the point, water a boat can sail into on every crescent,
 atoll, cove and hook, every treasure within reach, and the spread of forms over
 the sea, `forms`) and port towns (every port a style and a feature of its own; each
@@ -150,6 +152,14 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `world.applyEruption()` swaps the two islands (Old Saltmarsh burning, the port a camp on Saffron Reach)
   and `movePort()` carries a save's port-keyed state across; anything placed by the ports as first laid
   out reads `world.firstPorts`.
+  Afterwards (13.3a) the refugees' five quests are `REFUGEE_QUESTS` in `eruption-rules.js` (`refugeeOffer` says
+  what New Saltmarsh's board shows; `state.eruption.quests` counts them) and `eruption-quests.js` is the game's
+  side (`game.eruption.refugees`: the card, the crates afloat, handing in). The quest under way is an ordinary
+  quest in `state.quests.active` marked `refugee: <id>`, as the old crew's are marked `crew`: no slot, no giving
+  up. The four that fetch something from Old Saltmarsh name a `spot`, and wait until that island can be landed
+  on. New Saltmarsh is not a port town of Phase 14: `camp-layout.js` (pure) lays out its four looks from the
+  coast (`layoutCamp(I, stage)`; the stage is `townStage(quests)` in `eruption-rules.js`), `sea-camp.js` draws them, and `world.growTown(stage)`
+  with `streamer.rebuild` shows the next.
   `world.js` keeps the layout half (everything above its `rendering` line) free of three.js at run time,
   because `tools/check.mjs` loads that half in Node to build the real world (`realWorld()`).
 - **Island shapes** (Phase 11): `island-forms.js` says where an island's coast runs and how high
@@ -273,7 +283,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

@@ -227,4 +227,9 @@ export const REFUGEES = {
     },
   ],
   lost: 'The {item} washed back up on Old Saltmarsh.',
+  // the small lines round them (13.3a; docs/eruption-text.md lists them as added)
+  accept: 'Accept',
+  slow: 'Slow down to fish out the crate',
+  back: 'Bring the crates to New Saltmarsh',
+  charted: 'The charts show {island}. It is on your chart now.',
 };
