@@ -1,8 +1,6 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Old Saltmarsh's chest, the one follow-up left from Phase 13: it is not
-  hidden enough;
 - Phase 18: a level of its own for every ordinary island (18.1 and 18.2
   have shipped; left are the plans for round islands, set pieces, and which
   moves each island is about);
@@ -19,58 +17,6 @@ The designs of everything that has shipped (phases 0–17, the shipped parts
 of 18, 19 and 20, the ridge walk, the platforming improvements, the
 gallery and the Sightings log) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
-
----
-
-## Old Saltmarsh's chest (Phase 13 follow-up)
-
-Phase 13 has shipped whole: the mountain, the eruption, the refugees' quests,
-the new town and Old Saltmarsh as a level (*Phase 13.1 and 13.2* to *Phase
-13.3b* in [shipped-plans.md](shipped-plans.md#phase-131-and-132-the-mountain-wakes-the-eruption)).
-This is the one thing left.
-
-From the first playtest (2026-12-05): **the chest is not very hidden.** It
-stands on a fifth buried roof beside the four you climb in the first
-minute (`roofs[4]`, `os-chest` at about (27.6, 6.8, 35.2) in
-`ashore/saltmarsh-layout.js`), in plain sight from the quay and one running
-jump off the way up. It should be a secret: something most players walk
-past the first time and find on a later visit, when a quest brings them
-back.
-
-- **Out of sight of the way up.** Nowhere on the route from the strand to
-  the bell should the chest be in view. Places that would do, each for a
-  look in the gallery before one is picked:
-  - inside what is left of a house, behind a wall that still stands, with
-    the way in round the back or down through the broken roof from the
-    terrace above;
-  - under the overhang of a terrace, on a ledge reached by dropping off
-    the street above it (a blind drop onto ground you can't see from
-    above, with a coin on the lip as the only hint);
-  - behind the bell tower's stump or the harbour office, where the hill's
-    cut face hides it from below and the camera has to be turned to see it;
-  - across the lava on the far bank, by a second crossing that isn't on
-    the route (a stone that only shows from higher up).
-- **One small hint, no sign.** A coin or two leading off the route, or a
-  glint seen once from the bell looking back down. No lantern beside it,
-  no prompt.
-- **Fair to reach.** Its way stays inside `SALT_LIMITS.chest` (up 1.1 m,
-  gap 2.6 m, down 2.5 m), and a miss lands you on ground or in the lava
-  with a lantern to go back to, as everywhere on the level. A blind drop
-  must land on ground the validator has stood on.
-- **What changes:** the chest's place and `chestWay` in
-  `saltmarsh-layout.js` (the fifth roof can stay as a roof, with a cache on
-  it or nothing), whatever the art needs to hide it (`saltmarsh-art.js`),
-  the gallery's `chest` place (`src/gallery/subjects.js`), and the
-  `saltmarsh` check: besides reaching the chest, it should hold that the
-  chest can't be seen from the route (no clear line from any route node's
-  eye height to the chest, against the level's colliders).
-- **Saves:** keep the id `os-chest`. A save that already opened it keeps it
-  open; the level is pinned (`lv: 0`), so nothing else in its record
-  moves. Coins and caches that move need new ids, or old saves count them
-  twice.
-- **Done when:** a player who climbs to the bell without leaving the route
-  never sees the chest; one who looks for it finds a way that feels
-  meant; the check and the gallery cover the new place.
 
 ---
 
