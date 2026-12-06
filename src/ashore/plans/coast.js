@@ -71,7 +71,8 @@ export function startCoast(I0, opts, spec) {
     spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], calm: null };
 
   /** Is (x, z) in the way of a walk: a piece, the rowboat, a tree's trunk? */
-  const blocked = (x, z) => pieces.some((p) => Math.hypot(p.cx - x, p.cz - z) < ext(p) + 0.55) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < sr);
+  // (a piece further off than its reach along either axis is passed over before the distance is taken)
+  const blocked = (x, z) => pieces.some((p) => { const e = ext(p) + 0.55; return Math.abs(p.cx - x) < e && Math.abs(p.cz - z) < e && Math.hypot(p.cx - x, p.cz - z) < e; }) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < sr);
   C.blocked = blocked;
   /** Hill number `h`, its height above what it stands on. */
   C.hill = (h) => T.hills[h];

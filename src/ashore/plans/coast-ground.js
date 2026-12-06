@@ -26,6 +26,18 @@ export const GROUND = { step: 2, cell: 1, beach: 5, beachTop: 1.2, plainLo: 1.5,
  */
 export function shapedFor(I, kinds) {
   if (I.form && kinds.includes(I.form.kind)) return I;
+  // (the same stand-in for the same island, kept: a layout rolled again asks for it each try, and shaping is
+  // dear. Keyed by everything the stand-in is made from, so an island changed since gets a new one)
+  const key = [I.id, I.name, I.x, I.z, I.r, I.seed, I.biome, I.peak, I.exp, I.ox, I.oz, I.rough, I.nf, I.slopeOut, kinds].join('|');
+  let S = standIns.get(key);
+  if (!S) {
+    if (standIns.size >= 32) standIns.delete(standIns.keys().next().value);
+    standIns.set(key, (S = standIn(I, kinds)));
+  }
+  return S;
+}
+const standIns = new Map();
+function standIn(I, kinds) {
   const r = Math.max(I.r || 100, kinds.includes('ring') || kinds.includes('cove') ? 90 : 0), seed = I.seed | 0, peak = I.peak ?? 12 + (seed % 23);
   const S = { id: I.id, name: I.name, x: I.x || 0, z: I.z || 0, r, seed, biome: I.biome, peak, exp: I.exp ?? 1.4,
     ox: I.ox ?? seed % 50, oz: I.oz ?? (seed * 7) % 50, rough: I.rough ?? 2 + peak * 0.12, nf: I.nf ?? 1 / (25 + r * 0.15),
@@ -75,9 +87,20 @@ export function coastGround(I, k, opts = {}) {
   /** How far inside hill H's rock face (x, z) is: positive on its top, 0..-W on the face, less outside. */
   const within = (H, x, z) => { const dx = x - H.x, dz = z - H.z; return Rof(H, Math.atan2(dz, dx)) - W - Math.hypot(dx, dz); };
   /** The hill whose top (x, z) is on (the highest, where one stands on another), or -1 on the low ground. */
-  const levelAt = (x, z) => { let on = -1; for (let i = 0; i < hills.length; i++) if (within(hills[i], x, z) > 0) on = i; return on; };
+  // (a hill is passed over at a glance where (x, z) is further out than its longest ray: past Rmax, within() is
+  // below -W, so it can't be on its top; past Rmax + pad it can't be near its face either)
+  const levelAt = (x, z) => {
+    let on = -1;
+    for (let i = 0; i < hills.length; i++) { const H = hills[i]; if (Math.abs(x - H.x) < H.Rmax && Math.abs(z - H.z) < H.Rmax && within(H, x, z) > 0) on = i; }
+    return on;
+  };
   /** Is (x, z) within `pad` m of a rock face? */
-  const byFace = (x, z, pad) => hills.some((H) => { const w = within(H, x, z); return w < pad && w > -W - pad; });
+  const byFace = (x, z, pad) => hills.some((H) => {
+    const far = H.Rmax + pad + 0.01;
+    if (Math.abs(x - H.x) >= far || Math.abs(z - H.z) >= far) return false;
+    const w = within(H, x, z);
+    return w < pad && w > -W - pad;
+  });
   /**
    * A hill at (x, z), `top` high, at most `Rnom` from its middle to the foot
    * of its face and never nearer the shore than `room` (or, standing on hill
@@ -143,26 +166,54 @@ export function coastGround(I, k, opts = {}) {
   /** Can you walk at (x, z), on surface `on` (a hill's top, or -1 for the low ground)? */
   const walkable = (x, z, on = -1) => levelAt(x, z) === on && !byFace(x, z, 0.7) && (on >= 0 || d(x, z) >= G.shore);
   const NEAR = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
-  /** Cells by distance walked from the start (Dijkstra): `open(i, j)` says which may be entered, `cost` what a step into one costs. */
-  const spread = (from, open, cost, goal = null) => {
+  /**
+   * Cells by distance walked from the start (Dijkstra): `open(i, j)` says which may be entered, `cost` what a step
+   * into one costs. Both are asked once a cell and remembered (a cell is reached from up to eight sides), and the
+   * heap is kept in two typed arrays; it pushes, pops and breaks ties exactly as the array of pairs it replaces did.
+   */
+  const spread = (from, isOpen, costOf, goal = null) => {
     const dist = new Float32Array(m * m).fill(Infinity), prev = new Int32Array(m * m).fill(-1);
-    const heap = [], s = ci(from.z) * m + ci(from.x);
-    const push = (c, f) => { heap.push([f, c]); let i = heap.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
-    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let b = i; if (l < heap.length && heap[l][0] < heap[b][0]) b = l; if (r < heap.length && heap[r][0] < heap[b][0]) b = r; if (b === i) break; [heap[b], heap[i]] = [heap[i], heap[b]]; i = b; } } return top; };
+    const asked = new Uint8Array(m * m), paid = costOf ? new Float64Array(m * m) : null; // (asked: 1 open, 2 shut, 4 cost known)
+    const open = (a, b) => { const q = b * m + a; if (!(asked[q] & 3)) asked[q] |= isOpen(a, b) ? 1 : 2; return (asked[q] & 1) === 1; };
+    const cost = (a, b) => { const q = b * m + a; if (!(asked[q] & 4)) { asked[q] |= 4; paid[q] = costOf(a, b); } return paid[q]; };
+    let hf = new Float64Array(1024), hc = new Int32Array(1024), n = 0;
+    const s = ci(from.z) * m + ci(from.x);
+    const push = (c, f) => {
+      if (n === hf.length) { const f2 = new Float64Array(n * 2), c2 = new Int32Array(n * 2); f2.set(hf); c2.set(hc); hf = f2; hc = c2; }
+      let i = n++;
+      hf[i] = f; hc[i] = c;
+      while (i > 0) { const p = (i - 1) >> 1; if (hf[p] <= hf[i]) break; const tf = hf[p], tc = hc[p]; hf[p] = hf[i]; hc[p] = hc[i]; hf[i] = tf; hc[i] = tc; i = p; }
+    };
+    let popF = 0, popC = 0;
+    const pop = () => {
+      popF = hf[0]; popC = hc[0]; n--;
+      if (n) {
+        hf[0] = hf[n]; hc[0] = hc[n];
+        let i = 0;
+        for (;;) {
+          const l = 2 * i + 1, r = l + 1; let b = i;
+          if (l < n && hf[l] < hf[b]) b = l;
+          if (r < n && hf[r] < hf[b]) b = r;
+          if (b === i) break;
+          const tf = hf[b], tc = hc[b]; hf[b] = hf[i]; hc[b] = hc[i]; hf[i] = tf; hc[i] = tc; i = b;
+        }
+      }
+    };
     const g = goal ? ci(goal.z) * m + ci(goal.x) : -1, hx = goal ? ci(goal.x) : 0, hz = goal ? ci(goal.z) : 0;
     const est = (c) => (goal ? Math.hypot((c % m) - hx, Math.floor(c / m) - hz) * cell : 0);
     dist[s] = 0; push(s, est(s));
-    while (heap.length) {
-      const [f, c] = pop();
+    while (n) {
+      pop();
+      const f = popF, c = popC;
       if (c === g) break;
       if (f > dist[c] + est(c) + 1e-6) continue;
       const i = c % m, j = (c - i) / m;
-      for (const [di, dj, l] of NEAR) {
-        const a = i + di, b = j + dj;
+      for (let k = 0; k < 8; k++) {
+        const a = i + NEAR[k][0], b = j + NEAR[k][1], l = NEAR[k][2];
         if (a < 0 || b < 0 || a >= m || b >= m) continue;
         const q = b * m + a;
         if (q !== g && !open(a, b)) continue;
-        const nd = dist[c] + l * cell * (cost ? cost(a, b) : 1);
+        const nd = dist[c] + l * cell * (costOf ? cost(a, b) : 1);
         if (nd < dist[q]) { dist[q] = nd; prev[q] = c; push(q, nd + est(q)); }
       }
     }
@@ -202,9 +253,17 @@ export function coastGround(I, k, opts = {}) {
     return fine;
   };
   /** How far every cell of low ground is from `from`, walking (Infinity where you can't get on foot), and a way to read it. */
+  // (kept for the hills standing when it was found: the same walk from the same place is asked for more than once)
+  const walked = [];
   const geodesic = (from) => {
-    const S = spread(from, (i, j) => d(cx(i), cx(j)) >= G.shore && levelAt(cx(i), cx(j)) < 0);
-    return { at: (x, z) => S.dist[ci(z) * m + ci(x)], dist: S.dist, m, cx };
+    let w = walked.find((o) => o.x === from.x && o.z === from.z && o.hills.length === hills.length && o.hills.every((H, i) => H === hills[i]));
+    if (!w) {
+      const S = spread(from, (i, j) => d(cx(i), cx(j)) >= G.shore && levelAt(cx(i), cx(j)) < 0);
+      w = { x: from.x, z: from.z, hills: hills.slice(), out: { at: (x, z) => S.dist[ci(z) * m + ci(x)], dist: S.dist, m, cx } };
+      if (walked.length >= 4) walked.shift();
+      walked.push(w);
+    }
+    return w.out;
   };
   /**
    * The separate pieces of low ground, biggest first: [{ cells, x, z (its

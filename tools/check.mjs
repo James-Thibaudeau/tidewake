@@ -31,7 +31,8 @@
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
 // top-level declarations starting in column 0.
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -40,6 +41,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
 const GALLERY = join(SRC, 'gallery') + sep; // the look-dev gallery: its own page, gallery.html
 const rel = (f) => relative(ROOT, f);
+const execFileAsync = promisify(execFile);
 const load = (f) => import(pathToFileURL(join(SRC, f)).href);
 
 function walk(dir) {
@@ -172,18 +174,39 @@ async function realWorld() {
   return (builtWorld = { ...M, ...(await load('island-forms.js')), world: new M.World(WORLD_SEED) });
 }
 
+/**
+ * An island of the game's own world laid out from one landing, once for every group that asks (plans, flowers
+ * and ladders all lay out the islands facing home, and plans lays the coastal ones out facing home twice). Keyed
+ * by what the island is now, so one changed since (the eruption) is laid out again. Every caller gets its own
+ * copy of the colliders, which the test climber's crumbling rock moves; nothing else in a layout is changed by
+ * a check.
+ */
+const laidOut = new Map();
+async function worldLayout(I, landingAngle) {
+  const { layoutLevel } = await load('ashore/modules.js');
+  const key = JSON.stringify([landingAngle, I.form?.kind, Object.entries(I).filter(([, v]) => v === null || (typeof v !== 'object' && typeof v !== 'function'))]);
+  let L = laidOut.get(key);
+  if (!L) laidOut.set(key, (L = layoutLevel(I, { landingAngle })));
+  return { ...L, colliders: L.colliders.map((c) => ({ ...c, ...(c.c && { c: [...c.c] }), ...(c.min && { min: [...c.min], max: [...c.max] }) })) };
+}
+
 /** The world as main built it before any island had a shape (Phase 11.1): what `forms` holds it to. */
 const worldBaseline = () => JSON.parse(readFileSync(join(ROOT, 'tools', 'world-baseline.json'), 'utf8'));
 
 // ------------------------------------------------------------------- checks
 const checks = {
-  syntax() {
-    const errors = [];
-    for (const f of files) {
-      try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
-      catch (e) { errors.push(String(e.stderr).trim().split('\n').slice(0, 4).join('\n')); }
-    }
-    return { errors, note: `${files.length} files` };
+  async syntax() {
+    // (`node --check` on every file, eight at a time; errors in the files' order)
+    const found = new Array(files.length).fill(null);
+    let next = 0;
+    const one = async () => {
+      for (let i; (i = next++) < files.length;) {
+        try { await execFileAsync(process.execPath, ['--check', files[i]]); }
+        catch (e) { found[i] = String(e.stderr).trim().split('\n').slice(0, 4).join('\n'); }
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, one));
+    return { errors: found.filter((e) => e !== null), note: `${files.length} files` };
   },
 
   // Relative imports resolve, every imported name is exported by its target,
@@ -226,8 +249,10 @@ const checks = {
     for (const f of files) {
       const code = bare(source[f]);
       const mine = own(f);
+      // (a name the regular expressions below could find is a whole word in the file: names that aren't are passed over)
+      const words = new Set(code.match(/[A-Za-z_$][\w$]*/g));
       for (const name of known) {
-        if (mine.has(name) || name.length < 3) continue;
+        if (mine.has(name) || name.length < 3 || !words.has(name)) continue;
         const n = lit(name);
         // used as a value: not `x.name`, not an object key `name:`
         const use = new RegExp(NOT_MEMBER + n + '(?![\\w$]|\\s*:)').exec(code);
@@ -2657,7 +2682,7 @@ const checks = {
       byPlan[choice.plan] = (byPlan[choice.plan] || 0) + 1;
       versions['level ' + choice.lv] = (versions['level ' + choice.lv] || 0) + 1;
       // (landing on the side facing Port Haven; a landing can be anywhere round the coast, and a few rare ones don't lay out: docs/STATUS.md)
-      const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
+      const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
       tiers[L.tier] = (tiers[L.tier] || 0) + 1;
       if (L.plan !== choice.plan) errors.push(`${what}: laid out by ${L.plan}`);
       if (!L.validation.ok) { errors.push(`${what}, ${L.tier}: ${L.validation.errors.slice(0, 3).join('; ')}`); continue; }
@@ -2694,7 +2719,7 @@ const checks = {
       }
       const home = Math.atan2(-I.z, -I.x), own = ((17 + ((I.id * 29) % 56)) * Math.PI) / 180;
       for (let k = 0; k < 4; k++) {
-        const deg = k * 90 + (k ? (own * 180) / Math.PI : 0), L = layoutLevel(I, { landingAngle: home + (deg * Math.PI) / 180 });
+        const deg = k * 90 + (k ? (own * 180) / Math.PI : 0), L = await worldLayout(I, home + (deg * Math.PI) / 180);
         landings++; rolls += L.attempt;
         const what = `${I.name} (${c.plan}), landed on ${deg.toFixed(0)}° round from the side facing home`;
         if (L.plan !== c.plan || !L.validation.ok) { errors.push(`${what}: ${L.wanted ? 'no room for it, laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`); continue; }
@@ -2811,7 +2836,7 @@ const checks = {
     const places = {};
     let secs = 0, islands = 0;
     for (const I of world.islands.filter((I) => flowerOf(I) && !I.landmark)) {
-      const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
+      const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
       if (!L.validation.ok) continue; // (the plans check says why)
       places[L.flower?.place] = (places[L.flower?.place] || 0) + 1;
       secs += reach(I, L, `${I.name} (${L.plan}, ${L.tier})`);
@@ -4074,12 +4099,11 @@ const checks = {
     const A = P.ladder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', buildTumbledownLayout()]];
     // (and the ladders of every island in the game's own world whose plan has them: the Cove's)
     {
-      const { layoutLevel } = await load('ashore/modules.js');
       const { planFor } = await load('ashore/plans.js');
       const { world } = await realWorld();
       for (const I of world.islands) {
         if (I.port || I.isReef || I.landmark || planFor(I).plan !== 'cove') continue;
-        const L = layoutLevel(I, { landingAngle: Math.atan2(-I.z, -I.x) });
+        const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
         if (L.ladders?.length) levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }]);
       }
     }

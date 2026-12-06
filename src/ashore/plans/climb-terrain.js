@@ -48,20 +48,23 @@ export function makeTerrain(I, rng, size, diff, cfg = TIERS.medium, shape = SHAP
   const h1 = meadowHi + H1, tierTop = h1 + 0.8;
   const summit = Math.max(tierTop + cfg.minSummit, meadowLo + lerp(cfg.summit[0], cfg.summit[1], 0.6 * rng() + 0.4 * (diff % 0.5) * 2) * shape.summit);
   const seed = (I.seed | 0) + 101;
-  const wob = (k, amp, f = 1.3) => (a) => {
+  // (each ring's radius remembers the last angle it was asked about: a height asks for most of them at one
+  // angle, and each asks for the ones inside it again)
+  const last = (f) => { let a0 = NaN, v0 = 0; return (a) => { if (!Object.is(a, a0)) { v0 = f(a); a0 = a; } return v0; }; };
+  const wob = (k, amp, f = 1.3) => last((a) => {
     const c = Math.cos(a), s = Math.sin(a);
     return 1 + amp * (noise2(c * f + k * 3.1, s * f + k * 7.7, seed) + 0.5 * noise2(c * f * 2.3 + k, s * f * 2.3 - k, seed + 1)) / 1.5;
-  };
+  });
   const wShore = wob(1, 0.12), wBeach = wob(5, 0.3), wMoat = wob(2, 0.07), wMoatW = wob(6, 0.3), w1 = wob(3, 0.07), w2 = wob(4, 0.07, 1.7);
   const Rs = (a) => Rt * wShore(a);
-  const Rb = (a) => Rs(a) - Rt * 0.13 * wBeach(a);
+  const Rb = last((a) => Rs(a) - Rt * 0.13 * wBeach(a));
   const mw = (a) => MW * wMoatW(a);
   // soft minimum: keeps the rings in order without kinks where one gives way to another
   const smin = (x, y, k = 2.5) => -k * Math.log(Math.exp(-x / k) + Math.exp(-y / k));
-  const Rm = (a) => smin(Sm * wMoat(a), Rb(a) - mw(a) - BANK - 2.5);
+  const Rm = last((a) => smin(Sm * wMoat(a), Rb(a) - mw(a) - BANK - 2.5));
   const moatIn = (a) => Rm(a) - mw(a) - BANK, moatOut = (a) => Rm(a) + mw(a) + BANK;
-  const R1 = (a) => smin(S1 * w1(a), moatIn(a) - 8);
-  const R2 = (a) => smin(S2 * w2(a), R1(a) - W1 - 13);
+  const R1 = last((a) => smin(S1 * w1(a), moatIn(a) - 8));
+  const R2 = last((a) => smin(S2 * w2(a), R1(a) - W1 - 13));
   const meadowR = (a) => (R1(a) + moatIn(a)) / 2;
   const terraceR = (a) => (R2(a) + R1(a) - W1) / 2;
 

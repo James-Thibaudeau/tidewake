@@ -67,9 +67,11 @@ function gully() {
   const path = slidePath(ctrl, { step: 0.4 }), pts = path.pts;
   const gate = pts.find((p) => p.x < -R && p.z >= M.gate).s;
   // a coarse grid of every fifth sample, to look near a point without going through them all
-  const cell = 12, grid = new Map();
+  // (keyed by a number made of the cell's two numbers, as the ground is asked for often: the island is a few
+  // hundred metres across, far inside the ±6 km the key can tell apart)
+  const cell = 12, grid = new Map(), cellKey = (i, j) => (i + 512) * 1024 + (j + 512);
   for (let n = 0; n < pts.length; n += 5) {
-    const key = Math.floor(pts[n].x / cell) + ',' + Math.floor(pts[n].z / cell);
+    const key = cellKey(Math.floor(pts[n].x / cell), Math.floor(pts[n].z / cell));
     if (!grid.has(key)) grid.set(key, []);
     grid.get(key).push(n);
   }
@@ -78,7 +80,7 @@ function gully() {
     const i0 = Math.floor(x / cell), j0 = Math.floor(z / cell);
     let best = -1, d2 = 900;
     for (let j = j0 - 3; j <= j0 + 3; j++) for (let i = i0 - 3; i <= i0 + 3; i++) {
-      const list = grid.get(i + ',' + j);
+      const list = grid.get(cellKey(i, j));
       if (!list) continue;
       for (const n of list) { const e = (pts[n].x - x) * (pts[n].x - x) + (pts[n].z - z) * (pts[n].z - z); if (e < d2) { d2 = e; best = n; } }
     }

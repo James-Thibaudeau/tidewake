@@ -14,7 +14,7 @@ import { inGust } from './hazards.js';
 import { placeCritters } from './critters.js';
 import { placeFlower } from './flowers.js';
 import { validateLadders } from './ladders.js';
-import { LIMITS, insidePoly, lineGap, colliderPlan } from './kit.js';
+import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor } from './plans.js';
 
 const D = ASHORE.design;
@@ -210,7 +210,7 @@ export function validateLayout(L) {
         if (!Number.isFinite(h)) { errors.push(`walk ${wi}: water at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
         if (Math.abs(h - prev) > slopeTan * (len / n) + 0.05) { errors.push(`walk ${wi}: too steep at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
         prev = h;
-        const bi = plans.findIndex((pl) => pl.y0 < h + 0.4 && pl.y1 > h + ASHORE.stepUp + 0.05 && insidePoly(pl.foot, x, z));
+        const bi = plans.findIndex((pl) => pl.y0 < h + 0.4 && pl.y1 > h + ASHORE.stepUp + 0.05 && nearPlan(pl, x, z) && insidePoly(pl.foot, x, z));
         if (bi >= 0) { const c = L.colliders[bi]; errors.push(`walk ${wi}: blocked at ${x.toFixed(1)},${z.toFixed(1)} by ${c.type}/${c.tag} (seg ${i})`); break; }
       }
     }
