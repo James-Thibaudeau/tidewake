@@ -4154,8 +4154,35 @@ Updated 2026-12-05.
   stays on the island. Design, and which model suits each piece, in
   [feature-plan.md](feature-plan.md).
   - [ ] The words, approved first.
-  - [ ] 20.1 the fight on paper: rules, the plateau, a test runner, checked
-    in Node. Nothing in the game changes.
+  - [x] 20.1 the fight on paper: rules, the plateau, a test runner, checked
+    in Node. Nothing in the game changes. `YETI` in `config.js`; the plateau
+    in `ashore/yeti-layout.js` (32 m across, a bank 1.1 m high round the
+    rim with a gap where the path comes up, the lantern there, six stakes
+    11 m out, ropes from his shoulders 1.4 m up to the knots 0.3 m up, three
+    rocks; the climb a stub for 20.2); the fight in `ashore/yeti-rules.js`;
+    the test runner, `yetiPilot`, in `ashore/yeti-pilot.js` (beside the
+    rules, as `run-check.js` is beside `run.js`); the `yeti` check. What it
+    shows: the ropes are 0.54 m up where the inner ring (9 m) crosses them,
+    a hop, and nothing reaches the outer ring (13.3 m); from every one of 684
+    spots on the plateau a runner reacting 0.35 s late gets clear of every
+    throw (where you are, where you'll be, a fan, a roller) with at least
+    0.6 m to spare; a fan's snowballs land 2.6 m apart, leaving 0.9 m
+    between their splashes for a runner's middle, so the plateau stayed 32 m
+    and the fan three; every one of 10,944 knock-backs lands on plain snow
+    (1.5 m at most); the runner frees him in 30.2, 32.3 and 31.6 s at 30,
+    60 and 144 frames a second without a hit (and without one in 60 runs
+    over 20 of his dice); one standing still is out in 6.4 s; ten that untie
+    without looking are all knocked out, and all free him within five tries.
+    Changed from the plan: **untying takes 1.8 s, not 1.2.** At 1.2 a knot
+    fits between two throws, and one who never looks was knocked out only 2
+    times in 10 (at 1.5, 7 in 10). Decided here, for 20.2 and 20.5: he throws
+    only at someone more than 3 m from the lantern, so it is a safe place to
+    stand; a roller takes every fourth throw at 2–1 knots, only at someone
+    7 m off or more, rolls over the ropes and breaks on a rock, a stake or
+    the bank; a knock-back goes away from the splash, turned until it lands
+    on flat snow and crosses no taut rope; the taut ropes are thin walls in
+    `level.movers`, never less than 0.12 m over a step, so nobody stands on
+    one.
   - [ ] 20.2 the island and the climb, playable from `debug.yeti()`.
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
