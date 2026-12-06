@@ -11,6 +11,7 @@ import { part, propMaterial, thinOutline } from '../props.js';
 import { waveHeight } from '../waves.js';
 import { smoothstep } from '../util.js';
 import { rowboatBoatParts, PAINTER } from './rowboat-art.js';
+import { calmK } from './still-water.js';
 
 // where the boat asks the water, in its own space as it lies (bow -x, transom +x):
 // the transom, the bow, both sides amidships and the middle
@@ -36,7 +37,7 @@ export function rowboatLift(w, base, out = {}) {
 
 /**
  * b: { x, y, z, rot } in level space, as the level laid it (rowboatParts' b).
- * calm: the level's still water ({ x, z, r }, as ocean.js's uCalm), if any.
+ * calm: the level's still water (its `calm`: still-water.js), if any.
  * Returns { group, update(), dispose() }.
  */
 export function buildRowboat(b, calm = null) {
@@ -59,12 +60,11 @@ export function buildRowboat(b, calm = null) {
 
   const cs = Math.cos(b.rot), sn = Math.sin(b.rot), base = b.y - 0.03;
   const at = ASK.map(([x, z]) => [b.x + x * cs + z * sn, b.z - x * sn + z * cs]);
-  const still = (x, z) => (calm && calm.r > 0 ? smoothstep(calm.r, calm.r + 4, Math.hypot(x - calm.x, z - calm.z)) : 1);
-  const calmK = at.map(([x, z]) => still(x, z));
+  const still = at.map(([x, z]) => calmK(calm, x, z));
   const w = new Array(ASK.length).fill(0), R = {}, head = new THREE.Vector3(), d = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
 
   function update() {
-    for (let i = 0; i < ASK.length; i++) w[i] = waveHeight(at[i][0], at[i][1]) * calmK[i];
+    for (let i = 0; i < ASK.length; i++) w[i] = waveHeight(at[i][0], at[i][1]) * still[i];
     rowboatLift(w, base, R);
     boat.position.y = R.lift;
     boat.rotation.set(R.roll, 0, R.pitch);
