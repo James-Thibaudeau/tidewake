@@ -1,54 +1,33 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 13 has shipped (13.1 to 13.3); one follow-up is left: Old
-  Saltmarsh's chest, which is not hidden enough;
-- Phases 15, 16 and 17 have shipped: their sections point to the designs;
-- Phase 18: a level of its own for every ordinary island (the plans for
-  round islands, set pieces, and which moves each island is about);
+- Old Saltmarsh's chest, the one follow-up left from Phase 13: it is not
+  hidden enough;
+- Phase 18: a level of its own for every ordinary island (18.1 and 18.2
+  have shipped; left are the plans for round islands, set pieces, and which
+  moves each island is about);
 - Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
-  slide round the mountain with the snow behind you);
+  slide round the mountain with the snow behind you; 19.1, the seam, has
+  shipped);
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
-  snowballs);
-- the platforming ideas not yet tried, and what is left of the gallery.
+  snowballs; 20.1, the fight on paper, has shipped);
+- what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of everything that has shipped (phases 0–13, 15, 16 and 17, and the
-shipped parts of 14 and 18, the ridge walk, the first platforming
-improvements and the gallery) are in [shipped-plans.md](shipped-plans.md).
+The designs of everything that has shipped (phases 0–17, the shipped parts
+of 18, 19 and 20, the ridge walk, the platforming improvements, the
+gallery and the Sightings log) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
 
 ---
 
-## Phase 13: The mountain wakes (the eruption)
+## Old Saltmarsh's chest (Phase 13 follow-up)
 
-13.1 (Saltmarsh's mountain) and 13.2 (the call, the three trips under fire,
-the beach, the port moved to a camp on Saffron Reach) have shipped. Their
-design (the decisions, where and when, the call, the evacuation, damage by
-hull, the aftermath at sea, the music) is *Phase 13.1 and 13.2* in
-[shipped-plans.md](shipped-plans.md#phase-131-and-132-the-mountain-wakes-the-eruption).
-13.3 has shipped too, in two halves (below). What is left is one
-follow-up: a better hiding place for Old Saltmarsh's chest.
-
-### The new town grows, and the refugees' quests
-
-Built as 13.3a: the five quests on New Saltmarsh's board and the town's
-four looks. Their design is *Phase 13.3a* in
-[shipped-plans.md](shipped-plans.md#phase-133a-the-refugees-quests-and-the-new-town-growing).
-Quests 2 to 5 fetch from four named places on the level below
-(`level.questSpots`: `seeds`, `charts`, `tools`, `bell`) and are not offered
-until the old island can be landed on.
-
-### Old Saltmarsh, the level
-
-Built (13.3b): see *Phase 13.3b: Old Saltmarsh, the level* in
-[shipped-plans.md](shipped-plans.md). It is a level of its own, picked by
-the island's name, not a generated one. The refugees' quests 2 to 5 keep
-their things at its four spots (`level.questSpots`: `seeds`, `charts`,
-`tools`, `bell`).
-
-#### Follow-up: hide Old Saltmarsh's chest (not built)
+Phase 13 has shipped whole: the mountain, the eruption, the refugees' quests,
+the new town and Old Saltmarsh as a level (*Phase 13.1 and 13.2* to *Phase
+13.3b* in [shipped-plans.md](shipped-plans.md#phase-131-and-132-the-mountain-wakes-the-eruption)).
+This is the one thing left.
 
 From the first playtest (2026-12-05): **the chest is not very hidden.** It
 stands on a fifth buried roof beside the four you climb in the first
@@ -92,180 +71,6 @@ back.
 - **Done when:** a player who climbs to the bell without leaving the route
   never sees the chest; one who looks for it finds a way that feels
   meant; the check and the gallery cover the new place.
-
-### Saves
-
-`state.eruption = { stage, trip, you, sable, quests, day }`:
-- `stage`: `none` → `omen` → `called` → `run` → `done`;
-- `trip`: 1–3 during the run;
-- `you`, `sable`: how many each carried;
-- `quests`: how many of the refugees' quests are done (the town's look);
-- `day`: the day the mountain was done (13.3a: the first quest opens the
-  day after; 0 in a save from before, which opens it at once).
-
-Added in `freshState()`, defaulted in `migrate()`, copied in
-`continueGame()` and written at ports, as usual. The run itself is
-remembered by `saveVoyage()`. `applyEruption()` runs on load, before
-anything asks the world for its ports.
-
-### Modules
-
-```
-src/
-  eruption-rules.js   pure: the trips, where fireballs are aimed, the gap in a
-                      volley, what a hit costs by hull and keel
-  eruption.js         the event: stages, boarding, the count, fireballs, the
-                      great wave, the fade if the hull runs out, the free repair
-  eruption-text.js    every line: the call, the town, the beach, the quests
-  rival.js            the gate before Dismasted; the Redwing's shuttle; the mast
-  rival-text.js       Sable's hails, in a rival set and a friend set
-  sea-zones.js        the `ashfall` zone and its strength
-  world.js            Saltmarsh's peak, both docks, applyEruption(), the camp
-  config.js           ERUPTION
-```
-
-`eruption-rules.js` and `eruption-text.js` join the list of pure modules.
-
-### Checks and tools
-
-- **`tools/check.mjs`** gets an `eruption` group:
-  - every volley, at every trip, leaves a gap the slowest rudder can
-    reach in the warning time, loaded;
-  - the damage table: shares fall with hull tier, never by more than 30%;
-  - the two islands are where this plan says, far enough apart, and
-    clear of rough water, home waters and the landmarks;
-  - Saffron Reach is not the relic scramble's island, a refit fitting's
-    island or an active quest's target when the eruption opens (or the
-    event waits);
-  - a save from before loads with `eruption.stage === 'none'`, and a
-    `done` save has its port-keyed state on island 71;
-  - the `seazones` rule "every rough zone has a port within 2,000u"
-    still holds for the Cinder Rip with the port moved (it is nearer).
-- **Debug:** `tidewake.debug.eruption('omen' | 'call' | 1 | 2 | 3 |
-  'done')` jumps to a stage beside the dock; `debug.evacuate({ badly:
-  true })` is the test pilot: it sails the whole run and says what each
-  trip cost and to what.
-- **Gallery:** a subject `eruption` (`trip: 0–3`, and `after: true` for
-  Old Saltmarsh), the new port's four looks, and a sheet of all of them
-  under each light. The ash sky is judged there, not in the game.
-
-### Phase 13 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 13.1 | (done, #75) | **Shipped.** Saltmarsh's mountain and its omens; both docks; `eruption-rules.js`, `ERUPTION` and the `eruption` check. Nothing erupts yet | — |
-| 13.2 | `feature/eruption` | **Shipped.** The call, Sable, the three trips, fireballs, the `ashfall` zone, the great wave, the damage targets and the test pilot, the beach, the free repair, the port moved to a camp on Saffron Reach, the old island burning at sea (not yet landable), the music and sounds | 13.1, 4.9 (the volcano's sea art), the text (approved 2026-11-30, `docs/eruption-text.md`) |
-| 13.3 | (done, #145 and #146) | **Shipped**, in two halves: 13.3a, the five refugees' quests and the new town growing; 13.3b, Old Saltmarsh as a level with its town pieces. One follow-up: hide its chest (above) | 13.2 |
-
-13.2 is the big one and can't sensibly be split: a run without its
-aftermath leaves the world half changed.
-
-**Done when:** the call reaches a player wherever they are and waits for
-them; the three trips feel worse each time and the test pilot hits the
-damage targets; sinking never loses the town, gold or cargo; the hull is
-repaired free at the end; the port is on Saffron Reach in every system
-that knows about ports, in new saves and old; Old Saltmarsh can be landed
-on with the tempered chain and climbed; the refugees' quests can all be
-finished and the town shows it; and Sable's later chapters remember it.
-
----
-
-## Phase 15: Coming home
-
-Shipped: Grandma's porch, the pressed-flower book and the old crew. The
-phase's design (its rules for all three, saves, modules, checks) and each
-part's design and *As built* notes are *Phase 15* to *Phase 15.3* in
-[shipped-plans.md](shipped-plans.md#phase-15-coming-home).
-
-### Phase 15 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 15.1 | `feature/grandmas-porch` | **Shipped.** The Grandma tab, the news and its lines, the gifts, the lamp in the window, her wave from the pier, old saves | — |
-| 15.2 | `feature/pressed-flowers` | **Shipped.** Flowers on every landable island and landmark, picking, pressing at home, the book's page, the chart's marks, the rewards | 15.1 (her cards about the book) |
-| 15.3 | `feature/old-crew` | **Shipped.** Grandma's cards, the six crew and their favours, *The Crew* page, their keepsakes. The launch part waits for 10.4 | 15.1; the epilogue (done) |
-
-- 15.2 and 15.3 can be built at once, each after 15.1.
-- 15.1 is mostly writing: about 45 lines, the voice to settle first.
-
-**Done when:** coming home to Port Haven always has something waiting;
-Grandma has a line for everything the game lets you do; every landable
-island grows a flower that the test climber can reach; the book fills one
-page at a time; the six crew are found, helped and heard, and stand on his
-ship's deck; and nothing in the phase changes a stat.
-
----
-
-## Phase 16: More of the living sea
-
-Three new things for the Phase 7 director to roll, all three shipped. Each fills a gap: the
-cold north has little to see at night, the sea has no people in trouble to
-help, and a note in a bottle has been asking for an answer since Phase 7.
-
-As with every event: one thing at a time, rolled by the director with its
-own dice, nothing about a live event is saved, and each one gets a card in
-the Sightings log and a line on Grandma's porch (15.1).
-
-### The northern lights
-
-Shipped in 16.1: curtains of green and violet over the cold north on a clear
-night, green on the water under them, a celesta over the night's music, a
-report for a naturalist and a sail cloth for the third night. The design and
-how the build differs are in
-[shipped-plans.md](shipped-plans.md#phase-161-the-northern-lights).
-
-### A castaway on a sandbar
-
-Shipped in 16.2: somebody waving from a sandbar, taken aboard and carried
-home, with a fishing boat for anybody you leave. The design and how the build
-differs are in
-[shipped-plans.md](shipped-plans.md#phase-162-a-castaway-on-a-sandbar).
-
-### Pen pal
-
-Shipped in 16.3: write back to the note in the bottle, six answers from a
-child at Lanternfall, a meeting at the top of the lantern stair after dark, and
-their crayon drawing of your ship as a flag. The design and how the build
-differs are in
-[shipped-plans.md](shipped-plans.md#phase-163-the-pen-pal).
-
-### Phase 16 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 16.1 | `feature/northern-lights` | **Shipped.** The aurora: the event, the sky, the sea's tint, the music layer, the report, the earned paint | — |
-| 16.2 | `feature/castaways` | **Shipped.** The sandbar, the castaways and carrying them home, the fishing boat, the rewards | — |
-| 16.3 | `feature/pen-pal` | **Shipped.** The note moved first, writing back, the answers, the meeting at Lanternfall, the earned flag | 15.1 (the news keys it offers to write about) |
-
-- Grandma's lines for all three are written in 15.1's text. The lights' line
-  went live with 16.1, the castaway's with 16.2 and the pen pal's with 16.3.
-
-**Done when:** the cold north at night has something to see; there's
-someone at sea to help, and nobody is ever left; the note in the bottle gets
-an answer, and you meet who wrote it; each is in the Sightings log; and the
-director still sends one thing at a time.
-
----
-
-## Phase 17: More ways to move ashore
-
-Shipped: ladders, boulders to push, vines, outrunning the boulder, and
-Tumbledown Key, a jungle ruin that uses all four. The phase's design (its
-rules for all four, what it touches, saves, checks) and each part's design
-and *As built* notes are *Phase 17* to *Phase 17.5* in
-[shipped-plans.md](shipped-plans.md#phase-17-more-ways-to-move-ashore).
-Putting them on the ordinary islands is Phase 18's job.
-
-### Phase 17 in smaller PRs
-
-| PR | Branch | What it adds | Depends on |
-| --- | --- | --- | --- |
-| 17.1 | `feature/ladders` | **Shipped.** Ladders for any level, the camera behind you, the poses, the climber's `ladder` step, the test level | — |
-| 17.2 | `feature/boulders` | **Shipped.** Boulders for any level: moving colliders, grooves and seats, steps and bridges, basalt into lava, ice blocks; on the test level | 17.1 (the test level) |
-| 17.3 | `feature/vines` | **Shipped.** Vines for any level, the side-on camera; on the test level | 17.1 (the test level) |
-| 17.4 | `feature/boulder-run` | **Shipped.** The run for any level: the ride, ducking, obstacles, the boulder, its camera, the `run` cue, a test gully reachable from `tidewake.debug` | — |
-| 17.5 | `feature/tumbledown` | **Shipped.** Tumbledown Key: the level, its sea view, the idol | 17.1 to 17.4 |
-
 
 ---
 
@@ -422,13 +227,12 @@ own:
 - **Sable:** every plan's route can be walked by the pacer, and a
   plan's relics go along it as they do now. As in Phase 17, no race is
   set on an island whose way up needs a boulder.
-- **Old Saltmarsh** (Phase 13) can be a plan of its own, a drowned town
-  (roofs, the bell tower, the market split by lava), if Phase 13.3 comes
-  after this one. If it comes first, it stays as Phase 13 says, and
-  moves to a plan here.
-- **Flowers** (Phase 15.2): `placeFlower` goes by a layout's route and
-  ground, so it works on any plan. If 15.2 comes first, its check is run
-  again over every plan.
+- **Old Saltmarsh** (13.3b) is a level built by hand and picked by name,
+  like Tumbledown Key: it stays out of `planFor`, `PLANS` and the level
+  baseline.
+- **Flowers** (15.2): `placeFlower` goes by a layout's route and ground,
+  so it works on any plan, and the `flowers` check already runs over
+  every plan.
 
 ### Saves
 
@@ -474,10 +278,8 @@ any set piece and moves.
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
 | 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |
 
-- 18.1 can start before Phase 17 is built; the rest wait for its
-  ladders, boulders and vines.
-- 18.2, 18.3 and 18.4 can be built at once after 18.1: each plan is a
-  file of its own.
+- 18.3 and 18.4 can be built at once: each plan is a file of its own,
+  and Phase 17's ladders, boulders and vines are all there.
 - If a plan PR runs long, split it by plan: each one is playable on its
   own, and `planFor` only hands it out once it's there.
 
@@ -637,7 +439,8 @@ at 3.6 m from 21 m to 31 m out, the beach beyond 36 m, the sea at about
 ### How it's built
 
 The run's rules don't change for Tumbledown Key or the test gully. They
-gain four things a level can ask for, each off by default:
+gain four things a level can ask for, each off by default. **All four are
+built (19.1)**; Frostspire is the first level to use them:
 
 - **`run.tune`**: numbers of its own over `ASHORE.chase` (here
   `ASHORE.avalanche`: the speed, the steering, the lengths). The limits
@@ -662,10 +465,10 @@ path.
 
 | File | What changes |
 | --- | --- |
-| `ashore/run.js` | `tune`, `mouth`, `plunge`, `chaser`; `validateRun` and `runPilot` read them |
-| `ashore/slide.js` | A ride can end at the fall's foot and hand over; touched low, it stops there |
+| `ashore/run.js` | Built in 19.1: `tune`, `mouth`, `plunge`, `chaser`; `validateRun` and `runPilot` read them |
+| `ashore/slide.js` | Built in 19.1: a ride can end where a level's `slide` says (`end`); Frostspire's says so in 19.2 |
 | `ashore/frostspire-layout.js` | The trough's path and ground, the horns, obstacles, the run's coins (ids `av-…`, so no saved coin moves), `validateFrostspire` |
-| `ashore/gully-layout.js`, `gully.js` | A second test gully, in ice, with a plunge: `tidewake.debug.run('ice')` |
+| `ashore/gully-layout.js`, `gully.js` | Built in 19.1: the ice gully, `tidewake.debug.run('ice')`; its tune `ICE_TUNE` moves to `ASHORE.avalanche` in 19.2 |
 | `ashore/run-art.js`, new `ashore/avalanche-art.js` | The ice kit for the four kinds; the avalanche, its powder and its heap at the horns |
 | `ashore/frostspire.js`, `frostspire-art.js` | The trough, the cornice and its crack, the horns |
 | `ashore/run-play.js` | The mouth's prompt, the hand-over from the plunge, buried and dug out, the keepsake, snow in place of dust |
@@ -740,14 +543,16 @@ the horns before and after) and a sheet of it under each light.
 
 ### Phase 19 in smaller PRs
 
-Five PRs. The first is the seam and changes nothing you can see; the next
-three can be built at once, because the ice gully from 19.1 gives the art
-and the score somewhere to be tried before Frostspire's own trough exists;
-the last puts them together on the mountain.
+Five PRs. The first, the seam, has shipped (*Phase 19.1* in
+[shipped-plans.md](shipped-plans.md#phase-191-the-runs-seam-shipped), with
+its pieces and how the build went); the next three can be built at once,
+because the ice gully from 19.1 gives the art and the score somewhere to be
+tried before Frostspire's own trough exists; the last puts them together on
+the mountain.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 19.1 | `chore/run-kinds` | The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
+| 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
 | 19.2 | `feature/avalanche-layout` | Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node; drawn with the run's plain art | 19.1 | Fable 5.2, high |
 | 19.3 | `feature/avalanche-art` | The avalanche, the ice kit, the poses, the gallery subject; seen in the ice gully | 19.1 | Fable 5.2, high |
 | 19.4 | `feature/avalanche-score` | The `avalanche` cue, the stings, the sounds; measured in the jukebox | 19.1 | Fable 5.2, high |
@@ -756,17 +561,6 @@ the last puts them together on the mountain.
 The pieces of each, in the order to do them. The model is the one to give
 the piece to if it is handed out by itself; a PR done in one session uses
 the model in the table above.
-
-**19.1, the seam** (the risk is breaking Tumbledown Key)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | `run.tune`: every `P.chase` read in `run.js` goes through one merged object; limits that are times stay times | Opus 5.5, high |
-| 2 | `run.mouth` in place of `idol`, and no `keep` posts when a run has none | Opus 5.5, medium |
-| 3 | `run.plunge`: `SlideRide` first, then the rules, with place, speed and the chaser's lead carried over; `slide.js` ends a ride at the fall's foot | Opus 5.5, high |
-| 4 | `run.chaser` on `ctl.run`, for the art to read | Sonnet 5.5, medium |
-| 5 | The ice gully: `gully-layout.js` takes a kind; `debug.run('ice')` | Sonnet 5.5, medium |
-| 6 | Checks: the ice gully in `run`; Tumbledown Key's and the gully's notes unchanged to the digit | Opus 5.5, high |
 
 **19.2, the trough on paper** (the level design; no art of its own)
 
@@ -1086,13 +880,15 @@ under each light.
 
 ### Phase 20 in smaller PRs
 
-Five PRs. The first is the fight on paper, checked in Node, and changes
-nothing you can see; the next three can be built at once, each tried on the
-debug island before the real one is wired up; the last puts them together.
+Five PRs. The first, the fight on paper, has shipped (*Phase 20.1* in
+[shipped-plans.md](shipped-plans.md#phase-201-the-yetis-fight-on-paper-shipped),
+with its pieces and what it settled); the next three can be built at once,
+each tried on the debug island before the real one is wired up; the last
+puts them together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 20.1 | `feature/yeti-rules` | The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
+| 20.1 | `feature/yeti-rules` | **Shipped.** The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
 | 20.2 | `feature/yeti-level` | The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
 | 20.3 | `feature/yeti-art` | The Yeti, the net and ropes, snowballs and splashes, the explorer's poses, the gallery subject | 20.1 | Fable 5.2, high |
 | 20.4 | `feature/yeti-sound` | The `yeti` cue and its two stings, the wail (near and far), snowball sounds; measured in the jukebox | — | Fable 5.2, high |
@@ -1107,16 +903,6 @@ the model in the table above.
 | # | Piece | Model, effort |
 | --- | --- | --- |
 | 1 | `docs/yeti-text.md`: the Old Salt's rumour, the hunters, the prompts, the knock-out, the freeing, the card, the keepsake's card, Grandma's line. About 25 lines | Fable 5.2, high |
-
-**20.1, the fight on paper** (the risk is a fight that isn't fair)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | `YETI` in `config.js`: the numbers in this section, first values | Sonnet 5.5, medium |
-| 2 | `yeti-layout.js`: the plateau (rim bank, stakes, ropes as lines with heights, rocks, lantern); the climb left as a stub | Opus 5.5, high |
-| 3 | `yeti-rules.js`: knots and untying, the stages, aiming (where you are, where you'll be, over cover), fans with a gap, rollers, hits and the knock-out, the gentler go | Opus 5.5, high |
-| 4 | `yetiPilot`: the test runner on the real controller, reacting late, hopping ropes, reading the rhythm | Opus 5.5, high |
-| 5 | The `yeti` check: a way out of every throw, safe knocks, the pilot at three frame rates, the stander and the masher, the ropes' heights | Opus 5.5, high |
 
 **20.2, the island** (level design; plain art)
 
@@ -1163,8 +949,6 @@ the model in the table above.
 - 20.2, 20.3 and 20.4 touch different files, except `tools/check.mjs` (each
   adds to its own lines) and `config.js` (`YETI`: 20.1 owns it).
 - 20.4 needs nothing from 20.1 and can start at once.
-- If 20.1 finds the fan can't leave a fair gap on a 32 m plateau, widen the
-  plateau or drop the fan to two before slowing the throws.
 
 **Later, maybe:** once he's free, a snowball fight for fun on later
 landings (you throw too, he laughs when hit; first to five), and a card for
@@ -1177,16 +961,6 @@ safe; three hits is a knock-out that costs nothing but the try; the test
 runner frees him at every frame rate; he's free, stays free and waves from
 the rim; the flag and the gold are paid at Frostharbor; old saves load; and
 a person has played it on a phone.
-
----
-
-## Platforming feel: possible improvements
-
-All seven ideas have shipped: 1–3 (a shadow straight down, a better jump
-arc, drawing between physics steps), 4 (forgiveness at ledges), 5 (a
-steadier camera in jumps), 6 (dust, a squash on every landing, a buzz on a
-phone) and 7 (touch timers, keyboard running, a gamepad). Their design is
-in [shipped-plans.md](shipped-plans.md).
 
 ---
 
@@ -1218,14 +992,10 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P10 | Done (10.1–10.4): *Phase 10* in [shipped-plans.md](shipped-plans.md) | P2b's epilogue and the five landmarks, all done |
-| P13 | 13.2 and 13.3: see *Phase 13 in smaller PRs* | P8 (Sable), P9 (zones and rogue waves), 4.8 and 4.9, all done |
-| P15 | 15.1 to 15.3: see *Phase 15 in smaller PRs* | — (15.3's launch part waits for 10.4) |
-| P16 | 16.1 to 16.3: see *Phase 16 in smaller PRs* | P7 (the director, done); 16.3 needs 15.1 |
-| P17 | 17.1 to 17.5: see *Phase 17 in smaller PRs* | — (17.5 needs 17.1 to 17.4) |
-| P18 | 18.1 to 18.5: see *Phase 18 in smaller PRs* | 18.1: —; the rest need 17.1 to 17.3 |
-| P19 | 19.1 to 19.5: see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
-| P20 | 20.1 to 20.5: see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
+| Saltmarsh | `fix/saltmarsh-chest`: *Old Saltmarsh's chest* above | 13.3b, done |
+| P18 | 18.3 to 18.5 (18.1 and 18.2 shipped): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
+| P19 | 19.2 to 19.5 (19.1 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
+| P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -1272,26 +1042,10 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   theme.
 - **Music that wears thin:** long sails hear the same cue for minutes. If
   it starts to grate, add more rest (bed only) before adding more tunes.
-- **A port that moves:** the eruption (Phase 13) is the first change to the
-  world that a save has to carry. Anything that remembers a port by its
-  island can be left pointing at a volcano. Find them all before building
-  the run, and test with a save that has a parcel for Saltmarsh, a wreck
-  whose last port was Saltmarsh, and Sable refitting there.
 - **An eruption that punishes more than it thrills:** three trips under
   fire is long. If playtests find it a slog, cut the empty run back short
   (start the next trip's boarding from mid-channel) before cutting a trip,
   and lower what a direct hit costs before lowering how many fall.
-- **Names:** Old Saltmarsh, New Saltmarsh and the `ashfall` zone are
-  working names.
-- **Towns that cost frames:** a port is the one place every player sails
-  into slowly, again and again, so a stutter there is felt more than
-  anywhere. Set the budget from a measurement of today's port before
-  drawing a single house, and cut small things (stalls, fences, mullions)
-  before cutting houses.
-- **Nine towns is a lot of art:** three kits carry most of it, but nine
-  features are nine hand-built models. If it runs long, ship 14.2 a port
-  at a time; a port with a town and no feature yet is still better than
-  five huts. (14.2 shipped its three ports together.)
 - **A town nobody can walk in:** a full town invites landing. Ports stay
   menus in this phase; if the towns make that feel like a locked door,
   that is the argument for explorable ports later, not a reason to build
@@ -1349,13 +1103,10 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   feels unfair however fair the numbers. The arena camera has to keep his
   wind-up in shot at every size; if it can't on a phone held upright, add a
   marker at the screen's edge before slowing him down.
-- **Kneeling while he throws** (Phase 20): a 1.2 s untie against a 1.5 s
-  gap is tight by design. If the last two knots turn into luck, shorten the
-  untie before widening the gap.
+- **Kneeling while he throws** (Phase 20): a 1.8 s untie (20.1 lengthened
+  it from 1.2, which fitted between two throws) against a 1.5 s gap is tight
+  by design. If the last two knots turn into luck in play, widen the gap
+  before shortening the untie back.
 - **Names:** the Yeti's island and the hunters are working names, and so is
   the flag.
-- **Retiring the walkable wreck:** it is the first ashore level. Raising her
-  removes it, so make sure nothing after the epilogue still points there
-  (quests, hints, the chart's markers).
-
 Risks the work has since settled are in [shipped-plans.md](shipped-plans.md).

@@ -11,7 +11,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 - Which file does what: "Project structure" in `README.md`. Every source file
   also opens with a comment saying what it owns.
 - Designs: `docs/feature-plan.md` (not built yet), `docs/shipped-plans.md`
-  (built; reference only, 1,800 lines, read one section), `docs/rival-captain.md`,
+  (built; reference only, about 6,100 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
   `docs/frostspire-level.md`.

@@ -6,7 +6,12 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-05.
+Updated 2026-12-06.
+
+Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
+[Next up](#next-up) (the rest of the plan) ·
+[For a person to play, hear or judge](#for-a-person-to-play-hear-or-judge) ·
+[Known issues](#known-issues).
 
 ## Done
 
@@ -40,7 +45,6 @@ Updated 2026-12-05.
     The sky shader made stray NaN pixels (`pow` of a value rounded just
     below zero), which bloom blurred into large black areas. The sky is
     fixed, and a guard pass now scrubs NaN/Inf before bloom.
-
 - [x] **The wreck as the first walkable level** (left over from Phase 3): a
   short, safe walk from the beach up the bow rocks, down the deck and over
   the caved-in planks to grandfather's cabin. It needs no anchor (you climb
@@ -56,7 +60,6 @@ Updated 2026-12-05.
     reef: the bow is jammed on the rocks, and the stern with the cabin has
     torn away and rolled over. Ashore, torn planking hangs across the break
     to the stern ([#19](https://github.com/James-Thibaudeau/tidewake/pull/19)).
-
 - [x] **Phase 8, the rival captain:** Captain Sable and their ship, the
   Redwing, which is rigged to match your upgrades.
   Six encounters (a sprint, a buoy race, a foot race to a summit, a fog run
@@ -79,7 +82,6 @@ Updated 2026-12-05.
   - Fix: bringing the letter to Sable did nothing until a new in-game day
     had started since you towed them into port, and nothing said to wait.
     Docking where Sable is refitting now hands it over straight away.
-
 - [x] **Character revamp** (not in the original plan): the explorer has
   roughly real proportions, about four and a half heads tall, with a smaller
   head on a neck, a tapered torso, longer legs and ankle joints. On foot the
@@ -102,7 +104,6 @@ Updated 2026-12-05.
     ([#32](https://github.com/James-Thibaudeau/tidewake/pull/32)).
   - Still open: thighs come through a skirt or coat front at a run (the
     cloth is rigid).
-
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed
@@ -128,7 +129,6 @@ Updated 2026-12-05.
     - The held Sable is drawn by their own rig, not by `LandRace.update`, so
       anything the race adds each frame (a lantern at night, say) needs
       adding to `pacerView`'s `update` to show there.
-
 - [x] **Phase 5, polish:** sound on foot, the sea's larger features and a
   retuned wave set, bigger touch targets, and a performance pass
   ([#47](https://github.com/James-Thibaudeau/tidewake/pull/47)).
@@ -224,7 +224,6 @@ Updated 2026-12-05.
     - Platforms were already one mesh and one outline per level. Ink
       outlines are about a quarter of the triangles ashore on Low; the
       explorer's and the platforms' stay.
-
 - [x] **Phase 7, a living sea** (design in
   [shipped-plans.md](shipped-plans.md);
   [#46](https://github.com/James-Thibaudeau/tidewake/pull/46)): every three
@@ -379,8 +378,6 @@ Updated 2026-12-05.
     Elder Grove 1 → 0, Archway Isle 3 → 2, Frostspire 1 → 0, Cinderhorn
     2 → 2), and steps aside on generated islands 3 → 2. The hops left are
     real misses. No layout or required jump changed.
-  - [ ] Only a person can do: play it. Does a jump that comes up short
-    now feel caught, or like a cheat? Is 0.15 m too much or too little?
 - [x] **Platforming feel, item 7: touch timers, keyboard running, a
   gamepad** ([#92](https://github.com/James-Thibaudeau/tidewake/pull/92);
   see *Platforming feel: forgiveness at ledges and smaller
@@ -398,10 +395,6 @@ Updated 2026-12-05.
     screen lists its buttons then. Numbers in `PAD`.
   - Tested in the browser with a simulated pad and keyboard events, not a
     real pad or a phone.
-  - [ ] Only a person can do: try a real pad (does the right stick turn
-    at a good speed, is the dead zone right?), and a phone (do the longer
-    timers help?). Does tapping Shift to run feel right, or is it easy to
-    forget you are running?
   - Not done: menus and the title screen can't be worked with a pad yet
     (the mouse or a touch is still needed to start a voyage and to use a
     port).
@@ -432,9 +425,6 @@ Updated 2026-12-05.
     climber now gets a second try, like Archway's: on one hop the new arc
     lands it 6 cm further along a small peg, and from there its simple
     pilot walks off the side.
-  - [ ] Only a person can do: play it by hand, on a keyboard and on a
-    phone. Is the jump better? Is a tap too high now? Is the spot easy to
-    see on sand, and is it too dark next to the sun's shadow?
 - [x] **Platforming feel, items 5 and 6**
   ([#88](https://github.com/James-Thibaudeau/tidewake/pull/88); see
   *Platforming feel* in [shipped-plans.md](shipped-plans.md)):
@@ -462,9 +452,6 @@ Updated 2026-12-05.
   - Checked in the browser: a hop on the beach keeps the camera's height
     exactly level, a hop up the lookout tree raises it after the landing
     (tower view kept), and a 6 m drop is followed down and buzzes (31 ms).
-  - [ ] Only a person can do: play it by hand, on a keyboard and on a
-    phone. Does the still horizon help judge jumps, or does it feel
-    detached? Is the dust too much or too little? Is the buzz welcome?
 - [x] **Bigger salvage adrift:** the barrels and crates you sail over for
   gold are 1.8× the size of the ones ashore and ride a little higher, so
   they can be seen from the helm (about twice as wide on screen at 140 m).
@@ -563,9 +550,6 @@ Updated 2026-12-05.
   a time, so the model stays in view while you try things on; buying works
   from the open list as before. On an upright phone the row tightens and a
   long name wraps to two lines. The Body tab keeps its chips.
-
-## Next up
-
 - [x] **Phase 4, ashore content and fetch quests:**
   - [x] The Elder Tree at sea: a giant, detailed landmark tree with roots,
     an owl hollow, drifting clouds, birds and fireflies
@@ -1850,22 +1834,6 @@ Updated 2026-12-05.
         every growler in clear weather; in a first run, before it looked
         for ice while turning for a wave, it struck one in about one
         crossing in six.
-  - [ ] Only a person can do, 9.3: meet a rogue wave by hand in the
-    starting boat (is 4.6 s enough to reef and turn bow-on with the old
-    tiller? does the shove and the camera's roll feel like a blow, or like
-    a glitch?); whether half a hull for one wave taken side-on is fair;
-    listen to the warning sound and set its level (`case 'rogue'` in
-    `audio.js`); steer through the growlers in fog and at night; read the
-    new lines (port and starboard with an arrow, the shipwright, journal
-    VI's clue); frame times on a real phone.
-  - [ ] Only a person can do, 9.2: sail each zone by hand (how it feels at
-    the helm, whether reefing feels worth it); judge on a real screen
-    whether the band reads from the deck before you reach it, the Rip and
-    the Outer Swell above all; whether the open sea's darker shade is
-    enough; frame times on a real phone.
-  - [ ] Only a person can do: judge the shallows on a real screen and
-    sailing (so far: the gallery's sheets and stills from the game); run
-    for home in a storm by hand; frame times on a real phone.
 - [x] **Phase 10, things worth buying at the end:** restore grandfather's
   ship stage by stage at Port Haven and sail her; a paint yard for the
   ship (paints, sail cloth, emblems, figureheads); fireworks. Nothing adds
@@ -1903,9 +1871,6 @@ Updated 2026-12-05.
       `emblem`, `flag`, `pennant` and `figurehead`; new views `stem` and
       `masthead`; sheets `paints`, `paint-parts`, `cloths`, `emblems`,
       `flags`, `figureheads`. `check.mjs paints` checks the catalogue.
-  - [ ] Paint yard follow-ups: tune prices against measured late-game income
-    (measured below, *Late-game income*: no change suggested; the user decides); each ship keeps its own livery
-    once there are two (10.4).
   - [x] **10.2 Fireworks** ([#69](https://github.com/James-Thibaudeau/tidewake/pull/69)):
     - **A Stores tab at every port** sells a box of rockets (6, for 120
       gold), a festival crate (20 rockets and 4 specials, 450) and a grand
@@ -1965,10 +1930,12 @@ Updated 2026-12-05.
       `fireworks-low` and `fireworks-ages`. `check.mjs fireworks` checks the
       shells, the hold and the finale. `debug.fireworks()` sets one off;
       `debug.give({ fireworks: 'max' })` fills the hold.
-  - [ ] Fireworks follow-ups: tune prices against measured late-game
-    income (measured below, *Late-game income*: no change suggested; the user decides); the whoosh is now quiet beside the boom (−34 dB against −17). On a phone held upright the finale's
-    side-by-side shells now come in to fit the picture (`finaleSpread`: from the camera's width as it stands back
-    to watch; landscape unchanged), and the port's tabs sit in two even rows, the icon over the name (`fix/phone-upright`).
+    - **Later fixes:** the whoosh is now quiet beside the boom (−34 dB
+      against −17). On a phone held upright the finale's side-by-side
+      shells come in to fit the picture (`finaleSpread`: from the camera's
+      width as it stands back to watch; landscape unchanged), and the
+      port's tabs sit in two even rows, the icon over the name
+      (`fix/phone-upright`).
   - [x] **Late-game income, measured** (`chore/late-game-income`), as the
     plan asks before any prices are tuned. **No prices are changed yet:**
     the numbers below are for the user to decide on.
@@ -2408,10 +2375,6 @@ Updated 2026-12-05.
       at 1280×800 and phone size; the minimap by each one; an island
       charted but not discovered shows no picture; a save made before the
       change with two landmarks found shows those two and no others.
-  - [ ] Only a person can do, 11.4: judge the pictures on a real screen
-    and phone, at a glance, beside the islands' colours (the spire on the
-    cold islands' white is the weakest); whether the treasure cross over
-    a picture zoomed out bothers anyone.
 - [x] **Phase 12, music that knows where you are:** a score written in
   code, with real tunes: the main theme, a cue for each band, the weather
   and each rough zone at sea, a theme per biome and landmark, and Sable's
@@ -2502,14 +2465,6 @@ Updated 2026-12-05.
     - Not built: the music volume slider (the plan gives it no PR; 12.2 is
       the place), and the jukebox's night and rain sliders, which wait
       for those colours in 12.2. Not measured on Low quality.
-  - [ ] Only a person can do, 12.1: **listen to it.** Nobody has heard a
-    note. In `jukebox.html`: does each instrument sound like its name
-    (the plucked strings, flute and fiddle matter most)? Is the Tidewake
-    theme a tune you'd hum? Are the three cues level with each other by
-    ear, and is the whole score too loud or too quiet under the sea in
-    the game? Do the two kinds of change (home to coastal, coastal to
-    open) sound smooth? Is the reverb too wet? The on-foot mallet line
-    now plays through the reverb instead of the echo: is it still right?
   - [x] **12.2 Sea music** ([#61](https://github.com/James-Thibaudeau/tidewake/pull/61)):
     - **Twelve more cues** (`src/music/themes.js`), fifteen in all:
       - `storm`: a reel in a hurry in B minor, 126 bpm. Squeezebox tune,
@@ -2576,13 +2531,6 @@ Updated 2026-12-05.
       plain minor, after the listening on 12.1 (sad was wrong; the
       Dorian keeps a bright fourth chord). The open sea is not a calm
       cue, so it keeps its pace at night.
-  - [ ] Only a person can do, 12.2: **listen to it.** Nobody has heard a
-    note of the new cues. In `jukebox.html`: is the storm a thrill
-    rather than a noise? Do the three rough zones sound like three
-    places? Is the fog still without being dull? Tick Rain and Night on
-    `home`: are the colours a change of mood, or just wrong notes? Is
-    the ghost's music box eerie, and is the whale's phrase too much? In
-    the game: does the storm's music now arrive with the storm?
   - [x] **12.3 Island music** ([#76](https://github.com/James-Thibaudeau/tidewake/pull/76)):
     - **Ten more themes** (`src/music/island-themes.js`, merged into the
       score by `themes.js`), sixteen in all. One for each biome:
@@ -2684,35 +2632,6 @@ Updated 2026-12-05.
       what its row in the plan says), the temple's low-pass in a flooded
       room, Cinderhorn's drums on the way down into the crater. Not
       measured on Low quality.
-  - [ ] Only a person can do, 12.3: **listen to it.** Nobody has heard a
-    note of the new themes or cues. In `jukebox.html`:
-    - `temperate`: is it a cheerful walk, or twee? Too close to the main
-      theme to tell apart?
-    - `rocky`: does the whistle over the drone sound windswept, or
-      shrill? Is the six-eight march too like Sable's jig?
-    - `tropical`: does it bounce? Does the steel drum sound like one?
-    - `volcanic`: tense and prowling, or gloomy? (Sad was wrong before.)
-      Is the marimba too low to carry a tune?
-    - `cold`: sparkling, or thin and sleepy? Is three-in-a-bar right?
-    - `grove`: at intensity 2, do the two low flute notes at the end of
-      each bar sound like an owl, or like a mistake? Go 1, 2, 3: does it
-      grow like a climb?
-    - `archway`: 0 is the storm cave (the drone alone), 1 the cove, 3
-      the top of the arch. Is the horn heroic, or a honk?
-    - `wreck`: is one guitar enough, and is it too quiet or too bare?
-    - The five `…-sea` cues: can you tell each landmark's tune from its
-      biome's? Can you hear grandfather's first bar at the start of each?
-    - `cinderhorn-sea`: ominous and exciting, or just heavy?
-    - The colours: play `coastal`, then `coastal-cold`, `coastal-tropical`,
-      `coastal-rocky`, `coastal-volcanic` (the change comes on the next
-      bar). Is each a different place, and is the change smooth? The same
-      for `open`. The steel drum plays the open sea's tune an octave down:
-      is that muddy?
-    - In the game: sail past an island and into a landmark's waters. Does
-      the music change too often on a coast with many islands? Should a
-      landmark's theme be heard through rough water (Cinderhorn and
-      Frostspire are almost never heard from the sea as it is)? Step
-      ashore: is 1.5 s and a couple of bars the right wait?
   - [x] **12.4 Sable's theme** ([#64](https://github.com/James-Thibaudeau/tidewake/pull/64)):
     - **The theme** (`sable` in `src/music/themes.js`): a rakish jig in
       A Dorian, in six. A long note and a quick three, a climb to a
@@ -3164,10 +3083,6 @@ Updated 2026-12-05.
       caps that crumble, 0.85 m up each time); the camera on the bell
       tower's stump, under the hill's cut face; and the lava at night,
       which glows but casts no light on the town.
-  - [ ] Old Saltmarsh follow-up: **hide the chest.** It stands on a fifth
-    roof in plain sight of the quay; it should be a secret, out of sight of
-    the whole way up, with one small hint. Written up as *Follow-up: hide
-    Old Saltmarsh's chest* in [feature-plan.md](feature-plan.md).
 - [x] **Phase 14, port towns:** every port becomes a full town seen from
   the sea, in the style of its part of the world (British in the north,
   Spanish Caribbean in the south, a fishing village in between), each with
@@ -3847,7 +3762,7 @@ Updated 2026-12-05.
       voice, the topics' lines); whether two days between letters is right;
       whether the bottle over the side is noticeable from the helm; the
       lantern stair card's picture.
-- [ ] **Phase 17, more ways to move ashore:** ladders you climb with the
+- [x] **Phase 17, more ways to move ashore:** ladders you climb with the
   camera behind you and slide down, boulders you push into place to make
   a step or a bridge, vines you swing across on, and a run down a gully
   with a boulder on your heels. All four are built for any level and come
@@ -4038,6 +3953,207 @@ Updated 2026-12-05.
       (a working one), and the cue.
     - **Not done:** sounds of its own (the fall is silent); a night look
       (no lamps beyond the lanterns); the gallery's `moves` subject.
+- [x] **The Sightings log as a list:** the Sightings tab's big cards are
+  now a list (`src/ui/sightings.js`), a row a kind with a small picture,
+  the name, the count, a milestone chip and one line of news (a gold dot
+  when there is something to do); unseen rows dashed and dimmed with the
+  hint; two columns at desktop size, one on a phone; `6 of 12 seen` over
+  it. A click opens the card at full size over the list: arrows on the
+  picture (and ← →, the d-pad), ✕, a click outside or Escape to close,
+  back to the row you opened. The ghost ship's log button is on her card.
+  Checked in the game at desktop and phone sizes. Not yet played by a
+  person, and no gamepad was plugged in. Design in
+  [shipped-plans.md](shipped-plans.md#the-sightings-log-as-a-list).
+- [x] **Visual effects follow-ups, done** (`src/fx.js`, `src/toon.js`):
+  - [x] Measure frame time on desktop with effects on and off:
+    `tidewake.debug.bench()` times frames with the graphics card's work
+    included, in a hidden tab too. At sea off Port Haven, High, 2048×1536
+    on the development Mac: about 5 ms a frame with effects and 4 ms
+    without; the sea's own shader is about 3 ms of either.
+  - [x] Shadows stopped at 220 m and the cut-off showed: the cel band turns
+    the last cascade's fade into a step, so a mountainside about 200 m off
+    that should be in shade (Frostspire at golden hour, Mount Cinderhorn in
+    the morning, camera pulled back) had a lit slab with a hard edge that
+    slid as you sailed, and Port Haven's far trees had no shadows. On
+    desktop the last cascade now reaches 700 m (`SHADOW_SPLITS` in
+    `src/fx.js`; the two near cascades still end at 39 m and 88 m, so
+    shadows near the boat are as fine as before): the same views match a
+    1,500 m range. It costs 2 to 4% more draw calls and 5 to 13% more
+    triangles off a big island, and no frame time that could be measured.
+    Touch still stops at 140 m, where the same slab shows on Frostspire
+    (tried with touch's range on desktop; no phone): settle it with the
+    phone test above.
+  - [x] Ink edges on storm swells: nothing stray. In a storm at noon and at
+    dawn, in plain sea and in the Reach's rough water, stopped and under
+    sail, with the camera low, default and pulled right back, a frame with
+    the ink pass was compared with one without. Ink falls on the water
+    only where a near crest hides the sea behind it (a thin outline of the
+    swell), and nowhere on a wave's face, the foam, the wake or the far
+    swells. No change.
+  - [x] Thinner, lighter ink lines in the creator close-up.
+    Also the sunset sun now stays gold, and freckles are bigger
+    ([#24](https://github.com/James-Thibaudeau/tidewake/pull/24)).
+  - [x] Sunset sun disc reads near-white (neutral tone mapping compresses
+    it): the disc drops its white lift and most of `uSunHDR` in golden hour.
+  - [x] An "Effects" switch in the pause menu, separate from Quality
+    ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
+  - [x] Ashore lantern glow takes its bloom boost once at start-up, so
+    `tidewake.fx.setEnabled()` doesn't change it. It now follows the boost.
+- [x] **Rival captain follow-ups, done** (`src/rival.js`, `src/race.js`,
+  `src/kraken.js`, `src/ashore/pacer.js`):
+  - [x] Move the relic scramble to a tropical island when that biome can be
+    landed on (Phase 4.6, [#57](https://github.com/James-Thibaudeau/tidewake/pull/57)).
+  - [x] Hand encounter delivery to the Phase 7 event director
+    ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
+  - [x] Sounds for the kraken, the buoys' bells and the flare
+    (`src/audio/rival.js`): the boil, a tentacle rising, its slam, being
+    caught and the lantern's flash; a buoy's bell that tolls with the swell
+    when you are near and rings twice as you round it; the flare's hiss, pop
+    and fizz. Levels were measured offline beside the sounds they replace.
+    **Nobody has listened to them yet.**
+  - [x] The towed Redwing has no collision with land, and Sable carries no
+    lantern ashore at night. A ship in tow is pushed back out to sea when the
+    line drags her within 5 m (× her size) of a coast, so she slides round the
+    point instead of across the land (`keepOffLand` in `rival.js`, the kraken's
+    tow too); Sable hangs the same hip lantern you do in a foot race
+    (`ashore/hand-lantern.js`, shared by both).
+  - [x] In the fog run the panel shows the bearing but not who's ahead: it
+    now reads "Ahead" or "Behind" before the bearing, as the other races do.
+- [x] **Known issues, fixed** (moved here from *Known issues*):
+  - From Phase 18.2 (the plans that follow a coast):
+    - [x] The whole of `node tools/check.mjs` takes about a minute now, up
+      from about 22 s: laying out a coast plan costs more than Climb (it reads
+      the coast on a grid and finds its walks cell by cell). Now 27.5 s, from
+      72 s, and every island lays out exactly as it did: 2,832 layouts (every
+      coast plan's generated islands, 720 by Climb, the world's islands every
+      15° and 30°, every degree of the landing sweep) fingerprint the same as
+      before, both baselines are untouched, and every group's note is word for
+      word the same (only `imports` counts one more name). Where the time went:
+      the way-finding (`spread` in `coast-ground.js`) asked whether a cell was
+      open, and what it cost, from each of its eight neighbours; it now asks
+      once a cell, on a heap in typed arrays that breaks ties as before.
+      `levelAt` and `byFace` pass over hills too far off to matter, the walk
+      from the rowboat (`geodesic`) is kept while the hills stand, and a
+      made-up island's stand-in shape is kept across re-rolls. Climb's rings
+      remember the last angle asked; Tumbledown's ground looks the path up by
+      number, not by string; `validateLayout` passes over colliders whose box
+      is clear of the point. In the check, the world's islands facing home are
+      laid out once for `plans`, `flowers` and `ladders` (each gets its own
+      colliders, as the climber's crumbling rock moves them), `syntax` runs
+      eight files at a time, and `names` only looks for words a file has.
+      Seconds, before → after: plans 18.3 → 5.6, layout 14.9 → 5.4, critters
+      9.0 → 3.0, flowers 6.8 → 2.0, climb 5.5 → 2.7, syntax 4.3 → 0.8,
+      tumbledown 2.8 → 0.7, boulders 2.7 → 0.8, names 1.6 → 0.4; the rest as
+      they were. Still checked twice: Tumbledown's boulder is proved a puzzle
+      by both `boulders` and `tumbledown` (0.7 s each now), kept as it is.
+    - [x] A plan that finds no room from one landing puts the rowboat in up
+      to about 80° round the shore from the ship, and after forty tries the
+      island is laid out by Climb instead (at its coast plan's `lv`). A sweep
+      of every 2° round all 68 islands (12,240 landings) sent none to Climb,
+      but 1,828 were rolled again (up to 24 times) and 249 put the rowboat in
+      more than 35° round from the ship (up to 88°). Six causes, each mended
+      only where it failed: a horn's middle is its bay, so the line in from
+      the ship missed the land (it now aims at the deepest ground); through a
+      reef's pass the boat landed on the stack in the lagoon (the Ring plan
+      now refuses the lagoon); islets joined by a neck of sand too narrow to
+      walk (`cross` puts a short bridge over it); no room for the chest's tree
+      (it now tries more open ground and the hilltops, on ground a little less
+      level); hilltops 7 to 8 m apart fitting neither two tree tops nor three
+      (`span` sizes them to fit); and a span's end at the very edge of a top
+      that the walk couldn't reach (`T.path`). Now none goes to Climb, none
+      puts in more than 32° round (the edge of a reef's pass), 469 are rolled
+      again, eight times at most. 47 islands lay out differently from some
+      bearing and are at level 3 (`RELEVELED`); the 21 others are as they
+      were. The `plans` check puts the rowboat in from every degree round
+      every island (the ground laid once: a fifth of a second) and lays out
+      four landings an island, three of them turned by a bearing of the
+      island's own so that between them the islands cover the circle; none
+      may go to Climb, put in more than 35° round or take eight tries.
+    - [x] Of made-up coves, about one in six finds no room for its ladder and
+      goes to Climb (the check allows one in five); the four real coves don't.
+      A ladder's head could fall where two of the hill's unseen walls meet,
+      and the climber couldn't stand there; `ladderUp` now holds each spot to
+      the ladders' own limits and moves along the face. None of 400 made-up
+      coves goes to Climb now (30 did), and the check allows one in twenty.
+    - [x] Seen while testing, not from this change: a rocky Climb island with
+      a rock arch has no `arch` prop to draw (`PROPS.arch` is missing), and the
+      gallery's `level` throws on one (`biome=rocky&dist=5000`). The prop went
+      with Archway Isle's old arch (Phase 4.5a) but Climb's meadow arch still
+      asks for it (Plover Spire has one). It is back in `props.js`, as the
+      layout's colliders expect: ten rough boulders round a half-ellipse 6 m
+      each side and 7 m tall at scale 1, with turf on the crown. The gallery
+      shows it close (`show=level&biome=rocky&dist=5000&at=arch&view=spot`), and
+      the `props` check holds every prop a level or the sea asks for by name to
+      one `props.js` makes (the landmark levels left a missing one out quietly).
+      Nobody but Claude has looked at it yet.
+  - From Phase 18.1 (level plans):
+    - [x] Sprat Islet didn't lay out cleanly from one side: landing from
+      157.5° to 160.5°, all ten tries left a vent's shelf overlapping the vent,
+      and the last one was used. It now takes up to forty tries (it passes on
+      the eleventh), and the island is at level 1.
+  - From Phase 1 (outfits):
+    - [x] The poncho's hem clips the arms when they hang loose.
+    - [x] Curly hair pokes through the flower crown and circlet.
+    - [x] Grandpa's helmet looks only a little different from the normal pith
+      helmet.
+    - [x] The ponytail sticks out sideways instead of hanging.
+    - [x] The scarf tail hangs inside the back of every top (worst on the long
+      coat and poncho), and pokes out through the chest while running.
+    - [x] Freckles are hard to see from the sailing camera.
+  - From Phase 3 (ashore):
+    - [x] The compass shows the ship's heading while you're on foot.
+    - [x] Water in the moat rises and falls with the ocean swell.
+    - [x] Rock faces fade into the grass with a soft band instead of a crisp
+      edge. The terrain now has a row of grass 4 cm from each face's top and
+      foot, and the foot row is rock, so the colour changes at a line
+      (`levelgen.js`, `EDGE`).
+    - [x] Platforms against a cliff can leave a small gap to the rock. The face
+      leans back as it rises, so a step's back edge stood 0.6-1 m off the rock
+      at its top. Steps, tide pools, ledges and rests against a wall now reach
+      `back` to the rock at their top, drawn and solid alike (`reachBack` in
+      `stairs.js`), cut short where they would meet a thin neighbour on a tight
+      curve. Their footprints, and every gap and coin, are where they were.
+  - General:
+    - [x] Toasts were drawn under menus such as the port sheet, so messages
+      like "Not enough gold" never showed. They now show above an open menu
+      ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
+    - [x] Large easy islands can still have up to 20 small hops in total (never
+      more than 4 in a row). Near home only one staircase may be hops, the rest
+      is the biome's steps, and a staircase of hops climbs half the mesa at most:
+      easy islands now have 2-11 jumps (median 8, was up to 22), and the
+      validator holds them to 12 (`LIMITS.easy.maxJumps`). Easy islands that
+      had two staircases of hops are laid out again. Coins are saved by their
+      number on the island, so on those few the coins a player already took
+      may not match the new ones: some may show again, others stay gone.
+    - [x] Near a shore you could land on, a treasure beam a couple of ship
+      lengths ahead looked like it was under the bow, but the prompt said
+      "Drop anchor & go ashore", so pressing E landed you instead of hauling.
+      Slowed within 40 m of a beam you now get "Sail onto the treasure to haul
+      it up" until you're close enough to haul
+      ([#41](https://github.com/James-Thibaudeau/tidewake/pull/41)).
+    - [x] While Sable was hailing you ("Race Sable…") she sails alongside, and
+      her prompt blocked hauling treasure, docking and landing until you
+      answered. Her challenge now gives way to whatever spot you're at
+      (treasure, salvage, a dock, a story spot, or slowing by a shore to land)
+      and comes back when you move on
+      ([#41](https://github.com/James-Thibaudeau/tidewake/pull/41)).
+    - [x] On a volcanic island the console showed "setTargetAtTime … non-finite"
+      every 8-20 s, and the mountain's rumble never played. Since fireworks
+      (10.2), `audio/fireworks.js` and `audio/ashore.js` both had a `rumble()`,
+      and the fireworks one, mixed in later, replaced the volcano's. Its helper
+      is now `slowNoise()`; `mixin()` throws if two parts share a name, and
+      `node tools/check.mjs mixins` catches it without a browser.
+
+## Next up
+
+What is left of [feature-plan.md](feature-plan.md), in the order it can be
+built. Phases 18.3 to 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
+once.
+
+- [ ] **Old Saltmarsh follow-up (Phase 13): hide the chest.** It stands on
+  a fifth roof in plain sight of the quay; it should be a secret, out of sight of
+  the whole way up, with one small hint. Written up as *Follow-up: hide
+  Old Saltmarsh's chest* in [feature-plan.md](feature-plan.md).
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
@@ -4092,7 +4208,7 @@ Updated 2026-12-05.
     island's moves: not started. They can be built at once. A plan is a
     file in `ashore/plans/` exporting `{ name, lv, modules, layout }`, added
     to `PLANS`; an island whose level changes gets the next `lv` not yet
-    used (3).
+    used (4: `RELEVELED` in `plans.js`).
   - [ ] Only a person can do: play one island of each new plan and say
     whether the walk is fun and reads at a glance (they have been walked
     by the test climber and looked at in the gallery's sheets, not played);
@@ -4187,74 +4303,34 @@ Updated 2026-12-05.
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
   - [ ] 20.5 together, and played by a person on a phone.
-- [x] **The Sightings log as a list:** the Sightings tab's big cards are
-  now a list (`src/ui/sightings.js`), a row a kind with a small picture,
-  the name, the count, a milestone chip and one line of news (a gold dot
-  when there is something to do); unseen rows dashed and dimmed with the
-  hint; two columns at desktop size, one on a phone; `6 of 12 seen` over
-  it. A click opens the card at full size over the list: arrows on the
-  picture (and ← →, the d-pad), ✕, a click outside or Escape to close,
-  back to the row you opened. The ghost ship's log button is on her card.
-  Checked in the game at desktop and phone sizes. Not yet played by a
-  person, and no gamepad was plugged in. Design in
-  [shipped-plans.md](shipped-plans.md#the-sightings-log-as-a-list).
 
-- [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
-  with the game in front of them can do):
+## For a person to play, hear or judge
+
+Built and checked by `tools/check.mjs`, the gallery and the jukebox, but
+waiting on somebody with the game in front of them. Besides these, every
+sound and cue marked **Nobody has listened** under *Done* still needs a
+listen on real speakers.
+
+- [ ] **Phase 5, polish** (sound, controls, storms, phones):
   - [ ] Listen to the new sounds on real speakers and set their levels
     (`STEPS` and the voices in `src/audio/ashore.js`). They have only been
     rendered offline and measured, never heard.
   - [ ] Tune the joystick on a real phone (`TOUCH` in `config.js`; or set
     `tidewake.input.deadZone` on a running game). It is still 12%.
   - [ ] Sail a storm by hand. The bow slams about a fifth less often than
-    before on average (see the ride numbers under Phase 5 above); if storms
+    before on average (see the ride numbers under Phase 5 in *Done*); if storms
     feel too easy, raise the damage in `checkBowSlam` (`game.js`), not the
     waves.
   - [ ] Frame times on a real phone. Every number so far is from a desktop.
-- [ ] **Visual effects follow-ups** (after #17; `src/fx.js`, `src/toon.js`):
+- [ ] **Visual effects follow-ups** (`src/fx.js`, `src/toon.js`):
   - [ ] Test High quality on real phones (touch uses 2 shadow cascades,
     1024 maps, medium SMAA). Phones default to Low, which has no effects;
     decide whether High on touch should drop edges or shadows.
-  - [x] Measure frame time on desktop with effects on and off:
-    `tidewake.debug.bench()` times frames with the graphics card's work
-    included, in a hidden tab too. At sea off Port Haven, High, 2048×1536
-    on the development Mac: about 5 ms a frame with effects and 4 ms
-    without; the sea's own shader is about 3 ms of either.
   - [ ] Shadows on the ocean: the boat and cliffs cast none on the water
     (the custom water shader needs the shadow chunks and the cel band).
-  - [x] Shadows stopped at 220 m and the cut-off showed: the cel band turns
-    the last cascade's fade into a step, so a mountainside about 200 m off
-    that should be in shade (Frostspire at golden hour, Mount Cinderhorn in
-    the morning, camera pulled back) had a lit slab with a hard edge that
-    slid as you sailed, and Port Haven's far trees had no shadows. On
-    desktop the last cascade now reaches 700 m (`SHADOW_SPLITS` in
-    `src/fx.js`; the two near cascades still end at 39 m and 88 m, so
-    shadows near the boat are as fine as before): the same views match a
-    1,500 m range. It costs 2 to 4% more draw calls and 5 to 13% more
-    triangles off a big island, and no frame time that could be measured.
-    Touch still stops at 140 m, where the same slab shows on Frostspire
-    (tried with touch's range on desktop; no phone): settle it with the
-    phone test above.
-  - [x] Ink edges on storm swells: nothing stray. In a storm at noon and at
-    dawn, in plain sea and in the Reach's rough water, stopped and under
-    sail, with the camera low, default and pulled right back, a frame with
-    the ink pass was compared with one without. Ink falls on the water
-    only where a near crest hides the sea behind it (a thin outline of the
-    swell), and nowhere on a wave's face, the foam, the wake or the far
-    swells. No change.
-  - [x] Thinner, lighter ink lines in the creator close-up.
-    Also the sunset sun now stays gold, and freckles are bigger
-    ([#24](https://github.com/James-Thibaudeau/tidewake/pull/24)).
   - [ ] Rim light: check hair, hats and coats from all angles, and under
     moonlight; consider a per-material strength.
-  - [x] Sunset sun disc reads near-white (neutral tone mapping compresses
-    it): the disc drops its white lift and most of `uSunHDR` in golden hour.
-  - [x] An "Effects" switch in the pause menu, separate from Quality
-    ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
-  - [x] Ashore lantern glow takes its bloom boost once at start-up, so
-    `tidewake.fx.setEnabled()` doesn't change it. It now follows the boost.
-
-- [ ] **Rival captain follow-ups** (after #28; `src/rival.js`, `src/race.js`,
+- [ ] **Rival captain follow-ups** (`src/rival.js`, `src/race.js`,
   `src/kraken.js`, `src/ashore/pacer.js`):
   - [ ] Play every race by hand and tune the pace. So far the races have
     been run by a test pilot in the console, not by a person: `pace` and the
@@ -4262,82 +4338,93 @@ Updated 2026-12-05.
     the top of `kraken.js`.
   - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like
     the journals were.
-  - [x] Move the relic scramble to a tropical island when that biome can be
-    landed on (Phase 4.6, [#57](https://github.com/James-Thibaudeau/tidewake/pull/57)).
-  - [x] Hand encounter delivery to the Phase 7 event director
-    ([#46](https://github.com/James-Thibaudeau/tidewake/pull/46)).
-  - [x] Sounds for the kraken, the buoys' bells and the flare
-    (`src/audio/rival.js`): the boil, a tentacle rising, its slam, being
-    caught and the lantern's flash; a buoy's bell that tolls with the swell
-    when you are near and rings twice as you round it; the flare's hiss, pop
-    and fizz. Levels were measured offline beside the sounds they replace.
-    **Nobody has listened to them yet.**
-  - [x] The towed Redwing has no collision with land, and Sable carries no
-    lantern ashore at night. A ship in tow is pushed back out to sea when the
-    line drags her within 5 m (× her size) of a coast, so she slides round the
-    point instead of across the land (`keepOffLand` in `rival.js`, the kraken's
-    tow too); Sable hangs the same hip lantern you do in a foot race
-    (`ashore/hand-lantern.js`, shared by both).
-  - [x] In the fog run the panel shows the bearing but not who's ahead: it
-    now reads "Ahead" or "Behind" before the bearing, as the other races do.
+- [ ] **Platforming feel** (play by hand, on a keyboard, a pad and a phone):
+  - [ ] Item 4, forgiveness at ledges: play it. Does a jump that comes up
+    short now feel caught, or like a cheat? Is 0.15 m too much or too
+    little?
+  - [ ] Item 7, touch timers, keyboard running, a gamepad: try a real pad
+    (does the right stick turn at a good speed, is the dead zone right?),
+    and a phone (do the longer timers help?). Does tapping Shift to run
+    feel right, or is it easy to forget you are running?
+  - [ ] Items 1–3, the shadow, the jump arc, drawing between steps: play
+    it by hand, on a keyboard and on a phone. Is the jump better? Is a tap
+    too high now? Is the spot easy to see on sand, and is it too dark next
+    to the sun's shadow?
+  - [ ] Items 5 and 6, the steadier camera, dust, the squash, the buzz:
+    play it by hand, on a keyboard and on a phone. Does the still horizon
+    help judge jumps, or does it feel detached? Is the dust too much or
+    too little? Is the buzz welcome?
+- [ ] **Phase 9, sea zones:**
+  - [ ] 9.3: meet a rogue wave by hand in the starting boat (is 4.6 s enough to reef and turn bow-on with the old
+    tiller? does the shove and the camera's roll feel like a blow, or like
+    a glitch?); whether half a hull for one wave taken side-on is fair;
+    listen to the warning sound and set its level (`case 'rogue'` in
+    `audio.js`); steer through the growlers in fog and at night; read the
+    new lines (port and starboard with an arrow, the shipwright, journal
+    VI's clue); frame times on a real phone.
+  - [ ] 9.2: sail each zone by hand (how it feels at the helm, whether reefing feels worth it); judge on a real screen
+    whether the band reads from the deck before you reach it, the Rip and
+    the Outer Swell above all; whether the open sea's darker shade is
+    enough; frame times on a real phone.
+  - [ ] 9.1: judge the shallows on a real screen and sailing (so far: the gallery's sheets and stills from the game); run
+    for home in a storm by hand; frame times on a real phone.
+- [ ] **Phase 10, things worth buying:**
+  - [ ] Tune the paint yard's and the fireworks' prices against late-game
+    income (*Late-game income, measured* under Phase 10 in *Done*: no
+    change suggested; the user decides).
+- [ ] **Phase 11, islands with shapes:**
+  - [ ] 11.4: judge the pictures on a real screen and phone, at a glance, beside the islands' colours (the spire on the
+    cold islands' white is the weakest); whether the treasure cross over
+    a picture zoomed out bothers anyone.
+- [ ] **Phase 12, music** (in `jukebox.html`, then in the game):
+  - [ ] 12.1: **listen to it.** Nobody has heard a
+    note. In `jukebox.html`: does each instrument sound like its name
+    (the plucked strings, flute and fiddle matter most)? Is the Tidewake
+    theme a tune you'd hum? Are the three cues level with each other by
+    ear, and is the whole score too loud or too quiet under the sea in
+    the game? Do the two kinds of change (home to coastal, coastal to
+    open) sound smooth? Is the reverb too wet? The on-foot mallet line
+    now plays through the reverb instead of the echo: is it still right?
+  - [ ] 12.2: **listen to it.** Nobody has heard a
+    note of the new cues. In `jukebox.html`: is the storm a thrill
+    rather than a noise? Do the three rough zones sound like three
+    places? Is the fog still without being dull? Tick Rain and Night on
+    `home`: are the colours a change of mood, or just wrong notes? Is
+    the ghost's music box eerie, and is the whale's phrase too much? In
+    the game: does the storm's music now arrive with the storm?
+  - [ ] 12.3: **listen to it.** Nobody has heard a
+    note of the new themes or cues. In `jukebox.html`:
+    - `temperate`: is it a cheerful walk, or twee? Too close to the main
+      theme to tell apart?
+    - `rocky`: does the whistle over the drone sound windswept, or
+      shrill? Is the six-eight march too like Sable's jig?
+    - `tropical`: does it bounce? Does the steel drum sound like one?
+    - `volcanic`: tense and prowling, or gloomy? (Sad was wrong before.)
+      Is the marimba too low to carry a tune?
+    - `cold`: sparkling, or thin and sleepy? Is three-in-a-bar right?
+    - `grove`: at intensity 2, do the two low flute notes at the end of
+      each bar sound like an owl, or like a mistake? Go 1, 2, 3: does it
+      grow like a climb?
+    - `archway`: 0 is the storm cave (the drone alone), 1 the cove, 3
+      the top of the arch. Is the horn heroic, or a honk?
+    - `wreck`: is one guitar enough, and is it too quiet or too bare?
+    - The five `…-sea` cues: can you tell each landmark's tune from its
+      biome's? Can you hear grandfather's first bar at the start of each?
+    - `cinderhorn-sea`: ominous and exciting, or just heavy?
+    - The colours: play `coastal`, then `coastal-cold`, `coastal-tropical`,
+      `coastal-rocky`, `coastal-volcanic` (the change comes on the next
+      bar). Is each a different place, and is the change smooth? The same
+      for `open`. The steel drum plays the open sea's tune an octave down:
+      is that muddy?
+    - In the game: sail past an island and into a landmark's waters. Does
+      the music change too often on a coast with many islands? Should a
+      landmark's theme be heard through rough water (Cinderhorn and
+      Frostspire are almost never heard from the sea as it is)? Step
+      ashore: is 1.5 s and a couple of bars the right wait?
 
 ## Known issues
 
 From Phase 18.2 (the plans that follow a coast):
-- [x] The whole of `node tools/check.mjs` takes about a minute now, up
-  from about 22 s: laying out a coast plan costs more than Climb (it reads
-  the coast on a grid and finds its walks cell by cell). Now 27.5 s, from
-  72 s, and every island lays out exactly as it did: 2,832 layouts (every
-  coast plan's generated islands, 720 by Climb, the world's islands every
-  15° and 30°, every degree of the landing sweep) fingerprint the same as
-  before, both baselines are untouched, and every group's note is word for
-  word the same (only `imports` counts one more name). Where the time went:
-  the way-finding (`spread` in `coast-ground.js`) asked whether a cell was
-  open, and what it cost, from each of its eight neighbours; it now asks
-  once a cell, on a heap in typed arrays that breaks ties as before.
-  `levelAt` and `byFace` pass over hills too far off to matter, the walk
-  from the rowboat (`geodesic`) is kept while the hills stand, and a
-  made-up island's stand-in shape is kept across re-rolls. Climb's rings
-  remember the last angle asked; Tumbledown's ground looks the path up by
-  number, not by string; `validateLayout` passes over colliders whose box
-  is clear of the point. In the check, the world's islands facing home are
-  laid out once for `plans`, `flowers` and `ladders` (each gets its own
-  colliders, as the climber's crumbling rock moves them), `syntax` runs
-  eight files at a time, and `names` only looks for words a file has.
-  Seconds, before → after: plans 18.3 → 5.6, layout 14.9 → 5.4, critters
-  9.0 → 3.0, flowers 6.8 → 2.0, climb 5.5 → 2.7, syntax 4.3 → 0.8,
-  tumbledown 2.8 → 0.7, boulders 2.7 → 0.8, names 1.6 → 0.4; the rest as
-  they were. Still checked twice: Tumbledown's boulder is proved a puzzle
-  by both `boulders` and `tumbledown` (0.7 s each now), kept as it is.
-- [x] A plan that finds no room from one landing puts the rowboat in up
-  to about 80° round the shore from the ship, and after forty tries the
-  island is laid out by Climb instead (at its coast plan's `lv`). A sweep
-  of every 2° round all 68 islands (12,240 landings) sent none to Climb,
-  but 1,828 were rolled again (up to 24 times) and 249 put the rowboat in
-  more than 35° round from the ship (up to 88°). Six causes, each mended
-  only where it failed: a horn's middle is its bay, so the line in from
-  the ship missed the land (it now aims at the deepest ground); through a
-  reef's pass the boat landed on the stack in the lagoon (the Ring plan
-  now refuses the lagoon); islets joined by a neck of sand too narrow to
-  walk (`cross` puts a short bridge over it); no room for the chest's tree
-  (it now tries more open ground and the hilltops, on ground a little less
-  level); hilltops 7 to 8 m apart fitting neither two tree tops nor three
-  (`span` sizes them to fit); and a span's end at the very edge of a top
-  that the walk couldn't reach (`T.path`). Now none goes to Climb, none
-  puts in more than 32° round (the edge of a reef's pass), 469 are rolled
-  again, eight times at most. 47 islands lay out differently from some
-  bearing and are at level 3 (`RELEVELED`); the 21 others are as they
-  were. The `plans` check puts the rowboat in from every degree round
-  every island (the ground laid once: a fifth of a second) and lays out
-  four landings an island, three of them turned by a bearing of the
-  island's own so that between them the islands cover the circle; none
-  may go to Climb, put in more than 35° round or take eight tries.
-- [x] Of made-up coves, about one in six finds no room for its ladder and
-  goes to Climb (the check allows one in five); the four real coves don't.
-  A ladder's head could fall where two of the hill's unseen walls meet,
-  and the climber couldn't stand there; `ladderUp` now holds each spot to
-  the ladders' own limits and moves along the face. None of 400 made-up
-  coves goes to Climb now (30 did), and the check allows one in twenty.
 - [ ] Five shaped islands (Amber Isle, Crab Island, Rowan Islet, Spindle
   Reach, Star Reach) are still Climb's, and Climb neighbours within 1.5 km
   of each other still share a plan: both wait for 18.3.
@@ -4346,24 +4433,10 @@ From Phase 18.2 (the plans that follow a coast):
   chain two plans.
 - [ ] The sea round Islets and outside a Ring is not stilled: stepping
   stones there stand in the swell (only a Ring's lagoon is calm).
-- [x] Seen while testing, not from this change: a rocky Climb island with
-  a rock arch has no `arch` prop to draw (`PROPS.arch` is missing), and the
-  gallery's `level` throws on one (`biome=rocky&dist=5000`). The prop went
-  with Archway Isle's old arch (Phase 4.5a) but Climb's meadow arch still
-  asks for it (Plover Spire has one). It is back in `props.js`, as the
-  layout's colliders expect: ten rough boulders round a half-ellipse 6 m
-  each side and 7 m tall at scale 1, with turf on the crown. The gallery
-  shows it close (`show=level&biome=rocky&dist=5000&at=arch&view=spot`), and
-  the `props` check holds every prop a level or the sea asks for by name to
-  one `props.js` makes (the landmark levels left a missing one out quietly).
-  Nobody but Claude has looked at it yet.
 
 From Phase 18.1 (level plans):
-- [x] Sprat Islet didn't lay out cleanly from one side: landing from
-  157.5° to 160.5°, all ten tries left a vent's shelf overlapping the vent,
-  and the last one was used. It now takes up to forty tries (it passes on
-  the eleventh), and the island is at level 1.
-- [ ] The cause is still there: `ventClimb` (`stairs.js`) sets a shelf a
+- [ ] Sprat Islet's re-rolls (fixed: see *Known issues, fixed*) have a
+  cause that is still there: `ventClimb` (`stairs.js`) sets a shelf a
   fixed way along from its vent, square to the middle, so where the cliff
   bulges just past the vent the shelf's corner can turn into it. On
   volcanic islands that costs a re-roll now and then. Stepping the shelf
@@ -4371,58 +4444,3 @@ From Phase 18.1 (level plans):
   volcanic islands (Rook Rock, Orca Skerry, Willow Rest, Amber Key, Star
   Cay, Thistle Point, Sprat Islet, Gannet Rock), so it waits for the plan
   PR that gives those islands new levels anyway.
-
-From Phase 1 (outfits):
-- [x] The poncho's hem clips the arms when they hang loose.
-- [x] Curly hair pokes through the flower crown and circlet.
-- [x] Grandpa's helmet looks only a little different from the normal pith
-  helmet.
-- [x] The ponytail sticks out sideways instead of hanging.
-- [x] The scarf tail hangs inside the back of every top (worst on the long
-  coat and poncho), and pokes out through the chest while running.
-- [x] Freckles are hard to see from the sailing camera.
-
-From Phase 3 (ashore):
-- [x] The compass shows the ship's heading while you're on foot.
-- [x] Water in the moat rises and falls with the ocean swell.
-- [x] Rock faces fade into the grass with a soft band instead of a crisp
-  edge. The terrain now has a row of grass 4 cm from each face's top and
-  foot, and the foot row is rock, so the colour changes at a line
-  (`levelgen.js`, `EDGE`).
-- [x] Platforms against a cliff can leave a small gap to the rock. The face
-  leans back as it rises, so a step's back edge stood 0.6-1 m off the rock
-  at its top. Steps, tide pools, ledges and rests against a wall now reach
-  `back` to the rock at their top, drawn and solid alike (`reachBack` in
-  `stairs.js`), cut short where they would meet a thin neighbour on a tight
-  curve. Their footprints, and every gap and coin, are where they were.
-
-General:
-- [x] Toasts were drawn under menus such as the port sheet, so messages
-  like "Not enough gold" never showed. They now show above an open menu
-  ([#26](https://github.com/James-Thibaudeau/tidewake/pull/26)).
-- [x] Large easy islands can still have up to 20 small hops in total (never
-  more than 4 in a row). Near home only one staircase may be hops, the rest
-  is the biome's steps, and a staircase of hops climbs half the mesa at most:
-  easy islands now have 2-11 jumps (median 8, was up to 22), and the
-  validator holds them to 12 (`LIMITS.easy.maxJumps`). Easy islands that
-  had two staircases of hops are laid out again. Coins are saved by their
-  number on the island, so on those few the coins a player already took
-  may not match the new ones: some may show again, others stay gone.
-- [x] Near a shore you could land on, a treasure beam a couple of ship
-  lengths ahead looked like it was under the bow, but the prompt said
-  "Drop anchor & go ashore", so pressing E landed you instead of hauling.
-  Slowed within 40 m of a beam you now get "Sail onto the treasure to haul
-  it up" until you're close enough to haul
-  ([#41](https://github.com/James-Thibaudeau/tidewake/pull/41)).
-- [x] While Sable was hailing you ("Race Sable…") she sails alongside, and
-  her prompt blocked hauling treasure, docking and landing until you
-  answered. Her challenge now gives way to whatever spot you're at
-  (treasure, salvage, a dock, a story spot, or slowing by a shore to land)
-  and comes back when you move on
-  ([#41](https://github.com/James-Thibaudeau/tidewake/pull/41)).
-- [x] On a volcanic island the console showed "setTargetAtTime … non-finite"
-  every 8-20 s, and the mountain's rumble never played. Since fireworks
-  (10.2), `audio/fireworks.js` and `audio/ashore.js` both had a `rumble()`,
-  and the fireworks one, mixed in later, replaced the volcano's. Its helper
-  is now `slowNoise()`; `mixin()` throws if two parts share a name, and
-  `node tools/check.mjs mixins` catches it without a browser.

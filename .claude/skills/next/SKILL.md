@@ -7,7 +7,7 @@ argument-hint: "[parallel | small | biggest]"
 # What's next
 
 Answer from the docs' structure, not their full text: `feature-plan.md` is
-about 1,100 lines and `STATUS.md` over 3,000, and a whole read costs every later
+about 1,100 lines and `STATUS.md` over 4,000, and a whole read costs every later
 turn of the session. Read only the lines named below and the sections of the
 candidates you end up recommending.
 
