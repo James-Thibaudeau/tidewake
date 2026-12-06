@@ -6,7 +6,11 @@
 // set on top of that one (crown), and so to the summit (summit); with lanterns
 // (lantern), the chest's tree (chest) and a second pile of gold (cache) off
 // the way. The ways over water and from hilltop to hilltop are in
-// coast-links.js. `finish` fits the coins and hands back the layout, in the
+// coast-links.js. The plans for round islands (Gorge, Tower, Falls, Sinkhole,
+// Terraces) are built on it too: a plain island is its own coast, a plan may
+// cut water of its own into the ground (`cuts`), go down a face as well as up
+// (descend, into a ring's hole too) and, on a volcano (`volcanic`), be thrown
+// up a face by a steam vent (ventUp). `finish` fits the coins and hands back the layout, in the
 // shape plans/climb.js gives, so the validator, the test climber, the
 // crabs and gulls and Sable all work on it.
 //
@@ -16,24 +20,25 @@
 import { mulberry32, clamp, lerp, TAU } from '../../util.js';
 import { obox, cyl } from '../shapes.js';
 import { piecesColliders, STAIRS, stair, vistaAfter, resetPieceIds, GUST } from '../stairs.js';
+import { ASHORE } from '../../config.js';
 import { LIMITS, difficultyFor, startLayout, approachPoint, rimFor, shuffle, notFirst, chestTree, fitCoins } from '../kit.js';
 import { TIERS, SHAPE } from './climb-terrain.js';
 import { POOLS } from './climb.js';
-import { GROUND, shapedFor, coastGround } from './coast-ground.js';
+import { GROUND, shapedFor, coastGround, depthOf } from './coast-ground.js';
 
 /** Thrown by a step that has no room on this island as it is laid out this time. */
 export class NoRoom extends Error {}
 
-const ext = (p) => p.r || Math.hypot(p.hx, p.hz);
+export const ext = (p) => p.r || Math.hypot(p.hx, p.hz);
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 /** A piece (and what it carries) moved by (dx, dz). */
-function shift(p, dx, dz) {
+export function shift(p, dx, dz) {
   p.cx += dx; p.cz += dz;
   p.foot = p.foot.map(([x, z]) => [x + dx, z + dz]);
   return p;
 }
 /** A collider moved by (dx, dz), as a copy. */
-function shifted(c, dx, dz) {
+export function shifted(c, dx, dz) {
   if (c.type === 'cyl') return { ...c, x: c.x + dx, z: c.z + dz };
   if (c.type === 'obox') return { ...c, c: [c.c[0] + dx, c.c[1], c.c[2] + dz] };
   return { ...c, min: [c.min[0] + dx, c.min[1], c.min[2] + dz], max: [c.max[0] + dx, c.max[1], c.max[2] + dz] };
@@ -44,7 +49,9 @@ function shifted(c, dx, dz) {
  * for its dice), kinds (the shapes it suits), reach (how big the level is
  * beside Climb's), deep (the least the widest land may be from shore to
  * middle, m), sandy(I), extra(I, toLevel, k) → [{ x, z, r }], landOff(C, S):
- * true where the rowboat may not put in at shore point S }.
+ * true where the rowboat may not put in at shore point S, cuts(I, toLevel, k,
+ * rng, opts) → water of the plan's own (coast-ground.js), volcanic: a volcano
+ * keeps its own ground and styles (else it is laid as bare rock) }.
  */
 export function startCoast(I0, opts, spec) {
   const attempt = opts.attempt || 0;
@@ -54,12 +61,12 @@ export function startCoast(I0, opts, spec) {
   const size = clamp(((I0.r || 100) - 45) / 210, 0, 1);
   const { tier, diff } = difficultyFor(I0, opts);
   const cfg = TIERS[tier], lim = tier === 'easy' ? LIMITS.easy : LIMITS.main;
-  // (a volcano's vents and lava are Climb's: tried on one, these plans lay bare rock)
-  const biome = I0.biome === 'volcanic' ? 'rocky' : POOLS[I0.biome] ? I0.biome : 'temperate';
+  // (a volcano's vents and lava are Climb's: tried on one, a plan that follows a coast lays bare rock)
+  const biome = I0.biome === 'volcanic' && !spec.volcanic ? 'rocky' : POOLS[I0.biome] ? I0.biome : 'temperate';
   const pool = POOLS[biome][tier], look = POOLS[biome], shape = SHAPE[biome];
-  const k = Math.max((lerp(cfg.rt[0], cfg.rt[1], size) * (spec.reach || 1)) / I.r, (spec.deep || 16) / I.form.depth);
+  const k = Math.max((lerp(cfg.rt[0], cfg.rt[1], size) * (spec.reach || 1)) / I.r, (spec.deep || 16) / depthOf(I));
   const toLevel = (wx, wz) => ({ x: (wx - I.x) * k, z: (wz - I.z) * k });
-  const T = coastGround(I, k, { seed: I.seed, snow: !!look.snow, sandy: !!spec.sandy?.(I), extra: spec.extra ? spec.extra(I, toLevel, k, rng) : [] });
+  const T = coastGround(I, k, { seed: I.seed, snow: !!look.snow, sandy: !!spec.sandy?.(I), extra: spec.extra ? spec.extra(I, toLevel, k, rng) : [], cuts: spec.cuts ? spec.cuts(I, toLevel, k, rng, opts) : [], snug: !!spec.snug });
   const B = startLayout(T);
   const { pieces, colliders, route, walks, modules, caches, checkpoints, keepOut, groundNode, pieceNode, addPieces, coinAt, cp } = B;
   const { groundAt } = T, W = GROUND.face;
@@ -67,13 +74,21 @@ export function startCoast(I0, opts, spec) {
   const solids = []; // [x, z, r] a walk goes round: the rowboat, the chest's tree
   const paths = [];  // ways off the main one (to the chest, to the second gold): nothing grows on them
   const surfaces = []; // the surface each walk is on (-1: the low ground)
-  const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
-    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], calm: null };
+  const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
+    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], calm: null, vents: [], inland: null };
 
+  /** Is (x, z) within reach of a hill's wall (coast-ground.js, `snug`) that stands above `top`? */
+  const underWall = (x, z, top) => colliders.some((c) => {
+    if (!c.hill || c.c[1] + c.h[1] < top + 0.3 || Math.abs(c.c[0] - x) > c.h[0] + 2 || Math.abs(c.c[2] - z) > c.h[0] + 2) return false;
+    const cs = Math.cos(c.rot), sn = Math.sin(c.rot), dx = x - c.c[0], dz = z - c.c[2], lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
+    return Math.hypot(Math.max(Math.abs(lx) - c.h[0], 0), Math.max(Math.abs(lz) - c.h[2], 0)) < ASHORE.radius + 0.12;
+  });
   /** Is (x, z) in the way of a walk: a piece, the rowboat, a tree's trunk? */
   // (a piece further off than its reach along either axis is passed over before the distance is taken)
   const blocked = (x, z) => pieces.some((p) => { const e = ext(p) + 0.55; return Math.abs(p.cx - x) < e && Math.abs(p.cz - z) < e && Math.hypot(p.cx - x, p.cz - z) < e; }) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < sr);
   C.blocked = blocked;
+  C.solids = solids;
+  C.surfaces = surfaces;
   /** Hill number `h`, its height above what it stands on. */
   C.hill = (h) => T.hills[h];
   /** A hill at `at`, `rise` m above the ground it stands on (addHill's opts; -1 if there is no room). */
@@ -131,6 +146,7 @@ export function startCoast(I0, opts, spec) {
     const p = T.path(C.pos, to, { on: C.on, blocked });
     if (!p) throw new NoRoom('no way on foot');
     walks.push(p); surfaces.push(C.on);
+    C.walked = p;
     route.push(groundNode(to.x, to.z));
     if (coins) p.forEach(([x, z], i) => { if (i > 1 && i % 3 === 0 && i < p.length - 1) coinAt(x, groundAt(x, z), z, 1); });
     C.pos = { x: to.x, z: to.z };
@@ -151,7 +167,7 @@ export function startCoast(I0, opts, spec) {
 
   // -------------------------------------------------------------- climbing
   // near home the climb is mostly a walk: one staircase of hops at most (plans/climb.js)
-  const walkOr = (style, styles) => {
+  const walkOr = C.walkOr = (style, styles) => {
     if (tier !== 'easy' || STAIRS[style].joined || C.hopStairs++ < 1) return style;
     return styles.find((s) => STAIRS[s].joined) || style;
   };
@@ -162,7 +178,7 @@ export function startCoast(I0, opts, spec) {
    * hill's middle to keep the staircase away from (where a bridge will leave).
    * `wall`: 'cliff' or 'mesa', which of the biome's styles to climb by.
    */
-  C.climb = (h, { parts = 1, wall = 'cliff', avoid = [], coin = 2, lantern = false } = {}) => {
+  C.climb = (h, { parts = 1, wall = 'cliff', avoid = [], coin = 2, lantern = false, keep = null } = {}) => {
     const H = T.hills[h], easy = tier === 'easy';
     const TL = { at: T.at, heightAt: (x, z) => T.heightAt(x + H.x, z + H.z), groundAt: (x, z) => T.groundAt(x + H.x, z + H.z) };
     const ac = Math.atan2(C.pos.z - H.z, C.pos.x - H.x);
@@ -189,6 +205,7 @@ export function startCoast(I0, opts, spec) {
           const v = vistaAfter(TL, { Rw: H.Rf, a: aNow, dir: d, prevHalf: lastHalf, top: yNow + (easy ? 0 : 0.2), route: 'main', gap: easy ? 0.04 : 0.9, wide: easy });
           if (easy) { v.joined = true; v.rail = wall === 'mesa' && cfg.rails; list[list.length - 1].joined = true; }
           if (look.snow) { v.style = 'frost'; v.tag = 'snow'; }
+          if (look.basalt) v.style = 'slabs'; // (a rest of basalt, not a grassy ledge)
           v.rest = true;
           all.push(v);
           mods.push({ type: 'vista' });
@@ -201,6 +218,11 @@ export function startCoast(I0, opts, spec) {
         if (avoid.some((b) => angDiff(Math.atan2(p.cz, p.cx), b) < (ext(p) + 3.4) / Math.hypot(p.cx, p.cz))) return false;
         const x = p.cx + H.x, z = p.cz + H.z, e = ext(p);
         if (Math.hypot(C.spawn.x - x, C.spawn.z - z) < e + 3.5 || pieces.some((q) => Math.hypot(q.cx - x, q.cz - z) < e + ext(q) + 0.5) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < e + sr)) return false;
+        // (`keep`: a way already walked that it must stand clear of)
+        if (keep && keep.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < e + 0.9)) return false;
+        // (on the plans for round islands, room to stand on its middle clear of any hill's wall: a face that runs
+        // slantwise to its hill's middle brings the wall nearer than the staircase measures)
+        if (spec.snug && underWall(x, z, p.top)) return false;
         return [[x, z], ...p.foot.map(([fx, fz]) => [fx + H.x, fz + H.z])].every(([fx, fz]) => T.levelAt(fx, fz) === H.on && (H.on >= 0 || T.d(fx, fz) >= 1.4));
       });
       if (!fits) continue;
@@ -455,7 +477,10 @@ export function startCoast(I0, opts, spec) {
     }
     wide.push(...more);
     const terrace = [...high.flatMap((w) => fr.map((f) => along(w, f))), ...T.hills.map((H, i) => ({ x: H.x + 0.1 * i, z: H.z, nx: 1, nz: 0 }))];
-    return { beach, meadow: [...meadow, ...wide], terrace: [...terrace, ...wide.slice().reverse()] };
+    // (on the plans for round islands, none at the foot of a rock face or on the edge of one: a test walker beside
+    // a crab there would stand on the cliff above it; critters.js only looks for ground that drops away)
+    const off = (list) => (spec.snug ? list.filter((q) => !T.byFace(q.x, q.z, 4.2)) : list);
+    return { beach: off(beach), meadow: off([...meadow, ...wide]), terrace: off([...terrace, ...wide.slice().reverse()]) };
   };
   /**
    * The layout, finished: the last lanterns, the coins fitted to 25..50, and
@@ -472,7 +497,7 @@ export function startCoast(I0, opts, spec) {
     const main = walks.slice(0, -1).flat(), at = (f) => { const p = main[Math.round((main.length - 1) * f)]; return p ? { x: p[0], z: p[1] } : null; };
     const off = paths[0]?.[paths[0].length >> 1];
     return { biome, tier, size, diff, dir, a0: C.a0, T, pieces, colliders, route, branches: B.branches, walks, modules, coins: B.coins, caches, chests: B.chests, checkpoints,
-      keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: [], crumbles: [], pools: [], lava: false,
+      keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents, crumbles: [], pools: [], lava: false, ...(C.inland && { inland: C.inland }),
       gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, paths, calm: C.calm, spots: spots(),
       relics: [at(0.25), at(0.5), at(0.75), C.vault ? { x: C.vault.x, z: C.vault.z } : null, off ? { x: off[0], z: off[1] } : at(0.1)] };
   };

@@ -4,7 +4,10 @@
 // a beach and a plain that follow the coast; on it stand hills, flat-topped
 // with a rock face all round, each a radius for every angle about its own
 // middle, held back from the shore so there is room to walk round it. A plan
-// may add land of its own (a stack in a lagoon). Also here: finding a way over
+// may add land of its own (a stack in a lagoon) and cut water of its own (a
+// stream down a gorge, a pool in a sinkhole). A hill may be a ring round a hole
+// (a sinkhole's rim), and may be drawn as masonry (a tower) or as a terrace wall
+// with fields on its top (`look`). Also here: finding a way over
 // the ground from one place to another (path), how far everything is from
 // where you land on foot (geodesic), and the separate pieces of land (lands).
 // Pure data (no three.js); coast-art.js builds the mesh from it, coast.js lays
@@ -20,12 +23,14 @@ import { obox } from '../shapes.js';
 export const GROUND = { step: 2, cell: 1, beach: 5, beachTop: 1.2, plainLo: 1.5, plainHi: 2.0, face: 0.8, shore: 2.2, room: 6.5, rays: 96 };
 
 /**
- * Island I if its shape is one of `kinds`; otherwise a stand-in of the same
- * size, seed and place with a shape that is (a plan can be tried on any
- * island: tools/check.mjs, the gallery, tidewake.debug).
+ * Island I if its shape is one of `kinds` ('round': a plain island, with no
+ * form); otherwise a stand-in of the same size, seed and place with a shape
+ * that is (a plan can be tried on any island: tools/check.mjs, the gallery,
+ * tidewake.debug).
  */
 export function shapedFor(I, kinds) {
-  if (I.form && kinds.includes(I.form.kind)) return I;
+  // (a made-up island with no coast of its own, as the checks lay out, gets a stand-in too)
+  if (I.form ? kinds.includes(I.form.kind) : kinds.includes('round') && Number.isFinite(I.ox)) return I;
   // (the same stand-in for the same island, kept: a layout rolled again asks for it each try, and shaping is
   // dear. Keyed by everything the stand-in is made from, so an island changed since gets a new one)
   const key = [I.id, I.name, I.x, I.z, I.r, I.seed, I.biome, I.peak, I.exp, I.ox, I.oz, I.rough, I.nf, I.slopeOut, kinds].join('|');
@@ -42,14 +47,45 @@ function standIn(I, kinds) {
   const S = { id: I.id, name: I.name, x: I.x || 0, z: I.z || 0, r, seed, biome: I.biome, peak, exp: I.exp ?? 1.4,
     ox: I.ox ?? seed % 50, oz: I.oz ?? (seed * 7) % 50, rough: I.rough ?? 2 + peak * 0.12, nf: I.nf ?? 1 / (25 + r * 0.15),
     slopeOut: I.slopeOut ?? 28 + r * 0.05, bound: r * 1.32, bound2: (r * 1.32) ** 2 };
-  shapeIsland(S, kinds[seed % kinds.length]);
+  const kind = kinds[seed % kinds.length];
+  if (kind !== 'round') shapeIsland(S, kind);
   return S;
+}
+
+/** How far inland island I's deepest point is (m, the island's own): its form's, or a plain island's, found once. */
+export function depthOf(I) {
+  if (I.form) return I.form.depth;
+  const key = [I.x, I.z, I.r, I.seed, I.ox, I.oz].join('|');
+  let deep = depths.get(key);
+  if (deep === undefined) {
+    deep = 1;
+    for (let k = 0; k < 900; k++) { const a = k * 2.399963, d = I.r * 1.1 * Math.sqrt((k + 0.5) / 900); deep = Math.max(deep, -formSdf(I, I.x + Math.cos(a) * d, I.z + Math.sin(a) * d)); }
+    if (depths.size >= 64) depths.delete(depths.keys().next().value);
+    depths.set(key, deep);
+  }
+  return deep;
+}
+const depths = new Map();
+
+/** How far (x, z) is from water cut `X` ({ pts: [[x, z]…], w } a stream, or { x, z, r } a pool), less its width: negative in it. */
+function cutDist(X, x, z) {
+  if (!X.pts) return Math.hypot(x - X.x, z - X.z) - X.r;
+  let best = Infinity;
+  for (let i = 1; i < X.pts.length; i++) {
+    const [ax, az] = X.pts[i - 1], [bx, bz] = X.pts[i], ux = bx - ax, uz = bz - az, L2 = ux * ux + uz * uz || 1;
+    const t = clamp(((x - ax) * ux + (z - az) * uz) / L2, 0, 1);
+    best = Math.min(best, Math.hypot(x - ax - ux * t, z - az - uz * t));
+  }
+  return best - X.w;
 }
 
 /**
  * The ground of island I at `k` level metres to each of the island's own.
  * opts: { seed, snow (a cold island: snow on the hills), sandy (a sand bar:
- * sand all over the low ground), extra: [{ x, z, r }] land of the plan's own }.
+ * sand all over the low ground), extra: [{ x, z, r }] land of the plan's own,
+ * cuts: water of the plan's own (cutDist), snug: each unseen wall drawn in
+ * where the face curves inwards, so none stands out over the ground below
+ * (the plans for round islands) }.
  */
 export function coastGround(I, k, opts = {}) {
   const { step, cell, face: W } = GROUND, seed = (opts.seed | 0) + 211;
@@ -61,6 +97,7 @@ export function coastGround(I, k, opts = {}) {
     const x = -E + i * step, z = -E + j * step;
     let d = -formSdf(I, I.x + x / k, I.z + z / k) * k;
     for (const X of opts.extra || []) d = Math.max(d, X.r * (1 + 0.08 * noise2(Math.atan2(z - X.z, x - X.x) * 1.5, X.r, seed)) - Math.hypot(x - X.x, z - X.z));
+    for (const X of opts.cuts || []) d = Math.min(d, cutDist(X, x, z) + 0.5 * noise2(x * 0.15, z * 0.15, seed + 3));
     depth[j * n + i] = d;
     if (d > 0) reach = Math.max(reach, Math.hypot(x, z));
   }
@@ -84,8 +121,12 @@ export function coastGround(I, k, opts = {}) {
   const hills = [];
   const N = G.rays;
   const Rof = (H, a) => { const f = ((a / TAU) % 1 + 1) % 1 * N, i = Math.floor(f) % N; return lerp(H.R[i], H.R[(i + 1) % N], f - Math.floor(f)); };
-  /** How far inside hill H's rock face (x, z) is: positive on its top, 0..-W on the face, less outside. */
-  const within = (H, x, z) => { const dx = x - H.x, dz = z - H.z; return Rof(H, Math.atan2(dz, dx)) - W - Math.hypot(dx, dz); };
+  const Rin = (H, a) => { const f = ((a / TAU) % 1 + 1) % 1 * N, i = Math.floor(f) % N; return lerp(H.Rh[i], H.Rh[(i + 1) % N], f - Math.floor(f)); };
+  /** How far inside hill H's rock face (x, z) is: positive on its top, 0..-W on the face, less outside (or in its hole). */
+  const within = (H, x, z) => {
+    const dx = x - H.x, dz = z - H.z, a = Math.atan2(dz, dx), r = Math.hypot(dx, dz), w = Rof(H, a) - W - r;
+    return H.Rh ? Math.min(w, r - Rin(H, a) - W) : w;
+  };
   /** The hill whose top (x, z) is on (the highest, where one stands on another), or -1 on the low ground. */
   // (a hill is passed over at a glance where (x, z) is further out than its longest ray: past Rmax, within() is
   // below -W, so it can't be on its top; past Rmax + pad it can't be near its face either)
@@ -105,35 +146,66 @@ export function coastGround(I, k, opts = {}) {
    * A hill at (x, z), `top` high, at most `Rnom` from its middle to the foot
    * of its face and never nearer the shore than `room` (or, standing on hill
    * `on`, nearer that hill's edge). Returns its number, or -1 where there is
-   * no room for one at least `least` across.
+   * no room for one at least `least` across. Further opts (the plans for
+   * round islands): `room` may be a function (x, z) → m; `hole`: the hill is
+   * a ring round a hole about this wide from its middle to the hole's rock
+   * face (the low ground shows through); `over`: hills it may stand over
+   * (it is drawn and walked on above them); `look`: how its face and top are
+   * drawn ('masonry', 'terrace'); `top` lower than the hill it stands on makes
+   * it a hollow in that one's top.
    */
-  const addHill = (x, z, Rnom, top, { room = G.room, on = -1, least = 4, wobble = 0.07, crown = 0.25 } = {}) => {
-    const R = new Float32Array(N), P = on >= 0 ? hills[on] : null;
-    const fits = (px, pz) => (P ? within(P, px, pz) >= room : d(px, pz) >= room) && hills.every((H, i) => i === on || within(H, px, pz) < -W - room * 0.5);
+  const addHill = (x, z, Rnom, top, { room = G.room, on = -1, least = 4, wobble = 0.07, crown = 0.25, hole = 0, over = [], look = null } = {}) => {
+    const R = new Float32Array(N), P = on >= 0 ? hills[on] : null, roomAt = typeof room === 'function' ? room : () => room;
+    // (it may stand over what the hill it stands on stands on, all the way down)
+    const under = new Set(over);
+    for (let i = on; i >= 0; i = hills[i].on) under.add(i);
+    const fits = (px, pz) => { const rm = roomAt(px, pz); return (P ? within(P, px, pz) >= rm : d(px, pz) >= rm) && hills.every((H, i) => under.has(i) || within(H, px, pz) < -W - rm * 0.5); };
+    const Rh = hole ? new Float32Array(N) : null;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * TAU, c = Math.cos(a), s = Math.sin(a);
       const want = Rnom * (1 + wobble * (noise2(c * 1.3 + hills.length * 3.1, s * 1.3 + 7.7, seed) + 0.5 * noise2(c * 3 + 1, s * 3 - 1, seed + 1)) / 1.5);
       let r = 0;
+      if (Rh) { Rh[i] = hole * (1 + 0.06 * noise2(c * 1.7 + 4.1, s * 1.7 - 2.3, seed + 2)); r = Rh[i] + W + 1; }
       while (r < want && fits(x + c * (r + 0.5), z + s * (r + 0.5))) r += 0.5;
       R[i] = Math.min(r, want);
     }
     // no notches: each ray no longer than its neighbours allow, then smoothed (and never past what it measured)
     const lo = Float32Array.from(R, (_, i) => Math.min(...[-3, -2, -1, 0, 1, 2, 3].map((o) => R[(i + o + N) % N] + Math.abs(o) * 0.35)));
     for (let i = 0; i < N; i++) R[i] = Math.min(lo[i], (lo[(i + N - 2) % N] + lo[(i + N - 1) % N] + lo[i] + lo[(i + 1) % N] + lo[(i + 2) % N]) / 5);
-    if (Math.min(...R) < least) return -1;
-    hills.push({ x, z, R, top, on, crown, foot: P ? P.top : base(x, z), Rmax: Math.max(...R), Rmin: Math.min(...R), Rf: null });
+    if (Rh ? R.some((r, i) => r - Rh[i] - W < least) : Math.min(...R) < least) return -1;
+    hills.push({ x, z, R, top, on, crown: hole ? 0 : crown, foot: P ? P.top : base(x, z), Rmax: Math.max(...R), Rmin: Math.min(...R), Rf: null, ...(Rh && { Rh, hole }), ...(over.length && { over }), ...(look && { look }) });
     const H = hills[hills.length - 1];
     H.Rf = (a) => Rof(H, a);
+    if (Rh) H.Rhf = (a) => Rin(H, a);
     return hills.length - 1;
   };
   /** The unseen walls that keep anyone from walking up hill H's face, whatever the controller makes of steep ground. */
+  // (a hollow's face, and a hole's, rises from its floor to the top of what it is cut into: walls from there up)
   const hillWalls = (H) => {
     const out = [], segs = Math.max(24, Math.round((TAU * H.Rmax) / 2.2));
-    const at = (i) => { const a = (i / segs) * TAU, r = Rof(H, a) - 0.5; return [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r]; };
-    for (let i = 0; i < segs; i++) {
-      const [x0, z0] = at(i), [x1, z1] = at(i + 1), l = Math.hypot(x1 - x0, z1 - z0);
-      out.push(obox((x0 + x1) / 2, H.top / 2 - 0.5, (z0 + z1) / 2, l / 2 + 0.3, H.top / 2 + 0.5, 0.5, -Math.atan2(z1 - z0, x1 - x0), 'stone'));
-    }
+    const ring = (rf, y0, y1, side = 1) => {
+      const at = (i) => { const a = (i / segs) * TAU, r = rf(a); return [H.x + Math.cos(a) * r, H.z + Math.sin(a) * r]; };
+      for (let i = 0; i < segs; i++) {
+        const [x0, z0] = at(i), [x1, z1] = at(i + 1), l = Math.hypot(x1 - x0, z1 - z0);
+        let mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+        if (opts.snug) {
+          // (how far the wall, ends and all, stands out past where it should be: moved back in by that much)
+          const ux = (x1 - x0) / l, uz = (z1 - z0) / l, nx = H.x - mx, nz = H.z - mz, nl = Math.hypot(nx, nz) || 1;
+          let out1 = 0;
+          for (let t = -0.3; t <= l + 0.3; t += 0.25) {
+            const px = x0 + ux * t, pz = z0 + uz * t, r = Math.hypot(px - H.x, pz - H.z);
+            out1 = Math.max(out1, (side > 0 ? r - rf(Math.atan2(pz - H.z, px - H.x)) : rf(Math.atan2(pz - H.z, px - H.x)) - r));
+          }
+          mx += (nx / nl) * out1 * side; mz += (nz / nl) * out1 * side;
+        }
+        const wall = obox(mx, (y0 + y1) / 2, mz, l / 2 + 0.3, (y1 - y0) / 2, 0.5, -Math.atan2(z1 - z0, x1 - x0), 'stone');
+        if (opts.snug) wall.hill = true; // (a hill's wall: climb() keeps a piece's middle clear of it)
+        out.push(wall);
+      }
+    };
+    if (H.top < H.foot) ring((a) => Rof(H, a) - W + 0.5, H.top - 1, H.foot);
+    else ring((a) => Rof(H, a) - 0.5, -1, H.top);
+    if (H.Rh) ring((a) => Rin(H, a) + 0.5, -1, H.top, -1);
     return out;
   };
 
@@ -143,8 +215,9 @@ export function coastGround(I, k, opts = {}) {
     for (let i = 0; i < n; i++) {
       const H = hills[i], dx = x - H.x, dz = z - H.z, r = Math.hypot(dx, dz);
       if (r >= H.Rmax) continue;
-      const R = Rof(H, Math.atan2(dz, dx));
+      const a = Math.atan2(dz, dx), R = Rof(H, a);
       if (r >= R) continue;
+      if (H.Rh) { const Rh = Rin(H, a); if (r <= Rh) continue; if (r < Rh + W) { h = lerp(h, H.top, smoothstep(Rh, Rh + W, r)); continue; } }
       h = r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : lerp(h, H.top, smoothstep(R, R - W, r));
     }
     return h;
@@ -154,7 +227,7 @@ export function coastGround(I, k, opts = {}) {
   const groundTag = (x, z) => {
     for (let i = hills.length - 1; i >= 0; i--) {
       const w = within(hills[i], x, z);
-      if (w > 0) return opts.snow ? 'snow' : 'grass';
+      if (w > 0) return hills[i].look === 'masonry' ? 'stone' : opts.snow ? 'snow' : 'grass';
       if (w > -W - 0.1) return 'stone';
     }
     return opts.sandy || d(x, z) < G.beach + 1 ? 'sand' : 'grass';
@@ -296,7 +369,7 @@ export function coastGround(I, k, opts = {}) {
     return { list: order.map((i) => list[i]), of: (x, z) => rank.get(id[ci(z) * m + ci(x)]) ?? -1 };
   };
 
-  const T = { coast: true, k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
+  const T = { coast: true, cuts: opts.cuts || [], k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
     at: (r, a) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r }), d, inland, base, heightUnder, heightAt, groundAt, groundTag, sandy: !!opts.sandy,
     within, levelAt, byFace, addHill, hillWalls, walkable, path, geodesic, lands };
   return T;

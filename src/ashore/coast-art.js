@@ -2,15 +2,21 @@
 // 18: plans/coast-ground.js says where it is), and where its trees, rocks
 // and tufts go. The low ground is one grid over the whole level; every hill
 // is a patch of its own laid over it, with rows close together down its rock
-// face, so rock meets grass at a crisp line. levelgen.js builds the rest of
-// the level round these, as it does round Climb's rings.
+// face, so rock meets grass at a crisp line. A ring round a hole (a
+// sinkhole's rim) has a face inside too; a hill with a `look` is drawn as
+// masonry in courses (a tower) or as a dry-stone wall with fields on its top
+// (a terrace), with a row at every course so the joints are crisp.
+// levelgen.js builds the rest of the level round these, as it does round
+// Climb's rings.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
-import { noise2, TAU, clamp } from '../util.js';
+import { noise2, TAU, clamp, lerp } from '../util.js';
 import { GROUND } from './plans/coast-ground.js';
 
 const EDGE = 0.04; // m between the last row of rock and the first of grass
 const SEG = 96;    // columns round a hill
+const COURSE = 0.55; // m, a course of a tower's masonry or a terrace's wall
+const FURROW = 1.1;  // m, a row of a terrace's field
 
 /** The terrain of coast ground T, in palette `pal`: one mesh. */
 export function buildCoastTerrain(T, pal, seed) {
@@ -46,6 +52,7 @@ export function buildCoastTerrain(T, pal, seed) {
   }
   // ---- every hill: its top, its rock face, and a skirt run in under the ground at its foot
   T.hills.forEach((H, hi) => {
+    if (H.look || H.Rh) { lookedHill(H, hi); return; }
     const rows = [];
     const inner = Math.max(2, Math.round((H.Rmax - W) / 1.2));
     for (let m = 0; m < inner; m++) rows.push((R) => 0.4 + (R - W - 0.6 - 0.4) * (m / inner));
@@ -63,11 +70,68 @@ export function buildCoastTerrain(T, pal, seed) {
     grass(H.x, H.z, true);
     push(H.x, H.top + H.crown, H.z);
     for (let j = 0; j < SEG; j++) idx.push(mid, base0 + j + 1, base0 + j);
+    strip(base0, last);
+  });
+  /**
+   * A hill with a look, or a ring round a hole: its rows are `[r(R, Rh), h]`
+   * pairs (the height worked out from where the row falls), with a row on each
+   * side of every course's joint down a face, and no fan in the middle of a ring.
+   */
+  function lookedHill(H, hi) {
+    const face = (from, to) => {
+      // rows down a face from its top edge (`from`) to its foot (`to`), a pair at each course's joint
+      const out = [], tall = Math.max(1, Math.abs(H.top - Math.max(0, H.foot))), n = H.look ? Math.max(2, Math.round(tall / COURSE)) : 4;
+      for (let c = 0; c <= n; c++) {
+        const t = c / n, u = 0.5 - Math.sin(Math.asin(1 - 2 * t) / 3); // (where smooth() is t: the face's height falls evenly)
+        for (const e of H.look && c > 0 && c < n ? [-0.012, 0.012] : [0]) out.push((R, Rh) => lerp(from(R, Rh), to(R, Rh), clamp(u + e, 0, 1)));
+      }
+      return out;
+    };
+    const rows = [];
+    if (H.Rh) rows.push((R, Rh) => Rh - 0.35, ...face((R, Rh) => Rh + W, (R, Rh) => Rh).reverse(), (R, Rh) => Rh + W + EDGE);
+    const r0 = H.Rh ? (R, Rh) => Rh + W + 0.6 : () => 0.4, inner = Math.max(2, Math.round((H.Rmax - W - (H.Rh ? H.hole : 0)) / 1.2));
+    for (let m = 0; m < inner; m++) rows.push((R, Rh) => r0(R, Rh) + (R - W - 0.6 - r0(R, Rh)) * (m / inner));
+    rows.push((R) => R - W - 0.6, (R) => R - W - EDGE, ...face((R) => R - W, (R) => R), (R) => R + 0.35);
+    const base0 = pos.length / 3, cols = SEG + 1, last = rows.length - 1;
+    for (let i = 0; i < rows.length; i++) for (let j = 0; j < cols; j++) {
+      const a = (j / SEG) * TAU, R = H.Rf(a), Rh = H.Rh ? H.Rhf(a) : 0, r = rows[i](R, Rh), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
+      const under = T.heightUnder(x, z, hi);
+      const skirt = i === last || (H.Rh && i === 0);
+      let h, rock = false;
+      if (skirt) h = under - 0.5;
+      else if (H.Rh && r < Rh + W - 1e-4) { h = under + (H.top - under) * smooth((r - Rh) / W); rock = true; }
+      else if (r <= R - W) h = H.top + H.crown * (1 - r / (R - W));
+      else { h = under + (H.top - under) * smooth((R - r) / W); rock = true; }
+      if (rock || (H.Rh && r < Rh + W + 1e-4) || r >= R - W - 1e-4) wallColour(H, x, h, z, j);
+      else if (H.look === 'masonry') { const k = noise2(x * 0.7, z * 0.7, seed + 8); tmp.copy(C.flag || C.rock).lerp(C.rock2, 0.25 + 0.2 * k); }
+      else if (H.look === 'terrace' && !C.snow) { grass(x, z, true); if (Math.floor((R - W - r) / FURROW) % 2) tmp.lerp(C.field || C.grass2, 0.55); }
+      else grass(x, z, true);
+      push(x, h, z);
+    }
+    if (!H.Rh) {
+      const mid = pos.length / 3;
+      if (H.look === 'masonry') tmp.copy(C.flag || C.rock); else grass(H.x, H.z, true);
+      push(H.x, H.top + H.crown, H.z);
+      for (let j = 0; j < SEG; j++) idx.push(mid, base0 + j + 1, base0 + j);
+    }
+    strip(base0, last);
+  }
+  /** The colour of a face at height h: strata, or courses of stone (a tower's darker, a terrace wall's warmer). */
+  function wallColour(H, x, h, z, j) {
+    const k = noise2(x * 0.11, z * 0.11, seed + 5);
+    if (!H.look) { tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); return; }
+    const course = Math.floor((h - (H.foot ?? 0)) / COURSE), block = Math.floor(j / 3 + (course % 2) * 0.5);
+    const v = 0.5 + 0.5 * Math.sin(course * 2.3 + block * 1.7 + k * 3);
+    tmp.copy(H.look === 'masonry' ? C.rock : C.rock2).lerp(H.look === 'masonry' ? C.rock2 : C.rock, 0.2 + 0.5 * v);
+    if (H.look === 'terrace') tmp.lerp(C.sand, 0.18);
+  }
+  function strip(base0, last) {
+    const cols = SEG + 1;
     for (let i = 0; i < last; i++) for (let j = 0; j < SEG; j++) {
       const a = base0 + i * cols + j, b = a + 1, c = a + cols, d = c + 1;
       idx.push(a, b, c, b, d, c);
     }
-  });
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -89,6 +153,9 @@ function smooth(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
  */
 export function coastDecor(L, { D, rng, free, put, boulder, stack, low, tall }) {
   const T = L.T, E = T.E, G = GROUND, k = low ? 0.5 : 1;
+  // (nothing grows in a pool, or between a tower's merlons)
+  const wet = L.inland?.pools.filter((P) => !P.sea) || [];
+  if (wet.length) { const free0 = free; free = (x, z, pad) => free0(x, z, pad) && wet.every((P) => Math.hypot(P.x - x, P.z - z) > P.r + pad + 0.3); }
   const highest = T.hills.reduce((b, H, i) => (b < 0 || H.top > T.hills[b].top ? i : b), -1);
   const roll = (table) => {
     let r = rng() * table.reduce((a, [, w]) => a + w, 0);

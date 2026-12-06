@@ -172,8 +172,10 @@ export function span(C, h, { bridge = C.tier === 'easy' } = {}) {
  * Straight up hill `h`'s rock face by a ladder, on the side nearest where
  * you stand (or at bearing `at` from its middle): you walk to its foot and
  * climb. The face must be no taller than a ladder may be (design.ladder).
+ * `down`: from its top instead, where you stand, down to the ground at its
+ * foot (at bearing `at`): you walk to its head and go down.
  */
-export function ladderUp(C, h, { at = null, kind = null } = {}) {
+export function ladderUp(C, h, { at = null, kind = null, down = false } = {}) {
   const { T, B, look } = C, { route, modules, keepOut } = B;
   const H = T.hills[h];
   const a0 = at ?? Math.atan2(C.pos.z - H.z, C.pos.x - H.x);
@@ -190,11 +192,22 @@ export function ladderUp(C, h, { at = null, kind = null } = {}) {
     if (B.pieces.some((p) => Math.hypot(p.cx - foot.x, p.cz - foot.z) < (p.r || Math.hypot(p.hx, p.hz)) + 2)) continue;
     const l = { id: 'l' + C.ladders.length, x: F.x + c * 0.02, z: F.z + s * 0.02, y0, y1: H.top, rot: Math.atan2(c, s), w: 0.8,
       kind: kind || (look.snow ? 'iron' : look.palm ? 'rope' : 'wood'), ...(look.snow ? { frost: true } : {}) };
-    // (you step off past the rock face, onto the top itself)
-    { const x = F.x - c * 1.15, z = F.z - s * 1.15; l.top = { x, y: T.groundAt(x, z), z }; }
+    // (you step off past the rock face, onto the top itself; going down, you stand nearer the edge, where the way down is offered)
+    { const back = down ? 0.95 : 1.15, x = F.x - c * back, z = F.z - s * back; l.top = { x, y: T.groundAt(x, z), z }; }
     // (held to the ladders' own limits here, so a spot where the climber can't stand at the head, where two
     // of the face's unseen walls meet, is passed over for the next one along: no ladder that passed moves)
     if (validateLadders({ colliders: B.colliders, ladders: [l], groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors.length) continue;
+    if (down) {
+      if (!T.path(C.pos, l.top, { on: C.on, blocked: C.blocked })) continue;
+      C.walkTo(l.top);
+      C.ladders.push(l);
+      route.push({ type: 'ground', x: foot.x, z: foot.z, y: y0, edge: 'ladder', ladder: l.id });
+      modules.push({ type: 'ladder' });
+      keepOut.push([foot.x, foot.z, 1.8]);
+      C.pos = { x: foot.x, z: foot.z };
+      C.on = H.on;
+      return l;
+    }
     C.walkTo(foot);
     C.ladders.push(l);
     route.push({ type: 'ground', x: l.top.x, z: l.top.z, y: l.top.y, edge: 'ladder', ladder: l.id });

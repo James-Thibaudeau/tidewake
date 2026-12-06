@@ -2690,8 +2690,14 @@ const checks = {
       secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
     }
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
-    // ---- the plans that follow a coast: only on a coast that suits, at a level past Climb's, no two neighbours
-    // on the same one, and from any side you land: the rowboat put in from every degree round (cheap: the ground is
+    // ---- no two neighbours within 1.5 km on the same plan (Climb's included), and no shaped island left on Climb
+    for (const I of ordinary) for (const J of ordinary) {
+      if (J.id > I.id && planFor(J).plan === planFor(I).plan && Math.hypot(I.x - J.x, I.z - J.z) < 1500) errors.push(`${I.name} and ${J.name} are ${Math.round(Math.hypot(I.x - J.x, I.z - J.z))} m apart and both laid out by ${planFor(I).plan}`);
+    }
+    const waiting = ordinary.filter((I) => I.form?.kind && planFor(I).plan === 'climb').map((I) => I.name);
+    if (waiting.length) errors.push(`shaped islands still on Climb: ${waiting.join(', ')}`);
+    // ---- the plans that follow a coast, and the plans for round islands (18.3): only on a coast that suits, at a level past Climb's,
+    // and from any side you land: the rowboat put in from every degree round (cheap: the ground is
     // laid once), and four whole layouts (the first, facing home, is climbed above), the others a quarter round and
     // more by a bearing of the island's own, so that between them the islands cover the circle; none goes to Climb, strays far from the ship, or is rolled
     // again more than a few times (docs/STATUS.md has the sweep every 2° this stands in for)
@@ -2701,10 +2707,9 @@ const checks = {
     const coastal = ordinary.filter((I) => PLANS[planFor(I).plan]?.kinds);
     for (const I of coastal) {
       const c = planFor(I), P = PLANS[c.plan];
-      if (!P.kinds.includes(I.form?.kind)) errors.push(`${I.name}: the ${c.plan} plan on a ${I.form?.kind || 'round'} island (it suits ${P.kinds.join(', ')})`);
+      if (!P.kinds.includes(I.form?.kind || 'round')) errors.push(`${I.name}: the ${c.plan} plan on a ${I.form?.kind || 'round'} island (it suits ${P.kinds.join(', ')})`);
       if (!P.biomes.includes(I.biome)) errors.push(`${I.name}: the ${c.plan} plan on a ${I.biome} island`);
       if (c.lv < 2) errors.push(`${I.name}: its level changed with its plan, and is still at ${c.lv}`);
-      for (const J of coastal) if (J.id > I.id && planFor(J).plan === c.plan && Math.hypot(I.x - J.x, I.z - J.z) < 1500) errors.push(`${I.name} and ${J.name} are ${Math.round(Math.hypot(I.x - J.x, I.z - J.z))} m apart and both laid out by ${c.plan}`);
       for (const attempt of [0, 1]) {
         const C = startCoast(I, { attempt }, P.layout.spec);
         let most = 0, at = 0;
@@ -2728,7 +2733,6 @@ const checks = {
         if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
       }
     }
-    const waiting = ordinary.filter((I) => I.form?.kind && !['kidney', 'lobed', 'crater'].includes(I.form.kind) && planFor(I).plan === 'climb').map((I) => I.name);
     // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
     for (const [name, lv] of Object.entries(RELEVELED)) {
       if (!ordinary.some((I) => I.name === name)) errors.push(`RELEVELED names "${name}", which is not an ordinary island in the world`);
@@ -2760,7 +2764,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; ${coastal.length} islands on a plan that follows their coast, no two within 1.5 km on the same one, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; ${waiting.length} shaped islands on Climb until a plan suits them (${waiting.join(', ')}); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's
@@ -5577,9 +5581,9 @@ async function testClimber() {
         for (let k = 0; ; k++) {
           if (wait && gust.state === 'calm' && gust.calm > ASHORE.gust.rest + ASHORE.gust.warn - 0.5) wait = false;
           if (wait) { ctl.update(1 / 60, {}); hz.update(1 / 60, ctl); critters(); t += 1 / 60; climb.stats.waited += 1 / 60; if (k > 60 * 20) wait = false; continue; }
-          const p = ctl.pos, d = Math.hypot(B.x - p.x, B.z - p.z) || 1;
-          // a spot on the ground counts if you're on something just above it (a bridge's end, say)
-          if (ctl.grounded && d < 0.7 && p.y - B.y > -0.25 && p.y - B.y < (B.piece ? 0.25 : 0.6)) break;
+          const p = ctl.pos, d0 = Math.hypot(B.x - p.x, B.z - p.z), d = d0 || 1;
+          // a spot on the ground counts if you're on something just above it (a bridge's end, say; or where you stand already)
+          if (ctl.grounded && d0 < 0.7 && p.y - B.y > -0.25 && p.y - B.y < (B.piece ? 0.25 : 0.6)) break;
           if (k > 60 * 25) { problem = `the climber got stuck at ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`; break; }
           if (p.y < Math.min(A.y, B.y) - 2.5) { problem = `the climber fell (to ${p.y.toFixed(1)} m)`; break; }
           // a launch: into the vent's mouth, then pushing for the ledge all the way up, as a player would

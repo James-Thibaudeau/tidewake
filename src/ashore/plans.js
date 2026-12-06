@@ -19,12 +19,17 @@ import { ISLETS } from './plans/islets.js';
 import { SPINE } from './plans/spine.js';
 import { HORN } from './plans/horn.js';
 import { COVE } from './plans/cove.js';
+import { TOWER } from './plans/tower.js';
+import { TERRACES } from './plans/terraces.js';
+import { GORGE } from './plans/gorge.js';
+import { SINKHOLE } from './plans/sinkhole.js';
+import { FALLS } from './plans/falls.js';
 
 // Every plan, by name.
-export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE };
+export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE, tower: TOWER, terraces: TERRACES, gorge: GORGE, sinkhole: SINKHOLE, falls: FALLS };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 4.
+// version it is now. The next change takes 5.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
 //   2  Phase 18.2: every island that went from Climb to a plan that follows
@@ -36,6 +41,11 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      put the rowboat in far round the shore from the ship (a horn's bay, a
 //      reef's pass, a neck of sand between islets, the chest, a gap between
 //      hilltops, a ladder's head), and now lay out differently from there.
+//   4  Phase 18.3: every island that went from Climb to a plan for round
+//      islands (Gorge, Tower, Falls, Sinkhole, Terraces: their `lv`), the five
+//      shaped islands Climb held among them. The three that keep Climb don't
+//      move (a vent's shelf on Climb now stands clear of the vent's column,
+//      which moved only islands that left it).
 export const RELEVELED = {
   'Sprat Islet': 1,
   'Bramble Highlands': 3, 'Briar Point': 3, 'Brine Cay': 3, 'Cockle Isle': 3, 'Copper Cay': 3, 'Crab Cay': 3,
@@ -49,27 +59,40 @@ export const RELEVELED = {
 };
 
 // The plans a coast suits, the likeliest first (island-forms.js names the
-// coasts). A round, kidney or lobed island is Climb's.
+// coasts). A round, kidney or lobed island goes by ROUND.
 const SUITS = {
   ring: ['ring'], twin: ['twin'], cluster: ['islets'], cove: ['cove'],
   bar: ['spine'], long: ['spine', 'horn'], point: ['spine', 'horn'],
   crescent: ['horn'], hook: ['horn'], teardrop: ['horn', 'spine'],
 };
-// Islands that don't take their coast's likeliest plan, because a neighbour
-// within 1.5 km has it (no two neighbours share a plan that follows a coast;
-// tools/check.mjs holds the world to that). The ones on Climb are waiting
-// for a plan that suits any coast (18.3).
+// The plan for a round, kidney or lobed island (18.3): a small one is a
+// tower's, a volcano has a sinkhole in its middle, a lobed island is split by
+// a gorge, and the rest are terraced.
+const SMALL = 58; // m: an island smaller than this is a tower's
+function round(I) {
+  if (I.r < SMALL) return 'tower';
+  if (I.biome === 'volcanic') return 'sinkhole';
+  return I.form?.kind === 'lobed' ? 'gorge' : 'terraces';
+}
+// Islands that don't take the plan their coast would give them: because a
+// neighbour within 1.5 km has it (no two neighbours share a plan;
+// tools/check.mjs holds the world to that), or to give the falls a few
+// islands. Three small volcanoes keep Climb, the old layer cake.
 const OWN = {
   'Otter Islet': 'horn', 'Otter Point': 'horn', 'Whale Spire': 'horn',
-  'Amber Isle': 'climb', 'Crab Island': 'climb', 'Rowan Islet': 'climb', 'Spindle Reach': 'climb', 'Star Reach': 'climb',
+  'Amber Isle': 'gorge', 'Crab Island': 'gorge', 'Rowan Islet': 'gorge', 'Star Reach': 'gorge', 'Whisper Island': 'gorge',
+  'Brine Key': 'falls', 'Heron Atoll': 'falls', 'Spindle Reach': 'falls',
+  'Pumice Islet': 'climb', 'Saltire Skerry': 'climb', 'Tern Cay': 'climb',
 };
 
 /**
  * The plan for an ordinary island: { plan, piece, moves, lv }. By its coast
- * (SUITS, OWN), and Climb for the rest; no set piece and no moves of its own yet.
+ * (SUITS, ROUND, OWN), and Climb where the plan doesn't take its biome; no set
+ * piece and no moves of its own yet.
  */
 export function planFor(I) {
-  const want = OWN[I.name] || SUITS[I.form?.kind]?.[0], plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
+  const kind = I.form?.kind || 'round';
+  const want = OWN[I.name] || (SUITS[kind] ? SUITS[kind][0] : round(I)), plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
   return { plan: plan.name, piece: null, moves: [], lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
 }
 

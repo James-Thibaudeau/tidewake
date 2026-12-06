@@ -20,6 +20,7 @@ import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
 import { onCrabLine, onGullPatch } from './critters.js';
 import { buildCoastTerrain, coastDecor } from './coast-art.js';
+import { buildInlandArt } from './inland-art.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -364,6 +365,9 @@ export function generateLevel(island, opts = {}) {
   if (life) group.add(life.group);
   const critters = L.critters.crabs.length + L.critters.gulls.length ? buildCritterLife(L, { quality: opts.quality }) : null;
   if (critters) group.add(critters.group);
+  // the battlements, pools and falls of a plan for round islands (inland-art.js)
+  const inland = L.inland ? buildInlandArt(L, opts.quality) : null;
+  if (inland) group.add(inland.group);
 
   const level = {
     group,
@@ -395,7 +399,7 @@ export function generateLevel(island, opts = {}) {
     critters: L.critters,
     // the pressed-flower book's flower (flowers.js; picked by flower-play.js)
     flower: L.flower,
-    update: life || critters ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); } : undefined,
+    update: life || critters || inland ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,
     layout: L,
@@ -405,6 +409,7 @@ export function generateLevel(island, opts = {}) {
       for (const d of decor) d.dispose();
       life?.dispose();
       critters?.dispose();
+      inland?.dispose();
     },
   };
   return level;

@@ -1214,7 +1214,7 @@ function level(q, stage) {
   const dist = num(q.dist, 2500);
   const I = { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: q.biome || 'temperate', landmark: null };
   const opts = { quality: 'high', landingAngle: Math.PI / 2 };
-  // (plan=ring|twin|islets|spine|horn|cove: laid out by that plan, on a coast that suits it)
+  // (plan=ring|twin|islets|spine|horn|cove|tower|terraces|gorge|sinkhole|falls: laid out by that plan)
   if (q.plan && !PLANS[q.plan]) warnings.push(`plan=${q.plan} is not one of ${Object.keys(PLANS).join(', ')}`);
   else if (q.plan) opts.plan = q.plan;
   if (q.kind) {
@@ -1280,6 +1280,13 @@ function levelPlaces(L) {
     out.landing = { x: L.spawn.x, y: L.spawn.y + 1, z: L.spawn.z, span: 16, yaw, pitch: 0.3 };
     out.cliff = around(main.slice(0, 5), 5);
     out.mesa = around(main.slice(-5), 5);
+    // (a plan for round islands: its first fall, a tower's battlements, the sinkhole's pool or the ravine, or the terraces)
+    const F = L.inland?.falls[0], M = L.inland?.merlons, X = L.T.cuts?.[0], look = (x, z) => { const a2 = Math.atan2(z, x); return Math.atan2(Math.cos(a2), Math.sin(a2)); };
+    if (F) out.feature = { x: F.x + Math.cos(F.a) * 1.5, y: (F.top + Math.max(F.bottom, 0)) / 2, z: F.z + Math.sin(F.a) * 1.5, span: F.top - Math.max(F.bottom, 0) + 7, yaw: Math.atan2(Math.cos(F.a), Math.sin(F.a)), pitch: 0.3 };
+    else if (M?.length) { const mx = M.reduce((t, m) => t + m.x, 0) / M.length, mz = M.reduce((t, m) => t + m.z, 0) / M.length; out.feature = { x: mx, y: M[0].y + 0.5, z: mz, span: 14, yaw: look(mx, mz), pitch: 0.45 }; }
+    else if (X && !X.pts) out.feature = { x: X.x, y: 2, z: X.z, span: X.hole * 2 + 6, yaw: look(L.spawn.x, L.spawn.z), pitch: 0.7 };
+    else if (X?.pts) { const [px, pz] = X.pts[2]; out.feature = { x: px, y: 3, z: pz, span: 34, yaw: Math.atan2(X.pts[3][0] - X.pts[1][0], X.pts[3][1] - X.pts[1][1]), pitch: 0.4 }; }
+    else if (L.inland && L.T.hills.length) { const H = L.T.hills[0]; out.feature = { x: H.x, y: H.top, z: H.z, span: H.Rmax * 2, yaw: look(L.spawn.x - H.x, L.spawn.z - H.z), pitch: 0.45 }; }
     const l = (L.ladders || [])[0];
     if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };
   } else {
@@ -1369,7 +1376,7 @@ export function controlsFor(show) {
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'oldsaltmarsh': return [['at', SALT_PLACES]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
-    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];

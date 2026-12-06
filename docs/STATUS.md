@@ -4020,6 +4020,19 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
   - [x] In the fog run the panel shows the bearing but not who's ahead: it
     now reads "Ahead" or "Behind" before the bearing, as the other races do.
 - [x] **Known issues, fixed** (moved here from *Known issues*):
+  - From Phase 18.2 and 18.1, fixed with 18.3:
+    - [x] Five shaped islands (Amber Isle, Crab Island, Rowan Islet, Spindle
+      Reach, Star Reach) were still Climb's, and Climb neighbours within
+      1.5 km shared a plan: the five are on Gorge and Falls, and no two
+      neighbours share any plan now.
+    - [x] `ventClimb` (`stairs.js`) set a vent's shelf a fixed way along from
+      it, so where the cliff bulged the shelf's corner could turn into the
+      vent (Sprat Islet's re-rolls). The shelf now steps on by 0.25 m until
+      it is clear of the vent's column. That moves 35 landings on 8
+      volcanic islands, all of which left Climb for new plans in 18.3, and
+      two of the 600 made-up islands in `tools/level-baseline.json`
+      (written again); the three volcanoes that keep Climb are the same
+      from every 5°.
   - From Phase 18.2 (the plans that follow a coast):
     - [x] The whole of `node tools/check.mjs` takes about a minute now, up
       from about 22 s: laying out a coast plan costs more than Climb (it reads
@@ -4204,16 +4217,51 @@ once.
     in the biomes it has; `ladders` takes the real coves. The gallery's
     `level` takes `plan=`, with sheets `plans` and `plans-biomes`. The
     design moved to [shipped-plans.md](shipped-plans.md).
-  - [ ] 18.3 the plans for round islands, 18.4 set pieces, 18.5 every
-    island's moves: not started. They can be built at once. A plan is a
-    file in `ashore/plans/` exporting `{ name, lv, modules, layout }`, added
-    to `PLANS`; an island whose level changes gets the next `lv` not yet
-    used (4: `RELEVELED` in `plans.js`).
+  - [x] 18.3 the plans for round islands: Tower (a keep with a tower on
+    it and battlements round the top), Terraces (farm terraces stepped back
+    away from you, flights back and forth), Gorge (a ravine with a stream
+    across the island, square to where you land: up the near tableland,
+    down into it, over the stream, up the higher far side), Sinkhole (a ring
+    of tableland round a hole with a pool, down the hole's wall and up a
+    crag against its far side) and Falls (a hill in tiers with a waterfall
+    down its front into a stream you cross). Each is a file in
+    `ashore/plans/`; what they share is `plans/inland.js` and `plans/coast-down.js` (the way up by
+    tier and biome: steps near home, a ladder or a steam vent further out),
+    and `ashore/inland-art.js` draws the battlements, pools and falls
+    (ice in the cold). They work in every biome, volcanoes included (vents,
+    basalt), and on round, kidney and lobed islands and some shaped ones.
+    The 26 islands Climb had now have plans and are at level 4 (`planFor`:
+    a small island's is a Tower, a volcano's a Sinkhole, a lobed island's a
+    Gorge, the rest Terraces, with exceptions in `OWN`): 6 Sinkhole, 6
+    Gorge, 5 Tower, 3 Terraces, 3 Falls. The five shaped islands Climb held
+    are on Gorge and Falls. Three small volcanoes keep Climb exactly as it
+    was (Pumice Islet, Saltire Skerry, Tern Cay), so the old layer cake is
+    still out there; no two islands within 1.5 km share any plan, Climb's
+    included. `ventClimb`'s shelf now steps along until it is clear of the
+    vent (see *Known issues, fixed*). A plan for round islands eases its
+    sizes try by try (`relax`), keeps its staircases clear of the walk just
+    taken and of any hill's wall, and keeps crabs off the foot of a rock
+    face; none of that touches the plans that follow a coast, which lay
+    out exactly as before. The `plans` check holds the world to no
+    neighbours sharing a plan and no shaped island on Climb, and lays out
+    the new plans' islands from four landings each; the gallery's `plans`
+    and `plans-biomes` sheets have them (and a volcanic row), and
+    `plans-round` is close on each (`at=feature`).
+  - [ ] 18.4 set pieces, 18.5 every island's moves: not started. They can
+    be built at once. A plan is a file in `ashore/plans/` exporting
+    `{ name, lv, modules, layout }`, added to `PLANS`; an island whose
+    level changes gets the next `lv` not yet used (5: `RELEVELED` in
+    `plans.js`).
   - [ ] Only a person can do: play one island of each new plan and say
     whether the walk is fun and reads at a glance (they have been walked
     by the test climber and looked at in the gallery's sheets, not played);
     whether the levels are too short (about 20 to 35 s at a walk for the
-    test climber, Climb is about 30); race Sable on one.
+    test climber, Climb is about 30); race Sable on one. The plans for
+    round islands too: a Tower is short (about 15 s), a Gorge or Falls
+    long (35 to 45 s); does the falls' water read as water, and the
+    sinkhole's crag as the way up? (Walked in the game by setting the
+    explorer down on every step of each plan's way, and looked at in the
+    gallery, not played.)
 - [ ] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -4424,23 +4472,18 @@ listen on real speakers.
 
 ## Known issues
 
+From Phase 18.3 (the plans for round islands):
+- [ ] Their own moves from the design (crumbling floors in a tower, a cave
+  through to the sinkhole and a vent out of it, swimming up the falls and
+  caves behind them, vines and boulder bridges over the ravine, boulders
+  to push into the terraces) are not built: 18.5.
+- [ ] The pools on the falls' ledges are drawn, not water: you walk round
+  them (the way does) but could step in and stand on the surface.
+- [ ] A Tower is a short level (about 15 s for the test climber).
+
 From Phase 18.2 (the plans that follow a coast):
-- [ ] Five shaped islands (Amber Isle, Crab Island, Rowan Islet, Spindle
-  Reach, Star Reach) are still Climb's, and Climb neighbours within 1.5 km
-  of each other still share a plan: both wait for 18.3.
 - [ ] The plans' own moves from the design (vines, boulder bridges, floes,
   ladders down a Spine's notches) are not built: 18.5. Big islands don't
   chain two plans.
 - [ ] The sea round Islets and outside a Ring is not stilled: stepping
   stones there stand in the swell (only a Ring's lagoon is calm).
-
-From Phase 18.1 (level plans):
-- [ ] Sprat Islet's re-rolls (fixed: see *Known issues, fixed*) have a
-  cause that is still there: `ventClimb` (`stairs.js`) sets a shelf a
-  fixed way along from its vent, square to the middle, so where the cliff
-  bulges just past the vent the shelf's corner can turn into it. On
-  volcanic islands that costs a re-roll now and then. Stepping the shelf
-  on until it is clear would fix it, but it moves 35 landings on 8
-  volcanic islands (Rook Rock, Orca Skerry, Willow Rest, Amber Key, Star
-  Cay, Thistle Point, Sprat Islet, Gannet Rock), so it waits for the plan
-  PR that gives those islands new levels anyway.
