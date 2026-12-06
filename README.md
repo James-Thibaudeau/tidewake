@@ -266,6 +266,7 @@ src/
                   porch.js (the Grandma tab at Port Haven), crew.js (his old crew's cards, page and chart marks),
                   book.js (the pressed-flower book's page, Grandma's card as she presses, the chart's flowers)
                   + flower-pictures.js (the book's eleven drawings),
+                  sightings.js (the journal's Sightings tab: the list and the full card),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected

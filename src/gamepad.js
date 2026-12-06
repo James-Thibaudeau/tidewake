@@ -3,12 +3,13 @@
 // On foot: left stick moves, right stick looks, A jumps, X acts, a trigger
 // runs, B ducks on a boulder run. At sea: left stick steers, the D-pad raises and lowers the sail, A or
 // X acts, RB sets off a firework and LB changes which. Anywhere: Start
-// pauses, Back opens the chart, Y the journal. Button numbers are the
+// pauses, Back opens the chart, Y the journal, and the D-pad's left and right step through
+// the journal's Sightings cards. Button numbers are the
 // standard mapping's (most pads, as the browser reports them).
 import { PAD } from './config.js';
 
 // a button's action, by control scheme (as input.js's KEYMAPS)
-const COMMON = { 9: 'pause', 8: 'map', 3: 'journal' };
+const COMMON = { 9: 'pause', 8: 'map', 3: 'journal', 14: 'prev', 15: 'next' };
 const BUTTONS = {
   sea: { ...COMMON, 0: 'action', 2: 'action', 12: 'sailUp', 13: 'sailDown', 5: 'firework', 4: 'fireworkNext' },
   land: { ...COMMON, 0: 'jump', 2: 'action' },

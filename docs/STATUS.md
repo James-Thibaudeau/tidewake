@@ -3994,10 +3994,17 @@ Updated 2026-12-05.
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
   - [ ] 20.5 together, and played by a person on a phone.
-- [ ] **The Sightings log as a list:** the Sightings tab's big cards become
-  a list, a row a kind with a small picture beside a few words; unseen rows
-  greyed as the cards are now; a click opens the card at full size, with
-  arrows to the next. Design in [feature-plan.md](feature-plan.md).
+- [x] **The Sightings log as a list:** the Sightings tab's big cards are
+  now a list (`src/ui/sightings.js`), a row a kind with a small picture,
+  the name, the count, a milestone chip and one line of news (a gold dot
+  when there is something to do); unseen rows dashed and dimmed with the
+  hint; two columns at desktop size, one on a phone; `6 of 12 seen` over
+  it. A click opens the card at full size over the list: arrows on the
+  picture (and ← →, the d-pad), ✕, a click outside or Escape to close,
+  back to the row you opened. The ghost ship's log button is on her card.
+  Checked in the game at desktop and phone sizes. Not yet played by a
+  person, and no gamepad was plugged in. Design in
+  [shipped-plans.md](shipped-plans.md#the-sightings-log-as-a-list).
 
 - [ ] **Phase 5 follow-ups** (after the polish PR; things only a person
   with the game in front of them can do):

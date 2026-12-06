@@ -956,7 +956,9 @@ const checks = {
     }
     expect(BOTTLES.notes?.length >= 4 && BOTTLES.letter?.text && BOTTLES.chart?.text && BOTTLES.note?.title, 'BOTTLES needs a letter, a chart, a note title and a few notes');
     expect(GHOST_LOG.cards?.length >= 3 && GHOST_LOG.cards.every((c) => c.art && c.text) && GHOST_LOG.text && GHOST_LOG.noAnchor && GHOST_LOG.found?.text, "GHOST_LOG needs its steps, its find and the log's cards");
+    // (every kind in the log has its row and its card: a name, a hint and what it is; its picture is checked with the pen pal's)
     for (const k of LOG) for (const key of ['name', 'hint', 'about']) expect(SIGHTINGS[k]?.[key], `SIGHTINGS.${k}.${key} is missing`);
+    for (const key of ['seenOf', 'prev', 'next', 'close']) expect(typeof SIGHTINGS[key] === 'string', `SIGHTINGS.${key} is missing (the Sightings list and its card)`);
     const { paintInfo, isEarned } = await load('paints.js');
     for (const [k, M] of Object.entries(MILESTONES)) {
       if (M.paint) {
