@@ -230,11 +230,16 @@ export function houseParts(H, n) {
   };
   if (!open.includes('n')) wall(H.x0, H.z0, H.x1, H.z0 + t, H.h, 0);
   if (!open.includes('w')) wall(H.x0, H.z0, H.x0 + t, H.z1, H.h * 0.8, 1);
-  if (!open.includes('e')) wall(H.x1 - t, H.z0, H.x1, H.z1, H.h * 0.65, 2);
+  if (!open.includes('e')) wall(H.x1 - t, H.z0, H.x1, H.z1, H.tall?.includes('e') ? H.h : H.h * 0.65, 2);
   if (!open.includes('s')) {
     if (H.door) { wall(H.x0, H.z1 - t, H.door[0], H.z1, H.h * 0.7, 3); wall(H.door[1], H.z1 - t, H.x1, H.z1, H.h * 0.5, 4); } else wall(H.x0, H.z1 - t, H.x1, H.z1, H.h * 0.6, 3);
   }
-  // burnt beams, fallen in against the back wall, and the ash that came through the roof
+  // burnt beams, fallen in against the back wall (not where a stair goes up it), and the ash that came through the roof
+  if (H.stair) {
+    P.push(part(new THREE.SphereGeometry(1.6, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), C.ash, { x: H.x0 + 1.9, y: y - 0.02, z: H.z1 - 1.6, sy: 0.22 }));
+    P.push(part(box(0.22, 0.22, 2.6), C.char, { x: H.x0 + 1.4, y: y + 0.35, z: H.z1 - 1.9, rx: -0.2, ry: 1.2 }));
+    return P;
+  }
   for (let k = 0; k < 2; k++) {
     const x = H.x0 + w * (0.3 + 0.4 * k), len = Math.min(d - 0.8, 3.6);
     P.push(part(box(0.22, 0.22, len), C.char, { x, y: y + H.h * 0.42, z: H.z0 + 0.5 + len * 0.42, rx: -0.6 - 0.15 * k, ry: (k - 0.5) * 0.5 }));

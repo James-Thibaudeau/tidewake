@@ -15,13 +15,23 @@
 // steam vent, which throws you up onto the stump of the bell tower, where
 // the bell lies.
 //
+// The chest is off the way up and out of sight of all of it: on the far bank
+// of the stream, on the first street's level under the square's wall, where
+// nobody stands on the way up. What is left of the net loft stands there, its
+// wall to the stream still up; a breach in the wall along the square's edge,
+// by the harbour office, opens on its stair, which goes down inside it. A
+// coin in the breach is the only hint. The fifth roof by the four you climb,
+// where the chest used to be, keeps its coin and has a little gold.
+//
 // Space: x east, z south (the sea and the dock are at +z), y up, the sea at 0.
 // Pure data (no three.js), so tools/check.mjs can hold it to its limits and
 // send the test climber up it in Node; saltmarsh.js builds it and
 // saltmarsh-art.js draws it. Follows the level contract in shapes.js, plus
 // `vents`, `crumbles`, `pools` (hazards.js), and what the art and the checks
 // read: `blocks` (the town's masonry: `tier` ones are walked on), `pieces`,
-// `route` (the test climber's way from the strand to the bell) and
+// `route` (the test climber's way from the strand to the bell), `chestWay`
+// (from the square down to the chest; back up is the same way reversed),
+// `roofWay` (from the fourth roof to the fifth) and
 // `questSpots`: where each of the refugees' quests keeps its item
 // (SALTMARSH_SPOTS, in the order of the quests, each further up than the last).
 import { ASHORE } from '../config.js';
@@ -30,6 +40,7 @@ import { box, obox, cyl } from './shapes.js';
 import { footGap, nodeFoot, supportAt } from './grove-layout.js';
 import { VENT } from './stairs.js';
 import { CharacterController } from './controller.js';
+import { raycast } from './collide.js';
 
 /** The refugees' quests' spots, in the order of the quests (2 to 5). */
 export const SALTMARSH_SPOTS = ['seeds', 'charts', 'tools', 'bell'];
@@ -149,8 +160,11 @@ export function buildSaltmarshLayout() {
   }
   block('back', T.x0, T.z0, T.x1, R.yard.z0, R.yard.cliff, -1, { look: 'cliff' });
   const Q = tiers.quay, F = tiers.first, SQ = tiers.square, SW = tiers.squareW, Y = tiers.yard;
-  // the office's side of the square is shut off from the street below it (nothing down there but the stream)
-  block('officeWall', -M.side, R.square.z1 - 0.6, LV.x0, R.square.z1, R.square.top + 2.3, R.square.top - 0.5, { look: 'wall' });
+  // the office's side of the square is shut off from the street below it, but for a breach at its west end:
+  // the top of the net loft's stair (below)
+  const breach = { x0: -29.4, x1: -27.7 };
+  block('officeWall', breach.x1, R.square.z1 - 0.6, LV.x0, R.square.z1, R.square.top + 2.3, R.square.top - 0.5, { look: 'wall' });
+  block('officeWallW', -M.side, R.square.z1 - 0.6, breach.x0, R.square.z1, R.square.top + 2.1, R.square.top - 0.5, { look: 'wall' });
 
   // ---- the old dock: its inner end still joins the quay; the rest stands apart, the ash drifted against it
   const P1 = block('dock1', -2, T.z1, 2, 54.6, R.quay.top, R.quay.top - 0.5, { tier: 'dock', look: 'dock', tag: 'wood' });
@@ -179,7 +193,7 @@ export function buildSaltmarshLayout() {
     const wall = (ax, az, bx, bz, hh) => colliders.push(box(ax, floor - 0.2, az, bx, floor + hh, bz, 'stone'));
     if (!o.open?.includes('n')) wall(x0, z0, x1, z0 + w, h);
     if (!o.open?.includes('w')) wall(x0, z0, x0 + w, z1, h * 0.8);
-    if (!o.open?.includes('e')) wall(x1 - w, z0, x1, z1, h * 0.65);
+    if (!o.open?.includes('e')) wall(x1 - w, z0, x1, z1, o.tall?.includes('e') ? h : h * 0.65);
     if (!o.open?.includes('s')) { if (door) { wall(x0, z1 - w, door[0], z1, h * 0.7); wall(door[1], z1 - w, x1, z1, h * 0.5); } else wall(x0, z1 - w, x1, z1, h * 0.6); }
     return H;
   };
@@ -189,6 +203,9 @@ export function buildSaltmarshLayout() {
   const office = house('office', -29.6, 6, -22.7, 14, R.square.top, 4.2, [-26.3, -24.4], { sign: true });
   house('hall', 13, 4.6, 27, 10.5, R.square.top, 4.4, [18.5, 21.5], { open: 'e' });
   house('store', 13, 41.5, 26, 47.5, R.quay.top, 3.2, null, { open: 's' });
+  // the net loft, on the far bank under the square's wall: its back is the wall, its wall to the stream still
+  // stands to its full height (`tall`), and a stair (lofts, below) goes down inside it from the breach above
+  const loft = house('loft', -29.8, R.first.z0, -22.4, 28.4, R.first.top, 4.4, [-28.6, -27], { open: 'n', tall: 'e', stair: true });
   // the shipwright's shed (shut: his tools are on the bench outside) and the hull that was on the stocks
   const shed = { x0: -10.6, z0: -12.6, x1: -5, z1: -8.6, y: R.yard.top, h: 2.9 };
   colliders.push(box(shed.x0, shed.y - 0.2, shed.z0, shed.x1, shed.y + shed.h, shed.z1, 'wood'));
@@ -212,6 +229,9 @@ export function buildSaltmarshLayout() {
 
   // ---- the stair from the first street to the square: four broken steps along the wall
   const steps = [0, 1, 2, 3].map((i) => block('step' + i, -12 + i * 2, R.first.z0, -10 + i * 2, R.first.z0 + 2.4, R.first.top + 0.9 * (i + 1), R.first.top - 0.5, { tier: 'step', look: 'step' }));
+
+  // ---- the net loft's stair: from the breach in the square's wall down to its floor, four steps along its back
+  const lofts = [3, 2, 1, 0].map((i) => block('loftStep' + i, -23.3 - (i + 1) * 1.5, R.first.z0, -23.3 - i * 1.5, R.first.z0 + 2.2, R.first.top + 0.9 * (i + 1), R.first.top - 0.5, { tier: 'step', look: 'step' })).reverse();
 
   // ---- over the stream in the square: three stones in the lava, the middle one a crust that crumbles
   const zc = 19.2, sy = R.square.top, bed = R.square.top - LV.deep - 0.4;
@@ -283,11 +303,13 @@ export function buildSaltmarshLayout() {
   row(16.4, -5, V.cx - 0.2, -7.4, R.yard.top, 2);
   coin(19.9, stumpTop, -10.6); coin(23.4, stumpTop, -10.3);
   on(roofs[4], 2);
+  // the hint, off the way up: a coin in the breach, and one on the stair's top step (ids of their own, so old saves count them once)
+  coins.push({ id: 'os-h0', x: (breach.x0 + breach.x1) / 2, y: sy, z: R.square.z1 - 0.3, value: 1 }, { id: 'os-h1', x: lofts[3].cx, y: lofts[3].top, z: lofts[3].cz, value: 1 });
   // gold: behind the last house on the first street, in the market hall, by the hull, on the far strand
   // (a walk right round the island), and at the top
   caches.push({ id: 'os-g0', x: 28.4, y: R.first.top, z: 29.6, value: 15 }, { id: 'os-g1', x: 24, y: sy, z: 7.6, value: 20 },
     { id: 'os-g2', x: 15.5, y: R.yard.top, z: -11.6, value: 20 }, { id: 'os-g3', x: -27, y: saltGround(-27, 57), z: 57, value: 25 },
-    { id: 'os-g4', x: 23.2, y: stumpTop, z: -6.9, value: 40 });
+    { id: 'os-g4', x: 23.2, y: stumpTop, z: -6.9, value: 40 }, { id: 'os-g5', x: 27.6, y: roofs[4].top, z: 35.2, value: 10 });
 
   // ---- the climber's way from the strand to the bell (moves-layout.js says how the nodes read)
   const g = (x, z, o = {}) => ({ x, y: saltGround(x, z), z, walk: true, ...o });
@@ -306,8 +328,13 @@ export function buildSaltmarshLayout() {
     n(Y, -12.45, 3), w(Y, -7.8, -6.9, { spot: 'tools' }), w(Y, -2.4, -3.4), w(Y, 15.4, -3.6), w(Y, V.cx - 1.4, -8.2),
     n(V), n(stump, 20.3, -9, { edge: 'launch' }), w(stump, 20.6, -9.4, { spot: 'bell' }),
   ];
-  // …and to the chest: from the fourth roof, a running jump to the fifth
-  const chestWay = [n(roofs[3], 19.6, 35.4), n(roofs[3], 21.6, 35.4), n(roofs[4], 26, 35.4), w(roofs[4], 27.2, 35.2)];
+  // …to the fifth roof: from the fourth, a running jump
+  const roofWay = [n(roofs[3], 19.6, 35.4), n(roofs[3], 21.6, 35.4), n(roofs[4], 26, 35.4), w(roofs[4], 27.2, 35.2)];
+  // …and to the chest: from the square by the office, through the breach and down the net loft's stair
+  const chest = { id: 'os-chest', x: -24, y: R.first.top, z: 26.5, yaw: Math.PI };
+  const chestWay = [w(SW, -25.35, 15.4), w(SW, -28.55, 19.6), w(SW, -28.55, 21.6), ...lofts.slice().reverse().map((p) => n(p, p.cx, R.first.z0 + 1.1)), n(tiers.firstW, -23.9, 25.4), w(tiers.firstW, -24.6, 26.2)];
+  // (back up: the same, the other way, every step a hop)
+  const chestBack = chestWay.slice().reverse().map((q, i, all) => (i && q.y - all[i - 1].y > ASHORE.stepUp ? { ...q, walk: false } : q));
 
   const lamp = (id, x, y, z) => ({ id, x, y, z });
   const crumbles = pieces.filter((p) => p.crumble).map((p) => ({ id: p.id, x: p.cx, y: p.top, z: p.cz }));
@@ -315,7 +342,7 @@ export function buildSaltmarshLayout() {
   const clear = (x, z, pad = 0) => !(x > T.x0 - pad && x < T.x1 + pad && z > T.z0 - pad && z < T.z1 + 22 + pad) && Math.hypot(x - rowboat.x, z - rowboat.z) > 5 + pad;
 
   return {
-    colliders, blocks, pieces, houses, roofs, steps, stones, climb, shelf, spires, tiers, route, chestWay, rowboat,
+    colliders, blocks, pieces, houses, roofs, steps, stones, climb, shelf, spires, tiers, route, chestWay, chestBack, roofWay, rowboat, loft, lofts, breach,
     office, shed, hull, well, stalls, bollards, props, bell, stump, dock: [P1, P2], vent: V, clear,
     vents, crumbles, pools,
     groundAt: saltGround,
@@ -330,7 +357,7 @@ export function buildSaltmarshLayout() {
       lamp('os-l3', -24, sy, 17.4), lamp('os-l4', -11, R.yard.top, 2.2), lamp('os-l5', 20.2, stumpTop, -7.4),
     ],
     coins, caches,
-    chests: [{ id: 'os-chest', x: 27.6, y: roofs[4].top, z: 35.2, yaw: -Math.PI / 2 }],
+    chests: [chest],
     summit: { x: bell.x, y: stumpTop, z: bell.z },
     vault: { x: 21.4, y: stumpTop, z: -10.4 },
     questSpots,
@@ -389,6 +416,11 @@ export function validateSaltmarsh(L, P = ASHORE) {
     return { jumps, launches };
   };
   const main = check(L.route, SALT_LIMITS.main, 'main'), chest = check(L.chestWay, SALT_LIMITS.chest, 'chest');
+  check(L.chestBack, SALT_LIMITS.chest, 'chest back'); check(L.roofWay, SALT_LIMITS.chest, 'roof');
+  // the chest is a secret: nowhere on the way up can it be seen from eye height
+  const sight = chestSight(L, P);
+  for (const q of sight.seen.slice(0, 5)) errors.push(`the chest can be seen from the way up at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)} (after route[${q.i}])`);
+  if (sight.seen.length > 5) errors.push(`…and from ${sight.seen.length - 5} more places on the way up`);
 
   // everything you pick up, light or are sent to fetch is on ground you can stand on
   const ctl = new CharacterController(L, P);
@@ -467,6 +499,38 @@ export function validateSaltmarsh(L, P = ASHORE) {
   if (L.coins.length < 40 || L.coins.length > 80) errors.push(`coins ${L.coins.length} not in 40..80`);
   const ids = [...L.coins, ...L.caches, ...L.chests, ...L.checkpoints].map((c) => c.id);
   if (new Set(ids).size !== ids.length || ids.some((id) => !/^os-/.test(id))) errors.push('every pickup needs an id of its own that starts with os-');
-  const stats = { blocks: L.blocks.length, pieces: L.pieces.length, coins: L.coins.length, jumps: main.jumps, launches: main.launches, chestJumps: chest.jumps, crumbles: L.crumbles.length };
+  const stats = { blocks: L.blocks.length, pieces: L.pieces.length, coins: L.coins.length, jumps: main.jumps, launches: main.launches, chestJumps: chest.jumps, crumbles: L.crumbles.length, looks: sight.looks, nearest: sight.nearest };
   return { errors, stats };
+}
+
+/**
+ * Can the chest be seen from the way up? Every half metre along the route (a vent's throw goes up its column,
+ * then over), from eye height, a line to each of nine points on the chest (its middle, and round its lid),
+ * against the level's colliders and its ground. Returns { seen: [{ x, y, z, i }], looks, nearest }: where it
+ * shows, how many looks were taken, and how close the nearest one stood (m).
+ */
+export function chestSight(L, P = ASHORE) {
+  const c = L.chests[0], eye = P.height - 0.1, seen = [], targets = [[0, 0.3, 0]];
+  for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]) targets.push([dx * 0.35, 0.55, dz * 0.25]);
+  let looks = 0, nearest = Infinity;
+  const look = (x, y, z, i) => {
+    const o = { x, y: y + eye, z };
+    looks++;
+    nearest = Math.min(nearest, Math.hypot(c.x - x, c.y - y, c.z - z));
+    for (const [tx, ty, tz] of targets) {
+      const dir = { x: c.x + tx - o.x, y: c.y + ty - o.y, z: c.z + tz - o.z }, d = Math.hypot(dir.x, dir.y, dir.z);
+      if (!raycast(L, o, dir, d).hit) { seen.push({ x, y, z, i }); return; }
+    }
+  };
+  for (let i = 1; i < L.route.length; i++) {
+    const A = L.route[i - 1], B = L.route[i];
+    const legs = B.edge === 'launch' ? [[A, { x: A.x, y: B.y + 0.5, z: A.z }], [{ x: A.x, y: B.y + 0.5, z: A.z }, B]] : [[A, B]];
+    for (const [a, b] of legs) {
+      const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) / 0.5));
+      for (let k = 0; k < n; k++) look(a.x + (b.x - a.x) * (k / n), a.y + (b.y - a.y) * (k / n), a.z + (b.z - a.z) * (k / n), i);
+    }
+  }
+  const E = L.route[L.route.length - 1];
+  look(E.x, E.y, E.z, L.route.length - 1);
+  return { seen, looks, nearest };
 }
