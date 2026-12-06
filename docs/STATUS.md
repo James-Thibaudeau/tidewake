@@ -3043,8 +3043,8 @@ Updated 2026-12-05.
         volcanic island. Ordinary retrieve quests, a refit's fitting and
         Sable's rematch on the board skip it.
       - Sable remembers: two lines when the tow runs out (rival), two more
-        in port (friend), in `rival-text.js` (`AFTERMATH`). **The wording is
-        still to be approved.**
+        in port (friend), in `rival-text.js` (`AFTERMATH`). Wording approved
+        2026-12-05.
       - `hazards.js`: a pool of lava can be a box in plan with a floor.
       - No crabs, gulls or flower; no new theme (the volcanic cue, by
         biome).

@@ -263,7 +263,7 @@ export const EVACUATION = {
 // Afterwards (13.3): Sable's later chapters remember the mountain. `rival`: said on the
 // tow in Dismasted, after "I'd have left me": it isn't true any more. `friend`: one a day
 // in port after the Deep, before the usual greetings come round again. Only once the
-// eruption is over. (Written for 13.3b; the user has still to approve the wording.)
+// eruption is over. (Written for 13.3b; wording approved 2026-12-05.)
 export const AFTERMATH = {
   rival: [
     "No. That isn't true any more, is it? I didn't leave Saltmarsh.",
