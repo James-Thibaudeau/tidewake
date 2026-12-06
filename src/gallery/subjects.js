@@ -84,6 +84,8 @@ import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PA
 import { buildRidgeLevel } from '../ashore/ridge.js';
 import { buildTumbledownLevel } from '../ashore/tumbledown.js';
 import { buildTumbledownLayout, TUMBLE, TIERS as TUMBLE_TIERS } from '../ashore/tumbledown-layout.js';
+import { buildSaltmarshLevel } from '../ashore/saltmarsh.js';
+import { buildSaltmarshLayout, SALT } from '../ashore/saltmarsh-layout.js';
 import { Boulders } from '../ashore/boulders.js';
 import { BoulderRun } from '../ashore/run.js';
 import { buildLadders } from '../ashore/ladder-art.js';
@@ -570,6 +572,48 @@ function tumbledown(q, stage) {
   };
 }
 const TUMBLE_PLACES = ['overview', 'sea', 'beach', 'gate', 'boulder', 'court', 'ladder', 'terrace', 'gorge', 'vines', 'fig', 'fall', 'chest', 'upper', 'shrine', 'last', 'idol', 'door', 'gully', 'bend', 'run'];
+
+// Old Saltmarsh (ashore/saltmarsh.js): the level, place by place, from the strand to the bell.
+// The sea is to the south (+z); `yaw` is where the camera stands, as a heading from the spot.
+function oldsaltmarsh(q, stage) {
+  initProps();
+  const warnings = [];
+  const L = buildSaltmarshLayout(), R = SALT.rows, S = L.questSpots;
+  const level = buildSaltmarshLevel({ name: 'Old Saltmarsh' }, { quality: 'high' });
+  stage.add(level.group);
+  const P = (x, y, z, span, yaw, pitch = 0.3) => ({ x, y, z, span, yaw, pitch });
+  const PLACES = {
+    overview: P(0, 12, 14, 150, 0.45, 0.7),
+    sea: P(0, 10, 20, 150, 0.2, 0.18),
+    back: P(0, 16, 0, 170, Math.PI - 0.6, 0.5),
+    strand: P(-5, 2, 60, 24, 0.9, 0.3),
+    dock: P(0, 3, 56, 18, -0.6, 0.35),
+    quay: P(8, R.quay.top + 1.5, 42, 28, 0.3, 0.45),
+    roofs: P(13, 5.5, 36, 20, 0.35, 0.45),
+    chest: P(26.9, 7.5, 35, 10, -0.6, 0.45),
+    street: P(S.seeds.x, R.first.top + 1.5, 27, 22, 0.3, 0.45),
+    stair: P(-8, R.first.top + 2.5, 23.5, 12, 0.5, 0.4),
+    square: P(4, R.square.top + 1.5, 13, 36, 0.35, 0.55),
+    stones: P(-18, R.square.top + 0.5, 19, 12, 0.3, 0.5),
+    office: P(S.charts.x + 0.9, R.square.top + 1.5, 10, 13, 0.25, 0.6),
+    climb: P(-18.5, 15, 10.5, 18, 1.1, 0.45),
+    falls: P(-18, 10, 26, 36, 0.15, 0.3),
+    shore: P(-18, 1, 60, 20, 0.7, 0.4),
+    yard: P(2, R.yard.top + 1.5, -5, 30, 0.4, 0.55),
+    tools: P(S.tools.x, R.yard.top + 1, -8, 9, 0.5, 0.4),
+    vent: P(L.vent.cx + 0.8, R.yard.top + 2.5, L.vent.cz, 14, -0.5, 0.3),
+    bell: P(L.bell.x - 0.8, L.bell.y + 0.8, L.bell.z - 0.4, 9, -0.6, 0.5),
+    top: P(SALT.peak.x, 42, SALT.peak.z + 6, 64, 0.3, 0.4),
+  };
+  let at = q.at || 'overview';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place on Old Saltmarsh (${Object.keys(PLACES).join(', ')})`); at = 'overview'; }
+  return {
+    group: level.group, ground: 'sea', warnings, shoal: shoalOf(level), spot: PLACES[at], note: `Old Saltmarsh, ${at}`,
+    update(dt, t, env) { level.update(dt, t, { night: env.night }); },
+    dispose() { level.dispose(); },
+  };
+}
+const SALT_PLACES = ['overview', 'sea', 'back', 'strand', 'dock', 'quay', 'roofs', 'chest', 'street', 'stair', 'square', 'stones', 'office', 'climb', 'falls', 'shore', 'yard', 'tools', 'vent', 'bell', 'top'];
 
 // The ridge walk (ashore/ridge.js): the level, place by place. `at=data` (or `data=1` with a place) shows the
 // baked data it stands on instead: the real ground and the real path, before anything is built (ridge-view.js).
@@ -1258,7 +1302,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1284,6 +1328,7 @@ const PARAMS = {
   frostspire: ['kind', 'n', 'at', 'journal'],
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
+  oldsaltmarsh: ['at'],
   level: ['biome', 'seed', 'r', 'dist', 'plan', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
@@ -1322,6 +1367,7 @@ export function controlsFor(show) {
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
+    case 'oldsaltmarsh': return [['at', SALT_PLACES]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
     case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];

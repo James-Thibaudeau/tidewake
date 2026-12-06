@@ -13,7 +13,9 @@
 // level.crumbles  [{ id, x, y, z }]  one per piece that crumbles; its
 //                 colliders carry `crumble: id`.
 // level.pools     [{ x, z, r, y }]  lava up high (a crater): sink below y
-//                 within r of (x, z) and you've fallen in (`burned`).
+//                 within r of (x, z) and you've fallen in (`burned`). Or a
+//                 stretch of a stream, { x0, z0, x1, z1, y, floor }: a box in
+//                 plan, and only down to `floor` (ground under it is safe).
 // level.gusts     [{ id, x, y, z, dx, dz, along, across, up, phase }]  wind
 //                 blows through a box centred on (x, z): `along` m either way
 //                 along the wind's direction (dx, dz: a unit vector), `across`
@@ -112,7 +114,7 @@ export class Hazards {
   update(dt, ctl) {
     const ev = this.ev, P = this.P, p = ctl.pos;
     ev.launched = ev.cracked = ev.fell = ev.back = ev.gust = ev.wind = null;
-    ev.burned = this.pools.some((q) => p.y < q.y - 0.3 && Math.hypot(p.x - q.x, p.z - q.z) < q.r);
+    ev.burned = this.pools.some((q) => p.y < q.y - 0.3 && !(p.y < q.floor) && (q.r != null ? Math.hypot(p.x - q.x, p.z - q.z) < q.r : p.x > q.x0 && p.x < q.x1 && p.z > q.z0 && p.z < q.z1));
     this.clock += dt;
     this.stepGusts(ctl);
     const on = ctl.grounded ? ctl.groundOn : null;

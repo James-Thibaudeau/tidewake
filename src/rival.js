@@ -28,7 +28,7 @@ import { AutoHelm, planCourse, raceWater, SeaRace } from './race.js';
 import { TowLine } from './tow.js';
 import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
-import { SPEAKER, SABLE_PROFILE, SABLE_LIVERY, ENCOUNTERS, LETTER, DEEP, CARDS, REWARDS, TITLE, FRIEND, LINES } from './rival-text.js';
+import { SPEAKER, SABLE_PROFILE, SABLE_LIVERY, ENCOUNTERS, LETTER, DEEP, CARDS, REWARDS, TITLE, FRIEND, LINES, AFTERMATH } from './rival-text.js';
 
 export const FINAL_CHAPTER = 8;
 const SEE = 950;          // the Redwing appears when you're this close to where it waits
@@ -108,6 +108,8 @@ export class Rival {
   get hold() { return !!(this.racing && this.act.race.hold); }
   /** How much of the sail's drive the player keeps (less with a ship in tow). */
   get drive() { return this.towing ? TOW_DRIVE : 1; }
+  /** Has the mountain behind Saltmarsh woken and gone quiet again (eruption.js)? Sable was there. */
+  get sawEruption() { return this.game.state.eruption?.stage === 'done'; }
   get towing() { return this.act?.type === 'tow' || (this.act?.type === 'kraken' && this.act.kraken.phase === 'tow'); }
 
   // ------------------------------------------------------------- conditions
@@ -695,7 +697,8 @@ export class Rival {
     g.audio.play('treasure');
     g.ui.toast(LINES.towSlow, 'info');
     g.quests.pin('rival');
-    setTimeout(() => { if (this.act?.type === 'tow') this.say(ENCOUNTERS[5].title, ENCOUNTERS[5].towing); }, 16000);
+    // (if the mountain behind Saltmarsh has woken since, what Sable says about leaving people isn't true any more)
+    setTimeout(() => { if (this.act?.type === 'tow') this.say(ENCOUNTERS[5].title, [...ENCOUNTERS[5].towing, ...(this.sawEruption ? AFTERMATH.rival : [])]); }, 16000);
   }
 
   // -------------------------------------------------------------- the Deep
@@ -892,8 +895,11 @@ export class Rival {
     if (R.chapter === FINAL_CHAPTER && this.friendPort()?.id === port.id && R.flags.greetDay !== g.state.day) {
       R.flags.greetDay = g.state.day;
       const n = (g.state.day || 1) % (FRIEND.lines.length - 1);
+      // (the mountain, remembered: one line a day until they are said, then the usual greetings)
+      const ash = this.sawEruption ? AFTERMATH.friend[R.flags.ash || 0] : null;
+      if (ash) R.flags.ash = (R.flags.ash || 0) + 1;
       await this.afterDockDialogs();
-      this.say(FRIEND.card.title, [FRIEND.lines[n]]);
+      this.say(FRIEND.card.title, [ash || FRIEND.lines[n]]);
     }
   }
 
@@ -940,8 +946,9 @@ export class Rival {
     const g = this.game, R = this.R, enc = ENCOUNTERS.find((e) => e.id === id), port = g.dockedIsland;
     if (!enc || !port || R.chapter !== FINAL_CHAPTER) return false;
     if (enc.kind === 'summit' || enc.kind === 'relics') {
-      // (never a cold island: Sable runs the route at a set pace and takes no notice of ice or wind)
-      const land = this.world.islands.filter((I) => g.ashore?.canLandNow(I) && !I.landmark && I.biome !== 'cold')
+      // (never a cold island: Sable runs the route at a set pace and takes no notice of ice or wind;
+      // nor Old Saltmarsh, whose level has no race)
+      const land = this.world.islands.filter((I) => g.ashore?.canLandNow(I) && !I.landmark && !I.ashen && I.biome !== 'cold')
         .sort((a, b) => dist(a, port) - dist(b, port))[0];
       if (!land || !g.story.canGoAshore) { g.ui.toast('There is nowhere nearby to race on foot.', 'info'); return false; }
       R.flags.rematch = { id, island: land.id };
