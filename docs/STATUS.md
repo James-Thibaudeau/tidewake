@@ -4180,6 +4180,11 @@ What is left of [feature-plan.md](feature-plan.md), in the order it can be
 built. Phases 18.3 to 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
 once.
 
+- [ ] **The sea's foam:** the same lace covers deep water as shallow, the
+  open sea has no real whitecaps, and the foam races when the wind turns
+  (its pattern turns round the world's middle, not round you). Foam by
+  depth, whitecaps on the crests, a drift that follows the wind. Written
+  up as *The sea's foam* in [feature-plan.md](feature-plan.md).
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
