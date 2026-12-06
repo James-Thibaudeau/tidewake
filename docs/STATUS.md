@@ -300,8 +300,11 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
     `sighting`), on about four boards in ten: a whale, dolphins, turtles,
     an iceberg, the glowing sea or the ghost ship, in waters where it can
     turn up, with a 520 m search circle on the chart. Inside the circle
-    that kind is four times likelier and the director looks twice as
-    often; it still needs its hour and weather, which the offer says. See
+    that kind is the only thing that turns up (no turtles, spouts or
+    bottles to wait out), the first look comes 10-25 s after sailing in
+    and the director looks four times as often (`SEARCH` in config.js);
+    it still needs its hour and weather, which the offer says. The same
+    goes for the old crew's sightings (Wren's dolphins, Bram's iceberg). See
     it there, then any port pays (70 gold and up, by distance).
   - **The ghost ship's captain** (`src/ghost-chain.js`), a short side
     chain. After the third sighting she turns up three times as often,

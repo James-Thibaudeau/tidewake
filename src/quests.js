@@ -372,8 +372,12 @@ export class QuestSystem {
 
   /** A sea event was seen: was it one a board asked for, in the waters it asked about? */
   onSighting(e) {
+    const b = this.game.boat?.pos;
     for (const q of this.active) {
-      if (q.type !== 'sighting' || q.state !== 'active' || q.kind !== e.kind || Math.hypot(q.area.x - e.x, q.area.z - e.z) > q.area.r + 150) continue;
+      if (q.type !== 'sighting' || q.state !== 'active' || q.kind !== e.kind) continue;
+      // where it was, or where you were when you saw it (one that turned up for a search from the edge of the circle counts)
+      const near = (x, z) => Math.hypot(q.area.x - x, q.area.z - z) <= q.area.r + 150;
+      if (!near(e.x, e.z) && !(b && near(b.x, b.z))) continue;
       q.state = 'ready';
       this.version++;
       if (!q.crew) setTimeout(() => this.game.ui.toast(fill(BOUNTY.seen, { what: SIGHTINGS[q.kind].wanted }), 'gold'), 3600);
