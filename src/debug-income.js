@@ -14,7 +14,7 @@
 // What is assumed rather than run is in TIME below: seconds docked, hauling, climbing,
 // following the ghost ship, racing Sable. Nothing is saved; the quest state, the
 // charted set and the day are put back as they were.
-import { UPGRADES, DAY_LENGTH } from './config.js';
+import { UPGRADES, DAY_LENGTH, SEARCH } from './config.js';
 import { pointOfSail } from './boat.js';
 import { WEATHER } from './weather.js';
 import { eventWeights, applyBounties, pickKind, nextRoll } from './sightings.js';
@@ -134,8 +134,8 @@ export function lateGameIncome(game, opts = {}) {
   const tick = (dt, here, search = null) => {
     let left = dt;
     while (left > 0) {
-      const step = Math.min(left, weatherT, search ? rollT / 2 : rollT);
-      t += step; left -= step; weatherT -= step; rollT -= search ? step * 2 : step;
+      const pace = search ? SEARCH.pace : 1, step = Math.min(left, weatherT, rollT / pace);
+      t += step; left -= step; weatherT -= step; rollT -= step * pace;
       if (weatherT <= 0) { weather = pickWeather(rng); weatherT = 100 + rng() * 160; windA += (rng() - 0.5) * 1.6; }
       if (rollT > 0) continue;
       rollT = nextRoll(rng) + T.live;
@@ -223,6 +223,7 @@ export function lateGameIncome(game, opts = {}) {
       if (q.type === 'salvage') { t += T.haul; time.hauling += T.haul; q.state = 'ready'; continue; }
       // a sighting: cruise the circle until the director turns one up, or give up
       const search = { kind: q.kind, x: q.area.x, z: q.area.z, r: q.area.r, seen: false }, t0 = t;
+      rollT = Math.min(rollT, SEARCH.soon[0] + rng() * (SEARCH.soon[1] - SEARCH.soon[0])); // sailing in, the director looks soon
       while (!search.seen && t - t0 < T.giveUp) tick(30, () => search, search);
       time.searching += t - t0;
       gold.flotsam += (flotsam * (t - t0) * 12) / 1000; // cruising round the circle at about 12 m/s

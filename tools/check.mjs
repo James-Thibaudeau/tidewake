@@ -907,7 +907,7 @@ const checks = {
     const storm = W({ weather: 'storm', night: 1 });
     expect(kinds.every((k) => k === 'waterspout' || storm[k] < storm.waterspout), 'the waterspout should be the likeliest thing in a storm');
 
-    // bounties: only kinds you can go looking for, likelier inside the circle, never where they can't happen
+    // bounties: only kinds you can go looking for, alone inside the circle, never where they can't happen
     for (const k of BOUNTY_KINDS) {
       expect(EVENTS[k] && SIGHTINGS[k]?.wanted, `bounty kind ${k} needs to be an event with a "wanted" name`);
       expect([north, 0, south].some((z) => canHappenAt(k, z)), `bounty kind ${k} can't happen anywhere`);
@@ -915,7 +915,16 @@ const checks = {
     expect(!canHappenAt('iceberg', south) && canHappenAt('iceberg', north) && !canHappenAt('turtles', north) && canHappenAt('ghostShip', 0), 'canHappenAt disagrees with the weights');
     const circle = [{ kind: 'whale', x: 0, z: 0, r: 500 }, { kind: 'iceberg', x: 0, z: 0, r: 500 }];
     const inC = W(), outC = W();
-    expect(applyBounties(inC, circle, 100, 100) && inC.whale === W().whale * 4 && inC.iceberg === 0, 'a bounty should make its kind 4x likelier inside the circle, and never possible where it is not');
+    expect(applyBounties(inC, circle, 100, 100) && inC.whale === W().whale && inC.iceberg === 0, 'a bounty should leave its own kind as likely as it was, and never make it possible where it is not');
+    expect(kinds.every((k) => k === 'whale' || inC[k] === 0), `inside a search circle nothing but what it asks for should turn up (${kinds.filter((k) => k !== 'whale' && inC[k] > 0)})`);
+    // Wren's dolphins off Windrest on a fine day: every roll in the circle is dolphins; in the rain, nothing turns up at all
+    const pod = [{ kind: 'dolphins', x: 0, z: 0, r: 520 }];
+    for (const weather of ['clear', 'breezy', 'rain', 'storm']) for (const night of [0, 1]) {
+      const w = W({ weather, night, sea: { shallow: 1, rough: 0 } }), dolphins = w.dolphins;
+      applyBounties(w, pod, 0, 0);
+      const r = mulberry32(7), picks = new Set(Array.from({ length: 200 }, () => pickKind(r, { ...w }, {})));
+      expect(dolphins > 0 ? picks.size === 1 && picks.has('dolphins') : picks.size === 1 && picks.has(null), `a dolphin search in ${weather} by ${night ? 'night' : 'day'} turned up ${[...picks]}`);
+    }
     expect(!applyBounties(outC, circle, 900, 0) && outC.whale === W().whale, 'a bounty should change nothing outside its circle');
     for (const key of ['title', 'text', 'search', 'seen']) expect(BOUNTY[key], `BOUNTY.${key} is missing`);
 

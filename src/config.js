@@ -638,6 +638,12 @@ export const CASTAWAY = {
   gold: [80, 150], buoy: 5,
 };
 
+// A search circle: a board's "Sighting wanted", or an old shipmate's favour (sightings.js, sea-events.js).
+// Inside it only the kind it asks for turns up, when its hour and weather allow, and nothing else.
+//   pace     inside it the director looks this many times as often
+//   soon     sailing into it, the first look comes within these many seconds
+export const SEARCH = { pace: 4, soon: [10, 25] };
+
 // The pen pal (Phase 16.3, pen-pal-rules.js; the game's side pen-pal.js).
 //   letters  Ollie's answers before you meet; the last one asks you to Lanternfall
 //   days     an answer can wash up this many days after your letter goes over the side

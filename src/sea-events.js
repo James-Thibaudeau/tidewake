@@ -14,7 +14,8 @@
 // the always-on gulls and fish are sea-ambient.js; the ghost ship's side
 // chain is ghost-chain.js; the words are in story-text.js. Seeing a kind for
 // the first time starts a report quest (reports.js), and a quest board can ask
-// for a sighting (quests.js), which makes that kind likelier in its circle.
+// for a sighting (quests.js): inside its circle that kind is all that turns up,
+// and the director looks SEARCH.pace times as often.
 //
 // "Seen" means it came within NEAR metres, or you held it in the spyglass for
 // a couple of seconds; a better spyglass reaches further. Each sighting emits
@@ -25,7 +26,7 @@
 // world's. Nothing about a live event is saved; state.sightings (the log, the
 // pity counts and the ghost ship's chain) is.
 import * as THREE from 'three';
-import { WORLD_SEED, AURORA } from './config.js';
+import { WORLD_SEED, AURORA, SEARCH } from './config.js';
 import { mulberry32, wrapAngle, damp } from './util.js';
 import { waveHeight } from './waves.js';
 import { propMesh } from './props.js';
@@ -89,7 +90,7 @@ export class SeaEvents {
   reset(state) {
     this.syncedState = state;
     this.clear();
-    this.fineNight = this.dusk = false;
+    this.fineNight = this.dusk = this.inCircle = false;
     const seen = Object.values(this.S.seen).reduce((n, s) => n + (s.n || 0), 0);
     this.rng = mulberry32((WORLD_SEED * 53 + (state.day || 1) * 7919 + seen * 131 + Math.floor(state.stats?.distance || 0)) | 0);
     // the first one comes a little sooner than the rest
@@ -105,6 +106,12 @@ export class SeaEvents {
   /** Sightings a quest board has asked for, still to be made: [{ kind, x, z, r }]. */
   bounties() {
     return (this.game.quests?.active || []).filter((q) => q.type === 'sighting' && q.state === 'active').map((q) => ({ kind: q.kind, ...q.area }));
+  }
+
+  /** Is the boat inside a search circle still to be searched? */
+  searching() {
+    const b = this.game.boat.pos;
+    return this.bounties().some((c) => Math.hypot(c.x - b.x, c.z - b.z) <= c.r);
   }
 
   /** How likely each kind is here and now, with the bounties and the ghost ship's chain counted in. */
@@ -143,11 +150,15 @@ export class SeaEvents {
     if (stormy && !this.stormy) this.timer = Math.min(this.timer, 15 + this.rng() * 25);
     this.stormy = stormy;
     this.lookUp();
+    // sailing into a search circle, look soon (once a visit); inside it only what it asks for turns up
+    const searching = this.searching();
+    if (searching && !this.inCircle) this.timer = Math.min(this.timer, SEARCH.soon[0] + this.rng() * (SEARCH.soon[1] - SEARCH.soon[0]));
+    this.inCircle = searching;
     if (ev) { this.run(ev, dt, ctx); return; }
     // sailing time only: not at anchor, in port, or drifting with the sail down
     if (g.mode !== 'sailing' || this.blocked || Math.abs(g.boat.speed) < 2) return;
-    // inside a search circle a board has posted, the clock runs at twice the speed
-    this.timer -= dt * (this.weights().wanted ? 2 : 1);
+    // inside a search circle the clock runs SEARCH.pace times as fast
+    this.timer -= dt * (searching ? SEARCH.pace : 1);
     if (this.timer <= 0) this.roll();
   }
 

@@ -49,7 +49,6 @@ export function revealed(reports, kind) { return !SECRETS.includes(kind) || repo
 export function logKinds(reports) { return LOG.filter((k) => revealed(reports, k)); }
 // Kinds a quest board can ask for ("Sighting wanted"): the ones you can go looking for.
 export const BOUNTY_KINDS = ['whale', 'dolphins', 'turtles', 'iceberg', 'bloom', 'ghostShip'];
-const BOUNTY_BOOST = 4; // how much likelier a wanted kind is inside its search circle
 // Seeing a kind this often earns a piece for the wardrobe (`cosmetic`), or a
 // `paint` for the paint yard (a key from paints.js, whose own rule counts the same sightings).
 export const MILESTONES = {
@@ -119,19 +118,18 @@ export function canHappenAt(kind, z) {
 }
 
 /**
- * Sightings a board has asked for make their kind likelier inside their
- * search circle (never where or when it couldn't happen at all). `weights`
- * is changed in place; bounties: [{ kind, x, z, r }]. Returns true if the
- * boat at (x, z) is inside one, so the director can look harder.
+ * A search circle (a board's "Sighting wanted", an old shipmate's favour) is
+ * kept for what it asks for: inside it every other kind is out, so nothing
+ * else turns up there. The wanted kind still needs its hour and weather: it
+ * is never made possible where or when it couldn't happen. `weights` is
+ * changed in place; bounties: [{ kind, x, z, r }]. Returns true if the boat
+ * at (x, z) is inside one, so the director looks harder (SEARCH in config.js).
  */
 export function applyBounties(weights, bounties, x, z) {
-  let inside = false;
-  for (const b of bounties) {
-    if (Math.hypot(b.x - x, b.z - z) > b.r) continue;
-    inside = true;
-    if (weights[b.kind] > 0) weights[b.kind] *= BOUNTY_BOOST;
-  }
-  return inside;
+  const wanted = new Set(bounties.filter((b) => Math.hypot(b.x - x, b.z - z) <= b.r).map((b) => b.kind));
+  if (!wanted.size) return false;
+  for (const k of Object.keys(weights)) if (!wanted.has(k)) weights[k] = 0;
+  return true;
 }
 
 /**
