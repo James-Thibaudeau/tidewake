@@ -3058,6 +3058,19 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       it; `tidewake.debug.oldSaltmarsh('bell')` lands you on it; the
       gallery has `show=oldsaltmarsh` and the sheets `oldsaltmarsh-places`
       and `oldsaltmarsh-night`.
+    - [x] The chest hidden (2026-12-06, the one follow-up left from the
+      first playtest): it stood on a fifth roof in plain sight of the quay.
+      Now it is in what is left of the net loft on the far bank of the
+      stream, under the square's wall, down a stair from a breach at the
+      west end of the wall by the harbour office. One coin in the breach is
+      the hint. From nowhere on the way up, at eye height or 4.4 m over
+      it, is there a clear line to it (`chestSight`, in the `saltmarsh`
+      check, which also walks down to it and back up). The fifth roof keeps
+      its coin and has 10 gold (`os-g5`). Saves: the chest is still
+      `os-chest`, the old coins keep their ids, the hint's are `os-h0` and
+      `os-h1`; the level stays `lv: 0`. Gallery: `at=breach`, `at=chest`
+      (the loft, with the chest drawn), `at=fifth` (the old roof). See
+      *Old Saltmarsh's chest* in [shipped-plans.md](shipped-plans.md).
     - Checked in the running game through the console: the landing line
       below the chain and the prompt with it; a test pilot through the
       game's own input from the strand to the bell in 47 s (all six
@@ -4167,10 +4180,6 @@ What is left of [feature-plan.md](feature-plan.md), in the order it can be
 built. Phases 18.3 to 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
 once.
 
-- [ ] **Old Saltmarsh follow-up (Phase 13): hide the chest.** It stands on
-  a fifth roof in plain sight of the quay; it should be a secret, out of sight of
-  the whole way up, with one small hint. Written up as *Follow-up: hide
-  Old Saltmarsh's chest* in [feature-plan.md](feature-plan.md).
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
@@ -4328,6 +4337,10 @@ waiting on somebody with the game in front of them. Besides these, every
 sound and cue marked **Nobody has listened** under *Done* still needs a
 listen on real speakers.
 
+- [ ] **Old Saltmarsh's chest:** play to the bell on the way up and say
+  whether the chest stays a secret, and whether the breach by the harbour
+  office (one coin in it) is enough of a hint or too much. Inside the loft the
+  camera pulls in close to the player, as in any small room.
 - [ ] **Phase 5, polish** (sound, controls, storms, phones):
   - [ ] Listen to the new sounds on real speakers and set their levels
     (`STEPS` and the voices in `src/audio/ashore.js`). They have only been
