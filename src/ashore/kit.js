@@ -68,7 +68,7 @@ export function approachPoint(T, p0, dir, wallF, ringF, colliders, maxGap = 1.2)
   const rb = Math.hypot(p0.cx, p0.cz);
   const clearAt = (x, z) => {
     const h = T.groundAt(x, z);
-    return Number.isFinite(h) && !plans.some((pl) => pl.y0 < h + 0.4 && pl.y1 > h + ASHORE.stepUp + 0.05 && insidePoly(pl.foot, x, z));
+    return Number.isFinite(h) && !plans.some((pl) => pl.y0 < h + 0.4 && pl.y1 > h + ASHORE.stepUp + 0.05 && nearPlan(pl, x, z) && insidePoly(pl.foot, x, z));
   };
   const clearLine = (x0, z0, x1, z1) => {
     const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3);
@@ -143,6 +143,8 @@ export function largestGap(angles) {
   return best;
 }
 
+/** Could (x, z) be inside collider plan `pl`'s footprint? (false only where it is clear of the box round it) */
+export const nearPlan = (pl, x, z) => x >= pl.x0 && x <= pl.x1 && z >= pl.z0 && z <= pl.z1;
 export function insidePoly(poly, x, z) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -167,15 +169,21 @@ export function lineGap(A, B) {
 
 /** Vertical extent of a collider (y0, y1) and its plan footprint polygon. */
 export function colliderPlan(c) {
-  if (c.type === 'box') return { y0: c.min[1], y1: c.max[1], foot: [[c.min[0], c.min[2]], [c.max[0], c.min[2]], [c.max[0], c.max[2]], [c.min[0], c.max[2]]] };
+  if (c.type === 'box') return boxed({ y0: c.min[1], y1: c.max[1], foot: [[c.min[0], c.min[2]], [c.max[0], c.min[2]], [c.max[0], c.max[2]], [c.min[0], c.max[2]]] });
   if (c.type === 'obox') {
     const [hx, , hz] = c.h;
     const foot = [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].map(([x, z]) => { const [wx, wz] = toWorld(x, z, c.rot); return [c.c[0] + wx, c.c[2] + wz]; });
-    return { y0: c.c[1] - c.h[1], y1: c.c[1] + c.h[1], foot };
+    return boxed({ y0: c.c[1] - c.h[1], y1: c.c[1] + c.h[1], foot });
   }
   const foot = [];
   for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; foot.push([c.x + Math.cos(a) * c.r, c.z + Math.sin(a) * c.r]); }
-  return { y0: c.y0, y1: c.y1, foot };
+  return boxed({ y0: c.y0, y1: c.y1, foot });
+}
+/** A plan with the box round its footprint (x0..x1, z0..z1), a hair wider, so nearPlan can pass most of them over. */
+function boxed(pl) {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of pl.foot) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return Object.assign(pl, { x0: x0 - 1e-6, x1: x1 + 1e-6, z0: z0 - 1e-6, z1: z1 + 1e-6 });
 }
 // ------------------------------------------------------------- a layout's lists
 /**

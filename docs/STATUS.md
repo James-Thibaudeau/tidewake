@@ -4257,9 +4257,31 @@ Updated 2026-12-05.
 ## Known issues
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] The whole of `node tools/check.mjs` takes about a minute now, up
+- [x] The whole of `node tools/check.mjs` takes about a minute now, up
   from about 22 s: laying out a coast plan costs more than Climb (it reads
-  the coast on a grid and finds its walks cell by cell).
+  the coast on a grid and finds its walks cell by cell). Now 27.5 s, from
+  72 s, and every island lays out exactly as it did: 2,832 layouts (every
+  coast plan's generated islands, 720 by Climb, the world's islands every
+  15° and 30°, every degree of the landing sweep) fingerprint the same as
+  before, both baselines are untouched, and every group's note is word for
+  word the same (only `imports` counts one more name). Where the time went:
+  the way-finding (`spread` in `coast-ground.js`) asked whether a cell was
+  open, and what it cost, from each of its eight neighbours; it now asks
+  once a cell, on a heap in typed arrays that breaks ties as before.
+  `levelAt` and `byFace` pass over hills too far off to matter, the walk
+  from the rowboat (`geodesic`) is kept while the hills stand, and a
+  made-up island's stand-in shape is kept across re-rolls. Climb's rings
+  remember the last angle asked; Tumbledown's ground looks the path up by
+  number, not by string; `validateLayout` passes over colliders whose box
+  is clear of the point. In the check, the world's islands facing home are
+  laid out once for `plans`, `flowers` and `ladders` (each gets its own
+  colliders, as the climber's crumbling rock moves them), `syntax` runs
+  eight files at a time, and `names` only looks for words a file has.
+  Seconds, before → after: plans 18.3 → 5.6, layout 14.9 → 5.4, critters
+  9.0 → 3.0, flowers 6.8 → 2.0, climb 5.5 → 2.7, syntax 4.3 → 0.8,
+  tumbledown 2.8 → 0.7, boulders 2.7 → 0.8, names 1.6 → 0.4; the rest as
+  they were. Still checked twice: Tumbledown's boulder is proved a puzzle
+  by both `boulders` and `tumbledown` (0.7 s each now), kept as it is.
 - [x] A plan that finds no room from one landing puts the rowboat in up
   to about 80° round the shore from the ship, and after forty tries the
   island is laid out by Climb instead (at its coast plan's `lv`). A sweep

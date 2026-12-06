@@ -22,7 +22,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 node tools/check.mjs
 ```
 
-About a minute, no browser. Run it after every change. It checks syntax,
+About half a minute, no browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
