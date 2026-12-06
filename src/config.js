@@ -290,6 +290,70 @@ export const ERUPTION = {
   quests: { gold: [150, 180, 220, 260, 0], crates: 5, seed: 1303, wide: 150, apart: 120, reach: 15, speed: 7, after: 1 },
 };
 
+// Phase 20: the Yeti caught in a whaler's ropes on a plateau near Frostharbor
+// (ashore/yeti-layout.js lays it out, ashore/yeti-rules.js is the fight; first values).
+//   was      the island's name as the world's dice placed it (20.2 chooses it)
+//   plateau  r: its radius (m: 32 across), y: how high it stands; the bank round its rim
+//            rises `bank` m over `bankW` m, and beyond it the ground falls away `drop` m. The
+//            path comes up through a gap in the bank `gap` m wide (on the +z side, before `turn`)
+//            and goes down `pathDrop` m over `pathLen` m (the climb: 20.2). The lantern, the
+//            checkpoint, is `lantern` m out, where the path comes up
+//   yeti     his body as you bump into it, sitting: `r` m round, `h` tall
+//   stakes   `n` of them `at` m from the middle, the first `first` radians round from the path,
+//            `r` m round and `h` tall; the knot at the foot of each is `knot` m up and `in` m
+//            nearer him than the stake. Each rope runs from his shoulders (`shoulder` m up,
+//            `sit` m out) down to its knot, `thick` m through; you kneel `side` m to one side of it
+//   rocks    three for cover, `at` m out, half way between two ropes (`first`: the first's
+//            angle), `r` m round, `h` tall
+//   ring     the inner ring's radius (where it crosses a rope that is a hop) and the outer's (no rope)
+//   untie    seconds of work a knot takes (it keeps what you'd done); `reach`: how near its knot
+//            you must stand
+//   fight    he throws only at someone more than `ring` m from the lantern, the first `first` s
+//            after they come in; `body`: how far from your middle a splash still hits you (m, a little
+//            under the capsule's radius); `tall`: a splash under your feet by more than this misses
+//   windUp, flight, splash   seconds he shows a throw; seconds the lob is in the air; m across
+//   stages   by knots left: from `knots` down, he aims `aim` ('here': where you are; 'ahead': where
+//            you'll be; 'fan': three, where you'll be and `fan` m to each side), a throw every `gap` s
+//            (release to release); `double`: the share of throws with a second `after` s later;
+//            `roller`: every this many throws is a great snowball rolled along the ground instead
+//   lead     the furthest ahead of you he aims (m)
+//   roller   its wind-up (s), speed (m/s) and radius (m); rolled only at someone `min` m off, or more
+//   hide     seconds behind a rock before his next is a high lob over it, `high` times as long in the air;
+//            behind a rock is within `shade` m of its far side
+//   apart    no two snowballs land within `apart` s of each other in the same place
+//   hits     mittens a try; `grace`: seconds after a hit before the next can land
+//   knock    a hit's knock-back (controller.js knock): `push` m/s, a hop of `hop` m/s, no steering for
+//            `reel` s; it carries you `reach` m at most (checked)
+//   out      seconds from the third hit until you come round by the lantern
+//   gentle   after `after` knock-outs in one visit, everything he does takes `slow` times as long;
+//            after `keep`, the knots you've untied stay untied
+//   react    how late the test runner (yetiPilot) reacts, after the shadow ring shows (s)
+export const YETI = {
+  was: null,
+  plateau: { r: 16, y: 24, bank: 1.1, bankW: 0.9, drop: 9, gap: 3, pathDrop: 2.5, pathLen: 9, lantern: 14.3 },
+  yeti: { r: 1.3, h: 2.2 },
+  stakes: { n: 6, at: 11, first: Math.PI / 6, r: 0.12, h: 0.8, knot: 0.3, in: 0.2, shoulder: 1.4, sit: 0.8, thick: 0.08, side: 0.5 },
+  rocks: { at: 6.5, first: Math.PI / 3, r: 1.1, h: 2 },
+  ring: { inner: 9, outer: 13.3 },
+  untie: 1.8, reach: 1.1,
+  fight: { ring: 3, first: 0.3, body: 0.25, tall: 1.4 },
+  windUp: 0.7, flight: 1, splash: 1.2,
+  stages: [
+    { knots: 6, aim: 'here', gap: 2.2 },
+    { knots: 4, aim: 'ahead', gap: 1.8, double: 0.3, after: 0.6 },
+    { knots: 2, aim: 'fan', gap: 1.5, roller: 4 },
+  ],
+  fan: 2.6, lead: 6,
+  roller: { windUp: 1, speed: 7, r: 0.45, min: 7 },
+  hide: 3, high: 1.4, shade: 2.5,
+  apart: 0.5,
+  hits: 3, grace: 1.2,
+  knock: { push: 4.8, hop: 4.2, reel: 0.45, reach: 2.4 },
+  out: 3,
+  gentle: { after: 2, slow: 1.15, keep: 4 },
+  react: 0.35,
+};
+
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,
 // 0-4). Each tier opens one more biome to going ashore. The shipwright offers
 // a tier once you own `needs`; its fitting waits in a vault on an island of

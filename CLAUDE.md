@@ -66,7 +66,10 @@ stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good
 within its limits and fair: out of reach from the bank, caught by a walking jump and a running one, a moment to let go in every
 swing without touching the stick, down every chain, every miss and every letting go into the water or onto your feet; the same
 swing at any frame rate, pumped to 65° and no further, and the test climber across every one, `vines`), boulder runs (every run on every level that has one within its limits; a test runner
-reacting late finishes clean at any frame rate and can take every coin, one mistake is survived, two in a row or doing nothing is caught, `run`), Tumbledown Key (its limits, the climber from the beach to the idol by boulder, ladder and vine, the runner down to the gate with every coin, the island in the game's own world, its keepsake and its cue, `tumbledown`) and the mountain behind Saltmarsh
+reacting late finishes clean at any frame rate and can take every coin, one mistake is survived, two in a row or doing nothing is caught, `run`), Tumbledown Key (its limits, the climber from the beach to the idol by boulder, ladder and vine, the runner down to the gate with every coin, the island in the game's own world, its keepsake and its cue, `tumbledown`), the fight with the Yeti (the ropes a hop at the inner ring and nothing on the outer,
+from every spot on the plateau a way out of every throw for a runner reacting late, every knock-back on plain snow, the test runner
+freeing him at 30, 60 and 144 frames a second, one standing still and nine in ten untying without looking knocked out, cover and the
+gentler go, `yeti`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -256,6 +259,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   gives the idol (`level.idol`, a pendant, by `run-play.js`) and offers a way back down (`level.fallBack`).
   At sea `sea-tumbledown.js` and on the chart `ui/landmarks.js` (`I.mark`) show where the great stone is,
   from the run's record (`run.done`, and `run.all` for every coin in one run).
+- **The Yeti** (Phase 20; 20.1 so far, nothing in the game yet): `ashore/yeti-layout.js` (pure) lays out the plateau
+  (`level.yeti`: the stakes, the knots and where you kneel at them, the ropes as lines with heights, the rocks, the lantern;
+  `ropeBoxes` is a taut rope as the controller meets it), `ashore/yeti-rules.js` (pure) is the fight (`YetiFight`: call
+  `update(dt, ctl, input)` before the controller and give the controller `ev.input`; it keeps `level.movers` to the taut
+  ropes; `shotsFor`, `knockDir` and the rest say what is fair) and `ashore/yeti-pilot.js` the test runner (`yetiPilot`).
+  The numbers are `YETI` in `config.js`.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
@@ -272,7 +281,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
   plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

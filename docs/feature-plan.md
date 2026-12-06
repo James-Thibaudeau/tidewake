@@ -885,7 +885,8 @@ way up (`flower` in the layout, as landmarks do).
 
 - **A knot** is at the foot of each stake. Stand by it and the prompt is
   *"Untie"*. Press it once (no holding: easier on a phone) and you kneel and
-  work the knot for **1.2 s**. Move, jump or get hit and it stops; the knot
+  work the knot for **1.8 s** (20.1: at 1.2 s a knot fits between two throws,
+  and one who never looks got through 8 times in 10). Move, jump or get hit and it stops; the knot
   keeps what you'd done, so going back finishes it.
 - **Untied,** the rope whips back across the snow to him and lies slack.
   Slack ropes are nothing to hop over.
@@ -916,7 +917,7 @@ He throws only at you, from where he sits, and he always shows you first.
 | 2–1 | A fan of three; and a great snowball rolled along the ground at you, which you jump or step aside from | Every 1.5 s; a roller every 6 s |
 
 - **Kneeling is the risk.** He doesn't save throws for a kneeling explorer,
-  but 1.2 s is longer than his gap at the end. The way to do it is to read
+  but 1.8 s is longer than his gap at the end. The way to do it is to read
   his rhythm: untie just after a throw lands.
 - **Always a way out** (the eruption's volleys, 13.1, set the pattern): no
   two snowballs land within 0.5 s of each other in the same place, a fan
@@ -993,8 +994,8 @@ src/
   ashore/yeti-layout.js   the level: beach, wreck, climb, plateau, stakes,
                           ropes, rocks, lantern, flower (pure)
   ashore/yeti-rules.js    the fight: knots, aim, throws by stage, the gap in a
-                          fan, hits, knock-out, the gentler go; yetiPilot,
-                          the test runner (pure)
+                          fan, hits, knock-out, the gentler go (pure)
+  ashore/yeti-pilot.js    yetiPilot, the test runner (pure; 20.1)
   ashore/yeti.js          builds the level
   ashore/yeti-art.js      the Yeti, the net and ropes, stakes, snowballs, the
                           splash, the wreck
@@ -1004,8 +1005,8 @@ src/
   config.js               YETI (the island, the numbers above)
 ```
 
-`yeti-text.js`, `ashore/yeti-layout.js` and `ashore/yeti-rules.js` join the
-list of pure modules. The level is picked by name in `ashore.js`, beside
+`yeti-text.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js` and
+`ashore/yeti-pilot.js` join the list of pure modules. The level is picked by name in `ashore.js`, beside
 Tumbledown Key's (`SECRET_LEVELS`, though it is no secret: that map is
 for any level picked by name). It goes in the `ladders` check's list, and
 gets no race.
