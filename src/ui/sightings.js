@@ -120,8 +120,8 @@ export class SightingsUI {
   }
 
   redrawSightings() {
-    const sheet = this.el.journalScreen?.querySelector('.sheet'), top = sheet?.scrollTop || 0;
-    this.el.journalBody.innerHTML = this.renderSightings();
-    if (sheet) sheet.scrollTop = top;
+    const body = this.el.journalBody, top = body.scrollTop;
+    body.innerHTML = this.renderSightings();
+    body.scrollTop = top;
   }
 }

@@ -34,8 +34,6 @@ export class PortUI {
     if (this.el.portName) this.el.portName.textContent = this.portIsland ? this.portIsland.name : 'Harbor';
     this.el.portScreen?.classList.remove('hidden');
     this.refreshPort();
-    const sheet = this.el.portScreen?.querySelector('.sheet');
-    if (sheet) sheet.scrollTop = 0;
   }
   closePort() {
     this.el.portScreen?.classList.add('hidden');
@@ -48,6 +46,8 @@ export class PortUI {
     this.el.portTabs?.querySelectorAll('button[data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
     // each tab's pane says which tab it belongs to (data-pane in index.html)
     this.el.portScreen?.querySelectorAll('.tabPane[data-pane]').forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== tab));
+    const body = this.el.portScreen?.querySelector('.sheetBody');
+    if (body) body.scrollTop = 0;
     if (tab === 'paintyard') this.refreshPaintYard();
     if (tab === 'grandma') this.refreshPorch();
     this.portTabHint(tab);
@@ -151,8 +151,7 @@ export class PortUI {
     this.journalOpen = true;
     this.renderJournal();
     this.el.journalScreen?.classList.remove('hidden');
-    const sheet = this.el.journalScreen?.querySelector('.sheet');
-    if (sheet) sheet.scrollTop = 0;
+    this.el.journalBody.scrollTop = 0;
   }
   closeJournal() { this.journalOpen = false; this.sightingOpen = null; this.el.journalScreen?.classList.add('hidden'); }
   toggleJournal() { if (this.journalOpen) this.closeJournal(); else this.openJournal(); }
