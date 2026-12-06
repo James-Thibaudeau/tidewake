@@ -4442,25 +4442,37 @@ const checks = {
     }
     return { errors, note: `${count.vines} vines on ${levels.length} level, ${count.chains} chain (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s` };
   },
-  // The boulder run (ashore/run.js), on every level that has one (the test gully, ashore/gully-layout.js, and Tumbledown Key):
+  // The boulder run (ashore/run.js), on every level that has one (the test gully and the ice gully, ashore/gully-layout.js,
+  // and Tumbledown Key), each by its own numbers (run.tune over ASHORE.chase):
   // within its limits (validateRun: spacing, sizes, ways past, every obstacle in plain sight 2 s ahead); nobody
-  // walks into the gully before the idol is taken, and the idol can be taken; a test runner that reacts 0.35 s
+  // walks into the gully before the idol is taken (a run with a mouth has no posts), and the idol can be taken (or
+  // the mouth gone over); down a plunge the rider is never moved in a jump, and at its foot the rules take over where
+  // it ends, at its speed, with the chaser `lag` s behind; a test runner that reacts 0.35 s
   // after an obstacle comes into sight gets through without a stumble, at any frame rate, in the same time, and is
   // handed back standing on the beach; one that goes for the coins gets every one; one that misses every third
   // obstacle is caught, and so is one that does nothing; any one obstacle got wrong is a stumble or a fall and
   // never the end, so every obstacle is real; two in a row got wrong is the end; runners that mash the buttons
   // at random are always through or caught in good time, never outside the gully or under its floor; and after
-  // being caught everything is put back.
+  // being caught everything is put back. The test gully and Tumbledown Key come out to the digit as they did
+  // before runs had kinds (HELD): the seam (Phase 19.1) moved nothing.
   async run() {
     const errors = [];
     const { ASHORE } = await load('config.js');
-    const { BoulderRun, validateRun, runPilot, runWhere } = await load('ashore/run.js');
+    const { BoulderRun, runWhere, runTune } = await load('ashore/run.js');
+    const { validateRun, runPilot } = await load('ashore/run-check.js');
     const { CharacterController } = await load('ashore/controller.js');
     const { buildGullyLayout } = await load('ashore/gully-layout.js');
     const { mulberry32 } = await load('util.js');
     // (a level you don't arrive on in the court says where its court is: `gully.court`)
-    const levels = [['the test gully', buildGullyLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
-    const Q = ASHORE.chase, notes = [];
+    const levels = [['the test gully', buildGullyLayout()], ['the ice gully', buildGullyLayout('ice')], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
+    // metres, seconds and rows by validateRun, the tightest spacing and narrowest way past; a clean run's time at 30, 60 and
+    // 144 frames a second; the coins one run can take; the least lead one mistake leaves; mashers through. A change that
+    // means to move one of these says so here.
+    const HELD = {
+      'the test gully': '305.30 41.207 20 1.167 1.90 88; 43.583 43.583 43.583; 88; 0.552; 0',
+      'Tumbledown Key': '327.30 44.140 21 1.253 2.00 92; 46.517 46.517 46.514; 92; 0.579; 0',
+    };
+    const notes = [];
     // the score: its own cue while the boulder is behind you, everything when it is close
     const { cueFor } = await load('music-cues.js');
     const on = { ashore: true, biome: 'temperate', climb: 1 }, far = cueFor({ ...on, run: { close: 0 } }), near = cueFor({ ...on, run: { close: 0.8 } });
@@ -4471,12 +4483,12 @@ const checks = {
       const { errors: bad, stats } = validateRun(L, ASHORE);
       for (const e of bad) errors.push(`${name}: ${e}`);
       if (bad.length) continue;
-      const R = L.run;
-      /** A run from the plinth with what `drive(dt)` gives as the input: { B, ctl, t, why } when it is over. */
+      const R = L.run, Q = runTune(R, ASHORE), M = R.idol || R.mouth;
+      /** A run from the plinth (or the mouth) with what `drive(dt)` gives as the input: { B, ctl, t, why } when it is over. */
       const play = (make, fps = 60, watch = null) => {
         const ctl = new CharacterController(L, ASHORE), B = new BoulderRun(L, ASHORE);
-        ctl.teleport(R.idol.x + 0.6, R.idol.y + 0.2, R.idol.z + 0.6, 0);
-        if (!B.near(ctl) || !B.begin(ctl)) return { B, ctl, t: 0, why: 'the idol could not be taken from beside its plinth' };
+        ctl.teleport(M.x + 0.6, M.y + 0.2, M.z + 0.6, 0);
+        if (!B.near(ctl) || !B.begin(ctl)) return { B, ctl, t: 0, why: R.idol ? 'the idol could not be taken from beside its plinth' : 'the run could not be set off from its mouth' };
         const drive = make(B), dt = 1 / fps, limit = Q.length[1] + 30;
         let t = 0, why = null, over = false;
         for (; t < limit && B.state !== 'done' && !over; t += dt) {
@@ -4509,8 +4521,30 @@ const checks = {
           ctl.update(1 / 60, { wishX: q.tx / l, wishZ: q.tz / l, run: true, jumpPressed: t > 3 && Math.floor(t * 1.5) !== Math.floor((t - 1 / 60) * 1.5), jumpHeld: true }); // (and jumping at the posts)
           near ||= B.near(ctl); far = Math.max(far, w.s);
         }
-        if (!near) errors.push(`${name}: walking down from where you arrive never brings you beside the idol`);
-        if (far > B.keep) errors.push(`${name}: you can walk ${(far - B.keep).toFixed(1)} m past the posts into the gully without taking the idol`);
+        if (!near) errors.push(`${name}: walking down from where you arrive never brings you beside the ${R.idol ? 'idol' : 'mouth'}`);
+        if (B.keep != null && far > B.keep) errors.push(`${name}: you can walk ${(far - B.keep).toFixed(1)} m past the posts into the gully without taking the idol`);
+        if (!R.idol && B.keep == null && far < B.from + 5) errors.push(`${name}: a run with a mouth is plain ground, but a walker got no further than ${far.toFixed(1)} m (the mouth at ${B.from.toFixed(1)})`);
+      }
+
+      // ---- the plunge: ridden as an ice slide, no jump in place, and the rules take over at its foot where and as fast as it ended
+      if (R.plunge) for (const fps of [30, 60, 144]) {
+        const what = `${name}, the plunge at ${fps} frames a second`, dt = 1 / fps, lag = R.boulder.lag;
+        let last = null, jump = 0, steered = false, ride = true, over = null, after = null;
+        play(pilot({}), fps, (B, ev, ctl) => {
+          const p = ctl.pos;
+          if (last && (B.state === 'plunge' || !after)) jump = Math.max(jump, Math.hypot(p.x - last.x, p.y - last.y, p.z - last.z) - Math.max(B.v, last.v) * dt);
+          last = { x: p.x, y: p.y, z: p.z, v: B.v, s: B.s };
+          if (B.state === 'plunge') { steered ||= B.u !== 0 || B.h !== 0; ride &&= !!ctl.ride && Math.abs(B.s - B.sb - lag * Q.speed) < 1e-9; over = { s: B.s, v: B.v }; }
+          else if (over && !after) after = { s: B.s, v: B.v, lead: (B.s - B.sb) / Q.speed, ride: ctl.ride, go: ev?.go };
+        });
+        if (jump > 0.02) errors.push(`${what}: the rider is moved ${jump.toFixed(2)} m further than their speed in a frame`);
+        if (steered) errors.push(`${what}: the rider leaves the path's line (no steering down a plunge)`);
+        if (!ride) errors.push(`${what}: the camera isn't told it is a ride (ctl.ride), or the chaser isn't ${lag} s behind`);
+        if (!after) { errors.push(`${what}: the rules never take over`); continue; }
+        if (!after.go || after.ride) errors.push(`${what}: at its foot the hand-over isn't said (ev.go), or ctl.ride is left behind`);
+        if (Math.abs(after.s - R.plunge.to) > over.v * dt + 0.01) errors.push(`${what}: the rules take over ${(after.s - R.plunge.to).toFixed(2)} m from its foot`);
+        if (Math.abs(after.v - over.v) > (Q.settle ?? Q.speed / Q.ramp) * dt + 0.01) errors.push(`${what}: ${over.v.toFixed(1)} m/s at its foot, ${after.v.toFixed(1)} m/s a frame later`);
+        if (Math.abs(after.lead - lag) > 0.05) errors.push(`${what}: the chaser is ${after.lead.toFixed(2)} s behind at its foot (${lag})`);
       }
 
       // ---- a clean run: the runner who reacts late, at three frame rates
@@ -4532,8 +4566,8 @@ const checks = {
       }
       if (times.length === 3 && Math.max(...times) - Math.min(...times) > 0.1) errors.push(`${name}: a clean run takes ${times.map((x) => x.toFixed(2)).join(', ')} s at 30, 60 and 144 frames a second`);
       if (clean && !clean.why && !(clean.B.time >= Q.length[0] && clean.B.time <= Q.length[1] + 6)) errors.push(`${name}: a clean run takes ${clean.B.time.toFixed(0)} s`);
-      // …and afterwards the boulder is in the gate: nobody walks back up through it
-      if (clean && !clean.why && clean.B.state === 'done') {
+      // …and afterwards the boulder is in the gate: nobody walks back up through it (the gate of a run with a mouth is open ground)
+      if (clean && !clean.why && clean.B.state === 'done' && R.idol) {
         const { B, ctl } = clean, w = {};
         let least = Infinity;
         for (let t = 0; t < 6; t += 1 / 60) {
@@ -4589,12 +4623,15 @@ const checks = {
         else if (r.B.state === 'done') through++;
         else if (r.B.state !== 'caught') errors.push(`${name}, a runner mashing the buttons (seed ${seed}): left ${r.B.state}`);
       }
+      // ---- held to the digit
+      const held = `${stats.metres.toFixed(2)} ${stats.seconds.toFixed(3)} ${stats.rows} ${stats.tightest.toFixed(3)} ${stats.lane.toFixed(2)} ${stats.coins}; ${times.map((x) => x.toFixed(3)).join(' ')}; ${greedy.B.tally}; ${closest.toFixed(3)}; ${through}`;
+      if (HELD[name] && held !== HELD[name]) errors.push(`${name}: not what it was (${held}; it was ${HELD[name]}): a run that asks for no kind must play exactly as before`);
       if (errors.length === before) {
-        const o = stats.obstacles;
-        notes.push(`${name}: ${stats.metres.toFixed(0)} m, ${stats.seconds.toFixed(0)} s at a run, ${o.log || 0} logs, ${o.gap || 0} gaps, ${o.bar || 0} bars and ${o.rock || 0} rocks in ${stats.rows} rows, never less than ${stats.tightest.toFixed(2)} s apart, the narrowest way past ${stats.lane.toFixed(1)} m; ${stats.coins} coins, all of them in one run; one mistake leaves the boulder ${closest.toFixed(2)} s behind at the least; ${through} of 40 runners mashing the buttons got through`);
+        const o = stats.obstacles, P = stats.plunge;
+        notes.push(`${name}: ${stats.metres.toFixed(0)} m, ${stats.seconds.toFixed(0)} s at ${Q.speed} m/s${P ? ` (a plunge of ${P.metres.toFixed(0)} m in ${P.seconds.toFixed(1)} s, ${P.speed.toFixed(1)} m/s at its foot)` : ''}, ${o.log || 0} logs, ${o.gap || 0} gaps, ${o.bar || 0} bars and ${o.rock || 0} rocks in ${stats.rows} rows, never less than ${stats.tightest.toFixed(2)} s apart, the narrowest way past ${stats.lane.toFixed(1)} m; ${stats.coins} coins, all of them in one run; one mistake leaves the ${R.chaser || 'boulder'} ${closest.toFixed(2)} s behind at the least; ${through} of 40 runners mashing the buttons got through${HELD[name] ? '; as it was to the digit' : ''}`);
       }
     }
-    return { errors, note: `${levels.length} run; the runner reacts ${Q.react} s late and finishes without a stumble at 30, 60 and 144 frames a second, is caught getting every third obstacle wrong, any two in a row, or doing nothing; ${notes.join('; ')}` };
+    return { errors, note: `${levels.length} run; the runner reacts ${ASHORE.chase.react} s late and finishes without a stumble at 30, 60 and 144 frames a second, is caught getting every third obstacle wrong, any two in a row, or doing nothing; ${notes.join('; ')}` };
   },
   // Tumbledown Key (ashore/tumbledown-layout.js): the level keeps its limits (its ladders, boulder, vines and run
   // by their own rules; the jungle and the gully out of reach from the beach); the test climber gets from the
@@ -4604,7 +4641,8 @@ const checks = {
   async tumbledown() {
     const { ASHORE, SECRET_ISLANDS, TUMBLEDOWN } = await load('config.js');
     const { buildTumbledownLayout, validateTumbledown } = await load('ashore/tumbledown-layout.js');
-    const { BoulderRun, runPilot } = await load('ashore/run.js');
+    const { BoulderRun } = await load('ashore/run.js');
+    const { runPilot } = await load('ashore/run-check.js');
     const { CharacterController } = await load('ashore/controller.js');
     const L = buildTumbledownLayout();
     const v = validateTumbledown(L, ASHORE);

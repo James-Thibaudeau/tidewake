@@ -26,7 +26,7 @@ import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 import { vineBase } from './ashore/vines.js';
 import { buildGullyLevel } from './ashore/gully.js';
-import { runPilot } from './ashore/run.js';
+import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
@@ -104,9 +104,10 @@ const HELP = `tidewake.debug
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
   run(what?)               the test gully (async): a boulder run. No argument = go ashore on it, beside the idol, or say
-                           how the run stands; 'go' = take the idol now; 'auto' = a test runner plays it (step() to
-                           watch); 'coins' = one that goes for the coins; 'miss' = one that gets every third obstacle
-                           wrong; 'reset' = everything put back
+                           how the run stands; 'ice' = the ice gully instead (a mouth, a plunge, an avalanche: Phase 19),
+                           'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
+                           runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
+                           gets every third obstacle wrong; 'reset' = everything put back
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
@@ -483,28 +484,31 @@ export function installDebug(game) {
 
     /**
      * The test gully (ashore/gully.js): a boulder run on an island of its own that nothing in the game leads to.
-     * 'go' lifts the idol; 'auto', 'coins' and 'miss' hand the run to a test runner (run.js, runPilot), which plays
+     * 'ice' is the ice gully (a mouth, a plunge and an avalanche), 'stone' the first again. 'go' lifts the idol (or
+     * goes over the mouth); 'auto', 'coins' and 'miss' hand the run to a test runner (run.js, runPilot), which plays
      * through the game's own loop; 'reset' puts everything back. Says how the run stands.
      */
     async run(what) {
-      const A = g.ashore;
-      if (!A.active || !A.level?.run) { // (on a level with a run of its own, Tumbledown Key, it works there)
+      const A = g.ashore, kinds = { stone: { id: 'gully', name: 'The test gully', biome: 'temperate' }, ice: { id: 'gully-ice', name: 'The ice gully', biome: 'cold' } };
+      const kind = kinds[what] ? what : null;
+      // (on a level with a run of its own, Tumbledown Key, it works there, unless a gully is asked for by name)
+      if (!A.active || !A.level?.run || (kind && A.island?.id !== kinds[kind].id)) {
         if (A.active) await A.leave();
-        const b = g.boat;
-        await A.enter({ id: 'gully', name: 'The test gully', biome: 'temperate', seed: 2, x: b.pos.x + 80, z: b.pos.z }, { build: buildGullyLevel });
+        const b = g.boat, k = kind || 'stone';
+        await A.enter({ ...kinds[k], kind: k, seed: 2, x: b.pos.x + 80, z: b.pos.z }, { build: buildGullyLevel });
         A.running.restart();
       }
-      const K = A.running, B = K.run, P = ASHORE.chase;
+      const K = A.running, B = K.run, P = B.Q;
       const pilots = { auto: {}, coins: { coins: true }, miss: { miss: (row, i) => i % 3 === 2 } };
-      if (what != null && what !== 'reset' && what !== 'go' && !pilots[what]) return `run(${JSON.stringify(what)}): try 'go', 'auto', 'coins', 'miss' or 'reset'.`;
-      if (what != null) {
+      if (what != null && !kind && what !== 'reset' && what !== 'go' && !pilots[what]) return `run(${JSON.stringify(what)}): try 'ice', 'stone', 'go', 'auto', 'coins', 'miss' or 'reset'.`;
+      if (what != null && !kind) {
         if (B.state !== 'idle' || what === 'reset') K.restart();
         K.pilot = pilots[what] ? runPilot(B, pilots[what]) : null;
         if (what !== 'reset') K.begin();
       }
       const p = A.ctl.pos, H = A.ctl.run;
       return {
-        state: B.state, time: round(B.time, 2), along: round(B.s - B.from, 1), of: round(B.R.gate - B.from, 1), u: round(B.u, 2), h: round(B.h, 2),
+        gully: A.island?.name, chaser: B.held.chaser, state: B.state, time: round(B.time, 2), along: round(B.s - B.from, 1), of: round(B.R.gate - B.from, 1), u: round(B.u, 2), h: round(B.h, 2),
         speed: round(B.v, 2), lead: round((B.s - B.sb) / P.speed, 2), close: round(H?.close || 0, 2), duck: !!H?.duck, stumbling: B.stumble > 0, fell: !!B.fall,
         hits: B.hits, falls: B.falls, coins: B.tally, coinsOf: B.coins.length, smashed: B.list.filter((k) => k.gone).length,
         me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: A.ctl.grounded }, prompt: A.prompt, pilot: !!K.pilot,

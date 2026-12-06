@@ -22,7 +22,7 @@ import { ASHORE } from '../config.js';
 import { ladderGrip, ladderTop, validateLadders } from './ladders.js';
 import { boulderPiece, validateBoulders } from './boulders.js';
 import { vineFeet, validateVines } from './vines.js';
-import { validateRun } from './run.js';
+import { validateRun } from './run-check.js';
 import { CharacterController } from './controller.js';
 
 // The island: a box with round corners (cx, cz, hx, hz, round). From the sea in: `wet` m of wet sand up to the

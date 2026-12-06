@@ -1,5 +1,6 @@
 // How a boulder run looks (the rules are run.js): the idol on its plinth, the
-// posts that shut the gully until it is taken, everything in the way (trunks
+// posts that shut the gully until it is taken (a run with a mouth has neither,
+// unless it asks for posts), everything in the way (trunks
 // and broken columns to jump, streams and cracks, lintels and mats of roots to
 // duck under, rocks and pillars to steer round, the gate's posts and lintel),
 // the run's coins (pale ones have paid already), the boulder and its shadow,
@@ -121,30 +122,35 @@ export function buildRun(run, paid = []) {
   }
 
   // ---- the plinth and the idol, and the posts across the gully
-  const I = R.idol, C = LOOK.plinth, w = runWhere(R, I.x, I.z);
-  const plinth = stand(mesh([
-    part(new THREE.CylinderGeometry(0.62, 0.72, 0.16, 8), C[0], { y: 0.08 }),
-    part(new THREE.CylinderGeometry(0.42, 0.5, 0.78, 8), C[1], { y: 0.55 }),
-    part(new THREE.CylinderGeometry(0.58, 0.46, 0.12, 8), C[0], { y: 1.0 }),
-  ], 'run:plinth'), w.s, w.u);
-  const idolMat = toonMaterial({ color: '#ffcf4a', emissive: '#7a5200', emissiveIntensity: 0.4 });
-  mats.push(idolMat);
-  const idolGeo = merge([
-    part(new THREE.CylinderGeometry(0.15, 0.2, 0.34, 7), '#ffffff', { y: 0.17 }),
-    part(new THREE.SphereGeometry(0.17, 9, 7), '#ffffff', { y: 0.46 }),
-    part(new THREE.ConeGeometry(0.1, 0.2, 5), '#ffffff', { y: 0.7 }),
-    part(new THREE.BoxGeometry(0.5, 0.07, 0.09), '#ffffff', { y: 0.28 }),
-  ]);
-  own.push(idolGeo);
-  const idol = new THREE.Group();
-  idol.name = 'run:idol';
-  idol.add(new THREE.Mesh(idolGeo, idolMat), new THREE.Mesh(idolGeo, thinOutline));
-  group.add(idol);
-  const teeth = [];
-  for (let i = 0; i < 5; i++) teeth.push(part(new THREE.CylinderGeometry(0.24, 0.3, 1.5, 6), i % 2 ? LOOK.gate[0] : LOOK.gate[1], { x: (i - 2) * ((2 * R.half - 0.8) / 4), y: 0.75 }));
-  const keep = mesh(teeth, 'run:posts');
+  const I = R.idol, C = LOOK.plinth, w = I ? runWhere(R, I.x, I.z) : null;
+  let plinth = null, idol = null, keep = null;
+  if (I) {
+    plinth = stand(mesh([
+      part(new THREE.CylinderGeometry(0.62, 0.72, 0.16, 8), C[0], { y: 0.08 }),
+      part(new THREE.CylinderGeometry(0.42, 0.5, 0.78, 8), C[1], { y: 0.55 }),
+      part(new THREE.CylinderGeometry(0.58, 0.46, 0.12, 8), C[0], { y: 1.0 }),
+    ], 'run:plinth'), w.s, w.u);
+    const idolMat = toonMaterial({ color: '#ffcf4a', emissive: '#7a5200', emissiveIntensity: 0.4 });
+    mats.push(idolMat);
+    const idolGeo = merge([
+      part(new THREE.CylinderGeometry(0.15, 0.2, 0.34, 7), '#ffffff', { y: 0.17 }),
+      part(new THREE.SphereGeometry(0.17, 9, 7), '#ffffff', { y: 0.46 }),
+      part(new THREE.ConeGeometry(0.1, 0.2, 5), '#ffffff', { y: 0.7 }),
+      part(new THREE.BoxGeometry(0.5, 0.07, 0.09), '#ffffff', { y: 0.28 }),
+    ]);
+    own.push(idolGeo);
+    idol = new THREE.Group();
+    idol.name = 'run:idol';
+    idol.add(new THREE.Mesh(idolGeo, idolMat), new THREE.Mesh(idolGeo, thinOutline));
+    group.add(idol);
+  }
+  if (run.keep != null) {
+    const teeth = [];
+    for (let i = 0; i < 5; i++) teeth.push(part(new THREE.CylinderGeometry(0.24, 0.3, 1.5, 6), i % 2 ? LOOK.gate[0] : LOOK.gate[1], { x: (i - 2) * ((2 * R.half - 0.8) / 4), y: 0.75 }));
+    keep = mesh(teeth, 'run:posts');
+  }
 
-  // ---- the boulder, and the shadow that runs ahead of it
+  // ---- the boulder, and the shadow that runs ahead of it (whatever the chaser: run.chaser is drawn as one, for now)
   const B = R.boulder, ball = new THREE.Group(), ballGeo = boulderGeometry(B.r);
   own.push(ballGeo);
   ball.name = 'run:boulder';
@@ -190,15 +196,16 @@ export function buildRun(run, paid = []) {
       const st = run.state, idle = st === 'idle';
       // what the boulder has rolled over is gone
       for (const o of things) o.m.visible = !o.k.gone;
-      idol.visible = idle;
-      idol.position.set(I.x, I.y + 1.1 + Math.sin(t * 2) * 0.03, I.z);
-      idol.rotation.y = t * 0.8;
       run.boulder(b);
-      plinth.visible = idle || b.s < w.s - B.r * 0.7;
+      if (I) {
+        idol.visible = idle;
+        idol.position.set(I.x, I.y + 1.1 + Math.sin(t * 2) * 0.03, I.z);
+        idol.rotation.y = t * 0.8;
+        plinth.visible = idle || b.s < w.s - B.r * 0.7;
+      }
       // the posts sink as the idol is lifted, and are back when the run is
       sunk += ((idle ? 0 : 1) - sunk) * (1 - Math.exp(-(idle ? 30 : 3.5) * dt));
-      stand(keep, run.keep, 0, sunk * 1.7);
-      keep.visible = sunk < 0.98;
+      if (keep) { stand(keep, run.keep, 0, sunk * 1.7); keep.visible = sunk < 0.98; }
       // the boulder turns as far as it has rolled
       ball.position.set(b.x, b.y, b.z);
       right.set(Math.cos(b.yaw), 0, -Math.sin(b.yaw));

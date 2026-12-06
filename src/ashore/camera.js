@@ -16,7 +16,8 @@
 // the thing overhead, instead of rising into it.
 //
 // Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
-// above, and where the ice is steep it swings out to one side of it.
+// above, and where the ice is steep it swings out to one side of it. A boulder
+// run's plunge (run.js) sets ctrl.ride too, and is followed the same way.
 //
 // On a ladder (ctrl.ladder, set by ladders.js) it comes round behind you and
 // a little above, square to the wall, and stands back far enough to see the
@@ -205,14 +206,15 @@ export class FollowCamera {
     else if (this.swing && (ctrl.grounded || ladder || ride)) this.swing = null;
     const vine = this.swing;
     if (vine) hub = null;
-    // on a boulder run (run.js): behind and above, looking down the gully
-    const run = ctrl.run;
+    // on a boulder run (run.js): behind and above, looking down the gully (its numbers are the run's own: run.tune;
+    // down its plunge, as on an ice slide)
+    const run = ctrl.run?.state === 'plunge' ? null : ctrl.run, chase = run?.tune || ASHORE.chase;
     if (run) hub = null;
-    this.shake = run ? ASHORE.chase.shake * run.close ** 1.5 : 0;
+    this.shake = run ? chase.shake * run.close ** 1.5 : 0;
     const face = hub || ride || ladder || vine || run ? null : this.faceAt(p);
     if (run) {
       // (no dragging the view round on a run: it comes straight back)
-      const C = ASHORE.chase.cam, want = run.back ? run.heading + Math.PI : run.look;
+      const C = chase.cam, want = run.back ? run.heading + Math.PI : run.look;
       this.yaw += wrap(want - this.yaw) * (1 - Math.exp(-(run.back ? C.turn : C.follow) * dt));
       pitchT = C.pitch + (C.close - C.pitch) * run.close - (run.back ? C.pitch - C.back : 0);
       this.pitch = damp(this.pitch, pitchT, 4, dt);
@@ -294,7 +296,7 @@ export class FollowCamera {
     // with the boulder on your heels the view comes back to take it in;
     // a phone held upright looks less far ahead, or you would be down under your own thumbs)
     const held = ctrl.vine ? 0.6 : 0, drift = vine ? 0 : 0.22;
-    const lead = run && !run.back ? ASHORE.chase.cam.ahead * (this.camera.aspect < 1 ? ASHORE.chase.cam.tall : 1) - ASHORE.chase.cam.behind * run.close : 0;
+    const lead = run && !run.back ? chase.cam.ahead * (this.camera.aspect < 1 ? chase.cam.tall : 1) - chase.cam.behind * run.close : 0;
     const ax = ctrl.vel.x * drift + Math.sin(this.yaw) * lead, az = ctrl.vel.z * drift + Math.cos(this.yaw) * lead;
     this.ahead.x = damp(this.ahead.x, ax, 3, dt);
     this.ahead.z = damp(this.ahead.z, az, 3, dt);
