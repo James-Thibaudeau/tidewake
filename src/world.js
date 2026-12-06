@@ -489,6 +489,17 @@ export class World {
     return true;
   }
 
+  /**
+   * How far New Saltmarsh has got (0-3: townStage in eruption-rules.js, by refugees'
+   * quests done): only its look from the sea (sea-camp.js). Returns true if it changed.
+   */
+  growTown(stage = 0) {
+    const B = this.islands[ERUPTION.to];
+    if (!B || (B.grown | 0) === (stage | 0)) return false;
+    B.grown = stage | 0;
+    return true;
+  }
+
   key(cx, cz) { return (cx + 1000) * 4096 + (cz + 1000); }
 
   near(x, z) {
@@ -1045,9 +1056,9 @@ export class IslandStreamer {
     exclusions.push([0, 0, 60]);
   }
 
-  /** New Saltmarsh's camp (sea-camp.js) round the fishing jetty, which builds the pier. */
+  /** New Saltmarsh (sea-camp.js) round the fishing jetty, which builds the pier: the camp, and the town as far as it has got (growTown). */
   buildCamp(I, group, exclusions) {
-    const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture() });
+    const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture(), stage: I.grown | 0 });
     for (const o of M.outlines) o.userData.lod = 'outline';
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose });

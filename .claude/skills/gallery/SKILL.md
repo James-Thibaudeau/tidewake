@@ -45,7 +45,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
-  `at=mountain|summit|town|dock|reach|jetty|channel`.
+  `at=mountain|summit|town|dock|reach|jetty|channel`. With `after=1`, New Saltmarsh
+  at `grown=0-3` (its four looks, by refugees' quests done):
+  `at=newtown|camp|tower|houses|gardens|crane&view=spot` (sheets `new-saltmarsh`,
+  `new-saltmarsh-places`, `new-saltmarsh-night`).
 - `ridge`: the ridge walk:
   `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`;
   `at=data`, or `data=1` with a place, shows the baked data it stands on instead.

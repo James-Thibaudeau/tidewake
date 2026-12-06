@@ -30,6 +30,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 11.4, landmarks on the chart](#phase-114-landmarks-on-the-chart) ·
 [Phase 12, music](#phase-12-music-that-knows-where-you-are) ·
 [Phase 13.1 and 13.2, the eruption](#phase-131-and-132-the-mountain-wakes-the-eruption) ·
+[Phase 13.3a, the refugees' quests and the new town](#phase-133a-the-refugees-quests-and-the-new-town-growing) ·
 [Phase 14.1, port towns](#phase-141-port-towns-the-system-and-port-haven) ·
 [Phase 14.3, the northern ports](#phase-143-the-northern-ports-and-the-two-home-ports-left) ·
 [Phase 14.2, the southern ports](#phase-142-the-southern-ports) ·
@@ -2371,6 +2372,96 @@ zone's wear down and keep its swell.
 
 ---
 
+## Phase 13.3a: The refugees' quests, and the new town growing
+
+The half of 13.3 that is not the level: the five quests on New Saltmarsh's
+board and the town's four looks. The other half, Old Saltmarsh as a level
+(13.3b), is in [feature-plan.md](feature-plan.md). This is the design as it
+was written, then how the build differs.
+
+### The new town grows
+
+**The new port works from the first day**: Quest Board, repairs,
+shipwright, tailor. Ports are menus, so nothing is held back. What
+grows is the look, and **it is never finished**: New Saltmarsh is a
+town going up for as long as the game lasts.
+
+| Refugees' quests done | What you see from the sea |
+| --- | --- |
+| 0–1 | A camp: tents, cook fires, the fishing jetty, stacks of salvaged timber. Four posts mark where the bell tower will stand |
+| 2 | Gardens dug behind the camp; the first house frames; the tower's first stage, in scaffolding |
+| 3–4 | The first finished houses among the frames; a crane on the quay; the tower at its full height, scaffolded, its belfry empty |
+| 5 | The bell hangs in the tower, **still in its scaffolding**, and rings when you dock. About half the houses are finished; the rest are frames, with ladders, timber and a few tents still standing |
+
+- The last look is where it stays. No quest and no passing of days
+  takes the scaffolding down.
+- At night: lit windows in the finished houses, lanterns hung on the
+  scaffolding, and the camp's fires.
+
+### The refugees' quests
+
+Retrieve quests (built in 4.0) on New Saltmarsh's board, under their own
+heading. The item is only on the island while its quest is active, rides
+in the hold, and goes back to the island if you are wrecked. One at a
+time, each further up the level than the last.
+
+| # | Quest | Where on Old Saltmarsh | Needs | Reward |
+| --- | --- | --- | --- | --- |
+| 1 | **What floats**: fish the town's crates out of the channel | At sea, five pickups | Nothing: open the day after | Gold |
+| 2 | **The seed box**, for the new gardens | The first houses above the dock | Tempered chain | Gold; gardens at the new port |
+| 3 | **The harbourmaster's charts** | The harbour office, across the lava stream | Quest 2 | Gold; an uncharted island is revealed (the map-fragment variant); the town grows |
+| 4 | **The shipwright's tools** | The yard, along the crumbling basalt | Quest 3 | Gold; a paint for the paint yard (suggested: cinder black) |
+| 5 | **The bell** | The tower's stump, near the top, by steam vent | Quest 4 | No gold. The bell is hung in the scaffolded tower; the port rings it when you dock. The town has its voice back, and goes on building |
+
+- Quest 1 needs no landing, so there is something to do for the town on
+  day one, before the tempered chain.
+- **Later, maybe (not built):** Sable is on the island for the bell and you bring it
+  down together (`LandRace` with a new kind where finds are shared, not
+  raced). Not needed for the phase to be done.
+
+### As built
+
+- **The chain.** `REFUGEE_QUESTS` and `refugeeOffer` in `eruption-rules.js`
+  (pure); `eruption-quests.js` is the game's side. The quest under way is an
+  ordinary quest in `state.quests.active` marked `refugee: <id>`, like the old
+  crew's favours: it takes no slot on the board and can't be given up.
+- **"Open the day after" needed a day**, so `state.eruption` gained `day`, the
+  day the mountain was done. A save from before has 0, and the first quest is
+  on the board at once.
+- **What floats** is a new quest type, `gather`: five crates at fixed places
+  in the channel (seeded, in water over 9 m deep, clear of rocks), each under
+  a thin beam of light, fished out by sailing up slowly and pressing the
+  prompt. They ride in the hold, are kept through a wreck (they float) and
+  through a reload mid-trip.
+- **Quests 2 to 5** name a `spot`; their item waits at
+  `level.questSpots[spot]` on Old Saltmarsh's level, or at the vault of a
+  level without one. They are offered only once the island can be landed on
+  at all, and until the anchor holds there the card shows locked with the
+  "still too hot" line.
+- **Rewards:** 150, 180, 220, 260 gold and none for the bell; the charts put
+  the nearest island not yet on your chart onto it (`quests.chartNearest`,
+  the map fragment's own code); the tools give the paint cinder black; the
+  bell is rung on its card, and at every docking after.
+- **The town** is not a port town of Phase 14 (the plan there supposed the
+  home kit). It is its own small layout, `camp-layout.js`, placed from
+  Saffron Reach's coast: two rows of lots on two contours above the beach,
+  the tower on the pier's line where the ground first reaches 7 m, garden
+  beds further along, the crane on staging beside the pier. `sea-camp.js`
+  draws it as one batch with its ink, plus the flames and one instanced mesh
+  of panes and lanterns.
+
+  | Look | Tents | Frames | Houses | Beds | Tower | Crane |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 0 (0–1 done) | 10 | 0 | 0 | 0 | four posts | no |
+  | 1 (2) | 9 | 4 | 0 | 6 | first stage, scaffolded | no |
+  | 2 (3–4) | 6 | 5 | 3 | 6 | full height, belfry empty | yes |
+  | 3 (5) | 3 | 4 | 5 | 6 | the bell hung, scaffolding up | yes |
+
+- 13.2's camp was laid out again: on this long, steep island it had found
+  room for four tents and stood the bell posts behind the ridge.
+
+---
+
 ## Phase 14: Port towns
 
 Today every port looks the same from the sea: a pier, a lighthouse and up
@@ -2514,7 +2605,7 @@ harbour sounds.
 | `buildPort` | Hands over to `sea-town.js`. The pier, the dock and the lighthouse's lamp and beam (`streamer.lamps`) stay as they are |
 | The docked view | Check that the camera behind the port menu shows the town, not open sea |
 | Fireworks | A port's cheer and the launch's finale now go up over a real town: check where they are fired from |
-| **The eruption (Phase 13)** | Saltmarsh's town is the one that burns. 13.2 buries this town's roofs in ash and leaves the bell tower standing as a stump. New Saltmarsh's four looks (*The new town grows* in Phase 13 of [feature-plan.md](feature-plan.md)) are built from the home kit with palms and awnings, plus a building set of its own: frames, scaffolding, ladders, a crane, tents. It is never finished: the bell is hung in a tower still in scaffolding, and that scaffolding is New Saltmarsh's feature, as the bell tower was the old town's. The town follows `I.port`, so `applyEruption()` moves it with everything else |
+| **The eruption (Phase 13)** | Saltmarsh's town is the one that burns. 13.2 buries this town's roofs in ash and leaves the bell tower standing as a stump. New Saltmarsh's four looks (*The new town grows* in [Phase 13.3a](#phase-133a-the-refugees-quests-and-the-new-town-growing); as built they are a layout of their own, not the home kit) are built from the home kit with palms and awnings, plus a building set of its own: frames, scaffolding, ladders, a crane, tents. It is never finished: the bell is hung in a tower still in scaffolding, and that scaffolding is New Saltmarsh's feature, as the bell tower was the old town's. The town follows `I.port`, so `applyEruption()` moves it with everything else |
 | **Grandfather's ship (Phase 10)** | The slipway's lot is reserved at Port Haven; the stages are seen against the town; "the harbor gathers" has a harbour to gather in |
 | Islands with shapes (Phase 11) | Nothing: ports keep their round coast |
 | The gallery's `eruption` subject | Its `town` and `dock` places show the new town; retake the `saltmarsh` sheet |

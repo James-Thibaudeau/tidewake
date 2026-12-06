@@ -284,6 +284,7 @@ function boot() {
     applyView(q.view || 'quarter');
     placeCamera();
     tick(0);
+    tick(0); // (twice: the subject is told the hour before the sky works it out, so a change of light reaches it a tick late)
   }
 
   function state() {

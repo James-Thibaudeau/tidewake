@@ -3000,6 +3000,92 @@ Updated 2026-12-05.
         wear is an eighth of rough water's.
     - **Not done (13.3):** landing on Old Saltmarsh, the refugees' quests,
       the town growing back, Sable's later chapters remembering.
+  - [x] 13.3a The refugees' quests, and the new town growing (built
+    2026-12-05; PR open, not merged: the user plays it first). 13.3 was
+    split in two: this half, and 13.3b, Old Saltmarsh as a level, built at
+    the same time in another PR. Its design is *Phase 13.3a* in
+    [shipped-plans.md](shipped-plans.md#phase-133a-the-refugees-quests-and-the-new-town-growing).
+    - **The quests.** Five on New Saltmarsh's Quest Board under the
+      heading "Saltmarsh, left behind", one at a time, in the words
+      approved on 2026-11-30 (`REFUGEE_QUESTS` and `refugeeOffer` in
+      `eruption-rules.js`; `eruption-quests.js` is the game's side;
+      `state.eruption.quests` counts them). The one under way is an
+      ordinary quest marked `refugee`, as the old crew's are marked
+      `crew`: no slot on the board, no Abandon.
+    - **What floats** works end to end: on the board the day after the
+      eruption (`state.eruption.day` is new; an older save has 0 and gets
+      it at once), five crates afloat in the channel under thin beams of
+      light, fished out by sailing up slowly and pressing the
+      prompt ("Slow down to fish out the crate" above that), counted in
+      the tracker and the hold, kept through a wreck and a reload, handed
+      in at the dock for its card and 150 gold.
+    - **Quests 2 to 5** (the seed box, the harbormaster's charts, the
+      shipwright's tools, the bell) are retrieve quests whose item waits
+      at a named place on Old Saltmarsh's level
+      (`level.questSpots.seeds | charts | tools | bell`, 13.3b's). They
+      pay 180, 220, 260 gold and nothing; the charts put the nearest
+      island you haven't charted onto your chart; the tools give the
+      paint **cinder black** (`paints.js`, earned, never sold); the bell
+      rings on its card and whenever you dock afterwards. Wrecked with
+      one aboard, it is back on the old island with the approved line.
+      **They are not offered until `ashore.canLand(Old Saltmarsh)` is
+      true**, which is 13.3b's change: on this branch alone the chain
+      waits after quest 1, with nothing on the board and no error. Once
+      it is landable the card shows locked ("Still too hot to land. The
+      shipwright may know a way.") until the tempered chain.
+    - **New Saltmarsh's four looks** (`camp-layout.js`, pure;
+      `sea-camp.js` draws them; `world.growTown(stage)`): 0–1 quests, a
+      camp of ten tents, three fires, timber and the four posts; 2, six
+      garden beds, four house frames and the tower's first stage in
+      scaffolding; 3–4, three finished houses among five frames, a crane
+      on staging beside the pier, the tower at its full height with an
+      empty belfry; 5, the bell hung, the scaffolding still up, five
+      houses of nine finished, three tents still standing. Nothing is
+      taken down but tents. After dark the finished houses' windows
+      light one at a time, lanterns show on the frames, the scaffolding
+      and the crane, and the fires glow. It stays at the last look.
+      13.2's camp was laid out again from the coast (it had room for
+      four tents and stood the bell posts behind the ridge).
+    - **Gallery:** `show=eruption&after=1&grown=0-3` with
+      `at=newtown|camp|tower|houses|gardens|crane`, and the sheets
+      `new-saltmarsh` (four looks by noon, sunset and night),
+      `new-saltmarsh-places` and `new-saltmarsh-night`. Every cell read.
+      Found on the way: a sheet whose cells differ only by light drew a
+      subject's lamps for the light before (the subject was told the
+      hour a tick late); `gallery/main.js` now ticks twice.
+    - **Checks** (`eruption`): every quest has its words and a real
+      reward, gold never falls along the chain, the chain is offered one
+      at a time and waits or locks as it should, a save from any count
+      (and one with a quest under way) loads, the five crates are in
+      open water in the game's own world, and each of the four looks
+      stands on ground that takes it, clear of the pier and the way up
+      to the tower, with nothing built at one look gone at the next.
+    - **Debug:** `tidewake.debug.refugees(n)` sets how many are done and
+      draws the town at that look; `refugees('crate')` puts the boat by
+      a crate; `refugees()` says where things stand.
+    - **Tested in the browser:** quest 1 from the board to its card, with
+      a wreck and a reload on the way; quests 2 to 5 through the real
+      code with the landing stubbed open (accept, the item listed for
+      the island with its spot, picked up, lost in a wreck, handed in,
+      every reward, the town's look after each); the bell's toast on a
+      later docking.
+    - **Not tested:** quests 2 to 5 on the real level (13.3b had not
+      merged): nobody has walked to a spot and picked an item up there.
+    - **For the user to judge:**
+      - Whether the town reads from the sea at each look, and whether
+        the scaffolded tower is the landmark it should be.
+      - Whether five crates in a channel are fun to find (they are
+        within about 150 m of the line between the two docks, each
+        under a beam).
+      - Nobody has heard the bell at the dock, or on its card.
+      - Four plain labels were added outside the approved words:
+        "Accept", "Slow down to fish out the crate", "Bring the crates
+        to New Saltmarsh", "The charts show {island}. It is on your
+        chart now." (listed at the end of `docs/eruption-text.md`).
+      - All four fetched items look like the cloth bundle. A bell and a
+        seed box of their own would be better.
+      - A heading on the Quest Board now takes a row of its own (it sat
+        in the grid beside the cards; the old crew's did too).
   - [ ] 13.3 Old Saltmarsh: not started. The refugees' five quests' words
     are in `eruption-text.js` (approved 2026-11-30).
 - [x] **Phase 14, port towns:** every port becomes a full town seen from
