@@ -4021,6 +4021,23 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
     now reads "Ahead" or "Behind" before the bearing, as the other races do.
 - [x] **Known issues, fixed** (moved here from *Known issues*):
   - From Phase 18.2 (the plans that follow a coast):
+    - [x] The sea round Islets and outside a Ring was not stilled: stepping
+      stones there stood in the swell (only a Ring's lagoon was calm, and its
+      circle stopped short of the ring's shore, so the first stone or two of
+      every Ring crossing had up to the whole swell round them). A level's
+      `calm` now carries `strips` as well as its circle: `stillWater`
+      (`ashore/still-water.js`, pure) reads the finished layout, finds every
+      row of pieces standing in the sea (stones, tide pools, planks, floes,
+      stacks, a bridge) and lays a strip of still water along each, 2.5 m
+      past their feet and fading to the swell over 8 m (`CALM`). Nothing is
+      laid out differently and no `lv` moves. The ocean's two shaders take
+      the sums from `CALM_GLSL`, built from the same numbers as `calmK`, which
+      the rowboat rides by; `ocean.setCalm(calm)` sets them, ashore and in
+      the gallery. The new `still` check holds the water by all 374 pieces in
+      the sea, on every coast island of the world landed from four sides and
+      on generated islands by every coast plan, at none of the swell, and the
+      strips' fade to no more than 0.19 of the swell a metre. The other coast
+      plans put nothing in the sea today; they get the same strips when they do.
     - [x] The whole of `node tools/check.mjs` takes about a minute now, up
       from about 22 s: laying out a coast plan costs more than Climb (it reads
       the coast on a grid and finds its walks cell by cell). Now 27.5 s, from
@@ -4431,8 +4448,6 @@ From Phase 18.2 (the plans that follow a coast):
 - [ ] The plans' own moves from the design (vines, boulder bridges, floes,
   ladders down a Spine's notches) are not built: 18.5. Big islands don't
   chain two plans.
-- [ ] The sea round Islets and outside a Ring is not stilled: stepping
-  stones there stand in the swell (only a Ring's lagoon is calm).
 
 From Phase 18.1 (level plans):
 - [ ] Sprat Islet's re-rolls (fixed: see *Known issues, fixed*) have a
