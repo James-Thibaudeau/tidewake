@@ -230,10 +230,13 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
 - **The boulder run** (17.4): a level lists `level.run` (a path, the idol, the gate, obstacles and coins in
   `s` along and `u` across) and nothing more. `ashore/run.js` is the rules: while a run is on,
   `BoulderRun.update` moves the controller in the controller's place (on rails, like an ice slide), leaving
-  `ctl.run` for the camera and the pose; `validateRun` holds a level's to `ASHORE.chase` (`ASHORE.run` is the
-  running speed) and `runPilot` is the test runner. `ashore/run-play.js` is the game's side (`Running`: sounds,
+  `ctl.run` for the camera and the pose. A run may be of another kind (19.1): `tune` (numbers over `ASHORE.chase`),
+  `mouth` in place of the idol, `plunge` (ridden as an ice slide first), `chaser`; see the head of `run.js`.
+  `ashore/run-check.js` holds `validateRun` (a level's run to `ASHORE.chase`, or its `tune`; `ASHORE.run` is the
+  running speed) and `runPilot`, the test runner. `ashore/run-play.js` is the game's side (`Running`: sounds,
   coins, the record `state.ashore[id].run`), `ashore/run-art.js` the look, `explorer-run.js` the pose. The test
-  gully (`ashore/gully-layout.js`, `gully.js`; `tidewake.debug.run()`) has one of everything; a level with a
+  gully (`ashore/gully-layout.js`, `gully.js`; `tidewake.debug.run()`, and `run('ice')` for the ice gully, with a
+  mouth, a plunge and an avalanche) has one of everything; a level with a
   run goes in the `run` check's list, and gets no race.
 - **Tumbledown Key** (17.5): the island the world's dice called Shell Islet (`TUMBLEDOWN.was`; `world.js`
   renames it with no dice) has a hand-built level, picked by name in `ashore.js` like the ridge walk's but
@@ -259,7 +262,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
   plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

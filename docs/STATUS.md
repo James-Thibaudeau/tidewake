@@ -3939,9 +3939,43 @@ Updated 2026-12-05.
   of rock onto the beach. Same rules as the boulder run (`ashore/run.js`),
   with a plunge to open it and snow in place of the stone. Design, and
   which model suits each piece, in [feature-plan.md](feature-plan.md).
-  - [ ] 19.1 the seam: a run can have its own tuning, a mouth in place of
+  - [x] 19.1 the seam: a run can have its own tuning, a mouth in place of
     an idol, a plunge to open it and a chaser that isn't a boulder; an ice
     gully to try it in. Nothing in the game changes.
+    - **What 19.2 to 19.4 build on.** A level's `run` may now say
+      `tune` (numbers over `ASHORE.chase`; `validateRun`, `runPilot`, the
+      camera and `debug.run()` all read the merged one, `B.Q`), `mouth`
+      (in place of `idol`: no plinth, no posts, no fence at the gate;
+      `prompt` is its words), `plunge: { to }` (ridden by `SlideRide` from
+      the mouth to `to`, then the rules at the speed it got there, easing
+      down at `tune.settle`, default the ramp's rate; the chaser `lag` s
+      behind all the way down and at the foot; `ctl.ride` set meanwhile, so
+      the camera rides it as the ice slide) and `chaser` (on `ctl.run.chaser`
+      for the art; still drawn as the boulder). `ctl.run` also carries
+      `steep` and `tune`. `SlideRide` takes an `end`, and a level's `slide`
+      may say `end` (a ride touched anywhere stops there); Frostspire's
+      doesn't yet.
+    - **The ice gully**, `tidewake.debug.run('ice')` (`'stone'` goes back):
+      a ledge with the mouth, a 43 m plunge (4.7 s, 14.6 m/s at its foot),
+      a 240 m trough at 10 m/s with one of each obstacle and a fork, 29 s
+      in all, 59 coins (ids `gi-`), its tune `ICE_TUNE` in
+      `gully-layout.js` until 19.2 adds `ASHORE.avalanche`. In the `run`
+      check with the other two, plus the plunge's hand-over at 30, 60 and
+      144 frames a second. Drawn in plain snow and ice, with the boulder:
+      the avalanche, the ice kit and the poses are 19.3's to try there.
+    - **The test gully and Tumbledown Key are held to the digit** (`HELD`
+      in the `run` check): metres, seconds, spacing, the clean run's time at
+      three frame rates, coins, the least lead after a mistake, mashers.
+      Their runs were also traced frame by frame before and after (every
+      position, speed, event and the chaser): identical. Checked by hand in
+      the browser too: Tumbledown's clean run 46.52 s, 47 coins, as in Node.
+    - **For 19.2:** with the plan's `lag` of 2.4 s the snow is still about
+      2 s behind for the first seconds after the foot (you come off the
+      plunge faster than you slide, and it closes to its 1.4 s only at
+      0.15 s a second), so two mistakes in a row there are survived and the
+      `run` check says so. The ice gully uses 1.6; Frostspire can do the
+      same, or keep its first five seconds gentle (no two rows within
+      2.5 s).
   - [ ] 19.2 Frostspire's trough on paper, checked in Node.
   - [ ] 19.3 the avalanche, the ice kit and the poses.
   - [ ] 19.4 the `avalanche` cue and the sounds.

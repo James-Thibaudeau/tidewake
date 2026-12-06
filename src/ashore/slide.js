@@ -1,12 +1,14 @@
 // Ice slides: a chute of ice you ride down, not walk. A level that has one
 // carries `slide` (Frostspire's frozen fall off the summit):
-//   { path, half, from, until, land, mouth: { x, y, z, r }, prompt }
+//   { path, half, from, until, land, end, mouth: { x, y, z, r }, prompt }
 // `path` is slidePath()'s: the line down its middle, sampled evenly. From
 // `from` to `land` (metres along it) the ice is in the air; as far as `until`
 // (its toe, a step off the ground) you can't stand on it: touch it anywhere
 // there and you are away, from where you touched it (slideTouch). After
 // `land` the path runs along the ground, and only someone already sliding
-// follows it. `mouth` is where the prompt to set off shows.
+// follows it. `end` (optional): the ride is over there, whatever its speed (a
+// fall that a boulder run's rules take on from: run.js, `plunge`). `mouth` is
+// where the prompt to set off shows.
 //
 // The ride is on rails: SlideRide moves a point down the path, faster the
 // steeper it is (ASHORE.slide), and Sliding is the game's side of it: it holds
@@ -109,11 +111,12 @@ export function slideBetween(S, a, b, near = 0) {
 /**
  * One ride down a path: a point that gathers speed where it is steep and loses it on the flat (P: ASHORE.slide).
  * Past `land` (where the path is on the ground) it goes on only while it is still quick: slower than P.stall,
- * the ride is over there, so getting on near the bottom isn't a slow crawl to the end of the run.
+ * the ride is over there, so getting on near the bottom isn't a slow crawl to the end of the run. It is over at
+ * `end` m down the path (its end, unless it says), at whatever speed it has.
  */
 export class SlideRide {
-  constructor(path, P, land = Infinity) {
-    this.path = path; this.P = P; this.land = land;
+  constructor(path, P, land = Infinity, end = Infinity) {
+    this.path = path; this.P = P; this.land = land; this.end = Math.min(path.length, end);
     this.s = 0; this.v = 0; this.t = 0; this.top = 0; this.on = false;
     this.at = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 1 };
   }
@@ -138,7 +141,7 @@ export class SlideRide {
       this.v = Math.max(P.min, Math.min(P.max, this.v + (P.gravity * (down - P.grip * flat) - P.drag * this.v * this.v) * h));
       this.s += this.v * h; this.t += h;
       this.top = Math.max(this.top, this.v);
-      if (this.s >= this.path.length) { this.s = this.path.length; this.on = false; }
+      if (this.s >= this.end) { this.s = this.end; this.on = false; }
       else if (this.s > this.land && this.v < P.stall) this.on = false;
       slideAt(this.path, this.s, this.at);
     }
@@ -165,7 +168,7 @@ export class Sliding {
     const A = this.ashore, S = A.level?.slide, ctl = A.ctl;
     if (!S || this.ride || !ctl) return;
     const first = slideAt(S.path, s);
-    this.ride = new SlideRide(S.path, ASHORE.slide, S.land).start(s, Math.max(0, ctl.vel.x * first.tx + ctl.vel.z * first.tz));
+    this.ride = new SlideRide(S.path, ASHORE.slide, S.land, S.end).start(s, Math.max(0, ctl.vel.x * first.tx + ctl.vel.z * first.tz));
     A.game.audio.play('gust', { volume: 0.7 });
   }
 

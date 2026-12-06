@@ -179,12 +179,15 @@ src/
                   vines.js (vines: a level's `vines`, caught in the air, swung on and let
                   go of; the rules, and what makes one fair) + vine-art.js,
                   run.js (the boulder run: a level's `run`, ridden on rails with the boulder
-                  behind; the rules, the test runner) + run-art.js (obstacles, idol, boulder,
+                  behind; the rules, and the kinds a run may be: its own numbers, a mouth, a
+                  plunge, a chaser) + run-check.js (the test runner, and what makes a run
+                  fair) + run-art.js (obstacles, idol, boulder,
                   coins) + run-play.js (the game's side: sounds, coins, the record),
                   tumbledown.js + tumbledown-layout.js + tumbledown-art.js + tumbledown-ground.js (Tumbledown Key: a ruin
                   climbed by boulder, ladder and vine, and run down with the boulder behind),
                   gully.js + gully-layout.js (the test gully: a run with one of everything,
-                  reached only by tidewake.debug.run()),
+                  reached only by tidewake.debug.run(); and the ice gully, a run with a plunge
+                  and an avalanche, by tidewake.debug.run('ice')),
                   moves.js + moves-layout.js (the test level: every move of Phase 17 in a
                   row, reached only by tidewake.debug.moves()),
                   ridge.js + ridge-layout.js + ridge-validate.js + ridge-art.js + ridge-ground.js + ridge-cloud.js (one
