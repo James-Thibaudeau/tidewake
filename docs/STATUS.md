@@ -545,6 +545,15 @@ Updated 2026-12-05.
   sailing off went up by the same 30% (1.3 → 1.7, 1.5 → 1.95, `rival.js`) so
   Sable still outpaces a new boat; races pace from your own sail value and
   scale by themselves.
+- [x] **Menus with a header that stays put:** Set Sail and the journal's
+  close sat at the foot of a long sheet, often below the fold. The port, the
+  journal and the pause menu are now `.split` sheets: the title row (with the
+  way out on its right: Set Sail, an ✕ with `J`, Resume with `Esc`), the gold
+  bar and the tabs stay put and only `.sheetBody` scrolls, with a slim gold
+  scrollbar. Changing tab starts the new one at its top. On a short screen
+  the top shrinks (no eyebrow, a smaller title, the tabs on one row) and on an
+  upright phone the gold bar keeps to one row. The character creator already
+  worked this way.
 
 ## Next up
 

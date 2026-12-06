@@ -148,11 +148,15 @@
   </div>
 
   <div id="portScreen" class="screen hidden">
-    <div class="sheet port">
-      <div class="sheetHead">
-        <div class="eyebrow"><span class="ico" data-icon="anchor"></span> Harbor</div>
-        <h2 id="portName">Port</h2>
-        <div class="saved"><span class="ico" data-icon="check"></span> Cargo banked &middot; progress saved</div>
+    <!-- A .split sheet: the title row, bar and tabs stay put; only .sheetBody scrolls. -->
+    <div class="sheet port split">
+      <div class="sheetTop">
+        <div class="sheetHead">
+          <div class="eyebrow"><span class="ico" data-icon="anchor"></span> Harbor</div>
+          <h2 id="portName">Port</h2>
+          <div class="saved"><span class="ico" data-icon="check"></span> Cargo banked &middot; progress saved</div>
+        </div>
+        <button id="btnSetSail" class="btn primary"><span class="ico" data-icon="sail"></span> Set Sail</button>
       </div>
       <div class="portBar">
         <div class="goldBig"><span class="ico" data-icon="coin"></span><span id="portGold">0</span></div>
@@ -170,43 +174,44 @@
         <button class="tab hidden" data-tab="grandma" role="tab" id="tabGrandma"><span class="ico" data-icon="scarf"></span> Grandma<span class="tabBadge hidden" id="grandmaBadge"></span></button>
       </div>
       <!-- One pane per port tab: a .tabPane whose data-pane matches its button's data-tab (ui/port.js setPortTab). -->
-      <div class="tabPane" id="paneShipwright" data-pane="shipwright">
-        <div id="upgradeGrid" class="grid"></div>
-      </div>
-      <div class="tabPane hidden" id="panePaintYard" data-pane="paintyard">
-        <p class="shopIntro">Buy a paint once, then use it as often as you like. Looks only: nothing here makes the ship faster or stronger.</p>
-        <div id="paintYard" class="yard">
-          <div class="yardStage">
-            <canvas id="yardPreview" class="yardPreview" width="480" height="300"></canvas>
+      <div class="sheetBody">
+        <div class="tabPane" id="paneShipwright" data-pane="shipwright">
+          <div id="upgradeGrid" class="grid"></div>
+        </div>
+        <div class="tabPane hidden" id="panePaintYard" data-pane="paintyard">
+          <p class="shopIntro">Buy a paint once, then use it as often as you like. Looks only: nothing here makes the ship faster or stronger.</p>
+          <div id="paintYard" class="yard">
+            <div class="yardStage">
+              <canvas id="yardPreview" class="yardPreview" width="480" height="300"></canvas>
+            </div>
+            <div class="yardBar hidden"></div>
+            <div class="yardParts chips"></div>
+            <p class="yardNote"></p>
+            <div class="yardTiles"></div>
           </div>
-          <div class="yardBar hidden"></div>
-          <div class="yardParts chips"></div>
-          <p class="yardNote"></p>
-          <div class="yardTiles"></div>
+        </div>
+        <div class="tabPane hidden" id="paneStores" data-pane="stores">
+          <p class="shopIntro" id="storesIntro"></p>
+          <div id="storesGrid" class="grid"></div>
+          <div id="storesHold" class="storesHold"></div>
+        </div>
+        <div class="tabPane hidden" id="paneQuests" data-pane="quests">
+          <div id="rivalNotes"></div>
+          <div class="questCount" id="questCount"></div>
+          <div id="questOffers" class="grid"></div>
+        </div>
+        <div class="tabPane hidden" id="paneGrandma" data-pane="grandma">
+          <div id="porchCards" class="porch"></div>
+        </div>
+        <div class="tabPane hidden" id="paneTailor" data-pane="tailor">
+          <div class="tailorIntro">
+            <p>Change your look any time. Your outfit is free to change; new pieces cost gold.</p>
+            <button id="btnWardrobe" class="btn primary"><span class="ico" data-icon="needle"></span> Try on &amp; change outfit</button>
+          </div>
+          <h3 class="sectionTitle">In stock</h3>
+          <div id="tailorGrid" class="grid"></div>
         </div>
       </div>
-      <div class="tabPane hidden" id="paneStores" data-pane="stores">
-        <p class="shopIntro" id="storesIntro"></p>
-        <div id="storesGrid" class="grid"></div>
-        <div id="storesHold" class="storesHold"></div>
-      </div>
-      <div class="tabPane hidden" id="paneQuests" data-pane="quests">
-        <div id="rivalNotes"></div>
-        <div class="questCount" id="questCount"></div>
-        <div id="questOffers" class="grid"></div>
-      </div>
-      <div class="tabPane hidden" id="paneGrandma" data-pane="grandma">
-        <div id="porchCards" class="porch"></div>
-      </div>
-      <div class="tabPane hidden" id="paneTailor" data-pane="tailor">
-        <div class="tailorIntro">
-          <p>Change your look any time. Your outfit is free to change; new pieces cost gold.</p>
-          <button id="btnWardrobe" class="btn primary"><span class="ico" data-icon="needle"></span> Try on &amp; change outfit</button>
-        </div>
-        <h3 class="sectionTitle">In stock</h3>
-        <div id="tailorGrid" class="grid"></div>
-      </div>
-      <div class="sheetFoot"><button id="btnSetSail" class="btn primary big"><span class="ico" data-icon="sail"></span> Set Sail</button></div>
     </div>
   </div>
 
@@ -250,19 +255,21 @@
   </div>
 
   <div id="journalScreen" class="screen hidden">
-    <div class="sheet journal">
-      <div class="sheetHead">
-        <div class="eyebrow"><span class="ico" data-icon="scroll"></span> Captain's journal</div>
-        <h2 id="journalTitle">Quests</h2>
-        <div class="tabs" id="journalTabs" role="tablist">
-          <button class="tab on" data-jtab="quests" role="tab"><span class="ico" data-icon="scroll"></span> Quests</button>
-          <button class="tab" data-jtab="story" role="tab"><span class="ico" data-icon="book"></span> Grandfather's Journals</button>
-          <button class="tab" data-jtab="sightings" role="tab"><span class="ico" data-icon="spyglass"></span> Sightings</button>
-          <button class="tab hidden" data-jtab="sable" role="tab"><span class="ico" data-icon="tricorn"></span> Captain Sable</button>
+    <div class="sheet journal split">
+      <div class="sheetTop">
+        <div class="sheetHead">
+          <div class="eyebrow"><span class="ico" data-icon="scroll"></span> Captain's journal</div>
+          <h2 id="journalTitle">Quests</h2>
         </div>
+        <button id="journalClose" class="iconBtn" aria-label="Close journal"><span data-icon="close"></span><kbd>J</kbd></button>
       </div>
-      <div id="journalBody"></div>
-      <div class="sheetFoot"><button id="journalClose" class="btn primary">Close <kbd>J</kbd></button></div>
+      <div class="tabs" id="journalTabs" role="tablist">
+        <button class="tab on" data-jtab="quests" role="tab"><span class="ico" data-icon="scroll"></span> Quests</button>
+        <button class="tab" data-jtab="story" role="tab"><span class="ico" data-icon="book"></span> Grandfather's Journals</button>
+        <button class="tab" data-jtab="sightings" role="tab"><span class="ico" data-icon="spyglass"></span> Sightings</button>
+        <button class="tab hidden" data-jtab="sable" role="tab"><span class="ico" data-icon="tricorn"></span> Captain Sable</button>
+      </div>
+      <div id="journalBody" class="sheetBody"></div>
     </div>
   </div>
 
@@ -293,28 +300,32 @@
   </div>
 
   <div id="pauseScreen" class="screen hidden">
-    <div class="sheet pause">
-      <h2>Paused</h2>
-      <button id="btnResume" class="btn primary big">Resume</button>
-      <button id="btnReturnShip" class="btn big">Return to ship</button>
-      <div class="settings">
-        <button id="setSound" class="toggle">Sound: On</button>
-        <button id="setMusic" class="toggle">Music: On</button>
-        <label class="toggle slider" for="setMusicVol">Volume <input id="setMusicVol" type="range" min="0" max="1.5" step="0.1" value="1"></label>
-        <button id="setQuality" class="toggle">Quality: High</button>
-        <button id="setEffects" class="toggle">Effects: On</button>
+    <div class="sheet pause split">
+      <div class="sheetTop">
+        <h2>Paused</h2>
+        <button id="btnResume" class="btn primary">Resume <kbd>Esc</kbd></button>
       </div>
-      <div class="note">Quality applies after reload. Effects (outlines, glow, shadows) need High quality.</div>
-      <h3 class="sectionTitle">Controls</h3>
-      <div class="controls" id="controlsHelp"></div>
-      <h3 class="sectionTitle">Sailing tips</h3>
-      <ul class="tips">
-        <li>The flag and wind dial show the wind. Sailing across it (a beam reach) is fastest.</li>
-        <li>You can't sail straight into the wind. Turn away until the dial turns green.</li>
-        <li>In a storm, lower your sails to protect the hull.</li>
-        <li>Gold in your hold is lost if you're shipwrecked. Dock at a port to bank it and save.</li>
-      </ul>
-      <button id="btnReset" class="btn danger">New Voyage (erase save)</button>
+      <div class="sheetBody">
+        <button id="btnReturnShip" class="btn big">Return to ship</button>
+        <div class="settings">
+          <button id="setSound" class="toggle">Sound: On</button>
+          <button id="setMusic" class="toggle">Music: On</button>
+          <label class="toggle slider" for="setMusicVol">Volume <input id="setMusicVol" type="range" min="0" max="1.5" step="0.1" value="1"></label>
+          <button id="setQuality" class="toggle">Quality: High</button>
+          <button id="setEffects" class="toggle">Effects: On</button>
+        </div>
+        <div class="note">Quality applies after reload. Effects (outlines, glow, shadows) need High quality.</div>
+        <h3 class="sectionTitle">Controls</h3>
+        <div class="controls" id="controlsHelp"></div>
+        <h3 class="sectionTitle">Sailing tips</h3>
+        <ul class="tips">
+          <li>The flag and wind dial show the wind. Sailing across it (a beam reach) is fastest.</li>
+          <li>You can't sail straight into the wind. Turn away until the dial turns green.</li>
+          <li>In a storm, lower your sails to protect the hull.</li>
+          <li>Gold in your hold is lost if you're shipwrecked. Dock at a port to bank it and save.</li>
+        </ul>
+        <button id="btnReset" class="btn danger">New Voyage (erase save)</button>
+      </div>
     </div>
   </div>
 
