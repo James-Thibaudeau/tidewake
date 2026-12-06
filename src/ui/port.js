@@ -1,14 +1,12 @@
 // UI part: the port screen (shipwright, quest board and the pen pal's and his old crew's cards on it, tailor, harbor talk) and
-// the journal. (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
+// the journal (its Sightings tab is ui/sightings.js). (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
 // instance.
 import { UPGRADES } from '../config.js';
 import { STYLES, owns } from '../cosmetics.js';
 import { MAX_ACTIVE, fmtDist } from '../quests.js';
-import { JOURNALS, LETTERS, LINES, SIGHTINGS } from '../story-text.js';
-import { logKinds, MILESTONES } from '../sightings.js';
-import { paintInfo } from '../paints.js';
+import { JOURNALS, LETTERS, LINES } from '../story-text.js';
 import { $, ROMAN, esc, fmt } from './shared.js';
-import { ICONS, SIGHTING_ART } from './icons.js';
+import { ICONS } from './icons.js';
 import { RESTORE } from '../restore-text.js';
 import { PEN_PAL } from '../pen-pal-text.js';
 import { CREW_TEXT } from '../crew-text.js';
@@ -149,13 +147,14 @@ export class PortUI {
     if (!this.game.quests) return;
     if (tab) this.journalTab = tab;
     if (page) this.journalPage = page;
+    this.sightingOpen = null;
     this.journalOpen = true;
     this.renderJournal();
     this.el.journalScreen?.classList.remove('hidden');
     const sheet = this.el.journalScreen?.querySelector('.sheet');
     if (sheet) sheet.scrollTop = 0;
   }
-  closeJournal() { this.journalOpen = false; this.el.journalScreen?.classList.add('hidden'); }
+  closeJournal() { this.journalOpen = false; this.sightingOpen = null; this.el.journalScreen?.classList.add('hidden'); }
   toggleJournal() { if (this.journalOpen) this.closeJournal(); else this.openJournal(); }
 
   renderJournal() {
@@ -216,38 +215,6 @@ export class PortUI {
         ${p.clue ? `<p class="clue">${esc(p.clue)}</p>` : ''}</div>`;
     }
     return `<div class="jStory"><div class="jList">${list}</div>${page}</div>`;
-  }
-
-  /** The Sightings tab: a card for each thing there is to see at sea; a dark shape and a hint until you've seen it. */
-  renderSightings() {
-    const g = this.game, seen = g.state.sightings?.seen || {}, reports = g.state.quests?.reports || {};
-    const put = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
-    // (a secret, the ridge walk, has no card until it's reported)
-    const cards = logKinds(reports).map((kind) => {
-      const T = SIGHTINGS[kind], s = seen[kind];
-      const art = `<div class="sArt"><svg viewBox="0 0 320 170" aria-hidden="true">${SIGHTING_ART[kind](!!s)}</svg></div>`;
-      if (!s) return `<div class="card qCard sCard unseen">${art}<div class="qTitle">${esc(SIGHTINGS.unseen)}</div><div class="qText">${esc(T.hint)}</div></div>`;
-      // (a walk is walked, not seen: its card says so where it has the words)
-      const meta = [`<span>${esc(s.n === 1 ? T.once || SIGHTINGS.countOnce : put(T.count || SIGHTINGS.count, { n: s.n }))}</span>`];
-      // (a milestone earns a piece for the wardrobe, or a paint for the paint yard)
-      const M = MILESTONES[kind], paint = M?.paint ? paintInfo(...M.paint.split(':')) : null;
-      const item = paint ? { name: `${paint.name} ${SIGHTINGS.cloth}` } : M && STYLES.find((x) => x.id === M.cosmetic);
-      if (item) meta.push(`<span class="cos">${esc(put(s.n >= M.n ? SIGHTINGS.earned : SIGHTINGS.toGo, { n: Math.min(s.n, M.n), of: M.n, item: item.name.toLowerCase() }))}</span>`);
-      const r = reports[kind], port = r?.state === 'active' ? g.world.islands[r.port] : null;
-      // the ghost ship's card follows her side chain, and keeps her captain's log once you have it
-      const chain = kind === 'ghostShip' ? g.seaEvents?.chain.card() : null;
-      // …and the pen pal's, once you are asked to Lanternfall and once you have met
-      const pal = kind === 'penpal' ? g.penPal?.card() : null;
-      return `<div class="card qCard sCard">${art}<div class="qTitle">${esc(T.name)}</div>
-        <div class="qText">${esc(T.about)}</div>
-        <div class="qText sFirst">${esc(put(T.first || SIGHTINGS.firstSeen, { day: s.day || 1 }))}${s.near ? `, ${esc(s.near)}` : ''}.</div>
-        <div class="qMeta">${meta.join('')}</div>
-        ${chain ? `<div class="qStatus">${esc(chain.text)}</div>` : ''}
-        ${chain?.read ? `<div class="row2"><button class="btn" data-ghostlog="1">${esc(chain.read)}</button></div>` : ''}
-        ${pal ? `<div class="qStatus">${esc(pal)}</div>` : ''}
-        ${port ? `<div class="qStatus">${esc(put(SIGHTINGS.news, { port: port.name }))}</div>` : ''}</div>`;
-    }).join('');
-    return `<div class="qEmpty">${esc(SIGHTINGS.intro)}</div><div class="grid sGrid">${cards}</div>`;
   }
 
   /** The Captain Sable tab: the record, what you've learned, and everything they've said to you (newest first). */

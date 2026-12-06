@@ -12,6 +12,7 @@
 //   ui/porch.js   the Grandma tab at Port Haven (home.js)
 //   ui/crew.js    his old crew: their cards on the quest board, The Crew page, the chart's marks (crew.js)
 //   ui/book.js    the pressed-flower book: its page in the journal, Grandma's card, the chart's flowers
+//   ui/sightings.js   the journal's Sightings tab: the list and the full card
 //   ui/flower-pictures.js   the book's eleven pressed flowers (SVG)
 //   ui/story.js   ashore panel, Found! pop-up, story cards, quest tracker, races and hails
 //   ui/icons.js   SVG icons and story card art
@@ -32,6 +33,7 @@ import { StoresUI } from './ui/stores.js';
 import { PorchUI } from './ui/porch.js';
 import { CrewUI } from './ui/crew.js';
 import { BookUI } from './ui/book.js';
+import { SightingsUI } from './ui/sightings.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -189,6 +191,7 @@ export class UI {
       if (!b) return;
       this.click();
       this.journalTab = b.dataset.jtab;
+      this.sightingOpen = null;
       this.renderJournal();
     });
     // story cards: buttons, tap anywhere on the card, or Space / Enter / E / →
@@ -199,12 +202,21 @@ export class UI {
     this.el.storyCards?.addEventListener('click', (e) => { if (!e.target.closest('button')) { this.click(); this.storyStep(1); } });
     window.addEventListener('keydown', (e) => {
       if (this.foundOpen && !e.repeat && ['Space', 'Enter', 'NumpadEnter', 'KeyE'].includes(e.code)) { e.preventDefault(); this.click(); this.closeFound('main'); return; }
+      // (the Sightings card: ← and → step through the list; Escape is game.js's, as the pause)
+      if (this.isSightingOpen && !e.repeat && ['ArrowLeft', 'ArrowRight'].includes(e.code)) { e.preventDefault(); this.click(); this.stepSighting(e.code === 'ArrowLeft' ? -1 : 1); return; }
       if (!this.storyCardsOpen || e.repeat) return;
       if (['Space', 'Enter', 'NumpadEnter', 'KeyE', 'ArrowRight'].includes(e.code)) { e.preventDefault(); this.click(); this.storyStep(1); }
     });
     this.el.journalBody?.addEventListener('click', async (e) => {
       const page = e.target.closest('button[data-page]');
       if (page) { if (!page.classList.contains('missing')) { this.click(); this.journalPage = page.dataset.page; this.renderJournal(); } return; }
+      // the Sightings tab: a row opens its card, the arrows step, the ✕ or a click outside the card closes it
+      const row = e.target.closest('button[data-sighting]');
+      if (row) { this.click(); this.openSighting(row.dataset.sighting); return; }
+      const step = e.target.closest('button[data-snext]');
+      if (step) { this.click(); this.stepSighting(+step.dataset.snext); return; }
+      const shut = e.target.closest('[data-sclose]');
+      if (shut && (shut.tagName === 'BUTTON' || e.target === shut)) { this.click(); this.closeSighting(); return; }
       const b = e.target.closest('button[data-pin], button[data-abandon], button[data-ghostlog]');
       if (!b) return;
       this.click();
@@ -556,4 +568,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI);
+mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI);
