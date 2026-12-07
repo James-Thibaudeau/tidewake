@@ -4076,7 +4076,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
 built. Phases 18.4, 19.3, 19.4, 20.3, 20.4 and 21.1 can each run at
-once.
+once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
 
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
@@ -4442,6 +4442,50 @@ once.
   - [ ] 21.3 the journal's Honours tab (at once with 21.2).
   - [ ] 21.4 together, the recipe and the docs.
   - [ ] 21.5 the six stamps drawn (Fable; can wait).
+- [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
+  screen, and the town you sailed up to is a level laid from the same
+  `layoutTown`: the menu's tabs as places with doors, keepers and
+  townsfolk with lines, his crew where they live, castaways at home, Sable
+  on the pier, Grandma on her porch, and a bench with a view at the top of
+  each town's feature. The menu stays as quick as it is. Design in
+  [feature-plan.md](feature-plan.md); not started.
+  - [ ] 22.1 the walkable town on paper, and the `townwalk` check.
+  - [ ] 22.2 Port Haven on foot, plainly (at once with 22.3).
+  - [ ] 22.3 the near kit and the ground's texture.
+  - [ ] 22.4 the people (the words approved first).
+  - [ ] 22.5 the other eight towns.
+  - [ ] 22.6 together, and walked by a person on a phone.
+- [ ] **Phase 23, under the keel:** diving gear in three tiers at the
+  shipwright, and about sixteen dive sites (reef gardens, kelp, wrecks,
+  under the ice, the temple's drowned court, the lip of the Deep). A dive
+  is a level walked on the sea floor by the on-foot controller with
+  numbers of its own; air runs down and is refilled at air bells; out of
+  air costs nothing but the walk. Eight new Sightings cards. Design in
+  [feature-plan.md](feature-plan.md); not started.
+  - [ ] 23.1 the rules on paper, the test diver and the `dive` check.
+  - [ ] 23.2 a test tank (at once with 23.3 and 23.4): the PR that says
+    whether it is fun.
+  - [ ] 23.3 the look. 23.4 the sound.
+  - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.
+  - [ ] 23.7 the drowned court and the lip of the Deep.
+  - [ ] 23.8 together, and dived by a person on a phone.
+- [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
+  Port Haven, sails off the edge into a second sea of about thirty islands
+  with a blank chart. You draw it and name every island; his last cairn is
+  on the first; a third of them are a new autumn biome; and on the far
+  side is Sable's own harbour, with their grandmother's house to buy back
+  in three shares. Nothing is lost out there but gold. Design in
+  [feature-plan.md](feature-plan.md); not started. The words come first.
+  - [ ] 24.1 a second sea on paper, and the `far` check: the PR that could
+    change the plan.
+  - [ ] 24.2 fitting out, the crossing and back.
+  - [ ] 24.3 the far chart and naming. 24.4 the far islands ashore and the
+    russet isles. 24.5 the cairn. 24.6 the far harbour and the house (all
+    four at once).
+  - [ ] 24.7 together, and a voyage made by a person.
+- **Not decided:** weather with a place (storms and fog with a position).
+  Set aside on 2026-12-07; the questions to answer first are in
+  [feature-plan.md](feature-plan.md).
 
 ## Known issues
 
