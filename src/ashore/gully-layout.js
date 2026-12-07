@@ -12,7 +12,8 @@
 // ledge with a mouth at its edge; over it a plunge down a steep fall, ridden
 // as an ice slide; at its foot a trough of ice winding 240 m down to the
 // beach at 10 m/s, with an avalanche (`chaser`) behind you and one of
-// everything in the way. About 27 s. Its numbers are its own (`ICE_TUNE`).
+// everything in the way. About 29 s. Its numbers are Frostspire's
+// (ASHORE.avalanche).
 //
 // This file says where everything is; gully.js draws it. Pure data (no
 // three.js), so it runs in Node. Follows the level contract in shapes.js,
@@ -34,9 +35,6 @@ export const GULLY = { half: 3, wall: 3.2, bank: 2.5, crest: 3, fall: 0.5, top: 
 // obstacles (the chaser closes to its 1.4 s only slowly), where two mistakes in a row should be the end.
 export const ICE_GULLY = { ...GULLY, lag: 1.6, door: -136, lip: -114, mouth: 3, top: 34, trough: 6.5, sway: 10, wave: 160,
   drop: [[-110, 32.6], [-106, 28.4], [-102, 22.4], [-98, 16.4], [-94, 11.4], [-90, 8.4], [-86, 7.1]] };
-// The ice gully's numbers over ASHORE.chase (run.js, `tune`): quicker than a run on foot, so a crevasse may be
-// wider, and shorter for opening with a plunge. (19.2 gives Frostspire its own, ASHORE.avalanche.)
-export const ICE_TUNE = { speed: 10, gap: 4, length: [22, 40] };
 
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 
@@ -190,7 +188,7 @@ export function buildGullyLayout(kind = 'stone') {
 
 /** The ice gully's layout: a mouth on the ledge, the plunge, and the trough with one of everything in it. */
 function gullyIce() {
-  const M = ICE_GULLY, G = gully('ice'), path = G.path, V = ICE_TUNE.speed, half = M.half, ground = (x, z) => gullyGround(x, z, 'ice');
+  const M = ICE_GULLY, G = gully('ice'), path = G.path, V = ASHORE.avalanche.speed, half = M.half, ground = (x, z) => gullyGround(x, z, 'ice');
   const at = (s, u = 0, out = {}) => {
     const k = Math.min(path.pts.length - 1, Math.round(s / path.step)), p = path.pts[k], f = Math.hypot(p.tx, p.tz) || 1;
     out.x = p.x - (p.tz / f) * u; out.y = p.y; out.z = p.z + (p.tx / f) * u; out.yaw = Math.atan2(p.tx, p.tz);
@@ -238,7 +236,7 @@ function gullyIce() {
   return {
     colliders: [box(g0.x - half - 1.5, g0.y - 1, g0.z - 0.6, g0.x - lane, g0.y + 3.4, g0.z + 0.6), box(g0.x + lane, g0.y - 1, g0.z - 0.6, g0.x + half + 1.5, g0.y + 3.4, g0.z + 0.6)],
     run: { path, half, mouth: { x: mouth.x, y: mouth.y, z: mouth.z, r: 2.4 }, prompt: 'Slide down', plunge: { to }, gate: G.gate, obstacles, coins,
-      boulder: { r: M.r, lag: M.lag }, chaser: 'avalanche', tune: ICE_TUNE, tag: 'snow' },
+      boulder: { r: M.r, lag: M.lag }, chaser: 'avalanche', tune: ASHORE.avalanche, tag: 'snow' },
     gully: { kind: 'ice', path, gate: G.gate, from, foot: to, door: at(0) },
     groundAt: ground,
     groundTag: (x, z) => (z > M.gate + 1 ? 'sand' : 'snow'),

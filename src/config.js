@@ -594,6 +594,12 @@ export const ASHORE = {
     hit: 0.22, lip: 0.3, coin: [0.9, 0.8, 1.2], out: 8, after: 1.1, flat: 1.3, look: 3,
     cam: { pitch: 0.5, close: 1.22, back: 0.24, extra: 1.6, loom: 3.2, behind: 4, ahead: 3, tall: 0.2, turn: 5, follow: 3.5 }, shake: 0.16,
     apart: 1, apartMixed: 1.2, sight: 2, react: 0.35, gap: 3, log: 0.8, bar: [1.0, 1.2], lane: 1.8, length: [35, 60], half: [2.6, 4] },
+  // The avalanche (Phase 19): a run's own numbers over `chase` (run.tune) for a slide down a trough of ice
+  // with the snow behind you: Frostspire's, and the ice gully's. Quicker than a run on foot, so a crevasse
+  // may be wider (`gap`, m: the same time in the air), and shorter for opening with a plunge (`length`, s).
+  // Limits that are times stay `chase`'s, so the distances follow from the speed. First values: feel is
+  // tuned in the browser (19.5).
+  avalanche: { speed: 10, gap: 4, length: [22, 40] },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again

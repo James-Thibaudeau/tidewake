@@ -18,6 +18,10 @@
 // down: an ice slide, a frozen fall off the summit's south side that lands by
 // the pool and runs out across it and down the glacier (slide.js rides it).
 //
+// The avalanche run (Phase 19) rides the same fall and goes on round the
+// mountain in a trough cut into the snow (frostspire-run.js: frostGround cuts
+// it, and the layout hands back `run`, `troughSolids`, `horns` and `pile`).
+//
 // Ice slides because its colliders are tagged 'ice' (controller.js); the
 // gusts are run by hazards.js from `gusts`.
 import { ASHORE } from '../config.js';
@@ -27,6 +31,8 @@ import { footGap, nodeFoot, supportAt } from './grove-layout.js';
 import { inGust } from './hazards.js';
 import { gustOver } from './stairs.js';
 import { slidePath, slideAt } from './slide.js';
+import { buildTrough, troughGround, layTrough, validateTrough, TROUGH } from './frostspire-run.js';
+import { validateRun } from './run-check.js';
 
 const SOUTH = -Math.PI / 2;
 export const FROST = {
@@ -63,6 +69,7 @@ const F = FROST;
 const angDist = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const pol = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
 const round2 = (v) => Math.round(v * 100) / 100;
+const xz = ([x, z]) => ({ x, z });
 /** The spire's radius at height y. */
 export function spireR(y) {
   const P = F.profile;
@@ -73,8 +80,8 @@ export function spireR(y) {
 /** Where the sea meets the land at bearing a: further out to the south, where the beach is. */
 export const shoreR = (a) => 52 + 2.5 * noise2(Math.cos(a) * 2 + 7, Math.sin(a) * 2, 3) + 7 * (1 - smoothstep(0.5, 1.3, angDist(a, SOUTH)));
 
-/** Terrain height and surface at a point (spire space): snow in two broad steps down to a shingle beach. */
-export function frostGround(x, z) {
+/** The snow before the trough is cut: in two broad steps down to a shingle beach. */
+function snowGround(x, z) {
   const r = Math.hypot(x, z), a = Math.atan2(z, x), sd = shoreR(a) - r;
   if (sd < 0) return { h: Math.max(-4, sd * 0.45), tag: 'sand' };
   let h;
@@ -87,6 +94,24 @@ export function frostGround(x, z) {
   const off = smoothstep(0.3, 0.75, angDist(a, SOUTH));
   if (r > 17) h += 0.4 * noise2(x * 0.13, z * 0.13, 13) * off * smoothstep(17, 20, r) * smoothstep(0, 5, sd);
   return { h, tag: r > 36 && sd < 9 ? 'sand' : 'snow' };
+}
+// The avalanche's trough (frostspire-run.js): the run's path, from the summit down the frozen fall (the ice
+// slide's own control points, below) and round the mountain; built once, before the ground it is cut into.
+let trough = null;
+/** The trough the avalanche run follows: { path, land, gate, near, cut } (cached). */
+export function frostTrough() {
+  if (trough) return trough;
+  const aS = SOUTH + F.slide.bearing, fall = F.slide.fall.map(([r, yy]) => [pol(r, aS)[0], yy, pol(r, aS)[1]]);
+  trough = buildTrough([...fall, ...F.slide.foot], (x, z) => snowGround(x, z).h);
+  // (what is in it, now: the crevasses are cut into the ground. You set off from the tongue's end, as the slide does)
+  trough.laid = layTrough(trough, { mouth: { ...xz(pol(3.3, aS)), y: F.summit, r: 1.1 }, from: trough.path.at[1] });
+  return trough;
+}
+/** Terrain height and surface at a point (spire space): snow in two broad steps down to a shingle beach, with the avalanche's trough cut round the bench. */
+export function frostGround(x, z) {
+  const g = snowGround(x, z);
+  g.h = troughGround(frostTrough(), x, z, g.h);
+  return g;
 }
 // The ground as drawn. frostspire.js builds the terrain mesh from this grid,
 // and you walk on the same triangles, so where you stand is what you see.
@@ -155,7 +180,6 @@ export function buildFrostspireLayout() {
   const coinAt = ([x, z], y, value) => coin(x, y, z, value);
   /** On a ledge: a point `along` it (m from its middle, the way you climb) and `inw` (m from its middle, towards the rock). */
   const on = (p, along = 0, inw = 0) => [p.cx + along * Math.cos(p.rot) + inw * Math.sin(p.rot), p.cz - along * Math.sin(p.rot) + inw * Math.cos(p.rot)];
-  const xz = ([x, z]) => ({ x, z });
 
   // ---- the beach: the rowboat, grandfather's camp
   const aBoat = SOUTH + 0.24;
@@ -382,9 +406,18 @@ export function buildFrostspireLayout() {
   ];
   const spots = { note, journal, looks };
 
-  /** Is this a spot where a snow pine or a boulder may stand (on the snow, clear of the way up, the camps and the Tooth)? */
+  // ---- the avalanche run (frostspire-run.js): the trough round the mountain, what is in it, the horns at the
+  // glacier's foot. Solid on foot (troughSolids), but kept out of `colliders` until the run is drawn (19.5)
+  const TR = frostTrough(), { run, solids: troughSolids, horns, pile } = TR.laid, tw = {};
+
+  /** Is this a spot where a snow pine or a boulder may stand (on the snow, clear of the way up, the camps, the Tooth and the trough)? */
   const clear = (x, z, pad = 0) => {
     const r = Math.hypot(x, z), g = frostGround(x, z);
+    if (r > 18) {
+      const w = TR.near(x, z, tw);
+      if (Math.abs(w.u) < TROUGH.half + TROUGH.rise + 1 + pad && w.s > TR.land + TROUGH.on - 3 && w.s < TR.gate + 6) return false;
+      if (horns.some((h) => Math.hypot(x - h.x, z - h.z) < h.r + 2 + pad) || Math.hypot(x - pile.x, z - pile.z) < pile.r + pad) return false;
+    }
     if (r < 13 + pad || g.h < 0.7 + pad * 0.2) return false;
     if (Math.abs(x) < 6 + pad && z < 0) return false;                                  // the glacier
     if (Math.hypot(x - tc[0], z - tc[1]) < TT.r + 2.5 + pad) return false;
@@ -401,6 +434,7 @@ export function buildFrostspireLayout() {
     summit: { x: journal.x, y: journal.y, z: journal.z }, vault,
     flower: saxifrage,
     spots, cairn, block, ropes, gusts, clear, shoreR, slide, heap, tongue,
+    run, trough: TR, troughSolids, horns, pile,
     balcony, shoulder, top, bridge, landing, tip, caps, rests: [R0, R1, R2, R3, RT], toothAt: { x: tc[0], z: tc[1] },
     // how high you are, for the music: 0 at the spire's foot, 1 on the summit
     altitude: { base: F.apron, top: F.summit },
@@ -540,6 +574,9 @@ export function validateFrostspire(L) {
   if (L.heap.filter((h) => !h.toe).length < 2) bad.add('nothing stands under the low end of the ice slide');
   if (!(S.until > S.from && S.until < S.land) || S.land - S.until > 5) bad.add(`the ice slide carries you off as far down as ${S.until.toFixed(1)} m of ${S.land.toFixed(1)}`);
   errors.push(...bad);
-  const stats = { slide: slideStats, pieces: L.pieces.length, colliders: L.colliders.length, coins: L.coins.length, jumps: main.jumps, ice: main.ice, gusts: L.gusts.length, toothJumps: tooth.jumps, toothAt: Math.atan2(T.z, T.x) };
+  // the avalanche run: within the run's limits by its own numbers (ASHORE.avalanche), and the trough to a walker
+  const ran = validateRun(L, ASHORE), walked = validateTrough(L);
+  errors.push(...ran.errors.map((e) => `avalanche ${e}`), ...walked.errors);
+  const stats = { run: ran.stats, trough: walked.stats, slide: slideStats, pieces: L.pieces.length, colliders: L.colliders.length, coins: L.coins.length, jumps: main.jumps, ice: main.ice, gusts: L.gusts.length, toothJumps: tooth.jumps, toothAt: Math.atan2(T.z, T.x) };
   return { ok: errors.length === 0, errors, stats };
 }
