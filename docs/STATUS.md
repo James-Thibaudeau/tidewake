@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-06.
+Updated 2026-12-07.
 
 Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 [Next up](#next-up) (the rest of the plan) ·
@@ -4256,7 +4256,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.4, 19.3, 19.4, 20.3 and 20.4 can each run at
+built. Phases 18.4, 19.3, 19.4, 20.3, 20.4 and 21.1 can each run at
 once.
 
 - [ ] **Phase 18, a level of its own for every island:** today every
@@ -4621,6 +4621,20 @@ once.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
   - [ ] 20.5 together, and played by a person on a phone (its first
     piece, `state.yeti`, came with 20.2).
+- [ ] **Phase 21, Honours:** the game's achievements. About fifty things
+  worth doing (55 at first, one secret, four waiting on Phases 19 and 20),
+  each a rule over the save, as Grandma's news is, so an old save has what
+  it has already done; a banner that never gets in the way; a page in the
+  journal; three paints at 10, 25 and 40. No stat, no new game art, music
+  or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
+  for Fable, and the phase is done without it. Design in
+  [feature-plan.md](feature-plan.md); not started.
+  - [ ] 21.1 the rules on paper: the list, the words, `state.honours`, the
+    `honours` check.
+  - [ ] 21.2 the game's side: earned as you play, the banner, the rewards.
+  - [ ] 21.3 the journal's Honours tab (at once with 21.2).
+  - [ ] 21.4 together, the recipe and the docs.
+  - [ ] 21.5 the six stamps drawn (Fable; can wait).
 
 ## For a person to play, hear or judge
 

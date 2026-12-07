@@ -10,6 +10,8 @@ Designs for work that **hasn't shipped yet**:
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
   snowballs; 20.1, the fight on paper, has shipped);
+- Phase 21: Honours (the game's achievements: about fifty things worth
+  doing, worked out from the save, on a page of their own in the journal);
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -541,7 +543,7 @@ the model in the table above.
 | 2 | `camera.js`: the slide's camera into the run's at the fall's foot, with no cut | Fable 5.2, high |
 | 3 | `frostspire.js` and `frostspire-art.js`: the trough, the cornice, the horns, drawn | Fable 5.2, high |
 | 4 | The parka: a new top in `outfits.js`, its fur matched to the hood's and meeting it at the collar, looked at in the gallery's outfits with the hood on and off and in every pose of the slide | Fable 5.2, high |
-| 5 | The parka's entry and card (`cosmetics.js`, `story-text.js`), the star on the chart (`ui/landmarks.js`), the lines | Sonnet 5.5, medium |
+| 5 | The parka's entry and card (`cosmetics.js`, `story-text.js`), the star on the chart (`ui/landmarks.js`), the lines; its two honours switched on, if 21.1 is in (*Waiting* in Phase 21) | Sonnet 5.5, medium |
 | 6 | Feel, in the browser at desktop and phone sizes: the speed, the steering, how close the snow sits, the first five seconds | Fable 5.2, high |
 | 7 | `debug.frostspire(at?)`; the `browser-test` skill's recipe | Sonnet 5.5, medium |
 | 8 | Docs: *The ice slide* in `frostspire-level.md` rewritten, `STATUS.md`, `CLAUDE.md`'s lines on the run and the slide, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
@@ -848,7 +850,7 @@ the model in the table above.
 | 2 | `yeti.js` and `sea-yeti.js`: the rumour on Frostharbor's board, the search circle, the wail at sea, the hand-in, the figure on the rim | Opus 5.5, high |
 | 3 | `ashore/yeti-play.js`: the prompt, untying, the mittens, the knock-out fade, the gentler go, the freeing scene, the record | Opus 5.5, high |
 | 4 | `camera.js`: the arena camera, with no cut on reaching the plateau, and at phone sizes | Fable 5.2, high |
-| 5 | The flag, its card, the Sightings card, Grandma's line, the chart's footprint (`cosmetics.js`, `ui/landmarks.js`, `home-text.js`) | Sonnet 5.5, medium |
+| 5 | The flag, its card, the Sightings card, Grandma's line, the chart's footprint (`cosmetics.js`, `ui/landmarks.js`, `home-text.js`); his two honours switched on, if 21.1 is in (*Waiting* in Phase 21) | Sonnet 5.5, medium |
 | 6 | Feel, in the browser at desktop and phone sizes: how fair the throws feel, the hop over the ropes, how long a try takes | Fable 5.2, high |
 | 7 | The `browser-test` skill's recipe for the island | Sonnet 5.5, medium |
 | 8 | Docs: `STATUS.md`, `CLAUDE.md`'s lines, `README.md`'s file list, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
@@ -868,6 +870,407 @@ safe; three hits is a knock-out that costs nothing but the try; the test
 runner frees him at every frame rate; he's free, stays free and waves from
 the rim; the flag and the gold are paid at Frostharbor; old saves load; and
 a person has played it on a phone.
+
+---
+
+## Phase 21: Honours
+
+The game keeps a great many records and shows them in a great many places:
+the chart, the journal, the Sightings log, the pressed-flower book, Grandma's
+porch, the Tailor's list. Nothing puts them side by side, and nothing says
+"you did that" for the things that have no card of their own: charting the
+whole sea, opening every chest, bringing five castaways home. This phase adds
+**Honours**, the game's achievements: about fifty things worth doing, each
+with a name, a line and a stamp, on a page of their own in the journal.
+
+It is a small phase and almost all of it is rules, a save record and a page
+of interface, so it is planned to be built by Opus and Sonnet. Fable is asked
+for once (the stamps' art, 21.5), and the phase is done without it.
+
+Decisions (open to change):
+- **Called Honours**, not achievements: the game already has one (Sable's
+  *"Title: Lifeline"* is `honour` in `rival-text.js`), and it is the word a
+  harbour would use.
+- **Worked out from the save, not counted by a new system**, the way
+  Grandma's news is (`NEWS` in `home-news.js`: a key and a `when(d)`). An
+  honour is a rule over `game.state`. So an old save has every honour it has
+  already earned the day this ships, nothing is missed when it happened
+  somewhere the code wasn't listening, and no game system has to learn about
+  honours. Only what the save doesn't keep is written down as it happens
+  (`noted`, as `home.noted` does for a rogue wave).
+- **No stat, as ever.** An honour gates nothing and changes nothing. Three
+  rewards at 10, 25 and 40 honours are paints for the ship, and nothing else
+  in the game may read the record.
+- **Never in the way.** Earning one is a banner (the one a discovery uses)
+  and a chime the game already has. No card to dismiss, nothing that stops
+  the boat, and none while something is going on (a race, a run, a fight,
+  the eruption): it waits.
+- **No spoilers.** A story honour shows as a blank stamp until it is earned.
+  The ridge walk's is not on the page at all until it is earned, and never
+  counts towards a total: nothing in the game may point to it.
+- **Once earned, kept.** Spending the gold or losing the ship doesn't take
+  one back. They are not lost in a wreck and are saved the moment they are
+  earned.
+- **No new art for the game, no new music, no new sounds.** Stamps are small
+  pictures on the page, one for each group, not one for each honour.
+- **A feature brings its honours with it.** After this phase, a PR that adds
+  something worth an honour adds the honour (a line in a list, a line of
+  text, a line in the check).
+
+### The honours
+
+Fifty-five at first, in six groups, and one that is secret. Four more wait
+for Phases 19 and 20. *Reads* is where the answer comes from: a field of the
+save that is there today, or **noted** (written down when it happens).
+*(hidden)*: a blank stamp until earned. The names and lines here are the
+words that ship (`honours-text.js`): change them here before 21.1 starts.
+
+**At sea** (16)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `sea:landfall` | Landfall | Chart an island beyond Port Haven | `discovered` |
+| `sea:chart25` | Mapmaker | Chart 25 islands | `discovered`, counted |
+| `sea:chartAll` | The whole sea | Chart every island there is | `discovered`, the world |
+| `sea:ports` | A berth in every port | Tie up at every port | **noted** on `dock` |
+| `sea:km100` | Sea legs | Sail 100 km | `stats.distance`, counted |
+| `sea:km250` | A fair wind | Sail 250 km | `stats.distance`, counted |
+| `sea:km500` | Blue water | Sail 500 km | `stats.distance`, counted |
+| `sea:km1000` | Old salt | Sail 1,000 km | `stats.distance`, counted |
+| `sea:km2500` | Shellback | Sail 2,500 km | `stats.distance`, counted |
+| `sea:km5000` | Salt in the blood | Sail 5,000 km | `stats.distance`, counted |
+| `sea:treasures` | X marks them all | Haul up every treasure on the chart | `treasures`, the world |
+| `sea:wreck` | Learned the hard way | Lose a ship | `stats.wrecks` |
+| `sea:rogue` | Over the top | Meet a rogue wave | `home.noted['first:rogue']` |
+| `sea:shipshape` | Shipshape | Every part of the ship at its best | `upgrades` |
+| `sea:anchor` | Fit for any shore | The anchor's last refit | `upgrades.anchor` |
+| `sea:storm` | Any port in a storm | Tie up while a storm is blowing | **noted** on `dock` |
+
+**The story** (9, all hidden)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `story:anchor` | His anchor | Fit grandfather's anchor | `story.flags.anchor` |
+| `story:journals` | Seven journals | Find all seven | `story.journals` |
+| `story:letters` | The letters | Open the chest in his cabin | `story.flags.letters` |
+| `story:eruption` | Everybody off | Bring the last boat out of Saltmarsh | `eruption.stage` |
+| `story:town` | A bell for New Saltmarsh | Do all five of the refugees' jobs | `eruption.quests` |
+| `story:raised` | Off the rock | Raise his ship | `restore.stage` |
+| `story:launched` | Down the ways | Launch her | `restore.stage` |
+| `story:crew` | All hands | Find all six of his old crew | `home.crew` |
+| `story:porch` | Told her everything | Grandma has heard it all | `wardrobe` (her shawl) |
+
+**Captain Sable** (4)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `sable:met` | A red sail | Meet the Redwing | `rival.flags.met` |
+| `sable:win` | Pipped | Beat Sable once | `rival.wins` |
+| `sable:wins` | Five to the good | Beat Sable five times | `rival.wins`, counted |
+| `sable:lifeline` | Lifeline *(hidden)* | Go into the Deep after a rival | `rival.flags.title` |
+
+**Ashore** (10, and the secret one)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `ashore:first` | Boots on the sand | Go ashore on an island | `ashore[id].visited` |
+| `ashore:chests10` | Ten lids lifted | Open ten islands' chests | `ashore[id].chest`, counted |
+| `ashore:chestsAll` | Every last chest | Open the chest on every island that has one | `ashore[id].chest`, the world |
+| `ashore:biomes` | All weathers underfoot | A chest from each kind of island | `ashore[id].chest`, the world |
+| `ashore:landmarks` | Five summits | The top of all five landmarks | `wardrobe` (their five hats) |
+| `ashore:flowers10` | Pressed | Ten pages in the book | `home.flowers.pressed`, counted |
+| `ashore:flowersAll` | The whole book | A page from every kind of island | `home.noted['flowers:all']` |
+| `ashore:night` | By lantern light | Open an island's chest at night | **noted** when a chest opens |
+| `ashore:idol` | Tumbledown's idol *(hidden)* | Out of the gate ahead of the stone | `ashore[id].run.done` |
+| `ashore:idolAll` | And every coin *(hidden)* | The idol and every coin in one run | `ashore[id].run.all` |
+| `ridge` | Above the clouds *(secret)* | Tell of the walk | `quests.reports.ridge` |
+
+**The living sea** (8)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `life:first` | Something out there | Your first sighting | `sightings.seen` |
+| `life:log` | The full log | See every kind in the log | `sightings.seen`, `LOG` |
+| `life:whales` | Friend of whales | Five whales | `sightings.seen.whale.n`, counted |
+| `life:ghost` | Third time, no fright | The ghost ship three times | `sightings.seen.ghostShip.n`, counted |
+| `life:aurora` | Lights in the north | The northern lights | `sightings.seen.aurora` |
+| `life:rescue` | Five brought home | Carry five castaways to their ports | `sightings.rescue.saved`, counted |
+| `life:penpal` | Pen and paper *(hidden)* | Meet the one who wrote back | `sightings.penpal.stage` |
+| `life:reports` | Word gets round | Tell eight ports what you saw | `quests.reports`, counted |
+
+**In port** (8)
+
+| Id | Name | Earned by | Reads |
+| --- | --- | --- | --- |
+| `port:jobs10` | Odd jobs | Hand in ten jobs from the boards | **noted** (a tally) |
+| `port:jobs50` | Dependable | Hand in fifty | **noted** (a tally) |
+| `port:purse` | A full purse | 10,000 gold banked at once | `banked` |
+| `port:wardrobe` | Dressed for it | Own twenty things to wear | `wardrobe`, counted |
+| `port:paint` | A fresh coat | Buy something at the paint yard | `paints` |
+| `port:cheer` | A cheer from the quay | Fire a rocket a port can see | `fireworks.cheered` |
+| `port:cheerAll` | Every harbour lit | A cheer from every port | `fireworks.cheered`, the world |
+| `port:finale` | The grand finale | Set one off | `home.noted['first:finale']` |
+
+**Waiting** (written in 21.1 with `waits`, so they are not shown, counted or
+checked for a way to earn them until their phase is in):
+
+| Id | Name | Earned by | Waits for |
+| --- | --- | --- | --- |
+| `frost:avalanche` | Out between the horns | Outrun the avalanche | 19.5 (`ashore[id].run.done`) |
+| `frost:all` | Powder and gold | Every coin in one run | 19.5 (`run.all`) |
+| `yeti:freed` | Six knots | Free the Yeti *(hidden)* | 20.5 (`yeti.stage`) |
+| `yeti:clean` | Not a snowflake on you | Free him without being hit *(hidden)* | 20.5 (`yeti.best`) |
+
+- **Counted** honours show how far along you are (*"17 of 25"*). The numbers
+  are `HONOURS` in `config.js`.
+- **Six distances, a ladder:** 100, 250, 500, 1,000, 2,500 and 5,000 km
+  (`HONOURS.km`; `stats.distance` is in metres). The one measure there is:
+  a long game on day 69 has sailed about 1,000 km, about 15 km a day (a
+  day is 12 minutes, and the boat makes about 15 m/s before her sails are
+  bettered). So *Sea legs* comes in the first week, *Old salt* is where a
+  long game stands today, and the last two are for whoever keeps sailing
+  (day 170 or so, and day 350). Each rung's bar runs from the rung before
+  it, so the next one never looks nearly done the moment the last is
+  earned. 21.1 reads a real save's figure before settling the numbers.
+- **"The world"** means a total taken from the game's own world, not a number
+  typed in: how many islands, ports, treasures and chests there are, and
+  which biome an island is. When Phase 18 or anything else changes the
+  world, the honours follow.
+- **Chests, not coins:** an island's level can change (`lv`, Phase 18), and
+  then its coins start fresh while its chest stays opened. So honours count
+  chests and never coins.
+- **Ports that move:** *A berth in every port* and *Every harbour lit* count
+  ports as first laid out (`world.firstPorts`), so the camp on Saffron Reach
+  counts as Saltmarsh and nobody has to have docked there before the
+  mountain woke.
+- **An old save gets what it can prove.** Five honours are noted from the
+  day this ships and start from nothing on an old save: *A berth in every
+  port*, *Any port in a storm*, *By lantern light*, and the two tallies of
+  jobs (the save's `quests.done` also holds offers turned down, so it can't
+  be counted). 21.1 looks for a record that can stand in for each before
+  settling for that.
+
+### Earning one
+
+- **When it's looked at:** the game's side listens to the events the game
+  already announces (`dock`, `setSail`, `discover`, `haul`, `wreck`,
+  `upgrade`, `cosmetic`, `paint`, `outfit`, `pickup`, `sighting`, `rogue`,
+  `finale`, `restore`, `flower`, `crew`), and on any of them marks the
+  record to be looked over. The look itself (every rule, once) happens at
+  most once a frame, and also on stepping back aboard and on opening the
+  journal. Fifty rules over a save is nothing; none runs every frame.
+- **The banner:** *"Honour: Mapmaker"* with its line under it, by
+  `ui.banner`, which already queues. One at a time, and a chime the game
+  has.
+- **Not now:** nothing shows while the ship is going down, a story card is
+  up, or a race with Sable, a boulder run, the Yeti's fight or the
+  eruption's trips are on. It is earned and saved at once and the banner
+  waits (`canShow`, pure).
+- **The journal's tab** gets a dot until the page has been opened.
+- **Rewards**, when the count reaches them, by the paint yard's own rule for
+  things earned by playing (`earn` in `paints.js`, a new rule that reads the
+  count). All three are data, in patterns the yard already draws:
+
+| At | Reward |
+| --- | --- |
+| 10 | `flag:honours`, a swallow-tailed pennant in blue with a gold band |
+| 25 | `cloth:honours`, sail cloth that fades from deep blue at the foot to gold at the head |
+| 40 | `paint:gilt`, gold leaf for the hull, the trim or the deck |
+
+  Nothing for all of them but a line on the page (*"Every honour there is.
+  For now."*): the last few are long, and no reward should hang on them.
+- **An old save** (and any save that loads with honours it has earned but
+  not been given, as when a later phase adds some): they are entered
+  quietly, with no banners, and the first time you are at the helm one
+  banner says how many: *"Honours: 23 already yours"*. Their day is left
+  blank (*"before the page was kept"*). Rewards due are given with it.
+
+### The page
+
+A tab in the journal (`J`), after Sightings: **Honours**.
+
+- **The head:** *"23 of 55"*, and what the next reward is and how far off.
+- **The list,** group by group, as the Sightings tab is a list: a stamp, the
+  name, the line, and on the right the day it was earned, or how far along a
+  counted one is (a thin bar and *"17 of 25"*). One column on a phone held
+  upright.
+- **Earned** is in full colour; **not yet** is pale, with its name and line
+  showing, so the page says what there is to do.
+- **Hidden** and not yet earned: a blank stamp, *"Not yet"*, no line.
+- **Secret** and not yet earned: not there, and not in *"of 55"*.
+- **Waiting:** not there.
+- **Stamps:** one for each group (an anchor, a book, a red sail, a boot, a
+  whale's tail, a lantern), inked like a rubber stamp, a little crooked.
+  21.3 ships them plain (the group's first letter in a ring); 21.5 draws
+  them.
+
+### How it's built
+
+```
+src/
+  honours-rules.js   the list (id, group, when, count, hidden, secret, waits,
+                     proof), earned and progress, the rewards, what an old
+                     save has, when a banner may show (pure)
+  honours-text.js    every name and line, the groups, the banner, the page's
+                     words (pure)
+  honours.js         the game's side (game.honours): the events, what is
+                     noted, the look, the queue and the banner, the rewards
+  ui/honours.js      the journal's Honours tab (mixed into UI)
+  ui/icons.js        HONOUR_ART: the stamps
+  config.js          HONOURS (the numbers above)
+```
+
+- **An honour** is `{ id, group, when(d, W), count?(d, W), hidden?, secret?,
+  waits?, proof(d, W) }`. `d` is a save or `game.state`; `W` is the few
+  facts about the world an honour needs (`honourFacts(world)`: counts of
+  islands, ports, treasures and chests, each island's biome), made once by
+  the game and, in the check, from `realWorld()`. `count` returns `{ n, of }`
+  for the bar. `proof` is the smallest change to a fresh save that earns it:
+  the check's proof that it can be earned, and what `debug.honour(id)` does.
+- **`honours-rules.js` and `honours-text.js` are pure** and join the list in
+  `CLAUDE.md`. `home-news.js` already has the helpers this needs (`seen`,
+  `journal`, `walk`, `noted`); share them, don't copy them.
+- **`paints.js`** gets the three rewards and one rule in `RULES`.
+- **`world.movePort()`** needs nothing: what is noted about ports is keyed
+  by `firstPorts`.
+- **Nothing else changes.** No game system calls into honours; honours
+  listen.
+
+### Saves
+
+`state.honours = { got, noted, tally, fresh, caught }`:
+- `got`: `{ [id]: day }`, what has been earned and when (0: before the page
+  was kept);
+- `noted`: `{ [key]: day }`, what happened that the save keeps nowhere else
+  (`storm`, `night`, `port:<n>`);
+- `tally`: `{ [key]: n }`, counts kept from now on (`jobs`);
+- `fresh`: ids earned since the page was last opened (the tab's dot);
+- `caught`: how many were entered quietly and not yet told of.
+
+Added in `freshState()`, defaulted in `migrate()` (old saves: empty, and the
+first look fills `got`), copied in `continueGame()` and written in
+`knowledge()`, with the things that persist the moment they happen.
+`blankHonours` and `normalizeHonours` are in `honours-rules.js`.
+
+### Checks and tools
+
+An `honours` group in `tools/check.mjs`:
+- every honour has an id of its own, a group, a name and a line, and its
+  group a stamp; every line in `honours-text.js` is used;
+- **a fresh save has none**; each honour's `proof` earns it; a save with
+  everything done in the game's own world earns every one that isn't
+  waiting, so no number asks for more than the world holds (25 islands, ten
+  chests, a chest from every landable biome, every port);
+- counted honours never show more than their total, and one that is earned
+  stays earned when its rule stops holding (the gold spent);
+- **an old save:** no record gives everything it can prove, no banners, one
+  count; a record from before a new honour existed gains it quietly;
+- **the secret stays one:** not in the list, the count or the total until
+  earned, and no other line of text names it; hidden ones give no name or
+  line until earned; waiting ones appear nowhere;
+- **the rewards** are real entries in the paint yard's catalogue, each given
+  once, at counts the honours can reach;
+- **nothing else reads it:** `state.honours` is named only in the honours
+  files, the save and `paints.js`'s one rule;
+- **ids are for good:** `tools/honours-ids.json` lists every id that has
+  shipped, and none may go missing or change;
+- saves: an old save loads with an empty record; `got` survives a wreck and
+  a reload; `canShow` is false through a wreck, a card, a race, a run, the
+  fight and the eruption's trips.
+
+**Debug:** `tidewake.debug.honours()` prints the table (earned, how far
+along, what it reads); `debug.honour(id)` earns one by its proof, banner
+and all; `debug.honours('reset')` empties the record. **No gallery subject**
+(it is a page, not a model): the `browser-test` skill gets a recipe that
+opens the tab at desktop and phone sizes, earns one of each kind, and loads
+an old save.
+
+### Phase 21 in smaller PRs
+
+Five PRs, four of them without Fable. The first is the rules on paper; the
+next two can be built at once, because one is the game's side and the other
+is the page and both only read 21.1; the fourth puts them together; the
+fifth is the art, and can wait as long as it likes.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 21.1 | `feature/honours-rules` | The list, the rules, the words, the save's record, the `honours` check. Nothing in the game changes | — | Opus 5.5, high |
+| 21.2 | `feature/honours-play` | The game's side: earned as you play, the banner, the rewards, an old save's count, `debug.honours` | 21.1 | Opus 5.5, high |
+| 21.3 | `feature/honours-page` | The journal's tab, with plain stamps, at desktop and phone sizes | 21.1 | Opus 5.5, medium |
+| 21.4 | `feature/honours` | Together: the tab's dot, a pass in the browser, the recipe, the docs | 21.2, 21.3 | Sonnet 5.5, medium |
+| 21.5 | `feature/honours-stamps` | The six stamps drawn, and the stamp on the banner | 21.3 | Fable 5.2, medium |
+
+The pieces of each, in the order to do them. The model is the one to give
+the piece to if it is handed out by itself; a PR done in one session uses
+the model in the table above.
+
+**21.1, the rules on paper** (all in Node; nothing to look at)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | Every field in *Reads* above confirmed against the code, and a stand-in found (or not) for each **noted** one; the six distances set against a real save's `stats.distance` and day; what changed, written back into this plan | Opus 5.5, high |
+| 2 | `honours-rules.js`: the list with `when`, `count` and `proof`; `honourFacts`'s shape; `earned`, `progress`, `rewardsDue`, `canShow` | Opus 5.5, high |
+| 3 | `honours-text.js` from the tables above; `HONOURS` in `config.js` | Sonnet 5.5, medium |
+| 4 | `state.honours`: `blankHonours`, `normalizeHonours`, `freshState`, `migrate`, `continueGame`, `knowledge` | Sonnet 5.5, medium |
+| 5 | The `honours` check and `tools/honours-ids.json`; the finished save built from `realWorld()` | Opus 5.5, high |
+
+**21.2, the game's side** (driven from the console; no page yet)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `honours.js`: the events, the look once a frame, entering what is earned, saving at once | Opus 5.5, high |
+| 2 | What is noted and tallied: ports docked at, a dock in a storm, a chest at night, jobs handed in | Opus 5.5, medium |
+| 3 | The queue and the banner, held back by `canShow`; the chime | Opus 5.5, medium |
+| 4 | The three rewards in `paints.js` and their rule; given once, with a line | Sonnet 5.5, medium |
+| 5 | An old save: entered quietly, one banner with the count | Opus 5.5, medium |
+| 6 | `debug.honours()`, `debug.honour(id)`, `debug.honours('reset')` | Sonnet 5.5, medium |
+
+**21.3, the page** (interface; looked at in the browser, not the gallery)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `ui/honours.js` on the pattern of `ui/sightings.js`: the head, the groups, the rows, the bar, the day; hidden, secret and waiting ones as *The page* says | Opus 5.5, medium |
+| 2 | The tab in the journal and its styles (`index.html`, `ui/port.js`); one column on a phone held upright; keys and a gamepad move through it as they do the other tabs | Opus 5.5, medium |
+| 3 | Plain stamps in `ui/icons.js` (`HONOUR_ART`: a ring and a letter), earned and pale | Sonnet 5.5, medium |
+| 4 | Screenshots at desktop and phone sizes from made-up records (none, some, all), read and left on the PR | Sonnet 5.5, medium |
+
+**21.4, together** (short)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The tab's dot from `fresh`, cleared when the page opens; the page redrawn when one is earned while it is open | Sonnet 5.5, medium |
+| 2 | In the browser at desktop and phone sizes: earn one at sea, one ashore and one in port; a banner that waits out a race; an old save's count; nothing in the console | Sonnet 5.5, medium |
+| 3 | The `browser-test` skill's recipe | Sonnet 5.5, medium |
+| 4 | Docs: `STATUS.md`, `CLAUDE.md`'s lines (`game.honours`, the pure modules, "a feature brings its honours"), `README.md`'s file list, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
+
+**21.5, the stamps** (the only piece for Fable; not needed for the phase to
+be done)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | Six stamps in the chart's style in `ui/icons.js`, inked and a little crooked, earned and pale, read at the size of a row on a phone; the same stamp on the banner | Fable 5.2, medium |
+
+- 21.2 and 21.3 touch different files: 21.2 has `honours.js`, `game.js`,
+  `main.js`, `debug.js` and `paints.js`; 21.3 has `ui/honours.js`, `ui.js`,
+  `ui/port.js`, `ui/icons.js` and `index.html`. `honours-rules.js`,
+  `honours-text.js`, `config.js`, `save.js` and the check are 21.1's.
+- Phases 19 and 20: whichever lands second switches on the four waiting
+  honours (drop `waits`, add the id to `tools/honours-ids.json`). It is one
+  of the pieces of 19.5 and 20.5.
+- If usage is short, 21.1 to 21.4 are the whole feature. 21.5 changes six
+  small pictures.
+
+**Later, maybe:** a figurehead for every honour (art, so Fable); Grandma
+saying something about the page; Sable having a tally of their own to tease
+you with. Not needed for the phase to be done.
+
+**Done when:** the journal has an Honours page; an old save opens it to find
+what it has already done, with one banner and no flood; playing earns the
+rest, each with a banner that never gets in the way; the three paints turn
+up at the paint yard at 10, 25 and 40; the story's are blank until earned
+and the ridge walk's can't be seen at all; nothing in the game is easier,
+harder or locked because of any of it; and the check proves every one can be
+earned in the game's own world.
 
 ---
 
@@ -902,6 +1305,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P18 | 18.4 and 18.5c (18.1 to 18.3 shipped, 18.5a and 18.5b built): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
 | P19 | 19.3 to 19.5 (19.1 and 19.2 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
+| P21 | 21.1 to 21.5: see *Phase 21 in smaller PRs* | nothing: it reads what is already saved |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -1021,6 +1425,19 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
 - **Whitecaps that blink:** a cap that appears all at once on a still
   crest reads as a light switching on. Keep the burst quick but not
   instant, and let the lace it leaves do most of the work.
+- **Honours that turn play into a list** (Phase 21): a page of things to
+  tick off can make a sail feel like a chore. That is why the banner is
+  small, nothing is locked behind one and the long ones (every chest,
+  5,000 km) carry no reward. If playtests find people sailing for the page,
+  cut the long ones before adding more.
+- **Honours nobody can finish** (Phase 21): *Every last chest* and *The
+  whole sea* are only as fair as the hardest island. The check proves each
+  can be earned on paper, not that it is fun; if one island keeps people
+  from a stamp, the fix is that island.
+- **Rules that drift from the save** (Phase 21): an honour reads a field
+  another system owns, and that system can change what the field means
+  without knowing. The check's finished save and each honour's `proof` are
+  the guard: a rule that stops being earnable fails there.
 - **Names:** the Yeti's island and the hunters are working names, and so is
-  the flag.
+  the flag. The honours' names are a first draft.
 Risks the work has since settled are in [shipped-plans.md](shipped-plans.md).
