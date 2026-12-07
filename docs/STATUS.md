@@ -2988,6 +2988,11 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       and the crane, and the fires glow. It stays at the last look.
       13.2's camp was laid out again from the coast (it had room for
       four tents and stood the bell posts behind the ridge).
+    - Fix: New Saltmarsh's tents lay on their sides, half in the sand,
+      and its finished houses' roofs were one-sided lean-tos off the
+      middle (the same prism turned the wrong way). Both are now ridge up
+      and centred, and a tent sits on the lowest ground under it so its
+      door end is not left in the air on a slope. Seen in the gallery.
     - **Gallery:** `show=eruption&after=1&grown=0-3` with
       `at=newtown|camp|tower|houses|gardens|crane`, and the sheets
       `new-saltmarsh` (four looks by noon, sunset and night),
