@@ -1,6 +1,6 @@
 // The Spine plan (Phase 18): a long island walked end to end along its ridge.
 // For sand bars, long islands and points. You land near one end, climb the
-// first knoll, and go from knoll to knoll along the island's spine (near home
+// first knoll (by a ladder on an island about ladders), and go from knoll to knoll along the island's spine (near home
 // by railed bridges; further out over the tops of trees or stacks standing in
 // the notches between them), each a little higher than the last, to a tower of
 // rock on the furthest: the summit. The chest's tree stands on open ground off
@@ -8,12 +8,12 @@
 // Pure data (no three.js); what it shares with the other coast plans is in
 // coast.js, coast-links.js and coast-ground.js.
 import { coastPlan, NoRoom } from './coast.js';
-import { span, bearing } from './coast-links.js';
+import { span, bearing, climbOrLadder } from './coast-links.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
 const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'span:bridge', 'span:ropeBridge', 'span:trees', 'span:stacks', 'span:palms', 'span:pines', 'span:plank',
-  'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine'];
+  'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'ladder'];
 // knolls: how many (and one more on a big island); R: the widest a knoll may be; step: how much higher each is than the last (0 near home, where bridges join them)
 const DIALS = { easy: { knolls: 2, R: 11, step: 0, tower: 3.2 }, medium: { knolls: 3, R: 10.5, step: 0.5, tower: 4.6 }, hard: { knolls: 3, R: 10, step: 0.7, tower: 5.6 } };
 
@@ -29,7 +29,7 @@ function build(C) {
     if (h >= 0) knolls.push(h);
   }
   if (!knolls.length) throw new NoRoom('no room for a knoll');
-  C.climb(knolls[0], { parts: !easy && H1 > 4.6 ? 2 : 1, avoid: knolls.length > 1 ? [bearing(C, knolls[0], knolls[1])] : [] });
+  climbOrLadder(C, knolls[0], { parts: !easy && H1 > 4.6 ? 2 : 1, avoid: knolls.length > 1 ? [bearing(C, knolls[0], knolls[1])] : [] });
   C.lantern();
   for (let i = 1; i < knolls.length; i++) { span(C, knolls[i]); if (i === knolls.length >> 1) C.lantern(); }
   const last = knolls[knolls.length - 1];
@@ -40,5 +40,5 @@ function build(C) {
 }
 
 /** The Spine plan (plans.js). */
-export const SPINE = { name: 'spine', lv: 2, kinds: ['bar', 'long', 'point', 'teardrop'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const SPINE = { name: 'spine', lv: 2, can: ['ladder'], kinds: ['bar', 'long', 'point', 'teardrop'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x5b1e, kinds: ['bar', 'long', 'point', 'teardrop'], deep: 18, sandy: (I) => I.form.kind === 'bar' }, build) };

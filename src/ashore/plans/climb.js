@@ -572,4 +572,4 @@ function layout(I, opts) {
     gusts, ponds, cairn, frozen: modules.some((m) => m.type === 'moat:frozen'), snow: !!look.snow };
 }
 /** The Climb plan (plans.js): `lv` is the version of the level it lays; 0, as before Phase 18. */
-export const CLIMB = { name: 'climb', lv: 0, modules: MODULES, layout };
+export const CLIMB = { name: 'climb', lv: 0, can: [], modules: MODULES, layout };

@@ -4256,7 +4256,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.4 and 18.5, 19.3, 19.4, 20.3 and 20.4 can each run at
+built. Phases 18.4, 18.5b, 19.3, 19.4, 20.3 and 20.4 can each run at
 once.
 
 - [ ] **Phase 18, a level of its own for every island:** today every
@@ -4339,11 +4339,46 @@ once.
     the new plans' islands from four landings each; the gallery's `plans`
     and `plans-biomes` sheets have them (and a volcanic row), and
     `plans-round` is close on each (`at=feature`).
-  - [ ] 18.4 set pieces, 18.5 every island's moves: not started. They can
-    be built at once. A plan is a file in `ashore/plans/` exporting
-    `{ name, lv, modules, layout }`, added to `PLANS`; an island whose
-    level changes gets the next `lv` not yet used (5: `RELEVELED` in
-    `plans.js`).
+  - [x] 18.5a every island's move, and vines over water: each ordinary
+    island in the world is about one of Phase 17's moves, or none
+    (`ashore/island-moves.js`, `assignMoves`, called by `world.js` after
+    the islands are finished and drawing nothing from `rng()`). A plan says
+    the moves it can lay (`can`); in each biome no move goes to more than a
+    third of its islands, and a move two or more islands can take goes to
+    two at least (the scarcest first, ladders and vines before boulders on
+    a tie). No ladder near home; Shell Key and Hazel Skerry have no water
+    a vine fits (`CANT`). Today: cold 5 ladders, 4 vines, 4 boulders of 16;
+    tropical 10, 3, 8 of 30; temperate 9, 7, 8 of 27; rocky 2, 2, 1 of 7;
+    volcanic 4 ladders of 13. `planFor` hands the moves to the plan
+    (`C.has(m)`), and a made-up island picks one by seed.
+    - **Vines** (`plans/coast-vines.js`): on an island about vines, a way
+      over water (`cross`: a Ring's lagoon, the sound between Islets, the
+      stream in a Gorge or under the Falls) is a swing from a jetty on one
+      shore to a jetty on the other: one vine up to about 7.6 m of water,
+      two or three in a chain to 18.5 m, hung from a timber frame (a post
+      on each shore, a beam, an arm to each vine) to one side of the way.
+      Each is held to `validateVines` with the real controller as it is
+      hung, so a miss lands in the water. The Ring tries its shortest
+      crossing first. Not between hilltops: letting go over a dry notch
+      drops further than a safe drop. A level with vines has no race.
+    - **Ladders** only on islands about ladders (`climbOrLadder` in
+      `coast-links.js`, the Cove, the Gorge's way down, `up()` for round
+      islands); elsewhere a staircase, and the Gorge's floor is 2 m wider
+      to hold one. The Gorge looks for its crossing square to the stream.
+    - Boulders are handed out (21 islands about them) but not laid yet:
+      18.5b. `layoutLevel` fails a layout that leaves out a move the island
+      is about and its plan can lay, so it is rolled again.
+    - 58 islands lay out differently and are at level 5 (`RELEVELED`).
+      The `plans` check holds every island to its moves (within its plan's
+      reach, the third and the two, laid from every landing, none it isn't
+      about); the `vines` check takes every island about vines as a level
+      and sends the climber across. `tidewake.debug.moves(id)` works on any
+      level with ladders, vines or boulders.
+  - [ ] 18.4 set pieces, 18.5b boulders, 18.5c more moves: not started.
+    18.4 and 18.5b can be built at once. A plan is a file in
+    `ashore/plans/` exporting `{ name, lv, can, modules, layout }`, added
+    to `PLANS`; an island whose level changes gets the next `lv` not yet
+    used (6: `RELEVELED` in `plans.js`).
   - [ ] Only a person can do: play one island of each new plan and say
     whether the walk is fun and reads at a glance (they have been walked
     by the test climber and looked at in the gallery's sheets, not played);
@@ -4540,6 +4575,14 @@ waiting on somebody with the game in front of them. Besides these, every
 sound and cue marked **Nobody has listened** under *Done* still needs a
 listen on real speakers.
 
+- [ ] **Vines on the islands (18.5a):** land on Fern Cay (a single vine
+  between two jetties) and Juniper Spire (three over its lagoon), and
+  `tidewake.debug.moves('v0')` stands you on the first jetty: whether the
+  jump to the vine and the swing feel fair from a jetty, whether the timber
+  frame looks like something an islander would put up (it is plain
+  square timbers: a pass for Fable), and whether 2 m wide jetties are wide
+  enough (holding forward after you land walks you off the side, because
+  the camera is still side-on).
 - [ ] **The Yeti's island (20.2):** `tidewake.debug.yeti()` and climb it
   from the rowboat: whether the ledges, the ladder, the ice and the gust
   read as a short easy climb, and whether the way is clear without art.
@@ -4671,16 +4714,27 @@ listen on real speakers.
 
 ## Known issues
 
+From Phase 18.5a (every island's move):
+- [ ] Islands about boulders lay none yet (21 of them): 18.5b. Volcanic
+  islands have no vines (no plan of theirs crosses water a vine fits) and
+  no boulders: 9 of 13 are about nothing but their vents.
+- [ ] Every island is about one move; medium and hard ones should have up
+  to three, one of them the island's own (18.5c).
+- [ ] The frame a vine hangs from is plain square timbers (`timberParts` in
+  `vine-art.js`).
+
 From Phase 18.3 (the plans for round islands):
 - [ ] Their own moves from the design (crumbling floors in a tower, a cave
   through to the sinkhole and a vent out of it, swimming up the falls and
-  caves behind them, vines and boulder bridges over the ravine, boulders
-  to push into the terraces) are not built: 18.5.
+  caves behind them, boulder bridges over the ravine, boulders to push
+  into the terraces) are not built: 18.5b and 18.5c. Vines over the
+  stream are (18.5a).
 - [ ] The pools on the falls' ledges are drawn, not water: you walk round
   them (the way does) but could step in and stand on the surface.
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] The plans' own moves from the design (vines, boulder bridges, floes,
-  ladders down a Spine's notches) are not built: 18.5. Big islands don't
-  chain two plans.
+- [ ] The plans' own moves from the design (boulder bridges, floes,
+  ladders down a Spine's notches, vines over breaks in a Horn's arm) are
+  not built: 18.5b and 18.5c. Vines over a Ring's lagoon and between
+  Islets are (18.5a). Big islands don't chain two plans.

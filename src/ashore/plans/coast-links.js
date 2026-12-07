@@ -2,7 +2,8 @@
 // water from one shore to another (cross: a footbridge near home, stepping
 // stones, planks, sea stacks, tide pools or ice floes further out), from one
 // hilltop to the next (span: a railed bridge near home, further out the tops
-// of trees, palms, pines or rock stacks standing between them), and straight
+// of trees, palms, pines or rock stacks standing between them; on an island
+// about vines the first is by vines: coast-vines.js), and straight
 // up a rock face by a ladder (ladderUp; ladders.js). Each takes the level in
 // hand (C, from startCoast) and goes on from where its walk has got to.
 // Pure data (no three.js).
@@ -12,6 +13,7 @@ import { rectPiece, discPiece, pick, STAIRS, rr, polysOverlap } from '../stairs.
 import { GROUND } from './coast-ground.js';
 import { NoRoom } from './coast.js';
 import { validateLadders } from '../ladders.js';
+import { vinesOver } from './coast-vines.js';
 
 const D = ASHORE.design;
 // What stands between two hilltops, by biome: a staircase style's pieces (stairs.js), free of any wall.
@@ -43,6 +45,8 @@ export function cross(C, to, from = C.pos) {
   // narrow to walk, a short footbridge over it, from where the shore is two metres off on each side)
   const neck = span < 1.2;
   if (neck && C.T.path(C.pos, to, { on: C.on, blocked: C.blocked })) { C.walkTo(to); return; }
+  // (on an island about vines, by vines from a jetty on each shore, where the water is a width they fit: coast-vines.js)
+  if (!neck && C.has('vine') && vinesOver(C, po, pi)) return;
   if (neck) { const m = { x: (po.x + pi.x) / 2, z: (po.z + pi.z) / 2 }, L = Math.hypot(to.x - from.x, to.z - from.z) || 1, ex = (to.x - from.x) / L, ez = (to.z - from.z) / L; po.x = m.x - ex; po.z = m.z - ez; pi.x = m.x + ex; pi.z = m.z + ez; }
   const ux = (pi.x - po.x) / (neck ? 2 : span), uz = (pi.z - po.z) / (neck ? 2 : span), rot = -Math.atan2(uz, ux);
   let style = neck ? (look.palm ? 'ropeBridge' : 'bridge') : pick(rng, pool.moat);
@@ -166,6 +170,20 @@ export function span(C, h, { bridge = C.tier === 'easy' } = {}) {
   keepOut.push([(from.x + to.x) / 2, (from.z + to.z) / 2, Math.hypot(to.x - from.x, to.z - from.z) / 2 + 2]);
   C.pos = { x: to.x, z: to.z };
   C.on = h;
+}
+
+/**
+ * Up hill `h` from where you stand: by a ladder on an island about ladders
+ * (C.has) away from home, where its face is one a ladder fits; otherwise by
+ * a staircase round it (C.climb, with `opts`). Returns 'ladder' | 'stair'.
+ */
+export function climbOrLadder(C, h, opts = {}) {
+  const H = C.T.hills[h], tall = H.top - (H.on >= 0 ? C.T.hills[H.on].top : C.T.groundAt(C.pos.x, C.pos.z));
+  if (C.tier !== 'easy' && C.has('ladder') && tall > D.ladderMin + 0.2 && tall < D.ladder - 0.3) {
+    try { ladderUp(C, h, { at: opts.at ?? null }); return 'ladder'; } catch (e) { if (!(e instanceof NoRoom)) throw e; }
+  }
+  C.climb(h, opts);
+  return 'stair';
 }
 
 /**

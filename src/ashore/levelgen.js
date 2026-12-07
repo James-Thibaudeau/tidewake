@@ -15,6 +15,7 @@ import { cyl } from './shapes.js';
 import { layoutLevel, validateLayout, LIMITS, MODULE_TYPES } from './modules.js';
 import { pieceParts, lookoutTreeParts } from './pieces.js';
 import { rowboatStakeParts } from './rowboat-art.js';
+import { timberParts } from './vine-art.js';
 import { buildVolcanicLife } from './volcanic-life.js';
 import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
@@ -344,13 +345,15 @@ export function generateLevel(island, opts = {}) {
   group.add(terrain);
   own.push(terrain.geometry, terrain.material);
 
-  // every platform, the lookout tree and the rowboat's stake: one mesh + one outline
+  // every platform, the lookout tree, the rowboat's stake and the vines' frames: one mesh + one outline
   // (a piece that crumbles is drawn on its own, so it can fall)
   const parts = [];
   for (const p of L.pieces) if (!p.crumble) parts.push(...pieceParts(p));
   const chestBranch = L.branches.find((b) => b.name === 'chest');
   if (chestBranch) parts.push(...lookoutTreeParts(chestBranch.tree, chestBranch.nodes.filter((n) => n.type === 'piece').map((n) => n.piece)));
   parts.push(...rowboatStakeParts(L.rowboat));
+  // the frames vines hang from (plans/coast-vines.js)
+  parts.push(...timberParts(L.frames));
   const merged = mergeGeometries(parts);
   for (const g of parts) g.dispose();
   merged.computeBoundingSphere();
@@ -395,8 +398,9 @@ export function generateLevel(island, opts = {}) {
     pools: L.pools,
     lava: L.lava,
     gusts: L.gusts,
-    // ladders up a rock face (ladders.js), on the plans that have them
+    // ladders up a rock face (ladders.js) and vines over water (vines.js), on the plans that have them
     ladders: L.ladders || [],
+    vines: L.vines || [],
     // crabs and gulls (critters.js)
     critters: L.critters,
     // the pressed-flower book's flower (flowers.js; picked by flower-play.js)

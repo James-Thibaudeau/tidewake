@@ -20,7 +20,7 @@ const D = ASHORE.design;
 // Every kind of module these plans lay (layout.modules[].type).
 export const INLAND_MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'vent', 'ladder',
   'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'branch:lookoutBasalt',
-  'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes'];
+  'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine'];
 // Every landable biome: a plan for round islands works on each, a volcano's own ground and styles included.
 export const ALL_BIOMES = ['temperate', 'rocky', 'tropical', 'volcanic', 'cold'];
 
@@ -41,7 +41,7 @@ export const relax = (attempt) => Math.min(attempt | 0, 10) / 10;
 /**
  * Up hill `h`'s face from where you stand: near home by a staircase (in
  * `parts` stretches); further out by a ladder where the face is one a ladder
- * fits (`ladder`), or on a volcano by a steam vent where one throw reaches
+ * fits (`ladder`, on an island about ladders: C.has), or on a volcano by a steam vent where one throw reaches
  * the top (`vent`); otherwise a staircase, clear of the way in `keep` ([[x, z]]).
  * Returns how: 'stair' | 'ladder' | 'vent'.
  */
@@ -49,7 +49,7 @@ export function up(C, h, { parts = 1, wall = 'cliff', ladder = false, vent = fal
   const H = C.T.hills[h], tall = H.top - (H.on >= 0 ? C.T.hills[H.on].top : C.T.groundAt(C.pos.x, C.pos.z));
   if (C.tier !== 'easy') {
     if (vent && C.biome === 'volcanic' && tall < D.launchUp - 0.4 && ventUp(C, h)) return 'vent';
-    if (ladder && tall > D.ladderMin + 0.2 && tall < D.ladder - 0.3) {
+    if (ladder && C.has('ladder') && tall > D.ladderMin + 0.2 && tall < D.ladder - 0.3) {
       try { ladderUp(C, h); return 'ladder'; } catch (e) { if (!(e instanceof NoRoom)) throw e; }
     }
   }

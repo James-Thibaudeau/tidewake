@@ -37,6 +37,23 @@ export function vineParts(v) {
  * `vines`: the rules' own (a Vines), whose states say how far out each is;
  * `held`: ctl.vine, for the one someone is on (drawn between its steps).
  */
+const POST = '#6e4622', BEAM = '#8a5a2b', _up = new THREE.Vector3(0, 1, 0), _dir = new THREE.Vector3(), _q = new THREE.Quaternion();
+
+/**
+ * The timber frames a generated level hangs its vines from (plans/coast-vines.js:
+ * `level.frames`, each a timber { a: [x, y, z], b, t: half its thickness }): square
+ * timbers from end to end, for the level's own mesh (levelgen.js). Posts darker, beams lighter.
+ */
+export function timberParts(list) {
+  return (list || []).map(({ a, b, t }) => {
+    _dir.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    const L = _dir.length(), g = new THREE.BoxGeometry(2 * t, L, 2 * t);
+    g.applyQuaternion(_q.setFromUnitVectors(_up, _dir.normalize()));
+    g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+    return part(g, Math.abs(_dir.y) > 0.7 ? POST : BEAM);
+  });
+}
+
 export function buildVines(list) {
   const group = new THREE.Group();
   group.name = 'vines';

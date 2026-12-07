@@ -41,5 +41,5 @@ function build(C) {
 }
 
 /** The Tower plan (plans.js). */
-export const TOWER = { name: 'tower', lv: 4, kinds: ['round', 'kidney', 'lobed'], biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
+export const TOWER = { name: 'tower', lv: 4, can: ['ladder'], kinds: ['round', 'kidney', 'lobed'], biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
   layout: inlandPlan({ salt: 0x7043, kinds: ['round', 'kidney', 'lobed'], deep: 18 }, build) };

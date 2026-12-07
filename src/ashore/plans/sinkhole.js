@@ -84,5 +84,5 @@ function cuts(I, toLevel, k, rng, opts) {
 }
 
 /** The Sinkhole plan (plans.js). */
-export const SINKHOLE = { name: 'sinkhole', lv: 4, kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
+export const SINKHOLE = { name: 'sinkhole', lv: 4, can: ['ladder'], kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
   layout: inlandPlan({ salt: 0x51c4, kinds: KINDS, deep: 36, cuts }, build) };

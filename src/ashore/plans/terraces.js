@@ -57,5 +57,5 @@ function build(C) {
 }
 
 /** The Terraces plan (plans.js). */
-export const TERRACES = { name: 'terraces', lv: 4, kinds: ['round', 'kidney', 'teardrop', 'lobed'], biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
+export const TERRACES = { name: 'terraces', lv: 4, can: ['ladder', 'boulder'], kinds: ['round', 'kidney', 'teardrop', 'lobed'], biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
   layout: inlandPlan({ salt: 0x7e2a, kinds: ['round', 'kidney', 'teardrop', 'lobed'], deep: 30 }, build) };

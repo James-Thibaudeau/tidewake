@@ -22,8 +22,9 @@ const load = (f) => import(pathToFileURL(join(ROOT, 'src', f)).href);
 /** Everything a layout holds, as text: numbers to a millionth, a piece in a route by its id, the ground on a grid. */
 export function layoutText(L) {
   // (`plan`, which plan laid it out, is new with Phase 18, and `flower`, the pressed-flower book's (placed
-  // last, with dice of its own: ashore/flowers.js), with Phase 15.2: the layout itself is what is held)
-  const { T, validation, plan, flower, ...rest } = L;
+  // last, with dice of its own: ashore/flowers.js), with Phase 15.2, and `moves`, the island's (18.5): the layout
+  // itself is what is held)
+  const { T, validation, plan, flower, moves, ...rest } = L;
   const grid = [];
   for (let x = -100; x <= 100; x += 4) for (let z = -100; z <= 100; z += 4) grid.push(T.heightAt(x, z), T.groundTag(x, z));
   const keep = (k, v) => {

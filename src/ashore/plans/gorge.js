@@ -22,6 +22,7 @@ import { inlandPlan, up, relax, streamOf, segDist, INLAND_MODULES, ALL_BIOMES } 
 const KINDS = ['round', 'kidney', 'lobed', 'teardrop', 'point', 'long'];
 // floor: how far each tableland's face stands back from the stream; up: how much higher the far side is; crown: how tall the crown on it is
 const DIALS = { easy: { floor: 5.6, up: 1.2, crown: 3 }, medium: { floor: 5.4, up: 2, crown: 4 }, hard: { floor: 5.2, up: 2.6, crown: 4.8 } };
+const STAIR_FLOOR = 2;
 // The ravine: how far past the island's middle it runs (as a share of the island's size), how far round it bends, half the
 // stream's width (m), and how near the mouths (m) the tablelands come to the sea (`sea`, m from it).
 const RAVINE = { off: 0.14, bend: 0.12, w: [1.7, 2.4], mouth: 15, sea: 0.8 };
@@ -37,7 +38,9 @@ function ravine(I, k, a, rng) {
 }
 
 function build(C) {
-  const { T, I, k, tier, size, rng } = C, easy = tier === 'easy', K = DIALS[tier], G = C.gorge, ease = relax(C.attempt);
+  const { T, I, k, tier, size, rng } = C, easy = tier === 'easy', G = C.gorge, ease = relax(C.attempt);
+  // (away from home on an island not about ladders, the floor is wider: room for a staircase down into the ravine)
+  const K = { ...DIALS[tier], floor: DIALS[tier].floor + (easy || C.has('ladder') ? 0 : STAIR_FLOOR) };
   // which side of the ravine a point is on: the near side is the rowboat's
   const sideOf = (x, z) => (x - G.cx) * G.nx + (z - G.cz) * G.nz > 0, home = sideOf(C.spawn.x, C.spawn.z);
   const near = (x, z) => sideOf(x, z) === home;
@@ -73,20 +76,23 @@ function build(C) {
   // across its top to the rim, and down: where the stream is nearest the tableland's middle
   const HA = T.hills[A], q = G.nearest(HA.x, HA.z), aDown = Math.atan2(q.z - HA.z, q.x - HA.x);
   let down = false;
-  if (!easy) for (const off of [0, 0.25, -0.25, 0.5, -0.5]) {
+  if (!easy && C.has('ladder')) for (const off of [0, 0.25, -0.25, 0.5, -0.5]) {
     try { ladderUp(C, A, { at: aDown + off, down: true }); down = true; break; } catch (e) { if (!(e instanceof NoRoom)) throw e; }
   }
   if (!down) descend(C, A, { at: aDown, parts: 1 });
   C.lantern();
   // over the stream, square across it, a little way along from where you came down (clear of the way down)
   const here = G.nearest(C.pos.x, C.pos.z), [p0, p1] = [G.pts[1], G.pts[3]], tl = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
-  const tx = (p1[0] - p0[0]) / tl, tz = (p1[1] - p0[1]) / tl, ux = here.x - C.pos.x, uz = here.z - C.pos.z, ul = Math.hypot(ux, uz) || 1;
+  // (square across the stream, towards the far side: from the foot of a staircase that came down round the face, the
+  // way from where you stand to the stream runs slantwise into the rock)
+  const tx = (p1[0] - p0[0]) / tl, tz = (p1[1] - p0[1]) / tl, sg = Math.sign(tz * (here.x - C.pos.x) - tx * (here.z - C.pos.z)) || 1, ux = tz * sg, uz = -tx * sg, ul = 1;
   const bankAt = (x, z, sgn) => {
     for (let t = G.w + 1.5; t < G.w + K.floor + 1; t += 0.25) { const p = { x: x + sgn * (ux / ul) * t, z: z + sgn * (uz / ul) * t }; if (T.walkable(p.x, p.z, -1) && T.d(p.x, p.z) >= GROUND.shore + 1.4 && !C.blocked(p.x, p.z)) return p; }
     return null;
   };
   let way = null;
-  for (const along of [4, -4, 6.5, -6.5, 9, -9, 12, -12, 2, -2]) {
+  // (further along where the way down came out near a mouth of the ravine)
+  for (const along of [4, -4, 6.5, -6.5, 9, -9, 12, -12, 2, -2, 15, -15, 18, -18, 21, -21, 24, -24]) {
     const s = G.nearest(here.x + tx * along, here.z + tz * along), from = bankAt(s.x, s.z, -1), to = bankAt(s.x, s.z, 1);
     if (!from || !to || C.B.pieces.some((p) => segDist(p.cx, p.cz, from, to) < (p.r || Math.hypot(p.hx, p.hz)) + 2.6)) continue;
     if (!T.path(C.pos, from, { on: C.on, blocked: C.blocked })) continue;
@@ -118,4 +124,4 @@ const layout = inlandPlan({ salt: 0x6062, kinds: KINDS, deep: 34, cuts: (I, toLe
 });
 
 /** The Gorge plan (plans.js). */
-export const GORGE = { name: 'gorge', lv: 4, kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES, layout };
+export const GORGE = { name: 'gorge', lv: 4, can: ['ladder', 'vine', 'boulder'], kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES, layout };

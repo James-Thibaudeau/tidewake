@@ -83,8 +83,9 @@ coasts and sizes it suits, and which moves it is good for.
 
 Ring, Twin peaks, Islets, Spine, Horn and Cove, the six that follow a
 coast, are built (18.2): their design is in
-[shipped-plans.md](shipped-plans.md). Their moves (vines, boulders,
-floes) come with 18.5.
+[shipped-plans.md](shipped-plans.md). Their moves come with 18.5:
+vines over water and ladders are built (18.5a); boulders and floes are
+18.5b.
 
 - **Biome by biome:** every plan works in every landable biome, but each
   biome leans towards some of them:
@@ -223,7 +224,9 @@ any set piece and moves.
 | 18.2 | `feature/plans-coasts` | **Shipped.** The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
 | 18.3 | `feature/plans-inland` | **Shipped.** The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
-| 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |
+| 18.5a | `feature/island-moves` | **Built.** Each island's move (`island-moves.js`: one each, a third of a biome's islands at most, two at least where two can take it); vines over water from jetties (`plans/coast-vines.js`) on Ring, Islets, Gorge and Falls islands about vines; ladders only on islands about ladders | 18.2, 18.3 |
+| 18.5b | `feature/island-boulders` | Boulders on the islands about them (a boulder bridge over a gorge or a gap between hilltops, a boulder pushed into a terrace's step), held by `boulders.js`'s puzzle rules | 18.5a |
+| 18.5c | `feature/island-moves-more` | Up to three moves on medium and hard islands (one the island's own, met first); the Tower's crumbling floors, the Falls' pools as water, Horn's vines over breaks in its arm, floes; the last pass over which island has what | 18.4, 18.5b |
 
 - 18.3 and 18.4 can be built at once: each plan is a file of its own,
   and Phase 17's ladders, boulders and vines are all there.
@@ -896,7 +899,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P18 | 18.4 and 18.5 (18.1 to 18.3 shipped): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
+| P18 | 18.4, 18.5b and 18.5c (18.1 to 18.3 shipped, 18.5a built): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
 | P19 | 19.3 to 19.5 (19.1 and 19.2 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 

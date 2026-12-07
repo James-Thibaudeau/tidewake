@@ -75,7 +75,10 @@ export function startCoast(I0, opts, spec) {
   const paths = [];  // ways off the main one (to the chest, to the second gold): nothing grows on them
   const surfaces = []; // the surface each walk is on (-1: the low ground)
   const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
-    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], calm: null, vents: [], inland: null };
+    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], calm: null, vents: [], inland: null,
+    moves: opts.moves || [] };
+  /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder')? Only then does a plan lay it. */
+  C.has = (m) => C.moves.includes(m);
 
   /** Is (x, z) within reach of a hill's wall (coast-ground.js, `snug`) that stands above `top`? */
   const underWall = (x, z, top) => colliders.some((c) => {
@@ -498,7 +501,7 @@ export function startCoast(I0, opts, spec) {
     const off = paths[0]?.[paths[0].length >> 1];
     return { biome, tier, size, diff, dir, a0: C.a0, T, pieces, colliders, route, branches: B.branches, walks, modules, coins: B.coins, caches, chests: B.chests, checkpoints,
       keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents, crumbles: [], pools: [], lava: false, ...(C.inland && { inland: C.inland }),
-      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, paths, calm: C.calm, spots: spots(),
+      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, paths, calm: C.calm, spots: spots(),
       relics: [at(0.25), at(0.5), at(0.75), C.vault ? { x: C.vault.x, z: C.vault.z } : null, off ? { x: off[0], z: off[1] } : at(0.1)] };
   };
   return C;
@@ -529,7 +532,7 @@ export function coastPlan(spec, build) {
       B.route.length = 0; B.route.push({ type: 'ground', x: p.x, z: p.z, y: p.y, edge: 'walk' });
       return { biome: C.biome, tier: C.tier, size: C.size, diff: C.diff, dir: C.dir, a0: C.a0, T, pieces: [], colliders: [], route: B.route, branches: [], walks: [[[p.x, p.z], [p.x + 0.01, p.z]]], modules: [],
         coins: [], caches: [], chests: [], checkpoints: [], keepOut: [], spawn: p, exit: C.exit || { x: p.x, y: p.y, z: p.z, r: 2.8 }, rowboat: C.rowboat || { x: p.x, y: 0, z: p.z, rot: 0 }, summit: { x: p.x, y: p.y, z: p.z }, vault: null,
-        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
+        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], vines: [], frames: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
     }
   }, { spec });
 }

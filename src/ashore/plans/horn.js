@@ -1,18 +1,19 @@
 // The Horn plan (Phase 18): out along the arm of a crescent, a hook or a
 // teardrop to a lookout at its tip. You land on the island's broad end and
 // walk the length of the arm on the ground, the shore closing in on both
-// sides; near the tip you climb a first knoll, cross to the last one, higher
+// sides; near the tip you climb a first knoll (by a ladder on an island about
+// ladders), cross to the last one, higher
 // and further out (a railed bridge near home; tree tops or stacks further
 // out), and the lookout on it is the summit, over the bay. The chest's tree
 // stands back on the broad end, off the way.
 // Pure data (no three.js); what it shares with the other coast plans is in
 // coast.js, coast-links.js and coast-ground.js.
 import { coastPlan, NoRoom } from './coast.js';
-import { span, bearing } from './coast-links.js';
+import { span, bearing, climbOrLadder } from './coast-links.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
-const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'span:bridge', 'span:ropeBridge', 'span:trees', 'span:stacks', 'span:palms', 'span:pines', 'span:plank'];
+const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'span:bridge', 'span:ropeBridge', 'span:trees', 'span:stacks', 'span:palms', 'span:pines', 'span:plank', 'ladder'];
 // R: the widest a knoll may be; up: how much higher the lookout's knoll is than the first; look: how tall the lookout on it is
 const DIALS = { easy: { R: 12, up: 0, look: 3 }, medium: { R: 11.5, up: 1.8, look: 4 }, hard: { R: 11, up: 2.6, look: 5 } };
 
@@ -43,10 +44,10 @@ function build(C) {
   if (way.length) { C.walkTo(way[way.length >> 1]); C.lantern(); }
   const tall = !easy && H1 > 4.6;
   if (first >= 0) {
-    C.climb(first, { parts: tall ? 2 : 1, avoid: [bearing(C, first, last)] });
+    climbOrLadder(C, first, { parts: tall ? 2 : 1, avoid: [bearing(C, first, last)] });
     C.lantern();
     span(C, last);
-  } else C.climb(last, { parts: tall ? 2 : 1 });
+  } else climbOrLadder(C, last, { parts: tall ? 2 : 1 });
   C.lantern();
   C.crown(last, K.look + size * 1.5, { parts: 1 });
   C.summit();
@@ -55,5 +56,5 @@ function build(C) {
 }
 
 /** The Horn plan (plans.js). */
-export const HORN = { name: 'horn', lv: 2, kinds: ['crescent', 'hook', 'teardrop', 'long', 'point'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const HORN = { name: 'horn', lv: 2, can: ['ladder'], kinds: ['crescent', 'hook', 'teardrop', 'long', 'point'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x40a1, kinds: ['crescent', 'hook', 'teardrop', 'long', 'point'], deep: 17 }, build) };
