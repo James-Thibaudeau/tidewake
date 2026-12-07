@@ -9,7 +9,7 @@
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
 // news is worth telling (level.report: reports.js) and life of its own
-// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js, tumbledown.js, saltmarsh.js.
+// (level.update): see wreck.js, grove.js, temple.js, cinderhorn.js, frostspire.js, ridge.js, tumbledown.js, saltmarsh.js, yeti.js.
 // Quest items (retrieve quests, an anchor refit's fitting) wait at the level's
 // vault, or at the place of its own a quest names (`q.spot`, one of the level's
 // `questSpots`: Old Saltmarsh's); their state lives in the quest, not here. Which islands the anchor
@@ -22,6 +22,7 @@
 // and drawn by boulder-art.js; vines (level.vines) are swung on by vines.js and
 // drawn by vine-art.js; a boulder run (level.run) is run by run-play.js by the
 // rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
+// The Yeti's fight (level.fight: yeti.js) runs before the controller.
 // A level's flower for the pressed-flower book (level.flower) is picked by flower-play.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
@@ -45,6 +46,7 @@ import { buildCinderhornLevel } from './cinderhorn.js';
 import { buildFrostspireLevel } from './frostspire.js';
 import { buildRidgeLevel } from './ridge.js';
 import { buildTumbledownLevel } from './tumbledown.js';
+import { buildYetiLevel } from './yeti.js';
 import { buildSaltmarshLevel } from './saltmarsh.js';
 import { shoalOf } from './shapes.js';
 import { setSeaOrigin } from '../waves.js';
@@ -76,7 +78,7 @@ const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins
 // (Tumbledown Key is picked the same way, though it is no secret: tumbledown.js. So is Old Saltmarsh, the name
 // Saltmarsh's island takes once its mountain has woken: saltmarsh.js. Its level is its own, whatever plans.js
 // would lay out on a round volcanic island.)
-const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel, [SECRET_ISLANDS.tumbledown]: buildTumbledownLevel, [NAMES.old]: buildSaltmarshLevel };
+const SECRET_LEVELS = { [SECRET_ISLANDS.ridge]: buildRidgeLevel, [SECRET_ISLANDS.tumbledown]: buildTumbledownLevel, [SECRET_ISLANDS.yeti]: buildYetiLevel, [NAMES.old]: buildSaltmarshLevel };
 
 // ------------------------------------------------------------- pickup art
 let coinGeo = null, pileGeo = null, postGeo = null, bundleGeo = null, scrollGeo = null, fittingGeo = null;
@@ -455,7 +457,8 @@ export class Ashore {
     const chase = riding ? null : this.running.update(dt, t, ctl, { stickX: input.stickX, stickY: input.stickY, jumpPressed: input.jumpPressed, duck: !hold && g.input.duck, touch: input.touch });
     // (a boulder you lean into rolls ahead of you, and the stick is held to its groove: boulders.js)
     const rolls = this.boulders.update(dt, ctl, input, !riding && !chase);
-    const held = rolls.input;
+    // (on the Yeti's plateau the fight comes first: kneeling at a knot holds you still; yeti.js, yeti-rules.js)
+    const held = L.fight && !riding && !chase ? L.fight.update(dt, ctl, { ...rolls.input, action: !hold && !!acts.action }) : rolls.input;
     // (on a ladder the ladder holds you, and the controller rests: ladders.js)
     // (on a vine the vine holds you, the same way: vines.js)
     const swings = riding || chase ? null : this.vines.update(dt, ctl, held);
@@ -754,6 +757,9 @@ export class Ashore {
       if (c.opened || Math.hypot(c.x - p.x, c.z - p.z) > 1.8 || Math.abs(c.y - p.y) > 1.5) continue;
       prompt = 'Open the chest'; action = () => this.openChest(c);
     }
+    // a knot on the Yeti's plateau (yeti.js): pressing kneels, and the fight does the rest
+    const kp = L.fight?.prompt(this.ctl);
+    if (kp) { prompt = kp.prompt; action = kp.action; }
     // the flower for the book (flower-play.js)
     const fl = this.picking.prompt(p);
     if (fl) { prompt = fl.prompt; action = fl.action; }

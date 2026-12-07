@@ -72,7 +72,8 @@ swing at any frame rate, pumped to 65° and no further, and the test climber acr
 reacting late finishes clean at any frame rate and can take every coin, one mistake is survived, two in a row or doing nothing is caught, `run`), Tumbledown Key (its limits, the climber from the beach to the idol by boulder, ladder and vine, the runner down to the gate with every coin, the island in the game's own world, its keepsake and its cue, `tumbledown`), Old Saltmarsh (its limits, the climber from the strand to the bell by way of its four quest spots, to the fifth roof, and down to the chest and back, the chest out of sight from all of the way up, a crumbled cap landing you in the lava, the island in the game's own world after the eruption, not landable below the tempered chain, out of the plans and the level baseline, `saltmarsh`), the fight with the Yeti (the ropes a hop at the inner ring and nothing on the outer,
 from every spot on the plateau a way out of every throw for a runner reacting late, every knock-back on plain snow, the test runner
 freeing him at 30, 60 and 144 frames a second, one standing still and nine in ten untying without looking knocked out, cover and the
-gentler go, `yeti`) and the mountain behind Saltmarsh
+gentler go; the island in the game's own world and its coast, the climber from the beach to the plateau and the flower, nowhere up
+the cliffs but the way laid, old saves' records, `yeti`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -278,11 +279,17 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`{ x0, z0, x1, z1, y, floor }`: `hazards.js`). It is landed on with the tempered chain; below it
   `refits.cantLand` says `AFTER.tooHot`. Ordinary retrieve quests, a refit's fitting and Sable's rematch skip
   an `ashen` island. Sable's lines about it are `AFTERMATH` in `rival-text.js`.
-- **The Yeti** (Phase 20; 20.1 so far, nothing in the game yet): `ashore/yeti-layout.js` (pure) lays out the plateau
+- **The Yeti** (Phase 20; 20.1 and 20.2 so far: the island is in the world, reached only by `tidewake.debug.yeti()`, drawn
+  plainly): the island the world's dice called Lark Rest (`YETI.was`; `world.js` renames it with no dice and gives it `I.yeti`)
+  has a hand-built level, picked by name in `ashore.js` like Tumbledown Key's. `ashore/yeti-layout.js` (pure) lays out the climb
+  (`buildYetiLayout`: the island turned half round so the plateau sits at the level's middle; `YETI_COAST` is its coast as the
+  level is laid on it, checked against `formSdf`; `validateYeti` holds it to `ASHORE.design`) and the plateau
   (`level.yeti`: the stakes, the knots and where you kneel at them, the ropes as lines with heights, the rocks, the lantern;
   `ropeBoxes` is a taut rope as the controller meets it), `ashore/yeti-rules.js` (pure) is the fight (`YetiFight`: call
   `update(dt, ctl, input)` before the controller and give the controller `ev.input`; it keeps `level.movers` to the taut
   ropes; `shotsFor`, `knockDir` and the rest say what is fair) and `ashore/yeti-pilot.js` the test runner (`yetiPilot`).
+  `ashore/yeti.js` builds the level and hands the fight to `ashore.js` as `level.fight` (`update` before the controller, the
+  *"Untie"* prompt). The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
   The numbers are `YETI` in `config.js`.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;

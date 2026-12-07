@@ -4256,7 +4256,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.4 and 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
+built. Phases 18.4 and 18.5, 19.3, 19.4, 20.3 and 20.4 can each run at
 once.
 
 - [ ] **Phase 18, a level of its own for every island:** today every
@@ -4491,10 +4491,47 @@ once.
     on flat snow and crosses no taut rope; the taut ropes are thin walls in
     `level.movers`, never less than 0.12 m over a step, so nobody stands on
     one.
-  - [ ] 20.2 the island and the climb, playable from `debug.yeti()`.
+  - [x] 20.2 the island and the climb, playable from `debug.yeti()`, and
+    20.5's first piece, the save's record. The island is **Lark Rest**
+    (`YETI.was`), renamed with no dice to Whaler's Fell
+    (`SECRET_ISLANDS.yeti`; a first go until the words are approved): cold,
+    69 m round, 1.3 km from Frostharbor and 2.6 km from any other level of
+    its own. Saltire Cay, nearer, is too small (58 m, a bar); the other cold
+    islands within 2.5 km are too far out or by Archway Isle. The level is
+    the island turned half round (`YETI.at`), the plateau at the head of
+    its teardrop, so 20.1's plateau and numbers are untouched. The climb in
+    `ashore/yeti-layout.js`: the beach with the whaler's wreck in the
+    shallows and the rowboat beside it, four snow ledges up to a shelf at
+    12 m (a lantern), a 7.5 m iron ladder up a rock face to a shelf at
+    19.5 m (a lantern at its head), a patch of ice, three rocks up to the
+    rim at 24 m across a gust, and banks of snow along the path onto the
+    plateau; on the way, a torn net on a rock, a crate and the whaler's
+    bell; the poppy on the plateau's far rim. `ashore/yeti.js` builds it in
+    the cold kit with plain shapes for him (spheres; he turns to you, lifts
+    an arm to throw, stands when free), the ropes (taut and slack), the
+    knots, snowballs with their shadow rings and the rollers, and runs
+    `YetiFight` before the controller (`level.fight`), with the *"Untie"*
+    prompt from the plan. `ashore.js` picks it by name. `debug.yeti(at?)`:
+    the beach, `'plateau'` (by the lantern, him angry), `{ knots: n }`,
+    `'freed'`. What the checks show: the coast within 0.6 m of the table
+    the level is laid on; the climb 100 m, 7 hops (0.9 m up, 0.8 m across
+    at most); 174 run-and-jumps at the three cliffs find no way up but the
+    one laid; the test climber from the beach to the plateau's lantern in
+    21 s (it runs the long stretches; about 30 s at a walk), up and down
+    the ladder in the `ladders` check, and to the flower in 6 s more; Lark
+    Rest leaves `RELEVELED` (a level of its own is at 0: an old record
+    keeps visited and its chest). In the browser: landed from
+    `debug.yeti()`, the lanterns stand on their shelves, the ladder climbed
+    to the upper shelf, the prompt, kneeling, three hits and the knock-out
+    and coming round by the lantern, `'freed'`; no console errors. **The
+    climb has been judged only by the checks and that quick pass.**
+    `state.yeti = { stage, tries, best }` is in (`normalizeYeti` in
+    `yeti-rules.js`; old saves `none`; `tries` never written; nothing
+    reads it yet).
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
-  - [ ] 20.5 together, and played by a person on a phone.
+  - [ ] 20.5 together, and played by a person on a phone (its first
+    piece, `state.yeti`, came with 20.2).
 
 ## For a person to play, hear or judge
 
@@ -4502,6 +4539,11 @@ Built and checked by `tools/check.mjs`, the gallery and the jukebox, but
 waiting on somebody with the game in front of them. Besides these, every
 sound and cue marked **Nobody has listened** under *Done* still needs a
 listen on real speakers.
+
+- [ ] **The Yeti's island (20.2):** `tidewake.debug.yeti()` and climb it
+  from the rowboat: whether the ledges, the ladder, the ice and the gust
+  read as a short easy climb, and whether the way is clear without art.
+  Then `debug.yeti('plateau')` and try the plain fight.
 
 - [ ] **The sea's foam:** sail out from a beach on a clear day, a breezy
   one and in a storm, and say whether it reads as foam: the surf's line

@@ -16,6 +16,7 @@ import { blankLivery } from './paints.js';
 import { blankStock } from './fireworks/shells.js';
 import { SKY_VIEW } from './fireworks.js';
 import { blankEruption } from './eruption-rules.js';
+import { blankYeti } from './ashore/yeti-rules.js';
 import { blankHome } from './home-news.js';
 import { blankRestore } from './restore-rules.js';
 import { lampDim } from './town-styles.js';
@@ -102,6 +103,8 @@ export class Game {
       home: blankHome(),
       // grandfather's ship, restored at Port Haven's slipway (restore.js)
       restore: blankRestore(),
+      // the Yeti on the cold island near Frostharbor (ashore/yeti-rules.js): heard of, freed, told
+      yeti: blankYeti(),
     };
   }
 
@@ -137,7 +140,7 @@ export class Game {
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
-    d.restore = s.restore;
+    d.restore = s.restore; d.yeti = s.yeti;
     migrate(d); // stamps the current version
     return d;
   }
@@ -211,7 +214,7 @@ export class Game {
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
-    s.restore = d.restore;
+    s.restore = d.restore; s.yeti = d.yeti;
     this.state = s;
     this.saveData = d;
     this.paintYard?.apply();
