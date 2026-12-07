@@ -12,6 +12,15 @@ Designs for work that **hasn't shipped yet**:
   snowballs; 20.1, the fight on paper, has shipped);
 - Phase 21: Honours (the game's achievements: about fifty things worth
   doing, worked out from the save, on a page of their own in the journal);
+- Phase 22: a walk round the harbour (step off your ship at a port and
+  walk its town: the menu's tabs as places, people to talk to, a bench
+  with a view);
+- Phase 23: under the keel (a copper helmet and an air hose: a slow walk
+  on the sea floor at reefs, kelp, wrecks and under the ice);
+- Phase 24: past the edge of the chart (his ship, provisioned, into a
+  second sea with a blank chart: you name the islands, and Sable's own
+  harbour is on the far side);
+- an idea not decided: weather with a place;
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -1274,6 +1283,876 @@ earned in the game's own world.
 
 ---
 
+## Phase 22: A walk round the harbour
+
+Phase 14 gave every port a town: a quay, a main street, a square, rows of
+houses up the hill and one thing nobody else has. You see all of it from
+the deck and can't set foot in any of it. Docking opens a menu. The plan
+has said twice that a full town invites landing and that a menu in front
+of it would start to feel like a locked door. This phase opens the door:
+at a port with a town you can step off your ship and walk round it.
+
+Nothing moves out of the menu. The town is somewhere to be, not a longer
+way to the shipwright.
+
+Decisions (open to change):
+- **The menu stays, and stays first.** Docking opens the port screen as it
+  does today, and everything it sells is still sold there. *"Step ashore"*
+  is a button on it, beside *"Set sail"*. Nobody ever has to walk to buy
+  a sail.
+- **The town you sailed up to is the town you walk in.** The level is laid
+  from the same `layoutTown(I)` the sea view is drawn from: the same quay,
+  streets, square, lots and feature, in the same places. Nothing is laid
+  out a second time by hand.
+- **Outsides only.** No building has an inside. A door, a stall or a sign
+  is a place to stand and press the action button, and what opens is the
+  port screen's own pane (the shipwright's, the Tailor's, the board).
+- **Safe.** A town has no platforming to fail: no gaps you must jump, no
+  crabs, no gusts. Fall off the quay and you are back on the pier, wet.
+  Each town has one optional way up (see *The way up*), and that is a
+  walk with a view, not a climb.
+- **People are the reason to walk.** What is only on foot is who is
+  there: the keepers at their doors, townsfolk with a line each, his old
+  crew where they live, the castaways you brought home, Sable when the
+  Redwing is in, and at Port Haven, Grandma on her porch.
+- **No gold lying about.** Coins in a street would be somebody's. A town
+  gives one keepsake, at the top of its way up, and nothing else to pick
+  up.
+- **Port Haven first**, then the other eight, as Phase 14 went.
+- **New Saltmarsh is not in this phase.** The camp on Saffron Reach is not
+  a Phase 14 town (`camp-layout.js`); it keeps its menu. Saltmarsh Harbor
+  can be walked until the mountain wakes; after that the old island has
+  its own level (13.3b).
+
+### Stepping ashore
+
+- **From the port screen:** *"Step ashore"*. The screen closes, the camera
+  comes down from the docked view to behind your explorer, standing on the
+  pier beside your ship. No rowboat: she is tied up.
+- **Back aboard:** walk to your ship on the pier (*"Go aboard"*), or pause
+  and choose *"Back to the ship"*. Either opens the port screen again, as
+  if you had just docked. Nothing is banked twice.
+- **Your ship is there,** moored and riding the swell, in her own paint,
+  with whoever is aboard (a castaway being carried, his crew on his deck).
+- **Time, weather and night are the sea's own:** rain falls in the square,
+  the windows light one by one after dusk as they do from the deck, and
+  the clock tower tells the hour.
+
+### Places
+
+A place is a spot in front of a door or a stall, with a sign that reads at
+a glance. Standing on it shows a prompt; pressing it opens that pane over
+the paused town.
+
+| Place | Where the layout puts it | Opens |
+| --- | --- | --- |
+| The shipwright's yard | On the quay, the side the boat lies (Port Haven: by the slipway) | Shipwright |
+| The paint yard | Beside the shipwright's, hulls' worth of paint pots outside | Paint Yard |
+| The chandler's | On the quay, a stall with rockets in a rack | Stores |
+| The board | On the square, under the feature where there is one | Quest Board |
+| The Tailor's | The first lot on the main street with a door to the street | Tailor |
+| Grandma's porch | Her cottage at Port Haven (`cottage: true`) | Grandma |
+
+- A place is chosen from the layout by rule, in `ashore/town-level.js`
+  (pure), so every town has all five and the check can prove each can be
+  walked to.
+- A badge on a tab today (a quest ready to hand in, Grandma's news) shows
+  over the place's sign too.
+- The first time you step ashore the Old Salt, by the board, says one
+  line about the town, and that is the only teaching there is.
+
+### People
+
+- **The keepers** stand at their places: the shipwright, the painter, the
+  chandler, the Old Salt, the Tailor. Each has a look of their own in the
+  port's style and two or three lines they say when you walk up, before
+  the pane opens (never after the first press: nobody is made to listen).
+- **Townsfolk** are the figures the eruption already has (`FolkArt`:
+  instanced, a crowd in a couple of dozen draws). A town has about a dozen
+  by day: some on set walks (quay to square, up the main street), some
+  standing. Three or four in each town can be spoken to and have a line.
+  At night most are indoors and the ones left carry lanterns.
+- **Harbour talk moves into mouths.** The board's talk (where the crimson
+  sails were last seen, the news of the sea) is said by townsfolk as well
+  as written on the board. The same lines; nothing new to keep in step.
+- **His old crew** (15.3) are found where their card says: Hattie in
+  Brightwater, Bram in Northwatch, Wren in Windrest, Chips in Driftwood
+  Landing, Ingrid in Frostharbor, Pip in Coralgate. Walking up to one
+  opens the same card the board does now. The board keeps the card too.
+- **Castaways** (16.2) you carried home are in their home port afterwards:
+  one figure each, who waves when you pass and says a line of thanks once.
+- **Sable,** when *"Captain Sable is in port"*: on the pier by the
+  Redwing. Walking up is the rematch card.
+- **Grandma** is on her porch by day and at her lit window at night. The
+  porch pane opens from her. She is still never named, and neither is he.
+- Nobody walks into you, follows you or stops you. People step round the
+  player (the figures have no collider; the keepers stand behind theirs).
+
+### The way up
+
+Each town's feature is the thing you saw from the sea. On foot there is a
+way up to it, and at the top a bench. Sit (the action button) and the
+camera lifts to the view: the harbour, your ship at the pier, the sea you
+came in by. That view is the town's reward; beside the bench is its
+keepsake.
+
+| Port | The way up | Keepsake (working names) |
+| --- | --- | --- |
+| Port Haven | The clock tower's outside stair to its gallery | A harbour scarf |
+| Saltmarsh Harbor | The bell tower's stair (until the mountain wakes) | A salt-panner's hat |
+| Driftwood Landing | The boardwalk out to the upturned hull, and up its ribs | A net-mender's smock |
+| Northwatch | The fort's ramp to the wall walk | A watchman's cloak |
+| Coralgate | The stair inside the gate's pier to its top | A coral brooch |
+| Frostharbor | The hill path to the longhall's door | Fur-lined mittens |
+| Lanternfall | The lantern stair itself, to the chapel | A paper lantern for the mast |
+| Brightwater | The bull ring's outer stair to its top row | A red sash |
+| Windrest | The ridge path past all five mills | A miller's cap |
+
+- Every way up is stairs and paths the test climber walks: no jump is
+  needed anywhere (`ASHORE.design` with every gap at zero).
+- Saltmarsh's keepsake must not be lost with the town: if the mountain
+  woke before you climbed, it is found in Old Saltmarsh's level instead
+  (a spot in `saltmarsh-layout.js`, off the way up).
+
+### The look, close up
+
+The towns were drawn to be seen from a boat, inside a budget of 16 draws
+and 30,000 triangles (`TOWN_BUDGET`). On foot you stand a metre from a
+wall.
+
+- **The same buildings**, from `town-shapes.js`'s batches, so nothing is
+  modelled twice.
+- **A near kit** on top (`town-near.js`): doors with frames and handles,
+  shop signs, steps at thresholds, shutters, the paving of the quay and
+  the square, kerbs, barrels, crates, nets, benches, a pump on the square,
+  washing on lines across the lanes. Data per style, like the kits.
+- **Ground with a texture:** paving, cobbles and packed earth, as
+  Tumbledown Key's and the ridge walk's grounds are shaders over vertex
+  colours.
+- **A budget of its own** for a town on foot, counted by the check like
+  the sea's, and a lower one for phones.
+- **The camera** is the ashore camera. Lanes are narrow: it is pulled in
+  as in any small room, and never goes inside a building (the check that
+  holds the docked camera to that holds this one too).
+
+### Saves
+
+`state.towns = { [port]: { walked, top, met } }`, keyed by the port's name
+as the world first laid it out (`world.firstPorts`), so the camp counts as
+Saltmarsh:
+- `walked`: you have stepped ashore there;
+- `top`: you have sat on the bench (the keepsake is given then);
+- `met`: who has said their once-only line (a castaway's thanks, the Old
+  Salt's first word).
+
+Added in `freshState()`, defaulted in `migrate()` (old saves: empty),
+copied in `continueGame()` and written at ports, as usual. Where you were
+standing is not saved: a reload in town is a reload docked.
+
+### Modules
+
+```
+src/
+  town-near.js            the near kit as data: doors, signs, street
+                          furniture, by style (pure)
+  town-people.js          who is in a town and where: keepers, folk and
+                          their walks, the crew, castaways, Sable (pure)
+  town-text.js            every line said in a town (pure)
+  towns.js                the game's side (game.towns): stepping ashore and
+                          back, opening a place's pane, the record
+  ashore/town-level.js    the level from layoutTown: ground, colliders from
+                          the lots, the places, the way up, the bench (pure)
+  ashore/town.js          builds it
+  ashore/town-art.js      the near kit drawn, the ground's texture
+  ashore/town-play.js     places and their prompts, people's lines, the
+                          bench and its view, the keepsake
+```
+
+`town-near.js`, `town-people.js`, `town-text.js` and
+`ashore/town-level.js` join the list of pure modules. The level is picked
+in `ashore.js` for an island with `I.port` whose town is `ready`. The port
+screen learns to open over the town (`ui.openPort(I, tab)` from
+`game.mode === 'ashore'`), which is the one change to the menu.
+
+### Checks and tools
+
+A `townwalk` group in `tools/check.mjs`, over all nine towns in the game's
+own world:
+- **every place is there and can be walked to:** the five places (six at
+  Port Haven) each on a real lot, on ground, clear of every collider, and
+  the test climber from the pier to each and back without a jump;
+- **the way up:** walked from the pier to the bench and back; no step over
+  `stepUp`, no gap, no drop over `safeDrop` beside it without a rail;
+- **nowhere to be stuck:** from every walkable spot there is a way back to
+  the pier; a fall into the harbour from anywhere lands you on the pier;
+- **the colliders are the buildings:** every lot's boxes match what
+  `town-shapes.js` draws, and no door opens into a neighbour;
+- **people stand on ground:** every keeper, every walk, each of his crew
+  at their own port before and after the eruption, every castaway's home;
+- **the budget:** draws and triangles on foot, full and low;
+- **the camera:** from every place and along the main street, never
+  inside a building;
+- **saves:** an old save loads with no towns walked; Saltmarsh's record
+  and keepsake survive the eruption;
+- every line in `town-text.js` is used and every key it asks for exists.
+
+`towns` (Phase 14's check) still holds: nothing here may move a building.
+
+**Debug:** `tidewake.debug.town(port?, at?)`: on foot in a town, at
+`'pier'`, a place or `'top'`. **Gallery:** the `town` subject gains
+`at=street` views (the quay, the square, the main street, the bench's
+view) and a sheet of them for each town, by day and at night.
+
+### Phase 22 in smaller PRs
+
+Six PRs. The first is the town on paper. The next two can be built at
+once (one is walking, the other is looking). The people need the words
+approved. The other eight towns follow Port Haven, and the last puts it
+together.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 22.1 | `feature/town-walk-rules` | The walkable town on paper: `ashore/town-level.js` from `layoutTown`, the places, the ways up, the `townwalk` check over all nine. Nothing in the game changes | — | Opus 5.5, high |
+| 22.2 | `feature/haven-on-foot` | Port Haven walked, drawn as the sea draws it: *"Step ashore"*, the colliders, the places opening their panes, back aboard, `debug.town()` | 22.1 | Fable 5.2, high |
+| 22.3 | `feature/town-near` | The near kit and the ground's texture for the home style; the gallery's street views and sheets; the budget on foot | 22.1 | Fable 5.2, high |
+| 22.4 | `feature/townsfolk` | People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
+| 22.5 | `feature/towns-on-foot` | The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
+| 22.6 | `feature/town-walk` | Together: the benches' views, the keepsakes, the walking arrangement of `haven` and `harbour`, honours, a phone, the docs | all of them | Fable 5.2, high |
+
+**Before 22.4: the words** (`docs/town-text.md`, to approve first, as the
+eruption's and the Yeti's were): the keepers' lines by port, about four
+townsfolk a town, the castaways' thanks, the Old Salt's first word. About
+120 short lines, most of them one sentence.
+
+- 22.2 and 22.3 touch different files: 22.2 has `towns.js`,
+  `ashore/town.js`, `ashore/town-play.js`, `ashore.js`, `ui/port.js` and
+  `debug.js`; 22.3 has `town-near.js`, `ashore/town-art.js` and the
+  gallery. `ashore/town-level.js` and the check are 22.1's.
+- 22.5 is three pieces that can be handed out apart: the northern towns,
+  the southern towns, and the two home ports left.
+- **Honours** (Phase 21's rule: a feature brings its own), switched on in
+  22.6: *Shore leave* (step ashore in a town), *Knows every street* (all
+  nine), *The best seat in town* (every bench).
+- If usage is short, 22.1 to 22.4 are Port Haven on foot with its people,
+  and that is a feature by itself.
+
+**Later, maybe:** New Saltmarsh on foot, growing as its quests are done;
+one inside (the longhall, with Ingrid by the fire); a festival night in
+each town; handing a parcel to a person instead of a pier.
+
+**Done when:** every port with a town has *"Step ashore"*; the port screen
+is exactly as quick as it was; every place opens its pane and can be
+walked to by the test climber; each town has people who say something, his
+crew where they live and a bench with a view; no one can be stuck, hurt or
+lost in a town; the budget holds on a phone; old saves load; and a person
+has walked Port Haven at dusk on a phone.
+
+---
+
+## Phase 23: Under the keel
+
+The sea has a top and nothing under it. Treasure comes up on a rope from a
+beam of light, a reef is a pale patch to steer round, and the Sunken
+Temple's drowned half is something you look down at from a beam. This
+phase lets you go over the side: a copper helmet, an air hose up to the
+ship, and a slow walk on the sea floor among weed, coral and wrecks.
+
+It is a third way to move, after sailing and walking, built on the second:
+a dive is a level, and the diver is the explorer with different numbers.
+
+Decisions (open to change):
+- **A walk, not a swim.** In a heavy helmet you walk on the bottom: slow,
+  with long floating jumps and a slow fall. That is the on-foot controller
+  with numbers of its own (`new Controller(level, DIVE)`), not a new one,
+  so the test climber, the limits and every check carry over. No free
+  swimming in three dimensions.
+- **A dive is a level with its own scene,** as going ashore is
+  (`game.view`). The sea you sail has no floor and is not given one: the
+  sea floor exists only where you dive.
+- **Nothing hurts, as everywhere.** Out of air, you are hauled up by the
+  hose and keep what you picked up. Nothing down there takes gold or hull.
+- **Hauling treasure stays as it is.** The golden beams, the rope and the
+  early game don't change. Dive sites are new places, marked their own way.
+- **The gear is bought,** at any shipwright, in three tiers. It is a real
+  use for late-game gold, and the first thing since the anchor that opens
+  somewhere new.
+- **Sites are placed with no dice from the world's `rng()`,** so nothing
+  else in the world moves (`tools/world-baseline.json`).
+
+### The gear
+
+Offered at any shipwright once the Copper-Clad Hull is fitted, as a card
+in the grid beside the anchor's:
+
+| Tier | Name (working) | Reaches | Air | Cost (a starting point) |
+| --- | --- | --- | --- | --- |
+| 1 | Copper helmet | 10 m | 90 s | 1,500 |
+| 2 | Long hose | 20 m | 120 s | 3,000 |
+| 3 | Deep lamp | 35 m | 150 s, and light in the dark | 5,000 |
+
+- 9,500 gold in all: between four and five relaxed hours of late-game
+  income (2,200 an hour, measured in Phase 10).
+- **The helmet is worn only under water** and takes your own hat's place
+  there; the Tailor has nothing to do with it.
+- It is a stat of the diver, not of the ship: `applyUpgrades` and the two
+  ships' stats are untouched.
+
+### Going down
+
+- **A site at sea:** a ring of pale water with something dark in it, seen
+  from the deck like a reef. The first time you sail within sight of one
+  it is charted, and from then on it has a marker buoy with a little flag,
+  at sea and on the chart.
+- **The prompt:** slow down by the buoy (under the speed a haul needs) and
+  the action is *"Dive"*. Not in a storm, not in rough water at its worst
+  and not at night without the Deep lamp: *"Too rough to dive"*, *"Too
+  dark to dive"*.
+- **Over the side:** the camera follows you down the anchor line. Above
+  you is your own hull from below and the surface, lit by the hour and the
+  weather; the hose runs from your helmet up to her.
+- **Coming up:** walk back to the anchor line (*"Go up"*), or pause and
+  choose it. Gold found goes in the hold, as gold found ashore does.
+
+### Moving under water
+
+The numbers are `DIVE` in `config.js`, over `ASHORE`'s. Starting points:
+
+| | Ashore | Under water |
+| --- | --- | --- |
+| Walk, run | 4.3, 7.0 m/s | 2.4, 3.6 m/s (leaning in, pushing off) |
+| Gravity | 30 | 8 |
+| A jump | 1.15 m up, 3.4 m across | about 2.2 m up, 5 m across, and a second and a half long |
+| Holding jump while falling | — | you sink at half speed |
+| A drop that is safe | 6 m | any |
+
+- Slow and floating suits a thumb on a stick better than anything ashore
+  does: a jump gives time to steer.
+- **The hose is the edge of the level.** It reaches so far from the
+  anchor line and so deep. Past that it goes taut and you can't go
+  further (the level's `bounds`, and a floor of depth), with a line the
+  first time: *"The hose won't reach. A longer one would."*
+- **Moves the game already has, under water:**
+
+| Ashore | Under water | Rules it reuses |
+| --- | --- | --- |
+| A steam vent | A column of bubbles that lifts you | `ventUp`, a vent's throw |
+| A gust of wind | A current through a gap | The gusts' box and hops |
+| A ladder | An anchor chain, or a kelp stalk, to climb | `ashore/ladders.js` |
+| Crumbling basalt | A shelf of dead coral that gives way | The crumbling floor |
+| A lantern | An air bell (below) | Checkpoints |
+
+  No vines, no boulders and no runs under water in this phase.
+
+### Air
+
+- **A dial of air** in the corner, only under water. It runs down as the
+  table above says, the same at any depth.
+- **An air bell** is a pocket of air under an overturned boat, a ledge or
+  a bell somebody left: duck your helmet into it and the dial fills. It is
+  also the checkpoint: fall into a crack too deep for the hose and you are
+  set back at the last one.
+- **Out of air:** the bubbles stop, the screen dims at the edges, and the
+  hose hauls you up to the ship. You keep every coin and whatever you had
+  picked up. The site is as you left it. It costs the walk back down.
+- **Fair by sums:** every site can be walked from the anchor line to its
+  chest and back to an air bell or the line on one fill, by a diver who
+  stops for two seconds at every turn (the check proves it at tier 1's 90
+  seconds for tier-1 sites, and so on).
+
+### The sites
+
+About sixteen: fourteen laid out by rule, two built by hand.
+
+| Kind | Where | Depth | Tier | What it is |
+| --- | --- | --- | --- | --- |
+| Reef garden | Reefs the world already has, in home and warm water | 4–9 m | 1 | Bright and easy: coral heads to hop between, sand lanes, a bubble column or two |
+| Kelp forest | Off cool and rocky coasts | 8–16 m | 1–2 | Tall stalks to climb, a current through the trunks, the light green and moving |
+| Wreck | Deep water off a coast, and one by every rough zone | 12–20 m | 2 | A hull broken in two: across the deck, down a hatch, through the dark hold |
+| Under the ice | The Frostspire Reach | 10–20 m | 2–3 | Floes overhead with the light coming through, an iceberg's foot, currents |
+| The drowned court | Sunken Temple Isle, built by hand | 14–22 m | 2 | The half of the temple that went under: the statues with seaweed beards, the hall of carved fish |
+| The lip of the Deep | The edge of Sable's trench, built by hand | 30–35 m | 3 | The sea floor stops at a cliff. Far below, something enormous turns over. Only after Sable's last chapter |
+
+- **Easy near home, hard far off,** by the distance to Port Haven, as
+  islands are (`difficultyFor`). The first reef garden is within sight of
+  Port Haven's point.
+- **Every site has** an anchor line where you arrive, a way to its chest,
+  air bells on the way, 20 to 40 old coins, one cosmetic chest off the
+  main way, a place for a quest's item, and its creatures.
+- **Laid out on the plans' kit** (`ashore/kit.js`): a site's kind is a
+  plan with dials, rolled again when a step finds no room, like any
+  island's.
+- **The lip of the Deep has nothing to do.** No chest, no coins. You walk
+  to the edge, the lamp shows a little of the wall going down, and the
+  thing that let Sable go looks up once. It is a card in the Sightings
+  log and a line from Grandma.
+- **The drowned court** is where Journal V's *"every room, every carving,
+  every coin"* was written about. It has the phase's best chest.
+
+### What lives there
+
+Eight new Sightings cards, each with a picture, seen by walking close
+(as a sighting at sea is made by sailing close):
+
+- a shoal of silver fish that parts round you and closes behind;
+- a ray lifting off the sand;
+- an octopus that goes the colour of the rock, then isn't;
+- seahorses in the weed;
+- a giant clam, which shuts;
+- a turtle asleep under a ledge (warm water);
+- a seal that comes to look at you (under the ice);
+- the eye at the lip of the Deep *(hidden until seen)*.
+
+Two of them get in the way, by the crabs' and gulls' rules
+(`ashore/critters.js`, a bump is `ctl.knock` and nothing more):
+
+- **Jellyfish** drift on set paths across a lane. A bump pushes you back.
+- **A moray** in a hole snaps at whoever stands still beside it, as a
+  gull only catches whoever stands still. Keep walking and it never does.
+
+The whales, dolphins and turtles of the living sea may pass overhead while
+you are down, if one was near the ship when you went over.
+
+### Quests and the rest of the game
+
+- **The board:** a salvage job may name a dive site (*"The chest went down
+  with her"*), offered only once the gear that reaches it is owned.
+- **Grandma** has a line for the first dive and one for the Deep.
+- **Chips** (15.3: salvage is his favour) has a line about helmets.
+- **The chart:** a small helmet marks a site; a tick once its chest is
+  open.
+- **Sable can't race you down there.** No site gets a race.
+
+### Saves
+
+`state.dive = { tier, sites }`:
+- `tier`: 0 to 3, the gear owned;
+- `sites[id]`: `{ seen, visited, chest, coins }`, the record an island's
+  level has in `state.ashore`, kept apart so no island's record moves.
+
+Added in `freshState()`, defaulted in `migrate()` (old saves: tier 0,
+nothing seen), copied in `continueGame()` and written at ports, as usual.
+A dive is not saved part way: a reload during one is a reload at the helm
+beside the buoy.
+
+### Modules
+
+```
+src/
+  dive-rules.js            the gear's tiers, where each kind of site may
+                           be, placing them with no dice, air and what
+                           running out costs, when you may dive (pure)
+  dive-text.js             every line: the gear, the prompts, the cards
+                           (pure)
+  dive.js                  the game's side (game.dive): charting a site,
+                           the buoy, the prompt, over the side and up
+                           again, the gear at the shipwright, the record
+  sea-dive.js              a site seen from the deck: the pale ring, the
+                           dark shape, the buoy
+  ashore/dive-layout.js    a site by kind, on the plans' kit (pure)
+  ashore/dive-air.js       the dial, air bells, the hose's reach (pure)
+  ashore/dive-pilot.js     the test diver (pure)
+  ashore/dive.js           builds the level
+  ashore/dive-art.js       the sea floor, weed, coral, a wreck, ice from
+                           below, the surface and your hull from below,
+                           shafts of light, the water's colour by depth
+  ashore/dive-life.js      shoals, the ray, the octopus and the rest;
+                           jellyfish and the moray (Critters)
+  ashore/court-layout.js   the drowned court (pure), court.js, court-art.js
+  ashore/deep-layout.js    the lip of the Deep (pure), deep.js
+  explorer-dive.js         the helmet and the hose, the slow walk, the
+                           float, ducking into an air bell
+  config.js                DIVE
+```
+
+`dive-rules.js`, `dive-text.js`, `ashore/dive-layout.js`,
+`ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/court-layout.js` and
+`ashore/deep-layout.js` join the list of pure modules. `ashore.js` runs a
+dive as it runs any level (`level.dive`): `DiveAir.update` before the
+controller each frame, as ladders and vines are.
+
+### Checks and tools
+
+A `dive` group in `tools/check.mjs`:
+- **the sites in the game's own world:** how many of each kind, each
+  where its kind may be (a reef garden at a real reef, a wreck in water
+  deep enough, none in a pier's way or on an island's shelf), spread so
+  neighbours differ, the first within sight of Port Haven, and nothing
+  else in the world moved;
+- **150 laid-out sites of each kind** within `DIVE.design`, and the test
+  diver from the anchor line to the chest and back on 12 of each, at 30,
+  60 and 144 frames a second;
+- **air:** every site walked on its tier's air with the two-second
+  stops; out of air from any spot ends at the helm with the coins kept;
+- **the hose:** nothing a site needs lies past its reach or below its
+  depth; a diver walking at the edge is stopped and never stuck;
+- **every bump is safe:** a knock from a jellyfish or the moray never
+  puts you down a crack or out of the hose's reach (`clearGround`);
+- **the two built by hand:** within their limits, walked, and the lip of
+  the Deep closed until Sable's last chapter is done;
+- **saves:** an old save loads with no gear; a chest stays open through a
+  wreck and a reload; an island's record is untouched;
+- every line in `dive-text.js` is used, each card has a picture, and the
+  helmet on the chart has an icon.
+
+**Debug:** `tidewake.debug.dive(kind?, opts?)`: under water in a test tank
+that has one of everything, or at a real site by id; `{ tier, air }` to
+set the gear and the dial. **Gallery:** a `dive` subject (each kind of
+site from the anchor line, the diver's poses, each creature, the surface
+from below under each light and weather) and its sheets.
+
+### Phase 23 in smaller PRs
+
+Eight PRs. The first is the rules on paper. Then the tank, the look and
+the sound can be built at once. The life and the sites at sea follow the
+tank; the two built by hand follow the look; the last puts it together.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 23.1 | `feature/dive-rules` | On paper: `DIVE`, air and the hose, a site's layout by kind, where sites go, the test diver, the `dive` check. Nothing in the game changes | — | Opus 5.5, high |
+| 23.2 | `feature/dive-tank` | A test tank from `debug.dive()`: the controller under water, the dial, air bells, bubble columns and currents, hauled up; drawn as plain boxes in blue fog | 23.1 | Fable 5.2, high |
+| 23.3 | `feature/dive-look` | The look: the sea floor, the four kinds' set dressing, the surface and the hull from below, light, the diver; the gallery subject | 23.1 | Fable 5.2, high |
+| 23.4 | `feature/dive-sound` | The `under` cue (a layer more the deeper you are), the world muffled, bubbles, the hose, the haul up; measured in the jukebox | — | Fable 5.2, high |
+| 23.5 | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
+| 23.6 | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
+| 23.7 | `feature/dive-places` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
+| 23.8 | `feature/dive` | Together: Grandma's and Chips's lines, honours, feel on a phone, prices against income, the docs | all of them | Fable 5.2, high |
+
+- 23.2, 23.3 and 23.4 touch different files, except `tools/check.mjs`
+  (each adds to its own lines) and `config.js` (`DIVE`: 23.1 owns it).
+- 23.2 is the PR that says whether this is fun. If the slow walk is dull
+  in the tank, stop there and change the numbers, or the plan, before
+  anything is drawn.
+- **Honours**, switched on in 23.8: *Over the side* (a first dive), *Every
+  fathom* (every site's chest), *Good company* (all seven creatures that
+  aren't hidden), *It looked back* (the lip of the Deep, *hidden*).
+- **The words** (`docs/dive-text.md`, about 40 lines) are approved before
+  23.6.
+
+**Later, maybe:** a dive off the stern of grandfather's wreck; pearls as a
+second thing to find, and somewhere to sell them; a site that is only
+there at night, lit by the glowing sea; hauling an island's treasure by
+hand once you have the helmet.
+
+**Done when:** the shipwright sells the gear in three tiers; a site can be
+seen from the deck, charted and dived; the walk under water feels slow and
+light rather than stuck; every site is walked on its air by the test
+diver; out of air costs nothing but the walk; the cards fill in; the
+drowned court and the lip of the Deep are there; hauling treasure is
+exactly as it was; old saves load; and a person has dived on a phone.
+
+---
+
+## Phase 24: Past the edge of the chart
+
+Grandma's last line in the story is *"The sea is still out there, full of
+islands nobody has named. Go and find them. Just remember to come home and
+tell us about them."* There are none. Every island on the chart has a name
+he gave it, and at the chart's edge a current turns you back.
+
+His ship is launched and has nothing to do: by rule she sails exactly as
+your own does. Sable said *"I think I'd like to see my own harbor again.
+Would you come and race me there?"*, and that harbour is nowhere in the
+world. Late-game gold still has little to be spent on twice.
+
+This phase is the answer to all four. Provision his ship, take his crew,
+and sail off the edge into a second sea with a blank chart. You draw it as
+you go, you name what you find, and on its far side is the harbour the
+Redwing came from.
+
+Decisions (open to change):
+- **A second sea, not a bigger first one.** The far sea is a world of its
+  own (its own seed, size, islands and bands), built by the same `World`.
+  The home sea is not stretched: its islands, its chart, its zones and
+  `tools/world-baseline.json` don't move.
+- **Only his ship crosses.** Not because she is stronger (no stat
+  differs, and the `launch` check goes on holding that), but because she
+  is the one with lockers for a long voyage and a crew to sail her watch
+  and watch. Your own boat is still turned back by the edge's current.
+- **The crew are aboard for their company.** Each of his crew you have
+  found is on deck, as now, and has things to say on the voyage. They
+  change no number. Wren, the lookout, calls land when it is in sight
+  (*"Land! Two points to port."*), which is words for what the spyglass
+  already does.
+- **You name the islands.** A far island has no name until you set foot
+  on it. That is the feature: Journal II is called *Names for Everything*,
+  and he wrote that *"a map with blank spaces is a map that isn't
+  finished."*
+- **Provisions are what the voyage costs.** They are bought at Port
+  Haven, used by the day, and run out. That is the gold's use, and it
+  comes round again every voyage.
+- **Nothing is lost but gold.** What you chart and name is kept the
+  moment you do it. Running out of stores, or a wreck, sends you home with
+  your chart.
+- **The far sea pays in names, not gold.** Few coins, no treasure beams.
+  What comes home is the chart, flowers for Grandma's book, sightings and
+  the story.
+- **It opens late, and gates nothing before it.** His ship launched and
+  the sail with Grandma done (`canSwitch`). Nothing in the home sea waits
+  on it.
+
+### Crossing
+
+- **Fitting out:** at Port Haven, with his ship chosen, the Stores have a
+  new shelf: **provisions**, by the day. Her lockers hold **8 days** (a
+  day is 12 minutes, so about an hour and a half out there). **120 gold a
+  day** as a starting point: 960 for full lockers, under half an hour of
+  relaxed income. Set against `debug.income()` before it ships.
+- **At the edge:** sail her into the Outer Swell with stores aboard.
+  Where the current used to turn you, a card: *"Past here the chart is
+  blank."* with *"Sail on"* and *"Not today"*. In your own boat, or with
+  empty lockers, the current turns you as ever, and the shipwright at Port
+  Haven says why the first time.
+- **The crossing itself** is about a minute at the helm in a long swell
+  with nothing in sight, while two days go by on the calendar and the crew
+  say a line or two. Then a smudge on the horizon. It is a scene, not a
+  loading screen, and it is where the second world is built.
+- **Coming home:** sail to the far sea's near edge and the same card
+  offers the way back; or from the pause screen, *"Turn for home"*, any
+  time. The crossing home ends at Port Haven's quay, at dusk if it can.
+- **Out of provisions:** the crew turn her for home themselves. You keep
+  the gold in the hold. Grandma has a line for it.
+- **A wreck out there** is a wreck anywhere: the gold in the hold is
+  lost and you come to at the last port, which is Port Haven until you
+  have found the far harbour.
+
+### The blank chart
+
+- **Two pages.** The chart (`M`) shows the sea you are in, and turns to
+  the other. The far page starts as bare paper: no outlines, no fog to rub
+  away, only a compass rose and the edge you came in by.
+- **Drawn as you go.** Sea you have sailed is inked in behind you. An
+  island seen is a pencil outline; an island landed on is inked and
+  lettered with the name you gave it, in a hand that isn't the printed
+  chart's.
+- **Naming:** the first time you stand on a far island's beach, a card:
+  *"Nobody has named this island."* Three suggestions made from the
+  game's own name parts (never one in use in either sea), *"Write my
+  own"* (up to 20 letters; letters, spaces, hyphens and apostrophes), and
+  *"Later"*. A name can be changed at the far harbour or at home, not at
+  sea.
+- **A name is used everywhere a name is:** the chart, the banner when
+  you sail up, the flower's label in Grandma's book, her news, the crew's
+  remarks.
+- **Reefs and rocks aren't named.** Unnamed islands read *"Unnamed
+  island"* until they are.
+
+### What is out there
+
+About thirty islands in a sea 10 km square, laid out by the same rules as
+the home sea and walked by the same plans (Phase 18): every one is an
+ordinary island with a level of its own. And three things that are not
+ordinary.
+
+- **His last cairn.** The island nearest where you come in has a cairn on
+  its beach and a page under a stone: where he turned back. Everything
+  past it is yours. This is the one island already named, by him. It is
+  placed by rule, not by hand: an ordinary island with one spot added.
+- **The russet isles.** One new biome, by colour and a few props, not by
+  a new kit: temperate islands in autumn. Red and gold trees, pale grass,
+  a low sun's light in its palette. It is the far sea's own look, and
+  about a third of its islands. Its flower is new to the book.
+- **Sable's harbour** (a working name; it has a name of its own to be
+  given in the words). On the far side: a tenth port. Three piers in a
+  row, the Redwing at the third. A town of Phase 14's kind in a palette
+  of its own, and on the hill above it one house with its shutters
+  closed.
+
+The living sea goes on out there by its own rules (whales in cool water,
+the glowing sea at night). The far sea has bands of its own: no home
+waters, a calm pocket round the harbour, rough water at both edges.
+No landmark of the home sea is repeated.
+
+### The far harbour
+
+- **A port like any other once found:** docking banks, saves, repairs,
+  and its Stores sell provisions, so a second voyage can go further. It
+  is the port you come to after a wreck out there.
+- **Sable is there** if their story is done (the Deep). The first time,
+  they race you in for fun from the last island to the third pier, and
+  whoever wins, the town turns out on the quay: people there knew the
+  crimson sails, and some of them know whose ship yours is.
+- **The house.** Sable sold their grandmother's house on the hill to buy
+  the Redwing (they tell you after the fog run). It is for sale again.
+  You can buy it back for them, in three shares of **4,000 gold**, paid
+  at the far harbour's board: the roof, the shutters, the garden. It is the last big thing in
+  the game to spend gold on, and it changes nothing but what is on that
+  hill. When the third is paid a window up there is lit every night, as
+  one is above Port Haven.
+- **If Sable's story isn't done,** the harbour is there, the house is
+  shut and nobody says whose it was. The offer comes after the Deep.
+- With Phase 22 in, the far harbour is walked like any town, and the
+  house is at the top of its way up.
+
+### Coming home and telling
+
+- **Grandma's porch** gets news of its own (`home-news.js`): the first
+  crossing, the cairn, the first name (*"You called it what?"*), each
+  five names, the russet flower, the harbour, the house.
+- **The pressed-flower book** gets a far page: a flower from every island
+  you name, as he brought her one from every island he named.
+- **His crew** each have a line for the first crossing, a few at sea out
+  there, and one for the cairn.
+- **A finished map:** when every far island is named, the far page gets
+  a title block in your hand, with the captain's name and the day.
+
+### Saves
+
+`state.sea` is the sea the boat is in (`'home'` or `'far'`), and
+`state.far = { open, trips, stores, names, seen, map, cairn, harbour,
+house }`:
+- `open`: the edge has been crossed once;
+- `trips`: voyages made;
+- `stores`: days of provisions aboard (it is cargo of his ship only);
+- `names`: `{ [id]: name }`, and `seen`, the islands pencilled in;
+- `map`: the sea inked in, as the home chart's is kept;
+- `cairn`: the page read; `harbour`: found; `house`: 0 to 3 shares paid.
+
+A far island's own record (visited, chest, coins, `lv`) is in
+`state.ashore` under its far id (`far:<n>`), so everything that reads an
+island's record works as it stands. Names and the map are written the
+moment they change (as `saveVoyage()` remembers the boat), not banked at a
+port. Added in `freshState()`, defaulted in `migrate()` (old saves: the
+home sea, nothing open), copied in `continueGame()`, as usual.
+
+### Modules
+
+```
+src/
+  far-rules.js        when the edge opens, provisions and their sums, what
+                      running out and a wreck do, the far sea's size, seed
+                      and bands, the cairn's island, naming (what a name
+                      may be, the suggestions) (pure)
+  far-text.js         every line: the cards, the crew, the cairn's page,
+                      the harbour, the house (pure)
+  far.js              the game's side (game.far): fitting out, the edge,
+                      the crossing and back, which sea is live, stores by
+                      the day, the house
+  far-crossing.js     the crossing's scene
+  ui/far-chart.js     the far page, the naming card, the title block
+  sea-far-harbour.js  the three piers, the house on the hill
+  world.js            a World for a named sea (its layout half stays free
+                      of three.js, as now)
+  sea-zones.js        bands and zones as data for a sea, not one table
+  config.js           FAR
+```
+
+`far-rules.js` and `far-text.js` join the list of pure modules. The risk
+is in the last three rows: today there is one world, and `WORLD_HALF`,
+`SEA_ZONES` and the chart's grid are read as constants in many files.
+24.1 finds every one of them before anything is built.
+
+### Checks and tools
+
+A `far` group in `tools/check.mjs`:
+- **the home sea has not moved:** `tools/world-baseline.json` and
+  `tools/level-baseline.json` pass untouched with the far sea built;
+- **the far sea against `tools/far-baseline.json`:** how many islands,
+  the spread of biomes, forms and plans, no two neighbours on the same
+  plan, the cairn's island nearest the way in, the harbour on the far
+  side with open water to its three piers;
+- **every far island is laid out by its plan and climbed** by the test
+  climber, and has a flower where one grows;
+- **provisions:** from the way in, the harbour can be reached on full
+  lockers by the slowest sails with a day to spare; stores never go below
+  nothing; out of stores and a wreck each end at the right port with the
+  chart, the names and (for stores) the gold kept;
+- **only his ship crosses,** with stores aboard, after the sail with
+  Grandma; your own boat is turned at the edge as it is today;
+- **names:** what may be typed, that it is shown escaped wherever a name
+  is shown, that a suggestion is never a name in use, that a renamed
+  island keeps its record;
+- **saves:** an old save loads in the home sea with nothing open; a
+  reload in the far sea is in the far sea; a save from mid-crossing loads
+  at the edge it left;
+- **the house:** three shares, paid once each, only after the Deep;
+- every line in `far-text.js` is used and every key it asks for exists.
+
+`plans`, `flowers`, `towns`, `music` and `honours` take the far sea's
+islands, port and cues as they take the home sea's.
+
+**Debug:** `tidewake.debug.far(at?)`: his ship in the far sea with full
+lockers, at `'edge'`, `'cairn'`, `'harbour'` or an island by number;
+`debug.far('home')` crosses back. **Gallery:** the `islands` subject takes
+the russet palette; a `far-harbour` view of the town subject; the far
+chart drawn from made-up records (blank, half drawn, finished).
+
+### Phase 24 in smaller PRs
+
+Seven PRs. The first is the second sea on paper and is the one that could
+change this plan. The crossing follows it; then the chart, the islands,
+the cairn and the harbour can each be built at once; the last puts it
+together.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 24.1 | `feature/far-sea-rules` | A second sea on paper: `World` built for a named sea, zones and bands as data, the far baseline, provisions' sums, the rules of crossing, the `far` check. Nothing in the game changes | — | Opus 5.5, high |
+| 24.2 | `feature/far-crossing` | Fitting out at the Stores, the edge's card, the crossing and back, which sea is live, stores by the day, the save, `debug.far()`. The far sea can be sailed; its islands have numbers for names | 24.1 | Opus 5.5, high |
+| 24.3 | `feature/far-chart` | The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
+| 24.4 | `feature/far-islands` | Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
+| 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
+| 24.6 | `feature/far-harbour` | The tenth port: its town, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
+| 24.7 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
+
+**Before any of it: the words** (`docs/far-sea-text.md`, to approve
+first). This phase adds to the story, so the words come before the code:
+the cards at the edge, the cairn's page (his last word on where he
+stopped), the crew at sea, the harbour's name and its people, Sable on
+the pier, the house, Grandma's news. About 90 lines.
+
+- 24.3 to 24.6 touch different files: 24.3 has `ui/far-chart.js` and
+  `ui/chart.js`; 24.4 has the palette, `ashore/flowers.js` and
+  `ui/book.js`; 24.5 has one spot on one island; 24.6 has
+  `sea-far-harbour.js` and `town-styles.js`. `far.js` is 24.2's.
+- **Honours**, switched on in 24.7: *Off the paper* (cross the edge),
+  *Names for everything* (name one), *A finished map* (name them all),
+  *As far as he got* (the cairn, *hidden*), *The third pier* (the far
+  harbour, *hidden*), *A light on the hill* (the house, *hidden*).
+- If usage is short, 24.1 to 24.4 are a second sea to chart and name, and
+  that is a feature by itself; the cairn and the harbour are its story.
+
+**Later, maybe:** dive sites in the far sea (Phase 23); board jobs at the
+far harbour that send you out to chart for somebody; a second new biome;
+a far landmark built by hand; taking Grandma across once.
+
+**Done when:** his ship, provisioned, sails off the edge and back; your
+own boat is turned as before; the far chart starts blank and is drawn and
+lettered by the player; every far island can be named, landed on and
+climbed; the cairn, the russet isles and the far harbour are there; the
+house can be bought back in three shares; running out of stores and a
+wreck cost nothing but gold; the home sea, its chart and old saves are
+exactly as they were; and a person has made a voyage out and home.
+
+---
+
+## Not decided: weather with a place
+
+An idea, set aside on 2026-12-07 to be decided later. Nothing here is
+scheduled, and no phase above depends on it.
+
+Today there is one weather for the whole world (`weather.js`), weighted by
+where the boat is. The idea is weather that is somewhere: a storm, a
+squall line or a bank of fog with a place, a size and a heading, seen
+coming on the horizon, sailed round or through, and forecast on a port's
+board. It is the bigger change the *One weather for the world* risk below
+points at.
+
+What has to be answered before it is worth a design:
+- **Does a storm you can sail round make the game easier?** Only if going
+  round is free. It would have to cost time (fronts wide, and faster than
+  a boat beating upwind), sit where it matters (between a full hold and
+  the port), and be harder inside than a storm is today, since going in
+  would be a choice.
+- **Does it turn a thrill into a detour?** If most players simply go
+  round, storms become a longer sail, which is worse than now.
+- **Does the chart replace the sea?** If the way to play is to watch
+  weather on the chart, the horizon has lost.
+
+The cheap way to find out: one storm cell with a place, driven from
+`tidewake.debug`, sailed by hand for an evening. Build that before
+writing any more of this.
+
+---
+
 ## Tooling: the look-dev gallery, what's left
 
 The gallery itself has shipped (`gallery.html`; how to use it is in
@@ -1306,6 +2185,14 @@ One feature branch and PR per phase, matching how the repo already works
 | P19 | 19.3 to 19.5 (19.1 and 19.2 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 | P21 | 21.1 to 21.5: see *Phase 21 in smaller PRs* | nothing: it reads what is already saved |
+| P22 | 22.1 to 22.6: see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 |
+| P23 | 23.1 to 23.8: see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 |
+| P24 | 24.1 to 24.7: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18); the harbour on foot needs Phase 22; its honours need 21.1 |
+
+Phases 22, 23 and 24 don't depend on each other, and each starts with a
+PR on paper (22.1, 23.1, 24.1) that changes nothing in the game. Built in
+this order, each has something for the next: a far harbour to walk in,
+and far water to dive in.
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 
@@ -1440,4 +2327,49 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   the guard: a rule that stops being earnable fails there.
 - **Names:** the Yeti's island and the hunters are working names, and so is
   the flag. The honours' names are a first draft.
+- **A town that is a longer menu** (Phase 22): if the only thing to do on
+  foot is walk to the pane the menu opens at once, nobody walks twice.
+  The people are what make it worth it, so 22.4 is the PR to judge the
+  phase by. If Port Haven with its people isn't somewhere you want to be,
+  don't build the other eight.
+- **Towns drawn for a boat, seen from a doorstep** (Phase 22): the kits
+  were made to read at 200 m. The near kit has to carry the close view
+  without the buildings being modelled again. If it can't, the fix is
+  texture on the walls (as the ridge walk's ground), not more triangles.
+- **Narrow lanes and a follow camera** (Phase 22): the camera pulled in
+  close all the way up a stair is tiring. Widen the main street in the
+  level (not in the sea's view) before fighting the camera.
+- **A walk that is only slow** (Phase 23): floating is pleasant for a
+  minute and a chore for ten. The tank (23.2) is there to find out before
+  anything is drawn. If it drags, raise the speeds and shorten the sites
+  before adding swimming.
+- **Air as a nag** (Phase 23): a dial running down can turn looking
+  about into hurrying. If it does, lengthen the air and put bells closer
+  before taking the dial away; without it the tiers mean nothing.
+- **Sixteen sites of four kinds** (Phase 23): the same worry as twelve
+  plans for 95 islands. The creatures and the two places built by hand
+  have to carry the variety.
+- **One world, everywhere** (Phase 24): `WORLD_HALF`, the zones and the
+  chart's grid are constants read all over the code, and the shaders have
+  the zones baked in. If 24.1 finds a second `World` can't be had without
+  touching most files, the fallback is a far sea that is a walled-off
+  corner of a bigger first one, and that moves the baseline: decide it
+  there, before anything else is built.
+- **More of the same sea** (Phase 24): thirty more islands from the same
+  plans could feel like the first sea again. The blank chart, the naming
+  and the russet isles are what make it new; if a playtest says it isn't
+  enough, a far landmark built by hand comes before more islands.
+- **Names typed by players** (Phase 24): a name is the first thing a
+  player types that the game then shows back. It stays on their own
+  machine, but it has to be escaped everywhere it is drawn, and kept
+  short enough for the chart.
+- **Adding to a finished story** (Phase 24): the journals end where they
+  should. The cairn's page and the house are new canon, so their words
+  are approved before any code, and either can be cut without the far sea
+  losing its point.
+- **Provisions as a tax** (Phase 24): a cost that only says no is a
+  chore. 960 gold a voyage is meant to be noticed, not to stop anyone.
+  If people stop crossing, halve it before anything else.
+- **Working names** (Phases 22 to 24): Sable's harbour, the russet isles,
+  the diving gear's tiers and the towns' keepsakes.
 Risks the work has since settled are in [shipped-plans.md](shipped-plans.md).
