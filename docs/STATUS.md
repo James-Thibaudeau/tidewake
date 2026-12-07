@@ -2988,6 +2988,11 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       and the crane, and the fires glow. It stays at the last look.
       13.2's camp was laid out again from the coast (it had room for
       four tents and stood the bell posts behind the ridge).
+    - Fix: New Saltmarsh's tents lay on their sides, half in the sand,
+      and its finished houses' roofs were one-sided lean-tos off the
+      middle (the same prism turned the wrong way). Both are now ridge up
+      and centred, and a tent sits on the lowest ground under it so its
+      door end is not left in the air on a slope. Seen in the gallery.
     - **Gallery:** `show=eruption&after=1&grown=0-3` with
       `at=newtown|camp|tower|houses|gardens|crane`, and the sheets
       `new-saltmarsh` (four looks by noon, sunset and night),
@@ -4251,7 +4256,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.4 and 18.5, 19.2 to 19.4, 20.3 and 20.4 can each run at
+built. Phases 18.4 and 18.5, 19.3, 19.4, 20.3 and 20.4 can each run at
 once.
 
 - [ ] **Phase 18, a level of its own for every island:** today every
@@ -4393,7 +4398,59 @@ once.
       `run` check says so. The ice gully uses 1.6; Frostspire can do the
       same, or keep its first five seconds gentle (no two rows within
       2.5 s).
-  - [ ] 19.2 Frostspire's trough on paper, checked in Node.
+  - [x] 19.2 Frostspire's trough on paper, checked in Node. Judged only by
+    the checks: nobody has played it. In the game the trough is cut into the
+    snow (soft banks, four crevasses as dips) and nothing else changes: the
+    run isn't wired in, its solids and horns aren't drawn or solid yet, and
+    the slide still runs to the beach.
+    - **It goes the other way round.** The plan had the trough go east off
+      the pool, the way the climb goes. But the ice cave stands on the bench
+      7 m east of where the fall lands, and the Tooth (at bearing -36°, not
+      on the west side as the plan's sketch had it) 30 m on: east is a hook
+      of 120° straight into the cave. West follows the fall's own swing, so
+      the trough hooks right across the pool's ice (about 12 m in radius,
+      in the first second, with nothing in sight beyond it), goes round
+      west, north and east on the bench (28.5 to 32.5 m out), passes
+      outside the Tooth (35 m out, 2.7 m from its rock) and comes down the
+      lower glacier in one left-hand bend, with the cave inside it and 11 m
+      off, to the horns at (13.6, -42.2) above the shingle.
+    - **What's where**, by the second after the fall's foot: a drift at
+      3.6 s; the west side an arch, two seracs with a way between, a fallen
+      column; the north side three crevasses (2.5, 3.5 and 3 m) and the fork
+      round a 16 m serac with the coins down the outer arm; the east side,
+      under the Tooth, a meltwater stream and icicles; a breather from 17 s
+      past the Tooth's foot and down the last bend; the horns at 20 s.
+      56 coins (ids `av-`).
+    - **The numbers:** 243 m from the tongue (a plunge of 42 m in 3.6 s,
+      16.4 m/s at its foot), a trough of 200 m, 23.6 s in all (the plan's
+      26 would need about 25 m more: a slower slide, or the round wider).
+      No bend tighter than 21 m in radius with an obstacle in sight beyond
+      it (two seconds of sight holds round the bench). Floor 3.63 m at the
+      foot, falling all the way to 1.43 at the horns. The test runner
+      finishes clean at 30, 60 and 144 frames a second (25.84 s) and with
+      all 56 coins; one mistake leaves the snow 0.52 s behind at the least,
+      any two in a row bury you, 0 of 40 mashers get through. Held to the
+      digit in the `run` check (`HELD`), with the ice gully now too.
+    - **On foot:** the way up crosses the trough once, on the pool, where
+      nothing is cut, and never comes within 5.6 m of anything of the run;
+      the crevasses are 1 m deep in the middle and shelve up to the floor at
+      each side (34° at most), walked out of both ends; every serac, arch
+      and drift is got past (a way through, a hop, or round by a bank).
+      The climb is held to three decimals (`CLIMB` in the `frostspire`
+      check): 47.883 s to the summit, 10.433 up the Tooth, 39 jumps,
+      unchanged.
+    - **Where it lives:** `ashore/frostspire-run.js` (pure: `TROUGH`, the
+      path, `troughGround`, `layTrough`, `validateTrough`);
+      `frostspire-layout.js` cuts it into `frostGround` and returns `run`,
+      `trough`, `troughSolids` (seracs, arches, drifts, horns: kept out of
+      `colliders` until they're drawn), `horns` and `pile` (where the snow
+      stops, 10 m clear of the camp and the rowboat). `ASHORE.avalanche`
+      is `{ speed: 10, gap: 4, length: [22, 40] }`, the ice gully's old
+      numbers, which it now shares; `lag` 1.6 as the ice gully's.
+    - **For 19.5:** add `troughSolids` to the colliders when they're drawn;
+      set `slide.end` to `run.plunge.to` (it isn't set, so the plain slide
+      still runs on to the beach); hand `run` to the level in
+      `frostspire.js`.
   - [ ] 19.3 the avalanche, the ice kit and the poses.
   - [ ] 19.4 the `avalanche` cue and the sounds.
   - [ ] 19.5 together on the mountain, and played by a person.

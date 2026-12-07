@@ -168,7 +168,8 @@ src/
                   cinderhorn.js + cinderhorn-layout.js + cinderhorn-art.js (Mount Cinderhorn,
                   hand-built) + cinderhorn-life.js (its lava lake, sparks and steam),
                   frostspire.js + frostspire-layout.js + frostspire-art.js (Frostspire,
-                  hand-built; its ice, pennants and snow are cold-life.js),
+                  hand-built; its ice, pennants and snow are cold-life.js)
+                  + frostspire-run.js (the avalanche's trough round the mountain, on paper),
                   slide.js (ice slides: a level's `slide`, ridden on rails; Frostspire's
                   frozen fall off the summit),
                   ladders.js (ladders: a level's `ladders`, climbed, slid down and jumped

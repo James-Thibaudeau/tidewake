@@ -62,6 +62,7 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 18.2, the plans that follow a coast](#phase-182-the-plans-that-follow-a-coast-shipped) ·
 [The Sightings log as a list](#the-sightings-log-as-a-list) ·
 [Phase 19.1, the run's seam](#phase-191-the-runs-seam-shipped) ·
+[Phase 19.2, the trough on paper](#phase-192-the-trough-on-paper-shipped) ·
 [Phase 20.1, the Yeti's fight on paper](#phase-201-the-yetis-fight-on-paper-shipped) ·
 [Phase 20.2, the Yeti's island](#phase-202-the-yetis-island-shipped)
 
@@ -6149,6 +6150,48 @@ The pieces, as planned:
 | 4 | `run.chaser` on `ctl.run`, for the art to read | Sonnet 5.5, medium |
 | 5 | The ice gully: `gully-layout.js` takes a kind; `debug.run('ice')` | Sonnet 5.5, medium |
 | 6 | Checks: the ice gully in `run`; Tumbledown Key's and the gully's notes unchanged to the digit | Opus 5.5, high |
+
+---
+
+## Phase 19.2: the trough on paper (shipped)
+
+The second step of Phase 19: Frostspire's trough, laid out and checked in
+Node, with nothing of it drawn and nothing in the game changed but the
+snow it is cut into. The design is in [feature-plan.md](feature-plan.md)
+(*Where it goes*, as it was planned); STATUS.md's 19.2 entry has what was
+built and the numbers. Built in one session by Opus 5.5 rather than the
+plan's Fable 5.2, judged by the validators and the test runner only.
+
+What it settled, against the plan:
+- **It goes round the other way, west first.** The ice cave stands on the
+  bench 7 m east of where the fall lands, and the Tooth stands 30 m on
+  (south-east, not west as the plan's sketch had it). East would be a
+  hook of 120° into the cave. West follows the fall's own swing: a hook
+  across the pool's ice, west, north and east round the bench, outside the
+  Tooth, and down the lower glacier in one left-hand bend with the cave
+  inside it. The sides' contents moved with it: the west has the first
+  arch and seracs, the north the crevasses and the fork, the east (under
+  the Tooth) a stream and icicles, and the breather is past the Tooth.
+- **The way up crosses it on the pool**, where nothing is cut: the pool's
+  ice is the trough there, so the climb walks exactly as before (held to
+  three decimals).
+- **Crevasses shelve up at their ends inside the trough**, not into the
+  banks: a metre deep in the middle, back to the floor at each side.
+- **23.6 s, not 26:** the round is as wide as the bench allows (28.5 to
+  32.5 m out, 35 m past the Tooth). See *Risks* in feature-plan.md.
+- **What stands in the trough is solid on foot** (`troughSolids`), but kept
+  out of the level's colliders until 19.5 draws it.
+
+The pieces, as planned:
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The path: off the pool's bank, round the bench, down the lower glacier; the bends' radius against two seconds of sight | Fable 5.2, high |
+| 2 | The ground: the trough and its banks in `frostGround`, the horns, the heap's place clear of the camp; the climb's ground untouched | Fable 5.2, high |
+| 3 | Obstacles and coins by the second of a clean run, as Tumbledown's are (`Ts(t)`): a gentle first five seconds, the crevasse field and the fork on the north side, a breather before the last bend | Fable 5.2, high |
+| 4 | `validateFrostspire`: the walker's rules (crevasses with a way out, 4 m from the way up, nothing shutting the trough) | Opus 5.5, high |
+| 5 | The `frostspire` check's new lines; the climber's numbers held | Opus 5.5, high |
+| 6 | `ASHORE.avalanche` in `config.js`, first values | Sonnet 5.5, medium |
 
 ---
 

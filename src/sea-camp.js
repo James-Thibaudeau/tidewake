@@ -59,9 +59,11 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0 }) {
 
   // ---- the camp: tents, cook fires, timber
   for (const p of L.tents) {
-    // a ridge tent: a three-sided prism lying on its side, its door towards the sea
-    const h = ground(p.x, p.z), col = CLOTH[p.cloth % CLOTH.length];
-    const g = new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.62, p.len, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 3).translate(0, p.w * 0.3, 0);
+    // a ridge tent: a three-sided prism lying along its length, ridge up, its door towards the sea
+    // (a cylinder's first corner is at +z, so turning it -90° about x puts that corner on top)
+    // on the lowest ground under it, so on a slope its downhill end is not left in the air
+    const h = under({ ...p, hw: p.w * 0.54, hd: p.len / 2 }).lo, col = CLOTH[p.cloth % CLOTH.length];
+    const g = new THREE.CylinderGeometry(p.w * 0.62, p.w * 0.62, p.len, 3, 1).rotateX(-Math.PI / 2).translate(0, p.w * 0.31, 0);
     parts.push(part(g, col, { x: p.x, y: h - 0.2, z: p.z, ry: p.yaw, c2: '#9c8a6c', split: 0.15 }));
     parts.push(part(new THREE.CylinderGeometry(0.1, 0.1, p.w * 0.95, 4), DARK, { x: p.x + Math.sin(p.yaw) * p.len * 0.5, y: h + p.w * 0.4, z: p.z + Math.cos(p.yaw) * p.len * 0.5 }));
   }
@@ -113,7 +115,7 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0 }) {
       box(p, PLASTER[k], hw * 2, WALL, hd * 2, 0, fl, 0, { c2: '#c9b999', split: 0.12 });
       // the roof: one long prism, its ridge along the front, the eaves a little proud of the walls
       const R = 1, B = hd * 2 + 0.9;
-      const roof = new THREE.CylinderGeometry(R, R, hw * 2 + 0.8, 3, 1).rotateX(Math.PI / 2).rotateZ(Math.PI / 2 * 3).translate(0, R * 0.5, 0).scale(B / (Math.sqrt(3) * R), RISE / (1.5 * R), 1);
+      const roof = new THREE.CylinderGeometry(R, R, hw * 2 + 0.8, 3, 1).rotateX(-Math.PI / 2).translate(0, R * 0.5, 0).scale(B / (Math.sqrt(3) * R), RISE / (1.5 * R), 1);
       const [rx, , rz] = W(p, 0, 0, 0);
       parts.push(part(roof, TILE[p.n % TILE.length], { x: rx, y: top, z: rz, ry: p.yaw + Math.PI / 2, c2: '#7d3a2c', split: 0.1 }));
       box(p, '#9a9184', 0.7, 1.5, 0.7, hw * 0.45, top + RISE * 0.45, -hd * 0.4);
