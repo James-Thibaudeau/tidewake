@@ -7,10 +7,18 @@
 // and a few stars over whoever it flattens. Everything follows the rules'
 // state: what the boulder has rolled over is gone until the run is put back.
 // The gully itself, and the holes its gaps are, belong to the level.
+//
+// A run whose chaser is an avalanche (run.chaser) is the same in ice: what is
+// in the way comes from ice-kit.js, the snow behind you is avalanche-art.js in
+// the boulder's place, and what it has gone over is not gone but buried (a
+// heap of snow against it). The horns it ends between have no lintel, and
+// nobody sees stars: caught, a mitten comes up out of the snow (explorer-run.js).
 import * as THREE from 'three';
 import { part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { toonMaterial } from '../toon.js';
 import { runAt, runWhere } from './run.js';
+import { iceChunks, buriedChunks } from './ice-kit.js';
+import { buildAvalanche } from './avalanche-art.js';
 
 const LOOK = {
   trunk: ['#7a5230', '#a9825a'], column: ['#b9b3a2', '#d6d0bf'], lintel: ['#a39c8a', '#c4bda9'], roots: ['#6e4a2a', '#4f7a3a'],
@@ -77,42 +85,58 @@ function obstacleParts(k) {
 }
 
 /**
- * A level's run, drawn: { group, update(dt, t, eye), kick, dispose() }.
+ * A level's run, drawn: { group, update(dt, t, ctl), dispose() }.
  * `run`: the level's BoulderRun (run.js), whose state it follows; `paid`: the
- * ids of its coins that have paid already (they show pale).
+ * ids of its coins that have paid already (they show pale); `ground(x, z)`:
+ * the level's ground (the snow an avalanche leaves lies on it).
  */
-export function buildRun(run, paid = []) {
-  const R = run.R, group = new THREE.Group(), own = [], mats = [];
+export function buildRun(run, paid = [], { ground = null } = {}) {
+  const R = run.R, group = new THREE.Group(), own = [], mats = [], snow = R.chaser === 'avalanche';
   group.name = 'run';
-  const mesh = (parts, name) => {
+  const mesh = (parts, name, ink = true) => {
     const geo = merge(parts);
     for (const g of parts) g.dispose();
     own.push(geo);
     const m = new THREE.Group();
     m.name = name;
-    m.add(new THREE.Mesh(geo, propMaterial), new THREE.Mesh(geo, thinOutline));
+    m.add(new THREE.Mesh(geo, propMaterial));
+    if (ink) m.add(new THREE.Mesh(geo, thinOutline));
     group.add(m);
     return m;
   };
   const stand = (m, s, u, drop = 0) => { const at = runAt(R, s, u); m.position.set(at.x, at.y - drop, at.z); m.rotation.set(0, at.yaw, 0); return m; };
 
+  /** Chunks of the ice kit, each stood where it belongs down the path, as one mesh (null if there is nothing). */
+  const baked = (chunks, name, ink = true) => {
+    const parts = [], at = {}, m = new THREE.Matrix4();
+    for (const c of chunks) {
+      runAt(R, c.s, c.u, 0, at);
+      m.makeRotationY(at.yaw).setPosition(at.x, at.y, at.z);
+      for (const g of c.parts) parts.push(g.applyMatrix4(m));
+    }
+    return parts.length ? mesh(parts, name, ink) : null;
+  };
+
   // ---- everything in the way: each its own mesh, since the boulder takes them one at a time
+  // (in ice, `under` is the snow heaped on it once the avalanche has gone over: it comes up out of the floor)
   const things = [];
   for (const k of run.list) {
     if (k.kind === 'gap') continue;
-    things.push({ k, m: stand(mesh(obstacleParts(k), 'run:' + k.kind), k.s0, (k.u0 + k.u1) / 2) });
+    if (snow) things.push({ k, m: baked(iceChunks(k, R.half), 'run:' + k.kind), under: baked(buriedChunks(k, R.half), 'run:buried', false), up: 0 });
+    else things.push({ k, m: stand(mesh(obstacleParts(k), 'run:' + k.kind), k.s0, (k.u0 + k.u1) / 2) });
   }
   // the gate's lintel, over the way through
-  const posts = run.list.filter((k) => k.gate);
+  const posts = snow ? [] : run.list.filter((k) => k.gate);
   if (posts.length) {
     const C = LOOK.gate, h = Math.max(...posts.map((k) => k.h));
     stand(mesh([part(new THREE.BoxGeometry(2 * R.half + 1, 0.7, 1.5), C[0], { y: h + 0.65, z: 0.6 }), part(new THREE.BoxGeometry(2 * R.half + 1.4, 0.14, 1.8), C[1], { y: h + 1.07, z: 0.6 })], 'run:gate'), posts[0].s0, 0);
   }
   // the gaps: water in a stream, the dark in a crack (the level cuts the hole)
-  const gapMats = { stream: new THREE.MeshBasicMaterial({ color: '#5fb6d6' }), crack: new THREE.MeshBasicMaterial({ color: '#1d1a22' }) };
+  const gapMats = { stream: new THREE.MeshBasicMaterial({ color: snow ? '#7fd3ee' : '#5fb6d6' }), crack: new THREE.MeshBasicMaterial({ color: snow ? '#173a5c' : '#1d1a22' }) };
   mats.push(gapMats.stream, gapMats.crack);
   for (const k of run.list) {
     if (k.kind !== 'gap') continue;
+    if (snow) baked(iceChunks(k, R.half), 'run:lips');
     const stream = k.o.look !== 'crack', g = new THREE.PlaneGeometry(k.u1 - k.u0 + 0.5, k.s1 - k.s0 + 0.2);
     g.rotateX(-Math.PI / 2);
     own.push(g);
@@ -150,19 +174,21 @@ export function buildRun(run, paid = []) {
     keep = mesh(teeth, 'run:posts');
   }
 
-  // ---- the boulder, and the shadow that runs ahead of it (whatever the chaser: run.chaser is drawn as one, for now)
-  const B = R.boulder, ball = new THREE.Group(), ballGeo = boulderGeometry(B.r);
-  own.push(ballGeo);
-  ball.name = 'run:boulder';
-  ball.add(new THREE.Mesh(ballGeo, propMaterial), new THREE.Mesh(ballGeo, thinOutline));
-  group.add(ball);
+  // ---- the boulder, and the shadow that runs ahead of it; or the avalanche (avalanche-art.js)
+  const B = R.boulder, ball = new THREE.Group(), ballGeo = snow ? null : boulderGeometry(B.r), slide = snow ? buildAvalanche(run, { ground }) : null;
   const shadeGeo = new THREE.CircleGeometry(1, 20), shadeMat = new THREE.MeshBasicMaterial({ color: '#10131c', transparent: true, opacity: 0.3, depthWrite: false });
   shadeGeo.rotateX(-Math.PI / 2);
   own.push(shadeGeo); mats.push(shadeMat);
   const shade = new THREE.Mesh(shadeGeo, shadeMat);
-  shade.name = 'run:shadow';
-  shade.renderOrder = 2;
-  group.add(shade);
+  if (slide) group.add(slide.group);
+  else {
+    own.push(ballGeo);
+    ball.name = 'run:boulder';
+    ball.add(new THREE.Mesh(ballGeo, propMaterial), new THREE.Mesh(ballGeo, thinOutline));
+    shade.name = 'run:shadow';
+    shade.renderOrder = 2;
+    group.add(ball, shade);
+  }
 
   // ---- coins: gold, or pale if they have paid already
   const coinGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.07, 14).rotateX(Math.PI / 2);
@@ -194,8 +220,15 @@ export function buildRun(run, paid = []) {
     /** Once a frame. `ctl`: the controller (its place, for the stars). */
     update(dt, t, ctl) {
       const st = run.state, idle = st === 'idle';
-      // what the boulder has rolled over is gone
-      for (const o of things) o.m.visible = !o.k.gone;
+      // what the boulder has rolled over is gone; what the snow has gone over is under a heap of it
+      for (const o of things) {
+        if (!snow) { o.m.visible = !o.k.gone; continue; }
+        if (!o.under) continue;
+        o.up += ((o.k.gone ? 1 : 0) - o.up) * (o.k.gone ? 1 - Math.exp(-7 * dt) : 1);
+        o.under.visible = o.up > 0.01;
+        o.under.position.y = -(1 - o.up) * 2.2;
+      }
+      slide?.update(dt, t, ctl);
       run.boulder(b);
       if (I) {
         idol.visible = idle;
@@ -236,7 +269,7 @@ export function buildRun(run, paid = []) {
         K.m.instanceMatrix.needsUpdate = true;
       }
       // flattened: stars going round
-      const flat = st === 'caught' && !!ctl;
+      const flat = st === 'caught' && !!ctl && !snow;
       flatT = flat ? flatT + dt : 0;
       stars.visible = flat && flatT > 0.25;
       if (stars.visible) {
@@ -250,6 +283,7 @@ export function buildRun(run, paid = []) {
     },
     dispose() {
       group.removeFromParent();
+      slide?.dispose();
       for (const K of coins) K.m.dispose();
       for (const g of own) g.dispose();
       for (const m of mats) m.dispose();

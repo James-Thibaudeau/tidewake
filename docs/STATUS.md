@@ -4344,7 +4344,50 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       set `slide.end` to `run.plunge.to` (it isn't set, so the plain slide
       still runs on to the beach); hand `run` to the level in
       `frostspire.js`.
-  - [ ] 19.3 the avalanche, the ice kit and the poses.
+  - [x] 19.3 the avalanche, the ice kit and the poses (built; seen in the
+    ice gully and the gallery, not yet on Frostspire, which is 19.5).
+    - **The avalanche** (`ashore/avalanche-art.js`, in the boulder's place
+      when a run says `chaser: 'avalanche'`): a roll of billows from bank
+      to bank, about twice your height, turning over as it comes, with
+      lumps of blue ice turning over in it; heaps following it down; powder
+      off its crest and at its foot, and blown on past you with bits of ice
+      when it is close; it stands a quarter taller on your heels. Behind it
+      the trough lies full of snow. At the gate it slumps into a heap
+      between the horns and a low wash of powder rolls out. Caught, it is
+      spent: the front slumps a few metres on and a mound is left where
+      you were. Nothing in it casts a shadow or adds a light; every puff is
+      pooled (130 at most).
+    - **The ice kit** (`ashore/ice-kit.js`): a drift, a fallen column, an
+      arch, a snow bridge with icicles, seracs, the great serac of a fork
+      (a chunk every 2.6 m, so it follows a bend), a crevasse's and a
+      stream's lips of ice, and the horns. What the snow has gone over is
+      not gone but buried: a heap comes up against it, and whatever is
+      taller still stands out.
+    - **The poses** (`explorer-run.js`, `poseSlide`): seated, flat on your
+      back under a bar, the pop, the tumble (once round on your seat),
+      scrambling out of a crevasse, lying straight on the plunge, and
+      buried with one arm up in a red mitten, waving. `ashore.js` gives a
+      slide no stride and no footfalls.
+    - **The gallery:** `show=avalanche` (the ice gully played by the game's
+      rules and test runner up to a moment and held), sheets `avalanche`
+      (30 cells) and `avalanche-lights` (dawn, noon, sunset, night, cloud).
+      Every cell read. The gallery has no falling snow, so that light
+      wasn't looked at.
+    - **In the game** (`debug.run('ice')`): the test runner's clean run and
+      one that is caught both play through with nothing in the console; the
+      stone gully looks as it did. The run's art is about 63,000 triangles
+      at its end (the stone gully's is 11,000); not timed on a phone.
+    - **After playing it** (2026-12-07): on a clean run you were down under
+      the bottom edge of the view, and it only looked right once the snow
+      was near. A slide now has camera numbers of its own
+      (`ASHORE.avalanche.cam`: pitch 0.64, 2.8 m further off, looking
+      0.9 m ahead in place of 3), so you sit up in the picture from the
+      start. The ice gully's last stretch is snow, not sand.
+    - **Left for 19.5:** the fade to white and the words when you are
+      buried (they are still the boulder's); you white with powder at the
+      end; Frostspire's own horns (the kit's stand where a run's gate posts
+      do); the camera at the fall's foot. Played by hand on a desktop in the ice
+      gully; not on a phone.
   - [ ] 19.4 the `avalanche` cue and the sounds.
   - [ ] 19.5 together on the mountain, and played by a person.
 - [ ] **Phase 20, the wailing in the north:** a rumour on Frostharbor's

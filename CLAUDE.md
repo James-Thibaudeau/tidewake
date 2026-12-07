@@ -262,6 +262,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   gully (`ashore/gully-layout.js`, `gully.js`; `tidewake.debug.run()`, and `run('ice')` for the ice gully, with a
   mouth, a plunge and an avalanche) has one of everything; a level with a
   run goes in the `run` check's list, and gets no race.
+  A run whose `chaser` is `'avalanche'` (19.3) is drawn in ice: `ashore/ice-kit.js` is what stands in the way by
+  its `look` (`drift`, `column`, `arch`, `icicles`, `serac`, `pillar`, `horn`) and each one under snow,
+  `ashore/avalanche-art.js` the avalanche in the boulder's place (pooled, casting no shadow: `userData.noCast`), and
+  `explorer-run.js` poses the slide whole (`sledding(ctl.run)`; `runLean` is how far `ashore.js` turns the figure,
+  which for a slide is only on the plunge). A new look for an obstacle in ice goes in the kit, with its buried look.
 - **Tumbledown Key** (17.5): the island the world's dice called Shell Islet (`TUMBLEDOWN.was`; `world.js`
   renames it with no dice) has a hand-built level, picked by name in `ashore.js` like the ridge walk's but
   meant to be found: `ashore/tumbledown-layout.js` (pure) lists its ladders, boulder, vines and run,

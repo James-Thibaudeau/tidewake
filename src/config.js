@@ -603,8 +603,10 @@ export const ASHORE = {
   // with the snow behind you: Frostspire's, and the ice gully's. Quicker than a run on foot, so a crevasse
   // may be wider (`gap`, m: the same time in the air), and shorter for opening with a plunge (`length`, s).
   // Limits that are times stay `chase`'s, so the distances follow from the speed. First values: feel is
-  // tuned in the browser (19.5).
-  avalanche: { speed: 10, gap: 4, length: [22, 40] },
+  // tuned in the browser (19.5). `cam`: you sit, so the view on a clean run is the one a run on foot only
+  // has with the boulder near: further off and higher, looking less far ahead, so that you are up in the
+  // picture and not under its bottom edge.
+  avalanche: { speed: 10, gap: 4, length: [22, 40], cam: { pitch: 0.64, extra: 2.8, ahead: 0.9 } },
   // Crabs and gulls (ashore/critters.js): gentle obstacles on generated islands.
   // A bump knocks you `push` m/s away with a hop of `hop` m/s; you can't steer or
   // jump for `reel` s (until it has run its course), and nothing bumps you again

@@ -239,7 +239,7 @@ function gullyIce() {
       boulder: { r: M.r, lag: M.lag }, chaser: 'avalanche', tune: ASHORE.avalanche, tag: 'snow' },
     gully: { kind: 'ice', path, gate: G.gate, from, foot: to, door: at(0) },
     groundAt: ground,
-    groundTag: (x, z) => (z > M.gate + 1 ? 'sand' : 'snow'),
+    groundTag: () => 'snow',
     waterY: 0,
     bounds: { r: M.shore },
     spawn: { x: spawn.x, y: spawn.y, z: spawn.z, yaw: spawn.yaw },

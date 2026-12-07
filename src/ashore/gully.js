@@ -22,7 +22,8 @@ const TINT = { stone: ['#b5a98c', '#8d7f63', '#86b85c'], ice: ['#bfe0f0', '#dfe9
 /** A colour for the ground at height `y`, `e` m outside the gully's floor (`beach`: past the gate). */
 function tint(c, e, y, beach, kind = 'stone') {
   const T = TINT[kind];
-  if (beach || y < 1.9) return c.set(y < 0.25 ? '#cbb98a' : '#e8d6a6');
+  // (the stone gully comes out onto sand; the ice gully's last stretch is snow, down to the water)
+  if (beach || y < 1.9) return c.set(kind === 'ice' ? (y < 0.25 ? '#cfdcec' : T[2]) : y < 0.25 ? '#cbb98a' : '#e8d6a6');
   if (e <= 0.02) return c.set(T[0]);
   if (e < GULLY.bank * 0.8) return c.set(T[1]);
   return c.set(T[2]);
