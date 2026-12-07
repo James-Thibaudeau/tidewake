@@ -4546,7 +4546,11 @@ once.
   snowballs; three hits and you're knocked out and start again. Freed, he
   stays on the island. Design, and which model suits each piece, in
   [feature-plan.md](feature-plan.md).
-  - [ ] The words, approved first.
+  - [x] The words, approved first: [yeti-text.md](yeti-text.md), approved
+    as written on 2026-12-07 (36 lines: the rumour, the wail at sea, the
+    plateau, the freeing, the hand-in and the flag, the Sightings card,
+    Grandma's line). The island keeps the name Whaler's Fell, and the
+    hunters are the Haugen brothers. Nothing reads them until 20.5.
   - [x] 20.1 the fight on paper: rules, the plateau, a test runner, checked
     in Node. Nothing in the game changes. `YETI` in `config.js`; the plateau
     in `ashore/yeti-layout.js` (32 m across, a bank 1.1 m high round the
