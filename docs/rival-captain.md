@@ -184,5 +184,3 @@ test pilot steering the player's boat:
 - Harbor talk appears on the Quest Board with no debug shortcuts.
 - Rematches at sea and on foot, and the crimson sail switch.
 - Phone size (375 wide, Low quality): the race panel and speech banner fit.
-
-Not yet done: a person playing the races by hand, on a real phone.
