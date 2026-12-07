@@ -8,7 +8,8 @@ import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, 
 import { placeSeaZones, seaAt } from './sea-zones.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
-import { WAVE_GLSL, waveUniforms } from './waves.js';
+import { WAVE_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
+import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, foamUniforms } from './sea-foam.js';
 import { buildWreckModel, wreckRocks, WRECK_STACKS, WRECK_SOLID, WRECK_MOORING } from './ashore/wreck.js';
 import { buildElderTree } from './elder-tree.js';
 import { buildSeaArch, ARCH } from './sea-arch.js';
@@ -614,12 +615,21 @@ export const ringUniforms = { uLight: { value: new THREE.Color(1, 1, 1) } };
 
 const ringVert = /* glsl */ `
 ${WAVE_GLSL}
+${WAVE_AGO_GLSL}
 varying vec2 vUv;
+varying vec2 vAt;
+varying vec2 vSurf;
 #include <fog_pars_vertex>
 void main() {
   vUv = uv;
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  wp.y = waveHeight(wp.xz) + position.y;
+  vAt = wp.xz;
+  // how high the sea stands at this bit of coast, now and a moment ago, as a share of its
+  // height (the ocean's hn): the surf breaks as a crest comes in and drains as it goes
+  vec3 k = seaWaveK(wp.xz);
+  float h = waveHeightK(wp.xz, k), amp = max(uWaveScale * k.x * 1.25 + swellAt(k) * 3.2, 0.05);
+  vSurf = vec2(h, waveAgo(wp.xz, k, 0.9)) / amp;
+  wp.y = h + position.y;
   vec4 mvPosition = viewMatrix * wp;
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -640,18 +650,36 @@ void main() {
   #include <colorspace_fragment>
   #include <fog_fragment>
 }`;
+// The surf: the most foam on the sea, and the one band of it that never goes away. Each
+// crest that reaches the coast throws a white wash up it; as the crest goes on, the wash
+// drains back and leaves lace. Its ragged edge is fixed to the coast (noise on the place,
+// not on the clock), and how wide it is goes by the weather: the band is cut for a storm's
+// surf (SURF_WIDE times a fair day's), and a calm draws only the inner part of it.
+const SURF_WIDE = 2.2;
 const foamFrag = /* glsl */ `
 uniform vec3 uLight;
-uniform float uTime;
 varying vec2 vUv;
+varying vec2 vAt;
+varying vec2 vSurf;
+${NOISE_GLSL}
+${FOAM_RULES_GLSL}
 #include <fog_pars_fragment>
 void main() {
-  float a = vUv.x * 6.2831853;
-  float edge = 0.45 + 0.18 * sin(a * 23.0 + uTime * 1.7) + 0.14 * sin(uTime * 1.3 + a * 7.0);
-  float body = step(vUv.y, edge);
-  float p = fract(uTime * 0.3 + sin(a * 5.0) * 0.1);
-  float ring = step(abs(vUv.y - (0.3 + p * 0.7)), 0.05) * (1.0 - p);
-  float alpha = max(body * 0.95, ring * 0.8);
+  float s = foamState(uFoamWind.z, 0.0);            // 0 a calm, 1 a gale
+  float v = vUv.y / mix(0.3, 1.0, s);                // 0 at the inside edge, 1 at the surf's outer edge today
+  if (v > 1.3) discard;
+  float lump = vnoise(vAt * 0.17 + 3.0), rag = vnoise(vAt * 0.8 + 11.0) * 0.6 + vnoise(vAt * 2.1 + 7.0) * 0.4;
+  float up = smoothstep(-0.25, 0.65, vSurf.x), was = smoothstep(-0.25, 0.65, vSurf.y);
+  float coming = clamp((vSurf.x - vSurf.y) * 3.0, 0.0, 1.0);
+  // the wash: white from the shore out to where this crest has pushed it; in a calm, barely a line
+  float edge = mix(0.16, 0.6, up) * mix(0.45, 1.0, s) + (lump - 0.5) * 0.3 + (rag - 0.5) * 0.14;
+  float wash = 1.0 - smoothstep(edge - 0.04, edge + 0.04, v);
+  // the breaking line at its outer edge, while the crest is still coming in
+  float line = (1.0 - smoothstep(0.0, 0.1, abs(v - edge - 0.07))) * coming * smoothstep(0.15, 0.5, s);
+  // the lace the last crest left, out to where it reached, thinning as it drains
+  float reach = mix(0.5, 1.0, max(up, was)) + (lump - 0.5) * 0.35;
+  float lace = step(mix(0.6, 0.44, max(was, s * 0.6)), rag + (0.5 - v / max(reach, 0.01)) * 0.25) * (1.0 - smoothstep(reach - 0.2, reach, v));
+  float alpha = max(max(wash, line) * 0.95, lace * 0.8);
   if (alpha < 0.01) discard;
   gl_FragColor = vec4(vec3(0.97, 0.99, 1.0) * min(uLight * 1.1, vec3(1.0)), alpha);
   #include <tonemapping_fragment>
@@ -661,7 +689,7 @@ void main() {
 
 function ringMaterial(frag, extra = {}) {
   const m = new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms, ...ringUniforms, ...extra },
+    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms, ...foamUniforms, ...ringUniforms, ...extra },
     vertexShader: ringVert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
@@ -862,7 +890,7 @@ export class IslandStreamer {
       group.add(this.buildTerrain(F));
       const shallow = new THREE.Mesh(shoreBand(F, 0.97, 24 + F.r * 0.18, 0.12), shallowMat);
       shallow.renderOrder = 1; shallow.userData.own = true; shallow.frustumCulled = false;
-      const foam = new THREE.Mesh(shoreBand(F, 0.985, 4 + F.r * 0.02, 0.18), foamMat);
+      const foam = new THREE.Mesh(shoreBand(F, 0.985, (4 + F.r * 0.02) * SURF_WIDE, 0.18), foamMat);
       foam.renderOrder = 2; foam.userData.own = true; foam.frustumCulled = false;
       group.add(shallow, foam);
       if (F.port) this.buildPort(F, group, exclusions);

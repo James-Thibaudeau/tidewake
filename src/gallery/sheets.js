@@ -50,6 +50,11 @@ const ZONES = { coastal: { zone: 'coastal' }, shallows: { zone: 'shallows' }, ba
   'outer swell': { zone: 'rough', severity: '1' }, 'cinder rip': { zone: 'rough', severity: '2' }, 'frostspire reach': { zone: 'rough', severity: '3' } };
 const ROUGH_VIEWS = { 'outer swell': { zone: 'rough', severity: '1' }, 'cinder rip': { zone: 'rough', severity: '2' }, 'frostspire reach': { zone: 'rough', severity: '3' },
   'swell, from outside': { zone: 'offing', severity: '1' }, 'rip, from outside': { zone: 'offing', severity: '2' }, 'reach, from outside': { zone: 'offing', severity: '3' } };
+// The foam's places: a real island's coast (the biggest plain one), then the open sea, then rough water.
+const FOAM_ISLE = { show: 'island', form: 'round', view: 'spot' }, FOAM_SHIP = { show: 'ship', tier: '2' };
+const FOAM_ROWS = { 'surf': { ...FOAM_ISLE, at: 'surf' }, 'surf, above': { ...FOAM_ISLE, at: 'surf-above' }, 'shallows': { ...FOAM_ISLE, at: 'shallows' }, 'shallows, above': { ...FOAM_ISLE, at: 'shallows-above' },
+  "shelf's edge": { ...FOAM_ISLE, at: 'shelf' }, "shelf's edge, above": { ...FOAM_ISLE, at: 'shelf-above' }, 'open sea, helm': { ...FOAM_SHIP, view: 'sail' }, 'open sea, above': { ...FOAM_SHIP, view: 'over' },
+  'rough water': { ...FOAM_SHIP, view: 'sail', zone: 'rough' }, 'rough, from outside': { ...FOAM_SHIP, view: 'horizon', zone: 'offing' } };
 /** Named rows, each its own parameters plus `keys` all set to the column's value, against `cols`. */
 function paired(named, keys, cols, fixed) {
   return (base) => ({
@@ -125,6 +130,7 @@ export const SHEETS = {
   'fireworks-ages': { about: 'One firework from just after the burst to its last sparks (kind=peony unless the page shows another), by night and by day', tile: [300, 330], make: (base) => grid('light', ['night', 'noon'], 'age', ['0.08', '0.3', '0.8', '1.5', '2.2', '3'], { show: 'fireworks', view: 'spot', kind: base.show === 'fireworks' && base.kind ? base.kind : 'peony' })(base) },
   // ---- the sea
   'sea': { about: 'The sea in every weather: from the helm, low over the water, from a tall masthead and from a gull', tile: LANDSCAPE, make: grid('view', ['sail', 'horizon', 'aloft', 'high'], 'weather', WEATHERS, { show: 'ship', tier: '2' }) },
+  'foam': { about: "The sea's foam where it breaks, in fog, clear weather, a fresh breeze and a storm: the surf on a beach, the shallows 150 m off it and the shelf's edge, each from low and from above; the open sea from the helm and from over the masthead; and rough water from inside it and from 500 m outside", tile: LANDSCAPE, make: rows(FOAM_ROWS, 'weather', ['fog', 'clear', 'breezy', 'storm'], {}) },
   'sea-lights': { about: 'The sea under every light: from the helm, a tall masthead and a gull', tile: LANDSCAPE, make: grid('view', ['sail', 'aloft', 'high'], 'light', Object.keys(LIGHTS), { show: 'ship', tier: '2' }) },
   'sun': { about: 'Looking into the sun from dawn to its setting, in clear weather and in haze (open the page with fx=0 for the sun as Low draws it, with no bloom)', tile: LANDSCAPE, make: grid('weather', ['clear', 'haze'], 'day', ['0.262', '0.28', '0.4', '0.69', '0.71', '0.735', '0.75'], { show: 'ship', tier: '2', view: 'sun' }) },
   'sea-features': { about: "The sea's large features one at a time: none, the shallows, gusts, cloud shadows, all", tile: LANDSCAPE, make: grid('view', ['sail', 'high'], 'sea', ['0', 'shallows', 'gusts', 'shade', 'shallows,gusts,shade'], { show: 'ship', tier: '2', weather: 'breezy' }) },

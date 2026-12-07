@@ -686,7 +686,7 @@ export class Game {
     ou.uLantern.value.set(boat.pos.x, 0, boat.pos.z, this.env.night);
     ou.uLanternR.value = up.lantern;
     ou.uRain.value = w.p.rain;
-    this.ocean.setWind(w.wind.x, w.wind.y, w.windStrength);
+    this.ocean.setWind(w.wind.x, w.wind.y, w.windStrength, dt); // (and the foam drifts on by this frame's share)
     this.ocean.setSky(this.env, w.p);
     ou.uSkyColor.value.copy(this.env.horizon);
     ou.uAurora.value = this.env.auroraLit; // the northern lights' green on the water

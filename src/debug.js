@@ -12,6 +12,8 @@
 import { UPGRADES, SAVE_KEY, REFITS, ASHORE_BIOMES, ROUGH } from './config.js';
 import { SEA_ZONES, bandAt, seaAt, swellAt, roughWear } from './sea-zones.js';
 import { SEAS } from './story-text.js';
+import { bearingDeg } from './util.js';
+import { foamSpeed } from './sea-foam.js';
 import { crossing, openSides } from './debug-pilot.js';
 import { jumpTo, standing, evacuate, oldSaltmarsh, refugees } from './debug-eruption.js';
 import { lateGameIncome, measureFlotsam } from './debug-income.js';
@@ -116,6 +118,9 @@ const HELP = `tidewake.debug
                            runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
                            gets every third obstacle wrong; 'reset' = everything put back
   weather(type)            clear | breezy | cloudy | rain | storm | fog
+  wind(to?, strength?)     the wind by hand: a compass bearing it blows towards (0 = north, 90 = east) and how hard
+                           (0.55 a fog's, 1.45 a storm's); 'spin' keeps turning it (0.3 rad/s, or wind('spin', rate)), to
+                           see that no foam races; 'free' lets it go; no argument says how it stands, and the foam's drift
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
   bench(frames?)           time drawing the current view: ms a frame, with the graphics card's work included
@@ -575,7 +580,20 @@ export function installDebug(game) {
       return { island: `${I.name} (${I.id})`, report: R.ridge || null, walked: g.seaEvents.S.seen.ridge || null, hat: (g.state.wardrobe || []).includes('hat:barrete'), shown: revealed(R, 'ridge') };
     },
 
-    weather(type) { g.weather.set(type, true); return g.weather.type; },
+    weather(type) { g.weather.set(type, true); g.ocean.settleFoam(); return g.weather.type; },
+    /** The wind, by hand: where it blows (a compass bearing) and how hard; 'spin' keeps turning it; 'free' lets it go. */
+    wind(to, strength) {
+      const W = g.weather, deg = (a) => Math.round(bearingDeg(a));
+      if (to === 'free') W.holdWind();
+      else if (to === 'spin') W.holdWind({ spin: Number.isFinite(strength) ? strength : 0.3, strength: W.windHeld?.strength });
+      else if (to != null) {
+        if (!Number.isFinite(to)) return `wind(${JSON.stringify(to)}): a compass bearing it blows towards (0 = north, 90 = east), 'spin' or 'free'.`;
+        W.holdWind({ angle: Math.PI - (to * Math.PI) / 180, strength: Number.isFinite(strength) ? strength : W.windHeld?.strength });
+      }
+      const F = g.ocean.foam, H = W.windHeld;
+      return { blowsTowards: deg(W.windAngle), strength: round(W.windStrength, 2), held: H ? (H.spin ? `spinning ${H.spin} rad/s` : 'yes') : 'no',
+        foam: { wind: round(F.wind, 2), drifts: round(foamSpeed(F.wind), 2), frameTowards: deg(Math.atan2(Math.cos(F.angle || 0), Math.sin(F.angle || 0))) } };
+    },
     music(cue, intensity) {
       const A = g.audio;
       if (!A.ctx) return 'No sound yet: click or press a key in the game first.';

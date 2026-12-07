@@ -1,11 +1,9 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- the sea's foam: less of it in deep water, whitecaps on the crests, and
-  drifting with the wind instead of racing when the wind turns;
-- Phase 18: a level of its own for every ordinary island (18.1 and 18.2
-  have shipped; left are the plans for round islands, set pieces, and which
-  moves each island is about);
+- Phase 18: a level of its own for every ordinary island (18.1 to 18.3
+  have shipped; left are the set pieces, and which moves each island is
+  about);
 - Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
   slide round the mountain with the snow behind you; 19.1, the seam, has
   shipped);
@@ -17,202 +15,9 @@ Designs for work that **hasn't shipped yet**:
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
 The designs of everything that has shipped (phases 0–17, the shipped parts
 of 18, 19 and 20, the ridge walk, the platforming improvements, the
-gallery and the Sightings log) are in [shipped-plans.md](shipped-plans.md).
+gallery, the Sightings log and the sea's foam) are in
+[shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
-
----
-
-## The sea's foam
-
-From a playtest (2026-12-06): **the foam still doesn't look right.** Three
-things:
-- **It is always there.** The same lace covers the open ocean as covers the
-  water by a beach, in any weather. Foam is something waves do when they
-  break, so there should be a lot where they break (on a shore, in the
-  shallows) and little in deep water.
-- **Deep water has no whitecaps.** Out at sea a fresh wind should put small
-  white caps on the crests of the waves, which come and go. Today the lace
-  only thickens a little on the highest crests.
-- **It moves at odd speeds.** Sometimes it races across the sea, and it
-  doesn't seem to go with the wind.
-
-### Why it looks like that
-
-What the foam block of the ocean shader (`ocean.js`, from `// ---- foam`)
-does today:
-
-- **Lace everywhere.** The foam is a noise pattern laid over the whole sea
-  (`vein`, `body`, `rag`), shown wherever it passes a threshold that only
-  wind, wave height and rough water move (`A`, never below 0.05). How far
-  the water is from a shore (`off`, from the shore map) changes its colour
-  but not its foam.
-- **Caps are an afterthought.** `cap` adds a fifth to the lace's field on
-  the highest crests (`cap * 0.2`): it thickens lace already there, and
-  makes no cap where there is none.
-- **The racing is the wind turning.** The pattern is drawn in wind space:
-  `ws = (dot(p, wd), dot(p, wp))`, with `p` the world position, up to 7 km
-  from the middle of the world. When the wind turns, the whole pattern
-  turns round the world's middle, not round you: a point `r` metres out
-  moves at `r` times the wind's turn. After a change of weather
-  (`weather.js`, `windDrift`) the wind turns at up to about 0.04 radians a
-  second, so 3 km out the foam sweeps sideways at over 100 m/s, and near
-  the middle of the world it barely moves. That is the "sometimes". The
-  gust bands (`gq`) and the caps' noise (`wd * uTime * 0.12`) do the same.
-- **The drift ignores the wind.** `ws.x -= uTime * 0.8`: 0.8 m/s
-  downwind in a calm and in a storm alike.
-- **A jump once an hour.** The waves' clock wraps at 3600 s (`waves.js`),
-  and the foam reads the same clock for its drift, so once an hour the whole
-  pattern jumps almost 3 km.
-- **The surf keeps its own time.** The foam round an island (`foamFrag` in
-  `world.js`) wobbles and pulses on fixed sines of time (`uTime * 1.7`,
-  `uTime * 0.3`), not with the waves that reach it.
-
-### What it should be
-
-Foam is where water breaks, and it stays in the water once it is made.
-So there are three places for it, and what moves it is the wind:
-
-1. **The surf** (the shore band, `off` near 0): the most foam on the sea.
-   A white line breaks along the coast as each crest arrives, runs up,
-   and drains back as lace. Wider and whiter in a storm, a thin lacy edge
-   on a calm day. It never goes away.
-2. **The shallows** (out to the shelf's edge): patches of lace left by
-   the surf, drifting downwind and thinning with distance from the shore,
-   gone by the shelf's edge. More in wind, little in a calm.
-3. **Open water:** blue, no lace. What white there is comes from
-   **whitecaps** (below), and the short streaks they leave. Only in a
-   gale, or in rough water, do the old streaks build into long lines of
-   foam lying along the wind.
-
-Rough water (the Reach) keeps its character: it breaks under any sky, and
-its whitecaps still show from outside it as a pale broken line.
-Home waters keep their clear turquoise over the sand, with surf on the
-beaches and little else. The rogue wave's breaking top, the rain dimples
-and the boat's wake don't change.
-
-**By the weather** (first values, to be judged in the gallery):
-
-| Weather (wind) | Surf | Shallows | Open sea |
-| --- | --- | --- | --- |
-| Fog (0.55) | A thin lacy edge | A few wisps by the shore | Nothing |
-| Clear (0.85) | A line on each crest | Lace near the shore | A cap here and there: one crest in 30 or so |
-| Overcast, rain (about 1.0) | As clear | As clear | A few more; rain flattens them |
-| Fresh breeze (1.2) | A wider line | Lace out to the shelf | Caps on many crests, each with a short streak |
-| Storm (1.45) | Wide, churning | Lace all over the shelf | Caps on most crests; streaks join into lines along the wind |
-| Rough water, any sky | As a storm | As a storm | As a storm |
-
-**Far off**, unresolved foam lightens the water by how much there is:
-a calm sea stays plain blue to the horizon, a storm goes a streaky grey.
-Today it lightens every sea a little.
-
-### Whitecaps
-
-A whitecap is a small breaking crest, and it is the open sea's whole
-foam in fair weather, so it has to look right:
-- **Where:** on a crest (`hn` high), on its downwind side, as a short
-  white crescent lying across the wind, 1.5 to 4 m across. Cel-edged and
-  off-white, like the rest of the foam (`foamCol`).
-- **When:** the sea is cut into cells a few metres across, and each cell
-  draws lots on its own clock. A cell that wins while a crest is passing
-  breaks. How often a cell wins is the cap cover in the table above (wind,
-  wave height, rough water); below a light wind, never.
-- **A life:** bursts white in about 0.3 s, holds about a second, then
-  thins to lace and fades over 2 to 4 s. A cap rides its crest while it
-  is white (it moves with the wave, as real ones do); the lace it leaves
-  stays in the water and drifts with the wind, falling behind as the crest
-  goes on. That is what keeps them from looking like a pattern sliding
-  over the sea.
-- **No grid:** the cells and the crests are read in the bent coordinates
-  the colour already uses (`pw`), so caps never line up along the wave
-  sines.
-- **No flicker:** caps fade out by the size of a pixel (`px`), not just by
-  distance, and hand over to the far lightening.
-
-### How it moves
-
-- **With the wind, at the wind's pace.** The foam's drift is an offset the
-  game keeps and moves each frame: `drift += windDir * speed(windStrength) * dt`.
-  Turning the wind changes which way the foam goes from now on, and never
-  moves the foam that is already there. First value: about 1.2 m/s at a
-  wind of 1, so a storm's foam drifts about twice a calm's. The gust bands
-  use the same kind of offset, at four times the foam's speed.
-- **Stretched along the wind, turned slowly.** The lace is stretched along
-  the wind, so its frame has to turn. It turns round the camera (rebased
-  as the camera moves, so that nothing near you swings) and it follows the
-  wind with a lag of about half a minute, at no more than a fraction of a
-  degree a second. At the edge of the detailed sea (700 m) that is under
-  3 m/s, and near the boat nothing you can see.
-- **Its own clock.** Nothing in the foam reads the waves' wrapped clock:
-  the drift is the game's own offset, and the caps' lots use a clock
-  that wraps only where no cell would change (a whole number of periods).
-- **Draped, not sloshing.** The lace still bends over each wave, but the
-  slope's push (`n.xz * 5.0` today) is cut to what reads as draped without
-  sliding back and forth on every swell.
-- **The surf goes with the waves.** The shore band breaks when the wave
-  height at that point of the coast rises (the band's shader has the waves,
-  `waveUniforms`), and its ragged edge is fixed to the coast, not to a sine
-  of time.
-
-### How it's built
-
-| File | What changes |
-| --- | --- |
-| new `src/sea-foam.js` | Pure: the numbers' rules (how much foam by distance from shore, cap cover by wind, waves and rough water, the drift's speed, the frame's lag) and `FOAM_GLSL`, the foam block written from the same numbers, as `sea-zones.js` writes `SEA_ZONE_GLSL` |
-| `src/ocean.js` | The foam block replaced by `FOAM_GLSL`; `uFoamDrift`, `uFoamFrame`, `uFoamClock` and `uGustDrift`; `setWind` takes `dt` and moves them (it keeps `ocean.js` under 600 lines, too) |
-| `src/world.js` | The shore band's foam (`foamFrag`) breaking with the waves; how wide by the weather |
-| `src/game.js`, `src/gallery/main.js` | Pass `dt` (the gallery: a still frame, its drift fixed) |
-| `src/config.js` | `SEA_FOAM`: the drift's speed, the lag, cap size and life, cover by wind |
-| `src/debug.js` | `wind(angle, strength)`: set the wind by hand, and `wind('spin')` to turn it fast, to see that nothing races |
-| `tools/check.mjs` | A `foam` group (below) |
-| `src/gallery/sheets.js` | A `foam` sheet |
-
-`sea-foam.js` joins the list of pure modules.
-
-### Checks and tools
-
-A `foam` group in `tools/check.mjs`, run on `sea-foam.js`'s own functions:
-- **nothing races:** with the wind turned 90° in ten seconds, and with it
-  wandering as `weather.js` makes it for an hour, no foam within 700 m of
-  the camera moves faster than the drift plus 3 m/s, anywhere in the world
-  (the middle and 6 km out alike);
-- **the drift follows the wind:** faster in a stronger wind, always
-  downwind, slower than the gusts;
-- **no jumps:** the foam's place doesn't change across the waves' clock
-  wrapping, nor when the caps' clock wraps;
-- **foam where it breaks:** the shallows' lace is none past the shelf's
-  edge; there are no caps below a light wind; caps grow with the wind;
-  rough water has a storm's caps under a clear sky;
-- the GLSL's numbers are the JS's (as `seazones` checks the zones).
-
-**Gallery:** a `foam` sheet: the surf, the shallows, the shelf's edge
-and the open sea, in fog, clear, breezy and storm, from the helm and from
-above; and rough water from inside and outside. The `sea` and
-`sea-features` sheets taken before and after. Motion can't be judged from
-a still: in the game, `debug.wind('spin')` far out (4 km or more from the
-middle) and close in, at desktop and phone sizes, watching the foam.
-
-### Pieces
-
-One PR, `fix/sea-foam`.
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | The drift and the frame: the game's offsets, `setWind(…, dt)`, nothing on the wrapped clock; `debug.wind`; the check's "nothing races" and "no jumps" lines. Fixes the racing on its own, with today's look | Opus 5.5, high |
-| 2 | Foam by depth: the lace by distance from shore, the far lightening by cover | Fable 5.2, high |
-| 3 | Whitecaps: the cells, the crescent, the life, the streak left behind | Fable 5.2, high |
-| 4 | The surf breaking with the waves | Fable 5.2, medium |
-| 5 | `SEA_FOAM` and the weather table tuned in the gallery; the sheet | Fable 5.2, high |
-| 6 | Docs: `STATUS.md`, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
-
-- Piece 1 is a fix by itself and can ship first if the rest runs long.
-- Nothing saved changes.
-
-**Done when:** sailing out from a beach, the foam thins from surf to lace
-to plain blue water; on a breezy day the open sea has small whitecaps
-that come and go on the crests; a storm's sea is streaked white; the
-foam drifts the way the wind blows, faster in a stronger wind, and
-nothing on the sea races when the wind turns, anywhere in the world;
-and the gallery's `foam` sheet has been read cell by cell.
 
 ---
 
@@ -416,7 +221,7 @@ any set piece and moves.
 | --- | --- | --- | --- |
 | 18.1 | `chore/level-plans` | **Shipped.** The seam: today's layout moved into `plans/climb.js`, `kit.js`, `planFor(I)` (Climb for every island), `lv` in the save, the checks over any plan. Nothing in the game changes | — |
 | 18.2 | `feature/plans-coasts` | **Shipped.** The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
-| 18.3 | `feature/plans-inland` | The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
+| 18.3 | `feature/plans-inland` | **Shipped.** The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
 | 18.5 | `feature/island-moves` | Every island's moves, and the spread over the sea; the last pass over which island has what | 18.2, 18.3, 18.4 |
 
@@ -1134,8 +939,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| Foam | `fix/sea-foam`: *The sea's foam* above | — |
-| P18 | 18.3 to 18.5 (18.1 and 18.2 shipped): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
+| P18 | 18.4 and 18.5 (18.1 to 18.3 shipped): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
 | P19 | 19.2 to 19.5 (19.1 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 

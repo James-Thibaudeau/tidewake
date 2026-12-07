@@ -28,7 +28,9 @@ left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
 record, `home`), his old crew (each at a real port before and after the eruption, every favour finishable in the
 game's own world, their keepsakes, words and looks, old saves, `crew`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
-wreck; the CPU and the shaders agree, `seazones`), how the boat rides the
+wreck; the CPU and the shaders agree, `seazones`), the sea's foam (nothing races when the wind turns, anywhere
+in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
+caps below a light wind; the shaders' rules are the CPU's, `foam`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
 `ride`), still water ashore (the sea by every stepping stone standing in it is still, on every coast island
 in the game's own world and generated ones; the CPU and the shaders read the same numbers, `still`), rough water's rogue waves and ice (the wave is the same on the CPU as
@@ -142,6 +144,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `pen-pal-rules.js` the rules, `pen-pal.js` the card, the letter over the side and the meeting. The director also
   gives Sable their cue (`rival.spawn()`), so only one thing is out there.
   The grandparents are never named.
+- **The sea's foam**: `sea-foam.js` (pure) holds the rules (`foamState`, `foamLace`, `foamCover`, `foamBreak`: how much
+  by the wind and by distance from a shore, and when a crest breaks along its length) and the same rules as GLSL (`FOAM_RULES_GLSL`, `FOAM_GLSL`),
+  which `ocean.js` draws the sea with and `world.js` the surf. Foam moves only by offsets the game steps
+  each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
+  frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
+  the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
 - **The score**: `music-cues.js` says which cue the game wants
   (`cueFor`, from `game.musicNow()`), `music/score.js` turns the cue into bars of notes,
   `audio/music.js` writes them onto the audio clock and
@@ -296,7 +304,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   plan's own `lv` moves every island on it).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

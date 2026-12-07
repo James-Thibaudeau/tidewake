@@ -19,6 +19,8 @@ gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea 
 gallery.set({ view: 'sun', day: 0.735 })                // into the sun at any hour (0.5 = noon); the `sun` sheet has dawn to sunset
 gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
 gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
+gallery.show({ show: 'ship', view: 'over', weather: 'breezy' })   // the sea from over the masthead: whitecaps and lace
+gallery.show({ show: 'island', form: 'round', at: 'surf', view: 'spot', weather: 'storm' })   // the foam off a beach: surf | shallows | shelf, each also `-above`
 await gallery.sheet('tops-back')           // contact sheet: every top with every bag, from behind
 gallery.frame()                            // draw before a screenshot when the tab is hidden
 ```
@@ -84,7 +86,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
-`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `kraken`, `pacer`, `sea`, `shallows`, `rough`, `rogue`, `forms`,
+`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `kraken`, `pacer`, `sea`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,

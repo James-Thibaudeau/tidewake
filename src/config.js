@@ -112,6 +112,52 @@ export const ROGUE = {
   shove: 16, lurch: 0.3,
 };
 
+// The sea's foam (sea-foam.js): where there is any, and how it moves. Foam is where water
+// breaks, so it is the surf, the lace the surf leaves over the shallows, and the open
+// sea's whitecaps; only a gale (or rough water) lays lines of it over deep water.
+//   drift    m/s the foam is carried downwind at a wind of 1; `gusts`: how many times as
+//            fast the gust bands run
+//   lag      the lace is stretched along the wind, so its frame turns after the wind:
+//            this many seconds behind, and never faster than `turn` rad/s (round the
+//            camera, so nothing near you swings: under 3 m/s at 700 m)
+//   ease     seconds the wind's strength is smoothed over before it says how much foam
+//   calm, gale   the wind at which there is no foam but the surf's, and a storm's worth;
+//            `rough`: rough water (sea-zones.js, 0-1) counts as this many times as much
+//   light    no whitecap below this wind
+//   cover    the share of the caps' cells that break in a gale, falling off as `coverPow`;
+//            `rain` flattens that share (in a breeze; not at all in a gale), home waters
+//            keep `home` of it
+//   lace     how much of the water it lies on, by distance from a shore (0 at the shore, 1
+//            at the shelf's edge): the surf's band (`surf`, wider by `surfWide` in a gale,
+//            never less than `surfCalm`), the shallows' (`shelf` by the shore, in a calm and
+//            in a gale, thinning out to `reach` of the shelf in a calm and to all of it at a
+//            wind `reachAt` of the way to a gale), and the open sea's (`open`, only past
+//            `openFrom` of the way to a gale)
+//   cap      a whitecap: the sea is cut into cells `along` × `across` metres, the long way
+//            the way the waves run. A cell draws its lot each time a crest passes; if it
+//            wins, and the sea stood at least `crest` of its height there, a crescent
+//            `wide` metres across and `thick` deep bursts white in `burst` s, rides the
+//            crest until `white` s, breaks up over `dissolve` s, and the lace it leaves
+//            fades over `fade` s. `bow`: how far its ends trail. `see`: it fades out as a
+//            pixel grows from the first to the second of these times its depth. `grow`: a
+//            gale's caps are this many times the size of a light wind's
+//   breaker  in a strong wind the highest crests break white along their length, as a
+//            rogue wave's top does: from a sea state `from`, wherever the sea stands
+//            higher than `top` times its height (in a wind just past `from`, and in a
+//            gale), `home` more than that in home waters. `rag`: how ragged the line is.
+//            The line lies astride the crest: where the long waves stand within `line` of
+//            the sea's height of where they stood `ago` seconds before; it leaves lace
+//            behind it, thinning until they have fallen by `trail`
+export const SEA_FOAM = {
+  drift: 1.2, gusts: 4,
+  lag: 30, turn: 0.004, ease: 8,
+  calm: 0.55, gale: 1.45, rough: 2.2, light: 0.7,
+  cover: 0.9, coverPow: 1.6, rain: 0.6, home: 0.4,
+  lace: { surf: 0.035, surfWide: 0.05, surfCalm: 0.45, shelf: [0.2, 0.85], reach: 0.08, reachAt: 0.75, open: 0.5, openFrom: 0.75 },
+  cap: { along: 26, across: 13, crest: 0.22, wide: [3, 7], thick: [0.8, 1.4], grow: 1.6, bow: 1.2, burst: 0.3, white: 1.3, dissolve: 0.6, fade: [1.5, 3], see: [3, 8] },
+  breaker: { from: 0.4, top: [1.7, 0.6], home: 0.5, rag: 0.3, ago: 0.7, line: 0.085, trail: 0.4 },
+};
+
 // Ice growlers (rogue.js, rough-water.js): loose ice adrift in one zone. The sea there
 // is cut into squares `cell` metres across; a square holds a growler `chance` of the
 // time where the zone is at its worst, none where it is weaker than `from`. Each

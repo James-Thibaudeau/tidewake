@@ -249,7 +249,8 @@ src/
   explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
   outfits.js      geometry for every wearable style, and the face texture
-  ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; rough water's whitecaps; a rogue wave's dark wall; the map of the world's shores
+  ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
+  sea-foam.js     the sea's foam: how much by distance from a shore and by the wind, whitecaps on the crests, the drift and the frame that follow the wind; the rules and the same rules as GLSL (pure)
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
   weather.js      weather states, wind, rain, lightning, wind streaks
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge

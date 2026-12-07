@@ -22,6 +22,7 @@ tidewake.debug.oldSaltmarsh('bell')      // Old Saltmarsh, the level (async): no
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
 tidewake.debug.sea('whale')               // a sea event now: whale | dolphins | turtles | bottle | bloom | iceberg | waterspout | ghostShip | aurora (it makes a clear night in the cold north first); sea() says what's out there
 tidewake.debug.zone()                     // the sea at the boat: band (home | coastal | open), zone, wave and swell factors
+tidewake.debug.wind(90, 1.3)              // hold the wind: the compass bearing it blows towards, and its strength; 'spin' turns it fast (to see that no foam races), 'free' hands it back; wind() says where it blows and how the foam drifts
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
 tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
 tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first)
