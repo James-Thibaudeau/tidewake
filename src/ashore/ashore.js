@@ -69,6 +69,7 @@ import { buildBoulders } from './boulder-art.js';
 import { Vines } from './vines.js';
 import { buildVines } from './vine-art.js';
 import { Running } from './run-play.js';
+import { sledding } from '../explorer-run.js';
 import { Picking } from './flower-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
@@ -526,14 +527,16 @@ export class Ashore {
     const blown = hz.wind ? { windStrength: 0.9 * hz.wind.k + 0.3, windRel: Math.atan2(hz.wind.dx, hz.wind.dz) } : { windStrength: g.weather.windStrength * 0.6, windRel: Math.PI };
     // (on a ladder a gust leans you to one side, and you hold on)
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
-    ex.update(dt, t, { footSpeed: riding ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, pick: this.picking.pose });
+    // (sliding ahead of an avalanche you sit: no stride, and no footfalls)
+    const sled = sledding(ctl.run);
+    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, pick: this.picking.pose });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
     if (back) { ex.root.rotation.x = lean; ex.root.rotation.z = 0; }
     // a footfall each time a foot comes down: twice a stride (explorer.js, gait)
     const foot = Math.floor(ex.gait * 2);
-    if (foot !== this.lastFoot && ctl.grounded && hs > 0.8 && !ev.landed) g.audio.play('step', { surface: ctl.groundTag, volume: 0.75 + 0.45 * Math.min(1, hs / ASHORE.run) });
+    if (foot !== this.lastFoot && ctl.grounded && hs > 0.8 && !ev.landed && !sled) g.audio.play('step', { surface: ctl.groundTag, volume: 0.75 + 0.45 * Math.min(1, hs / ASHORE.run) });
     this.lastFoot = foot;
     this.race?.update(dt, t, acts);
     this.rowboat?.update();

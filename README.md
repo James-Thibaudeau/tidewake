@@ -183,7 +183,9 @@ src/
                   behind; the rules, and the kinds a run may be: its own numbers, a mouth, a
                   plunge, a chaser) + run-check.js (the test runner, and what makes a run
                   fair) + run-art.js (obstacles, idol, boulder,
-                  coins) + run-play.js (the game's side: sounds, coins, the record),
+                  coins) + ice-kit.js (the same obstacles in ice, and each under snow) + avalanche-art.js (the
+                  avalanche: its front, powder, the snow it leaves, its heap) + run-play.js (the game's side:
+                  sounds, coins, the record),
                   tumbledown.js + tumbledown-layout.js + tumbledown-art.js + tumbledown-ground.js (Tumbledown Key: a ruin
                   climbed by boulder, ladder and vine, and run down with the boulder behind),
                   saltmarsh.js + saltmarsh-layout.js + saltmarsh-art.js (Old Saltmarsh: what is left of the
@@ -249,7 +251,8 @@ src/
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down
   explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   explorer-vine.js    the explorer on a vine: hanging by both hands, legs trailing the swing
-  explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder
+  explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder; and sliding
+                      ahead of an avalanche: seated, flat, the pop, the tumble, the mitten
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
@@ -307,7 +310,8 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
-                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race)
+                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race),
+                  avalanche-view.js (the avalanche in the ice gully, held at one moment)
 tools/
   serve.py        static dev server, caching off
   check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data

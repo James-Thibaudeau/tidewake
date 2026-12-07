@@ -11,6 +11,7 @@
 import { ASHORE } from '../config.js';
 import { BoulderRun, runAt } from './run.js';
 import { buildRun } from './run-art.js';
+import { runLean } from '../explorer-run.js';
 import { STYLES } from '../cosmetics.js';
 import { LINES } from '../story-text.js';
 
@@ -45,7 +46,7 @@ export class Running {
     if (!level.run) return;
     this.run = new BoulderRun(level, ASHORE);
     this.record();
-    this.art = buildRun(this.run, A.progress(A.island).coins);
+    this.art = buildRun(this.run, A.progress(A.island).coins, { ground: level.groundAt });
     A.scene.add(this.art.group);
   }
 
@@ -127,8 +128,9 @@ export class Running {
     const ev = this.busy ? null : B.update(dt, ctl, this.pilot && B.active ? this.pilot(dt) : input);
     const H = ctl.run;
     // the pose: lying back down a plunge (as on an ice slide: slide.js) or in a slide, pitched forward in a stumble, flat on your face under the boulder
-    const want = !H ? 0 : H.state === 'plunge' ? -Math.max(0.2, Math.min(0.95, Math.acos(Math.min(1, H.steep)) - 0.25)) : H.flat ? 1.5 : H.duck ? -1.05 : H.fell ? 0.5 : H.stumble > 0.15 ? 0.42 : 0;
-    this.lean = damp(this.lean, want, want && !H?.flat ? 16 : H?.flat ? 30 : 10, dt);
+    // (a slide ahead of an avalanche is posed whole by explorer-run.js: the figure is turned only for its plunge)
+    const [want, rate] = runLean(H);
+    this.lean = damp(this.lean, want, rate, dt);
     this.art.update(dt, t, ctl);
     this.loom(H, t);
     if (!ev) return null;

@@ -518,7 +518,7 @@ the mountain.
 | --- | --- | --- | --- | --- |
 | 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
 | 19.2 | `feature/avalanche-layout` | **Shipped.** Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
-| 19.3 | `feature/avalanche-art` | The avalanche, the ice kit, the poses, the gallery subject; seen in the ice gully | 19.1 | Fable 5.2, high |
+| 19.3 | `feature/avalanche-art` | **Built.** The avalanche (`avalanche-art.js`), the ice kit (`ice-kit.js`), the poses, the gallery's `avalanche` subject and sheets; seen in the ice gully. Left for 19.5: the white fade, Frostspire's own horns, the look of you white with powder at the end | 19.1 | Fable 5.2, high |
 | 19.4 | `feature/avalanche-score` | The `avalanche` cue, the stings, the sounds; measured in the jukebox | 19.1 | Fable 5.2, high |
 | 19.5 | `feature/avalanche` | Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
 

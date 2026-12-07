@@ -22,7 +22,7 @@ import {
 import { poseLadder } from './explorer-ladder.js';
 import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
-import { poseRun } from './explorer-run.js';
+import { poseRun, restRun } from './explorer-run.js';
 import { posePick } from './explorer-pick.js';
 
 export { part, mergeParts };
@@ -444,7 +444,7 @@ export class Explorer {
     else {
       this.updateGround(dt, t, ctx);
       if (ctx?.push) posePush(this, dt, t, ctx); else this.pushing = 0; // (pushing a boulder: explorer-push.js)
-      if (ctx?.run) poseRun(this, dt, t, ctx); // (on a boulder run: explorer-run.js)
+      if (ctx?.run) poseRun(this, dt, t, ctx); else restRun(this); // (on a boulder run, or sliding ahead of an avalanche: explorer-run.js)
       if (ctx?.pick) posePick(this, dt, t, ctx); // (picking a flower for the book: explorer-pick.js)
     }
   }
