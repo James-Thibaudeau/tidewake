@@ -12,11 +12,11 @@
 // the game's look. Everything is in the URL: reload it, or link it.
 import * as THREE from 'three';
 import { Environment } from '../sky.js';
-import { Ocean, SEA_FEATURES } from '../ocean.js';
+import { Ocean, SEA_FEATURES, shoreMap } from '../ocean.js';
 import { WEATHER } from '../weather.js';
 import { updateWaves, waveHeight, setSeaOrigin, setRogueWave } from '../waves.js';
 import { launchRogue, stepRogue } from '../rogue.js';
-import { ROGUE } from '../config.js';
+import { ROGUE, WORLD_HALF } from '../config.js';
 import { FX, fxFlags } from '../fx.js';
 import { toon, inkOutlines } from '../toon.js';
 import { initProps } from '../props.js';
@@ -77,6 +77,7 @@ function boot() {
   let subject = null, builtKey = '';
   let warnings = [];
   let t = 0, dayT = 0.5, playing = true, sheetOpen = false;
+  let shores = null;     // the world's shore map, made the first time a subject asks for it
 
   // ---------------------------------------------------------------- drawing
   function placeCamera() {
@@ -117,7 +118,7 @@ function boot() {
     ou.uLanternR.value = subject?.boat?.lanternRange || 30;
     ou.uSkyColor.value.copy(env.horizon);
     ou.uAurora.value = env.auroraLit;
-    ocean.setWind(wind.x, wind.y, w.wind);
+    ocean.setWind(wind.x, wind.y, w.wind, dt);
     ocean.setSky(env, w);
     ocean.update(camera);
   }
@@ -243,6 +244,7 @@ function boot() {
     applyLight(q.light || 'noon', q.weather);
     for (const f of q.sea && q.sea !== '0' ? q.sea.split(',') : []) if (!SEA_FEATURES.includes(f)) warn(`sea=${f} is not one of ${SEA_FEATURES.join(', ')} (or 0 for none)`);
     ocean.setFeatures(q.sea);
+    ocean.settleFoam(); // (the foam of this weather, not of the last picture's)
     // the subject stands at (0, 0), which in the game is Port Haven: say where it is instead
     if (q.zone && !SEA_PLACES[q.zone]) warn(`zone=${q.zone} is not a place (${Object.keys(SEA_PLACES).join(', ')})`);
     const inRough = q.zone === 'rough' || q.zone === 'offing';
@@ -262,12 +264,16 @@ function boot() {
       subject.built = [...subject.warnings];
       t = 0;
       env.cloudUniforms.uOffset.value.set(0, 0); // the same sky every time
+      ocean.resetFoam();                          // …and the same foam
       // the northern lights, held at the brightness the subject asks for (none: a dark sky), as High or Low draws them
       env.aurora = env.uniforms.uAurora.value = subject.sky?.aurora || 0;
       env.setDetail(subject.sky?.low ? 'low' : 'high');
       floor.visible = subject.ground === 'floor';
       ocean.mesh.visible = subject.ground === 'sea';
       ocean.setShoal(subject.shoal || null);
+      // a real island at sea has the world's shallows round it, as in the game
+      if (subject.shore) ocean.setShoreMap((shores ||= shoreMap(subject.shore.world.shores(), WORLD_HALF)), WORLD_HALF, subject.shore.x, subject.shore.z);
+      else ocean.setShoreMap(null);
       ocean.setCalm(subject.calm);
       // let poses, sails and the hull's ride settle before framing it
       applyView(q.view || 'quarter');

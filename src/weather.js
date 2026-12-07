@@ -32,6 +32,13 @@ const NEXT = {
   ashfall: ['cloudy', 'clear'],
 };
 
+/**
+ * How fast the wind's direction wanders, radians a second: `drift` is the push a change
+ * of weather gives it (up to 0.8 either way, dying away over half a minute), `time` the
+ * weather's own clock. Its own function so tools/check.mjs can turn the wind as the game does.
+ */
+export const windTurn = (drift, time) => drift * 0.02 + noise2(time * 0.01, 3.3, 5) * 0.03;
+
 const streakVert = /* glsl */ `
 attribute float aSeed;
 attribute float aU;
@@ -99,6 +106,14 @@ export class Weather {
   hold(type) {
     this.held = type || null;
     if (type) this.set(type);
+  }
+
+  /**
+   * Hold the wind by hand, for a test (debug.wind): { angle } the way it blows (radians, as
+   * windAngle), { strength } how hard, { spin } radians a second to keep turning it. Nothing = let it go.
+   */
+  holdWind(held = null) {
+    this.windHeld = held;
   }
 
   set(type, instant = false) {
@@ -203,12 +218,13 @@ export class Weather {
     for (const key of ['cloud', 'rain', 'wave', 'swell', 'wind', 'fog', 'dark', 'storm', 'ash']) {
       this.p[key] += (this.target[key] - this.p[key]) * k;
     }
-    // wind direction wanders
-    const turn = this.windDrift * 0.02 + noise2(this.time * 0.01, 3.3, 5) * 0.03;
+    // wind direction wanders (unless a test holds it: holdWind)
+    const H = this.windHeld;
+    if (H) this.windAngle = H.spin ? this.windAngle + H.spin * dt : H.angle ?? this.windAngle;
+    else this.windAngle += windTurn(this.windDrift, this.time) * dt;
     this.windDrift *= Math.exp(-dt * 0.03);
-    this.windAngle += turn * dt;
     const gust = 0.88 + 0.12 * noise2(this.time * 0.15, 7.7, 9) + 0.1 * this.p.storm * Math.sin(this.time * 1.7);
-    this.windStrength = this.p.wind * gust;
+    this.windStrength = H?.strength ?? this.p.wind * gust;
     this.wind.set(Math.sin(this.windAngle), Math.cos(this.windAngle)).multiplyScalar(this.windStrength);
 
     // lightning

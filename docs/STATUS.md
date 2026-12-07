@@ -3980,6 +3980,64 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
   Checked in the game at desktop and phone sizes. Not yet played by a
   person, and no gamepad was plugged in. Design in
   [shipped-plans.md](shipped-plans.md#the-sightings-log-as-a-list).
+- [x] **The sea's foam:** from a playtest: the same lace covered deep
+  water as shallow, the open sea had no real whitecaps, and the foam raced
+  when the wind turned. Foam is now where water breaks (`src/sea-foam.js`,
+  pure: the rules as numbers and the same rules written out as GLSL;
+  `SEA_FOAM` in `config.js`).
+  - **Where it is:** surf on every shore, lace over the shallows that thins
+    with distance from the beach and is gone by the shelf's edge, and plain
+    blue water beyond. A calm day has a thin lacy edge on the beach and
+    nothing else; lace lies in patches along the wind, more of them in more
+    wind, and reaches the open sea only near a gale.
+  - **Whitecaps:** the sea is cut into cells along its two longest waves.
+    Each time a crest passes, a cell draws its lot against the wind: about
+    one crest in fourteen in clear weather, half in a fresh breeze, nine in
+    ten in a storm, none in fog. A cap bursts white on the crest, rides it
+    for a second or so, and leaves a net of lace that stays in the water
+    and fades. A cap is 3 to 7 m across in a light wind and up to 11 m in a
+    gale. Rough water has a storm's caps under any sky; home waters have
+    few, so the sand still shows.
+  - **Breaking crests** (after the first playtest of this branch: "the
+    whitecaps seem small compared to the waves... in the storm it should be
+    cresting on the whole wave kind of like the rogue wave"): from a
+    strong wind up, the highest crests of the long waves break white along
+    their length, as a rogue wave's top does: a ragged band astride the
+    crest, widest where the sea stands highest and tapering at its ends,
+    broken into stretches, with lace left on the wave's back. A few of the
+    highest crests in a fresh breeze, most of the high ones in a storm,
+    none in clear weather or fog (`SEA_FOAM.breaker`, `foamBreak`).
+  - **The surf** breaks with the waves: its white line stands while the
+    wave at that point of the coast is rising, and it is wider in more
+    wind. Nothing in it runs on a clock of its own any more.
+  - **How it moves:** the foam drifts downwind at the wind's pace (0.7 m/s
+    in fog, 1.7 in a storm; the gusts four times as fast), from offsets the
+    game moves each frame. Its pattern is stretched along the wind, so its
+    frame follows the wind's line, 30 s behind and never faster than 0.23°
+    a second, turning round the camera. With the wind spun at 0.3 rad/s in
+    the game, 5.7 km from the world's middle, no foam within 640 m of the
+    boat moved faster than 4.2 m/s (as it was built before, about
+    1,700 m/s). Nothing reads the waves' hourly clock, so the jump once an
+    hour is gone too.
+  - **Tools:** `debug.wind(bearing, strength)`, `wind('spin')` and
+    `wind('free')`; the gallery's `foam` sheet (the surf, the shallows, the
+    shelf's edge and the open sea from low and from above, and rough water,
+    in fog, clear, breezy and storm), the `over` view and the island
+    subject's `at=surf|shallows|shelf` (and `-above`), which now draws the
+    real shore map. `node tools/check.mjs foam`: nothing races with the
+    wind turned 90° in ten seconds, swung round at once or wandering for an
+    hour, at the world's middle and 6 km out, still and under sail (and a
+    frame turned round the world's middle is caught racing); the drift
+    follows the wind; no jump when the waves' clock or the caps' count
+    wraps; no lace at the shelf's edge short of a gale; no caps below a
+    light wind; no crest breaks along its length until the wind is strong,
+    and more of them the stronger it blows; the GLSL's numbers are the JS's.
+  - Read cell by cell in the gallery (`foam`, and `sea`, `sea-features`,
+    `sea-zones` and `rough` looked over) and run in the game at desktop and
+    phone sizes, the low-quality shader included. **Motion was measured,
+    not watched**, and nobody has judged it on a real screen: see *For a
+    person to play, hear or judge*. Design, and what it settled, in
+    [shipped-plans.md](shipped-plans.md#the-seas-foam-shipped).
 - [x] **Visual effects follow-ups, done** (`src/fx.js`, `src/toon.js`):
   - [x] Measure frame time on desktop with effects on and off:
     `tidewake.debug.bench()` times frames with the graphics card's work
@@ -4193,14 +4251,9 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.3 to 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
+built. Phases 18.4 and 18.5, 19.2 to 19.4 and 20.2 to 20.4 can each run at
 once.
 
-- [ ] **The sea's foam:** the same lace covers deep water as shallow, the
-  open sea has no real whitecaps, and the foam races when the wind turns
-  (its pattern turns round the world's middle, not round you). Foam by
-  depth, whitecaps on the crests, a drift that follows the wind. Written
-  up as *The sea's foam* in [feature-plan.md](feature-plan.md).
 - [ ] **Phase 18, a level of its own for every island:** today every
   ordinary island is the same layer cake (moat, cliff, terrace, mesa).
   Each gets a plan that follows its shape at sea (an atoll walked round its
@@ -4393,6 +4446,15 @@ waiting on somebody with the game in front of them. Besides these, every
 sound and cue marked **Nobody has listened** under *Done* still needs a
 listen on real speakers.
 
+- [ ] **The sea's foam:** sail out from a beach on a clear day, a breezy
+  one and in a storm, and say whether it reads as foam: the surf's line
+  breaking with the waves, lace thinning to plain blue water, whitecaps
+  that come and go (too many, too few, too big?), a storm streaked white
+  with its crests breaking along the wave (too much now? too blocky?).
+  Watch it move, which no still can show: does it drift with the wind, and
+  does anything slide or pop when the wind turns (`debug.wind('spin')`
+  turns it fast)? Look once on a phone. The numbers are `SEA_FOAM` in
+  `config.js`.
 - [ ] **Old Saltmarsh's chest:** play to the bell on the way up and say
   whether the chest stays a secret, and whether the breach by the harbour
   office (one coin in it) is enough of a hint or too much. Inside the loft the

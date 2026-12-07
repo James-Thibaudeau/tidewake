@@ -25,9 +25,14 @@ export const WAVES = [
   return { k, a, swell, dx: Math.cos(ang), dz: Math.sin(ang), omega: Math.sqrt(9.8 * k), phase: i * 1.7 };
 });
 
+// A wave's phase is kept to one turn for the shaders; its whole turns are counted beside it
+// and wrap at this many, so anything that counts crests sees the count run on unbroken.
+export const WAVE_TURNS = 1024;
+
 // Shared uniform objects: every wave-aware material references these same objects.
 export const waveUniforms = {
   uWavePhase: { value: new Float32Array(WAVES.length) },
+  uWaveTurn: { value: new Float32Array(WAVES.length) }, // how many crests of each wave have gone by (updateWaves), for what keeps time by them (sea-foam.js)
   uWaveScale: { value: 0.3 },
   uSwellScale: { value: 0 },
   uTime: { value: 0 },
@@ -59,8 +64,12 @@ export function updateWaves(time, scale, swell = 0, floor = 1) {
   waveUniforms.uSwellScale.value = swell;
   waveUniforms.uSeaFloor.value = floor;
   const ph = waveUniforms.uWavePhase.value;
+  const turn = waveUniforms.uWaveTurn.value;
   for (let i = 0; i < WAVES.length; i++) {
-    ph[i] = (WAVES[i].phase - WAVES[i].omega * time) % TAU;
+    const at = WAVES[i].phase - WAVES[i].omega * time;
+    ph[i] = at % TAU;
+    // the turns the line above drops, counted up and wrapped where a count of crests may wrap (WAVE_TURNS)
+    turn[i] = -Math.trunc(at / TAU) % WAVE_TURNS;
   }
   waveUniforms.uWaveScale.value = scale;
   waveUniforms.uTime.value = time % 3600;
@@ -130,6 +139,7 @@ export function rideWaves(x, z, yaw, len, beam, out = {}) {
 const f = (v) => v.toFixed(6);
 export const WAVE_GLSL = /* glsl */ `
 uniform float uWavePhase[${WAVES.length}];
+uniform float uWaveTurn[${WAVES.length}];
 uniform float uWaveScale;
 uniform float uSwellScale;
 uniform float uTime;

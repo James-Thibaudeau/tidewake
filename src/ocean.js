@@ -1,4 +1,5 @@
-// Stylised ocean: deep navy water with teal wave faces, bold lacy foam streaks, whitecaps,
+// Stylised ocean: deep navy water with teal wave faces, foam where the water breaks (the
+// lace by a shore and the open sea's whitecaps are sea-foam.js; this file keeps their drift),
 // a little sky reflection and a low-sun glitter path. One centre-weighted grid follows the camera.
 // Three things larger than a wave give the eye something to read: paler water over the
 // shallows round a shore (shoreMap), darker gust bands running downwind, and the shadows of
@@ -13,6 +14,7 @@ import { WAVE_GLSL, WAVE_LOD_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
 import { ROGUE } from './config.js';
 import { clamp, smoothstep } from './util.js';
 import { CALM, CALM_GLSL } from './ashore/still-water.js';
+import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
 // waves are shared): where the burst is, how far its light reaches and how strong it is now.
@@ -185,11 +187,11 @@ uniform vec4 uBloom; // (x, z, radius, strength): a patch of glowing sea; streng
 uniform float uAurora; // 0-1: the northern lights overhead (sky.js): green on the water that mirrors the northern sky
 uniform vec4 uBurst; // (x, z, radius, strength): a firework's light on the water under it; strength 0 = off
 uniform vec3 uBurstCol;
-uniform vec2 uWindDir;
 uniform float uWindStr;
 uniform vec3 uShallow;
 uniform sampler2D uShoreMap;
 uniform float uShore;
+uniform vec2 uShoreAt;
 uniform vec3 uBig;
 uniform vec4 uShoal;
 uniform vec4 uCloud;
@@ -202,21 +204,9 @@ ${WAVE_GLSL}
 ${WAVE_LOD_GLSL}
 ${NOISE_GLSL}
 #include <fog_pars_fragment>
-#ifdef LOW_Q
-  #define FOAM_OCT 2
-#else
-  #define FOAM_OCT 4
-#endif
-float fbmF(vec2 x) {
-  float s = 0.0, a = 0.5, norm = 0.0;
-  for (int i = 0; i < FOAM_OCT; i++) { s += a * vnoise(x); norm += a; x = x * 2.03 + 17.1; a *= 0.5; }
-  return s / norm;
-}
-// Crisp, anti-aliased threshold of a scalar field (cel-style edge).
-float cel(float field, float thr) {
-  float w = fwidth(field) * 1.6 + 0.004; // crisp, just anti-aliased
-  return smoothstep(thr - w, thr + w, field);
-}
+${WAVE_AGO_GLSL}
+${FOAM_RULES_GLSL}
+${FOAM_GLSL}
 ${SHALLOWS_GLSL}
 ${CALM_GLSL}
 void main() {
@@ -262,17 +252,13 @@ void main() {
   // ---- larger than a wave: the shallows, gusts and cloud shadows
   // 0 at a shore, 1 in open water: from the shore map at sea, or round the island you are on
   float off = uShoal.z > 0.0 ? clamp((distance(p, uShoal.xy) - uShoal.z) / uShoal.w, 0.0, 1.0)
-                             : texture2D(uShoreMap, p * uShore + 0.5).r;
+                             : texture2D(uShoreMap, (p + uShoreAt) * uShore + 0.5).r;
   // (a ragged edge: sandbars and channels, not a ring drawn with compasses)
   if (off < 0.999) off += (vnoise(p * 0.021 + 13.0) * 0.6 + vnoise(p * 0.057 + 29.0) * 0.4 - 0.5) * 0.2 * smoothstep(0.0, 0.1, off);
   float shoal = (1.0 - smoothstep(0.02, 0.24, off)) * uBig.x;
   float shelf = (1.0 - smoothstep(0.08, 1.0, off)) * uBig.x;
-  // wind space: x = downwind, y = across
-  vec2 wd = normalize(uWindDir + vec2(1e-4, 0.0));
-  vec2 wp = vec2(-wd.y, wd.x);
-  vec2 ws = vec2(dot(p, wd), dot(p, wp));
-  // gusts: darker, ruffled bands running downwind, faster than the foam drifts
-  vec2 gq = vec2(ws.x - uTime * 5.0, ws.y);
+  // gusts: darker, ruffled bands running downwind in the foam's frame, faster than the foam drifts
+  vec2 gq = foamFrame(p) + uGustDrift;
   float gustN = vnoise(gq * vec2(0.0042, 0.013) + 40.0) * 0.65 + vnoise(gq * vec2(0.011, 0.031) + 7.0) * 0.35;
   float gust = smoothstep(0.52, 0.66, gustN) * smoothstep(0.6, 1.15, uWindStr) * calm * uBig.y;
   // cloud shadows: only the thick of a cloud throws one, its thin edges let the sun through
@@ -317,75 +303,12 @@ void main() {
   // home waters: clear water over sand (SHALLOWS_GLSL)
   col = clearShallows(col, p, v, n, hn, off, dist, vSea.x * uBig.x);
 
-  // ---- foam: lacy streaks in wind space (x = downwind, y = across), draped over the swell
-  ws.x -= uTime * 0.8; // foam drifts slowly downwind
-  float A = clamp(uWindStr * 0.55 + seaWave * 0.75 - 0.38 + gust * 0.2 + rough * 0.3, 0.05, 1.3); // how foamy the sea is
-  float detail = 1.0 - smoothstep(260.0, 700.0, dist);
-  float crestBias = smoothstep(-0.2, 0.9, hn);
-  // the pattern slides a little with the surface slope, so streaks bend over each wave
-  vec2 fp = ws + vec2(dot(n.xz, wd), dot(n.xz, wp)) * 5.0;
-
-  vec2 fq = fp * vec2(0.08, 0.22);                        // stretched along the wind
-  vec2 warp = vec2(vnoise(fq * 0.55 + 3.7), vnoise(fq * 0.55 + 9.2)) - 0.5;
-  fq += warp * 2.6;
-  // winding veins (ridged noise) that swell into patches where the body field is high
-  // ragged edges and holes
-  float rag = vnoise(fp * vec2(0.22, 0.55) + warp * 3.0 + 5.0) * 0.5 + vnoise(fp * vec2(0.6, 1.3) + 11.0) * 0.32
-            + vnoise(fp * vec2(1.5, 2.6) + 2.0) * 0.18;
-  // winding veins (ridged noise) that swell into lacy patches where the body field is high
-  float veinN = fbmF(fq) + (rag - 0.5) * 0.05;
-  // Where the noise is nearly flat a ridge would fill in as one big slab, so narrow it by
-  // the noise's own gradient (taken in pattern space from screen derivatives).
-  vec2 qx = dFdx(fq), qy = dFdy(fq);
-  float det = qx.x * qy.y - qx.y * qy.x;
-  float gx = dFdx(veinN), gy = dFdy(veinN);
-  float grad = length(vec2(gx * qy.y - gy * qx.y, gy * qx.x - gx * qy.x)) / max(abs(det), 1e-9);
-  float flatK = clamp(0.5 / max(grad, 0.05), 1.0, 5.0);
-  float vein = 1.0 - clamp(abs(veinN - 0.5) * 5.0 * flatK, 0.0, 1.0);
-  float body = vnoise(fq * 0.45 + 21.0) * 0.65 + vnoise(fq * 1.3 + 5.0) * 0.35;
-  float trail = 0.0;
-#ifndef LOW_Q
-  // foam lingers downwind of crests that just passed
-  trail = smoothstep(0.45, 0.95, waveHeightK(p - wd * 3.5, vSeaK) / amp);
-#endif
-  // only a light link to the (fast-moving) wave crests, so foam doesn't race past
-  float field = vein * 0.7 + body * 0.25 + (rag - 0.5) * 0.55 + crestBias * 0.07 + trail * 0.03;
-  // whitecaps: the lace thickens on the highest crests, more in rough seas, rather than
-  // breaking out as a separate slab of white
-  float capN = vnoise(p * 0.12 + wd * uTime * 0.12) * 0.6 + vnoise(p * 0.42 - uTime * 0.06) * 0.4;
-  float capThr = 1.24 - smoothstep(0.3, 1.4, seaWave) * 0.42 - clamp(uWindStr - 0.8, 0.0, 0.8) * 0.08 - rough * 0.3; // fewer caps in fair weather, same in storms; rough water breaks under any sky
-  float cap = smoothstep(capThr - 0.3, capThr + 0.1, hn + (capN - 0.5) * 0.55) * (1.0 - smoothstep(400.0, 900.0, dist));
-  float foam = cel(field + cap * 0.2, 0.94 - A * 0.085) * detail;
+  // ---- foam (sea-foam.js): the lace by a shore, the whitecaps, and what foam does to far water
+  float rag;
+  vec2 foams = seaFoam(p, pw, n, hn, amp, waveK, vSeaK, off, vec2(vSea.x * uBig.x, rough), gust, calm, dist, px, v.y, rag);
+  float foam = foams.x, farFoam = foams.y;
   // ...and a rogue wave's top breaks white along its crest: a ragged line, wider as it grows
   if (rogueTop > 0.5) foam = max(foam, cel(rogueTop + (rag - 0.5) * 0.12, mix(1.03, 0.94, smoothstep(0.1, 0.9, rogueUp))) * (1.0 - smoothstep(500.0, 1100.0, dist)));
-
-#ifndef LOW_Q
-  // scattered flecks trailing off the streaks
-  vec2 sc = fp * vec2(0.55, 0.9);
-  vec2 si = floor(sc);
-  vec2 sf = fract(sc) - 0.5 - (vec2(hash12(si + 4.0), hash12(si + 6.0)) - 0.5) * 0.5;
-  float sl = length(sf * vec2(0.6, 1.0)) + (vnoise(sc * 6.0) - 0.5) * 0.06;
-  float speck = (1.0 - cel(sl, 0.06 + hash12(si + 2.0) * 0.1))
-              * step(0.97 - A * 0.08, hash12(si) * 0.45 + field * 0.6)
-              * (1.0 - smoothstep(60.0, 190.0, dist));
-  foam = max(foam, speck);
-#endif
-  // far away, unresolvable foam just lightens the water a touch
-  float farFoam = (1.0 - detail) * A * 0.1;
-  // ...except rough water's whitecaps, which show from well outside it: pale dashes lying
-  // across the wind, a broken line once distance flattens them against the horizon
-  if (rough > 0.01) {
-    vec2 cq = ws * vec2(0.16, 0.03) + warp * 1.5;
-    float dash = smoothstep(0.57, 0.65, vnoise(cq + 9.0) * 0.6 + vnoise(cq * 2.3 + 41.0) * 0.4);
-    // Far off a pixel covers too much sea to tell one dash from the next, and gets their
-    // average. Seen nearly edge-on from a deck, though, they still break up from side to
-    // side, so near the horizon the line is cut by bearing instead.
-    vec2 away = (p - cameraPosition.xz) / max(dist, 1.0);
-    float cut = smoothstep(0.4, 0.56, vnoise(away * 34.0 + dist * 0.004 - uTime * 0.02));
-    float farDash = mix(0.22, cut * 0.85, 1.0 - smoothstep(0.015, 0.06, v.y));
-    dash = mix(dash, farDash, smoothstep(5.0, 30.0, px));
-    farFoam = max(farFoam, (1.0 - detail) * pow(rough, 0.6) * dash * 0.9);
-  }
 
   // rain dimples
   vec2 rc = p * 1.2;
@@ -461,13 +384,13 @@ export class Ocean {
       ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       ...waveUniforms,
       ...seaFlash,
+      ...foamUniforms,
       uTrough: { value: new THREE.Color('#0d2f5e') },
       uDeep: { value: new THREE.Color('#114b7a') },
       uMid: { value: new THREE.Color('#1b6492') },
       uFace: { value: new THREE.Color('#2a9a96') },
       uCrest: { value: new THREE.Color('#58bfae') },
       uSkyColor: { value: new THREE.Color('#bfe4ff') },
-      uWindDir: { value: new THREE.Vector2(1, 0) },
       uWindStr: { value: 0.9 },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) },
       uLightCol: { value: new THREE.Color(1, 1, 1) },
@@ -484,6 +407,7 @@ export class Ocean {
       uShallow: { value: new THREE.Color('#2fb3ab') },
       uShoreMap: { value: OPEN_SEA },
       uShore: { value: 0 },                                // 1 / the map's width in metres
+      uShoreAt: { value: new THREE.Vector2() },            // where the drawn space's origin lies on the map (the gallery shows an island at its own middle)
       uBig: { value: new THREE.Vector3(1, 1, 1) },         // how much of the shallows, the gusts and the cloud shadows to draw
       uShoal: { value: new THREE.Vector4(0, 0, 0, 1) },    // ashore: (x, z, radius, falloff) of the island's own shallows; radius 0 = use the map
       uCloud: { value: new THREE.Vector4(0, 0, 0.3, 0) },  // (drift x, drift z, sky cover, how dark a shadow is)
@@ -501,11 +425,16 @@ export class Ocean {
     // behind the hull. (The sea's see-through layers, wake and shore foam, still come later.)
     this.mesh.renderOrder = 1;
     scene.add(this.mesh);
+    this.foam = freshFoam(); // where the foam has drifted to (sea-foam.js)
   }
-  /** The world's shallows (a shoreMap texture covering -half..half). Without one, it is all open sea. */
-  setShoreMap(texture, half) {
-    this.uniforms.uShoreMap.value = texture;
-    this.uniforms.uShore.value = 1 / (half * 2);
+  /**
+   * The world's shallows (a shoreMap texture covering -half..half). Without one, it is all
+   * open sea. (x, z): where on the map the drawn space's origin lies, if not at its middle.
+   */
+  setShoreMap(texture, half = 1, x = 0, z = 0) {
+    this.uniforms.uShoreMap.value = texture || OPEN_SEA;
+    this.uniforms.uShore.value = texture ? 1 / (half * 2) : 0;
+    this.uniforms.uShoreAt.value.set(x, z);
   }
   /**
    * Which of the large features to draw, for comparing with and without: nothing (or
@@ -544,14 +473,26 @@ export class Ocean {
       (1 - env.overcast) * (1 - env.night) * smoothstep(0.05, 0.3, sun.y) * 0.8);
     this.uniforms.uCloudDir.value.copy(c.uWindDir.value);
   }
-  // Called every frame with the weather wind (direction it blows toward, any length).
-  setWind(x, z, strength) {
-    const l = Math.hypot(x, z);
-    if (l > 1e-6) this.uniforms.uWindDir.value.set(x / l, z / l);
+  /**
+   * Called every frame with the weather's wind (the way it blows, any length, and its
+   * strength) and the frame's seconds: the foam and the gust bands drift downwind by it.
+   */
+  setWind(x, z, strength, dt = 0) {
     this.uniforms.uWindStr.value = strength;
+    showFoam(stepFoam(this.foam, x, z, strength, dt));
+  }
+  /** The same sea every time (the gallery): nothing has drifted, and the foam's frame takes the next wind as it is. */
+  resetFoam() {
+    this.foam = freshFoam();
+  }
+  /** A change of weather with no time between (the gallery, a test): the foam is that wind's at once. */
+  settleFoam() {
+    this.foam.angle = null;
   }
   update(camera) {
     // Follow the camera, snapped so vertices don't swim.
     this.mesh.position.set(Math.round(camera.position.x / 8) * 8, 0, Math.round(camera.position.z / 8) * 8);
+    // the foam's frame turns round the camera, so nothing near it swings when the wind turns
+    showFoam(moveFoam(this.foam, camera.position.x, camera.position.z));
   }
 }

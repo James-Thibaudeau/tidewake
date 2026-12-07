@@ -844,7 +844,7 @@ function eruption(q, stage) {
 // `dome` (its peak, close), and `reported=1` shows the dome the ridge walk's report puts
 // there (sea-ridge.js). Tumbledown Key has `ruin` and `gate`, and `tumbled=1` shows the great stone down
 // in the gate, as it is once the idol has been carried out (sea-tumbledown.js).
-const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers', 'dome', 'ruin', 'gate'];
+const ISLAND_PLACES = ['chart', 'deck', 'crow', 'back', 'bowl', 'mouth', 'horn', 'flowers', 'dome', 'ruin', 'gate', 'surf', 'surf-above', 'shallows', 'shallows-above', 'shelf', 'shelf-above'];
 const ISLAND_NAMES = [...Object.keys(SHAPED), 'Archway Isle', 'Port Haven', 'Saffron Reach', 'Tumbledown Key'];
 function island(q, stage) {
   initProps();
@@ -894,12 +894,24 @@ function island(q, stage) {
     PLACES.ruin = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 8), span: 70, yaw: from(I, side) + 0.35, pitch: 0.16 };
     PLACES.gate = { ...P(G.x, G.z, G.y + 4), span: 40, yaw: from(G, side) + 0.4, pitch: 0.14 };
   }
+  // the sea's foam, where the home side's coast is: the surf, the shallows 150 m off and the shelf's edge, each from low and from above
+  const hd = Math.hypot(home.x - I.x, home.z - I.z) || 1, ux = (home.x - I.x) / hd, uz = (home.z - I.z) / hd;
+  let cr = I.r * 0.5;
+  while (cr < I.bound * 1.6 && islandHeight(I, I.x + ux * cr, I.z + uz * cr) > 0) cr += 2;
+  const off = (d, y = 1) => P(I.x + ux * (cr + d), I.z + uz * (cr + d), y);
+  const lens = { fov: 55 }; // the game's own
+  Object.assign(PLACES, {
+    surf: { ...off(4), span: 60, yaw: from(I, home) + 0.9, pitch: 0.2, ...lens }, 'surf-above': { ...off(8), span: 90, yaw: from(I, home) + 0.5, pitch: 0.95, ...lens },
+    shallows: { ...off(150), span: 200, yaw: from(I, home) + 0.25, pitch: 0.1, ...lens }, 'shallows-above': { ...off(170), span: 300, yaw: from(I, home) + 0.4, pitch: 0.8, ...lens },
+    shelf: { ...off(780), span: 300, yaw: from(I, home) + 0.25, pitch: 0.1, ...lens }, 'shelf-above': { ...off(780), span: 380, yaw: from(I, home) + 0.4, pitch: 0.7, ...lens },
+  });
   const env = { ridge: q.reported === '1', tumbled: q.tumbled === '1' };
   if (q.reported != null && !I.secret) warnings.push(`reported=${q.reported}: ${I.name} has no secret to report`);
   let at = q.at || 'crow';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place on ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'crow'; }
   return {
     group: root, ground: 'sea', warnings, spot: PLACES[at], note: `${I.name}${q.at ? ', ' + at : ''}${env.ridge ? ', reported' : ''}`,
+    shore: { world: W, x: I.x, z: I.z },
     update(dt, t, e) { S.animate(t, e.night, null, env); },
     dispose() { for (const [F, rec] of [...S.built]) S.destroy(F, rec); },
   };
