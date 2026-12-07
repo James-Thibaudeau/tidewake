@@ -152,7 +152,8 @@ function importsOf(text) {
 /**
  * The game's own world, built in Node. world.js needs three.js for what it draws, but
  * the half that lays the archipelago out (everything above its "rendering" line) only
- * needs config.js, util.js, island-forms.js and numbers from the art files; so that half
+ * needs config.js, util.js, island-forms.js, sea-zones.js, ashore/island-moves.js (each island's moves)
+ * and numbers from the art files; so that half
  * is loaded on its own, with the art's names stood in for (they only move a landmark's
  * own rocks). Returns { World, world } and everything island-forms.js exports.
  */
@@ -164,7 +165,7 @@ async function realWorld() {
   if (cut < 0) throw new Error('world.js: the "rendering" line that ends its layout half has gone (update realWorld in tools/check.mjs)');
   const stubs = [];
   text = text.slice(0, cut).replace(/^import (.*) from '(.*)';$/gm, (m, clause, spec) => {
-    if (/^\.\/(config|util|island-forms|sea-zones)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
+    if (/^\.\/(config|util|island-forms|sea-zones|ashore\/island-moves)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
     for (const n of clause.replace(/\* as /, '').replace(/[{}]/g, '').split(',')) if (n.trim()) stubs.push(n.trim());
     return '';
   });
@@ -2942,7 +2943,8 @@ const checks = {
   // changed keeps visited and its chest and starts its coins and caches afresh.
   async plans() {
     const errors = [];
-    const { PLANS, RELEVELED, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
+    const { PLANS, RELEVELED, MOVES, BUILT, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
+    const { ordinaryIsland, movesOpen, moveCap } = await load('ashore/island-moves.js');
     const { layoutLevel, MODULE_TYPES } = await load('ashore/modules.js');
     const { ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
     const { migrate } = await load('save.js');
@@ -2953,6 +2955,8 @@ const checks = {
       if (!Number.isInteger(P.lv) || P.lv < 0) errors.push(`plan ${key}: lv ${P.lv} is not a whole number`);
       if (typeof P.layout !== 'function') errors.push(`plan ${key}: no layout()`);
       if (!P.modules?.length || P.modules.some((m) => !MODULE_TYPES.includes(m))) errors.push(`plan ${key}: its modules are not all in MODULE_TYPES`);
+      if (!Array.isArray(P.can) || P.can.some((m) => !MOVES.includes(m))) errors.push(`plan ${key}: the moves it can lay (can) are not all moves`);
+      for (const m of (P.can || []).filter((m) => BUILT.includes(m))) if (!P.modules.includes(m)) errors.push(`plan ${key}: it can lay ${m}s, and has no "${m}" module`);
     }
     // ---- Climb, held to the layouts from before Phase 18
     const want = JSON.parse(readFileSync(BASELINE, 'utf8')).islands;
@@ -2964,6 +2968,13 @@ const checks = {
     const { world } = await realWorld();
     const secret = new Set(Object.values(SECRET_ISLANDS));
     const ordinary = world.islands.filter((I) => !I.port && !I.isReef && !I.landmark && !I.wreck && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome));
+    if (ordinary.some((I) => !ordinaryIsland(I)) || world.islands.filter(ordinaryIsland).length !== ordinary.length) errors.push('island-moves.js and this check disagree on which islands are ordinary');
+    /** Does layout L of island I lay every move it is about (that its plan can lay yet), and no ladder or vine it isn't about? */
+    const laysMoves = (I, L, what) => {
+      const laid = new Set(L.modules.map((m) => m.type)), own = I.moves.filter((m) => BUILT.includes(m) && PLANS[L.plan].can.includes(m));
+      for (const m of own) if (!laid.has(m)) errors.push(`${what}: about ${m}s, and lays none`);
+      for (const m of BUILT) if (laid.has(m) && !I.moves.includes(m)) errors.push(`${what}: a ${m}, on an island not about ${m}s`);
+    };
     const climber = await testClimber();
     const byPlan = {}, tiers = {}, versions = {};
     let secs = 0;
@@ -2978,9 +2989,28 @@ const checks = {
       tiers[L.tier] = (tiers[L.tier] || 0) + 1;
       if (L.plan !== choice.plan) errors.push(`${what}: laid out by ${L.plan}`);
       if (!L.validation.ok) { errors.push(`${what}, ${L.tier}: ${L.validation.errors.slice(0, 3).join('; ')}`); continue; }
+      laysMoves(I, L, what);
       const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 };
       secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
     }
+    // ---- each island's moves (18.5, island-moves.js): ones its plan can lay there; no ladder near home; in every biome no
+    // move on more than a third of its islands, and every move the plans can lay already on two or more where two can take it
+    const moved_ = {};
+    for (const I of ordinary) {
+      if (!Array.isArray(I.moves) || I.moves.length > 3) { errors.push(`${I.name}: moves ${JSON.stringify(I.moves)}`); continue; }
+      if (I.moves.join() !== planFor(I).moves.join()) errors.push(`${I.name}: planFor gives moves ${planFor(I).moves}, the world ${I.moves}`);
+      for (const m of I.moves) if (!movesOpen(I).includes(m)) errors.push(`${I.name} (${planFor(I).plan}): about ${m}s, which its plan can't lay there`);
+      const B = (moved_[I.biome] ||= { n: 0, ...Object.fromEntries(MOVES.map((m) => [m, 0])), able: Object.fromEntries(MOVES.map((m) => [m, 0])) });
+      B.n++;
+      for (const m of I.moves) B[m]++;
+      for (const m of movesOpen(I)) B.able[m]++;
+    }
+    for (const I of world.islands.filter((I) => !ordinaryIsland(I))) if (I.moves?.length) errors.push(`${I.name}: moves ${I.moves}, on an island with a level of its own (or none)`);
+    for (const [biome, B] of Object.entries(moved_)) {
+      for (const m of MOVES) if (B[m] > moveCap(B.n)) errors.push(`${biome}: ${B[m]} of ${B.n} islands about ${m}s (at most ${moveCap(B.n)})`);
+      for (const m of BUILT) if (B.able[m] >= 2 && B[m] < 2) errors.push(`${biome}: ${B[m]} island${B[m] === 1 ? '' : 's'} about ${m}s, where ${B.able[m]} could be`);
+    }
+    const moveNote = Object.entries(moved_).map(([b, B]) => `${b} ${MOVES.map((m) => `${B[m]} ${m}`).join(', ')} of ${B.n}`).join('; ');
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
     // ---- no two neighbours within 1.5 km on the same plan (Climb's included), and no shaped island left on Climb
     for (const I of ordinary) for (const J of ordinary) {
@@ -3023,6 +3053,7 @@ const checks = {
         if (angOff(L.a0, home + (deg * Math.PI) / 180) > STRAY || L.attempt >= 8) errors.push(`${what}: the rowboat put in ${angOff(L.a0, home + (deg * Math.PI) / 180).toFixed(0)}° round from the ship after ${L.attempt + 1} tries`);
         if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${what}: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
         if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
+        laysMoves(I, L, what);
       }
     }
     // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
@@ -3056,7 +3087,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}, each laid from every landing; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's
@@ -4797,15 +4828,16 @@ const checks = {
     if (count.boulders && count.kinds.size < BOULDER_KINDS.length) errors.push(`no level shows every kind of boulder (${BOULDER_KINDS.filter((k) => !count.kinds.has(k)).join(', ')} missing)`);
     return { errors, note: `${count.boulders} boulders on ${levels.length} level (${count.steps} steps, ${count.bridges} bridges), the longest groove ${longest.toFixed(1)} m; to its seat in ${slowest.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s (${retries} hops needed a second try)` };
   },
-  // Vines (ashore/vines.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key): each
+  // Vines (ashore/vines.js), on every level that has any (the test level, ashore/moves-layout.js, Tumbledown Key, and every
+  // island of the game's own world about vines, 18.5, laid out facing home): each
   // within its limits and fair (validateVines, by the real controller: out of reach from the bank, caught by a
   // walking jump and a running one, a moment of 0.3 s or more to let go in every swing without touching the
   // stick, down every chain; a miss, or letting go at any moment however hard you pumped, ends in the water or
   // on your feet); the limits able to say no; never taken hold of on your feet; the same swing at any frame
   // rate, and one that never dies away under you; pumped up to 65° and no further, and back down when you stop;
   // let go of with the swing's speed and a little lift, and not caught again on the way down; let go of when
-  // something bumps you; an empty vine coming to rest. Then the test climber goes through the whole level,
-  // across on every vine on its way.
+  // something bumps you; an empty vine coming to rest (the limits' own test on the two levels built by hand). Then
+  // the test climber goes through the whole level, across on every vine on its way.
   async vines() {
     const errors = [];
     const { ASHORE: P } = await load('config.js');
@@ -4813,6 +4845,18 @@ const checks = {
     const { CharacterController } = await load('ashore/controller.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
     const V = P.vine, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
+    // (and every island of the game's own world about vines (18.5: island-moves.js), laid out facing home: its vines from a jetty on
+    // each shore, plans/coast-vines.js; the climber by its route with the walks between)
+    const { planFor } = await load('ashore/plans.js'), { ordinaryIsland } = await load('ashore/island-moves.js');
+    const { world } = await realWorld();
+    let isles = 0;
+    for (const I of world.islands.filter((I) => ordinaryIsland(I) && planFor(I).moves.includes('vine'))) {
+      const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
+      if (!L.vines?.length) { errors.push(`${I.name}: an island about vines with none from the side facing home (laid out by ${L.plan})`); continue; }
+      levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0, route: generatedRoute(L), generated: true }]);
+      isles++;
+    }
+    if (isles < 10) errors.push(`only ${isles} islands in the world about vines`);
     const count = { vines: 0, chains: 0, longest: 0 };
     let window = Infinity, secs = 0, period = [Infinity, 0], pumped = 0;
     for (const [name, L] of levels) {
@@ -4822,7 +4866,7 @@ const checks = {
       count.vines += v.stats.vines; count.chains += v.stats.chains; count.longest = Math.max(count.longest, v.stats.longest);
       window = Math.min(window, v.stats.window);
       // (the limits can say no: a vine too far to reach, a far side too far to land on, a chain of four)
-      const first = vineChains(L).find((c) => c.length === 1)?.[0];
+      const first = !L.generated && vineChains(L).find((c) => c.length === 1)?.[0];
       if (first) {
         const but = (change) => validateVines({ ...L, vines: L.vines.map((k) => (k === first ? { ...k, ...change } : k)) }, P).errors.length;
         if (!but({ x: first.x + first.dx * 1.6, z: first.z + first.dz * 1.6 })) errors.push(`${name}: vine ${first.id} hung 1.6 m further out still passes`);
@@ -4892,7 +4936,8 @@ const checks = {
           const b = hung(base * 0.98, 0);
           b.step({ jumpPressed: true });
           let again = false;
-          for (let i = 0; i < 240 && !b.ctl.grounded; i++) { if (b.step({}).held) again = true; }
+          // (the next vine of a chain may: that is what it hangs there for)
+          for (let i = 0; i < 240 && !b.ctl.grounded; i++) { if (b.step({}).held && b.ctl.vine?.v === k) again = true; }
           expect(!again, 'let go of at the top of its swing, it catches you again on the way down');
           // …and swings on by itself, to rest
           for (let i = 0; i < 60 * 20; i++) b.vs.update(1 / 60, b.ctl, {});
@@ -4909,10 +4954,10 @@ const checks = {
       // the test climber, through the whole level
       const climber = await testClimber(), was = climber.stats.vines, steps = L.route.filter((n) => n.edge === 'vine').length;
       const before = errors.length;
-      secs += climber(L, L.route, name, errors, 2);
+      secs += climber(L, L.route, name, errors, L.generated ? 3 : 2); // (as the plans check climbs a generated level)
       if (errors.length === before && climber.stats.vines - was !== steps) errors.push(`${name}: the climber swung on ${climber.stats.vines - was} vines on a way that has ${steps}`);
     }
-    return { errors, note: `${count.vines} vines on ${levels.length} level, ${count.chains} chain (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s` };
+    return { errors, note: `${count.vines} vines on ${levels.length} levels (${isles} of them islands of the world about vines), ${count.chains} chains (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through every one in ${secs.toFixed(0)} s` };
   },
   // The boulder run (ashore/run.js), on every level that has one (the test gully and the ice gully, ashore/gully-layout.js,
   // Tumbledown Key, and Frostspire's avalanche), each by its own numbers (run.tune over ASHORE.chase):

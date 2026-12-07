@@ -154,4 +154,4 @@ const layout = inlandPlan({ salt: 0xfa11, kinds: KINDS, deep: 32, cuts }, (C) =>
 });
 
 /** The Falls plan (plans.js). */
-export const FALLS = { name: 'falls', lv: 4, kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES, layout };
+export const FALLS = { name: 'falls', lv: 4, can: ['ladder', 'vine', 'boulder'], kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES, layout };

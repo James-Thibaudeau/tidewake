@@ -6,6 +6,7 @@ import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN, YETI } from './config
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
 import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
 import { placeSeaZones, seaAt } from './sea-zones.js';
+import { assignMoves } from './ashore/island-moves.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
@@ -176,6 +177,9 @@ export class World {
 
     // Derived data: coastline, dock, treasure, rocks
     for (const I of this.islands) this.finishIsland(I, rng);
+    // Which of Phase 17's moves each ordinary island is about (ashore/island-moves.js), once every
+    // island has its name and shape. No rng() here, so nothing moves.
+    assignMoves(this.islands);
 
     // Open-sea reefs
     for (let i = 0, t = 0; i < 50 && t < 3000; t++) {

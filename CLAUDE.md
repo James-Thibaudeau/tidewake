@@ -42,7 +42,8 @@ really goes, crabs and gulls (what a bump does to the real controller, the ways 
 catches whoever stands still, and every one of them on 8 islands per biome bumping a test explorer who is
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
 every ordinary island in the game's own world is laid out by its plan and climbed, the ones on a plan that
-follows their coast from four landings and no two neighbours on the same one, and old
+follows their coast from four landings and no two neighbours on the same one, every island's move one its plan can lay
+there, no move on more than a third of a biome's islands and every move laid from every landing, and old
 saves keep visited and their chests when an island's level changes, `plans`), the pressed-flower book (one flower on every island it grows on, in the game's own world and on generated islands by every plan, and the test climber to each of them and to every landmark's; none on a port, the ridge walk or Tumbledown; every kind named and drawn; the rewards real; old saves, `flowers`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
@@ -68,7 +69,7 @@ rolled at its pace and stopped when you let go, never pulled, never left where i
 stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good, `boulders`), vines (every vine on every level that has one
 within its limits and fair: out of reach from the bank, caught by a walking jump and a running one, a moment to let go in every
 swing without touching the stick, down every chain, every miss and every letting go into the water or onto your feet; the same
-swing at any frame rate, pumped to 65° and no further, and the test climber across every one, `vines`), boulder runs (every run on every level that has one within its limits; a test runner
+swing at any frame rate, pumped to 65° and no further, and the test climber across every one, every island in the game's own world about vines included, `vines`), boulder runs (every run on every level that has one within its limits; a test runner
 reacting late finishes clean at any frame rate and can take every coin, one mistake is survived, two in a row or doing nothing is caught, `run`), Tumbledown Key (its limits, the climber from the beach to the idol by boulder, ladder and vine, the runner down to the gate with every coin, the island in the game's own world, its keepsake and its cue, `tumbledown`), Old Saltmarsh (its limits, the climber from the strand to the bell by way of its four quest spots, to the fifth roof, and down to the chest and back, the chest out of sight from all of the way up, a crumbled cap landing you in the lava, the island in the game's own world after the eruption, not landable below the tempered chain, out of the plans and the level baseline, `saltmarsh`), the fight with the Yeti (the ropes a hop at the inner ring and nothing on the outer,
 from every spot on the plateau a way out of every throw for a runner reacting late, every knock-back on plain snow, the test runner
 freeing him at 30, 60 and 144 frames a second, one standing still and nine in ten untying without looking knocked out, cover and the
@@ -293,7 +294,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   The numbers are `YETI` in `config.js`.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
-  a plan is a file in `ashore/plans/` with `{ name, lv, modules, layout(I, opts) }`, and what plans
+  a plan is a file in `ashore/plans/` with `{ name, lv, can, modules, layout(I, opts) }`, and what plans
   share is `ashore/kit.js`. The six that follow a coast (Ring, Twin peaks, Islets, Spine, Horn, Cove: 18.2)
   are short files over `plans/coast-ground.js` (ground from `formSdf`, flat-topped hills, ways on foot),
   `plans/coast.js` (the kit: `startCoast`, landing, walks, climbs, the chest, `finish`) and
@@ -309,6 +310,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   when it changes, the record keeps visited and the chest and its coins start fresh (`meetLevel`);
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
   plan's own `lv` moves every island on it).
+  An island's moves (18.5): `ashore/island-moves.js` (pure; `assignMoves`, called by `world.js` with no dice) gives
+  every ordinary island one of `MOVES` (ladder, vine, boulder) from its plan's `can`, a third of a biome's islands at
+  most; `planFor(I).moves` hands it to the plan, which asks `C.has(m)`, and `layoutLevel` rolls again a layout that
+  leaves out a move in `BUILT` the island is about. Vines over water are `plans/coast-vines.js` (`vinesOver`, from
+  `cross`: a jetty on each shore and a timber frame, `L.frames`, drawn by `timberParts` in `vine-art.js`), held to
+  `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`).
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,

@@ -34,7 +34,7 @@ function build(C) {
   if (hill < 0) throw new NoRoom('no room for the cliff');
   C.walkTo(head);
   C.lantern();
-  if (easy) C.climb(hill, { parts: rise > 4.4 ? 2 : 1 });
+  if (easy || !C.has('ladder')) C.climb(hill, { parts: rise > 4.4 ? 2 : 1 });
   else ladderUp(C, hill);
   C.lantern();
   C.crown(hill, K.crown + size * 2, { parts: easy ? 1 : 2 });
@@ -47,5 +47,5 @@ function build(C) {
 }
 
 /** The Cove plan (plans.js). */
-export const COVE = { name: 'cove', lv: 2, kinds: ['cove'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const COVE = { name: 'cove', lv: 2, can: ['ladder', 'boulder'], kinds: ['cove'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0xc07e, kinds: ['cove'], deep: 17 }, build) };

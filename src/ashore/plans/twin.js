@@ -34,5 +34,5 @@ function build(C) {
 }
 
 /** The Twin peaks plan (plans.js). */
-export const TWIN = { name: 'twin', lv: 2, kinds: ['twin'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const TWIN = { name: 'twin', lv: 2, can: ['boulder'], kinds: ['twin'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x7e11, kinds: ['twin'], deep: 20 }, build) };

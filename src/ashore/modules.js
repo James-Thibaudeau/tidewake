@@ -14,8 +14,9 @@ import { inGust } from './hazards.js';
 import { placeCritters } from './critters.js';
 import { placeFlower } from './flowers.js';
 import { validateLadders } from './ladders.js';
+import { validateVines } from './vines.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
-import { PLANS, planFor } from './plans.js';
+import { PLANS, planFor, BUILT } from './plans.js';
 
 const D = ASHORE.design;
 const HEADROOM = ASHORE.height + 0.2;
@@ -26,7 +27,10 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
 /**
  * Build the whole level layout for an island, by its plan (planFor, or
  * opts.plan by name). Deterministic from I.seed.
- * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan }
+ * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan, moves }
+ * `moves`: the island's (planFor, island-moves.js) unless given. A layout that
+ * lays none of a move the island is about, one its plan can lay, is rolled
+ * again like one that fails its checks.
  * Each layout is validated; a rare failure (tight little islands) is re-rolled
  * with the next attempt number, so the result is still reproducible. Up to
  * forty tries: there were ten, and an island that passed in ten lays out as it
@@ -36,12 +40,15 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
 export function layoutLevel(I, opts = {}) {
   const name = opts.plan || planFor(I).plan, plan = PLANS[name];
   if (!plan) throw new Error(`no plan called "${name}"`);
+  const moves = opts.moves || planFor(I).moves, owed = moves.filter((m) => BUILT.includes(m) && plan.can?.includes(m));
   let L = null;
   for (let attempt = 0; attempt < 40; attempt++) {
-    L = plan.layout(I, { ...opts, attempt });
-    const v = validateLayout(L);
+    L = plan.layout(I, { ...opts, moves, attempt });
+    const v = validateLayout(L), missing = owed.filter((m) => !L.modules.some((q) => q.type === m));
+    if (missing.length && !L.noRoom) { v.ok = false; v.errors.push(`no ${missing.join(' or ')}: the island is about ${missing.length > 1 ? 'them' : 'it'}`); }
     L.attempt = attempt;
     L.validation = v;
+    L.moves = moves;
     if (v.ok) break;
   }
   // a plan that found no room on this island from this side in forty tries hands it to another (plans/coast.js)
@@ -70,7 +77,7 @@ export function routeStats(L) {
     const A = R[i - 1], B = R[i];
     length += Math.hypot(B.x - A.x, B.z - A.z);
     if (B.edge === 'launch') { launches++; run = 0; continue; }
-    if (B.edge === 'ladder' || walkableEdge(A, B)) { run = 0; continue; }
+    if (B.edge === 'ladder' || B.edge === 'vine' || walkableEdge(A, B)) { run = 0; continue; }
     jumps++; run++; maxRun = Math.max(maxRun, run);
     if (B.piece?.tag === 'ice') ice++;
     maxGap = Math.max(maxGap, lineGap(A, B));
@@ -101,6 +108,7 @@ export function validateLayout(L) {
       const A = nodes[i - 1], B = nodes[i];
       if (B.edge === 'walk' && A.type === 'ground' && B.type === 'ground') continue; // checked with the walk polylines
       if (B.edge === 'ladder') continue; // checked with the ladders (ladders.js)
+      if (B.edge === 'vine') continue; // checked with the vines (vines.js)
       const dy = B.y - A.y;
       const gap = lineGap(A, B);
       const where = `${label}[${i}] ${A.piece?.kind || 'ground'}→${B.piece?.kind || 'ground'}`;
@@ -142,7 +150,7 @@ export function validateLayout(L) {
   }
   // ice slides: wide, and never a long hop onto or off it; near home never a hop at all
   const icy = (n) => n.type === 'piece' && n.piece.tag === 'ice';
-  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && !walkableEdge(L.route[i - 1], L.route[i]);
+  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && L.route[i].edge !== 'vine' && !walkableEdge(L.route[i - 1], L.route[i]);
   for (let i = 1; i < L.route.length; i++) {
     const A = L.route[i - 1], B = L.route[i];
     if (!hop(i) || (!icy(A) && !icy(B))) continue;
@@ -176,11 +184,13 @@ export function validateLayout(L) {
     errors.push(...validateLadders({ colliders: L.colliders, ladders: L.ladders, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
     if (L.tier === 'easy') errors.push('a ladder on an island near home');
   }
+  // vines: within their limits and fair, by the real controller (vines.js)
+  if (L.vines?.length) errors.push(...validateVines({ colliders: L.colliders, vines: L.vines, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
   // gentle islands: never more than a few jumps without a walkable rest
   if (mainLim.maxRun) {
     let run = 0;
     for (let i = 1; i < L.route.length; i++) {
-      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
+      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || L.route[i].edge === 'vine' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
       else if (++run > mainLim.maxRun) { errors.push(`main[${i}]: ${run} jumps in a row (max ${mainLim.maxRun})`); break; }
     }
   }

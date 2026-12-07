@@ -10,8 +10,10 @@
 // The island stays visited and its chest stays found (meetLevel). Islands
 // are at 0 as before Phase 18; a change that moves an island's level gives
 // it the next number not yet used (RELEVELED), so a save isn't reset twice.
+// An island's moves (Phase 18.5: island-moves.js) ride along with its plan.
 // Pure data (no three.js) so it runs in Node.
 import { SECRET_ISLANDS } from '../config.js';
+import { difficultyFor } from './kit.js';
 import { CLIMB } from './plans/climb.js';
 import { RING } from './plans/ring.js';
 import { TWIN } from './plans/twin.js';
@@ -29,7 +31,7 @@ import { FALLS } from './plans/falls.js';
 export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE, tower: TOWER, terraces: TERRACES, gorge: GORGE, sinkhole: SINKHOLE, falls: FALLS };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 5.
+// version it is now. The next change takes 6.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
 //   2  Phase 18.2: every island that went from Climb to a plan that follows
@@ -46,17 +48,27 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      shaped islands Climb held among them. The three that keep Climb don't
 //      move (a vent's shelf on Climb now stands clear of the vent's column,
 //      which moved only islands that left it).
+//   5  Phase 18.5a: every island whose level changed when islands were given
+//      their moves (island-moves.js): vines over water on an island about
+//      vines, a ladder only on one about ladders, the Gorge's wider stair down
+//      and square crossing, the Ring's shortest crossing first, and islands
+//      whose re-rolls fell out differently because of them (58 islands).
 // (Lark Rest was at 3 until it became the Yeti's island, a level of its own at 0: yeti-layout.js.)
 export const RELEVELED = {
-  'Sprat Islet': 1,
-  'Bramble Highlands': 3, 'Briar Point': 3, 'Brine Cay': 3, 'Cockle Isle': 3, 'Copper Cay': 3, 'Crab Cay': 3,
-  'Drift Key': 3, 'Echo Cove': 3, 'Ember Spire': 3, 'Fern Cay': 3, 'Fern Reach': 3, 'Flint Cove': 3, 'Gannet Key': 3,
-  'Glimmer Skerry': 3, 'Hazel Skerry': 3, 'Ivy Isle': 3, 'Ivy Skerry': 3, 'Juniper Key': 3, 'Juniper Spire': 3,
-  'Kelp Island': 3, 'Kelp Rest': 3, 'Lagoon Atoll': 3, 'Minnow Island': 3, 'Minnow Point': 3,
-  'Mist Islet': 3, 'Moon Island': 3, 'Moss Reach': 3, 'Moss Skerry': 3, 'Pumice Atoll': 3, 'Rook Isle': 3,
-  'Sable Point': 3, 'Sable Reach': 3, 'Saffron Reach': 3, 'Saltire Cay': 3, 'Seal Point': 3, 'Shell Key': 3,
-  'Sprat Atoll': 3, 'Sprat Cove': 3, 'Squall Island': 3, 'Storm Cay': 3, 'Tern Crag': 3, 'Tern Island': 3,
-  'Thorn Cove': 3, 'Turtle Islet': 3, 'Whale Spire': 3, 'Wren Island': 3,
+  'Briar Point': 3, 'Cockle Isle': 3, 'Crab Cay': 3, 'Ember Spire': 3, 'Glimmer Skerry': 3, 'Hazel Skerry': 3,
+  'Ivy Isle': 3, 'Ivy Skerry': 3, 'Lagoon Atoll': 3, 'Minnow Island': 3, 'Minnow Point': 3, 'Moss Reach': 3,
+  'Moss Skerry': 3, 'Saltire Cay': 3, 'Shell Key': 3, 'Sprat Atoll': 3, 'Squall Island': 3, 'Tern Crag': 3,
+  'Thorn Cove': 3, 'Wren Island': 3,
+  'Amber Isle': 5, 'Amber Key': 5, 'Bramble Highlands': 5, 'Brine Cay': 5, 'Brine Key': 5, 'Cedar Islet': 5,
+  'Cobalt Isle': 5, 'Copper Cay': 5, 'Crab Island': 5, 'Drift Crag': 5, 'Drift Key': 5, 'Dune Island': 5,
+  'Echo Cove': 5, 'Ember Skerry': 5, 'Fern Atoll': 5, 'Fern Cay': 5, 'Fern Reach': 5, 'Flint Cove': 5,
+  'Gannet Key': 5, 'Gannet Rock': 5, 'Glimmer Cove': 5, 'Halcyon Islet': 5, 'Heron Atoll': 5, 'Juniper Islet': 5,
+  'Juniper Key': 5, 'Juniper Spire': 5, 'Kelp Island': 5, 'Kelp Rest': 5, 'Lagoon Key': 5, 'Mist Islet': 5,
+  'Moon Island': 5, 'Otter Islet': 5, 'Otter Point': 5, 'Plover Spire': 5, 'Puffin Cay': 5, 'Puffin Heights': 5,
+  'Pumice Atoll': 5, 'Rook Isle': 5, 'Rowan Islet': 5, 'Sable Point': 5, 'Sable Reach': 5, 'Saffron Cove': 5,
+  'Saffron Reach': 5, 'Seal Point': 5, 'Shell Heights': 5, 'Spindle Reach': 5, 'Sprat Cove': 5, 'Sprat Islet': 5,
+  'Squall Cay': 5, 'Star Cay': 5, 'Star Reach': 5, 'Storm Cay': 5, 'Tern Island': 5, 'Thistle Point': 5,
+  'Thorn Atoll': 5, 'Turtle Islet': 5, 'Whale Spire': 5, 'Whisper Island': 5,
 };
 
 // The plans a coast suits, the likeliest first (island-forms.js names the
@@ -86,15 +98,36 @@ const OWN = {
   'Pumice Islet': 'climb', 'Saltire Skerry': 'climb', 'Tern Cay': 'climb',
 };
 
+// Phase 17's moves, which an island may be about (island-moves.js), and those
+// the plans can lay so far (boulders come with 18.5b). A plan says which it
+// can lay (`can`); one it can't yet is handed out all the same, and the island
+// waits for it with none.
+export const MOVES = ['ladder', 'vine', 'boulder'];
+export const BUILT = ['ladder', 'vine'];
+
+/** One of `ways` by island I's seed (the same island always takes the same). */
+export function movePick(I, ways) {
+  if (!ways.length) return null;
+  const h = Math.imul((I.seed | 0) ^ 0x5bd1e995, 2654435761) >>> 0;
+  return ways.slice().sort((a, b) => MOVES.indexOf(a) - MOVES.indexOf(b))[h % ways.length];
+}
+
 /**
  * The plan for an ordinary island: { plan, piece, moves, lv }. By its coast
- * (SUITS, ROUND, OWN), and Climb where the plan doesn't take its biome; no set
- * piece and no moves of its own yet.
+ * (SUITS, ROUND, OWN), and Climb where the plan doesn't take its biome. Its
+ * moves are the ones world.js handed out (I.moves: island-moves.js), or for a
+ * made-up island one its plan can lay, by its seed. No set piece yet.
  */
 export function planFor(I) {
   const kind = I.form?.kind || 'round';
   const want = OWN[I.name] || (SUITS[kind] ? SUITS[kind][0] : round(I)), plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
-  return { plan: plan.name, piece: null, moves: [], lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
+  return { plan: plan.name, piece: null, moves: I.moves || ownMoves(I, plan), lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
+}
+
+/** A made-up island's move (one not in the world, which has none handed out): one its plan can lay, by its seed; never a ladder near home. */
+function ownMoves(I, plan) {
+  const easy = difficultyFor(I).tier === 'easy', m = movePick(I, (plan.can || []).filter((w) => !(easy && w === 'ladder')));
+  return m ? [m] : [];
 }
 
 /** The version of the level on island I: 0 for a landmark, the wreck and a secret level, which don't change with plans. */

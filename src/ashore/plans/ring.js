@@ -14,7 +14,7 @@ import { cross } from './coast-links.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
-const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes'];
+const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine'];
 // rise: how much taller the stack is than a first rock face; arc: how far round the ring you walk before you cross (radians)
 const DIALS = { easy: { rise: 1.3, arc: 1.5 }, medium: { rise: 1.7, arc: 1.9 }, hard: { rise: 2, arc: 2.2 } };
 /** The stack's own land in the lagoon: [{ x, z, r }] (and the lagoon's middle and radius, in the level). */
@@ -30,11 +30,19 @@ function build(C) {
   C.calm = { x: G.x, z: G.z, r: G.rl * 0.9 };
   // round the ring to where you cross: the ring's inner shore at a bearing from the lagoon's middle
   const a0 = Math.atan2(C.spawn.z - G.z, C.spawn.x - G.x);
-  for (const arc of [K.arc, K.arc - 0.5, K.arc + 0.5, 1, 0.5].flatMap((a) => [a * dir, -a * dir])) {
+  /** How far out from the lagoon's middle the ring's inner shore is, `arc` round from where you landed. */
+  const reach = (arc) => {
     const a = a0 + arc, c = Math.cos(a), s = Math.sin(a);
     let r = G.r;
     while (r < T.E * 1.4 && T.d(G.x + c * r, G.z + s * r) > -0.6) r += 0.5; // (off the stack's own shore)
     while (r < T.E * 1.4 && T.d(G.x + c * r, G.z + s * r) < GROUND.shore + 0.6) r += 0.5; // (…and onto the ring's)
+    return r;
+  };
+  // (on an island about vines, the shortest crossings first: vines fit only so wide a stretch of the lagoon)
+  const arcs = [K.arc, K.arc - 0.5, K.arc + 0.5, 1, 0.5].flatMap((a) => [a * dir, -a * dir]);
+  if (C.has('vine')) arcs.sort((p, q) => reach(p) - reach(q));
+  for (const arc of arcs) {
+    const a = a0 + arc, c = Math.cos(a), s = Math.sin(a), r = reach(arc);
     const q = { x: G.x + c * r, z: G.z + s * r }, near = { x: G.x + c * (H.Rf(a) + 3), z: G.z + s * (H.Rf(a) + 3) };
     if (r >= T.E * 1.4 || r - G.r > 26 || !T.path(C.pos, q, { blocked: C.blocked })) continue;
     C.walkTo(q);
@@ -51,7 +59,7 @@ function build(C) {
 }
 
 /** The Ring plan (plans.js). */
-export const RING = { name: 'ring', lv: 2, kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const RING = { name: 'ring', lv: 2, can: ['vine', 'boulder'], kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x9a70, kinds: ['ring'], deep: 15, extra: (I, toLevel, k) => [lagoon(I, toLevel, k)],
     // (never on the stack, or anywhere in the lagoon: a ship lying off the pass sees the stack through it)
     landOff: (C, S) => { const G = lagoon(C.I, C.toLevel, C.k); return Math.hypot(S.x - G.x, S.z - G.z) < G.rl; } }, build) };

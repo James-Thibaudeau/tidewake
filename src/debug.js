@@ -466,7 +466,7 @@ export function installDebug(game) {
      */
     async moves(at) {
       const A = g.ashore;
-      if (!A.active || !(A.level?.moves || A.level?.ladders?.length)) { // (on a level with moves of its own, Tumbledown Key, it works there)
+      if (!A.active || !(A.level?.moves || A.level?.ladders?.length || A.level?.vines?.length || A.level?.boulders?.length)) { // (on a level with moves of its own, Tumbledown Key or an island about them, it works there)
         if (A.active) await A.leave();
         const b = g.boat;
         await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
