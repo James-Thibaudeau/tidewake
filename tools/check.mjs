@@ -4288,9 +4288,15 @@ const checks = {
   },
   // Frostspire: the layout keeps its design limits (those for ice and for
   // gusts among them), and a test climber gets from the beach to the summit,
-  // and from the balcony over the bridge of ice and up the Tooth. The ice
-  // cave is shut on three sides, and the ice slide is ridden from the summit
-  // to the beach.
+  // and from the balcony over the bridge of ice and up the Tooth, exactly as
+  // before the avalanche's trough was cut (CLIMB). The ice cave is shut on
+  // three sides, and the ice slide is ridden from the summit to the beach.
+  // The avalanche run (Phase 19, frostspire-run.js) keeps its limits by its own
+  // numbers (validateFrostspire: validateRun with ASHORE.avalanche, and the
+  // walker's rules); on foot, every crevasse is walked out of, and every row of
+  // seracs, arches and drifts is got past; a clean run ends on the beach by the
+  // rowboat, with the snow piled against the horns and the camp clear of it.
+  // (How it plays, at three frame rates and with every coin, is the `run` group's.)
   async frostspire() {
     const { buildFrostspireLayout, validateFrostspire } = await load('ashore/frostspire-layout.js');
     const L = buildFrostspireLayout();
@@ -4361,9 +4367,63 @@ const checks = {
       if (!slideBetween(S, { x: q.x + hx * 8, y: q.y + 2, z: q.z + hz * 8 }, { x: q.x - hx * 3, y: q.y, z: q.z - hz * 3 })) errors.push(`the ice slide: it doesn't know it hides someone behind it, ${d.toFixed(0)} m down`);
       if (slideBetween(S, { x: q.x - hz * 10 + hx * 2, y: q.y + 4, z: q.z + hx * 10 + hz * 2 }, { x: q.x, y: q.y + 1.1, z: q.z }, 3)) errors.push(`the ice slide: it thinks it hides someone riding it, ${d.toFixed(0)} m down`);
     }
+    // the climb is as it was before the trough: the climber's time to the summit and up the Tooth, its jumps, onto
+    // ice, waiting for lulls, the Tooth's jumps, second tries and hops in a gust. A change that means to move one says so here
+    const CLIMB = '47.883 10.433 39 5 4.367 8 0 6';
+    const climbed = `${main.toFixed(3)} ${tooth.toFixed(3)} ${s.jumps} ${s.ice} ${(c.waited - was.waited).toFixed(3)} ${s.toothJumps} ${c.retries - was.retries} ${c.gusts - was.gusts}`;
+    if (climbed !== CLIMB) errors.push(`the climb is not what it was (${climbed}; it was ${CLIMB}): the avalanche's trough should leave it alone`);
+    // ---- the avalanche's trough on foot (no snow coming): solid where the run is (L.troughSolids, kept out of the game's colliders until 19.5)
+    const { BoulderRun, runAt, runWhere } = await load('ashore/run.js');
+    const { runPilot } = await load('ashore/run-check.js');
+    const foot = { ...L, colliders: [...L.colliders, ...L.troughSolids] }, R = L.run, W = L.trough, av = { crevasses: 0, rows: 0 };
+    /** Someone on foot at `s` m along the run and `u` across, walking `way` (along: +1 down the trough, -1 up it; across: ±1) for `secs`, hopping when stuck: where they end up. */
+    const walk = (s, u, way, secs, hop = false, until = null) => {
+      const ctl = new CharacterController(foot, ASHORE), p0 = runAt(R, s, u);
+      ctl.teleport(p0.x, L.groundAt(p0.x, p0.z) + 0.3, p0.z, 0);
+      let at = { s, u }, still = 0;
+      for (let t = 0; t < secs; t += 1 / 60) {
+        const w = runWhere(R, ctl.pos.x, ctl.pos.z), q = runAt(R, w.s, 0);
+        const wx = way.along * q.fx - way.across * q.fz + (way.u != null ? -q.fz * (way.u - w.u) * 0.8 : 0), wz = way.along * q.fz + way.across * q.fx + (way.u != null ? q.fx * (way.u - w.u) * 0.8 : 0);
+        const l = Math.hypot(wx, wz) || 1, before = { x: ctl.pos.x, z: ctl.pos.z };
+        ctl.update(1 / 60, { wishX: wx / l, wishZ: wz / l, run: true, jumpPressed: hop && still > 0.25 && ctl.grounded, jumpHeld: hop });
+        still = Math.hypot(ctl.pos.x - before.x, ctl.pos.z - before.z) < 0.02 ? still + 1 / 60 : 0;
+        at = runWhere(R, ctl.pos.x, ctl.pos.z);
+        if (until?.(at, ctl)) return { s: at.s, u: at.u, ctl, done: true };
+      }
+      return { s: at.s, u: at.u, ctl };
+    };
+    // every crevasse: dropped in its middle, a walk out of each end to the trough's floor (no jumping)
+    for (const c of W.cut) {
+      av.crevasses++;
+      const mid = (c.s0 + c.s1) / 2, floor = runAt(R, mid).y;
+      const out = [-1, 1].filter((side) => walk(mid, (c.u0 + c.u1) / 2, { along: 0, across: side }, 3, false, (w, ctl) => side * w.u >= side * (side < 0 ? c.u0 : c.u1) && ctl.grounded && ctl.pos.y > floor - 0.2).done);
+      if (out.length < 2) errors.push(`the avalanche's trough: from the middle of the crevasse ${(c.s0 - W.land).toFixed(0)} m along, a walker gets out of ${out.length} of its two ends`);
+    }
+    // every row of solid things (seracs, arches, drifts, the fork's serac): got past on foot, by a way through it or round it by a bank, hopping if need be
+    const { runRows } = await load('ashore/run.js');
+    for (const row of runRows(R).rows) {
+      if (row.list.every((k) => k.kind === 'gap' || k.gate)) continue;
+      av.rows++;
+      let through = false;
+      for (let u = -R.half - 2.5; u <= R.half + 2.5 && !through; u += 0.5) through = walk(row.s0 - 5, u, { along: 1, across: 0, u }, 5, true).s > row.s1 + 2;
+      if (!through) errors.push(`the avalanche's trough: on foot, nobody gets past the ${row.list[0].o.look || row.kind} ${(row.s0 - W.land).toFixed(0)} m along`);
+    }
+    // a clean run ends on the beach by the rowboat, past the horns
+    {
+      const ctl = new CharacterController(foot, ASHORE), B = new BoulderRun(foot, ASHORE), M = R.mouth;
+      ctl.teleport(M.x, M.y + 0.2, M.z, 0);
+      B.begin(ctl);
+      const drive = runPilot(B, {});
+      for (let t = 0; t < 60 && B.state !== 'done'; t += 1 / 60) B.update(1 / 60, ctl, drive(1 / 60));
+      const p = ctl.pos;
+      if (B.state !== 'done' || Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z) > 20 || L.groundTag(p.x, p.z) === 'water') errors.push(`the avalanche run: a clean run ends ${B.state} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}, ${Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z).toFixed(0)} m from the rowboat (done, within 20)`);
+      av.end = Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z);
+    }
+    const T = s.trough, RS = s.run;
+    const runNote = `the avalanche: ${RS.metres.toFixed(0)} m in ${RS.seconds.toFixed(1)} s (a plunge of ${RS.plunge.seconds.toFixed(1)} s), the trough ${T.metres.toFixed(0)} m, no bend tighter than ${T.radius.toFixed(0)} m in radius with anything in sight beyond it, crossed once by the way up and never nearer it than ${T.way.toFixed(1)} m; ${av.crevasses} crevasses ${T.crevasse.toFixed(1)} m deep walked out of at ${(T.rise * 57.3).toFixed(0)}° at most, ${av.rows} rows got past on foot; ends ${av.end.toFixed(0)} m from the rowboat, the snow piled ${T.camp.toFixed(0)} m clear of the camp`;
     const slideNote = `the ice slide ${S.path.length.toFixed(0)} m in ${ride.t.toFixed(1)} s, ${ride.top.toFixed(0)} m/s at its fastest, ${(s.slide.steepest * 57.3).toFixed(0)}° at its steepest, ${s.slide.clear.toFixed(1)} m clear of the climb`;
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
-    return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
+    return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try, as before the trough; ${slideNote}; ${runNote}` };
   },
   // Ladders (ashore/ladders.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key):
   // each within its limits; climbed from its foot at any frame rate; offered at its head and slid down; held
@@ -4830,7 +4890,7 @@ const checks = {
     return { errors, note: `${count.vines} vines on ${levels.length} level, ${count.chains} chain (the longest of ${count.longest}); the moment to let go lasts ${window.toFixed(2)} s at the least; a swing takes ${period[0].toFixed(1)} to ${period[1].toFixed(1)} s; pumped to the top in ${pumped.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s` };
   },
   // The boulder run (ashore/run.js), on every level that has one (the test gully and the ice gully, ashore/gully-layout.js,
-  // and Tumbledown Key), each by its own numbers (run.tune over ASHORE.chase):
+  // Tumbledown Key, and Frostspire's avalanche), each by its own numbers (run.tune over ASHORE.chase):
   // within its limits (validateRun: spacing, sizes, ways past, every obstacle in plain sight 2 s ahead); nobody
   // walks into the gully before the idol is taken (a run with a mouth has no posts), and the idol can be taken (or
   // the mouth gone over); down a plunge the rider is never moved in a jump, and at its foot the rules take over where
@@ -4840,8 +4900,8 @@ const checks = {
   // obstacle is caught, and so is one that does nothing; any one obstacle got wrong is a stumble or a fall and
   // never the end, so every obstacle is real; two in a row got wrong is the end; runners that mash the buttons
   // at random are always through or caught in good time, never outside the gully or under its floor; and after
-  // being caught everything is put back. The test gully and Tumbledown Key come out to the digit as they did
-  // before runs had kinds (HELD): the seam (Phase 19.1) moved nothing.
+  // being caught everything is put back. The test gully, the ice gully and Tumbledown Key come out to the digit as they
+  // did before (HELD): the seam (Phase 19.1) and Frostspire's own numbers (ASHORE.avalanche, 19.2) moved nothing.
   async run() {
     const errors = [];
     const { ASHORE } = await load('config.js');
@@ -4852,11 +4912,18 @@ const checks = {
     const { mulberry32 } = await load('util.js');
     // (a level you don't arrive on in the court says where its court is: `gully.court`)
     const levels = [['the test gully', buildGullyLayout()], ['the ice gully', buildGullyLayout('ice')], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
+    // (Frostspire: what stands in its trough is solid, and you walk to its mouth from the summit's middle)
+    {
+      const F = (await load('ashore/frostspire-layout.js')).buildFrostspireLayout(), M = F.run.mouth, a = F.slide.a;
+      levels.push(['Frostspire', { ...F, colliders: [...F.colliders, ...F.troughSolids], gully: { court: { x: M.x - Math.cos(a) * 2.4, y: M.y, z: M.z - Math.sin(a) * 2.4, yaw: Math.atan2(Math.cos(a), Math.sin(a)) } } }]);
+    }
     // metres, seconds and rows by validateRun, the tightest spacing and narrowest way past; a clean run's time at 30, 60 and
     // 144 frames a second; the coins one run can take; the least lead one mistake leaves; mashers through. A change that
     // means to move one of these says so here.
     const HELD = {
       'the test gully': '305.30 41.207 20 1.167 1.90 88; 43.583 43.583 43.583; 88; 0.552; 0',
+      'the ice gully': '288.80 29.298 13 1.200 2.00 59; 31.625 31.625 31.618; 59; 0.520; 0',
+      'Frostspire': '242.85 23.612 11 1.050 2.00 56; 25.842 25.842 25.833; 56; 0.522; 0',
       'Tumbledown Key': '327.30 44.140 21 1.253 2.00 92; 46.517 46.517 46.514; 92; 0.579; 0',
     };
     const notes = [];

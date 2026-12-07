@@ -5,8 +5,8 @@ Designs for work that **hasn't shipped yet**:
   have shipped; left are the set pieces, and which moves each island is
   about);
 - Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
-  slide round the mountain with the snow behind you; 19.1, the seam, has
-  shipped);
+  slide round the mountain with the snow behind you; 19.1, the seam, and
+  19.2, the trough on paper, have shipped);
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
   snowballs; 20.1, the fight on paper, has shipped);
@@ -492,7 +492,10 @@ the horns before and after) and a sheet of it under each light.
 
 Five PRs. The first, the seam, has shipped (*Phase 19.1* in
 [shipped-plans.md](shipped-plans.md#phase-191-the-runs-seam-shipped), with
-its pieces and how the build went); the next three can be built at once,
+its pieces and how the build went), and so has the second, Frostspire's
+trough on paper (*Phase 19.2* there: it goes round the other way, west
+first, because the ice cave and the Tooth stand on the bench east of the
+pool; *Where it goes* above is the plan as it was); the next two can be built at once,
 because the ice gully from 19.1 gives the art and the score somewhere to be
 tried before Frostspire's own trough exists; the last puts them together on
 the mountain.
@@ -500,7 +503,7 @@ the mountain.
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
-| 19.2 | `feature/avalanche-layout` | Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node; drawn with the run's plain art | 19.1 | Fable 5.2, high |
+| 19.2 | `feature/avalanche-layout` | **Shipped.** Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
 | 19.3 | `feature/avalanche-art` | The avalanche, the ice kit, the poses, the gallery subject; seen in the ice gully | 19.1 | Fable 5.2, high |
 | 19.4 | `feature/avalanche-score` | The `avalanche` cue, the stings, the sounds; measured in the jukebox | 19.1 | Fable 5.2, high |
 | 19.5 | `feature/avalanche` | Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
@@ -508,17 +511,6 @@ the mountain.
 The pieces of each, in the order to do them. The model is the one to give
 the piece to if it is handed out by itself; a PR done in one session uses
 the model in the table above.
-
-**19.2, the trough on paper** (the level design; no art of its own)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | The path: off the pool's bank, round the bench, down the lower glacier; the bends' radius against two seconds of sight | Fable 5.2, high |
-| 2 | The ground: the trough and its banks in `frostGround`, the horns, the heap's place clear of the camp; the climb's ground untouched | Fable 5.2, high |
-| 3 | Obstacles and coins by the second of a clean run, as Tumbledown's are (`Ts(t)`): a gentle first five seconds, the crevasse field and the fork on the north side, a breather before the last bend | Fable 5.2, high |
-| 4 | `validateFrostspire`: the walker's rules (crevasses with a way out, 4 m from the way up, nothing shutting the trough) | Opus 5.5, high |
-| 5 | The `frostspire` check's new lines; the climber's numbers held | Opus 5.5, high |
-| 6 | `ASHORE.avalanche` in `config.js`, first values | Sonnet 5.5, medium |
 
 **19.3, the look** (gallery work; reads every cell of its sheet)
 
@@ -551,12 +543,8 @@ the model in the table above.
 | 7 | `debug.frostspire(at?)`; the `browser-test` skill's recipe | Sonnet 5.5, medium |
 | 8 | Docs: *The ice slide* in `frostspire-level.md` rewritten, `STATUS.md`, `CLAUDE.md`'s lines on the run and the slide, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
 
-- If 19.2 finds the bench too tight (see *Risks*), stop there and bring
-  the numbers back before 19.5 is started: 19.3 and 19.4 lose nothing by
-  it.
-- 19.2, 19.3 and 19.4 touch different files, except `config.js`
-  (`ASHORE.avalanche`: 19.2 owns it) and `tools/check.mjs` (each adds to
-  its own group).
+- 19.3 and 19.4 touch different files, except `tools/check.mjs` (each
+  adds to its own group). `ASHORE.avalanche` is 19.2's, in `config.js`.
 
 **Done when:** going off Frostspire's summit brings the snow down behind
 you; you slide round the mountain steering, jumping and ducking, and come
@@ -940,7 +928,7 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P18 | 18.4 and 18.5 (18.1 to 18.3 shipped): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
-| P19 | 19.2 to 19.5 (19.1 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
+| P19 | 19.3 to 19.5 (19.1 and 19.2 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P20 | 20.2 to 20.5 (20.1 shipped): see *Phase 20 in smaller PRs* | the ice spikes (refit 4), 17.1 (ladders), 4.12 (`knock`), all done |
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
@@ -1022,11 +1010,12 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   fall quick. If it still looks wrong, the fix is ground, not speed: raise
   the bench's north side into a snowfield so the trough really falls
   (that changes what the climb looks down on, so decide it in 19.2).
-- **A bench too tight for the run** (Phase 19): the bench is 10 m wide and
-  the trough 6, on a curve about 26 m in radius. If 19.2 can't keep two
-  seconds of sight round it, or 26 s feels short, the choices are a
-  slower slide (9 m/s), a second half-turn along the shore between the
-  ice stacks, or a wider level. Take them in that order.
+- **A run that feels short** (Phase 19): 19.2 kept two seconds of sight
+  round the bench (no bend under 21 m with anything beyond it), but the run
+  is 23.6 s, not 26. If that feels short in play, the choices are a slower
+  slide (9 m/s: the ice gully shares `ASHORE.avalanche`, so give Frostspire
+  its own speed), the round wider on the north side, or a second half-turn
+  along the shore. Take them in that order.
 - **Round and round:** a run that circles one mountain turns the same way
   for twenty seconds. The fork, the S-bend below the pool and what stands
   on each side (the Tooth, the open sea, the ice cave) have to make the
