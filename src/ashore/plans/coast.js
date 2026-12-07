@@ -30,6 +30,12 @@ import { GROUND, shapedFor, coastGround, depthOf } from './coast-ground.js';
 export class NoRoom extends Error {}
 
 export const ext = (p) => p.r || Math.hypot(p.hx, p.hz);
+/** Is (x, z) within `pad` of piece p: a quay (a long block: coast-boulders.js) by its rectangle (only those: the kit measures every other piece by a circle round its middle)? */
+export function nearPiece(p, x, z, pad) {
+  if (p.style !== 'quay') return Math.hypot(p.cx - x, p.cz - z) < ext(p) + pad;
+  const dx = x - p.cx, dz = z - p.cz, c = Math.cos(p.rot), s = Math.sin(p.rot);
+  return Math.abs(dx * c - dz * s) < p.hx + pad && Math.abs(dx * s + dz * c) < p.hz + pad;
+}
 const angDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 /** A piece (and what it carries) moved by (dx, dz). */
 export function shift(p, dx, dz) {
@@ -75,7 +81,7 @@ export function startCoast(I0, opts, spec) {
   const paths = [];  // ways off the main one (to the chest, to the second gold): nothing grows on them
   const surfaces = []; // the surface each walk is on (-1: the low ground)
   const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
-    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], calm: null, vents: [], inland: null,
+    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], boulders: [], calm: null, vents: [], inland: null,
     moves: opts.moves || [] };
   /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder')? Only then does a plan lay it. */
   C.has = (m) => C.moves.includes(m);
@@ -88,7 +94,7 @@ export function startCoast(I0, opts, spec) {
   });
   /** Is (x, z) in the way of a walk: a piece, the rowboat, a tree's trunk? */
   // (a piece further off than its reach along either axis is passed over before the distance is taken)
-  const blocked = (x, z) => pieces.some((p) => { const e = ext(p) + 0.55; return Math.abs(p.cx - x) < e && Math.abs(p.cz - z) < e && Math.hypot(p.cx - x, p.cz - z) < e; }) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < sr);
+  const blocked = (x, z) => pieces.some((p) => { if (p.style === 'quay') return nearPiece(p, x, z, 0.55); const e = ext(p) + 0.55; return Math.abs(p.cx - x) < e && Math.abs(p.cz - z) < e && Math.hypot(p.cx - x, p.cz - z) < e; }) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < sr);
   C.blocked = blocked;
   C.solids = solids;
   C.surfaces = surfaces;
@@ -220,7 +226,7 @@ export function startCoast(I0, opts, spec) {
       const fits = all.every((p) => {
         if (avoid.some((b) => angDiff(Math.atan2(p.cz, p.cx), b) < (ext(p) + 3.4) / Math.hypot(p.cx, p.cz))) return false;
         const x = p.cx + H.x, z = p.cz + H.z, e = ext(p);
-        if (Math.hypot(C.spawn.x - x, C.spawn.z - z) < e + 3.5 || pieces.some((q) => Math.hypot(q.cx - x, q.cz - z) < e + ext(q) + 0.5) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < e + sr)) return false;
+        if (Math.hypot(C.spawn.x - x, C.spawn.z - z) < e + 3.5 || pieces.some((q) => (q.style === 'quay' ? nearPiece(q, x, z, e + 0.5) : Math.hypot(q.cx - x, q.cz - z) < e + ext(q) + 0.5)) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < e + sr)) return false;
         // (`keep`: a way already walked that it must stand clear of)
         if (keep && keep.some(([kx, kz]) => Math.hypot(kx - x, kz - z) < e + 0.9)) return false;
         // (on the plans for round islands, room to stand on its middle clear of any hill's wall: a face that runs
@@ -336,7 +342,7 @@ export function startCoast(I0, opts, spec) {
       if (!Number.isFinite(g0) || Math.hypot(c.x - C.spawn.x, c.z - C.spawn.z) < need + 4) continue;
       let ok = true;
       for (let i = 0; i < 12 && ok; i++) { const a = (i / 12) * TAU, x = c.x + Math.cos(a) * need, z = c.z + Math.sin(a) * need; ok = T.walkable(x, z, on) && Math.abs(groundAt(x, z) - g0) < (loose ? 0.9 : 0.45) && (on >= 0 || T.d(x, z) >= (loose ? GROUND.shore : 3.4)); }
-      if (!ok || pieces.some((p) => Math.hypot(p.cx - c.x, p.cz - c.z) < need + ext(p)) || checkpoints.some((k2) => Math.hypot(k2.x - c.x, k2.z - c.z) < need + 1)) continue;
+      if (!ok || pieces.some((p) => (p.style === 'quay' ? nearPiece(p, c.x, c.z, need) : Math.hypot(p.cx - c.x, p.cz - c.z) < need + ext(p))) || checkpoints.some((k2) => Math.hypot(k2.x - c.x, k2.z - c.z) < need + 1)) continue;
       if ([...walks, C.lastWalk || []].some((w) => w.some(([x, z]) => Math.hypot(x - c.x, z - c.z) < need + 0.8))) continue;
       if (C.summitAt && Math.hypot(C.summitAt.x - c.x, C.summitAt.z - c.z) < need + 3) continue;
       const from = nearestOnWay(c, on);
@@ -447,7 +453,7 @@ export function startCoast(I0, opts, spec) {
         const i = Math.max(1, Math.min(w.length - 2, Math.round((w.length - 1) * f)));
         const [x, z] = w[i], [x0, z0] = w[i - 1], [x1, z1] = w[i + 1], l = Math.hypot(x1 - x0, z1 - z0) || 1;
         const g = { id: 'w' + C.gusts.length, x, y: groundAt(x, z), z, dx: (x0 - x1) / l, dz: (z0 - z1) / l, along: 2.2, across: 2.6, up: GUST.up, walk: true, hops: 0, phase: 1 };
-        if (pieces.some((p) => Math.hypot(p.cx - x, p.cz - z) < Math.hypot(g.along, g.across) + 0.4 + ext(p)) || checkpoints.some((c) => Math.hypot(c.x - x, c.z - z) < 4.5)) continue;
+        if (pieces.some((p) => (p.style === 'quay' ? nearPiece(p, x, z, Math.hypot(g.along, g.across) + 0.4) : Math.hypot(p.cx - x, p.cz - z) < Math.hypot(g.along, g.across) + 0.4 + ext(p))) || checkpoints.some((c) => Math.hypot(c.x - x, c.z - z) < 4.5)) continue;
         C.gusts.push(g);
         modules.push({ type: 'gust', hops: 0 });
         return;
@@ -501,7 +507,7 @@ export function startCoast(I0, opts, spec) {
     const off = paths[0]?.[paths[0].length >> 1];
     return { biome, tier, size, diff, dir, a0: C.a0, T, pieces, colliders, route, branches: B.branches, walks, modules, coins: B.coins, caches, chests: B.chests, checkpoints,
       keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents, crumbles: [], pools: [], lava: false, ...(C.inland && { inland: C.inland }),
-      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, paths, calm: C.calm, spots: spots(),
+      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, boulders: C.boulders, paths, calm: C.calm, spots: spots(),
       relics: [at(0.25), at(0.5), at(0.75), C.vault ? { x: C.vault.x, z: C.vault.z } : null, off ? { x: off[0], z: off[1] } : at(0.1)] };
   };
   return C;
@@ -532,7 +538,7 @@ export function coastPlan(spec, build) {
       B.route.length = 0; B.route.push({ type: 'ground', x: p.x, z: p.z, y: p.y, edge: 'walk' });
       return { biome: C.biome, tier: C.tier, size: C.size, diff: C.diff, dir: C.dir, a0: C.a0, T, pieces: [], colliders: [], route: B.route, branches: [], walks: [[[p.x, p.z], [p.x + 0.01, p.z]]], modules: [],
         coins: [], caches: [], chests: [], checkpoints: [], keepOut: [], spawn: p, exit: C.exit || { x: p.x, y: p.y, z: p.z, r: 2.8 }, rowboat: C.rowboat || { x: p.x, y: 0, z: p.z, rot: 0 }, summit: { x: p.x, y: p.y, z: p.z }, vault: null,
-        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], vines: [], frames: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
+        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], vines: [], frames: [], boulders: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
     }
   }, { spec });
 }

@@ -20,7 +20,7 @@ const D = ASHORE.design;
 // Every kind of module these plans lay (layout.modules[].type).
 export const INLAND_MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'vent', 'ladder',
   'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'branch:lookoutBasalt',
-  'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine'];
+  'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine', 'boulder'];
 // Every landable biome: a plan for round islands works on each, a volcano's own ground and styles included.
 export const ALL_BIOMES = ['temperate', 'rocky', 'tropical', 'volcanic', 'cold'];
 

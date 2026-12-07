@@ -69,7 +69,7 @@ import { buildGull, buildFish } from '../sea-ambient.js';
 import { buildGhostShip } from '../ghost-model.js';
 import { generateLevel } from '../ashore/levelgen.js';
 import { layoutLevel } from '../ashore/modules.js';
-import { PLANS } from '../ashore/plans.js';
+import { PLANS, MOVES } from '../ashore/plans.js';
 import { pieceParts } from '../ashore/pieces.js';
 import { rowboatParts } from '../ashore/rowboat-art.js';
 import { shoalOf } from '../ashore/shapes.js';
@@ -1235,6 +1235,9 @@ function level(q, stage) {
   // (plan=ring|twin|islets|spine|horn|cove|tower|terraces|gorge|sinkhole|falls: laid out by that plan)
   if (q.plan && !PLANS[q.plan]) warnings.push(`plan=${q.plan} is not one of ${Object.keys(PLANS).join(', ')}`);
   else if (q.plan) opts.plan = q.plan;
+  // (move=ladder|vine|boulder: the island is about that move, as world.js hands them out; its plan lays it where it can)
+  if (q.move && !MOVES.includes(q.move)) warnings.push(`move=${q.move} is not one of ${MOVES.join(', ')}`);
+  else if (q.move) opts.moves = [q.move];
   if (q.kind) {
     const L = layoutLevel(I, opts);
     const { holder, geo } = onePiece(L.pieces, q, (p) => pieceParts(p), warnings);
@@ -1243,6 +1246,9 @@ function level(q, stage) {
   }
   const lv = generateLevel(I, opts);
   stage.add(lv.group);
+  // (its boulders and their grooves, drawn as the game draws them: ashore.js)
+  const bArt = lv.boulders?.length ? buildBoulders(new Boulders(lv, ASHORE)) : null;
+  if (bArt) lv.group.add(bArt.group);
   const GUSTS = { calm: { state: 'calm', k: 0, stir: 0 }, warn: { state: 'warn', k: 0, stir: 0.8 }, blow: { state: 'blow', k: 1, stir: 1 } };
   if (q.gust && !GUSTS[q.gust]) warnings.push(`gust=${q.gust} is not one of ${Object.keys(GUSTS).join(', ')}`);
   const hazards = GUSTS[q.gust] ? { gusts: (lv.gusts || []).map(() => GUSTS[q.gust]) } : null;
@@ -1267,7 +1273,7 @@ function level(q, stage) {
   return { group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: PLACES[at], note: `${lv.layout.biome}, ${lv.layout.tier}${q.at ? ', ' + at : ''}`,
     // (a volcanic island's lava flows and bubbles, and its vents steam; a cold one's pennants fly and its snow falls)
     // (and every island's crabs walk their lines and its gulls circle, unless held)
-    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); lv.dispose(); } };
+    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); lv.dispose(); } };
 }
 
 /**
@@ -1305,6 +1311,13 @@ function levelPlaces(L) {
     else if (X && !X.pts) out.feature = { x: X.x, y: 2, z: X.z, span: X.hole * 2 + 6, yaw: look(L.spawn.x, L.spawn.z), pitch: 0.7 };
     else if (X?.pts) { const [px, pz] = X.pts[2]; out.feature = { x: px, y: 3, z: pz, span: 34, yaw: Math.atan2(X.pts[3][0] - X.pts[1][0], X.pts[3][1] - X.pts[1][1]), pitch: 0.4 }; }
     else if (L.inland && L.T.hills.length) { const H = L.T.hills[0]; out.feature = { x: H.x, y: H.top, z: H.z, span: H.Rmax * 2, yaw: look(L.spawn.x - H.x, L.spawn.z - H.z), pitch: 0.45 }; }
+    // (its first boulder, side-on from outside the island: its groove and what it serves)
+    const b = (L.boulders || [])[0];
+    if (b) {
+      const [s0, s1] = [b.track[0], b.track[b.track.length - 1]], V = b.serves, mx = (s0[0] + V.x) / 2, mz = (s0[1] + V.z) / 2;
+      const ul = Math.hypot(V.x - s0[0], V.z - s0[1]) || 1, nx = -(V.z - s0[1]) / ul, nz = (V.x - s0[0]) / ul, sg = nx * mx + nz * mz < 0 ? -1 : 1;
+      out.boulder = { x: mx, y: Math.max(b.y, V.y) + 0.5, z: mz, span: Math.max(ul, Math.hypot(s1[0] - s0[0], s1[1] - s0[1])) + 7, yaw: Math.atan2(nx * sg, nz * sg), pitch: 0.4 };
+    }
     const l = (L.ladders || [])[0];
     if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };
   } else {
@@ -1354,7 +1367,7 @@ const PARAMS = {
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
   oldsaltmarsh: ['at'],
-  level: ['biome', 'seed', 'r', 'dist', 'plan', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['biome', 'seed', 'r', 'dist', 'plan', 'move', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],

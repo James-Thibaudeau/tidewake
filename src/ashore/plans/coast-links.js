@@ -3,7 +3,8 @@
 // stones, planks, sea stacks, tide pools or ice floes further out), from one
 // hilltop to the next (span: a railed bridge near home, further out the tops
 // of trees, palms, pines or rock stacks standing between them; on an island
-// about vines the first is by vines: coast-vines.js), and straight
+// about vines the first is by vines: coast-vines.js; on one about boulders, the
+// first that has room by a boulder bridge: coast-boulders.js), and straight
 // up a rock face by a ladder (ladderUp; ladders.js). Each takes the level in
 // hand (C, from startCoast) and goes on from where its walk has got to.
 // Pure data (no three.js).
@@ -14,6 +15,7 @@ import { GROUND } from './coast-ground.js';
 import { NoRoom } from './coast.js';
 import { validateLadders } from '../ladders.js';
 import { vinesOver } from './coast-vines.js';
+import { boulderOver } from './coast-boulders.js';
 
 const D = ASHORE.design;
 // What stands between two hilltops, by biome: a staircase style's pieces (stairs.js), free of any wall.
@@ -47,6 +49,8 @@ export function cross(C, to, from = C.pos) {
   if (neck && C.T.path(C.pos, to, { on: C.on, blocked: C.blocked })) { C.walkTo(to); return; }
   // (on an island about vines, by vines from a jetty on each shore, where the water is a width they fit: coast-vines.js)
   if (!neck && C.has('vine') && vinesOver(C, po, pi)) return;
+  // (on an island about boulders, its one boulder bridges the first crossing with room for it: coast-boulders.js)
+  if (!neck && C.has('boulder') && !C.boulders.length && boulderOver(C, po, pi)) return;
   if (neck) { const m = { x: (po.x + pi.x) / 2, z: (po.z + pi.z) / 2 }, L = Math.hypot(to.x - from.x, to.z - from.z) || 1, ex = (to.x - from.x) / L, ez = (to.z - from.z) / L; po.x = m.x - ex; po.z = m.z - ez; pi.x = m.x + ex; pi.z = m.z + ez; }
   const ux = (pi.x - po.x) / (neck ? 2 : span), uz = (pi.z - po.z) / (neck ? 2 : span), rot = -Math.atan2(uz, ux);
   let style = neck ? (look.palm ? 'ropeBridge' : 'bridge') : pick(rng, pool.moat);

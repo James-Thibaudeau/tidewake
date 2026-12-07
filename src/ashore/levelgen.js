@@ -401,6 +401,8 @@ export function generateLevel(island, opts = {}) {
     // ladders up a rock face (ladders.js) and vines over water (vines.js), on the plans that have them
     ladders: L.ladders || [],
     vines: L.vines || [],
+    // a boulder to push (boulders.js: a step up a face, or a bridge between quays), on an island about boulders
+    boulders: L.boulders || [],
     // crabs and gulls (critters.js)
     critters: L.critters,
     // the pressed-flower book's flower (flowers.js; picked by flower-play.js)

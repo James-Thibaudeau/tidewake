@@ -7,8 +7,10 @@
 // ladder further out), cross the stream (a footbridge near home; stepping
 // stones, a log or planks further out), and climb the far side, which is the
 // higher (a ladder where it isn't too tall), to the crown on it: the summit.
-// The chest's tree stands on the near tableland. Vines and boulder bridges
-// over the ravine come with Phase 18.5 (the moves).
+// The chest's tree stands on the near tableland. On an island about vines
+// the stream is crossed by vines (coast-vines.js); on one about boulders it is
+// wider, and crossed by a boulder bridge between two quays, or where that has
+// no room the crown is a step a boulder is pushed to (coast-boulders.js).
 // Pure data (no three.js); what it shares with the other plans for round
 // islands is in inland.js, and with the plans that follow a coast in coast.js.
 import { lerp, smoothstep } from '../../util.js';
@@ -16,6 +18,7 @@ import { formSdf } from '../../island-forms.js';
 import { NoRoom } from './coast.js';
 import { cross, ladderUp } from './coast-links.js';
 import { descend } from './coast-down.js';
+import { crownStep } from './coast-boulders.js';
 import { GROUND } from './coast-ground.js';
 import { inlandPlan, up, relax, streamOf, segDist, INLAND_MODULES, ALL_BIOMES } from './inland.js';
 
@@ -24,8 +27,9 @@ const KINDS = ['round', 'kidney', 'lobed', 'teardrop', 'point', 'long'];
 const DIALS = { easy: { floor: 5.6, up: 1.2, crown: 3 }, medium: { floor: 5.4, up: 2, crown: 4 }, hard: { floor: 5.2, up: 2.6, crown: 4.8 } };
 const STAIR_FLOOR = 2;
 // The ravine: how far past the island's middle it runs (as a share of the island's size), how far round it bends, half the
-// stream's width (m), and how near the mouths (m) the tablelands come to the sea (`sea`, m from it).
-const RAVINE = { off: 0.14, bend: 0.12, w: [1.7, 2.4], mouth: 15, sea: 0.8 };
+// stream's width (m; `wide` on an island about boulders, deep enough over a width a boulder bridge fits), and how near
+// the mouths (m) the tablelands come to the sea (`sea`, m from it).
+const RAVINE = { off: 0.14, bend: 0.12, w: [1.7, 2.4], wide: 4, mouth: 15, sea: 0.8 };
 
 /** The ravine's line across the island, square to the way you land (level metres), from the landing's bearing. */
 function ravine(I, k, a, rng) {
@@ -39,8 +43,9 @@ function ravine(I, k, a, rng) {
 
 function build(C) {
   const { T, I, k, tier, size, rng } = C, easy = tier === 'easy', G = C.gorge, ease = relax(C.attempt);
-  // (away from home on an island not about ladders, the floor is wider: room for a staircase down into the ravine)
-  const K = { ...DIALS[tier], floor: DIALS[tier].floor + (easy || C.has('ladder') ? 0 : STAIR_FLOOR) };
+  // (away from home on an island not about ladders, the floor is wider: room for a staircase down into the ravine;
+  // a little less beside the wider stream on an island about boulders, away from home)
+  const K = { ...DIALS[tier], floor: DIALS[tier].floor + (easy || C.has('ladder') ? 0 : STAIR_FLOOR) - (C.has('boulder') && !easy ? 0.5 : 0) };
   // which side of the ravine a point is on: the near side is the rowboat's
   const sideOf = (x, z) => (x - G.cx) * G.nx + (z - G.cz) * G.nz > 0, home = sideOf(C.spawn.x, C.spawn.z);
   const near = (x, z) => sideOf(x, z) === home;
@@ -68,7 +73,8 @@ function build(C) {
   // (lower, try by try, where the far side's face is too tall to find room for its staircase)
   const H1 = C.faceHeight() * 0.8 * (1 - 0.25 * ease);
   const A = C.addHill(pa, 40, H1, { room, least: 4, wobble: 0.05 });
-  const B = C.addHill(pb, 40, H1 + (K.up + (easy ? 0 : rng() * 0.8)) * (1 - 0.5 * ease), { room, least: 4, wobble: 0.05 });
+  // (on an island about boulders the far side's top is flat: a boulder's groove may be on it)
+  const B = C.addHill(pb, 40, H1 + (K.up + (easy ? 0 : rng() * 0.8)) * (1 - 0.5 * ease), { room, least: 4, wobble: 0.05, ...(C.has('boulder') && { crown: 0 }) });
   if (A < 0 || B < 0) throw new NoRoom('no room for a tableland each side');
   // up the near side
   up(C, A, { parts: !easy && H1 > 4.6 ? 2 : 1, vent: true });
@@ -106,7 +112,8 @@ function build(C) {
   // up the far side, and the crown on it
   up(C, B, { parts: easy ? 1 : 2, ladder: true, vent: true });
   C.lantern();
-  if (C.crown(B, K.crown + size * 1.5, { parts: 1 }) < 0 && T.hills[B].top - T.hills[A].top < 1) throw new NoRoom('the far side is no higher');
+  if (C.has('boulder') && !C.boulders.length) { if (crownStep(C, B) < 0) throw new NoRoom('no room for the boulder at the crown'); }
+  else if (C.crown(B, K.crown + size * 1.5, { parts: 1 }) < 0 && T.hills[B].top - T.hills[A].top < 1) throw new NoRoom('the far side is no higher');
   C.summit();
   C.chest([...C.onTop(A), ...C.spare()]);
   C.cache([...C.onTop(B).slice(10), C.farEnd(4), ...C.spare(6).slice(2)]);
@@ -114,7 +121,8 @@ function build(C) {
 
 /** The ravine's stream as a water cut (coast-ground.js): build() finds it again as `C.gorge`. */
 function cuts(I, toLevel, k, rng, opts) {
-  return [{ pts: ravine(I, k, opts.landingAngle, rng), w: lerp(RAVINE.w[0], RAVINE.w[1], rng()), a: opts.landingAngle }];
+  const pts = ravine(I, k, opts.landingAngle, rng), w = lerp(RAVINE.w[0], RAVINE.w[1], rng());
+  return [{ pts, w: opts.moves?.includes('boulder') ? RAVINE.wide : w, a: opts.landingAngle }];
 }
 
 const layout = inlandPlan({ salt: 0x6062, kinds: KINDS, deep: 34, cuts: (I, toLevel, k, rng, opts) => cuts(I, toLevel, k, rng, opts) }, (C) => {

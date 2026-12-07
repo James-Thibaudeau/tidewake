@@ -262,6 +262,9 @@ export class Boulders {
   }
 }
 
+// (reaches: two take-offs this close, m and m/s, are the same jump)
+const TOOK = 1e-3;
+
 /**
  * Can someone get from `from` to `to` { x, y, z } with a walk or a run and
  * jumps? Tries the real controller both ways, jumping from each of a row of
@@ -274,14 +277,24 @@ export function reaches(level, P, from, to) {
     for (let at = 0; at <= Math.min(far, 5); at += 0.2) {
       const ctl = new CharacterController(level, P);
       ctl.teleport(from.x, from.y + 0.05, from.z, 0);
+      // (a run that takes off from where it took off last time, as fast, makes the same jump again: it is over; and one
+      // that never got far enough to jump goes as every later one will)
+      let took = null, jumped = false;
       for (let i = 0; i < 360; i++) {
         const p = ctl.pos, dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz) || 1e-9;
         if (ctl.grounded && d < 0.55 && Math.abs(p.y - to.y) < 0.3) return true;
         // (down a hole, or in lava: hazards.js, level.pools)
         if (p.y < Math.min(from.y, to.y) - 3 || pools.some((q) => p.y < q.y - 0.3 && Math.hypot(p.x - q.x, p.z - q.z) < q.r)) break;
         const gone = Math.hypot(p.x - from.x, p.z - from.z), there = d < 0.55 && p.y > to.y - 0.3;
-        ctl.update(1 / 60, { wishX: dx / d, wishZ: dz / d, run, jumpPressed: gone >= at && !there, jumpHeld: true });
+        const ev = ctl.update(1 / 60, { wishX: dx / d, wishZ: dz / d, run, jumpPressed: gone >= at && !there, jumpHeld: true });
+        if (gone >= at) jumped = true;
+        if (ev.jumped) {
+          const now = [p.x, p.y, p.z, ctl.vel.x, ctl.vel.z];
+          if (took && now.every((v, j) => Math.abs(v - took[j]) < TOOK)) break;
+          took = now;
+        }
       }
+      if (!jumped) break;
     }
   }
   return false;

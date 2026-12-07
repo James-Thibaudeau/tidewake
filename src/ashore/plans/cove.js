@@ -1,7 +1,8 @@
 // The Cove plan (Phase 18): a smugglers' way. An island with a round harbour
 // behind a narrow mouth: you walk down to the beach at the harbour's head,
 // and up the cliff behind it (further out by a ladder; near home by steps),
-// then up the crown of the hill to the summit over the bay. The chest's tree
+// then up the crown of the hill to the summit over the bay (on an island about
+// boulders, up a low crown by a boulder pushed to its foot: coast-boulders.js). The chest's tree
 // stands out on one of the arms beside the mouth, and the second pile of gold
 // on the other. Not Archway Isle's traverse: here you go down first, then up
 // the back.
@@ -11,10 +12,11 @@ import { clamp } from '../../util.js';
 import { ASHORE } from '../../config.js';
 import { coastPlan, NoRoom } from './coast.js';
 import { ladderUp } from './coast-links.js';
+import { crownStep } from './coast-boulders.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
-const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'ladder'];
+const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'ladder', 'boulder'];
 // R: the widest the cliff's hill may be; cliff: how much taller it is than a first rock face (never taller than a ladder may be); crown: how tall the crown on it is
 const DIALS = { easy: { R: 22, cliff: 1, crown: 3.4 }, medium: { R: 21, cliff: 1.15, crown: 4.6 }, hard: { R: 20, cliff: 1.25, crown: 5.6 } };
 
@@ -30,14 +32,15 @@ function build(C) {
   for (let u = t + 8; u < t + 90; u += 1) { const x = cb.x - mx * u, z = cb.z - mz * u, deep = T.d(x, z); if (deep >= GROUND.room + 4.6 && (!site || deep > site.deep)) site = { x, z, deep }; }
   if (!site || T.d(head.x, head.z) < GROUND.shore) throw new NoRoom('no ground behind the harbour');
   const rise = clamp(C.faceHeight() * K.cliff, 3, ASHORE.design.ladder - 0.6);
-  const hill = C.addHill(site, K.R, rise);
+  const hill = C.addHill(site, K.R, rise, C.has('boulder') ? { crown: 0 } : {});
   if (hill < 0) throw new NoRoom('no room for the cliff');
   C.walkTo(head);
   C.lantern();
   if (easy || !C.has('ladder')) C.climb(hill, { parts: rise > 4.4 ? 2 : 1 });
   else ladderUp(C, hill);
   C.lantern();
-  C.crown(hill, K.crown + size * 2, { parts: easy ? 1 : 2 });
+  if (!C.has('boulder')) C.crown(hill, K.crown + size * 2, { parts: easy ? 1 : 2 });
+  else if (crownStep(C, hill) < 0) throw new NoRoom('no room for the boulder at the crown');
   C.summit();
   // the arms either side of the mouth
   const arm = (side, far) => { const a = Math.atan2(mz, mx) + side * 1.15; return { x: cb.x + Math.cos(a) * (rb + far), z: cb.z + Math.sin(a) * (rb + far) }; };

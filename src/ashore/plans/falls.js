@@ -7,8 +7,10 @@
 // climb the hill tier by tier beside the falls (near home by staircases;
 // further out a wall is climbed by a ladder, and on a volcano the first by a
 // steam vent), to the spring: the summit. The chest's tree stands down on the
-// island, off the way. Swimming up the falls and caves behind them come with
-// Phase 18.5 (the moves).
+// island, off the way. On an island about boulders, the second wall is about
+// two metres tall, its ledge wider, and the way up it a boulder pushed along
+// the ledge to its foot (coast-boulders.js). Swimming up the falls and caves
+// behind them come with Phase 18.5c (the moves).
 // Pure data (no three.js); what it shares with the other plans for round
 // islands is in inland.js, and with the plans that follow a coast in coast.js.
 import { lerp, smoothstep } from '../../util.js';
@@ -17,6 +19,7 @@ import { NoRoom } from './coast.js';
 import { cross } from './coast-links.js';
 import { GROUND } from './coast-ground.js';
 import { inlandPlan, up, ringPoint, streamOf, segDist, INLAND_MODULES, ALL_BIOMES } from './inland.js';
+import { boulderUp, STEP } from './coast-boulders.js';
 
 const KINDS = ['round', 'kidney', 'lobed', 'teardrop', 'long'];
 // n: how many tiers (one more on a big island); rise: how tall each wall above the first is; ring: how wide a tier's
@@ -25,23 +28,27 @@ const DIALS = { easy: { n: 3, rise: [2.2, 2.6], ring: 5 }, medium: { n: 3, rise:
 // The stream: how far from the hill's middle it starts (m, more on a big island), half its width, the pool it starts
 // from, how far round from the landing it runs out to the sea (rad), and how near its head the first tier's face comes.
 const STREAM = { head: 18, w: [1.2, 1.7], pool: 2.6, turn: [1.1, 1.6], face: 1.4 };
+// How much wider the ledge a boulder is pushed along is (m), on an island about boulders.
+const FALLS_STEP = 1.6;
 
 function build(C) {
   const { T, tier, size, rng } = C, easy = tier === 'easy', K = DIALS[tier], S = C.stream, head = S.pts[0];
   // the hill: round the island's deepest point, and close to the stream's head under the falls
-  const p0 = S.hill, aF = Math.atan2(head[1] - p0.z, head[0] - p0.x);
+  const p0 = S.hill, aF = Math.atan2(head[1] - p0.z, head[0] - p0.x), push = C.has('boulder');
   // (the face comes down to the pool under the falls, and stands back from the sea elsewhere, with no corner between)
   const room = (x, z) => lerp(STREAM.face, GROUND.room, smoothstep(STREAM.pool + 2, STREAM.pool + 14, Math.hypot(x - head[0], z - head[1])));
   // (a meadow left round it for the chest's tree)
-  const first = C.addHill(p0, Math.max(26, T.d(p0.x, p0.z) * 0.8), C.faceHeight() * 0.62, { room, wobble: 0.04, crown: 0.1 });
+  const first = C.addHill(p0, Math.max(26, T.d(p0.x, p0.z) * 0.8), C.faceHeight() * 0.62, { room, wobble: 0.04, crown: push ? 0 : 0.1 });
   if (first < 0) throw new NoRoom('no room for the hill');
   const tiers = [first], want = K.n + (size > 0.5 ? 1 : 0);
   while (tiers.length < want) {
     const P = T.hills[tiers[tiers.length - 1]];
     // (narrow under the falls, wide behind)
-    const room = (x, z) => K.ring * (1 - 0.5 * Math.cos(Math.atan2(z - P.z, x - P.x) - aF));
+    // (on an island about boulders, the ledge a boulder is pushed along is wider, and the wall above it a boulder's step)
+    const step = push && tiers.length === 1, ring = K.ring + (step ? FALLS_STEP : 0);
+    const room = (x, z) => ring * (1 - 0.5 * Math.cos(Math.atan2(z - P.z, x - P.x) - aF));
     const c = { x: P.x, z: P.z };
-    const h = C.addHill(c, P.Rmax, lerp(K.rise[0], K.rise[1], rng()), { on: tiers[tiers.length - 1], room, least: 3.4, wobble: 0.04, crown: tiers.length === want - 1 ? 0.15 : 0.05 });
+    const h = C.addHill(c, P.Rmax, lerp(...(step ? STEP.wall : K.rise), rng()), { on: tiers[tiers.length - 1], room, least: 3.4, wobble: 0.04, crown: tiers.length === want - 1 ? 0.15 : 0.05 });
     if (h < 0) break;
     tiers.push(h);
   }
@@ -73,7 +80,8 @@ function build(C) {
       const at = ringPoint(C, tiers[i], aF + side * C.dir * t);
       if (at && !C.blocked(at.x, at.z) && T.path(C.pos, at, { on: C.on, blocked: C.blocked })) { C.walkTo(at); walked = C.walked; break; }
     }
-    up(C, tiers[i], { parts: 1, wall: i === tiers.length - 1 ? 'mesa' : 'cliff', ladder: i === ladderAt, avoid: avoid(tiers[i]), keep: walked });
+    if (push && i === 1) { if (!boulderUp(C, tiers[i], { keep: walked, avoid: avoid(tiers[i]) })) throw new NoRoom('no room for the boulder'); }
+    else up(C, tiers[i], { parts: 1, wall: i === tiers.length - 1 ? 'mesa' : 'cliff', ladder: i === ladderAt, avoid: avoid(tiers[i]), keep: walked });
     if (i === tiers.length >> 1) C.lantern();
   }
   C.summit();
