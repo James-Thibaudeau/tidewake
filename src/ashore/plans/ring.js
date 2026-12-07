@@ -2,19 +2,21 @@
 // rock standing in the lagoon. You land on the outer shore, walk round the
 // ring (away from the pass through it), and cross the still water of the
 // lagoon to the stack (a footbridge near home; stepping stones, planks, tide
-// pools or ice floes further out); a staircase winds up the stack to the
-// summit. The chest's tree and the second pile of gold are round the ring
+// pools or ice floes further out; on an island about boulders, a boulder
+// bridge between two quays, where the lagoon is narrow enough for one:
+// coast-boulders.js); a staircase winds up the stack to the summit. The chest's tree and the second pile of gold are round the ring
 // the other way. The stack is land of the plan's own: at sea the lagoon is
 // open water.
 // Pure data (no three.js); what it shares with the other coast plans is in
 // coast.js, coast-links.js and coast-ground.js.
 import { clamp } from '../../util.js';
 import { coastPlan, NoRoom } from './coast.js';
-import { cross } from './coast-links.js';
+import { cross, bank } from './coast-links.js';
+import { boulderOver } from './coast-boulders.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
-const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine'];
+const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine', 'boulder'];
 // rise: how much taller the stack is than a first rock face; arc: how far round the ring you walk before you cross (radians)
 const DIALS = { easy: { rise: 1.3, arc: 1.5 }, medium: { rise: 1.7, arc: 1.9 }, hard: { rise: 2, arc: 2.2 } };
 /** The stack's own land in the lagoon: [{ x, z, r }] (and the lagoon's middle and radius, in the level). */
@@ -38,15 +40,18 @@ function build(C) {
     while (r < T.E * 1.4 && T.d(G.x + c * r, G.z + s * r) < GROUND.shore + 0.6) r += 0.5; // (…and onto the ring's)
     return r;
   };
-  // (on an island about vines, the shortest crossings first: vines fit only so wide a stretch of the lagoon)
+  // (on an island about vines or boulders, the shortest crossings first: either fits only so wide a stretch of the lagoon)
   const arcs = [K.arc, K.arc - 0.5, K.arc + 0.5, 1, 0.5].flatMap((a) => [a * dir, -a * dir]);
-  if (C.has('vine')) arcs.sort((p, q) => reach(p) - reach(q));
+  if (C.has('vine') || C.has('boulder')) arcs.sort((p, q) => reach(p) - reach(q));
   for (const arc of arcs) {
     const a = a0 + arc, c = Math.cos(a), s = Math.sin(a), r = reach(arc);
     const q = { x: G.x + c * r, z: G.z + s * r }, near = { x: G.x + c * (H.Rf(a) + 3), z: G.z + s * (H.Rf(a) + 3) };
     if (r >= T.E * 1.4 || r - G.r > 26 || !T.path(C.pos, q, { blocked: C.blocked })) continue;
+    // (on an island about boulders, only where the bridge fits)
+    if (C.has('boulder') && !boulderOver(C, bank(T, q, near), bank(T, near, q), { dry: true })) continue;
     C.walkTo(q);
-    C.lantern();
+    // (on an island about boulders the lantern comes after the bridge, clear of its quays)
+    if (!C.has('boulder')) C.lantern();
     cross(C, near, q);
     C.lantern();
     C.climb(hill, { parts: 2, wall: 'mesa', lantern: true });

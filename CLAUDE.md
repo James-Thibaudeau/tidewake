@@ -315,7 +315,10 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   most; `planFor(I).moves` hands it to the plan, which asks `C.has(m)`, and `layoutLevel` rolls again a layout that
   leaves out a move in `BUILT` the island is about. Vines over water are `plans/coast-vines.js` (`vinesOver`, from
   `cross`: a jetty on each shore and a timber frame, `L.frames`, drawn by `timberParts` in `vine-art.js`), held to
-  `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`).
+  `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`). Boulders
+  are `plans/coast-boulders.js` (`boulderOver`, from `cross`: a bridge between two quays over deep water; `boulderUp`
+  and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
+  they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,

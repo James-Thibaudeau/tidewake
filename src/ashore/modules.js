@@ -15,6 +15,7 @@ import { placeCritters } from './critters.js';
 import { placeFlower } from './flowers.js';
 import { validateLadders } from './ladders.js';
 import { validateVines } from './vines.js';
+import { validateBoulders } from './boulders.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor, BUILT } from './plans.js';
 
@@ -77,7 +78,7 @@ export function routeStats(L) {
     const A = R[i - 1], B = R[i];
     length += Math.hypot(B.x - A.x, B.z - A.z);
     if (B.edge === 'launch') { launches++; run = 0; continue; }
-    if (B.edge === 'ladder' || B.edge === 'vine' || walkableEdge(A, B)) { run = 0; continue; }
+    if (B.edge === 'ladder' || B.edge === 'vine' || B.edge === 'push' || walkableEdge(A, B)) { run = 0; continue; }
     jumps++; run++; maxRun = Math.max(maxRun, run);
     if (B.piece?.tag === 'ice') ice++;
     maxGap = Math.max(maxGap, lineGap(A, B));
@@ -109,6 +110,7 @@ export function validateLayout(L) {
       if (B.edge === 'walk' && A.type === 'ground' && B.type === 'ground') continue; // checked with the walk polylines
       if (B.edge === 'ladder') continue; // checked with the ladders (ladders.js)
       if (B.edge === 'vine') continue; // checked with the vines (vines.js)
+      if (B.boulder != null) continue; // pushing a boulder, and the hops onto it and off: checked with the boulders (boulders.js)
       const dy = B.y - A.y;
       const gap = lineGap(A, B);
       const where = `${label}[${i}] ${A.piece?.kind || 'ground'}→${B.piece?.kind || 'ground'}`;
@@ -150,7 +152,7 @@ export function validateLayout(L) {
   }
   // ice slides: wide, and never a long hop onto or off it; near home never a hop at all
   const icy = (n) => n.type === 'piece' && n.piece.tag === 'ice';
-  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && L.route[i].edge !== 'vine' && !walkableEdge(L.route[i - 1], L.route[i]);
+  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && L.route[i].edge !== 'vine' && L.route[i].edge !== 'push' && !walkableEdge(L.route[i - 1], L.route[i]);
   for (let i = 1; i < L.route.length; i++) {
     const A = L.route[i - 1], B = L.route[i];
     if (!hop(i) || (!icy(A) && !icy(B))) continue;
@@ -186,11 +188,13 @@ export function validateLayout(L) {
   }
   // vines: within their limits and fair, by the real controller (vines.js)
   if (L.vines?.length) errors.push(...validateVines({ colliders: L.colliders, vines: L.vines, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
+  // boulders: within their limits and real puzzles, by the real controller (boulders.js)
+  if (L.boulders?.length) errors.push(...validateBoulders({ colliders: L.colliders, boulders: L.boulders, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0, pools: L.pools }, ASHORE).errors);
   // gentle islands: never more than a few jumps without a walkable rest
   if (mainLim.maxRun) {
     let run = 0;
     for (let i = 1; i < L.route.length; i++) {
-      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || L.route[i].edge === 'vine' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
+      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || L.route[i].edge === 'vine' || L.route[i].edge === 'push' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
       else if (++run > mainLim.maxRun) { errors.push(`main[${i}]: ${run} jumps in a row (max ${mainLim.maxRun})`); break; }
     }
   }

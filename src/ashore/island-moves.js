@@ -9,7 +9,7 @@
 // (assignMoves): island by island, the ones with the fewest moves to choose
 // from first, each taking the move with least to spare (the fewest islands
 // still to come that could take it, beyond what it still wants; its seed
-// breaks a tie, after one the plans can lay already), so that no move is on more than a third of a biome's
+// breaks a tie, after a ladder or a vine: TIE), so that no move is on more than a third of a biome's
 // islands and every move a biome's plans can lay turns up on two or more of
 // them where two can take it. The plan says which moves it can lay (`can`,
 // ashore/plans/); an island near home is never given a ladder, and a few
@@ -19,7 +19,7 @@
 // Pure data (no three.js) so it runs in Node.
 import { SECRET_ISLANDS, ASHORE_BIOMES } from '../config.js';
 import { difficultyFor } from './kit.js';
-import { PLANS, planFor, MOVES, BUILT, movePick } from './plans.js';
+import { PLANS, planFor, MOVES, movePick } from './plans.js';
 
 export { MOVES };
 
@@ -31,6 +31,9 @@ export function ordinaryIsland(I) {
 // Islands whose plan can lay a move but not there: Shell Key's islets have run together, so there is no water to
 // swing over; Hazel Skerry's one crossing is too narrow for a vine (tools/check.mjs: every other island lays its move).
 const CANT = { 'Shell Key': ['vine'], 'Hazel Skerry': ['vine'] };
+// Between moves as short, a ladder or a vine before a boulder: the plans could lay those first (18.5a), and every island
+// keeps the move it was given then now that boulders are laid too (18.5b).
+const TIE = ['ladder', 'vine'];
 
 /** The moves island I's plan can lay there (no ladder near home). */
 export function movesOpen(I) {
@@ -61,9 +64,9 @@ export function assignMoves(islands) {
       const ways = open.get(I).filter((m) => used[m] < cap), spare = (m) => left[m] - (want[m] - used[m]);
       for (const m of open.get(I)) left[m]--;
       if (!ways.length) continue;
-      // (between moves as short, one the plans can lay already: a boulder can join an island later as a second move)
-      const least = Math.min(...ways.map(spare)), tied = ways.filter((w) => spare(w) === least), built = tied.filter((w) => BUILT.includes(w));
-      const m = movePick(I, built.length ? built : tied);
+      // (between moves as short, a ladder or a vine: TIE)
+      const least = Math.min(...ways.map(spare)), tied = ways.filter((w) => spare(w) === least), first = tied.filter((w) => TIE.includes(w));
+      const m = movePick(I, first.length ? first : tied);
       used[m]++;
       I.moves = [m];
     }

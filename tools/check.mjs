@@ -2995,20 +2995,22 @@ const checks = {
     }
     // ---- each island's moves (18.5, island-moves.js): ones its plan can lay there; no ladder near home; in every biome no
     // move on more than a third of its islands, and every move the plans can lay already on two or more where two can take it
+    // (or as many as can: one move an island, so an island that could take it but has a move only two islands have keeps that)
     const moved_ = {};
     for (const I of ordinary) {
       if (!Array.isArray(I.moves) || I.moves.length > 3) { errors.push(`${I.name}: moves ${JSON.stringify(I.moves)}`); continue; }
       if (I.moves.join() !== planFor(I).moves.join()) errors.push(`${I.name}: planFor gives moves ${planFor(I).moves}, the world ${I.moves}`);
       for (const m of I.moves) if (!movesOpen(I).includes(m)) errors.push(`${I.name} (${planFor(I).plan}): about ${m}s, which its plan can't lay there`);
-      const B = (moved_[I.biome] ||= { n: 0, ...Object.fromEntries(MOVES.map((m) => [m, 0])), able: Object.fromEntries(MOVES.map((m) => [m, 0])) });
-      B.n++;
+      const B = (moved_[I.biome] ||= { n: 0, ...Object.fromEntries(MOVES.map((m) => [m, 0])), able: Object.fromEntries(MOVES.map((m) => [m, 0])), list: [] });
+      B.n++; B.list.push(I);
       for (const m of I.moves) B[m]++;
       for (const m of movesOpen(I)) B.able[m]++;
     }
     for (const I of world.islands.filter((I) => !ordinaryIsland(I))) if (I.moves?.length) errors.push(`${I.name}: moves ${I.moves}, on an island with a level of its own (or none)`);
     for (const [biome, B] of Object.entries(moved_)) {
       for (const m of MOVES) if (B[m] > moveCap(B.n)) errors.push(`${biome}: ${B[m]} of ${B.n} islands about ${m}s (at most ${moveCap(B.n)})`);
-      for (const m of BUILT) if (B.able[m] >= 2 && B[m] < 2) errors.push(`${biome}: ${B[m]} island${B[m] === 1 ? '' : 's'} about ${m}s, where ${B.able[m]} could be`);
+      const free = (m) => B.list.some((I) => !I.moves.includes(m) && movesOpen(I).includes(m) && I.moves.every((o) => B[o] > 2));
+      for (const m of BUILT) if (B.able[m] >= 2 && B[m] < 2 && free(m)) errors.push(`${biome}: ${B[m]} island${B[m] === 1 ? '' : 's'} about ${m}s, where ${B.able[m]} could be`);
     }
     const moveNote = Object.entries(moved_).map(([b, B]) => `${b} ${MOVES.map((m) => `${B[m]} ${m}`).join(', ')} of ${B.n}`).join('; ');
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
@@ -4660,7 +4662,8 @@ const checks = {
     }
     return { errors, note: `${count.ladders} ladders on ${levels.length} level, the tallest ${tallest.toFixed(1)} m, ${count.pairs / 2} pair; a jump off carries ${back[0].toFixed(2)} to ${back[1].toFixed(2)} m back; ${count.hops} caught from a hop beside them (${count.skipped} trials had no room); the climber through the test level in ${secs.toFixed(0)} s` };
   },
-  // Boulders (ashore/boulders.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key):
+  // Boulders (ashore/boulders.js), on every level that has any (the test level, ashore/moves-layout.js, Tumbledown Key, and
+  // every island in the game's own world about boulders, laid out facing home: plans/coast-boulders.js):
   // each within its limits and a real puzzle (validateBoulders: not without the boulder, easily with it; room
   // to push it on from everywhere short of its seat; nothing in its groove; a way round it); not moved by
   // brushing past it or by a stick across its groove; rolled at its pace while you push and stopped when you
@@ -4676,6 +4679,18 @@ const checks = {
     const { overlaps } = await load('ashore/collide.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
     const B = P.boulder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', (await load('ashore/tumbledown-layout.js')).buildTumbledownLayout()]];
+    // (and every island of the game's own world about boulders (18.5: island-moves.js), laid out facing home: a boulder bridge
+    // between two quays or a step at the crown; the climber by its route with the walks between)
+    const { planFor } = await load('ashore/plans.js'), { ordinaryIsland } = await load('ashore/island-moves.js');
+    const { world } = await realWorld();
+    let isles = 0;
+    for (const I of world.islands.filter((I) => ordinaryIsland(I) && planFor(I).moves.includes('boulder'))) {
+      const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
+      if (!L.boulders?.length) { errors.push(`${I.name}: an island about boulders with none from the side facing home (laid out by ${L.plan})`); continue; }
+      levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0, route: generatedRoute(L), generated: true }]);
+      isles++;
+    }
+    if (isles < 10) errors.push(`only ${isles} islands in the world about boulders`);
     const count = { boulders: 0, steps: 0, bridges: 0, kinds: new Set() };
     let longest = 0, secs = 0, slowest = 0, retries = 0;
     for (const [name, L] of levels) {
@@ -4684,7 +4699,7 @@ const checks = {
       if (v.errors.length) continue;
       count.steps += v.stats.steps; count.bridges += v.stats.bridges; longest = Math.max(longest, v.stats.longest);
       // (the limits can say no: a step's wall low enough to jump, a boulder with something in its groove)
-      const step = L.boulders.find((b) => b.edge == null);
+      const step = !L.generated && L.boulders.find((b) => b.edge == null);
       if (step) {
         if (!validateBoulders({ ...L, boulders: [{ ...step, serves: { ...step.serves, y: step.y + 1.4 } }] }, P).errors.length) errors.push(`${name}: a wall 1.4 m tall passes for a step's`);
         const mid = step.track[0], post = { type: 'cyl', x: (mid[0] + step.track[1][0]) / 2, z: (mid[1] + step.track[1][1]) / 2, r: 0.2, y0: step.y, y1: step.y + 2, tag: 'wood' };
@@ -4821,12 +4836,12 @@ const checks = {
       // the test climber, through the whole level
       const climber = await testClimber(), was = { ...climber.stats }, steps = L.route.filter((n) => n.edge === 'push').length;
       const before = errors.length;
-      secs += climber(L, L.route, name, errors, 2);
+      secs += climber(L, L.route, name, errors, L.generated ? 3 : 2); // (as the plans check climbs a generated level)
       retries += climber.stats.retries - was.retries;
       if (errors.length === before && climber.stats.pushes - was.pushes !== steps) errors.push(`${name}: the climber pushed ${climber.stats.pushes - was.pushes} boulders on a way that has ${steps}`);
     }
     if (count.boulders && count.kinds.size < BOULDER_KINDS.length) errors.push(`no level shows every kind of boulder (${BOULDER_KINDS.filter((k) => !count.kinds.has(k)).join(', ')} missing)`);
-    return { errors, note: `${count.boulders} boulders on ${levels.length} level (${count.steps} steps, ${count.bridges} bridges), the longest groove ${longest.toFixed(1)} m; to its seat in ${slowest.toFixed(0)} s at most; the climber through the test level in ${secs.toFixed(0)} s (${retries} hops needed a second try)` };
+    return { errors, note: `${count.boulders} boulders on ${levels.length} levels (${count.steps} steps, ${count.bridges} bridges; ${isles} islands about boulders), the longest groove ${longest.toFixed(1)} m; to its seat in ${slowest.toFixed(0)} s at most; the climber through them in ${secs.toFixed(0)} s (${retries} hops needed a second try)` };
   },
   // Vines (ashore/vines.js), on every level that has any (the test level, ashore/moves-layout.js, Tumbledown Key, and every
   // island of the game's own world about vines, 18.5, laid out facing home): each

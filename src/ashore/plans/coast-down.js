@@ -9,7 +9,7 @@ import { ASHORE } from '../../config.js';
 import { piecesColliders, stair, vistaAfter, ventClimb, VENT } from '../stairs.js';
 import { approachPoint, shuffle } from '../kit.js';
 import { GROUND } from './coast-ground.js';
-import { NoRoom, ext, shift, shifted } from './coast.js';
+import { NoRoom, ext, nearPiece, shift, shifted } from './coast.js';
 
 /**
  * Down hill `h`'s rock face from its top, where you stand, to the ground it
@@ -56,7 +56,7 @@ export function descend(C, h, { at, inner = false, parts = 1, wall = 'cliff', co
     if (Math.abs(aNow - aStart) > TAU * 0.86) continue;
     const fits = all.every((p) => {
       const x = p.cx + H.x, z = p.cz + H.z, e = ext(p);
-      if (Math.hypot(C.spawn.x - x, C.spawn.z - z) < e + 3.5 || pieces.some((q) => Math.hypot(q.cx - x, q.cz - z) < e + ext(q) + 0.5) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < e + sr)) return false;
+      if (Math.hypot(C.spawn.x - x, C.spawn.z - z) < e + 3.5 || pieces.some((q) => (q.style === 'quay' ? nearPiece(q, x, z, e + 0.5) : Math.hypot(q.cx - x, q.cz - z) < e + ext(q) + 0.5)) || solids.some(([sx, sz, sr]) => Math.hypot(sx - x, sz - z) < e + sr)) return false;
       return [[x, z], ...p.foot.map(([fx, fz]) => [fx + H.x, fz + H.z])].every(([fx, fz]) => T.levelAt(fx, fz) === below && (below >= 0 || T.d(fx, fz) >= 1.4));
     });
     if (!fits) continue;
@@ -113,7 +113,7 @@ export function ventUp(C, h) {
     const vent = shift(v.pieces[0], H.x, H.z), e = ext(vent), rim0 = T.at(H.Rf(a) - 0.3, a);
     if (Math.hypot(rim0.x + H.x - vent.cx, rim0.z + H.z - vent.cz) > ASHORE.design.launchReach - 0.05) continue; // (the face bulges here)
     const out = { x: vent.cx + Math.cos(a) * (VENT.r + 1.2), z: vent.cz + Math.sin(a) * (VENT.r + 1.2) };
-    if (T.levelAt(vent.cx, vent.cz) !== H.on || (H.on < 0 && T.d(vent.cx, vent.cz) < 2) || T.byFace(out.x, out.z, 0.6) || blocked(out.x, out.z) || pieces.some((q) => Math.hypot(q.cx - vent.cx, q.cz - vent.cz) < e + ext(q) + 0.8) || Math.hypot(C.spawn.x - vent.cx, C.spawn.z - vent.cz) < 5) continue;
+    if (T.levelAt(vent.cx, vent.cz) !== H.on || (H.on < 0 && T.d(vent.cx, vent.cz) < 2) || T.byFace(out.x, out.z, 0.6) || blocked(out.x, out.z) || pieces.some((q) => (q.style === 'quay' ? nearPiece(q, vent.cx, vent.cz, e + 0.8) : Math.hypot(q.cx - vent.cx, q.cz - vent.cz) < e + ext(q) + 0.8)) || Math.hypot(C.spawn.x - vent.cx, C.spawn.z - vent.cz) < 5) continue;
     if (!T.path(C.pos, out, { on: C.on, blocked })) continue;
     C.walkTo(out);
     addPieces([vent]);

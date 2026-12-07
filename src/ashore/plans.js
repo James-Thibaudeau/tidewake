@@ -31,7 +31,7 @@ import { FALLS } from './plans/falls.js';
 export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE, tower: TOWER, terraces: TERRACES, gorge: GORGE, sinkhole: SINKHOLE, falls: FALLS };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 6.
+// version it is now. The next change takes 7.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
 //   2  Phase 18.2: every island that went from Climb to a plan that follows
@@ -53,22 +53,26 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      vines, a ladder only on one about ladders, the Gorge's wider stair down
 //      and square crossing, the Ring's shortest crossing first, and islands
 //      whose re-rolls fell out differently because of them (58 islands).
+//   6  Phase 18.5b: the 21 islands about boulders, which now lay one
+//      (plans/coast-boulders.js): a boulder bridge, or a step at the crown.
 // (Lark Rest was at 3 until it became the Yeti's island, a level of its own at 0: yeti-layout.js.)
 export const RELEVELED = {
-  'Briar Point': 3, 'Cockle Isle': 3, 'Crab Cay': 3, 'Ember Spire': 3, 'Glimmer Skerry': 3, 'Hazel Skerry': 3,
-  'Ivy Isle': 3, 'Ivy Skerry': 3, 'Lagoon Atoll': 3, 'Minnow Island': 3, 'Minnow Point': 3, 'Moss Reach': 3,
-  'Moss Skerry': 3, 'Saltire Cay': 3, 'Shell Key': 3, 'Sprat Atoll': 3, 'Squall Island': 3, 'Tern Crag': 3,
+  'Briar Point': 3, 'Cockle Isle': 3, 'Ember Spire': 3, 'Glimmer Skerry': 3, 'Ivy Skerry': 3, 'Minnow Island': 3,
+  'Minnow Point': 3, 'Moss Reach': 3, 'Moss Skerry': 3, 'Saltire Cay': 3, 'Squall Island': 3, 'Tern Crag': 3,
   'Thorn Cove': 3, 'Wren Island': 3,
   'Amber Isle': 5, 'Amber Key': 5, 'Bramble Highlands': 5, 'Brine Cay': 5, 'Brine Key': 5, 'Cedar Islet': 5,
-  'Cobalt Isle': 5, 'Copper Cay': 5, 'Crab Island': 5, 'Drift Crag': 5, 'Drift Key': 5, 'Dune Island': 5,
-  'Echo Cove': 5, 'Ember Skerry': 5, 'Fern Atoll': 5, 'Fern Cay': 5, 'Fern Reach': 5, 'Flint Cove': 5,
-  'Gannet Key': 5, 'Gannet Rock': 5, 'Glimmer Cove': 5, 'Halcyon Islet': 5, 'Heron Atoll': 5, 'Juniper Islet': 5,
-  'Juniper Key': 5, 'Juniper Spire': 5, 'Kelp Island': 5, 'Kelp Rest': 5, 'Lagoon Key': 5, 'Mist Islet': 5,
-  'Moon Island': 5, 'Otter Islet': 5, 'Otter Point': 5, 'Plover Spire': 5, 'Puffin Cay': 5, 'Puffin Heights': 5,
-  'Pumice Atoll': 5, 'Rook Isle': 5, 'Rowan Islet': 5, 'Sable Point': 5, 'Sable Reach': 5, 'Saffron Cove': 5,
-  'Saffron Reach': 5, 'Seal Point': 5, 'Shell Heights': 5, 'Spindle Reach': 5, 'Sprat Cove': 5, 'Sprat Islet': 5,
-  'Squall Cay': 5, 'Star Cay': 5, 'Star Reach': 5, 'Storm Cay': 5, 'Tern Island': 5, 'Thistle Point': 5,
-  'Thorn Atoll': 5, 'Turtle Islet': 5, 'Whale Spire': 5, 'Whisper Island': 5,
+  'Copper Cay': 5, 'Crab Island': 5, 'Drift Crag': 5, 'Drift Key': 5, 'Dune Island': 5, 'Echo Cove': 5,
+  'Ember Skerry': 5, 'Fern Atoll': 5, 'Fern Cay': 5, 'Fern Reach': 5, 'Flint Cove': 5, 'Gannet Key': 5,
+  'Gannet Rock': 5, 'Halcyon Islet': 5, 'Juniper Islet': 5, 'Juniper Key': 5, 'Juniper Spire': 5, 'Kelp Island': 5,
+  'Kelp Rest': 5, 'Mist Islet': 5, 'Moon Island': 5, 'Otter Islet': 5, 'Otter Point': 5, 'Plover Spire': 5,
+  'Puffin Heights': 5, 'Pumice Atoll': 5, 'Rook Isle': 5, 'Sable Point': 5, 'Sable Reach': 5, 'Saffron Reach': 5,
+  'Seal Point': 5, 'Spindle Reach': 5, 'Sprat Cove': 5, 'Sprat Islet': 5, 'Squall Cay': 5, 'Star Cay': 5,
+  'Star Reach': 5, 'Storm Cay': 5, 'Tern Island': 5, 'Thistle Point': 5, 'Turtle Islet': 5, 'Whale Spire': 5,
+  'Whisper Island': 5,
+  'Cobalt Isle': 6, 'Crab Cay': 6, 'Glimmer Cove': 6, 'Gull Rock': 6, 'Hazel Rock': 6, 'Hazel Skerry': 6,
+  'Heron Atoll': 6, 'Heron Isle': 6, 'Ivy Isle': 6, 'Lagoon Atoll': 6, 'Lagoon Key': 6, 'Lark Key': 6,
+  'Puffin Cay': 6, 'Rowan Islet': 6, 'Saffron Cove': 6, 'Shell Heights': 6, 'Shell Key': 6, 'Sprat Atoll': 6,
+  'Thorn Atoll': 6, 'Turtle Rock': 6, 'Whale Key': 6,
 };
 
 // The plans a coast suits, the likeliest first (island-forms.js names the
@@ -99,11 +103,11 @@ const OWN = {
 };
 
 // Phase 17's moves, which an island may be about (island-moves.js), and those
-// the plans can lay so far (boulders come with 18.5b). A plan says which it
-// can lay (`can`); one it can't yet is handed out all the same, and the island
-// waits for it with none.
+// the plans can lay so far (all three since 18.5b: plans/coast-boulders.js). A
+// plan says which it can lay (`can`); a move not built yet would be handed out
+// all the same, and the island would wait for it with none.
 export const MOVES = ['ladder', 'vine', 'boulder'];
-export const BUILT = ['ladder', 'vine'];
+export const BUILT = ['ladder', 'vine', 'boulder'];
 
 /** One of `ways` by island I's seed (the same island always takes the same). */
 export function movePick(I, ways) {
