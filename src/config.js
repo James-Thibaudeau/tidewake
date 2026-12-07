@@ -338,7 +338,11 @@ export const ERUPTION = {
 
 // Phase 20: the Yeti caught in a whaler's ropes on a plateau near Frostharbor
 // (ashore/yeti-layout.js lays it out, ashore/yeti-rules.js is the fight; first values).
-//   was      the island's name as the world's dice placed it (20.2 chooses it)
+//   was      the island's name as the world's dice placed it (world.js gives it SECRET_ISLANDS.yeti
+//            with no dice): Lark Rest, a cold teardrop 1.3 km east of Frostharbor, its round head high
+//   at       where the plateau's middle is, from the island's centre (m, at sea), and `turn`: how far
+//            the level is turned from the sea's axes (half a turn: the path comes up from the tail,
+//            which is the level's +z and the sea's -z). ashore/yeti-layout.js, yetiToSea
 //   plateau  r: its radius (m: 32 across), y: how high it stands; the bank round its rim
 //            rises `bank` m over `bankW` m, and beyond it the ground falls away `drop` m. The
 //            path comes up through a gap in the bank `gap` m wide (on the +z side, before `turn`)
@@ -375,7 +379,7 @@ export const ERUPTION = {
 //            after `keep`, the knots you've untied stay untied
 //   react    how late the test runner (yetiPilot) reacts, after the shadow ring shows (s)
 export const YETI = {
-  was: null,
+  was: 'Lark Rest', at: { x: -3, z: 24, turn: Math.PI },
   plateau: { r: 16, y: 24, bank: 1.1, bankW: 0.9, drop: 9, gap: 3, pathDrop: 2.5, pathLen: 9, lantern: 14.3 },
   yeti: { r: 1.3, h: 2.2 },
   stakes: { n: 6, at: 11, first: Math.PI / 6, r: 0.12, h: 0.8, knot: 0.3, in: 0.2, shoulder: 1.4, sit: 0.8, thick: 0.08, side: 0.5 },
@@ -425,8 +429,9 @@ export const ASHORE_BIOMES = new Set(['temperate', 'rocky', 'tropical', 'volcani
 // Islands with a secret level, by name (an easter egg: nothing in the game points to it). The ridge walk
 // (ashore/ridge.js) is Spindle Highlands' level; world.js gives the island its dome and its chart picture.
 // Tumbledown Key is here too, though it is no secret (it is on the chart, and meant to be found): its level
-// (ashore/tumbledown.js) is picked by name the same way, and it is an ordinary island otherwise.
-export const SECRET_ISLANDS = { ridge: 'Spindle Highlands', tumbledown: 'Tumbledown Key' };
+// (ashore/tumbledown.js) is picked by name the same way, and it is an ordinary island otherwise. So is the
+// Yeti's island (Phase 20, ashore/yeti.js; the name is a first go, until the phase's words are approved).
+export const SECRET_ISLANDS = { ridge: 'Spindle Highlands', tumbledown: 'Tumbledown Key', yeti: "Whaler's Fell" };
 // Tumbledown Key at sea (world.js, sea-tumbledown.js). `was`: the name the world's dice gave the island, which
 // world.js changes (so nothing else in the world moves); `base`: how wide the ruin's foot is (m); `gate`: where
 // round the island the gate stands on the beach (radians).

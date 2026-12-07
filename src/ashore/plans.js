@@ -46,12 +46,13 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      shaped islands Climb held among them. The three that keep Climb don't
 //      move (a vent's shelf on Climb now stands clear of the vent's column,
 //      which moved only islands that left it).
+// (Lark Rest was at 3 until it became the Yeti's island, a level of its own at 0: yeti-layout.js.)
 export const RELEVELED = {
   'Sprat Islet': 1,
   'Bramble Highlands': 3, 'Briar Point': 3, 'Brine Cay': 3, 'Cockle Isle': 3, 'Copper Cay': 3, 'Crab Cay': 3,
   'Drift Key': 3, 'Echo Cove': 3, 'Ember Spire': 3, 'Fern Cay': 3, 'Fern Reach': 3, 'Flint Cove': 3, 'Gannet Key': 3,
   'Glimmer Skerry': 3, 'Hazel Skerry': 3, 'Ivy Isle': 3, 'Ivy Skerry': 3, 'Juniper Key': 3, 'Juniper Spire': 3,
-  'Kelp Island': 3, 'Kelp Rest': 3, 'Lagoon Atoll': 3, 'Lark Rest': 3, 'Minnow Island': 3, 'Minnow Point': 3,
+  'Kelp Island': 3, 'Kelp Rest': 3, 'Lagoon Atoll': 3, 'Minnow Island': 3, 'Minnow Point': 3,
   'Mist Islet': 3, 'Moon Island': 3, 'Moss Reach': 3, 'Moss Skerry': 3, 'Pumice Atoll': 3, 'Rook Isle': 3,
   'Sable Point': 3, 'Sable Reach': 3, 'Saffron Reach': 3, 'Saltire Cay': 3, 'Seal Point': 3, 'Shell Key': 3,
   'Sprat Atoll': 3, 'Sprat Cove': 3, 'Squall Island': 3, 'Storm Cay': 3, 'Tern Crag': 3, 'Tern Island': 3,

@@ -193,8 +193,10 @@ src/
                   and an avalanche, by tidewake.debug.run('ice')),
                   moves.js + moves-layout.js (the test level: every move of Phase 17 in a
                   row, reached only by tidewake.debug.moves()),
-                  yeti-layout.js (the Yeti's plateau: the bank, the stakes, the ropes as
-                  lines with heights, the rocks, the lantern; the climb still a stub) +
+                  yeti.js + yeti-layout.js (the Yeti's island: the beach and the whaler's wreck,
+                  the climb by ledges, a ladder, ice and a gust, and the plateau with its bank,
+                  stakes, ropes as lines with heights, rocks and lantern; drawn plainly so far,
+                  reached only by tidewake.debug.yeti()) +
                   yeti-rules.js (the fight: knots, his throws by knots left, cover, rollers,
                   hits and the knock-out) + yeti-pilot.js (the test runner),
                   ridge.js + ridge-layout.js + ridge-validate.js + ridge-art.js + ridge-ground.js + ridge-cloud.js (one

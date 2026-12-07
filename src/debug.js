@@ -23,7 +23,7 @@ import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
 import { FIREWORKS, WORLD_HALF } from './config.js';
 import { revealed, regionAt, openWater } from './sightings.js';
-import { ASHORE } from './config.js';
+import { ASHORE, YETI } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
 import { vineBase } from './ashore/vines.js';
@@ -109,6 +109,9 @@ const HELP = `tidewake.debug
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
+  yeti(at?)                the Yeti's island (async; Phase 20, plain shapes so far): ashore on it, at the rowboat ('beach');
+                           'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied;
+                           'freed' = there with him free. Says how the fight and the save's record stand
   oldSaltmarsh(at?)        Old Saltmarsh, the level (async): ashore on it, the mountain woken and the tempered chain fitted
                            if they weren't; seeds | charts | tools | bell = a step from that quest's spot; a lantern's id
                            (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them
@@ -551,6 +554,36 @@ export function installDebug(game) {
       if (lamp) { ctl.teleport(lamp.x + 0.8, lamp.y + 0.1, lamp.z + 0.8, 0); A.cam.snap(ctl, 0); A.lastGroundY = ctl.pos.y; }
       const p = ctl.pos;
       return { island: `${I.name} (${I.id})`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt, run: A.running.run?.state, record: { ...A.progress(I) }, idol: (g.state.wardrobe || []).includes(L.idol.cosmetic) };
+    },
+
+    /**
+     * The Yeti's island (ashore/yeti.js): ashore on it, at its rowboat ('beach', or no argument). 'plateau' stands you
+     * by the plateau's lantern with him angry; { knots: n } with n of his knots untied; 'freed' with him free. Nothing
+     * of it is saved (state.yeti is untouched). Says where you are and how the fight stands.
+     */
+    async yeti(at) {
+      const A = g.ashore, I = g.world.islands.find((K) => K.yeti);
+      if (!I) return 'No Yeti\'s island in this world.';
+      const fresh = !A.active || A.island !== I;
+      if (fresh) {
+        if (A.active) await A.leave();
+        await api.ashore(I.id);
+      }
+      const L = A.level, ctl = A.ctl, F = L.fight?.F, T = L.yeti;
+      const n = typeof at === 'object' && at ? at.knots : null;
+      if (at != null && at !== 'beach' && at !== 'plateau' && at !== 'freed' && !Number.isInteger(n)) return `yeti(${JSON.stringify(at)}): try 'beach', 'plateau', { knots: n } (0 to ${F.knots.length}) or 'freed'.`;
+      const put = (x, y, z, yaw) => { ctl.teleport(x, y + 0.2, z, yaw); A.cam.snap(ctl, yaw); A.lastGroundY = ctl.pos.y; };
+      if (at === 'beach' && !fresh) { F.reset(false); put(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw ?? 0); }
+      if (at === 'plateau' || at === 'freed' || Number.isInteger(n)) {
+        L.fight.set({ knots: Math.max(0, Math.min(F.knots.length, n || 0)), freed: at === 'freed', angry: at !== 'freed' });
+        put(T.lantern.x, T.lantern.y, T.lantern.z, T.lantern.yaw);
+      }
+      const p = ctl.pos;
+      return {
+        island: `${I.name} (${I.id}), was ${YETI.was}`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt,
+        fight: { state: F.state, stage: F.stage, knots: F.knots.map((k) => (k.untied ? 'untied' : k.done > 0 ? round(k.done, 1) : 'tied')).join(' '), kneel: F.kneel, mittens: F.mittens, tries: F.tries, balls: F.balls.length, rollers: F.rollers.length },
+        record: { ...g.state.yeti },
+      };
     },
 
     /**

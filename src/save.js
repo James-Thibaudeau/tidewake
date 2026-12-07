@@ -9,6 +9,7 @@ import { normalizeHome } from './home-news.js';
 import { normalizeRestore } from './restore-rules.js';
 import { normalizeRescue } from './castaways.js';
 import { normalizePenPal, fromOldSave } from './pen-pal-rules.js';
+import { normalizeYeti } from './ashore/yeti-rules.js';
 
 export function loadSave() {
   try {
@@ -71,6 +72,8 @@ export function migrate(d) {
   d.home = normalizeHome(d.home, d);
   // grandfather's ship (restore-rules.js): still on the rock, before there was anything to save
   d.restore = normalizeRestore(d.restore);
+  // the Yeti (ashore/yeti-rules.js): never heard of, before there was anything to save; a try's knock-outs are never kept
+  d.yeti = normalizeYeti(d.yeti);
   d.v = SAVE_VERSION;
   return d;
 }

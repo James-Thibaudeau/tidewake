@@ -431,7 +431,7 @@ const checks = {
     const { SAVE_VERSION } = await load('config.js');
     const v1 = { v: 1, banked: 240, cargo: 0, health: 80, upgrades: { sail: 1 }, discovered: [0, 3], savePort: 0 };
     const cases = { empty: {}, v1, garbage: { quests: 7, story: 'x', rival: null, hold: {}, wardrobe: 'hat', ashore: null } };
-    const objects = { quests: ['active', 'done', 'boards', 'pinned', 'reports'], story: ['chapter', 'journals', 'flags', 'seenCards'], rival: ['chapter', 'wins', 'losses', 'flags', 'log'], ashore: [], sightings: ['seen', 'miss', 'chain'], fireworks: ['rocket', 'special', 'finale', 'cheered'] };
+    const objects = { quests: ['active', 'done', 'boards', 'pinned', 'reports'], story: ['chapter', 'journals', 'flags', 'seenCards'], rival: ['chapter', 'wins', 'losses', 'flags', 'log'], ashore: [], sightings: ['seen', 'miss', 'chain'], fireworks: ['rocket', 'special', 'finale', 'cheered'], yeti: ['stage', 'tries', 'best'] };
     const arrays = ['wardrobe', 'hold', 'paints'];
     for (const [label, input] of Object.entries(cases)) {
       const d = migrate(structuredClone(input));
@@ -483,7 +483,20 @@ const checks = {
     if (stocked.rocket !== 12 || stocked.special !== 3 || stocked.finale !== 1 || stocked.cheered.join() !== '0,4') errors.push('migrate changed the fireworks in the hold');
     const over = migrate({ fireworks: { rocket: 99, special: -2, finale: 'lots' } }).fireworks;
     if (over.rocket !== 40 || over.special !== 0 || over.finale !== 0) errors.push('migrate should hold fireworks to what the hold takes');
-    return { errors, note: `${Object.keys(cases).length} saves` };
+    // the Yeti (state.yeti, ashore/yeti-rules.js): an old save has never heard of him; freed stays freed through a reload,
+    // with its best try; a try's knock-outs are never kept; nonsense is made good
+    {
+      const before = migrate({ profile: { name: 'Wren' } }).yeti;
+      if (before.stage !== 'none' || before.tries !== 0 || before.best !== null) errors.push(`a save from before the Yeti: ${JSON.stringify(before)}, expected stage none, no tries, no best`);
+      const kept = migrate(JSON.parse(JSON.stringify(migrate({ yeti: { stage: 'freed', tries: 2, best: 1 } })))).yeti;
+      if (kept.stage !== 'freed' || kept.best !== 1) errors.push(`a save with him freed came back as ${JSON.stringify(kept)}`);
+      if (kept.tries !== 0) errors.push('a try\'s knock-outs were kept in the save');
+      if (migrate({ yeti: { stage: 'told', best: 0 } }).yeti.best !== 0) errors.push('freed without a hit should keep its best of 0');
+      const bad = migrate({ yeti: { stage: 'angry', tries: -3, best: 99 } }).yeti;
+      if (bad.stage !== 'none' || bad.best !== null) errors.push(`a broken record came back as ${JSON.stringify(bad)}`);
+      if (migrate({ yeti: { stage: 'heard', best: 2 } }).yeti.best !== null) errors.push('a best before he is freed should not be kept');
+    }
+    return { errors, note: `${Object.keys(cases).length} saves; the Yeti's record` };
   },
 
   // Grandma's porch (home-news.js, home-text.js): every piece of news has her line and every line its
@@ -3048,7 +3061,7 @@ const checks = {
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's
   // own world and on generated islands by every plan, where a test climber gets to it from the way up; none
-  // on a port, the ridge walk or Tumbledown Key; every landmark's at the spot its layout gives, reached by
+  // on a port, the ridge walk or Tumbledown Key; every landmark's (and the Yeti's island's) at the spot its layout gives, reached by
   // the way it says; every kind named, drawn ashore and in the book, and growing somewhere; the book's
   // rewards real and its news told; old saves' records made good.
   async flowers(count = 3) {
@@ -3089,11 +3102,13 @@ const checks = {
     // ---- the game's own world: who has a flower, every kind grows, enough islands to pass his book
     const { world } = await realWorld();
     const secret = new Set(Object.values(SECRET_ISLANDS));
+    const bare = new Set([SECRET_ISLANDS.ridge, SECRET_ISLANDS.tumbledown]); // (the Yeti's island has the cold biome's, at the plateau's rim)
     for (const I of world.islands) {
       const k = flowerOf(I);
       if (I.port && k) errors.push(`${I.name}: a port with a flower`);
-      if (secret.has(I.name) && k) errors.push(`${I.name}: an island picked by name with a flower (nothing may point to the ridge walk; Tumbledown has none yet)`);
-      if (!I.port && !I.isReef && !I.wreck && !I.ashen && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome) && !k) errors.push(`${I.name}: a landable island with no flower`);
+      if (bare.has(I.name) && k) errors.push(`${I.name}: an island picked by name with a flower (nothing may point to the ridge walk; Tumbledown has none yet)`);
+      if (I.name === SECRET_ISLANDS.yeti && k !== 'poppy') errors.push(`${I.name}: the Yeti's island should grow the cold biome's flower, not ${k}`);
+      if (!I.port && !I.isReef && !I.wreck && !I.ashen && !bare.has(I.name) && ASHORE_BIOMES.has(I.biome) && !k) errors.push(`${I.name}: a landable island with no flower`);
       if (k && I.landmark && FLOWERS[k].landmark !== I.landmark) errors.push(`${I.name}: the ${k} on the ${I.landmark}`);
     }
     if (flowerOf({ ...world.wreck, wreck: true })) errors.push('the wreck has a flower');
@@ -3118,7 +3133,7 @@ const checks = {
     };
     const places = {};
     let secs = 0, islands = 0;
-    for (const I of world.islands.filter((I) => flowerOf(I) && !I.landmark)) {
+    for (const I of world.islands.filter((I) => flowerOf(I) && !I.landmark && !secret.has(I.name))) {
       const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
       if (!L.validation.ok) continue; // (the plans check says why)
       places[L.flower?.place] = (places[L.flower?.place] || 0) + 1;
@@ -3148,6 +3163,15 @@ const checks = {
       const way = (F.way || []).map((p) => (Array.isArray(p) ? { x: p[0], z: p[1] } : p)).map((p) => ({ type: 'ground', x: p.x, z: p.z, y: p.y ?? F.y }));
       secs += climber(L, [...L.route.slice(0, F.after + 1), ...way, { type: 'ground', x: F.x, y: F.y, z: F.z }], `the ${lm}'s ${k}`, errors, 2);
     }
+    // ---- the Yeti's island: its own level (ashore/yeti-layout.js), the flower on the plateau's rim the same way
+    {
+      const L = (await load('ashore/yeti-layout.js')).buildYetiLayout(), F = L.flower;
+      if (!F || !Number.isInteger(F.after) || F.after < 0 || F.after >= L.route.length) errors.push('yeti-layout.js: no flower, or no route node to leave from for it');
+      else {
+        const way = (F.way || []).map((p) => (Array.isArray(p) ? { x: p[0], z: p[1] } : p)).map((p) => ({ type: 'ground', x: p.x, z: p.z, y: p.y ?? F.y }));
+        secs += climber(L, [...L.route.slice(0, F.after + 1), ...way, { type: 'ground', x: F.x, y: F.y, z: F.z }], `${SECRET_ISLANDS.yeti}'s poppy`, errors, 2);
+      }
+    }
     // ---- saves: an old save's record is made good, picked flowers ride in home, the book counts
     const old = migrate({ home: { lastDay: 4, told: [], gifts: [], noted: {} } });
     if (!old.home?.flowers || Object.keys(old.home.flowers.picked).length || Object.keys(old.home.flowers.pressed).length) errors.push('a save from before the book should get an empty record');
@@ -3159,7 +3183,7 @@ const checks = {
     if (!everyKind({ home: { flowers: { pressed: every } } }, world.islands, kinds)) errors.push('a page of every kind should be every kind');
     if (everyKind({ home: { flowers: { pressed: Object.fromEntries(Object.entries(every).slice(1)) } } }, world.islands, kinds)) errors.push('a kind short should not be every kind');
     const told = Object.entries(places).map(([p, n]) => `${n} ${p}`).join(', ');
-    return { errors, note: `${FLOWER_KINDS.length} kinds, ${growing} islands in the world grow one; ${islands} of them (${told}) and ${made} generated islands climbed to their flower, and the 5 landmarks', in ${Math.round(secs)} s; ${BOOK_REWARDS.length} rewards; old saves` };
+    return { errors, note: `${FLOWER_KINDS.length} kinds, ${growing} islands in the world grow one; ${islands} of them (${told}) and ${made} generated islands climbed to their flower, the 5 landmarks' and the Yeti's island's, in ${Math.round(secs)} s; ${BOOK_REWARDS.length} rewards; old saves` };
   },
 
   // The Elder Grove: the layout keeps its design limits, and a test climber
@@ -4066,7 +4090,7 @@ const checks = {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
     const { world, islandHeight, formSdf, edgeFactor, nearShore, coastPoint, traceLoops, sheltered, SHAPED, CARVED, FORMS, WATER_FORMS, SPREAD } = await realWorld();
-    const { LAND_RANGE, SECRET_ISLANDS, TUMBLEDOWN } = await load('config.js');
+    const { LAND_RANGE, SECRET_ISLANDS, TUMBLEDOWN, YETI } = await load('config.js');
     const Zones = await load('sea-zones.js');
     Zones.placeSeaZones(world.islands);
     const was = worldBaseline();
@@ -4091,8 +4115,8 @@ const checks = {
       const I = world.islands[B.id];
       if (!I) continue;
       const shaped = !!I.form && !I.form.rings;   // (Archway Isle's cove is its old self, rings and all)
-      // (one island has taken a name since: Tumbledown Key, world.js. It is where and what it was)
-      const same = I.name === (B.name === TUMBLEDOWN.was ? SECRET_ISLANDS.tumbledown : B.name) && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
+      // (two islands have taken a name since: Tumbledown Key and the Yeti's, world.js. Each is where and what it was)
+      const same = I.name === (B.name === TUMBLEDOWN.was ? SECRET_ISLANDS.tumbledown : B.name === YETI.was ? SECRET_ISLANDS.yeti : B.name) && near(I.x, B.x) && near(I.z, B.z) && near(I.r, B.r) && I.biome === B.biome && near(I.peak, B.peak) && near(I.exp, B.exp) && I.seed === B.seed && I.port === B.port && near(I.treasureAngle, B.treasureAngle) && I.treasure.value === B.treasure[2];
       expect(same, `${B.name} (island ${B.id}) is not where or what it was`);
       expect(shaped || (near(I.treasure.x, B.treasure[0]) && near(I.treasure.z, B.treasure[1])), `${B.name}'s treasure has moved`);
       // (Saffron Reach's fishing jetty follows its new shore; `eruption` checks where it stands)
@@ -4365,7 +4389,7 @@ const checks = {
     if (c.gusts - was.gusts < L.gusts.reduce((n, g) => n + g.hops, 0)) errors.push(`the climber crossed ${c.gusts - was.gusts} hops in a gust, but the gusts are laid across ${L.gusts.reduce((n, g) => n + g.hops, 0)}`);
     return { errors, note: `${s.pieces} pieces, ${s.coins} coins, ${s.gusts} gusts; beach to the summit in ${main.toFixed(0)} s (${s.jumps} jumps, ${s.ice} onto ice, ${(c.waited - was.waited).toFixed(0)} s waiting for lulls), the Tooth in ${tooth.toFixed(0)} s (${s.toothJumps} jumps); ${c.retries - was.retries} hops needed a second try; ${slideNote}` };
   },
-  // Ladders (ashore/ladders.js), on every level that has any (the test level, ashore/moves-layout.js, and Tumbledown Key):
+  // Ladders (ashore/ladders.js), on every level that has any (the test level, ashore/moves-layout.js, Tumbledown Key and the Yeti's island):
   // each within its limits; climbed from its foot at any frame rate; offered at its head and slid down; held
   // still with the stick let go; left at the foot by stepping down or aside; jumped off backwards, about 1.5 m;
   // caught from a hop beside it and from a fall into it; never taken hold of by walking off its head, by
@@ -4379,7 +4403,8 @@ const checks = {
     const { overlaps } = await load('ashore/collide.js');
     const { buildMovesLayout } = await load('ashore/moves-layout.js');
     const { buildTumbledownLayout } = await load('ashore/tumbledown-layout.js');
-    const A = P.ladder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', buildTumbledownLayout()]];
+    const { buildYetiLayout } = await load('ashore/yeti-layout.js');
+    const A = P.ladder, levels = [['the test level', buildMovesLayout()], ['Tumbledown Key', buildTumbledownLayout()], ['the Yeti\'s island', buildYetiLayout()]];
     // (and the ladders of every island in the game's own world whose plan has them: the Cove's)
     {
       const { planFor } = await load('ashore/plans.js');
@@ -5560,8 +5585,51 @@ const checks = {
     const reset = play(() => () => ({}), { start: stand, tries: Y.gentle.keep - 2, setup: (F) => { F.knots[0].untied = true; F.ropes(); } });
     { const { F, ctl } = reset; for (let t = 0; t < Y.out + 0.5; t += DT) F.update(DT, ctl, {}); if (F.left !== 6 || F.level.movers.filter((b) => b.rope != null).length !== allBoxes.length) errors.push(`before ${Y.gentle.keep} knock-outs every knot is tied again (${F.left} left)`); }
 
+    // ---- the island (20.2): the climb within its limits, the test climber from the beach to the plateau's lantern and to the flower
+    const { validateYeti, YETI_COAST, coastR, yetiToSea } = await load('ashore/yeti-layout.js');
+    const v = validateYeti(level, A);
+    errors.push(...v.errors);
+    const climber = await testClimber(), climbed = climber(level, level.route, 'the climb', errors, 2), used = { ...climber.stats };
+    if (!errors.length && !(used.ladders === 1 && used.gusts === 2)) errors.push(`the climber should climb one ladder and hop twice in a gust: ${used.ladders}, ${used.gusts}`);
+    const flo = level.flower, way = flo.way.map(([x, z]) => ({ x, z, y: y0 }));
+    const toFlower = climber(level, [...level.route.slice(0, flo.after + 1), ...way, { x: flo.x, y: flo.y, z: flo.z }], 'to the flower', errors, 2) - climbed;
+    let metres = 0;
+    for (let i = 1; i < level.route.length; i++) metres += Math.hypot(level.route[i].x - level.route[i - 1].x, level.route[i].z - level.route[i - 1].z);
+    // ---- the island in the game's own world: the one the dice called YETI.was, renamed with no dice; cold, the plan's size, near
+    // Frostharbor and far from any other level of its own; its coast where the level says; its level picked by name, at version 0
+    const { SECRET_ISLANDS } = await load('config.js');
+    const { formSdf } = await load('island-forms.js');
+    const { flowerOf } = await load('ashore/flowers.js');
+    const { levelVersion, meetLevel } = await load('ashore/plans.js');
+    const { world } = await realWorld();
+    const I = world.islands.find((K) => K.name === SECRET_ISLANDS.yeti), H = world.islands.find((K) => K.name === 'Frostharbor');
+    let coastOff = 0, ownFar = Infinity;
+    if (!I || world.islands.some((K) => K.name === Y.was)) errors.push(`the island the dice called ${Y.was} should be ${SECRET_ISLANDS.yeti}`);
+    else {
+      if (I.biome !== 'cold' || I.port || I.landmark || I.isReef || !I.yeti) errors.push(`${I.name} should be an ordinary cold island, with where its plateau is (world.js)`);
+      if (!(I.r >= 60 && I.r <= 90)) errors.push(`${I.name} is ${I.r.toFixed(0)} m round (60 to 90)`);
+      if (Math.hypot(I.x - H.x, I.z - H.z) > 1500) errors.push(`${I.name} is ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor (1.5 km at most)`);
+      const own = world.islands.filter((K) => K !== I && (K.landmark || K.wreck || K.mountain || Object.values(SECRET_ISLANDS).includes(K.name)));
+      ownFar = Math.min(...own.map((K) => Math.hypot(K.x - I.x, K.z - I.z)), Math.hypot(world.wreck.x - I.x, world.wreck.z - I.z));
+      if (ownFar < 2000) errors.push(`${I.name} is ${ownFar.toFixed(0)} m from another island with a level of its own (2 km at least)`);
+      YETI_COAST.forEach((d, k) => {
+        const a = (k / YETI_COAST.length) * Math.PI * 2, out = yetiToSea(I, Math.sin(a) * d, Math.cos(a) * d), back = yetiToSea(I, Math.sin(a) * (d - 1.5), Math.cos(a) * (d - 1.5));
+        coastOff = Math.max(coastOff, Math.abs(formSdf(I, out.x, out.z)));
+        if (Math.abs(formSdf(I, out.x, out.z)) > 1.2 || formSdf(I, back.x, back.z) > 0) errors.push(`the level's coast at bearing ${a.toFixed(2)} is ${formSdf(I, out.x, out.z).toFixed(1)} m from the island's at sea`);
+      });
+      if (YETI_COAST.some((d, k) => Math.abs(coastR((k / YETI_COAST.length) * Math.PI * 2) - d) > 1e-9)) errors.push('coastR does not read YETI_COAST');
+      if (flowerOf(I) !== 'poppy') errors.push(`${I.name} should grow the cold biome's poppy, not ${flowerOf(I)}`);
+      if (levelVersion(I) !== 0) errors.push(`${I.name}'s level is no plan's: version 0, not ${levelVersion(I)}`);
+      // an old save's record of Lark Rest, as a plan laid it out: still visited, its chest still found, its coins fresh
+      const rec = meetLevel({ visited: true, coins: ['c1', 'c2'], caches: ['g0'], chest: true, lv: 3 }, levelVersion(I));
+      if (!rec.visited || !rec.chest || rec.coins.length || rec.caches.length || rec.lv !== 0) errors.push(`an old save's record of ${Y.was}: ${JSON.stringify(rec)}`);
+    }
+    const ashoreSrc = source[join(SRC, 'ashore', 'ashore.js')];
+    if (!/\[SECRET_ISLANDS\.yeti\]: buildYetiLevel/.test(ashoreSrc)) errors.push('ashore.js should pick buildYetiLevel by the island\'s name (SECRET_LEVELS)');
+
     const fmt = (k) => `${k} ${worst[k] ? worst[k].m.toFixed(2) : '?'} m`;
-    return { errors, note: `${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
+    const island = `${I?.name} (was ${Y.was}): ${I?.r.toFixed(0)} m round, ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor, ${(ownFar / 1000).toFixed(1)} km from any other level of its own, the coast within ${coastOff.toFixed(1)} m; the climb ${metres.toFixed(0)} m, ${v.stats.hops} hops (${v.stats.up.toFixed(2)} m up, ${v.stats.gap.toFixed(2)} m across at most), a ${v.stats.ladder} m ladder, ${v.stats.runs} runs at the cliffs; beach to the plateau's lantern in ${climbed.toFixed(0)} s (${used.jumps} jumps, ${used.waited.toFixed(1)} s waiting out the gust), then to the flower in ${toFlower.toFixed(0)} s`;
+    return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
   },
 };
 

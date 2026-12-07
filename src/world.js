@@ -2,7 +2,7 @@
 // island meshes around the player. What an island's coast and heights are is
 // in island-forms.js.
 import * as THREE from 'three';
-import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN } from './config.js';
+import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN, YETI } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
 import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
 import { placeSeaZones, seaAt } from './sea-zones.js';
@@ -397,6 +397,13 @@ export class World {
       let d = I.r * 1.3;
       while (d > 0 && islandHeight(I, I.x + ca * d, I.z + sa * d) < 1.1) d -= 0.5;
       I.gateAt = { x: I.x + ca * d, z: I.z + sa * d, y: islandHeight(I, I.x + ca * d, I.z + sa * d), rot: Math.atan2(ca, sa) };
+    }
+    // The Yeti's island (Phase 20, ashore/yeti.js): an ordinary cold island (no landmark) with a hand-built level,
+    // picked by name. It takes its name here, by the name the dice gave it and with no rng(), so nothing else in
+    // the world moves. `yeti`: where its plateau is at sea (YETI.at: the level is turned half round from the sea).
+    if (I.name === YETI.was) {
+      I.name = SECRET_ISLANDS.yeti;
+      I.yeti = { x: I.x + YETI.at.x, z: I.z + YETI.at.z, y: YETI.plateau.y, turn: YETI.at.turn };
     }
   }
 

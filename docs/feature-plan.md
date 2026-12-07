@@ -621,43 +621,15 @@ Decisions (open to change):
 
 ### The island
 
-A small cold island (radius 60–90 m), within about 1.5 km of Frostharbor and
-2 km of nothing that already has a level of its own. Its level, built by
-hand in `ashore/yeti-layout.js`:
-
-1. **The beach**, with the whaler's wreck on its side in the shallows (the
-   ropes' source, so the story reads from the landing), and grandfather's
-   rowboat beside it.
-2. **The climb** (about 35 s at a walk, easy tier). Up from the beach in
-   three short goes: a path of snow-covered ledges; a ladder (17.1) up a
-   rock face with a lantern at its top; a patch of ice to cross and a gust
-   or two at the rim. On the way up you find what came loose: a torn net on
-   a rock, a crate, the whaler's bell. The wail is louder with every turn.
-   The climb is held to the same limits (`ASHORE.design`) as any level.
-3. **The plateau**, about 32 m across, nearly flat, with a low bank of snow
-   all round its rim. A lantern where the path comes up is the checkpoint.
-   In the middle the Yeti sits in the net, six ropes running out from his
-   harness to six stakes round the plateau.
-
-```
-            stake
-       .  -  o  -  .          o  stakes, 11 m from the middle, 60° apart
-    o'      /|       'o       ─  taut ropes: from his shoulders (1.4 m up)
-   /  ▲   /  |   \    ▲ \        down to the knot (0.3 m up); at 9 m out
-  |    \ /   |    \  /   |       they're about 0.5 m off the snow: a hop
-  |  -- (Y) -------      |    ▲  three rocks for cover, 2 m tall
-  |    / \   |    / \    |    L  the lantern where the path comes up
-   \  /   \  |   /   \  /
-    o'  ▲   \|  /     'o
-       ' -  o  - L
-```
+**Built in 20.2** (*Phase 20.2* in
+[shipped-plans.md](shipped-plans.md#phase-202-the-yetis-island-shipped), with
+the level as designed and what it settled): Lark Rest, renamed for now
+Whaler's Fell, 1.3 km from Frostharbor; the beach with the wreck, the climb
+by ledges, a ladder, ice and a gust, the plateau, and the flower on its rim.
 
 **Seen from the sea:** before, nothing on the island but the wreck. After,
 a big white figure on the plateau's rim, sometimes waving, now and then
 throwing a snowball at nothing.
-
-**A flower:** the cold biome's, on the bank at the plateau's rim, off the
-way up (`flower` in the layout, as landmarks do).
 
 ### Untying him
 
@@ -760,6 +732,10 @@ Added in `freshState()`, defaulted in `migrate()` (old saves: `none`),
 copied in `continueGame()` and written at ports, as usual. The quest
 entry itself lives with the reports.
 
+**Built in 20.2** (`blankYeti`, `normalizeYeti` in `ashore/yeti-rules.js`):
+`tries` is in the state but never written (a save always loads with 0), and
+`best` is kept only once he is freed. Nothing reads it yet.
+
 ### Modules
 
 ```
@@ -827,16 +803,16 @@ under each light.
 
 ### Phase 20 in smaller PRs
 
-Five PRs. The first, the fight on paper, has shipped (*Phase 20.1* in
-[shipped-plans.md](shipped-plans.md#phase-201-the-yetis-fight-on-paper-shipped),
-with its pieces and what it settled); the next three can be built at once,
+Five PRs. The first two, the fight on paper and the island, have shipped
+(*Phase 20.1* and *Phase 20.2* in [shipped-plans.md](shipped-plans.md#phase-201-the-yetis-fight-on-paper-shipped),
+with their pieces and what they settled); the next two can be built at once,
 each tried on the debug island before the real one is wired up; the last
 puts them together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 20.1 | `feature/yeti-rules` | **Shipped.** The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
-| 20.2 | `feature/yeti-level` | The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
+| 20.2 | `feature/yeti-level` | **Shipped.** The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
 | 20.3 | `feature/yeti-art` | The Yeti, the net and ropes, snowballs and splashes, the explorer's poses, the gallery subject | 20.1 | Fable 5.2, high |
 | 20.4 | `feature/yeti-sound` | The `yeti` cue and its two stings, the wail (near and far), snowball sounds; measured in the jukebox | — | Fable 5.2, high |
 | 20.5 | `feature/yeti` | Together: the rumour, the wail at sea, the arena camera, the mittens, the freeing, the reward, the save, feel on a phone, the docs | 20.2, 20.3, 20.4; the text approved | Fable 5.2, high |
@@ -851,15 +827,8 @@ the model in the table above.
 | --- | --- | --- |
 | 1 | `docs/yeti-text.md`: the Old Salt's rumour, the hunters, the prompts, the knock-out, the freeing, the card, the keepsake's card, Grandma's line. About 25 lines | Fable 5.2, high |
 
-**20.2, the island** (level design; plain art)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | Choosing the island in the real world (a cold one near Frostharbor, by this plan's rules), `YETI.was` and the rename in `world.js` | Opus 5.5, medium |
-| 2 | The climb in `yeti-layout.js`: the ledges, the ladder, the ice and gusts, the wreck on the beach, what came loose on the way up, the flower | Fable 5.2, high |
-| 3 | `ashore/yeti.js`: building it, the ground and rocks in the cold kit, picked by name in `ashore.js`; plain shapes for him and the snowballs | Fable 5.2, medium |
-| 4 | The climber's lines in the `yeti` check; the island in the `ladders` and `flowers` lists | Sonnet 5.5, medium |
-| 5 | `debug.yeti(at?)` | Sonnet 5.5, medium |
+**20.2, the island:** shipped (*Phase 20.2* in
+[shipped-plans.md](shipped-plans.md#phase-202-the-yetis-island-shipped)).
 
 **20.3, the look** (gallery work; read every cell of its sheet)
 
@@ -884,7 +853,7 @@ the model in the table above.
 
 | # | Piece | Model, effort |
 | --- | --- | --- |
-| 1 | `state.yeti`: `freshState`, `migrate`, `continueGame`, ports; the save lines of the check | Sonnet 5.5, medium |
+| 1 | **Done in 20.2.** `state.yeti`: `freshState`, `migrate`, `continueGame`, ports; the save lines of the check (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet) | Sonnet 5.5, medium |
 | 2 | `yeti.js` and `sea-yeti.js`: the rumour on Frostharbor's board, the search circle, the wail at sea, the hand-in, the figure on the rim | Opus 5.5, high |
 | 3 | `ashore/yeti-play.js`: the prompt, untying, the mittens, the knock-out fade, the gentler go, the freeing scene, the record | Opus 5.5, high |
 | 4 | `camera.js`: the arena camera, with no cut on reaching the plateau, and at phone sizes | Fable 5.2, high |

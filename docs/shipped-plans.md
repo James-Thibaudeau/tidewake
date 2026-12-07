@@ -62,7 +62,8 @@ Contents: [The original plan](#the-original-plan) ·
 [Phase 18.2, the plans that follow a coast](#phase-182-the-plans-that-follow-a-coast-shipped) ·
 [The Sightings log as a list](#the-sightings-log-as-a-list) ·
 [Phase 19.1, the run's seam](#phase-191-the-runs-seam-shipped) ·
-[Phase 20.1, the Yeti's fight on paper](#phase-201-the-yetis-fight-on-paper-shipped)
+[Phase 20.1, the Yeti's fight on paper](#phase-201-the-yetis-fight-on-paper-shipped) ·
+[Phase 20.2, the Yeti's island](#phase-202-the-yetis-island-shipped)
 
 ---
 
@@ -6182,6 +6183,85 @@ The pieces, as planned:
 | 3 | `yeti-rules.js`: knots and untying, the stages, aiming (where you are, where you'll be, over cover), fans with a gap, rollers, hits and the knock-out, the gentler go | Opus 5.5, high |
 | 4 | `yetiPilot`: the test runner on the real controller, reacting late, hopping ropes, reading the rhythm | Opus 5.5, high |
 | 5 | The `yeti` check: a way out of every throw, safe knocks, the pilot at three frame rates, the stander and the masher, the ropes' heights | Opus 5.5, high |
+
+---
+
+## Phase 20.2: the Yeti's island (shipped)
+
+Built as one PR, `feature/yeti-level`, with piece 1 of 20.5 (the save's
+record). STATUS.md's 20.2 entry has what was built and what the checks
+showed. The island has no rumour, wail, art, sound or story yet: it is
+reached only by `tidewake.debug.yeti()`.
+
+What it settled, against the plan:
+- **The island is Lark Rest**, 69 m round, 1.3 km from Frostharbor and
+  2.6 km from any other level of its own. Of the cold islands within
+  2.5 km of Frostharbor, Saltire Cay is too small (58 m, a bar) and the rest
+  too far or by Archway Isle. It is renamed Whaler's Fell (`SECRET_ISLANDS.yeti`)
+  until the phase's words are approved, with no dice: nothing else in the
+  world moves.
+- **The level is the island turned half round** (`YETI.at`: the plateau at
+  the head of its teardrop, 24 m in, the beach at its tail), so the
+  plateau and every number of 20.1 stay exactly as they were.
+- **The climb takes about 21 s for the test climber** (who runs the long
+  stretches; about 30 s at a walk): four snow ledges from the beach to a
+  lower shelf at 12 m, a 7.5 m iron ladder up a rock face to a shelf at
+  19.5 m with a lantern at its head, a patch of ice, and three rocks up to
+  the rim at 24 m across a gust. Seven hops, 0.9 m up and 0.8 m across at
+  most.
+- **Banks of snow line the path onto the plateau**, as colliders: without
+  them a jumping runner could creep up its steep sides.
+- **Nowhere up but the way:** a run-and-jump at each of the three cliffs
+  from 64 bearings (174 runs) gets nobody up a shelf except by the ledges,
+  the ladder and the rocks.
+- **Lark Rest leaves `RELEVELED`**: a level of its own is at 0, so an old
+  record keeps visited and its chest, and its coins start fresh.
+
+### The level as designed
+
+A small cold island (radius 60–90 m), within about 1.5 km of Frostharbor and
+2 km of nothing that already has a level of its own. Its level, built by
+hand in `ashore/yeti-layout.js`:
+
+1. **The beach**, with the whaler's wreck on its side in the shallows (the
+   ropes' source, so the story reads from the landing), and grandfather's
+   rowboat beside it.
+2. **The climb** (about 35 s at a walk, easy tier). Up from the beach in
+   three short goes: a path of snow-covered ledges; a ladder (17.1) up a
+   rock face with a lantern at its top; a patch of ice to cross and a gust
+   or two at the rim. On the way up you find what came loose: a torn net on
+   a rock, a crate, the whaler's bell. The wail is louder with every turn.
+   The climb is held to the same limits (`ASHORE.design`) as any level.
+3. **The plateau**, about 32 m across, nearly flat, with a low bank of snow
+   all round its rim. A lantern where the path comes up is the checkpoint.
+   In the middle the Yeti sits in the net, six ropes running out from his
+   harness to six stakes round the plateau.
+
+```
+            stake
+       .  -  o  -  .          o  stakes, 11 m from the middle, 60° apart
+    o'      /|       'o       ─  taut ropes: from his shoulders (1.4 m up)
+   /  ▲   /  |   \    ▲ \        down to the knot (0.3 m up); at 9 m out
+  |    \ /   |    \  /   |       they're about 0.5 m off the snow: a hop
+  |  -- (Y) -------      |    ▲  three rocks for cover, 2 m tall
+  |    / \   |    / \    |    L  the lantern where the path comes up
+   \  /   \  |   /   \  /
+    o'  ▲   \|  /     'o
+       ' -  o  - L
+```
+
+**A flower:** the cold biome's, on the bank at the plateau's rim, off the
+way up (`flower` in the layout, as landmarks do).
+
+### Pieces
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | Choosing the island in the real world (a cold one near Frostharbor, by this plan's rules), `YETI.was` and the rename in `world.js` | Opus 5.5, medium |
+| 2 | The climb in `yeti-layout.js`: the ledges, the ladder, the ice and gusts, the wreck on the beach, what came loose on the way up, the flower | Fable 5.2, high |
+| 3 | `ashore/yeti.js`: building it, the ground and rocks in the cold kit, picked by name in `ashore.js`; plain shapes for him and the snowballs | Fable 5.2, medium |
+| 4 | The climber's lines in the `yeti` check; the island in the `ladders` and `flowers` lists | Sonnet 5.5, medium |
+| 5 | `debug.yeti(at?)` | Sonnet 5.5, medium |
 
 ---
 

@@ -20,10 +20,29 @@
 // apart, room for a runner between; a roller is only rolled at someone far
 // enough off to jump it or step aside; and a knock-back is turned until it lands
 // on plain snow (knockDir). `node tools/check.mjs yeti` proves it.
+// The save's record (blankYeti, normalizeYeti) is here too.
 // Pure JS (no three.js, no DOM).
 import { ASHORE, YETI } from '../config.js';
 import { mulberry32 } from '../util.js';
 import { plateauLocal, ropeBoxes } from './yeti-layout.js';
+
+// ---- the save's record (state.yeti; Phase 20, "Saves"). Nothing reads it yet: the quest, the freeing and the
+// telling come with 20.3 and 20.4.
+//   stage  'none' → 'heard' (the quest taken) → 'freed' → 'told' (handed in at Frostharbor)
+//   tries  knock-outs this visit (for the gentler second go): reset on leaving the island, so never kept
+//   best   the fewest hits taken in a try that freed him, or null
+export const YETI_STAGES = ['none', 'heard', 'freed', 'told'];
+export const blankYeti = () => ({ stage: 'none', tries: 0, best: null });
+
+/** Whatever a save holds, as a whole and sensible state.yeti (a save from before him: never heard of). */
+export function normalizeYeti(y) {
+  const out = blankYeti();
+  if (!y || typeof y !== 'object') return out;
+  if (YETI_STAGES.includes(y.stage)) out.stage = y.stage;
+  const freed = out.stage === 'freed' || out.stage === 'told';
+  if (freed && Number.isFinite(y.best)) out.best = Math.min(YETI.hits, Math.max(0, Math.floor(y.best)));
+  return out;
+}
 
 /** How far from your middle a splash still hits you (m). */
 export const hitRadius = (Y = YETI) => Y.splash / 2 + Y.fight.body;
