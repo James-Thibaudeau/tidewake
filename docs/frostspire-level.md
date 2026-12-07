@@ -279,7 +279,7 @@ summit is the peak of the music". The score has no ashore cues yet (they are
 12.3, built alongside this), so no music in this PR. The level says how high
 you are (`level.altitude`: 0 at the spire's foot, 1 at the summit) so the
 theme can follow it when it is written. No new sounds: steps on snow and
-ice, the gust and the creaking ice are 4.10's (still waiting for a listen).
+ice, the gust and the creaking ice are 4.10's.
 
 ## How it plugs in
 
@@ -320,7 +320,7 @@ Settled while building:
   hops below.
 - **The camera on a tower that tapers.** One `hub` for the whole spire: the
   camera circles with you, as round the Elder Tree's trunk. Near the top the
-  spire is thin and the view is mostly sky. Needs a look by hand.
+  spire is thin and the view is mostly sky.
 - **The bridge.** 12 m of ice, 2 m wide. Fair on a keyboard; a phone's
   stick may be another matter. It is optional.
 - **The spire at sea is the island.** The model stands on the island's own

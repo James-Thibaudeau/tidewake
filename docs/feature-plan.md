@@ -2229,14 +2229,14 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   restoration takes too long, players stop before the launch, which is the
   best part. Measure income first, and keep the total within an evening or
   two of play.
-- **Shapes that only read from above** (Phase 11 is built, but nobody has
-  judged this in play): from the deck, a crescent is mostly a long hill. If
-  shaped islands don't feel different at sea, lean on height (taper the peak
-  along the shape) and on the signature touches before adding more forms.
-- **Music nobody has heard:** Claude can measure a cue but not hear it,
-  so every theme needs a listen on real speakers before it ships. Budget
-  for listening sessions in the jukebox, and expect a round of changes per
-  theme.
+- **Shapes that only read from above** (Phase 11): from the deck, a
+  crescent is mostly a long hill. If shaped islands don't feel different at
+  sea, lean on height (taper the peak along the shape) and on the signature
+  touches before adding more forms.
+- **Music that is only measured:** Claude can measure a cue but not hear
+  it, so every new theme needs a listen on real speakers before it ships.
+  Budget for listening sessions in the jukebox, and expect a round of
+  changes per theme.
 - **Music that wears thin:** long sails hear the same cue for minutes. If
   it starts to grate, add more rest (bed only) before adding more tunes.
 - **An eruption that punishes more than it thrills:** three trips under

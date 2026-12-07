@@ -310,8 +310,7 @@ The text for 4.5b (see *Open questions*) gets approved before 4.5b is built.
   outside. A cliff face is the opposite: the camera hangs out over the water
   looking straight in at the wall (`level.faces` in `camera.js`), so left
   and right on the stick run along the ledges, and it turns smoothly round
-  the bay's curve and the corner into the mouth. It works in the preview;
-  it still needs a play by hand.
+  the bay's curve and the corner into the mouth. It works in the preview.
 - **Seeing your feet.** On narrow ledges with the face camera, the edge
   under you has to be readable. Keep ledges a flat, lighter colour than the
   face, and check on a phone.

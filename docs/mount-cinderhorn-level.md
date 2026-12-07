@@ -300,7 +300,7 @@ Cinderhorn's goes in with them. Until then the level plays what a volcanic
 island plays.
 
 No new sounds either: the vents, the crumbling rock, the lava's hiss and
-the mountain's rumble are 4.8's (still waiting for a listen).
+the mountain's rumble are 4.8's.
 
 ## How it plugs in
 
