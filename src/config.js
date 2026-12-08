@@ -710,6 +710,23 @@ export const SEARCH = { pace: 4, soon: [10, 25] };
 //   dusk     how dark it has to be at Lanternfall to meet (env.night, 0-1)
 export const PENPAL = { letters: 6, days: 2, boost: 3, dusk: 0.5 };
 
+// Honours (Phase 21, honours-rules.js): the numbers the counted ones ask for. None of it touches a stat.
+//   km       the six distances, a ladder (stats.distance is in metres): a long game sails about 15 km a day
+//            (a day is 12 minutes, the boat about 15 m/s before her sails are bettered), so about day 7, 17, 35,
+//            69 (where a long game stands), 170 and 350
+//   chart    islands charted; chests: islands' chests opened; flowers: pages in the book; wins: races off Sable
+//   whales, ghost, rescue, reports   whales seen, the ghost ship seen, castaways home, sightings told to a port
+//   jobs     board jobs handed in (stats.quests): the two tallies
+//   purse    gold banked at once; wardrobe: things to wear owned
+//   rewards  the paint yard's three, at these many honours (paints.js gives them)
+export const HONOURS = {
+  km: [100, 250, 500, 1000, 2500, 5000],
+  chart: 25, chests: 10, flowers: 10, wins: 5,
+  whales: 5, ghost: 3, rescue: 5, reports: 8,
+  jobs: [10, 50], purse: 10000, wardrobe: 20,
+  rewards: [{ at: 10, key: 'flag:honours' }, { at: 25, key: 'cloth:honours' }, { at: 40, key: 'paint:gilt' }],
+};
+
 // Fireworks (fireworks.js; the shells themselves are fireworks/shells.js). None of it
 // touches a stat: it is gold spent on the sky.
 //   items    what the Stores sell at every port, and what each one puts in the hold

@@ -18,6 +18,7 @@ import { SKY_VIEW } from './fireworks.js';
 import { blankEruption } from './eruption-rules.js';
 import { blankYeti } from './ashore/yeti-rules.js';
 import { blankHome } from './home-news.js';
+import { blankHonours } from './honours-rules.js';
 import { blankRestore } from './restore-rules.js';
 import { lampDim } from './town-styles.js';
 import { armClear } from './town-layout.js';
@@ -105,6 +106,8 @@ export class Game {
       restore: blankRestore(),
       // the Yeti on the cold island near Frostharbor (ashore/yeti-rules.js): heard of, freed, told
       yeti: blankYeti(),
+      // honours (honours-rules.js): what has been earned and when, and what happened that the save keeps nowhere else
+      honours: blankHonours(),
     };
   }
 
@@ -140,7 +143,7 @@ export class Game {
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
-    d.restore = s.restore; d.yeti = s.yeti;
+    d.restore = s.restore; d.yeti = s.yeti; d.honours = s.honours;
     migrate(d); // stamps the current version
     return d;
   }
@@ -214,7 +217,7 @@ export class Game {
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
-    s.restore = d.restore; s.yeti = d.yeti;
+    s.restore = d.restore; s.yeti = d.yeti; s.honours = d.honours;
     this.state = s;
     this.saveData = d;
     this.paintYard?.apply();
