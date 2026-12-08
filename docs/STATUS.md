@@ -4491,8 +4491,17 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); not started.
-  - [ ] 22.1 the walkable town on paper, and the `townwalk` check.
+  [feature-plan.md](feature-plan.md); 22.1 done.
+  - [x] 22.1 the walkable town on paper, and the `townwalk` check. Each of the
+    nine towns is a level in Node (`ashore/town-level.js`, the ways up in
+    `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
+    place and every bench is walked from the pier and back by the real
+    controller. Nothing anyone can reach is stuck or has a fall over
+    `safeDrop` onto anything but water. Some ways changed from the plan:
+    the towers' stairs go round the shaft, Coralgate's and Brightwater's
+    flights moved, and Driftwood's boardwalk gets a step up from the quay.
+    Roofs and rails keep you off them with tall colliders (`air`, `rail`).
+    The plan's Phase 22 says what changed and what 22.2 and 22.5 have to draw.
   - [ ] 22.2 Port Haven on foot, plainly (at once with 22.3).
   - [ ] 22.3 the near kit and the ground's texture.
   - [ ] 22.4 the people (the words approved first).

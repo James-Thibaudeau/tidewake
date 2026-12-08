@@ -1398,14 +1398,14 @@ keepsake.
 
 | Port | The way up | Keepsake (working names) |
 | --- | --- | --- |
-| Port Haven | The clock tower's outside stair to its gallery | A harbour scarf |
-| Saltmarsh Harbor | The bell tower's stair (until the mountain wakes) | A salt-panner's hat |
-| Driftwood Landing | The boardwalk out to the upturned hull, and up its ribs | A net-mender's smock |
-| Northwatch | The fort's ramp to the wall walk | A watchman's cloak |
-| Coralgate | The stair inside the gate's pier to its top | A coral brooch |
+| Port Haven | A stair round the clock tower's shaft, four flights to a gallery 9 m up | A harbour scarf |
+| Saltmarsh Harbor | The same round the bell tower (until the mountain wakes) | A salt-panner's hat |
+| Driftwood Landing | The boardwalk out to the upturned hull, and a stair up her landward side to a lookout on her keel | A net-mender's smock |
+| Northwatch | A stair up the back of the fort, through a gap in its parapet, to the wall walk | A watchman's cloak |
+| Coralgate | A flight up the back of the gate, over the arch, to the top of a tower | A coral brooch |
 | Frostharbor | The hill path to the longhall's door | Fur-lined mittens |
 | Lanternfall | The lantern stair itself, to the chapel | A paper lantern for the mast |
-| Brightwater | The bull ring's outer stair to its top row | A red sash |
+| Brightwater | A flight up the side of its terrace, then a stair round the ring's wall to the rim | A red sash |
 | Windrest | The ridge path past all five mills | A miller's cap |
 
 - Every way up is stairs and paths the test climber walks: no jump is
@@ -1413,6 +1413,42 @@ keepsake.
 - Saltmarsh's keepsake must not be lost with the town: if the mountain
   woke before you climbed, it is found in Old Saltmarsh's level instead
   (a spot in `saltmarsh-layout.js`, off the way up).
+
+**What 22.1 settled** (the level, `ashore/town-ways.js`; what the drawing in
+22.2 and 22.5 has to match):
+- **The towers:** the stair is 1.5 m wide round the shaft, starting on the
+  courses at its foot that stand out past it, with a short flight up to them
+  at the back. The gallery is 2 m wide on three sides; its side over the last
+  flight's landing is held back 0.6 m, for headroom.
+- **Lanternfall:** `town-shapes.js` draws the lantern stair's last flight
+  with treads rising 0.5 m. The level splits each into steps of 0.25 m; draw
+  them that way in 22.5.
+- **Coralgate:** the flight is 2 m wide, because the battlements along the
+  tower's top stand over the inside of its last treads.
+- **Brightwater:** the ring's front has its own door steps, so the flight
+  runs up the terrace's side, into the hill. The terrace is railed round, and
+  the stair round the wall has 0.6 m treads.
+- **Driftwood Landing:** the boardwalk is drawn 0.5 m above the quay's end
+  and 0.6 m off its corner. The level carries it back along the quay's front
+  and lays a step up from the quay, which has to be drawn. The hull's stair is
+  2 m wide on her landward side; her porch is on the other.
+- **Northwatch:** the battery's whole top is railed round its outer edge,
+  because its parapets can be hopped onto.
+- **Rails:** a rail's collider is 3.2 m over its walk, and 1.9 m over
+  anything within 1.2 m you could stand on, stopping under whatever is over
+  it. It is drawn as an ordinary rail, so nobody hops it.
+- **Roofs:** the 8 m of air over a pitched roof is a collider, so nobody
+  stands on one. Rails are tagged `rail` and the air `air`: the camera (22.2)
+  should see through both.
+- **The places**, by rule:
+  - the shipwright: the quay's lot nearest the slipway, else the first on
+    the side the boat lies;
+  - the paint yard: the next one along;
+  - the chandler: the first on the other side;
+  - the Tailor: the lowest street lot nearest the main street;
+  - the board: before the feature's door where the feature stands on the
+    square, else at the square's head;
+  - each one 0.9 m out from its door's steps.
 
 ### The look, close up
 
@@ -1462,6 +1498,10 @@ src/
                           back, opening a place's pane, the record
   ashore/town-level.js    the level from layoutTown: ground, colliders from
                           the lots, the places, the way up, the bench (pure)
+  ashore/town-ways.js     each port's way up, and how anything walked on is
+                          laid and railed (pure)
+  ashore/town-walk.js     what makes a walkable town fair, and the test
+                          walker (pure)
   ashore/town.js          builds it
   ashore/town-art.js      the near kit drawn, the ground's texture
   ashore/town-play.js     places and their prompts, people's lines, the
@@ -1497,6 +1537,10 @@ own world:
 - every line in `town-text.js` is used and every key it asks for exists.
 
 `towns` (Phase 14's check) still holds: nothing here may move a building.
+
+22.1 checks the first three, plus that nothing you can reach lets you fall
+more than `safeDrop` onto anything but water. The rest arrive with the PR
+that adds what they check.
 
 **Debug:** `tidewake.debug.town(port?, at?)`: on foot in a town, at
 `'pier'`, a place or `'top'`. **Gallery:** the `town` subject gains
