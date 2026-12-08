@@ -205,6 +205,10 @@ src/
                   reached only by tidewake.debug.yeti()) +
                   yeti-rules.js (the fight: knots, his throws by knots left, cover, rollers,
                   hits and the knock-out) + yeti-pilot.js (the test runner),
+                  town-level.js (a port's town as a level, from town-layout.js: the ground, colliders
+                  from the lots, the places at their doors, the bench at the top) + town-ways.js (each
+                  port's way up, and how what is walked on is laid and railed) + town-walk.js (what
+                  makes it fair, and the test walker); nothing in the game builds one yet,
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
                   DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
