@@ -638,6 +638,76 @@ export const ASHORE = {
   feel: { camHold: 2.4, squash: 0.18, dust: 3, turn: 0.75, turnCos: 0.2, turnGap: 0.2, buzz: 17, buzzMs: [18, 40] },
 };
 
+// Under the keel (Phase 23): the on-foot controller with numbers of its own, over
+// ASHORE's (`new CharacterController(level, DIVE)`). In a heavy helmet you walk
+// on the bottom: slow to get going and to stop (`accel`, `friction`), a jump
+// that floats up about 2.2 m and comes down slowly (`gravity`, `maxFall`), about
+// a second and a half in the water; holding jump while falling sinks at `sink`
+// of that (dive-air.js). Rules: dive-rules.js (the gear, the sites, when you may
+// dive), ashore/dive-air.js (the dial, air bells, the hose), ashore/dive-layout.js
+// (a site by kind), ashore/dive-pilot.js (the test diver). First values: feel is
+// tuned in the test tank (23.2).
+//   design  limits for a site's required moves: jumpUp, gapWalk, gapRun as
+//           ASHORE's (about three quarters of what the jump really does,
+//           `node tools/check.mjs dive` holds them to it); `crack` the widest a
+//           crack across the way may be; no drop hurts under water
+//   gear    by tier (0 none): how deep the hose reaches (m), how far from the
+//           anchor line (m), seconds of air on a full dial, its price
+//   air     `stop`: the test diver stops this long at every turn (s), where the
+//           way bends by more than `turn` (radians); a site must leave it
+//           `reserve` of a fill on every stretch; the dial shows low under `low`
+//   bell    an air bell: duck your helmet within `r` m of its middle, your feet
+//           within `y` m of its floor, and the dial fills in `fill` s
+//   hose    fall `under` m below the hose's depth (a crack) and you are set back
+//           at the last bell; a site keeps what it needs `edge` m inside the
+//           hose's reach
+//   dive    when you may go over the side (mayDive): slower than `speed` m/s (a
+//           haul's), not where the sea is rougher than `rough` (seaAt) nor in a
+//           storm, not darker than `dark` (0 day, 1 night) without the lamp
+//   kinds   each kind of site: how deep its floor (m, by difficulty, as islands
+//           are) and the gear tiers it may need; `hand` is built by hand (23.7);
+//           `apart` its own spacing (the Reach is too small for two at 1,500 m)
+//   sites   placing them (dive-rules.js): how many of each kind; no two of a
+//           kind within `apart` m, nor any two within `gap`; at least `shore` m
+//           off any coast (the landing's range and the shelf), `dock` m from a
+//           pier, `treasure` m from a beam, `rocks` m from a stack (past the
+//           hose); a kelp forest or a wreck off a coast within `coast` m of it;
+//           a reef garden in warm water south of `warm` (z) or in home waters
+export const DIVE = {
+  ...ASHORE,
+  walk: 2.4, run: 3.6,
+  accel: 14, airAccel: 6, friction: 10,
+  gravity: 8, jumpVel: 5.9,
+  fallGravity: 1, hangGravity: 1, hangSpeed: 0, cutGravity: 2,
+  maxFall: 4, sink: 0.5,
+  coyote: 0.15, buffer: 0.15,
+  touch: { coyote: 0.18, buffer: 0.18 },
+  design: { ...ASHORE.design, jumpUp: 1.6, gapWalk: 2.4, gapRun: 3.8, safeDrop: Infinity, crack: 2.2, launchUp: 5, ladder: 7 },
+  vent: { ...ASHORE.vent, over: 1.8, steerAbove: 3 },
+  crumble: { hold: 1.4, back: 4 },
+  gust: { ...ASHORE.gust, push: 2.2 },
+  ladder: { ...ASHORE.ladder, up: 1.6, slide: 3, drop: 6, kick: 2.4, hop: 3, side: 2 },
+  gear: [
+    { depth: 0, reach: 0, air: 0, cost: 0 },
+    { depth: 10, reach: 45, air: 90, cost: 1500 },
+    { depth: 20, reach: 60, air: 120, cost: 3000 },
+    { depth: 35, reach: 75, air: 150, cost: 5000, lamp: true },
+  ],
+  air: { stop: 2, turn: 0.35, reserve: 0.1, low: 0.25 },
+  bell: { r: 1.2, y: 0.6, fill: 1.5 },
+  hose: { under: 3, edge: 3 },
+  dive: { speed: 7, rough: 0.5, dark: 0.6 },
+  kinds: {
+    reef: { depth: [4, 9], tier: [1, 1] },
+    kelp: { depth: [8, 16], tier: [1, 2] },
+    wreck: { depth: [12, 20], tier: [2, 2] },
+    ice: { depth: [12, 24], tier: [2, 3], apart: 800 },
+    court: { depth: [14, 20], tier: [2, 2], hand: true },
+    deep: { depth: [30, 35], tier: [3, 3], hand: true },
+  },
+  sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500 },
+};
+
 // The score (music-cues.js, audio/music.js).
 //   hold     seconds a newly wanted cue must stay wanted before the music follows it,
 //            so it never flips back and forth at the edge of a zone; urgentHold: the
