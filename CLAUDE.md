@@ -27,7 +27,11 @@ that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
 record, `home`), his old crew (each at a real port before and after the eruption, every favour finishable in the
-game's own world, their keepsakes, words and looks, old saves, `crew`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
+game's own world, their keepsakes, words and looks, old saves, `crew`), honours (every one a name, a line and a group with a stamp;
+none on a fresh save, each one's proof earns it, and a save with everything done in the game's own world earns every one in play, each
+chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
+secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
+nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
 wreck; the CPU and the shaders agree, `seazones`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, `foam`), how the boat rides the
@@ -74,7 +78,10 @@ reacting late finishes clean at any frame rate and can take every coin, one mist
 from every spot on the plateau a way out of every throw for a runner reacting late, every knock-back on plain snow, the test runner
 freeing him at 30, 60 and 144 frames a second, one standing still and nine in ten untying without looking knocked out, cover and the
 gentler go; the island in the game's own world and its coast, the climber from the beach to the plateau and the flower, nowhere up
-the cliffs but the way laid, old saves' records, `yeti`) and the mountain behind Saltmarsh
+the cliffs but the way laid, old saves' records, `yeti`), dive sites (how many of each kind in the game's own world, each where its kind may be,
+placed with no dice and nothing else moved; 150 of each kind laid out within their limits; the test diver on every site in
+the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
+with the coins kept; stopped at the hose's edge and never stuck there, `dive`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -161,7 +168,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   An island's cue is named after its biome, a landmark's after the landmark
   (`music/island-themes.js` says how): a landmark that becomes walkable only
   needs a cue with its name, and `layers` with `from: 1 | 2 | 3` for the
-  beach, the way up and the top.
+  beach, the way up and the top. A boulder run plays `run`, or the cue its
+  level names (`run.cue`: the avalanche's); its sounds and stings go by its
+  chaser (`VOICE` in `ashore/run-play.js`).
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
   with a way out, what a hit costs) and `eruption.js` is the game's side (the omens, the call, the end);
   `eruption-run.js` runs the three trips, `eruption-fire.js` the fireballs and `eruption-folk.js` the townsfolk on the shore. Afterwards
@@ -299,6 +308,13 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/yeti.js` builds the level and hands the fight to `ashore.js` as `level.fight` (`update` before the controller, the
   *"Untie"* prompt). The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
   The numbers are `YETI` in `config.js`.
+- **Under the keel** (Phase 23; 23.1 so far: the rules on paper, nothing in the game dives yet): `dive-rules.js` (pure)
+  is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
+  (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
+  (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
+  its kind's ways), held to `DIVE.design` by `ashore/dive-validate.js`; `ashore/dive-air.js` is the dial, the air bells
+  and the hose (`DiveAir`: `update` before the controller, `tether` after it), and `ashore/dive-pilot.js` the test diver.
+  The diver is the on-foot controller with `DIVE` (in `config.js`) in place of `ASHORE`.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, can, modules, layout(I, opts) }`, and what plans
@@ -327,9 +343,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
   they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `dive-rules.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
-  `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
+  `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in
   `ashore.js`, and nothing in the game may point to it): `ashore/ridge-data.js` is generated by

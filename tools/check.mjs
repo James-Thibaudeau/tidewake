@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | forms | ridge | yeti
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | forms | ridge | yeti | dive
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -26,7 +26,8 @@
 // you only meant to walk by, and a boulder that moves when you brush past it,
 // can be left where it can't be pushed on, or serves a ledge you could jump to,
 // and a boulder run with an obstacle round a blind bend, a way past too narrow,
-// a mistake that ends it by itself, or anywhere a runner is left stuck.
+// a mistake that ends it by itself, or anywhere a runner is left stuck,
+// and a dive site in a pier's way, past its hose or longer than its air.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -696,6 +697,249 @@ const checks = {
     return { errors, note: `6 of the crew at ${[...seenPorts].length} ports; their favours ${where.join(', ')} from home; ${keep.length} keepsakes` };
   },
 
+  // Honours (honours-rules.js, honours-text.js; Phase 21): every honour has an id of its own, a group, a name and a
+  // line, and its group a stamp; a fresh save has none and each one's proof earns it; a save with everything done in
+  // the game's own world earns every one in play, so no number asks for more than the world holds (and every chest
+  // counted is a real chest); a bar never runs past its total and an earned one stays earned; an old save gets what it
+  // can prove, quietly, with one count; the secret stays one, hidden ones stay blank, waiting ones appear nowhere; the
+  // rewards are paint-yard items at counts the honours reach, each given once; nothing else reads the record; ids are
+  // for good; and the record comes through a reload, a wreck and a migration.
+  async honours() {
+    const errors = [];
+    const expect = (ok, what) => { if (!ok) errors.push(what); };
+    const R = await load('honours-rules.js');
+    const { HONOUR_LIST, HONOUR_IDS, LIVE, COUNTED, TOTAL, GROUPS, STAMPS, SUMMIT_HATS, honour, honourFacts, earned, progress, score, listed, look, blankHonours, normalizeHonours, rewardsDue, nextReward, canShow, portsDocked } = R;
+    const { GROUP_NAMES, HONOUR_TEXT, HONOUR_BANNER, HONOUR_PAGE } = await load('honours-text.js');
+    const { HONOURS, UPGRADES, REFITS, ERUPTION, ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
+    const { migrate } = await load('save.js');
+    const { movePort } = await load('eruption-rules.js');
+    const { PAINTS, KINDS, keyOf, paintInfo } = await load('paints.js');
+    const { STYLES } = await load('cosmetics.js');
+    const { LOG, SECRETS } = await load('sightings.js');
+    const { JOURNALS, REPORTS } = await load('story-text.js');
+    const { CREW_IDS } = await load('crew-rules.js');
+    const { REFUGEE_QUESTS } = await load('eruption-rules.js');
+    const { LAUNCHED } = await load('restore-rules.js');
+    const { MET } = await load('pen-pal-rules.js');
+    const { TITLE } = await load('rival-text.js');
+    const { flowerOf } = await load('ashore/flowers.js');
+    const { NAMES } = await load('eruption-text.js');
+    const { world } = await realWorld();
+    const W = honourFacts(world);
+    const live = new Set(LIVE.map((h) => h.id));
+
+    // ---- the list and its words
+    expect(new Set(HONOUR_IDS).size === HONOUR_IDS.length, 'an honour id is listed twice');
+    const blanks = new Set(['name', 'n', 'of', 'day', 'at', 'left', 'reward']);
+    const words = (l, who) => {
+      if (typeof l !== 'string' || !l.trim()) { errors.push(`${who}: no words`); return; }
+      if (l.length > 60) errors.push(`${who}: runs long (${l.length} characters): "${l.slice(0, 40)}..."`);
+      if (/[‘’“”]/.test(l)) errors.push(`${who}: curly quotes in "${l}"`);
+      for (const [, b] of l.matchAll(/\{(\w+)\}/g)) if (!blanks.has(b)) errors.push(`${who}: a blank the game doesn't fill, {${b}}`);
+    };
+    for (const h of HONOUR_LIST) {
+      expect(GROUPS.includes(h.group), `${h.id}: no such group "${h.group}"`);
+      expect(typeof h.when === 'function' && typeof h.proof === 'function', `${h.id}: no rule or no proof`);
+      expect(!h.waits || !h.secret, `${h.id}: waiting and secret`);
+      const T = HONOUR_TEXT[h.id];
+      if (!T) { errors.push(`${h.id}: no name or line in honours-text.js`); continue; }
+      words(T.name, `${h.id}'s name`); words(T.line, `${h.id}'s line`);
+    }
+    for (const id of Object.keys(HONOUR_TEXT)) expect(honour(id), `honours-text.js: words for ${id}, which is no honour`);
+    for (const g of GROUPS) {
+      words(GROUP_NAMES[g], `group ${g}`);
+      expect(STAMPS[g], `group ${g}: no stamp`);
+      expect(LIVE.some((h) => h.group === g), `group ${g}: nothing in it`);
+    }
+    for (const g of Object.keys(GROUP_NAMES)) expect(GROUPS.includes(g), `honours-text.js: a name for group ${g}, which is no group`);
+    expect(new Set(Object.values(STAMPS)).size === GROUPS.length, 'two groups share a stamp');
+    // (the stamps are drawn in 21.3: once ui/icons.js has HONOUR_ART, every group's is there)
+    const icons = source[join(SRC, 'ui', 'icons.js')] || '';
+    if (/HONOUR_ART/.test(icons)) for (const s of Object.values(STAMPS)) expect(new RegExp(`\\b${s}\\s*:`).test(icons.slice(icons.indexOf('HONOUR_ART'))), `ui/icons.js: no stamp "${s}" in HONOUR_ART`);
+    for (const [k, l] of Object.entries({ ...HONOUR_BANNER, ...HONOUR_PAGE })) words(l, `the ${k} words`);
+
+    // ---- the world's facts: real, and the same before and after the mountain wakes
+    expect(W.islands.length === world.islands.length && W.ports.length === world.ports.length && W.ports.includes(W.home), "honourFacts: the islands or the ports aren't the world's");
+    expect(W.kinds.length === ASHORE_BIOMES.size, `honourFacts: chests on ${W.kinds.join(', ')}, not every landable biome`);
+    expect(W.tumbledown === world.islands.find((I) => I.name === SECRET_ISLANDS.tumbledown)?.id, "honourFacts: Tumbledown Key isn't Tumbledown Key");
+    expect(!W.chests.includes(world.islands.find((I) => I.name === SECRET_ISLANDS.ridge)?.id), 'the ridge walk\'s chest is counted: nothing may point to it');
+    world.applyEruption(true, NAMES);
+    expect(JSON.stringify(honourFacts(world)) === JSON.stringify(W), "honourFacts changes when the mountain wakes: the ports and chests should be the world's as first laid out");
+    world.applyEruption(false);
+    // every chest counted is a chest on that island's level, and no other island but Saffron Reach and the ridge walk has one
+    const layouts = { grove: 'buildGroveLayout', arch: 'buildArchwayLayout', ruins: 'buildTempleLayout', volcano: 'buildCinderhornLayout', frost: 'buildFrostspireLayout' };
+    const layoutFile = { grove: 'grove', arch: 'archway', ruins: 'temple', volcano: 'cinderhorn', frost: 'frostspire' };
+    const named = { [SECRET_ISLANDS.ridge]: ['ridge', 'buildRidgeLayout'], [SECRET_ISLANDS.tumbledown]: ['tumbledown', 'buildTumbledownLayout'], [SECRET_ISLANDS.yeti]: ['yeti', 'buildYetiLayout'] };
+    const counted = new Set(W.chests);
+    let laid = 0;
+    for (const I of world.islands) {
+      if (I.port && I.id !== ERUPTION.from) continue;
+      let L;
+      if (I.id === ERUPTION.from) L = (await load('ashore/saltmarsh-layout.js')).buildSaltmarshLayout();
+      else if (I.landmark) L = (await load(`ashore/${layoutFile[I.landmark]}-layout.js`))[layouts[I.landmark]]();
+      else if (named[I.name]) L = (await load(`ashore/${named[I.name][0]}-layout.js`))[named[I.name][1]]();
+      else if (I.isReef || !ASHORE_BIOMES.has(I.biome)) continue;
+      else L = await worldLayout(I, Math.atan2(-I.z, -I.x));
+      laid++;
+      const has = (L.chests || []).length > 0;
+      if (counted.has(I.id)) expect(has, `${I.name}: its chest is counted, but its level has none`);
+      else expect(!has || I.id === ERUPTION.to || I.name === SECRET_ISLANDS.ridge, `${I.name}: its level has a chest that no honour counts`);
+    }
+
+    // ---- a fresh save has none; each proof earns its honour, on a save and on game.state (Sets)
+    const freshSave = () => migrate({ banked: 0, upgrades: { sail: 0, hull: 0, rudder: 0, keel: 0, lantern: 0, spyglass: 0, anchor: 0 }, discovered: [0], treasures: [], day: 1, stats: { distance: 0, treasures: 0, wrecks: 0, discoveries: 1 } });
+    const fresh = freshSave();
+    expect(JSON.stringify(fresh.honours) === JSON.stringify(blankHonours()), `a fresh save's record should be blank, not ${JSON.stringify(fresh.honours)}`);
+    expect(!earned(fresh, W).length, `a fresh save has honours already: ${earned(fresh, W).join(', ')}`);
+    for (const h of HONOUR_LIST) {
+      const d = freshSave();
+      h.proof(d, W);
+      if (h.waits) { expect(!earned(d, W).includes(h.id), `${h.id}: waits for ${h.waits}, but is earned`); continue; }
+      expect(earned(d, W).includes(h.id), `${h.id}: its proof doesn't earn it`);
+      const g = freshSave(); g.discovered = new Set(g.discovered); g.treasures = new Set(g.treasures);
+      h.proof(g, W);
+      expect(earned(g, W).includes(h.id) && g.discovered instanceof Set, `${h.id}: its proof doesn't earn it on game.state (discovered and treasures are Sets)`);
+    }
+
+    // ---- everything done in the game's own world (after the mountain, whose camp counts as Saltmarsh) earns every one in play
+    world.applyEruption(true, NAMES);
+    const nowPorts = world.ports.map((I) => I.id);
+    world.applyEruption(false);
+    const own = STYLES.filter((s) => s.source !== 'starter').map((s) => s.id);
+    const logKinds = LOG.filter((k) => !SECRETS.includes(k)), reportKinds = Object.keys(REPORTS);
+    const pressed = world.islands.filter((I) => flowerOf(I)).map((I) => I.id);
+    const all = migrate({
+      banked: HONOURS.purse, discovered: W.islands, treasures: W.treasures, day: 400,
+      stats: { distance: HONOURS.km.at(-1) * 1000, treasures: W.treasures.length, wrecks: 1, discoveries: W.islands.length, quests: HONOURS.jobs.at(-1) },
+      upgrades: { ...Object.fromEntries(UPGRADES.map((U) => [U.key, U.tiers.length - 1])), anchor: REFITS.length - 1 },
+      wardrobe: own, paints: PAINTS.filter((p) => !p.earn).slice(0, 1).map(keyOf),
+      story: { chapter: 10, journals: JOURNALS.map((J) => J.id), flags: { anchor: 'fitted', letters: true } },
+      rival: { chapter: 8, wins: HONOURS.wins, losses: 0, flags: { met: true, title: TITLE } },
+      eruption: { stage: 'done', quests: REFUGEE_QUESTS.length }, restore: { open: true, stage: LAUNCHED },
+      ashore: Object.fromEntries([...W.chests.map((id) => [id, { visited: true, coins: [], caches: [], chest: true, lv: 0 }]),
+        [W.tumbledown, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }]]),
+      quests: { reports: Object.fromEntries(reportKinds.map((k) => [k, { state: 'done', port: 0, day: 1 }])) },
+      sightings: { seen: Object.fromEntries(logKinds.map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
+      fireworks: { cheered: nowPorts },
+      home: { lastDay: 400, told: [], gifts: [], noted: { 'first:rogue': 3, 'first:finale': 9, 'flowers:all': 9 }, crew: Object.fromEntries(CREW_IDS.map((id) => [id, 'done'])), flowers: { picked: {}, pressed: Object.fromEntries(pressed.map((id) => [id, 9])) } },
+      honours: { got: {}, noted: { storm: 4, night: 5, ...Object.fromEntries(nowPorts.map((id) => [`port:${id}`, 2])) } },
+    });
+    const missed = LIVE.filter((h) => !h.when(all, W)).map((h) => h.id);
+    expect(!missed.length, `everything done in the game's own world doesn't earn ${missed.join(', ')}`);
+    expect(!HONOUR_LIST.filter((h) => h.waits).some((h) => earned(all, W).includes(h.id)), 'a waiting honour is earned');
+    // ...and nothing asks for more than there is
+    for (const [what, have, want] of [['islands', W.islands.length, HONOURS.chart], ['chests', W.chests.length, HONOURS.chests], ['flowers', pressed.length, HONOURS.flowers],
+      ['things to wear', own.length, HONOURS.wardrobe], ['kinds to report', reportKinds.filter((k) => !SECRETS.includes(k)).length, HONOURS.reports]]) expect(have >= want, `${want} ${what} asked for, and the game has ${have}`);
+    for (const id of [...SUMMIT_HATS, 'neck:shawl']) expect(STYLES.some((s) => s.id === id), `${id} is not in the wardrobe`);
+    expect(HONOURS.km.every((k, i) => !i || k > HONOURS.km[i - 1]) && HONOURS.jobs[1] > HONOURS.jobs[0], 'a ladder (km, jobs) should climb');
+
+    // ---- a bar never runs past its total; an earned one stays earned when its rule stops holding
+    const over = structuredClone(all);
+    Object.assign(over.stats, { distance: 1e9, quests: 999 }); over.banked = 1e7; over.rival.wins = 99; over.sightings.seen.whale.n = 99;
+    const d2 = migrate(structuredClone(over));
+    look(d2, W, 7);
+    for (const h of LIVE) {
+      for (const d of [fresh, all, over, d2]) {
+        const c = h.count?.(d, W);
+        if (c) expect(c.n <= c.of && c.n >= c.from && c.of > c.from, `${h.id}: its bar reads ${c.n} of ${c.of} from ${c.from}`);
+      }
+    }
+    const kept = score(d2.honours);
+    d2.banked = 0; d2.wardrobe = []; d2.paints = []; d2.fireworks.cheered = [];
+    expect(look(d2, W, 8).length === 0 && score(d2.honours) === kept && listed(d2, W).every((r) => r.earned), 'an honour went when its rule stopped holding (the gold spent)');
+    expect(progress(d2, W, 'port:purse')?.n === HONOURS.purse, 'a counted honour, earned, should show a whole bar after the gold is spent');
+    expect(Object.values(d2.honours.got).every((day) => day === 7), 'honours entered as you play should carry the day');
+
+    // ---- an old save: everything it can prove, quietly, with one count; a record from before a new honour gains it quietly
+    const old = structuredClone(all); delete old.honours;
+    for (const k of Object.keys(old.ashore)) delete old.ashore[k].lv;
+    const m = migrate(old);
+    expect(JSON.stringify(m.honours) === JSON.stringify(blankHonours()), 'an old save should load with an empty record');
+    const quiet = look(m, W, 400, true), canProve = LIVE.filter((h) => h.when(m, W)).length;
+    expect(quiet.length === canProve && quiet.every((id) => m.honours.got[id] === 0), `an old save entered ${quiet.length} of the ${canProve} honours it can prove, or with a day`);
+    expect(!m.honours.fresh.length && m.honours.caught === quiet.filter((id) => !honour(id).secret).length, `an old save should be told one count (${m.honours.caught}) and have no banners (${m.honours.fresh.length})`);
+    expect(look(m, W, 401).length === 0, 'an old save looked at again gained more');
+    const newer = migrate(JSON.parse(JSON.stringify(m)));
+    delete newer.honours.got['sea:rogue']; newer.honours.caught = 0;
+    const gained = look(newer, W, 402, true);
+    expect(gained.join() === 'sea:rogue' && newer.honours.got['sea:rogue'] === 0 && newer.honours.caught === 1, 'a record from before a new honour should gain it quietly');
+    // the stand-ins an old save proves with: a port's quest board for tying up there (and Saltmarsh's camp counting as
+    // Saltmarsh), the board jobs counted in stats.quests, and the cheers a port gave before the mountain moved it
+    const boards = migrate({ discovered: [0], quests: { boards: Object.fromEntries(W.ports.map((id) => [id, { day: 1, offers: [] }])) } });
+    expect(portsDocked(boards, W).length === W.ports.length, 'every port\'s quest board drawn should count as tied up at every port');
+    movePort(boards);
+    boards.quests.boards[ERUPTION.to] = { day: 9, offers: [] };
+    expect(earned(boards, W).includes('sea:ports'), "after the mountain, New Saltmarsh's board should count for Saltmarsh");
+    const cheers = migrate({ fireworks: { cheered: W.ports } });
+    movePort(cheers);
+    expect(earned(cheers, W).includes('port:cheerAll'), 'cheers given before the mountain woke should still count for every port');
+    expect(earned(migrate({ stats: { quests: HONOURS.jobs[0] } }), W).includes('port:jobs10'), 'board jobs handed in (stats.quests) should count');
+
+    // ---- the secret stays one; hidden ones are blank until earned; waiting ones appear nowhere
+    const secret = HONOUR_LIST.filter((h) => h.secret);
+    expect(secret.length === 1 && secret[0].id === 'ridge', `the secret one should be the ridge walk's alone, not ${secret.map((h) => h.id).join(', ')}`);
+    expect(TOTAL === COUNTED.length && !COUNTED.some((h) => h.secret || h.waits), 'the total counts a secret or a waiting honour');
+    expect(!listed(fresh, W).some((r) => r.id === 'ridge'), 'the ridge walk\'s honour is on the page before it is earned');
+    const walked = freshSave(); honour('ridge').proof(walked, W); look(walked, W, 3);
+    expect(listed(walked, W).some((r) => r.id === 'ridge' && r.earned) && score(walked.honours) === 0, 'the ridge walk\'s honour, earned, should be on the page and count for nothing');
+    const R0 = HONOUR_TEXT.ridge, others = [...Object.entries(HONOUR_TEXT).filter(([k]) => k !== 'ridge').flatMap(([, T]) => [T.name, T.line]), ...Object.values(GROUP_NAMES), ...Object.values(HONOUR_BANNER), ...Object.values(HONOUR_PAGE)];
+    for (const w of [R0.name, R0.line]) expect(!others.some((l) => l.toLowerCase().includes(w.toLowerCase())), `another line names the secret ("${w}")`);
+    expect(LIVE.filter((h) => h.group === 'story').every((h) => h.hidden), 'every honour of the story should be hidden: no spoilers');
+    for (const r of listed(fresh, W)) {
+      const h = honour(r.id);
+      expect(r.blank === !!h.hidden && !r.earned, `${r.id}: ${h.hidden ? 'hidden, but not blank' : 'blank, but not hidden'}`);
+      if (h.hidden) expect(progress(fresh, W, r.id) === null, `${r.id}: hidden, but shows how far along`);
+    }
+    for (const h of HONOUR_LIST.filter((x) => x.waits)) {
+      const d = freshSave(); h.proof(d, W); look(d, W, 3);
+      expect(!(h.id in d.honours.got) && !listed(d, W).some((r) => r.id === h.id) && !earned(d, W).includes(h.id), `${h.id}: waits for ${h.waits}, but shows`);
+    }
+
+    // ---- the rewards: paint-yard items at counts the honours reach, each given once
+    const ats = HONOURS.rewards.map((r) => r.at);
+    expect(ats.every((a, i) => a > 0 && a <= TOTAL && (!i || a > ats[i - 1])), `the rewards come at ${ats.join(', ')}: they should climb, within ${TOTAL}`);
+    for (const { key } of HONOURS.rewards) {
+      const [kind, id] = key.split(':'), p = paintInfo(kind, id);
+      expect(KINDS[kind] && id, `reward ${key}: no such kind in the paint yard`);
+      // (21.2 adds the three to the catalogue; until then they may be missing, but never something you can buy)
+      if (p) expect(p.earn, `reward ${key}: in the paint yard, but bought, not earned`);
+    }
+    const rec = blankHonours(), owned = [], given = [];
+    for (const h of COUNTED) {
+      rec.got[h.id] = 1;
+      for (const r of rewardsDue(rec, owned)) { given.push(`${r.key}@${score(rec)}`); owned.push(r.key); }
+    }
+    expect(given.join() === HONOURS.rewards.map((r) => `${r.key}@${r.at}`).join(), `rewards given as ${given.join(', ')}`);
+    expect(nextReward(rec) === null && nextReward(blankHonours())?.left === ats[0], 'nextReward is wrong');
+
+    // ---- nothing else reads the record (the honours files, the save, the paint yard's one rule, debug)
+    const may = new Set(['honours-rules.js', 'honours-text.js', 'honours.js', 'ui/honours.js', 'game.js', 'save.js', 'paints.js', 'debug.js']);
+    for (const f of files) {
+      const name = relative(SRC, f).split(sep).join('/');
+      if (!may.has(name) && /\b(?:state|s|d)\??\.honours\b/.test(bare(source[f]))) errors.push(`${name} reads state.honours: only the honours files, the save and the paint yard may`);
+    }
+
+    // ---- ids are for good
+    const shipped = JSON.parse(readFileSync(join(ROOT, 'tools', 'honours-ids.json'), 'utf8')).ids;
+    for (const id of shipped) expect(live.has(id), `${id} shipped (tools/honours-ids.json) and has gone or is waiting again: ids are for good`);
+    for (const id of live) expect(shipped.includes(id), `${id} is not in tools/honours-ids.json: add it`);
+
+    // ---- saves: the record through a reload and a wreck; canShow
+    const round = migrate(JSON.parse(JSON.stringify(d2)));
+    expect(JSON.stringify(round.honours.got) === JSON.stringify(d2.honours.got), 'got did not survive a reload');
+    expect(JSON.stringify(normalizeHonours({ got: { 'sea:wreck': 3, x: -1, y: 'z' }, noted: { storm: 2 }, fresh: ['sea:wreck', 'nope', 4], caught: -2 })) === '{"got":{"sea:wreck":3},"noted":{"storm":2},"fresh":["sea:wreck"],"caught":0}', 'normalizeHonours keeps something it should not');
+    const game = source[join(SRC, 'game.js')];
+    expect(/honours: blankHonours\(\)/.test(game) && /d\.honours = s\.honours/.test(game) && /s\.honours = d\.honours/.test(game), 'game.js: freshState, knowledge or continueGame has lost state.honours');
+    expect(/wreck\(\) \{[\s\S]*?this\.knowledge\(\);[\s\S]*?writeSave/.test(game), 'game.js: a wreck no longer writes what persists (honours are kept through a wreck)');
+    const ctx = { mode: 'sailing', card: false, race: false, run: false, fight: false, trip: false };
+    expect(canShow(ctx) && canShow({ ...ctx, mode: 'ashore' }) && canShow({ ...ctx, mode: 'docked' }), 'canShow should let a banner show at the helm, ashore and in port');
+    for (const [k, v] of [['mode', 'wrecking'], ['mode', 'wrecked'], ['card', true], ['race', true], ['run', true], ['fight', true], ['trip', true]]) expect(!canShow({ ...ctx, [k]: v }), `canShow should be false while ${k} is ${v}`);
+    expect(!canShow(null), 'canShow with nothing to go on should wait');
+
+    const by = GROUPS.map((g) => `${g} ${COUNTED.filter((h) => h.group === g).length}`).join(', ');
+    return { errors, note: `${TOTAL} honours (${by}), 1 secret, ${HONOUR_LIST.filter((h) => h.waits).length} waiting; ${W.islands.length} islands, ${W.ports.length} ports, ${W.chests.length} chests (${laid} levels laid out) on ${W.kinds.length} kinds` };
+  },
+
   // The paint yard's catalog (paints.js): every item is sold or earned, priced
   // in its kind's range, on a part that takes it; earned ones unlock from the
   // state they name; and a livery becomes the colours the boat draws.
@@ -1353,7 +1597,8 @@ const checks = {
   // every biome and landmark has a theme of its own (ashore, where it grows
   // with the climb, and at sea), and sailing back and forth across the edge
   // of a band, an island's colour or a landmark's theme never makes the music
-  // flip more than once a crossing. It can't hear any of it.
+  // flip more than once a crossing; and the avalanche's cue is a dash that comes in over the
+  // cold islands' with no break. It can't hear any of it.
   async music() {
     const errors = [];
     const expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -1561,6 +1806,24 @@ const checks = {
     for (const [steps, pattern] of Object.entries(SKY.aurora.patterns)) expect(N.parseBars(pattern, Number(steps)).length === 1, `SKY.aurora.patterns[${steps}] should be one bar of ${steps} steps`);
     for (const T of Object.values(THEMES)) expect(SKY.aurora.patterns[T.steps], `no northern lights arpeggio for a bar of ${T.steps} steps`);
     expect(EXTRAS.includes('glow') && !EXTRAS.includes('aurora'), 'Low should keep the celesta and leave out the strings');
+
+    // the avalanche: Frostspire's tune at a dash. It can't wait or rest, has its drums all through, comes in over the
+    // climb's cue with no bar of bed between (the same key), is quicker than the boulder's, and has its two stings
+    {
+      const A = CUES.avalanche, C = A && compileCue('avalanche'), drum = (id) => C?.layers[id]?.steps?.every((n) => DRUMS[n.what]);
+      expect(A?.theme === 'spire' && A.eager && A.urgent && A.plain, 'the avalanche cue should be Frostspire\'s theme (spire), eager, urgent and plain');
+      if (C) {
+        expect(drum('rhythm') && drum('drums') && C.layers.rhythm.from === 0 && C.layers.drums.from === 0, 'the avalanche cue should have its drums all through (rhythm and drums from 0)');
+        expect(Object.values(C.layers).some((Y) => Y.from === 3) && Object.values(C.layers).filter((Y) => Y.from <= 2).length < Object.keys(C.layers).length, 'the avalanche cue should have a layer more once the snow is close (from: 3)');
+        for (const from of ['cold', 'frostspire'].filter((id) => CUES[id])) {
+          expect(keyOf(from) === C.key, `the avalanche cue is in ${C.key} and "${from}", the cue it comes in over, in ${keyOf(from)}: there would be a bar of bed between them`);
+          const out = run(from, 'avalanche', 2);
+          expect(out[0].cue === 'avalanche' && out[0].phase === 'play' && out[0].layers.includes('melody'), `${from} to avalanche: its tune should start on the next bar; got ${out[0].cue}:${out[0].phase} with ${out[0].layers.join(', ')}`);
+        }
+        expect(A.tempo > CUES.run.tempo, `the avalanche cue (${A.tempo}) should be quicker than the boulder's (${CUES.run.tempo}): you slide faster than you run`);
+      }
+      for (const id of ['avalanche-out', 'avalanche-buried']) expect(STINGS[id], `no sting "${id}" for the avalanche`);
+    }
 
     // the one-off phrases: over a cue in any key, every note on its instrument and in that key
     let stung = 0;
@@ -5022,7 +5285,8 @@ const checks = {
   // obstacle is caught, and so is one that does nothing; any one obstacle got wrong is a stumble or a fall and
   // never the end, so every obstacle is real; two in a row got wrong is the end; runners that mash the buttons
   // at random are always through or caught in good time, never outside the gully or under its floor; and after
-  // being caught everything is put back. The test gully, the ice gully and Tumbledown Key come out to the digit as they
+  // being caught everything is put back. A run with an avalanche behind it asks the score for the avalanche's cue and
+  // the others for none, and the game's side (run-play.js) has real sounds and stings for both. The test gully, the ice gully and Tumbledown Key come out to the digit as they
   // did before (HELD): the seam (Phase 19.1) and Frostspire's own numbers (ASHORE.avalanche, 19.2) moved nothing.
   async run() {
     const errors = [];
@@ -5054,6 +5318,34 @@ const checks = {
     const on = { ashore: true, biome: 'temperate', climb: 1 }, far = cueFor({ ...on, run: { close: 0 } }), near = cueFor({ ...on, run: { close: 0.8 } });
     if (far.cue !== 'run' || far.intensity !== 2 || !far.urgent || near.intensity !== 3) errors.push(`the score on a run: ${far.cue} at ${far.intensity}, and at ${near.intensity} with the boulder close (run at 2, then 3, and at once)`);
     if (cueFor({ ...on, run: null }).cue === 'run') errors.push('the score plays the run with no boulder about');
+    // a run that names its cue (the avalanche) gets that one, by the same rule; a name the score doesn't have is the boulder's
+    const { CUES, STINGS } = await load('music/themes.js');
+    const snowFar = cueFor({ ...on, biome: 'cold', landmark: 'frost', run: { close: 0, cue: 'avalanche' } }), snowNear = cueFor({ ...on, biome: 'cold', landmark: 'frost', run: { close: 0.8, cue: 'avalanche' } });
+    if (snowFar.cue !== 'avalanche' || snowFar.intensity !== 2 || !snowFar.urgent || snowNear.cue !== 'avalanche' || snowNear.intensity !== 3) errors.push(`the score ahead of an avalanche: ${snowFar.cue} at ${snowFar.intensity}, and ${snowNear.cue} at ${snowNear.intensity} with the snow close (avalanche at 2, then 3, and at once)`);
+    if (cueFor({ ...on, run: { close: 0, cue: 'no-such-cue' } }).cue !== 'run') errors.push('a run that names a cue the score doesn\'t have should get the boulder\'s');
+    for (const [name, L] of levels) {
+      const want = L.run.chaser === 'avalanche' ? 'avalanche' : undefined;
+      if (L.run.cue !== want) errors.push(`${name}: its run asks the score for "${L.run.cue}", not ${want ? `"${want}"` : 'the boulder\'s cue (by naming none)'}`);
+      if (L.run.cue && !CUES[L.run.cue]) errors.push(`${name}: its run names the cue "${L.run.cue}", and the score has none`);
+    }
+    // the game's side (run-play.js): sounds and stings for both chasers, the same moments for each, and every one of them real
+    {
+      const playSrc = source[join(SRC, 'ashore', 'run-play.js')], table = /\nconst VOICE = \{\n([\s\S]*?)\n\};/.exec(playSrc)?.[1] || '';
+      const voices = Object.fromEntries([...table.matchAll(/(?:^|\n)  (\w+): \{\n([\s\S]*?)\n  \},/g)].map((m) => [m[1], m[2]]));
+      const known = new Set(Object.entries(source).filter(([f]) => f === join(SRC, 'audio.js') || f.startsWith(join(SRC, 'audio') + sep)).flatMap(([, src]) => [...src.matchAll(/case '(\w+)':/g)].map((m) => m[1])));
+      const moments = (text) => [...text.matchAll(/^\s+(\w+): [['{]/gm)].map((m) => m[1]).sort().join();
+      for (const chaser of ['boulder', 'avalanche']) {
+        const text = voices[chaser];
+        if (!text) { errors.push(`run-play.js: VOICE has nothing for a run chased by the ${chaser}`); continue; }
+        if (moments(text) !== moments(voices.boulder || '')) errors.push(`run-play.js: the ${chaser}'s sounds are for ${moments(text)}, the boulder's for ${moments(voices.boulder || '')}`);
+        for (const [, sound] of text.matchAll(/\['(\w+)'/g)) if (!known.has(sound)) errors.push(`run-play.js: the ${chaser} plays "${sound}", a sound audio.js doesn't have`);
+        for (const key of ['gate', 'flat']) {
+          const id = new RegExp(`\\b${key}: '([\\w-]+)'`).exec(text)?.[1];
+          if (!id || !STINGS[id]) errors.push(`run-play.js: the ${chaser}'s sting for "${key}" is "${id}", and the score has none`);
+        }
+      }
+      if (!/cue: this\.run\.R\.cue/.test(playSrc)) errors.push('run-play.js: musicMoment() should hand the run\'s own cue to the score');
+    }
     for (const [name, L] of levels) {
       const before = errors.length;
       const { errors: bad, stats } = validateRun(L, ASHORE);
@@ -5794,6 +6086,157 @@ const checks = {
     const fmt = (k) => `${k} ${worst[k] ? worst[k].m.toFixed(2) : '?'} m`;
     const island = `${I?.name} (was ${Y.was}): ${I?.r.toFixed(0)} m round, ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor, ${(ownFar / 1000).toFixed(1)} km from any other level of its own, the coast within ${coastOff.toFixed(1)} m; the climb ${metres.toFixed(0)} m, ${v.stats.hops} hops (${v.stats.up.toFixed(2)} m up, ${v.stats.gap.toFixed(2)} m across at most), a ${v.stats.ladder} m ladder, ${v.stats.runs} runs at the cliffs; beach to the plateau's lantern in ${climbed.toFixed(0)} s (${used.jumps} jumps, ${used.waited.toFixed(1)} s waiting out the gust), then to the flower in ${toFlower.toFixed(0)} s`;
     return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
+  },
+  async dive(count = 150) {
+    // Under the keel (23.1): the rules on paper. The jellyfish's and the moray's bumps are 23.5's to hold to
+    // clearGround, the drowned court and the lip of the Deep 23.7's, saves and words 23.6's.
+    const errors = [];
+    const { DIVE, ASHORE } = await load('config.js');
+    const { KINDS, LAID, ROUGH_ZONES, gearFor, tierFor, siteDepth, mayDive, surface, whyNot, placeSites, seedOf } = await load('dive-rules.js');
+    const { DiveAir, dial, hoseFor, inBell } = await load('ashore/dive-air.js');
+    const { layoutSite } = await load('ashore/dive-layout.js');
+    const { divePilot } = await load('ashore/dive-pilot.js');
+    const { CharacterController, jumpArc } = await load('ashore/controller.js');
+    const { bandAt } = await load('sea-zones.js');
+    const K = DIVE.kinds, S = DIVE.sites, G = DIVE.gear, D = DIVE.design, FPS = [30, 60, 144];
+
+    // ---- the numbers: each tier deeper, further and longer than the last; every kind's depths on its tiers;
+    // the diver's jump clears what a site asks of it
+    for (let t = 1; t < G.length; t++) for (const k of ['depth', 'reach', 'air', 'cost']) if (!(G[t][k] > G[t - 1][k])) errors.push(`gear tier ${t}: its ${k} should be more than tier ${t - 1}'s`);
+    if (!G[G.length - 1].lamp || G.slice(0, -1).some((g) => g.lamp)) errors.push('only the last tier of gear has the lamp');
+    for (const k of KINDS) {
+      const R = K[k], lo = tierFor(R.depth[0]), hi = tierFor(R.depth[1]);
+      if (hi < 0 || hi > R.tier[1]) errors.push(`${k}: ${R.depth[1]} m needs tier ${hi}, not at most ${R.tier[1]}`);
+      if (Math.max(lo, R.tier[0]) > R.tier[1]) errors.push(`${k}: tiers ${R.tier.join(' to ')} do not fit ${R.depth.join(' to ')} m`);
+      if (G[R.tier[1]].depth < R.depth[1]) errors.push(`${k}: tier ${R.tier[1]}'s hose is ${G[R.tier[1]].depth} m, the site ${R.depth[1]} m deep`);
+    }
+    const arc = jumpArc(DIVE);
+    if (arc.up < D.jumpUp + 0.3) errors.push(`under water a jump rises ${arc.up.toFixed(2)} m; DIVE.design.jumpUp is ${D.jumpUp}`);
+    if (arc.air * DIVE.walk < D.gapWalk + 0.5 || arc.air * DIVE.run < D.gapRun + 0.5) errors.push(`under water a jump carries ${(arc.air * DIVE.walk).toFixed(2)} m walking, ${(arc.air * DIVE.run).toFixed(2)} running; design asks ${D.gapWalk} and ${D.gapRun}`);
+    if (!(DIVE.walk < ASHORE.walk && DIVE.gravity < ASHORE.gravity)) errors.push('under water should be slower and floatier than ashore');
+
+    // ---- when you may dive, and what coming up costs
+    const site = { tier: 2 }, calm = { tier: 2, speed: 0, rough: 0, storm: false, dark: 0 };
+    const may = [[calm, null], [{ ...calm, tier: 1 }, 'gear'], [{ ...calm, speed: DIVE.dive.speed }, 'speed'], [{ ...calm, storm: true }, 'rough'],
+      [{ ...calm, rough: DIVE.dive.rough + 0.01 }, 'rough'], [{ ...calm, dark: 1 }, 'dark'], [{ ...calm, tier: 3, dark: 1 }, null]];
+    for (const [now, why] of may) { const r = mayDive(site, now); if (r.ok !== !why || r.why !== why) errors.push(`mayDive(${JSON.stringify(now)}): ${JSON.stringify(r)}, not ${why || 'ok'}`); }
+    const up = surface({ seen: true, coins: ['c1'], chest: false }, { coins: ['c1', 'c7'], gold: 40, items: ['pearl'], chest: true }, 'out');
+    if (up.at !== 'helm' || up.gold !== 40 || up.items[0] !== 'pearl' || !up.record.chest || up.record.coins.join() !== 'c1,c7') errors.push(`coming up out of air: ${JSON.stringify(up)}`);
+
+    // ---- the sites in the game's own world: placed with no dice and nothing moved
+    const { world } = await realWorld();
+    const snap = () => JSON.stringify([world.islands.map((I) => [I.id, I.name, I.x, I.z, I.r, I.biome, I.port]), world.reefs.map((R) => [R.id, R.x, R.z, R.r]), world.wreck && [world.wreck.x, world.wreck.z], world.islands.length]);
+    if (/\.rng\b|mulberry32|Math\.random/.test(source[join(SRC, 'dive-rules.js')])) errors.push('dive-rules.js draws from the world\'s rng()');
+    const before = snap(), sites = placeSites(world), again = placeSites(world);
+    if (snap() !== before) errors.push('placing the sites changed the world');
+    if (JSON.stringify(sites) !== JSON.stringify(again)) errors.push('placing the sites twice gives two lists');
+    for (const k of LAID) { const n = sites.filter((s) => s.kind === k).length; if (n !== S.count[k]) errors.push(`${n} ${k} sites in the world, not ${S.count[k]}`); }
+    if (new Set(sites.map((s) => s.id)).size !== sites.length) errors.push('two sites share an id');
+    let gap = Infinity, same = Infinity;
+    for (const s of sites) {
+      const why = whyNot(world, s.kind, s.x, s.z, s.depth, [...world.islands, ...world.reefs].find((F) => F.id === s.near) || s.near);
+      if (why) errors.push(`${s.id}: may not be there (${why})`);
+      const R = K[s.kind], d = siteDepth(s.kind, s.x, s.z);
+      if (s.depth < R.depth[0] || s.depth > R.depth[1] || s.tier < R.tier[0] || s.tier > R.tier[1] || s.tier < tierFor(s.depth) || s.depth !== d.depth) errors.push(`${s.id}: ${s.depth} m on tier ${s.tier} (${R.depth.join('-')} m, tiers ${R.tier.join('-')})`);
+      if (s.seed !== seedOf(s.id)) errors.push(`${s.id}: its seed is not its id's`);
+      for (const o of sites) {
+        if (o === s) continue;
+        const m = Math.hypot(o.x - s.x, o.z - s.z);
+        gap = Math.min(gap, m);
+        if (o.kind === s.kind) same = Math.min(same, m);
+        if (m < S.gap || (o.kind === s.kind && m < (R.apart || S.apart))) errors.push(`${s.id} and ${o.id} are ${m.toFixed(0)} m apart`);
+      }
+    }
+    const first = sites[0], nearest = [...sites].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+    if (!first || first.kind !== 'reef' || bandAt(first.x, first.z) !== 'home' || first !== nearest || first.tier !== 1) errors.push(`the first site should be a reef garden in home waters, the nearest to Port Haven, on the first gear: ${first?.id}`);
+    for (const z of ROUGH_ZONES) if (sites.filter((s) => s.kind === 'wreck' && s.near === z).length !== 1) errors.push(`one wreck should lie by the ${z}`);
+    if (sites.some((s) => s.kind === 'ice' && s.near !== 'reach')) errors.push('ice sites lie only in the Reach');
+
+    // ---- every site in the world laid out, within its hose, and walked on its tier's air by the test diver
+    const inHose = (L) => {
+      const h = L.hose, far = [];
+      const pts = [...L.route, ...L.branches.flat(), ...L.coins, ...L.chests, L.chest, ...L.bells];
+      for (const p of pts) if (Math.hypot(p.x - L.line.x, p.z - L.line.z) > h.reach - DIVE.hose.edge + 1e-6 || p.y < -h.depth - 1e-6) far.push(p);
+      return far;
+    };
+    let worldLeast = 1, worldTime = 0, outs = 0, spots = 0;
+    for (const s of sites) {
+      const L = layoutSite(s);
+      if (!L.validation?.ok) { errors.push(`${s.id}: ${L.noRoom ? 'no room' : L.validation?.errors.slice(0, 3).join('; ')}`); continue; }
+      if (L.hose.reach !== hoseFor(s.tier).reach || L.hose.depth !== hoseFor(s.tier).depth) errors.push(`${s.id}: its hose is not tier ${s.tier}'s`);
+      if (inHose(L).length) errors.push(`${s.id}: ${inHose(L).length} things it needs lie past its hose`);
+      for (const fps of FPS) {
+        const r = divePilot(L, { tier: s.tier, fps, stop: DIVE.air.stop });
+        if (!r.ok || r.out) errors.push(`${s.id} at ${fps} fps: ${r.out ? 'ran out of air' : r.errors.slice(0, 2).join('; ')}`);
+        worldLeast = Math.min(worldLeast, r.least); worldTime = Math.max(worldTime, r.time);
+      }
+      // out of air from every fourth spot on the way: the dial runs out, the hose hauls you up, and every coin is kept
+      for (let i = 1; i < L.route.length; i += 4) {
+        const n = L.route[i];
+        if (L.bells.some((b) => inBell(b, n.x, n.y + 0.05, n.z))) continue;
+        const ctl = new CharacterController(L, DIVE), air = new DiveAir(L, DIVE, s.tier);
+        ctl.teleport(n.x, n.y + 0.05, n.z, 0);
+        air.air = 0.3;
+        let out = 0, t = 0;
+        for (; t < 1 && !air.out; t += 1 / 60) { if (air.update(1 / 60, ctl, {}).out) out++; ctl.update(1 / 60, {}); air.tether(ctl); }
+        spots++;
+        if (out !== 1 || !air.out || !air.update(1 / 60, ctl, {}).low) { errors.push(`${s.id}: out of air at route ${i} does not end the dive`); continue; }
+        const r = surface({ coins: ['a'] }, { coins: ['b'], gold: 3 }, 'out');
+        if (r.at !== 'helm' || r.record.coins.length !== 2) errors.push(`${s.id}: out of air at route ${i} loses coins`);
+        outs++;
+      }
+    }
+
+    // ---- the hose on a plain sea bed: walking out is stopped at its reach, along its edge and back in walk on;
+    // below its depth sets you back; holding jump while falling sinks slowly; the dial
+    const floor = -8, plain = { colliders: [], groundAt: () => floor, waterY: -Infinity, line: { x: 0, y: floor, z: 0 }, spawn: { x: 0, y: floor, z: 0 }, bells: [] };
+    let edge = '', tells = 0, taut = 0;
+    for (const tier of [1, 2, 3]) {
+      const h = hoseFor(tier), ctl = new CharacterController(plain, DIVE), air = new DiveAir(plain, DIVE, tier);
+      ctl.teleport(0, floor + 0.05, h.reach - 3, 0);
+      const step = (wish, secs) => { for (let t = 0; t < secs; t += 1 / 60) { air.update(1 / 60, ctl, {}); ctl.update(1 / 60, wish); const e = air.tether(ctl); if (e.tell) tells++; if (e.taut) taut++; } };
+      step({ wishX: 0, wishZ: 1, run: true }, 3);
+      const r0 = Math.hypot(ctl.pos.x, ctl.pos.z);
+      if (r0 > h.reach + 1e-6 || r0 < h.reach - 0.2) errors.push(`tier ${tier}: walking out stops ${r0.toFixed(2)} m out (reach ${h.reach})`);
+      const x0 = ctl.pos.x;
+      step({ wishX: 1, wishZ: 0 }, 2);
+      if (Math.abs(ctl.pos.x - x0) < 3) errors.push(`tier ${tier}: stuck walking along the hose's edge (${(ctl.pos.x - x0).toFixed(2)} m)`);
+      const r1 = Math.hypot(ctl.pos.x, ctl.pos.z);
+      step({ wishX: -ctl.pos.x / r1, wishZ: -ctl.pos.z / r1 }, 1);
+      if (r1 - Math.hypot(ctl.pos.x, ctl.pos.z) < 1.5) errors.push(`tier ${tier}: stuck at the hose's edge walking back in`);
+      edge += `${tier}: ${r0.toFixed(2)} of ${h.reach} m; `;
+      ctl.teleport(5, floor + 0.05, 5, 0);
+      ctl.pos.y = -h.depth - DIVE.hose.under - 0.5;
+      if (!air.tether(ctl).setBack || Math.hypot(ctl.pos.x, ctl.pos.z) > 0.1) errors.push(`tier ${tier}: below the hose's depth you are not set back`);
+      ctl.teleport(0, floor + 6, 0, 0);
+      let fall = 0;
+      for (let t = 0; t < 1.5; t += 1 / 60) { air.update(1 / 60, ctl, { jumpHeld: true }); ctl.update(1 / 60, { jumpHeld: true }); fall = Math.min(fall, ctl.vel.y); }
+      if (fall < -DIVE.maxFall * DIVE.sink - 0.2) errors.push(`tier ${tier}: holding jump falls at ${(-fall).toFixed(2)} m/s`);
+    }
+    if (tells !== 3 || !taut) errors.push(`the hose's edge is told ${tells} times over three dives (once each)`);
+    if (!dial(G[1].air * DIVE.air.low * 0.9, G[1].air).low || dial(G[1].air * 0.5, G[1].air).low) errors.push('the dial shows low at the wrong time');
+
+    // ---- made-up sites of each kind: within DIVE.design, and the test diver on 12 of each at 30, 60 and 144 fps
+    const made = {};
+    for (const kind of LAID) {
+      const m = (made[kind] = { bad: 0, least: 1, air: 0, ms: 0 }), t0 = performance.now();
+      for (let i = 0; i < count; i++) {
+        const dist = [800, 2000, 3000, 4500, 6500][i % 5], x = Math.cos(i * 2.4) * dist, z = Math.sin(i * 2.4) * dist, id = `check-${kind}-${i}`;
+        const L = layoutSite({ id, kind, x, z, ...siteDepth(kind, x, z), seed: seedOf(id) });
+        if (!L.validation?.ok) { if (m.bad++ < 3) errors.push(`${id}: ${L.noRoom ? 'no room' : L.validation?.errors.slice(0, 2).join('; ')}`); continue; }
+        m.air = Math.max(m.air, L.validation.stats.air);
+        if (inHose(L).length) errors.push(`${id}: past its hose`);
+        if (i < 12) for (const fps of FPS) {
+          const r = divePilot(L, { fps });
+          m.least = Math.min(m.least, r.least);
+          if (!r.ok || r.out) errors.push(`${id} at ${fps} fps: ${r.out ? 'ran out of air' : r.errors.slice(0, 2).join('; ')}`);
+        }
+      }
+      m.ms = Math.round(performance.now() - t0);
+    }
+    const kinds = LAID.map((k) => `${S.count[k]} ${k}`).join(', ');
+    const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
+    return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}` };
   },
 };
 

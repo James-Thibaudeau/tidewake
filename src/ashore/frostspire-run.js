@@ -212,7 +212,7 @@ export function layTrough(W, { mouth, from }) {
 
   const run = {
     path, half, mouth, from, prompt: 'Slide down', plunge: { to }, gate: W.gate, obstacles, coins,
-    boulder: { r: T.r, lag: T.lag }, chaser: 'avalanche', tune: ASHORE.avalanche, tag: 'snow',
+    boulder: { r: T.r, lag: T.lag }, chaser: 'avalanche', cue: 'avalanche', tune: ASHORE.avalanche, tag: 'snow',
   };
   return { run, solids, horns, pile };
 }

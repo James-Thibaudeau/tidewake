@@ -25,12 +25,12 @@
 import { CREW_IDS, normalizeCrew } from './crew-rules.js';
 import { BOOK_REWARDS, normalizeFlowers } from './ashore/flowers.js';
 
-const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
-const journal = (id) => (d) => (d.story?.journals || []).includes(id);
+export const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
+export const journal = (id) => (d) => (d.story?.journals || []).includes(id);
 const rival = (ch) => (d) => (d.rival?.chapter || 0) >= ch;
-const noted = (key) => (d) => !!d.home?.noted?.[key];
+export const noted = (key) => (d) => !!d.home?.noted?.[key];
 // a landmark's walk: its chest, at the real top of the level, opened (what was in it is in the wardrobe)
-const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
+export const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
 // the pressed-flower book (ashore/flowers.js): a page count reached, or (`all`) a page from every kind of island, noted as it's pressed (home.js)
 const pages = (key) => { const R = BOOK_REWARDS.find((B) => B.key === key); return R.at === 'all' ? noted(key) : (d) => Object.keys(d.home?.flowers?.pressed || {}).length >= R.at; };
 

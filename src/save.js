@@ -10,6 +10,7 @@ import { normalizeRestore } from './restore-rules.js';
 import { normalizeRescue } from './castaways.js';
 import { normalizePenPal, fromOldSave } from './pen-pal-rules.js';
 import { normalizeYeti } from './ashore/yeti-rules.js';
+import { normalizeHonours } from './honours-rules.js';
 
 export function loadSave() {
   try {
@@ -74,6 +75,8 @@ export function migrate(d) {
   d.restore = normalizeRestore(d.restore);
   // the Yeti (ashore/yeti-rules.js): never heard of, before there was anything to save; a try's knock-outs are never kept
   d.yeti = normalizeYeti(d.yeti);
+  // honours (honours-rules.js): an old save's record is empty, and the game's first look enters what it has earned, quietly
+  d.honours = normalizeHonours(d.honours);
   d.v = SAVE_VERSION;
   return d;
 }
