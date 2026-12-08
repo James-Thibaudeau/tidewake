@@ -4519,9 +4519,22 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   journal; three paints at 10, 25 and 40. No stat, no new game art, music
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
-  [feature-plan.md](feature-plan.md); not started.
-  - [ ] 21.1 the rules on paper: the list, the words, `state.honours`, the
-    `honours` check.
+  [feature-plan.md](feature-plan.md); 21.1 done.
+  - [x] 21.1 the rules on paper: nothing in the game changes. The list,
+    the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
+    `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
+    words (`honours-text.js`), `HONOURS` in `config.js`, `state.honours`
+    (`{ got, noted, fresh, caught }`) through the save, and the `honours`
+    check (`tools/honours-ids.json`). Settled: two of the five **noted**
+    honours had a record already: a port's quest board is drawn the first
+    time you tie up there (`quests.boards`, so *A berth in every port*), and
+    `stats.quests` counts board jobs handed in (the two tallies; no `tally`
+    in the record). Only *Any port in a storm* and *By lantern light* start
+    from nothing on an old save. "Every chest" is 99: the landable islands
+    and Old Saltmarsh, not Saffron Reach, the Yeti's island or the ridge
+    walk, and the check lays out 102 levels to prove each is a real chest.
+    The six distances stand: no real save on this machine to read, so they
+    rest on the plan's figure and the boat's own numbers.
   - [ ] 21.2 the game's side: earned as you play, the banner, the rewards.
   - [ ] 21.3 the journal's Honours tab (at once with 21.2).
   - [ ] 21.4 together, the recipe and the docs.

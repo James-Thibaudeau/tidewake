@@ -941,7 +941,7 @@ words that ship (`honours-text.js`): change them here before 21.1 starts.
 | `sea:landfall` | Landfall | Chart an island beyond Port Haven | `discovered` |
 | `sea:chart25` | Mapmaker | Chart 25 islands | `discovered`, counted |
 | `sea:chartAll` | The whole sea | Chart every island there is | `discovered`, the world |
-| `sea:ports` | A berth in every port | Tie up at every port | **noted** on `dock` |
+| `sea:ports` | A berth in every port | Tie up at every port | `quests.boards`, and **noted** on `dock` |
 | `sea:km100` | Sea legs | Sail 100 km | `stats.distance`, counted |
 | `sea:km250` | A fair wind | Sail 250 km | `stats.distance`, counted |
 | `sea:km500` | Blue water | Sail 500 km | `stats.distance`, counted |
@@ -1011,8 +1011,8 @@ words that ship (`honours-text.js`): change them here before 21.1 starts.
 
 | Id | Name | Earned by | Reads |
 | --- | --- | --- | --- |
-| `port:jobs10` | Odd jobs | Hand in ten jobs from the boards | **noted** (a tally) |
-| `port:jobs50` | Dependable | Hand in fifty | **noted** (a tally) |
+| `port:jobs10` | Odd jobs | Hand in ten jobs from the boards | `stats.quests`, counted |
+| `port:jobs50` | Dependable | Hand in fifty | `stats.quests`, counted |
 | `port:purse` | A full purse | 10,000 gold banked at once | `banked` |
 | `port:wardrobe` | Dressed for it | Own twenty things to wear | `wardrobe`, counted |
 | `port:paint` | A fresh coat | Buy something at the paint yard | `paints` |
@@ -1040,7 +1040,12 @@ checked for a way to earn them until their phase is in):
   long game stands today, and the last two are for whoever keeps sailing
   (day 170 or so, and day 350). Each rung's bar runs from the rung before
   it, so the next one never looks nearly done the moment the last is
-  earned. 21.1 reads a real save's figure before settling the numbers.
+  earned. *Settled in 21.1:* there was no real save on this machine to read
+  (the preview's origins held only a fresh test one), so the rungs rest on
+  the figure above, checked against the boat's own numbers: her speed is
+  15 m/s × the sails' value (1.3 at first, 2.9 at her best) × the wind,
+  so 11 to 21 km in a 12-minute day spent sailing, and about 15 a day once
+  port and shore are counted. The rungs stand.
 - **"The world"** means a total taken from the game's own world, not a number
   typed in: how many islands, ports, treasures and chests there are, and
   which biome an island is. When Phase 18 or anything else changes the
@@ -1052,12 +1057,22 @@ checked for a way to earn them until their phase is in):
   ports as first laid out (`world.firstPorts`), so the camp on Saffron Reach
   counts as Saltmarsh and nobody has to have docked there before the
   mountain woke.
-- **An old save gets what it can prove.** Five honours are noted from the
-  day this ships and start from nothing on an old save: *A berth in every
-  port*, *Any port in a storm*, *By lantern light*, and the two tallies of
-  jobs (the save's `quests.done` also holds offers turned down, so it can't
-  be counted). 21.1 looks for a record that can stand in for each before
-  settling for that.
+- **An old save gets what it can prove.** Two honours are noted from the
+  day this ships and start from nothing on an old save: *Any port in a
+  storm* and *By lantern light* (an island's record keeps only that its
+  chest is open, not when). *Settled in 21.1:* the other three had a record
+  already. A port's quest board is drawn the first time you tie up there
+  (`ui/port.js` `openPort`), so `quests.boards` says where you have been;
+  the game still notes `port:<id>` on `dock` from now on, and a camp's board
+  counts as Saltmarsh's. And `stats.quests` counts board jobs handed in
+  (`quests.js` `complete`; never an offer turned down, an old shipmate's
+  favour or the town's), so the two tallies read it and the record has no
+  `tally`.
+- **What "every chest" is** (21.1): 99 islands, the landable ones and Old
+  Saltmarsh (its chest is there once the mountain has woken), but not
+  Saffron Reach (a port by then), the Yeti's island (its level has no chest)
+  or the ridge walk (nothing may point to it). The check lays out every
+  island's level and holds the list to the chests they really have.
 
 ### Earning one
 
@@ -1136,6 +1151,17 @@ src/
   the game and, in the check, from `realWorld()`. `count` returns `{ n, of }`
   for the bar. `proof` is the smallest change to a fresh save that earns it:
   the check's proof that it can be earned, and what `debug.honour(id)` does.
+- **What 21.1 settled for 21.2 to build on.** `look(d, W, day, quiet)`
+  enters what is newly earned: loud as you play (the day, and `fresh` for
+  the dot; the ids come back for their banners), quiet on the first look
+  after a load (day 0, counted in `caught`, no banners), which is how both
+  an old save and a new honour are entered. `listed(d, W)` is the page's
+  rows; `score(rec)` the count the head and the rewards use (never the
+  secret); `nextReward(rec)` the head's next reward. `canShow(ctx)` takes
+  `{ mode, card, race, run, fight, trip }`. `honours-rules.js` reads
+  `paints.js` (to tell a paint bought from one earned), so the paint yard's
+  rule should be handed the count in `ctx`, as `charted` is, rather than
+  import the rules back.
 - **`honours-rules.js` and `honours-text.js` are pure** and join the list in
   `CLAUDE.md`. `home-news.js` already has the helpers this needs (`seen`,
   `journal`, `walk`, `noted`); share them, don't copy them.
@@ -1147,12 +1173,11 @@ src/
 
 ### Saves
 
-`state.honours = { got, noted, tally, fresh, caught }`:
+`state.honours = { got, noted, fresh, caught }`:
 - `got`: `{ [id]: day }`, what has been earned and when (0: before the page
   was kept);
 - `noted`: `{ [key]: day }`, what happened that the save keeps nowhere else
-  (`storm`, `night`, `port:<n>`);
-- `tally`: `{ [key]: n }`, counts kept from now on (`jobs`);
+  (`storm`, `night`, `port:<n>`, `<n>` the port as first laid out);
 - `fresh`: ids earned since the page was last opened (the tab's dot);
 - `caught`: how many were entered quietly and not yet told of.
 
