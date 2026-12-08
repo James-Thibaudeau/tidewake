@@ -159,7 +159,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   An island's cue is named after its biome, a landmark's after the landmark
   (`music/island-themes.js` says how): a landmark that becomes walkable only
   needs a cue with its name, and `layers` with `from: 1 | 2 | 3` for the
-  beach, the way up and the top.
+  beach, the way up and the top. A boulder run plays `run`, or the cue its
+  level names (`run.cue`: the avalanche's); its sounds and stings go by its
+  chaser (`VOICE` in `ashore/run-play.js`).
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
   with a way out, what a hit costs) and `eruption.js` is the game's side (the omens, the call, the end);
   `eruption-run.js` runs the three trips, `eruption-fire.js` the fireballs and `eruption-folk.js` the townsfolk on the shore. Afterwards

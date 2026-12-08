@@ -5,7 +5,7 @@
 // a mouth, setting off: run.prompt), `leave()` on the way out. It plays what happens: the ground shaking as the idol is lifted,
 // the boulder's rumble (louder the nearer it is), dust where it smashes
 // through things, a stumble, a splash, the boom as it jams in the gate, the
-// score's stings; it pays the run's coins (once each, as everywhere), keeps
+// score's stings (an avalanche has sounds and stings of its own: VOICE); it pays the run's coins (once each, as everywhere), keeps
 // the best tally on the island's record (state.ashore[id].run = { done, best, all })
 // and, when the boulder has you, fades and puts everything back.
 import { ASHORE } from '../config.js';
@@ -16,6 +16,31 @@ import { STYLES } from '../cosmetics.js';
 import { LINES } from '../story-text.js';
 
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
+
+// What a run sounds like, by what is behind you (run.chaser). Each is a list of [name, opts] for
+// audio.play: setting off, the sound kept coming while it chases (louder the nearer it is), a
+// mistake, something it goes over, caught, and stopped at the gate; then the score's two stings.
+const VOICE = {
+  boulder: {
+    off: [['treasure'], ['crumble', { volume: 1, fall: true }], ['rumble']],
+    roll: ['boulderRoll', { kind: 'stone' }],
+    hit: [['pinch'], ['land', { surface: 'wood', volume: 1 }]],
+    smash: [['crumble', { volume: 0.5 }]],
+    caught: [['boulderSeat'], ['slam', { volume: 0.5 }]],
+    jam: [['boulderSeat'], ['crumble', { volume: 1, fall: true }], ['rumble']],
+    gate: 'run-gate', flat: 'run-caught',
+  },
+  // an avalanche: the cornice cracks, it roars, and everything it meets goes under with a thump
+  avalanche: {
+    off: [['snowCrack']],
+    roll: ['snowRoar', {}],
+    hit: [['snowThump']],
+    smash: [['snowThump', { volume: 0.5 }]],
+    caught: [['snowBury']],
+    jam: [['snowBury', { settle: true }]],
+    gate: 'avalanche-out', flat: 'avalanche-buried',
+  },
+};
 
 export class Running {
   constructor(ashore) {
@@ -76,11 +101,16 @@ export class Running {
     return this.run.coins.filter((c) => !paid.includes(c.c.id)).length;
   }
 
-  /** What the music's director should know: null, or { close: 0-1, how near the boulder is }. */
+  /** What the music's director should know: null, or { close: 0-1, how near the boulder is; cue: the run's own, if it names one }. */
   musicMoment() {
     const st = this.run?.state;
-    return st === 'start' || st === 'plunge' || st === 'run' ? { close: this.ashore.ctl?.run?.close || 0 } : null;
+    return st === 'start' || st === 'plunge' || st === 'run' ? { close: this.ashore.ctl?.run?.close || 0, cue: this.run.R.cue || null } : null;
   }
+
+  /** This run's sounds (VOICE). */
+  get voice() { return VOICE[this.run?.R.chaser] || VOICE.boulder; }
+
+  sound(list) { for (const [name, opts] of list) this.ashore.game.audio.play(name, opts); }
 
   /** The prompt by the plinth, or at the mouth. */
   prompt(ctl) {
@@ -91,11 +121,9 @@ export class Running {
 
   /** Lift the idol off its plinth, or go over the mouth's edge (or, from debug.js, set off wherever you stand). */
   begin() {
-    const A = this.ashore, g = A.game, ctl = A.ctl;
+    const A = this.ashore, ctl = A.ctl;
     if (!this.run || !ctl || !this.run.begin(ctl)) return false;
-    g.audio.play('treasure');
-    g.audio.play('crumble', { volume: 1, fall: true });
-    g.audio.play('rumble');
+    this.sound(this.voice.off);
     document.body.classList.add('boulder-run');
     A.sliding.stop();
     return true;
@@ -135,17 +163,16 @@ export class Running {
     this.loom(H, t);
     if (!ev) return null;
     A.lastGroundY = ctl.pos.y;
-    const p = ctl.pos, b = H?.boulder || B.boulder();
-    // the boulder: a grinding you hear all the way down, and feel when it is close
+    const p = ctl.pos, b = H?.boulder || B.boulder(), V = this.voice;
+    // the boulder: a grinding you hear all the way down, and feel when it is close (an avalanche: its roar)
     if ((B.state === 'start' || B.state === 'plunge' || B.state === 'run' || (B.state === 'out' && B.jam < 0)) && (this.rumbleT -= dt) <= 0) {
       this.rumbleT = 0.21;
-      g.audio.play('boulderRoll', { kind: 'stone', volume: 0.45 + 0.75 * (H?.close || 0) });
+      g.audio.play(V.roll[0], { ...V.roll[1], volume: 0.45 + 0.75 * (H?.close || 0) });
       A.feel.kick(b.x, b.y - b.r, b.z, 'stone', { n: 2, power: 0.5 });
     }
     if (ev.ducked) g.audio.play('ladderSlide');
     if (ev.hit) {
-      g.audio.play('pinch');
-      g.audio.play('land', { surface: 'wood', volume: 1 });
+      this.sound(V.hit);
       A.feel.kick(p.x, p.y, p.z, 'stone', { n: 7, power: 0.7 });
       g.boat.explorer.land(0.6);
     }
@@ -157,7 +184,7 @@ export class Running {
     for (const o of ev.smashed) {
       if (o.kind === 'gap') continue;
       const at = runAt(B.R, o.s, ((o.u0 ?? -B.R.half) + (o.u1 ?? B.R.half)) / 2, 0.6, this._at);
-      g.audio.play('crumble', { volume: 0.5 });
+      this.sound(V.smash);
       A.feel.kick(at.x, at.y, at.z, 'stone', { n: 8, power: 1 });
     }
     // coins: each pays once; one that has paid still counts towards the run's tally
@@ -175,19 +202,16 @@ export class Running {
       A.saveT = 0.4;
     }
     if (ev.caught) {
-      g.audio.play('boulderSeat');
-      g.audio.play('slam', { volume: 0.5 });
-      g.audio.musicPhrase?.('run-caught');
+      this.sound(V.caught);
+      g.audio.musicPhrase?.(V.flat);
       A.feel.kick(p.x, p.y, p.z, 'stone', { n: 10, power: 1 });
       if (g.ui.touch) try { navigator.vibrate?.(60); } catch { /* no buzz here */ }
     }
     if (ev.over) this.again();
     if (ev.jammed) {
       const at = runAt(B.R, B.R.gate - 0.6, 0, 1.2, this._at);
-      g.audio.play('boulderSeat');
-      g.audio.play('crumble', { volume: 1, fall: true });
-      g.audio.play('rumble');
-      g.audio.musicPhrase?.('run-gate');
+      this.sound(V.jam);
+      g.audio.musicPhrase?.(V.gate);
       A.feel.kick(at.x, at.y, at.z, 'stone', { n: 14, power: 1 });
       A.feel.kick(at.x, at.y + 1.4, at.z, 'stone', { n: 10, power: 1 });
     }

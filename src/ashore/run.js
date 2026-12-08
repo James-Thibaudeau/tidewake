@@ -37,6 +37,8 @@
 //            `lag` s behind you all the way down, and is that far behind at `to`
 //   chaser   what chases you, for the art: 'boulder' (the default) or
 //            'avalanche'. The rules move one point down the path either way
+//   cue      the score's cue while it is on, if not the boulder's 'run' (a name
+//            in music/themes.js), for music-cues.js: 'avalanche'
 //
 // BoulderRun.update runs once a frame before the ladders and the controller,
 // and while a run is on it moves the controller in their place, leaving

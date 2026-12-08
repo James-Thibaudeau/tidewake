@@ -3,8 +3,9 @@
 // (birds, crickets, gulls, wind in the rocks, parrots, doves and tree frogs,
 // lava bubbling and the mountain rumbling, wind and ice creaking in the cold),
 // a volcano's steam vents, crumbling rock and the hiss of lava, a gust of
-// wind on a cold island, a bump from a crab or a gull, a ladder's rungs, a vine's rustle, creak and whoosh, and a boulder grinding along and coming to rest. Made from the same oscillators and noise as the rest;
-// no samples. (An island's music is the score's: music/island-themes.js.)
+// wind on a cold island, a bump from a crab or a gull, a ladder's rungs, a vine's rustle, creak and whoosh, a boulder grinding along and coming to rest, and an
+// avalanche (the cornice cracking, its roar behind you, a thump into a drift, the snow coming down on everything). Made from the same oscillators and noise as the rest;
+// no samples. Nobody has listened to the avalanche's yet. (An island's music is the score's: music/island-themes.js.)
 
 import { hz } from '../music/notation.js';
 
@@ -330,6 +331,38 @@ export class AshoreSounds {
         this.noise(t, 1.6, { type: 'highpass', freq: 2200, sweep: 5600, vol: 0.13 * v, attack: 0.02 });
         this.noise(t, 0.6, { type: 'lowpass', freq: 520, vol: 0.14 * v, attack: 0.01, buf: this.brown });
         this.tone(82, t, 0.3, { type: 'sine', vol: 0.14 * v, attack: 0.005, glide: 48 });
+        return true;
+      case 'snowCrack':
+        // a cornice letting go (run-play.js, as an avalanche starts): a crack running along the rim, three snaps each
+        // lower than the last; the slab dropping with a deep whumpf; and the roar gathering under it
+        for (const [at, f, k] of [[0, 3400, 1], [0.11, 2700, 0.8], [0.2, 2100, 0.65]]) {
+          this.noise(t + at, 0.06, { type: 'highpass', freq: f, vol: 0.14 * v * k, attack: 0.001 });
+          this.tone(f * 0.34, t + at, 0.09, { type: 'triangle', vol: 0.06 * v * k, attack: 0.001, glide: f * 0.16 });
+        }
+        this.tone(92, t + 0.3, 0.6, { type: 'sine', vol: 0.22 * v, attack: 0.01, glide: 38 });
+        this.noise(t + 0.3, 0.5, { type: 'lowpass', freq: 500, vol: 0.1 * v, attack: 0.01, buf: this.brown });
+        this.noise(t + 0.4, 2.6, { type: 'lowpass', freq: 160, sweep: 420, vol: 0.1 * v, attack: 1.6, buf: this.brown });
+        return true;
+      case 'snowRoar':
+        // an avalanche behind you (run-play.js keeps them coming, each into the next, louder the nearer it is):
+        // a deep roar, the rush of the snow over it, and powder hissing past once it is close
+        this.noise(t, 0.55, { type: 'lowpass', freq: rand(150, 210), vol: 0.14 * v, attack: 0.16, buf: this.brown });
+        this.noise(t, 0.5, { type: 'bandpass', freq: rand(520, 760), q: 0.6, vol: 0.04 * v, attack: 0.18 });
+        if (v > 0.8) this.noise(t + rand(0, 0.1), 0.4, { type: 'highpass', freq: rand(2400, 3200), vol: 0.03 * (v - 0.6), attack: 0.15 });
+        return true;
+      case 'snowThump':
+        // into a drift or off a block of ice at speed, or a drift going under the snow: a soft thump and a puff
+        this.tone(120, t, 0.18, { type: 'sine', vol: 0.2 * v, attack: 0.004, glide: 55 });
+        this.noise(t, 0.22, { type: 'bandpass', freq: 900, sweep: 500, q: 0.8, vol: 0.2 * v, attack: 0.008 });
+        this.noise(t + 0.03, 0.3, { type: 'highpass', freq: 2600, vol: 0.05 * v, attack: 0.04 });
+        return true;
+      case 'snowBury':
+        // the snow coming down on top of you, or heaping up against the horns: a heavy whumpf, muffled, and the hiss
+        // of it settling (settle: the cloud of powder that rolls on over and takes its time)
+        this.tone(70, t, 0.5, { type: 'sine', vol: 0.3 * v, attack: 0.006, glide: 34 });
+        this.noise(t, 0.9, { type: 'lowpass', freq: 700, sweep: 160, vol: 0.3 * v, attack: 0.02, buf: this.brown });
+        this.noise(t + 0.05, 1.8, { type: 'highpass', freq: 3000, sweep: 5200, vol: 0.05 * v, attack: 0.25 });
+        if (opts.settle) this.slowNoise(t + 0.2, 3.4, { type: 'bandpass', freq: 2200, sweep: 900, q: 0.5, vol: 0.07 * v, attack: 0.5, fade: 0.9 });
         return true;
       case 'sizzle':
         // falling into the lava: a hiss and a puff of steam

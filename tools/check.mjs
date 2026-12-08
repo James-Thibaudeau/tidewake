@@ -1353,7 +1353,8 @@ const checks = {
   // every biome and landmark has a theme of its own (ashore, where it grows
   // with the climb, and at sea), and sailing back and forth across the edge
   // of a band, an island's colour or a landmark's theme never makes the music
-  // flip more than once a crossing. It can't hear any of it.
+  // flip more than once a crossing; and the avalanche's cue is a dash that comes in over the
+  // cold islands' with no break. It can't hear any of it.
   async music() {
     const errors = [];
     const expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -1561,6 +1562,24 @@ const checks = {
     for (const [steps, pattern] of Object.entries(SKY.aurora.patterns)) expect(N.parseBars(pattern, Number(steps)).length === 1, `SKY.aurora.patterns[${steps}] should be one bar of ${steps} steps`);
     for (const T of Object.values(THEMES)) expect(SKY.aurora.patterns[T.steps], `no northern lights arpeggio for a bar of ${T.steps} steps`);
     expect(EXTRAS.includes('glow') && !EXTRAS.includes('aurora'), 'Low should keep the celesta and leave out the strings');
+
+    // the avalanche: Frostspire's tune at a dash. It can't wait or rest, has its drums all through, comes in over the
+    // climb's cue with no bar of bed between (the same key), is quicker than the boulder's, and has its two stings
+    {
+      const A = CUES.avalanche, C = A && compileCue('avalanche'), drum = (id) => C?.layers[id]?.steps?.every((n) => DRUMS[n.what]);
+      expect(A?.theme === 'spire' && A.eager && A.urgent && A.plain, 'the avalanche cue should be Frostspire\'s theme (spire), eager, urgent and plain');
+      if (C) {
+        expect(drum('rhythm') && drum('drums') && C.layers.rhythm.from === 0 && C.layers.drums.from === 0, 'the avalanche cue should have its drums all through (rhythm and drums from 0)');
+        expect(Object.values(C.layers).some((Y) => Y.from === 3) && Object.values(C.layers).filter((Y) => Y.from <= 2).length < Object.keys(C.layers).length, 'the avalanche cue should have a layer more once the snow is close (from: 3)');
+        for (const from of ['cold', 'frostspire'].filter((id) => CUES[id])) {
+          expect(keyOf(from) === C.key, `the avalanche cue is in ${C.key} and "${from}", the cue it comes in over, in ${keyOf(from)}: there would be a bar of bed between them`);
+          const out = run(from, 'avalanche', 2);
+          expect(out[0].cue === 'avalanche' && out[0].phase === 'play' && out[0].layers.includes('melody'), `${from} to avalanche: its tune should start on the next bar; got ${out[0].cue}:${out[0].phase} with ${out[0].layers.join(', ')}`);
+        }
+        expect(A.tempo > CUES.run.tempo, `the avalanche cue (${A.tempo}) should be quicker than the boulder's (${CUES.run.tempo}): you slide faster than you run`);
+      }
+      for (const id of ['avalanche-out', 'avalanche-buried']) expect(STINGS[id], `no sting "${id}" for the avalanche`);
+    }
 
     // the one-off phrases: over a cue in any key, every note on its instrument and in that key
     let stung = 0;
@@ -4985,7 +5004,8 @@ const checks = {
   // obstacle is caught, and so is one that does nothing; any one obstacle got wrong is a stumble or a fall and
   // never the end, so every obstacle is real; two in a row got wrong is the end; runners that mash the buttons
   // at random are always through or caught in good time, never outside the gully or under its floor; and after
-  // being caught everything is put back. The test gully, the ice gully and Tumbledown Key come out to the digit as they
+  // being caught everything is put back. A run with an avalanche behind it asks the score for the avalanche's cue and
+  // the others for none, and the game's side (run-play.js) has real sounds and stings for both. The test gully, the ice gully and Tumbledown Key come out to the digit as they
   // did before (HELD): the seam (Phase 19.1) and Frostspire's own numbers (ASHORE.avalanche, 19.2) moved nothing.
   async run() {
     const errors = [];
@@ -5017,6 +5037,34 @@ const checks = {
     const on = { ashore: true, biome: 'temperate', climb: 1 }, far = cueFor({ ...on, run: { close: 0 } }), near = cueFor({ ...on, run: { close: 0.8 } });
     if (far.cue !== 'run' || far.intensity !== 2 || !far.urgent || near.intensity !== 3) errors.push(`the score on a run: ${far.cue} at ${far.intensity}, and at ${near.intensity} with the boulder close (run at 2, then 3, and at once)`);
     if (cueFor({ ...on, run: null }).cue === 'run') errors.push('the score plays the run with no boulder about');
+    // a run that names its cue (the avalanche) gets that one, by the same rule; a name the score doesn't have is the boulder's
+    const { CUES, STINGS } = await load('music/themes.js');
+    const snowFar = cueFor({ ...on, biome: 'cold', landmark: 'frost', run: { close: 0, cue: 'avalanche' } }), snowNear = cueFor({ ...on, biome: 'cold', landmark: 'frost', run: { close: 0.8, cue: 'avalanche' } });
+    if (snowFar.cue !== 'avalanche' || snowFar.intensity !== 2 || !snowFar.urgent || snowNear.cue !== 'avalanche' || snowNear.intensity !== 3) errors.push(`the score ahead of an avalanche: ${snowFar.cue} at ${snowFar.intensity}, and ${snowNear.cue} at ${snowNear.intensity} with the snow close (avalanche at 2, then 3, and at once)`);
+    if (cueFor({ ...on, run: { close: 0, cue: 'no-such-cue' } }).cue !== 'run') errors.push('a run that names a cue the score doesn\'t have should get the boulder\'s');
+    for (const [name, L] of levels) {
+      const want = L.run.chaser === 'avalanche' ? 'avalanche' : undefined;
+      if (L.run.cue !== want) errors.push(`${name}: its run asks the score for "${L.run.cue}", not ${want ? `"${want}"` : 'the boulder\'s cue (by naming none)'}`);
+      if (L.run.cue && !CUES[L.run.cue]) errors.push(`${name}: its run names the cue "${L.run.cue}", and the score has none`);
+    }
+    // the game's side (run-play.js): sounds and stings for both chasers, the same moments for each, and every one of them real
+    {
+      const playSrc = source[join(SRC, 'ashore', 'run-play.js')], table = /\nconst VOICE = \{\n([\s\S]*?)\n\};/.exec(playSrc)?.[1] || '';
+      const voices = Object.fromEntries([...table.matchAll(/(?:^|\n)  (\w+): \{\n([\s\S]*?)\n  \},/g)].map((m) => [m[1], m[2]]));
+      const known = new Set(Object.entries(source).filter(([f]) => f === join(SRC, 'audio.js') || f.startsWith(join(SRC, 'audio') + sep)).flatMap(([, src]) => [...src.matchAll(/case '(\w+)':/g)].map((m) => m[1])));
+      const moments = (text) => [...text.matchAll(/^\s+(\w+): [['{]/gm)].map((m) => m[1]).sort().join();
+      for (const chaser of ['boulder', 'avalanche']) {
+        const text = voices[chaser];
+        if (!text) { errors.push(`run-play.js: VOICE has nothing for a run chased by the ${chaser}`); continue; }
+        if (moments(text) !== moments(voices.boulder || '')) errors.push(`run-play.js: the ${chaser}'s sounds are for ${moments(text)}, the boulder's for ${moments(voices.boulder || '')}`);
+        for (const [, sound] of text.matchAll(/\['(\w+)'/g)) if (!known.has(sound)) errors.push(`run-play.js: the ${chaser} plays "${sound}", a sound audio.js doesn't have`);
+        for (const key of ['gate', 'flat']) {
+          const id = new RegExp(`\\b${key}: '([\\w-]+)'`).exec(text)?.[1];
+          if (!id || !STINGS[id]) errors.push(`run-play.js: the ${chaser}'s sting for "${key}" is "${id}", and the score has none`);
+        }
+      }
+      if (!/cue: this\.run\.R\.cue/.test(playSrc)) errors.push('run-play.js: musicMoment() should hand the run\'s own cue to the score');
+    }
     for (const [name, L] of levels) {
       const before = errors.length;
       const { errors: bad, stats } = validateRun(L, ASHORE);
