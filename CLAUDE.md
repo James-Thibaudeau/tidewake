@@ -27,7 +27,11 @@ that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
 record, `home`), his old crew (each at a real port before and after the eruption, every favour finishable in the
-game's own world, their keepsakes, words and looks, old saves, `crew`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
+game's own world, their keepsakes, words and looks, old saves, `crew`), honours (every one a name, a line and a group with a stamp;
+none on a fresh save, each one's proof earns it, and a save with everything done in the game's own world earns every one in play, each
+chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
+secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
+nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
 wreck; the CPU and the shaders agree, `seazones`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, `foam`), how the boat rides the
@@ -162,7 +166,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   An island's cue is named after its biome, a landmark's after the landmark
   (`music/island-themes.js` says how): a landmark that becomes walkable only
   needs a cue with its name, and `layers` with `from: 1 | 2 | 3` for the
-  beach, the way up and the top.
+  beach, the way up and the top. A boulder run plays `run`, or the cue its
+  level names (`run.cue`: the avalanche's); its sounds and stings go by its
+  chaser (`VOICE` in `ashore/run-play.js`).
 - **The mountain behind Saltmarsh** (Phase 13): `eruption-rules.js` says what is fair (the trips, volleys
   with a way out, what a hit costs) and `eruption.js` is the game's side (the omens, the call, the end);
   `eruption-run.js` runs the three trips, `eruption-fire.js` the fireballs and `eruption-folk.js` the townsfolk on the shore. Afterwards
@@ -337,7 +343,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `dive-rules.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
-  `crew-rules.js`, `crew-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
+  `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in
   `ashore.js`, and nothing in the game may point to it): `ashore/ridge-data.js` is generated by

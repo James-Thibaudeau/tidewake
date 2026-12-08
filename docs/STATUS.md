@@ -4388,7 +4388,48 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       end; Frostspire's own horns (the kit's stand where a run's gate posts
       do); the camera at the fall's foot. Played by hand on a desktop in the ice
       gully; not on a phone.
-  - [ ] 19.4 the `avalanche` cue and the sounds.
+  - [x] 19.4 the `avalanche` cue and the sounds (built; heard in the ice
+    gully, not yet on Frostspire, which is 19.5). **Nobody has listened to
+    any of it:** it has been measured and played through on paper only.
+    - **The cue** (`avalanche` in `music/themes.js`): Frostspire's tune
+      (`spire`) at 148 beats a minute, the boulder's is 136. Sleigh bells
+      (the shaker on every step) and drums all through; a fiddle on the
+      tune an octave down, where it is warm, with a celesta over it as
+      written; a tin whistle on top once the snow is close. It is in B
+      minor, the key of the cold islands' cue, so it comes in on the next
+      bar with no bar of bed between. Sixteen bars is 26 s, about one
+      slide. Eager and urgent, as the boulder's is. Measured at -40.6 dB
+      (`cold` -40.8, `run` -41.7), no clipping.
+    - **A run names its cue** (`run.cue`, read by `music-cues.js` through
+      `running.musicMoment()`): the ice gully's and Frostspire's say
+      `avalanche`; a run that names none, or one the score doesn't have,
+      gets the boulder's. The rule is otherwise the boulder's: everything
+      once it is close.
+    - **The stings:** `avalanche-out` (between the horns: a celesta up the
+      key's bright chord, D in B minor) and `avalanche-buried` (a
+      squeezebox letting its breath go, three notes down).
+    - **The sounds** (`audio/ashore.js`): `snowCrack` (the cornice: three
+      snaps along the rim, the slab dropping, the roar gathering),
+      `snowRoar` (kept coming while it chases, louder the nearer it is,
+      with powder hissing past once it is close), `snowThump` (a tumble,
+      and whatever the snow goes over) and `snowBury` (caught; and at the
+      horns with the powder settling after). `run-play.js` picks a run's
+      sounds and stings by its chaser (`VOICE`); the boulder's are what
+      they were. Levels set against the boulder's by rendering both
+      offline: the roar is within 0.5 dB of the boulder's rumble far and
+      close; the crack peaks 3 dB over the boulder breaking loose.
+    - **In the game** (`debug.run('ice')`): a clean run and one that is
+      caught both play the cue, the crack, the roar and the right sting,
+      then go back to the island's cue, with nothing in the console; the
+      stone gully plays the boulder's cue and sounds as before.
+    - **The checks:** `music` holds the cue to being eager, with drums
+      from the start, a layer more at 3, in the key of the cue it follows
+      and quicker than the boulder's; `run` holds every run with an
+      avalanche to naming the cue, the others to naming none, and
+      `VOICE` to real sounds and stings for both chasers.
+    - **Left for 19.5:** the puffs a run kicks up are still stone dust;
+      the words when you are buried; the cue asked for from the tongue to
+      the horns on Frostspire itself (the `frostspire` check).
   - [ ] 19.5 together on the mountain, and played by a person.
 - [ ] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
   board of a wailing on the ice and a Yeti on a hill. On a cold island near
@@ -4478,9 +4519,22 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   journal; three paints at 10, 25 and 40. No stat, no new game art, music
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
-  [feature-plan.md](feature-plan.md); not started.
-  - [ ] 21.1 the rules on paper: the list, the words, `state.honours`, the
-    `honours` check.
+  [feature-plan.md](feature-plan.md); 21.1 done.
+  - [x] 21.1 the rules on paper: nothing in the game changes. The list,
+    the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
+    `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
+    words (`honours-text.js`), `HONOURS` in `config.js`, `state.honours`
+    (`{ got, noted, fresh, caught }`) through the save, and the `honours`
+    check (`tools/honours-ids.json`). Settled: two of the five **noted**
+    honours had a record already: a port's quest board is drawn the first
+    time you tie up there (`quests.boards`, so *A berth in every port*), and
+    `stats.quests` counts board jobs handed in (the two tallies; no `tally`
+    in the record). Only *Any port in a storm* and *By lantern light* start
+    from nothing on an old save. "Every chest" is 99: the landable islands
+    and Old Saltmarsh, not Saffron Reach, the Yeti's island or the ridge
+    walk, and the check lays out 102 levels to prove each is a real chest.
+    The six distances stand: no real save on this machine to read, so they
+    rest on the plan's figure and the boat's own numbers.
   - [ ] 21.2 the game's side: earned as you play, the banner, the rewards.
   - [ ] 21.3 the journal's Honours tab (at once with 21.2).
   - [ ] 21.4 together, the recipe and the docs.

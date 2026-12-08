@@ -365,7 +365,7 @@ export const CUES = {
   },
 };
 
-// The boulder run (ashore/run.js): the main theme at a gallop, its tune in the
+// The runs (ashore/run.js). The boulder's: the main theme at a gallop, its tune in the
 // strings over drums that never let up, a fiddle joining them once you are
 // off and a tin whistle on top when the boulder is on your heels. Fast and
 // bright, never frantic. `eager`: it starts on its tune, and never rests.
@@ -382,6 +382,25 @@ Object.assign(CUES, {
       rhythm: { vol: 0.36, from: 0, pattern: 'b . s b . s b s' },
       drums: { vol: 0.34, from: 1, pattern: 'd . . d . . d .' },
       descant: { voice: 'whistle', vol: 0.4, from: 3, shift: 12 },
+    },
+  },
+  // The avalanche on Frostspire (a run that names its cue: `run.cue`): Frostspire's tune at a
+  // dash, in the key the cold islands' cue is in, so it comes in over the climb's with no break.
+  // A toboggan ride with a reason to hurry: sleigh bells and drums all through, a fiddle on the
+  // tune in its warm octave with a celesta over it as written, and a tin whistle skirling on top
+  // when the snow is on your heels. Sixteen bars is about one slide. Never doom.
+  avalanche: {
+    theme: 'spire', tempo: 148, gain: 0.8, plain: true, urgent: true, eager: true,
+    form: ['foot', 'rise', 'peak', 'rise'], rest: [0, 0],
+    drift: 'Bm | G | D | A',
+    layers: {
+      bed: { voice: 'strings', vol: 0.3, oct: 3 },
+      bass: { voice: 'guitar', vol: 0.8, from: 0, oct: 2, pattern: '1 - 1 5 8 - 5 8' },
+      rhythm: { vol: 0.3, from: 0, pattern: 's s s s s s s s' },
+      drums: { vol: 0.34, from: 0, pattern: 'd . b b d . b .' },
+      melody: { voice: 'fiddle', vol: 1.1, from: 1, shift: -12 },
+      counter: { voice: 'celesta', vol: 0.5, from: 2 },
+      descant: { voice: 'whistle', vol: 0.36, from: 3, oct: 5, pattern: '8 5 8 . 5 8 5 .' },
     },
   },
 });
@@ -564,4 +583,8 @@ export const STINGS = {
   // a boulder run: through the gate with the idol, a run up to the octave; flattened, a tumble back down
   'run-gate': { voice: 'fiddle', oct: 4, steps: [0, 2, 4, 7, 4, 7], each: 0.15, vol: 1.1 },
   'run-caught': { voice: 'horn', oct: 3, steps: [7, 5, 4, 2, 0], each: 0.22, vol: 0.9 },
+  // the avalanche: out between the horns, a celesta up the bright chord of the key (D in B minor);
+  // buried, a squeezebox letting its breath go
+  'avalanche-out': { voice: 'celesta', oct: 4, steps: [2, 4, 6, 9, 6, 9], each: 0.13, vol: 1.3 },
+  'avalanche-buried': { voice: 'squeezebox', oct: 3, steps: [4, 2, 0], each: 0.3, vol: 0.9 },
 };

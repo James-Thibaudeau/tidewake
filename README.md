@@ -138,6 +138,9 @@ src/
                   crew), their stories and keepsakes, standing on his ship's deck and by the ways at the launch
   crew-rules.js   the six, their ports, where each favour sends you, where they stand, the save's record (pure)
   crew-text.js    everything the crew say, and how they look (CREW_PROFILES)
+  honours-rules.js  honours, the game's achievements: the list (each a rule over the save), earned and how far along,
+                  the page's rows, an old save's catch-up, the rewards, when a banner may show, the save's record (pure)
+  honours-text.js every honour's name and line, the groups, the banner and the page's words
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
