@@ -236,7 +236,7 @@ function gullyIce() {
   return {
     colliders: [box(g0.x - half - 1.5, g0.y - 1, g0.z - 0.6, g0.x - lane, g0.y + 3.4, g0.z + 0.6), box(g0.x + lane, g0.y - 1, g0.z - 0.6, g0.x + half + 1.5, g0.y + 3.4, g0.z + 0.6)],
     run: { path, half, mouth: { x: mouth.x, y: mouth.y, z: mouth.z, r: 2.4 }, prompt: 'Slide down', plunge: { to }, gate: G.gate, obstacles, coins,
-      boulder: { r: M.r, lag: M.lag }, chaser: 'avalanche', tune: ASHORE.avalanche, tag: 'snow' },
+      boulder: { r: M.r, lag: M.lag }, chaser: 'avalanche', cue: 'avalanche', tune: ASHORE.avalanche, tag: 'snow' },
     gully: { kind: 'ice', path, gate: G.gate, from, foot: to, door: at(0) },
     groundAt: ground,
     groundTag: () => 'snow',
