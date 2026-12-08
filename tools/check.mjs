@@ -2,7 +2,7 @@
 // Fast checks that need no browser and no dependencies:
 //
 //   node tools/check.mjs            everything (about a second)
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | forms | ridge | yeti
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | forms | ridge | yeti | dive
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //
 // Run it after every change. It catches the mistakes that otherwise only show
@@ -26,7 +26,8 @@
 // you only meant to walk by, and a boulder that moves when you brush past it,
 // can be left where it can't be pushed on, or serves a ledge you could jump to,
 // and a boulder run with an obstacle round a blind bend, a way past too narrow,
-// a mistake that ends it by itself, or anywhere a runner is left stuck.
+// a mistake that ends it by itself, or anywhere a runner is left stuck,
+// and a dive site in a pier's way, past its hose or longer than its air.
 //
 // The source is read with regular expressions, not a parser. `imports` and
 // `names` rely on the house style: one-line `import { … } from '…';` and
@@ -6048,6 +6049,157 @@ const checks = {
     const fmt = (k) => `${k} ${worst[k] ? worst[k].m.toFixed(2) : '?'} m`;
     const island = `${I?.name} (was ${Y.was}): ${I?.r.toFixed(0)} m round, ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor, ${(ownFar / 1000).toFixed(1)} km from any other level of its own, the coast within ${coastOff.toFixed(1)} m; the climb ${metres.toFixed(0)} m, ${v.stats.hops} hops (${v.stats.up.toFixed(2)} m up, ${v.stats.gap.toFixed(2)} m across at most), a ${v.stats.ladder} m ladder, ${v.stats.runs} runs at the cliffs; beach to the plateau's lantern in ${climbed.toFixed(0)} s (${used.jumps} jumps, ${used.waited.toFixed(1)} s waiting out the gust), then to the flower in ${toFlower.toFixed(0)} s`;
     return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
+  },
+  async dive(count = 150) {
+    // Under the keel (23.1): the rules on paper. The jellyfish's and the moray's bumps are 23.5's to hold to
+    // clearGround, the drowned court and the lip of the Deep 23.7's, saves and words 23.6's.
+    const errors = [];
+    const { DIVE, ASHORE } = await load('config.js');
+    const { KINDS, LAID, ROUGH_ZONES, gearFor, tierFor, siteDepth, mayDive, surface, whyNot, placeSites, seedOf } = await load('dive-rules.js');
+    const { DiveAir, dial, hoseFor, inBell } = await load('ashore/dive-air.js');
+    const { layoutSite } = await load('ashore/dive-layout.js');
+    const { divePilot } = await load('ashore/dive-pilot.js');
+    const { CharacterController, jumpArc } = await load('ashore/controller.js');
+    const { bandAt } = await load('sea-zones.js');
+    const K = DIVE.kinds, S = DIVE.sites, G = DIVE.gear, D = DIVE.design, FPS = [30, 60, 144];
+
+    // ---- the numbers: each tier deeper, further and longer than the last; every kind's depths on its tiers;
+    // the diver's jump clears what a site asks of it
+    for (let t = 1; t < G.length; t++) for (const k of ['depth', 'reach', 'air', 'cost']) if (!(G[t][k] > G[t - 1][k])) errors.push(`gear tier ${t}: its ${k} should be more than tier ${t - 1}'s`);
+    if (!G[G.length - 1].lamp || G.slice(0, -1).some((g) => g.lamp)) errors.push('only the last tier of gear has the lamp');
+    for (const k of KINDS) {
+      const R = K[k], lo = tierFor(R.depth[0]), hi = tierFor(R.depth[1]);
+      if (hi < 0 || hi > R.tier[1]) errors.push(`${k}: ${R.depth[1]} m needs tier ${hi}, not at most ${R.tier[1]}`);
+      if (Math.max(lo, R.tier[0]) > R.tier[1]) errors.push(`${k}: tiers ${R.tier.join(' to ')} do not fit ${R.depth.join(' to ')} m`);
+      if (G[R.tier[1]].depth < R.depth[1]) errors.push(`${k}: tier ${R.tier[1]}'s hose is ${G[R.tier[1]].depth} m, the site ${R.depth[1]} m deep`);
+    }
+    const arc = jumpArc(DIVE);
+    if (arc.up < D.jumpUp + 0.3) errors.push(`under water a jump rises ${arc.up.toFixed(2)} m; DIVE.design.jumpUp is ${D.jumpUp}`);
+    if (arc.air * DIVE.walk < D.gapWalk + 0.5 || arc.air * DIVE.run < D.gapRun + 0.5) errors.push(`under water a jump carries ${(arc.air * DIVE.walk).toFixed(2)} m walking, ${(arc.air * DIVE.run).toFixed(2)} running; design asks ${D.gapWalk} and ${D.gapRun}`);
+    if (!(DIVE.walk < ASHORE.walk && DIVE.gravity < ASHORE.gravity)) errors.push('under water should be slower and floatier than ashore');
+
+    // ---- when you may dive, and what coming up costs
+    const site = { tier: 2 }, calm = { tier: 2, speed: 0, rough: 0, storm: false, dark: 0 };
+    const may = [[calm, null], [{ ...calm, tier: 1 }, 'gear'], [{ ...calm, speed: DIVE.dive.speed }, 'speed'], [{ ...calm, storm: true }, 'rough'],
+      [{ ...calm, rough: DIVE.dive.rough + 0.01 }, 'rough'], [{ ...calm, dark: 1 }, 'dark'], [{ ...calm, tier: 3, dark: 1 }, null]];
+    for (const [now, why] of may) { const r = mayDive(site, now); if (r.ok !== !why || r.why !== why) errors.push(`mayDive(${JSON.stringify(now)}): ${JSON.stringify(r)}, not ${why || 'ok'}`); }
+    const up = surface({ seen: true, coins: ['c1'], chest: false }, { coins: ['c1', 'c7'], gold: 40, items: ['pearl'], chest: true }, 'out');
+    if (up.at !== 'helm' || up.gold !== 40 || up.items[0] !== 'pearl' || !up.record.chest || up.record.coins.join() !== 'c1,c7') errors.push(`coming up out of air: ${JSON.stringify(up)}`);
+
+    // ---- the sites in the game's own world: placed with no dice and nothing moved
+    const { world } = await realWorld();
+    const snap = () => JSON.stringify([world.islands.map((I) => [I.id, I.name, I.x, I.z, I.r, I.biome, I.port]), world.reefs.map((R) => [R.id, R.x, R.z, R.r]), world.wreck && [world.wreck.x, world.wreck.z], world.islands.length]);
+    if (/\.rng\b|mulberry32|Math\.random/.test(source[join(SRC, 'dive-rules.js')])) errors.push('dive-rules.js draws from the world\'s rng()');
+    const before = snap(), sites = placeSites(world), again = placeSites(world);
+    if (snap() !== before) errors.push('placing the sites changed the world');
+    if (JSON.stringify(sites) !== JSON.stringify(again)) errors.push('placing the sites twice gives two lists');
+    for (const k of LAID) { const n = sites.filter((s) => s.kind === k).length; if (n !== S.count[k]) errors.push(`${n} ${k} sites in the world, not ${S.count[k]}`); }
+    if (new Set(sites.map((s) => s.id)).size !== sites.length) errors.push('two sites share an id');
+    let gap = Infinity, same = Infinity;
+    for (const s of sites) {
+      const why = whyNot(world, s.kind, s.x, s.z, s.depth, [...world.islands, ...world.reefs].find((F) => F.id === s.near) || s.near);
+      if (why) errors.push(`${s.id}: may not be there (${why})`);
+      const R = K[s.kind], d = siteDepth(s.kind, s.x, s.z);
+      if (s.depth < R.depth[0] || s.depth > R.depth[1] || s.tier < R.tier[0] || s.tier > R.tier[1] || s.tier < tierFor(s.depth) || s.depth !== d.depth) errors.push(`${s.id}: ${s.depth} m on tier ${s.tier} (${R.depth.join('-')} m, tiers ${R.tier.join('-')})`);
+      if (s.seed !== seedOf(s.id)) errors.push(`${s.id}: its seed is not its id's`);
+      for (const o of sites) {
+        if (o === s) continue;
+        const m = Math.hypot(o.x - s.x, o.z - s.z);
+        gap = Math.min(gap, m);
+        if (o.kind === s.kind) same = Math.min(same, m);
+        if (m < S.gap || (o.kind === s.kind && m < (R.apart || S.apart))) errors.push(`${s.id} and ${o.id} are ${m.toFixed(0)} m apart`);
+      }
+    }
+    const first = sites[0], nearest = [...sites].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+    if (!first || first.kind !== 'reef' || bandAt(first.x, first.z) !== 'home' || first !== nearest || first.tier !== 1) errors.push(`the first site should be a reef garden in home waters, the nearest to Port Haven, on the first gear: ${first?.id}`);
+    for (const z of ROUGH_ZONES) if (sites.filter((s) => s.kind === 'wreck' && s.near === z).length !== 1) errors.push(`one wreck should lie by the ${z}`);
+    if (sites.some((s) => s.kind === 'ice' && s.near !== 'reach')) errors.push('ice sites lie only in the Reach');
+
+    // ---- every site in the world laid out, within its hose, and walked on its tier's air by the test diver
+    const inHose = (L) => {
+      const h = L.hose, far = [];
+      const pts = [...L.route, ...L.branches.flat(), ...L.coins, ...L.chests, L.chest, ...L.bells];
+      for (const p of pts) if (Math.hypot(p.x - L.line.x, p.z - L.line.z) > h.reach - DIVE.hose.edge + 1e-6 || p.y < -h.depth - 1e-6) far.push(p);
+      return far;
+    };
+    let worldLeast = 1, worldTime = 0, outs = 0, spots = 0;
+    for (const s of sites) {
+      const L = layoutSite(s);
+      if (!L.validation?.ok) { errors.push(`${s.id}: ${L.noRoom ? 'no room' : L.validation?.errors.slice(0, 3).join('; ')}`); continue; }
+      if (L.hose.reach !== hoseFor(s.tier).reach || L.hose.depth !== hoseFor(s.tier).depth) errors.push(`${s.id}: its hose is not tier ${s.tier}'s`);
+      if (inHose(L).length) errors.push(`${s.id}: ${inHose(L).length} things it needs lie past its hose`);
+      for (const fps of FPS) {
+        const r = divePilot(L, { tier: s.tier, fps, stop: DIVE.air.stop });
+        if (!r.ok || r.out) errors.push(`${s.id} at ${fps} fps: ${r.out ? 'ran out of air' : r.errors.slice(0, 2).join('; ')}`);
+        worldLeast = Math.min(worldLeast, r.least); worldTime = Math.max(worldTime, r.time);
+      }
+      // out of air from every fourth spot on the way: the dial runs out, the hose hauls you up, and every coin is kept
+      for (let i = 1; i < L.route.length; i += 4) {
+        const n = L.route[i];
+        if (L.bells.some((b) => inBell(b, n.x, n.y + 0.05, n.z))) continue;
+        const ctl = new CharacterController(L, DIVE), air = new DiveAir(L, DIVE, s.tier);
+        ctl.teleport(n.x, n.y + 0.05, n.z, 0);
+        air.air = 0.3;
+        let out = 0, t = 0;
+        for (; t < 1 && !air.out; t += 1 / 60) { if (air.update(1 / 60, ctl, {}).out) out++; ctl.update(1 / 60, {}); air.tether(ctl); }
+        spots++;
+        if (out !== 1 || !air.out || !air.update(1 / 60, ctl, {}).low) { errors.push(`${s.id}: out of air at route ${i} does not end the dive`); continue; }
+        const r = surface({ coins: ['a'] }, { coins: ['b'], gold: 3 }, 'out');
+        if (r.at !== 'helm' || r.record.coins.length !== 2) errors.push(`${s.id}: out of air at route ${i} loses coins`);
+        outs++;
+      }
+    }
+
+    // ---- the hose on a plain sea bed: walking out is stopped at its reach, along its edge and back in walk on;
+    // below its depth sets you back; holding jump while falling sinks slowly; the dial
+    const floor = -8, plain = { colliders: [], groundAt: () => floor, waterY: -Infinity, line: { x: 0, y: floor, z: 0 }, spawn: { x: 0, y: floor, z: 0 }, bells: [] };
+    let edge = '', tells = 0, taut = 0;
+    for (const tier of [1, 2, 3]) {
+      const h = hoseFor(tier), ctl = new CharacterController(plain, DIVE), air = new DiveAir(plain, DIVE, tier);
+      ctl.teleport(0, floor + 0.05, h.reach - 3, 0);
+      const step = (wish, secs) => { for (let t = 0; t < secs; t += 1 / 60) { air.update(1 / 60, ctl, {}); ctl.update(1 / 60, wish); const e = air.tether(ctl); if (e.tell) tells++; if (e.taut) taut++; } };
+      step({ wishX: 0, wishZ: 1, run: true }, 3);
+      const r0 = Math.hypot(ctl.pos.x, ctl.pos.z);
+      if (r0 > h.reach + 1e-6 || r0 < h.reach - 0.2) errors.push(`tier ${tier}: walking out stops ${r0.toFixed(2)} m out (reach ${h.reach})`);
+      const x0 = ctl.pos.x;
+      step({ wishX: 1, wishZ: 0 }, 2);
+      if (Math.abs(ctl.pos.x - x0) < 3) errors.push(`tier ${tier}: stuck walking along the hose's edge (${(ctl.pos.x - x0).toFixed(2)} m)`);
+      const r1 = Math.hypot(ctl.pos.x, ctl.pos.z);
+      step({ wishX: -ctl.pos.x / r1, wishZ: -ctl.pos.z / r1 }, 1);
+      if (r1 - Math.hypot(ctl.pos.x, ctl.pos.z) < 1.5) errors.push(`tier ${tier}: stuck at the hose's edge walking back in`);
+      edge += `${tier}: ${r0.toFixed(2)} of ${h.reach} m; `;
+      ctl.teleport(5, floor + 0.05, 5, 0);
+      ctl.pos.y = -h.depth - DIVE.hose.under - 0.5;
+      if (!air.tether(ctl).setBack || Math.hypot(ctl.pos.x, ctl.pos.z) > 0.1) errors.push(`tier ${tier}: below the hose's depth you are not set back`);
+      ctl.teleport(0, floor + 6, 0, 0);
+      let fall = 0;
+      for (let t = 0; t < 1.5; t += 1 / 60) { air.update(1 / 60, ctl, { jumpHeld: true }); ctl.update(1 / 60, { jumpHeld: true }); fall = Math.min(fall, ctl.vel.y); }
+      if (fall < -DIVE.maxFall * DIVE.sink - 0.2) errors.push(`tier ${tier}: holding jump falls at ${(-fall).toFixed(2)} m/s`);
+    }
+    if (tells !== 3 || !taut) errors.push(`the hose's edge is told ${tells} times over three dives (once each)`);
+    if (!dial(G[1].air * DIVE.air.low * 0.9, G[1].air).low || dial(G[1].air * 0.5, G[1].air).low) errors.push('the dial shows low at the wrong time');
+
+    // ---- made-up sites of each kind: within DIVE.design, and the test diver on 12 of each at 30, 60 and 144 fps
+    const made = {};
+    for (const kind of LAID) {
+      const m = (made[kind] = { bad: 0, least: 1, air: 0, ms: 0 }), t0 = performance.now();
+      for (let i = 0; i < count; i++) {
+        const dist = [800, 2000, 3000, 4500, 6500][i % 5], x = Math.cos(i * 2.4) * dist, z = Math.sin(i * 2.4) * dist, id = `check-${kind}-${i}`;
+        const L = layoutSite({ id, kind, x, z, ...siteDepth(kind, x, z), seed: seedOf(id) });
+        if (!L.validation?.ok) { if (m.bad++ < 3) errors.push(`${id}: ${L.noRoom ? 'no room' : L.validation?.errors.slice(0, 2).join('; ')}`); continue; }
+        m.air = Math.max(m.air, L.validation.stats.air);
+        if (inHose(L).length) errors.push(`${id}: past its hose`);
+        if (i < 12) for (const fps of FPS) {
+          const r = divePilot(L, { fps });
+          m.least = Math.min(m.least, r.least);
+          if (!r.ok || r.out) errors.push(`${id} at ${fps} fps: ${r.out ? 'ran out of air' : r.errors.slice(0, 2).join('; ')}`);
+        }
+      }
+      m.ms = Math.round(performance.now() - t0);
+    }
+    const kinds = LAID.map((k) => `${S.count[k]} ${k}`).join(', ');
+    const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
+    return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}` };
   },
 };
 

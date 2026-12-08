@@ -1615,6 +1615,9 @@ in the grid beside the anchor's:
 | 2 | Long hose | 20 m | 120 s | 3,000 |
 | 3 | Deep lamp | 35 m | 150 s, and light in the dark | 5,000 |
 
+- **The hose also reaches across:** 45, 60 and 75 m from the anchor line
+  by tier, and a site keeps everything it needs 3 m inside that (23.1).
+
 - 9,500 gold in all: between four and five relaxed hours of late-game
   income (2,200 an hour, measured in Phase 10).
 - **The helmet is worn only under water** and takes your own hat's place
@@ -1686,20 +1689,25 @@ The numbers are `DIVE` in `config.js`, over `ASHORE`'s. Starting points:
 
 ### The sites
 
-About sixteen: fourteen laid out by rule, two built by hand.
+Sixteen: fourteen laid out by rule (4 reef gardens, 3 kelp forests, 5
+wrecks, 2 under the ice: 23.1), two built by hand.
 
 | Kind | Where | Depth | Tier | What it is |
 | --- | --- | --- | --- | --- |
 | Reef garden | Reefs the world already has, in home and warm water | 4–9 m | 1 | Bright and easy: coral heads to hop between, sand lanes, a bubble column or two |
 | Kelp forest | Off cool and rocky coasts | 8–16 m | 1–2 | Tall stalks to climb, a current through the trunks, the light green and moving |
 | Wreck | Deep water off a coast, and one by every rough zone | 12–20 m | 2 | A hull broken in two: across the deck, down a hatch, through the dark hold |
-| Under the ice | The Frostspire Reach | 10–20 m | 2–3 | Floes overhead with the light coming through, an iceberg's foot, currents |
-| The drowned court | Sunken Temple Isle, built by hand | 14–22 m | 2 | The half of the temple that went under: the statues with seaweed beards, the hall of carved fish |
+| Under the ice | The Frostspire Reach | 12–24 m | 2–3 | Floes overhead with the light coming through, an iceberg's foot, currents |
+| The drowned court | Sunken Temple Isle, built by hand | 14–20 m | 2 | The half of the temple that went under: the statues with seaweed beards, the hall of carved fish |
 | The lip of the Deep | The edge of Sable's trench, built by hand | 30–35 m | 3 | The sea floor stops at a cliff. Far below, something enormous turns over. Only after Sable's last chapter |
 
 - **Easy near home, hard far off,** by the distance to Port Haven, as
-  islands are (`difficultyFor`). The first reef garden is within sight of
-  Port Haven's point.
+  islands are (`difficultyFor`). The first reef garden is on the reef
+  nearest Port Haven, in home waters (23.1: no reef lies within sight of
+  the port; the nearest is 1.2 km out). The Reach is all far water, so
+  both sites under the ice need the third tier; they lie 800 m apart, as
+  the Reach has no room for 1,500. The court is 14 to 20 m, as tier 2's
+  hose reaches 20. None lies within 90 m of a coast (an island's shelf).
 - **Every site has** an anchor line where you arrive, a way to its chest,
   air bells on the way, 20 to 40 old coins, one cosmetic chest off the
   main way, a place for a quest's item, and its creatures.
@@ -1801,7 +1809,7 @@ A `dive` group in `tools/check.mjs`:
 - **the sites in the game's own world:** how many of each kind, each
   where its kind may be (a reef garden at a real reef, a wreck in water
   deep enough, none in a pier's way or on an island's shelf), spread so
-  neighbours differ, the first within sight of Port Haven, and nothing
+  neighbours differ, the first the reef garden nearest Port Haven, and nothing
   else in the world moved;
 - **150 laid-out sites of each kind** within `DIVE.design`, and the test
   diver from the anchor line to the chest and back on 12 of each, at 30,

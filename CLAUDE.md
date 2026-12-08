@@ -78,7 +78,10 @@ reacting late finishes clean at any frame rate and can take every coin, one mist
 from every spot on the plateau a way out of every throw for a runner reacting late, every knock-back on plain snow, the test runner
 freeing him at 30, 60 and 144 frames a second, one standing still and nine in ten untying without looking knocked out, cover and the
 gentler go; the island in the game's own world and its coast, the climber from the beach to the plateau and the flower, nowhere up
-the cliffs but the way laid, old saves' records, `yeti`) and the mountain behind Saltmarsh
+the cliffs but the way laid, old saves' records, `yeti`), dive sites (how many of each kind in the game's own world, each where its kind may be,
+placed with no dice and nothing else moved; 150 of each kind laid out within their limits; the test diver on every site in
+the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
+with the coins kept; stopped at the hose's edge and never stuck there, `dive`) and the mountain behind Saltmarsh
 (every volley leaves the slowest rudder a way out, even turning a moment late, what a hit costs, the two
 islands and their docks in the game's own world, nothing else moved, the ashfall over the channel
 and the shader's copy of it, the port moved to a camp on Saffron Reach and back, saves from after it,
@@ -303,6 +306,13 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/yeti.js` builds the level and hands the fight to `ashore.js` as `level.fight` (`update` before the controller, the
   *"Untie"* prompt). The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
   The numbers are `YETI` in `config.js`.
+- **Under the keel** (Phase 23; 23.1 so far: the rules on paper, nothing in the game dives yet): `dive-rules.js` (pure)
+  is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
+  (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
+  (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
+  its kind's ways), held to `DIVE.design` by `ashore/dive-validate.js`; `ashore/dive-air.js` is the dial, the air bells
+  and the hose (`DiveAir`: `update` before the controller, `tether` after it), and `ashore/dive-pilot.js` the test diver.
+  The diver is the on-foot controller with `DIVE` (in `config.js`) in place of `ASHORE`.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, can, modules, layout(I, opts) }`, and what plans
@@ -331,7 +341,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
   they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `dive-rules.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

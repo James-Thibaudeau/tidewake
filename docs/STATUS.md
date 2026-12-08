@@ -4558,8 +4558,15 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); not started.
-  - [ ] 23.1 the rules on paper, the test diver and the `dive` check.
+  [feature-plan.md](feature-plan.md); 23.1 done.
+  - [x] 23.1 the rules on paper, the test diver and the `dive` check.
+    `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
+    3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
+    `dive-validate.js`, `dive-air.js` and `dive-pilot.js` lay out, hold, time
+    and walk a site. Settled: no reef is within sight of Port Haven, so the
+    first garden is the nearest reef (1.2 km out); the court is 14 to 20 m;
+    the Reach is all far water, so both ice sites need the third tier; ice
+    sites 800 m apart. Nothing in the game dives yet.
   - [ ] 23.2 a test tank (at once with 23.3 and 23.4): the PR that says
     whether it is fun.
   - [ ] 23.3 the look. 23.4 the sound.
