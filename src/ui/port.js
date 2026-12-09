@@ -172,12 +172,13 @@ export class PortUI {
     if (tab) this.journalTab = tab;
     if (page) this.journalPage = page;
     this.sightingOpen = null;
+    this.game.honours?.check(); // (anything earned just now is on the page, and on the tab's dot)
     this.journalOpen = true;
     this.renderJournal();
     this.el.journalScreen?.classList.remove('hidden');
     this.el.journalBody.scrollTop = 0;
   }
-  closeJournal() { this.journalOpen = false; this.sightingOpen = null; this.el.journalScreen?.classList.add('hidden'); }
+  closeJournal() { this.journalOpen = false; this.sightingOpen = null; this.el.journalScreen?.classList.add('hidden'); this.honoursDot(); }
   toggleJournal() { if (this.journalOpen) this.closeJournal(); else this.openJournal(); }
 
   renderJournal() {
@@ -189,6 +190,8 @@ export class PortUI {
       if (b.dataset.jtab === 'sable') b.classList.toggle('hidden', !sable);
     });
     this.el.journalTitle.textContent = { story: "Grandfather's Journals", sable: 'Captain Sable', sightings: 'Sightings', honours: HONOUR_PAGE.tab }[tab] || 'Quests';
+    if (tab === 'honours') this.game.honours?.seen(); // (the page is open: its dot goes)
+    this.honoursDot();
     if (tab === 'story') { this.el.journalBody.innerHTML = this.renderStoryPages(); return; }
     if (tab === 'sightings') { this.el.journalBody.innerHTML = this.renderSightings(); return; }
     if (tab === 'honours') { this.el.journalBody.innerHTML = this.renderHonours(); return; }

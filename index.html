@@ -70,7 +70,7 @@
       <div id="minimapWrap"><canvas id="minimap"></canvas></div>
       <div class="panel small" id="clock"><span id="clockIcon" class="ico"></span><span id="clockText">Day 1</span><span id="weatherText"></span></div>
       <div class="btnRow">
-        <button id="btnJournal" class="iconBtn" aria-label="Journal"><span data-icon="scroll"></span><kbd>J</kbd></button>
+        <button id="btnJournal" class="iconBtn" aria-label="Journal"><span data-icon="scroll"></span><kbd>J</kbd><span class="tabDot hidden" id="journalDot" aria-label="New"></span></button>
         <button id="btnMap" class="iconBtn" aria-label="Map"><span data-icon="map"></span><kbd>M</kbd></button>
         <button id="btnPause" class="iconBtn" aria-label="Pause"><span data-icon="pause"></span><kbd>Esc</kbd></button>
       </div>
@@ -267,7 +267,7 @@
         <button class="tab on" data-jtab="quests" role="tab"><span class="ico" data-icon="scroll"></span> Quests</button>
         <button class="tab" data-jtab="story" role="tab"><span class="ico" data-icon="book"></span> Grandfather's Journals</button>
         <button class="tab" data-jtab="sightings" role="tab"><span class="ico" data-icon="spyglass"></span> Sightings</button>
-        <button class="tab" data-jtab="honours" role="tab"><span class="ico" data-icon="star"></span> Honours</button>
+        <button class="tab" data-jtab="honours" role="tab"><span class="ico" data-icon="star"></span> Honours<span class="tabDot hidden" id="honoursDot" aria-label="New"></span></button>
         <button class="tab hidden" data-jtab="sable" role="tab"><span class="ico" data-icon="tricorn"></span> Captain Sable</button>
       </div>
       <div id="journalBody" class="sheetBody"></div>

@@ -55,7 +55,7 @@ export class UI {
       'journalTabs', 'journalTitle', 'storyCards', 'storyArt', 'storyTitle', 'storyText', 'storyDots', 'storySkip', 'storyNext',
       'foundScreen', 'foundEyebrow', 'foundTitle', 'foundItems', 'foundMain', 'foundLater',
       'ashorePanel', 'apName', 'apGold', 'apLeft', 'apDrag',
-      'racePanel', 'rpTitle', 'rpLine', 'countdown', 'hail', 'hailName', 'hailText', 'rivalNotes', 'tabGrandma', 'grandmaBadge', 'porchCards'];
+      'racePanel', 'rpTitle', 'rpLine', 'countdown', 'hail', 'hailName', 'hailText', 'rivalNotes', 'tabGrandma', 'grandmaBadge', 'porchCards', 'honoursDot', 'journalDot'];
     this.el = {};
     for (const id of ids) this.el[id] = $(id);
     this.notches = [...document.querySelectorAll('#sailGauge .notches span')];

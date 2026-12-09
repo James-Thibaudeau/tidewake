@@ -4,6 +4,8 @@
 // "17 of 25". Earned is in full colour; not yet is pale, with its name and line showing. A hidden one not
 // yet earned is a blank stamp and "Not yet"; the secret one is not there until earned; waiting ones never
 // are. What shows comes from listed() in honours-rules.js, so the page can't say more than the rules.
+// The tab's dot (and the journal button's) is game.honours.fresh: what was earned since the page was last
+// open. Opening the page clears it; one earned while the page is open redraws it where you were.
 // The rows are not buttons: Tab and ↑ ↓ move through them (ui.js), as through the other tabs' buttons.
 // Methods are mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { GROUPS, STAMPS, TOTAL, listed, score, nextReward, honourFacts } from '../honours-rules.js';
@@ -72,6 +74,22 @@ export class HonoursUI {
         <div class="hList" role="list">${mine.map((r) => this.honourRow(r)).join('')}</div>`;
     }
     return html;
+  }
+
+  /** The dot on the Honours tab and on the journal button: something earned you haven't looked at. */
+  honoursDot() {
+    const n = this.game.honours?.fresh || 0, open = !!this.journalOpen && this.journalTab === 'honours';
+    this.el.honoursDot?.classList.toggle('hidden', !n || open);
+    this.el.journalDot?.classList.toggle('hidden', !n || !!this.journalOpen);
+  }
+
+  /** game.honours looked the record over: redraw the page if it's open and something was earned (where you were), else the dot. */
+  honoursChanged(added) {
+    if (!(added && this.journalOpen && this.journalTab === 'honours')) { this.honoursDot(); return; }
+    const body = this.el.journalBody, top = body.scrollTop, at = document.activeElement?.closest?.('.hRow')?.dataset.honour;
+    this.renderJournal();
+    body.scrollTop = top;
+    if (at) body.querySelector(`.hRow[data-honour="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
   }
 
   /** ↑ ↓ on the Honours tab: the next or previous row (Tab does the same), scrolled into view. */

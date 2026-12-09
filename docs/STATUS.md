@@ -4532,7 +4532,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   journal; three paints at 10, 25 and 40. No stat, no new game art, music
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
-  [feature-plan.md](feature-plan.md); 21.1, 21.2 and 21.3 done.
+  [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped); 21.1 to
+  21.4 done, the stamps (21.5) still in [feature-plan.md](feature-plan.md).
   - [x] 21.1 the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
     `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
@@ -4582,7 +4583,26 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     S, J, R, A, W, P). The world's facts come from `game.honours.W` if 21.2 keeps them
     there, else the page makes its own; 21.4 should settle on one (21.2 keeps
     them as `game.honours.W`, made on the first look, and `game.honours.facts`).
-  - [ ] 21.4 together, the recipe and the docs.
+  - [x] 21.4 together, the recipe and the docs. A gold dot on the
+    journal's Honours tab and on the journal button while `fresh` has
+    anything (`honoursDot` in `ui/honours.js`); the Honours page empties it
+    (`game.honours.seen()`), and one earned while the page is open redraws it
+    where you were (`honoursChanged`, called from `check()`). Opening the
+    journal looks the record over first. The page reads the game's facts
+    (`game.honours.W`); its own copy is only for a game with no `honours`.
+    In the browser at desktop and phone sizes: a rogue wave at sea, the first
+    step ashore and a paint bought at Port Haven (a toast there), each
+    entered with its day and the dot; one earned during Sable's race waited
+    five real seconds with no banner and showed when the race ended; an old
+    save (its record taken out, reloaded from the title) got one banner,
+    *"Honours: 11 already yours"*, no dot, and *"before the page was kept"*
+    on the page; nothing in the console; the save restored. The
+    `browser-test` skill has an *Honours* recipe. `CLAUDE.md` has an
+    *Honours* line (a feature brings its honours), `README.md` lists
+    `honours.js`, `debug-honours.js` and `ui/honours.js`, and Phase 21's
+    design moved to `shipped-plans.md`. Known: `debug.honours('reset')` on
+    a save that has spent its gold below *A full purse*'s mark won't give that one
+    back (the record is the only proof of it), as the rules intend.
   - [ ] 21.5 the six stamps drawn (Fable; can wait).
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same

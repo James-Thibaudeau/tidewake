@@ -141,6 +141,9 @@ src/
   honours-rules.js  honours, the game's achievements: the list (each a rule over the save), earned and how far along,
                   the page's rows, an old save's catch-up, the rewards, when a banner may show, the save's record (pure)
   honours-text.js every honour's name and line, the groups, the banner and the page's words
+  honours.js      honours, the game's side (game.honours): listens to the game's events, enters what is earned
+                  and saves it, the banner's queue (held through races, runs, cards), an old save's count, the rewards
+  debug-honours.js  the table behind tidewake.debug.honours()
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
@@ -295,6 +298,7 @@ src/
                   book.js (the pressed-flower book's page, Grandma's card as she presses, the chart's flowers)
                   + flower-pictures.js (the book's eleven drawings),
                   sightings.js (the journal's Sightings tab: the list and the full card),
+                  honours.js (the journal's Honours tab: the head, the groups, the rows, the tab's dot),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected
