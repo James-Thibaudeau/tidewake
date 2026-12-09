@@ -12,11 +12,17 @@
 //
 // The waves ask here on the CPU (waveFactors, from waves.js) and on the GPU
 // (SEA_ZONE_GLSL, written out from the same table), so the boat sits on the water
-// everywhere. Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
+// everywhere.
+//
+// Each sea is a table of its own (Phase 24): makeSea(def) gives a sea its rules (seaAt,
+// waveFactors, bandAt, zoneWeather, openSea, its shader's text), measured from its own
+// port. The home sea is HOME_SEA, and the plain exports below are its rules, as they
+// always were; the far sea past the chart's edge is FAR_SEA (FAR in config.js). The
+// game plays the home sea only until 24.2 (the crossing) makes the far sea live. Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 // Nothing here draws from the world's rng(): the world is as it was.
 // The zones' names are writing, so they are in story-text.js (SEAS), by id.
 import { smoothstep, lerp } from './util.js';
-import { ROUGH, WORLD_HALF, ERUPTION } from './config.js';
+import { ROUGH, WORLD_HALF, ERUPTION, FAR } from './config.js';
 
 // Each zone fills a ring round its centre (x, z): full strength from `inner` to `outer`
 // metres out (inner 0 = a disc), fading to nothing over `fade` metres beyond the outer
@@ -51,7 +57,7 @@ export const OPEN_SEA = 3500;
 // The open sea is drawn a shade darker, coming on over this many metres either side of
 // where it starts. It ends past the world's far corner: nothing lies beyond the edge
 // (the gallery's plain sea is out there, and stays plain).
-const OPEN_FADE = 400, OPEN_END = Math.ceil((WORLD_HALF * Math.SQRT2) / 500) * 500 + 500;
+const OPEN_FADE = 400;
 
 // What a band does to the weather: how much likelier a storm or rain is as the next
 // weather (1 = the coastal sea, which is the table in weather.js as it stands), and how
@@ -65,8 +71,14 @@ export const BANDS = {
   open: { storm: 1.5, rain: 1.5, stormFor: [120, 220] },
 };
 
-// Where each zone's centre is, as the shaders get it (uSeaZone): x, z for each row.
-export const ZONE_AT = new Float32Array(SEA_ZONES.flatMap((Z) => [Z.x, Z.z]));
+// The far sea (Phase 24): no home waters. A calm pocket round Sable's harbour, as home waters
+// are round Port Haven, and the Outer Swell along every edge, the one you come in by and the
+// far one included. It has no landmarks, so nothing here is moved once its world is built.
+// (`harbour` has no name in SEAS yet: the far sea's words come first, docs/far-sea-text.md.)
+export const FAR_ZONES = [
+  { id: 'harbour', x: FAR.harbour.x, z: FAR.harbour.z, inner: 0, outer: 900, fade: 400, wave: 0.5, swell: 0.5, shallow: 1, severity: 0 },
+  { id: 'swell', edge: true, x: 0, z: 0, inner: FAR.half - 550, fadeIn: 200, outer: FAR.half + 200, fade: 200, wave: 1, swell: 1, severity: 1 },
+];
 
 /**
  * Centre each landmark's zone on the island itself, once the world is built: `islands`
@@ -74,12 +86,7 @@ export const ZONE_AT = new Float32Array(SEA_ZONES.flatMap((Z) => [Z.x, Z.z]));
  * The ashfall goes over Saltmarsh's crossing.
  */
 export function placeSeaZones(islands) {
-  SEA_ZONES.forEach((Z, i) => {
-    const I = Z.landmark && islands.find((x) => x.landmark === Z.landmark);
-    if (!I) return;
-    Z.x = I.x; Z.z = I.z;
-    ZONE_AT[i * 2] = I.x; ZONE_AT[i * 2 + 1] = I.z;
-  });
+  HOME_SEA.place(islands);
   // the ashfall, over the crossing from Saltmarsh's dock to Saffron Reach's jetty, once both are placed
   const A = islands[ERUPTION.from], B = islands[ERUPTION.to];
   if (A?.dock && B?.dock && A.id === ERUPTION.from && B.id === ERUPTION.to) placeAshfall(A.dock, B.dock);
@@ -126,12 +133,6 @@ export function ashAt(x, z) {
 const fadeIn = (Z) => Z.fadeIn ?? Z.fade;
 const hasPocket = (Z) => !!Z.severity && Z.inner > 0 && !Z.edge;
 
-/** How far (x, z) is from zone `i`, the way that zone measures it. */
-export function zoneDistance(i, x, z) {
-  const dx = x - ZONE_AT[i * 2], dz = z - ZONE_AT[i * 2 + 1];
-  return SEA_ZONES[i].edge ? Math.max(Math.abs(dx), Math.abs(dz)) : Math.hypot(dx, dz);
-}
-
 /** How strongly a zone holds `d` metres from its centre: 1 inside its ring, 0 past the fades. */
 export function zoneStrength(Z, d) {
   const out = 1 - smoothstep(Z.outer, Z.outer + Z.fade, d);
@@ -139,67 +140,132 @@ export function zoneStrength(Z, d) {
 }
 
 /**
- * What the wave scale and the swell are multiplied by at a point, into out[0] and
- * out[1], and the least the swell is there whatever the weather, into out[2].
- * This is the one the waves call for every sample, so it makes nothing new.
+ * A sea's rules, from its table:
+ *   id       'home' or 'far'
+ *   half     the world spans -half..half on x and z
+ *   origin   its port ({ x, z }): the bands and the open sea's darker water are measured from it
+ *   zones    its rows, as SEA_ZONES (edge bands last); `at`, if given, the Float32Array the
+ *            shaders get their centres from (made from the rows if not)
+ *   home     the id of the row that is home waters (the 'home' band), or null for none
+ *   open     the open sea starts this far from the port
+ * The ashfall is the same in every sea: it is there only while the game says (setAshfall).
  */
-export function waveFactors(x, z, out) {
-  let wave = 1, swell = 1, floor = 0, calm = 1;
-  for (let i = 0; i < SEA_ZONES.length; i++) {
-    const Z = SEA_ZONES[i], d = zoneDistance(i, x, z);
-    let k = zoneStrength(Z, d);
-    if (Z.edge) k *= calm;
-    else if (hasPocket(Z) && d < Z.inner) calm *= smoothstep(Z.inner - fadeIn(Z), Z.inner, d);
-    if (k <= 0) continue;
-    wave *= 1 + (Z.wave - 1) * k;
-    swell *= 1 + (Z.swell - 1) * k;
-    if (Z.severity) floor = Math.max(floor, ROUGH.floor[Z.severity] * k);
-  }
-  if (ASH_K[0] > 0) floor = Math.max(floor, ASH_K[1] * ashAt(x, z));
-  out[0] = wave; out[1] = swell; out[2] = floor;
-  return out;
-}
+export function makeSea(def) {
+  const zones = def.zones, at = def.at || new Float32Array(zones.flatMap((Z) => [Z.x, Z.z]));
+  const O = def.origin, open = def.open, homeRow = zones.findIndex((Z) => Z.id === def.home);
+  // the darker water ends past the corner furthest from the port
+  const corner = Math.max(...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([sx, sz]) => Math.hypot(sx * def.half - O.x, sz * def.half - O.z)));
+  const openEnd = Math.ceil(corner / 500) * 500 + 500;
 
-/** How much of the open sea's darker water there is `d` metres from Port Haven (0-1). */
-export function openSea(d) {
-  return smoothstep(OPEN_SEA - OPEN_FADE, OPEN_SEA + OPEN_FADE, d) * (1 - smoothstep(OPEN_END, OPEN_END + OPEN_FADE, d));
-}
+  /** How far (x, z) is from zone `i`, the way that zone measures it. */
+  function zoneDistance(i, x, z) {
+    const dx = x - at[i * 2], dz = z - at[i * 2 + 1];
+    return zones[i].edge ? Math.max(Math.abs(dx), Math.abs(dz)) : Math.hypot(dx, dz);
+  }
 
-/**
- * The sea at a point:
- *   shallow    how much of the clear shallows (0-1)
- *   rough      how far into rough water you are (0-1), its `severity` (1-3) and which
- *              zone that is (`roughZone`, an id); where two overlap, the one with the
- *              heavier swell
- *   zone       the zone you are in (an id from SEA_ZONES), or null in plain sea
- *   wave, swell   the factors the waves use there, and `floor`, the least the swell is
- *   open       how much of the open sea's darker water (0-1)
- */
-export function seaAt(x, z, out = {}) {
-  let shallow = 0, rough = 0, severity = 0, roughZone = null, zone = null, top = 0, wave = 1, swell = 1, floor = 0, calm = 1;
-  for (let i = 0; i < SEA_ZONES.length; i++) {
-    const Z = SEA_ZONES[i], d = zoneDistance(i, x, z);
-    let k = zoneStrength(Z, d);
-    if (Z.edge) k *= calm;
-    else if (hasPocket(Z) && d < Z.inner) calm *= smoothstep(Z.inner - fadeIn(Z), Z.inner, d);
-    if (k <= 0) continue;
-    wave *= 1 + (Z.wave - 1) * k;
-    swell *= 1 + (Z.swell - 1) * k;
-    if (Z.shallow) shallow = Math.max(shallow, k * Z.shallow);
-    if (Z.severity && ROUGH.floor[Z.severity] * k > floor) { floor = ROUGH.floor[Z.severity] * k; rough = k; severity = Z.severity; roughZone = Z.id; }
-    if (k > top) { top = k; zone = Z.id; }
+  /**
+   * What the wave scale and the swell are multiplied by at a point, into out[0] and
+   * out[1], and the least the swell is there whatever the weather, into out[2].
+   * This is the one the waves call for every sample, so it makes nothing new.
+   */
+  function waveFactors(x, z, out) {
+    let wave = 1, swell = 1, floor = 0, calm = 1;
+    for (let i = 0; i < zones.length; i++) {
+      const Z = zones[i], d = zoneDistance(i, x, z);
+      let k = zoneStrength(Z, d);
+      if (Z.edge) k *= calm;
+      else if (hasPocket(Z) && d < Z.inner) calm *= smoothstep(Z.inner - fadeIn(Z), Z.inner, d);
+      if (k <= 0) continue;
+      wave *= 1 + (Z.wave - 1) * k;
+      swell *= 1 + (Z.swell - 1) * k;
+      if (Z.severity) floor = Math.max(floor, ROUGH.floor[Z.severity] * k);
+    }
+    if (ASH_K[0] > 0) floor = Math.max(floor, ASH_K[1] * ashAt(x, z));
+    out[0] = wave; out[1] = swell; out[2] = floor;
+    return out;
   }
-  const ash = ashAt(x, z);
-  if (ash > 0) {
-    if (ASH_K[1] * ash > floor) { floor = ASH_K[1] * ash; rough = ash; severity = Math.max(1, Math.round(ashSeverity)); roughZone = ASHFALL.id; }
-    if (ash > top) { top = ash; zone = ASHFALL.id; }
+
+  /** How much of the open sea's darker water there is `d` metres from the port (0-1). */
+  function openSea(d) {
+    return smoothstep(open - OPEN_FADE, open + OPEN_FADE, d) * (1 - smoothstep(openEnd, openEnd + OPEN_FADE, d));
   }
-  out.shallow = shallow; out.rough = rough; out.severity = severity; out.roughZone = roughZone;
-  out.wear = roughZone === ASHFALL.id ? ashWear * ASHFALL.wear : ROUGH.wear[severity];
-  out.zone = top >= 0.5 ? zone : null;
-  out.wave = wave; out.swell = swell; out.floor = floor;
-  out.open = openSea(Math.hypot(x, z));
-  return out;
+
+  /**
+   * The sea at a point:
+   *   shallow    how much of the clear shallows (0-1)
+   *   rough      how far into rough water you are (0-1), its `severity` (1-3) and which
+   *              zone that is (`roughZone`, an id); where two overlap, the one with the
+   *              heavier swell
+   *   zone       the zone you are in (an id from the table), or null in plain sea
+   *   wave, swell   the factors the waves use there, and `floor`, the least the swell is
+   *   open       how much of the open sea's darker water (0-1)
+   */
+  function seaAt(x, z, out = {}) {
+    let shallow = 0, rough = 0, severity = 0, roughZone = null, zone = null, top = 0, wave = 1, swell = 1, floor = 0, calm = 1;
+    for (let i = 0; i < zones.length; i++) {
+      const Z = zones[i], d = zoneDistance(i, x, z);
+      let k = zoneStrength(Z, d);
+      if (Z.edge) k *= calm;
+      else if (hasPocket(Z) && d < Z.inner) calm *= smoothstep(Z.inner - fadeIn(Z), Z.inner, d);
+      if (k <= 0) continue;
+      wave *= 1 + (Z.wave - 1) * k;
+      swell *= 1 + (Z.swell - 1) * k;
+      if (Z.shallow) shallow = Math.max(shallow, k * Z.shallow);
+      if (Z.severity && ROUGH.floor[Z.severity] * k > floor) { floor = ROUGH.floor[Z.severity] * k; rough = k; severity = Z.severity; roughZone = Z.id; }
+      if (k > top) { top = k; zone = Z.id; }
+    }
+    const ash = ashAt(x, z);
+    if (ash > 0) {
+      if (ASH_K[1] * ash > floor) { floor = ASH_K[1] * ash; rough = ash; severity = Math.max(1, Math.round(ashSeverity)); roughZone = ASHFALL.id; }
+      if (ash > top) { top = ash; zone = ASHFALL.id; }
+    }
+    out.shallow = shallow; out.rough = rough; out.severity = severity; out.roughZone = roughZone;
+    out.wear = roughZone === ASHFALL.id ? ashWear * ASHFALL.wear : ROUGH.wear[severity];
+    out.zone = top >= 0.5 ? zone : null;
+    out.wave = wave; out.swell = swell; out.floor = floor;
+    out.open = openSea(Math.hypot(x - O.x, z - O.z));
+    return out;
+  }
+
+  const goldSea = {};
+  /**
+   * What sunken treasure or salvage lying at (x, z) is worth, against the same find in
+   * plain sea: 1 there, rising to ROUGH.gold in the worst of a rough zone.
+   */
+  const goldBonus = (x, z) => 1 + (ROUGH.gold - 1) * seaAt(x, z, goldSea).rough;
+
+  /** 'home', 'coastal' or 'open': home waters (if the sea has any) reach to the middle of their fade. */
+  function bandAt(x, z) {
+    if (homeRow >= 0 && zoneStrength(zones[homeRow], zoneDistance(homeRow, x, z)) >= 0.5) return 'home';
+    return Math.hypot(x - O.x, z - O.z) >= open ? 'open' : 'coastal';
+  }
+
+  /**
+   * What the zone round a point does to the weather's odds: the `weather` of the first zone
+   * whose outer edge (the middle of its fade) holds the point, or null. The Frostspire
+   * Reach breeds fog, out to its edge and in to the island itself.
+   */
+  function zoneWeather(x, z) {
+    for (let i = 0; i < zones.length; i++) {
+      const Z = zones[i];
+      if (Z.weather && !Z.edge && zoneDistance(i, x, z) < Z.outer + Z.fade / 2) return Z.weather;
+    }
+    return null;
+  }
+
+  /** Centre each landmark's zone on the island with that landmark (`islands`: its world's list). */
+  function place(islands) {
+    zones.forEach((Z, i) => {
+      const I = Z.landmark && islands.find((x) => x.landmark === Z.landmark);
+      if (!I) return;
+      Z.x = I.x; Z.z = I.z;
+      at[i * 2] = I.x; at[i * 2 + 1] = I.z;
+    });
+  }
+
+  const S = { id: def.id, half: def.half, origin: O, zones, at, open, openEnd, home: def.home ?? null, zoneDistance, waveFactors, openSea, seaAt, goldBonus, bandAt, zoneWeather, place };
+  S.glsl = seaGlsl(S);
+  return S;
 }
 
 /** The swell at a place, given the weather's: the zone's share of it, or its floor if that is more. */
@@ -213,35 +279,6 @@ export const swellAt = (sea, weatherSwell) => Math.max(weatherSwell * sea.swell,
 export function roughWear(sea, sailLevel, keel) {
   if (!sea.severity) return 0;
   return ((sea.wear ?? ROUGH.wear[sea.severity]) / 1000) * sea.rough * ROUGH.sail[sailLevel] * (1 - keel * ROUGH.keel);
-}
-
-const goldSea = {};
-/**
- * What sunken treasure or salvage lying at (x, z) is worth, against the same find in
- * plain sea: 1 there, rising to ROUGH.gold in the worst of a rough zone.
- */
-export function goldBonus(x, z) {
-  return 1 + (ROUGH.gold - 1) * seaAt(x, z, goldSea).rough;
-}
-
-/** 'home', 'coastal' or 'open': home waters reach to the middle of their fade. */
-export function bandAt(x, z) {
-  const d = Math.hypot(x, z);
-  if (zoneStrength(SEA_ZONES[0], d) >= 0.5) return 'home';
-  return d >= OPEN_SEA ? 'open' : 'coastal';
-}
-
-/**
- * What the zone round a point does to the weather's odds: the `weather` of the first zone
- * whose outer edge (the middle of its fade) holds the point, or null. The Frostspire
- * Reach breeds fog, out to its edge and in to the island itself.
- */
-export function zoneWeather(x, z) {
-  for (let i = 0; i < SEA_ZONES.length; i++) {
-    const Z = SEA_ZONES[i];
-    if (Z.weather && !Z.edge && zoneDistance(i, x, z) < Z.outer + Z.fade / 2) return Z.weather;
-  }
-  return null;
 }
 
 /**
@@ -282,13 +319,16 @@ const ashGlsl = () => {
   return `if (uAsh.x > 0.0) { d = distance(w, uAshAt[0]); s = uAsh.x * (1.0 - smoothstep(${f(A.outer)}, ${f(A.outer + A.fade)}, d)) * ${still(1)} * ${still(2)}; k.z = max(k.z, uAsh.y * s); look.y = max(look.y, uAsh.z * s); } // ashfall`;
 };
 
-// Include once in any shader that asks for the waves (waves.js does, in WAVE_GLSL).
+// A sea's zone code for the shaders. The numbers of its table are written in, so a shader
+// draws one sea: the far sea's (FAR_SEA.glsl) is ready for 24.2 and is not compiled yet.
 // A point `p` is in the space being drawn; uSeaOrigin is where that space's origin lies
 // in the world (ashore, a level is drawn round its own island). uSeaFloor is how much of
 // the swell's floor is let through (waves.js, updateWaves: less ashore).
-export const SEA_ZONE_GLSL = /* glsl */ `
+function seaGlsl(S) {
+  const O = S.origin, at = (v) => (v ? ` - vec2(${f(O.x)}, ${f(O.z)})` : '');
+  return /* glsl */ `
 uniform vec2 uSeaOrigin;
-uniform vec2 uSeaZone[${SEA_ZONES.length}];
+uniform vec2 uSeaZone[${S.zones.length}];
 uniform float uSeaFloor;
 uniform vec2 uAshAt[3];
 uniform vec3 uAsh;
@@ -298,10 +338,33 @@ uniform vec3 uAsh;
 void seaZones(vec2 p, out vec3 k, out vec3 look) {
   vec2 w = p + uSeaOrigin; float d; float s; float calm = 1.0;
   k = vec3(1.0, 1.0, 0.0); look = vec3(0.0);
-${SEA_ZONES.map(zoneGlsl).join('\n')}
+${S.zones.map(zoneGlsl).join('\n')}
   ${ashGlsl()}
   k.z *= uSeaFloor;
-  d = length(w); look.z = smoothstep(${f(OPEN_SEA - OPEN_FADE)}, ${f(OPEN_SEA + OPEN_FADE)}, d) * (1.0 - smoothstep(${f(OPEN_END)}, ${f(OPEN_END + OPEN_FADE)}, d));
+  d = length(w${at(O.x || O.z)}); look.z = smoothstep(${f(S.open - OPEN_FADE)}, ${f(S.open + OPEN_FADE)}, d) * (1.0 - smoothstep(${f(S.openEnd)}, ${f(S.openEnd + OPEN_FADE)}, d));
 }
 vec3 seaWaveK(vec2 p) { vec3 k; vec3 look; seaZones(p, k, look); return k; }
 `;
+}
+
+// ---- the seas
+// The home sea: the table above, round Port Haven.
+export const HOME_SEA = makeSea({ id: 'home', half: WORLD_HALF, origin: { x: 0, z: 0 }, zones: SEA_ZONES, home: 'home', open: OPEN_SEA });
+// The far sea, round Sable's harbour (FAR in config.js).
+export const FAR_SEA = makeSea({ id: 'far', half: FAR.half, origin: { x: FAR.harbour.x, z: FAR.harbour.z }, zones: FAR_ZONES, home: null, open: FAR.open });
+/** A sea's rules by its name ('home' or 'far'). */
+export const seaNamed = (id) => (id === 'far' ? FAR_SEA : HOME_SEA);
+
+// The home sea's rules, as every file has always asked for them.
+// Where each zone's centre is, as the shaders get it (uSeaZone): x, z for each row.
+export const ZONE_AT = HOME_SEA.at;
+export const zoneDistance = HOME_SEA.zoneDistance;
+export const waveFactors = HOME_SEA.waveFactors;
+export const openSea = HOME_SEA.openSea;
+export const seaAt = HOME_SEA.seaAt;
+export const goldBonus = HOME_SEA.goldBonus;
+export const bandAt = HOME_SEA.bandAt;
+export const zoneWeather = HOME_SEA.zoneWeather;
+
+// Include once in any shader that asks for the waves (waves.js does, in WAVE_GLSL): the home sea's.
+export const SEA_ZONE_GLSL = HOME_SEA.glsl;

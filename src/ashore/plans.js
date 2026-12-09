@@ -124,8 +124,37 @@ export function movePick(I, ways) {
  */
 export function planFor(I) {
   const kind = I.form?.kind || 'round';
-  const want = OWN[I.name] || (SUITS[kind] ? SUITS[kind][0] : round(I)), plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
+  const want = I.plan || OWN[I.name] || (SUITS[kind] ? SUITS[kind][0] : round(I)), plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
   return { plan: plan.name, piece: null, moves: I.moves || ownMoves(I, plan), lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
+}
+
+// No two neighbours within this many metres share a plan (OWN, spreadPlans).
+const APART = 1500;
+// After the plans a coast suits (SUITS, ROUND), the ones tried next, the likeliest first, and then
+// any other that takes the coast; a tower's only on a small island.
+const ROUND_TOO = ['falls', 'gorge', 'terraces', 'sinkhole'];
+
+/**
+ * The far sea's plans (Phase 24): its islands have no names for OWN, so each ordinary island
+ * (`ordinary(I)`), those with the fewest to choose from first, takes the first plan that takes
+ * its coast and its biome that no neighbour within 1.5 km has (`I.plan`, which planFor goes
+ * by): the one its coast suits (SUITS, ROUND), then ROUND_TOO, then any other. The home sea
+ * keeps OWN, and this is never run on it. Changes the islands in place.
+ */
+export function spreadPlans(islands, ordinary) {
+  const ways = new Map();
+  for (const I of islands) {
+    if (!ordinary(I)) continue;
+    const kind = I.form?.kind || 'round', first = SUITS[kind] || [round(I)];
+    ways.set(I, [...new Set([...first, ...ROUND_TOO, ...Object.keys(PLANS)])]
+      .filter((k) => (k !== 'tower' || I.r < SMALL) && PLANS[k].kinds?.includes(kind) && PLANS[k].biomes?.includes(I.biome)));
+  }
+  // (the islands with the fewest plans to take choose first)
+  for (const I of [...ways.keys()].sort((a, b) => ways.get(a).length - ways.get(b).length || a.id - b.id)) {
+    const near = new Set(islands.filter((J) => J !== I && J.plan && Math.hypot(J.x - I.x, J.z - I.z) < APART).map((J) => J.plan));
+    I.plan = ways.get(I).find((k) => !near.has(k)) || ways.get(I)[0] || CLIMB.name;
+  }
+  return islands;
 }
 
 /** A made-up island's move (one not in the world, which has none handed out): one its plan can lay, by its seed; never a ladder near home. */

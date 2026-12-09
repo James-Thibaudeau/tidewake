@@ -4633,9 +4633,23 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   on the first; a third of them are a new autumn biome; and on the far
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); not started. The words come first.
-  - [ ] 24.1 a second sea on paper, and the `far` check: the PR that could
-    change the plan.
+  [feature-plan.md](feature-plan.md); 24.1 done. The words come first
+  for the rest.
+  - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
+    builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
+    30 islands and 14 reefs, the harbour on the east side facing the way
+    in on the west. `far-rules.js` (pure) holds the rest: provisions, who
+    may cross, how a voyage ends, names, the save's record, the house.
+    `sea-zones.js` is a table per sea (`HOME_SEA`, `FAR_SEA`); the home
+    sea, its shader and both baselines are exactly as they were. Settled:
+    russet is a look on temperate islands (`I.russet`), not a biome; far
+    islands have no names until given one, and their plans are spread by
+    `spreadPlans` since `OWN` goes by name; the cairn is on the nearest
+    temperate island (no refit to land); the crossing's two days come out
+    of the lockers and the way home takes none; far islands are never
+    easy. Found: the shaders bake one sea's zones, and `WORLD_HALF`, the
+    chart's grid and `world.home` are read in about twenty files; the plan's
+    Phase 24 lists them for 24.2. Nothing in the game changes.
   - [ ] 24.2 fitting out, the crossing and back.
   - [ ] 24.3 the far chart and naming. 24.4 the far islands ashore and the
     russet isles. 24.5 the cairn. 24.6 the far harbour and the house (all

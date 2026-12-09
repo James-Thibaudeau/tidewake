@@ -228,7 +228,8 @@ src/
   fireworks/      shells.js (the shell kinds and specials, a rocket's climb, the finale's running order, what the
                   hold takes; pure), sky.js (every spark as one GPU point: the sparks, the smoke, the light on the sea)
   creator.js      character creator / port wardrobe (studio scene + panel)
-  world.js        procedural islands (where they are, what stands on them), island streaming
+  world.js        procedural islands (where they are, what stands on them) for the home sea or the far sea past the chart's edge, island streaming
+  island-names.js the parts islands are named from (pure)
   island-forms.js an island's coast and heights: plain round islands, and the shaped ones (thirteen forms, spread so neighbours differ); coasts traced for the chart (pure)
   moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
@@ -272,7 +273,8 @@ src/
   weather.js      weather states, wind, rain, lightning, wind streaks
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge
   dive-rules.js   under the keel: the gear's tiers, each kind of dive site and where it may lie, placing them with no dice, when you may dive and what coming up costs (pure)
-  sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather (pure)
+  sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
+  far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, provisions, how a voyage ends, names, its save record, the house (pure)
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
   eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs; the refugees' quests (the chain, what is offered when, the town's look, where the crates float) (pure)

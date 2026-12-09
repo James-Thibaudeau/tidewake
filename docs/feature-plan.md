@@ -1940,7 +1940,10 @@ Decisions (open to change):
 - **A second sea, not a bigger first one.** The far sea is a world of its
   own (its own seed, size, islands and bands), built by the same `World`.
   The home sea is not stretched: its islands, its chart, its zones and
-  `tools/world-baseline.json` don't move.
+  `tools/world-baseline.json` don't move. (24.1: `new World(FAR.seed,
+  'far')`, `FAR` in `config.js`: seed 2417, 5 km each way, 30 islands and
+  14 reefs; the home sea is `new World(seed)` as before, and is the same
+  world built before and after the far one.)
 - **Only his ship crosses.** Not because she is stronger (no stat
   differs, and the `launch` check goes on holding that), but because she
   is the one with lockers for a long voyage and a crew to sail her watch
@@ -1973,15 +1976,21 @@ Decisions (open to change):
   new shelf: **provisions**, by the day. Her lockers hold **8 days** (a
   day is 12 minutes, so about an hour and a half out there). **120 gold a
   day** as a starting point: 960 for full lockers, under half an hour of
-  relaxed income. Set against `debug.income()` before it ships.
-- **At the edge:** sail her into the Outer Swell with stores aboard.
+  relaxed income. Set against `debug.income()` before it ships (it needs
+  the browser: 24.2). Bought in whole days, used by the second, never
+  below nothing (24.1: `buyStores`, `useStores` in `far-rules.js`).
+  Provisions left aboard at home stay in her lockers for the next voyage.
+- **At the edge:** sail her into the Outer Swell with stores aboard
+  (24.1: more than the crossing's two days, so at least three; `mayCross`
+  says why not with a key: `own`, `notYet`, `stores`).
   Where the current used to turn you, a card: *"Past here the chart is
   blank."* with *"Sail on"* and *"Not today"*. In your own boat, or with
   empty lockers, the current turns you as ever, and the shipwright at Port
   Haven says why the first time.
 - **The crossing itself** is about a minute at the helm in a long swell
   with nothing in sight, while two days go by on the calendar and the crew
-  say a line or two. Then a smudge on the horizon. It is a scene, not a
+  say a line or two. (24.1: the two days come out of the lockers; the
+  crossing home takes none, so running out never strands anyone.) Then a smudge on the horizon. It is a scene, not a
   loading screen, and it is where the second world is built.
 - **Coming home:** sail to the far sea's near edge and the same card
   offers the way back; or from the pause screen, *"Turn for home"*, any
@@ -2020,14 +2029,40 @@ the home sea and walked by the same plans (Phase 18): every one is an
 ordinary island with a level of its own. And three things that are not
 ordinary.
 
+Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
+- **The way in** is on the near (west) edge, at (-4,200, 0), just inside
+  the Outer Swell, facing east; no island or reef within 700 m of it. The
+  harbour is island 0 at (3,700, 300), its quay facing the way in, 7.9 km
+  from it by water.
+- **No names from the dice.** A far island's `name` is `null` until it is
+  given one (24.2 shows numbers; 24.3 names). So nothing the home sea does
+  by name (`SHAPED`, `OWN`, the secret islands) can reach it.
+- **Plans without names.** The home sea's `OWN` keeps neighbours apart by
+  name; out there `spreadPlans` (`ashore/plans.js`) gives each island
+  `I.plan`, the first that takes its coast and biome that no neighbour
+  within 1.5 km has, the islands with the fewest choices first.
+- **How hard.** A far island counts as `I.away` from Port Haven (1,500 m
+  plus its distance from the way in) and is never easy: 7 medium, 22
+  hard.
+- **Its record** is `far:<id>` in `state.ashore` (`recordKey`); `I.id` stays
+  the island's index in its own world, as everything reads it.
+
 - **His last cairn.** The island nearest where you come in has a cairn on
   its beach and a page under a stone: where he turned back. Everything
   past it is yours. This is the one island already named, by him. It is
   placed by rule, not by hand: an ordinary island with one spot added.
+  (24.1, `cairnIsland`: the nearest by its shore of the islands you can
+  land on with no refit, temperate and russet ones, so nothing but the
+  crossing stands before his page. Island 15, 1,041 m from the way in.)
 - **The russet isles.** One new biome, by colour and a few props, not by
   a new kit: temperate islands in autumn. Red and gold trees, pale grass,
   a low sun's light in its palette. It is the far sea's own look, and
-  about a third of its islands. Its flower is new to the book.
+  about a third of its islands. Its flower is new to the book. (24.1: a
+  *look*, not a biome. A russet island is temperate with `I.russet`, so
+  every rule kept by biome (plans, refits, flowers, the score) takes it as
+  temperate until 24.4 gives the look its palette and its flower. 11 of
+  the 30, the harbour among them; `FAR_LOOKS` in `far-rules.js` is the
+  table by latitude: cold and rock north, the tropics south.)
 - **Sable's harbour** (a working name; it has a name of its own to be
   given in the words). On the far side: a tenth port. Three piers in a
   row, the Redwing at the third. A town of Phase 14's kind in a palette
@@ -2037,7 +2072,12 @@ ordinary.
 The living sea goes on out there by its own rules (whales in cool water,
 the glowing sea at night). The far sea has bands of its own: no home
 waters, a calm pocket round the harbour, rough water at both edges.
-No landmark of the home sea is repeated.
+No landmark of the home sea is repeated. (24.1, `FAR_SEA` in
+`sea-zones.js`: the calm pocket is home waters' size, 900 m and a 400 m
+fade; the Outer Swell runs along every edge, the near and far ones
+included; the coastal band is within 2,200 m of the harbour and the open
+sea is everywhere else. The pocket has no name in `SEAS` yet: the words
+give it one.)
 
 ### The far harbour
 
@@ -2118,6 +2158,44 @@ is in the last three rows: today there is one world, and `WORLD_HALF`,
 `SEA_ZONES` and the chart's grid are read as constants in many files.
 24.1 finds every one of them before anything is built.
 
+**As built in 24.1.** `World(seed, sea = 'home')` builds either sea: the
+home sea's code is unchanged in what it rolls (its island making moved
+into `rollIsland`, rolled in the same order), and the far sea is
+`generateFar`. Each world carries `sea`, `zones` (its rules) and `half`;
+the far one has `harbour` and `cairn` and no `home` (null) or wreck;
+`applyEruption` and `growTown` do nothing there. `sea-zones.js` is a table
+per sea: `makeSea(def)` gives a sea its rules, `HOME_SEA` and `FAR_SEA`,
+`seaNamed(id)`; every name it exported before is still the home sea's. The
+name parts moved to `island-names.js` (pure) so the suggestions can share
+them. Not yet wired: `normalizeFar` and `seaOfSave` (the save's record),
+`voyageEnds`, the house's `nextShare`/`payShare`.
+
+What 24.2 has to switch to the live sea (none of it may move for the home
+sea; counts are uses):
+- **The shaders bake one sea.** `SEA_ZONE_GLSL` writes each zone's numbers
+  in, and `uSeaZone` is sized to the table (4 home, 2 far). `FAR_SEA.glsl`
+  is ready; the crossing has to rebuild the ocean's and the waves'
+  materials with it (or compile both and choose), and set the ashfall to 0.
+- **`WORLD_HALF`** (the sea's size): `boat.js` 6 (the edge's current),
+  `ui/chart.js` 19, `ui/chart-seas.js` 9, `game.js` 9, `rival.js` 9,
+  `quests.js` 5, `crew-rules.js` 4, `dive-rules.js` 4, `music-cues.js` 3,
+  `sightings.js` 3, `main.js` 3, `race.js` 2, `debug.js` 2, the gallery.
+  Most should read `game.world.half`; the home-only ones (crew, dives,
+  quests, Sable) stay as they are because nothing of theirs is out there.
+- **The chart's grid** (`MAP_RES`, `MAP_CELL`): `ui/chart.js` 22,
+  `ui/chart-seas.js` 20, `game.js` 15. The far page (24.3) is its own grid.
+- **`WORLD_SEED`**: `quests.js`, `rough-water.js`, `sea-events.js`,
+  `main.js`, the gallery: dice seeded by the home world, fine out there.
+- **The home sea's rules by name** (`seaAt`, `bandAt`, `zoneWeather`,
+  `SEA_ZONES`): `game.js`, `race.js`, `rogue.js`, `rough-water.js`,
+  `dive-rules.js`, `debug*.js`, `ui/chart-seas.js`, `weather.js` (BANDS
+  only, which both seas share). The ones the boat meets at sea (`game.js`'s
+  sea, the waves' `waveFactors`, `rogue.js`) should ask `world.zones`.
+- **`world.home`** (Port Haven), 37 uses in 16 files: `game.js` 6,
+  `launch.js` 6, `rival.js` 5, `home.js`, `restore.js`, `story.js` 3 each,
+  the rest 1 or 2. In the far sea it is null, so each has to be home-only
+  or ask for the home world.
+
 ### Checks and tools
 
 A `far` group in `tools/check.mjs`:
@@ -2132,7 +2210,10 @@ A `far` group in `tools/check.mjs`:
 - **provisions:** from the way in, the harbour can be reached on full
   lockers by the slowest sails with a day to spare; stores never go below
   nothing; out of stores and a wreck each end at the right port with the
-  chart, the names and (for stores) the gold kept;
+  chart, the names and (for stores) the gold kept (24.1: the slowest
+  sails are the first sails in fog's wind beating dead into it the whole
+  way at `debug-income.js`'s share made good, 3.84 m/s: 7.9 km by water is
+  2.85 days, leaving 3.15 after the crossing's two);
 - **only his ship crosses,** with stores aboard, after the sail with
   Grandma; your own boat is turned at the edge as it is today;
 - **names:** what may be typed, that it is shown escaped wherever a name
@@ -2143,6 +2224,15 @@ A `far` group in `tools/check.mjs`:
   at the edge it left;
 - **the house:** three shares, paid once each, only after the Deep;
 - every line in `far-text.js` is used and every key it asks for exists.
+
+24.1 built the group with what is on paper: the home sea unmoved, the
+baseline (`node tools/check.mjs far write` writes it), the cairn's island,
+the harbour and the water to its quay, the zones (the far sea's shader and
+CPU agree), every far island laid out and climbed and to its flower,
+provisions, who may cross, how a voyage ends, names (typed, suggested, a
+record kept by id), the save's record and the house's shares. Still to
+add as each lands: names shown escaped (24.3), saves wired (24.2), and
+`far-text.js` (after the words).
 
 `plans`, `flowers`, `towns`, `music` and `honours` take the far sea's
 islands, port and cues as they take the home sea's.
@@ -2162,7 +2252,7 @@ together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 24.1 | `feature/far-sea-rules` | A second sea on paper: `World` built for a named sea, zones and bands as data, the far baseline, provisions' sums, the rules of crossing, the `far` check. Nothing in the game changes | — | Opus 5.5, high |
+| 24.1 (done) | `feature/far-sea-rules` | A second sea on paper: `World` built for a named sea, zones and bands as data, the far baseline, provisions' sums, the rules of crossing, the `far` check. Nothing in the game changes | — | Opus 5.5, high |
 | 24.2 | `feature/far-crossing` | Fitting out at the Stores, the edge's card, the crossing and back, which sea is live, stores by the day, the save, `debug.far()`. The far sea can be sailed; its islands have numbers for names | 24.1 | Opus 5.5, high |
 | 24.3 | `feature/far-chart` | The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
 | 24.4 | `feature/far-islands` | Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |

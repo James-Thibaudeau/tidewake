@@ -19,9 +19,9 @@
 // Pure data (no three.js) so it runs in Node.
 import { SECRET_ISLANDS, ASHORE_BIOMES } from '../config.js';
 import { difficultyFor } from './kit.js';
-import { PLANS, planFor, MOVES, movePick } from './plans.js';
+import { PLANS, planFor, MOVES, movePick, spreadPlans } from './plans.js';
 
-export { MOVES };
+export { MOVES, spreadPlans };
 
 /** An ordinary island: one whose level is laid out by a plan (not a port, a reef, a landmark, the wreck or a level of its own). */
 export function ordinaryIsland(I) {
