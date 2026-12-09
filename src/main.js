@@ -18,6 +18,7 @@ import { Story } from './story.js';
 import { Refits } from './refits.js';
 import { Restore } from './restore.js';
 import { Launch } from './launch.js';
+import { Honours } from './honours.js';
 import { Reports } from './reports.js';
 import { SeaEvents } from './sea-events.js';
 import { Rescue } from './rescue.js';
@@ -100,6 +101,7 @@ async function boot() {
   game.crew = new Crew(game);
   game.restore = new Restore(game);
   game.launch = new Launch(game);
+  game.honours = new Honours(game);
 
   loadingText('Raising the sails…');
   await nextFrame();

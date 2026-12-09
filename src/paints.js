@@ -8,7 +8,7 @@
 // Each field is a paint id, or null for the hull tier's own look.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
-import { AURORA, CASTAWAY } from './config.js';
+import { AURORA, CASTAWAY, HONOURS } from './config.js';
 import { drawingEarned } from './pen-pal-rules.js';
 import { BOOK_REWARDS } from './ashore/flowers.js';
 
@@ -58,6 +58,7 @@ export const PAINTS = [
   P('paint', 'goldLeaf', 'Gold leaf', 0, { color: '#e8b53a' }, EARN('charted', 'Chart every island')),
   P('paint', 'krakenInk', 'Kraken ink', 0, { color: '#2a2140' }, EARN('deep', 'Earned in the Deep')),
   P('paint', 'cinderBlack', 'Cinder black', 0, { color: '#4a4543' }, EARN('refugees', 'A gift from a shipwright')),
+  P('paint', 'gilt', 'Gilt', 0, { color: '#d9a426' }, EARN('honours', 'Forty honours')),
   // sail cloth
   P('cloth', 'cream', 'Cream', 400, { color: '#f3e7c9' }),
   P('cloth', 'skyBlue', 'Sky blue', 600, { color: '#a9d2f0' }),
@@ -67,6 +68,7 @@ export const PAINTS = [
   P('cloth', 'striped', 'Striped', 1000, { color: '#fbf6ea', color2: '#c8433a', pattern: 'stripe' }),
   P('cloth', 'crimson', 'Crimson', 0, { color: CRIMSON }, EARN('sable', 'A gift from a rival')),
   P('cloth', 'northernLights', 'Northern lights', 0, { color: '#2fbf7f', color2: '#7a4fc9', pattern: 'fade' }, EARN('aurora', 'See the northern lights three times')),
+  P('cloth', 'honours', 'Honours cloth', 0, { color: '#1f3a6e', color2: '#e8b53a', pattern: 'fade' }, EARN('honours', 'Twenty-five honours')),
   // sail emblems
   P('emblem', 'star', 'Star', 500),
   P('emblem', 'wave', 'Wave', 600),
@@ -86,6 +88,7 @@ export const PAINTS = [
   P('flag', 'chequered', 'Chequered', 300, { color: '#221e26', color2: '#f4efe4', pattern: 'chequer' }),
   P('flag', 'swallowtail', 'Swallowtail', 400, { color: '#c8433a', color2: '#f4efe4', pattern: 'band', shape: 'swallow' }),
   P('flag', 'drawing', "Ollie's drawing", 0, { color: '#fbf3dc', pattern: 'drawing' }, EARN('penpal', 'A gift from a pen pal')), // (a child's crayon drawing of your ship: boat/marks.js)
+  P('flag', 'honours', 'Honours pennant', 0, { color: '#2a55a8', color2: '#e8b53a', pattern: 'band', shape: 'swallow' }, EARN('honours', 'Ten honours')),
   // figureheads
   P('figurehead', 'gildedEagle', 'Gilded eagle', 1500),
   P('figurehead', 'dolphin', 'Dolphin', 2000),
@@ -108,7 +111,9 @@ export function kindOf(part) { return LIVERY_PARTS.find((p) => p.id === part)?.k
 
 // ------------------------------------------------------------------ earning
 // Each rule reads the saved state; `ctx` carries what the save alone can't
-// tell (charted: every island is on the chart).
+// tell (charted: every island is on the chart; honours: how many honours count,
+// honours-rules.js score, handed in by the paint yard and honours.js). A rule is
+// also handed the item, for a rule that gives several things at different counts.
 const RULES = {
   sable: (s) => !!s.rival?.flags?.dye,                               // Sable's reward for the tow out of the Deep
   deep: (s) => (s.rival?.chapter || 0) >= 8,                          // the tow out of the Deep (rival.js FINAL_CHAPTER)
@@ -120,12 +125,14 @@ const RULES = {
   book: (s) => pagesFor(s) >= rewardAt('emblem:pressed'),                    // the pressed-flower book (ashore/flowers.js BOOK_REWARDS)
   bookPassed: (s) => pagesFor(s) >= rewardAt('figurehead:garland'),
   refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
+  honours: (s, ctx, p) => (ctx?.honours || 0) >= honoursAt(keyOf(p)),       // Phase 21: at 10, 25 and 40 honours (config.js HONOURS.rewards)
 };
+const honoursAt = (key) => HONOURS.rewards.find((R) => R.key === key)?.at ?? Infinity;
 const pagesFor = (s) => Object.keys(s.home?.flowers?.pressed || {}).length;
 const rewardAt = (key) => BOOK_REWARDS.find((R) => R.paint === key).at;
 
 /** Has this earned item been unlocked? (Bought items are never "earned".) */
-export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx)); }
+export function isEarned(state, p, ctx) { return !!(p?.earn && RULES[p.earn.rule]?.(state || {}, ctx, p)); }
 
 /** Is this item yours: bought, or earned? */
 export function ownsPaint(state, kind, id, ctx) {

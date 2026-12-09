@@ -4519,7 +4519,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   journal; three paints at 10, 25 and 40. No stat, no new game art, music
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
-  [feature-plan.md](feature-plan.md); 21.1 done.
+  [feature-plan.md](feature-plan.md); 21.1 and 21.2 done.
   - [x] 21.1 the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
     `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
@@ -4535,7 +4535,26 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     walk, and the check lays out 102 levels to prove each is a real chest.
     The six distances stand: no real save on this machine to read, so they
     rest on the plan's figure and the boat's own numbers.
-  - [ ] 21.2 the game's side: earned as you play, the banner, the rewards.
+  - [x] 21.2 the game's side: earned as you play, the banner, the rewards.
+    `honours.js` (`game.honours`) listens to the game's events and looks the
+    record over at most once a frame, every 5 s as a heartbeat (the distance
+    sailed has no event), on stepping back aboard and when the journal calls
+    `check()`; what is earned is saved at once, mid-wreck included. It notes
+    `port:<id>` (as first laid out) and `storm` on `dock`, and `night` on a
+    new `chest` event from `ashore.js`. Banners wait in their own queue,
+    handed to `ui.banner` one at a time when it is free and `canShow` holds
+    (story, found and Sightings cards count as a card); the chime is the
+    Sightings log's. Settled: the banner sits under the port's screen, so
+    docked an honour is a toast instead; an old save's count waits for the
+    helm and holds the queue behind it, so the rewards it gives come after.
+    The three paints are `flag:honours`, `cloth:honours` and `paint:gilt`,
+    one `honours` rule that reads the count from `ctx` (a rule is now handed
+    its item); `honours.js` gives them the moment the count reaches them,
+    with *"New at the paint yard"*. `debug.honours()`, `debug.honour(id)`,
+    `debug.honours('reset')` (the next look is then an old save's), in
+    `debug-honours.js`. Known: `stats.quests`, which *Odd jobs* and
+    *Dependable* read, counts every job handed in, not only the boards'
+    (castaways, reports, the crew's favours, and the refugees' twice).
   - [ ] 21.3 the journal's Honours tab (at once with 21.2).
   - [ ] 21.4 together, the recipe and the docs.
   - [ ] 21.5 the six stamps drawn (Fable; can wait).

@@ -30,6 +30,7 @@ import { vineBase } from './ashore/vines.js';
 import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
+import { honoursTable } from './debug-honours.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -120,6 +121,9 @@ const HELP = `tidewake.debug
                            'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
                            runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
                            gets every third obstacle wrong; 'reset' = everything put back
+  honours(what?)           Phase 21: no argument = the table (earned and when, how far along, what each rule reads);
+                           'reset' = the record emptied: the next look is an old save's, told of in one banner at the helm
+  honour(id)               earn one by its proof (the smallest change to the save that earns it), banner and all
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   wind(to?, strength?)     the wind by hand: a compass bearing it blows towards (0 = north, 90 = east) and how hard
                            (0.55 a fog's, 1.45 a storm's); 'spin' keeps turning it (0.3 rad/s, or wind('spin', rate)), to
@@ -237,6 +241,12 @@ export function installDebug(game) {
     },
 
     /** The sea zones' reading at the boat (sea-zones.js), and the weather it has to work with. */
+    honours(what) {
+      if (what === 'reset') { g.honours.reset(); return 'emptied: the next look enters what the save proves, quietly'; }
+      return honoursTable(g);
+    },
+    honour(id) { return g.honours.earn(id); },
+
     zone() {
       const b = g.boat.pos, s = seaAt(b.x, b.z);
       return {

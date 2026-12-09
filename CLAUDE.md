@@ -133,11 +133,11 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .debug
 game.state     everything that is saved (see below)
 game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
-game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower
+game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest
 ```
 
 - **Systems react to events** (`src/events.js`) instead of patching game
