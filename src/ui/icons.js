@@ -1,5 +1,5 @@
-// Inline SVG: HUD and button icons (ICONS), the story card pictures (STORY_ART)
-// and the drawings on the journal's Sightings cards (SIGHTING_ART).
+// Inline SVG: HUD and button icons (ICONS), the story card pictures (STORY_ART),
+// the drawings on the journal's Sightings cards (SIGHTING_ART) and the Honours page's stamps (HONOUR_ART).
 const S = (body, vb = '0 0 24 24') => `<svg viewBox="${vb}" aria-hidden="true">${body}</svg>`;
 const STROKE = 'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
 export const ICONS = {
@@ -319,3 +319,24 @@ export const SIGHTING_ART = {
     ${foam(seen, 'M106 120 q10 -6 20 0 M196 112 q10 -6 20 0 M40 140 q10 -6 20 0 M262 134 q10 -6 20 0')}`;
   },
 };
+
+// ---------------------------------------------------------- honours' stamps
+// The stamps on the journal's Honours page (ui/honours.js), one for each group, keyed by its stamp in
+// honours-rules.js STAMPS. Plain for now (21.3): a ring and a letter, a little crooked, in the group's ink;
+// pale for one not yet earned. Phase 21.5 draws them. HONOUR_BLANK is a hidden honour's: an empty ring.
+const stamp = (letter, ink, tilt) => (earned) => {
+  const c = earned ? ink : '#8c9aa8', o = earned ? 1 : 0.55;
+  return `<g transform="rotate(${tilt} 24 24)" opacity="${o}">
+    <circle cx="24" cy="24" r="20" fill="${earned ? 'rgba(255,248,231,0.92)' : 'none'}" stroke="${c}" stroke-width="3"/>
+    <circle cx="24" cy="24" r="15.5" fill="none" stroke="${c}" stroke-width="1.4"/>
+    <text x="24" y="30.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="19" fill="${c}">${letter}</text></g>`;
+};
+export const HONOUR_ART = {
+  anchor: stamp('S', '#2b5f9e', -6),
+  book: stamp('J', '#7a4a1e', 4),
+  sail: stamp('R', '#c0392b', -3),
+  boot: stamp('A', '#3f7a3a', 5),
+  tail: stamp('W', '#1f7f86', -5),
+  lantern: stamp('P', '#b07a12', 3),
+};
+export const HONOUR_BLANK = '<circle cx="24" cy="24" r="20" fill="none" stroke="#8c9aa8" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/>';

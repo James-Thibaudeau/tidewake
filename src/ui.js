@@ -13,6 +13,7 @@
 //   ui/crew.js    his old crew: their cards on the quest board, The Crew page, the chart's marks (crew.js)
 //   ui/book.js    the pressed-flower book: its page in the journal, Grandma's card, the chart's flowers
 //   ui/sightings.js   the journal's Sightings tab: the list and the full card
+//   ui/honours.js the journal's Honours tab: the head, the groups and their stamps
 //   ui/flower-pictures.js   the book's eleven pressed flowers (SVG)
 //   ui/story.js   ashore panel, Found! pop-up, story cards, quest tracker, races and hails
 //   ui/icons.js   SVG icons and story card art
@@ -34,6 +35,7 @@ import { PorchUI } from './ui/porch.js';
 import { CrewUI } from './ui/crew.js';
 import { BookUI } from './ui/book.js';
 import { SightingsUI } from './ui/sightings.js';
+import { HonoursUI } from './ui/honours.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -207,6 +209,8 @@ export class UI {
       if (this.foundOpen && !e.repeat && ['Space', 'Enter', 'NumpadEnter', 'KeyE'].includes(e.code)) { e.preventDefault(); this.click(); this.closeFound('main'); return; }
       // (the Sightings card: ← and → step through the list; Escape is game.js's, as the pause)
       if (this.isSightingOpen && !e.repeat && ['ArrowLeft', 'ArrowRight'].includes(e.code)) { e.preventDefault(); this.click(); this.stepSighting(e.code === 'ArrowLeft' ? -1 : 1); return; }
+      // (the Honours tab: ↑ and ↓ move from row to row, as Tab does)
+      if (this.journalOpen && this.journalTab === 'honours' && ['ArrowUp', 'ArrowDown'].includes(e.code)) { e.preventDefault(); this.stepHonour(e.code === 'ArrowUp' ? -1 : 1); return; }
       if (!this.storyCardsOpen || e.repeat) return;
       if (['Space', 'Enter', 'NumpadEnter', 'KeyE', 'ArrowRight'].includes(e.code)) { e.preventDefault(); this.click(); this.storyStep(1); }
     });
@@ -571,4 +575,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI);
+mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);

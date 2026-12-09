@@ -701,6 +701,14 @@ body.touch .slotName { min-height: 44px; }
   }
   #portTabs .tabBadge { position: absolute; top: -7px; right: -5px; margin: 0; }
 }
+/* …and the journal's: four in a row (Captain Sable's, once there, on a row of its own), each with its icon over its name */
+@media (max-width: 480px) {
+  #journalTabs { gap: 5px; margin: 10px 0 8px; }
+  #journalTabs .tab {
+    flex: 1 1 22%; flex-direction: column; justify-content: center; gap: 2px; position: relative;
+    padding: 5px 4px; font-size: 12px; line-height: 1.15; text-align: center;
+  }
+}
 .questCount { font-size: 14px; opacity: 0.85; margin: 2px 0 10px; }
 .questCount b { color: var(--gold); }
 .qCard .giver { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: 0.85; }
@@ -905,6 +913,36 @@ body.touch #hail { bottom: calc(var(--sab) + 232px); }
 @media (max-width: 600px) {
   .sList { grid-template-columns: 1fr; }
   .sPic { width: 84px; }
+}
+
+/* the journal's Honours tab (ui/honours.js): the head, then each group's rows; two columns, one on a phone */
+.hHead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 6px 2px 2px; }
+.hHead b { font-size: 26px; color: var(--gold); text-shadow: var(--outline-sm); }
+.hHead span { font-size: 14px; opacity: 0.85; }
+.hGroup { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.hGot { font-size: 12px; letter-spacing: 0.04em; text-transform: none; color: var(--text); opacity: 0.7; }
+.hList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+.hRow {
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 5px 10px 5px 5px; border-radius: 12px;
+  border: 2px solid rgba(255, 213, 74, 0.55); background: rgba(255, 248, 231, 0.07); text-shadow: var(--outline-sm);
+}
+.hRow:focus-visible, .hRow:focus { outline: none; border-color: rgba(111, 240, 255, 0.95); background: rgba(111, 240, 255, 0.1); }
+.hRow.pale, .hRow.blank { border-color: rgba(255, 255, 255, 0.2); background: rgba(0, 0, 0, 0.12); }
+.hRow.blank { border-style: dashed; }
+.hRow.pale .hWords, .hRow.blank .hWords { opacity: 0.62; }
+.hStamp { flex: none; width: 42px; height: 42px; }
+.hStamp svg { display: block; width: 100%; height: 100%; text-shadow: none; }
+.hWords { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.hName { font-weight: 700; font-size: 15px; line-height: 1.15; }
+.hLine { font-size: 12px; line-height: 1.25; opacity: 0.85; }
+.hDay { flex: none; font-size: 12px; color: var(--gold); white-space: nowrap; }
+.hDay.before { color: var(--text); opacity: 0.6; font-style: italic; white-space: normal; max-width: 86px; text-align: right; line-height: 1.2; }
+.hProg { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; width: 74px; }
+.hBar { display: block; width: 100%; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.45); border: 1px solid var(--ink); overflow: hidden; }
+.hBar span { display: block; height: 100%; background: #6ff0ff; }
+.hOf { font-size: 11px; opacity: 0.85; white-space: nowrap; }
+@media (max-width: 600px) {
+  .hList { grid-template-columns: 1fr; }
 }
 
 /* Grandma's porch (ui/porch.js): the porch at the top, then the visit's cards */
