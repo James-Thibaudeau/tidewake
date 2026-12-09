@@ -197,6 +197,7 @@ export class Game {
     this.placeAtDock(home);
     this.revealAround(home.x, home.z, 700);
     this.savePortState();
+    this.honours?.load();
     this.beginSailing();
     this.story?.showPrologue();
   }
@@ -246,6 +247,7 @@ export class Game {
     } else {
       this.placeAtDock(this.world.islands[s.savePort] || this.world.home);
     }
+    this.honours?.load(); // (the first look is quiet: an old save's honours, told of in one banner at the helm)
     this.beginSailing();
     // voyages from before the story get the prologue once
     if ((s.story?.chapter || 0) === 0) this.story?.showPrologue();
@@ -715,6 +717,7 @@ export class Game {
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }
 
+    if (this.mode !== 'title') this.honours?.update(dt); // (a look if anything happened; a banner if nothing is going on)
     this.audio.update(dt, {
       speed: Math.abs(boat.speed), wind: w.windStrength, rain: w.p.rain, storm: w.p.storm,
       inPort: this.mode === 'docked', night: this.env.night,

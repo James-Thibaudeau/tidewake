@@ -780,6 +780,7 @@ export class Ashore {
     c.opened = true; P.chest = true;
     c.mesh.rotation.x = -0.15;
     g.audio.play('fanfare');
+    g.events.emit('chest', this.island); // (honours.js notes one opened after dark)
     const pool = STYLES.filter((s) => s.source === 'tailor' && !owns(g.state.wardrobe, s.slot, s.style));
     const own = STYLES.find((s) => s.id === c.cosmetic && !g.state.wardrobe.includes(s.id));
     let item;

@@ -901,8 +901,7 @@ const checks = {
     for (const { key } of HONOURS.rewards) {
       const [kind, id] = key.split(':'), p = paintInfo(kind, id);
       expect(KINDS[kind] && id, `reward ${key}: no such kind in the paint yard`);
-      // (21.2 adds the three to the catalogue; until then they may be missing, but never something you can buy)
-      if (p) expect(p.earn, `reward ${key}: in the paint yard, but bought, not earned`);
+      expect(p?.earn?.rule === 'honours', `reward ${key}: should be in the paint yard, earned by the honours' rule`);
     }
     const rec = blankHonours(), owned = [], given = [];
     for (const h of COUNTED) {
@@ -967,9 +966,16 @@ const checks = {
     // earned items: locked on a fresh save, unlocked by what they say
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
-    for (const p of earned) if (isEarned(fresh, p, { charted: false })) errors.push(`${keyOf(p)}: earned on a fresh save`);
+    for (const p of earned) if (isEarned(fresh, p, { charted: false, honours: 0 })) errors.push(`${keyOf(p)}: earned on a fresh save`);
     const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 } };
-    for (const p of earned) if (!isEarned(done, p, { charted: true })) errors.push(`${keyOf(p)}: not earned when its rule is met`);
+    const full = { charted: true, honours: Infinity };
+    for (const p of earned) if (!isEarned(done, p, full)) errors.push(`${keyOf(p)}: not earned when its rule is met`);
+    // the honours' three (Phase 21): each at its count and not one short; the count comes in ctx, as charted does
+    const { HONOURS } = await load('config.js');
+    for (const { at, key } of HONOURS.rewards) {
+      const [kind, id] = key.split(':'), p = P.paintInfo(kind, id);
+      if (!p || p.earn?.rule !== 'honours' || isEarned(done, p, { honours: at - 1 }) || !isEarned(fresh, p, { honours: at })) errors.push(`${key}: should be in the catalogue, earned at ${at} honours and not before`);
+    }
     // cinder black: the shipwright's tools (the refugees' fourth quest), and not the third
     const cinder = P.paintInfo('paint', 'cinderBlack');
     if (!cinder || isEarned({ eruption: { stage: 'done', quests: 3 } }, cinder) || isEarned({ eruption: { stage: 'run', quests: 4 } }, cinder)) errors.push("Cinder black should be earned by the refugees' fourth quest, and not before");
@@ -977,8 +983,8 @@ const checks = {
     const lights = P.paintInfo('cloth', 'northernLights');
     if (!lights || isEarned({ sightings: { seen: { aurora: { n: 2 } } } }, lights) || !isEarned({ sightings: { seen: { aurora: { n: 3 } } } }, lights)) errors.push('the Northern lights cloth should be earned by the third sighting of the northern lights, and not before');
     if (lights?.pattern !== 'fade' || !lights.color2 || liveryFor({ sail: 'northernLights' })?.sailLook?.pattern !== 'fade') errors.push('the Northern lights cloth should fade from one colour into a second, and the boat should be told so');
-    if (newlyEarned(done, { charted: true }).length !== earned.length) errors.push('newlyEarned should list every earned item not yet claimed');
-    if (newlyEarned({ ...done, paints: earned.map(keyOf) }, { charted: true }).length) errors.push('newlyEarned should skip claimed items');
+    if (newlyEarned(done, full).length !== earned.length) errors.push('newlyEarned should list every earned item not yet claimed');
+    if (newlyEarned({ ...done, paints: earned.map(keyOf) }, full).length) errors.push('newlyEarned should skip claimed items');
     if (!ownsPaint({ paints: ['emblem:owl'] }, 'emblem', 'owl') || ownsPaint({ paints: ['emblem:owl'] }, 'figurehead', 'owl')) errors.push('the owl emblem and the owl figurehead should be owned apart');
     // liveries
     if (liveryFor(blankLivery()) !== null) errors.push('an unpainted livery should draw as the tier\'s look (null)');

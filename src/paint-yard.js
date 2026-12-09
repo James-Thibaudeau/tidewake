@@ -19,11 +19,11 @@ export class PaintYard {
     game.events.on('dock', () => this.claimEarned());
   }
 
-  /** What the save alone can't say: is every island on the chart? */
+  /** What the save alone can't say: is every island on the chart? How many honours count (honours.js)? */
   ctx() {
     const g = this.game, seen = g.state.discovered;
     const charted = g.world.islands.every((I) => I.isReef || I.wreck || seen.has(I.id));
-    return { charted };
+    return { charted, honours: g.honours?.count ?? 0 };
   }
 
   /** The ship you sail: 'own', or 'his' once grandfather's ship is launched and chosen (restore.js). */
