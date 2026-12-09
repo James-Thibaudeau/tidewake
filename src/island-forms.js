@@ -551,7 +551,7 @@ export function assignForms(islands, calm) {
     const taken = new Set(islands.filter((K) => K !== I && K.form && Math.hypot(K.x - I.x, K.z - I.z) < SPREAD.apart).map((K) => K.form.kind));
     const small = I.r < SPREAD.small, wet = I.r >= SPREAD.water && calm(I);
     const can = (kind) => !taken.has(kind) && (small ? SPREAD.smallForms.includes(kind) : wet || !WATER_FORMS.includes(kind));
-    const hint = NAME_HINTS[I.name.split(' ').find((w) => NAME_HINTS[w])];
+    const hint = NAME_HINTS[(I.name || '').split(' ').find((w) => NAME_HINTS[w])];
     let kind = hint && can(hint) ? hint : null;
     if (!kind) {
       const kinds = Object.keys(FORMS).filter(can);

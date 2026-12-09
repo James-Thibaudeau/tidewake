@@ -27,8 +27,9 @@ export const LIMITS = {
 };
 
 /**
- * Difficulty comes from distance to Port Haven (the world origin); size only
- * lengthens the route. Landmarks are at least medium.
+ * Difficulty comes from distance to Port Haven (the world origin; a far island counts
+ * as `I.away` from it, world.js generateFar); size only lengthens the route. Landmarks
+ * and far islands are at least medium.
  *   easy   < 1.5 km   mostly walking: stone stairs, wide steps, rails, a footbridge
  *   medium 1.5-3.5 km hops between platforms
  *   hard   > 3.5 km   up to the design limits
@@ -37,9 +38,9 @@ export const LIMITS = {
  * as closer than it is (BIOME_EASE), so its first islands aren't its hardest.
  */
 export function difficultyFor(I, opts = {}) {
-  const dist = Math.max(0, Math.hypot(I.x || 0, I.z || 0) - (BIOME_EASE[I.biome] || 0));
+  const dist = Math.max(0, (I.away ?? Math.hypot(I.x || 0, I.z || 0)) - (BIOME_EASE[I.biome] || 0));
   let tier = opts.tier || (dist < 1500 ? 'easy' : dist < 3500 ? 'medium' : 'hard');
-  if (!opts.tier && I.landmark && tier === 'easy') tier = 'medium';
+  if (!opts.tier && (I.landmark || I.away != null) && tier === 'easy') tier = 'medium';
   const diff = tier === 'easy' ? 0 : tier === 'medium' ? clamp((dist - 1500) / 2000, 0, 1) * 0.5 : 0.5 + clamp((dist - 3500) / 3000, 0, 1) * 0.5;
   return { tier, diff, dist };
 }

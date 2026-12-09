@@ -821,3 +821,31 @@ export const FIREWORKS = {
   sound: 340, cheer: 420,
   answer: { within: 700, chance: 0.6, wait: 2.6, rest: 25 },
 };
+
+// The far sea (Phase 24: docs/feature-plan.md, "Past the edge of the chart"): a second world past
+// the chart's edge, built by the same World (`new World(FAR.seed, 'far')`). Its rules are far-rules.js,
+// its zones and bands FAR_SEA in sea-zones.js. Nothing in the game builds it yet (24.1: on paper).
+//   seed, half   its dice, and its size: -half..half on x and z, as WORLD_HALF is the home sea's
+//   islands      how many islands, the harbour among them; `reefs` how many reefs
+//   wayIn        where the crossing comes out, facing in: on the near (west) edge, just inside the
+//                Outer Swell; the fill keeps `clear` metres of open water round it
+//   harbour      Sable's harbour, a tenth port: on the far (east) side, round (r), its quay facing
+//                the way in (`dock`, an angle as dockAngle is)
+//   open         the open sea's darker water and the open band start this far from the harbour
+//   away         how far from Port Haven a far island counts as for how hard it is (kit.js,
+//                difficultyFor): this, plus how far it is from the way in
+//   stores       provisions, by the day (a day is DAY_LENGTH): how many his lockers hold, gold a day,
+//                the days the crossing out takes from them, and the day to spare the check holds
+//                the slowest sails to between the way in and the harbour
+//   house        the house on the hill above the harbour: three shares of `share` gold
+//   names        the longest name a far island may be given, in letters
+export const FAR = {
+  seed: 2417, half: 5000, islands: 30, reefs: 14,
+  wayIn: { x: -4200, z: 0, heading: Math.PI / 2, clear: 700 },
+  harbour: { x: 3700, z: 300, r: 165, dock: Math.PI },
+  open: 2200,
+  away: 1500,
+  stores: { lockers: 8, day: 120, crossing: 2, spare: 1 },
+  house: { shares: 3, share: 4000 },
+  names: { most: 20 },
+};

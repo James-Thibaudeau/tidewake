@@ -2,11 +2,13 @@
 // island meshes around the player. What an island's coast and heights are is
 // in island-forms.js.
 import * as THREE from 'three';
-import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN, YETI } from './config.js';
+import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN, YETI, FAR } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
 import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
-import { placeSeaZones, seaAt } from './sea-zones.js';
-import { assignMoves } from './ashore/island-moves.js';
+import { placeSeaZones, seaAt, seaNamed } from './sea-zones.js';
+import { PREFIX, suffixesFor } from './island-names.js';
+import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.js';
+import { farLook, cairnIsland } from './far-rules.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
@@ -26,17 +28,6 @@ import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
-
-const PREFIX = ['Gull', 'Coral', 'Ember', 'Whale', 'Mist', 'Thorn', 'Kelp', 'Sable', 'Amber', 'Moss',
-  'Drift', 'Shell', 'Pebble', 'Storm', 'Sun', 'Moon', 'Star', 'Otter', 'Heron', 'Crab', 'Pelican',
-  'Turtle', 'Barnacle', 'Willow', 'Juniper', 'Saffron', 'Cobalt', 'Copper', 'Hollow', 'Tangle',
-  'Breaker', 'Squall', 'Brine', 'Lark', 'Puffin', 'Marlin', 'Wren', 'Cinder', 'Glimmer', 'Echo',
-  'Halcyon', 'Bramble', 'Fern', 'Cedar', 'Seal', 'Minnow', 'Clam', 'Kestrel', 'Tern', 'Dune',
-  'Lagoon', 'Spindle', 'Whisper', 'Rook', 'Ivy', 'Cockle', 'Orca', 'Nautilus', 'Sprat', 'Flint',
-  'Saltire', 'Bluff', 'Pumice', 'Briar', 'Hazel', 'Rowan', 'Thistle', 'Gannet', 'Plover', 'Skua'];
-const SUFFIX_S = ['Rock', 'Cay', 'Key', 'Islet', 'Skerry', 'Rest'];
-const SUFFIX_M = ['Isle', 'Island', 'Atoll', 'Point', 'Reach', 'Cove'];
-const SUFFIX_L = ['Isle', 'Island', 'Spire', 'Crag', 'Heights', 'Highlands'];
 
 export const BIOMES = {
   temperate: { sand: '#ecd9a0', grass: '#6cc24a', grass2: '#58b043', rock: '#8f877d', wet: '#c9b27a',
@@ -73,21 +64,59 @@ function dockFor(I, a) {
   };
 }
 
+/**
+ * A new island from what is asked for (`o`: x, z, r, and any of name, peak, exp, port, landmark,
+ * crater, dockAngle) and its biome: its height, by the dice unless given, and its seed. The dice
+ * are rolled in the order the world has always rolled them (its height, its name, its seed), so
+ * the home sea stays where it is. `nameFor(r)` rolls a name; the far sea's islands get none.
+ */
+function rollIsland(o, id, biome, rng, nameFor) {
+  const r = o.r;
+  let peak = o.peak, exp = o.exp;
+  if (peak == null) {
+    const roll = rng();
+    if (biome === 'volcanic') { peak = r * (0.5 + rng() * 0.25); exp = 1.8; o.crater = true; }
+    else if (roll < 0.2) { peak = 4 + rng() * 5; exp = 0.6; }
+    else if (roll < 0.75) { peak = r * (0.12 + rng() * 0.2); exp = 1.2 + rng() * 0.8; }
+    else { peak = r * (0.38 + rng() * 0.35); exp = 1.8 + rng() * 0.8; }
+    if (biome === 'rocky') peak *= 1.3;
+  }
+  const I = {
+    id, name: o.name || nameFor(r), x: o.x, z: o.z, r, peak, exp,
+    biome, port: !!o.port, landmark: o.landmark || null, crater: !!o.crater,
+    seed: Math.floor(rng() * 100000), ox: rng() * 50, oz: rng() * 50,
+    rough: 2 + peak * 0.12, nf: 1 / (25 + r * 0.15), slopeOut: 28 + r * 0.05,
+    bound: r * 1.32, rocks: [], isReef: false,
+  };
+  I.bound2 = I.bound * I.bound;
+  if (o.dockAngle != null) I.dockAngle = o.dockAngle;
+  return I;
+}
+
 export class World {
-  constructor(seed) {
+  /**
+   * The world of a named sea: 'home' (the chart's, as it always was) or 'far', the sea past
+   * the chart's edge (Phase 24: FAR in config.js, far-rules.js). `zones` is the sea's rules
+   * (sea-zones.js) and `half` its size.
+   */
+  constructor(seed, sea = 'home') {
     this.seed = seed;
+    this.sea = sea === 'far' ? 'far' : 'home';
+    this.zones = seaNamed(this.sea);
+    this.half = this.zones.half;
     this.islands = [];
     this.reefs = [];
     this.grid = new Map();
     this.cell = 500;
-    this.generate();
+    if (this.sea === 'far') this.generateFar();
+    else this.generate();
   }
 
   generate() {
     const rng = mulberry32(this.seed);
     const used = new Set();
     const nameFor = (r) => {
-      const pool = r < 90 ? SUFFIX_S : r < 190 ? SUFFIX_M : SUFFIX_L;
+      const pool = suffixesFor(r);
       for (let i = 0; i < 200; i++) {
         const p = PREFIX[Math.floor(rng() * PREFIX.length)];
         const s = pool[Math.floor(rng() * pool.length)];
@@ -110,27 +139,9 @@ export class World {
       return true;
     };
     const add = (o) => {
-      const r = o.r;
       let biome = o.biome || biomeFor(o.z);
       if (o.port && biome === 'volcanic') biome = 'tropical';
-      let peak = o.peak, exp = o.exp;
-      if (peak == null) {
-        const roll = rng();
-        if (biome === 'volcanic') { peak = r * (0.5 + rng() * 0.25); exp = 1.8; o.crater = true; }
-        else if (roll < 0.2) { peak = 4 + rng() * 5; exp = 0.6; }
-        else if (roll < 0.75) { peak = r * (0.12 + rng() * 0.2); exp = 1.2 + rng() * 0.8; }
-        else { peak = r * (0.38 + rng() * 0.35); exp = 1.8 + rng() * 0.8; }
-        if (biome === 'rocky') peak *= 1.3;
-      }
-      const I = {
-        id: this.islands.length, name: o.name || nameFor(r), x: o.x, z: o.z, r, peak, exp,
-        biome, port: !!o.port, landmark: o.landmark || null, crater: !!o.crater,
-        seed: Math.floor(rng() * 100000), ox: rng() * 50, oz: rng() * 50,
-        rough: 2 + peak * 0.12, nf: 1 / (25 + r * 0.15), slopeOut: 28 + r * 0.05,
-        bound: r * 1.32, rocks: [], isReef: false,
-      };
-      I.bound2 = I.bound * I.bound;
-      if (o.dockAngle != null) I.dockAngle = o.dockAngle;
+      const I = rollIsland(o, this.islands.length, biome, rng, nameFor);
       if (o.bay != null) shapeIsland(I, 'cove', o.bay, true); // facing south, towards the Elder Grove and Port Haven
       this.islands.push(I);
       return I;
@@ -202,6 +213,13 @@ export class World {
     this.wreck = this.placeWreck();
     this.placeJetty();
 
+    this.index();
+    this.home = this.islands[0];
+    this.ports = this.islands.filter((I) => I.port);
+  }
+
+  /** Every island, reef and the wreck, in the grid `near` looks in. */
+  index() {
     this.all = [...this.islands, ...this.reefs, ...(this.wreck ? [this.wreck] : [])];
     for (const F of this.all) {
       const b = F.bound + 40;
@@ -213,8 +231,61 @@ export class World {
         this.grid.get(k).push(F);
       }
     }
-    this.home = this.islands[0];
-    this.ports = this.islands.filter((I) => I.port);
+  }
+
+  /**
+   * The far sea (Phase 24): FAR.islands islands in a sea FAR.half each way, laid by the home
+   * sea's rules (heights, forms, coasts, treasure, stacks, moves) with dice of its own. No names
+   * (the player gives them), no landmarks, no wreck. Island 0 is Sable's harbour, a port on the
+   * far side with its quay facing the way in; the rest are ordinary islands with levels by
+   * their plans, none in the way in's water. About a third are russet: temperate islands in
+   * autumn (`russet`: a look, not a biome, so every rule kept by biome takes them as temperate).
+   * `cairn` is the island nearest the way in (cairnIsland, far-rules.js); `away` (each island) is
+   * how far from Port Haven it counts as for how hard it is (kit.js).
+   */
+  generateFar() {
+    const rng = mulberry32(this.seed), half = this.half, W = FAR.wayIn;
+    const fits = (x, z, r) => this.islands.every((I) => Math.hypot(I.x - x, I.z - z) >= (I.r + r) * 1.35 + 170);
+    const add = (o, look) => {
+      const I = rollIsland(o, this.islands.length, look === 'russet' ? 'temperate' : look, rng, () => null);
+      if (look === 'russet') I.russet = true;
+      I.away = FAR.away + Math.hypot(I.x - W.x, I.z - W.z);
+      this.islands.push(I);
+      return I;
+    };
+    add({ ...FAR.harbour, port: true, peak: 30, exp: 1.5, dockAngle: FAR.harbour.dock }, 'russet');
+    for (let tries = 0; this.islands.length < FAR.islands && tries < 8000; tries++) {
+      const r = 45 + Math.pow(rng(), 1.8) * 210;
+      const lim = half - 450 - r;
+      const x = (rng() * 2 - 1) * lim, z = (rng() * 2 - 1) * lim;
+      if (!fits(x, z, r) || Math.hypot(x - W.x, z - W.z) < W.clear + r * 1.32) continue;
+      add({ x, z, r }, farLook(z / half, rng(), rng()));
+    }
+    // forms, then every island's coast, dock, treasure and stacks, as the home sea's (by its own zones)
+    this.zones.place(this.islands);
+    assignForms(this.islands, (I) => { for (let k = 0; k < 16; k++) if ((this.zones.seaAt(I.x + Math.cos(k * Math.PI / 8) * I.r * 1.2, I.z + Math.sin(k * Math.PI / 8) * I.r * 1.2).rough || 0) > 0.05) return false; return true; });
+    for (const I of this.islands) this.finishIsland(I, rng);
+    spreadPlans(this.islands, ordinaryIsland);
+    assignMoves(this.islands);
+    for (let i = 0, t = 0; i < FAR.reefs && t < 3000; t++) {
+      const x = (rng() * 2 - 1) * (half - 300), z = (rng() * 2 - 1) * (half - 300);
+      if (this.islands.some((I) => Math.hypot(I.x - x, I.z - z) < I.bound + (I.port ? 600 : 260)) || Math.hypot(x - W.x, z - W.z) < W.clear) continue;
+      const reef = { id: 'reef' + i, isReef: true, x, z, bound: 110, rocks: [] };
+      reef.bound2 = reef.bound * reef.bound;
+      const n = 3 + Math.floor(rng() * 6);
+      for (let k = 0; k < n; k++) {
+        const a = rng() * TAU, d = rng() * 70;
+        reef.rocks.push({ x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, r: 2.5 + rng() * 4, h: 4 + rng() * 16, type: 'stack' });
+      }
+      this.reefs.push(reef);
+      i++;
+    }
+    this.wreck = null;
+    this.index();
+    this.home = null;
+    this.harbour = this.islands[0];
+    this.ports = [this.harbour];
+    this.cairn = cairnIsland(this.islands, W);
   }
 
   /** A rocky outcrop with grandfather's ship run aground beside it. */
@@ -485,6 +556,7 @@ export class World {
    * placed from them (Sable's places). Returns true if anything changed.
    */
   applyEruption(on = true, names = { old: 'Old Saltmarsh', new: 'New Saltmarsh' }) {
+    if (this.sea !== 'home') return false;
     const A = this.islands[ERUPTION.from], B = this.islands[ERUPTION.to];
     if (!A?.dock || !B?.dock || !!this.erupted === !!on) return false;
     this.firstPorts ||= this.ports;
@@ -506,6 +578,7 @@ export class World {
    * quests done): only its look from the sea (sea-camp.js). Returns true if it changed.
    */
   growTown(stage = 0) {
+    if (this.sea !== 'home') return false;
     const B = this.islands[ERUPTION.to];
     if (!B || (B.grown | 0) === (stage | 0)) return false;
     B.grown = stage | 0;
