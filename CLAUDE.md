@@ -212,6 +212,16 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
   `game.fireworks.finale({ free: true, from })` runs one from code without spending the player's.
+- **Honours** (Phase 21): `honours-rules.js` (pure) is the list, each honour a rule over the save
+  (`{ id, group, when(d, W), count?, hidden?, secret?, waits?, proof }`; `W` is `honourFacts(world)`), what is
+  earned (`look`), the page's rows (`listed`), the rewards and when a banner may show (`canShow`); the words are
+  `honours-text.js`. `honours.js` is the game's side (`game.honours`, its facts `game.honours.facts`): it only
+  listens to events and looks the save over, never the other way round, and the record (`state.honours`: `got`,
+  `noted`, `fresh` for the journal's dot, `caught` for an old save's count) is read by no other system. The page
+  is `ui/honours.js`. **A feature brings its honours**: a new honour is an entry in its group's list in `honours-rules.js`
+  (`SEA`, `STORY`, … `PORT`) with a `proof`, its name and line in `HONOUR_TEXT`, and its id added to `tools/honours-ids.json` for good (ids never change or go). One that
+  waits for a phase not built yet has `waits`; the phase that builds it drops it. A save that loads with one it
+  has already earned gets it quietly, counted in the one banner.
 - **Grandfather's ship** (Phase 10): `restore.js` is the six stages at the slipway, `launch.js` what comes
   after (the launch, the sail with Grandma, switching ships); the rules and the save's record are
   `restore-rules.js`, the words `restore-text.js`. His ship is a hull *style*, not a tier (`HIS` in

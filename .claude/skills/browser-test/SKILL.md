@@ -1,6 +1,6 @@
 ---
 name: browser-test
-description: Test Tidewake's behaviour in the browser preview by driving the real game from the console with tidewake.debug (start a test voyage, give gold and upgrades, teleport, go ashore, step time, force weather, sea events, rogue waves, fireworks, the ridge walk, the score), then restore the user's save. Use whenever a change needs checking in the running game rather than by node tools/check.mjs, or the user asks how to test something in the game.
+description: Test Tidewake's behaviour in the browser preview by driving the real game from the console with tidewake.debug (start a test voyage, give gold and upgrades, teleport, go ashore, step time, force weather, sea events, rogue waves, fireworks, the ridge walk, honours, the score), then restore the user's save. Use whenever a change needs checking in the running game rather than by node tools/check.mjs, or the user asks how to test something in the game.
 ---
 
 # Test in the browser
@@ -30,6 +30,7 @@ tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupt
 tidewake.debug.refugees(3)                // after `await eruption('done')`: 0-5 of the refugees' quests done (New Saltmarsh drawn at that look, the next quest on its board today); 'crate' = the boat beside the nearest crate afloat; refugees() says where it stands
 tidewake.debug.ship('launch')             // grandfather's ship: 0-6 = that many stages paid for; 'launch' = just launched, Grandma aboard for the sail round the point; 'his' / 'own' = launched and sailed, aboard that ship; ship() says where it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
+tidewake.debug.honours()                  // the honours: earned and when, how far along, what each reads; honour('sea:rogue') earns one by its proof, banner and all; honours('reset') empties the record (the next look is an old save's)
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
 tidewake.debug.step(30)                   // 30 s of game time in well under a second
 tidewake.debug.frame()                    // draw a frame before a screenshot
@@ -70,6 +71,33 @@ Sound can't be heard from here. `SoundSystem` builds on any audio context, so
 render a sound through an `OfflineAudioContext` (`A.ctx = ctx; A.build();
 A._play(name, opts)`) and measure it against one that exists; then say in the PR
 that nobody has listened.
+
+## Honours (Phase 21)
+
+`game.honours` looks the record over on the game's events and every 5 s, so
+after anything that should earn one, `step()` a little and read
+`tidewake.honours.rec` (`got`, `fresh` for the dot, `caught` for an old save's
+count) and `honours.queue` (banners waiting). Banners and their timers run in
+real time: `await` between steps to see one go and the next come.
+
+- **Earn one for real, one of each kind:** at sea `rogue(30)` (teleport into
+  open water first if it says land is in the way) and step until `sea:rogue` is
+  in `got`; ashore `await ashore(id)` on any island (`ashore:first`); in port,
+  dock (`placeAtDock(P)`, `startDocking(P)`, step) and buy a paint through the
+  paint yard's pane (`port:paint`). In port it is a toast, not a banner.
+- **The dot:** on the journal button (`#journalDot`) and on the Honours tab
+  (`#honoursDot`) while `fresh` has anything; opening the Honours page empties
+  `fresh`. Earn one with `honour(id)` while the page is open: it redraws where
+  you were (scroll and focus kept).
+- **A banner waits out a race:** `rival(1)`, step until `rival.act` is there,
+  `rival.startRace(rival.act.enc)`, then `honour(id)`: no banner for as long
+  as it runs (wait real seconds); `rival.clearAct()` and it shows.
+- **An old save:** `honours('reset')`, or take `honours` out of the stored save
+  **from the title** (sailing, the game writes its save again as the page
+  unloads), reload and Continue: one banner, *"Honours: N already yours"*, no
+  dot, and the page says *"before the page was kept"*.
+- **Phone:** `resize_window({ preset: 'mobile' })`: the journal's tabs four to a
+  row with the dot on the corner, the page one column. Back with `'desktop'`.
 
 ## Snags seen before
 

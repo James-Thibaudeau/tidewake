@@ -1,7 +1,7 @@
 // Honours, the game's side (docs/feature-plan.md, Phase 21.2): game.honours. It listens to what the
 // game already announces and marks the record to be looked over; the look itself (every rule, once:
 // honours-rules.js `look`) happens at most once a frame, every few seconds as a heartbeat (the miles
-// sailed have no event), on stepping back aboard, and when the journal asks (check()). What is newly
+// sailed have no event), on stepping back aboard, and when the journal opens (check()). What is newly
 // earned is entered and saved at once, and its banner waits in a queue of its own until `canShow` says
 // nothing is going on (a race, a run, the Yeti's fight, the eruption's trips, a card, a wreck). In port
 // the banner would sit under the port's screen, so there it is a toast. The chime is the Sightings log's.
@@ -56,6 +56,15 @@ export class Honours {
   /** The page's rows and its head (21.3): what's earned, what's not, what's next. */
   rows() { return listed(this.state, this.facts); }
   next() { return nextReward(this.rec); }
+  /** How many were earned since the Honours page was last open (the journal tab's dot). */
+  get fresh() { return this.rec.fresh.length; }
+  /** The Honours page is open: nothing on it is new any more. */
+  seen() {
+    const rec = this.rec;
+    if (!rec.fresh.length) return;
+    rec.fresh.length = 0;
+    this.save();
+  }
 
   /** A save was loaded or begun: the first look is quiet, and nothing waiting from before is shown. */
   load() {
@@ -109,6 +118,7 @@ export class Honours {
     if (!quiet) for (const id of add) this.queue.push({ title: fill(HONOUR_BANNER.title, { name: HONOUR_TEXT[id].name }), sub: HONOUR_TEXT[id].line, id });
     const given = this.give();
     if (add.length || given.length || this.unsaved) this.save();
+    this.game.ui?.honoursChanged?.(add.length > 0); // (the tab's dot, and the page if it's open)
     return add;
   }
 
