@@ -222,9 +222,27 @@ export function coastGround(I, k, opts = {}) {
     }
     return h;
   };
-  const heightAt = (x, z) => heightUnder(x, z, hills.length);
+  // ---- pools sunk into a hill's top (the Falls' ledges and its spring: added once the plan is laid, so nothing
+  // in the layout moves): { x, z, r, deep, water }, a bowl `deep` m down in the middle, level with the ground at
+  // its rim, holding water up to `water` (a little below the ground round it), which you wade in
+  const dips = [];
+  /** How far below the ground round it the bed of a pool is at (x, z) (0 outside every pool). */
+  const dipAt = (x, z) => {
+    let dd = 0;
+    for (const P of dips) {
+      const dx = x - P.x, dz = z - P.z;
+      if (Math.abs(dx) >= P.r || Math.abs(dz) >= P.r) continue;
+      const q = Math.hypot(dx, dz);
+      if (q < P.r) dd = Math.max(dd, P.deep * (0.5 + 0.5 * Math.cos((Math.PI * q) / P.r)));
+    }
+    return dd;
+  };
+  const heightAt = (x, z) => heightUnder(x, z, hills.length) - (dips.length ? dipAt(x, z) : 0);
   const groundAt = (x, z) => { const h = heightAt(x, z); return h < -0.55 ? -Infinity : h; };
+  /** The pool whose water stands over (x, z), or null. */
+  const poolAt = (x, z) => (dips.length ? dips.find((P) => Math.hypot(x - P.x, z - P.z) < P.r && heightAt(x, z) < P.water - 0.02) || null : null);
   const groundTag = (x, z) => {
+    if (dips.length && poolAt(x, z)) return 'water';
     for (let i = hills.length - 1; i >= 0; i--) {
       const w = within(hills[i], x, z);
       if (w > 0) return hills[i].look === 'masonry' ? 'stone' : opts.snow ? 'snow' : 'grass';
@@ -371,6 +389,6 @@ export function coastGround(I, k, opts = {}) {
 
   const T = { coast: true, cuts: opts.cuts || [], k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
     at: (r, a) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r }), d, inland, base, heightUnder, heightAt, groundAt, groundTag, sandy: !!opts.sandy,
-    within, levelAt, byFace, addHill, hillWalls, walkable, path, geodesic, lands };
+    dips, poolAt, within, levelAt, byFace, addHill, hillWalls, walkable, path, geodesic, lands };
   return T;
 }

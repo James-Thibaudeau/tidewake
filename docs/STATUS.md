@@ -3932,6 +3932,19 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       two of the 600 made-up islands in `tools/level-baseline.json`
       (written again); the three volcanoes that keep Climb are the same
       from every 5°.
+  - From Phase 18.3 (the plans for round islands):
+    - [x] The pools on the falls' ledges (and the spring at the top) were
+      drawn, not water: you could step in and stand on the surface. Once the
+      way is laid, each is now sunk into its ledge as a bowl (`T.dips` in
+      `coast-ground.js`, `sink` in `plans/falls.js`): its water a little
+      below the ground round it, about half a metre deep in the middle and
+      never steeper than about 38°, so you wade in (water underfoot: a
+      slosh and a splash) and walk out on any side. `coast-art.js` cuts the
+      ledge open over it and `inland-art.js` draws its bed; the falls land
+      on its water. In the cold they are ice and stay as they were. Nothing
+      in a layout moves (no new `lv`). `plans` drops the real controller in
+      every pool on the Falls islands in the world from four landings and on
+      two generated ones a biome, and walks it in and out from every side.
   - From Phase 18.2 (the plans that follow a coast):
     - [x] The sea round Islets and outside a Ring was not stilled: stepping
       stones there stood in the swell (only a Ring's lagoon was calm, and its
@@ -4618,8 +4631,6 @@ From Phase 18.3 (the plans for round islands):
   caves behind them, boulders to dam a channel) are not built: 18.5c.
   Vines over the stream (18.5a), a boulder bridge over the ravine and a
   boulder pushed to a terrace's step (18.5b) are.
-- [ ] The pools on the falls' ledges are drawn, not water: you walk round
-  them (the way does) but could step in and stand on the surface.
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):

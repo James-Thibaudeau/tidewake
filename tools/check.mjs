@@ -3238,6 +3238,61 @@ const checks = {
       for (const m of own) if (!laid.has(m)) errors.push(`${what}: about ${m}s, and lays none`);
       for (const m of BUILT) if (laid.has(m) && !I.moves.includes(m)) errors.push(`${what}: a ${m}, on an island not about ${m}s`);
     };
+    // ---- the Falls' pools up on the hill (plans/falls.js): water, not a floor drawn blue. Each is sunk into its ledge
+    // (T.dips) with its water below the ground round it; the real controller dropped in the middle wades (its feet under
+    // the water, a slosh underfoot), and walked in from every side it can come from and out again, never stands on the
+    // water and always gets out; in the cold they are ice, and stay as they were
+    const { CharacterController } = await load('ashore/controller.js');
+    const { POOL } = await load('ashore/plans/falls.js');
+    const { ASHORE } = await load('config.js');
+    const { mulberry32 } = await load('util.js');
+    const ledgePools = { n: 0, ice: 0, ways: 0, levels: 0 };
+    const wades = (L, what) => {
+      const T = L.T, wet = (L.inland?.pools || []).filter((P) => !P.sea);
+      if (L.plan !== 'falls') return;
+      ledgePools.levels++;
+      if (!wet.length) errors.push(`${what}: no pools up on the hill`);
+      const level = { colliders: L.colliders, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ctl = new CharacterController(level, ASHORE), dt = 1 / 60;
+      const step = (wish, n, stop = () => false) => { for (let k = 0; k < n && !stop(); k++) if (ctl.update(dt, wish).splashed) return false; return true; };
+      for (const P of wet) {
+        const at = `${what}: the ${P.spring ? 'spring' : 'pool'} at ${P.x.toFixed(1)}, ${P.z.toFixed(1)}`;
+        if (L.biome === 'cold') {
+          ledgePools.ice++;
+          if (P.deep || T.dips.includes(P) || T.groundAt(P.x, P.z) < P.y - 0.01) errors.push(`${at}: ice in the cold, and sunk like water`);
+          continue;
+        }
+        ledgePools.n++;
+        if (!T.dips.includes(P) || !(P.deep > 0) || P.water == null) { errors.push(`${at}: drawn, not sunk into the ground (you could stand on its water)`); continue; }
+        if (T.groundAt(P.x, P.z) > P.water - 0.25) errors.push(`${at}: its bed is ${(P.water - T.groundAt(P.x, P.z)).toFixed(2)} m under its water in the middle (at least 0.25 to wade)`);
+        if (T.groundTag(P.x, P.z) !== 'water') errors.push(`${at}: ${T.groundTag(P.x, P.z)} underfoot in its middle, not water`);
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2, x = P.x + Math.cos(a) * (P.r + 0.02), z = P.z + Math.sin(a) * (P.r + 0.02);
+          if (T.heightAt(x, z) < P.water) { errors.push(`${at}: its water stands over the ground at its rim`); break; }
+        }
+        if (P.deep * Math.PI / (2 * P.r) > Math.tan(ASHORE.slopeMax) - 0.1 || P.deep > POOL.deep) errors.push(`${at}: its sides are too steep to walk out of (${P.deep.toFixed(2)} m deep, ${P.r.toFixed(2)} across)`);
+        // dropped in the middle: wading, not standing on the water
+        ctl.teleport(P.x, T.groundAt(P.x, P.z) + 0.3, P.z);
+        step({}, 30);
+        if (!ctl.grounded || ctl.pos.y > P.water - 0.2 || ctl.groundTag !== 'water') errors.push(`${at}: dropped in its middle, the explorer stands at ${ctl.pos.y.toFixed(2)} (its water at ${P.water.toFixed(2)}), ${ctl.grounded ? 'on ' + ctl.groundTag : 'in the air'}`);
+        // from every side you can come from: in to the middle, wading, and out again
+        let ways = 0;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2, c = Math.cos(a), s_ = Math.sin(a), on = T.levelAt(P.x, P.z);
+          const ok = (q) => T.levelAt(P.x + c * q, P.z + s_ * q) === on && !T.byFace(P.x + c * q, P.z + s_ * q, 0.5);
+          if (!ok(P.r + 0.4) || !ok(P.r + 0.9)) continue;
+          ways++;
+          const x0 = P.x + c * (P.r + 0.7), z0 = P.z + s_ * (P.r + 0.7), far = () => Math.hypot(ctl.pos.x - P.x, ctl.pos.z - P.z);
+          ctl.teleport(x0, T.groundAt(x0, z0) + 0.05, z0);
+          if (!step({ wishX: -c * 0.6, wishZ: -s_ * 0.6 }, 180, () => far() < 0.3) || !step({}, 20)) { errors.push(`${at}: walked into from ${Math.round((a * 180) / Math.PI)}°, the explorer splashed`); continue; }
+          if (far() > 0.6) continue; // (something in the way: the face of the tier above, a rock)
+          if (ctl.pos.y > P.water - 0.2) errors.push(`${at}: walked into from ${Math.round((a * 180) / Math.PI)}°, the explorer stands at ${ctl.pos.y.toFixed(2)}, its water at ${P.water.toFixed(2)}`);
+          step({ wishX: c, wishZ: s_ }, 240, () => far() > P.r + 0.4 && ctl.grounded);
+          if (far() <= P.r + 0.4 || !ctl.grounded || ctl.pos.y < P.water) errors.push(`${at}: the explorer can't walk out of it towards ${Math.round((a * 180) / Math.PI)}° (still ${far().toFixed(2)} m from its middle, at ${ctl.pos.y.toFixed(2)})`);
+        }
+        if (ways < 2) errors.push(`${at}: only ${ways} side${ways === 1 ? '' : 's'} to walk in from`);
+        ledgePools.ways += ways;
+      }
+    };
     const climber = await testClimber();
     const byPlan = {}, tiers = {}, versions = {};
     let secs = 0;
@@ -3319,8 +3374,20 @@ const checks = {
         if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${what}: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
         if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
         laysMoves(I, L, what);
+        wades(L, what);
       }
     }
+    // (and the Falls on generated islands in every biome)
+    {
+      const rng = mulberry32(0xfa11);
+      for (const biome of ASHORE_BIOMES) for (let i = 0; i < 2; i++) {
+        const a = rng() * Math.PI * 2, dist = 300 + rng() * 6500;
+        const I = { id: i + 1, seed: Math.floor(rng() * 100000), x: Math.cos(a) * dist, z: Math.sin(a) * dist, r: 60 + rng() * 160, biome, landmark: null };
+        const L = layoutLevel(I, { landingAngle: rng() * Math.PI * 2, plan: 'falls' });
+        if (L.plan === 'falls' && L.validation.ok) wades(L, `falls: ${biome} island seed ${I.seed}`);
+      }
+    }
+    if (ledgePools.levels < 8 || !ledgePools.n || !ledgePools.ice) errors.push(`the Falls' pools: ${ledgePools.n} of water and ${ledgePools.ice} of ice on ${ledgePools.levels} levels: is the filter right?`);
     // islands whose level has changed are ordinary islands, by their names in the world, at a version past 0
     for (const [name, lv] of Object.entries(RELEVELED)) {
       if (!ordinary.some((I) => I.name === name)) errors.push(`RELEVELED names "${name}", which is not an ordinary island in the world`);
@@ -3352,7 +3419,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}, each laid from every landing; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}, each laid from every landing; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; the Falls' ${ledgePools.n} pools up on the hill on ${ledgePools.levels} levels waded in from ${ledgePools.ways} sides and out again (and ${ledgePools.ice} of ice in the cold); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's
