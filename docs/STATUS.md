@@ -4519,7 +4519,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   journal; three paints at 10, 25 and 40. No stat, no new game art, music
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
-  [feature-plan.md](feature-plan.md); 21.1 and 21.2 done.
+  [feature-plan.md](feature-plan.md); 21.1, 21.2 and 21.3 done.
   - [x] 21.1 the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
     `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
@@ -4555,7 +4555,20 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `debug-honours.js`. Known: `stats.quests`, which *Odd jobs* and
     *Dependable* read, counts every job handed in, not only the boards'
     (castaways, reports, the crew's favours, and the refugees' twice).
-  - [ ] 21.3 the journal's Honours tab (at once with 21.2).
+  - [x] 21.3 the journal's Honours tab (at once with 21.2): `ui/honours.js`, after
+    Sightings. The head (*"12 of 55"*, the next reward named by the paint yard, or by
+    its shelf until 21.2 adds the three), then each group with its own tally, two
+    columns, one on a phone held upright. Earned rows are gold with the day (or
+    *"before the page was kept"*); not yet is pale with a bar and *"17 of 25"*; hidden
+    ones a dashed empty ring and *"Not yet"*; the secret only once earned. Settled:
+    a rung of the distance ladder shows no bar until the rung before it is passed (the
+    rules clamp it to where it starts, which read *"100 of 250"* at 0 km). Rows are not
+    buttons: Tab and ↑ ↓ move through them; a gamepad opens and closes it with Y, as
+    the other tabs. On a phone the journal's tabs sit four to a row, icon over name.
+    The stamps are plain (`HONOUR_ART`: a ring and a letter in the group's ink,
+    S, J, R, A, W, P). The world's facts come from `game.honours.W` if 21.2 keeps them
+    there, else the page makes its own; 21.4 should settle on one (21.2 keeps
+    them as `game.honours.W`, made on the first look, and `game.honours.facts`).
   - [ ] 21.4 together, the recipe and the docs.
   - [ ] 21.5 the six stamps drawn (Fable; can wait).
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
