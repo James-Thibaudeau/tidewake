@@ -1,8 +1,10 @@
 // Draws what the plans for round islands add to their ground (Phase 18.3,
 // `L.inland` from plans/inland.js): the battlements round a tower's top, the
 // pools on a hill's ledges and the spring at its top, and the waterfalls down
-// its faces, the water running down them. In the cold the falls and the pools
-// are ice and still. Everything is one mesh of stone and one of water.
+// its faces, the water running down them. A pool sunk into its ledge (`deep`,
+// plans/falls.js) has a bed of stones under its water, where coast-art.js has
+// cut the ground away. In the cold the falls and the pools are ice and still.
+// Everything is one mesh of stone and one of water.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonGradient, toonMaterial } from '../toon.js';
@@ -11,6 +13,8 @@ import { TAU } from '../util.js';
 const WATER = { temperate: '#5fbfd0', rocky: '#5aa6b8', tropical: '#5fd3cf', volcanic: '#62aeb0', cold: '#cfe9f4' };
 const FOAM = '#f4fbff';
 const STONE = { temperate: '#a29a8c', rocky: '#948b80', tropical: '#b39a84', volcanic: '#5e5754', cold: '#a8adb3' };
+// a sunk pool's bed, under the water
+const BED = { temperate: '#6f7a62', rocky: '#68706a', tropical: '#c9b98e', volcanic: '#4a4643', cold: '#8d969c' };
 
 /** The battlements, pools and falls of level L (or null where it has none): { group, update(dt, t), dispose() }. */
 export function buildInlandArt(L, quality = 'high') {
@@ -37,6 +41,7 @@ export function buildInlandArt(L, quality = 'high') {
   }
   for (const P of I.pools) {
     if (P.sea) continue;
+    if (P.deep) stone.push(bed(L.T, P, BED[L.biome] || BED.temperate));
     const n = Math.max(7, Math.round((TAU * P.r) / 0.55));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU, s = 0.22 + 0.06 * Math.sin(i * 2.7 + P.x);
@@ -53,7 +58,7 @@ export function buildInlandArt(L, quality = 'high') {
     if (P.sea) continue;
     const g = new THREE.CircleGeometry(P.r, 24);
     g.rotateX(-Math.PI / 2);
-    g.translate(P.x, P.y + 0.06, P.z);
+    g.translate(P.x, P.water ?? P.y + 0.06, P.z);
     water.push(withV(g, 0));
   }
   for (const F of I.falls) water.push(fallStrip(F, quality === 'low' ? 6 : 12));
@@ -64,7 +69,7 @@ export function buildInlandArt(L, quality = 'high') {
       const a = (i / 5) * TAU + F.a, r = F.w * (0.35 + 0.12 * (i % 2));
       const g = new THREE.SphereGeometry(0.32 + 0.08 * (i % 3), 6, 4);
       g.scale(1, 0.45, 1);
-      g.translate(cx + Math.cos(a) * r, Math.max(F.bottom, 0) + 0.08, cz + Math.sin(a) * r);
+      g.translate(cx + Math.cos(a) * r, (F.into ?? Math.max(F.bottom, 0)) + 0.08, cz + Math.sin(a) * r);
       foam.push(colour(g, FOAM, 0.02, i));
     }
   }
@@ -87,7 +92,8 @@ function fallStrip(F, n) {
   const W = 0.8, c = Math.cos(F.a), s = Math.sin(F.a), tx = -s, tz = c, pos = [], uv = [], idx = [];
   // (back from the lip on the top, over it, and down the face to a little way out from its foot)
   const pts = [[-0.6, F.top + 0.05], [0, F.top + 0.04]];
-  for (let i = 1; i <= n; i++) { const t = i / n; pts.push([W * t * t + 0.15 * t, F.top + (Math.max(F.bottom, 0) - F.top) * t + 0.04]); }
+  const end = F.into ?? Math.max(F.bottom, 0);
+  for (let i = 1; i <= n; i++) { const t = i / n; pts.push([W * t * t + 0.15 * t, F.top + (end - F.top) * t + 0.04]); }
   let v = 0;
   pts.forEach(([r, y], i) => {
     if (i) v += Math.hypot(r - pts[i - 1][0], y - pts[i - 1][1]) / 2;
@@ -101,6 +107,26 @@ function fallStrip(F, n) {
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
+}
+
+/** The bed of pool P sunk into ground T: rings out to its rim, on the ground as T.heightAt has it (the bowl), coloured `hex`. */
+function bed(T, P, hex) {
+  const rings = 7, segs = Math.max(20, Math.round((TAU * P.r) / 0.25)), pos = [P.x, T.heightAt(P.x, P.z), P.z], idx = [];
+  for (let i = 1; i <= rings; i++) for (let j = 0; j < segs; j++) {
+    const a = (j / segs) * TAU, q = (P.r * i) / rings, x = P.x + Math.cos(a) * q, z = P.z + Math.sin(a) * q;
+    pos.push(x, T.heightAt(x, z), z);
+  }
+  for (let j = 0; j < segs; j++) idx.push(0, 1 + ((j + 1) % segs), 1 + j);
+  for (let i = 0; i < rings - 1; i++) for (let j = 0; j < segs; j++) {
+    const a = 1 + i * segs + j, b = 1 + i * segs + ((j + 1) % segs), c = a + segs, d = b + segs;
+    idx.push(a, b, c, b, d, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); // (as the stones have, to merge)
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return colour(g, hex, 0.12, P.x + P.z);
 }
 
 /** A flat geometry given uvs that sample the stripes' calm middle (a pool's surface). */
