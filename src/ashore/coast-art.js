@@ -5,7 +5,9 @@
 // face, so rock meets grass at a crisp line. A ring round a hole (a
 // sinkhole's rim) has a face inside too; a hill with a `look` is drawn as
 // masonry in courses (a tower) or as a dry-stone wall with fields on its top
-// (a terrace), with a row at every course so the joints are crisp.
+// (a terrace), with a row at every course so the joints are crisp. A pool
+// sunk into a hill's top (T.dips) is cut out of it, and inland-art.js draws
+// its bed.
 // levelgen.js builds the rest of the level round these, as it does round
 // Climb's rings.
 import * as THREE from 'three';
@@ -132,10 +134,12 @@ export function buildCoastTerrain(T, pal, seed) {
       idx.push(a, b, c, b, d, c);
     }
   }
+  // (the pools cut out first: that adds vertices)
+  const tris = T.dips?.length ? cutDips(pos, col, idx, T.dips) : idx;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
+  g.setIndex(tris);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   const m = new THREE.Mesh(g, toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false }));
@@ -144,6 +148,66 @@ export function buildCoastTerrain(T, pal, seed) {
 }
 
 function smooth(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
+
+/**
+ * The triangles `idx` (over `pos` and `col`, which it adds to) with a round hole
+ * where each pool in `dips` is sunk into the ground ({ x, z, r, y }: only the
+ * ground near its height, so no face of rock is cut): a triangle across a
+ * pool's edge is split in four, and again, and what is left of it inside is
+ * drawn in onto the edge. Returns the new list.
+ */
+function cutDips(pos, col, idx, dips) {
+  const out = [], mids = new Map(), onEdge = new Map(), DEPTH = 4;
+  const P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+  const add = (x, y, z, c) => { pos.push(x, y, z); col.push(...c); return pos.length / 3 - 1; };
+  const colour = (i) => [col[i * 3], col[i * 3 + 1], col[i * 3 + 2]];
+  const mid = (a, b) => {
+    const key = a < b ? a + ',' + b : b + ',' + a;
+    let m = mids.get(key);
+    if (m === undefined) {
+      const A = P(a), B = P(b), ca = colour(a), cb = colour(b);
+      mids.set(key, (m = add((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, ca.map((v, k) => (v + cb[k]) / 2))));
+    }
+    return m;
+  };
+  /** Vertex i, or a copy of it drawn out onto pool D's edge if it is inside. */
+  const out1 = (i, D) => {
+    const [x, y, z] = P(i), q = Math.hypot(x - D.x, z - D.z);
+    if (q >= D.r) return i;
+    const key = i + ':' + dips.indexOf(D);
+    let j = onEdge.get(key);
+    if (j === undefined) { const k = D.r / Math.max(q, 1e-4); onEdge.set(key, (j = add(D.x + (x - D.x) * k, y, D.z + (z - D.z) * k, colour(i)))); }
+    return j;
+  };
+  /** How triangle a, b, c meets pool D: 'out' (clear of it), 'in' (inside it) or 'edge'. */
+  const meets = (a, b, c, D) => {
+    const v = [P(a), P(b), P(c)], q = v.map(([x, , z]) => Math.hypot(x - D.x, z - D.z));
+    if (Math.max(...q) <= D.r) return 'in';
+    // (the nearest any of its edges comes to the middle, or 0 with the middle inside it)
+    let near = Infinity, sign = 0;
+    for (let k = 0; k < 3; k++) {
+      const [ax, , az] = v[k], [bx, , bz] = v[(k + 1) % 3], ux = bx - ax, uz = bz - az, L2 = ux * ux + uz * uz || 1;
+      const t = clamp(((D.x - ax) * ux + (D.z - az) * uz) / L2, 0, 1);
+      near = Math.min(near, Math.hypot(D.x - ax - ux * t, D.z - az - uz * t));
+      sign += Math.sign(ux * (D.z - az) - uz * (D.x - ax));
+    }
+    return Math.abs(sign) === 3 || near < D.r ? 'edge' : 'out';
+  };
+  const cut = (a, b, c, D, depth) => {
+    const how = meets(a, b, c, D);
+    if (how === 'out') { out.push(a, b, c); return; }
+    if (how === 'in') return;
+    if (depth === 0) { out.push(out1(a, D), out1(b, D), out1(c, D)); return; }
+    const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+    for (const [p, q, r] of [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]) cut(p, q, r, D, depth - 1);
+  };
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t], b = idx[t + 1], c = idx[t + 2], ys = [pos[a * 3 + 1], pos[b * 3 + 1], pos[c * 3 + 1]];
+    const D = dips.find((D) => ys.every((y) => y > D.y - 0.3 && y < D.y + 0.6) && meets(a, b, c, D) !== 'out');
+    if (D) cut(a, b, c, D, DEPTH); else out.push(a, b, c);
+  }
+  return out;
+}
 
 /**
  * What grows and lies about on coast layout L. `D`: the biome's decor

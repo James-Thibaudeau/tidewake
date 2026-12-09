@@ -9,7 +9,10 @@
 // steam vent), to the spring: the summit. The chest's tree stands down on the
 // island, off the way. On an island about boulders, the second wall is about
 // two metres tall, its ledge wider, and the way up it a boulder pushed along
-// the ledge to its foot (coast-boulders.js). Swimming up the falls and caves
+// the ledge to its foot (coast-boulders.js). The pools up on the hill are
+// water: once the way is laid (so nothing in it moves), each is sunk into its
+// ledge as a bowl you wade in and walk out of (coast-ground.js, `dips`); in the
+// cold they are ice and stay as they are. Swimming up the falls and caves
 // behind them come with Phase 18.5c (the moves).
 // Pure data (no three.js); what it shares with the other plans for round
 // islands is in inland.js, and with the plans that follow a coast in coast.js.
@@ -30,6 +33,10 @@ const DIALS = { easy: { n: 3, rise: [2.2, 2.6], ring: 5 }, medium: { n: 3, rise:
 const STREAM = { head: 18, w: [1.2, 1.7], pool: 2.6, turn: [1.1, 1.6], face: 1.4 };
 // How much wider the ledge a boulder is pushed along is (m), on an island about boulders.
 const FALLS_STEP = 1.6;
+// A pool up on the hill, sunk into its ledge: how deep its bed is in the middle (m, at most; and at most `slope` times its
+// radius, so its sides are never steeper than about 38° and you can always walk out), and how far below the ground round it
+// its water stands.
+export const POOL = { deep: 0.65, slope: 0.5, below: 0.05 };
 
 function build(C) {
   const { T, tier, size, rng } = C, easy = tier === 'easy', K = DIALS[tier], S = C.stream, head = S.pts[0];
@@ -59,7 +66,7 @@ function build(C) {
     const L = T.hills[tiers[i - 1]], F = falls[i], back = L.Rf(aF) - T.W - (F.x - L.x) * Math.cos(aF) - (F.z - L.z) * Math.sin(aF);
     const r = Math.min(1.8, back / 2 - 0.15);
     if (r < 0.9) throw new NoRoom('no ledge under a fall');
-    pool(C, F.x + Math.cos(aF) * (r + 0.1), F.z + Math.sin(aF) * (r + 0.1), r, L.top);
+    F.pool = pool(C, F.x + Math.cos(aF) * (r + 0.1), F.z + Math.sin(aF) * (r + 0.1), r, L.top);
   }
   const Ht = T.hills[tiers[tiers.length - 1]], sp = Ht.Rf(aF) - T.W - 1.5;
   pool(C, Ht.x + Math.cos(aF) * sp, Ht.z + Math.sin(aF) * sp, 1.2, Ht.top, true);
@@ -87,18 +94,33 @@ function build(C) {
   C.summit();
   C.chest([...C.spare(), ...C.onTop(first)]);
   C.cache([C.farEnd(4), ...C.spare(6).slice(2)]);
+  // the pools up on the hill made water, now that the way is laid
+  if (C.biome !== 'cold') for (const P of C.inland.pools) if (!P.sea) sink(C.T, P);
+  for (const F of falls) { if (F.pool?.water != null) F.into = F.pool.water; delete F.pool; }
 }
 
-/** A fall down hill H's face at bearing a from its middle: { x, z (the lip), a, top, bottom, w }. */
+/** Sink pool P into the ground under it (T.dips): a bowl you wade in, its water a little below the ledge round it. */
+function sink(T, P) {
+  P.deep = Math.min(POOL.deep, P.r * POOL.slope);
+  P.water = P.y - POOL.below;
+  T.dips.push(P);
+}
+
+/** A fall down hill H's face at bearing a from its middle: { x, z (the lip), a, top, bottom, w }, and `into`: the water it falls into, where that is a pool sunk in a ledge. */
 function fallOf(H, a, w) {
   const r = H.Rf(a) - 0.1;
   return { x: H.x + Math.cos(a) * r, z: H.z + Math.sin(a) * r, a, top: H.top, bottom: H.foot, w };
 }
 
-/** A pool (drawn, not swum in: a walk goes round it) at (x, z) on ground `y` high; `spring`: where the water rises. */
+/**
+ * A pool at (x, z) on ground `y` high (a walk goes round it); `spring`: where the water rises; `sea`: the stream's
+ * head, which is the sea. Up on the hill, sink() makes it water once the way is laid. Returns it.
+ */
 function pool(C, x, z, r, y, spring = false, sea = false) {
-  C.inland.pools.push({ x, z, r, y, spring, sea });
+  const P = { x, z, r, y, spring, sea };
+  C.inland.pools.push(P);
   if (!sea) C.solids.push([x, z, r + 0.5]);
+  return P;
 }
 
 /** Over the stream, square across it, between the hill and the sea, from the side you are on. */
