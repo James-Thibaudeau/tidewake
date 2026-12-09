@@ -1,5 +1,5 @@
 // UI part: the port screen (shipwright, quest board and the pen pal's and his old crew's cards on it, tailor, harbor talk) and
-// the journal (its Sightings tab is ui/sightings.js). (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
+// the journal (its Sightings tab is ui/sightings.js, its Honours tab ui/honours.js). (The paint yard, the Stores and Grandma's porch are tabs with files of their own.) Methods are mixed into UI (see ../ui.js), so `this` is the UI
 // instance.
 import { UPGRADES } from '../config.js';
 import { STYLES, owns } from '../cosmetics.js';
@@ -12,6 +12,7 @@ import { PEN_PAL } from '../pen-pal-text.js';
 import { CREW_TEXT } from '../crew-text.js';
 import { FLOWER_TEXT } from '../home-text.js';
 import { REFUGEES } from '../eruption-text.js';
+import { HONOUR_PAGE } from '../honours-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -187,9 +188,10 @@ export class PortUI {
       b.classList.toggle('on', b.dataset.jtab === tab);
       if (b.dataset.jtab === 'sable') b.classList.toggle('hidden', !sable);
     });
-    this.el.journalTitle.textContent = { story: "Grandfather's Journals", sable: 'Captain Sable', sightings: 'Sightings' }[tab] || 'Quests';
+    this.el.journalTitle.textContent = { story: "Grandfather's Journals", sable: 'Captain Sable', sightings: 'Sightings', honours: HONOUR_PAGE.tab }[tab] || 'Quests';
     if (tab === 'story') { this.el.journalBody.innerHTML = this.renderStoryPages(); return; }
     if (tab === 'sightings') { this.el.journalBody.innerHTML = this.renderSightings(); return; }
+    if (tab === 'honours') { this.el.journalBody.innerHTML = this.renderHonours(); return; }
     if (tab === 'sable') { this.el.journalBody.innerHTML = this.renderSable(sable); return; }
     const Qs = this.game.quests;
     let html = '';
