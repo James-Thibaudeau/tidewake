@@ -6,9 +6,11 @@
 // A rogue wave (rogue.js) is one more thing added to the sum: a single tall ridge that
 // runs across the sea, written out for the CPU and the GPU from the same numbers
 // (ROGUE in config.js), so a boat rides it like any other wave.
+// Which sea's zones the waves follow is the live sea's (Phase 24.2): the home sea's until the
+// crossing says otherwise (setWaveSea), on the CPU and in every shader that follows the sea.
 import { WAVE_DEFS, ROGUE } from './config.js';
 import { TAU, smoothstep } from './util.js';
-import { SEA_ZONE_GLSL, ZONE_AT, ASH_AT, ASH_K, waveFactors } from './sea-zones.js';
+import { SEA_ZONE_GLSL, ZONE_AT, ASH_AT, ASH_K, HOME_SEA } from './sea-zones.js';
 
 // Long, tall storm swells: only present when uSwellScale > 0 (rain/storms).
 const SWELL_DEFS = [
@@ -44,6 +46,44 @@ export const waveUniforms = {
   uRogue: { value: new Float32Array([0, 0, 1, 0]) }, // a rogue wave's crest (setRogueWave): its middle on the map (x, z) and the way it runs (x, z)
   uRogueH: { value: 0 },                      // its height now, in metres; 0 = there is none
 };
+
+// ---- the live sea (Phase 24): the home sea, or the far sea past the chart's edge
+let liveSea = HOME_SEA;
+const seaMaterials = new Set();
+
+/** A shader's text with one sea's zone code (sea-zones.js, `S.glsl`) put in place of another's. */
+export const seaText = (text, from, to) => (from === to ? text : String(text).split(from.glsl).join(to.glsl));
+
+/**
+ * Keep a material that draws the waves (its shaders include WAVE_GLSL) on the live sea: its zone
+ * code is swapped whenever the sea changes (setWaveSea). Returns the material.
+ */
+export function followSea(m) {
+  seaMaterials.add(m);
+  if (liveSea !== HOME_SEA) swapSea(m, HOME_SEA, liveSea);
+  return m;
+}
+function swapSea(m, from, to) {
+  m.vertexShader = seaText(m.vertexShader, from, to);
+  m.fragmentShader = seaText(m.fragmentShader, from, to);
+  m.needsUpdate = true;
+}
+
+/**
+ * Which sea the waves are those of (sea-zones.js: HOME_SEA or FAR_SEA): the CPU's waves ask its
+ * zones from now on, the shaders get its zones' centres, and every material that follows the sea
+ * (followSea) is given its zone code, to compile again before it next draws.
+ */
+export function setWaveSea(S) {
+  if (!S || S === liveSea) return;
+  const was = liveSea;
+  liveSea = S;
+  waveUniforms.uSeaZone.value = S.at;
+  for (const m of seaMaterials) swapSea(m, was, S);
+}
+
+/** The sea whose zones the waves are following now. */
+export const waveSea = () => liveSea;
 
 /**
  * The sea is drawn (and asked about) in the world's own space, except ashore, where a
@@ -113,7 +153,7 @@ export function waveHeight(x, z) {
     const v = w.a * (2 * s * s - 0.75);
     if (w.swell) hs += v; else h += v;
   }
-  waveFactors(x + o[0], z + o[1], zoneK);
+  liveSea.waveFactors(x + o[0], z + o[1], zoneK);
   return h * waveUniforms.uWaveScale.value * zoneK[0] + hs * Math.max(waveUniforms.uSwellScale.value * zoneK[1], zoneK[2] * waveUniforms.uSeaFloor.value)
     + rogueHeight(x + o[0], z + o[1]);
 }

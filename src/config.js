@@ -1,6 +1,7 @@
 // Global tuning knobs and the upgrade catalogue.
 
 export const WORLD_HALF = 7000;            // world spans -7000..7000 on x and z
+export const EDGE = 250;                   // the world's edge: its current turns a boat this far in from the edge (boat.js), in either sea
 export const MAP_CELL = 100;               // fog-of-war cell size
 export const MAP_RES = Math.ceil((WORLD_HALF * 2) / MAP_CELL);
 export const DAY_LENGTH = 720;             // seconds for a full day/night cycle
@@ -824,7 +825,7 @@ export const FIREWORKS = {
 
 // The far sea (Phase 24: docs/feature-plan.md, "Past the edge of the chart"): a second world past
 // the chart's edge, built by the same World (`new World(FAR.seed, 'far')`). Its rules are far-rules.js,
-// its zones and bands FAR_SEA in sea-zones.js. Nothing in the game builds it yet (24.1: on paper).
+// its zones and bands FAR_SEA in sea-zones.js, the game's side far.js (24.2: the crossing and back).
 //   seed, half   its dice, and its size: -half..half on x and z, as WORLD_HALF is the home sea's
 //   islands      how many islands, the harbour among them; `reefs` how many reefs
 //   wayIn        where the crossing comes out, facing in: on the near (west) edge, just inside the
@@ -839,6 +840,10 @@ export const FIREWORKS = {
 //                the slowest sails to between the way in and the harbour
 //   house        the house on the hill above the harbour: three shares of `share` gold
 //   names        the longest name a far island may be given, in letters
+//   crossing     the crossing's scene (far.js): how long it lasts, in seconds; how long the haze takes to
+//                close in and, at the end, to lift; how fast she sails it (m/s); and the hour (dayT) the
+//                crossing home comes in to Port Haven at, if it is not later than that already
+//   sight        how close (from its shore) a far island is seen, as the home sea's are discovered (game.js)
 export const FAR = {
   seed: 2417, half: 5000, islands: 30, reefs: 14,
   wayIn: { x: -4200, z: 0, heading: Math.PI / 2, clear: 700 },
@@ -848,4 +853,6 @@ export const FAR = {
   stores: { lockers: 8, day: 120, crossing: 2, spare: 1 },
   house: { shares: 3, share: 4000 },
   names: { most: 20 },
+  crossing: { seconds: 60, close: 8, lift: 14, speed: 8.5, dusk: 0.74 },
+  sight: 220,
 };

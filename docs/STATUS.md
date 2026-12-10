@@ -4657,8 +4657,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   on the first; a third of them are a new autumn biome; and on the far
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 done. The words come first
-  for the rest.
+  [feature-plan.md](feature-plan.md); 24.1 and 24.2 done. The words come
+  first for the rest.
   - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -4677,7 +4677,30 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   - [ ] The words drafted in [far-sea-text.md](far-sea-text.md) (96 lines, with
     the harbor's name and the cairn's page left for the user to pick),
     waiting for approval.
-  - [ ] 24.2 fitting out, the crossing and back.
+  - [x] 24.2 fitting out, the crossing and back (`far.js`, `far-crossing.js`,
+    `far-text.js`, `debug-far.js`). At Port Haven, once his ship has sailed
+    with Grandma, the Stores sell provisions by the day (his ship only).
+    At any edge of the home sea, his ship with three days or more gets the
+    card (*"Past here the chart is blank."*); your own boat is turned, and
+    the shipwright says why once. The crossing is a minute in a closing
+    haze while two days go by, the far sea made live once nothing can be
+    seen, and a run in to the way in as the haze lifts. Out there the
+    lockers empty by the second; running out, the pause screen's *"Turn
+    for home"* or the far sea's west edge take her home, to Port Haven's
+    quay at dusk. A wreck out there comes to at Port Haven. Far islands
+    are seen by number (`state.far.seen`), with no gold and no beams; no
+    landing, docking or chart page out there yet (24.3, 24.4, 24.6).
+    Settled: `game.world` stays the home sea (everything kept by an
+    island's id is its), and `game.seaWorld` is the boat's; switching
+    swaps the islands' streamer, the ocean's shore map and the waves'
+    zones on the CPU and in the shaders (`waves.js` `setWaveSea`,
+    `followSea`); out there the home sea's systems that live by its
+    islands keep still (`far.away`), and the minimap draws only the far
+    islands seen. The save carries `state.sea` and `state.far`; a save
+    mid-crossing is at the edge it left. The lines are placeholders in
+    `far-text.js`, to swap for the approved words. Not yet: `debug.income()`
+    against the 120 gold a day (the plan wants it before 24.7); nobody has
+    made the crossing by hand.
   - [ ] 24.3 the far chart and naming. 24.4 the far islands ashore and the
     russet isles. 24.5 the cairn. 24.6 the far harbour and the house (all
     four at once).

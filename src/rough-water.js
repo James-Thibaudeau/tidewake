@@ -119,7 +119,7 @@ export class RoughWater {
 
   /** Whether a wave's whole run to the boat, and a little beyond, is over open water. */
   openRun(W, boat) {
-    const world = this.game.world, far = Math.hypot(boat.x - W.x, boat.z - W.z) + 150, half = ROGUE.reach[0];
+    const world = this.game.seaWorld, far = Math.hypot(boat.x - W.x, boat.z - W.z) + 150, half = ROGUE.reach[0];
     for (let d = 0; d <= far; d += 45) {
       for (const b of [-half, 0, half]) {
         if (world.heightAt(W.x + W.dx * d - W.dz * b, W.z + W.dz * d + W.dx * b) > -4) return false;
@@ -162,7 +162,7 @@ export class RoughWater {
   clearOfShore(G) {
     let ok = this.afloat.get(G.id);
     if (ok !== undefined) return ok;
-    const world = this.game.world, R = GROWLERS.shore;
+    const world = this.game.seaWorld, R = GROWLERS.shore;
     ok = world.heightAt(G.x, G.z) < -8 && !world.rockHit(G.x, G.z, G.drift + G.r + 6);
     for (let a = 0; ok && a < 8; a++) ok = world.heightAt(G.x + Math.cos(a * 0.785) * R, G.z + Math.sin(a * 0.785) * R) < -6;
     this.afloat.set(G.id, ok);
@@ -171,8 +171,8 @@ export class RoughWater {
 
   updateIce(sailing) {
     const g = this.game, b = g.boat.pos, Z = SEA_ZONES[this.iceZone];
-    // only within sight of the zone's own ring
-    if (!Z || zoneDistance(this.iceZone, b.x, b.z) > Z.outer + Z.fade + GROWLERS.see) {
+    // only within sight of the zone's own ring (the home sea's Reach: none past the edge, far.js)
+    if (!Z || g.far?.away || zoneDistance(this.iceZone, b.x, b.z) > Z.outer + Z.fade + GROWLERS.see) {
       if (this.ice?.count) this.ice.count = this.ink.count = 0;
       return;
     }

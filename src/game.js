@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { UPGRADES, REFITS, upgradeValue, MAP_RES, MAP_CELL, WORLD_HALF, DAY_LENGTH, ROUGH, FLOTSAM, isTouch } from './config.js';
 import { clamp, damp, dampAngle, smoothstep, lerp, wrapAngle, bearingDeg, TAU } from './util.js';
 import { updateWaves, waveHeight } from './waves.js';
-import { bandAt, seaAt, swellAt, roughWear, goldBonus, zoneWeather, ASHFALL } from './sea-zones.js';
+import { seaAt, swellAt, roughWear, goldBonus, ASHFALL } from './sea-zones.js';
 import { cueFor, seaPlace } from './music-cues.js';
 import { ringUniforms } from './world.js';
 import { propMesh } from './props.js';
@@ -25,6 +25,8 @@ import { armClear } from './town-layout.js';
 import { revealed } from './sightings.js';
 import { blankRescue } from './castaways.js';
 import { blankPenPal } from './pen-pal-rules.js';
+import { normalizeFar, seaOfSave } from './far-rules.js';
+import { FAR_TEXT } from './far-text.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 import { RUN } from './eruption-text.js';
 
@@ -108,8 +110,13 @@ export class Game {
       yeti: blankYeti(),
       // honours (honours-rules.js): what has been earned and when, and what happened that the save keeps nowhere else
       honours: blankHonours(),
+      // past the edge of the chart (far.js, far-rules.js): the sea the boat is in, and the far sea's record
+      sea: 'home', far: normalizeFar(null),
     };
   }
+
+  /** The world of the sea the boat is in: the home sea (game.world, as always), or the far sea past the edge (far.js). */
+  get seaWorld() { return this.far?.out ? this.far.world : this.world; }
 
   get up() {
     const u = {};
@@ -144,6 +151,7 @@ export class Game {
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
     d.restore = s.restore; d.yeti = s.yeti; d.honours = s.honours;
+    d.sea = s.sea; d.far = s.far;
     migrate(d); // stamps the current version
     return d;
   }
@@ -158,9 +166,12 @@ export class Game {
 
   saveVoyage() {
     const s = this.state, d = this.knowledge();
-    if (this.mode === 'sailing' || this.mode === 'landing' || this.mode === 'ashore') {
-      // ashore, the boat waits at anchor: Continue puts you back aboard it
-      d.voyage = { x: this.boat.pos.x, z: this.boat.pos.z, heading: this.boat.heading, cargo: s.cargo, health: s.health, pending: [...s.pending] };
+    if (this.mode === 'sailing' || this.mode === 'landing' || this.mode === 'ashore' || this.mode === 'crossing') {
+      // ashore, the boat waits at anchor: Continue puts you back aboard it. Mid-crossing, she is saved at
+      // the edge she left, in the sea she left (far-rules.js voyageAt)
+      const at = this.far ? this.far.voyageAt() : { sea: s.sea, x: this.boat.pos.x, z: this.boat.pos.z, heading: this.boat.heading };
+      d.sea = at.sea;
+      d.voyage = { x: at.x, z: at.z, heading: at.heading, cargo: s.cargo, health: s.health, pending: [...s.pending] };
     }
     writeSave(d);
   }
@@ -179,6 +190,7 @@ export class Game {
 
   startNew(profile = null) {
     clearSave();
+    this.far?.reset(); // (the home sea)
     this.state = this.freshState();
     this.state.profile = normalizeProfile(profile);
     this.applyProfile();
@@ -219,7 +231,9 @@ export class Game {
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
     s.restore = d.restore; s.yeti = d.yeti; s.honours = d.honours;
+    s.sea = seaOfSave(d.sea); s.far = normalizeFar(d.far);
     this.state = s;
+    this.far?.reset(); // (the home sea, until the save says otherwise: far.load below)
     this.saveData = d;
     this.paintYard?.apply();
     this.applyUpgrades();
@@ -240,7 +254,7 @@ export class Game {
     // the mountain behind Saltmarsh: the world as the save has it, before anything asks for its ports;
     // a voyage saved mid-run starts the trip again at the landing last touched (eruption.js)
     const midRun = this.eruption?.load();
-    if (midRun) { /* placed by the run */ } else if (v) {
+    if (this.far?.load(v)) { /* in the far sea: placed there (far.js) */ } else if (midRun) { /* placed by the run */ } else if (v) {
       const P = this.world.nearestWater(v.x, v.z, -4);
       this.boat.place(P.x, P.z, v.heading);
       this.streamer.buildAll(P.x, P.z);
@@ -418,6 +432,8 @@ export class Game {
     }
     s.pending.clear();
     s.stats.wrecks++;
+    // a wreck out there is a wreck anywhere: you come to at Port Haven, with the chart and the names kept (far.js)
+    if (this.far?.away) this.wreckPort = this.far.wrecked(); else this.wreckPort = null;
     this.saveData.voyage = null;
     this.knowledge();
     writeSave(this.saveData);
@@ -431,7 +447,9 @@ export class Game {
     this.ui.hideWreck();
     const s = this.state;
     s.health = this.boat.maxHealth;
-    const port = this.world.islands[s.savePort] || this.world.home;
+    const port = this.wreckPort || this.world.islands[s.savePort] || this.world.home;
+    this.wreckPort = null;
+    this.far?.useSea('home'); // (from a wreck in the far sea: far.js wrecked)
     this.placeAtDock(port);
     this.boat.sink = 0;
     this.mode = 'docked';
@@ -446,6 +464,7 @@ export class Game {
   // ------------------------------------------------------------ discovery
   discover(I, how) {
     const s = this.state;
+    if (this.far?.out) return this.far.sight(I, how); // (a far island is seen, by its number: far.js)
     if (s.discovered.has(I.id)) return;
     s.discovered.add(I.id);
     s.stats.discoveries = s.discovered.size;
@@ -457,6 +476,7 @@ export class Game {
   }
 
   revealAround(x, z, r) {
+    if (this.far?.away) return; // (the home chart's page: the far sea's is 24.3's)
     const rev = this.state.revealed;
     const c0x = Math.max(0, Math.floor((x - r + WORLD_HALF) / MAP_CELL)), c1x = Math.min(MAP_RES - 1, Math.floor((x + r + WORLD_HALF) / MAP_CELL));
     const c0z = Math.max(0, Math.floor((z - r + WORLD_HALF) / MAP_CELL)), c1z = Math.min(MAP_RES - 1, Math.floor((z + r + WORLD_HALF) / MAP_CELL));
@@ -474,14 +494,15 @@ export class Game {
       this.timers.flotsam = 1.5;
       const a = Math.random() * TAU, d = 250 + Math.random() * 900;
       const x = b.x + Math.cos(a) * d, z = b.z + Math.sin(a) * d;
-      if (Math.abs(x) < WORLD_HALF - 300 && Math.abs(z) < WORLD_HALF - 300 && this.world.heightAt(x, z) < -5 && !this.world.rockHit(x, z, 10)) {
+      const W = this.seaWorld;
+      if (Math.abs(x) < W.half - 300 && Math.abs(z) < W.half - 300 && W.heightAt(x, z) < -5 && !W.rockHit(x, z, 10)) {
         const kind = Math.random() < 0.5 ? 'barrel' : 'crate';
         const mesh = propMesh(kind);
         mesh.scale.setScalar(FLOTSAM.scale);
         mesh.rotation.set(Math.random() * 0.5, Math.random() * TAU, Math.random() * 0.5);
         this.scene.add(mesh);
         // (salvage adrift in rough water is worth more, like the treasure sunk there)
-        this.flotsam.push({ x, z, mesh, value: Math.round((4 + Math.floor(Math.random() * 11)) * goldBonus(x, z)), phase: Math.random() * 10 });
+        this.flotsam.push({ x, z, mesh, value: Math.round((4 + Math.floor(Math.random() * 11)) * W.zones.goldBonus(x, z)), phase: Math.random() * 10 });
       }
     }
     for (let i = this.flotsam.length - 1; i >= 0; i--) {
@@ -499,6 +520,12 @@ export class Game {
         this.flotsam.splice(i, 1);
       }
     }
+  }
+
+  /** Take every piece of salvage adrift off the sea (the boat has left this sea: far.js). */
+  clearFlotsam() {
+    for (const f of this.flotsam) this.scene.remove(f.mesh);
+    this.flotsam.length = 0;
   }
 
   haulTreasure(I) {
@@ -550,6 +577,7 @@ export class Game {
 
   toggleMap() {
     if (this.mode === 'title' || this.mode === 'wrecking' || this.mode === 'wrecked') return;
+    if (this.far?.away && !this.ui.isMapOpen) { this.ui.toast(FAR_TEXT.sea.noChart, 'info'); return; } // (the far page is 24.3's)
     if (this.ui.isMapOpen) this.ui.closeMap(); else this.ui.openMap();
   }
 
@@ -595,8 +623,9 @@ export class Game {
     s.dayT += dt / DAY_LENGTH;
     if (s.dayT >= 1) { s.dayT -= 1; s.day++; }
     // where the boat is on the map shapes the weather to come and the swell it feels (sea-zones.js)
-    this.sea = seaAt(boat.pos.x, boat.pos.z, this.sea);
-    w.update(dt, this.camera, boat.group.position, bandAt(boat.pos.x, boat.pos.z), zoneWeather(boat.pos.x, boat.pos.z));
+    const Z = this.seaWorld.zones; // (the live sea's: the home sea, or the far sea past the edge)
+    this.sea = Z.seaAt(boat.pos.x, boat.pos.z, this.sea);
+    w.update(dt, this.camera, boat.group.position, Z.bandAt(boat.pos.x, boat.pos.z), Z.zoneWeather(boat.pos.x, boat.pos.z));
     // Run the sea a bit slower than real time: calmer, rolling swells that
     // don't drag the foam across the screen. CPU + GPU share this clock.
     // ashore, keep the swell gentle so it doesn't wash over the beach
@@ -619,7 +648,7 @@ export class Game {
       // a ship in tow takes some of the sail's drive; dolphins on the bow wave add a little
       const drive = (this.rival?.drive ?? 1) * (this.seaEvents?.drive ?? 1) * (this.eruption?.drive ?? 1);
       // (a boat full of townsfolk is slower and turns wider: eruption.js)
-      const events = held ? [] : boat.simulate(dt, { steer: this.input.steer, drive }, wind, this.world, this.eruption?.helm(up) ?? up);
+      const events = held ? [] : boat.simulate(dt, { steer: this.input.steer, drive }, wind, this.seaWorld, this.eruption?.helm(up) ?? up);
       if (held) { boat.speed = 0; boat.rudder = damp(boat.rudder, 0, 6, dt); }
       s.stats.distance += Math.hypot(boat.pos.x - px, boat.pos.z - pz);
       for (const e of events) this.damage(e.damage, e.kind);
@@ -636,7 +665,10 @@ export class Game {
         this.damage(roughWear(this.sea, boat.sailLevel, up.keel) * metres * boat.maxHealth, 'rough');
       }
       this.announceSea();
-      this.updateSailingChecks(dt, acts);
+      this.far?.update(dt); // (out there, the provisions go by the day)
+      if (this.mode === 'sailing') this.updateSailingChecks(dt, acts);
+    } else if (this.mode === 'crossing') {
+      this.far.crossing?.update(dt); // the crossing's scene (far-crossing.js)
     } else if (this.mode === 'docking') {
       this.dockT += dt / 1.6;
       const k = smoothstep(0, 1, this.dockT);
@@ -662,7 +694,7 @@ export class Game {
           this.wreckShown = false;
           if (this.rescuing) { this.rescuing = false; this.eruption.rescued(); return; }
           this.mode = 'wrecked';
-          const port = this.world.islands[s.savePort] || this.world.home;
+          const port = this.wreckPort || this.world.islands[s.savePort] || this.world.home;
           this.ui.showWreck(this.lostCargo, port.name);
         });
       }
@@ -675,16 +707,20 @@ export class Game {
       this.checkBowSlam(dt);
       this.sailEfficiency = boat.efficiency;
       this.pointOfSail = pointOfSailName(boat.relWind);
-      if (this.mode !== 'title') this.updateFlotsam(dt);
+      if (this.mode !== 'title' && this.mode !== 'crossing') this.updateFlotsam(dt);
       this.updateEffects(dt);
-      if (this.mode !== 'title') { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); this.crew?.update(dt, this.elapsed); }
+      // out there (or crossing), the home sea's systems that live by its islands and ports keep still (far.js)
+      const home = this.mode !== 'title' && !this.far?.away;
+      if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      if (this.mode !== 'title') this.crew?.update(dt, this.elapsed); // (his crew on his deck, out there too)
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
-      if (this.mode !== 'title') this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
-      if (this.mode !== 'title') this.penPal?.update(dt); // (a letter over the side)
+      if (home) this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
+      if (home) this.penPal?.update(dt); // (a letter over the side)
       this.updateCamera(dt);
     } else this.seaEvents?.updateAshore(dt); // (the sky goes ashore with you: the northern lights)
     this.env.update(dt, s.dayT, w.p, this.camera, w.wind, this.elapsed);
     if (!onLand) this.eruption?.afterEnv(); // the ash cuts how far you can see
+    this.far?.crossing?.haze(this.scene.fog); // (the crossing's haze: nothing in sight)
     if (this.spyOn) this.scene.fog.far *= 1.35; // the glass cuts through haze
     const ou = this.ocean.uniforms;
     ou.uSunDir.value.copy(this.env.lightDir);
@@ -710,7 +746,7 @@ export class Game {
       const isle = (this._isle ||= {});
       isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
       isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
-      isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js)
+      isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js; a home island, so the home world)
       isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
       isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
@@ -729,11 +765,11 @@ export class Game {
 
   /** Where the player is and what the sea and sky are doing, as the music's director reads it (cueFor in music-cues.js). */
   musicNow() {
-    const b = this.boat.pos, w = this.weather.p, sea = seaAt(b.x, b.z, this._musicSea ||= {});
+    const b = this.boat.pos, w = this.weather.p, Z = this.seaWorld.zones, sea = Z.seaAt(b.x, b.z, this._musicSea ||= {});
     const ashore = this.mode === 'ashore';
     // which islands are near changes slowly: look twice a second
     const P = this._musicPlace ||= { at: -1 };
-    if (!ashore && Math.abs(this.elapsed - P.at) >= 0.5) Object.assign(P, seaPlace(b.x, b.z, this.world.islands), { at: this.elapsed });
+    if (!ashore && Math.abs(this.elapsed - P.at) >= 0.5) Object.assign(P, seaPlace(b.x, b.z, this.seaWorld.islands), { at: this.elapsed });
     return {
       title: this.mode === 'title', ashore,
       docked: this.mode === 'docked', homePort: this.dockedIsland === this.world.home,
@@ -741,7 +777,7 @@ export class Game {
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
       aurora: this.env.auroraLit,
       eruption: this.eruption?.musicMoment() ?? null,
-      band: bandAt(b.x, b.z), zone: sea.rough >= 0.5 && sea.roughZone !== ASHFALL.id ? sea.roughZone : null, rough: sea.rough,
+      band: Z.bandAt(b.x, b.z), zone: sea.rough >= 0.5 && sea.roughZone !== ASHFALL.id ? sea.roughZone : null, rough: sea.rough,
       region: P.region, landmark: P.landmark, near: P.near,
       ...(ashore ? this.ashore.musicPlace() : null),
       storm: w.storm, rain: w.rain, fog: w.fog, night: this.env.night, speed: this.boat.speed,
@@ -760,7 +796,8 @@ export class Game {
     this.timers.discover -= dt;
     if (this.timers.discover <= 0) {
       this.timers.discover = 0.4;
-      for (const I of this.world.islands) {
+      if (this.far?.out) this.far.look(b.x, b.z, this.upv.spyglass); // (far islands seen: far.js)
+      else for (const I of this.world.islands) {
         if (s.discovered.has(I.id)) continue;
         if (Math.hypot(I.x - b.x, I.z - b.z) < I.r + 220 + this.upv.spyglass * 0.25) this.discover(I);
       }
@@ -781,18 +818,21 @@ export class Game {
 
     // contextual action
     let prompt = null, action = null;
+    // out there (far.js), none of the home sea's spots: no Sable, no story, no ports, no salvage, no landing
+    // (the far islands ashore are 24.4's, the far harbour 24.6's); only what lies on the sea itself
+    const away = !!this.far?.away;
     // Sable first; during a race or the kraken nothing else is on offer.
     // Her race challenge is the exception: it follows you about, so it gives way to any spot you're at.
-    const rx = this.rival?.interaction(b.x, b.z, boat.speed);
+    const rx = away ? null : this.rival?.interaction(b.x, b.z, boat.speed);
     // the mountain's run: its docks' prompts come first, and nothing else is on offer (eruption.js)
     const busy = !!this.rival?.exclusive || !!this.eruption?.busy;
-    const ex = this.eruption?.interaction(b.x, b.z, boat.speed);
+    const ex = away ? null : this.eruption?.interaction(b.x, b.z, boat.speed);
     if (ex) { prompt = ex.prompt; action = ex.action || null; }
     const hail = rx?.hail ? rx : null;
     if (rx && !hail && !prompt) { prompt = rx.prompt; action = rx.action || null; }
-    const sx = !prompt && !busy ? this.story?.interaction(b.x, b.z, boat.speed) : null;
+    const sx = !prompt && !busy && !away ? this.story?.interaction(b.x, b.z, boat.speed) : null;
     if (sx) { prompt = sx.prompt; action = sx.action || null; }
-    if (!prompt && !busy && this.dockCooldown <= 0) {
+    if (!prompt && !busy && !away && this.dockCooldown <= 0) {
       for (const I of this.world.ports) {
         const D = I.dock;
         if (Math.hypot(D.x - b.x, D.z - b.z) < 34) {
@@ -802,14 +842,14 @@ export class Game {
         }
       }
     }
-    if (!action && !busy && this.quests) {
+    if (!action && !busy && !away && this.quests) {
       const q = this.quests.salvageNear(b.x, b.z);
       if (q) {
         if (Math.abs(boat.speed) < 7) { prompt = `Haul up the ${q.item.toLowerCase()}`; action = () => this.quests.haul(q); }
         else prompt = 'Slow down to haul up the salvage';
       }
     }
-    if (!prompt && !busy) {
+    if (!prompt && !busy && !away) {
       // what the ghost ship left behind, if you followed her
       const ex = this.seaEvents?.interaction(b.x, b.z, boat.speed);
       if (ex) { prompt = ex.prompt; action = ex.action || null; }
@@ -818,7 +858,7 @@ export class Game {
       // From the chase camera a beam a few lengths ahead already looks like it's under the bow,
       // so when you've slowed near one, say so before the shore offers a landing instead.
       let close = false;
-      for (const I of this.world.near(b.x, b.z)) {
+      for (const I of this.seaWorld.near(b.x, b.z)) {
         if (I.isReef || I.treasureTaken || !I.treasure) continue;
         const d = Math.hypot(I.treasure.x - b.x, I.treasure.z - b.z);
         if (d < 13) {
@@ -832,18 +872,21 @@ export class Game {
     }
     // a spot's hint ("Slow down to dock", "Sail onto the treasure…") keeps E from starting Sable's race there
     const spot = !!prompt;
-    if (!prompt && !busy && this.ashore) {
+    if (!prompt && !busy && !away && this.ashore) {
       const ax = this.ashore.interaction(boat);
       if (ax) { prompt = ax.prompt; action = ax.action || null; }
     }
     if (hail && !action && !spot) { prompt = hail.prompt; action = hail.action; }
     if (prompt !== this.prompt) { this.prompt = prompt; this.ui.setPrompt(prompt); }
     if (acts.action && action) { action(); this.prompt = null; this.ui.setPrompt(null); }
+    // the edge of the chart: his ship, provisioned, may sail on past it (far.js)
+    this.far?.atEdge(busy || !!prompt);
 
     // warnings
     const hf = s.health / boat.maxHealth;
     let warn = null;
     if (this.rough?.warn) warn = this.rough.warn; // a rogue wave on its way comes before everything
+    else if (this.far?.warn) warn = this.far.warn; // (out there: stores low, the far edges' current)
     else if (boat.atEdge) warn = 'The currents of the world’s edge push you back';
     else if (w.p.storm > 0.5 && boat.sailLevel === 2) warn = 'Storm! Lower your sails to ride it out';
     else if (w.p.storm > 0.5) warn = 'Storm: hull taking a beating';
@@ -945,7 +988,7 @@ export class Game {
       c.lastLook = this.elapsed;
     }
     if (L.zoom) c.dist = clamp(c.dist * Math.exp(L.zoom * 0.0012), 12, 120);
-    if (this.mode === 'sailing' && this.elapsed - c.lastLook > 2.5) {
+    if ((this.mode === 'sailing' || this.mode === 'crossing') && this.elapsed - c.lastLook > 2.5) {
       c.yaw = dampAngle(c.yaw, boat.heading, 0.9 * Math.min(1, Math.abs(boat.speed) / 4 + 0.3), dt);
       // once under way, the view settles back down to the horizon
       if (c.pitch < CAM_LOW) c.pitch = damp(c.pitch, CAM_LOW, 0.9 * Math.min(1, Math.abs(boat.speed) / 4), dt);
@@ -962,14 +1005,14 @@ export class Game {
     const cp = Math.cos(orbit), sp = Math.sin(orbit);
     let x = tx - Math.sin(c.yaw) * dist * cp, z = tz - Math.cos(c.yaw) * dist * cp;
     let y = ty + dist * sp;
-    y = Math.max(y, waveHeight(x, z) + 1.8, this.world.heightAt(x, z) + 3);
+    y = Math.max(y, waveHeight(x, z) + 1.8, this.seaWorld.heightAt(x, z) + 3);
     // a port's building between the camera and the boat (Coralgate's gate, by the dock): the arm
     // shortens at once to come in front of it, and lets out again slowly once it is clear
     const clear = this.townArm(tx, ty, tz, x, y, z);
     c.arm = clear < (c.arm ?? 1) ? clear : damp(c.arm ?? 1, clear, 1.5, dt);
     if (c.arm < 0.999) {
       x = tx + (x - tx) * c.arm; z = tz + (z - tz) * c.arm; y = ty + (y - ty) * c.arm;
-      y = Math.max(y, waveHeight(x, z) + 1.8, this.world.heightAt(x, z) + 3);
+      y = Math.max(y, waveHeight(x, z) + 1.8, this.seaWorld.heightAt(x, z) + 3);
     }
     if (c.shake > 0) {
       c.shake = Math.max(0, c.shake - dt * 2);
@@ -1004,8 +1047,9 @@ export class Game {
     const b = this.boat.pos, s = this.state;
     const range = [0, 1500, 2100, 2700, 3300, 3900][tier];
     const half = (fov * Math.PI) / 360 * Math.max(1, this.camera.aspect) * 0.8;
-    for (const I of this.world.islands) {
-      if (s.discovered.has(I.id)) continue;
+    const far = this.far?.out;
+    for (const I of this.seaWorld.islands) {
+      if (far ? this.far.seen(I) : s.discovered.has(I.id)) continue;
       const dx = I.x - b.x, dz = I.z - b.z, d = Math.hypot(dx, dz);
       if (d > range + I.r) continue;
       const off = Math.abs(wrapAngle(Math.atan2(dx, dz) - yaw));

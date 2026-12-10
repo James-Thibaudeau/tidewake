@@ -11,7 +11,7 @@ import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.
 import { farLook, cairnIsland } from './far-rules.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
-import { WAVE_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
+import { WAVE_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, foamUniforms } from './sea-foam.js';
 import { buildWreckModel, wreckRocks, WRECK_STACKS, WRECK_SOLID, WRECK_MOORING } from './ashore/wreck.js';
 import { buildElderTree } from './elder-tree.js';
@@ -779,8 +779,9 @@ function ringMaterial(frag, extra = {}) {
   });
   return m;
 }
-const shallowMat = ringMaterial(shallowFrag, { uColor: { value: new THREE.Color('#5fe0d2') } });
-const foamMat = ringMaterial(foamFrag);
+// (both drawn with the live sea's zones: waves.js, setWaveSea)
+const shallowMat = followSea(ringMaterial(shallowFrag, { uColor: { value: new THREE.Color('#5fe0d2') } }));
+const foamMat = followSea(ringMaterial(foamFrag));
 
 function ringGeometry(I, innerF, outerAdd, yOff) {
   const segs = 128;
@@ -945,6 +946,9 @@ export class IslandStreamer {
   }
 
   buildAll(px, pz) { this.update(px, pz, 999); }
+
+  /** Take down every island built (the boat has left this sea: far.js). */
+  clear() { for (const [F, rec] of [...this.built]) this.destroy(F, rec); }
 
   /** Build an island again if it is built (after the mountain wakes, world.applyEruption). */
   rebuild(F) {

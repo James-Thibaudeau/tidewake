@@ -31,6 +31,7 @@ import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
 import { honoursTable } from './debug-honours.js';
+import { farDebug, FAR_HELP } from './debug-far.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -124,6 +125,7 @@ const HELP = `tidewake.debug
   honours(what?)           Phase 21: no argument = the table (earned and when, how far along, what each rule reads);
                            'reset' = the record emptied: the next look is an old save's, told of in one banner at the helm
   honour(id)               earn one by its proof (the smallest change to the save that earns it), banner and all
+${FAR_HELP}
   weather(type)            clear | breezy | cloudy | rain | storm | fog
   wind(to?, strength?)     the wind by hand: a compass bearing it blows towards (0 = north, 90 = east) and how hard
                            (0.55 a fog's, 1.45 a storm's); 'spin' keeps turning it (0.3 rad/s, or wind('spin', rate)), to
@@ -246,6 +248,9 @@ export function installDebug(game) {
       return honoursTable(g);
     },
     honour(id) { return g.honours.earn(id); },
+
+    /** Past the edge of the chart (far.js, debug-far.js): his ship in the far sea, the crossing, or how it stands. */
+    far(at) { return farDebug(g, at); },
 
     zone() {
       const b = g.boat.pos, s = seaAt(b.x, b.z);

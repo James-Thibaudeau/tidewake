@@ -31,6 +31,7 @@ import { Fireworks } from './fireworks.js';
 import { Eruption } from './eruption.js';
 import { Home } from './home.js';
 import { Crew } from './crew.js';
+import { Far } from './far.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { installDebug } from './debug.js';
@@ -102,6 +103,7 @@ async function boot() {
   game.restore = new Restore(game);
   game.launch = new Launch(game);
   game.honours = new Honours(game);
+  game.far = new Far(game); // (past the edge of the chart: which sea is live)
 
   loadingText('Raising the sails…');
   await nextFrame();
@@ -127,7 +129,7 @@ async function boot() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && (game.mode === 'sailing' || game.mode === 'ashore') && !game.paused) game.setPaused(true);
   });
-  window.addEventListener('beforeunload', () => { if (game.mode === 'sailing' || game.mode === 'ashore') game.saveVoyage(); });
+  window.addEventListener('beforeunload', () => { if (game.mode === 'sailing' || game.mode === 'ashore' || game.mode === 'crossing') game.saveVoyage(); });
 
   let lastW = -1, lastH = -1;
   const timer = new THREE.Timer();

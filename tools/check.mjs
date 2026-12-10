@@ -2157,7 +2157,7 @@ const checks = {
       if (at.rough !== 1 || at.severity !== R.severity || at.roughZone !== R.id || at.zone !== R.id || Math.abs(at.floor - ROUGH.floor[R.severity]) > 1e-9) errors.push(`${name}: its worst water should be fully rough: ${JSON.stringify(at)}`);
       if (R.edge) {
         // a band along the edge: full from before the edge's current (boat.js) to the edge, and a port within 2,000 m of where it starts
-        const current = WORLD_HALF - Number(source[join(SRC, 'boat.js')].match(/const edge = WORLD_HALF - (\d+);/)?.[1]);
+        const current = /edge = half - EDGE;/.test(source[join(SRC, 'boat.js')]) ? WORLD_HALF - (await load('config.js')).EDGE : NaN;
         if (!(R.inner <= current && R.outer >= WORLD_HALF)) errors.push(`${name}: should be full from before the edge's current (${current} m) to the edge`);
         const gap = Math.min(...ports.map((P) => R.inner - (R.fadeIn ?? R.fade) - cheb(P)));
         if (!(gap <= 2000)) errors.push(`${name}: the nearest port is ${Math.round(gap)} m short of it; one should be within 2,000 m (move the zone, never a port)`);
@@ -6332,7 +6332,10 @@ const checks = {
   // the home sea hasn't moved with the far sea built; the far sea against tools/far-baseline.json (`node
   // tools/check.mjs far write` writes it); its islands, the cairn's and the harbour's, its zones and bands; every far
   // island laid out by its plan and climbed, to its flower too; provisions' sums; who may cross; how a voyage ends;
-  // names; the save's record; the house's shares. Nothing in the game builds the far sea yet.
+  // names; the save's record; the house's shares. And the game's side (24.2: far.js, far-crossing.js): which sea is live
+  // (the waves' zones on the CPU and in the shaders, the sea loop on the live world), the edge and the crossing, the save
+  // wired in (old saves home with nothing open, a reload out there out there, a save mid-crossing at the edge it left),
+  // provisions bought and used, and the placeholder lines (far-text.js) all used.
   async far(write) {
     const errors = [];
     const expect = (ok, what) => { if (!ok) errors.push(what); };
@@ -6526,7 +6529,8 @@ const checks = {
     expect(R.mayCross({ ship: 'own', stores: 8, restore: ready }) === 'own' && R.mayCross({ ship: 'his', stores: 8, restore: { stage: LAUNCHED, sail: SAIL.back } }) === 'notYet'
       && R.mayCross({ ship: 'his', stores: 8, restore: null }) === 'notYet' && R.mayCross({ ship: 'his', stores: FAR.stores.crossing, restore: ready }) === 'stores'
       && R.mayCross({ ship: 'his', stores: FAR.stores.crossing + 1, restore: ready }) === null, 'who may cross the edge is not: his ship only, after the sail with Grandma, with more than the crossing\'s stores aboard');
-    expect(/const edge = WORLD_HALF - 250;/.test(source[join(SRC, 'boat.js')]) && !/far/i.test(source[join(SRC, 'boat.js')].match(/\/\/ world edge[\s\S]*?WORLD_HALF - 20\);/)?.[0] || 'x'), "the edge's current (boat.js) should turn every boat as it always has (24.2 opens it to his ship)");
+    const edgeCode = source[join(SRC, 'boat.js')].match(/\/\/ world edge[\s\S]*?half - 20\);/)?.[0] || '';
+    expect(/const half = world\.half \?\? WORLD_HALF, edge = half - EDGE;/.test(edgeCode) && !/\bship\b|stores|crossing\s*\?/.test(edgeCode.replace(/^\s*\/\/.*$/gm, '')), "the edge's current (boat.js) should turn every ship at its own sea's edge (world.half), his included: only the crossing (far.js) takes her past it");
 
     // ---- how a voyage ends: home with the gold when the stores run out or you turn; a wreck loses the gold, at the harbour once found
     const end = (why, f) => JSON.stringify(R.voyageEnds(why, f));
@@ -6549,9 +6553,9 @@ const checks = {
 
     // ---- the save's record (24.2 wires it in): an old save has none, and is in the home sea with nothing open
     const blank = R.normalizeFar(undefined);
-    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, cairn: false, harbour: false, house: 0 }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
-    const junk = R.normalizeFar({ open: 'yes', trips: -3, stores: 40, names: { 'far:2': ' Fair  Isle ', 'far:3': '<script>', 7: 'Home Rock' }, seen: ['far:1', 'far:1', 4], house: 9 });
-    expect(!junk.open && junk.trips === 0 && junk.stores === FAR.stores.lockers && JSON.stringify(junk.names) === '{"far:2":"Fair Isle"}' && junk.seen.join() === 'far:1' && junk.house === FAR.house.shares, `a bad record should be made good: ${JSON.stringify(junk)}`);
+    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, cairn: false, harbour: false, house: 0, told: [] }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
+    const junk = R.normalizeFar({ open: 'yes', trips: -3, stores: 40, names: { 'far:2': ' Fair  Isle ', 'far:3': '<script>', 7: 'Home Rock' }, seen: ['far:1', 'far:1', 4], house: 9, told: ['own', 'own', 'notYet', 3] });
+    expect(!junk.open && junk.trips === 0 && junk.stores === FAR.stores.lockers && JSON.stringify(junk.names) === '{"far:2":"Fair Isle"}' && junk.seen.join() === 'far:1' && junk.house === FAR.house.shares && junk.told.join() === 'own', `a bad record should be made good: ${JSON.stringify(junk)}`);
 
     // ---- the house: three shares, each paid once, only after the Deep and once the harbour is found
     expect(R.nextShare({ harbour: true, house: 0 }, false) === null && R.nextShare({ harbour: false, house: 0 }, true) === null, 'the house can be paid for before the Deep, or before the harbour is found');
@@ -6561,10 +6565,108 @@ const checks = {
     expect(paid.join() === [...Array.from({ length: FAR.house.shares }, (_, i) => i + 1), '', ''].join() && gold === 10 && rec.house === FAR.house.shares, `the house's shares: paid ${paid.join()}, ${gold} gold left`);
     expect(R.payShare({ ...blank, harbour: true }, FAR.house.share - 1, true).paid === null, 'a share was paid without the gold for it');
 
+    const game = await farGame(far, before, errors);
+
     const told = (o) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(', ');
-    return { errors, note: `the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
+    return { errors, note: `${game}; the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
   },
 };
+
+/**
+ * The far sea's game side (Phase 24.2: far.js, far-crossing.js, far-text.js; the `far` group): which sea is live, the
+ * edge and the crossing, the save, provisions bought and used, the placeholder lines. `far` and `home` are the two
+ * Worlds. Pushes what is wrong onto `errors`; returns a note.
+ */
+async function farGame(far, home, errors) {
+  const expect = (ok, what) => { if (!ok) errors.push(what); };
+  const { FAR, WORLD_HALF, EDGE, DAY_LENGTH } = await load('config.js');
+  const R = await load('far-rules.js');
+  const Z = await load('sea-zones.js');
+  const Wv = await load('waves.js');
+  const { migrate } = await load('save.js');
+  const { FAR_TEXT } = await load('far-text.js');
+  const src = (f) => source[join(SRC, f)] || '';
+  const game = src('game.js'), farJs = src('far.js'), crossJs = src('far-crossing.js');
+
+  // ---- which sea is live: the waves follow the sea the crossing makes live, on the CPU and in every shader that follows it
+  const H = Z.HOME_SEA, F = Z.FAR_SEA, P = far.harbour, k = [1, 1, 0];
+  expect(Wv.waveSea() === H, 'the waves should follow the home sea until a crossing says otherwise');
+  const hf = [...H.waveFactors(P.x, P.z, k)], ff = [...F.waveFactors(P.x, P.z, k)], plain = [0, 2200];
+  const same = JSON.stringify(H.waveFactors(plain[0], plain[1], k)) === JSON.stringify(F.waveFactors(plain[0], plain[1], k));
+  Wv.updateWaves(37.5, 0.8, 0.6, 1);
+  const homeH = Wv.waveHeight(P.x, P.z), homePlain = Wv.waveHeight(plain[0], plain[1]);
+  const mat = Wv.followSea({ vertexShader: `a\n${Wv.WAVE_GLSL}\nb`, fragmentShader: `${Wv.WAVE_GLSL}`, needsUpdate: false });
+  Wv.setWaveSea(F);
+  const farH = Wv.waveHeight(P.x, P.z), farPlain = Wv.waveHeight(plain[0], plain[1]);
+  const onFar = mat.needsUpdate && mat.vertexShader.includes(F.glsl) && mat.fragmentShader.includes(F.glsl) && !mat.vertexShader.includes(H.glsl) && Wv.waveUniforms.uSeaZone.value === F.at;
+  const late = Wv.followSea({ vertexShader: Wv.WAVE_GLSL, fragmentShader: '' });
+  const lateOk = late.vertexShader.includes(F.glsl);
+  Wv.setWaveSea(H);
+  const back = mat.vertexShader === `a\n${Wv.WAVE_GLSL}\nb` && mat.fragmentShader === Wv.WAVE_GLSL && Wv.waveUniforms.uSeaZone.value === Z.ZONE_AT && Wv.waveHeight(P.x, P.z) === homeH;
+  expect(JSON.stringify(hf) !== JSON.stringify(ff) && farH !== homeH && same && farPlain === homePlain, `the CPU's waves don't follow the live sea: at the far harbour ${homeH.toFixed(3)} m at home, ${farH.toFixed(3)} m out there (their zones ${JSON.stringify(hf)} and ${JSON.stringify(ff)})`);
+  expect(onFar && lateOk && back, "a shader that follows the sea (waves.js followSea) isn't given the live sea's zone code and centres, or isn't given the home sea's back");
+  expect((src('ocean.js').match(/followSea\(/g) || []).length === 1 && (src('world.js').match(/= followSea\(ringMaterial\(/g) || []).length === 2, "the ocean's shader and the surf's (world.js) should follow the live sea");
+  expect(/setWaveSea\(W\.zones\)/.test(farJs) && /setShoreMap\(/.test(farJs) && /g\.streamer = /.test(farJs), 'far.js useSea should switch the waves, the shallows and the islands drawn');
+  // the sea loop asks the live sea's world and zones; everything kept by an island's id stays on the home world
+  expect(/get seaWorld\(\) \{ return this\.far\?\.out \? this\.far\.world : this\.world; \}/.test(game)
+    && /boat\.simulate\([^;]*this\.seaWorld/.test(game) && /const Z = this\.seaWorld\.zones;/.test(game) && /this\.seaWorld\.near\(b\.x, b\.z\)/.test(game)
+    && !/\b(bandAt|zoneWeather)\(/.test(game.replace(/Z\.(bandAt|zoneWeather)\(/g, '')), "game.js's sea loop should sail, weather and treasure-hunt the live sea (seaWorld, its zones)");
+  expect(/const home = this\.mode !== 'title' && !this\.far\?\.away;/.test(game) && /const away = !!this\.far\?\.away;/.test(game), "out there the home sea's systems and spots should keep still (game.js: far.away)");
+  expect(/seaWorld/.test(src('rough-water.js')) && /g\.far\?\.away/.test(src('rough-water.js')), 'rough water should ask the live sea for open water, and send no growler past the edge');
+
+  // ---- the edge: every edge of the home sea leads out, only the far sea's near (west) edge leads home; its current is boat.js's
+  const at = EDGE - 10; // (in the current)
+  const homeEdges = [[WORLD_HALF - at, 0], [-WORLD_HALF + at, 300], [100, WORLD_HALF - at], [0, -WORLD_HALF + at]].map(([x, z]) => R.edgeLeadsTo('home', x, z, WORLD_HALF));
+  const farEdges = [[-FAR.half + at, 0], [FAR.half - at, 0], [0, FAR.half - at], [0, -FAR.half + at], [-FAR.half + at, FAR.half - at - 50]].map(([x, z]) => R.edgeLeadsTo('far', x, z, FAR.half));
+  expect(homeEdges.every((t) => t === 'far') && farEdges.join() === 'home,,,,home' && R.edgeLeadsTo('home', 0, 0, WORLD_HALF) === null && R.edgeLeadsTo('far', FAR.wayIn.x, FAR.wayIn.z, FAR.half) === null,
+    `the edges lead to the wrong places: home ${homeEdges.join()}, far (west, east, south, north, north-west) ${farEdges.join()}`);
+  const ways = [[1, 0, Math.PI / 2], [-1, 0, -Math.PI / 2], [0, 1, 0], [0, -1, Math.PI]];
+  expect(ways.every(([x, z, h]) => R.outward(x * 5000, z * 5000) === h) && FAR.wayIn.heading === R.outward(5000, 0), 'the way out across an edge is not straight across it');
+  expect(!R.inCurrent(FAR.wayIn.x, FAR.wayIn.z, FAR.half) && R.inCurrent(WORLD_HALF - EDGE + 1, 0, WORLD_HALF) && !R.inCurrent(WORLD_HALF - EDGE - 1, 0, WORLD_HALF), "the way in is in the far edge's current, or the current is not EDGE from the edge");
+  expect(/mayCross\(\{ ship: st\.restore\?\.ship, stores: this\.R\.stores, restore: st\.restore \}\)/.test(farJs) && /edgeLeadsTo\(this\.live/.test(farJs), 'far.js should offer the crossing only where an edge leads somewhere, and only to a ship mayCross lets through');
+
+  // ---- the crossing: two days on, out; home at dusk if it can; the crossing's days taken only at its end; the scene ends where it should
+  const out = R.crossingEnds('far', 12, 0.3), home1 = R.crossingEnds('home', 12, 0.3), home2 = R.crossingEnds('home', 12, 0.9);
+  expect(out.day === 12 + FAR.stores.crossing && out.dayT === 0.3 && home1.day === 12 && home1.dayT === FAR.crossing.dusk && home2.day === 12 && home2.dayT === 0.9, 'the calendar after a crossing: out, the crossing\'s days on; home, at dusk if it is not past it');
+  expect(FAR.crossing.seconds >= 40 && FAR.crossing.seconds <= 90 && FAR.crossing.close + FAR.crossing.lift < FAR.crossing.seconds, "the crossing's scene should be about a minute, the haze in and out inside it");
+  const run = (FAR.crossing.seconds - FAR.crossing.close) * FAR.crossing.speed, runStart = FAR.wayIn.x - run;
+  expect(-runStart < FAR.half - EDGE && far.heightAt(runStart, FAR.wayIn.z) < -3 && !far.rockHit(runStart, FAR.wayIn.z, 10), `the crossing's run in to the way in starts at x ${Math.round(runStart)}: it should be open water inside the far edge's current`);
+  expect(/R\.stores = afterCrossing\(R\.stores\)/.test(farJs) && /R\.open = true;/.test(farJs) && /R\.trips\+\+/.test(farJs) && /crossingEnds\(to, st\.day, st\.dayT\)/.test(crossJs), "far.js should take the crossing's days from the lockers at its end, and open the edge; the scene should move the calendar by crossingEnds");
+  expect(/voyageEnds\(C\.why === 'stores' \? 'stores' : 'turn', R\)/.test(farJs) && /voyageEnds\('wreck', this\.R\)/.test(farJs) && /this\.far\?\.away\) this\.wreckPort = this\.far\.wrecked\(\)/.test(game), 'the crossing home and a wreck out there should end as voyageEnds says');
+
+  // ---- provisions by the day: used only out there, at the helm; out, the crew turn her for home
+  let st = FAR.stores.lockers, days = 0, gone = null;
+  for (let t = 0; t < DAY_LENGTH * 12; t += 1 / 30) { st = R.useStores(st, 1 / 30); if (R.storesOut(st)) { gone = t; break; } days = Math.max(days, R.daysLeft(st)); }
+  expect(gone != null && Math.abs(gone - DAY_LENGTH * FAR.stores.lockers) < 1 && R.daysLeft(FAR.stores.lockers - 0.01) === FAR.stores.lockers && R.daysLeft(0.001) === 1 && R.daysLeft(0) === 0, `full lockers should last ${FAR.stores.lockers} days of ${DAY_LENGTH} s (gone after ${gone} s)`);
+  expect(/if \(!this\.out \|\| this\.crossing \|\| g\.mode !== 'sailing'\) return;\s*const was = daysLeft\(R\.stores\);\s*R\.stores = useStores\(R\.stores, dt\);/.test(farJs) && /storesOut\(R\.stores\)[\s\S]{0,80}this\.cross\('home', 'stores'\)/.test(farJs), 'provisions should go by the second only out there at the helm, and running out should turn her for home');
+  expect(/buyStores\(R\.stores, st\.banked, days\)/.test(farJs) && /st\.restore\?\.ship !== 'his'/.test(farJs) && /shelfAt\(I\) \{ return !!I && I === this\.game\.world\.home && canSwitch/.test(farJs), 'provisions should be bought at Port Haven only, for his ship only, once she has sailed with Grandma');
+
+  // ---- the save: an old save is home with nothing open; out there, a reload is out there; mid-crossing, at the edge it left
+  const old = migrate({ banked: 5, discovered: [0] });
+  expect(old.sea === 'home' && JSON.stringify(old.far) === JSON.stringify(R.normalizeFar(null)), 'an old save should load in the home sea with nothing of the far sea open');
+  const there = migrate(JSON.parse(JSON.stringify({ sea: 'far', far: { open: true, trips: 1, stores: 3.5, seen: ['far:15'] }, voyage: { x: -3900, z: 40, heading: 1.5 } })));
+  expect(there.sea === 'far' && there.far.open && there.far.stores === 3.5 && there.far.seen.join() === 'far:15', 'a save out there should load out there, its stores and what was seen kept');
+  const from = { from: 'home', x: WORLD_HALF - 200, z: 12, heading: Math.PI / 2 };
+  const mid = R.voyageAt('home', { x: 9000, z: 0, heading: 0 }, from), midFar = R.voyageAt('far', { x: -4500, z: 0, heading: 1 }, { ...from, from: 'far', x: -4800 });
+  const plainAt = R.voyageAt('far', { x: 10, z: 20, heading: 3 });
+  expect(mid.sea === 'home' && mid.x === from.x && mid.z === from.z && mid.heading === from.heading && midFar.sea === 'far' && midFar.x === -4800 && plainAt.sea === 'far' && plainAt.x === 10, 'a save mid-crossing should be at the edge it left, in the sea it left');
+  expect(R.edgeLeadsTo(mid.sea, mid.x, mid.z, WORLD_HALF) === 'far', 'a save mid-crossing out should load at an edge that leads out again');
+  expect(/sea: 'home', far: normalizeFar\(null\)/.test(game) && /d\.sea = s\.sea; d\.far = s\.far;/.test(game) && /s\.sea = seaOfSave\(d\.sea\); s\.far = normalizeFar\(d\.far\);/.test(game)
+    && /this\.far \? this\.far\.voyageAt\(\)/.test(game) && /d\.sea = at\.sea;/.test(game) && /if \(this\.far\?\.load\(v\)\)/.test(game) && /d\.far = normalizeFar\(d\.far\);\s*d\.sea = seaOfSave\(d\.sea\);/.test(src('save.js')),
+  'the save should carry state.sea and state.far (freshState, knowledge, continueGame, migrate), a voyage should be saved where voyageAt says, and a save out there loaded out there');
+  expect(/game\.mode === 'crossing'\) game\.saveVoyage\(\)/.test(src('main.js')), 'closing the tab mid-crossing should save the voyage (at the edge it left)');
+
+  // ---- the placeholder lines (far-text.js): every one asked for, by its key, somewhere
+  const users = ['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js'].map(src).join('\n');
+  const leaves = [];
+  const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
+  walk(FAR_TEXT, []);
+  const unused = leaves.filter((p) => !p.every((k) => new RegExp(`[.\\[]${k}\\b|'${k}'`).test(users)));
+  expect(!unused.length, `far-text.js lines nothing asks for: ${unused.map((p) => p.join('.')).join(', ')}`);
+  expect(/PLACEHOLDERS/.test(src('far-text.js')), 'far-text.js should say its lines are placeholders, to swap for the approved words');
+
+  return `the waves on the live sea (${farH.toFixed(2)} m at the far harbour out there, ${homeH.toFixed(2)} m with the home sea's zones), the edges, the crossing, provisions (${FAR.stores.lockers} days last ${FAR.stores.lockers * DAY_LENGTH} s), saves old, out there and mid-crossing, ${leaves.length} placeholder lines all used`;
+}
 
 /**
  * The ridge walk's steps met at a slant (Ridge 4): for every slab that is a step up from the one before it, either
