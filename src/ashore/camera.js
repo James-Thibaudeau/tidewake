@@ -15,6 +15,8 @@
 // Under a bough or a ledge it ducks: it looks along more level, from below
 // the thing overhead, instead of rising into it.
 //
+// Under water (a dive: level.ceiling) it never rises out through the sea's top.
+//
 // Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
 // above, and where the ice is steep it swings out to one side of it. A boulder
 // run's plunge (run.js) sets ctrl.ride too, and is followed the same way.
@@ -339,6 +341,8 @@ export class FollowCamera {
     const g = this.level.groundAt(x, z);
     const floor = Math.max(Number.isFinite(g) ? g : -Infinity, this.level.waterY ?? 0) + 0.3;
     if (y < floor) y = floor;
+    // (under water it stays under the sea's top: level.ceiling, a dive's)
+    if (this.level.ceiling != null && y > this.level.ceiling) y = this.level.ceiling;
     // (the boulder's rumble: a small quick shudder, up and down more than side to side)
     const k = this.shake, w = this.time * 47;
     if (k > 0) { x += Math.sin(w * 1.3) * k * 0.5; y += Math.sin(w) * k; }

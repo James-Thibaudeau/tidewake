@@ -6178,7 +6178,7 @@ const checks = {
     return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
   },
   async dive(count = 150) {
-    // Under the keel (23.1): the rules on paper. The jellyfish's and the moray's bumps are 23.5's to hold to
+    // Under the keel (23.1): the rules on paper; 23.2's test tank. The jellyfish's and the moray's bumps are 23.5's to hold to
     // clearGround, the drowned court and the lip of the Deep 23.7's, saves and words 23.6's.
     const errors = [];
     const { DIVE, ASHORE } = await load('config.js');
@@ -6324,9 +6324,37 @@ const checks = {
       }
       m.ms = Math.round(performance.now() - t0);
     }
+    // ---- the test tank (23.2): one of everything, within its limits, walked on the first gear's air at 30, 60 and 144 fps;
+    // every spot debug.dive() stands you at is there; a made-up site of every kind lays out far and near
+    const { TANK, layoutTank, madeSite, spotsOf } = await load('ashore/dive-tank-layout.js');
+    const tank = layoutTank();
+    let tankNote = 'the tank does not lay out';
+    if (!tank.validation?.ok) errors.push(`the test tank: ${tank.noRoom || tank.validation?.errors.slice(0, 3).join('; ')}`);
+    else {
+      const has = { 'a crack': tank.cracks.length, 'a bubble column': tank.vents.length, 'a kelp stalk': tank.ladders.some((l) => l.look !== 'chain'), 'an anchor chain': tank.ladders.some((l) => l.look === 'chain'),
+        'a current': tank.gusts.length, 'coral that gives way': tank.crumbles.length, 'a wreck': tank.hull.length, 'an air bell': tank.bells.length, 'a chest off the way': tank.chests.length };
+      for (const [what, n] of Object.entries(has)) if (!n) errors.push(`the test tank has no ${what}`);
+      if (tank.tier !== TANK.tier || inHose(tank).length) errors.push(`the test tank is not within the first gear's hose`);
+      const spots = spotsOf(tank), want = ['line', 'bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge'];
+      for (const k of want) if (!spots[k]) errors.push(`the test tank has nowhere to stand you ${k === 'edge' ? 'at the hose\'s edge' : 'by its ' + k}`);
+      if (spots.edge && Math.abs(Math.hypot(spots.edge.x, spots.edge.z) - (tank.hose.reach - 2)) > 0.01) errors.push('the tank\'s edge spot is not 2 m inside the hose');
+      const times = [];
+      for (const fps of FPS) {
+        const r = divePilot(tank, { tier: TANK.tier, fps });
+        if (!r.ok || r.out) errors.push(`the test tank at ${fps} fps: ${r.out ? 'ran out of air' : r.errors.slice(0, 2).join('; ')}`);
+        times.push(`${r.time.toFixed(0)} s (${Math.round(r.least * 100)}% left at least)`);
+      }
+      tankNote = `the test tank: ${tank.route.length} steps, ${tank.bells.length} bells, ${tank.coins.length} coins, walked there and back in ${times.join(', ')}`;
+    }
+    for (const k of LAID) for (const band of ['easy', 'medium', 'hard']) {
+      const s = madeSite(k, band), L = layoutSite(s);
+      if (!L.validation?.ok) errors.push(`debug.dive('${k}', { band: '${band}' }): ${L.noRoom || L.validation?.errors.slice(0, 2).join('; ')}`);
+      if (s.tier !== Math.max(K[k].tier[0], Math.min(K[k].tier[1], tierFor(s.depth)))) errors.push(`debug.dive('${k}', '${band}'): tier ${s.tier} for ${s.depth} m`);
+    }
+
     const kinds = LAID.map((k) => `${S.count[k]} ${k}`).join(', ');
     const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
-    return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}` };
+    return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
   },
   // The far sea on paper (Phase 24.1: far-rules.js, FAR in config.js, FAR_SEA in sea-zones.js, World(seed, 'far')):
   // the home sea hasn't moved with the far sea built; the far sea against tools/far-baseline.json (`node

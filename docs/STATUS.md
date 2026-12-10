@@ -4634,7 +4634,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 done.
+  [feature-plan.md](feature-plan.md); 23.1 and 23.2 done.
   - [x] 23.1 the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
@@ -4643,8 +4643,34 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     first garden is the nearest reef (1.2 km out); the court is 14 to 20 m;
     the Reach is all far water, so both ice sites need the third tier; ice
     sites 800 m apart. Nothing in the game dives yet.
-  - [ ] 23.2 a test tank (at once with 23.3 and 23.4): the PR that says
-    whether it is fun.
+  - [x] 23.2 a test tank, from `tidewake.debug.dive()`: the first time anyone
+    can walk under water. `ashore.js` runs a level with `dive` on `DIVE`'s
+    numbers, under the level's own blue fog; `ashore/dive-play.js` is the
+    dial (in the island panel, red under a quarter), air bells, the hose (taut
+    at its reach, set back from a crack), and being hauled up out of air to the
+    helm with every coin kept; *"Go up"* at the line. The tank
+    (`ashore/dive-tank-layout.js`) is a site laid out by 23.1's own legs with
+    one of each: coral heads (one gives way), a crack, a bubble column, a kelp
+    stalk, a current, a wreck with its anchor chain and hold, two bells; it is
+    in the `dive` check, walked by the test diver in about 96 s on the first
+    gear's 90 s with two bells. `dive('kelp')` and the rest, and a real site
+    by id, are drawn the same plain way (`ashore/dive-tank.js`: boxes, a grid
+    on the sand, the helmet, the hose, bubbles). The camera stays under the
+    sea's top (`level.ceiling`). **How it felt:** driven from the console and
+    looked at frame by frame, at desktop and phone sizes; nobody has played it
+    with a keyboard or a thumb yet, so whether the slow walk is fun is still
+    open, and it is the user's call before 23.3. What the numbers do: walking
+    2.4 m/s (3.6 running), a jump 2.2 m up and about a second and a half in
+    the water, holding jump sinks at 2 m/s, a column throws you 4.7 m, a
+    current pushes 2.2 m/s, a bell fills in 1.5 s, and the first gear's hose
+    edge is 18 s' walk from the line. `DIVE` is unchanged from 23.1; changed
+    by look: the haul up rises a few metres before the fade. Found: the
+    tank's chest is 10.5 m from the line though its way is 114 m, so you can
+    walk straight to the stern and hop up its crates. Real sites wind the same
+    way (`aim` keeps legs apart, not the end from the start), so 23.6 should
+    keep a site's chest out of reach from the line. Also: going under water
+    counts as going ashore for the honours (*Boots on the sand*); 23.6 should
+    say whether it should.
   - [ ] 23.3 the look. 23.4 the sound.
   - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.

@@ -128,7 +128,8 @@ function buildSite(s, attempt) {
   try {
     const line = B.groundNode(0, 0, 'walk');
     B.route.push(line);
-    const way = band === 'easy' ? WAYS[s.kind].easy : WAYS[s.kind].far;
+    // (a site may name its own way, leg by leg: the test tank's, dive-tank-layout.js)
+    const way = s.way || (band === 'easy' ? WAYS[s.kind].easy : WAYS[s.kind].far);
     way.forEach((leg, i) => LEGS[leg](C, i === way.length - 1));
     const end = B.route[B.route.length - 1];
     B.chestAt = { x: end.x, y: end.y, z: end.z };
