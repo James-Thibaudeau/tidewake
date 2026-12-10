@@ -31,6 +31,7 @@ import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
 import { honoursTable } from './debug-honours.js';
+import { dive } from './debug-dive.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -121,6 +122,11 @@ const HELP = `tidewake.debug
                            'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
                            runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
                            gets every third obstacle wrong; 'reset' = everything put back
+  dive(what?, opts?)       under the keel (async; Phase 23.2, plain boxes in blue fog): no argument = the test tank, one of
+                           everything (already down: how the dive stands); reef | kelp | wreck | ice = a made-up site of that
+                           kind, { band: easy | medium | hard }; a real site's id (placeSites in dive-rules.js) = that site;
+                           line | bell | column | stalk | chain | current | crack | chest | edge = stand there on this site;
+                           { tier: 1-3 } = the gear worn, { air: seconds } = the dial. Out of air hauls you up to the helm
   honours(what?)           Phase 21: no argument = the table (earned and when, how far along, what each rule reads);
                            'reset' = the record emptied: the next look is an old save's, told of in one banner at the helm
   honour(id)               earn one by its proof (the smallest change to the save that earns it), banner and all
@@ -359,6 +365,9 @@ export function installDebug(game) {
 
     /** The refugees' quests and the new town's looks (eruption-quests.js, debug-eruption.js). */
     refugees(what) { return refugees(g, what); },
+
+    /** Under the keel (debug-dive.js): the test tank, a made-up site or a real one, a spot on it, the gear and the dial. Async. */
+    dive(what, opts) { return dive(g, what, opts); },
 
     /** The test pilot (debug-eruption.js): the whole run, and what each trip cost the hull. Async. */
     evacuate(opts = {}) { return evacuate(g, opts); },

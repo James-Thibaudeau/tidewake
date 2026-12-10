@@ -24,12 +24,14 @@
 // rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
 // The Yeti's fight (level.fight: yeti.js) runs before the controller.
 // A level's flower for the pressed-flower book (level.flower) is picked by flower-play.js.
+// A dive (level.dive: the test tank, dive-tank.js) is walked under water with DIVE's
+// numbers in place of ASHORE's; its air, bells and hose are dive-play.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
 import * as THREE from 'three';
 import { toonMaterial, glowBoost } from '../toon.js';
-import { ASHORE, ASHORE_BIOMES, SECRET_ISLANDS } from '../config.js';
+import { ASHORE, ASHORE_BIOMES, SECRET_ISLANDS, DIVE } from '../config.js';
 import { nearShore } from '../island-forms.js';
 import { propMesh, part, merge, propMaterial, thinOutline } from '../props.js';
 import { STYLES, owns } from '../cosmetics.js';
@@ -71,6 +73,7 @@ import { buildVines } from './vine-art.js';
 import { Running } from './run-play.js';
 import { sledding } from '../explorer-run.js';
 import { Picking } from './flower-play.js';
+import { Diving } from './dive-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -138,6 +141,7 @@ export class Ashore {
     this.sliding = new Sliding(this);
     this.running = new Running(this);
     this.picking = new Picking(this);
+    this.diving = new Diving(this);
   }
 
   // ----------------------------------------------------------- at sea
@@ -220,22 +224,25 @@ export class Ashore {
     ex.setPose('ground');
     ex.root.position.set(L.spawn.x, L.spawn.y, L.spawn.z);
     ex.root.rotation.set(0, L.spawn.yaw, 0);
-    this.ctl = new CharacterController(L, ASHORE);
+    // (under water the on-foot numbers are DIVE's: dive-play.js)
+    const N = L.dive ? DIVE : ASHORE;
+    this.ctl = new CharacterController(L, N);
     this.ctl.teleport(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw);
-    this.hazards = new Hazards(L, ASHORE);
-    this.critters = L.critters ? new Critters(L, ASHORE) : null;
-    this.ladders = new Ladders(L, ASHORE);
+    this.hazards = new Hazards(L, N);
+    this.critters = L.critters ? new Critters(L, N) : null;
+    this.ladders = new Ladders(L, N);
     this.ladderArt = L.ladders?.length ? buildLadders(L.ladders) : null;
     if (this.ladderArt) this.scene.add(this.ladderArt.group);
-    this.boulders = new Boulders(L, ASHORE);
+    this.boulders = new Boulders(L, N);
     this.boulderArt = this.boulders.list.length ? buildBoulders(this.boulders) : null;
     if (this.boulderArt) this.scene.add(this.boulderArt.group);
-    this.vines = new Vines(L, ASHORE);
+    this.vines = new Vines(L, N);
     this.vineArt = L.vines?.length ? buildVines(L.vines) : null;
     if (this.vineArt) this.scene.add(this.vineArt.group);
     this.hissT = 0; this.grindT = 0;
     this.running.enter(L);
     this.picking.enter(L, I);
+    this.diving.enter(L, I);
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -275,7 +282,7 @@ export class Ashore {
     if (I.wreck) {
       // the wreck is the walking tutorial; returning visitors don't need it again
       if (!flags.wreckWalked) g.ui.toast(g.ui.touch ? "Drag the stick to walk. Climb aboard and find grandfather's cabin at the stern!" : "WASD or the arrow keys to walk, Shift to run. Climb aboard and find grandfather's cabin at the stern!", 'info');
-    } else if (first && !flags.ashoreTutorial) {
+    } else if (first && !flags.ashoreTutorial && !L.dive) {
       flags.ashoreTutorial = true;
       g.ui.toast(g.ui.touch ? 'Drag the stick to walk, tap ▲ to jump. Find your way to the top!' : 'WASD to walk, Shift to run, Space to jump. Find your way to the top!', 'info');
     }
@@ -292,6 +299,7 @@ export class Ashore {
     this.sliding.stop();
     this.running.leave();
     this.picking.leave();
+    this.diving.leave();
     g.events.emit('ashore:leave', this.island);
     await g.ui.fade(1, 0.5);
     this.borrowSky(false);
@@ -332,11 +340,13 @@ export class Ashore {
 
   /** Move the sky, sun, clouds, ocean and weather into (or back out of) the island scene. */
   borrowSky(on) {
-    const g = this.game, to = on ? this.scene : g.scene;
-    const objs = [g.env.sky, g.env.sun, g.env.sun.target, g.env.hemi, g.env.clouds, g.ocean.mesh,
-      g.weather.rain, g.weather.streaks, g.weather.bolt].filter(Boolean);
+    const g = this.game, to = on ? this.scene : g.scene, under = this.level?.dive;
+    // (under water only the light comes down: the sky, the sea's top and the rain stay up there, and the water is the level's fog)
+    const objs = (under ? [g.env.sun, g.env.sun.target, g.env.hemi] : [g.env.sky, g.env.sun, g.env.sun.target, g.env.hemi, g.env.clouds, g.ocean.mesh,
+      g.weather.rain, g.weather.streaks, g.weather.bolt]).filter(Boolean);
     for (const o of objs) to.add(o);
-    this.scene.fog = g.scene.fog;
+    this.scene.fog = under ? under.fog : g.scene.fog;
+    this.scene.background = under ? under.background : null;
   }
 
   // -------------------------------------------------------------- pickups
@@ -450,10 +460,13 @@ export class Ashore {
     const hold = !!this.race?.hold || this.picking.busy; // a race's countdown: stay on the start line (and kneeling by a flower)
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
-    const riding = this.sliding.update(dt);
+    // (and hauled up out of air the hose carries you: dive-play.js)
+    const riding = this.sliding.update(dt) || this.diving.hauling(dt, ctl);
     const wasGrounded = ctl.grounded;
     // (stickX, stickY: the stick as it is held. On a ladder up is up, whichever way the camera looks)
     const input = { wishX: wish.x, wishZ: wish.z, stickX: hold ? 0 : mv.x, stickY: hold ? 0 : mv.y, run: g.input.run, jumpPressed: !hold && acts.jump > 0, jumpHeld: !hold && g.input.jumpHeld, touch: g.input.touch };
+    // (under water: the dial, a bell, and holding jump to sink slowly)
+    if (!riding) this.diving.update(dt, ctl, input);
     // (on a boulder run the run carries you, and the controller rests: run.js, run-play.js)
     const chase = riding ? null : this.running.update(dt, t, ctl, { stickX: input.stickX, stickY: input.stickY, jumpPressed: input.jumpPressed, duck: !hold && g.input.duck, touch: input.touch });
     // (a boulder you lean into rolls ahead of you, and the stick is held to its groove: boulders.js)
@@ -484,6 +497,8 @@ export class Ashore {
       if (!rungs.sliding) this.hissT = 0;
     }
 
+    // (under water the hose holds you first)
+    this.diving.tether(dt, t, ctl);
     // keep within the island
     const r = Math.hypot(ctl.pos.x, ctl.pos.z), R = L.bounds.r;
     if (r > R) { ctl.pos.x *= R / r; ctl.pos.z *= R / r; }
@@ -713,7 +728,7 @@ export class Ashore {
     const g = this.game, p = this.ctl.pos, L = this.level;
     if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
-    if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r) { prompt = 'Row back to your ship'; action = () => this.leave(); }
+    if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r && !this.diving.haul) { prompt = L.exit.prompt || 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
     const st = g.story;
     // a lit lantern high up a climb: the quick way back down

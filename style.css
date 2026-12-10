@@ -278,10 +278,13 @@ body.touch .btn, body.touch .tab, body.touch .chip, body.touch .toggle { min-hei
 @keyframes promptIn2 { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ------------------------------------------------------- overlays */
-#vignette, #chaseShade, #damageFlash, #fade { position: fixed; inset: 0; pointer-events: none; }
+#vignette, #chaseShade, #diveShade, #damageFlash, #fade { position: fixed; inset: 0; pointer-events: none; }
 #vignette { z-index: 9; opacity: 0; transition: opacity 0.6s; background: radial-gradient(ellipse at center, transparent 55%, rgba(170, 0, 0, 0.55) 100%); }
 /* a boulder run: the boulder's shadow comes up the screen as it closes on you (run-play.js sets the opacity) */
 #chaseShade { z-index: 9; opacity: 0; background: linear-gradient(to top, rgba(8, 10, 18, 0.85) 0%, rgba(8, 10, 18, 0.35) 22%, transparent 48%), radial-gradient(ellipse at center, transparent 60%, rgba(8, 10, 18, 0.5) 100%); }
+/* under water, low on air or out of it: the edges dim (dive-play.js) */
+#diveShade { z-index: 9; opacity: 0; transition: opacity 1.2s; background: radial-gradient(ellipse at center, transparent 45%, rgba(3, 14, 28, 0.85) 100%); }
+body.diveLow #diveShade { opacity: 1; }
 #vignette.low { opacity: 1; animation: pulse 1.1s infinite alternate; }
 #damageFlash { z-index: 9; opacity: 0; background: radial-gradient(ellipse at center, rgba(255, 60, 40, 0.15) 30%, rgba(200, 0, 0, 0.75) 100%); }
 #fade { z-index: 50; background: #061430; opacity: 0; }
@@ -833,6 +836,11 @@ body.ashore #btnReturnShip { display: inline-flex; }
 #ashorePanel .apLeft { font-size: 12px; font-weight: 400; opacity: 0.85; }
 #ashorePanel .apDrag { font-size: 12px; font-weight: 700; color: #ffd2cc; }
 #ashorePanel .ico { width: 16px; height: 16px; flex: none; }
+/* the dial of air, only under water (dive-play.js): a ring that runs down, red when low */
+#ashorePanel .apAir { font-size: 15px; }
+#ashorePanel .airDial { --k: 1; --c: #7fe0ff; width: 30px; height: 30px; flex: none; border-radius: 50%;
+  background: radial-gradient(circle, #0b1830 52%, transparent 54%), conic-gradient(var(--c) calc(var(--k) * 1turn), rgba(255, 255, 255, 0.15) 0); }
+#ashorePanel .apAir.low .airDial { --c: #ff6b5a; animation: pulse 0.8s infinite alternate; }
 
 /* ------------------------------------------------------- the rival captain */
 #racePanel { width: 210px; max-width: calc(50vw - 20px); padding: 6px 10px 7px; display: flex; flex-direction: column; gap: 3px; border-color: rgba(232, 65, 58, 0.85); }

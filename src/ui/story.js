@@ -25,6 +25,17 @@ export class StoryUI {
     this.el.apLeft.textContent = bits.join(' · ');
   }
 
+  /** The dial of air under water (k: how full, 0-1; null hides it), red when low: dive-play.js. */
+  setAir(k, low = false) {
+    const el = this.el.apAir;
+    if (!el) return;
+    el.classList.toggle('hidden', k == null);
+    if (k == null) return;
+    el.classList.toggle('low', low);
+    this.el.apAirDial.style.setProperty('--k', k.toFixed(3));
+    this.el.apAirText.textContent = `${Math.round(k * 100)}%`;
+  }
+
   /** The storm countdown while the anchor drags (seconds left; null hides it). */
   setAnchorDrag(left) {
     const el = this.el.apDrag;

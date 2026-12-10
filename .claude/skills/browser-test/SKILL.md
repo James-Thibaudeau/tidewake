@@ -17,6 +17,7 @@ tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
 tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
 tidewake.debug.moves('l3')                // the test level (ladders, boulders and vines so far): no argument = ashore on it, or where you stand, what you hold and where every boulder is; a ladder's id (l1 to l7) = at its foot; a boulder's (b1 to b4) = it is put back and you stand behind it; a vine's (v1 to v5) = where you jump to it (v3, v4: hung on it). A vine needs a held jump: keep Space down about 0.4 s of steps. Drive it with key events (KeyW/KeyS/Space/KeyE) and step()
 tidewake.debug.run('auto')               // the test gully (a boulder run): no argument = ashore beside the idol, or the run's state; 'go' = take the idol; 'auto' = a test runner plays it clean; 'coins' = and takes every coin; 'miss' = it gets things wrong and is caught; 'reset' = back at the plinth; 'ice' = the ice gully instead (a mouth, prompt 'Slide down', a plunge ridden as an ice slide, then the run at 10 m/s with the chaser it calls an avalanche), 'stone' = back to the first; the same 'go' / 'auto' / 'coins' / 'miss' / 'reset' work there. Watch it with step() and frame()
+tidewake.debug.dive('bell', { air: 15 })  // under water (Phase 23.2, plain boxes): no argument = the test tank (one of everything: coral heads, one that gives way, a crack, a bubble column, a kelp stalk, a current, a wreck with its anchor chain, two air bells), or how the dive stands once down; 'tank' = back to it; reef | kelp | wreck | ice = a made-up site ({ band: 'easy' | 'medium' | 'hard' }); a real site's id ('garden-reef24') = that one; line | bell | column | stalk | chain | current | crack | chest | edge = stand there; { tier: 1-3 } the gear, { air: s } the dial. Each go starts with every coin back. Out of air (air: 1, step) the hose hauls you up to the helm, coins kept; at the line E is "Go up"
 tidewake.debug.tumbledown('idol')        // Tumbledown Key: no argument = ashore on it; 'idol' = beside the idol; a lantern's id (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
 tidewake.debug.oldSaltmarsh('bell')      // Old Saltmarsh, the level (async): no argument = ashore on it at its rowboat, the mountain woken and the tempered chain fitted if they weren't; seeds | charts | tools | bell = a step south of that quest's spot (walk north into it); a lantern's id (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them. To see the landing line instead: eruption('done') and refit(2), then slow down by its shore
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
@@ -98,6 +99,33 @@ real time: `await` between steps to see one go and the next come.
   dot, and the page says *"before the page was kept"*.
 - **Phone:** `resize_window({ preset: 'mobile' })`: the journal's tabs four to a
   row with the dot on the corner, the page one column. Back with `'desktop'`.
+
+## Under water (Phase 23.2)
+
+The test tank is reached only by `await tidewake.debug.dive()`. What to check, each
+with a spot and a few `step()`s:
+
+- **Walk:** hold `KeyW` and step: about 2.4 m/s, 3.6 with Shift. A jump in open
+  sand (`dive('edge')`) rises about 2.2 m and is in the water about a second and
+  a half; holding Space while falling sinks at about 2 m/s. Under something (the
+  wreck's stern is beside the line) a jump stops at whatever is overhead.
+- **Air:** `A.diving.air.air` drops a second a second; the dial (`#apAir`,
+  `#apAirText`) follows and goes red under a quarter.
+- **A bell:** `dive('bell', { air: 15 })` and step 2 s: full (90 on the first gear),
+  and a crack sets you back there afterwards (`dive('crack')`, teleport into
+  `level.cracks[0]`, step).
+- **A column:** `dive('column')`, walk into the vent's mouth: thrown about its `lift`.
+- **A current:** `dive('current')`, stand in `level.gusts[0]`'s box, step until
+  `ashore.hazards.gusts[0].state === 'blow'`: `ctl.wind` is about 2.2 m/s.
+- **The hose's edge:** `dive('edge')`, walk straight out: held at exactly its reach
+  (45 m on the first gear), the line said once; along the edge and back in walk on.
+- **Out of air:** `dive('line', { air: 1 })`, then step with real `await`s between:
+  the edges dim, you rise, the fade, and `mode` is `sailing` with the coins in the
+  hold. The helmet comes off (`explorer.faceMesh.parent.visible`).
+
+A dive borrows only the sun and the sky's light; the water is the level's fog and
+background. A screenshot right after `dive()` may show the frame before: `frame()`
+first.
 
 ## Snags seen before
 
