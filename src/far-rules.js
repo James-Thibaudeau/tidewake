@@ -8,7 +8,7 @@
 // Pure: no three.js and no DOM, so tools/check.mjs (`far`) runs it in Node. No words: the far
 // sea's lines are far-text.js, written after docs/far-sea-text.md is approved. A rule that
 // refuses something says why with a key, never a line.
-import { FAR, DAY_LENGTH, ASHORE_BIOMES } from './config.js';
+import { FAR, DAY_LENGTH, ASHORE_BIOMES, EDGE } from './config.js';
 import { mulberry32 } from './util.js';
 import { canSwitch } from './restore-rules.js';
 import { PREFIX, suffixesFor } from './island-names.js';
@@ -79,6 +79,49 @@ export function mayCross({ ship, stores, restore }) {
 
 /** The provisions left once the crossing out is made: its days come out of the lockers. */
 export const afterCrossing = (stores) => Math.max(0, stores - FAR.stores.crossing);
+
+/** Is (x, z) in the edge's current, in a sea `half` metres each way (boat.js turns a boat there)? */
+export const inCurrent = (x, z, half) => Math.max(Math.abs(x), Math.abs(z)) > half - EDGE;
+
+/**
+ * Where the edge at (x, z) leads, in the sea `sea` (`half` metres each way), or null where it leads
+ * nowhere (or (x, z) is not at an edge): every edge of the home sea leads to the far sea; of the far
+ * sea's, only the near (west) one, the one you came in by, leads home. The rest turn you, as ever.
+ */
+export function edgeLeadsTo(sea, x, z, half) {
+  if (!inCurrent(x, z, half)) return null;
+  if (sea !== 'far') return 'far';
+  return -x >= Math.abs(z) ? 'home' : null;
+}
+
+/** The heading straight out across the edge nearest (x, z) (heading 0 runs to +z, π/2 to +x, as the boat's). */
+export const outward = (x, z) => (Math.abs(x) >= Math.abs(z) ? (x > 0 ? Math.PI / 2 : -Math.PI / 2) : z > 0 ? 0 : Math.PI);
+
+/**
+ * The calendar once a crossing is made, from `day` and the hour `dayT` it set out at: out, the
+ * crossing's days on, at the same hour; home, the same day at dusk (FAR.crossing.dusk), or as it is
+ * if that is already past: the crossing home takes no provisions, and comes in at dusk if it can.
+ */
+export function crossingEnds(to, day, dayT) {
+  if (to === 'far') return { day: day + FAR.stores.crossing, dayT };
+  return { day, dayT: Math.max(dayT, FAR.crossing.dusk) };
+}
+
+/**
+ * Where a voyage saved now says the boat is: during a crossing (`crossing`: { from, x, z, heading }),
+ * the edge it left, in the sea it left, so a reload starts at that edge again (the crossing's days are
+ * only taken from the lockers at its end); otherwise the sea it is in (`sea`) and where it is (`boat`).
+ */
+export function voyageAt(sea, boat, crossing = null) {
+  if (crossing) return { sea: crossing.from, x: crossing.x, z: crossing.z, heading: crossing.heading };
+  return { sea, x: boat.x, z: boat.z, heading: boat.heading };
+}
+
+/**
+ * Whole days of provisions left, as the crew count them: the number they tell you of when it drops,
+ * and the warning under one day.
+ */
+export const daysLeft = (stores) => Math.ceil(Math.max(0, stores) - 1e-9);
 
 // ---- provisions, by the day
 
@@ -165,7 +208,7 @@ export function suggestNames(I, used, n = 3) {
   return out;
 }
 
-// ---- the save's record (state.far; wired into the save by 24.2)
+// ---- the save's record (state.far, and state.sea: seaOfSave)
 
 /** The far sea's record, from a save (anything: an old save has none), made good. */
 export function normalizeFar(raw) {
@@ -186,6 +229,8 @@ export function normalizeFar(raw) {
     cairn: R.cairn === true,
     harbour: R.harbour === true,
     house: count(R.house, FAR.house.shares),
+    // why the edge's current turned a ship, as the shipwright at Port Haven has said ('own', 'stores'): once each
+    told: Array.isArray(R.told) ? [...new Set(R.told.filter((k) => k === 'own' || k === 'stores'))] : [],
   };
 }
 

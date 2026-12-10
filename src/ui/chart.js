@@ -46,6 +46,9 @@ export class ChartUI {
     const Sz = c.width, R = Sz / 2, k = R / MINI_RANGE;
     const bx = b.pos.x, bz = b.pos.z;
     const X = (x) => R + (x - bx) * k, Y = (z) => R + (z - bz) * k;
+    // past the edge of the chart (far.js) the home chart has nothing to say: only the far islands seen
+    // are drawn, and no marker of the home sea (the far page, drawn as you go, is 24.3's)
+    const away = !!game.far?.away, W = game.seaWorld || game.world;
     g.save();
     g.clearRect(0, 0, Sz, Sz);
     g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip();
@@ -53,10 +56,10 @@ export class ChartUI {
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = Math.max(1, Sz / 170);
     g.beginPath(); g.arc(R, R, R * 0.5, 0, TAU); g.stroke();
     // rough water you have charted, hatched as on the chart (chart-seas.js)
-    this.drawMiniSeas(g, X, Y, k, Math.min(window.devicePixelRatio || 1, 2), bx, bz, MINI_RANGE);
+    if (!away) this.drawMiniSeas(g, X, Y, k, Math.min(window.devicePixelRatio || 1, 2), bx, bz, MINI_RANGE);
 
     // fog of war cells + outside world
-    const rev = game.state.revealed;
+    const rev = away ? null : game.state.revealed;
     const cs = MAP_CELL * k;
     const c0x = Math.floor((bx - MINI_RANGE + WORLD_HALF) / MAP_CELL), c1x = Math.floor((bx + MINI_RANGE + WORLD_HALF) / MAP_CELL);
     const c0z = Math.floor((bz - MINI_RANGE + WORLD_HALF) / MAP_CELL), c1z = Math.floor((bz + MINI_RANGE + WORLD_HALF) / MAP_CELL);
@@ -64,7 +67,7 @@ export class ChartUI {
     for (let cz = c0z; cz <= c1z; cz++) {
       for (let cx = c0x; cx <= c1x; cx++) {
         const out = cx < 0 || cz < 0 || cx >= MAP_RES || cz >= MAP_RES;
-        if (!out && (!rev || rev[cz * MAP_RES + cx])) continue;
+        if (away || (!out && (!rev || rev[cz * MAP_RES + cx]))) continue;
         const wx = cx * MAP_CELL - WORLD_HALF, wz = cz * MAP_CELL - WORLD_HALF;
         g.fillRect(X(wx) - 0.5, Y(wz) - 0.5, cs + 1, cs + 1);
       }
@@ -72,22 +75,22 @@ export class ChartUI {
 
     // islands
     const lw = Math.max(1, Sz / 150);
-    for (const I of game.world.islands) {
+    for (const I of W.islands) {
       if (Math.abs(I.x - bx) > MINI_RANGE + I.r * 1.3 || Math.abs(I.z - bz) > MINI_RANGE + I.r * 1.3) continue;
-      if (!this.revealedAt(I.x, I.z) || !I.coast) continue;
+      if (!(away ? game.far.out && game.far.seen(I) : this.revealedAt(I.x, I.z)) || !I.coast) continue;
       this.islandPath(g, I, X, Y, 1);
       g.fillStyle = '#f0dca0'; g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = lw; g.stroke();
       this.islandPath(g, I, X, Y, 0.72);
       g.fillStyle = I.biome === 'cold' ? '#dfe8ee' : I.biome === 'volcanic' ? '#6e5a50' : '#6cc24a'; g.fill();
     }
-    const Wk = game.world.wreck;
+    const Wk = away ? null : game.world.wreck;
     if (Wk && Math.abs(Wk.x - bx) < MINI_RANGE + 50 && Math.abs(Wk.z - bz) < MINI_RANGE + 50) this.drawWreck(g, X(Wk.x), Y(Wk.z), Math.max(5, Sz / 22));
-    this.drawMiniLandmarks(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // the ones you have found (landmarks.js)
-    this.drawMiniPortPictures(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // and the ports' features (port-pictures.js)
+    if (!away) this.drawMiniLandmarks(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // the ones you have found (landmarks.js)
+    if (!away) this.drawMiniPortPictures(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // and the ports' features (port-pictures.js)
     // treasure glints & ports
     const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 250);
-    for (const I of game.world.islands) {
+    for (const I of away ? [] : game.world.islands) {
       const dx = I.x - bx, dz = I.z - bz;
       if (Math.abs(dx) > MINI_RANGE + 300 || Math.abs(dz) > MINI_RANGE + 300) continue;
       if (this.treasureAvailable(I)) {
@@ -100,8 +103,8 @@ export class ChartUI {
         this.drawAnchor(g, X(px), Y(pz), Math.max(5, Sz / 22), I.id === game.state.savePort);
       }
     }
-    this.drawQuestMarkers(g, X, Y, k, Math.max(6, Sz / 16), R, R, R);
-    this.drawRivalMarkers(g, X, Y, k, Math.max(5, Sz / 22), false);
+    if (!away) this.drawQuestMarkers(g, X, Y, k, Math.max(6, Sz / 16), R, R, R);
+    if (!away) this.drawRivalMarkers(g, X, Y, k, Math.max(5, Sz / 22), false);
     // boat arrow
     g.translate(R, R);
     g.rotate((bearingDeg(b.heading) * Math.PI) / 180);

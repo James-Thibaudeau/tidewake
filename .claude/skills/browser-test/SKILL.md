@@ -30,6 +30,7 @@ tidewake.debug.income()                   // a test captain works the real quest
 tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.refugees(3)                // after `await eruption('done')`: 0-5 of the refugees' quests done (New Saltmarsh drawn at that look, the next quest on its board today); 'crate' = the boat beside the nearest crate afloat; refugees() says where it stands
 tidewake.debug.ship('launch')             // grandfather's ship: 0-6 = that many stages paid for; 'launch' = just launched, Grandma aboard for the sail round the point; 'his' / 'own' = launched and sailed, aboard that ship; ship() says where it stands
+tidewake.debug.far('edge')                // the far sea (Phase 24): his ship (launched and sailed if she wasn't), full lockers, at the way in; 'cairn' | 'harbour' | an island's number = off it; 'cross' = the crossing's scene from the home sea's east edge; 'home' = the crossing home; 'low' = seconds of provisions left; far() says how it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
 tidewake.debug.honours()                  // the honours: earned and when, how far along, what each reads; honour('sea:rogue') earns one by its proof, banner and all; honours('reset') empties the record (the next look is an old save's)
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
@@ -126,6 +127,31 @@ with a spot and a few `step()`s:
 A dive borrows only the sun and the sky's light; the water is the level's fog and
 background. A screenshot right after `dive()` may show the frame before: `frame()`
 first.
+
+## The far sea (Phase 24)
+
+`game.far` is the game's side, `game.seaWorld` the world the boat is in (`game.world` is always the home
+sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of steps.
+
+- **The crossing out:** `far('cross')`, then `step()` in pieces (60 s in all): `far()` shows `live` turn
+  `far` after the haze closes (8 s), the calendar two days on, and at the end `mode` `sailing`, `sea`
+  `far`, `trips` 1 and two days gone from the lockers. The save then says `sea: 'far'`.
+- **The edge's card:** `far('edge')`, then put the boat at the west edge heading out
+  (`tidewake.boat.place(-4700, 0, -Math.PI / 2)`, sail up, `wind(270, 1.2)`) and step: `ui.isFoundOpen`,
+  *"Home lies back across the swell."*. `tidewake.ui.closeFound('later')` and the current turns her;
+  `closeFound('main')` starts the crossing home. From home, his ship with three days or more at any edge
+  gets *"Past here the chart is blank."*; your own boat (`launch.setShip('own')`) is turned, and docking at
+  Port Haven then has the shipwright say why (once: `state.far.told`).
+- **Home:** the crossing home ends in a real `ui.fade`: after its last `step()`, `await` about 2.5 s real
+  time, then step once: docked at Port Haven, at dusk (`dayT` 0.74) if it wasn't past it, gold banked.
+- **Reload out there:** `tidewake.saveVoyage()`, navigate to the page again, `tidewake.continueGame()`: `far().live` is
+  `far`, the boat where it was. Mid-crossing, the save says the sea it left and the edge it left from.
+- **Running out:** `far('low')` and step: the low warning, then *"The provisions are gone…"* and the
+  crossing home (`why: 'stores'`), and Grandma's line once docked.
+- **A wreck out there:** `tidewake.damage(1000, 'rock')`, step, `await` the fade: *"Wash ashore at Port Haven"*,
+  and the save already home; `await tidewake.respawn()` docks there with `seen` and `open` kept.
+- **The provisions shelf:** docked at Port Haven with his ship sailed with Grandma, the Stores tab's last
+  card. Buttons carry `data-days`.
 
 ## Snags seen before
 

@@ -11,6 +11,7 @@ import { normalizeRescue } from './castaways.js';
 import { normalizePenPal, fromOldSave } from './pen-pal-rules.js';
 import { normalizeYeti } from './ashore/yeti-rules.js';
 import { normalizeHonours } from './honours-rules.js';
+import { normalizeFar, seaOfSave } from './far-rules.js';
 
 export function loadSave() {
   try {
@@ -77,6 +78,9 @@ export function migrate(d) {
   d.yeti = normalizeYeti(d.yeti);
   // honours (honours-rules.js): an old save's record is empty, and the game's first look enters what it has earned, quietly
   d.honours = normalizeHonours(d.honours);
+  // past the edge of the chart (far-rules.js): an old save is in the home sea, with nothing open
+  d.far = normalizeFar(d.far);
+  d.sea = seaOfSave(d.sea);
   d.v = SAVE_VERSION;
   return d;
 }

@@ -259,7 +259,7 @@ export class Fireworks {
   noticed(b) {
     const g = this.game, s = this.stock, boat = g.boat.pos;
     if (g.env.night > 0.5 && this.cheerCool <= 0) {
-      const port = g.world.ports.find((I) => Math.hypot(I.dock.x - b.at.x, I.dock.z - b.at.z) < FIREWORKS.cheer);
+      const port = !g.far?.away && g.world.ports.find((I) => Math.hypot(I.dock.x - b.at.x, I.dock.z - b.at.z) < FIREWORKS.cheer);
       if (port) {
         this.cheerCool = 5;
         const d = Math.hypot(port.dock.x - boat.x, port.dock.z - boat.z);

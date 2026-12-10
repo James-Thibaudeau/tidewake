@@ -124,7 +124,7 @@ export class StoryUI {
   updateQuestTracker() {
     const g = this.game, Qs = g.quests, b = g.boat;
     // a sea race has its own panel (and in fog the arrow would give the buoys away)
-    const q = Qs && !g.rival?.racing && (g.mode === 'sailing' || g.mode === 'docked' || g.mode === 'docking') ? Qs.pinned : null;
+    const q = Qs && !g.rival?.racing && !g.far?.away && (g.mode === 'sailing' || g.mode === 'docked' || g.mode === 'docking') ? Qs.pinned : null;
     const tr = this.el.questTracker, cq = this.el.compassQuest;
     if (!q) {
       if (this.last.qt !== null) { tr?.classList.add('hidden'); cq?.classList.add('hidden'); this.last.qt = null; }

@@ -10,7 +10,7 @@
 // still show from outside it as a pale broken line. A rogue wave (the ridge is waves.js)
 // is drawn as a dark wall of water with a breaking top.
 import * as THREE from 'three';
-import { WAVE_GLSL, WAVE_LOD_GLSL, NOISE_GLSL, waveUniforms } from './waves.js';
+import { WAVE_GLSL, WAVE_LOD_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
 import { ROGUE } from './config.js';
 import { clamp, smoothstep } from './util.js';
 import { CALM, CALM_GLSL } from './ashore/still-water.js';
@@ -413,10 +413,10 @@ export class Ocean {
       uCloud: { value: new THREE.Vector4(0, 0, 0.3, 0) },  // (drift x, drift z, sky cover, how dark a shadow is)
       uCloudDir: { value: new THREE.Vector2(1, 0) },
     };
-    this.material = new THREE.ShaderMaterial({
+    this.material = followSea(new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader, fragmentShader, fog: true,
       defines: quality === 'low' ? { LOW_Q: 1 } : {},
-    });
+    })); // (drawn with the live sea's zones: waves.js, setWaveSea)
     this.mesh = new THREE.Mesh(oceanGeometry(4200, segs), this.material);
     this.mesh.name = 'ocean';
     this.mesh.frustumCulled = false;

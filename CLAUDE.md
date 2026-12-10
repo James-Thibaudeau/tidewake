@@ -135,9 +135,10 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .far  .debug
+game.seaWorld  the world of the sea the boat is in (game.world, the home sea, is always the home sea)
 game.state     everything that is saved (see below)
-game.mode      title | sailing | docking | docked | landing | ashore | wrecking | wrecked
+game.mode      title | sailing | crossing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
 game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest
 ```
@@ -332,12 +333,21 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   hose, hauled up out of air to the helm). The test tank is `ashore/dive-tank-layout.js` (pure: `TANK`, a site whose `way` has
   one of every leg; `spotsOf`), drawn plainly with any other site by `ashore/dive-tank.js` (and the diver's gear, `diveGear`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (working lines until the approved set).
-- **Past the edge of the chart** (Phase 24; 24.1 so far: the far sea on paper, nothing in the game builds it): `new World(FAR.seed, 'far')`
+- **Past the edge of the chart** (Phase 24; 24.1 and 24.2 so far: the far sea can be sailed, its islands by number): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
   `far-rules.js` (pure) is the rest: the islands' looks (russet is temperate with `I.russet`), the cairn's island, who may cross,
-  provisions, how a voyage ends, names, the save's record (`normalizeFar`, not wired yet) and the house. Far islands have no `name`
-  until given one, `I.plan` from `spreadPlans` and `I.away` for how hard they are. The home sea must stay exactly as it is.
+  provisions, where an edge leads, the crossing's calendar, how a voyage ends, names, the save's record (`state.far`: `normalizeFar`;
+  `state.sea`: `seaOfSave`) and the house. Far islands have no `name` until given one, `I.plan` from `spreadPlans` and `I.away` for how
+  hard they are. The home sea must stay exactly as it is.
+  Which sea is live (24.2): `game.world` is always the home sea, because everything kept by an island's id (quests, the story, the
+  crew, the chart, honours) is the home sea's; the boat's sea is `game.seaWorld`. `far.js` (`game.far`) switches it (`useSea`: the
+  islands built, by swapping `game.streamer`; the ocean's shore map; the waves' zones on the CPU and in every shader that asks
+  `followSea`, by `setWaveSea` in `waves.js`), offers the edge's card, runs the crossing (`far-crossing.js`, `game.mode` `crossing`),
+  provisions by the day and running out, and a wreck out there. Out there (`far.away`) the home sea's systems that live by its
+  islands keep still and its spots (ports, landing, Sable, salvage) are not offered; anything new that runs at sea and reads
+  `game.world`'s islands by place must do the same or ask `game.seaWorld`. A material that draws the waves follows the sea with
+  `followSea(material)`. Its words are `far-text.js`, placeholders until `docs/far-sea-text.md` is approved.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`
   says which (`planFor(I)`: by the island's coast, and Climb, the old layer cake, for round ones) and holds `PLANS`;
   a plan is a file in `ashore/plans/` with `{ name, lv, can, modules, layout(I, opts) }`, and what plans
@@ -366,7 +376,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
   they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
