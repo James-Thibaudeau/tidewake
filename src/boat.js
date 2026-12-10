@@ -18,7 +18,7 @@
 // for the method name to find it.
 import * as THREE from 'three';
 import { clamp, damp, wrapAngle, lerp, mixin } from './util.js';
-import { WORLD_HALF, AGROUND } from './config.js';
+import { WORLD_HALF, AGROUND, EDGE } from './config.js';
 import { SAIL_H, decoMat, thinInk, ropeMat } from './boat/parts.js';
 import { BoatModel } from './boat/model.js';
 import { BoatFittings } from './boat/fittings.js';
@@ -155,14 +155,15 @@ export class Boat {
     this.pos.z += (fz * this.speed + this.push.y) * dt;
     this.push.multiplyScalar(Math.exp(-2.5 * dt));
 
-    // world edge: a strong current pushes you back
-    const edge = WORLD_HALF - 250;
+    // world edge: a strong current pushes you back, at the edge of whichever sea this is (world.half).
+    // It turns every ship; past it lies the far sea only for his ship, and only by the crossing (far.js).
+    const half = world.half ?? WORLD_HALF, edge = half - EDGE;
     const ax = Math.abs(this.pos.x), az = Math.abs(this.pos.z);
     this.atEdge = ax > edge || az > edge;
     if (ax > edge) this.push.x -= Math.sign(this.pos.x) * (ax - edge) * 0.3 * dt * 10;
     if (az > edge) this.push.y -= Math.sign(this.pos.z) * (az - edge) * 0.3 * dt * 10;
-    this.pos.x = clamp(this.pos.x, -WORLD_HALF + 20, WORLD_HALF - 20);
-    this.pos.z = clamp(this.pos.z, -WORLD_HALF + 20, WORLD_HALF - 20);
+    this.pos.x = clamp(this.pos.x, -half + 20, half - 20);
+    this.pos.z = clamp(this.pos.z, -half + 20, half - 20);
 
     // Terrain collision: probe bow, sides and stern
     const rx = -fz, rz = fx;

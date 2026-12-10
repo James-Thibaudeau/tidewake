@@ -144,6 +144,7 @@ src/
   honours.js      honours, the game's side (game.honours): listens to the game's events, enters what is earned
                   and saves it, the banner's queue (held through races, runs, cards), an old save's count, the rewards
   debug-honours.js  the table behind tidewake.debug.honours()
+  debug-far.js    tidewake.debug.far(): his ship in the far sea, the crossing, how it stands
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
@@ -277,7 +278,10 @@ src/
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge
   dive-rules.js   under the keel: the gear's tiers, each kind of dive site and where it may lie, placing them with no dice, when you may dive and what coming up costs (pure)
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
-  far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, provisions, how a voyage ends, names, its save record, the house (pure)
+  far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
+  far-text.js     the crossing's lines: the edge's card, the shipwright, the crossing, provisions (placeholders until docs/far-sea-text.md is approved) (pure)
+  far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen
+  far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
   eruption-rules.js  the mountain wakes, as rules: what is saved, when it opens, the three trips, volleys with a way out, what a hit costs; the refugees' quests (the chain, what is offered when, the town's look, where the crates float) (pure)

@@ -36,6 +36,7 @@ import { CrewUI } from './ui/crew.js';
 import { BookUI } from './ui/book.js';
 import { SightingsUI } from './ui/sightings.js';
 import { HonoursUI } from './ui/honours.js';
+import { FAR_TEXT } from './far-text.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -137,6 +138,7 @@ export class UI {
     this.on('btnRepair', () => { g.repair?.(); this.refreshPort(); });
     this.on('btnResume', () => g.setPaused?.(false));
     this.on('btnReturnShip', () => { g.setPaused?.(false); g.ashore?.leave(); });
+    this.on('btnTurnHome', () => { g.setPaused?.(false); g.far?.turnHome(); }); // (out past the edge of the chart: far.js)
     this.on('setSound', () => { g.setSetting?.('sound', !g.settings?.sound); this.refreshSettings(); });
     this.on('setMusic', () => { g.setSetting?.('music', !g.settings?.music); this.refreshSettings(); });
     this.el.setMusicVol?.addEventListener('input', (e) => g.setSetting?.('musicVol', Number(e.target.value)));
@@ -546,6 +548,8 @@ export class UI {
   // ------------------------------------------------------------ pause
   showPause() {
     this.refreshSettings();
+    const home = $('btnTurnHome');
+    if (home) { home.textContent = FAR_TEXT.sea.turnHome; home.classList.toggle('hidden', !this.game.far?.canTurnHome); }
     this.buildControlsHelp();
     this.el.pauseScreen?.classList.remove('hidden');
   }

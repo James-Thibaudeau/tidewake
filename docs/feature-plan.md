@@ -1800,6 +1800,18 @@ sea; counts are uses):
   the rest 1 or 2. In the far sea it is null, so each has to be home-only
   or ask for the home world.
 
+**As built in 24.2.** `game.world` stays the home sea and `game.seaWorld`
+is the boat's: only what the boat meets at sea asks the live sea (the sea
+loop in `game.js`, the waves, rough water, the camera, the music's place,
+the minimap); the rest (quests, story, crew, Sable, the chart, honours)
+keeps still out there (`far.away`), so none of `world.home`'s uses had to
+change. The shaders compile with the home sea's zones, and `setWaveSea`
+swaps the zone code of every material that asked `followSea` (the ocean
+and the surf) and their centres, and the CPU's waves with them. The
+ashfall is the home sea's and is 0 out there. `WORLD_HALF` stays in the
+home-only files; `boat.js` reads `world.half`. The far sea's World is
+built in the crossing's haze, the first time it is needed.
+
 ### Checks and tools
 
 A `far` group in `tools/check.mjs`:
