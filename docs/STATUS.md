@@ -4623,6 +4623,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     The plan's Phase 22 says what changed and what 22.2 and 22.5 have to draw.
   - [ ] 22.2 Port Haven on foot, plainly (at once with 22.3).
   - [ ] 22.3 the near kit and the ground's texture.
+  - [ ] The words drafted in [town-text.md](town-text.md) (118 lines), waiting
+    for approval.
   - [ ] 22.4 the people (the words approved first).
   - [ ] 22.5 the other eight towns.
   - [ ] 22.6 together, and walked by a person on a phone.
@@ -4644,6 +4646,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   - [ ] 23.2 a test tank (at once with 23.3 and 23.4): the PR that says
     whether it is fun.
   - [ ] 23.3 the look. 23.4 the sound.
+  - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
+    for approval before 23.6.
   - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.
   - [ ] 23.7 the drowned court and the lip of the Deep.
   - [ ] 23.8 together, and dived by a person on a phone.
@@ -4670,6 +4674,9 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     easy. Found: the shaders bake one sea's zones, and `WORLD_HALF`, the
     chart's grid and `world.home` are read in about twenty files; the plan's
     Phase 24 lists them for 24.2. Nothing in the game changes.
+  - [ ] The words drafted in [far-sea-text.md](far-sea-text.md) (96 lines, with
+    the harbor's name and the cairn's page left for the user to pick),
+    waiting for approval.
   - [x] 24.2 fitting out, the crossing and back (`far.js`, `far-crossing.js`,
     `far-text.js`, `debug-far.js`). At Port Haven, once his ship has sailed
     with Grandma, the Stores sell provisions by the day (his ship only).
