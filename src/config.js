@@ -749,6 +749,7 @@ export const MUSIC = {
   ahead: 0.25, level: 1, sableLead: 30,
   islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
   aurora: 0.25, // the northern lights' layer plays once they are this bright (0-1)
+  depthLevels: [8, 16], depthSlack: 1.5, // under water: metres down from which `under` plays its second and third levels, and how far back up before one goes
 };
 
 // The northern lights (sea-aurora.js; the sky is sky.js, the sea's tint ocean.js).

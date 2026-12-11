@@ -9,10 +9,16 @@
 // up, out of air; `leave()` takes the gear off. Out of air costs nothing but
 // the walk: you come up at the helm with every coin you picked up (they went
 // into the hold as you found them, as ashore).
+//
+// Its sound (23.4; audio/dive.js): `setDive` says each frame how the dive stands, which
+// muffles the world and keeps the helmet's bubbles going; the moments are played by name
+// (over the side, a bell, the dial full, running low, out of air and the haul, the hose
+// taut, set back). `musicMoment()` hands the director how deep you are, for the `under` cue.
 import { DIVE } from '../config.js';
 import { DiveAir, dial } from './dive-air.js';
 import { diveGear } from './dive-tank.js';
 import { DIVE_TEXT } from '../dive-text.js';
+import { diveLevel } from '../music-cues.js';
 
 export class Diving {
   constructor(ashore) {
@@ -31,10 +37,12 @@ export class Diving {
     const A = this.ashore, g = A.game;
     this.air = new DiveAir(level, DIVE, I?.gear || level.tier);
     this.gear = diveGear(g.boat.explorer, A.scene);
-    this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false;
+    this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false; this.deep = 0; this.hoseAt = -9;
     g.ui.setAir(1, false);
     document.body.classList.add('diving');
     g.ui.toast(DIVE_TEXT.first, 'info');
+    g.audio.setDive({ depth: level.depth || 0, low: false, out: false, bell: false });
+    g.audio.play('dive-in');
   }
 
   /** Off with the gear (as you leave, before the explorer goes back aboard). */
@@ -43,6 +51,7 @@ export class Diving {
     this.gear?.dispose();
     this.air = null; this.gear = null; this.haul = null;
     this.ashore.game.ui.setAir(null);
+    this.ashore.game.audio.setDive(null);
     document.body.classList.remove('diving', 'diveLow');
   }
 
@@ -51,18 +60,19 @@ export class Diving {
     if (!this.air || this.haul) return;
     const g = this.ashore.game, ev = this.air.update(dt, ctl, input);
     if (ev.bell && !this.inBell) {
-      g.audio.play('click');
+      g.audio.play('dive-bell');
       if (!this.toldBell) { this.toldBell = true; g.ui.toast(DIVE_TEXT.bell, 'info'); }
     }
     this.inBell = !!ev.bell;
-    if (ev.filled) g.audio.play('chime', { n: 5 });
-    if (ev.low && !this.wasLow && !ev.out) g.ui.toast(DIVE_TEXT.low, 'info');
+    if (ev.filled) g.audio.play('dive-filled');
+    if (ev.low && !this.wasLow && !ev.out) { g.ui.toast(DIVE_TEXT.low, 'info'); g.audio.play('dive-low'); }
     this.wasLow = ev.low;
     if (ev.out) {
       // the bubbles stop, the edges dim, and the hose takes you up
       this.haul = { t: 0, v: 0, gone: false };
       g.ui.toast(DIVE_TEXT.out, 'info');
-      g.audio.play('slam', { volume: 0.3 });
+      g.audio.play('dive-out');
+      g.audio.play('dive-haul', { delay: 0.1, dur: 1.5 });
     }
   }
 
@@ -86,6 +96,8 @@ export class Diving {
     const A = this.ashore, g = A.game, air = this.air;
     if (!this.haul) {
       const ev = air.tether(ctl);
+      // (the hose's creak as it goes taut, and not again while you lean on it)
+      if (ev.taut && !this.taut && t - this.hoseAt > 1.5) { this.hoseAt = t; g.audio.play('dive-hose'); }
       this.taut = ev.taut;
       if (ev.tell) g.ui.toast(DIVE_TEXT.hose, 'info');
       if (ev.setBack) {
@@ -94,14 +106,25 @@ export class Diving {
         A.lastGroundY = ctl.pos.y;
         A.hazards?.reset();
         g.ui.fade(1, 0).then(() => g.ui.fade(0, 0.5));
+        g.audio.play('dive-back');
         g.ui.toast(air.last ? DIVE_TEXT.setBack : DIVE_TEXT.setBackLine, 'info');
       }
     }
     const d = dial(air.air, air.max), k = Math.round(d.k * 200) / 200;
     if (k !== this.shown) { this.shown = k; g.ui.setAir(d.k, d.low); }
     document.body.classList.toggle('diveLow', d.low || !!this.haul);
+    g.audio.setDive({ depth: -ctl.pos.y, low: d.low, out: air.out || !!this.haul, bell: this.inBell });
     const at = ctl.drawn();
     this.gear?.update(at, { line: A.level.line, reach: air.hose.reach, taut: this.taut, out: air.out, depth: A.level.depth }, t, dt);
+  }
+
+  /** For the score (ashore.js, musicPlace): how deep you are while under water, and the level the cue had a moment ago; or null. */
+  musicMoment() {
+    const p = this.ashore.ctl?.pos;
+    if (!this.air || !p) return null;
+    const depth = Math.max(0, -p.y);
+    this.deep = diveLevel(depth, this.deep);
+    return { depth, was: this.deep };
   }
 
   /** How the dive stands, for debug.dive(). */

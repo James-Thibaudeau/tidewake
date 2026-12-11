@@ -4966,7 +4966,30 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     keep a site's chest out of reach from the line. Also: going under water
     counts as going ashore for the honours (*Boots on the sand*); 23.6 should
     say whether it should.
-  - [ ] 23.3 the look. 23.4 the sound.
+  - [ ] 23.3 the look.
+  - [x] 23.4 the sound. The user heard `under` in the jukebox and liked it;
+    the dive's sounds and the muffle are measured, not yet heard on a dive. The cue
+    `under` (theme `fathom`, G Lydian: home waters' notes, resting on G; 96
+    to the minute, eager, so a dive starts on its tune): a flute over a
+    rippling harp and a marimba in the shallows; from 8 m warm strings take
+    the tune two octaves down, with a soft hand drum; from 16 m a horn, a
+    celesta and a slow frame drum (`MUSIC.depthLevels`; a layer is kept until
+    1.5 m back above its mark, `diveLevel`). It plays on any dive, whatever
+    goes on up top. Measured over 40 s: -40.9, -40.7 and -40.2 dB at 1 to 3
+    (peak -26.3, nothing clipped), beside home -40.4, open -40.7, temperate
+    -40.6, cold -40.9. `audio/dive.js`: under water the sea, wind, rain and
+    birds go through a lowpass at 420 Hz and the on-foot sounds through one
+    at 1.5 kHz (the score is not muffled; no birds sing), a low bed of water
+    comes in, and the helmet breathes bubbles every 3.4 s (2.1 s when low,
+    with the valve's two taps every 4.5 s; nothing once the air is out). The
+    moments, from `dive-play.js`: over the side, the hose going taut, an air
+    bell, the dial full, running low, the last bubbles, the haul up and out
+    through the surface, set back at a bell (-30 to -36 dB each, peaks under
+    -14 dB, beside the Yeti's -29 to -36). Tried in the tank from the
+    console: each played at its moment, the filters closed and opened, the
+    cue came in at the tank's 10 m with its second layer. In the jukebox:
+    the cue, each sound, and `jukebox.under()` for the muffle. The `music`
+    check holds the cue, its levels and which sounds are played where.
   - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
   - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.

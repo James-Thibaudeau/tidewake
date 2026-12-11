@@ -456,6 +456,56 @@ CUES.yeti = {
   },
 };
 
+// Under the keel (Phase 23): the sea floor in a copper helmet. G Lydian, the
+// bright scale with a raised fourth: the same notes as home waters' D major, so
+// the one-shots sit in it, but resting on G it sounds like somewhere you have
+// never been. Calm and wide-eyed, not sleepy: the tune climbs through the
+// raised fourth to the top and comes down in long steps, over a harp that
+// never stops rippling.
+THEMES.fathom = {
+  key: 'G lydian', steps: 8, beats: 4,
+  phrases: {
+    sink: {
+      chords: 'G | A | G | D',
+      tune: 'D5 - G5 - A5 - C#6 - | B5 - A5 E5 - - A5 - | B5 - G5 - D5 - G5 B5 | A5 - - F#5 D5 - - -',
+    },
+    sway: {
+      chords: 'Em | G | A | D',
+      tune: 'E5 - G5 B5 - G5 E5 - | D5 - G5 B5 - D6 - B5 | C#6 - A5 - E5 - A5 C#6 | D6 - - A5 F#5 - - -',
+    },
+    glimmer: {
+      chords: 'Bm | G | A | A',
+      tune: 'F#5 - B5 - D6 - B5 F#5 | G5 - B5 - D6 - E6 D6 | C#6 - E6 - C#6 - A5 E5 | A5 - C#6 - E6 - - -',
+    },
+    settle: {
+      chords: 'G | D | A | G',
+      tune: 'B5 - - D6 B5 - G5 - | A5 - - F#5 D5 - F#5 - | E5 - A5 - C#6 - B5 A5 | G5 - - - D5 - G5 -',
+    },
+  },
+};
+
+// A dive: a layer more the deeper you are (MUSIC.depthLevels). In the shallows a
+// flute has the tune over the rippling harp and a marimba, round as bubbles; deeper,
+// warm strings take the tune up under it, two octaves down, with a soft hand drum;
+// in the deep a horn calls long and low, a celesta glints and a frame drum beats
+// slowly. `eager`: a dive is a minute or two, so it starts on its tune and never rests.
+CUES.under = {
+  theme: 'fathom', tempo: 96, gain: 0.78, plain: true, urgent: true, eager: true,
+  form: ['sink', 'sway', 'glimmer', 'settle'], rest: [0, 0],
+  drift: 'G | A | G | D',
+  layers: {
+    bed: { voice: 'strings', vol: 0.3, oct: 3 },
+    bass: { voice: 'marimba', vol: 0.7, from: 1, oct: 2, pattern: '1 - - 5 8 - 5 -' },
+    melody: { voice: 'flute', vol: 1, from: 1 },
+    counter: { voice: 'harp', vol: 0.5, from: 1, oct: 3, pattern: '1 5 8 5 3 5 8 5' },
+    descant: { voice: 'strings', vol: 0.6, from: 2, shift: -24 },
+    rhythm: { vol: 0.26, from: 2, pattern: 'b . s . b . s s' },
+    deep: { voice: 'horn', vol: 0.5, from: 3, oct: 3, pattern: '1 - - - - - 5 -' },
+    sparkle: { voice: 'celesta', vol: 0.4, from: 3, oct: 5, pattern: '. . 8 . . 5 . 3' },
+    drums: { vol: 0.3, from: 3, pattern: 'd . . . d . . .' },
+  },
+};
+
 // Sable's theme. The director plays it from the moment the Redwing turns
 // up (the horn sting comes first, before the sails are in sight) until
 // Sable sails off: an encounter, a race, the tow and the kraken. Races are
