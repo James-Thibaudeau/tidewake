@@ -320,14 +320,15 @@ src/
                   island ambience), eruption.js (the mountain's boom, a fireball's whistle and splash, a
                   hit on the hull, the flank sliding, the bell), fireworks.js (a rocket's whoosh, a shell's
                   boom and crackle, a port's cheer), rival.js (the kraken, a race buoy's bell, Sable's distress
-                  flare), instruments.js (the score's instruments and reverb),
+                  flare), yeti.js (the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
+                  a rope whipping back), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
                   landmarks' themes, their cues ashore and at sea, and the sea's colour near an island),
                   score.js (the sequencer: what the next bar holds, changes of cue on the bar, and the
                   colours laid over a cue: rain, night, the northern lights) (all pure);
-                  jukebox.js (the jukebox page)
+                  jukebox.js (the jukebox page, and the Yeti's sounds to try and measure)
   music-cues.js   the music's director: which cue the game wants and how much of it, where the boat is
                   among the islands, and the hold that stops it flipping at a zone's edge (pure)
   save.js         localStorage save/load and save-version migration
