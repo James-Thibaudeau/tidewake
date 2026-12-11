@@ -321,7 +321,9 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   ropes; `shotsFor`, `knockDir` and the rest say what is fair) and `ashore/yeti-pilot.js` the test runner (`yetiPilot`).
   `ashore/yeti.js` builds the level and hands the fight to `ashore.js` as `level.fight` (`update` before the controller, the
   *"Untie"* prompt). The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
-  The numbers are `YETI` in `config.js`.
+  The numbers are `YETI` in `config.js`. His music (20.4) is the cue `yeti` (the director's `s.yeti = { left }`) and the stings
+  `yeti-freed` and `yeti-out`; his sounds are `audio/yeti.js` (`YETI_SOUNDS`: the wail, `near` 0-1, the call and its answer, roar,
+  laugh, a snowball's whoosh, splat and roll, the rope's whip), tried in the jukebox (`jukebox.sound`).
 - **Under the keel** (Phase 23; 23.1 and 23.2 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, drawn plainly): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs

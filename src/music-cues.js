@@ -4,7 +4,7 @@
 //
 // RULES is in priority order and the first row that applies wins ("Cues at
 // sea" in docs/shipped-plans.md).
-import { MUSIC, WORLD_HALF } from './config.js';
+import { MUSIC, WORLD_HALF, YETI } from './config.js';
 import { CUES } from './music/themes.js';
 
 // How much of a cue plays, 1-3, from a number and the two marks it has to pass.
@@ -41,6 +41,10 @@ const coloured = (band, region) => (CUES[`${band}-${region}`] ? `${band}-${regio
 const eruptionCue = ({ kind, sable }) => ({ call: 'eruption', sable: 'sable', run: sable ? 'eruption-sable' : 'eruption', beach: 'eruption-beach' }[kind]);
 const eruptionLevel = ({ kind, trip }) => (kind === 'run' ? Math.max(1, Math.min(3, trip || 1)) : kind === 'call' ? 1 : 2);
 
+// The Yeti's fight (Phase 20): a layer more with each of his tempers, as the knots come off
+// (YETI.stages: six or five left is 1, four or three 2, the last two 3).
+const yetiLevel = ({ left }) => 1 + YETI.stages.reduce((s, st, i) => (left <= st.knots ? i : s), 0);
+
 const RULES = [
   { cue: () => 'title', when: (s) => s.title, intensity: () => 2 },
   // The mountain wakes: above Sable's other business and any weather.
@@ -49,6 +53,8 @@ const RULES = [
   { cue: (s) => SABLE[s.sable.kind], when: (s) => SABLE[s.sable?.kind], intensity: (s) => sableLevel(s.sable), urgent: (s) => s.sable.kind !== 'meet' && s.sable.kind !== 'tow' },
   // A boulder on your heels (ashore/run.js), or whatever a run says is (its `cue`: the avalanche): everything once it is close.
   { cue: (s) => (CUES[s.run.cue] ? s.run.cue : 'run'), when: (s) => s.ashore && s.run, intensity: (s) => ((s.run.close || 0) > 0.5 ? 3 : 2), urgent: true },
+  // The Yeti, while he is angry and tangled: his scamper, from the first knot to the last.
+  { cue: () => 'yeti', when: (s) => s.ashore && s.yeti, intensity: (s) => yetiLevel(s.yeti), urgent: true },
   // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
   { cue: ashoreCue, when: (s) => s.ashore, intensity: ashoreLevel, urgent: true },
   // In port the weather is outside: Port Haven's own tune, or the harbour's.
@@ -102,6 +108,7 @@ export function seaPlace(x, z, islands) {
  *               start: true before the off (a countdown, or adrift before the tow),
  *               lead: metres Sable leads a race by (negative: behind) }
  *   ghost       the ghost ship is out there
+ *   yeti        ashore, the Yeti's fight while he is angry, or null: { left: knots still tied }
  *   eruption    the mountain behind Saltmarsh, or null: { kind: call | sable | run | beach,
  *               trip: 1-3 on the run, sable: the Redwing is near }
  *   band        'home' | 'coastal' | 'open' (bandAt)
