@@ -328,6 +328,14 @@ body.diveLow #diveShade { opacity: 1; }
 .sheetTop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .sheetTop > :first-child { min-width: 0; }
 .sheetTop > .btn, .sheetTop > .iconBtn { flex: none; }
+/* The port's way out: Set Sail, and Step ashore beside it where its town can be walked (towns.js). Over the
+   town a place's pane has no tabs, and its way out is back to the town. */
+.portGo { flex: none; display: flex; gap: 8px; align-items: center; }
+#portScreen.town #btnSetSail, #portScreen:not(.town) #btnTownBack, #portScreen.town #portTabs { display: none; }
+@media (max-width: 480px) {
+  .portGo { flex-direction: column-reverse; align-items: stretch; gap: 6px; }
+  .portGo .btn { font-size: 14px; padding: 6px 12px; }
+}
 .sheet.split > .sheetBody {
   flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior: contain;
   border-top: 2px solid rgba(244, 213, 141, 0.25); padding: 10px 8px 2px 0; margin-right: -8px;

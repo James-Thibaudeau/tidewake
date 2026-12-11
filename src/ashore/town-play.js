@@ -1,0 +1,116 @@
+// The places of a town on foot (Phase 22.2, docs/feature-plan.md, "Places"): each one a spot before a door
+// (ashore/town-level.js placesFor), marked plainly until 22.3's signs: a ring on the ground where you stand
+// and the place's name over it, with the port screen's badge beside it (a job on the board you can take,
+// Grandma's news). Standing on one shows its prompt; pressing it opens the port screen's own pane over the
+// town (towns.js). Run by ashore.js on a level with `places`; nothing on any other.
+// The keepers, the bench's view and the keepsake are 22.4 and 22.6.
+import * as THREE from 'three';
+import { PLACE_TEXT } from '../town-text.js';
+
+// how near the spot you must stand (across, and up or down), and how near its sign shows
+const NEAR = { r: 1.3, dy: 1.2, sign: 30 };
+// the sign: how high over the spot, and how big
+const SIGN = { y: 2.5, w: 2.6, h: 0.65 };
+
+const ringGeo = new THREE.RingGeometry(0.48, 0.72, 40).rotateX(-Math.PI / 2);
+
+/** A label drawn on a canvas: the place's name, in the game's lettering, light on a dark band; and the badge, a red dot with a count, at its top right (as the port screen's tabs have). */
+function labelTexture(text, n = 0) {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = 512; c.height = 128;
+  x.font = "600 60px Fredoka, ui-rounded, 'Nunito', system-ui, sans-serif";
+  const w = Math.min(440, x.measureText(text).width + 64), x0 = (512 - w) / 2;
+  x.fillStyle = 'rgba(16, 30, 52, 0.78)';
+  x.beginPath(); x.roundRect(x0, 24, w, 96, 48); x.fill();
+  x.fillStyle = '#fff8e7'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(text, 256, 74);
+  if (n) {
+    const bx = Math.min(482, x0 + w - 6);
+    x.fillStyle = '#e0533d'; x.beginPath(); x.arc(bx, 30, 28, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#fff'; x.font = "700 38px Fredoka, ui-rounded, system-ui, sans-serif";
+    x.fillText(String(n), bx, 32);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+export class TownPlay {
+  constructor(ashore) {
+    this.ashore = ashore;
+    this.places = [];
+    this.group = null;
+  }
+
+  get game() { return this.ashore.game; }
+
+  /** Mark level L's places (nothing on a level without them). */
+  enter(L) {
+    this.leave();
+    if (!L.places?.length) return;
+    this.group = new THREE.Group();
+    this.group.name = 'places';
+    this.places = L.places.map((P) => {
+      const words = PLACE_TEXT[P.id];
+      const ringMat = new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.set(P.x, P.y + 0.03, P.z);
+      ring.renderOrder = 2;
+      ring.userData.noCast = true;
+      const signMat = new THREE.SpriteMaterial({ map: labelTexture(words.sign), transparent: true, depthWrite: false });
+      const sign = new THREE.Sprite(signMat);
+      sign.position.set(P.x, P.y + SIGN.y, P.z);
+      sign.scale.set(SIGN.w, SIGN.h, 1);
+      sign.renderOrder = 5;
+      this.group.add(ring, sign);
+      return { ...P, words, ring, sign, n: 0 };
+    });
+    this.ashore.scene.add(this.group);
+    this.refresh();
+  }
+
+  leave() {
+    if (!this.group) return;
+    this.ashore.scene.remove(this.group);
+    for (const Q of this.places) {
+      Q.ring.material.dispose();
+      Q.sign.material.map.dispose(); Q.sign.material.dispose();
+    }
+    this.places = [];
+    this.group = null;
+  }
+
+  /** The badges, as the port screen's tabs would show them now (after a pane closes, and as you step ashore). */
+  refresh() {
+    const g = this.game, I = this.ashore.island, Qs = g.quests;
+    for (const Q of this.places) {
+      let n = 0;
+      if (Q.id === 'board' && Qs && I) n = Qs.canAccept() ? Qs.board(I).length : 0;
+      if (Q.id === 'grandma') n = g.home?.waiting || 0;
+      if (n === Q.n) continue;
+      Q.n = n;
+      Q.sign.material.map.dispose();
+      Q.sign.material.map = labelTexture(Q.words.sign, n);
+    }
+  }
+
+  /** Each frame: the spot you stand on glows; signs show when near enough to read and fade further off. */
+  update(pos) {
+    for (const Q of this.places) {
+      const d = Math.hypot(Q.x - pos.x, Q.z - pos.z), on = d < NEAR.r && Math.abs(Q.y - pos.y) < NEAR.dy;
+      Q.ring.material.opacity = on ? 1 : 0.75;
+      Q.sign.material.opacity = Math.max(0, Math.min(1, (NEAR.sign - d) / 6));
+      Q.sign.visible = Q.sign.material.opacity > 0.01;
+    }
+  }
+
+  /** The place you are standing at: its prompt, and pressing it opens its pane (towns.js), or null. */
+  prompt(pos) {
+    let best = null, bd = NEAR.r;
+    for (const Q of this.places) {
+      const d = Math.hypot(Q.x - pos.x, Q.z - pos.z);
+      if (d < bd && Math.abs(Q.y - pos.y) < NEAR.dy) { bd = d; best = Q; }
+    }
+    return best ? { prompt: best.words.prompt, action: () => this.game.towns?.openPlace(best) } : null;
+  }
+}

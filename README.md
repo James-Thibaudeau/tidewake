@@ -222,7 +222,9 @@ src/
                   town-level.js (a port's town as a level, from town-layout.js: the ground, colliders
                   from the lots, the places at their doors, the bench at the top) + town-ways.js (each
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
-                  makes it fair, and the test walker); nothing in the game builds one yet,
+                  makes it fair, and the test walker) + town.js (a town's level in the game: the
+                  way up drawn plainly, the sea's islands and boat lent to it) + town-play.js (the
+                  places' rings, signs and prompts),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
                   DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
@@ -269,6 +271,8 @@ src/
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
+  towns.js        walking a port's town (game.towns): Step ashore, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane
+  town-text.js    the places' signs and prompts, and the way aboard (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
@@ -349,6 +353,7 @@ src/
   config.js       tuning constants and upgrade catalogue
   util.js         math and noise helpers
   debug.js        console helpers for testing (tidewake.debug)
+  debug-town.js   tidewake.debug.town(port?, at?): dock, step ashore and stand at a place
   debug-pilot.js  the test pilot behind tidewake.debug.cross(): one crossing of a rough zone, and what it cost the hull
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),

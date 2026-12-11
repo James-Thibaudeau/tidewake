@@ -229,7 +229,7 @@ export class Launch {
   /** Why you can't change ships here and now, or null. */
   blocker() {
     if (!canSwitch(this.R)) return 'sail';
-    if (this.game.mode !== 'docked' || this.game.dockedIsland !== this.world.home) return 'elsewhere';
+    if (!this.game.inPort || this.game.dockedIsland !== this.world.home) return 'elsewhere';
     return null;
   }
 

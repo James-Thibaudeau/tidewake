@@ -140,7 +140,7 @@ export class Honours {
     const g = this.game, m = g.mode;
     if (m === 'title' || !g.saveData) { this.unsaved = true; return; }
     this.unsaved = false;
-    if (m === 'docked') g.savePortState();
+    if (g.inPort) g.savePortState(); // (docked, or walking the town: towns.js)
     else if (m === 'sailing' || m === 'landing' || m === 'ashore') g.saveVoyage();
     else writeSave(g.knowledge()); // (docking, going down: what persists, as wreck() writes it)
   }
@@ -177,7 +177,7 @@ export class Honours {
     if (!item) return;
     if (item.toast) { ui.toast(item.toast, 'gold'); return; }
     // in port the banner is under the port's screen: a toast goes over it
-    if (g.mode === 'docked') ui.toast(item.title, 'gold');
+    if (g.mode === 'docked' || g.towns?.held) ui.toast(item.title, 'gold');
     else ui.banner(item.title, item.sub, item.stamp);
     g.audio.play('sighting');
   }

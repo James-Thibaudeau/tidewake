@@ -134,8 +134,12 @@ export class Game {
   syncAnchor() {
     const fitted = this.state.story?.flags?.anchor === 'fitted';
     this.boat.setAnchorTier(this.state.upgrades.anchor || 0);
-    this.boat.setAnchor(!fitted ? 'none' : this.mode === 'ashore' || this.mode === 'landing' ? 'down' : 'stowed');
+    // (walking a town she is tied up at the pier: towns.js)
+    this.boat.setAnchor(!fitted ? 'none' : (this.mode === 'ashore' || this.mode === 'landing') && !this.towns?.walking ? 'down' : 'stowed');
   }
+
+  /** In port: docked, or walking the town you docked at (towns.js). What is bought is banked and the save is a port's. */
+  get inPort() { return this.mode === 'docked' || !!this.towns?.walking; }
 
   // ------------------------------------------------------------ save / load
   hasSave() { return !!loadSave(); }
@@ -164,6 +168,7 @@ export class Game {
   }
 
   saveVoyage() {
+    if (this.towns?.walking) return this.savePortState(); // (a reload in town is a reload docked)
     const s = this.state, d = this.knowledge();
     if (this.mode === 'sailing' || this.mode === 'landing' || this.mode === 'ashore' || this.mode === 'crossing') {
       // ashore, the boat waits at anchor: Continue puts you back aboard it. Mid-crossing, she is saved at
@@ -310,6 +315,7 @@ export class Game {
   }
 
   setSail() {
+    if (this.towns?.walking) return this.towns.closePane(); // (over the town the button is "Back to the town")
     this.events.emit('setSail', this.dockedIsland);
     this.ui.closePort();
     this.dockedIsland = null;
@@ -346,7 +352,7 @@ export class Game {
 
   /** Open the creator in wardrobe mode from the port's Tailor tab. */
   async openWardrobe() {
-    if (this.mode !== 'docked' || !this.creator) return;
+    if (!this.inPort || !this.creator) return;
     this.ui.closePort();
     const profile = await this.creator.open('wardrobe', this.state.profile);
     if (profile) {
@@ -355,6 +361,7 @@ export class Game {
       this.events.emit('outfit', profile);
     }
     this.applyProfile();
+    this.towns?.resume(); // (from the Tailor's door in town: on foot again)
     this.ui.openPort(this.dockedIsland, 'tailor');
   }
 
@@ -682,7 +689,9 @@ export class Game {
       boat.rudder = 0;
     } else if (this.mode === 'ashore') {
       boat.speed = 0;
-      this.ashore.update(dt, acts);
+      // (walking a town, a place's pane holds it still: towns.js)
+      if (this.towns?.held) this.input.consumeLook();
+      else { this.towns?.update(dt); this.ashore.update(dt, acts); }
     } else if (this.mode === 'wrecking') {
       this.wreckT += dt;
       boat.sink = Math.min(6, this.wreckT * this.wreckT * 0.6);
@@ -742,37 +751,43 @@ export class Game {
     if (!onLand) {
       this.streamer.update(boat.pos.x, boat.pos.z, 1);
       // (what lives on the islands also gets the hour, the wind, and how far the weather dims a lamp: sea-town.js)
-      const isle = (this._isle ||= {});
-      isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
-      isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
-      isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js; a home island, so the home world)
-      isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
-      isle.yeti = !!this.yeti?.seaEnv(); // (the Yeti on his rim once he's free: sea-yeti.js)
-      isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
-      this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
+      this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, this.isleEnv());
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);
     }
 
     if (this.mode !== 'title') this.honours?.update(dt); // (a look if anything happened; a banner if nothing is going on)
     this.audio.update(dt, {
       speed: Math.abs(boat.speed), wind: w.windStrength, rain: w.p.rain, storm: w.p.storm,
-      inPort: this.mode === 'docked', night: this.env.night,
-      ashore: this.mode === 'ashore' ? this.ashore.island.biome || 'rocky' : null, // (the wreck lies on bare rock)
+      inPort: this.inPort, night: this.env.night,
+      ashore: this.mode === 'ashore' && !this.towns?.walking ? this.ashore.island.biome || 'rocky' : null, // (the wreck lies on bare rock; a town is a port's)
       music: cueFor(this.musicNow()),
     });
     this.ui.update(dt);
   }
 
+  /** What lives on the islands gets the hour, the wind, and how far the weather dims a lamp (sea-town.js), and the rest below. */
+  isleEnv() {
+    const s = this.state, w = this.weather, isle = (this._isle ||= {});
+    isle.dayT = s.dayT; isle.wind = w.wind; isle.dim = lampDim(w.p);
+    isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
+    isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js; a home island, so the home world)
+    isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
+    isle.yeti = !!this.yeti?.seaEnv(); // (the Yeti on his rim once he's free: sea-yeti.js)
+    isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
+    return isle;
+  }
+
   /** Where the player is and what the sea and sky are doing, as the music's director reads it (cueFor in music-cues.js). */
   musicNow() {
     const b = this.boat.pos, w = this.weather.p, Z = this.seaWorld.zones, sea = Z.seaAt(b.x, b.z, this._musicSea ||= {});
-    const ashore = this.mode === 'ashore';
+    // (walking a town is being in port: its harbour's music, 22.6 gives it its walking arrangement)
+    const town = !!this.towns?.walking, ashore = this.mode === 'ashore' && !town;
     // which islands are near changes slowly: look twice a second
     const P = this._musicPlace ||= { at: -1 };
     if (!ashore && Math.abs(this.elapsed - P.at) >= 0.5) Object.assign(P, seaPlace(b.x, b.z, this.seaWorld.islands), { at: this.elapsed });
     return {
       title: this.mode === 'title', ashore,
-      docked: this.mode === 'docked', homePort: this.dockedIsland === this.world.home,
+      docked: this.inPort, homePort: this.dockedIsland === this.world.home,
       sable: this.rival?.musicMoment() ?? null,
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
       aurora: this.env.auroraLit,
