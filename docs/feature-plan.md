@@ -658,7 +658,7 @@ tank; the two built by hand follow the look; the last puts it together.
 | 23.2 | `feature/dive-tank` | **Shipped** ([#177](https://github.com/James-Thibaudeau/tidewake/pull/177)). A test tank from `debug.dive()`: the controller under water, the dial, air bells, bubble columns and currents, hauled up; drawn as plain boxes in blue fog | 23.1 | Fable 5.2, high |
 | 23.3 | `feature/dive-look` | **Shipped** ([#193](https://github.com/James-Thibaudeau/tidewake/pull/193)). The look: the sea floor, the four kinds' set dressing, the surface and the hull from below, light, the diver; the gallery subject | 23.1 | Fable 5.2, high |
 | 23.4 | `feature/dive-sound` | **Shipped** ([#192](https://github.com/James-Thibaudeau/tidewake/pull/192)). The `under` cue (a layer more the deeper you are), the world muffled, bubbles, the hose, the haul up; measured in the jukebox | — | Fable 5.2, high |
-| 23.5 | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
+| 23.5 (built) | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
 | 23.6 | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
 | 23.7 | `feature/dive-places` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
 | 23.8 | `feature/dive` | Together: Grandma's and Chips's lines, honours, feel on a phone, prices against income, the docs | all of them | Fable 5.2, high |
@@ -674,7 +674,7 @@ tank; the two built by hand follow the look; the last puts it together.
 - **The words** (`docs/dive-text.md`, about 40 lines) are approved before
   23.6.
 
-**As built so far** (23.1 to 23.4; the detail is in [STATUS.md](STATUS.md)).
+**As built so far** (23.1 to 23.5; the detail is in [STATUS.md](STATUS.md)).
 Only `tidewake.debug.dive()` dives: the test tank, a made-up site of each
 kind, or a real site by id. What the PRs left have to pick up:
 - **Nobody has played the tank by hand** with a keyboard or a thumb, so
@@ -693,6 +693,15 @@ kind, or a real site by id. What the PRs left have to pick up:
   only a fifth of the triangles (the sea floor's grid is most of them).
 - The words are placeholders in `dive-text.js` until `docs/dive-text.md`
   is approved.
+- **What lives there (23.5)** is on every site the world lays, but seen only
+  in the tank. The eight cards (`UNDER` in `sightings.js`) show in the log
+  only once one has been seen: 23.6 should show them from the day the gear is
+  owned (`underKinds`), and say whether they count for any honour (none
+  does). The eye has its card, picture and rule but lives only at a site of
+  kind `deep`: 23.7's lip of the Deep lays its own. Not every site has room
+  for everything (a wreck in three has a moray, a few ice sites no seal);
+  the lines for the jellyfish, the moray and what passes overhead are not in
+  the draft; the four new sounds have not been heard.
 
 **Later, maybe:** a dive off the stern of grandfather's wreck; pearls as a
 second thing to find, and somewhere to sell them; a site that is only

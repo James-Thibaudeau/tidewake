@@ -14,11 +14,20 @@
 // muffles the world and keeps the helmet's bubbles going; the moments are played by name
 // (over the side, a bell, the dial full, running low, out of air and the haul, the hose
 // taut, set back). `musicMoment()` hands the director how deep you are, for the `under` cue.
+//
+// What lives there (23.5; the rules are dive-creatures.js, the art dive-life-art.js): `life`
+// is the site's creatures, stepped after the controller. Walking close to one of the eight is
+// a sighting (the `sighting` event: the log's card, and a banner here); a jellyfish's bump and
+// the moray's snap are a sound and, the first time on a dive, a line. One of the living sea's
+// that was near the ship as you went over passes overhead (overheadFor).
 import { DIVE } from '../config.js';
 import { DiveAir, dial } from './dive-air.js';
 import { diveGear } from '../explorer-dive.js';
 import { DIVE_TEXT } from '../dive-text.js';
 import { diveLevel } from '../music-cues.js';
+import { DiveLife } from './dive-creatures.js';
+import { overheadFor } from './dive-life.js';
+import { SIGHTINGS } from '../story-text.js';
 
 export class Diving {
   constructor(ashore) {
@@ -26,6 +35,7 @@ export class Diving {
     this.air = null;      // the dial, the bells and the hose (DiveAir), while under water
     this.gear = null;     // what the diver wears (diveGear)
     this.haul = null;     // { t, v } while the hose hauls you up
+    this.life = null;     // what lives at the site (DiveLife), while under water
   }
 
   get active() { return !!this.air; }
@@ -40,6 +50,11 @@ export class Diving {
     const A = this.ashore, g = A.game;
     this.air = new DiveAir(level, DIVE, I?.gear || level.tier);
     this.gear = diveGear(g.boat.explorer, A.scene, this.air.tier);
+    this.life = new DiveLife(level, DIVE);
+    // (a whale, dolphins or turtles near the ship as you go over: they pass overhead while you are down)
+    const sea = g.seaEvents?.live, b = g.boat.pos;
+    this.overhead = overheadFor(sea?.actor?.pos ? { kind: sea.kind, x: sea.actor.pos.x, z: sea.actor.pos.z } : null, b);
+    this.told = {};
     level.moor?.(g.boat); // (your own hull overhead: dive.js)
     this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false; this.deep = 0; this.hoseAt = -9;
     g.ui.setAir(1, false);
@@ -53,7 +68,7 @@ export class Diving {
   leave() {
     if (!this.air) return;
     this.gear?.dispose();
-    this.air = null; this.gear = null; this.haul = null;
+    this.air = null; this.gear = null; this.haul = null; this.life = null;
     this.ashore.game.ui.setAir(null);
     this.ashore.game.audio.setDive(null);
     document.body.classList.remove('diving', 'diveLow');
@@ -98,6 +113,7 @@ export class Diving {
   tether(dt, t, ctl) {
     if (!this.air) return;
     const A = this.ashore, g = A.game, air = this.air;
+    this.creatures(dt, ctl);
     if (!this.haul) {
       const ev = air.tether(ctl);
       // (the hose's creak as it goes taut, and not again while you lean on it)
@@ -122,6 +138,26 @@ export class Diving {
     this.gear?.update(at, { line: A.level.line, top: A.level.hoseTop, hand: A.hand, reach: air.hose.reach, taut: this.taut, out: air.out, depth: A.level.depth }, t, dt);
   }
 
+  /** What lives there, after the controller: a card for what you walk close to, a jellyfish's bump, the moray. */
+  creatures(dt, ctl) {
+    const L = this.life, g = this.ashore.game;
+    if (!L) return;
+    const was = L.over?.kind || null;
+    const ev = L.update(dt, this.haul ? null : ctl, { quiet: !!ctl.ladder, overhead: this.overhead });
+    for (const kind of ev.seen) {
+      const b = g.boat.pos, T = SIGHTINGS[kind];
+      g.events.emit('sighting', { kind, x: b.x, z: b.z, day: g.state.day || 1 });
+      const n = g.state.sightings?.seen?.[kind]?.n || 1;
+      g.ui.banner(T.name, n === 1 ? SIGHTINGS.first : SIGHTINGS.again.replace('{n}', n));
+      g.audio.play('dive-sight');
+    }
+    const tell = (key) => { if (!this.told[key]) { this.told[key] = true; g.ui.toast(DIVE_TEXT[key], 'info'); } };
+    if (ev.bumped) { g.audio.play('dive-sting'); tell('jelly'); }
+    if (ev.reared) { g.audio.play('dive-rear'); tell('moray'); }
+    if (ev.snapped || ev.missed) g.audio.play('dive-snap', { volume: ev.snapped ? 1 : 0.6 });
+    if (L.over && !was) g.ui.toast(DIVE_TEXT.overhead[L.over.kind], 'info');
+  }
+
   /** For the score (ashore.js, musicPlace): how deep you are while under water, and the level the cue had a moment ago; or null. */
   musicMoment() {
     const p = this.ashore.ctl?.pos;
@@ -135,6 +171,8 @@ export class Diving {
   state() {
     const air = this.air;
     if (!air) return null;
-    return { air: Math.round(air.air * 10) / 10, of: air.max, tier: air.tier, reach: air.hose.reach, depth: air.hose.depth, bell: air.last?.id || null, taut: this.taut, out: air.out, hauling: !!this.haul };
+    const L = this.life;
+    return { air: Math.round(air.air * 10) / 10, of: air.max, tier: air.tier, reach: air.hose.reach, depth: air.hose.depth, bell: air.last?.id || null, taut: this.taut, out: air.out, hauling: !!this.haul,
+      life: L ? { cards: L.cards.map((c) => `${c.kind}${c.seen ? ' (seen)' : ''}`), jellies: L.jellies.length, morays: L.morays.map((m) => m.state), overhead: this.overhead } : null };
   }
 }

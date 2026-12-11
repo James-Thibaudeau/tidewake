@@ -7,17 +7,20 @@
 // stops a moment, and then it goes back the way it came to the last bell (or the
 // line). Off a slab it walks; up to one it climbs or is thrown; across a gap it
 // hops where the footing ends; before a current it waits on its slab for the
-// lull. It never runs. tools/check.mjs holds every site to it: on its tier's
-// air the dial never runs out. Pure JS (no three.js, no DOM).
+// lull. It never runs. What lives there is there too (dive-creatures.js): before
+// a jellyfish's line it waits for the gap, and it never stands on a moray's
+// doorstep, because the way's stops are off it. tools/check.mjs holds every site
+// to it: on its tier's air the dial never runs out. Pure JS (no three.js, no DOM).
 import { DIVE } from '../config.js';
 import { CharacterController } from './controller.js';
 import { Hazards, inGust } from './hazards.js';
 import { Ladders, ladderFrame, ladderGrip } from './ladders.js';
 import { DiveAir, turnsAt } from './dive-air.js';
+import { DiveLife } from './dive-creatures.js';
 import { supportAt, footGap, nodeFoot } from './grove-layout.js';
 
 /** A copy of a level whose colliders can be moved (crumbling coral) without touching the layout. */
-const ownCopy = (L) => ({ ...L, _index: null, colliders: L.colliders.map((c) => ({ ...c, ...(c.c && { c: [...c.c] }), ...(c.min && { min: [...c.min], max: [...c.max] }) })) });
+const ownCopy = (L, life) => ({ ...L, _index: null, colliders: [...L.colliders, ...(life && L.life ? L.life.solids : [])].map((c) => ({ ...c, ...(c.c && { c: [...c.c] }), ...(c.min && { min: [...c.min], max: [...c.max] }) })) });
 
 /**
  * The way there and back: the route to the chest, then back from it to the
@@ -40,24 +43,48 @@ export function divePath(L) {
 
 /**
  * Walk site L. opts: { tier (the gear: the site's own), fps (frames a
- * second), stop (s at each turn), P }. Returns { ok, errors, time, least (the
- * least the dial showed, 0-1), out (it ran out), setBacks, stats }.
+ * second), stop (s at each turn), life (false: nothing lives there), P }. Returns
+ * { ok, errors, time, least (the least the dial showed, 0-1), out (it ran out),
+ * setBacks, stats (bumps and snaps: by a jellyfish, by a moray; seen: the cards made) }.
  */
-export function divePilot(L0, { tier = L0.tier, fps = 60, stop = DIVE.air.stop, P = DIVE } = {}) {
-  const L = ownCopy(L0), dt = 1 / fps, errors = [];
+export function divePilot(L0, { tier = L0.tier, fps = 60, stop = DIVE.air.stop, life = true, P = DIVE } = {}) {
+  const L = ownCopy(L0, life), dt = 1 / fps, errors = [];
   const ctl = new CharacterController(L, P), hz = new Hazards(L, P), lad = new Ladders(L, P), air = new DiveAir(L, P, tier);
-  const stats = { jumps: 0, launches: 0, ladders: 0, waited: 0, stopped: 0, bells: 0, dodges: 0 };
+  const live = life && L.life ? new DiveLife(L, P) : null, J = P.life.jelly;
+  const stats = { jumps: 0, launches: 0, ladders: 0, waited: 0, stopped: 0, bells: 0, dodges: 0, bumps: 0, snaps: 0, held: 0, seen: [] };
   let t = 0, least = 1, out = false, setBacks = 0;
   const frame = (input) => {
     const ev = air.update(dt, ctl, input);
     if (ev.out) out = true;
     if (!lad.update(dt, ctl, input) && ctl.update(dt, input).jumped) stats.jumps++;
     if (hz.update(dt, ctl).launched) stats.launches++;
+    if (live) {
+      const lv = live.update(dt, ctl, { quiet: !!ctl.ladder });
+      if (lv.bumped) stats.bumps++;
+      if (lv.snapped) stats.snaps++;
+      for (const k of lv.seen) stats.seen.push(k);
+    }
     if (air.tether(ctl).setBack) setBacks++;
     least = Math.min(least, air.air / air.max);
     t += dt;
   };
   const still = (s) => { for (let k = 0; k < s * fps; k++) frame({}); };
+  /**
+   * A jellyfish's line a step or two ahead, walking (wx, wz) from p, that isn't clear for as long as crossing it
+   * takes: wait for the gap. (Nearer than a step you are crossing already: on you go.)
+   */
+  const jellyAhead = (p, wx, wz) => {
+    if (!live) return false;
+    for (const l of live.lines) {
+      if (Math.abs(p.y - l.y) > 1.2) continue;
+      const ex = l.bx - l.ax, ez = l.bz - l.az, den = wx * ez - wz * ex;
+      if (Math.abs(den) < 1e-6) continue;
+      const q = ((l.ax - p.x) * ez - (l.az - p.z) * ex) / den, s = ((l.ax - p.x) * wz - (l.az - p.z) * wx) / den;
+      if (q < J.touch + 0.35 || q > J.touch + 2.2 || s < -0.3 || s > 1.3) continue;
+      if (!live.lineClear(l, s, (q + J.touch + 0.6) / P.walk + 0.4, J.touch + 0.45)) return true;
+    }
+    return false;
+  };
   const S = L.spawn;
   ctl.teleport(S.x, S.y + 0.05, S.z, S.yaw || 0);
   const { there, back } = divePath(L);
@@ -85,6 +112,7 @@ export function divePilot(L0, { tier = L0.tier, fps = 60, stop = DIVE.air.stop, 
       const jump = !launch && how !== 'down' && ctl.grounded && (wall || ahead < p.y - 0.5);
       if (jump) held = Math.round(0.4 * fps);
       const mouth = launch && to === A && dl < 0.15;
+      if (ctl.grounded && !launch && jellyAhead(p, dx / dl, dz / dl)) { frame({}); stats.held += dt; continue; }
       if (d0 < best - 0.03) { best = d0; stuck = 0; } else if (ctl.grounded && !launch && (stuck += dt) > 0.6) { stuck = 0; dodge = 0.4; side = side > 0 ? -1 : 1; stats.dodges++; }
       let wx = dx / dl, wz = dz / dl;
       if (dodge > 0) { dodge -= dt; wx = 0.5 * dx / dl - side * 0.85 * dz / dl; wz = 0.5 * dz / dl + side * 0.85 * dx / dl; }

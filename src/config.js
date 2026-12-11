@@ -721,6 +721,24 @@ export const DIVE = {
     deep: { depth: [30, 35], tier: [3, 3], hand: true },
   },
   sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500 },
+  // What lives at a site (ashore/dive-life.js). A bump (a jellyfish's, the moray's) knocks you
+  // `push` m/s away with a hop of `hop`; no steering for `reel` s, nothing bumps you again for
+  // `grace` s. `reach`: the furthest a bump may carry you (checked); every place one can happen
+  // has that much plain sand round it and `margin` more.
+  //   jelly  drifts along a line `half` m either side of the way at `speed` m/s, hanging `float`
+  //          m over the sand; bumps what comes within `touch` m unless your feet are `over` m above
+  //          the sand; `lines` and `each`: how many lines a site has and jellyfish on each, by band
+  //   moray  watches the sand within `r` m of its hole; stand slower than `still` m/s there for
+  //          `wait` s and it rears, `warn` s later it snaps at where you stood (within `touch` m)
+  //   near   how close (m) counts as seeing each of the others; `tall`: and no further above or below
+  //   seal   it circles `ring` m off, `high` m up, comes to look for `look` s, then keeps away `rest` s
+  //   ship   a whale, dolphins or turtles this near (m) the ship when you go over pass overhead
+  life: { push: 2.6, hop: 2.0, reel: 0.4, grace: 1.5, reach: 1.6, margin: 0.3,
+    jelly: { speed: 0.55, half: 2.2, touch: 0.7, over: 1.7, float: 1.0, lines: { easy: 1, medium: 1, hard: 2 }, each: { easy: 1, medium: 2, hard: 2 } },
+    moray: { r: 1.5, still: 0.6, wait: 1.4, warn: 1.0, touch: 0.9, count: { easy: 0, medium: 1, hard: 1 } },
+    near: { shoal: 2.2, ray: 3.2, octopus: 2.8, seahorses: 2.4, clam: 2.6, turtleAsleep: 2.6, seal: 9, eye: 3 }, tall: 3,
+    seal: { ring: 7, high: 3.5, look: 2.2, rest: 20 },
+    ship: 450 },
 };
 
 // The score (music-cues.js, audio/music.js).
