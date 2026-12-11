@@ -10,7 +10,7 @@
 // coast.js, coast-links.js and coast-ground.js.
 import { coastPlan, NoRoom } from './coast.js';
 import { span, bearing } from './coast-links.js';
-import { crownStep } from './coast-boulders.js';
+import { crownOrStep } from './coast-boulders.js';
 import { STAIRS } from '../stairs.js';
 
 const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'span:bridge', 'span:ropeBridge', 'span:trees', 'span:stacks', 'span:palms', 'span:pines', 'span:plank', 'boulder'];
@@ -30,8 +30,7 @@ function build(C) {
   C.lantern();
   span(C, higher);
   C.lantern();
-  if (!C.has('boulder')) C.crown(higher, K.crown + size * 2, { parts: easy ? 1 : 2 });
-  else if (crownStep(C, higher) < 0) throw new NoRoom('no room for the boulder at the crown');
+  crownOrStep(C, higher, K.crown + size * 2, { parts: easy ? 1 : 2 });
   C.summit();
   C.chest([...C.onTop(lower), ...C.spare()]);
   C.cache([C.farEnd(4), ...C.spare(6).slice(2)]);

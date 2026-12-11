@@ -3318,7 +3318,8 @@ const checks = {
   async plans() {
     const errors = [];
     const { PLANS, RELEVELED, MOVES, BUILT, planFor, levelVersion, meetLevel } = await load('ashore/plans.js');
-    const { ordinaryIsland, movesOpen, moveCap } = await load('ashore/island-moves.js');
+    const { ordinaryIsland, movesOpen, movesAfter, moveCap, moveCapAll, MOST } = await load('ashore/island-moves.js');
+    const { difficultyFor } = await load('ashore/kit.js');
     const { layoutLevel, MODULE_TYPES } = await load('ashore/modules.js');
     const { ASHORE_BIOMES, SECRET_ISLANDS } = await load('config.js');
     const { migrate } = await load('save.js');
@@ -3330,7 +3331,11 @@ const checks = {
       if (typeof P.layout !== 'function') errors.push(`plan ${key}: no layout()`);
       if (!P.modules?.length || P.modules.some((m) => !MODULE_TYPES.includes(m))) errors.push(`plan ${key}: its modules are not all in MODULE_TYPES`);
       if (!Array.isArray(P.can) || P.can.some((m) => !MOVES.includes(m))) errors.push(`plan ${key}: the moves it can lay (can) are not all moves`);
-      for (const m of (P.can || []).filter((m) => BUILT.includes(m))) if (!P.modules.includes(m)) errors.push(`plan ${key}: it can lay ${m}s, and has no "${m}" module`);
+      // (18.5c) `too`: moves it has learnt to lay as an island's own since; `more`: the moves it lays after each own move (`none`: on an island with none)
+      const ownable = [...(P.can || []), ...(P.too || [])], after = Object.entries(P.more || {});
+      if ((P.too || []).some((m) => !MOVES.includes(m) || P.can.includes(m))) errors.push(`plan ${key}: \`too\` should be moves that are not in \`can\``);
+      for (const [own, list] of after) if ((own !== 'none' && !ownable.includes(own)) || !Array.isArray(list) || list.some((m) => !MOVES.includes(m) || m === own)) errors.push(`plan ${key}: more.${own} is not a list of other moves after a move it can lay`);
+      for (const m of [...ownable, ...after.flatMap(([, list]) => list)].filter((m) => BUILT.includes(m))) if (!P.modules.includes(m)) errors.push(`plan ${key}: it can lay ${m}s, and has no "${m}" module`);
     }
     // ---- Climb, held to the layouts from before Phase 18
     const want = JSON.parse(readFileSync(BASELINE, 'utf8')).islands;
@@ -3343,11 +3348,36 @@ const checks = {
     const secret = new Set(Object.values(SECRET_ISLANDS));
     const ordinary = world.islands.filter((I) => !I.port && !I.isReef && !I.landmark && !I.wreck && !secret.has(I.name) && ASHORE_BIOMES.has(I.biome));
     if (ordinary.some((I) => !ordinaryIsland(I)) || world.islands.filter(ordinaryIsland).length !== ordinary.length) errors.push('island-moves.js and this check disagree on which islands are ordinary');
-    /** Does layout L of island I lay every move it is about (that its plan can lay yet), and no ladder or vine it isn't about? */
+    /**
+     * Does layout L of island I lay the island's own move (the first of its moves), meet it before any other on the
+     * way up, lay no move the island isn't about, and list everything that crumbles? Its other moves (18.5c) are laid
+     * where they fit: counted in `extra`.
+     */
+    const EDGE = { ladder: 'ladder', vine: 'vine', push: 'boulder' }, extra = { owed: 0, laid: 0, two: new Set(), three: new Set(), ever: new Map() };
     const laysMoves = (I, L, what) => {
-      const laid = new Set(L.modules.map((m) => m.type)), own = I.moves.filter((m) => BUILT.includes(m) && PLANS[L.plan].can.includes(m));
-      for (const m of own) if (!laid.has(m)) errors.push(`${what}: about ${m}s, and lays none`);
+      const laid = new Set(L.modules.map((m) => m.type)), own = I.moves[0];
+      if (own && BUILT.includes(own) && !laid.has(own)) errors.push(`${what}: about ${own}s first, and lays none`);
       for (const m of BUILT) if (laid.has(m) && !I.moves.includes(m)) errors.push(`${what}: a ${m}, on an island not about ${m}s`);
+      const met = L.route.map((n) => EDGE[n.edge]).filter(Boolean);
+      if (own && met.length && met[0] !== own) errors.push(`${what}: its own move is the ${own}, and the first met on the way up is a ${met[0]}`);
+      const got = BUILT.filter((m) => laid.has(m));
+      if (got.length > MOST[L.tier]) errors.push(`${what}: ${got.length} moves on ${L.tier === 'easy' ? 'an' : 'a'} ${L.tier} island (at most ${MOST[L.tier]})`);
+      for (const m of I.moves.slice(1)) { extra.owed++; if (laid.has(m)) { extra.laid++; extra.ever.set(I.id + m, true); } else if (!extra.ever.has(I.id + m)) extra.ever.set(I.id + m, false); }
+      if (got.length >= 2) extra.two.add(I.id);
+      if (got.length >= 3) extra.three.add(I.id);
+      const loose = L.pieces.filter((p) => p.crumble).map((p) => p.id).sort().join(), listed = (L.crumbles || []).map((c) => c.id).sort().join();
+      if (loose !== listed) errors.push(`${what}: its pieces that crumble (${loose || 'none'}) are not the ones the level lists (${listed || 'none'}): one would be drawn and never fall, or not drawn at all`);
+    };
+    /** A Tower away from home with no ladder up it (18.5c): what is left of its floors, ledges that crumble, every other one, with a rest halfway. */
+    const towers = { n: 0, floors: 0, ladders: 0 };
+    const oldFloors = (I, L, what) => {
+      if (L.plan !== 'tower') return;
+      const loose = L.pieces.filter((p) => p.crumble), ladder = L.modules.some((m) => m.type === 'ladder');
+      towers.n++;
+      if (ladder) towers.ladders++;
+      if (L.tier === 'easy' && loose.length) errors.push(`${what}: ${loose.length} of its tower's floors crumble, on an island near home`);
+      if (!ladder && L.tier !== 'easy') towers.floors += loose.length;
+      for (const p of loose) if (p.kind !== 'ledge' || p.rest || p.landing) errors.push(`${what}: ${p.id}, a ${p.kind}${p.rest ? ' you rest on' : ''}, crumbles (only ledges out of the wall do)`);
     };
     // ---- the Falls' pools up on the hill (plans/falls.js): water, not a floor drawn blue. Each is sunk into its ledge
     // (T.dips) with its water below the ground round it; the real controller dropped in the middle wades (its feet under
@@ -3419,29 +3449,35 @@ const checks = {
       if (L.plan !== choice.plan) errors.push(`${what}: laid out by ${L.plan}`);
       if (!L.validation.ok) { errors.push(`${what}, ${L.tier}: ${L.validation.errors.slice(0, 3).join('; ')}`); continue; }
       laysMoves(I, L, what);
+      oldFloors(I, L, what);
       const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 };
       secs += climber(level, generatedRoute(L), `${what}, ${L.tier}`, errors, 3);
     }
-    // ---- each island's moves (18.5, island-moves.js): ones its plan can lay there; no ladder near home; in every biome no
-    // move on more than a third of its islands, and every move the plans can lay already on two or more where two can take it
-    // (or as many as can: one move an island, so an island that could take it but has a move only two islands have keeps that)
+    // ---- each island's moves (18.5, island-moves.js): its own first, one its plan can lay there, and after it (18.5c) ones
+    // its plan lays after that; one move near home (never a ladder), two at most on a medium island, three on a hard one;
+    // in every biome no move the own move of more than a third of its islands or on more than half of them in all, and
+    // every move the plans can lay on two or more where two can take it
     const moved_ = {};
     for (const I of ordinary) {
-      if (!Array.isArray(I.moves) || I.moves.length > 3) { errors.push(`${I.name}: moves ${JSON.stringify(I.moves)}`); continue; }
+      const tier = difficultyFor(I).tier, own = I.moves?.[0];
+      if (!Array.isArray(I.moves) || I.moves.length > MOST[tier] || new Set(I.moves).size !== I.moves.length) { errors.push(`${I.name} (${tier}): moves ${JSON.stringify(I.moves)}`); continue; }
       if (I.moves.join() !== planFor(I).moves.join()) errors.push(`${I.name}: planFor gives moves ${planFor(I).moves}, the world ${I.moves}`);
-      for (const m of I.moves) if (!movesOpen(I).includes(m)) errors.push(`${I.name} (${planFor(I).plan}): about ${m}s, which its plan can't lay there`);
-      const B = (moved_[I.biome] ||= { n: 0, ...Object.fromEntries(MOVES.map((m) => [m, 0])), able: Object.fromEntries(MOVES.map((m) => [m, 0])), list: [] });
+      if (own && !movesOpen(I).includes(own) && !movesAfter(I, null).includes(own)) errors.push(`${I.name} (${planFor(I).plan}): about ${own}s first, which its plan can't lay there`);
+      for (const m of I.moves.slice(1)) if (![...movesAfter(I, own), ...movesAfter(I, null)].includes(m)) errors.push(`${I.name} (${planFor(I).plan}): ${m}s after its ${own}, which its plan can't lay there`);
+      if (tier === 'easy' && I.moves.includes('ladder')) errors.push(`${I.name}: a ladder on an island near home`);
+      const B = (moved_[I.biome] ||= { n: 0, ...Object.fromEntries(MOVES.map((m) => [m, 0])), own: Object.fromEntries(MOVES.map((m) => [m, 0])), able: Object.fromEntries(MOVES.map((m) => [m, 0])), list: [] });
       B.n++; B.list.push(I);
       for (const m of I.moves) B[m]++;
-      for (const m of movesOpen(I)) B.able[m]++;
+      if (own) B.own[own]++;
+      for (const m of new Set([...movesOpen(I), ...movesAfter(I, null), ...movesOpen(I).flatMap((o) => movesAfter(I, o))])) B.able[m]++;
     }
     for (const I of world.islands.filter((I) => !ordinaryIsland(I))) if (I.moves?.length) errors.push(`${I.name}: moves ${I.moves}, on an island with a level of its own (or none)`);
     for (const [biome, B] of Object.entries(moved_)) {
-      for (const m of MOVES) if (B[m] > moveCap(B.n)) errors.push(`${biome}: ${B[m]} of ${B.n} islands about ${m}s (at most ${moveCap(B.n)})`);
-      const free = (m) => B.list.some((I) => !I.moves.includes(m) && movesOpen(I).includes(m) && I.moves.every((o) => B[o] > 2));
-      for (const m of BUILT) if (B.able[m] >= 2 && B[m] < 2 && free(m)) errors.push(`${biome}: ${B[m]} island${B[m] === 1 ? '' : 's'} about ${m}s, where ${B.able[m]} could be`);
+      for (const m of MOVES) if (B.own[m] > moveCap(B.n)) errors.push(`${biome}: the ${m} is the own move of ${B.own[m]} of ${B.n} islands (at most ${moveCap(B.n)})`);
+      for (const m of MOVES) if (B[m] > moveCapAll(B.n)) errors.push(`${biome}: ${B[m]} of ${B.n} islands about ${m}s (at most ${moveCapAll(B.n)})`);
+      for (const m of BUILT) if (B.able[m] >= 2 && B[m] < 2) errors.push(`${biome}: ${B[m]} island${B[m] === 1 ? '' : 's'} about ${m}s, where ${B.able[m]} could be`);
     }
-    const moveNote = Object.entries(moved_).map(([b, B]) => `${b} ${MOVES.map((m) => `${B[m]} ${m}`).join(', ')} of ${B.n}`).join('; ');
+    const moveNote = Object.entries(moved_).map(([b, B]) => `${b} ${MOVES.map((m) => `${B[m]} ${m} (${B.own[m]} its own)`).join(', ')} of ${B.n}`).join('; ');
     if (ordinary.length < 60) errors.push(`only ${ordinary.length} ordinary islands in the world: is the filter right?`);
     // ---- no two neighbours within 1.5 km on the same plan (Climb's included), and no shaped island left on Climb
     for (const I of ordinary) for (const J of ordinary) {
@@ -3485,9 +3521,16 @@ const checks = {
         if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${what}: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
         if (L.ladders?.length && L.tier === 'easy') errors.push(`${I.name} (${c.plan}): a ladder on an easy island`);
         laysMoves(I, L, what);
+        oldFloors(I, L, what);
         wades(L, what);
       }
     }
+    // (18.5c) the other moves: laid where they fit, so not from every landing; but every one an island is given is laid from
+    // one of its four at least (or it should not be handed out there: CANT in island-moves.js), and across the sea islands
+    // with two moves and with three are real
+    for (const I of ordinary) for (const m of I.moves.slice(1)) if (extra.ever.get(I.id + m) === false) errors.push(`${I.name} (${planFor(I).plan}): ${m}s after its ${I.moves[0]}, and lays none from any of its four landings`);
+    if (extra.two.size < 20 || extra.three.size < 1) errors.push(`${extra.two.size} islands lay two moves or more and ${extra.three.size} three: away from home many should have two (at least 20, and one with three)`);
+    if (towers.floors < 4) errors.push(`only ${towers.floors} crumbling floors on the world's towers with no ladder (${towers.n} tower layouts, ${towers.ladders} with a ladder)`);
     // (and the Falls on generated islands in every biome)
     {
       const rng = mulberry32(0xfa11);
@@ -3530,7 +3573,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}, each laid from every landing; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; the Falls' ${ledgePools.n} pools up on the hill on ${ledgePools.levels} levels waded in from ${ledgePools.ways} sides and out again (and ${ledgePools.ice} of ice in the cold); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}; each island's own laid from every landing and met first, its others ${extra.laid} times of ${extra.owed} (${extra.two.size} islands with two moves or more, ${extra.three.size} with three); ${towers.floors} crumbling floors on the towers with no ladder; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; the Falls' ${ledgePools.n} pools up on the hill on ${ledgePools.levels} levels waded in from ${ledgePools.ways} sides and out again (and ${ledgePools.ice} of ice in the cold); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's
@@ -5412,7 +5455,8 @@ const checks = {
     let isles = 0;
     for (const I of world.islands.filter((I) => ordinaryIsland(I) && planFor(I).moves.includes('boulder'))) {
       const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
-      if (!L.boulders?.length) { errors.push(`${I.name}: an island about boulders with none from the side facing home (laid out by ${L.plan})`); continue; }
+      // (an island whose own move it is must have one; one that may have it after its own move (18.5c) has it where it fits)
+      if (!L.boulders?.length) { if (planFor(I).moves[0] === 'boulder') errors.push(`${I.name}: an island about boulders with none from the side facing home (laid out by ${L.plan})`); continue; }
       levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0, route: generatedRoute(L), generated: true }]);
       isles++;
     }
@@ -5593,7 +5637,8 @@ const checks = {
     let isles = 0;
     for (const I of world.islands.filter((I) => ordinaryIsland(I) && planFor(I).moves.includes('vine'))) {
       const L = await worldLayout(I, Math.atan2(-I.z, -I.x));
-      if (!L.vines?.length) { errors.push(`${I.name}: an island about vines with none from the side facing home (laid out by ${L.plan})`); continue; }
+      // (an island whose own move it is must have them; one that may have them after its own move (18.5c) has them where they fit)
+      if (!L.vines?.length) { if (planFor(I).moves[0] === 'vine') errors.push(`${I.name}: an island about vines with none from the side facing home (laid out by ${L.plan})`); continue; }
       levels.push([I.name, { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0, route: generatedRoute(L), generated: true }]);
       isles++;
     }
@@ -6811,7 +6856,7 @@ const checks = {
     const R = await load('far-rules.js');
     const Z = await load('sea-zones.js');
     const { planFor, PLANS, BUILT } = await load('ashore/plans.js');
-    const { ordinaryIsland, movesOpen, moveCap } = await load('ashore/island-moves.js');
+    const { ordinaryIsland, movesOpen, movesAfter, moveCap, moveCapAll, MOST } = await load('ashore/island-moves.js');
     const { difficultyFor } = await load('ashore/kit.js');
     const { flowerOf } = await load('ashore/flowers.js');
     const { layoutLevel } = await load('ashore/modules.js');
@@ -6943,11 +6988,14 @@ const checks = {
       expect(I.plan === c.plan && P && (!P.kinds || P.kinds.includes(I.form?.kind || 'round')) && (!P.biomes || P.biomes.includes(I.biome)), `${what}: a plan that doesn't suit its coast or its biome`);
       expect(!(I.form && c.plan === 'climb'), `${what}: a shaped island on Climb`);
       for (const J of ord) if (J.id > I.id && planFor(J).plan === c.plan && Math.hypot(I.x - J.x, I.z - J.z) < 1500) errors.push(`far islands ${I.id} and ${J.id} are ${Math.round(Math.hypot(I.x - J.x, I.z - J.z))} m apart and both laid out by ${c.plan}`);
-      for (const m of I.moves) expect(movesOpen(I).includes(m), `${what}: about ${m}s, which its plan can't lay there`);
+      // (its own move first, one its plan can lay there, and after it ones its plan lays after that: 18.5c)
+      expect(I.moves.length <= MOST[difficultyFor(I).tier] && (!I.moves.length || movesOpen(I).includes(I.moves[0]) || movesAfter(I, null).includes(I.moves[0])), `${what}: moves ${I.moves}, which its plan can't lay there`);
+      for (const m of I.moves.slice(1)) expect([...movesAfter(I, I.moves[0]), ...movesAfter(I, null)].includes(m), `${what}: ${m}s after its ${I.moves[0]}, which its plan can't lay there`);
       const L = await worldLayout(I, Math.atan2(W.z - I.z, W.x - I.x));
       if (L.plan !== c.plan || !L.validation.ok) { errors.push(`${what}: ${L.plan !== c.plan ? 'laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`); continue; }
       const laid = new Set(L.modules.map((m) => m.type));
-      for (const m of I.moves.filter((m) => BUILT.includes(m) && P.can.includes(m))) expect(laid.has(m), `${what}: about ${m}s, and lays none`);
+      expect(!I.moves.length || !BUILT.includes(I.moves[0]) || laid.has(I.moves[0]), `${what}: about ${I.moves[0]}s first, and lays none`);
+      for (const m of BUILT) expect(!laid.has(m) || I.moves.includes(m), `${what}: a ${m}, on an island not about ${m}s`);
       const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }, route = generatedRoute(L);
       secs += climber(level, route, what, errors, 3);
       const k = flowerOf(I), F = L.flower;
@@ -6965,7 +7013,10 @@ const checks = {
     expect(!flowerOf(H), 'the far harbour has a flower');
     const biomes = {};
     for (const I of ord) (biomes[I.biome] ||= []).push(I);
-    for (const [b, list] of Object.entries(biomes)) for (const m of BUILT) expect(list.filter((I) => I.moves.includes(m)).length <= moveCap(list.length), `far ${b}: more islands about ${m}s than ${moveCap(list.length)}`);
+    for (const [b, list] of Object.entries(biomes)) for (const m of BUILT) {
+      expect(list.filter((I) => I.moves[0] === m).length <= moveCap(list.length), `far ${b}: the ${m} is the own move of more islands than ${moveCap(list.length)}`);
+      expect(list.filter((I) => I.moves.includes(m)).length <= moveCapAll(list.length), `far ${b}: more islands about ${m}s than ${moveCapAll(list.length)}`);
+    }
 
     // ---- provisions: the slowest sails (the first sails, in the lightest wind, beating dead into it all the way, at the
     // share of the best speed made good debug-income.js takes) reach the harbour from the way in on full lockers with a

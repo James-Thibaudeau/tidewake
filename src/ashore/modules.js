@@ -18,7 +18,7 @@ import { validateLadders } from './ladders.js';
 import { validateVines } from './vines.js';
 import { validateBoulders } from './boulders.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
-import { PLANS, planFor, BUILT } from './plans.js';
+import { PLANS, planFor, madeUpMoves, BUILT } from './plans.js';
 import { placePiece, pieceOf } from './set-pieces.js';
 
 const D = ASHORE.design;
@@ -31,9 +31,9 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
  * Build the whole level layout for an island, by its plan (planFor, or
  * opts.plan by name). Deterministic from I.seed.
  * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan, moves }
- * `moves`: the island's (planFor, island-moves.js) unless given. A layout that
- * lays none of a move the island is about, one its plan can lay, is rolled
- * again like one that fails its checks.
+ * `moves`: the island's (planFor, island-moves.js) unless given, its own first.
+ * A layout that lays none of the island's own move, one its plan can lay, is
+ * rolled again like one that fails its checks.
  * Each layout is validated; a rare failure (tight little islands) is re-rolled
  * with the next attempt number, so the result is still reproducible. Up to
  * forty tries: there were ten, and an island that passed in ten lays out as it
@@ -43,7 +43,9 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
 export function layoutLevel(I, opts = {}) {
   const name = opts.plan || planFor(I).plan, plan = PLANS[name];
   if (!plan) throw new Error(`no plan called "${name}"`);
-  const moves = opts.moves || planFor(I).moves, owed = moves.filter((m) => BUILT.includes(m) && plan.can?.includes(m));
+  // (the island's own move, the first of its moves, is the one a level must lay; the others are laid where they fit: 18.5c.
+  // One the plan has learnt since, `too`, is owed only on an island of the world's, each of which is known to have room for it)
+  const moves = opts.moves || I.moves || madeUpMoves(I, plan), owed = moves.slice(0, 1).filter((m) => BUILT.includes(m) && ((plan.can || []).includes(m) || (!!I.moves && (plan.too || []).includes(m))));
   let L = null;
   for (let attempt = 0; attempt < 40; attempt++) {
     L = plan.layout(I, { ...opts, moves, attempt });

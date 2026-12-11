@@ -47,7 +47,7 @@ catches whoever stands still, and every one of them on 8 islands per biome bumpi
 never left in the water, down a drop, on ice or on the climb, `critters`), level plans (Climb lays out 600 made-up islands as it did before Phase 18,
 every ordinary island in the game's own world is laid out by its plan and climbed, the ones on a plan that
 follows their coast from four landings and no two neighbours on the same one, every island's move one its plan can lay
-there, no move on more than a third of a biome's islands and every move laid from every landing, and old
+there, no move on more than a third of a biome's islands as its own nor half in all, an island's own move laid from every landing and met first, up to three moves away from home, and old
 saves keep visited and their chests when an island's level changes, `plans`), the pressed-flower book (one flower on every island it grows on, in the game's own world and on generated islands by every plan, and the test climber to each of them and to every landmark's; none on a port, the ridge walk or Tumbledown; every kind named and drawn; the rewards real; old saves, `flowers`), the living sea's rules (what turns up where, bounties, 3,000
 placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
@@ -437,14 +437,22 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `RELEVELED` in `plans.js` lists the islands whose level has changed, and the next number to use (a
   plan's own `lv` moves every island on it).
   An island's moves (18.5): `ashore/island-moves.js` (pure; `assignMoves`, called by `world.js` with no dice) gives
-  every ordinary island one of `MOVES` (ladder, vine, boulder) from its plan's `can`, a third of a biome's islands at
-  most; `planFor(I).moves` hands it to the plan, which asks `C.has(m)`, and `layoutLevel` rolls again a layout that
-  leaves out a move in `BUILT` the island is about. Vines over water are `plans/coast-vines.js` (`vinesOver`, from
+  every ordinary island its own move, one of `MOVES` (ladder, vine, boulder) from its plan's `can`, a third of a biome's
+  islands at most, and away from home up to two more after it (18.5c: `I.moves`, the own move first; two on a medium
+  island, three on a hard one, no move on more than half a biome's islands). A plan says what it lays as an own move
+  (`can`; `too`: learnt since, given only to islands with none) and after each own move (`more`); `planFor(I).moves`
+  hands them to the plan, which asks `C.has(m)` (the own move, or another once the own is laid: it is met first),
+  `C.about(m)` (the island has it at all: for ground that must be ready) and `C.own(m)`. `layoutLevel` rolls again a
+  layout that leaves out the own move where it is in `BUILT`; the others are laid where they fit, and an island with no
+  room for one at all is in `NOT_AFTER`. Vines over water are `plans/coast-vines.js` (`vinesOver`, from
   `cross`: a jetty on each shore and a timber frame, `L.frames`, drawn by `timberParts` in `vine-art.js`), held to
   `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`). Boulders
   are `plans/coast-boulders.js` (`boulderOver`, from `cross`: a bridge between two quays over deep water; `boulderUp`
-  and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
-  they are laid; no volcanic plan lays one.
+  and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown; `crownOrStep`: that or the
+  staircase), held to `validateBoulders` as they are laid. The plans' own (18.5c): a Horn about vines cuts a break in
+  its arm (`cuts`, `overBreak`), a Sinkhole crosses its pool by vines or a boulder (`overPool`), a Tower's stair gives
+  way step by step (`crumble` in `C.climb`: `L.crumbles`, drawn and steamed where there is no lava by `buildLooseLife`
+  in `volcanic-life.js`). A far island's changed level goes by its number (`FAR_RELEVELED`).
   An island's set piece (18.4): `ashore/set-pieces.js` (pure) is the kits (`SET_PIECES`: the biomes and plans each
   fits, the ground it takes, its solids), who gets which (`assignPieces`, called by `world.js` with no dice: `I.piece`,
   none alike within `APART`), where it stands (`placePiece`, last in `layoutLevel` with no dice: `L.piece`, at the

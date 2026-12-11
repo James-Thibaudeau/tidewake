@@ -42,10 +42,11 @@ export const relax = (attempt) => Math.min(attempt | 0, 10) / 10;
  * Up hill `h`'s face from where you stand: near home by a staircase (in
  * `parts` stretches); further out by a ladder where the face is one a ladder
  * fits (`ladder`, on an island about ladders: C.has), or on a volcano by a steam vent where one throw reaches
- * the top (`vent`); otherwise a staircase, clear of the way in `keep` ([[x, z]]).
+ * the top (`vent`); otherwise a staircase, clear of the way in `keep` ([[x, z]]);
+ * `crumble`: a staircase whose every other step gives way (C.climb).
  * Returns how: 'stair' | 'ladder' | 'vent'.
  */
-export function up(C, h, { parts = 1, wall = 'cliff', ladder = false, vent = false, avoid = [], lantern = false, keep = null } = {}) {
+export function up(C, h, { parts = 1, wall = 'cliff', ladder = false, vent = false, avoid = [], lantern = false, keep = null, crumble = false } = {}) {
   const H = C.T.hills[h], tall = H.top - (H.on >= 0 ? C.T.hills[H.on].top : C.T.groundAt(C.pos.x, C.pos.z));
   if (C.tier !== 'easy') {
     if (vent && C.biome === 'volcanic' && tall < D.launchUp - 0.4 && ventUp(C, h)) return 'vent';
@@ -53,7 +54,7 @@ export function up(C, h, { parts = 1, wall = 'cliff', ladder = false, vent = fal
       try { ladderUp(C, h); return 'ladder'; } catch (e) { if (!(e instanceof NoRoom)) throw e; }
     }
   }
-  C.climb(h, { parts, wall, avoid, lantern, keep });
+  C.climb(h, { parts, wall, avoid, lantern, keep, crumble });
   return 'stair';
 }
 

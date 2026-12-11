@@ -12,7 +12,7 @@
 import { clamp } from '../../util.js';
 import { coastPlan, NoRoom } from './coast.js';
 import { cross, bank } from './coast-links.js';
-import { boulderOver } from './coast-boulders.js';
+import { boulderOver, crownStep } from './coast-boulders.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
@@ -24,7 +24,9 @@ const lagoon = (I, toLevel, k) => { const c = toLevel(I.form.x, I.form.z), rl = 
 
 function build(C) {
   const { T, I, tier, k, toLevel, dir } = C, K = DIALS[tier], G = lagoon(I, toLevel, k);
-  const hill = C.addHill(G, 9.5, 1, { room: 5.2, least: 3.6 });
+  // (flat on top where a boulder may come after the island's vines: its groove is up there)
+  const after = C.about('boulder') && !C.own('boulder');
+  const hill = C.addHill(G, 9.5, 1, { room: 5.2, least: 3.6, ...(after && { crown: 0 }) });
   if (hill < 0) throw new NoRoom('no room for the stack');
   const H = T.hills[hill];
   H.top = H.foot + Math.min(C.faceHeight() * K.rise, 1.12 * (H.Rmin + 1.7));
@@ -55,6 +57,8 @@ function build(C) {
     cross(C, near, q);
     C.lantern();
     C.climb(hill, { parts: 2, wall: 'mesa', lantern: true });
+    // (away from home, after an island's vines: a low crown on the stack and a boulder pushed to its foot, where the top has room)
+    if (after && C.has('boulder')) crownStep(C, hill);
     C.summit();
     C.chest(C.spare());
     C.cache([C.farEnd(4), ...C.spare(6).slice(2)]);
@@ -64,7 +68,7 @@ function build(C) {
 }
 
 /** The Ring plan (plans.js). */
-export const RING = { name: 'ring', lv: 2, can: ['vine', 'boulder'], kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const RING = { name: 'ring', lv: 2, can: ['vine', 'boulder'], more: { vine: ['boulder'] }, kinds: ['ring'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x9a70, kinds: ['ring'], deep: 15, extra: (I, toLevel, k) => [lagoon(I, toLevel, k)],
     // (never on the stack, or anywhere in the lagoon: a ship lying off the pass sees the stack through it)
     landOff: (C, S) => { const G = lagoon(C.I, C.toLevel, C.k); return Math.hypot(S.x - G.x, S.z - G.z) < G.rl; } }, build) };

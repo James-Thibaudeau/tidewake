@@ -20,7 +20,7 @@ import { clamp, lerp } from '../../util.js';
 import { ASHORE } from '../../config.js';
 import { rectPiece, piecesColliders, polysOverlap, toWorld } from '../stairs.js';
 import { validateBoulders, boulderPiece, grooveOf, grooveAt } from '../boulders.js';
-import { nearPiece } from './coast.js';
+import { nearPiece, NoRoom } from './coast.js';
 
 const D = ASHORE.design, R = ASHORE.radius;
 // A step: how tall its wall is (inside design.stepWall), the boulder's radius (a block of ice's) and height, and how
@@ -151,6 +151,23 @@ export function crownStep(C, h) {
   T.hills.length = n0;
   B.colliders.splice(c0);
   return -1;
+}
+
+/**
+ * The island's crown on hill `h` (18.5c): where the island may lay a boulder
+ * now (C.has) and has none yet, a step a boulder is pushed to (crownStep; hill
+ * h's top laid flat); otherwise, and where the boulder is not the island's own
+ * move and the step has no room, a hill climbed by a staircase (C.crown, with
+ * `rise` and `opts`). An island whose own move is the boulder must have the
+ * step: NoRoom where it has no room. Returns the crown's number, or -1 (C.crown's).
+ */
+export function crownOrStep(C, h, rise, opts = {}) {
+  if (C.has('boulder') && !C.boulders.length) {
+    const top = crownStep(C, h);
+    if (top >= 0) return top;
+    if (C.own('boulder')) throw new NoRoom('no room for the boulder at the crown');
+  }
+  return C.crown(h, rise, opts);
 }
 
 /**

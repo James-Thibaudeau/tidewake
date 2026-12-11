@@ -75,7 +75,7 @@ Rules:
 
 ### The plans
 
-Twelve to start with, today's layer cake among them (six are left to build). Each one says which
+Twelve to start with, today's layer cake among them (all twelve are built). Each one says which
 coasts and sizes it suits, and which moves it is good for.
 
 | Plan | The walk | Coasts | Moves it suits |
@@ -90,8 +90,8 @@ coasts and sizes it suits, and which moves it is good for.
 Ring, Twin peaks, Islets, Spine, Horn and Cove, the six that follow a
 coast, are built (18.2): their design is in
 [shipped-plans.md](shipped-plans.md). Their moves come with 18.5:
-vines over water and ladders are built (18.5a), boulders (18.5b); floes
-are 18.5c.
+vines over water and ladders are built (18.5a), boulders (18.5b), and
+up to three moves an island with the plans' own (18.5c).
 
 - **Biome by biome:** every plan works in every landable biome, but each
   biome leans towards some of them:
@@ -232,7 +232,7 @@ any set piece and moves.
 | 18.4 | `feature/set-pieces` | The set pieces, ashore and at sea, and the chart card's line | 18.1 |
 | 18.5a | `feature/island-moves` | **Built.** Each island's move (`island-moves.js`: one each, a third of a biome's islands at most, two at least where two can take it); vines over water from jetties (`plans/coast-vines.js`) on Ring, Islets, Gorge and Falls islands about vines; ladders only on islands about ladders | 18.2, 18.3 |
 | 18.5b | `feature/island-boulders` | **Built.** Boulders on the islands about them (`plans/coast-boulders.js`): a boulder bridge between two quays over a Ring's lagoon or a Gorge's stream, a boulder pushed to a step at the crown (Twin peaks, Cove, Islets) or a terrace's face (Terraces, Falls), held by `boulders.js`'s puzzle rules as they are laid. Volcanic islands left out (18.5c) | 18.5a |
-| 18.5c | `feature/island-moves-more` | Up to three moves on medium and hard islands (one the island's own, met first); the Tower's crumbling floors, the Falls' pools as water, Horn's vines over breaks in its arm, floes; the last pass over which island has what | 18.4, 18.5b |
+| 18.5c | `feature/island-moves-more` | **Built.** Up to three moves on medium and hard islands (one the island's own, met first; the others laid where they fit); the Tower's crumbling floors, Horn's vines over a break in its arm, vines or a boulder over the Sinkhole's pool (which gives volcanic islands both), a ladder after a Gorge's vines; floes and the Falls' pools as water were already built. 39 islands at level 7, 11 in the far sea | 18.4, 18.5b |
 
 - 18.3 and 18.4 can be built at once: each plan is a file of its own,
   and Phase 17's ladders, boulders and vines are all there.
@@ -1422,7 +1422,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P18 | 18.4 and 18.5c (18.1 to 18.3 shipped, 18.5a and 18.5b built): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
+| P18 | Built (18.1 to 18.5c): see *Phase 18 in smaller PRs* | 17.1 to 17.3, done |
 | P19 | 19.3 to 19.5 (19.1 and 19.2 shipped): see *Phase 19 in smaller PRs* | 17.4 (the run, done) and Frostspire (4.11, done) |
 | P21 | 21.5 left (the stamps): see *Phase 21* | nothing: it reads what is already saved |
 | P22 | 22.1 to 22.6: see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 |

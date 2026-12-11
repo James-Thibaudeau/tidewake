@@ -4255,6 +4255,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       would hand boulders to volcanic islands that now have ladders (the
       third in a biome) and relevel islands just laid out; it belongs with
       18.5c's pass over which island has what.
+      (18.5c did it over the Sinkhole's pool.)
     - The kit's clearance knows a quay is a long rectangle, not a circle
       (`nearPiece` in `coast.js`); every other piece keeps the test it had,
       so no other island moved. `reaches` in `boulders.js` stops a test
@@ -4311,10 +4312,56 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       (`PIECE_TEXT.where`), so the chart never lays out a level.
     - Checks: `pieces`. Gallery: the `piece` subject, `piece=<kind>` on
       `island` and `level`, sheets `pieces`, `pieces-ashore`, `pieces-sea`.
-  - [ ] 18.5c more moves: not started. A plan is a file
-    in `ashore/plans/` exporting `{ name, lv, can, modules, layout }`,
-    added to `PLANS`; an island whose level changes gets the next `lv` not
-    yet used (`RELEVELED` in `plans.js`: 6 is 18.5b's, 7 is still free).
+  - [x] 18.5c more moves (`feature/island-moves-more`): an island away
+    from home may have up to three moves, its own first.
+    - **Who has what.** `I.moves` is the island's own move, then the
+      others (`island-moves.js`: `moreMoves`, after the own moves are
+      handed out exactly as before). Near home one move; a medium island
+      two at most, a hard one three (`MOST`); no move on more than half a
+      biome's islands in all (`moveCapAll`), and still no more than a third
+      as the own move. A plan says what it lays after each own move
+      (`more`), and what it has learnt to lay as an own move since 18.5b
+      (`too`, given only to islands that had none, so nobody's own move
+      changed). Today: 29 islands lay two moves or more from some landing
+      and 2 lay three (cold 6 ladders, 4 vines, 8 boulders of 16 islands;
+      tropical 15, 6, 15 of 30; temperate 13, 9, 13 of 27; rocky 3, 2, 3 of
+      7; volcanic 6, 2, 2 of 13).
+    - **Own first.** The plan lays another move only once the island's own
+      is laid (`C.has(m)`; `C.about(m)` is "this island has m at all", for
+      ground that must be ready, and `C.own(m)`). Only the own move is owed:
+      `layoutLevel` rolls again without it, and the others are laid where
+      they fit (`crownOrStep` in `coast-boulders.js`: a boulder's step at
+      the crown, or the staircase). An island with no room at all for its
+      second move is listed (`NOT_AFTER`), so every move an island is about
+      is laid from one landing in four at least.
+    - **The plans' own moves.** The Tower's floors: away from home, on a
+      tower with no ladder, every other step of the stair round it gives
+      way under you and comes back (`crumble` in `C.climb`, `L.crumbles`).
+      Horn: where vines are the island's own, its arm is broken by a
+      channel at a narrow place and vines swing over it (`cuts`,
+      `overBreak` in `horn.js`): five islands at home, two in the far sea.
+      Sinkhole: vines or a boulder bridge over the pool in the hole
+      (`overPool`), which gives volcanic islands both. Gorge: a ladder up
+      the far side after its vines or its boulder (the far side no taller
+      than a ladder). Ring, Islets, Cove, Spine, Horn: a boulder's step at
+      the crown after their own move. Terraces and Falls: a ladder and a
+      boulder's step on different terraces. Floes on ice crossings and the
+      Falls' pools as water were already built (18.2, 18.3).
+    - **Fixed on the way:** a volcanic Sinkhole or Tower drew no steam over
+      its vents and its cinder steps neither showed nor gave way (the level
+      had no lava, so nothing built them: `buildLooseLife` in
+      `volcanic-life.js`).
+    - 39 islands at home and 11 in the far sea changed and are at level 7
+      (`RELEVELED`, and `FAR_RELEVELED` by number for the far sea, whose
+      islands have no names); 8 is the next free. Climb is as its baseline
+      has it. `tools/far-baseline.json` was rewritten (the far islands'
+      moves).
+    - Checks: `plans` (own move laid from every landing and met first, no
+      move an island isn't about, tier limits, both caps, crumbling floors
+      only on a tower's ledges away from home), `far`, `vines`, `boulders`,
+      `ladders`. Walked in the game: Moss Reach (the vine over the break),
+      Cedar Islet (a floor giving way), Star Cay (the boulder into the
+      pool), Thistle Point and Star Reach (laid as the check says).
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -5174,13 +5221,18 @@ From Phase 18.4 (set pieces):
 - [ ] At sea the model stands on the island's flattest high ground, which
   needn't be where the level puts it ashore.
 
-From Phase 18.5a (every island's move):
-- [ ] Volcanic islands have no vines (no plan of theirs crosses water a
-  vine fits) and no boulders (no plan of theirs lays one: 18.5b left them
-  out): 9 of 13 are about nothing but their vents (18.5c).
-- [ ] Every island is about one move; medium and hard ones should have up
-  to three, one of them the island's own (18.5c). Until then rocky has one
-  island about boulders, not two (its two that could have the only vines).
+From Phase 18.5 (every island's moves):
+- [ ] Five of thirteen volcanic islands are still about nothing but their
+  vents: those on Climb and Tower, which lay no move there.
+- [ ] Only two islands lay three moves (a Gorge's vines, ladder and
+  boulder): few plans have room for three, and a second move is laid only
+  where it fits, so from some landings an island shows one move of its two
+  (its others are laid 112 times in 155 landings). Twin peaks has no second
+  move.
+- [ ] A Tower's crumbling floors are few (one or two steps a landing), and
+  only where it has no ladder.
+- [ ] Hanging vines over a wide pool takes the layout two to three seconds
+  on a desktop (Thistle Point, Juniper Spire as before): longer on a phone.
 - [x] The frame a vine hangs from is plain square timbers (`timberParts` in
   `vine-art.js`). Now built by hand and weathered: rough round posts, dark
   where they stand in the water or the ground, the beam sat in their tops
@@ -5192,19 +5244,18 @@ From Phase 18.5a (every island's move):
   vines now, with `at=vine|vinetop` and the `plans-vines` sheet.
 
 From Phase 18.3 (the plans for round islands):
-- [ ] Their own moves from the design (crumbling floors in a tower, a cave
-  through to the sinkhole and a vent out of it, swimming up the falls and
-  caves behind them, boulders to dam a channel) are not built: 18.5c.
-  Vines over the stream (18.5a), a boulder bridge over the ravine and a
-  boulder pushed to a terrace's step (18.5b) are.
+- [ ] Of their own moves from the design, a cave through to the sinkhole
+  and a vent out of it, swimming up the falls and caves behind them, and
+  boulders to dam a channel are not built. Crumbling floors on a tower and
+  vines or a boulder over the sinkhole's pool are (18.5c).
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] The plans' own moves from the design (floes, ladders down a Spine's
-  notches, vines over breaks in a Horn's arm, a boulder bridge between two
-  hilltops) are not built: 18.5c. Vines over a Ring's lagoon and between
-  Islets (18.5a) and boulder bridges over water (18.5b) are; no Islets
-  crossing in the world has deep water wide enough for one, so those
+- [ ] Of the plans' own moves from the design, ladders down a Spine's
+  notches and a boulder bridge between two hilltops are not built. Floes,
+  vines over a break in a Horn's arm (18.5c), vines over a Ring's lagoon
+  and between Islets (18.5a) and boulder bridges over water (18.5b) are; no
+  Islets crossing in the world has deep water wide enough for one, so those
   islands push a boulder to their crown. Big islands don't chain two plans.
 
 From the visual effects (`src/fx.js`, `src/toon.js`):

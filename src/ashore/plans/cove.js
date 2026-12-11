@@ -2,7 +2,8 @@
 // behind a narrow mouth: you walk down to the beach at the harbour's head,
 // and up the cliff behind it (further out by a ladder; near home by steps),
 // then up the crown of the hill to the summit over the bay (on an island about
-// boulders, up a low crown by a boulder pushed to its foot: coast-boulders.js). The chest's tree
+// boulders, up a low crown by a boulder pushed to its foot: coast-boulders.js;
+// away from home an island about ladders may have that boulder after its ladder: 18.5c). The chest's tree
 // stands out on one of the arms beside the mouth, and the second pile of gold
 // on the other. Not Archway Isle's traverse: here you go down first, then up
 // the back.
@@ -12,7 +13,7 @@ import { clamp } from '../../util.js';
 import { ASHORE } from '../../config.js';
 import { coastPlan, NoRoom } from './coast.js';
 import { ladderUp } from './coast-links.js';
-import { crownStep } from './coast-boulders.js';
+import { crownOrStep } from './coast-boulders.js';
 import { GROUND } from './coast-ground.js';
 import { STAIRS } from '../stairs.js';
 
@@ -32,15 +33,14 @@ function build(C) {
   for (let u = t + 8; u < t + 90; u += 1) { const x = cb.x - mx * u, z = cb.z - mz * u, deep = T.d(x, z); if (deep >= GROUND.room + 4.6 && (!site || deep > site.deep)) site = { x, z, deep }; }
   if (!site || T.d(head.x, head.z) < GROUND.shore) throw new NoRoom('no ground behind the harbour');
   const rise = clamp(C.faceHeight() * K.cliff, 3, ASHORE.design.ladder - 0.6);
-  const hill = C.addHill(site, K.R, rise, C.has('boulder') ? { crown: 0 } : {});
+  const hill = C.addHill(site, K.R, rise, C.about('boulder') ? { crown: 0 } : {});
   if (hill < 0) throw new NoRoom('no room for the cliff');
   C.walkTo(head);
   C.lantern();
   if (easy || !C.has('ladder')) C.climb(hill, { parts: rise > 4.4 ? 2 : 1 });
   else ladderUp(C, hill);
   C.lantern();
-  if (!C.has('boulder')) C.crown(hill, K.crown + size * 2, { parts: easy ? 1 : 2 });
-  else if (crownStep(C, hill) < 0) throw new NoRoom('no room for the boulder at the crown');
+  crownOrStep(C, hill, K.crown + size * 2, { parts: easy ? 1 : 2 });
   C.summit();
   // the arms either side of the mouth
   const arm = (side, far) => { const a = Math.atan2(mz, mx) + side * 1.15; return { x: cb.x + Math.cos(a) * (rb + far), z: cb.z + Math.sin(a) * (rb + far) }; };
@@ -50,5 +50,5 @@ function build(C) {
 }
 
 /** The Cove plan (plans.js). */
-export const COVE = { name: 'cove', lv: 2, can: ['ladder', 'boulder'], kinds: ['cove'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const COVE = { name: 'cove', lv: 2, can: ['ladder', 'boulder'], more: { ladder: ['boulder'] }, kinds: ['cove'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0xc07e, kinds: ['cove'], deep: 17 }, build) };

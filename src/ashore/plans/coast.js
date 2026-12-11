@@ -26,6 +26,9 @@ import { TIERS, SHAPE } from './climb-terrain.js';
 import { POOLS } from './climb.js';
 import { GROUND, shapedFor, coastGround, depthOf } from './coast-ground.js';
 
+// The ledges a staircase that crumbles is made of, by biome (C.climb's `crumble`: a tower's old floors).
+const FLOORS = { temperate: 'ledges', rocky: 'sheer', tropical: 'ledges', volcanic: 'slabs', cold: 'frost' };
+
 /** Thrown by a step that has no room on this island as it is laid out this time. */
 export class NoRoom extends Error {}
 
@@ -83,8 +86,15 @@ export function startCoast(I0, opts, spec) {
   const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
     spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], boulders: [], calm: null, vents: [], inland: null,
     moves: opts.moves || [] };
-  /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder')? Only then does a plan lay it. */
-  C.has = (m) => C.moves.includes(m);
+  /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder'), as its own move or one of its others? */
+  C.about = (m) => C.moves.includes(m);
+  /** Is move `m` the island's own (the first of its moves): the one met first, which a level must lay? */
+  C.own = (m) => C.moves[0] === m;
+  /**
+   * May a plan lay move `m` here and now? Only on an island about it; its own move at any time, and another
+   * only once its own is laid, so the island's own is the first you meet (18.5c).
+   */
+  C.has = (m) => C.moves.includes(m) && (C.moves[0] === m || modules.some((q) => q.type === C.moves[0]));
 
   /** Is (x, z) within reach of a hill's wall (coast-ground.js, `snug`) that stands above `top`? */
   const underWall = (x, z, top) => colliders.some((c) => {
@@ -187,11 +197,13 @@ export function startCoast(I0, opts, spec) {
    * hill's middle to keep the staircase away from (where a bridge will leave).
    * `wall`: 'cliff' or 'mesa', which of the biome's styles to climb by.
    */
-  C.climb = (h, { parts = 1, wall = 'cliff', avoid = [], coin = 2, lantern = false, keep = null } = {}) => {
+  C.climb = (h, { parts = 1, wall = 'cliff', avoid = [], coin = 2, lantern = false, keep = null, crumble = false } = {}) => {
     const H = T.hills[h], easy = tier === 'easy';
     const TL = { at: T.at, heightAt: (x, z) => T.heightAt(x + H.x, z + H.z), groundAt: (x, z) => T.groundAt(x + H.x, z + H.z) };
     const ac = Math.atan2(C.pos.z - H.z, C.pos.x - H.x);
     const styles = notFirst(shuffle(rng, pool[wall]), 'arches');
+    // (`crumble`: ledges out of the wall, the stubs of old floors, in the biome's own stone)
+    if (crumble && !easy) styles.splice(0, styles.length, FLOORS[biome] || 'ledges');
     const hops0 = C.hopStairs;
     let tryNo = 0;
     for (const off of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, Math.PI]) for (const d of [dir, -dir]) {
@@ -249,6 +261,9 @@ export function startCoast(I0, opts, spec) {
       walks.push(way); surfaces.push(C.on);
       way.forEach(([x, z], i) => { if (i > 1 && i % 3 === 0 && i < way.length - 2) coinAt(x, groundAt(x, z), z, 1); });
       route.push(groundNode(back.x, back.z));
+      // (`crumble`: every other step gives way a moment after you land on it (hazards.js): never the first or the
+      // last of a flight, a rest, a landing or a lantern's footing, and never near home)
+      if (crumble && !easy) all.forEach((p, i) => { if (i % 2 === 1 && i < all.length - 1 && !p.rest && !p.landing && !all[i - 1].rest && !all[i + 1].rest && p.kind !== 'vista') p.crumble = true; });
       addPieces(all);
       let n = 0, lit = !lantern;
       for (const p of all) {
@@ -384,9 +399,10 @@ export function startCoast(I0, opts, spec) {
    * Places along the island as you walk it from the rowboat: the low ground
    * in `n` bands by how far each is on foot, and the point furthest from the
    * shore in each. [{ x, z, deep, far }], nearest first; `far` is 0..1.
+   * `at`: walked from there instead (once you have crossed to another piece of land).
    */
-  C.sites = (n, from = 0.1) => {
-    const geo = T.geodesic(C.spawn), out = Array.from({ length: n }, () => null);
+  C.sites = (n, from = 0.1, at = C.spawn) => {
+    const geo = T.geodesic(at), out = Array.from({ length: n }, () => null);
     let most = 0, end = null;
     for (let j = 0; j < geo.m; j += 2) for (let i = 0; i < geo.m; i += 2) { const v = geo.dist[j * geo.m + i]; if (v < Infinity && v > most) { most = v; end = { x: geo.cx(i), z: geo.cx(j) }; } }
     if (!end) return [];
@@ -506,7 +522,9 @@ export function startCoast(I0, opts, spec) {
     const main = walks.slice(0, -1).flat(), at = (f) => { const p = main[Math.round((main.length - 1) * f)]; return p ? { x: p[0], z: p[1] } : null; };
     const off = paths[0]?.[paths[0].length >> 1];
     return { biome, tier, size, diff, dir, a0: C.a0, T, pieces, colliders, route, branches: B.branches, walks, modules, coins: B.coins, caches, chests: B.chests, checkpoints,
-      keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents, crumbles: [], pools: [], lava: false, ...(C.inland && { inland: C.inland }),
+      keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents,
+      // (what gives way under you, by piece: hazards.js)
+      crumbles: pieces.filter((p) => p.crumble).map((p) => ({ id: p.id, x: p.cx, y: p.top, z: p.cz })), pools: [], lava: false, ...(C.inland && { inland: C.inland }),
       gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, boulders: C.boulders, paths, calm: C.calm, spots: spots(),
       relics: [at(0.25), at(0.5), at(0.75), C.vault ? { x: C.vault.x, z: C.vault.z } : null, off ? { x: off[0], z: off[1] } : at(0.1)] };
   };
