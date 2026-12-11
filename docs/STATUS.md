@@ -4691,7 +4691,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   with a blank chart. You draw it and name every island; his last cairn is
   on the first; a third of them are a new autumn biome; and on the far
   side is Sable's own harbour, with their grandmother's house to buy back
-  in three shares. Nothing is lost out there but gold. Design in
+  in three shares. The far sea is the east: its ports (the harbour and two
+  fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
   [feature-plan.md](feature-plan.md); 24.1 to 24.3 done. The words come
   first for the rest.
   - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
@@ -4792,8 +4793,9 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     inking, the prompt, typing a taken name and a good one, a reload, the
     rename in port, every island named; nobody has played it by hand.
   - [ ] 24.4 the far islands ashore and the russet isles. 24.5 the cairn.
-    24.6 the far harbour and the house (all three at once).
-  - [ ] 24.7 together, and a voyage made by a person.
+    24.6 the eastern town kit, the far harbour and the house (all three at
+    once). 24.7 the two fishing villages, after 24.6.
+  - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
   [feature-plan.md](feature-plan.md).

@@ -18,8 +18,9 @@ Designs for work that **hasn't shipped yet**:
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice);
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
-  second sea with a blank chart: you name the islands, and Sable's own
-  harbour is on the far side);
+  second sea with a blank chart: you name the islands; its ports, two
+  fishing villages and Sable's own harbour on the far side, are built in a
+  Japanese style, the far sea's look);
 - an idea not decided: weather with a place;
 - what is left of the gallery.
 
@@ -1536,6 +1537,18 @@ Decisions (open to change):
   'far')`, `FAR` in `config.js`: seed 2417, 5 km each way, 30 islands and
   14 reefs; the home sea is `new World(seed)` as before, and is the same
   world built before and after the far one.)
+- **The far sea is the east.** Its ports are Japanese in style, as the
+  home sea's are English, northern and southern: dark timber and white
+  plaster, deep tiled roofs with eaves that turn up at the corners, paper
+  screens that glow at dusk, stone lanterns up the streets, a red gate at
+  the water. The russet isles are its maples in autumn. It is drawn from
+  how real harbour towns are built, not from signs: nothing out there has
+  writing on it (a wrong character reads worse than none).
+- **Three ports, not one.** Sable's harbour on the far side, and two
+  fishing villages between: one in the cold north, one in the warm south.
+  A village is small, but a port like any other once docked at: it banks,
+  saves, mends and sells provisions, so a voyage can go on from one to the
+  next. The harbour stays the big one, with the Redwing and the house.
 - **Only his ship crosses.** Not because she is stronger (no stat
   differs, and the `launch` check goes on holding that), but because she
   is the one with lockers for a long voyage and a crew to sail her watch
@@ -1590,8 +1603,8 @@ Decisions (open to change):
 - **Out of provisions:** the crew turn her for home themselves. You keep
   the gold in the hold. Grandma has a line for it.
 - **A wreck out there** is a wreck anywhere: the gold in the hold is
-  lost and you come to at the last port, which is Port Haven until you
-  have found the far harbour.
+  lost and you come to at the last far port you docked at (the harbour or
+  a village), which is Port Haven until you have docked at one.
 
 ### The blank chart
 
@@ -1618,7 +1631,7 @@ Decisions (open to change):
 
 About thirty islands in a sea 10 km square, laid out by the same rules as
 the home sea and walked by the same plans (Phase 18): every one is an
-ordinary island with a level of its own. And three things that are not
+ordinary island with a level of its own. And four things that are not
 ordinary.
 
 Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
@@ -1647,7 +1660,7 @@ Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
   land on with no refit, temperate and russet ones, so nothing but the
   crossing stands before his page. Island 15, 1,041 m from the way in.)
 - **The russet isles.** One new biome, by colour and a few props, not by
-  a new kit: temperate islands in autumn. Red and gold trees, pale grass,
+  a new kit: temperate islands in autumn. Red and gold maples, pale grass,
   a low sun's light in its palette. It is the far sea's own look, and
   about a third of its islands. Its flower is new to the book. (24.1: a
   *look*, not a biome. A russet island is temperate with `I.russet`, so
@@ -1657,9 +1670,11 @@ Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
   table by latitude: cold and rock north, the tropics south.)
 - **Sable's harbour** (a working name; it has a name of its own to be
   given in the words). On the far side: a tenth port. Three piers in a
-  row, the Redwing at the third. A town of Phase 14's kind in a palette
-  of its own, and on the hill above it one house with its shutters
-  closed.
+  row, the Redwing at the third. A town of Phase 14's kind in the eastern
+  style (below), the biggest of the three, and on the hill above it one
+  house with its shutters closed.
+- **Two fishing villages,** the eleventh and twelfth ports: one in the
+  cold north, one in the warm south (*The eastern ports*, below).
 
 The living sea goes on out there by its own rules (whales in cool water,
 the glowing sea at night). The far sea has bands of its own: no home
@@ -1671,11 +1686,60 @@ included; the coastal band is within 2,200 m of the harbour and the open
 sea is everywhere else. The pocket has no name in `SEAS` yet: the words
 give it one.)
 
+### The eastern ports
+
+The far sea's three ports share one style, **eastern**: a fourth kit beside
+the home, northern and southern ones (`town-east.js`), on Phase 14's
+system, with a palette and a feature for each port. As at home, the style
+bends with latitude: snow and thatch in the north, red tile and coral stone
+in the south.
+
+- **Houses:** dark timber frames, white plaster or dark board walls, a
+  stone step under each, and deep tiled roofs, hipped below and gabled
+  above, with eaves that turn up at the corners. Their windows are paper
+  screens: a new pane, `how: 'paper'`, a soft warm glow through the whole
+  screen rather than glass's bright square.
+- **The small things:** stone lanterns at the square's corners and up the
+  way, paper lanterns under the eaves (lit at dusk, as a `glass` box is),
+  racks of nets and drying fish, rope-bound barrels, low stone walls with
+  a pine leaning over them, small boats drawn up on the shingle.
+- **No writing anywhere:** no signs, no characters on lanterns or
+  curtains. Shape and colour carry it.
+
+| Port | Where | Palette | Its feature |
+| --- | --- | --- | --- |
+| Sable's harbour (working name) | The far (east) side, in the middle band | Vermilion: dark timber, white plaster, blue-grey tile, red lacquer | **The gate in the water:** a great red gate standing in the shallows off the harbour mouth. You sail through it to the piers, and it is the first thing seen from the last island |
+| The northern village (working name) | The cold north | Snow: thick thatch on steep roofs (as Frostharbor's `steep`), dark cedar | **Hot springs:** pools in the rocks at the shore, steam rising off them, thickest on a cold night |
+| The southern village (working name) | The warm south | Red tile: red roofs bedded in white mortar, coral-stone walls, clay lion-dogs on the ridges | **A pagoda** on the headland, five roofs high, a lantern under each eave; it is the village's light (`light`) |
+
+- **Placed by rule, not by hand,** as the cairn's island is: `farPorts`
+  (`far-rules.js`, no dice) takes, after the fill and before forms, the
+  island in each of the north's and the south's rows of `FAR_LOOKS`
+  nearest the middle of the sea's width that is big enough for a town
+  and has no neighbour within 600 m, and marks it a port. Neither may lie
+  within 2 km of the way in, so the first leg still wants full lockers.
+  Ports stay round (`assignForms`) and get a dock (`finishIsland`). The
+  rest of the sea should not move; if it must, the far baseline is
+  written again (no save holds anything out there but names, `seen` and
+  the map, all kept by id).
+- **Small:** a short quay, three or four rows up the hill, one pier.
+- **Named in the words,** as the harbour is. A village can't be named by
+  the player (`nameable` already leaves out ports), so the islands you
+  name drop from 28 to 26, and a name given in 24.3 to an island that
+  becomes a village is dropped on load (`normalizeFar`).
+- **The house on the hill** above the harbour is the kit's largest house,
+  and its three shares are the kit's: the tiled roof, the wooden storm
+  shutters, the garden (a maple, a stone lantern and raked gravel).
+- With Phase 22 in, each is walked like any town: the harbour's way up is
+  to the house, the northern village's to a bench above the springs, the
+  southern's up the pagoda to its top gallery.
+
 ### The far harbour
 
 - **A port like any other once found:** docking banks, saves, repairs,
   and its Stores sell provisions, so a second voyage can go further. It
-  is the port you come to after a wreck out there.
+  is where a wreck out there comes to, if it was the last far port you
+  docked at, as either village is if it was.
 - **Sable is there** if their story is done (the Deep). The first time,
   they race you in for fun from the last island to the third pier, and
   whoever wins, the town turns out on the quay: people there knew the
@@ -1696,7 +1760,7 @@ give it one.)
 
 - **Grandma's porch** gets news of its own (`home-news.js`): the first
   crossing, the cairn, the first name (*"You called it what?"*), each
-  five names, the russet flower, the harbour, the house.
+  five names, the russet flower, each village, the harbour, the house.
 - **The pressed-flower book** gets a far page: a flower from every island
   you name, as he brought her one from every island he named.
 - **His crew** each have a line for the first crossing, a few at sea out
@@ -1708,13 +1772,15 @@ give it one.)
 
 `state.sea` is the sea the boat is in (`'home'` or `'far'`), and
 `state.far = { open, trips, stores, names, seen, map, cairn, harbour,
-house }`:
+ports, last, house }`:
 - `open`: the edge has been crossed once;
 - `trips`: voyages made;
 - `stores`: days of provisions aboard (it is cargo of his ship only);
 - `names`: `{ [id]: name }`, and `seen`, the islands pencilled in;
 - `map`: the sea inked in, as the home chart's is kept;
-- `cairn`: the page read; `harbour`: found; `house`: 0 to 3 shares paid.
+- `cairn`: the page read; `harbour`: found; `house`: 0 to 3 shares paid;
+- `ports`: the villages docked at (by id); `last`: the far port a wreck
+  comes to (`null` until one has been docked at).
 
 A far island's own record (visited, chest, coins, `lv`) is in
 `state.ashore` under its far id (`far:<n>`), so everything that reads an
@@ -1729,16 +1795,22 @@ home sea, nothing open), copied in `continueGame()`, as usual.
 src/
   far-rules.js        when the edge opens, provisions and their sums, what
                       running out and a wreck do, the far sea's size, seed
-                      and bands, the cairn's island, naming (what a name
-                      may be, the suggestions) (pure)
+                      and bands, the cairn's island, the villages' islands
+                      (farPorts), naming (what a name may be, the
+                      suggestions) (pure)
   far-text.js         every line: the cards, the crew, the cairn's page,
-                      the harbour, the house (pure)
+                      the harbour, the villages, the house (pure)
   far.js              the game's side (game.far): fitting out, the edge,
                       the crossing and back, which sea is live, stores by
                       the day, the house
   far-crossing.js     the crossing's scene
   ui/far-chart.js     the far page, the naming card, the title block
-  sea-far-harbour.js  the three piers, the house on the hill
+  sea-far-harbour.js  the three piers, the gate in the water, the house on
+                      the hill
+  town-east.js        the eastern kit: its templates, the paper pane, the
+                      lanterns, its three palettes (pure)
+  town-styles.js      the eastern style, and the three far ports in PORTS
+  town-features.js    the hot springs and the pagoda
   world.js            a World for a named sea (its layout half stays free
                       of three.js, as now)
   sea-zones.js        bands and zones as data for a sea, not one table
@@ -1818,12 +1890,15 @@ A `far` group in `tools/check.mjs`:
 - **the far sea against `tools/far-baseline.json`:** how many islands,
   the spread of biomes, forms and plans, no two neighbours on the same
   plan, the cairn's island nearest the way in, the harbour on the far
-  side with open water to its three piers;
+  side with open water to its three piers, the two villages where
+  `farPorts` puts them (round, a town's size, none within 2 km of the way
+  in) with open water to their quays;
 - **every far island is laid out by its plan and climbed** by the test
   climber, and has a flower where one grows;
-- **provisions:** from the way in, the harbour can be reached on full
-  lockers by the slowest sails with a day to spare; stores never go below
-  nothing; out of stores and a wreck each end at the right port with the
+- **provisions:** from the way in, the harbour and each village can be
+  reached on full lockers by the slowest sails with a day to spare; stores
+  never go below nothing; out of stores and a wreck each end at the right
+  port (a wreck at the last far port docked at) with the
   chart, the names and (for stores) the gold kept (24.1: the slowest
   sails are the first sails in fog's wind beating dead into it the whole
   way at `debug-income.js`'s share made good, 3.84 m/s: 7.9 km by water is
@@ -1850,20 +1925,25 @@ add as each lands: `far-text.js` (after the words). (24.2 wired the saves;
 finished map.)
 
 `plans`, `flowers`, `towns`, `music` and `honours` take the far sea's
-islands, port and cues as they take the home sea's.
+islands, ports and cues as they take the home sea's. In `towns` that is the
+three eastern ports to the budget and the rules every town keeps, and the
+gate in the water: its two posts are the only thing it puts in the sea,
+solid to the boat, with room for the largest hull to sail between them.
 
 **Debug:** `tidewake.debug.far(at?)`: his ship in the far sea with full
-lockers, at `'edge'`, `'cairn'`, `'harbour'` or an island by number;
+lockers, at `'edge'`, `'cairn'`, `'harbour'`, `'north'` or `'south'` (the
+villages) or an island by number;
 `debug.far('home')` crosses back. **Gallery:** the `islands` subject takes
-the russet palette; a `far-harbour` view of the town subject; the far
+the russet palette; the town subject takes the three eastern ports, with
+the harbour from the gate and each at dusk with its paper screens lit; the far
 chart drawn from made-up records (blank, half drawn, finished).
 
 ### Phase 24 in smaller PRs
 
-Seven PRs. The first is the second sea on paper and is the one that could
+Eight PRs. The first is the second sea on paper and is the one that could
 change this plan. The crossing follows it; then the chart, the islands,
-the cairn and the harbour can each be built at once; the last puts it
-together.
+the cairn and the harbour can each be built at once; the villages follow
+the harbour, whose PR builds the eastern kit; the last puts it together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
@@ -1872,23 +1952,27 @@ together.
 | 24.3 | `feature/far-chart` | The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
 | 24.4 | `feature/far-islands` | Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
 | 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
-| 24.6 | `feature/far-harbour` | The tenth port: its town, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
-| 24.7 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
+| 24.6 | `feature/far-harbour` | The eastern kit (`town-east.js`, the paper pane) and the tenth port: its town, the gate in the water, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
+| 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6 | Fable 5.2, high |
+| 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, to approve
 first). This phase adds to the story, so the words come before the code:
 the cards at the edge, the cairn's page (his last word on where he
-stopped), the crew at sea, the harbour's name and its people, Sable on
-the pier, the house, Grandma's news. About 90 lines.
+stopped), the crew at sea, the harbour's name and its people, the two
+villages' names and theirs, Sable on the pier, the house, Grandma's news.
+About 110 lines.
 
 - 24.3 to 24.6 touch different files: 24.3 has `ui/far-chart.js` and
   `ui/chart.js`; 24.4 has the palette, `ashore/flowers.js` and
   `ui/book.js`; 24.5 has one spot on one island; 24.6 has
-  `sea-far-harbour.js` and `town-styles.js`. `far.js` is 24.2's.
-- **Honours**, switched on in 24.7: *Off the paper* (cross the edge),
+  `sea-far-harbour.js`, `town-east.js` and `town-styles.js`. `far.js` is
+  24.2's. 24.7 adds to 24.6's kit, so it waits for it.
+- **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far
-  harbour, *hidden*), *A light on the hill* (the house, *hidden*).
+  harbour, *hidden*), *A light on the hill* (the house, *hidden*),
+  *Every port in the east* (dock at all three).
 - If usage is short, 24.1 to 24.4 are a second sea to chart and name, and
   that is a feature by itself; the cairn and the harbour are its story.
 
@@ -1899,7 +1983,8 @@ a far landmark built by hand; taking Grandma across once.
 **Done when:** his ship, provisioned, sails off the edge and back; your
 own boat is turned as before; the far chart starts blank and is drawn and
 lettered by the player; every far island can be named, landed on and
-climbed; the cairn, the russet isles and the far harbour are there; the
+climbed; the cairn, the russet isles, the two villages and the far
+harbour are there, the three ports in the eastern style; the
 house can be bought back in three shares; running out of stores and a
 wreck cost nothing but gold; the home sea, its chart and old saves are
 exactly as they were; and a person has made a voyage out and home.
@@ -1969,7 +2054,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P21 | 21.5 left (the stamps): see *Phase 21* | nothing: it reads what is already saved |
 | P22 | 22.1 to 22.6: see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 |
 | P23 | 23.1 to 23.8: see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 |
-| P24 | 24.1 to 24.7: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18); the harbour on foot needs Phase 22; its honours need 21.1 |
+| P24 | 24.1 to 24.8: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18); the harbour on foot needs Phase 22; its honours need 21.1 |
 
 Phases 22, 23 and 24 don't depend on each other, and each starts with a
 PR on paper (22.1, 23.1, 24.1) that changes nothing in the game. Built in
