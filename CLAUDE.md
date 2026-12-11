@@ -231,7 +231,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
   (`solids`), which the level hasn't. Anything new standing in a street goes through `nearTown`'s `free`.
-- **Walking a town** (Phase 22; 22.2 so far, Port Haven drawn plainly): *Step ashore* on the port screen
+- **Walking a town** (Phase 22; 22.1 to 22.3 so far, Port Haven drawn plainly): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
   builds `buildTownLevel(I)` (`ashore/town-level.js`) and draws only the way up, and lends the level the sea's
   own islands and boat (moved under it, given back on leaving) and the ocean's shore map, so nothing is built twice.

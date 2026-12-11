@@ -8,8 +8,8 @@ work, and update it in the same pull request as the change.**
 
 Updated 2026-12-11.
 
-Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
-[Next up](#next-up) (the rest of the plan) ·
+Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
+[Next up](#next-up) (the rest of Phases 22 to 24) ·
 [Known issues](#known-issues).
 
 ## Done
@@ -3807,7 +3807,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
   back to the row you opened. The ghost ship's log button is on her card.
   Checked in the game at desktop and phone sizes. Design in
   [shipped-plans.md](shipped-plans.md#the-sightings-log-as-a-list).
-- [x] **The sea's foam:** from a playtest: the same lace covered deep
+- [x] **The sea's foam** ([#152](https://github.com/James-Thibaudeau/tidewake/pull/152) the plan, [#155](https://github.com/James-Thibaudeau/tidewake/pull/155)): from a playtest: the same lace covered deep
   water as shallow, the open sea had no real whitecaps, and the foam raced
   when the wind turned. Foam is now where water breaks (`src/sea-foam.js`,
   pure: the rules as numbers and the same rules written out as GLSL;
@@ -3932,8 +3932,18 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       two of the 600 made-up islands in `tools/level-baseline.json`
       (written again); the three volcanoes that keep Climb are the same
       from every 5°.
+  - From Phase 18.5 (every island's moves):
+    - [x] ([#180](https://github.com/James-Thibaudeau/tidewake/pull/180)) The frame a vine hangs from was plain square timbers (`timberParts` in
+      `vine-art.js`). Now built by hand and weathered: rough round posts, dark
+      where they stand in the water or the ground, the beam sat in their tops
+      and lashed with a cross of rope, a pegged knee brace under each end, the
+      beam running on past the posts, each arm lapped over the beam and lashed,
+      and the vine looped twice round its arm. Only the look: the timbers'
+      positions and the colliders are as they were. About 1,300 triangles for
+      a frame with one vine, 2,000 with three. The gallery's level shows its
+      vines now, with `at=vine|vinetop` and the `plans-vines` sheet.
   - From Phase 18.3 (the plans for round islands):
-    - [x] The pools on the falls' ledges (and the spring at the top) were
+    - [x] ([#170](https://github.com/James-Thibaudeau/tidewake/pull/170)) The pools on the falls' ledges (and the spring at the top) were
       drawn, not water: you could step in and stand on the surface. Once the
       way is laid, each is now sunk into its ledge as a bowl (`T.dips` in
       `coast-ground.js`, `sink` in `plans/falls.js`): its water a little
@@ -4084,7 +4094,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       and the fireworks one, mixed in later, replaced the volcano's. Its helper
       is now `slowNoise()`; `mixin()` throws if two parts share a name, and
       `node tools/check.mjs mixins` catches it without a browser.
-- [x] **A faster check:** `node tools/check.mjs` had grown to almost 8
+- [x] **A faster check** ([#186](https://github.com/James-Thibaudeau/tidewake/pull/186)): `node tools/check.mjs` had grown to almost 8
   minutes, all on one core. A cold run now takes under 2 minutes; after a
   small change, seconds to a minute (`tools/check-runner.mjs`).
   - Each group runs in a process of its own, several at a time (half the
@@ -4103,20 +4113,18 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
     group's note is word for word the same.
   - The longest group, `still` (about 100 s), is now the length of a cold
     run. Splitting it is the next step if that matters.
-
-## Next up
-
-What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 19.3, 19.4, 20.3, 20.4 and 21.1 can each run at
-once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
-
-- [ ] **Phase 18, a level of its own for every island:** today every
-  ordinary island is the same layer cake (moat, cliff, terrace, mesa).
-  Each gets a plan that follows its shape at sea (an atoll walked round its
-  reef, twin peaks, islets to hop), a set piece to remember it by, and the
-  moves it is about. The landmark levels aren't touched. Design in
-  [feature-plan.md](feature-plan.md).
-  - [x] 18.1 the seam: nothing in the game changes. The layer cake moved
+- [x] **Phase 18, a level of its own for every island:** every ordinary
+  island used to be the same layer cake (moat, cliff, terrace, mesa). Each
+  now has a plan that follows its shape at sea (an atoll walked round its
+  reef, twin peaks, islets to hop), a set piece to remember it by, and up to
+  three of Phase 17's moves, its own first. The landmark levels weren't
+  touched. Its design is now in
+  [shipped-plans.md](shipped-plans.md#phase-18-a-level-of-its-own-for-every-island-shipped);
+  what is left over (twelve more set pieces, some of the plans' own moves)
+  is in [feature-plan.md](feature-plan.md#left-over-from-shipped-phases),
+  and the gaps are under *Known issues*. The set pieces haven't been played
+  by a person.
+  - [x] 18.1 ([#107](https://github.com/James-Thibaudeau/tidewake/pull/107)) the seam: nothing in the game changes. The layer cake moved
     out of `ashore/modules.js` into a plan of its own, Climb
     (`ashore/plans/climb.js` and its ground, `plans/climb-terrain.js`); what
     plans share is in `ashore/kit.js` (difficulty and limits, a layout's
@@ -4141,7 +4149,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     laying out from 157.5° to 160.5° (and climbs it from 160°), and checks
     the save rules.
     `layout`, `climb` and `critters` run over every plan in `PLANS`.
-  - [x] 18.2 the plans that follow a coast: Ring (atolls), Twin peaks,
+  - [x] 18.2 ([#130](https://github.com/James-Thibaudeau/tidewake/pull/130)) the plans that follow a coast: Ring (atolls), Twin peaks,
     Islets (clusters), Spine (bars, long islands, points), Horn (crescents,
     hooks, teardrops) and Cove, each a file in `ashore/plans/`. 68 of the 95
     ordinary islands are now walked by their shape (25 Spine, 18 Horn, 10
@@ -4160,7 +4168,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     in the biomes it has; `ladders` takes the real coves. The gallery's
     `level` takes `plan=`, with sheets `plans` and `plans-biomes`. The
     design moved to [shipped-plans.md](shipped-plans.md).
-  - [x] 18.3 the plans for round islands: Tower (a keep with a tower on
+  - [x] 18.3 ([#153](https://github.com/James-Thibaudeau/tidewake/pull/153)) the plans for round islands: Tower (a keep with a tower on
     it and battlements round the top), Terraces (farm terraces stepped back
     away from you, flights back and forth), Gorge (a ravine with a stream
     across the island, square to where you land: up the near tableland,
@@ -4190,7 +4198,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     the new plans' islands from four landings each; the gallery's `plans`
     and `plans-biomes` sheets have them (and a volcanic row), and
     `plans-round` is close on each (`at=feature`).
-  - [x] 18.5a every island's move, and vines over water: each ordinary
+  - [x] 18.5a ([#159](https://github.com/James-Thibaudeau/tidewake/pull/159)) every island's move, and vines over water: each ordinary
     island in the world is about one of Phase 17's moves, or none
     (`ashore/island-moves.js`, `assignMoves`, called by `world.js` after
     the islands are finished and drawing nothing from `rng()`). A plan says
@@ -4225,7 +4233,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       about); the `vines` check takes every island about vines as a level
       and sends the climber across. `tidewake.debug.moves(id)` works on any
       level with ladders, vines or boulders.
-  - [x] 18.5b boulders on the islands about them (`plans/coast-boulders.js`,
+  - [x] 18.5b ([#161](https://github.com/James-Thibaudeau/tidewake/pull/161)) boulders on the islands about them (`plans/coast-boulders.js`,
     the kit's third move after `coast-links.js` and `coast-vines.js`). Two
     ways, each held to `validateBoulders` with the real controller as it is
     laid (no way up or over without the boulder, two easy hops with it):
@@ -4276,7 +4284,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       first); the `plans-boulders` sheet has each plan that lays one, whole
       and at its boulder. In the game, Lark Key's step and Sprat Atoll's
       bridge were pushed and climbed with `tidewake.debug.moves('b0')`.
-  - [x] 18.4 set pieces: built, not yet played by a person. Every
+  - [x] 18.4 ([#191](https://github.com/James-Thibaudeau/tidewake/pull/191)) set pieces: built, not yet played by a person. Every
     ordinary island, in the home sea and the far one, has one thing to
     remember it by, ashore and at sea, and the chart's card says it once
     you've been there (*"Fern Cay: a windmill on the islets."*).
@@ -4287,16 +4295,13 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       every biome and plan has at least two. The look is
       `ashore/set-piece-art.js` (the windmill's sails turn, the bell sways,
       the spring steams), the words `set-piece-text.js`.
-    - Still to build, in a follow-up: a watchtower, a beached balloon, a
-      hermit's hut with a garden, an old fort's wall and cannon, a stone
-      face, a waterfall shrine, a smugglers' cave, a sunken rowboat in a
-      tree, a frozen ship's figurehead, a lighthouse keeper's cottage, a
-      turtle nesting beach, a shipwright's half-built hull. The organ
-      doesn't hum yet (no sound).
+    - Still to build: the plan's other twelve kits, and the organ's hum (no
+      sound yet). They are listed under *Left over from shipped phases* in
+      [feature-plan.md](feature-plan.md#left-over-from-shipped-phases).
     - Who gets which: `assignPieces` (no dice, as `assignMoves`) gives
       each island a kit no island within 1.5 km has (`APART`), the least
-      used in its biome. The plan asks for 3 km; with eight kits that
-      leaves 41 pairs alike, so it waits for more kits.
+      used in its biome. The plan asks for 3 km; with eight kits 64 pairs
+      in the home sea share one within 3 km, so it waits for more kits.
     - Where it stands: `placePiece`, last in `layoutLevel` with no dice, at
       the summit, or on a Gorge or a Sinkhole at the floor; on level,
       clear of everything a level has, and with a way to it from the walk
@@ -4312,7 +4317,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       (`PIECE_TEXT.where`), so the chart never lays out a level.
     - Checks: `pieces`. Gallery: the `piece` subject, `piece=<kind>` on
       `island` and `level`, sheets `pieces`, `pieces-ashore`, `pieces-sea`.
-  - [x] 18.5c more moves (`feature/island-moves-more`): an island away
+  - [x] 18.5c ([#194](https://github.com/James-Thibaudeau/tidewake/pull/194)) more moves (`feature/island-moves-more`): an island away
     from home may have up to three moves, its own first.
     - **Who has what.** `I.moves` is the island's own move, then the
       others (`island-moves.js`: `moreMoves`, after the own moves are
@@ -4370,7 +4375,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   with a plunge to open it and snow in place of the stone. Built; its
   design is now in [shipped-plans.md](shipped-plans.md). Not yet played by
   a person on a phone.
-  - [x] 19.1 the seam: a run can have its own tuning, a mouth in place of
+  - [x] 19.1 ([#142](https://github.com/James-Thibaudeau/tidewake/pull/142)) the seam: a run can have its own tuning, a mouth in place of
     an idol, a plunge to open it and a chaser that isn't a boulder; an ice
     gully to try it in. Nothing in the game changes.
     - **What 19.2 to 19.4 build on.** A level's `run` may now say
@@ -4407,7 +4412,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       `run` check says so. The ice gully uses 1.6; Frostspire can do the
       same, or keep its first five seconds gentle (no two rows within
       2.5 s).
-  - [x] 19.2 Frostspire's trough on paper, checked in Node. In the game the
+  - [x] 19.2 ([#157](https://github.com/James-Thibaudeau/tidewake/pull/157)) Frostspire's trough on paper, checked in Node. In the game the
     trough is cut into the snow (soft banks, four crevasses as dips) and
     nothing else changes: the run isn't wired in, its solids and horns aren't
     drawn or solid yet, and the slide still runs to the beach.
@@ -4459,7 +4464,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       set `slide.end` to `run.plunge.to` (it isn't set, so the plain slide
       still runs on to the beach); hand `run` to the level in
       `frostspire.js`.
-  - [x] 19.3 the avalanche, the ice kit and the poses (built; seen in the
+  - [x] 19.3 ([#165](https://github.com/James-Thibaudeau/tidewake/pull/165)) the avalanche, the ice kit and the poses (built; seen in the
     ice gully and the gallery, not yet on Frostspire, which is 19.5).
     - **The avalanche** (`ashore/avalanche-art.js`, in the boulder's place
       when a run says `chaser: 'avalanche'`): a roll of billows from bank
@@ -4503,7 +4508,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       end; Frostspire's own horns (the kit's stand where a run's gate posts
       do); the camera at the fall's foot. Played by hand on a desktop in the ice
       gully; not on a phone.
-  - [x] 19.4 the `avalanche` cue and the sounds (built; heard in the ice
+  - [x] 19.4 ([#166](https://github.com/James-Thibaudeau/tidewake/pull/166)) the `avalanche` cue and the sounds (built; heard in the ice
     gully, not yet on Frostspire, which is 19.5). **Nobody has listened to
     any of it:** it has been measured and played through on paper only.
     - **The cue** (`avalanche` in `music/themes.js`): Frostspire's tune
@@ -4545,7 +4550,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     - **Left for 19.5:** the puffs a run kicks up are still stone dust;
       the words when you are buried; the cue asked for from the tongue to
       the horns on Frostspire itself (the `frostspire` check).
-  - [x] 19.5 together on the mountain (built; played through by the test
+  - [x] 19.5 ([#183](https://github.com/James-Thibaudeau/tidewake/pull/183)) together on the mountain (built; played through by the test
     runner and by hand in the browser preview on a desktop, and looked at at
     phone size; **not yet played on a phone, and nobody has listened**).
     - **Off the top:** the summit's tongue offers *"Slide down"*; going off
@@ -4609,12 +4614,12 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   snowballs; three hits and you're knocked out and start again. Freed, he
   stays on the island. The design is *Phase 20* in
   [shipped-plans.md](shipped-plans.md#phase-20-the-wailing-in-the-north-shipped).
-  - [x] The words, approved first: [yeti-text.md](yeti-text.md), approved
+  - [x] The words, approved first ([#160](https://github.com/James-Thibaudeau/tidewake/pull/160)): [yeti-text.md](yeti-text.md), approved
     as written on 2026-12-07 (36 lines: the rumour, the wail at sea, the
     plateau, the freeing, the hand-in and the flag, the Sightings card,
     Grandma's line). The island keeps the name Whaler's Fell, and the
     hunters are the Haugen brothers. Nothing reads them until 20.5.
-  - [x] 20.1 the fight on paper: rules, the plateau, a test runner, checked
+  - [x] 20.1 ([#148](https://github.com/James-Thibaudeau/tidewake/pull/148)) the fight on paper: rules, the plateau, a test runner, checked
     in Node. Nothing in the game changes. `YETI` in `config.js`; the plateau
     in `ashore/yeti-layout.js` (32 m across, a bank 1.1 m high round the
     rim with a gap where the path comes up, the lantern there, six stakes
@@ -4643,7 +4648,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     on flat snow and crosses no taut rope; the taut ropes are thin walls in
     `level.movers`, never less than 0.12 m over a step, so nobody stands on
     one.
-  - [x] 20.2 the island and the climb, playable from `debug.yeti()`, and
+  - [x] 20.2 ([#158](https://github.com/James-Thibaudeau/tidewake/pull/158)) the island and the climb, playable from `debug.yeti()`, and
     20.5's first piece, the save's record. The island is **Lark Rest**
     (`YETI.was`), renamed with no dice to Whaler's Fell
     (`SECRET_ISLANDS.yeti`; a first go until the words are approved): cold,
@@ -4679,7 +4684,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `state.yeti = { stage, tries, best }` is in (`normalizeYeti` in
     `yeti-rules.js`; old saves `none`; `tries` never written; nothing
     reads it yet).
-  - [x] 20.3 the Yeti, the ropes, the snowballs and the poses, swapped in
+  - [x] 20.3 ([#184](https://github.com/James-Thibaudeau/tidewake/pull/184)) the Yeti, the ropes, the snowballs and the poses, swapped in
     for 20.2's plain boxes. **Him** (`ashore/yeti-art.js`): in the props style,
     a shaggy white lump (faceted fur with tufts, blue-shaded underneath), a
     blue-grey face with round eyes under fur brows, a cowlick, a big mouth with
@@ -4718,7 +4723,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     kneeling at a knot, freeing him from the last one, the bonk; no console
     errors. Left for 20.5: the freeing scene (`bonk()`, the lope to the rim,
     sitting down there), him on the rim at sea, the sounds' hooks.
-  - [x] 20.4 the wail, the `yeti` cue and the sounds. **Nobody has
+  - [x] 20.4 ([#182](https://github.com/James-Thibaudeau/tidewake/pull/182)) the wail, the `yeti` cue and the sounds. **Nobody has
     listened to any of it.** The cue `yeti` in `music/themes.js`, on a theme of
     its own (`THEMES.yeti`): a scamper in B minor, the cold islands' key, so
     it comes in over the climb's cue on the next bar with no bed between;
@@ -4754,7 +4759,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     eager, urgent and plain, a layer more each temper, in the cold key with
     the tune on the next bar, the director's table for 6 to 1 knots, the two
     stings, and every sound the jukebox offers to one `audio/yeti.js` plays.
-  - [x] 20.5 together. **Nobody has played it as a person, nor on a real
+  - [x] 20.5 ([#188](https://github.com/James-Thibaudeau/tidewake/pull/188)) together. **Nobody has played it as a person, nor on a real
     phone, and nobody has listened to it.** Its first piece, `state.yeti`,
     came with 20.2.
     - **The rumour** (`yeti.js`, `game.yeti`): on Frostharbor's board once the
@@ -4833,10 +4838,10 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
   [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped); 21.1 to
-  21.5 done. Of its four waiting honours, 19.5 switched on its two
-  (`frost:avalanche`, `frost:all`); the other two switch on with 20.5
-  ([feature-plan.md](feature-plan.md), *Phase 21*).
-  - [x] 21.1 the rules on paper: nothing in the game changes. The list,
+  21.5 done. Its four waiting honours are all live: 19.5 switched on two
+  (`frost:avalanche`, `frost:all`) and 20.5 the other two (`yeti:freed`,
+  `yeti:clean`).
+  - [x] 21.1 ([#167](https://github.com/James-Thibaudeau/tidewake/pull/167)) the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
     `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
     words (`honours-text.js`), `HONOURS` in `config.js`, `state.honours`
@@ -4851,7 +4856,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     walk, and the check lays out 102 levels to prove each is a real chest.
     The six distances stand: no real save on this machine to read, so they
     rest on the plan's figure and the boat's own numbers.
-  - [x] 21.2 the game's side: earned as you play, the banner, the rewards.
+  - [x] 21.2 ([#172](https://github.com/James-Thibaudeau/tidewake/pull/172)) the game's side: earned as you play, the banner, the rewards.
     `honours.js` (`game.honours`) listens to the game's events and looks the
     record over at most once a frame, every 5 s as a heartbeat (the distance
     sailed has no event), on stepping back aboard and when the journal calls
@@ -4871,7 +4876,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `debug-honours.js`. Known: `stats.quests`, which *Odd jobs* and
     *Dependable* read, counts every job handed in, not only the boards'
     (castaways, reports, the crew's favours, and the refugees' twice).
-  - [x] 21.3 the journal's Honours tab (at once with 21.2): `ui/honours.js`, after
+  - [x] 21.3 ([#171](https://github.com/James-Thibaudeau/tidewake/pull/171)) the journal's Honours tab (at once with 21.2): `ui/honours.js`, after
     Sightings. The head (*"12 of 55"*, the next reward named by the paint yard, or by
     its shelf until 21.2 adds the three), then each group with its own tally, two
     columns, one on a phone held upright. Earned rows are gold with the day (or
@@ -4885,7 +4890,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     S, J, R, A, W, P). The world's facts come from `game.honours.W` if 21.2 keeps them
     there, else the page makes its own; 21.4 should settle on one (21.2 keeps
     them as `game.honours.W`, made on the first look, and `game.honours.facts`).
-  - [x] 21.4 together, the recipe and the docs. A gold dot on the
+  - [x] 21.4 ([#174](https://github.com/James-Thibaudeau/tidewake/pull/174)) together, the recipe and the docs. A gold dot on the
     journal's Honours tab and on the journal button while `fresh` has
     anything (`honoursDot` in `ui/honours.js`); the Honours page empties it
     (`game.honours.seen()`), and one earned while the page is open redraws it
@@ -4905,7 +4910,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     design moved to `shipped-plans.md`. Known: `debug.honours('reset')` on
     a save that has spent its gold below *A full purse*'s mark won't give that one
     back (the record is the only proof of it), as the rules intend.
-  - [x] 21.5 the six stamps drawn: `HONOUR_ART` in `ui/icons.js`, keyed by
+  - [x] 21.5 ([#179](https://github.com/James-Thibaudeau/tidewake/pull/179)) the six stamps drawn: `HONOUR_ART` in `ui/icons.js`, keyed by
     `STAMPS`, an anchor, a book, a red sail, a boot, a whale's tail and a
     lantern, each in its group's ink on cream, pressed a little crooked
     with gaps where the ink ran short and a faint second print; pale grey
@@ -4914,14 +4919,29 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     on a short screen); a toast in port and the old save's count have none.
     Seen in the game: the page at phone width, earned and pale, all six at
     the row's 42 px, and the banner; the save restored.
+
+## Next up
+
+What is left of [feature-plan.md](feature-plan.md). Phases 22, 23 and 24
+are each part built, and each next step but one waits for its words to be
+approved first: [town-text.md](town-text.md) before 22.4,
+[dive-text.md](dive-text.md) before 23.6 and
+[far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
+name and the cairn's page are the user's to pick). 23.5, what lives under
+water, needs only the test tank and can start now. Once the words are in,
+22.4, 23.6 and 24.5 can each run at once. Whether the slow walk under
+water is fun is still the user's call: nobody has played the tank by hand.
+Left over from shipped phases (twelve more set pieces, some of the plans'
+own moves) can be picked up any time.
+
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
   `layoutTown`: the menu's tabs as places with doors, keepers and
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 and 22.2 done.
-  - [x] 22.1 the walkable town on paper, and the `townwalk` check. Each of the
+  [feature-plan.md](feature-plan.md); 22.1 to 22.3 done.
+  - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
     place and every bench is walked from the pier and back by the real
@@ -4931,7 +4951,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     flights moved, and Driftwood's boardwalk gets a step up from the quay.
     Roofs and rails keep you off them with tall colliders (`air`, `rail`).
     The plan's Phase 22 says what changed and what 22.2 and 22.5 have to draw.
-  - [x] 22.2 Port Haven on foot, plainly. *Step ashore* on Port Haven's port
+  - [x] 22.2 ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)) Port Haven on foot, plainly. *Step ashore* on Port Haven's port
     screen walks the town (`towns.js`, `ashore/town.js`, `ashore/town-play.js`):
     the level is 22.1's, its way up drawn plainly, and the rest is the sea's own
     town, islands and moored ship, lent to the level and given back, so the port
@@ -4944,7 +4964,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `islandHeight`, not the sea's drawn heights; the ashore camera pulls in to
     1.4 m in tight lanes and can fill the view with a wall at night; no
     `state.towns` yet; only Port Haven can be walked (`WALKABLE`).
-  - [x] 22.3 the near kit and the ground's texture, for the home style
+  - [x] 22.3 ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)) the near kit and the ground's texture, for the home style
     (Port Haven, Saltmarsh Harbor, Driftwood Landing; the other styles' come
     with 22.5). `town-near.js` (pure) lays it on a town level: frames,
     thresholds and handles at the doors, sills and window boxes, a sign and
@@ -4965,7 +4985,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     under the washing, and every town still walked by the real controller with
     the furniture in it. The gallery's `street` subject and the `town-street`,
     `town-streets` and `town-street-low` sheets show it.
-  - [ ] The words drafted in [town-text.md](town-text.md) (118 lines), waiting
+  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [town-text.md](town-text.md) (118 lines), waiting
     for approval.
   - [ ] 22.4 the people (the words approved first).
   - [ ] 22.5 the other eight towns.
@@ -4977,7 +4997,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
   [feature-plan.md](feature-plan.md); 23.1 to 23.4 done.
-  - [x] 23.1 the rules on paper, the test diver and the `dive` check.
+  - [x] 23.1 ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)) the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
     `dive-validate.js`, `dive-air.js` and `dive-pilot.js` lay out, hold, time
@@ -4985,7 +5005,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     first garden is the nearest reef (1.2 km out); the court is 14 to 20 m;
     the Reach is all far water, so both ice sites need the third tier; ice
     sites 800 m apart. Nothing in the game dives yet.
-  - [x] 23.2 a test tank, from `tidewake.debug.dive()`: the first time anyone
+  - [x] 23.2 ([#177](https://github.com/James-Thibaudeau/tidewake/pull/177)) a test tank, from `tidewake.debug.dive()`: the first time anyone
     can walk under water. `ashore.js` runs a level with `dive` on `DIVE`'s
     numbers, under the level's own blue fog; `ashore/dive-play.js` is the
     dial (in the island panel, red under a quarter), air bells, the hose (taut
@@ -5013,7 +5033,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     keep a site's chest out of reach from the line. Also: going under water
     counts as going ashore for the honours (*Boots on the sand*); 23.6 should
     say whether it should.
-  - [x] 23.3 the look: the test tank and every made-up site drawn for real.
+  - [x] 23.3 ([#193](https://github.com/James-Thibaudeau/tidewake/pull/193)) the look: the test tank and every made-up site drawn for real.
     `ashore/dive.js` builds a dive's level (`buildDiveLevel`, in place of
     `dive-tank.js`), `dive-art.js` draws the layout by its kind, `dive-kit.js`
     is the parts (coral heads, rock, casks, the wreck's planking, the berg and
@@ -5040,7 +5060,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     drawn as kelp. Checked in the game on the tank, each kind and each gear,
     by day and at midnight, hauled up out of air and the boat given back.
     Nobody has played it or looked at it moving by hand.
-  - [x] 23.4 the sound. The user heard `under` in the jukebox and liked it;
+  - [x] 23.4 ([#192](https://github.com/James-Thibaudeau/tidewake/pull/192)) the sound. The user heard `under` in the jukebox and liked it;
     the dive's sounds and the muffle are measured, not yet heard on a dive. The cue
     `under` (theme `fathom`, G Lydian: home waters' notes, resting on G; 96
     to the minute, eager, so a dive starts on its tune): a flute over a
@@ -5063,7 +5083,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     cue came in at the tank's 10 m with its second layer. In the jukebox:
     the cue, each sound, and `jukebox.under()` for the muffle. The `music`
     check holds the cue, its levels and which sounds are played where.
-  - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
+  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
   - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.
   - [ ] 23.7 the drowned court and the lip of the Deep.
@@ -5077,7 +5097,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
   [feature-plan.md](feature-plan.md); 24.1 to 24.4 done. The words come
   first for the rest.
-  - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
+  - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
     in on the west. `far-rules.js` (pure) holds the rest: provisions, who
@@ -5092,10 +5112,10 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     easy. Found: the shaders bake one sea's zones, and `WORLD_HALF`, the
     chart's grid and `world.home` are read in about twenty files; the plan's
     Phase 24 lists them for 24.2. Nothing in the game changes.
-  - [ ] The words drafted in [far-sea-text.md](far-sea-text.md) (96 lines, with
+  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [far-sea-text.md](far-sea-text.md) (96 lines, with
     the harbor's name and the cairn's page left for the user to pick),
     waiting for approval.
-  - [x] 24.2 fitting out, the crossing and back (`far.js`, `far-crossing.js`,
+  - [x] 24.2 ([#176](https://github.com/James-Thibaudeau/tidewake/pull/176)) fitting out, the crossing and back (`far.js`, `far-crossing.js`,
     `far-text.js`, `debug-far.js`). At Port Haven, once his ship has sailed
     with Grandma, the Stores sell provisions by the day (his ship only).
     At any edge of the home sea, his ship with three days or more gets the
@@ -5118,7 +5138,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     mid-crossing is at the edge it left. The lines are placeholders in
     `far-text.js`, to swap for the approved words. Nobody has made the
     crossing by hand.
-    - **The 120 gold a day, against `debug.income()`** (2026-12-10, 8 seeds ×
+    - **The 120 gold a day, against `debug.income()`** ([#178](https://github.com/James-Thibaudeau/tidewake/pull/178), 2026-12-10, 8 seeds ×
       10 hours, set up as in *Late-game income, measured* above): **it
       holds; no change.**
       - Late-game income now: *relaxed* **2,590 an hour** (1,760–2,910 by
@@ -5142,7 +5162,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
         be dearer, 150 a day (1,200 a full voyage) is 28 minutes of relaxed
         income, near what 960 was at Phase 10's 2,200 (26); nothing in the
         measurement asks for it.
-  - [x] 24.3 the far chart and naming (`ui/far-chart.js`, the naming rules
+  - [x] 24.3 ([#181](https://github.com/James-Thibaudeau/tidewake/pull/181)) the far chart and naming (`ui/far-chart.js`, the naming rules
     and the page's grid in `far-rules.js`, `far.js`). The chart (M) opens at
     the sea you are in; once the edge has been crossed a button by its tools
     turns to the other page. The far page is bare paper on the chart table
@@ -5174,7 +5194,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     section 5) as placeholders. Tested in the browser by script: crossing,
     inking, the prompt, typing a taken name and a good one, a reload, the
     rename in port, every island named; nobody has played it by hand.
-  - [x] 24.4 the far islands ashore and the russet isles. Out there a far
+  - [x] 24.4 ([#187](https://github.com/James-Thibaudeau/tidewake/pull/187)) the far islands ashore and the russet isles. Out there a far
     island is landed on as any island is (*"Drop anchor & go ashore on
     {name}"*, its number until named), its level laid out by its plan
     (`I.plan`). Its record is `state.ashore['far:<id>']` (`ashore.keyOf`),
@@ -5215,7 +5235,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
 
 From Phase 18.4 (set pieces):
 - [ ] Eight kits of the plan's twenty: two neighbours may share one from
-  1.5 km, not 3 km, until more are built (the list is under 18.4).
+  1.5 km, not 3 km, until more are built (the list is under *Left over from
+  shipped phases* in [feature-plan.md](feature-plan.md#left-over-from-shipped-phases)).
 - [ ] On four low islands (rings and islets) the set piece stands beside
   the path, not on top: no spot up there has the room.
 - [ ] At sea the model stands on the island's flattest high ground, which
@@ -5233,15 +5254,6 @@ From Phase 18.5 (every island's moves):
   only where it has no ladder.
 - [ ] Hanging vines over a wide pool takes the layout two to three seconds
   on a desktop (Thistle Point, Juniper Spire as before): longer on a phone.
-- [x] The frame a vine hangs from is plain square timbers (`timberParts` in
-  `vine-art.js`). Now built by hand and weathered: rough round posts, dark
-  where they stand in the water or the ground, the beam sat in their tops
-  and lashed with a cross of rope, a pegged knee brace under each end, the
-  beam running on past the posts, each arm lapped over the beam and lashed,
-  and the vine looped twice round its arm. Only the look: the timbers'
-  positions and the colliders are as they were. About 1,300 triangles for
-  a frame with one vine, 2,000 with three. The gallery's level shows its
-  vines now, with `at=vine|vinetop` and the `plans-vines` sheet.
 
 From Phase 18.3 (the plans for round islands):
 - [ ] Of their own moves from the design, a cave through to the sinkhole
