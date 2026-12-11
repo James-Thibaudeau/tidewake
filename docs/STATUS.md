@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-07.
+Updated 2026-12-10.
 
 Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 [Next up](#next-up) (the rest of the plan) ·
@@ -4084,6 +4084,25 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       and the fireworks one, mixed in later, replaced the volcano's. Its helper
       is now `slowNoise()`; `mixin()` throws if two parts share a name, and
       `node tools/check.mjs mixins` catches it without a browser.
+- [x] **A faster check:** `node tools/check.mjs` had grown to almost 8
+  minutes, all on one core. A cold run now takes under 2 minutes; after a
+  small change, seconds to a minute (`tools/check-runner.mjs`).
+  - Each group runs in a process of its own, several at a time (half the
+    cores, up to 6; `TIDEWAKE_CHECK_JOBS=2` for fewer), longest first.
+  - A group that passes is kept in a cache in the git folder, shared by
+    every worktree, with the hash of everything it read: the modules it
+    imported, the files it read and the source it looked at. While none of
+    that changes, it isn't run again (*unchanged since it passed*).
+    Nothing changed: 2 s. A change to one UI file: 10 groups in 11 s.
+    `--fresh` runs every group. A failure is never kept.
+  - Most of the time went to `reaches` (`boulders.js`), which proves with
+    the real controller that a boulder's ledge can't be reached without it,
+    whenever a level is laid out (in the game too). It stopped a try when a
+    jump repeated that try's last take-off; now it remembers every take-off
+    from all its tries. `layout` and `climb` run 23-26% faster, and every
+    group's note is word for word the same.
+  - The longest group, `still` (about 100 s), is now the length of a cold
+    run. Splitting it is the next step if that matters.
 
 ## Next up
 

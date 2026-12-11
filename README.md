@@ -61,11 +61,13 @@ python3 tools/serve.py 8000
 
 Then open http://localhost:8000. (`tools/serve.py` is a plain static server with caching turned off; `python3 -m http.server 8000` works too.)
 
-After a change, run the quick checks. They need Node and nothing else:
+After a change, run the checks. They need Node and nothing else:
 
 ```bash
 node tools/check.mjs
 ```
+
+The groups run several at a time, and one whose inputs haven't changed since it last passed is skipped, so after a small change this takes seconds to a minute; from cold, about two minutes. `--fresh` runs them all; `TIDEWAKE_CHECK_JOBS=2` runs fewer at once.
 
 In the browser console, `tidewake.debug.help()` lists helpers for jumping around the game while testing, and for measuring it: `tidewake.debug.profile()` counts what a frame draws, `tidewake.debug.bench()` times it.
 
@@ -343,7 +345,8 @@ src/
                   avalanche-view.js (the avalanche in the ice gully, held at one moment)
 tools/
   serve.py        static dev server, caching off
-  check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
+  check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed
+  check.mjs       checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
   bake-ridge.mjs  run by hand: fetches a real hiking route (OpenStreetMap) and the heights round it (Terrain Tiles)
                   and writes src/ashore/ridge-data.js; its downloads stay in tools/ridge-raw/ (not committed)
 .claude/
