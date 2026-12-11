@@ -3942,6 +3942,42 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       positions and the colliders are as they were. About 1,300 triangles for
       a frame with one vine, 2,000 with three. The gallery's level shows its
       vines now, with `at=vine|vinetop` and the `plans-vines` sheet.
+    - [x] Hanging vines over a wide pool took the layout two to three
+      seconds on a desktop (Thistle Point, Juniper Spire, Ember Skerry from
+      one side). Nearly all of it went on the vines `hang` tried and threw
+      away (about a hundred a landing), each held to the whole of
+      `validateVines` with the real controller after it had already failed.
+      `validateVines(level, P, { first: true })` now stops at the first
+      error, runs the checks that fail most first (the walking jump, then
+      down the chain from the latest catch, then the running jump, then out
+      of reach and the misses), and `vineWindows` stops at the first swing
+      too short or the first bad moment; the answer, yes or no, is the same,
+      so every island in the world lays out exactly as before (no new `lv`).
+      Thistle Point 1.5 to 3.0 s a landing → 0.2 to 0.35 s, Juniper Spire
+      1.8 to 2.1 s → 0.2 s. The controller counts its steps (`work` in
+      `controller.js`), and `plans` holds every landing of every island on a
+      coast or round plan to a million (0.79 million at most now; Thistle
+      Point took 6.3 million before).
+    - [x] Five of thirteen volcanic islands were about nothing but their
+      vents (Pumice Islet, Saltire Skerry and Tern Cay on Climb, Amber Key
+      and Gannet Rock on Tower). A plan's `late` moves are handed out last
+      (`lateMoves` in `island-moves.js`), to an island still with none and
+      only where the move is the own move of fewer than a third of the
+      biome's islands and on fewer than half in all, so no island given its
+      moves before changes. A Tower's is the boulder: its keep is wider and
+      the tower stands on a footing about two metres tall, climbed from the
+      keep's gallery by a basalt boulder pushed to its foot (`boulderUp`),
+      then the tower by its crumbling floors as before. Amber Key, Gannet
+      Rock and the far sea's island 19 have it and are at level 8
+      (`RELEVELED`, `FAR_RELEVELED`; 9 is the next free;
+      `tools/far-baseline.json` rewritten for 19's move). Cedar Islet, a
+      tropical Tower with no move, stays as it is: boulders are on half the
+      tropical islands already. The three on Climb stay the old layer cake
+      as before Phase 18 (kept on purpose, `OWN` in `plans.js`), and could
+      not have a move anyway: with the boulder on Amber Key and Gannet Rock,
+      ladders and boulders are each the own move of four volcanic islands
+      (a third of thirteen), and a vine needs water a Climb or a Tower
+      hasn't.
   - From Phase 18.3 (the plans for round islands):
     - [x] ([#170](https://github.com/James-Thibaudeau/tidewake/pull/170)) The pools on the falls' ledges (and the spring at the top) were
       drawn, not water: you could step in and stand on the surface. Once the
@@ -5243,8 +5279,10 @@ From Phase 18.4 (set pieces):
   needn't be where the level puts it ashore.
 
 From Phase 18.5 (every island's moves):
-- [ ] Five of thirteen volcanic islands are still about nothing but their
-  vents: those on Climb and Tower, which lay no move there.
+- [ ] Three of thirteen volcanic islands are still about nothing but their
+  vents: the three on Climb, which stay the old layer cake. Ladders and
+  boulders are each the own move of a third of the volcanic islands
+  already, and a vine needs water a Climb hasn't.
 - [ ] Only two islands lay three moves (a Gorge's vines, ladder and
   boulder): few plans have room for three, and a second move is laid only
   where it fits, so from some landings an island shows one move of its two
@@ -5252,8 +5290,6 @@ From Phase 18.5 (every island's moves):
   move.
 - [ ] A Tower's crumbling floors are few (one or two steps a landing), and
   only where it has no ladder.
-- [ ] Hanging vines over a wide pool takes the layout two to three seconds
-  on a desktop (Thistle Point, Juniper Spire as before): longer on a phone.
 
 From Phase 18.3 (the plans for round islands):
 - [ ] Of their own moves from the design, a cave through to the sinkhole
