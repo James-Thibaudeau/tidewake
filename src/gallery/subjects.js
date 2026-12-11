@@ -80,6 +80,8 @@ import { RIDGE } from '../ashore/ridge-data.js';
 import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { flowerView, FLOWER_CHOICES } from './flower-view.js';
+import { pieceView, PIECE_CHOICES } from './piece-view.js';
+import { SET_PIECES, SEA_SCALE } from '../ashore/set-pieces.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
 import { avalancheView, AVALANCHE_PLACES, AVALANCHE_LEVELS } from './avalanche-view.js';
@@ -860,6 +862,12 @@ function island(q, stage) {
     if (of.length) I = of[Math.min(of.length - 1, Number(q.pick) || 0)];
     else warnings.push(`form=${q.form} is not a form any island has (${['round', ...Object.keys(FORMS)].join(', ')})`);
   }
+  // piece=windmill: the island the world gives that set piece (pick=1 the next one)
+  if (q.piece) {
+    const of = W.islands.filter((K) => K.piece === q.piece);
+    if (of.length) I = of[Math.min(of.length - 1, Number(q.pick) || 0)];
+    else warnings.push(`piece=${q.piece} is not a set piece any island has (${SET_KINDS.join(', ')})`);
+  }
   if (!I) { warnings.push(`name=${name} is not an island (try ${W.islands.filter((K) => K.form).map((K) => K.name).join(', ')})`); I = W.islands.find((K) => K.name === 'Moon Island'); }
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-I.x, 0, -I.z);
@@ -890,6 +898,8 @@ function island(q, stage) {
   }
   // the ridge walk's dome on its peak, close, as you'd see it from the side facing home
   if (I.secret) PLACES.dome = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 4), span: 60, yaw: from(I, home) + 0.4, pitch: 0.16 };
+  // its set piece on its high ground (world.js, buildSetPieceSea), from the side facing home
+  if (I.pieceAt) { const A = I.pieceAt, T = SET_PIECES[I.piece].tall * SEA_SCALE; PLACES.piece = { ...P(I.x + A.x, I.z + A.z, A.y + T * 0.45), span: T * 2.6 + 12, yaw: from(I, home) + 0.35, pitch: 0.12 }; }
   // Tumbledown Key's ruin on its hill and its gate on the beach, each from the sea's side
   if (I.mark === 'tumbledown') {
     const G = I.gateAt, side = { x: G.x + Math.sin(G.rot) * 100, z: G.z + Math.cos(G.rot) * 100 };
@@ -1242,6 +1252,9 @@ function level(q, stage) {
   // (move=ladder|vine|boulder: the island is about that move, as world.js hands them out; its plan lays it where it can)
   if (q.move && !MOVES.includes(q.move)) warnings.push(`move=${q.move} is not one of ${MOVES.join(', ')}`);
   else if (q.move) opts.moves = [q.move];
+  // (piece=windmill|…: its set piece, set-pieces.js)
+  if (q.piece && !SET_PIECES[q.piece]) warnings.push(`piece=${q.piece} is not one of ${SET_KINDS.join(', ')}`);
+  else if (q.piece) opts.piece = q.piece;
   if (q.kind) {
     const L = layoutLevel(I, opts);
     const { holder, geo } = onePiece(L.pieces, q, (p) => pieceParts(p), warnings);
@@ -1351,11 +1364,14 @@ function levelPlaces(L) {
   if (A) out.arch = { x: A.x, y: A.y + 3.5 * A.s, z: A.z, span: 18 * A.s, yaw: A.rot + 0.5, pitch: 0.4 };
   const B = L.critters.gulls[0];
   if (B) { const a = Math.atan2(B.z, B.x) + 0.5; out.gull = { x: B.x, y: B.y + ASHORE.critter.gull.height * 0.85, z: B.z, span: B.r * 2 + 1, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.12 }; }
+  // (its set piece, from where you stand to look at it)
+  const S = L.piece;
+  if (S) { const a = Math.atan2(S.stand.z - S.z, S.stand.x - S.x) + 0.3; out.piece = { x: S.x, y: S.y + SET_PIECES[S.kind].tall * 0.45, z: S.z, span: SET_PIECES[S.kind].tall + 5, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.2 }; }
   { const a = Math.atan2(L.summit.z, L.summit.x) + 0.8; out.top = { x: L.T.coast ? L.summit.x : 0, y: L.summit.y - 1, z: L.T.coast ? L.summit.z : 0, span: (L.T.coast ? 14 : L.T.S2) * 2.2, yaw: Math.atan2(Math.cos(a), Math.sin(a)), pitch: 0.7 }; }
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom), yeti: yetiView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, piece: pieceView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom), yeti: yetiView };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1372,7 +1388,7 @@ const PARAMS = {
   volcano: ['at'],
   spire: ['at'],
   eruption: ['at', 'trip', 'after', 'grown'],
-  island: ['name', 'form', 'pick', 'at', 'reported', 'tumbled'],
+  island: ['name', 'form', 'pick', 'piece', 'at', 'reported', 'tumbled'],
   town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
   kit: ['port', 'ship'],
   archway: ['kind', 'n', 'at', 'journal'],
@@ -1382,11 +1398,12 @@ const PARAMS = {
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
   oldsaltmarsh: ['at'],
-  level: ['biome', 'seed', 'r', 'dist', 'plan', 'move', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['biome', 'seed', 'r', 'dist', 'plan', 'move', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],
   flower: ['kind', 'explorer'],
+  piece: ['kind', 'explorer'],
   kraken: ['moment', 'at'],
   pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
   avalanche: [...DRESS, 'at', 'after', 'level'],
@@ -1400,6 +1417,7 @@ export function unknownParams(show, q, also) {
 
 const PIECE_KINDS = ['block', 'bridge', 'column', 'disc', 'ledge', 'vista', 'plank', 'stone', 'stack', 'arch', 'log', 'palm', 'pool', 'rope', 'basalt', 'vent', 'shelf', 'pine', 'floe'];
 const TIERS = ['0', '1', '2', '3', '4', '5'];
+const SET_KINDS = Object.keys(SET_PIECES);   // the set pieces (ashore/set-pieces.js)
 /** The parameters a subject takes, as [key, choices] pairs, for the page's menus. */
 export function controlsFor(show) {
   const styles = (slot) => STYLES.filter((s) => s.slot === slot).map((s) => s.style);
@@ -1415,7 +1433,7 @@ export function controlsFor(show) {
     case 'volcano': return [['at', VOLCANO_SEA_PLACES]];
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']], ['grown', ['0', '1', '2', '3']]];
-    case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['at', ISLAND_PLACES]];
+    case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['piece', SET_KINDS], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
@@ -1424,10 +1442,11 @@ export function controlsFor(show) {
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'oldsaltmarsh': return [['at', SALT_PLACES]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
-    case 'level': return [['biome', [...ASHORE_BIOMES, 'russet']], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature', 'whole', 'landing', 'boulder', 'ladder', 'vine', 'vinetop']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES, 'russet']], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature', 'whole', 'landing', 'boulder', 'ladder', 'vine', 'vinetop', 'piece']], ['piece', SET_KINDS], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];
+    case 'piece': return [['kind', PIECE_CHOICES], ['explorer', ['1']]];
     case 'kraken': return [['moment', KRAKEN_MOMENTS], ['at', KRAKEN_PLACES]];
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
     case 'avalanche': return [['at', AVALANCHE_PLACES], ['level', AVALANCHE_LEVELS], ['after', ['1']], ...dress];

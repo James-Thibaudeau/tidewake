@@ -161,7 +161,7 @@ src/
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
                   (island levels), plans.js (which plan lays out each island, and its
                   level's version in the save) + kit.js (what plans share) + plans/climb.js +
-                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + island-moves.js (which move each island is about) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
+                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + island-moves.js (which move each island is about) + set-pieces.js (each island's set piece: the kits, who gets which, where it stands, its spot at sea; pure) + set-piece-art.js (how each kit looks) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the eleven flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
@@ -298,6 +298,7 @@ src/
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
   far-text.js     the crossing's lines: the edge's card, the shipwright, the crossing, provisions (placeholders until docs/far-sea-text.md is approved) (pure)
+  set-piece-text.js what each set piece is called and where it stands, for the chart's card (pure)
   far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
@@ -318,7 +319,7 @@ src/
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
                   far-chart.js (the chart's far page, drawn as you go, the naming card and the finished map's title block),
-                  landmarks.js (the landmarks' pictures on the chart),
+                  landmarks.js (the landmarks' pictures on the chart), island-card.js (an island's card on the chart: its set piece once you've landed),
                   port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
                   porch.js (the Grandma tab at Port Haven), crew.js (his old crew's cards, page and chart marks),
@@ -354,7 +355,7 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
-                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race),
+                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held)
 tools/

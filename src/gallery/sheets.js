@@ -13,6 +13,7 @@ import { paintsOf } from '../paints.js';
 import { KINDS, SPECIALS } from '../fireworks/shells.js';
 import { PORTS } from '../town-styles.js';
 import { FLOWER_KINDS } from '../ashore/flowers.js';
+import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';
 
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
@@ -120,6 +121,10 @@ export const SHEETS = {
     make: (base) => ({ cols: 4, cells: ['wait', 'ready', 'run', 'crouch', 'hop', 'search', 'top'].flatMap((moment) => ['front', 'side', 'back', 'wide'].map((side) => (
       { label: `${moment} · ${side}`, q: { ...carry(base, { show: 'pacer', view: 'spot' }), moment, side, ...(moment === 'run' ? { phase: '0.15' } : {}) } }))) }) },
   // ---- the pressed-flower book (ashore/flower-art.js)
+  'pieces': { about: 'Every set piece on the floor with the explorer for size, by day and by night', tile: SQUARE, make: grid('light', ['noon', 'night'], 'kind', PIECE_KINDS, { show: 'piece', view: 'spot', explorer: '1' }) },
+  'pieces-ashore': { about: 'Every set piece where it stands on a generated island of a biome it fits, from where you stand to look at it', tile: SQUARE,
+    make: (base) => ({ cols: 4, cells: PIECE_KINDS.map((k) => ({ label: k, q: { ...carry(base, { show: 'level', at: 'piece', view: 'spot' }), piece: k, biome: SET_PIECES[k].biomes[0] } })) }) },
+  'pieces-sea': { about: 'Every set piece on the real island that has it, at sea: close, and from the deck', tile: LANDSCAPE, make: grid('at', ['piece', 'deck'], 'piece', PIECE_KINDS, { show: 'island', view: 'spot' }) },
   'flowers': { about: 'Every flower of the pressed-flower book as it grows ashore, by day and glowing at night', tile: SMALL, make: grid('light', ['noon', 'night'], 'kind', FLOWER_KINDS, { show: 'flower', view: 'quarter' }) },
   // ---- the northern lights (sea-aurora.js, sky.js)
   'aurora': { about: 'The northern lights over a night sea, on High and on Low: from astern, with more of the sky, the east end of the display, and looking away from it', tile: LANDSCAPE, make: rows({ High: { low: null }, Low: { low: '1' } }, 'at', ['north', 'wide', 'side', 'south'], { show: 'aurora', view: 'spot', light: 'night' }) },

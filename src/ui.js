@@ -6,6 +6,7 @@
 //   ui/chart.js   minimap, sea chart, map markers
 //   ui/chart-seas.js   rough water on the sea chart: hatching and names
 //   ui/far-chart.js    the chart's far page (past the edge), drawn as you go, and the naming card
+//   ui/island-card.js  an island's card on the chart: its set piece once you've been ashore
 //   ui/landmarks.js    the landmarks' pictures on the chart and the minimap
 //   ui/port.js    port screen (shipwright, quest board, tailor, the tabs), journal
 //   ui/paint-yard.js   the paint yard tab at port
@@ -27,6 +28,7 @@ import { ICONS } from './ui/icons.js';
 import { ChartUI } from './ui/chart.js';
 import { SeasUI } from './ui/chart-seas.js';
 import { FarChartUI } from './ui/far-chart.js';
+import { IslandCardUI } from './ui/island-card.js';
 import { LandmarksUI } from './ui/landmarks.js';
 import { PortPicturesUI } from './ui/port-pictures.js';
 import { PortUI } from './ui/port.js';
@@ -75,6 +77,7 @@ export class UI {
     this.setupMinimap();
     this.setupMap();
     this.setupFarChart();
+    this.setupIslandCard();
     this.buildControlsHelp();
 
     window.addEventListener('resize', () => {
@@ -588,4 +591,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, FarChartUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);
+mixin(UI, ChartUI, SeasUI, FarChartUI, IslandCardUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);

@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-10.
+Updated 2026-12-11.
 
 Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 [Next up](#next-up) (the rest of the plan) ·
@@ -4107,7 +4107,7 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md), in the order it can be
-built. Phases 18.4, 19.3, 19.4, 20.3, 20.4 and 21.1 can each run at
+built. Phases 19.3, 19.4, 20.3, 20.4 and 21.1 can each run at
 once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
 
 - [ ] **Phase 18, a level of its own for every island:** today every
@@ -4275,11 +4275,46 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
       first); the `plans-boulders` sheet has each plan that lays one, whole
       and at its boulder. In the game, Lark Key's step and Sprat Atoll's
       bridge were pushed and climbed with `tidewake.debug.moves('b0')`.
-  - [ ] 18.4 set pieces, 18.5c more moves: not started. A plan is a file
+  - [x] 18.4 set pieces: built, not yet played by a person. Every
+    ordinary island, in the home sea and the far one, has one thing to
+    remember it by, ashore and at sea, and the chart's card says it once
+    you've been there (*"Fern Cay: a windmill on the islets."*).
+    - The first eight kits: a windmill, a ruined lighthouse, a ring of
+      standing stones, a whale's bones, a bell in a wooden frame, a hot
+      spring, a basalt organ, a giant clam. Each says which biomes and
+      plans it fits (`SET_PIECES` in `ashore/set-pieces.js`); between them
+      every biome and plan has at least two. The look is
+      `ashore/set-piece-art.js` (the windmill's sails turn, the bell sways,
+      the spring steams), the words `set-piece-text.js`.
+    - Still to build, in a follow-up: a watchtower, a beached balloon, a
+      hermit's hut with a garden, an old fort's wall and cannon, a stone
+      face, a waterfall shrine, a smugglers' cave, a sunken rowboat in a
+      tree, a frozen ship's figurehead, a lighthouse keeper's cottage, a
+      turtle nesting beach, a shipwright's half-built hull. The organ
+      doesn't hum yet (no sound).
+    - Who gets which: `assignPieces` (no dice, as `assignMoves`) gives
+      each island a kit no island within 1.5 km has (`APART`), the least
+      used in its biome. The plan asks for 3 km; with eight kits that
+      leaves 41 pairs alike, so it waits for more kits.
+    - Where it stands: `placePiece`, last in `layoutLevel` with no dice, at
+      the summit, or on a Gorge or a Sinkhole at the floor; on level,
+      clear of everything a level has, and with a way to it from the walk
+      that the test climber takes. On four low islands (rings and
+      islets) no spot on top has room and it stands beside the path. It
+      moves nothing else on the level, so no island needed a new `lv`
+      (7 in `RELEVELED` is still unused) and Climb's baseline is as it was.
+    - At sea: a model 2.6 times as big on the island's flattest high
+      ground (`seaSpot`), facing Port Haven. Placed by the sea's own
+      heights, so it needn't be where the level puts it.
+    - The chart: tap a charted island for its card; before you've landed it
+      says *"not yet explored."* The line goes by the island's plan
+      (`PIECE_TEXT.where`), so the chart never lays out a level.
+    - Checks: `pieces`. Gallery: the `piece` subject, `piece=<kind>` on
+      `island` and `level`, sheets `pieces`, `pieces-ashore`, `pieces-sea`.
+  - [ ] 18.5c more moves: not started. A plan is a file
     in `ashore/plans/` exporting `{ name, lv, can, modules, layout }`,
     added to `PLANS`; an island whose level changes gets the next `lv` not
-    yet used (`RELEVELED` in `plans.js`: 6 is 18.5b's, 7 is kept for
-    18.4).
+    yet used (`RELEVELED` in `plans.js`: 6 is 18.5b's, 7 is still free).
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -5049,6 +5084,14 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   [feature-plan.md](feature-plan.md).
 
 ## Known issues
+
+From Phase 18.4 (set pieces):
+- [ ] Eight kits of the plan's twenty: two neighbours may share one from
+  1.5 km, not 3 km, until more are built (the list is under 18.4).
+- [ ] On four low islands (rings and islets) the set piece stands beside
+  the path, not on top: no spot up there has the room.
+- [ ] At sea the model stands on the island's flattest high ground, which
+  needn't be where the level puts it ashore.
 
 From Phase 18.5a (every island's move):
 - [ ] Volcanic islands have no vines (no plan of theirs crosses water a
