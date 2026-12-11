@@ -194,6 +194,7 @@ export class FarChartUI {
       g.strokeText(name || T.chart.unnamed, sx, ty);
       g.fillStyle = name ? INK : PENCIL;
       g.fillText(name || T.chart.unnamed, sx, ty);
+      this.drawBookMark(g, I, sx, ty, fs, dpr, `far:${I.id}`, name || T.chart.unnamed); // a flower in the book from here (ui/book.js)
     }
     g.font = `600 ${Math.round(fs * 0.95)}px ${HAND}`; g.textBaseline = 'top';
     g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)'; g.strokeText(T.chart.wayIn, ax - s * 2, ay + 8 * dpr);

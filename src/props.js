@@ -195,6 +195,14 @@ function roundTree() {
   return merge(parts);
 }
 
+// a maple in autumn, for the russet isles past the edge of the chart (24.4): a wide, low crown, red or gold
+function maple(gold) {
+  const parts = trunkWithBranches(2.6, 0.34, '#5e4030');
+  if (gold) canopy(parts, 0, 3.6, 0, 1.0, '#b06a1c', '#dc9a2c', '#f4c64a');
+  else canopy(parts, 0, 3.6, 0, 1.0, '#9a2a20', '#c9452c', '#ec7442');
+  return merge(parts);
+}
+
 function fruitTree() {
   const parts = trunkWithBranches(2.5, 0.32, '#80603d');
   canopy(parts, 0, 3.4, 0, 0.85, '#3f9a3a', '#5fbf4a', '#86d865');
@@ -431,7 +439,7 @@ export function initProps() {
   if (PROPS.palm) return PROPS;
   Object.assign(PROPS, {
     palm: palm(), roundTree: roundTree(), pine: pine(false), snowPine: pine(true),
-    deadTree: deadTree(), bush: bush(), flower: flower(), birch: birch(), fruitTree: fruitTree(),
+    deadTree: deadTree(), bush: bush(), flower: flower(), birch: birch(), fruitTree: fruitTree(), maple: maple(false), goldMaple: maple(true),
     berryBush: berryBush(), grassTuft: grassTuft(), pebble: pebble(), rock: rock(), darkRock: rock('#4d4440', 7),
     snowRock: rock('#c9d3dc', 11), seaStack: seaStack(), hut: hut(), lighthouse: lighthouse(),
     pillar: pillar(), barrel: barrel(), crate: crate(), chest: chest(), bigTree: bigTree(),

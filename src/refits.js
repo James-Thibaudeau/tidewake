@@ -46,10 +46,10 @@ export class Refits {
   get landSpeed() { return refitPerk(this.tier, 'speed', LAND_SPEED); }
   /** What a shore you can't land on says (null if the anchor holds there). */
   cantLand(I) {
-    if (!ASHORE_BIOMES.has(I.biome)) return `${I.name} is too treacherous to land on (yet)`;
+    if (!ASHORE_BIOMES.has(I.biome)) return `${I.name || 'This island'} is too treacherous to land on (yet)`;
     if (this.holds(I)) return null;
     if (I.ashen) return AFTER.tooHot; // Old Saltmarsh, until the tempered chain: a line of its own
-    return REFIT.cantLand[I.biome] || `${I.name} is too treacherous to land on (yet)`;
+    return REFIT.cantLand[I.biome] || `${I.name || 'This island'} is too treacherous to land on (yet)`;
   }
 
   // -------------------------------------------------------------- offer

@@ -3509,7 +3509,7 @@ const checks = {
       if (typeof FLOWER_ART[k] !== 'function' || !/<path|<circle|<ellipse/.test(FLOWER_ART[k]())) errors.push(`flower ${k}: no picture in ui/flower-pictures.js`);
       if (!new RegExp(`\\n  ${F.look}\\(F\\) \\{`).test(looks)) errors.push(`flower ${k}: its look "${F.look}" is not drawn in ashore/flower-art.js`);
       for (const c of ['petal', 'heart', 'leaf']) if (!/^#[0-9a-f]{6}$/i.test(F[c] || '')) errors.push(`flower ${k}: ${c} "${F[c]}" is not a colour`);
-      if ([F.biome, F.landmark, F.moon].filter(Boolean).length !== 1) errors.push(`flower ${k}: grows by a biome, a landmark or the moon, and only one`);
+      if ([F.biome, F.landmark, F.moon, F.russet].filter(Boolean).length !== 1) errors.push(`flower ${k}: grows by a biome, a landmark, the moon or the russet isles, and only one`);
     }
     for (const b of ASHORE_BIOMES) if (!FLOWER_KINDS.some((k) => FLOWERS[k].biome === b)) errors.push(`no flower grows on ${b} islands`);
     // ---- the book's rewards: real items, news with Grandma's lines, never what her shawl waits for
@@ -3536,7 +3536,21 @@ const checks = {
     }
     if (flowerOf({ ...world.wreck, wreck: true })) errors.push('the wreck has a flower');
     const kinds = worldKinds(world.islands), growing = world.islands.filter((I) => flowerOf(I)).length;
-    for (const k of FLOWER_KINDS) if (!kinds.includes(k)) errors.push(`no island in the world grows the ${k}`);
+    // (the russet isles' flower grows only past the edge of the chart: the far sea's russet islands, 24.4; the far check climbs to it)
+    for (const k of FLOWER_KINDS) if (!FLOWERS[k].russet && !kinds.includes(k)) errors.push(`no island in the world grows the ${k}`);
+    if (kinds.some((k) => FLOWERS[k].russet)) errors.push('an island of the home sea grows the russet isles\' flower');
+    {
+      const { World } = await realWorld();
+      const { FAR } = await load('config.js');
+      const far = new World(FAR.seed, 'far'), russet = far.islands.filter((I) => I.russet && !I.port);
+      if (!russet.length) errors.push('no russet island past the edge for its flower to grow on');
+      for (const I of far.islands) {
+        const k = flowerOf(I), own = FLOWER_KINDS.find((j) => FLOWERS[j].russet);
+        if (I.port) { if (k) errors.push(`far island ${I.id}: the harbour with a flower`); }
+        else if (I.russet && k !== own) errors.push(`far island ${I.id}: russet, growing the ${k} and not the ${own}`);
+        else if (!I.russet && k && FLOWERS[k].russet) errors.push(`far island ${I.id}: not russet, growing the russet isles' flower`);
+      }
+    }
     if (his && growing < his.at) errors.push(`only ${growing} islands grow a flower: the book can't pass his ${HIS_BOOK} pages`);
     // ---- generated levels: exactly one flower, on its ground, a plain walk from the way up, and the climber gets there
     const reach = (I, L, what) => {
@@ -3600,6 +3614,11 @@ const checks = {
     if (!old.home?.flowers || Object.keys(old.home.flowers.picked).length || Object.keys(old.home.flowers.pressed).length) errors.push('a save from before the book should get an empty record');
     const kept = migrate({ home: { lastDay: 4, told: [], gifts: [], noted: {}, flowers: { picked: { 12: 9 }, pressed: { 3: 2, 5: 4 } } } });
     if (carried(kept) !== 1 || bookPages(kept) !== 2 || kept.home.flowers.picked[12] !== 9) errors.push('a save lost its picked or pressed flowers through migrate');
+    const far = normalizeFlowers({ picked: { 'far:4': 3 }, pressed: { 'far:12': 2, 6: 1, 'far:x': 2, 'home:3': 1 } });
+    if (far.picked['far:4'] !== 3 || far.pressed['far:12'] !== 2 || far.pressed[6] !== 1 || 'far:x' in far.pressed || 'home:3' in far.pressed) errors.push('normalizeFlowers should keep a far island\'s flower by its far key (far:<id>) and nothing else that isn\'t an island');
+    if (bookPages({ home: { flowers: far } }) !== 2) errors.push('a far page should count as a page of the book');
+    const { farPages } = await load('ashore/flowers.js');
+    if (farPages({ home: { flowers: far } }).map(([id]) => id).join() !== 'far:12') errors.push('farPages should list only the far ones');
     const bad = normalizeFlowers({ picked: { x: 3, 4: -1, 7: 'day' }, pressed: null });
     if (Object.keys(bad.picked).length || Object.keys(bad.pressed).length) errors.push('normalizeFlowers kept a broken entry');
     const every = Object.fromEntries(kinds.map((k) => [world.islands.find((I) => flowerOf(I) === k).id, 1]));
@@ -6753,8 +6772,17 @@ async function farGame(far, home, errors) {
   'the save should carry state.sea and state.far (freshState, knowledge, continueGame, migrate), a voyage should be saved where voyageAt says, and a save out there loaded out there');
   expect(/game\.mode === 'crossing'\) game\.saveVoyage\(\)/.test(src('main.js')), 'closing the tab mid-crossing should save the voyage (at the edge it left)');
 
+  // ---- far islands ashore (24.4): landed on from the sea out there, their records and flowers by their far key, named from the beach
+  const ashoreSrc = src('ashore/ashore.js');
+  expect(/\(!away \|\| this\.far\.out && !this\.far\.crossing\) && this\.ashore/.test(game) && !/this\.far\.interaction\(/.test(game), 'out there a far island should be landed on as any island is (ashore.interaction), with no stand-in prompt at sea');
+  expect(/this\.game\.seaWorld\.near\(x, z\)/.test(ashoreSrc), 'the landing should look for an island in the sea the boat is in (game.seaWorld)');
+  expect(/keyOf\(I\) \{ return recordKey\(this\.far \? 'far' : 'home', I\); \}/.test(ashoreSrc) && /const k = this\.keyOf\(I\);\s*return \(A\[k\] =/.test(ashoreSrc), 'a far island\'s record should be kept under its far key (ashore.js progress, keyOf)');
+  expect(/id = this\.ashore\.keyOf\(I\)/.test(src('ashore/flower-play.js')), 'a far island\'s flower should be picked under its far key (flower-play.js)');
+  expect(/if \(this\.far\) this\.offerName\(I\);/.test(ashoreSrc) && /this\.game\.far\.landed\(I\)/.test(ashoreSrc), 'standing on a far island\'s beach should bring up its naming card (far.landed)');
+  expect(/this\.far \? null : this\.game\.rival\?\.landEncounter\(I\)/.test(ashoreSrc) && /!this\.far \? quests\.itemsOn|quests && !this\.far \?/.test(ashoreSrc), 'no race and no quest item should wait on a far island (their ids are the far sea\'s own)');
+
   // ---- the placeholder lines (far-text.js): every one asked for, by its key, somewhere
-  const users = ['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js'].map(src).join('\n');
+  const users =['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js', 'ui/book.js'].map(src).join('\n');
   const leaves = [];
   const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
   walk(FAR_TEXT, []);

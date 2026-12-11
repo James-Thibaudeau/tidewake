@@ -4843,7 +4843,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.3 done. The words come
+  [feature-plan.md](feature-plan.md); 24.1 to 24.4 done. The words come
   first for the rest.
   - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
@@ -4942,9 +4942,38 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     section 5) as placeholders. Tested in the browser by script: crossing,
     inking, the prompt, typing a taken name and a good one, a reload, the
     rename in port, every island named; nobody has played it by hand.
-  - [ ] 24.4 the far islands ashore and the russet isles. 24.5 the cairn.
-    24.6 the eastern town kit, the far harbour and the house (all three at
-    once). 24.7 the two fishing villages, after 24.6.
+  - [x] 24.4 the far islands ashore and the russet isles. Out there a far
+    island is landed on as any island is (*"Drop anchor & go ashore on
+    {name}"*, its number until named), its level laid out by its plan
+    (`I.plan`). Its record is `state.ashore['far:<id>']` (`ashore.keyOf`),
+    and so is its flower's. No race, quest item or story waits on one. The
+    first time you stand on an unnamed island's beach the naming card comes
+    up (`far.landed`), and the HUD takes the name; the stand-in prompt at
+    sea is gone. The russet isles have a look of their own, at sea
+    (`BIOMES.russet` in `world.js`) and ashore (`PALETTE.russet`,
+    `DECOR.russet` in `levelgen.js`, by `L.look`): pale dry grass, red and
+    gold maples (two new props, `maple` and `goldMaple`) among dark pines.
+    Their flower is new, kind `ember` (a clump of red-leaved stems tipped
+    with spikes of florets, scarlet to gold), named *fire heather* as a
+    placeholder until the words' decision 5 is picked. The book has a far
+    page, *Past the Edge*, after the home pages: each far flower by the
+    name you gave its island (*"Unnamed island"* until then), and a far
+    flower counts as a page of the book. Grandma's card names the island
+    the same way, and the far chart marks a pressed island as the home
+    chart does. `debug.far('ashore', n)` lands on far island `n` (`'cairn'`
+    by default, `'russet'` the first russet one); the gallery's level takes
+    `biome=russet`, and the `islands` sheet has a russet column. The `far`
+    check holds the wiring, the `flowers` check the russet flower (only on
+    russet islands past the edge, never at home) and far keys in the book.
+    Settled: the book's *every kind* still means the home sea's kinds, so
+    nobody loses it by crossing; far levels keep the coins a level of their
+    plan lays (the plan's *"few coins"* is for 24.8 to tune if it wants).
+    Tested in the browser by script: landing on a russet island, the card,
+    naming it, picking its flower, the crossing home, Grandma pressing it,
+    the book's far page, the landing prompt by name, a home island's record
+    unchanged, a reload out there; nobody has played it by hand.
+  - [ ] 24.5 the cairn. 24.6 the eastern town kit, the far harbour and the
+    house (all three at once). 24.7 the two fishing villages, after 24.6.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

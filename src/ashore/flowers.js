@@ -7,6 +7,8 @@
 // home-text.js.
 //
 // state.home.flowers = { picked: { [islandId]: day }, pressed: { [islandId]: day } }
+//   (a far island's is kept by its record key, `far:<id>`: far-rules.js recordKey. Its pages
+//   are the book's far page, and count as the book's pages like any other.)
 //   picked: in your hat band, until you dock at Port Haven (never lost, wreck or no wreck)
 //   pressed: a page in the book
 //
@@ -35,22 +37,28 @@ export const FLOWERS = {
   heather: { landmark: 'volcano', look: 'bells', petal: '#b86ac2', heart: '#8a4a96', leaf: '#4f6e3e' },
   saxifrage: { landmark: 'frost', look: 'cushion', petal: '#9a52d0', heart: '#f0d2f4', leaf: '#5f7a52' },
   moonflower: { moon: true, look: 'moon', petal: '#f4f6ff', heart: '#e8f0b0', leaf: '#4f8a5a' },
+  // the russet isles' own, past the edge of the chart (Phase 24.4: a russet island is temperate with I.russet)
+  ember: { russet: true, look: 'ember', petal: '#e2462a', heart: '#ffb43a', leaf: '#9a3a26' },
 };
 export const FLOWER_KINDS = Object.keys(FLOWERS);
 const BY_BIOME = Object.fromEntries(FLOWER_KINDS.filter((k) => FLOWERS[k].biome).map((k) => [FLOWERS[k].biome, k]));
+/** Is `id` a far island's key in the book (far-rules.js recordKey)? */
+export const isFarKey = (id) => /^far:\d+$/.test(String(id));
 const BY_LANDMARK = Object.fromEntries(FLOWER_KINDS.filter((k) => FLOWERS[k].landmark).map((k) => [FLOWERS[k].landmark, k]));
 
 /**
  * The flower that grows on island I, or null where none does: ports (menus),
  * reefs, the wreck, Old Saltmarsh, biomes you can't land on, and the two islands
  * picked by name, the ridge walk (nothing may point to it) and Tumbledown Key
- * (a ruin of its own, not in the book's table). Moon Island grows a moonflower.
+ * (a ruin of its own, not in the book's table). Moon Island grows a moonflower,
+ * and a russet island past the edge of the chart its own (24.4).
  */
 export function flowerOf(I) {
   if (!I || I.isReef || I.port || I.wreck || I.ashen || !ASHORE_BIOMES.has(I.biome)) return null;
   if (I.name === SECRET_ISLANDS.ridge || I.name === SECRET_ISLANDS.tumbledown) return null;
   if (I.landmark) return BY_LANDMARK[I.landmark] || null;
   if (I.moonflowers) return 'moonflower';
+  if (I.russet) return 'ember';
   return BY_BIOME[I.biome] || null;
 }
 
@@ -67,19 +75,21 @@ export const BOOK_REWARDS = [
 
 /** A save's flower record, made good for anything. */
 export function normalizeFlowers(f) {
-  const days = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, d]) => /^\d+$/.test(id) && Number.isFinite(d) && d > 0));
+  const days = (o) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([id, d]) => (/^\d+$/.test(id) || isFarKey(id)) && Number.isFinite(d) && d > 0));
   return { picked: days(f?.picked), pressed: days(f?.pressed) };
 }
 
-/** How many pages the book has. `d`: a save, or game.state. */
+/** The book's far pages (24.4): the pressed keys of far islands, oldest first. */
+export const farPages = (d) => Object.entries(d?.home?.flowers?.pressed || {}).filter(([id]) => isFarKey(id)).sort((a, b) => a[1] - b[1]);
+/** How many pages the book has, far ones included. `d`: a save, or game.state. */
 export const bookPages = (d) => Object.keys(d?.home?.flowers?.pressed || {}).length;
 /** How many flowers ride in your hat band. */
 export const carried = (d) => Object.keys(d?.home?.flowers?.picked || {}).length;
 
-/** The kinds of flower in the book, from its pages and the world's islands (by id). */
+/** The kinds of flower in the book, from its pages and the world's islands (by id; a far page is the far sea's, and not counted here). */
 export function kindsPressed(d, islands) {
   const out = new Set();
-  for (const id of Object.keys(d?.home?.flowers?.pressed || {})) { const k = flowerOf(islands[id]); if (k) out.add(k); }
+  for (const id of Object.keys(d?.home?.flowers?.pressed || {})) { const k = isFarKey(id) ? null : flowerOf(islands[id]); if (k) out.add(k); }
   return out;
 }
 /** Is there a page from every biome and every landmark? `kinds`: the kinds that grow in this world. */
