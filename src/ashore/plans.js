@@ -31,7 +31,7 @@ import { FALLS } from './plans/falls.js';
 export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE, tower: TOWER, terraces: TERRACES, gorge: GORGE, sinkhole: SINKHOLE, falls: FALLS };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 8.
+// version it is now. The next change takes 9.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
 //   2  Phase 18.2: every island that went from Climb to a plan that follows
@@ -60,7 +60,11 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      break in its arm, a volcanic Sinkhole its vines or boulder over the
 //      pool, a Tower its crumbling floors, and a volcanic Sinkhole or Tower
 //      its cinder steps that give way (39 islands, and 11 in the far sea:
-//      FAR_RELEVELED). The next change takes 8.
+//      FAR_RELEVELED).
+//   8  A Tower about boulders (its `late` move, given to a Tower still with
+//      no move where the biome has room for one): a wider keep and a footing
+//      under the tower, climbed by a boulder (Amber Key, Gannet Rock, and the
+//      far sea's 19). The next change takes 9.
 // (Lark Rest was at 3 until it became the Yeti's island, a level of its own at 0: yeti-layout.js.)
 export const RELEVELED = {
   'Briar Point': 3, 'Cockle Isle': 3, 'Ember Spire': 3, 'Glimmer Skerry': 3, 'Ivy Skerry': 3, 'Minnow Island': 3,
@@ -72,8 +76,8 @@ export const RELEVELED = {
   'Cobalt Isle': 6, 'Crab Cay': 6, 'Glimmer Cove': 6, 'Gull Rock': 6, 'Hazel Rock': 6, 'Hazel Skerry': 6,
   'Heron Isle': 6, 'Ivy Isle': 6, 'Lagoon Atoll': 6, 'Lagoon Key': 6, 'Lark Key': 6, 'Rowan Islet': 6,
   'Saffron Cove': 6, 'Shell Heights': 6, 'Shell Key': 6, 'Sprat Atoll': 6, 'Turtle Rock': 6, 'Whale Key': 6,
-  'Amber Isle': 7, 'Amber Key': 7, 'Brine Key': 7, 'Cedar Islet': 7, 'Copper Cay': 7, 'Crab Island': 7,
-  'Drift Rock': 7, 'Dune Island': 7, 'Fern Atoll': 7, 'Gannet Rock': 7, 'Glimmer Isle': 7, 'Heron Atoll': 7,
+  'Amber Isle': 7, 'Amber Key': 8, 'Brine Key': 7, 'Cedar Islet': 7, 'Copper Cay': 7, 'Crab Island': 7,
+  'Drift Rock': 7, 'Dune Island': 7, 'Fern Atoll': 7, 'Gannet Rock': 8, 'Glimmer Isle': 7, 'Heron Atoll': 7,
   'Juniper Islet': 7, 'Kelp Island': 7, 'Kelp Rest': 7, 'Mist Islet': 7, 'Moss Reach': 7, 'Moss Skerry': 7, 'Otter Point': 7,
   'Plover Spire': 7, 'Puffin Cay': 7, 'Puffin Heights': 7, 'Rook Isle': 7, 'Rook Rock': 7, 'Sable Reach': 7,
   'Spindle Islet': 7, 'Spindle Reach': 7, 'Sprat Cove': 7, 'Sprat Islet': 7, 'Star Cay': 7,
@@ -81,7 +85,7 @@ export const RELEVELED = {
   'Turtle Islet': 7, 'Whale Spire': 7, 'Willow Rest': 7,
 };
 // The far sea's islands have no names of their own: by number (Phase 24's far sea is otherwise at its plans' `lv`).
-export const FAR_RELEVELED = { 1: 7, 2: 7, 7: 7, 8: 7, 10: 7, 13: 7, 14: 7, 15: 7, 19: 7, 21: 7, 24: 7 };
+export const FAR_RELEVELED = { 1: 7, 2: 7, 7: 7, 8: 7, 10: 7, 13: 7, 14: 7, 15: 7, 19: 8, 21: 7, 24: 7 };
 
 // The plans a coast suits, the likeliest first (island-forms.js names the
 // coasts). A round, kidney or lobed island goes by ROUND.

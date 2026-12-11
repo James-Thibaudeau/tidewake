@@ -18,7 +18,7 @@
 {"id":16,"x":4288.858,"z":1728.382,"r":94.074,"look":"rocky","seed":88045,"form":"teardrop","plan":"horn","moves":["ladder"],"tier":"hard"},
 {"id":17,"x":2489.453,"z":3870.55,"r":219.716,"look":"russet","seed":28172,"form":"twin","plan":"twin","moves":["boulder"],"tier":"hard"},
 {"id":18,"x":-3398.54,"z":326.97,"r":56.677,"look":"volcanic","seed":72711,"form":"round","plan":"tower","moves":["ladder"],"tier":"medium"},
-{"id":19,"x":-972.275,"z":-2181.251,"r":48.958,"look":"volcanic","seed":93183,"form":"round","plan":"tower","moves":[],"tier":"hard"},
+{"id":19,"x":-972.275,"z":-2181.251,"r":48.958,"look":"volcanic","seed":93183,"form":"round","plan":"tower","moves":["boulder"],"tier":"hard"},
 {"id":20,"x":-2208.277,"z":650.827,"r":157.307,"look":"rocky","seed":44010,"form":"ring","plan":"ring","moves":["vine"],"tier":"medium"},
 {"id":21,"x":1243.839,"z":2722.968,"r":223.461,"look":"rocky","seed":19341,"form":"crescent","plan":"horn","moves":["vine"],"tier":"hard"},
 {"id":22,"x":441.667,"z":-648.521,"r":47.67,"look":"russet","seed":16814,"form":"bar","plan":"spine","moves":["ladder"],"tier":"hard"},

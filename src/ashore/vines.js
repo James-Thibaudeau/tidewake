@@ -308,9 +308,10 @@ function harmless(P, res) {
  * `pump`, lean on it all the time). For each of `swings` swings: the longest
  * stretch (s) in which letting go lands you across. Returns { windows: [s…],
  * arrive: [the first swing's good moments' ends, as vineFlight gives them],
- * unsafe: a moment whose letting go ends badly, or null }.
+ * unsafe: a moment whose letting go ends badly, or null }. `need` (s, or
+ * null for never): stop at the first bad moment or swing shorter than that.
  */
-export function vineWindows(level, P, v, a, w, dir, swings = 3, pump = false) {
+export function vineWindows(level, P, v, a, w, dir, swings = 3, pump = false, need = null) {
   const { ctl, vs } = sims(level, P).hang, st = vs.get(v.id), every = 2, input = pump ? { wishX: v.dx * dir, wishZ: v.dz * dir } : {};
   vs.reset();
   vs.hang(ctl, st, a, w, dir);
@@ -320,7 +321,7 @@ export function vineWindows(level, P, v, a, w, dir, swings = 3, pump = false) {
     if (i % every === 0) {
       const res = vineFlight(level, P, v, st.a, st.w, dir);
       if (vineLands(v, dir, res)) { run.push(res); if (run.length > best.length) best = run; }
-      else { run = []; if (!harmless(P, res)) out.unsafe = { a: st.a, w: st.w, res }; }
+      else { run = []; if (!harmless(P, res)) { out.unsafe = { a: st.a, w: st.w, res }; if (need != null) return out; } }
     }
     if (pump) { input.wishX = v.dx * Math.sign(st.w || dir); input.wishZ = v.dz * Math.sign(st.w || dir); }
     vs.update(1 / 60, ctl, input);
@@ -329,6 +330,7 @@ export function vineWindows(level, P, v, a, w, dir, swings = 3, pump = false) {
     if (was < 0 && now >= 0) {
       if (!out.windows.length) out.arrive = best;
       out.windows.push(best.length * every / 60);
+      if (need != null && out.windows[out.windows.length - 1] < need - 1e-6) return out;
       run = []; best = [];
     }
     was = now;
@@ -391,95 +393,109 @@ export function vineChains(level) {
  * come down in the water or on your feet no more than `safeDrop` below.
  * Returns { errors, stats: { vines, chains, longest, window: the shortest, s } }.
  */
-export function validateVines(level, P) {
+export function validateVines(level, P, { first = false } = {}) {
+  try { return judge(level, P, first); } catch (e) { if (e === STOP) return STOP.got; throw e; }
+}
+
+// (validateVines with `first`: the first error ends it)
+const STOP = { got: null };
+function judge(level, P, first) {
   const errors = [], D = P.design, V = P.vine, list = level.vines || [], ids = new Set();
   const stats = { vines: list.length, chains: 0, longest: 0, window: Infinity };
+  const err = (m) => { errors.push(m); if (first) { STOP.got = { errors, stats }; throw STOP; } };
   if (!list.length) return { errors, stats };
   const probe = sims(level, P).probe;
   const stand = (q) => { probe.teleport(q.x, q.y + 0.3, q.z, 0); return probe.grounded ? probe.pos.y : -Infinity; };
   for (const v of list) {
     const what = `vine ${v.id}`;
-    if (v.id == null || ids.has(v.id)) errors.push(`${what}: every vine needs an id of its own`);
+    if (v.id == null || ids.has(v.id)) err(`${what}: every vine needs an id of its own`);
     ids.add(v.id);
-    if (Math.abs(Math.hypot(v.dx, v.dz) - 1) > 1e-6) errors.push(`${what}: (dx, dz) should be a unit vector`);
-    if (!(v.len >= D.vine[0] && v.len <= D.vine[1])) errors.push(`${what}: ${v.len} m long (${D.vine[0]} to ${D.vine[1]})`);
-    if (!(v.grip >= v.len / 3 && v.grip <= v.len - 0.2)) errors.push(`${what}: its knot is ${v.grip} m down a vine of ${v.len} (in the lower two thirds, 0.2 m or more from the end)`);
-    if (v.next != null && !list.some((k) => k.id === v.next)) errors.push(`${what}: no vine "${v.next}" to catch from it`);
-    if (v.next != null && v.to) errors.push(`${what}: it leads to another vine, so it has no far side of its own (to)`);
-    if (v.next == null && !v.to) errors.push(`${what}: it needs the place it takes you (to)`);
-    if (v.pump && v.next != null) errors.push(`${what}: a vine you have to pump leads to the far side, not to another vine`);
+    if (Math.abs(Math.hypot(v.dx, v.dz) - 1) > 1e-6) err(`${what}: (dx, dz) should be a unit vector`);
+    if (!(v.len >= D.vine[0] && v.len <= D.vine[1])) err(`${what}: ${v.len} m long (${D.vine[0]} to ${D.vine[1]})`);
+    if (!(v.grip >= v.len / 3 && v.grip <= v.len - 0.2)) err(`${what}: its knot is ${v.grip} m down a vine of ${v.len} (in the lower two thirds, 0.2 m or more from the end)`);
+    if (v.next != null && !list.some((k) => k.id === v.next)) err(`${what}: no vine "${v.next}" to catch from it`);
+    if (v.next != null && v.to) err(`${what}: it leads to another vine, so it has no far side of its own (to)`);
+    if (v.next == null && !v.to) err(`${what}: it needs the place it takes you (to)`);
+    if (v.pump && v.next != null) err(`${what}: a vine you have to pump leads to the far side, not to another vine`);
     for (const [k, q] of [['from', v.from], ['to', v.to]]) {
-      if (q && Math.abs(stand(q) - q.y) > 0.15) errors.push(`${what}: its "${k}" isn't a place you can stand`);
+      if (q && Math.abs(stand(q) - q.y) > 0.15) err(`${what}: its "${k}" isn't a place you can stand`);
     }
-    if (v.to && v.from && (v.to.x - v.from.x) * v.dx + (v.to.z - v.from.z) * v.dz <= 0) errors.push(`${what}: (dx, dz) should point from its near side to its far one`);
+    if (v.to && v.from && (v.to.x - v.from.x) * v.dx + (v.to.z - v.from.z) * v.dz <= 0) err(`${what}: (dx, dz) should point from its near side to its far one`);
     // room along the widest swing
     const f = {};
     for (let a = -V.max; a <= V.max + 1e-6; a += V.max / 16) {
       vineFeet(v, a, P, f);
       const g = level.groundAt(f.x, f.z), low = Math.max(Number.isFinite(g) ? g + D.vineClear : -Infinity, (level.waterY ?? -Infinity) + 0.3);
-      if (f.y < low) { errors.push(`${what}: ${(a * 57.3).toFixed(0)}° out, your feet are ${(low - f.y).toFixed(2)} m too low over what is under it`); break; }
-      if (overlaps(level, f, P.radius + D.vineClear, P.height + 0.3)) { errors.push(`${what}: something is in the way of the swing ${(a * 57.3).toFixed(0)}° out`); break; }
+      if (f.y < low) { err(`${what}: ${(a * 57.3).toFixed(0)}° out, your feet are ${(low - f.y).toFixed(2)} m too low over what is under it`); break; }
+      if (overlaps(level, f, P.radius + D.vineClear, P.height + 0.3)) { err(`${what}: something is in the way of the swing ${(a * 57.3).toFixed(0)}° out`); break; }
     }
   }
   const chains = vineChains(level), bare = { ...level, vines: [] };
-  if (chains.reduce((n, c) => n + c.length, 0) !== list.length) errors.push('the vines lead round in a ring: a chain needs a first vine, one that nothing leads to');
+  if (chains.reduce((n, c) => n + c.length, 0) !== list.length) err('the vines lead round in a ring: a chain needs a first vine, one that nothing leads to');
   stats.chains = chains.filter((c) => c.length > 1).length;
   for (const chain of chains) {
     stats.longest = Math.max(stats.longest, chain.length);
-    if (chain.length > D.vineChain) errors.push(`vine ${chain[0].id}: a chain of ${chain.length} (at most ${D.vineChain} in a row)`);
+    if (chain.length > D.vineChain) err(`vine ${chain[0].id}: a chain of ${chain.length} (at most ${D.vineChain} in a row)`);
   }
   if (errors.length) return { errors, stats };
   /** Hanging on v from an arrival: a window in every swing, and no bad moment to let go; then at its hardest pumped. Returns the first swing's catches. */
   const fair = (v, at, how) => {
     // (a chain is swung along: letting go the moment you catch on mustn't carry you to the next vine)
-    if (v.next != null && vineLands(v, at.dir, vineFlight(level, P, v, at.a, at.w, at.dir))) errors.push(`vine ${v.id}, ${how}: letting go the moment you catch it reaches vine ${v.next} (hang them further apart: a chain should need the swing)`);
+    if (v.next != null && vineLands(v, at.dir, vineFlight(level, P, v, at.a, at.w, at.dir))) err(`vine ${v.id}, ${how}: letting go the moment you catch it reaches vine ${v.next} (hang them further apart: a chain should need the swing)`);
     if (v.pump) {
       // a vine you have to pump: left alone it never gets you across; leaning on the stick does, within a few swings, and from then on in every one
       const idle = vineWindows(level, P, v, at.a, at.w, at.dir, 3), hard = vineWindows(level, P, v, at.a, at.w, at.dir, D.vinePump + 2, true);
-      const first = hard.windows.findIndex((s) => s >= D.vineWindow - 1e-6), after = first < 0 ? [] : hard.windows.slice(first);
-      if (Math.max(...idle.windows) > 0) errors.push(`vine ${v.id}, ${how}: it is meant to be pumped, but never touching the stick gets you across (move its far side further off)`);
-      if (first < 0 || first >= D.vinePump) errors.push(`vine ${v.id}, ${how}: leaning on the stick all the time, the moment to let go lasts ${hard.windows.map((s) => s.toFixed(2)).join(', ')} s swing by swing (at least ${D.vineWindow} within ${D.vinePump} swings)`);
-      else if (Math.min(...after) < D.vineWindow - 1e-6) errors.push(`vine ${v.id}, ${how}: once pumped far enough, a later swing has only ${Math.min(...after).toFixed(2)} s to let go in (at least ${D.vineWindow} in each)`);
-      else { stats.window = Math.min(stats.window, ...after); stats.pumps = Math.max(stats.pumps || 0, first + 1); }
+      const ok = hard.windows.findIndex((s) => s >= D.vineWindow - 1e-6), after = ok < 0 ? [] : hard.windows.slice(ok);
+      if (Math.max(...idle.windows) > 0) err(`vine ${v.id}, ${how}: it is meant to be pumped, but never touching the stick gets you across (move its far side further off)`);
+      if (ok < 0 || ok >= D.vinePump) err(`vine ${v.id}, ${how}: leaning on the stick all the time, the moment to let go lasts ${hard.windows.map((s) => s.toFixed(2)).join(', ')} s swing by swing (at least ${D.vineWindow} within ${D.vinePump} swings)`);
+      else if (Math.min(...after) < D.vineWindow - 1e-6) err(`vine ${v.id}, ${how}: once pumped far enough, a later swing has only ${Math.min(...after).toFixed(2)} s to let go in (at least ${D.vineWindow} in each)`);
+      else { stats.window = Math.min(stats.window, ...after); stats.pumps = Math.max(stats.pumps || 0, ok + 1); }
       const bad = idle.unsafe || hard.unsafe;
-      if (bad) errors.push(`vine ${v.id}, ${how}: letting go ${(bad.a * 57.3).toFixed(0)}° out ends badly (${bad.res.lost ? 'never comes down' : `a drop of ${bad.res.drop?.toFixed(1)} m`})`);
+      if (bad) err(`vine ${v.id}, ${how}: letting go ${(bad.a * 57.3).toFixed(0)}° out ends badly (${bad.res.lost ? 'never comes down' : `a drop of ${bad.res.drop?.toFixed(1)} m`})`);
       return [];
     }
-    const W = vineWindows(level, P, v, at.a, at.w, at.dir, 3), least = Math.min(...W.windows);
+    const W = vineWindows(level, P, v, at.a, at.w, at.dir, 3, false, first ? D.vineWindow : null), least = Math.min(...W.windows);
     stats.window = Math.min(stats.window, least);
-    if (!(least >= D.vineWindow - 1e-6)) errors.push(`vine ${v.id}, ${how}: never touching the stick, the moment to let go lasts ${W.windows.map((s) => s.toFixed(2)).join(', ')} s in its first swings (at least ${D.vineWindow} in each)`);
-    if (W.unsafe) errors.push(`vine ${v.id}, ${how}: letting go ${(W.unsafe.a * 57.3).toFixed(0)}° out ends badly (${W.unsafe.res.lost ? 'never comes down' : `a drop of ${W.unsafe.res.drop?.toFixed(1)} m`})`);
+    if (!(least >= D.vineWindow - 1e-6)) err(`vine ${v.id}, ${how}: never touching the stick, the moment to let go lasts ${W.windows.map((s) => s.toFixed(2)).join(', ')} s in its first swings (at least ${D.vineWindow} in each)`);
+    if (W.unsafe) err(`vine ${v.id}, ${how}: letting go ${(W.unsafe.a * 57.3).toFixed(0)}° out ends badly (${W.unsafe.res.lost ? 'never comes down' : `a drop of ${W.unsafe.res.drop?.toFixed(1)} m`})`);
     return W.arrive;
   };
   for (const chain of chains) {
     const v0 = chain[0];
-    if (!v0.from) { errors.push(`vine ${v0.id}: it needs the place you jump from (from)`); continue; }
-    for (const v of chain.slice(1)) if (v.from) errors.push(`vine ${v.id}: it is caught from another vine, so it has no near side of its own (from)`);
+    if (!v0.from) { err(`vine ${v0.id}: it needs the place you jump from (from)`); continue; }
+    for (const v of chain.slice(1)) if (v.from) err(`vine ${v.id}: it is caught from another vine, so it has no near side of its own (from)`);
     // out of reach from the bank
-    for (const run of [false, true]) {
-      if (vineApproach(level, P, v0, { run, jump: false }).caught) errors.push(`vine ${v0.id}: ${run ? 'running' : 'walking'} off the bank catches it (it should hang out of reach: you jump to it)`);
-      // a miss: the same jump with no vine there
-      const miss = vineApproach(bare, P, v0, { run });
-      if (!harmless(P, miss)) errors.push(`vine ${v0.id}: a ${run ? 'running' : 'walking'} jump that misses it ends badly (${miss.lost ? 'never comes down' : `a drop of ${miss.drop?.toFixed(1)} m`})`);
-    }
-    // the jump, walking and running; and with no more than the least speed a vine gives
-    let arrivals = [];
-    for (const run of [false, true]) {
+    const reach = () => {
+      for (const run of [false, true]) {
+        if (vineApproach(level, P, v0, { run, jump: false }).caught) err(`vine ${v0.id}: ${run ? 'running' : 'walking'} off the bank catches it (it should hang out of reach: you jump to it)`);
+        // a miss: the same jump with no vine there
+        const miss = vineApproach(bare, P, v0, { run });
+        if (!harmless(P, miss)) err(`vine ${v0.id}: a ${run ? 'running' : 'walking'} jump that misses it ends badly (${miss.lost ? 'never comes down' : `a drop of ${miss.drop?.toFixed(1)} m`})`);
+      }
+    };
+    // the jump, walking or running; and with no more than the least speed a vine gives (returns the first swing's catches)
+    const jump = (run) => {
       const how = run ? 'a running jump' : 'a walking jump', got = vineApproach(level, P, v0, { run });
-      if (got.caught !== v0) { errors.push(`vine ${v0.id}: ${how} from its near side doesn't catch it`); continue; }
-      const on = fair(v0, got, how);
-      if (!run) arrivals = on;
-    }
+      if (got.caught !== v0) { err(`vine ${v0.id}: ${how} from its near side doesn't catch it`); return []; }
+      return fair(v0, got, how);
+    };
     // …and each vine after it, from the first, the middle and the last moment that reaches it
-    for (const v of chain.slice(1)) {
-      if (!arrivals.length) break;
-      const picks = [...new Set([arrivals[0], arrivals[arrivals.length >> 1], arrivals[arrivals.length - 1]])];
-      arrivals = picks.map((at, i) => fair(v, at, `caught from the vine before (${['early', 'in the middle', 'late'][i]})`))[picks.length >> 1] || [];
-    }
+    const along = (arrivals) => {
+      for (const v of chain.slice(1)) {
+        if (!arrivals.length) break;
+        const picks = [...new Set([arrivals[0], arrivals[arrivals.length >> 1], arrivals[arrivals.length - 1]])], got = [];
+        // (looking for the first error, the late catch first: it is the one that fails most)
+        for (const i of first ? picks.map((_, i) => picks.length - 1 - i) : picks.keys()) got[i] = fair(v, picks[i], `caught from the vine before (${['early', 'in the middle', 'late'][i]})`);
+        arrivals = got[picks.length >> 1] || [];
+      }
+    };
+    // (looking for the first error, the checks that fail most come first; the answer, yes or no, is the same)
+    if (first) { along(jump(false)); jump(true); reach(); }
+    else { reach(); const arrivals = jump(false); jump(true); along(arrivals); }
     // pumped as hard as it goes: wherever you let go, you come down safely
     for (const v of chain) {
-      const W = vineWindows(level, P, v, 0, Math.sqrt(2 * (V.gravity / v.grip) * (1 - Math.cos(V.max))), 1, 2, true);
-      if (W.unsafe) errors.push(`vine ${v.id}, pumped as high as it goes: letting go ${(W.unsafe.a * 57.3).toFixed(0)}° out ends badly (${W.unsafe.res.lost ? 'never comes down' : `a drop of ${W.unsafe.res.drop?.toFixed(1)} m`})`);
+      const W = vineWindows(level, P, v, 0, Math.sqrt(2 * (V.gravity / v.grip) * (1 - Math.cos(V.max))), 1, 2, true, first ? 0 : null);
+      if (W.unsafe) err(`vine ${v.id}, pumped as high as it goes: letting go ${(W.unsafe.a * 57.3).toFixed(0)}° out ends badly (${W.unsafe.res.lost ? 'never comes down' : `a drop of ${W.unsafe.res.drop?.toFixed(1)} m`})`);
     }
   }
   if (!Number.isFinite(stats.window)) stats.window = 0;
