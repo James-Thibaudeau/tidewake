@@ -844,6 +844,8 @@ export const FIREWORKS = {
 //                close in and, at the end, to lift; how fast she sails it (m/s); and the hour (dayT) the
 //                crossing home comes in to Port Haven at, if it is not later than that already
 //   sight        how close (from its shore) a far island is seen, as the home sea's are discovered (game.js)
+//   map          the chart's far page (24.3: far-rules.js, ui/far-chart.js), drawn as you go: cells of `cell`
+//                metres, inked within `ink` metres of the boat as she sails, every `every` seconds
 export const FAR = {
   seed: 2417, half: 5000, islands: 30, reefs: 14,
   wayIn: { x: -4200, z: 0, heading: Math.PI / 2, clear: 700 },
@@ -855,4 +857,5 @@ export const FAR = {
   names: { most: 20 },
   crossing: { seconds: 60, close: 8, lift: 14, speed: 8.5, dusk: 0.74 },
   sight: 220,
+  map: { cell: 100, ink: 320, every: 0.5 },
 };
