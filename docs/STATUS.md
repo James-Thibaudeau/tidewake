@@ -4522,7 +4522,42 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `yeti-rules.js`; old saves `none`; `tries` never written; nothing
     reads it yet).
   - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
-  - [ ] 20.4 the wail, the `yeti` cue and the sounds.
+  - [x] 20.4 the wail, the `yeti` cue and the sounds. **Nobody has
+    listened to any of it.** The cue `yeti` in `music/themes.js`, on a theme of
+    its own (`THEMES.yeti`): a scamper in B minor, the cold islands' key, so
+    it comes in over the climb's cue on the next bar with no bed between;
+    tiptoeing up the chord, a scurry that pounces back down, and his stomp,
+    low and heavy. A fiddle over an oom-pah on the horn and a shaker; with
+    four or three knots left a celesta doubles the tune and a harp and a
+    bodhrán join; with the last two a tin whistle an octave up and a frame
+    drum. Eager (it starts on its tune and never rests), urgent and plain.
+    The director plays it ashore while `s.yeti` is `{ left }` (knots still
+    tied), a layer more with each of his tempers (`YETI.stages`), above the
+    island's cue and under a run or Sable; **20.5 has to hand it over** in
+    `game.musicNow()` while he is angry and tangled, and stop once he is
+    free. Two stings: `yeti-freed` (a fiddle up the bright chord to a long top
+    note) and `yeti-out` (a celesta wobbling round and down, the stars round
+    your head). The sounds in `audio/yeti.js` (`YetiSounds`, mixed into
+    `SoundSystem`; `audio.play(name, opts)` with `opts.volume`, `opts.delay`):
+    `yeti-wail` (one voice, a rise and a slow sigh; `near` 0 is far off,
+    dark, with an echo off the ice, 1 open, rough and breathy), `yeti-call`
+    (the happy whoop and yodel, and the answer 2 s later from far across the
+    ice; `answer: false` for none), `yeti-roar` (cross, not fearsome),
+    `yeti-huff` (his laugh), `snow-whoosh`, `snow-splat` (`hit` on you,
+    `big` the roller breaking up), `snow-roll` (`dur`) and `rope-whip`. His
+    voice is two sawtooths and a sine through a vowel's two formants, with a
+    growl and breath (`yetiVoice`). Nothing in the game plays them yet: 20.5
+    wires them to the fight. To try them, the jukebox's new *Sounds* row and
+    `jukebox.sound(name, opts)`, and `jukebox.measureSounds()`. Measured:
+    the cue at -40.9 dB (peak -26.2), among the other cues' -39.6 to -42.5
+    (the ghost ship's meant to be faint), and cold's -40.8; no
+    clipping; the sounds' peaks between -24.7 dB (the laugh, the far wail)
+    and -12.7 dB (the rope's crack), beside the hoot's -18.9 and the crack's
+    -15.7, none clipped; the whoosh, at -28.2, is meant to be quieter than
+    the splat it comes before. The `music` check holds the cue to its theme,
+    eager, urgent and plain, a layer more each temper, in the cold key with
+    the tune on the next bar, the director's table for 6 to 1 knots, the two
+    stings, and every sound the jukebox offers to one `audio/yeti.js` plays.
   - [ ] 20.5 together, and played by a person on a phone (its first
     piece, `state.yeti`, came with 20.2).
 - [x] **Phase 21, Honours:** the game's achievements. About fifty things

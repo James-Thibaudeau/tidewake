@@ -1662,8 +1662,10 @@ const checks = {
   // every biome and landmark has a theme of its own (ashore, where it grows
   // with the climb, and at sea), and sailing back and forth across the edge
   // of a band, an island's colour or a landmark's theme never makes the music
-  // flip more than once a crossing; and the avalanche's cue is a dash that comes in over the
-  // cold islands' with no break. It can't hear any of it.
+  // flip more than once a crossing; the avalanche's cue is a dash that comes in over the
+  // cold islands' with no break; and the Yeti's fight has a scamper of its own that grows a
+  // layer with each of his tempers, comes in over the climb's cue with no break, and has its
+  // two stings and his sounds. It can't hear any of it.
   async music() {
     const errors = [];
     const expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -1983,6 +1985,37 @@ const checks = {
     let silent = 0;
     for (let i = 0; i < 60; i++) if (!hush.nextBar(1).events.length) silent++;
     expect(CUES.ghost && !CUES.ghost.layers.bed && silent > 10, `the ghost ship's cue should rest in silence (${silent} silent bars in 60)`);
+
+    // the Yeti (Phase 20): his scamper, eager and urgent, in the cold islands' key so it comes in over the climb's
+    // with no bar of bed; a layer more with each temper (YETI.stages); above the island's cue but under a run or Sable;
+    // the freed and knocked-out stings; and every sound the jukebox offers is one audio/yeti.js plays
+    {
+      const { YETI } = await load('config.js');
+      const Y = CUES.yeti, C = Y && compileCue('yeti');
+      expect(Y?.theme === 'yeti' && Y.eager && Y.urgent && Y.plain, 'the yeti cue should be his own theme (yeti), eager, urgent and plain');
+      if (C) {
+        const upTo = (n) => Object.values(C.layers).filter((L) => (L.from || 0) <= n).length;
+        expect(upTo(1) < upTo(2) && upTo(2) < upTo(3), `the yeti cue should gain a layer with each of his tempers (${[1, 2, 3].map(upTo).join(', ')} layers at 1 to 3)`);
+        if (CUES.cold) {
+          expect(keyOf('cold') === C.key, `the yeti cue is in ${C.key} and the cold islands' cue in ${keyOf('cold')}: there would be a bar of bed between them`);
+          const out = run('cold', 'yeti', 2);
+          expect(out[0].cue === 'yeti' && out[0].phase === 'play' && out[0].layers.includes('melody'), `cold to yeti: his tune should start on the next bar; got ${out[0].cue}:${out[0].phase} with ${out[0].layers.join(', ')}`);
+        }
+      }
+      const tempers = YETI.stages.map((st) => st.knots), most = tempers[0];
+      for (let left = most; left >= 1; left--) {
+        const want = 1 + tempers.reduce((s, k, i) => (left <= k ? i : s), 0), got = cueFor({ ...clear, ashore: true, biome: 'cold', climb: 1, yeti: { left } });
+        expect(got.cue === 'yeti' && got.intensity === want && got.urgent, `the Yeti with ${left} knots left: cueFor gives ${got.cue} at ${got.intensity}, not yeti at ${want}`);
+      }
+      expect(cueFor({ ...clear, ashore: true, biome: 'cold', climb: 1, yeti: null }).cue === 'cold' && cueFor({ ...clear, yeti: { left: 3 } }).cue !== 'yeti', 'the yeti cue should play only ashore, while his fight is on');
+      expect(cueFor({ ...clear, ashore: true, biome: 'cold', yeti: { left: 3 }, sable: { kind: 'pacer' } }).cue === 'sable-pacer', 'Sable\'s foot race should still come first');
+      for (const id of ['yeti-freed', 'yeti-out']) expect(STINGS[id], `no sting "${id}" for the Yeti`);
+      const sounds = source[join(SRC, 'audio/yeti.js')], list = sounds.match(/export const YETI_SOUNDS = \[([^\]]*)\]/)?.[1];
+      const names = [...(list || '').matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
+      expect(names.length >= 8, 'audio/yeti.js: can\'t find YETI_SOUNDS (update this check)');
+      for (const n of names) expect(sounds.includes(`case '${n}':`), `the Yeti's sound "${n}" is offered in the jukebox but audio/yeti.js doesn't play it`);
+      for (const n of ['yeti-wail', 'yeti-call', 'yeti-roar', 'yeti-huff', 'snow-whoosh', 'snow-splat', 'rope-whip']) expect(names.includes(n), `the Yeti has no "${n}" sound (Phase 20.4)`);
+    }
 
     // The islands. Every biome that can be walked has a theme of its own ashore and
     // colours the sea near it (the band's tune and key, in other instruments); every
