@@ -10,7 +10,9 @@
 //                                       each lights), the lamps, the chimneys, the sails of
 //                                       the windmills
 //   townCost(mesh, { low })             draw calls and triangles at each level of detail
-// Colours here are linear, as three.js keeps them.
+// Colours here are linear, as three.js keeps them. The ground batch also says what each
+// triangle is (GROUND_TAGS) and which way it runs, for the town on foot's textured ground
+// (town-near.js, ashore/town-art.js); the sea view draws it without.
 import { clamp, hash2, TAU } from './util.js';
 import { lotPoint, QUAY, STILTS } from './town-layout.js';
 import { TOWN_NIGHT } from './town-styles.js';
@@ -24,6 +26,9 @@ const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
 /** How long a stair's treads are (Lanternfall's lantern stair). */
 const TREAD = 1.0;
+/** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall. */
+export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall'];
+const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
 
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const hexes = new Map();
@@ -37,22 +42,27 @@ export function hexColor(hex) {
 // a paper lantern's light: its own colour, warmed and brightened
 const paperLit = (c) => [Math.min(1, c[0] * 0.55 + 0.6), Math.min(1, c[1] * 0.55 + 0.38), Math.min(1, c[2] * 0.45 + 0.1)];
 
-// a growing batch of loose triangles: position, normal and colour a corner (and, for panes, what it shows when lit and when)
-function batch(panes = false) {
-  let cap = 1536, n = 0;
+// a growing batch of loose triangles: position, normal and colour a corner (and, for panes, what it shows when lit and when;
+// `tags`: what each corner is and which way it runs, as `mark` last said)
+export function batch(panes = false, tags = false) {
+  let cap = 1536, n = 0, tag = 0, dx = 0, dz = 1;
   let pos = new Float32Array(cap * 3), nrm = new Float32Array(cap * 3), col = new Float32Array(cap * 3);
   let warm = panes ? new Float32Array(cap * 3) : null, lit = panes ? new Float32Array(cap * 2) : null;
+  let tg = tags ? new Float32Array(cap * 3) : null;
   const more = (a, k) => { const b = new Float32Array(cap * k); b.set(a); return b; };
   return {
     get triangles() { return n / 3; },
+    /** What the corners put from now on are: a GROUND_TAGS index, and the way it runs (x, z). */
+    mark(k, x = 0, z = 1) { tag = k; dx = x; dz = z; },
     put(x, y, z, nx, ny, nz, c, w, on, off) {
-      if (n === cap) { cap *= 2; pos = more(pos, 3); nrm = more(nrm, 3); col = more(col, 3); if (panes) { warm = more(warm, 3); lit = more(lit, 2); } }
+      if (n === cap) { cap *= 2; pos = more(pos, 3); nrm = more(nrm, 3); col = more(col, 3); if (panes) { warm = more(warm, 3); lit = more(lit, 2); } if (tags) tg = more(tg, 3); }
       const i = n * 3;
       pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; nrm[i] = nx; nrm[i + 1] = ny; nrm[i + 2] = nz; col[i] = c[0]; col[i + 1] = c[1]; col[i + 2] = c[2];
       if (panes) { warm[i] = w[0]; warm[i + 1] = w[1]; warm[i + 2] = w[2]; lit[n * 2] = on; lit[n * 2 + 1] = off; }
+      if (tags) { tg[i] = tag; tg[i + 1] = dx; tg[i + 2] = dz; }
       n++;
     },
-    done() { return { position: pos.slice(0, n * 3), normal: nrm.slice(0, n * 3), color: col.slice(0, n * 3), warm: panes ? warm.slice(0, n * 3) : null, lit: panes ? lit.slice(0, n * 2) : null, triangles: n / 3 }; },
+    done() { return { position: pos.slice(0, n * 3), normal: nrm.slice(0, n * 3), color: col.slice(0, n * 3), warm: panes ? warm.slice(0, n * 3) : null, lit: panes ? lit.slice(0, n * 2) : null, tags: tags ? tg.slice(0, n * 3) : null, triangles: n / 3 }; },
   };
 }
 
@@ -75,7 +85,7 @@ export function ballArrays() {
  * of 'glass' are lanterns, and of 'fire' a fire basket's flame: they go to
  * `lanterns` (their middles) instead.
  */
-function emit(B, M, parts, paint, lanterns = null) {
+export function emit(B, M, parts, paint, lanterns = null) {
   const c = Math.cos(M.yaw), s = Math.sin(M.yaw), k = M.k || 1, mx = M.mirror ? -1 : 1;
   const P = (lx, ly, lz) => { const ax = lx * mx * k, az = lz * k; return [M.x + ax * c + az * s, M.y + ly * k, M.z - ax * s + az * c]; };
   // one corner: a point of the part's own space and its normal, stood where M says (this is the hot loop: no arrays made here)
@@ -218,7 +228,7 @@ const paneAt = ([face, along, y, w, h, off], out, dx = 0, ww = w, dy = 0, hh = h
  */
 export function meshTown(T, { ground, low = false } = {}) {
   const K = T.spec.kit, colors = T.spec.colors, seed = T.lots.length * 7919;
-  const G = batch(), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
+  const G = batch(false, true), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
   const lamps = [], smoke = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
   let cottageLamp = null;
   const paintFor = (lotSeed) => (slot) => {
@@ -306,6 +316,7 @@ export function meshTown(T, { ground, low = false } = {}) {
     if (tpl.mill) { const [x, z] = lotPoint(L, 0, tpl.mill.z); mills.push({ x, y: L.floor + tpl.mill.y, z, yaw: L.yaw, r: tpl.mill.r, phase: hash2(li, 7, seed) * TAU }); }
     // the plinth: stone from the lowest ground under it up to the floor, and steps down from the door …
     const pm = { x: L.x, y: 0, z: L.z, yaw: L.yaw }, stone = paint('plinth');
+    G.mark(L.footing !== 'stilts' ? TAG.plinth : TAG.deck, Math.sin(L.yaw), Math.cos(L.yaw));
     if (L.footing !== 'stilts') emit(G, pm, [['box', '#000000', L.hw * 2 + 0.3, L.floor - L.base + 0.7, L.hd * 2 + 0.3, 0, L.base - 0.7, 0]], () => stone);
     else {
       // … or a deck on piles: a post from the sea bed at each corner and halfway along each long side, wherever the ground is below the deck
@@ -314,7 +325,9 @@ export function meshTown(T, { ground, low = false } = {}) {
         const lx = fx * (L.hw - 0.1), lz = fz * (L.hd - 0.1), g = ground(...lotPoint(L, lx, lz));
         if (g < L.floor - 0.5) parts.push(['box', 'post', 0.3, L.floor - 0.35 - g + 0.6, 0.3, lx, g - 0.6, lz]);
       }
-      emit(G, pm, parts, (slot) => (slot === 'deck' ? deck : post));
+      emit(G, pm, parts.slice(0, 1), () => deck);
+      G.mark(TAG.pile);
+      emit(G, pm, parts.slice(1), () => post);
     }
     if (L.steps) emit(Bd, M, K.things.steps.slice(0, L.steps).map((p) => { const q = [...p]; q[5] += tpl.door || 0; q[7] += L.hd; return q; }), paint);
   });
@@ -340,6 +353,7 @@ export function meshTown(T, { ground, low = false } = {}) {
       return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, px: b.px, pz: b.pz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l };
     };
     const ys = [];
+    G.mark(TAG.stair, pts[pts.length - 1].x - pts[0].x, pts[pts.length - 1].z - pts[0].z);
     for (let j = 0; j < n; j++) {
       const c = along(((j + 0.5) * total) / n);
       let g = -Infinity;
@@ -367,6 +381,7 @@ export function meshTown(T, { ground, low = false } = {}) {
     if (walk) {
       // its piles: one each side every fourth point, from the sea bed up under the planks
       const post = hexColor(PILE);
+      G.mark(TAG.pile);
       Pv.pts.forEach((p, n) => {
         if (n % 4 && n !== Pv.pts.length - 1) return;
         for (const e of [-0.5, 0.5]) { const x = p.x + p.px * e * (Pv.w - 0.3), z = p.z + p.pz * e * (Pv.w - 0.3), g = ground(x, z); emit(G, { x, y: 0, z, yaw: 0 }, [['box', 'post', 0.26, STILTS.deck - 0.25 - g + 0.6, 0.26, 0, g - 0.6, 0]], () => post); }
@@ -380,6 +395,7 @@ export function meshTown(T, { ground, low = false } = {}) {
         const o = (j / across - 0.5) * Pv.w, x = p.x + p.px * o, z = p.z + p.pz * o, g = ground(x, z) + LIFT[Pv.kind];
         row.push([x, walk ? STILTS.deck - 0.1 : quay ? Math.max(QUAY.top, g) : Pv.kind === 'main' ? Math.max(QUAY.top + 0.08, g) : g, z]);
       }
+      G.mark(TAG[Pv.kind], p.pz, -p.px);   // (along the ribbon)
       if (prev) for (let j = 0; j < across; j++) {
         const v = walk ? 0.86 + 0.26 * hash2(j, 7, seed) : 0.94 + 0.12 * hash2(n, j, seed + Pv.kind.length), c = [base[0] * v, base[1] * v, base[2] * v];
         const a = prev[j], b = prev[j + 1], d = row[j + 1], e = row[j];
@@ -390,6 +406,7 @@ export function meshTown(T, { ground, low = false } = {}) {
       // the quay's wall: down into the water along its seaward edge, and across both its ends
       if (quay) {
         const wall = hexColor(colors.quayWall);
+        G.mark(TAG.wall, p.pz, -p.px);
         const face = (A, Bq, nx, nz) => { const a = [A[0], QUAY.foot, A[2]], b = [Bq[0], QUAY.foot, Bq[2]], d = [Bq[0], Bq[1], Bq[2]], e = [A[0], A[1], A[2]]; for (const v3 of [a, b, d, a, d, e, a, d, b, a, e, d]) G.put(...v3, nx, 0, nz, wall); };
         if (prev) face(prev[across], row[across], p.px, p.pz);
         if (n === 0 || n === Pv.pts.length - 1) face(row[0], row[across], n ? -p.pz : p.pz, n ? p.px : -p.px);
