@@ -6784,6 +6784,14 @@ const checks = {
     }
 
     const kinds = LAID.map((k) => `${S.count[k]} ${k}`).join(', ');
+    // ---- the look (23.3: ashore/dive.js, dive-art.js, dive-kit.js, dive-water.js): everything a site lays has a look, and the rules know nothing of it
+    const artSrc = ['ashore/dive-kit.js', 'ashore/dive-art.js', 'ashore/dive.js'].map((f) => source[join(SRC, f)] || '').join('\n'), looks = new Set();
+    const lookOver = (L) => { for (const q of L.pieces || []) if (q.look) looks.add(q.look); };
+    if (tank.validation?.ok) lookOver(tank);
+    for (const kind of LAID) for (let i = 0; i < 12; i++) { const id = `look-${kind}-${i}`, x = 900 + i * 400, L = layoutSite({ id, kind, x, z: 0, ...siteDepth(kind, x, 0), seed: seedOf(id) }); if (L.validation?.ok) lookOver(L); }
+    for (const k of looks) if (!new RegExp(`'${k}'|\\b${k}: \\{`).test(artSrc)) errors.push(`a site lays '${k}' and the dive's art (dive-kit.js, dive-art.js) has no look for it`);
+    for (const k of LAID) if (!new RegExp(`\\b${k}: \\{`).test(source[join(SRC, 'ashore/dive-water.js')] || '')) errors.push(`dive-water.js has no water for a ${k}`);
+    for (const f of ['dive-rules.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js']) if (/dive-(art|kit|water)\.js|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
     const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
     return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
   },

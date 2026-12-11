@@ -1,7 +1,7 @@
 // The game's side of a dive (Phase 23.2; the rules are dive-air.js): a level
 // with `dive` is walked under water. `enter()` as the level is built puts the
-// gear on (dive-tank.js's diveGear: the helmet, the hose, the breath's
-// bubbles) and fills the dial; `update()` each frame before the controller
+// gear on (explorer-dive.js's diveGear: the helmet, the hose, the breath's
+// bubbles), moors your ship over the anchor (the level's) and fills the dial; `update()` each frame before the controller
 // runs the dial down (or fills it in a bell) and lets holding jump sink you
 // slowly; `tether()` after it keeps you on the hose (taut at its reach, set
 // back at the last bell from a crack too deep for it) and moves the dial and
@@ -16,7 +16,7 @@
 // taut, set back). `musicMoment()` hands the director how deep you are, for the `under` cue.
 import { DIVE } from '../config.js';
 import { DiveAir, dial } from './dive-air.js';
-import { diveGear } from './dive-tank.js';
+import { diveGear } from '../explorer-dive.js';
 import { DIVE_TEXT } from '../dive-text.js';
 import { diveLevel } from '../music-cues.js';
 
@@ -30,13 +30,17 @@ export class Diving {
 
   get active() { return !!this.air; }
 
+  /** What the explorer's pose is told (explorer-dive.js): in a bell, or hauled up. Null when not under water. */
+  get pose() { return this.air ? { bell: !!this.inBell, haul: !!this.haul } : null; }
+
   /** Under water on `level` (if it is a dive), with the gear of tier `I.gear` (or the site's own). */
   enter(level, I) {
     this.leave();
     if (!level.dive) return;
     const A = this.ashore, g = A.game;
     this.air = new DiveAir(level, DIVE, I?.gear || level.tier);
-    this.gear = diveGear(g.boat.explorer, A.scene);
+    this.gear = diveGear(g.boat.explorer, A.scene, this.air.tier);
+    level.moor?.(g.boat); // (your own hull overhead: dive.js)
     this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false; this.deep = 0; this.hoseAt = -9;
     g.ui.setAir(1, false);
     document.body.classList.add('diving');
@@ -115,7 +119,7 @@ export class Diving {
     document.body.classList.toggle('diveLow', d.low || !!this.haul);
     g.audio.setDive({ depth: -ctl.pos.y, low: d.low, out: air.out || !!this.haul, bell: this.inBell });
     const at = ctl.drawn();
-    this.gear?.update(at, { line: A.level.line, reach: air.hose.reach, taut: this.taut, out: air.out, depth: A.level.depth }, t, dt);
+    this.gear?.update(at, { line: A.level.line, top: A.level.hoseTop, hand: A.hand, reach: air.hose.reach, taut: this.taut, out: air.out, depth: A.level.depth }, t, dt);
   }
 
   /** For the score (ashore.js, musicPlace): how deep you are while under water, and the level the cue had a moment ago; or null. */

@@ -374,7 +374,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
   saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
   are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
-- **Under the keel** (Phase 23; 23.1 and 23.2 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, drawn plainly): `dive-rules.js` (pure)
+- **Under the keel** (Phase 23; 23.1 to 23.4 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, with its look): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
   (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
@@ -384,7 +384,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   In the game a level with `dive` is one (`ashore.js` builds its controller, hazards and ladders on `DIVE`, borrows only the
   sky's light, and its water is the level's fog); `ashore/dive-play.js` is the game's side (`Diving`: the dial, a bell, the
   hose, hauled up out of air to the helm). The test tank is `ashore/dive-tank-layout.js` (pure: `TANK`, a site whose `way` has
-  one of every leg; `spotsOf`), drawn plainly with any other site by `ashore/dive-tank.js` (and the diver's gear, `diveGear`);
+  one of every leg; `spotsOf`). The look (23.3): `ashore/dive.js` builds any site's level (`buildDiveLevel`: `level.moor(boat)` lends it the sea's
+  own boat, moored over the anchor line and given back on `dispose`), `ashore/dive-art.js` draws the layout by its kind, `ashore/dive-kit.js` is the parts
+  (a new `look` a layout lays needs one there: the `dive` check asks), `ashore/dive-water.js` the water (`diveWater(L)`: the fog's colour and reach per kind,
+  the materials everything under water is drawn in, with the net of light; `buildSurface`, `buildShafts`, `buildMotes`) and `explorer-dive.js` the diver
+  (`diveGear` by tier, `poseDive` from `ctx.dive`). The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (working lines until the approved set).
   Its sound (23.4): the cue is `under` (theme `fathom`; the director's `s.dive = { depth, was }`, a layer more past each of
   `MUSIC.depthLevels` by `diveLevel` in `music-cues.js`, from `Diving.musicMoment()`); `audio/dive.js` (`DiveSounds`,

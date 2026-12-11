@@ -26,6 +26,7 @@ import { posePush } from './explorer-push.js';
 import { poseRun, restRun } from './explorer-run.js';
 import { posePick } from './explorer-pick.js';
 import { poseYeti, restYeti } from './explorer-yeti.js';
+import { poseDive, restDive } from './explorer-dive.js';
 
 export { part, mergeParts };
 
@@ -449,6 +450,7 @@ export class Explorer {
       if (ctx?.run) poseRun(this, dt, t, ctx); else restRun(this, dt, t, ctx); // (on a boulder run, or sliding ahead of an avalanche: explorer-run.js)
       if (ctx?.pick) posePick(this, dt, t, ctx); // (picking a flower for the book: explorer-pick.js)
       if (ctx?.yeti) poseYeti(this, dt, t, ctx); else restYeti(this); // (on the Yeti's plateau: a knot, a splat, dazed: explorer-yeti.js)
+      if (ctx?.dive) poseDive(this, dt, t, ctx); else restDive(this); // (under water: leaning in, sculling, in a bell, hauled up: explorer-dive.js)
     }
   }
 
