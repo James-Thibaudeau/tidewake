@@ -407,8 +407,11 @@ export function buildFrostspireLayout() {
   const spots = { note, journal, looks };
 
   // ---- the avalanche run (frostspire-run.js): the trough round the mountain, what is in it, the horns at the
-  // glacier's foot. Solid on foot (troughSolids), but kept out of `colliders` until the run is drawn (19.5)
+  // glacier's foot. Solid on foot (troughSolids: frostspire.js adds them to the colliders it hands the game; the
+  // climb's own checks are run without them, as it was laid). The slide ends where the run's plunge does: a ride
+  // got on lower down is a plain ride to the fall's foot, and only going off the top brings the snow down
   const TR = frostTrough(), { run, solids: troughSolids, horns, pile } = TR.laid, tw = {};
+  slide.end = run.plunge.to;
 
   /** Is this a spot where a snow pine or a boulder may stand (on the snow, clear of the way up, the camps, the Tooth and the trough)? */
   const clear = (x, z, pad = 0) => {

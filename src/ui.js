@@ -323,10 +323,12 @@ export class UI {
     l.classList.add('out');
     setTimeout(() => l.classList.add('hidden'), 650);
   }
-  fade(to, seconds = 0.6) {
+  /** Fade the screen out (to 1) or back in (to 0). `tint`: a colour to fade out to, if not the night-blue (white, under snow). */
+  fade(to, seconds = 0.6, tint = null) {
     const f = this.el.fade;
     return new Promise((resolve) => {
       if (!f) { resolve(); return; }
+      if (to > 0.01) f.style.background = tint || '';
       f.style.transition = `opacity ${seconds}s ease`;
       f.style.pointerEvents = to > 0.01 ? 'auto' : 'none';
       void f.offsetWidth;

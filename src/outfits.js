@@ -101,7 +101,7 @@ function resolve(p) {
 
 // How far the outer layer sits from the torso centre at chest height, so
 // straps and packs ride on top of whatever is worn.
-const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238 };
+const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238, parka: 0.272 };
 // Half the angle each poncho panel (front, back) wraps; the rest is open at the sides
 const PONCHO_HALF = 0.82;
 // The middle height of the sailor shirt's collar flap on the back
@@ -166,6 +166,11 @@ function backProfile(p) {
     dome(...YOKE.coat);
     ring(0.01, -0.25, 0.268, 0.335);
     ring(-0.225, -0.255, 0.337);
+  } else if (top === 'parka') {
+    ring(PARKA.top, PARKA.hem, PARKA.r0, PARKA.r1);
+    dome(PARKA.top, PARKA.r0, 0.13);
+    for (const y of PARKA.quilt) ring(y + 0.012, y - 0.012, parkaR(y) + 0.012);
+    ring(PARKA.hem + 0.035, PARKA.hem - 0.035, PARKA.r1 + 0.035);   // the fur round the hem
   }
 
   if (p.extra.style === 'satchel') {
@@ -315,7 +320,7 @@ export function buildOutfit(p) {
   );
   buildHead(B, p, c);
   // long skirts of cloth at the hip: the arms hang a little wider to clear them
-  const armOut = { coat: 0.09, poncho: 0.04 }[p.top.style] ?? 0;
+  const armOut = { coat: 0.09, poncho: 0.04, parka: 0.06 }[p.top.style] ?? 0;
   return { parts: B, tail, armOut };
 }
 
@@ -418,6 +423,11 @@ function buildLegs(B, p, c) {
 // ------------------------------------------------------------------ torso
 /** The shirt's radius at torso height `y`: a tapered body with rounded shoulders on top. */
 const shirtR = (y) => (y <= 0.5 ? 0.235 - ((y - 0.13) / 0.38) * 0.03 : 0.205 * Math.sqrt(Math.max(0, 1 - ((y - 0.5) / 0.113) ** 2)));
+// The fur parka (Frostspire's keepsake): thick and quilted, from the shoulders to below the hips, in the fur hood's
+// hide with the hood's fur at the collar, the cuffs and the hem, so that the two together look like one coat with
+// its hood up. Its own colours: the hood's are fixed, and so are these.
+const PARKA = { top: 0.5, hem: -0.15, r0: 0.248, r1: 0.292, quilt: [-0.05, 0.05, 0.15, 0.25, 0.35, 0.44], hide: '#8a6a4a', seam: '#6c5036', fur: '#f1e9da', bone: '#e4d8bd' };
+const parkaR = (y) => PARKA.r0 + (PARKA.r1 - PARKA.r0) * (PARKA.top - y) / (PARKA.top - PARKA.hem);
 // Shoulders for a garment worn over the shirt: [where its body ends, radius
 // there, how high it domes]. `open` is half the gap left down the front.
 const YOKE = { vest: [0.465, 0.229, 0.16], coat: [0.49, 0.233, 0.138] };
@@ -455,8 +465,8 @@ function buildTorso(B, p, c, R) {
   } else {
     T.push(part(cyl(0.235, 0.225, 0.14, 16), c.bottom.base, { y: 0.03 }));
   }
-  // (a jumper comes down over the belt)
-  if (top !== 'jumper') {
+  // (a jumper and a parka come down over the belt)
+  if (top !== 'jumper' && top !== 'parka') {
     T.push(
       part(cyl(0.245, 0.245, 0.055, 16), BELT, { y: 0.11 }),
       part(box(0.085, 0.065, 0.03), BUCKLE, { y: 0.11, z: 0.245 }),
@@ -540,6 +550,20 @@ function buildTorso(B, p, c, R) {
     );
     for (const a of [-0.42, 0, 0.42]) T.push(band(tc.dark, R, [[a, 0.46], [a, 0.15]], 0.034, 0.007, 6));
     for (const a of [-0.21, 0.21]) for (const y of [0.2, 0.28, 0.36]) T.push(part(sph(0.016, 6, 4), tc.dark, onBody(R, a, y, 0.004)));
+  } else if (top === 'parka') {
+    const K = PARKA, h = K.top - K.hem;
+    T.push(
+      part(cyl(K.r0, K.r1, h, 18), K.hide, { y: (K.top + K.hem) / 2 }),
+      part(sph(K.r0, 18, 8, 0, TAU, 0, PI / 2), K.hide, { y: K.top, sy: 0.13 / K.r0 }),
+      // the fur: a thick ruff round the neck (the hood's own, where the hood meets it), and round the hem
+      part(tor(0.112, 0.05, 7, 18), K.fur, { y: 0.575, rx: PI / 2 }),
+      part(tor(K.r1 + 0.008, 0.034, 6, 22), K.fur, { y: K.hem, rx: PI / 2 }),
+    );
+    // quilted: a stitched seam round it every few inches, puffing out between
+    for (const y of K.quilt) T.push(part(cyl(parkaR(y) + 0.008, parkaR(y) + 0.01, 0.018, 18, true), K.seam, { y }));
+    // down the front: a strip and three toggles of bone
+    T.push(band(K.seam, R, [[0, 0.5], [0, K.hem + 0.04]], 0.04, 0.006, 8));
+    for (const y of [0.14, 0.26, 0.38]) T.push(part(cyl(0.013, 0.013, 0.06, 6), K.bone, { ...onBody(R, 0, y, 0.012), rz: PI / 2 }));
   } else if (top === 'coat') {
     shirtBody(T, sc.base);
     shirtCollar(T, sc.base);
@@ -574,6 +598,12 @@ function buildArms(B, p, c) {
         part(sph(0.07, 10, 8), tc.base),
         tube(0.068, 0.058, 0, -L1, tc.base),
       );
+    } else if (top === 'parka') {
+      SH.push(
+        part(sph(0.08, 10, 8), PARKA.hide),
+        tube(0.078, 0.068, 0, -L1, PARKA.hide),
+        hoop(0.075, 0.009, -0.14, PARKA.seam),
+      );
     } else {
       const sleeve = sc.base;
       const cuff = top === 'poncho' ? sc.dark : tc.base;
@@ -585,7 +615,15 @@ function buildArms(B, p, c) {
       );
       if (top === 'sailor') SH.push(hoop(0.065, 0.008, -0.07, tc.base));
     }
-    if (top === 'coat' || top === 'jumper') {
+    if (top === 'parka') {
+      EL.push(
+        part(sph(0.066, 8, 6), PARKA.hide),
+        tube(0.066, 0.06, 0, -wrist + 0.035, PARKA.hide),
+        hoop(0.063, 0.008, -0.09, PARKA.seam),
+        hoop(0.058, 0.026, -wrist + 0.03, PARKA.fur),
+        tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
+      );
+    } else if (top === 'coat' || top === 'jumper') {
       EL.push(
         part(sph(0.058, 8, 6), tc.base),
         tube(0.058, 0.05, 0, -wrist + 0.03, tc.base),

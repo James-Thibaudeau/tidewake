@@ -360,3 +360,51 @@ export function slideParts(L) {
   });
   return { ice, solid };
 }
+
+// ------------------------------------------------------------------ the cornice
+// The snow overhanging the summit's rim each side of the tongue: it lets go as you go off the top and the
+// avalanche comes down after you (frostspire.js drops it), and is back when the run is. Built in its own space:
+// x out from the spire's middle along the tongue's bearing (`a`), y up from the summit, z across; its origin on
+// the rim (radius `rim`), so that frostspire.js can tip it out over the edge.
+export const CORNICE = { rim: 2.8, wing: [0.4, 0.82], out: 0.62 };
+
+/** The cornice's parts, in its own space (above). */
+export function corniceParts() {
+  const P = [], K = CORNICE;
+  const lump = (x, y, z, rx, ry, rz, col, c2, seed) => {
+    const g = jitter(new THREE.IcosahedronGeometry(1, 1), 0.08, seed), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i), p.getZ(i)).normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+    return part(g, col, { x, y, z, sx: rx, sy: ry, sz: rz, c2, split: 0.42, soft: 0.25 });
+  };
+  for (const side of [-1, 1]) {
+    let i = 0;
+    for (let a = K.wing[0]; a <= K.wing[1] + 1e-6; a += 0.07, i++) {
+      // round the rim: (r, a) from the spire's middle, as x and z from the rim's point at the bearing
+      const at = (r) => [r * Math.cos(side * a) - K.rim, r * Math.sin(side * a)];
+      const k = (a - K.wing[0]) / (K.wing[1] - K.wing[0]), reach = K.out * (1 - 0.45 * k * k);
+      const [x0, z0] = at(K.rim + reach * 0.35), [x1, z1] = at(K.rim + reach * 0.85);
+      P.push(lump(x0, 0.08, z0, 0.42, 0.24 - 0.06 * k, 0.3, C.snow, C.snowShade, 11 + i * 3 + side));
+      // the lip curling over, blue underneath
+      P.push(lump(x1, -0.1 - 0.05 * k, z1, 0.3, 0.2, 0.26, C.snow2, C.snowBlue, 31 + i * 3 + side));
+    }
+  }
+  return P;
+}
+
+/** The break the cornice leaves when it goes: a fresh blue edge round the rim, with a crack run back into the snow each side of the tongue. */
+export function crackParts() {
+  const P = [], K = CORNICE;
+  for (const side of [-1, 1]) {
+    let prev = null;
+    for (let a = K.wing[0] - 0.08, i = 0; a <= K.wing[1] + 0.1; a += 0.06, i++) {
+      const r = K.rim - 0.1 + 0.07 * Math.sin(i * 2.1), x = r * Math.cos(side * a) - K.rim, z = r * Math.sin(side * a);
+      if (prev) {
+        const dx = x - prev[0], dz = z - prev[1], len = Math.hypot(dx, dz);
+        P.push(part(box(len + 0.04, 0.05, 0.07), C.iceDeep, { x: (x + prev[0]) / 2, y: 0.015, z: (z + prev[1]) / 2, ry: -Math.atan2(dz, dx) }));
+        P.push(part(box(len + 0.04, 0.14, 0.1), C.iceEdge, { x: (x + prev[0]) / 2 + 0.06 * Math.cos(side * a), y: -0.06, z: (z + prev[1]) / 2 + 0.06 * Math.sin(side * a), ry: -Math.atan2(dz, dx) }));
+      }
+      prev = [x, z];
+    }
+  }
+  return P;
+}

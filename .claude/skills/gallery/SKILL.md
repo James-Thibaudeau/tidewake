@@ -73,7 +73,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   and test runner up to one moment and held:
   `show=avalanche&at=far|near|close|behind|fall|settle|drift|column|arch|icicles|serac|fork|crevasse|stream|horns|luge|seated|flat|pop|tumble|mitten&view=spot`;
   `after=1` with something in the way shows it once the snow has gone over (the horns:
-  its heap). Sheets `avalanche`, `avalanche-lights`.
+  its heap). `level=frostspire` plays Frostspire's own run instead, with `at=cornice|break` (the cornice on
+  the rim, and letting go); the explorer takes the outfit subject's dress (`top=parka&hat=furHood`).
+  Sheets `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide` (the parka in every pose,
+  hood on and off).
 - `pacer`: Sable on foot in a land race, run by the game's own `LandRace` on a
   generated island (`biome`, `seed`, `dist` as `level`):
   `show=pacer&moment=wait|ready|run|crouch|hop|search|top&side=front|quarter|side|back|wide&view=spot`;
@@ -96,7 +99,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
-`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`… (`gallery.list()` has
+`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`… (`gallery.list()` has
 them all), or `views` / `lights` / `distance` for the subject showing. A sheet
 takes the parameters already showing, so `gallery.set({ bottom: 'skirt' })` first
 narrows it.

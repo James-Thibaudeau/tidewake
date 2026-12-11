@@ -144,44 +144,62 @@ Tooth.
    the widest jumps in the level and a gust across two of them. On top: the
    **cosmetic chest** and a gold cache. Lanterns at its foot and its top.
 
-## The ice slide (added after the first play by hand)
+## The ice slide and the avalanche (Phase 19)
 
-**To change:** Phase 19 in [feature-plan.md](feature-plan.md) keeps the
-fall and turns the ride into a run, with an avalanche behind you and a
-slide round the mountain to the beach. What follows is the slide as it is
-today.
+The quick way down is a **frozen fall** off the summit's south side, and
+from its foot a **run**: down a trough of ice round the mountain to the
+beach, with the summit's snow coming down behind you. The design is
+*Phase 19* in [shipped-plans.md](shipped-plans.md); this is what the level
+has.
 
-The quick way down, and the level's one ride: a **frozen fall** off the
-summit's south side. A tongue of packed snow reaches out from the summit
-between two horns of ice. Step off its end, or use the prompt on it, and
-you slide: over the lip, down 30 m of ice as steep as 71°, round onto the
-pool's bank, across the frozen pool and down the glacier to the beach.
-About five seconds, 18 m/s at its fastest, coins on the way down.
-
-- **On rails.** The colliders are flat-topped boxes and cylinders, so
-  nothing can be stood on at 70°. `ashore/slide.js` carries a point down a
-  path instead, faster the steeper it is (`ASHORE.slide`), and holds the
-  controller to it. You get your feet and some of your speed back on the
-  beach, and the beach becomes where a fall would return you to.
-- **It can't be stood on, anywhere.** Touching the fall sets you off from
-  where you touched it, so it never has to be a wall you could walk
-  through. Under its low end is a heap of fallen ice; its toe, knee high
-  and less, is low blocks you can step over, so crossing the pool beside it
-  is safe.
+- **The tongue and the cornice.** A tongue of packed snow reaches out from
+  the summit between two horns of ice, and snow lies along the rim on each
+  side of it. The tongue offers *"Slide down"*; take it, or step off its
+  end, and the cornice breaks away behind you: it tips out over the edge
+  and drops down the fall, leaving a fresh blue break on the rim.
+- **The plunge.** Over the lip and down 30 m of ice as steep as 71°, on
+  rails (`ashore/slide.js`: the colliders are flat-topped boxes and
+  cylinders, so nothing can be stood on at 70°). The run's own rules take
+  you to the fall's foot (`run.plunge`), with the snow coming over the lip
+  after you.
+- **The run.** From the fall's foot you slide once round the mountain,
+  steering, jumping and ducking: drifts, arches, seracs, crevasses, coins,
+  243 m in about 24 s at 10 m/s, and out between **the horns**, two horns
+  of ice at the trough's end above the beach. The rules are the boulder
+  run's (`ashore/run.js`), with Frostspire's numbers
+  (`ashore/frostspire-run.js`). One mistake is a tumble; two, or doing
+  nothing, and you're buried: a red mitten waving out of the snow, a white
+  fade, and you dig your way out back on the summit.
+- **Out between the horns:** white with powder, which you shake off; the
+  snow lies heaped against the horns for the rest of the visit, and the
+  beach becomes where a fall returns you to. The first time, the **fur
+  parka**. Every coin in one run puts a star by Frostspire on the chart.
+  Climb back to the summit lantern and it's ready again.
+- **The fall can't be stood on, anywhere.** Touching it lower down sets you
+  off from where you touched it, as a plain ride to its foot, never a run;
+  so it never has to be a wall you could walk through. Under its low end
+  is a heap of fallen ice; its toe, knee high and less, is low blocks you
+  can step over, so crossing the pool beside it is safe.
+- **The trough on foot.** What stands in it is solid. The way up crosses
+  it once, on the pool, where nothing is cut, and never comes within 5.6 m
+  of anything of the run; the crevasses shelve up to the floor at each
+  side and can be walked out of.
 - **Why one fall and not a spiral.** A chute hugging the wall sits exactly
   where a missed jump lands: every miss would be a ride to the bottom
   instead of a trip back to a lantern. A chute standing off the wall all
   the way round sits between the camera and the climb. One fall on one
   bearing does neither: it leaves 0.36 rad east of south, where the last
   turn's ledges are furthest below the summit, and stands 1.9 m or more
-  clear of the climb.
+  clear of the climb. The trough runs round the mountain lower down, on a
+  bench of its own.
 - **The camera** follows from behind over the lip, swings out to one side
   and a little ahead for the plunge (behind would be inside the ice), and
-  comes round behind again for the run-out.
-- **Seen from the climb** it stands in front of two stretches of ledge, so
-  it is drawn see-through, and thins to a ghost while it is between the
-  eye and you.
+  eases round behind you for the run at the fall's foot, with no cut.
+- **Seen from the climb** the fall stands in front of two stretches of
+  ledge, so it is drawn see-through, and thins to a ghost while it is
+  between the eye and you.
 - The summit's lantern still offers "Climb down to the beach".
+- **The score** is the `avalanche` cue from the tongue to the horns.
 
 ## Pickups and rewards
 
@@ -189,7 +207,10 @@ About five seconds, 18 m/s at its fastest, coins on the way down.
 - **Cosmetic chest:** the **fur hood**, on the Tooth. It already exists
   (`hat:furHood`, "Found in the frozen north") but nothing gave it out; now
   this chest does, and its hint reads "On the Tooth, beside Frostspire".
-- **Coins** along the route and down the ice slide, and **gold caches**:
+- **The fur parka** (`top:parka`), the first time you come out between the
+  horns ahead of the avalanche, with fur to match the hood's; its hint reads
+  "Out between the horns, below Frostspire".
+- **Coins** along the route and down the avalanche's run, and **gold caches**:
   the summit holds the biggest, the balcony and the Tooth smaller ones, and
   the ice cave one on a normal visit (at the back of it, under the roof).
 - **Lanterns:** the spire's foot, low on the lower turn (before the first

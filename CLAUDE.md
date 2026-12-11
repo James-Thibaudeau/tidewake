@@ -65,7 +65,8 @@ vents' throws, and the climber from the beach down into the crater, out by
 the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
-the ice slide from the summit to the beach, `frostspire`), ladders (every ladder on every level that has one
+the ice slide to the fall's foot; the avalanche: off the tongue is the run and lower down a plain ride, the runner out
+between the horns, the `avalanche` cue from the tongue to the horns and nowhere else, the parka and its words, `frostspire`), ladders (every ladder on every level that has one
 within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
 by walking past, and the test climber through the test level, `ladders`), boulders (every boulder on every level that has one
 within its limits and a real puzzle: no way up or over without it, two easy hops with it; not moved by brushing past,
@@ -302,6 +303,16 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/avalanche-art.js` the avalanche in the boulder's place (pooled, casting no shadow: `userData.noCast`), and
   `explorer-run.js` poses the slide whole (`sledding(ctl.run)`; `runLean` is how far `ashore.js` turns the figure,
   which for a slide is only on the plunge). A new look for an obstacle in ice goes in the kit, with its buried look.
+  A run's puffs, the sound of a fall in a gap and the fade when you are caught go by its chaser too (`VOICE`: snow and a
+  white fade for the avalanche), and so do the words (`LINES.runBuried`, `runOutHorns`). Out ahead of an avalanche
+  you are white with powder and shake it off (`dustWith`, and `running.shake` for the pose).
+  **Frostspire's avalanche** (19.5): the level hands `run` with `back` (where you dig out when caught: the summit) and
+  `rearm` (climb back above it and the run is ready again), and `keepsake` (the parka, as Tumbledown's `idol`). Its
+  `slide` has no mouth and ends at the fall's foot (`slide.end`): going off the top is the run (`runOffTop` in
+  `run.js`, asked by `slide.js` through `running.offTop`), touching the fall lower down a plain ride. The cornice on
+  the rim (`frostspire-art.js`) goes by the run's state (`chase` in `level.update`). The camera eases from the
+  slide's into the run's over `HAND_OVER` after a plunge (`ashore/camera.js`). `runMusic` is the run's moment
+  for the score.
 - **Tumbledown Key** (17.5): the island the world's dice called Shell Islet (`TUMBLEDOWN.was`; `world.js`
   renames it with no dice) has a hand-built level, picked by name in `ashore.js` like the ridge walk's but
   meant to be found: `ashore/tumbledown-layout.js` (pure) lists its ladders, boulder, vines and run,

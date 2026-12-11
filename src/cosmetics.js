@@ -145,6 +145,7 @@ export const STYLES = [
   S('top', 'poncho', 'Poncho', 'tailor', { price: 120 }),
   S('top', 'coat', 'Long coat', 'tailor', { price: 200 }),
   S('top', 'jumper', "Fisherman's jumper", 'grandma', { hint: 'Grandma is knitting something' }),
+  S('top', 'parka', 'Fur parka', 'found:frost', { hint: 'Out between the horns, below Frostspire' }), // (ashore/run-play.js)
 
   // bottoms
   S('bottom', 'shorts', 'Shorts'),
@@ -184,7 +185,7 @@ export const STYLES = [
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
-  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'extra:none', 'extra:crabPin',
+  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'top:parka', 'extra:none', 'extra:crabPin',
   'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
