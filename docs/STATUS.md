@@ -4744,8 +4744,15 @@ From Phase 18.5a (every island's move):
 - [ ] Every island is about one move; medium and hard ones should have up
   to three, one of them the island's own (18.5c). Until then rocky has one
   island about boulders, not two (its two that could have the only vines).
-- [ ] The frame a vine hangs from is plain square timbers (`timberParts` in
-  `vine-art.js`).
+- [x] The frame a vine hangs from is plain square timbers (`timberParts` in
+  `vine-art.js`). Now built by hand and weathered: rough round posts, dark
+  where they stand in the water or the ground, the beam sat in their tops
+  and lashed with a cross of rope, a pegged knee brace under each end, the
+  beam running on past the posts, each arm lapped over the beam and lashed,
+  and the vine looped twice round its arm. Only the look: the timbers'
+  positions and the colliders are as they were. About 1,300 triangles for
+  a frame with one vine, 2,000 with three. The gallery's level shows its
+  vines now, with `at=vine|vinetop` and the `plans-vines` sheet.
 
 From Phase 18.3 (the plans for round islands):
 - [ ] Their own moves from the design (crumbling floors in a tower, a cave

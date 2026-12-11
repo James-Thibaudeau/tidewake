@@ -1250,6 +1250,9 @@ function level(q, stage) {
   // (its boulders and their grooves, drawn as the game draws them: ashore.js)
   const bArt = lv.boulders?.length ? buildBoulders(new Boulders(lv, ASHORE)) : null;
   if (bArt) lv.group.add(bArt.group);
+  // (its vines, hanging still: ashore.js draws them the same way)
+  const vArt = lv.vines?.length ? buildVines(lv.vines) : null;
+  if (vArt) lv.group.add(vArt.group);
   const GUSTS = { calm: { state: 'calm', k: 0, stir: 0 }, warn: { state: 'warn', k: 0, stir: 0.8 }, blow: { state: 'blow', k: 1, stir: 1 } };
   if (q.gust && !GUSTS[q.gust]) warnings.push(`gust=${q.gust} is not one of ${Object.keys(GUSTS).join(', ')}`);
   const hazards = GUSTS[q.gust] ? { gusts: (lv.gusts || []).map(() => GUSTS[q.gust]) } : null;
@@ -1274,7 +1277,7 @@ function level(q, stage) {
   return { group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: PLACES[at], note: `${lv.layout.biome}, ${lv.layout.tier}${q.at ? ', ' + at : ''}`,
     // (a volcanic island's lava flows and bubbles, and its vents steam; a cold one's pennants fly and its snow falls)
     // (and every island's crabs walk their lines and its gulls circle, unless held)
-    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); lv.dispose(); } };
+    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); vArt?.dispose(); lv.dispose(); } };
 }
 
 /**
@@ -1321,6 +1324,14 @@ function levelPlaces(L) {
     }
     const l = (L.ladders || [])[0];
     if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };
+    // (its first vines and the frame they hang from, from the side the game's camera takes, a little along the way)
+    const vs = [], v0 = (L.vines || [])[0];
+    for (let v = v0; v; v = L.vines.find((w) => w.id === v.next)) vs.push(v);
+    if (v0) {
+      const w = vs[vs.length - 1], s = v0.view || 1, cx = -v0.dz * s + v0.dx * 0.45, cz = v0.dx * s + v0.dz * 0.45;
+      out.vine = { x: (v0.x + w.x) / 2, y: v0.y - v0.grip * 0.55, z: (v0.z + w.z) / 2, span: Math.hypot(w.x - v0.x, w.z - v0.z) + v0.len + 6, yaw: Math.atan2(cx, cz), pitch: 0.2 };
+      out.vinetop = { x: v0.x + v0.dz * s * 1.1, y: v0.y - 0.4, z: v0.z - v0.dx * s * 1.1, span: 7, yaw: Math.atan2(cx, cz), pitch: 0.3 };
+    }
   } else {
     out.cliff = around(climb.filter((p) => p.top <= L.T.h1 + 0.1).slice(0, 4), 3);
     out.mesa = around(climb.filter((p) => p.top > L.T.h1 + 0.1).slice(0, 4), 3);
@@ -1409,7 +1420,7 @@ export function controlsFor(show) {
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'oldsaltmarsh': return [['at', SALT_PLACES]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
-    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES]], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature', 'whole', 'landing', 'boulder', 'ladder', 'vine', 'vinetop']], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];
