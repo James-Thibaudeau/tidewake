@@ -12,6 +12,8 @@
 //                   flank coming down, the town's bell
 //   yeti.js         the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
 //                   a rope whipping back
+//   dive.js         under water: the world muffled, the bed of water, the helmet's bubbles, the hose,
+//                   an air bell, running low, the haul up
 //   ashore.js       footsteps, jump and land, the coin chime, the chest
 //                   fanfare and an island's ambience
 //   instruments.js  the score's instruments (this.voice) and its reverb
@@ -23,6 +25,7 @@ import { FireworkSounds } from './audio/fireworks.js';
 import { EruptionSounds } from './audio/eruption.js';
 import { RivalSounds } from './audio/rival.js';
 import { YetiSounds } from './audio/yeti.js';
+import { DiveSounds } from './audio/dive.js';
 import { Instruments } from './audio/instruments.js';
 import { MusicPlayer } from './audio/music.js';
 
@@ -137,6 +140,7 @@ export class SoundSystem {
     this.rainSeed = Math.random() * 100;
 
     this.buildAshore();
+    this.buildDive(); // (the sea, the wind and the rest go through its filters from here on: audio/dive.js)
     this.buildMusic();
   }
 
@@ -148,7 +152,9 @@ export class SoundSystem {
     if (p.night != null) this.night = p.night;
     const swell = 0.75 + 0.25 * Math.sin(this.time * 0.45) * Math.sin(this.time * 0.17 + 1);
     // in port, and from an island's paths, the sea is further off
-    this.updateAshore(dt, t, p.ashore || null, rain);
+    // (under water there are no birds: audio/dive.js)
+    this.updateAshore(dt, t, this.diveNow ? null : p.ashore || null, rain);
+    this.updateDive(dt, t);
     const port = (p.inPort ? 0.6 : 1) * (1 - this.landMix * 0.4);
     this.oceanGain.gain.setTargetAtTime((0.16 + 0.08 * wind + 0.01 * Math.min(speed, 25) + storm * 0.12) * swell * port, t, 0.3);
     this.oceanFilter.frequency.setTargetAtTime(280 + wind * 220 + Math.min(speed, 25) * 18 + storm * 300, t, 0.3);
@@ -424,9 +430,9 @@ export class SoundSystem {
         this.noise(t + 0.12, 0.12, { type: 'bandpass', freq: 900, q: 2, vol: 0.12 });
         break;
       default:
-        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t) && !this.playYeti(name, opts, t)) this.playAshore(name, opts, t, shift);
+        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t) && !this.playYeti(name, opts, t) && !this.playDive(name, opts, t)) this.playAshore(name, opts, t, shift);
         break;
     }
   }
 }
-mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, YetiSounds, Instruments, MusicPlayer);
+mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, YetiSounds, DiveSounds, Instruments, MusicPlayer);

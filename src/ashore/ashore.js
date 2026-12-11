@@ -491,7 +491,7 @@ export class Ashore {
    */
   musicPlace() {
     const I = this.island, L = this.level, p = this.ctl?.pos;
-    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null, yeti: null };
+    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null, yeti: null, dive: null };
     const top = L.summit?.y || 0, C = L.cave; // { x, z, r }: only Archway Isle has one
     return {
       biome: I.biome || null, landmark: I.landmark || null, wreck: !!I.wreck,
@@ -500,6 +500,7 @@ export class Ashore {
       cave: !!C && Math.hypot(p.x - C.x, p.z - C.z) < C.r,
       run: this.running.musicMoment(), // (a boulder on your heels: run-play.js)
       yeti: this.yeti.musicMoment(), // (the Yeti, angry and tangled: yeti-play.js)
+      dive: this.diving.musicMoment(), // (under water, and how deep: dive-play.js)
     };
   }
 
