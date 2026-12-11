@@ -30,6 +30,7 @@
 // the chest and back, takes no more than a fill (stretchTime, dive-air.js). The
 // last bell is past the last drop you can't hop back up, so the way back to it
 // is always there. Nothing a site needs lies past its tier's hose (DIVE.gear).
+// What lives there (level.life) is put on the finished site by dive-life.js.
 // Pure data (no three.js), so tools/check.mjs lays out and walks sites in Node.
 import { mulberry32, noise2, clamp, TAU } from '../util.js';
 import { DIVE } from '../config.js';
@@ -39,6 +40,7 @@ import { startLayout, insidePoly, colliderPlan, nearPlan } from './kit.js';
 import { NoRoom } from './plans/coast.js';
 import { stretchTime } from './dive-air.js';
 import { validateSite } from './dive-validate.js';
+import { placeLife } from './dive-life.js';
 
 const D = DIVE.design;
 // What a leg's hops may be, by how far from home the site lies: gaps (edge to edge), the most a hop rises, how high a head stands.
@@ -74,6 +76,8 @@ export function layoutSite(s, opts = {}) {
     L.attempt = attempt;
     if (L.validation.ok) break;
   }
+  // (what lives there, with dice of its own: dive-life.js)
+  if (L.validation.ok) L.life = placeLife(L);
   return L;
 }
 

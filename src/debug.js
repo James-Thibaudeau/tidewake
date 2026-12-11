@@ -137,6 +137,8 @@ const HELP = `tidewake.debug
                            everything (already down: how the dive stands); reef | kelp | wreck | ice = a made-up site of that
                            kind, { band: easy | medium | hard }; a real site's id (placeSites in dive-rules.js) = that site;
                            line | bell | column | stalk | chain | current | crack | chest | edge = stand there on this site;
+                           shoal | ray | octopus | seahorses | clam | turtleAsleep | seal | eye | jelly | moray = by what
+                           lives there (23.5; on the moray's doorstep: stand still); { overhead: whale | dolphins | turtles };
                            { tier: 1-3 } = the gear worn, { air: seconds } = the dial. Out of air hauls you up to the helm
   honours(what?)           Phase 21: no argument = the table (earned and when, how far along, what each rule reads);
                            'reset' = the record emptied: the next look is an old save's, told of in one banner at the helm

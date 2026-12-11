@@ -39,6 +39,16 @@ export const EVENTS = {
 // the Yeti freed on Whaler's Fell: yeti.js;
 // the pen pal's letters are counted as they come: pen-pal.js).
 export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'penpal', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'yeti', 'ridge'];
+// Under the keel (Phase 23.5): the cards made under water, by walking close (ashore/dive-life.js, in the same order).
+// They come after the sea's own in the Sightings tab, and only once you have been down and seen one: until the
+// sites are at sea (23.6) nothing in the game leads under water, so a save that has never dived shows none.
+// HIDDEN kinds show only once seen (the eye at the lip of the Deep).
+export const UNDER = ['shoal', 'ray', 'octopus', 'seahorses', 'clam', 'turtleAsleep', 'seal', 'eye'];
+export const HIDDEN = ['eye'];
+/** The under-water cards a save shows: none until one is seen; then all of them but a hidden one not yet seen. */
+export function underKinds(seen = {}) {
+  return UNDER.some((k) => seen?.[k]) ? UNDER.filter((k) => !HIDDEN.includes(k) || seen[k]) : [];
+}
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
   bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart', aurora: 'report' };
@@ -46,8 +56,8 @@ export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', gh
 // log, no picture on the chart and no dome at sea before then. `reports` is state.quests.reports.
 export const SECRETS = ['ridge'];
 export function revealed(reports, kind) { return !SECRETS.includes(kind) || reports?.[kind]?.state === 'done'; }
-/** The Sightings tab's cards for this save: a secret's only once it's told. */
-export function logKinds(reports) { return LOG.filter((k) => revealed(reports, k)); }
+/** The Sightings tab's cards for this save: a secret's only once it's told; then what has been seen under water (`seen`: state.sightings.seen). */
+export function logKinds(reports, seen) { return [...LOG.filter((k) => revealed(reports, k)), ...underKinds(seen)]; }
 // Kinds a quest board can ask for ("Sighting wanted"): the ones you can go looking for.
 export const BOUNTY_KINDS = ['whale', 'dolphins', 'turtles', 'iceberg', 'bloom', 'ghostShip'];
 // Seeing a kind this often earns a piece for the wardrobe (`cosmetic`), or a

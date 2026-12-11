@@ -4928,7 +4928,7 @@ approved first: [town-text.md](town-text.md) before 22.4,
 [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
-water, needs only the test tank and can start now. Once the words are in,
+water, is built in the test tank and waits to be played. Once the words are in,
 22.4, 23.6 and 24.5 can each run at once. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (twelve more set pieces, some of the plans'
@@ -4996,7 +4996,7 @@ own moves) can be picked up any time.
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 to 23.4 done.
+  [feature-plan.md](feature-plan.md); 23.1 to 23.5 done.
   - [x] 23.1 ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)) the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
@@ -5085,7 +5085,49 @@ own moves) can be picked up any time.
     check holds the cue, its levels and which sounds are played where.
   - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
-  - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.
+  - [x] 23.5 ([#197](https://github.com/James-Thibaudeau/tidewake/pull/197), open) what lives there. Nobody has played it by hand, and nobody has listened to its four sounds.
+    `ashore/dive-life.js` (pure) says who lives where and puts them on a
+    site after its layout is validated, with dice of their own, so no site's
+    layout moves: a silver shoal (reef, kelp), a ray (reef, and a wreck in
+    warm water), an octopus (kelp, wreck), seahorses, a giant clam and a
+    turtle asleep under a ledge (reef), a seal (under the ice), and the eye,
+    which lives only at the lip of the Deep (23.7) and so is in no site of
+    the world yet: the tank has one down its crack. In the world's 14 sites:
+    shoal 7, ray 5, octopus 8, seahorses 4, clam 4, turtle 4, seal 2,
+    jellyfish on 12, a moray on 7 (none close to home). Walking close makes
+    the card (the `sighting` event, a banner and a chime, once a dive):
+    `UNDER` in `sightings.js`, words in `SIGHTINGS` from
+    [dive-text.md](dive-text.md), pictures in `SIGHTING_ART`. The log shows
+    them only once one has been seen, so the game is as it was until 23.6
+    (which should show them once the gear is owned); the eye stays hidden
+    until seen. `ashore/dive-creatures.js` (pure, `DiveLife`) is what they
+    do, run after the controller by the game and the test diver alike: the
+    shoal parts round you, the ray lifts off and flies a round, the octopus
+    goes red and jets away, the clam shuts, the turtle opens an eye, the
+    seal comes down to your faceplate and turns a round, the eye opens under
+    the crack's lip. Two get in the way by the crabs' rules (a bump is
+    `ctl.knock()` and nothing more): jellyfish drift up and down a line
+    across a lane, two on a line mirrored so there is always a gap, and a
+    bump pushes you 1.4 m back; a moray watches its doorstep, comes out
+    after 1.4 s of standing still, and snaps a second later at whoever is
+    still there. Both are placed only where the sand round them is level,
+    solid and clear for the bump's reach (`clearSea`). A whale, dolphins or
+    turtles within 450 m of the ship as you go over pass overhead while you
+    are down (`overheadFor`). Drawn by `ashore/dive-life-art.js` in the
+    water's materials. New `divelife` check: every card a name, words and a
+    picture; each creature only where it may live, on every site in the
+    world and 60 made-up ones of each kind, the same twice; every jellyfish
+    and moray bumped into at 30, 60 and 144 fps with four sticks (left on
+    your feet on level sand within the hose, carried 1.43 m at most of 1.6);
+    a walker never looked at by a moray, one who moves on the warning
+    missed; the test diver never snapped at, waiting 13 s at most for a gap;
+    each card made by standing at its spot. In the game from the console
+    (`debug.dive('<creature>' | 'jelly' | 'moray')`, `{ overhead }`): all
+    eight cards made with their banners and shown in the journal, a bump, a
+    snap, dolphins overhead. In the gallery: sheet `dive-life`, every cell
+    read. The lines for the jellyfish, the moray and what passes overhead
+    are working lines, not in the draft.
+  - [ ] 23.6 the sites at sea and the gear.
   - [ ] 23.7 the drowned court and the lip of the Deep.
   - [ ] 23.8 together, and dived by a person on a phone.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at

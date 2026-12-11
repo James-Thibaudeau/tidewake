@@ -17,8 +17,8 @@ const put = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 export class SightingsUI {
   get isSightingOpen() { return !!(this.journalOpen && this.journalTab === 'sightings' && this.sightingOpen); }
 
-  /** The kinds the list shows, in LOG's order (a secret, the ridge walk, has no row until it's reported). */
-  sightingKinds() { return logKinds(this.game.state.quests?.reports || {}); }
+  /** The kinds the list shows, in LOG's order (a secret, the ridge walk, has no row until it's reported), then the ones seen under water. */
+  sightingKinds() { return logKinds(this.game.state.quests?.reports || {}, this.game.state.sightings?.seen); }
 
   /** What a kind's row and card say: its words, the count, the milestone, the news. */
   sightingInfo(kind) {

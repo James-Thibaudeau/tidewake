@@ -179,6 +179,17 @@ const shade = (seen, col) => (seen ? col : DARK);
 const inkFor = (seen) => (seen ? INK : `stroke="${DARK}" stroke-width="2.5" stroke-linejoin="round"`);
 const sightSky = (seen, id, a, b, sea, sea2) => (seen ? sky(a, b, sea, sea2, id) : sky(...DULL, id));
 const foam = (seen, d) => `<path d="${d}" stroke="${seen ? '#ffffff' : DARK}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+// under water (Phase 23.5: what lives at a dive site): the water from pale at the top to deep, shafts of light, and the sand
+const under = (seen, id, top, deep, sand = '#ead9a4', sand2 = '#cdb878') => {
+  const [a, b, s, s2] = seen ? [top, deep, sand, sand2] : [DULL[0], DULL[2], DULL[3], DARK];
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+  <rect width="320" height="170" fill="url(#${id})"/>
+  ${seen ? '<path d="M40 0 H72 L30 170 H-22 Z M150 0 H172 L150 170 H108 Z M252 0 H292 L302 170 H240 Z" fill="#fff" opacity=".1"/>' : ''}
+  <path d="M0 138 Q60 128 120 136 T240 134 T320 138 V170 H0 Z" fill="${s}"/>
+  <path d="M20 152 q14 -5 28 0 M110 160 q14 -5 28 0 M210 150 q14 -5 28 0 M270 162 q12 -4 24 0" stroke="${s2}" stroke-width="2.5" fill="none" stroke-linecap="round"${seen ? '' : ' opacity=".4"'}/>`;
+};
+const thin = (seen) => `stroke="${seen ? '#2a1d12' : DARK}" stroke-width="1.6" stroke-linejoin="round"`;
+const bubbles = (seen, pts) => (seen ? pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>`).join('') : '');
 export const SIGHTING_ART = {
   whale: (seen) => sightSky(seen, 'sgWhale', '#bfe4ff', '#eef8ff') + `
     <path d="M96 128 C92 84 122 46 168 40 C206 36 236 58 244 92 C247 108 240 122 232 128 Z" fill="${shade(seen, '#3f5d7d')}" ${inkFor(seen)}/>
@@ -340,6 +351,74 @@ export const SIGHTING_ART = {
     <path d="M96 120 q16 -7 32 0 t32 0 t32 0 t32 0 V138 H96 Z" fill="${seen ? '#3f86c9' : DULL[2]}" opacity=".7"/>${glint}
     ${foam(seen, 'M106 120 q10 -6 20 0 M196 112 q10 -6 20 0 M40 140 q10 -6 20 0 M262 134 q10 -6 20 0')}`;
   },
+  // ---- under the keel (Phase 23.5): seen under water, by walking close (ashore/dive-life.js)
+  // a silver shoal: a ring of small fish parted round where you stand, closing up behind
+  shoal: (seen) => {
+    const fish = (x, y, r, s, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)}) scale(${s})"><path d="M-9 0 Q0 -6 9 0 Q0 6 -9 0 Z M-8 0 l-6 -4 v8 Z" fill="${shade(seen, c)}" ${thin(seen)}/>${seen ? '<circle cx="5" cy="-1" r="1" fill="#141c28"/>' : ''}</g>`;
+    let out = '';
+    for (let i = 0; i < 26; i++) {
+      const a = (i / 26) * Math.PI * 2, wob = 1 + 0.16 * Math.sin(i * 2.3), rx = (92 + (i % 3) * 16) * wob, ry = (40 + (i % 3) * 9) * wob;
+      out += fish(160 + Math.cos(a) * rx, 76 + Math.sin(a) * ry, (a * 180) / Math.PI + 90, 0.8 + (i % 4) * 0.12, ['#e6eef5', '#c9d8e6', '#f4f8fb'][i % 3]);
+    }
+    return under(seen, 'sgShoal', '#7fdce0', '#1f86a4') + out + bubbles(seen, [[160, 70, 3], [166, 56, 2], [156, 44, 2.5]]);
+  },
+  // a ray: lifting off the sand, a cloud of sand under it
+  ray: (seen) => under(seen, 'sgRay', '#7fdce0', '#1f86a4') + `
+    ${seen ? '<ellipse cx="150" cy="140" rx="64" ry="9" fill="#f6ecc6" opacity=".8"/><circle cx="104" cy="132" r="8" fill="#f6ecc6" opacity=".7"/><circle cx="196" cy="134" r="10" fill="#f6ecc6" opacity=".7"/>' : ''}
+    <path d="M214 96 C250 104 280 122 300 146" stroke="${shade(seen, '#6b5b44')}" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M160 52 C196 58 232 76 256 70 C240 96 218 110 186 112 C150 116 104 112 62 124 C76 96 106 70 160 52 Z" fill="${shade(seen, '#9a8763')}" ${inkFor(seen)}/>
+    <path d="M160 52 C150 76 150 96 186 112" stroke="${shade(seen, '#7d6c4c')}" stroke-width="2.5" fill="none"/>
+    ${seen ? '<circle cx="150" cy="70" r="3" fill="#141c28"/><circle cx="172" cy="64" r="3" fill="#141c28"/><g fill="#c9b98f"><circle cx="118" cy="98" r="3.5"/><circle cx="140" cy="92" r="2.5"/><circle cx="204" cy="88" r="3.5"/><circle cx="226" cy="82" r="2.5"/><circle cx="182" cy="96" r="2.5"/></g>' : ''}`,
+  // an octopus: on its rock, gone red
+  octopus: (seen) => under(seen, 'sgOcto', '#74c7b4', '#1c6a5e', '#cfc391', '#b3a672') + `
+    <path d="M84 150 C80 116 104 92 150 90 C206 88 240 110 238 150 Z" fill="${shade(seen, '#7d8288')}" ${inkFor(seen)}/>
+    ${seen ? '<path d="M104 128 q14 -10 28 0 M186 122 q14 -8 26 2" stroke="#969ba1" stroke-width="5" fill="none" stroke-linecap="round"/>' : ''}
+    <path d="M124 96 C96 104 86 126 100 136 M144 100 C136 122 120 134 124 146 M176 100 C184 122 200 130 196 144 M196 96 C222 100 236 120 224 132 M160 100 C160 120 166 130 158 140" stroke="${shade(seen, '#d9533b')}" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M124 92 C116 54 138 30 162 30 C188 30 206 56 198 92 C186 104 136 104 124 92 Z" fill="${shade(seen, '#e0603f')}" ${inkFor(seen)}/>
+    ${seen ? '<circle cx="146" cy="78" r="7" fill="#fff8e7" stroke="#2a1d12" stroke-width="1.6"/><circle cx="176" cy="78" r="7" fill="#fff8e7" stroke="#2a1d12" stroke-width="1.6"/><rect x="142" y="76.500" width="8" height="3" rx="1.500" fill="#141c28"/><rect x="172" y="76.500" width="8" height="3" rx="1.500" fill="#141c28"/><g fill="#f08a6a"><circle cx="150" cy="48" r="3"/><circle cx="170" cy="44" r="2.500"/><circle cx="184" cy="56" r="2.500"/></g>' : ''}`,
+  // seahorses: two of them, tails round the weed
+  seahorses: (seen) => {
+    const horse = (x, y, s, c, flip) => `<g transform="translate(${x} ${y}) scale(${flip * s} ${s})">
+      <path d="M-4 -34 C8 -40 18 -30 14 -18 C22 -8 20 10 8 20 C2 26 2 34 8 36 C14 38 16 30 10 30 C4 44 -8 42 -8 30 C-8 20 2 14 2 4 C2 -6 -6 -10 -4 -20 L-20 -16 L-20 -22 L-6 -28 Z" fill="${shade(seen, c)}" ${thin(seen)}/>
+      ${seen ? '<circle cx="4" cy="-28" r="2" fill="#141c28"/><path d="M12 -14 q6 4 6 12 M10 -4 q6 4 4 12" stroke="#2a1d12" stroke-width="1.2" fill="none"/>' : ''}</g>`;
+    const weed = (x, h, c) => `<path d="M${x} 150 C${x - 14} ${150 - h * 0.35} ${x + 14} ${150 - h * 0.7} ${x} ${150 - h}" stroke="${shade(seen, c)}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    return under(seen, 'sgHorse', '#7fdce0', '#1f86a4') + weed(70, 96, '#4f9a55') + weed(128, 122, '#63a85e') + weed(196, 130, '#4f9a55') + weed(254, 90, '#63a85e')
+      + horse(134, 74, 1.15, '#f2b83a', 1) + horse(192, 84, 0.95, '#f08a5d', -1) + bubbles(seen, [[150, 28, 2.5], [210, 40, 2]]);
+  },
+  // a giant clam: open a hand's width, its mantle blue between the wavy lips
+  clam: (seen) => under(seen, 'sgClam', '#7fdce0', '#1f86a4') + `
+    <path d="M70 150 C60 110 82 76 112 84 C122 64 146 62 160 78 C174 62 198 64 208 84 C238 76 260 110 250 150 Z" fill="${shade(seen, '#e9dcc0')}" ${inkFor(seen)}/>
+    <path d="M112 84 C114 106 108 128 104 150 M160 78 V150 M208 84 C206 106 212 128 216 150" stroke="${shade(seen, '#b9a98a')}" stroke-width="3" fill="none"/>
+    <path d="M78 118 C96 100 108 112 122 102 C136 92 148 108 160 100 C172 92 184 108 198 102 C212 96 226 104 242 118 C226 126 212 116 198 122 C184 128 172 116 160 122 C148 128 136 116 122 122 C108 128 96 122 78 118 Z" fill="${shade(seen, '#2c8fd0')}" ${inkFor(seen)}/>
+    ${seen ? '<g fill="#7fe0d0"><circle cx="110" cy="114" r="3"/><circle cx="136" cy="110" r="3"/><circle cx="160" cy="112" r="3"/><circle cx="184" cy="110" r="3"/><circle cx="210" cy="114" r="3"/></g>' : ''}` + bubbles(seen, [[160, 60, 3], [168, 44, 2]]),
+  // a sleeping turtle: wedged under a ledge of rock, one flipper out
+  turtleAsleep: (seen) => under(seen, 'sgSleep', '#7fdce0', '#1f86a4') + `
+    <path d="M40 150 L52 96 L84 92 L92 150 Z M236 150 L242 98 L274 94 L286 150 Z" fill="${shade(seen, '#7d8288')}" ${inkFor(seen)}/>
+    <path d="M110 148 C104 132 122 126 134 134 L120 150 Z M214 148 C222 136 208 128 196 134 L204 150 Z" fill="${shade(seen, '#b9c48a')}" ${inkFor(seen)}/>
+    <path d="M112 146 C112 108 204 104 210 146 Z" fill="${shade(seen, '#5d7a4a')}" ${inkFor(seen)}/>
+    ${seen ? '<path d="M140 116 L148 130 H172 L180 116 M148 130 L140 146 M172 130 L180 146 M124 128 L140 122 M196 126 L180 122" stroke="#4a6339" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : ''}
+    <path d="M204 136 C216 124 236 128 234 140 C232 150 214 150 204 146 Z" fill="${shade(seen, '#c9cf98')}" ${inkFor(seen)}/>
+    ${seen ? '<path d="M220 137 q4 3 8 0" stroke="#141c28" stroke-width="2" fill="none" stroke-linecap="round"/>' : ''}
+    <path d="M28 98 C60 78 110 72 160 76 C214 70 268 80 296 100 C262 106 214 100 160 104 C108 100 62 108 28 98 Z" fill="${shade(seen, '#8d9399')}" ${inkFor(seen)}/>
+    ${seen ? '<path d="M70 88 q20 -8 40 -4 M200 84 q24 -4 44 6" stroke="#a9afb5" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M244 62 h10 l-10 10 h10 M262 44 h8 l-8 8 h8" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : ''}`,
+  // a seal: nose to your faceplate, under the floes
+  seal: (seen) => under(seen, 'sgSeal', '#bfe6f0', '#2a6a96', '#dfe7ea', '#b7c6cc') + `
+    <path d="M-4 0 H96 C92 12 70 18 40 14 C20 18 4 12 -4 14 Z M132 0 H236 C230 14 200 20 176 14 C156 18 140 12 132 0 Z M266 0 H324 V16 C300 20 276 14 266 0 Z" fill="${shade(seen, '#f4fbff')}" ${inkFor(seen)}/>
+    <path d="M300 34 C262 30 226 44 206 70 C196 60 170 52 150 60 C122 70 112 100 124 122 C138 146 176 146 192 124 C222 122 262 104 286 74 L312 82 L306 58 L320 40 Z" fill="${shade(seen, '#8f9aa6')}" ${inkFor(seen)}/>
+    <path d="M132 112 C144 134 174 134 186 116 C170 122 148 120 132 112 Z" fill="${shade(seen, '#d7dde2')}"/>
+    <path d="M214 96 C226 112 232 124 226 138 C214 132 204 118 200 104 Z" fill="${shade(seen, '#7d8894')}" ${inkFor(seen)}/>
+    ${seen ? '<circle cx="140" cy="88" r="7" fill="#141c28"/><circle cx="176" cy="84" r="7" fill="#141c28"/><circle cx="142" cy="86" r="2" fill="#fff"/><circle cx="178" cy="82" r="2" fill="#fff"/><ellipse cx="158" cy="104" rx="6" ry="4" fill="#2a2430"/><path d="M150 110 L122 106 M150 113 L122 118 M166 110 L194 104 M166 113 L194 116" stroke="#f4fbff" stroke-width="1.6" stroke-linecap="round"/><g fill="#6f7a86"><circle cx="230" cy="62" r="3"/><circle cx="252" cy="56" r="2.500"/><circle cx="244" cy="76" r="2.500"/></g>' : ''}` + bubbles(seen, [[112, 70, 3], [104, 52, 2.5], [110, 36, 2]]),
+  // the eye below: you at the lip with your lamp, and far down in the dark one great eye, open
+  eye: (seen) => `<defs><linearGradient id="sgEye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${seen ? '#12406a' : DULL[0]}"/><stop offset=".55" stop-color="${seen ? '#06182c' : DULL[2]}"/><stop offset="1" stop-color="${seen ? '#020812' : DULL[3]}"/></linearGradient></defs>
+    <rect width="320" height="170" fill="url(#sgEye)"/>
+    <path d="M0 40 H86 C92 60 82 84 90 110 C94 132 84 150 88 170 H0 Z" fill="${shade(seen, '#16324a')}" ${inkFor(seen)}/>
+    ${seen ? `<path d="M70 26 L128 64 L112 84 Z" fill="#ffe7a0" opacity=".22"/>
+    <g transform="translate(60 22)"><circle cy="-8" r="7" fill="#c9973a" stroke="#2a1d12" stroke-width="1.6"/><circle cx="2" cy="-8" r="3" fill="#9fe0ec"/><path d="M-6 0 H6 L5 16 H-5 Z" fill="#d8c8a0" stroke="#2a1d12" stroke-width="1.6"/><path d="M0 -15 C-6 -30 4 -36 0 -48" stroke="#2a1d12" stroke-width="1.6" fill="none"/><circle cx="11" cy="4" r="3" fill="#ffe27a"/></g>
+    <ellipse cx="206" cy="118" rx="92" ry="40" fill="#0a2030"/>
+    <path d="M118 118 C150 84 262 84 294 118 C262 150 150 150 118 118 Z" fill="#d9c23a" stroke="#020812" stroke-width="3"/>
+    <ellipse cx="206" cy="118" rx="38" ry="31" fill="#7fa02c"/><ellipse cx="206" cy="118" rx="9" ry="29" fill="#020812"/>
+    <path d="M196 102 q6 -6 12 -2" stroke="#fff8c8" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M118 118 C150 96 262 96 294 118" stroke="#020812" stroke-width="5" fill="none" opacity=".5"/>` : `<ellipse cx="206" cy="118" rx="70" ry="26" fill="${DARK}"/>`}`,
 };
 
 // ---------------------------------------------------------- honours' stamps
