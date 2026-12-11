@@ -4,8 +4,10 @@
 // frostspire-layout.js decides where everything stands (and is checked in
 // Node); this file assembles it: the shingle beach and the glacier, the
 // spire and the ledges round it, the balcony and the shoulder, the summit,
-// the bridge of ice and the Tooth, and the ice slide off the summit (ridden
-// by slide.js). The look is frostspire-art.js (and
+// the bridge of ice and the Tooth, the ice slide off the summit (ridden
+// by slide.js), and the avalanche's trough round the mountain (Phase 19: going
+// off the top is a run, run.js, chased by the snow; the cornice on the
+// summit's rim lets go as you go). The look is frostspire-art.js (and
 // cold-art.js); the pool's ice, the pennants, the gusts' streaks and the
 // falling snow are cold-life.js, as on generated cold islands.
 //
@@ -18,7 +20,13 @@
 //   syncStory({ journal })            show the journal in the ice while it waits to be found
 //   update(dt, t, { pos, eye, night, hazards })  the pennants, the wind's streaks and the snow in the air;
 //                                     the ice slide thins to a ghost while it is between the eye and you
-//   slide                             the ice slide off the summit (slide.js)
+//   slide                             the ice slide off the summit (slide.js): got on anywhere but the top, a plain
+//                                     ride to the fall's foot (its `end`); it has no mouth of its own here
+//   run                               the avalanche (run.js, run-play.js): off the tongue and down the fall, then
+//                                     round the mountain to the horns. `back`: where you are dug out (the summit's
+//                                     lantern); `rearm`: the run is put back (the cornice on the rim) once you are this
+//                                     high again
+//   keepsake                          the parka, the first time out between the horns (run-play.js)
 //   gusts                             what hazards.js runs on
 //   hubs                              where the camera orbits: the spire, and the Tooth
 //   altitude: { base, top }           how high the climb runs, for the music (the summit is its peak)
@@ -31,7 +39,7 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
-import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour } from './frostspire-art.js';
+import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour, corniceParts, crackParts, CORNICE } from './frostspire-art.js';
 import { buildColdLife } from './cold-life.js';
 import { LINES } from '../story-text.js';
 import { slideBetween } from './slide.js';
@@ -125,6 +133,12 @@ function buildDecor(L, group, colliders, quality) {
 }
 
 // ------------------------------------------------------------------- level
+/** Where the snow digs you out: at the summit's lantern, facing the tongue. */
+function summitBack(L) {
+  const c = L.checkpoints.find((q) => q.id === 'summit'), M = L.run.mouth;
+  return { x: c.x, y: c.y, z: c.z, yaw: Math.atan2(M.x - c.x, M.z - c.z) };
+}
+
 /** Build the walkable Frostspire for island I. opts: { quality }. */
 export function buildFrostspireLevel(I, opts = {}) {
   const L = buildFrostspireLayout();
@@ -170,7 +184,22 @@ export function buildFrostspireLevel(I, opts = {}) {
   const fallEdge = new THREE.Mesh(fallGeo, thinOutline);   // (its ink goes when it thins: an outline is drawn behind its mesh, and would show through)
   group.add(fallMesh, fallEdge);
 
-  const colliders = [...L.colliders];
+  // the cornice on the summit's rim, either side of the tongue, and the break it leaves when it goes (update)
+  const corGeo = merged(corniceParts()), crackGeo = merged(crackParts());
+  own.push(corGeo, crackGeo);
+  const cornice = new THREE.Group(), tip = new THREE.Group(), crack = new THREE.Group();
+  cornice.name = 'frostspire:cornice'; crack.name = 'frostspire:crack';
+  tip.add(new THREE.Mesh(corGeo, propMaterial), new THREE.Mesh(corGeo, thinOutline));
+  cornice.add(tip);
+  crack.add(new THREE.Mesh(crackGeo, propMaterial));
+  const rim = { x: Math.cos(L.slide.a) * CORNICE.rim, z: Math.sin(L.slide.a) * CORNICE.rim };
+  for (const g of [cornice, crack]) { g.position.set(rim.x, FROST.summit, rim.z); g.rotation.y = -L.slide.a; }
+  crack.visible = false;
+  group.add(cornice, crack);
+  const fallT = { t: -1 };
+
+  // (what stands in the avalanche's trough is solid on foot: the run's art draws it)
+  const colliders = [...L.colliders, ...L.troughSolids];
   const decor = buildDecor(L, group, colliders, opts.quality);
   // the pool's ice, a pennant by each gust and on the cairn, the wind's streaks, the snow in the air:
   // cold-life.js, handed just what it reads of a generated island's layout
@@ -201,8 +230,21 @@ export function buildFrostspireLevel(I, opts = {}) {
       looks: L.spots.looks.map((s) => ({ ...s, line: LINES[`frost${cap(s.text)}`] })),
     },
     syncStory({ journal = false } = {}) { book.visible = journal; hollow.visible = !journal; },
-    update(dt, t, { pos = null, eye = null, night = 0, hazards = null } = {}) {
+    update(dt, t, { pos = null, eye = null, night = 0, hazards = null, chase = null } = {}) {
       life.update(dt, t, hazards, { pos, night });
+      // the cornice: on the rim while the run waits; it lets go as you go off the top, tips out over the edge and
+      // drops down the fall, leaving the break behind
+      const gone = !!chase && chase !== 'idle';
+      crack.visible = gone;
+      if (!gone) { fallT.t = -1; cornice.visible = true; tip.position.set(0, 0, 0); tip.rotation.set(0, 0, 0); tip.scale.setScalar(1); }
+      else if (fallT.t < 0) { if (chase === 'plunge' && cornice.visible) fallT.t = 0; else cornice.visible = false; }
+      if (fallT.t >= 0 && cornice.visible) {
+        const k = (fallT.t += dt);
+        tip.rotation.z = -Math.min(1.4, 1.6 * k * k);
+        tip.position.set(1.2 * k, -4.9 * k * k, 0);
+        tip.scale.setScalar(Math.max(0.01, 1 - Math.max(0, k - 0.7) * 1.6));
+        if (k > 1.3) cornice.visible = false;
+      }
       if (pos) { head.x = pos.x; head.y = pos.y + 1.1; head.z = pos.z; }
       const hides = !!(pos && eye) && slideBetween(L.slide, eye, head, 5.5);
       fallMat.opacity += ((hides ? FALL.ghost : FALL.solid) - fallMat.opacity) * (1 - Math.exp(-9 * dt));
@@ -210,8 +252,11 @@ export function buildFrostspireLevel(I, opts = {}) {
     },
     // hazards (hazards.js): the gusts
     gusts: L.gusts,
-    // the ice slide off the summit (slide.js rides it)
-    slide: { ...L.slide, prompt: 'Slide down the ice' },
+    // the ice slide off the summit (slide.js rides it): no prompt of its own, since setting off from the top is the run's
+    slide: { ...L.slide, mouth: null },
+    // the avalanche (run.js): dug out at the summit's lantern; put back once you are on the summit again
+    run: { ...L.run, back: summitBack(L), rearm: FROST.summit - 0.5 },
+    keepsake: { cosmetic: 'top:parka', title: 'Out between the horns', line: 'parka' },
     hubs: L.hubs,
     altitude: L.altitude,
     fallBack: L.fallBack,

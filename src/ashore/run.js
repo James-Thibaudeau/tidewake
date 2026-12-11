@@ -143,6 +143,23 @@ export function runRows(R) {
   return { list, rows };
 }
 
+/**
+ * What the score should know of a run (music-cues.js, through run-play.js): null when none is on, or
+ * { close: 0-1, how near the chaser is; cue: the run's own, if it names one } from going over the top (or lifting
+ * the idol) until you are through the gate. `H`: ctl.run.
+ */
+export function runMusic(B, H) {
+  const st = B?.state;
+  return st === 'start' || st === 'plunge' || st === 'run' ? { close: H?.close || 0, cue: B.R.cue || null } : null;
+}
+
+/**
+ * Someone on foot has touched a slide `s` m down its path (slide.js): is it this run's plunge, gone over the top
+ * (no more than a stride past where the run sets off)? Then the run starts, not a plain ride. Lower down, or with
+ * the run not waiting, it is the slide's.
+ */
+export function runOffTop(B, s) { return !!B?.ride && B.state === 'idle' && s >= 0 && s <= B.from + 2.5; }
+
 export class BoulderRun {
   /**
    * @param level  a level (its `run`, if it has one)
@@ -208,12 +225,15 @@ export class BoulderRun {
       Math.hypot(p.x - M.x, p.z - M.z) < M.r && Math.abs(p.y - M.y) < 1.5;
   }
 
-  /** Take the idol, or go over the mouth's edge: the chaser breaks loose. */
-  begin(ctl) {
+  /**
+   * Take the idol, or go over the mouth's edge: the chaser breaks loose. `at`: on a run with a plunge, where on
+   * it you went over (m down the path: stepped off the end of the mouth's ledge, say), if not where you set off.
+   */
+  begin(ctl, at = null) {
     if (!this.R || this.state !== 'idle') return false;
     const p = ctl.pos;
     this.state = this.ride ? 'plunge' : 'start'; this.t = 0;
-    this.ride?.start(this.from, 0);
+    this.ride?.start(Math.max(this.from, at ?? this.from), 0);
     this.grab = { x: p.x, y: p.y, z: p.z, yaw: ctl.yaw };
     ctl.ladder = null; ctl.push = null;
     return true;

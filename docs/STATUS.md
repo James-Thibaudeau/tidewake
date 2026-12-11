@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-07.
+Updated 2026-12-10.
 
 Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
 [Next up](#next-up) (the rest of the plan) ·
@@ -4084,6 +4084,25 @@ Sections: [Done](#done) (phases 0 to 17 and everything else built) ·
       and the fireworks one, mixed in later, replaced the volcano's. Its helper
       is now `slowNoise()`; `mixin()` throws if two parts share a name, and
       `node tools/check.mjs mixins` catches it without a browser.
+- [x] **A faster check:** `node tools/check.mjs` had grown to almost 8
+  minutes, all on one core. A cold run now takes under 2 minutes; after a
+  small change, seconds to a minute (`tools/check-runner.mjs`).
+  - Each group runs in a process of its own, several at a time (half the
+    cores, up to 6; `TIDEWAKE_CHECK_JOBS=2` for fewer), longest first.
+  - A group that passes is kept in a cache in the git folder, shared by
+    every worktree, with the hash of everything it read: the modules it
+    imported, the files it read and the source it looked at. While none of
+    that changes, it isn't run again (*unchanged since it passed*).
+    Nothing changed: 2 s. A change to one UI file: 10 groups in 11 s.
+    `--fresh` runs every group. A failure is never kept.
+  - Most of the time went to `reaches` (`boulders.js`), which proves with
+    the real controller that a boulder's ledge can't be reached without it,
+    whenever a level is laid out (in the game too). It stopped a try when a
+    jump repeated that try's last take-off; now it remembers every take-off
+    from all its tries. `layout` and `climb` run 23-26% faster, and every
+    group's note is word for word the same.
+  - The longest group, `still` (about 100 s), is now the length of a cold
+    run. Splitting it is the next step if that matters.
 
 ## Next up
 
@@ -4261,13 +4280,14 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     added to `PLANS`; an island whose level changes gets the next `lv` not
     yet used (`RELEVELED` in `plans.js`: 6 is 18.5b's, 7 is kept for
     18.4).
-- [ ] **Phase 19, the avalanche on Frostspire:** the ice slide off the
+- [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
   round the mountain steering, jumping and ducking, out between two horns
   of rock onto the beach. Same rules as the boulder run (`ashore/run.js`),
-  with a plunge to open it and snow in place of the stone. Design, and
-  which model suits each piece, in [feature-plan.md](feature-plan.md).
+  with a plunge to open it and snow in place of the stone. Built; its
+  design is now in [shipped-plans.md](shipped-plans.md). Not yet played by
+  a person on a phone.
   - [x] 19.1 the seam: a run can have its own tuning, a mouth in place of
     an idol, a plunge to open it and a chaser that isn't a boulder; an ice
     gully to try it in. Nothing in the game changes.
@@ -4443,7 +4463,63 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     - **Left for 19.5:** the puffs a run kicks up are still stone dust;
       the words when you are buried; the cue asked for from the tongue to
       the horns on Frostspire itself (the `frostspire` check).
-  - [ ] 19.5 together on the mountain, and played by a person.
+  - [x] 19.5 together on the mountain (built; played through by the test
+    runner and by hand in the browser preview on a desktop, and looked at at
+    phone size; **not yet played on a phone, and nobody has listened**).
+    - **Off the top:** the summit's tongue offers *"Slide down"*; going off
+      its end or taking the prompt is the run (`runOffTop` in `run.js`:
+      idle, within 2.5 m of the mouth). The plain slide is still there for
+      the rest of the fall (touch it lower down and you ride it to the
+      fall's foot, `slide.end` = `run.plunge.to`, and walk on from there).
+      `slide.js` asks `running.offTop(s)` before starting a plain ride.
+    - **The cornice** (`corniceParts`, `crackParts` in `frostspire-art.js`):
+      snow lumps along the rim each side of the tongue while the run waits.
+      As you go off the top it tips out over the edge and drops down the
+      fall, leaving a fresh blue break, which stays while the run is on and
+      until it's ready again.
+    - **The trough's solids** (seracs, arches, drifts, the horns) are in the
+      game's colliders now (`frostspire.js`); the climb's own checks still
+      run without them, and nothing of the climb changed (47.883 s, 39
+      jumps). The horns are the ice kit's (`look: 'horn'`), standing where
+      `L.horns` says, solid.
+    - **Buried:** a white fade (`ui.fade(…, tint)`), *"Buried! You dig your
+      way out, back at the top."*, and you are back at the summit facing the
+      mouth (`run.back`), the cornice back on the rim. The boulder's words
+      are unchanged.
+    - **Out between the horns:** the banner *"Out between the horns"*, then
+      the parka's card the first time. You are white with powder
+      (`dustWith` in `explorer-run.js`: every material's emissive, the face
+      left alone) and shake it off over 1.3 s with puffs of snow; the heap
+      lies against the horns for the rest of the visit. The checkpoint moves
+      to the beach. Climb back to the summit lantern and the run is ready
+      again (`run.rearm`).
+    - **Snow, not stone:** every puff a run kicks up on Frostspire and in the
+      ice gully is snow (`VOICE.dust`), and a fall in a crevasse thumps
+      instead of crumbling.
+    - **The camera** comes off the slide's at the fall's foot with no cut:
+      the run camera's turn eases in over 1.4 s after a plunge (about 2° a
+      frame at most across the hand-over, from 9.5° before).
+    - **The fur parka** (`top:parka`, `found:frost`, hint *"Out between the
+      horns, below Frostspire"*): quilted brown hide, a fur ruff, hem and
+      cuffs in the hood's fur, bone toggles, no belt. Given at the end of
+      the first run out (`level.keepsake`), with a card. Looked at in the
+      gallery with the hood on and off in every pose of the slide
+      (`parka-slide`) and from behind with every bag (`tops-back`).
+    - **The chart:** a star by Frostspire's mark once every coin came out in
+      one run (`rec.all`), as Tumbledown Key's.
+    - **Honours:** `frost:avalanche` (out between the horns) and `frost:all`
+      (every coin in one run) are live; two still wait, for Phase 20.
+    - **The score:** the `frostspire` check asks `cueFor` every frame of a
+      run on Frostspire itself: `avalanche` from the tongue to the horns
+      and the island's own before and after. Not listened to.
+    - **The gallery:** `show=avalanche&level=frostspire` plays Frostspire's
+      own run (`at=cornice|break` added), and the explorer takes the outfit
+      subject's dress (`top=parka&hat=furHood`). Sheets
+      `avalanche-frostspire` and `parka-slide`; every cell read.
+    - **Debug:** `tidewake.debug.frostspire('summit' | 'slide' | a lantern)`.
+    - **Not checked:** an honour's banner in the game (Node checks only), and
+      the star on the chart in the browser. The run's art on a phone's frame
+      time.
 - [ ] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
   board of a wailing on the ice and a Yeti on a hill. On a cold island near
   Frostharbor, after a short climb, a Yeti sits on a plateau tangled in a
@@ -4606,7 +4682,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
   [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped); 21.1 to
-  21.5 done. Its four waiting honours switch on with 19.5 and 20.5
+  21.5 done. Of its four waiting honours, 19.5 switched on its two
+  (`frost:avalanche`, `frost:all`); the other two switch on with 20.5
   ([feature-plan.md](feature-plan.md), *Phase 21*).
   - [x] 21.1 the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
@@ -4764,7 +4841,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   with a blank chart. You draw it and name every island; his last cairn is
   on the first; a third of them are a new autumn biome; and on the far
   side is Sable's own harbour, with their grandmother's house to buy back
-  in three shares. Nothing is lost out there but gold. Design in
+  in three shares. The far sea is the east: its ports (the harbour and two
+  fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
   [feature-plan.md](feature-plan.md); 24.1 to 24.3 done. The words come
   first for the rest.
   - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
@@ -4865,8 +4943,9 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     inking, the prompt, typing a taken name and a good one, a reload, the
     rename in port, every island named; nobody has played it by hand.
   - [ ] 24.4 the far islands ashore and the russet isles. 24.5 the cairn.
-    24.6 the far harbour and the house (all three at once).
-  - [ ] 24.7 together, and a voyage made by a person.
+    24.6 the eastern town kit, the far harbour and the house (all three at
+    once). 24.7 the two fishing villages, after 24.6.
+  - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
   [feature-plan.md](feature-plan.md).

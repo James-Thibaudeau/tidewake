@@ -4,28 +4,26 @@ Designs for work that **hasn't shipped yet**:
 - Phase 18: a level of its own for every ordinary island (18.1 to 18.3
   have shipped; left are the set pieces, and which moves each island is
   about);
-- Phase 19: the avalanche on Frostspire (the ice slide becomes a run: you
-  slide round the mountain with the snow behind you; 19.1, the seam, and
-  19.2, the trough on paper, have shipped);
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
   snowballs; 20.1, the fight on paper, has shipped);
 - Phase 21: Honours (the game's achievements; all five steps have shipped,
-  four honours wait for Phases 19 and 20);
+  two honours wait for Phase 20);
 - Phase 22: a walk round the harbour (step off your ship at a port and
   walk its town: the menu's tabs as places, people to talk to, a bench
   with a view);
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice);
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
-  second sea with a blank chart: you name the islands, and Sable's own
-  harbour is on the far side);
+  second sea with a blank chart: you name the islands; its ports, two
+  fishing villages and Sable's own harbour on the far side, are built in a
+  Japanese style, the far sea's look);
 - an idea not decided: weather with a place;
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
 The designs of everything that has shipped (phases 0–17, the shipped parts
-of 18, 19 and 20, the ridge walk, the platforming improvements, the
+of 18 and 20, Phase 19, the ridge walk, the platforming improvements, the
 gallery, the Sightings log and the sea's foam) are in
 [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR.
@@ -249,323 +247,6 @@ a set piece and moves that fit its shape and its biome; no two islands
 in sight of each other are alike; the test climber reaches the top of
 every island in the real world; nobody can get stuck; old saves keep
 their chests; and the landmarks are untouched.
-
----
-
-## Phase 19: The avalanche on Frostspire
-
-Frostspire's ice slide is the quick way down: five seconds on rails, a few
-coins, nothing to do but watch. Phase 17.4's boulder run is the opposite:
-45 seconds of steering, jumping and ducking with something on your heels.
-This phase makes the way down Frostspire a run of that kind. You still go
-off the summit down the frozen fall, but the snow on the summit's rim
-breaks away behind you, and from the foot of the fall you **slide** down a
-trough of ice with **an avalanche** behind: steer, jump, duck, pick up
-coins, all the way to the beach.
-
-It is the same game as the boulder run with different clothes on, and it is
-built that way: the same rules (`ashore/run.js`), the same test runner, the
-same record. What is new is that you slide where you ran, snow chases you
-where a stone did, and it begins with a plunge.
-
-Decisions (open to change):
-- **The frozen fall stays where it is.** Its bearing is the one place a
-  chute clears all three turns of the climb (*Why one fall and not a
-  spiral* in [frostspire-level.md](frostspire-level.md)). It becomes the
-  run's opening, not the whole ride.
-- **The run goes round the mountain on the ground**, not round the spire in
-  the air: once round on the snow bench, then down the lower glacier to the
-  beach. A trough in the ground hides nothing from the camera and catches
-  no missed jump, which is what ruled a spiral out the first time.
-- **Nothing starts it but going off the top.** No idol. Journal VII is
-  never part of it.
-- **Nobody has to do it.** The summit's lantern still offers "Climb down to
-  the beach", and the journal, the chest and the story need none of it.
-- **Nothing hurts**, as everywhere ashore: caught, you are dug out at the
-  summit and nothing is lost.
-
-### What it is
-
-1. **Setting off.** The tongue of packed snow on the summit's south side,
-   and its prompt, as now: *"Slide down"*. Stepping off its end does the
-   same.
-2. **The plunge** (about 3 s, no steering). Over the lip and down the fall
-   as today, 30 m of ice at up to 71° and 18 m/s, its coins where they are.
-   As you go over, a crack runs across the summit's rim behind you and the
-   cornice lets go. The camera does what it does now: behind you over the
-   lip, out to the side for the drop. This is the boulder run's two seconds
-   of looking back, done with a fall.
-3. **The slide** (about 23 s). At the foot of the fall you land sitting, the
-   camera comes round behind and above, and the avalanche pours down the
-   fall after you. Forward is automatic at about **10 m/s** (the boulder run
-   is 7.5): you are sliding, and it should feel quicker than running. The
-   trough goes east off the pool's bank, once round the mountain on the
-   bench, widening as it goes, back to the south side below the frozen
-   pool, and down the lower glacier in one last bend.
-4. **The end.** Two horns of rock stand either side of the glacier's foot,
-   above grandfather's camp. You shoot out between them onto the snow above
-   the shingle; the avalanche piles up against the horns and stops, and a
-   cloud of powder rolls over you and settles. You sit up white from hat to
-   boots and shake it off.
-
-**Controls** are the run's, unchanged, on every device: the stick or A/D
-steers across the trough, jump is the full jump, down on the stick (S/Down,
-the run button on a touch screen, B on a gamepad) ducks.
-
-**What's in the way** is the run's four kinds, in ice:
-
-| The run's kind | Here | You |
-| --- | --- | --- |
-| `log` | A drift of wind-packed snow; a fallen column of ice | Jump |
-| `gap` | A crevasse; a meltwater stream | Jump |
-| `bar` | An arch of ice; a fringe of icicles under a snow bridge | Duck |
-| `rock` | A serac (a block of ice standing in the trough) | Steer round |
-| a fork | The trough splits round a great serac; one side has the coins | Choose |
-
-- **Coins** in lines and arcs that show the way, as in the run: an arc over
-  a drift says jump, a line low under an arch says duck.
-- **A mistake is a tumble**, not the end: hit something and you spin in a
-  spray of snow at half speed for about 0.6 s; fall in a crevasse and you
-  scramble out the far side in about a second.
-- **The avalanche** plays the boulder's part by the boulder's rules: it
-  starts 2.4 s behind, closes to 1.4 s and holds there on a clean run,
-  gains while you tumble, and gives ground back slowly. One mistake never
-  ends a run; two close together do. It buries whatever you have passed.
-  You know how close it is by its roar, by powder blowing past you from
-  behind, by the shake of the camera, and by chunks of ice bouncing past.
-- **Caught:** buried, cartoon style. The snow rolls over you, a mitten
-  comes up out of it and waves, the screen fades to white, and you are
-  standing at the summit's lantern with the cornice back on the rim.
-- **Again:** the cornice is back next time you stand on the summit, on the
-  same visit or the next. Coins pay once each and show pale afterwards;
-  your best tally is kept; every coin in one run puts a star on
-  Frostspire's picture on the chart, as at Tumbledown Key.
-- **The first time through the horns** you get a keepsake: a **parka**
-  (`top:parka`), to go with the fur hood from the Tooth. Thick and quilted,
-  with a fur trim at the collar and cuffs that matches the hood's, so the
-  two worn together look like one coat with its hood up. It comes with a
-  card. No stat, as ever.
-- **Getting on lower down.** The fall still can't be stood on, and touching
-  it below the top still carries you off. That is a plain ride to its foot,
-  as now, and no avalanche: it leaves you standing on the pool's bank. Only
-  going off the top brings the snow down.
-
-### Where it goes
-
-Spire space, from `frostspire-layout.js`: the summit is at 38 m, the snow
-apron round the spire's foot at 6 m out to 16 m from the middle, the bench
-at 3.6 m from 21 m to 31 m out, the beach beyond 36 m, the sea at about
-52 m. The frozen pool is on the bench, due south.
-
-```
-            N
-        . - ~ - .          the bench: once round, anticlockwise from
-     ,'    3     `.        above (the way the climb goes)
-    /   .-----.    \
-   |   /  the  \   2|      1  the fall lands on the pool's bank
-   |  |  spire  |   |      2  east side: drifts and the first arches
-   | 4 \  (T)  /    |      3  north side: the crevasse field, the fork
-    \   `--+--'    /       4  west side: past the Tooth's foot, seracs
-     `.   pool 1 ,'        5  below the pool, across the foot of the
-       ` 5 ~ ~ '              way up, and down the lower glacier
-          \  6             6  the horns, and out onto the beach
-        the beach
-```
-
-- **Length:** the fall is about 40 m, the bench about 180 m (a circle that
-  opens from 24 m out to 34 m), the lower glacier about 40 m: **about
-  260 m, about 26 s** on a clean run. Shorter than Tumbledown's 44 s
-  because it opens with a plunge and is a third faster.
-- **Width:** the trough is 6 m across (`half: 3`), as the test gully is,
-  for the same reason: lanes a thumb's nudge apart on a phone.
-- **It falls all the way**, but only just: about 4 m from the pool's bank
-  to the horns. The plunge gives the speed, and ice keeps it. The floor is
-  cut to tilt downhill and bank into its bends so that it looks it (see
-  *Risks*).
-- **The ground changes a little.** The bench gets a shallow trough with
-  banks of ploughed snow about a metre high, and the lower glacier a last
-  bend and the two horns. The level stays the size it is (the terrain grid
-  already reaches the sea). The apron, the spire, the Tooth, the way up
-  and the ice cave are not touched.
-- **It is still ground.** When no avalanche is running you can walk the
-  trough. So: seracs and arches are solid and can be walked round; drifts
-  are low enough to step or hop; crevasses are cut about a metre deep with
-  a ramp out at each end, and none lies within 4 m of the way up the
-  glacier. The way up crosses the trough once, below the pool, on a
-  stretch with nothing in it.
-- **Seen from the climb**, the whole run is laid out below you, round the
-  foot of the mountain. That is the level's promise turned to use: on the
-  way up you can read the way down.
-
-### How it's built
-
-The run's rules don't change for Tumbledown Key or the test gully. They
-gain four things a level can ask for, each off by default. **All four are
-built (19.1)**; Frostspire is the first level to use them:
-
-- **`run.tune`**: numbers of its own over `ASHORE.chase` (here
-  `ASHORE.avalanche`: the speed, the steering, the lengths). The limits
-  that are times (obstacles a second apart, in sight two seconds ahead, a
-  runner reacting 0.35 s late) stay as they are and the distances follow
-  from the speed: at 10 m/s a crevasse may be up to 4 m and rows are at
-  least 10 m apart. The run's length limit becomes 22 to 40 s for a run
-  that opens with a plunge.
-- **`run.mouth`** in place of `run.idol`: where the prompt shows. No
-  plinth, no posts across the trough (`keep`): nothing needs shutting, as
-  the trough is plain ground until the snow comes.
-- **`run.plunge`**: a stretch of the path ridden by `SlideRide`
-  (`slide.js`, `ASHORE.slide`) before the rules take over. The chaser's
-  lead is counted from the plunge's foot.
-- **`run.chaser: 'avalanche'`**: what `ctl.run.boulder` is drawn as. The
-  rules still move one point down the path; the art draws a front of snow
-  across the trough at that point and a cloud behind it.
-
-So `level.slide` stays (the fall, the touch rule, the see-through ice) but
-ends at the fall's foot, and Frostspire gains `level.run` over the same
-path.
-
-| File | What changes |
-| --- | --- |
-| `ashore/run.js` | Built in 19.1: `tune`, `mouth`, `plunge`, `chaser`; `validateRun` and `runPilot` read them |
-| `ashore/slide.js` | Built in 19.1: a ride can end where a level's `slide` says (`end`); Frostspire's says so in 19.2 |
-| `ashore/frostspire-layout.js` | The trough's path and ground, the horns, obstacles, the run's coins (ids `av-…`, so no saved coin moves), `validateFrostspire` |
-| `ashore/gully-layout.js`, `gully.js` | Built in 19.1: the ice gully, `tidewake.debug.run('ice')`; its tune `ICE_TUNE` moves to `ASHORE.avalanche` in 19.2 |
-| `ashore/run-art.js`, new `ashore/avalanche-art.js` | The ice kit for the four kinds; the avalanche, its powder and its heap at the horns |
-| `ashore/frostspire.js`, `frostspire-art.js` | The trough, the cornice and its crack, the horns |
-| `ashore/run-play.js` | The mouth's prompt, the hand-over from the plunge, buried and dug out, the keepsake, snow in place of dust |
-| `explorer-run.js` | Sliding seated, lying flat to duck, the tumble, the mitten |
-| `ashore/camera.js` | From the slide's camera to the run's at the fall's foot |
-| `music/themes.js`, `music-cues.js` | The `avalanche` cue; a run can name its cue (`run.cue`) |
-| `audio/` | The crack, the roar (if what the game has won't do) |
-| `cosmetics.js`, `ui/landmarks.js`, `story-text.js` | The parka (its art is in `outfits.js`); the star on the chart's picture; the lines |
-| `config.js` | `ASHORE.avalanche` |
-| `tools/check.mjs` | See *Checks and tools* |
-
-**The explorer:** seated and leaning back for the slide (the lean the ice
-slide has now), flat on their back to duck, a pop up off the snow to jump,
-a spin for the tumble. **The camera** is the run's: behind and above,
-looking about 3 s ahead, less on a phone held upright.
-
-**The avalanche's look:** a rolling front of white billows the width of
-the trough and twice your height, lumps of blue ice turning over in it,
-powder streaming off its top and blowing forward past you when it is
-close. Built like the ridge walk's cloud: a few soft shapes that cast no
-shadow (`userData.noCast`), no lights added, pooled. Judged in the gallery,
-by day, at night and in falling snow.
-
-**The score:** a cue of its own, `avalanche`: Frostspire's tune taken at
-the run's pace, drums all through, a layer more as the snow closes, and
-the run's two stings (through the horns; buried). Quick and bright, a
-dash, never doom: this is a toboggan ride with a reason to hurry.
-
-**Saves:** nothing new. The record is the run's own
-(`state.ashore[id].run = { done, best, all }`), filled when first needed.
-The coins on the fall keep their ids. Journal VII, the chest and the
-lanterns are untouched.
-
-**Sable:** a level with a run gets no race. Frostspire has none today;
-19.5 checks that `rival.js` never sets one there.
-
-### Checks and tools
-
-In the `frostspire` group, beside what is there:
-- the run within its limits (`validateRun` with `ASHORE.avalanche`): rows a
-  second apart, every one in sight two seconds ahead round the bench's
-  curve, lanes, crevasses and arches within their sizes, 22 to 40 s;
-- the test runner, reacting 0.35 s late, from the tongue to the beach
-  without a tumble at 30, 60 and 144 frames a second, and with every coin
-  in one run; any single mistake is survived; two in a row, every third
-  obstacle missed, or doing nothing, is buried; forty runners mashing
-  buttons don't get through;
-- the hand-over: off the tongue brings the avalanche, the plunge ends
-  where the slide begins with no jump in place or speed, and the lead is
-  what the rules say at the fall's foot;
-- touching the fall lower down is a ride to its foot and no avalanche;
-- **the climb is as it was:** the test climber's time, jumps and retries
-  from the beach to the summit and up the Tooth don't change, nothing of
-  the run stands within 2 m of the way up, and the fall still stands clear
-  of every ledge;
-- the trough on foot: every crevasse can be walked out of, no serac or
-  arch shuts the trough to a walker, and the ride ends on the beach near
-  the rowboat with the camp clear of the heap;
-- the parka is in the Tailor's list, and the `avalanche` cue is asked for
-  from the tongue to the horns.
-
-Frostspire joins the `run` check's list, and the ice gully is run there as
-the test gully is. `music` covers the new cue like any other. Tumbledown
-Key and the test gully must come out exactly as before: their checks are
-the proof that the seam moved nothing.
-
-`tidewake.debug` gets `frostspire(at?)`, as Tumbledown Key has
-`tumbledown(at?)`: ashore on it, `'summit'` beside the tongue, `'slide'` at
-the fall's foot with the snow coming, or a lantern's id. The gallery
-gets an `avalanche` subject (the front at three distances, each obstacle,
-the horns before and after) and a sheet of it under each light.
-
-### Phase 19 in smaller PRs
-
-Five PRs. The first, the seam, has shipped (*Phase 19.1* in
-[shipped-plans.md](shipped-plans.md#phase-191-the-runs-seam-shipped), with
-its pieces and how the build went), and so has the second, Frostspire's
-trough on paper (*Phase 19.2* there: it goes round the other way, west
-first, because the ice cave and the Tooth stand on the bench east of the
-pool; *Where it goes* above is the plan as it was); the next two can be built at once,
-because the ice gully from 19.1 gives the art and the score somewhere to be
-tried before Frostspire's own trough exists; the last puts them together on
-the mountain.
-
-| PR | Branch | What it adds | Depends on | Model, effort |
-| --- | --- | --- | --- | --- |
-| 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
-| 19.2 | `feature/avalanche-layout` | **Shipped.** Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
-| 19.3 | `feature/avalanche-art` | **Built.** The avalanche (`avalanche-art.js`), the ice kit (`ice-kit.js`), the poses, the gallery's `avalanche` subject and sheets; seen in the ice gully. Left for 19.5: the white fade, Frostspire's own horns, the look of you white with powder at the end | 19.1 | Fable 5.2, high |
-| 19.4 | `feature/avalanche-score` | **Built.** The `avalanche` cue (a run names its cue: `run.cue`), its two stings, the crack, the roar and the snow's thumps; measured in the jukebox and heard by nobody; played in the ice gully. Left for 19.5: snow in place of the run's dust, the cue on Frostspire itself | 19.1 | Fable 5.2, high |
-| 19.5 | `feature/avalanche` | Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
-
-The pieces of each, in the order to do them. The model is the one to give
-the piece to if it is handed out by itself; a PR done in one session uses
-the model in the table above.
-
-**19.3, the look** (gallery work; reads every cell of its sheet)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | The avalanche: front, lumps, powder, how it grows as it closes; its heap at rest | Fable 5.2, high |
-| 2 | The ice kit for `log`, `gap`, `bar`, `rock` and the fork, and how each looks buried | Fable 5.2, high |
-| 3 | The poses in `explorer-run.js`: seated, flat, the pop, the tumble, the mitten | Fable 5.2, high |
-| 4 | Spray from the heels, snow thrown on a tumble, the powder that settles at the end | Fable 5.2, medium |
-| 5 | The gallery's `avalanche` subject and sheet | Sonnet 5.5, medium |
-
-**19.4, the score** (small; nobody will have heard it)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | The `avalanche` cue in `music/themes.js`, and `run.cue` in `music-cues.js` | Fable 5.2, high |
-| 2 | The crack and the roar, if the gust, the rumble and the ice's creak won't do | Fable 5.2, medium |
-| 3 | `jukebox.measure()`, the `music` check, the note in the PR that nobody has listened | Sonnet 5.5, medium |
-
-**19.5, together on the mountain** (the one a person has to play)
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | `run-play.js`: the mouth's prompt, the cornice, buried and back at the summit, the heap for the rest of the visit | Opus 5.5, high |
-| 2 | `camera.js`: the slide's camera into the run's at the fall's foot, with no cut | Fable 5.2, high |
-| 3 | `frostspire.js` and `frostspire-art.js`: the trough, the cornice, the horns, drawn | Fable 5.2, high |
-| 4 | The parka: a new top in `outfits.js`, its fur matched to the hood's and meeting it at the collar, looked at in the gallery's outfits with the hood on and off and in every pose of the slide | Fable 5.2, high |
-| 5 | The parka's entry and card (`cosmetics.js`, `story-text.js`), the star on the chart (`ui/landmarks.js`), the lines; its two honours switched on, if 21.1 is in (*Waiting* in Phase 21) | Sonnet 5.5, medium |
-| 6 | Feel, in the browser at desktop and phone sizes: the speed, the steering, how close the snow sits, the first five seconds | Fable 5.2, high |
-| 7 | `debug.frostspire(at?)`; the `browser-test` skill's recipe | Sonnet 5.5, medium |
-| 8 | Docs: *The ice slide* in `frostspire-level.md` rewritten, `STATUS.md`, `CLAUDE.md`'s lines on the run and the slide, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
-
-- 19.3 and 19.4 touch different files, except `tools/check.mjs` (each
-  adds to its own group). `ASHORE.avalanche` is 19.2's, in `config.js`.
-
-**Done when:** going off Frostspire's summit brings the snow down behind
-you; you slide round the mountain steering, jumping and ducking, and come
-out between the horns onto the beach; one mistake is a tumble and two are a
-mitten; the test runner finishes clean and with every coin; the climb is
-exactly what it was; Tumbledown Key is exactly what it was; and a person
-has played it on a phone.
 
 ---
 
@@ -889,8 +570,8 @@ the tab's dot, the six stamps. The design is *Phase 21* in
 [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped), and what was
 built is in STATUS.md. One thing is left here.
 
-**Waiting honours.** Four honours wait for Phases 19 and 20 (`waits` in
-`honours-rules.js`). 19.5 and 20.5 each switch on their own two:
+**Waiting honours.** Two honours wait for Phase 20 (`waits` in
+`honours-rules.js`; 19.5 switched on Phase 19's two). 20.5 switches them on:
 drop `waits` and add the id to `tools/honours-ids.json`. Every later phase
 brings its honours the same way (`CLAUDE.md`, *Honours*).
 
@@ -1536,6 +1217,18 @@ Decisions (open to change):
   'far')`, `FAR` in `config.js`: seed 2417, 5 km each way, 30 islands and
   14 reefs; the home sea is `new World(seed)` as before, and is the same
   world built before and after the far one.)
+- **The far sea is the east.** Its ports are Japanese in style, as the
+  home sea's are English, northern and southern: dark timber and white
+  plaster, deep tiled roofs with eaves that turn up at the corners, paper
+  screens that glow at dusk, stone lanterns up the streets, a red gate at
+  the water. The russet isles are its maples in autumn. It is drawn from
+  how real harbour towns are built, not from signs: nothing out there has
+  writing on it (a wrong character reads worse than none).
+- **Three ports, not one.** Sable's harbour on the far side, and two
+  fishing villages between: one in the cold north, one in the warm south.
+  A village is small, but a port like any other once docked at: it banks,
+  saves, mends and sells provisions, so a voyage can go on from one to the
+  next. The harbour stays the big one, with the Redwing and the house.
 - **Only his ship crosses.** Not because she is stronger (no stat
   differs, and the `launch` check goes on holding that), but because she
   is the one with lockers for a long voyage and a crew to sail her watch
@@ -1590,8 +1283,8 @@ Decisions (open to change):
 - **Out of provisions:** the crew turn her for home themselves. You keep
   the gold in the hold. Grandma has a line for it.
 - **A wreck out there** is a wreck anywhere: the gold in the hold is
-  lost and you come to at the last port, which is Port Haven until you
-  have found the far harbour.
+  lost and you come to at the last far port you docked at (the harbour or
+  a village), which is Port Haven until you have docked at one.
 
 ### The blank chart
 
@@ -1618,7 +1311,7 @@ Decisions (open to change):
 
 About thirty islands in a sea 10 km square, laid out by the same rules as
 the home sea and walked by the same plans (Phase 18): every one is an
-ordinary island with a level of its own. And three things that are not
+ordinary island with a level of its own. And four things that are not
 ordinary.
 
 Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
@@ -1647,7 +1340,7 @@ Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
   land on with no refit, temperate and russet ones, so nothing but the
   crossing stands before his page. Island 15, 1,041 m from the way in.)
 - **The russet isles.** One new biome, by colour and a few props, not by
-  a new kit: temperate islands in autumn. Red and gold trees, pale grass,
+  a new kit: temperate islands in autumn. Red and gold maples, pale grass,
   a low sun's light in its palette. It is the far sea's own look, and
   about a third of its islands. Its flower is new to the book. (24.1: a
   *look*, not a biome. A russet island is temperate with `I.russet`, so
@@ -1657,9 +1350,11 @@ Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
   table by latitude: cold and rock north, the tropics south.)
 - **Sable's harbour** (a working name; it has a name of its own to be
   given in the words). On the far side: a tenth port. Three piers in a
-  row, the Redwing at the third. A town of Phase 14's kind in a palette
-  of its own, and on the hill above it one house with its shutters
-  closed.
+  row, the Redwing at the third. A town of Phase 14's kind in the eastern
+  style (below), the biggest of the three, and on the hill above it one
+  house with its shutters closed.
+- **Two fishing villages,** the eleventh and twelfth ports: one in the
+  cold north, one in the warm south (*The eastern ports*, below).
 
 The living sea goes on out there by its own rules (whales in cool water,
 the glowing sea at night). The far sea has bands of its own: no home
@@ -1671,11 +1366,60 @@ included; the coastal band is within 2,200 m of the harbour and the open
 sea is everywhere else. The pocket has no name in `SEAS` yet: the words
 give it one.)
 
+### The eastern ports
+
+The far sea's three ports share one style, **eastern**: a fourth kit beside
+the home, northern and southern ones (`town-east.js`), on Phase 14's
+system, with a palette and a feature for each port. As at home, the style
+bends with latitude: snow and thatch in the north, red tile and coral stone
+in the south.
+
+- **Houses:** dark timber frames, white plaster or dark board walls, a
+  stone step under each, and deep tiled roofs, hipped below and gabled
+  above, with eaves that turn up at the corners. Their windows are paper
+  screens: a new pane, `how: 'paper'`, a soft warm glow through the whole
+  screen rather than glass's bright square.
+- **The small things:** stone lanterns at the square's corners and up the
+  way, paper lanterns under the eaves (lit at dusk, as a `glass` box is),
+  racks of nets and drying fish, rope-bound barrels, low stone walls with
+  a pine leaning over them, small boats drawn up on the shingle.
+- **No writing anywhere:** no signs, no characters on lanterns or
+  curtains. Shape and colour carry it.
+
+| Port | Where | Palette | Its feature |
+| --- | --- | --- | --- |
+| Sable's harbour (working name) | The far (east) side, in the middle band | Vermilion: dark timber, white plaster, blue-grey tile, red lacquer | **The gate in the water:** a great red gate standing in the shallows off the harbour mouth. You sail through it to the piers, and it is the first thing seen from the last island |
+| The northern village (working name) | The cold north | Snow: thick thatch on steep roofs (as Frostharbor's `steep`), dark cedar | **Hot springs:** pools in the rocks at the shore, steam rising off them, thickest on a cold night |
+| The southern village (working name) | The warm south | Red tile: red roofs bedded in white mortar, coral-stone walls, clay lion-dogs on the ridges | **A pagoda** on the headland, five roofs high, a lantern under each eave; it is the village's light (`light`) |
+
+- **Placed by rule, not by hand,** as the cairn's island is: `farPorts`
+  (`far-rules.js`, no dice) takes, after the fill and before forms, the
+  island in each of the north's and the south's rows of `FAR_LOOKS`
+  nearest the middle of the sea's width that is big enough for a town
+  and has no neighbour within 600 m, and marks it a port. Neither may lie
+  within 2 km of the way in, so the first leg still wants full lockers.
+  Ports stay round (`assignForms`) and get a dock (`finishIsland`). The
+  rest of the sea should not move; if it must, the far baseline is
+  written again (no save holds anything out there but names, `seen` and
+  the map, all kept by id).
+- **Small:** a short quay, three or four rows up the hill, one pier.
+- **Named in the words,** as the harbour is. A village can't be named by
+  the player (`nameable` already leaves out ports), so the islands you
+  name drop from 28 to 26, and a name given in 24.3 to an island that
+  becomes a village is dropped on load (`normalizeFar`).
+- **The house on the hill** above the harbour is the kit's largest house,
+  and its three shares are the kit's: the tiled roof, the wooden storm
+  shutters, the garden (a maple, a stone lantern and raked gravel).
+- With Phase 22 in, each is walked like any town: the harbour's way up is
+  to the house, the northern village's to a bench above the springs, the
+  southern's up the pagoda to its top gallery.
+
 ### The far harbour
 
 - **A port like any other once found:** docking banks, saves, repairs,
   and its Stores sell provisions, so a second voyage can go further. It
-  is the port you come to after a wreck out there.
+  is where a wreck out there comes to, if it was the last far port you
+  docked at, as either village is if it was.
 - **Sable is there** if their story is done (the Deep). The first time,
   they race you in for fun from the last island to the third pier, and
   whoever wins, the town turns out on the quay: people there knew the
@@ -1696,7 +1440,7 @@ give it one.)
 
 - **Grandma's porch** gets news of its own (`home-news.js`): the first
   crossing, the cairn, the first name (*"You called it what?"*), each
-  five names, the russet flower, the harbour, the house.
+  five names, the russet flower, each village, the harbour, the house.
 - **The pressed-flower book** gets a far page: a flower from every island
   you name, as he brought her one from every island he named.
 - **His crew** each have a line for the first crossing, a few at sea out
@@ -1708,13 +1452,15 @@ give it one.)
 
 `state.sea` is the sea the boat is in (`'home'` or `'far'`), and
 `state.far = { open, trips, stores, names, seen, map, cairn, harbour,
-house }`:
+ports, last, house }`:
 - `open`: the edge has been crossed once;
 - `trips`: voyages made;
 - `stores`: days of provisions aboard (it is cargo of his ship only);
 - `names`: `{ [id]: name }`, and `seen`, the islands pencilled in;
 - `map`: the sea inked in, as the home chart's is kept;
-- `cairn`: the page read; `harbour`: found; `house`: 0 to 3 shares paid.
+- `cairn`: the page read; `harbour`: found; `house`: 0 to 3 shares paid;
+- `ports`: the villages docked at (by id); `last`: the far port a wreck
+  comes to (`null` until one has been docked at).
 
 A far island's own record (visited, chest, coins, `lv`) is in
 `state.ashore` under its far id (`far:<n>`), so everything that reads an
@@ -1729,16 +1475,22 @@ home sea, nothing open), copied in `continueGame()`, as usual.
 src/
   far-rules.js        when the edge opens, provisions and their sums, what
                       running out and a wreck do, the far sea's size, seed
-                      and bands, the cairn's island, naming (what a name
-                      may be, the suggestions) (pure)
+                      and bands, the cairn's island, the villages' islands
+                      (farPorts), naming (what a name may be, the
+                      suggestions) (pure)
   far-text.js         every line: the cards, the crew, the cairn's page,
-                      the harbour, the house (pure)
+                      the harbour, the villages, the house (pure)
   far.js              the game's side (game.far): fitting out, the edge,
                       the crossing and back, which sea is live, stores by
                       the day, the house
   far-crossing.js     the crossing's scene
   ui/far-chart.js     the far page, the naming card, the title block
-  sea-far-harbour.js  the three piers, the house on the hill
+  sea-far-harbour.js  the three piers, the gate in the water, the house on
+                      the hill
+  town-east.js        the eastern kit: its templates, the paper pane, the
+                      lanterns, its three palettes (pure)
+  town-styles.js      the eastern style, and the three far ports in PORTS
+  town-features.js    the hot springs and the pagoda
   world.js            a World for a named sea (its layout half stays free
                       of three.js, as now)
   sea-zones.js        bands and zones as data for a sea, not one table
@@ -1818,12 +1570,15 @@ A `far` group in `tools/check.mjs`:
 - **the far sea against `tools/far-baseline.json`:** how many islands,
   the spread of biomes, forms and plans, no two neighbours on the same
   plan, the cairn's island nearest the way in, the harbour on the far
-  side with open water to its three piers;
+  side with open water to its three piers, the two villages where
+  `farPorts` puts them (round, a town's size, none within 2 km of the way
+  in) with open water to their quays;
 - **every far island is laid out by its plan and climbed** by the test
   climber, and has a flower where one grows;
-- **provisions:** from the way in, the harbour can be reached on full
-  lockers by the slowest sails with a day to spare; stores never go below
-  nothing; out of stores and a wreck each end at the right port with the
+- **provisions:** from the way in, the harbour and each village can be
+  reached on full lockers by the slowest sails with a day to spare; stores
+  never go below nothing; out of stores and a wreck each end at the right
+  port (a wreck at the last far port docked at) with the
   chart, the names and (for stores) the gold kept (24.1: the slowest
   sails are the first sails in fog's wind beating dead into it the whole
   way at `debug-income.js`'s share made good, 3.84 m/s: 7.9 km by water is
@@ -1850,20 +1605,25 @@ add as each lands: `far-text.js` (after the words). (24.2 wired the saves;
 finished map.)
 
 `plans`, `flowers`, `towns`, `music` and `honours` take the far sea's
-islands, port and cues as they take the home sea's.
+islands, ports and cues as they take the home sea's. In `towns` that is the
+three eastern ports to the budget and the rules every town keeps, and the
+gate in the water: its two posts are the only thing it puts in the sea,
+solid to the boat, with room for the largest hull to sail between them.
 
 **Debug:** `tidewake.debug.far(at?)`: his ship in the far sea with full
-lockers, at `'edge'`, `'cairn'`, `'harbour'` or an island by number;
+lockers, at `'edge'`, `'cairn'`, `'harbour'`, `'north'` or `'south'` (the
+villages) or an island by number;
 `debug.far('home')` crosses back. **Gallery:** the `islands` subject takes
-the russet palette; a `far-harbour` view of the town subject; the far
+the russet palette; the town subject takes the three eastern ports, with
+the harbour from the gate and each at dusk with its paper screens lit; the far
 chart drawn from made-up records (blank, half drawn, finished).
 
 ### Phase 24 in smaller PRs
 
-Seven PRs. The first is the second sea on paper and is the one that could
+Eight PRs. The first is the second sea on paper and is the one that could
 change this plan. The crossing follows it; then the chart, the islands,
-the cairn and the harbour can each be built at once; the last puts it
-together.
+the cairn and the harbour can each be built at once; the villages follow
+the harbour, whose PR builds the eastern kit; the last puts it together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
@@ -1872,23 +1632,27 @@ together.
 | 24.3 | `feature/far-chart` | The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
 | 24.4 | `feature/far-islands` | Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
 | 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
-| 24.6 | `feature/far-harbour` | The tenth port: its town, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
-| 24.7 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
+| 24.6 | `feature/far-harbour` | The eastern kit (`town-east.js`, the paper pane) and the tenth port: its town, the gate in the water, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
+| 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6 | Fable 5.2, high |
+| 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, to approve
 first). This phase adds to the story, so the words come before the code:
 the cards at the edge, the cairn's page (his last word on where he
-stopped), the crew at sea, the harbour's name and its people, Sable on
-the pier, the house, Grandma's news. About 90 lines.
+stopped), the crew at sea, the harbour's name and its people, the two
+villages' names and theirs, Sable on the pier, the house, Grandma's news.
+About 110 lines.
 
 - 24.3 to 24.6 touch different files: 24.3 has `ui/far-chart.js` and
   `ui/chart.js`; 24.4 has the palette, `ashore/flowers.js` and
   `ui/book.js`; 24.5 has one spot on one island; 24.6 has
-  `sea-far-harbour.js` and `town-styles.js`. `far.js` is 24.2's.
-- **Honours**, switched on in 24.7: *Off the paper* (cross the edge),
+  `sea-far-harbour.js`, `town-east.js` and `town-styles.js`. `far.js` is
+  24.2's. 24.7 adds to 24.6's kit, so it waits for it.
+- **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far
-  harbour, *hidden*), *A light on the hill* (the house, *hidden*).
+  harbour, *hidden*), *A light on the hill* (the house, *hidden*),
+  *Every port in the east* (dock at all three).
 - If usage is short, 24.1 to 24.4 are a second sea to chart and name, and
   that is a feature by itself; the cairn and the harbour are its story.
 
@@ -1899,7 +1663,8 @@ a far landmark built by hand; taking Grandma across once.
 **Done when:** his ship, provisioned, sails off the edge and back; your
 own boat is turned as before; the far chart starts blank and is drawn and
 lettered by the player; every far island can be named, landed on and
-climbed; the cairn, the russet isles and the far harbour are there; the
+climbed; the cairn, the russet isles, the two villages and the far
+harbour are there, the three ports in the eastern style; the
 house can be bought back in three shares; running out of stores and a
 wreck cost nothing but gold; the home sea, its chart and old saves are
 exactly as they were; and a person has made a voyage out and home.
@@ -1969,7 +1734,7 @@ One feature branch and PR per phase, matching how the repo already works
 | P21 | 21.5 left (the stamps): see *Phase 21* | nothing: it reads what is already saved |
 | P22 | 22.1 to 22.6: see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 |
 | P23 | 23.1 to 23.8: see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 |
-| P24 | 24.1 to 24.7: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18); the harbour on foot needs Phase 22; its honours need 21.1 |
+| P24 | 24.1 to 24.8: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18); the harbour on foot needs Phase 22; its honours need 21.1 |
 
 Phases 22, 23 and 24 don't depend on each other, and each starts with a
 PR on paper (22.1, 23.1, 24.1) that changes nothing in the game. Built in

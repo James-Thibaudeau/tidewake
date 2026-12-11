@@ -172,12 +172,12 @@ export class Sliding {
     A.game.audio.play('gust', { volume: 0.7 });
   }
 
-  /** On foot: have they stepped onto the ice? */
+  /** On foot: have they stepped onto the ice? (Off the top of a boulder run's plunge it is the run that starts: run-play.js, offTop.) */
   watch() {
     const A = this.ashore, S = A.level?.slide, p = A.ctl?.pos;
     if (!S || this.ride || !p) return;
     const s = slideTouch(S, p.x, p.y, p.z);
-    if (s >= 0) this.begin(s);
+    if (s >= 0 && !A.running?.offTop(s)) this.begin(s);
   }
 
   /** While sliding: carry the controller down the path. Returns true if this frame was the slide's. */

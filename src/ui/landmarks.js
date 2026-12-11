@@ -100,11 +100,7 @@ const PICTURES = {
     g.beginPath(); g.rect(-0.1, -0.2, 0.2, 0.84); g.fillStyle = '#cbc4b0'; g.fill(); g.stroke();
     const done = !!rec?.done, bx = done ? 0.66 : 0, by = done ? 0.5 : -0.44;
     g.beginPath(); g.arc(bx, by, 0.25, 0, TAU); g.fillStyle = '#7f7868'; g.fill(); g.stroke();
-    if (rec?.all) {
-      g.beginPath();
-      for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU - Math.PI / 2, r = k % 2 ? 0.1 : 0.24; g.lineTo(Math.cos(a) * r, -0.5 + Math.sin(a) * r); }
-      g.closePath(); g.fillStyle = '#ffd54a'; g.fill(); g.stroke();
-    }
+    if (rec?.all) star(g, 0, -0.5);
   },
 
   /** The ridge walk: two peaks with a dotted path along the ridge between them, a small white dome on the left one. */
@@ -139,8 +135,8 @@ const PICTURES = {
     blobs(g, lw, [[-0.8, 0.72, 0.17], [-0.5, 0.76, 0.16], [-0.18, 0.72, 0.18], [0.16, 0.76, 0.16], [0.48, 0.72, 0.18], [0.82, 0.76, 0.16]], '#fbf6ee');
   },
 
-  /** A tall white needle of ice, shaded ice-blue, with the Tooth at its side. */
-  frost(g, lw) {
+  /** A tall white needle of ice, shaded ice-blue, with the Tooth at its side; a star beside its top for every coin of the avalanche's run in one go. */
+  frost(g, lw, rec) {
     g.beginPath(); g.moveTo(-0.5, -0.12); g.lineTo(-0.34, 0.5); g.lineTo(-0.3, 0.84); g.lineTo(-0.74, 0.84); g.lineTo(-0.62, 0.36); g.closePath();
     g.fillStyle = '#cfe6f5'; g.fill(); g.stroke();
     const spire = () => {
@@ -153,8 +149,16 @@ const PICTURES = {
     g.fillStyle = '#cfe6f5'; g.beginPath(); g.moveTo(-0.06, -0.5); g.lineTo(-0.02, 0.3); g.lineTo(-0.22, 0.84); g.lineTo(-0.26, 0.3); g.closePath(); g.fill();
     g.restore();
     spire(); g.stroke();
+    if (rec?.all) star(g, 0.5, -0.62);
   },
 };
+
+/** A gold star (a run's every coin, in one go), centred on (x, y). */
+function star(g, x, y) {
+  g.beginPath();
+  for (let k = 0; k < 10; k++) { const a = (k / 10) * TAU - Math.PI / 2, r = k % 2 ? 0.1 : 0.24; g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  g.closePath(); g.fillStyle = '#ffd54a'; g.fill(); g.stroke();
+}
 
 /** Round shapes filled as one, with the ink round the outside only. */
 export function blobs(g, lw, list, fill) {
@@ -232,7 +236,8 @@ export class LandmarksUI {
     g.save();
     g.translate(x, y); g.rotate(turnOf(I)); g.scale(s, s);
     g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = lw / s; g.strokeStyle = INK;
-    draw(g, lw / s, I.mark === 'tumbledown' ? this.game.state?.ashore?.[I.id]?.run : null);
+    // (the two with a run: Tumbledown Key's and Frostspire's avalanche, whose record says whether it is starred)
+    draw(g, lw / s, I.mark === 'tumbledown' || I.landmark === 'frost' ? this.game.state?.ashore?.[I.id]?.run : null);
     g.restore();
   }
 }

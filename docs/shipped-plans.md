@@ -6130,11 +6130,332 @@ the `penpal` group; the `sea` group checks the new words.
 
 ---
 
+## Phase 19: The avalanche on Frostspire (shipped)
+
+Shipped in five steps (19.1 to 19.5; the first two have sections of their
+own below). What was built, and what changed from this design, is in
+STATUS.md's Phase 19 entry.
+
+Frostspire's ice slide is the quick way down: five seconds on rails, a few
+coins, nothing to do but watch. Phase 17.4's boulder run is the opposite:
+45 seconds of steering, jumping and ducking with something on your heels.
+This phase makes the way down Frostspire a run of that kind. You still go
+off the summit down the frozen fall, but the snow on the summit's rim
+breaks away behind you, and from the foot of the fall you **slide** down a
+trough of ice with **an avalanche** behind: steer, jump, duck, pick up
+coins, all the way to the beach.
+
+It is the same game as the boulder run with different clothes on, and it is
+built that way: the same rules (`ashore/run.js`), the same test runner, the
+same record. What is new is that you slide where you ran, snow chases you
+where a stone did, and it begins with a plunge.
+
+Decisions (open to change):
+- **The frozen fall stays where it is.** Its bearing is the one place a
+  chute clears all three turns of the climb (*Why one fall and not a
+  spiral* in [frostspire-level.md](frostspire-level.md)). It becomes the
+  run's opening, not the whole ride.
+- **The run goes round the mountain on the ground**, not round the spire in
+  the air: once round on the snow bench, then down the lower glacier to the
+  beach. A trough in the ground hides nothing from the camera and catches
+  no missed jump, which is what ruled a spiral out the first time.
+- **Nothing starts it but going off the top.** No idol. Journal VII is
+  never part of it.
+- **Nobody has to do it.** The summit's lantern still offers "Climb down to
+  the beach", and the journal, the chest and the story need none of it.
+- **Nothing hurts**, as everywhere ashore: caught, you are dug out at the
+  summit and nothing is lost.
+
+### What it is
+
+1. **Setting off.** The tongue of packed snow on the summit's south side,
+   and its prompt, as now: *"Slide down"*. Stepping off its end does the
+   same.
+2. **The plunge** (about 3 s, no steering). Over the lip and down the fall
+   as today, 30 m of ice at up to 71° and 18 m/s, its coins where they are.
+   As you go over, a crack runs across the summit's rim behind you and the
+   cornice lets go. The camera does what it does now: behind you over the
+   lip, out to the side for the drop. This is the boulder run's two seconds
+   of looking back, done with a fall.
+3. **The slide** (about 23 s). At the foot of the fall you land sitting, the
+   camera comes round behind and above, and the avalanche pours down the
+   fall after you. Forward is automatic at about **10 m/s** (the boulder run
+   is 7.5): you are sliding, and it should feel quicker than running. The
+   trough goes east off the pool's bank, once round the mountain on the
+   bench, widening as it goes, back to the south side below the frozen
+   pool, and down the lower glacier in one last bend.
+4. **The end.** Two horns of rock stand either side of the glacier's foot,
+   above grandfather's camp. You shoot out between them onto the snow above
+   the shingle; the avalanche piles up against the horns and stops, and a
+   cloud of powder rolls over you and settles. You sit up white from hat to
+   boots and shake it off.
+
+**Controls** are the run's, unchanged, on every device: the stick or A/D
+steers across the trough, jump is the full jump, down on the stick (S/Down,
+the run button on a touch screen, B on a gamepad) ducks.
+
+**What's in the way** is the run's four kinds, in ice:
+
+| The run's kind | Here | You |
+| --- | --- | --- |
+| `log` | A drift of wind-packed snow; a fallen column of ice | Jump |
+| `gap` | A crevasse; a meltwater stream | Jump |
+| `bar` | An arch of ice; a fringe of icicles under a snow bridge | Duck |
+| `rock` | A serac (a block of ice standing in the trough) | Steer round |
+| a fork | The trough splits round a great serac; one side has the coins | Choose |
+
+- **Coins** in lines and arcs that show the way, as in the run: an arc over
+  a drift says jump, a line low under an arch says duck.
+- **A mistake is a tumble**, not the end: hit something and you spin in a
+  spray of snow at half speed for about 0.6 s; fall in a crevasse and you
+  scramble out the far side in about a second.
+- **The avalanche** plays the boulder's part by the boulder's rules: it
+  starts 2.4 s behind, closes to 1.4 s and holds there on a clean run,
+  gains while you tumble, and gives ground back slowly. One mistake never
+  ends a run; two close together do. It buries whatever you have passed.
+  You know how close it is by its roar, by powder blowing past you from
+  behind, by the shake of the camera, and by chunks of ice bouncing past.
+- **Caught:** buried, cartoon style. The snow rolls over you, a mitten
+  comes up out of it and waves, the screen fades to white, and you are
+  standing at the summit's lantern with the cornice back on the rim.
+- **Again:** the cornice is back next time you stand on the summit, on the
+  same visit or the next. Coins pay once each and show pale afterwards;
+  your best tally is kept; every coin in one run puts a star on
+  Frostspire's picture on the chart, as at Tumbledown Key.
+- **The first time through the horns** you get a keepsake: a **parka**
+  (`top:parka`), to go with the fur hood from the Tooth. Thick and quilted,
+  with a fur trim at the collar and cuffs that matches the hood's, so the
+  two worn together look like one coat with its hood up. It comes with a
+  card. No stat, as ever.
+- **Getting on lower down.** The fall still can't be stood on, and touching
+  it below the top still carries you off. That is a plain ride to its foot,
+  as now, and no avalanche: it leaves you standing on the pool's bank. Only
+  going off the top brings the snow down.
+
+### Where it goes
+
+Spire space, from `frostspire-layout.js`: the summit is at 38 m, the snow
+apron round the spire's foot at 6 m out to 16 m from the middle, the bench
+at 3.6 m from 21 m to 31 m out, the beach beyond 36 m, the sea at about
+52 m. The frozen pool is on the bench, due south.
+
+```
+            N
+        . - ~ - .          the bench: once round, anticlockwise from
+     ,'    3     `.        above (the way the climb goes)
+    /   .-----.    \
+   |   /  the  \   2|      1  the fall lands on the pool's bank
+   |  |  spire  |   |      2  east side: drifts and the first arches
+   | 4 \  (T)  /    |      3  north side: the crevasse field, the fork
+    \   `--+--'    /       4  west side: past the Tooth's foot, seracs
+     `.   pool 1 ,'        5  below the pool, across the foot of the
+       ` 5 ~ ~ '              way up, and down the lower glacier
+          \  6             6  the horns, and out onto the beach
+        the beach
+```
+
+- **Length:** the fall is about 40 m, the bench about 180 m (a circle that
+  opens from 24 m out to 34 m), the lower glacier about 40 m: **about
+  260 m, about 26 s** on a clean run. Shorter than Tumbledown's 44 s
+  because it opens with a plunge and is a third faster.
+- **Width:** the trough is 6 m across (`half: 3`), as the test gully is,
+  for the same reason: lanes a thumb's nudge apart on a phone.
+- **It falls all the way**, but only just: about 4 m from the pool's bank
+  to the horns. The plunge gives the speed, and ice keeps it. The floor is
+  cut to tilt downhill and bank into its bends so that it looks it (see
+  *Risks*).
+- **The ground changes a little.** The bench gets a shallow trough with
+  banks of ploughed snow about a metre high, and the lower glacier a last
+  bend and the two horns. The level stays the size it is (the terrain grid
+  already reaches the sea). The apron, the spire, the Tooth, the way up
+  and the ice cave are not touched.
+- **It is still ground.** When no avalanche is running you can walk the
+  trough. So: seracs and arches are solid and can be walked round; drifts
+  are low enough to step or hop; crevasses are cut about a metre deep with
+  a ramp out at each end, and none lies within 4 m of the way up the
+  glacier. The way up crosses the trough once, below the pool, on a
+  stretch with nothing in it.
+- **Seen from the climb**, the whole run is laid out below you, round the
+  foot of the mountain. That is the level's promise turned to use: on the
+  way up you can read the way down.
+
+### How it's built
+
+The run's rules don't change for Tumbledown Key or the test gully. They
+gain four things a level can ask for, each off by default. **All four are
+built (19.1)**; Frostspire is the first level to use them:
+
+- **`run.tune`**: numbers of its own over `ASHORE.chase` (here
+  `ASHORE.avalanche`: the speed, the steering, the lengths). The limits
+  that are times (obstacles a second apart, in sight two seconds ahead, a
+  runner reacting 0.35 s late) stay as they are and the distances follow
+  from the speed: at 10 m/s a crevasse may be up to 4 m and rows are at
+  least 10 m apart. The run's length limit becomes 22 to 40 s for a run
+  that opens with a plunge.
+- **`run.mouth`** in place of `run.idol`: where the prompt shows. No
+  plinth, no posts across the trough (`keep`): nothing needs shutting, as
+  the trough is plain ground until the snow comes.
+- **`run.plunge`**: a stretch of the path ridden by `SlideRide`
+  (`slide.js`, `ASHORE.slide`) before the rules take over. The chaser's
+  lead is counted from the plunge's foot.
+- **`run.chaser: 'avalanche'`**: what `ctl.run.boulder` is drawn as. The
+  rules still move one point down the path; the art draws a front of snow
+  across the trough at that point and a cloud behind it.
+
+So `level.slide` stays (the fall, the touch rule, the see-through ice) but
+ends at the fall's foot, and Frostspire gains `level.run` over the same
+path.
+
+| File | What changes |
+| --- | --- |
+| `ashore/run.js` | Built in 19.1: `tune`, `mouth`, `plunge`, `chaser`; `validateRun` and `runPilot` read them |
+| `ashore/slide.js` | Built in 19.1: a ride can end where a level's `slide` says (`end`); Frostspire's says so in 19.2 |
+| `ashore/frostspire-layout.js` | The trough's path and ground, the horns, obstacles, the run's coins (ids `av-…`, so no saved coin moves), `validateFrostspire` |
+| `ashore/gully-layout.js`, `gully.js` | Built in 19.1: the ice gully, `tidewake.debug.run('ice')`; its tune `ICE_TUNE` moves to `ASHORE.avalanche` in 19.2 |
+| `ashore/run-art.js`, new `ashore/avalanche-art.js` | The ice kit for the four kinds; the avalanche, its powder and its heap at the horns |
+| `ashore/frostspire.js`, `frostspire-art.js` | The trough, the cornice and its crack, the horns |
+| `ashore/run-play.js` | The mouth's prompt, the hand-over from the plunge, buried and dug out, the keepsake, snow in place of dust |
+| `explorer-run.js` | Sliding seated, lying flat to duck, the tumble, the mitten |
+| `ashore/camera.js` | From the slide's camera to the run's at the fall's foot |
+| `music/themes.js`, `music-cues.js` | The `avalanche` cue; a run can name its cue (`run.cue`) |
+| `audio/` | The crack, the roar (if what the game has won't do) |
+| `cosmetics.js`, `ui/landmarks.js`, `story-text.js` | The parka (its art is in `outfits.js`); the star on the chart's picture; the lines |
+| `config.js` | `ASHORE.avalanche` |
+| `tools/check.mjs` | See *Checks and tools* |
+
+**The explorer:** seated and leaning back for the slide (the lean the ice
+slide has now), flat on their back to duck, a pop up off the snow to jump,
+a spin for the tumble. **The camera** is the run's: behind and above,
+looking about 3 s ahead, less on a phone held upright.
+
+**The avalanche's look:** a rolling front of white billows the width of
+the trough and twice your height, lumps of blue ice turning over in it,
+powder streaming off its top and blowing forward past you when it is
+close. Built like the ridge walk's cloud: a few soft shapes that cast no
+shadow (`userData.noCast`), no lights added, pooled. Judged in the gallery,
+by day, at night and in falling snow.
+
+**The score:** a cue of its own, `avalanche`: Frostspire's tune taken at
+the run's pace, drums all through, a layer more as the snow closes, and
+the run's two stings (through the horns; buried). Quick and bright, a
+dash, never doom: this is a toboggan ride with a reason to hurry.
+
+**Saves:** nothing new. The record is the run's own
+(`state.ashore[id].run = { done, best, all }`), filled when first needed.
+The coins on the fall keep their ids. Journal VII, the chest and the
+lanterns are untouched.
+
+**Sable:** a level with a run gets no race. Frostspire has none today;
+19.5 checks that `rival.js` never sets one there.
+
+### Checks and tools
+
+In the `frostspire` group, beside what is there:
+- the run within its limits (`validateRun` with `ASHORE.avalanche`): rows a
+  second apart, every one in sight two seconds ahead round the bench's
+  curve, lanes, crevasses and arches within their sizes, 22 to 40 s;
+- the test runner, reacting 0.35 s late, from the tongue to the beach
+  without a tumble at 30, 60 and 144 frames a second, and with every coin
+  in one run; any single mistake is survived; two in a row, every third
+  obstacle missed, or doing nothing, is buried; forty runners mashing
+  buttons don't get through;
+- the hand-over: off the tongue brings the avalanche, the plunge ends
+  where the slide begins with no jump in place or speed, and the lead is
+  what the rules say at the fall's foot;
+- touching the fall lower down is a ride to its foot and no avalanche;
+- **the climb is as it was:** the test climber's time, jumps and retries
+  from the beach to the summit and up the Tooth don't change, nothing of
+  the run stands within 2 m of the way up, and the fall still stands clear
+  of every ledge;
+- the trough on foot: every crevasse can be walked out of, no serac or
+  arch shuts the trough to a walker, and the ride ends on the beach near
+  the rowboat with the camp clear of the heap;
+- the parka is in the Tailor's list, and the `avalanche` cue is asked for
+  from the tongue to the horns.
+
+Frostspire joins the `run` check's list, and the ice gully is run there as
+the test gully is. `music` covers the new cue like any other. Tumbledown
+Key and the test gully must come out exactly as before: their checks are
+the proof that the seam moved nothing.
+
+`tidewake.debug` gets `frostspire(at?)`, as Tumbledown Key has
+`tumbledown(at?)`: ashore on it, `'summit'` beside the tongue, `'slide'` at
+the fall's foot with the snow coming, or a lantern's id. The gallery
+gets an `avalanche` subject (the front at three distances, each obstacle,
+the horns before and after) and a sheet of it under each light.
+
+### Phase 19 in smaller PRs
+
+Five PRs. The first, the seam, has shipped (*Phase 19.1* in
+[shipped-plans.md](shipped-plans.md#phase-191-the-runs-seam-shipped), with
+its pieces and how the build went), and so has the second, Frostspire's
+trough on paper (*Phase 19.2* there: it goes round the other way, west
+first, because the ice cave and the Tooth stand on the bench east of the
+pool; *Where it goes* above is the plan as it was); the next two can be built at once,
+because the ice gully from 19.1 gives the art and the score somewhere to be
+tried before Frostspire's own trough exists; the last puts them together on
+the mountain.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
+| 19.2 | `feature/avalanche-layout` | **Shipped.** Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
+| 19.3 | `feature/avalanche-art` | **Built.** The avalanche (`avalanche-art.js`), the ice kit (`ice-kit.js`), the poses, the gallery's `avalanche` subject and sheets; seen in the ice gully. Left for 19.5: the white fade, Frostspire's own horns, the look of you white with powder at the end | 19.1 | Fable 5.2, high |
+| 19.4 | `feature/avalanche-score` | **Built.** The `avalanche` cue (a run names its cue: `run.cue`), its two stings, the crack, the roar and the snow's thumps; measured in the jukebox and heard by nobody; played in the ice gully. Left for 19.5: snow in place of the run's dust, the cue on Frostspire itself | 19.1 | Fable 5.2, high |
+| 19.5 | `feature/avalanche` | Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
+
+The pieces of each, in the order to do them. The model is the one to give
+the piece to if it is handed out by itself; a PR done in one session uses
+the model in the table above.
+
+**19.3, the look** (gallery work; reads every cell of its sheet)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The avalanche: front, lumps, powder, how it grows as it closes; its heap at rest | Fable 5.2, high |
+| 2 | The ice kit for `log`, `gap`, `bar`, `rock` and the fork, and how each looks buried | Fable 5.2, high |
+| 3 | The poses in `explorer-run.js`: seated, flat, the pop, the tumble, the mitten | Fable 5.2, high |
+| 4 | Spray from the heels, snow thrown on a tumble, the powder that settles at the end | Fable 5.2, medium |
+| 5 | The gallery's `avalanche` subject and sheet | Sonnet 5.5, medium |
+
+**19.4, the score** (small; nobody will have heard it)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | The `avalanche` cue in `music/themes.js`, and `run.cue` in `music-cues.js` | Fable 5.2, high |
+| 2 | The crack and the roar, if the gust, the rumble and the ice's creak won't do | Fable 5.2, medium |
+| 3 | `jukebox.measure()`, the `music` check, the note in the PR that nobody has listened | Sonnet 5.5, medium |
+
+**19.5, together on the mountain** (the one a person has to play)
+
+| # | Piece | Model, effort |
+| --- | --- | --- |
+| 1 | `run-play.js`: the mouth's prompt, the cornice, buried and back at the summit, the heap for the rest of the visit | Opus 5.5, high |
+| 2 | `camera.js`: the slide's camera into the run's at the fall's foot, with no cut | Fable 5.2, high |
+| 3 | `frostspire.js` and `frostspire-art.js`: the trough, the cornice, the horns, drawn | Fable 5.2, high |
+| 4 | The parka: a new top in `outfits.js`, its fur matched to the hood's and meeting it at the collar, looked at in the gallery's outfits with the hood on and off and in every pose of the slide | Fable 5.2, high |
+| 5 | The parka's entry and card (`cosmetics.js`, `story-text.js`), the star on the chart (`ui/landmarks.js`), the lines; its two honours switched on, if 21.1 is in (*Waiting* in Phase 21) | Sonnet 5.5, medium |
+| 6 | Feel, in the browser at desktop and phone sizes: the speed, the steering, how close the snow sits, the first five seconds | Fable 5.2, high |
+| 7 | `debug.frostspire(at?)`; the `browser-test` skill's recipe | Sonnet 5.5, medium |
+| 8 | Docs: *The ice slide* in `frostspire-level.md` rewritten, `STATUS.md`, `CLAUDE.md`'s lines on the run and the slide, this section moved to `shipped-plans.md` | Sonnet 5.5, medium |
+
+- 19.3 and 19.4 touch different files, except `tools/check.mjs` (each
+  adds to its own group). `ASHORE.avalanche` is 19.2's, in `config.js`.
+
+**Done when:** going off Frostspire's summit brings the snow down behind
+you; you slide round the mountain steering, jumping and ducking, and come
+out between the horns onto the beach; one mistake is a tumble and two are a
+mitten; the test runner finishes clean and with every coin; the climb is
+exactly what it was; Tumbledown Key is exactly what it was; and a person
+has played it on a phone.
+
+---
+
 ## Phase 19.1: the run's seam (shipped)
 
 The first step of Phase 19, in which nothing in the game changes. The rest
 of the phase (Frostspire's trough, the avalanche, its score, putting it
-together on the mountain) is in [feature-plan.md](feature-plan.md), and so
+together on the mountain) is in *Phase 19* above, and so
 is the design of the four things this step added to the run (*How it's
 built* there). STATUS.md's 19.1 entry has what was built and the numbers:
 the ice gully (`tidewake.debug.run('ice')`), Tumbledown Key and the test
@@ -6158,7 +6479,7 @@ The pieces, as planned:
 
 The second step of Phase 19: Frostspire's trough, laid out and checked in
 Node, with nothing of it drawn and nothing in the game changed but the
-snow it is cut into. The design is in [feature-plan.md](feature-plan.md)
+snow it is cut into. The design is *Phase 19* above
 (*Where it goes*, as it was planned); STATUS.md's 19.2 entry has what was
 built and the numbers. Built in one session by Opus 5.5 rather than the
 plan's Fable 5.2, judged by the validators and the test runner only.
@@ -6179,7 +6500,7 @@ What it settled, against the plan:
 - **Crevasses shelve up at their ends inside the trough**, not into the
   banks: a metre deep in the middle, back to the floor at each side.
 - **23.6 s, not 26:** the round is as wide as the bench allows (28.5 to
-  32.5 m out, 35 m past the Tooth). See *Risks* in feature-plan.md.
+  32.5 m out, 35 m past the Tooth). See *Phase 19* above.
 - **What stands in the trough is solid on foot** (`troughSolids`), but kept
   out of the level's colliders until 19.5 draws it.
 

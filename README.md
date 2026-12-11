@@ -61,11 +61,13 @@ python3 tools/serve.py 8000
 
 Then open http://localhost:8000. (`tools/serve.py` is a plain static server with caching turned off; `python3 -m http.server 8000` works too.)
 
-After a change, run the quick checks. They need Node and nothing else:
+After a change, run the checks. They need Node and nothing else:
 
 ```bash
 node tools/check.mjs
 ```
+
+The groups run several at a time, and one whose inputs haven't changed since it last passed is skipped, so after a small change this takes seconds to a minute; from cold, about two minutes. `--fresh` runs them all; `TIDEWAKE_CHECK_JOBS=2` runs fewer at once.
 
 In the browser console, `tidewake.debug.help()` lists helpers for jumping around the game while testing, and for measuring it: `tidewake.debug.profile()` counts what a frame draws, `tidewake.debug.bench()` times it.
 
@@ -175,10 +177,11 @@ src/
                   cinderhorn.js + cinderhorn-layout.js + cinderhorn-art.js (Mount Cinderhorn,
                   hand-built) + cinderhorn-life.js (its lava lake, sparks and steam),
                   frostspire.js + frostspire-layout.js + frostspire-art.js (Frostspire,
-                  hand-built; its ice, pennants and snow are cold-life.js)
-                  + frostspire-run.js (the avalanche's trough round the mountain, on paper),
+                  hand-built; its ice, pennants and snow are cold-life.js; the cornice on the
+                  summit's rim) + frostspire-run.js (the avalanche's trough round the mountain:
+                  off the summit, down the fall and out between the horns),
                   slide.js (ice slides: a level's `slide`, ridden on rails; Frostspire's
-                  frozen fall off the summit),
+                  frozen fall, to its foot),
                   ladders.js (ladders: a level's `ladders`, climbed, slid down and jumped
                   off; the rules) + ladder-art.js (wood, iron and rope),
                   boulders.js (boulders: a level's `boulders`, pushed along their grooves
@@ -192,7 +195,7 @@ src/
                   fair) + run-art.js (obstacles, idol, boulder,
                   coins) + ice-kit.js (the same obstacles in ice, and each under snow) + avalanche-art.js (the
                   avalanche: its front, powder, the snow it leaves, its heap) + run-play.js (the game's side:
-                  sounds, coins, the record),
+                  sounds, coins, the record, buried and out again, the powder),
                   tumbledown.js + tumbledown-layout.js + tumbledown-art.js + tumbledown-ground.js (Tumbledown Key: a ruin
                   climbed by boulder, ladder and vine, and run down with the boulder behind),
                   saltmarsh.js + saltmarsh-layout.js + saltmarsh-art.js (Old Saltmarsh: what is left of the
@@ -347,11 +350,12 @@ src/
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race),
-                  avalanche-view.js (the avalanche in the ice gully, held at one moment), yeti-view.js (the Yeti's plateau, played
+                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held)
 tools/
   serve.py        static dev server, caching off
-  check.mjs       quick checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
+  check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed
+  check.mjs       checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
   bake-ridge.mjs  run by hand: fetches a real hiking route (OpenStreetMap) and the heights round it (Terrain Tiles)
                   and writes src/ashore/ridge-data.js; its downloads stay in tools/ridge-raw/ (not committed)
 .claude/

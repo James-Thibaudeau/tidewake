@@ -140,8 +140,34 @@ function poseSlide(ex, dt, t, R) {
   }
 }
 
-/** Off the run: the slide's pose lets go (Explorer.update calls this when ctx.run is gone). */
-export function restRun(ex) {
+/**
+ * Off the run: the slide's pose lets go (Explorer.update calls this when ctx.run is gone). `ctx.shake` (0-1, out
+ * between the horns: run-play.js): shaking the snow off, as a dog does, head first and the rest after.
+ */
+export function restRun(ex, dt = 0, t = 0, ctx = null) {
   if (ex.slideW) { for (const k of Object.keys(POSES)) ex.slideW[k] = 0; ex.slideW.in = 0; }
   if (ex.mitten) ex.mitten.visible = false;
+  const k = ctx?.shake || 0;
+  if (k <= 0.001) return;
+  const w = t * 26;
+  ex.head.rotation.z += Math.sin(w + 0.7) * 0.32 * k;
+  ex.torso.rotation.z += Math.sin(w) * 0.16 * k;
+  ex.torso.rotation.y = (ex.torso.rotation.y || 0) + Math.sin(w + 1.4) * 0.22 * k;
+  for (const arm of Object.values(ex.arms)) {
+    arm.shoulder.rotation.z += arm.side * (0.55 + 0.25 * Math.sin(w + arm.side)) * k;
+    arm.elbow.rotation.x -= 0.5 * k;
+  }
+}
+
+/**
+ * White with snow, `k` of the way (0: as you were): out between the horns, the powder settles on you from hat to
+ * boots (run-play.js). The explorer's own clothes and skin are lit white; the face and the mitten are left alone.
+ * (The material is the one every character on foot shares; ashore there is only you.)
+ */
+export function dustWith(ex, k) {
+  if (!ex.dustMats) {
+    ex.dustMats = new Set();
+    ex.root.traverse((o) => { if (o.isMesh && o.material?.emissive && o.material !== ex.faceMat && o.material !== propMaterial) ex.dustMats.add(o.material); });
+  }
+  for (const m of ex.dustMats) m.emissive.setRGB(0.74 * k, 0.78 * k, 0.84 * k);
 }

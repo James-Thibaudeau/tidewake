@@ -18,6 +18,7 @@ tidewake.debug.critters('crab')           // ashore on a generated island: stand
 tidewake.debug.moves('l3')                // the test level (ladders, boulders and vines so far): no argument = ashore on it, or where you stand, what you hold and where every boulder is; a ladder's id (l1 to l7) = at its foot; a boulder's (b1 to b4) = it is put back and you stand behind it; a vine's (v1 to v5) = where you jump to it (v3, v4: hung on it). A vine needs a held jump: keep Space down about 0.4 s of steps. Drive it with key events (KeyW/KeyS/Space/KeyE) and step()
 tidewake.debug.run('auto')               // the test gully (a boulder run): no argument = ashore beside the idol, or the run's state; 'go' = take the idol; 'auto' = a test runner plays it clean; 'coins' = and takes every coin; 'miss' = it gets things wrong and is caught; 'reset' = back at the plinth; 'ice' = the ice gully instead (a mouth, prompt 'Slide down', a plunge ridden as an ice slide, then the run at 10 m/s with the chaser it calls an avalanche), 'stone' = back to the first; the same 'go' / 'auto' / 'coins' / 'miss' / 'reset' work there. Watch it with step() and frame()
 tidewake.debug.dive('bell', { air: 15 })  // under water (Phase 23.2, plain boxes): no argument = the test tank (one of everything: coral heads, one that gives way, a crack, a bubble column, a kelp stalk, a current, a wreck with its anchor chain, two air bells), or how the dive stands once down; 'tank' = back to it; reef | kelp | wreck | ice = a made-up site ({ band: 'easy' | 'medium' | 'hard' }); a real site's id ('garden-reef24') = that one; line | bell | column | stalk | chain | current | crack | chest | edge = stand there; { tier: 1-3 } the gear, { air: s } the dial. Each go starts with every coin back. Out of air (air: 1, step) the hose hauls you up to the helm, coins kept; at the line E is "Go up"
+tidewake.debug.frostspire('summit')      // Frostspire (async): no argument = ashore on it; 'summit' = on the tongue facing the mouth (prompt 'Slide down'); 'slide' = off the top and down the fall, at the run's start; a lantern (foot, low, balcony, half, shoulder, toothFoot, tooth) = beside it. Says the prompt, the run's state and lead, its record and whether the parka is yours. There, run('auto') / run('coins') / run('miss') play the avalanche
 tidewake.debug.tumbledown('idol')        // Tumbledown Key: no argument = ashore on it; 'idol' = beside the idol; a lantern's id (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
 tidewake.debug.oldSaltmarsh('bell')      // Old Saltmarsh, the level (async): no argument = ashore on it at its rowboat, the mountain woken and the tempered chain fitted if they weren't; seeds | charts | tools | bell = a step south of that quest's spot (walk north into it); a lantern's id (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them. To see the landing line instead: eruption('done') and refit(2), then slow down by its shore
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
@@ -100,6 +101,24 @@ real time: `await` between steps to see one go and the next come.
   dot, and the page says *"before the page was kept"*.
 - **Phone:** `resize_window({ preset: 'mobile' })`: the journal's tabs four to a
   row with the dot on the corner, the page one column. Back with `'desktop'`.
+
+## The avalanche on Frostspire (Phase 19)
+
+`await tidewake.debug.frostspire('summit')`, then what to check:
+
+- **Off the top:** the prompt is *"Slide down"*; E (or walking off the tongue's end) starts the plunge
+  (`tidewake.ashore.running.run.state === 'plunge'`), the cornice tips off the rim, and the camera comes
+  round behind you at the fall's foot without a jump (read `tidewake.camera.position` frame by frame).
+- **A clean run:** `run('auto')` and step: *"Out between the horns"*, the parka's card the first time
+  (`state.wardrobe` has `top:parka`), you white with powder (`explorer.dustMats[0].emissive`) shaking it
+  off over 1.3 s, the heap at the horns, the checkpoint on the beach. Climb back above the summit lantern
+  (teleport there, step) and the run is `idle` again with the cornice back.
+- **Buried:** `run('miss')`, or take the prompt and do nothing: the mitten, a white fade (`#fade`'s background
+  `rgb(244, 248, 255)`), *"Buried! You dig your way out, back at the top."* (wrap `ui.toast` to see it: the
+  fade waits on real timers, so `await` about 3 s), and you back on the tongue.
+- **Lower down:** touch the fall below the tongue (teleport onto it) and it is a plain ride to its foot,
+  never the run.
+- **Phone:** `resize_window({ preset: 'mobile' })` mid-run: you sit low in the picture with the way ahead in view.
 
 ## Under water (Phase 23.2)
 

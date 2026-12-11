@@ -153,6 +153,9 @@ const ASHORE = [
   { id: 'ashore:night', when: mine('night'), proof: (d) => { obj(d, 'honours', 'noted').night = 1; } },
   { id: 'ashore:idol', hidden: true, when: (d, W) => !!runOf(d, W.tumbledown)?.done, proof: (d, W) => runDone(d, W.tumbledown, false) },
   { id: 'ashore:idolAll', hidden: true, when: (d, W) => !!runOf(d, W.tumbledown)?.all, proof: (d, W) => runDone(d, W.tumbledown, true) },
+  // the avalanche off Frostspire (Phase 19)
+  { id: 'frost:avalanche', when: (d, W) => !!runOf(d, W.frost)?.done, proof: (d, W) => runDone(d, W.frost, false) },
+  { id: 'frost:all', when: (d, W) => !!runOf(d, W.frost)?.all, proof: (d, W) => runDone(d, W.frost, true) },
   // the ridge walk: nothing in the game may point to it, so it is on the page only once earned, and counts for nothing
   { id: 'ridge', secret: true, when: (d) => d.quests?.reports?.ridge?.state === 'done', proof: (d) => { obj(d, 'quests', 'reports').ridge = { state: 'done', port: 0, day: 1 }; } },
 ];
@@ -186,11 +189,9 @@ const PORT = [
   { id: 'port:finale', when: noted('first:finale'), proof: (d) => { obj(d, 'home', 'noted')['first:finale'] = 1; } },
 ];
 
-// Waiting for their phase (19.5, 20.5): written now, shown, counted and checked nowhere. Whichever of 19 and 20
-// lands second drops `waits` and adds the ids to tools/honours-ids.json.
+// Waiting for their phase (20.5): written now, shown, counted and checked nowhere. The phase that builds it drops
+// `waits` and adds the ids to tools/honours-ids.json (19.5 did so for the avalanche's two, now in ASHORE above).
 const WAITING = [
-  { id: 'frost:avalanche', group: 'ashore', waits: '19.5', when: (d, W) => !!runOf(d, W.frost)?.done, proof: (d, W) => runDone(d, W.frost, false) },
-  { id: 'frost:all', group: 'ashore', waits: '19.5', when: (d, W) => !!runOf(d, W.frost)?.all, proof: (d, W) => runDone(d, W.frost, true) },
   { id: 'yeti:freed', group: 'ashore', waits: '20.5', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage), proof: (d) => { const Y = obj(d, 'yeti'); if (!['freed', 'told'].includes(Y.stage)) Y.stage = 'freed'; } },
   { id: 'yeti:clean', group: 'ashore', waits: '20.5', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage) && d.yeti.best === 0,
     proof: (d) => { const Y = obj(d, 'yeti'); if (!['freed', 'told'].includes(Y.stage)) Y.stage = 'freed'; Y.best = 0; } },

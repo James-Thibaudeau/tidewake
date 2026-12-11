@@ -48,6 +48,8 @@ import { ASHORE } from '../config.js';
 
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+const HAND_OVER = 1.4; // seconds the view takes to come round behind you after a run's plunge (camera, run)
 const LEAD = -0.075; // seconds of the player's turning the tower view leads by (tuned: holding left hugs the trunk very slightly)
 
 export class FollowCamera {
@@ -81,6 +83,7 @@ export class FollowCamera {
     this.swing = null;     // the vine you are on, or last let go of and haven't landed from
     this.vineYaw = 0;      // …and the side-on view of it
     this.shake = 0;        // on a boulder run: how hard the boulder shakes the view (m)
+    this.runIn = Infinity; // on a run: seconds since its plunge handed over (the view comes round behind gently)
   }
 
   /**
@@ -212,12 +215,17 @@ export class FollowCamera {
     // down its plunge, as on an ice slide)
     const run = ctrl.run?.state === 'plunge' ? null : ctrl.run, chase = run?.tune || ASHORE.chase;
     if (run) hub = null;
+    // (off a run's plunge, the view is out to the side of the fall and the trough turns away at its foot: it comes
+    // round behind you over a second or so, not at the run's own rate, so the hand-over is one movement and no lurch)
+    if (ctrl.run?.state === 'plunge') this.runIn = 0;
+    else if (run) this.runIn += dt;
+    else this.runIn = Infinity;
     this.shake = run ? chase.shake * run.close ** 1.5 : 0;
     const face = hub || ride || ladder || vine || run ? null : this.faceAt(p);
     if (run) {
       // (no dragging the view round on a run: it comes straight back)
-      const C = chase.cam, want = run.back ? run.heading + Math.PI : run.look;
-      this.yaw += wrap(want - this.yaw) * (1 - Math.exp(-(run.back ? C.turn : C.follow) * dt));
+      const C = chase.cam, want = run.back ? run.heading + Math.PI : run.look, ease = smooth(this.runIn / HAND_OVER);
+      this.yaw += wrap(want - this.yaw) * (1 - Math.exp(-(run.back ? C.turn : C.follow * (0.2 + 0.8 * ease)) * dt));
       pitchT = C.pitch + (C.close - C.pitch) * run.close - (run.back ? C.pitch - C.back : 0);
       this.pitch = damp(this.pitch, pitchT, 4, dt);
       extraT = C.extra + C.loom * run.close;
