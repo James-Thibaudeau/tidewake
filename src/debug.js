@@ -262,7 +262,7 @@ export function installDebug(game) {
     honour(id) { return g.honours.earn(id); },
 
     /** Past the edge of the chart (far.js, debug-far.js): his ship in the far sea, the crossing, or how it stands. */
-    far(at) { return farDebug(g, at); },
+    far(at, n) { return farDebug(g, at, n); },
 
     zone() {
       const b = g.boat.pos, s = seaAt(b.x, b.z);

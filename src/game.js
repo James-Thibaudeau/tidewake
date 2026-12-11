@@ -818,8 +818,8 @@ export class Game {
 
     // contextual action
     let prompt = null, action = null;
-    // out there (far.js), none of the home sea's spots: no Sable, no story, no ports, no salvage, no landing
-    // (the far islands ashore are 24.4's, the far harbour 24.6's); only what lies on the sea itself
+    // out there (far.js), none of the home sea's spots: no Sable, no story, no ports, no salvage
+    // (the far harbour is 24.6's); only what lies on the sea itself, and landing on a far island (below)
     const away = !!this.far?.away;
     // Sable first; during a race or the kraken nothing else is on offer.
     // Her race challenge is the exception: it follows you about, so it gives way to any spot you're at.
@@ -872,14 +872,10 @@ export class Game {
     }
     // a spot's hint ("Slow down to dock", "Sail onto the treasure…") keeps E from starting Sable's race there
     const spot = !!prompt;
-    if (!prompt && !busy && !away && this.ashore) {
+    // (out there too, once the crossing is over: a far island is landed on as any is, ashore.js, and named from its beach)
+    if (!prompt && !busy && (!away || this.far.out && !this.far.crossing) && this.ashore) {
       const ax = this.ashore.interaction(boat);
       if (ax) { prompt = ax.prompt; action = ax.action || null; }
-    }
-    if (!prompt && !busy && away) {
-      // out there, by a far island's shore: naming it (far.js; until it can be landed on, 24.4)
-      const fx = this.far.interaction(boat);
-      if (fx) { prompt = fx.prompt; action = fx.action || null; }
     }
     if (hail && !action && !spot) { prompt = hail.prompt; action = hail.action; }
     if (prompt !== this.prompt) { this.prompt = prompt; this.ui.setPrompt(prompt); }

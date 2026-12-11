@@ -253,6 +253,7 @@ export const FLOWER_TEXT = {
     thrift: 'sea thrift', campion: 'sea campion', hibiscus: 'hibiscus', fireweed: 'fireweed', poppy: 'arctic poppy',
     forgetMeNot: 'forget-me-nots', samphire: 'rock samphire', lily: 'water lily', heather: 'mountain heather',
     saxifrage: 'purple saxifrage', moonflower: 'moonflower',
+    ember: 'fire heather', // (the russet isles' flower, 24.4: a placeholder until docs/far-sea-text.md, decision 5, is picked)
   },
   pick: 'Pick the {flower}',
   picked: '{flower}, for the book. It rides in your hat band until you are home.',

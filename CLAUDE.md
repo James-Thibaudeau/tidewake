@@ -250,7 +250,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   called as `this.method()` wherever they live, so grep the method name to
   find it. New methods go in the part file that fits.
 - **The pressed-flower book** (15.2): `ashore/flowers.js` (pure) says which flower grows on an island
-  (`flowerOf(I)`: by landmark, Moon Island's moonflower, then biome; none on ports, the ridge walk or
+  (`flowerOf(I)`: by landmark, Moon Island's moonflower, a russet island's ember, then biome; none on ports, the ridge walk or
   Tumbledown) and where on a generated level (`placeFlower`, called by `layoutLevel` after the critters
   with dice of its own: `L.flower`); a landmark's layout gives its own (`flower: { x, y, z, after, way }`).
   Ashore, `ashore/flower-play.js` (`Picking`) offers it and plays the pick (`explorer-pick.js`); the record
@@ -369,7 +369,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   hose, hauled up out of air to the helm). The test tank is `ashore/dive-tank-layout.js` (pure: `TANK`, a site whose `way` has
   one of every leg; `spotsOf`), drawn plainly with any other site by `ashore/dive-tank.js` (and the diver's gear, `diveGear`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (working lines until the approved set).
-- **Past the edge of the chart** (Phase 24; 24.1 to 24.3 so far: the far sea can be sailed, charted as you go and its islands named): `new World(FAR.seed, 'far')`
+- **Past the edge of the chart** (Phase 24; 24.1 to 24.4 so far: the far sea can be sailed, charted as you go, its islands landed on and named): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
   `far-rules.js` (pure) is the rest: the islands' looks (russet is temperate with `I.russet`), the cairn's island, who may cross,
@@ -382,10 +382,13 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   islands built, by swapping `game.streamer`; the ocean's shore map; the waves' zones on the CPU and in every shader that asks
   `followSea`, by `setWaveSea` in `waves.js`), offers the edge's card, runs the crossing (`far-crossing.js`, `game.mode` `crossing`),
   provisions by the day and running out, a wreck out there, the far page inked round the boat (`inkWake`) and naming (`offerName`,
-  `setName`: the `name` event; `landed(I)` is the beach's call, and until 24.4 makes far islands landable a prompt by a seen one's
-  shore stands in, `far.interaction`). The chart's far page and the naming card are `ui/far-chart.js`: the chart opens at the sea
+  `setName`: the `name` event; `landed(I)` is the beach's call, from `ashore.js` as a far level comes in). Far islands are landed
+  on as any (24.4): `ashore.js` keeps a far island's record, and its flower's, under `far:<id>` (`keyOf`, `recordKey`), calls it
+  what you named it (`nameOf`) and offers no race, quest item or story there. Russet islands have a look of their own
+  (`BIOMES.russet` in `world.js`, `PALETTE`/`DECOR.russet` in `levelgen.js` by `L.look`) and a flower (`ember`); the book's far
+  page is `farPages` in `ashore/flowers.js`, drawn after the home pages by `ui/book.js`. The chart's far page and the naming card are `ui/far-chart.js`: the chart opens at the sea
   you are in (`map.page`), and once the edge is crossed a button turns to the other page. Out there (`far.away`) the home sea's systems that live by its
-  islands keep still and its spots (ports, landing, Sable, salvage) are not offered; anything new that runs at sea and reads
+  islands keep still and its spots (ports, Sable, salvage) are not offered; anything new that runs at sea and reads
   `game.world`'s islands by place must do the same or ask `game.seaWorld`. A material that draws the waves follows the sea with
   `followSea(material)`. Its words are `far-text.js`, placeholders until `docs/far-sea-text.md` is approved.
 - **Level plans** (Phase 18): an ordinary island's level is laid out by its plan. `ashore/plans.js`

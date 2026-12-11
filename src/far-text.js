@@ -1,6 +1,7 @@
 // Every line the far sea shows a player (Phase 24.2 and 24.3: far.js, ui/stores.js, ui/far-chart.js): the
 // edge's card, the shipwright on why the current turned you, the crossing out and home, provisions at the
-// Stores and at sea, running out, the far islands' numbers, the chart's far page, naming and the title block.
+// Stores and at sea, running out, the far islands' numbers, the chart's far page, naming and the title block,
+// and the pressed-flower book's far page (24.4: ui/book.js).
 //
 // PLACEHOLDERS. None of this is the far sea's writing: that is docs/far-sea-text.md, to be approved
 // before 24.5 and 24.6. Swap each line for the approved one, key for key; the code asks only for keys.
@@ -87,8 +88,11 @@ export const FAR_TEXT = {
     bad: 'Letters, spaces, hyphens and apostrophes only, up to {n} letters.',
     taken: "There's an island called that already.",
     done: "{island}. It's on your chart now, in your own hand.",
-    // until the far islands can be landed on (24.4): at sea, slowed by a far island's shore
-    prompt: 'Name this island',
+  },
+  // the pressed-flower book's far page (24.4: ui/book.js), the draft's line 95
+  book: {
+    title: 'Past the Edge',
+    line: 'A flower from every island you named, as he brought her one from every island he named.',
   },
   // the title block (every island you name named)
   map: {

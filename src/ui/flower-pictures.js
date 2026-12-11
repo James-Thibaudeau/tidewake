@@ -106,6 +106,16 @@ export const FLOWER_ART = {
     for (const [x, y] of [[24, 62], [36, 56], [48, 60], [58, 66], [30, 70], [44, 70], [18, 74], [62, 76]]) s += petals(x, y, 5, 3.2, 3.6, 2.4, '#a866d6') + `<circle cx="${x}" cy="${y}" r="1.1" fill="#f0d2f4"/>`;
     return s;
   },
+  // the russet isles' flower: three red-leaved stems, each tipped with a tapering spike of tiny florets, scarlet to gold
+  ember: () => {
+    let s = '';
+    for (const [x1, y1, b] of [[30, 30, -5], [42, 18, 2], [56, 34, 5]]) {
+      s += stem(40, 96, x1, y1 + 22, b, 1.5, '#8a4a30');
+      for (let i = 0; i < 3; i++) { const t = 0.3 + i * 0.18, x = 40 + (x1 - 40) * t, y = 96 + (y1 + 22 - 96) * t; s += leaf(f(x), f(y), 12 - i * 2, i % 2 ? -30 : -150, 2.6, '#b2472e'); }
+      for (let k = 0; k < 7; k++) { const y = y1 + 22 - k * 3.6, w = 4.4 - k * 0.45; s += `<ellipse cx="${f(x1 + (k % 2 ? 1.6 : -1.6))}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.7)}" fill="${k < 4 ? '#e2462a' : '#ffb43a'}" ${THIN}/>`; }
+    }
+    return s;
+  },
   // a moonflower: a white trumpet, its five folds, heart-shaped leaves on a curling vine
   moonflower: () => {
     let s = `<path d="M40 96 Q30 80 42 70 Q52 60 40 48" fill="none" stroke="#5f8a5a" stroke-width="1.6" stroke-linecap="round"/>`;

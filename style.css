@@ -1087,5 +1087,8 @@ body.touch #btnFireworkKind { min-height: 30px; padding: 2px 9px; }
 .bookLeaf b { font-size: 14px; text-transform: capitalize; }
 .bookLeaf span { font-size: 12px; }
 .bookLeaf .day { color: #8a6a3c; font-size: 11px; }
+/* the far page (24.4): past the edge of the chart, under its own heading */
+.jPage.book .bookFar { margin: 22px 0 2px; padding-top: 12px; border-top: 1px dashed #c8ad7a; font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic; font-weight: normal; font-size: 20px; color: #8a3a22; }
 .porchGift.bookGift svg { width: 34px; height: 42px; flex: none; }
 .jPage.book .crewNote { color: #8a6a3c; }

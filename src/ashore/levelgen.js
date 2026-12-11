@@ -42,6 +42,8 @@ const PALETTE = {
   // drifts of snow (scree) and the odd patch still green (patch); above
   // cliff 1 it is all snow, in two tones with blue shadow (snow, snow2,
   // snowShade); blue-grey walls with a pale band of ice
+  // russet (24.4, the russet isles past the edge: temperate in autumn, I.russet): pale dry grass, warm sand
+  russet: { sand: '#ecd9a0', wet: '#c4ab78', grass: '#c3b86a', grass2: '#b0a65c', tuft: '#b8a95a', rock: '#8f877d', rock2: '#7d756b', seabed: '#b9a77a' },
   cold: { sand: '#cfd2d2', wet: '#a7afb4', grass: '#a9c3a0', grass2: '#bfd2b6', scree: '#eef3fa', patch: '#86ab78', tuft: '#93ad8a',
     rock: '#8d97a3', rock2: '#a9bccb', seabed: '#8a9aa6', snow: '#f4f8ff', snow2: '#e6edf7', snowShade: '#cfdcec' },
 };
@@ -52,6 +54,9 @@ const PALETTE = {
 const TREES = [['roundTree', 0.36], ['pine', 0.24], ['birch', 0.14], ['fruitTree', 0.08], ['bush', 0.1], ['berryBush', 0.05], ['flower', 0.03]];
 const DECOR = {
   temperate: { trees: TREES, density: 1, tufts: 1, flowers: 1, boulders: [4.5, 4], seaStacks: 0 },
+  // russet: red and gold maples among dark pines, the grass going over (24.4)
+  russet: { trees: [['maple', 0.3], ['goldMaple', 0.2], ['pine', 0.22], ['bush', 0.12], ['berryBush', 0.06], ['rock', 0.06], ['flower', 0.04]],
+    density: 0.95, tufts: 0.9, flowers: 0.6, boulders: [4.5, 4], seaStacks: 0 },
   rocky: { trees: [['pine', 0.36], ['rock', 0.3], ['bush', 0.2], ['deadTree', 0.07], ['birch', 0.04], ['flower', 0.03]],
     density: 0.5, tufts: 0.55, flowers: 0.3, boulders: [3.2, 3], seaStacks: 16 },
   tropical: { trees: [['palm', 0.46], ['bush', 0.2], ['berryBush', 0.1], ['fruitTree', 0.06], ['flower', 0.12], ['rock', 0.06]],
@@ -164,7 +169,7 @@ function toSegment(x, z, [x0, z0], [x1, z1]) {
 const TALL = new Set(['roundTree', 'pine', 'birch', 'fruitTree', 'deadTree', 'palm', 'snowPine']);
 
 function buildDecor(L, group, colliders, quality, seed) {
-  const { T, keepOut, walks } = L, D = DECOR[L.biome] || DECOR.temperate;
+  const { T, keepOut, walks } = L, D = DECOR[L.look || L.biome] || DECOR.temperate;
   const rng = mulberry32(seed * 31 + 17);
   const low = quality === 'low';
   const buckets = {};
@@ -297,7 +302,7 @@ function buildDecor(L, group, colliders, quality, seed) {
     placed++;
   }
 
-  const pal = PALETTE[L.biome] || PALETTE.temperate, grass = new THREE.Color(pal.tuft || pal.grass);
+  const pal = PALETTE[L.look || L.biome] || PALETTE.temperate, grass = new THREE.Color(pal.tuft || pal.grass);
   const tint = new THREE.Color();
   const made = [];
   for (const [type, mats] of Object.entries(buckets)) {
@@ -336,7 +341,9 @@ function buildDecor(L, group, colliders, quality, seed) {
 export function generateLevel(island, opts = {}) {
   const L = layoutLevel(island, opts);
   const { T } = L;
-  const pal = PALETTE[L.biome] || PALETTE.temperate;
+  // how it looks: its biome's, or the russet isles' (24.4: a temperate island in autumn, laid out as any temperate one)
+  L.look = island.russet ? 'russet' : L.biome;
+  const pal = PALETTE[L.look] || PALETTE.temperate;
   const group = new THREE.Group();
   group.name = `ashore:${island.name || island.id}`;
   const own = []; // geometries and materials this level created

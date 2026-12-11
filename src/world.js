@@ -42,6 +42,12 @@ export const BIOMES = {
   rocky: { sand: '#e0cda0', grass: '#7aa95c', grass2: '#6a9a50', rock: '#9a8f86', wet: '#c2ae80',
     trees: [['rock', 0.42], ['pine', 0.33], ['birch', 0.1], ['bush', 0.15]], density: 0.55 },
 };
+// The russet isles past the edge of the chart (24.4): temperate islands in autumn (I.russet), pale dry grass under
+// red and gold maples and dark pines. A look, not a biome: everything kept by biome takes them as temperate.
+BIOMES.russet = { ...BIOMES.temperate, grass: '#c3b86a', grass2: '#b0a65c', wet: '#c4ab78',
+  trees: [['maple', 0.32], ['goldMaple', 0.2], ['pine', 0.2], ['bush', 0.14], ['berryBush', 0.08], ['flower', 0.06]], density: 0.9 };
+/** The palette island I is drawn in at sea: its biome's, or the russet isles' or Old Saltmarsh's ash. */
+const paletteOf = (I) => (I.ashen ? ASHEN : I.russet ? BIOMES.russet : BIOMES[I.biome]);
 // Old Saltmarsh once the mountain has woken (world.applyEruption): a volcanic island under grey ash
 const ASHEN = { ...BIOMES.volcanic, sand: '#6b625d', grass: '#7f7873', grass2: '#736c67', wet: '#4f4845',
   trees: [['darkRock', 0.6], ['deadTree', 0.4]], density: 0.3 };
@@ -1067,7 +1073,7 @@ export class IslandStreamer {
     g.computeVertexNormals();
     const nrm = g.attributes.normal;
     const col = new Float32Array(N * N * 3);
-    const P = I.ashen ? ASHEN : BIOMES[I.biome];
+    const P = paletteOf(I);
     const cs = {}; for (const k of ['sand', 'grass', 'grass2', 'rock', 'wet', 'snow', 'lava']) if (P[k]) cs[k] = new THREE.Color(P[k]);
     const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
     const tmp = new THREE.Color();
@@ -1390,7 +1396,7 @@ export class IslandStreamer {
   }
 
   buildDecor(I, group, exclusions) {
-    const P = I.ashen ? ASHEN : BIOMES[I.biome];
+    const P = paletteOf(I);
     const rng = mulberry32(I.seed * 31 + 7);
     const count = Math.min(650, Math.floor((Math.PI * I.r * I.r / 240) * P.density));
     const total = P.trees.reduce((s, t) => s + t[1], 0);

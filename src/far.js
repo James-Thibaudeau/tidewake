@@ -2,7 +2,7 @@
 // game.far. Fitting out at Port Haven's Stores, the edge's card, the crossing out and home (its scene
 // is far-crossing.js), which sea is live, provisions by the day out there and running out, a wreck out
 // there, the far islands seen, the chart's far page inked as she sails (24.3: drawn by ui/far-chart.js), and
-// naming a far island: the card on its beach, and changing a name in port.
+// naming a far island: the card on its beach (24.4: ashore.js calls landed), and changing a name in port.
 //
 // Which sea is live: `game.world` is always the home sea, because everything that keeps a record by an
 // island's id (quests, the story, the crew, the chart, honours) is the home sea's. The sea the boat is
@@ -17,7 +17,6 @@ import { World, IslandStreamer } from './world.js';
 import { shoreMap } from './ocean.js';
 import { setWaveSea } from './waves.js';
 import { mayCross, buyStores, useStores, storesOut, afterCrossing, voyageEnds, edgeLeadsTo, voyageAt, recordKey, daysLeft, nameable, nameOf, giveName, mayRename, finishMap, namesInUse, suggestNames, inkAround, packMap, unpackMap } from './far-rules.js';
-import { nearShore } from './island-forms.js';
 import { NAMES } from './eruption-text.js';
 import { canSwitch } from './restore-rules.js';
 import { FAR_TEXT, fillFar } from './far-text.js';
@@ -282,6 +281,15 @@ export class Far {
   /** What far island I is called: the name you gave it, or its number until then (the banner; the chart says "Unnamed island"). */
   label(I) { return nameOf(this.R, I) || fillFar(T.sea.island, { n: I.id }); }
 
+  /** The far island kept under record key `key` (`far:<id>`: far-rules.js recordKey), or null: the book's and Grandma's, at home. */
+  islandOf(key) {
+    const m = /^far:(\d+)$/.exec(String(key));
+    return m ? this.farWorld().islands[+m[1]] || null : null;
+  }
+
+  /** What the book calls far island I: the name you gave it, or "Unnamed island". */
+  bookName(I) { return nameOf(this.R, I) || T.chart.unnamed; }
+
   /** Every name in use, in either sea (far-rules.js namesInUse): no suggestion is one, and none may be typed. */
   usedNames() {
     const w = this.game.world;
@@ -289,23 +297,13 @@ export class Far {
   }
 
   /**
-   * The first time you stand on far island I's beach: the naming card, if it has no name yet. "Later" leaves it
-   * unnamed, and the card comes again next time. (24.4 calls this from the beach.)
+   * Standing on far island I's beach (ashore.js, as the level comes in): pencilled in if it wasn't, and the
+   * naming card if it has no name yet. "Later" leaves it unnamed, and the card comes again next landing.
+   * Resolves the name given, or null.
    */
-  landed(I) { return this.offerName(I); }
-
-  /**
-   * At sea out there, slowed by the shore of a far island seen and not yet named: "Name this island" (game.js,
-   * with the other spots). A stand-in until the far islands can be landed on (24.4), whose beach calls landed().
-   */
-  interaction(boat) {
-    const g = this.game, W = this.world;
-    if (!this.out || this.crossing || this.naming || Math.abs(boat.speed) >= g.refits.landSpeed) return null;
-    for (const I of W.near(boat.pos.x, boat.pos.z)) {
-      if (!nameable(I, W) || nameOf(this.R, I) || !this.seen(I)) continue;
-      if (nearShore(I, boat.pos.x, boat.pos.z, g.refits.landRange)) return { prompt: T.name.prompt, action: () => this.offerName(I) };
-    }
-    return null;
+  landed(I) {
+    if (!this.seen(I)) { this.R.seen.push(recordKey('far', I)); this.game.ui.map.dirty = true; }
+    return this.offerName(I);
   }
 
   /** A named island tapped on the far page: in port, the card to change its name; at sea, why not. */
