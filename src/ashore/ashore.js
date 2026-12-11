@@ -31,7 +31,7 @@
 // A port's town (level.port: town.js, from the port screen by towns.js with `town: true`) is walked
 // from the pier beside your ship: its places open the port screen's panes (town-play.js), it keeps no
 // island record, and leaving it is going aboard, back to the port screen, docked.
-// A dive (level.dive: the test tank, dive-tank.js) is walked under water with DIVE's
+// A dive (level.dive: dive.js) is walked under water with DIVE's
 // numbers in place of ASHORE's; its air, bells and hose are dive-play.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
@@ -491,7 +491,7 @@ export class Ashore {
    */
   musicPlace() {
     const I = this.island, L = this.level, p = this.ctl?.pos;
-    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null, yeti: null };
+    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null, yeti: null, dive: null };
     const top = L.summit?.y || 0, C = L.cave; // { x, z, r }: only Archway Isle has one
     return {
       biome: I.biome || null, landmark: I.landmark || null, wreck: !!I.wreck,
@@ -500,6 +500,7 @@ export class Ashore {
       cave: !!C && Math.hypot(p.x - C.x, p.z - C.z) < C.r,
       run: this.running.musicMoment(), // (a boulder on your heels: run-play.js)
       yeti: this.yeti.musicMoment(), // (the Yeti, angry and tangled: yeti-play.js)
+      dive: this.diving.musicMoment(), // (under water, and how deep: dive-play.js)
     };
   }
 
@@ -597,7 +598,7 @@ export class Ashore {
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
     // (sliding ahead of an avalanche you sit: no stride, and no footfalls)
     const sled = sledding(ctl.run);
-    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, yeti: L.fight?.pose || null });
+    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, yeti: L.fight?.pose || null, dive: this.diving.pose });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -611,7 +612,7 @@ export class Ashore {
     this.ladderArt?.update(dt, t, ctl.ladder?.l);
     this.boulderArt?.update(dt);
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
-    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null });
+    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null, sun: g.env.lightDir, weather: g.weather.p });
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
     if (this.active && !L.port) this.drag.update(dt); // (tied up at a pier, she drags no anchor)
     this.picking.update(dt, t, g.env.night);

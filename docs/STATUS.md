@@ -4976,7 +4976,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 and 23.2 done.
+  [feature-plan.md](feature-plan.md); 23.1 to 23.4 done.
   - [x] 23.1 the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
@@ -5013,7 +5013,56 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     keep a site's chest out of reach from the line. Also: going under water
     counts as going ashore for the honours (*Boots on the sand*); 23.6 should
     say whether it should.
-  - [ ] 23.3 the look. 23.4 the sound.
+  - [x] 23.3 the look: the test tank and every made-up site drawn for real.
+    `ashore/dive.js` builds a dive's level (`buildDiveLevel`, in place of
+    `dive-tank.js`), `dive-art.js` draws the layout by its kind, `dive-kit.js`
+    is the parts (coral heads, rock, casks, the wreck's planking, the berg and
+    its floes, bells, a chain and a kelp stalk to climb, weed, fans, anemones),
+    `dive-water.js` the water (a colour and a reach per kind, the net of light
+    on everything, the sea's top from below with the sun's window, shafts,
+    motes) and `explorer-dive.js` the diver (three gears: the copper helmet;
+    side ports, a breastplate and a red hose; the deep lamp, which carries the
+    hand lantern's light). Your own boat is lent to the level and moored over
+    the anchor line (`level.moor(boat)`), so her hull is overhead. Gallery:
+    subject `dive` (`gallery/dive-view.js`) and sheets `dive`, `dive-tank`,
+    `dive-diver`, `dive-lights`, `dive-low`. By count, high / Low, without the
+    ship and the diver: reef 56,260 / 45,404 triangles in 18 draws, kelp
+    51,336 / 39,781 in 13, wreck 31,908 / 29,556 in 12, ice 25,448 / 22,466 in
+    14; the test tank 61,728 in 16. No new number in `DIVE`. Found: the
+    ship's lanterns lit her keel and the sea floor orange at night, so their
+    reach is drawn in while she is moored; one side of a wreck's hull is laid
+    with a negative half-width (the art takes its size, the rules were never
+    wrong); Low saves only a fifth, because the sea floor's grid is most of
+    it; under the ice the chest sits in the dark of the berg and the gallery's
+    `chest` picture shows little; inside an air bell the camera is pushed
+    close against the helmet (the camera is 23.2's, left alone); a kelp site's
+    rock is still plain blocks with a cap; a reef site's `reef` ladder is
+    drawn as kelp. Checked in the game on the tank, each kind and each gear,
+    by day and at midnight, hauled up out of air and the boat given back.
+    Nobody has played it or looked at it moving by hand.
+  - [x] 23.4 the sound. The user heard `under` in the jukebox and liked it;
+    the dive's sounds and the muffle are measured, not yet heard on a dive. The cue
+    `under` (theme `fathom`, G Lydian: home waters' notes, resting on G; 96
+    to the minute, eager, so a dive starts on its tune): a flute over a
+    rippling harp and a marimba in the shallows; from 8 m warm strings take
+    the tune two octaves down, with a soft hand drum; from 16 m a horn, a
+    celesta and a slow frame drum (`MUSIC.depthLevels`; a layer is kept until
+    1.5 m back above its mark, `diveLevel`). It plays on any dive, whatever
+    goes on up top. Measured over 40 s: -40.9, -40.7 and -40.2 dB at 1 to 3
+    (peak -26.3, nothing clipped), beside home -40.4, open -40.7, temperate
+    -40.6, cold -40.9. `audio/dive.js`: under water the sea, wind, rain and
+    birds go through a lowpass at 420 Hz and the on-foot sounds through one
+    at 1.5 kHz (the score is not muffled; no birds sing), a low bed of water
+    comes in, and the helmet breathes bubbles every 3.4 s (2.1 s when low,
+    with the valve's two taps every 4.5 s; nothing once the air is out). The
+    moments, from `dive-play.js`: over the side, the hose going taut, an air
+    bell, the dial full, running low, the last bubbles, the haul up and out
+    through the surface, set back at a bell (-30 to -36 dB each, peaks under
+    -14 dB, beside the Yeti's -29 to -36). Tried in the tank from the
+    console: each played at its moment, the filters closed and opened, the
+    cue came in at the tank's 10 m with its second layer. In the jukebox:
+    the cue, each sound, and `jukebox.under()` for the muffle. The `music`
+    check holds the cue, its levels and which sounds are played where.
   - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
   - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.

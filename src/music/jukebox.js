@@ -10,6 +10,7 @@
 import { SoundSystem } from '../audio.js';
 import { VOICES } from '../audio/instruments.js';
 import { YETI_SOUNDS } from '../audio/yeti.js';
+import { DIVE_SOUNDS } from '../audio/dive.js';
 import { CUES, RANGES, DRUMS, STINGS } from './themes.js';
 import { noteMidi, noteName, parseKey } from './notation.js';
 
@@ -23,7 +24,10 @@ const HELP = `jukebox
                           (a cue with no such colour plays as it is); aurora is the northern lights' layer
   sting(name?)            a one-off phrase over whatever is on, in its key: sting('whale')
   sound(name, opts?)      one of the Yeti's sounds (${YETI_SOUNDS.join(' | ')}): sound('yeti-wail', { near: 0 })
-                          for the wail far off, 1 right there; opts.volume 0-1, as by distance
+                          for the wail far off, 1 right there; opts.volume 0-1, as by distance.
+                          Or one of a dive's (${DIVE_SOUNDS.join(' | ')}): sound('dive-breath', { low: true })
+  under(on?)              the world as heard under water: the on-foot sounds dulled and the bed of water (the
+                          score and a dive's own sounds are not muffled); under(false) comes back up
   measureSounds(list?)    each of those (or [name, opts] pairs), offline: loudness over the samples above -40 dB, peak,
                           and whether it clipped
   note(voice, note?)      one note on one instrument: note('fiddle', 'A4'); no note = a run up its range
@@ -34,7 +38,7 @@ const HELP = `jukebox
 
 const A = new SoundSystem();
 const set = { intensity: 2, rests: false, low: false, volume: 1, rain: false, night: false, aurora: false };
-let cue = null, timer = null, last = 0;
+let cue = null, timer = null, last = 0, diveTimer = null;
 const drums = Object.values(DRUMS);
 
 function ready() {
@@ -86,16 +90,30 @@ function note(voice, name) {
   return `${voice} ${noteName(run[0])} to ${noteName(run[run.length - 1])}`;
 }
 
-/** One of the Yeti's sound effects (audio/yeti.js), as the game would play it. */
+// Every sound effect the page offers: the Yeti's (audio/yeti.js) and a dive's (audio/dive.js).
+const SOUNDS = [...YETI_SOUNDS, ...DIVE_SOUNDS];
+
+/** One of those sound effects, as the game would play it. */
 function sound(name, opts = {}) {
-  if (!YETI_SOUNDS.includes(name)) return `No sound called "${name}". Choose from: ${YETI_SOUNDS.join(', ')}.`;
+  if (!SOUNDS.includes(name)) return `No sound called "${name}". Choose from: ${SOUNDS.join(', ')}.`;
   if (!ready()) return 'No sound here.';
   A.play(name, opts);
   return name;
 }
 
-/** The Yeti's sounds, each alone through an offline context: loudness over the part that sounds (above -40 dB), peak, clipped. */
-async function measureSounds(list = [...YETI_SOUNDS.map((n) => [n, {}]), ['yeti-wail', { near: 0 }], ['snow-splat', { hit: true }], ['snow-splat', { big: true }]]) {
+/** Under water or not: the muffle and the bed of water (the helmet breathes by itself while it is on). */
+function under(on = true) {
+  if (!ready()) return 'No sound here.';
+  A.setDive(on ? { depth: 12, low: false, out: false, bell: false } : null);
+  if (!diveTimer) {
+    let was = A.ctx.currentTime;
+    diveTimer = setInterval(() => { const t = A.ctx.currentTime; A.updateDive(t - was, t); was = t; }, 60);
+  }
+  return on ? 'under water' : 'up in the air';
+}
+
+/** The sound effects, each alone through an offline context: loudness over the part that sounds (above -40 dB), peak, clipped. */
+async function measureSounds(list = [...SOUNDS.map((n) => [n, {}]), ['yeti-wail', { near: 0 }], ['snow-splat', { hit: true }], ['snow-splat', { big: true }], ['dive-breath', { low: true }]]) {
   const rows = [];
   for (const [name, opts] of list) {
     const sr = 44100, ctx = new OfflineAudioContext(2, sr * 6, sr), S = new SoundSystem();
@@ -205,6 +223,15 @@ function build() {
     b.addEventListener('click', () => sound(name, opts));
     sounds.append(b);
   }
+  const dives = el('div', { className: 'row' });
+  for (const [label, name, opts] of [...DIVE_SOUNDS.map((n) => [n, n, {}]), ['dive-breath low on air', 'dive-breath', { low: true }]]) {
+    const b = el('button', { textContent: label });
+    b.addEventListener('click', () => sound(name, opts));
+    dives.append(b);
+  }
+  const underTick = el('input', { type: 'checkbox' });
+  underTick.addEventListener('change', () => under(underTick.checked));
+  dives.append(el('label', {}, underTick, 'Under water (the world muffled, the helmet breathing)'));
   const measureBtn = el('button', { textContent: 'Measure every cue' });
   measureBtn.addEventListener('click', async () => {
     report.textContent = 'Measuring…';
@@ -229,6 +256,8 @@ function build() {
     el('p', { className: 'small', textContent: 'Played once over whatever cue is on, in its key. The whale\'s is what the score plays when a whale breaches.' }),
     el('h2', { textContent: 'Sounds' }), sounds,
     el('p', { className: 'small', textContent: 'The Yeti\'s, as the game plays them: his wail (far off, then near), his call when free and its answer, a roar, his laugh; a snowball thrown, landing, landing on you, the great roller, a rope whipping back.' }),
+    dives,
+    el('p', { className: 'small', textContent: 'A dive\'s: over the side, a breath of bubbles, the hose going taut, ducking into an air bell, the dial full, running low, the last bubbles, the haul up and out, set back at a bell. Tick the box to hear the cue "under" as on a dive, with the helmet breathing over it.' }),
     el('h2', { textContent: 'Instruments' }), voices,
     el('p', { className: 'small', textContent: 'Each plays a run up its range, then one long note.' }),
     el('h2', { textContent: 'Levels' }), el('div', { className: 'row' }, measureBtn), report,
@@ -236,4 +265,4 @@ function build() {
 }
 
 build();
-window.jukebox = { play, stop: () => play(null), set: (o) => { Object.assign(set, o); if (A.ctx) { ready(); force(); } paint(); return state(); }, sting: (name = 'whale') => (ready() ? (A.musicPhrase(name), name) : 'No sound here.'), note, sound, state, measure, measureSounds, help: () => { console.log(HELP); return HELP; }, audio: A };
+window.jukebox = { play, stop: () => play(null), set: (o) => { Object.assign(set, o); if (A.ctx) { ready(); force(); } paint(); return state(); }, sting: (name = 'whale') => (ready() ? (A.musicPhrase(name), name) : 'No sound here.'), note, sound, under, state, measure, measureSounds, help: () => { console.log(HELP); return HELP; }, audio: A };

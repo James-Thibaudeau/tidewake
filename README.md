@@ -229,8 +229,10 @@ src/
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
                   DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
                   dive-pilot.js (the test diver; all pure) + dive-tank-layout.js (the test tank:
-                  one of everything, pure) + dive-tank.js (any site drawn plainly, in blue fog;
-                  the diver's helmet, hose and bubbles) + dive-play.js (a dive's game side: the
+                  one of everything, pure) + dive.js (a dive's level built: the art, the water, your ship
+                  moored overhead, bubbles) + dive-art.js (a site's layout drawn by its kind) + dive-kit.js
+                  (the parts: coral, rock, wreck, ice, bells, weed) + dive-water.js (the water's colour, the
+                  net of light, the sea's top from below, shafts, motes) + dive-play.js (a dive's game side: the
                   dial, bells, the hose, hauled up out of air); reached only by tidewake.debug.dive(),
                   town-art.js (a home town's near kit drawn for a town level: its things and their ink, the
                   kerbs, the town's ground textured in one draw, the furniture's colliders) + town-ground.js
@@ -303,6 +305,7 @@ src/
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge
   dive-rules.js   under the keel: the gear's tiers, each kind of dive site and where it may lie, placing them with no dice, when you may dive and what coming up costs (pure)
   dive-text.js    the words a dive says (working lines for the test tank until the approved set, 23.6)
+  explorer-dive.js the diver's gear by tier (helmet, hose, deep lamp) and the poses under water
   debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
@@ -345,7 +348,8 @@ src/
                   hit on the hull, the flank sliding, the bell), fireworks.js (a rocket's whoosh, a shell's
                   boom and crackle, a port's cheer), rival.js (the kraken, a race buoy's bell, Sable's distress
                   flare), yeti.js (the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
-                  a rope whipping back), instruments.js (the score's instruments and reverb),
+                  a rope whipping back), dive.js (under water: the world muffled, the bed of water, the helmet's
+                  bubbles, the hose, an air bell, running low, the haul up), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
@@ -366,7 +370,7 @@ src/
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), rival-view.js (the kraken, and Sable on foot in a land race),
-                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), yeti-view.js (the Yeti's plateau, played
+                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held), street-view.js (a home town on foot, place by place, with the near kit)
 tools/
   serve.py        static dev server, caching off

@@ -2021,6 +2021,57 @@ const checks = {
       for (const n of ['yeti-wail', 'yeti-call', 'yeti-roar', 'yeti-huff', 'snow-whoosh', 'snow-splat', 'rope-whip']) expect(names.includes(n), `the Yeti has no "${n}" sound (Phase 20.4)`);
     }
 
+    // under the keel (Phase 23.4): a dive has the `under` cue, its own theme, eager (a dive is a minute or two), urgent and
+    // plain; a layer more past each of MUSIC.depthLevels, kept until MUSIC.depthSlack back above the mark so a sea floor
+    // along one doesn't flick a layer on and off; whatever is going on up top, and only under water. Its sounds: every one
+    // the jukebox offers is played by audio/dive.js, on the dive's own bus past the muffle; dive-play.js plays only those,
+    // and has one for each of its moments; the sea and the on-foot sounds each go through a filter
+    {
+      const { diveLevel } = await load('music-cues.js');
+      const U = CUES.under, C = U && compileCue('under'), [two, three] = MUSIC.depthLevels || [], slack = MUSIC.depthSlack;
+      expect(U?.theme === 'fathom' && U.eager && U.urgent && U.plain, 'the under cue should be its own theme (fathom), eager, urgent and plain');
+      expect(two > 0 && three > two && slack > 0 && slack < three - two && slack < two, `MUSIC.depthLevels (${MUSIC.depthLevels}) should be two depths, the second deeper, and depthSlack (${slack}) less than the gap between them`);
+      expect(Object.values(CUES).filter((K) => K.theme === 'fathom').length === 1, 'the theme "fathom" should be the dive\'s alone');
+      if (C) {
+        const upTo = (n) => Object.values(C.layers).filter((L) => (L.from || 0) <= n).length;
+        expect(upTo(0) === 1 && upTo(0) < upTo(1) && upTo(1) < upTo(2) && upTo(2) < upTo(3), `the under cue should gain a layer the deeper you are (${[0, 1, 2, 3].map(upTo).join(', ')} layers at 0 to 3)`);
+        expect(C.layers.melody?.from === 1 && !C.layers.melody.steps, 'the under cue should have its tune from the shallows');
+        const pulse = Object.values(C.layers).filter((L) => L.from <= 1 && L.steps && L.steps.filter((n) => n.what !== '.' && n.what !== '-').length >= C.steps / 2);
+        expect(pulse.length >= 1, 'the under cue should have a pulse from the shallows: a pattern that sounds on at least half its steps');
+        expect(U.tempo >= 88, `the under cue's tempo is ${U.tempo}: calm, but not sleepy`);
+        expect(N.keyShift(C.key) === 0, `the under cue is in ${C.key}: it should share home waters' notes, so the dive's chimes sit in it`);
+      }
+      const at = (depth, was) => cueFor({ ...clear, ashore: true, biome: 'temperate', climb: 0, dive: { depth, was } });
+      for (const [depth, want] of [[0, 1], [two - 0.1, 1], [two, 2], [three - 0.1, 2], [three, 3], [35, 3]]) {
+        const got = at(depth, 0);
+        expect(got.cue === 'under' && got.intensity === want && got.urgent, `${depth} m down: cueFor gives ${got.cue} at ${got.intensity}, not under at ${want}`);
+      }
+      expect(at(two - slack, 2).intensity === 2 && at(two - slack - 0.1, 2).intensity === 1 && at(three - slack, 3).intensity === 3 && at(three - slack - 0.1, 3).intensity === 2 && at(two - slack, 3).intensity === 2 && at(1, 3).intensity === 1,
+        'a layer of the under cue should be kept until depthSlack above its mark, and no further');
+      for (const mark of [two, three]) {
+        // a walk along a sea floor that lies on a mark, rising and falling half the slack
+        let was = 0, flips = 0, last = 0;
+        for (let i = 0; i < 600; i++) { was = diveLevel(mark - slack * 0.45 + Math.sin(i * 0.37) * slack * 0.5, was); if (last && was !== last) flips++; last = was; }
+        expect(flips <= 1, `walking a sea floor along ${mark} m changed the under cue's layers ${flips} times`);
+      }
+      const busy = { ...clear, ashore: true, biome: 'cold', dive: { depth: 12, was: 0 }, sable: { kind: 'meet' }, storm: 0.9, zone: 'rip', night: 1, rain: 1 };
+      expect(cueFor(busy).cue === 'under' && !compileCue('under', { rain: true, night: true }).rain, 'under water the cue should be under whatever goes on up top, with no colour for the rain or the night');
+      expect(cueFor({ ...clear, ashore: true, biome: 'temperate', dive: null }).cue === 'temperate' && cueFor({ ...clear, dive: { depth: 12 } }).cue !== 'under', 'the under cue should play only on a dive');
+      expect(cueFor({ ...clear, title: true, dive: { depth: 5 }, ashore: true }).cue === 'title', 'the title\'s cue should still come first');
+      const sounds = source[join(SRC, 'audio/dive.js')], list = sounds.match(/export const DIVE_SOUNDS = \[([^\]]*)\]/)?.[1];
+      const names = (list || '').match(/[\w-]+/g) || [];
+      expect(names.length >= 8, 'audio/dive.js: can\'t find DIVE_SOUNDS (update this check)');
+      for (const n of names) expect(sounds.includes(`case '${n}':`), `the dive's sound "${n}" is offered in the jukebox but audio/dive.js doesn't play it`);
+      for (const n of ['dive-in', 'dive-breath', 'dive-hose', 'dive-bell', 'dive-low', 'dive-out', 'dive-haul']) expect(names.includes(n), `a dive has no "${n}" sound (Phase 23.4)`);
+      expect(!/this\.noise\(|this\.sfx\b(?!\))/.test(sounds) && [...sounds.matchAll(/this\.tone\([^\n]*/g)].every((m) => m[0].includes('dest: this.wet')), 'audio/dive.js: a dive\'s sounds should all go to its own bus (this.wet), past the muffle');
+      expect(/filter\(this\.amb\)/.test(sounds) && /filter\(this\.sfx\)/.test(sounds) && /this\.buildDive\(\)/.test(source[join(SRC, 'audio.js')]) && /this\.updateDive\(dt, t\)/.test(source[join(SRC, 'audio.js')]), 'under water the sea\'s bus and the on-foot sounds\' should each go through a filter (audio/dive.js, built and stepped by audio.js)');
+      const play = source[join(SRC, 'ashore/dive-play.js')], played = [...play.matchAll(/audio\.play\('([\w-]+)'/g)].map((m) => m[1]);
+      for (const n of played) expect(names.includes(n), `dive-play.js plays "${n}", which is not one of the dive's sounds`);
+      for (const n of names.filter((k) => k !== 'dive-breath')) expect(played.includes(n), `dive-play.js never plays "${n}" (the breath is the sound system's own)`);
+      expect(/audio\.setDive\(null\)/.test(play) && /audio\.setDive\(\{ depth/.test(play) && /musicMoment\(\)/.test(play) && /dive: this\.diving\.musicMoment\(\)/.test(source[join(SRC, 'ashore/ashore.js')]), 'dive-play.js should say how the dive stands (audio.setDive, and null on leaving) and hand the director its depth (musicMoment, by ashore.js)');
+      expect(/DIVE_SOUNDS/.test(source[join(SRC, 'music/jukebox.js')]), 'the jukebox should offer the dive\'s sounds');
+    }
+
     // The islands. Every biome that can be walked has a theme of its own ashore and
     // colours the sea near it (the band's tune and key, in other instruments); every
     // landmark in the world has a theme at sea that opens on grandfather's first bar,
@@ -6778,6 +6829,14 @@ const checks = {
     }
 
     const kinds = LAID.map((k) => `${S.count[k]} ${k}`).join(', ');
+    // ---- the look (23.3: ashore/dive.js, dive-art.js, dive-kit.js, dive-water.js): everything a site lays has a look, and the rules know nothing of it
+    const artSrc = ['ashore/dive-kit.js', 'ashore/dive-art.js', 'ashore/dive.js'].map((f) => source[join(SRC, f)] || '').join('\n'), looks = new Set();
+    const lookOver = (L) => { for (const q of L.pieces || []) if (q.look) looks.add(q.look); };
+    if (tank.validation?.ok) lookOver(tank);
+    for (const kind of LAID) for (let i = 0; i < 12; i++) { const id = `look-${kind}-${i}`, x = 900 + i * 400, L = layoutSite({ id, kind, x, z: 0, ...siteDepth(kind, x, 0), seed: seedOf(id) }); if (L.validation?.ok) lookOver(L); }
+    for (const k of looks) if (!new RegExp(`'${k}'|\\b${k}: \\{`).test(artSrc)) errors.push(`a site lays '${k}' and the dive's art (dive-kit.js, dive-art.js) has no look for it`);
+    for (const k of LAID) if (!new RegExp(`\\b${k}: \\{`).test(source[join(SRC, 'ashore/dive-water.js')] || '')) errors.push(`dive-water.js has no water for a ${k}`);
+    for (const f of ['dive-rules.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js']) if (/dive-(art|kit|water)\.js|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
     const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
     return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
   },

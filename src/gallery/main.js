@@ -67,6 +67,8 @@ function boot() {
   scene.add(floor, stage);
 
   const view = { scene, camera };
+  // a subject under water (`under`: its fog and background, a dive's) is drawn in a scene of its own, as the game draws a dive: only the light goes down with it
+  const deep = new THREE.Scene();
   // what fx.update reads from the game
   const stub = { env, scene, weather: { p: { ...WEATHER.clear, flash: 0 } }, creator: null, ashore: null };
   const wind = new THREE.Vector2(0.94, 0.34).normalize().multiplyScalar(0.85);
@@ -107,7 +109,7 @@ function boot() {
     updateWaves(t, w.wave * clamp(parseFloat(q.waves ?? 1), 0, 1), w.swell);
     subject?.update?.(dt, t, seen);
     env.update(dt, dayT, w, camera, wind, t);
-    seen.night = env.night; seen.dayT = dayT; seen.eye = camera.position; seen.wind = wind; seen.dim = lampDim(w);
+    seen.night = env.night; seen.dayT = dayT; seen.eye = camera.position; seen.wind = wind; seen.dim = lampDim(w); seen.sun = env.lightDir; seen.weather = w; seen.height = lastH;
     const L = seen.light.copy(env.oceanAmbient).add(env.oceanLight);
     L.r = Math.min(L.r, 1.1); L.g = Math.min(L.g, 1.1); L.b = Math.min(L.b, 1.1);
     const ou = ocean.uniforms;
@@ -270,6 +272,9 @@ function boot() {
       env.setDetail(subject.sky?.low ? 'low' : 'high');
       floor.visible = subject.ground === 'floor';
       ocean.mesh.visible = subject.ground === 'sea';
+      view.scene = subject.under ? deep : scene;
+      for (const o of [stage, env.sun, env.sun.target, env.hemi]) view.scene.add(o);
+      deep.fog = subject.under?.fog || null; deep.background = subject.under?.background || null;
       ocean.setShoal(subject.shoal || null);
       // a real island at sea has the world's shallows round it, as in the game
       if (subject.shore) ocean.setShoreMap((shores ||= shoreMap(subject.shore.world.shores(), WORLD_HALF)), WORLD_HALF, subject.shore.x, subject.shore.z);
@@ -280,8 +285,8 @@ function boot() {
       placeCamera();
       for (let i = 0; i < 90; i++) tick(1 / 60);
       if (q.phase != null) subject.freeze?.(clamp(parseFloat(q.phase) || 0, 0, 1));
-      if (fx.csm) fx.scan(scene);
-      inkOutlines(scene); // a picture drawn once still gets the closed outlines
+      if (fx.csm) fx.scan(view.scene);
+      inkOutlines(view.scene); // a picture drawn once still gets the closed outlines
       warnings = [];
     }
     for (const w of subject.built) warn(w);
