@@ -321,22 +321,52 @@ export const SIGHTING_ART = {
 };
 
 // ---------------------------------------------------------- honours' stamps
-// The stamps on the journal's Honours page (ui/honours.js), one for each group, keyed by its stamp in
-// honours-rules.js STAMPS. Plain for now (21.3): a ring and a letter, a little crooked, in the group's ink;
-// pale for one not yet earned. Phase 21.5 draws them. HONOUR_BLANK is a hidden honour's: an empty ring.
-const stamp = (letter, ink, tilt) => (earned) => {
-  const c = earned ? ink : '#8c9aa8', o = earned ? 1 : 0.55;
-  return `<g transform="rotate(${tilt} 24 24)" opacity="${o}">
-    <circle cx="24" cy="24" r="20" fill="${earned ? 'rgba(255,248,231,0.92)' : 'none'}" stroke="${c}" stroke-width="3"/>
-    <circle cx="24" cy="24" r="15.5" fill="none" stroke="${c}" stroke-width="1.4"/>
-    <text x="24" y="30.5" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="19" fill="${c}">${letter}</text></g>`;
+// The stamps on the journal's Honours page (ui/honours.js) and on an honour's banner, one for each group,
+// keyed by its stamp in honours-rules.js STAMPS: an anchor, a book, a red sail, a boot, a whale's tail and
+// a lantern, in the chart's style. Each is pressed a little crooked in the group's ink, the ring unevenly
+// inked (gaps where the ink ran thin, a faint second print just off the first); on cream for one earned,
+// pale grey with no paper for one not yet. Drawn in a 48 box and bold enough to read at a row's 42 px.
+// HONOUR_BLANK is a hidden honour's: an empty dashed ring.
+const STAMP_LW = 'stroke-linecap="round" stroke-linejoin="round"';
+// each motif in the ring's middle (24, 24), inside r 15: c is the ink, f the fill's opacity
+const MOTIFS = {
+  anchor: (c, f) => `<circle cx="24" cy="13.6" r="2.4" fill="none" stroke="${c}" stroke-width="2.4"/>
+    <path d="M24 16v19M18.5 20.5h11M14 27.5c.8 5.5 5 8.3 10 8.3s9.2-2.8 10-8.3" fill="none" stroke="${c}" stroke-width="2.8" ${STAMP_LW}/>
+    <path d="M11.6 29.6l2.6-3.6 3.2 2.6zM36.4 29.6l-2.6-3.6-3.2 2.6z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="1.6" ${STAMP_LW}/>`,
+  book: (c, f) => `<path d="M24 17.5c-3.6-2.6-8.4-2.9-12.4-1.4v16.6c4-1.5 8.8-1.2 12.4 1.4 3.6-2.6 8.4-2.9 12.4-1.4V16.1c-4-1.5-8.8-1.2-12.4 1.4z" fill="${c}" fill-opacity="${f * 0.35}" stroke="${c}" stroke-width="2.4" ${STAMP_LW}/>
+    <path d="M24 17.8v15.6M15 21.2c2.2-.5 4.4-.3 6.2.5M15 25.2c2.2-.5 4.4-.3 6.2.5M27 21.7c1.8-.8 4-1 6.2-.5M27 25.7c1.8-.8 4-1 6.2-.5" fill="none" stroke="${c}" stroke-width="1.6" ${STAMP_LW}/>`,
+  sail: (c, f) => `<path d="M23 11.5v21" fill="none" stroke="${c}" stroke-width="2.4" ${STAMP_LW}/>
+    <path d="M25 12.5c5 4 8.6 10 9 17.5H25z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <path d="M21 15.5c-3 3.6-5.2 8.4-5.6 13.5H21z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <path d="M12.5 32.5h23l-3.4 4.4H15.8z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>`,
+  boot: (c, f) => `<path d="M17.5 12.5h9.5v13.4l6.6 2.6c1.8.7 2.9 2 2.9 3.8v2.4H17.5z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>
+    <path d="M16.5 36.6h20.4" fill="none" stroke="${c}" stroke-width="2.6" ${STAMP_LW}/>
+    <path d="M27 17.5h-3M27 21h-3M27 24.5h-3M17.5 15.4h9.5" fill="none" stroke="${f > 0.5 ? '#fff8e7' : c}" stroke-width="1.5" ${STAMP_LW}/>`,
+  tail: (c, f) => `<path d="M22 34.5c.9-4 1-7.6.5-10.8-4.2.2-8.8-2-10.6-7.4 3.6 2 7.8 2.4 12.1 4.4 4.3-2 8.5-2.4 12.1-4.4-1.8 5.4-6.4 7.6-10.6 7.4-.5 3.2-.4 6.8.5 10.8z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <path d="M11.5 35.6q3-2.2 6 0t6 0 6 0 6 0" fill="none" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>`,
+  lantern: (c, f) => `<path d="M20.5 15.6c0-4.4 7-4.4 7 0" fill="none" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <path d="M18 17.2h12l-2 2.6h-8z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="1.8" ${STAMP_LW}/>
+    <path d="M19.6 19.8h8.8v12.4h-8.8z" fill="none" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>
+    <path d="M24 22.4c2.2 2.4 2.3 4.9 0 7-2.3-2.1-2.2-4.6 0-7z" fill="${c}" fill-opacity="${Math.max(f, 0.5)}" stroke="${c}" stroke-width="1.2" ${STAMP_LW}/>
+    <path d="M17.6 32.2h12.8v3.4H17.6z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="1.8" ${STAMP_LW}/>`,
+};
+// the ring as a stamp leaves it, with gaps where the ink ran short: each dash list is even (an odd one repeats
+// with dashes and gaps swapped) and adds up to its ring, so the gaps are only these; `at` turns them round
+const stampRing = (c, w, r, dash, at) => `<circle cx="24" cy="24" r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-dashoffset="${at}"/>`;
+const stamp = (motif, ink, tilt, at) => (earned) => {
+  const c = earned ? ink : '#8c9aa8', f = earned ? 1 : 0.4;
+  const paper = earned ? '<circle cx="24" cy="24" r="18.6" fill="rgba(255,248,231,0.94)"/>' : '';
+  const ghost = earned ? `<g opacity=".22" transform="translate(.9 .7)">${stampRing(c, 2.6, 19.6, 'none', 0)}</g>` : '';
+  return `${paper}<g transform="rotate(${tilt} 24 24)" opacity="${earned ? 0.95 : 0.6}">${ghost}
+    ${stampRing(c, 2.6, 19.6, '34 2.2 41 1.6 26 3.4 13 2.9', at)}${stampRing(c, 1.2, 17, '58 2.6 44 2.2', at * 1.7)}
+    ${MOTIFS[motif](c, f)}</g>`;
 };
 export const HONOUR_ART = {
-  anchor: stamp('S', '#2b5f9e', -6),
-  book: stamp('J', '#7a4a1e', 4),
-  sail: stamp('R', '#c0392b', -3),
-  boot: stamp('A', '#3f7a3a', 5),
-  tail: stamp('W', '#1f7f86', -5),
-  lantern: stamp('P', '#b07a12', 3),
+  anchor: stamp('anchor', '#2b5f9e', -7, 6),
+  book: stamp('book', '#7a4a1e', 5, 40),
+  sail: stamp('sail', '#c0392b', -4, 77),
+  boot: stamp('boot', '#3f7a3a', 6, 21),
+  tail: stamp('tail', '#1f7f86', -6, 58),
+  lantern: stamp('lantern', '#b07a12', 4, 95),
 };
 export const HONOUR_BLANK = '<circle cx="24" cy="24" r="20" fill="none" stroke="#8c9aa8" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/>';

@@ -45,6 +45,11 @@ export class HonoursUI {
     return `<span class="hProg"><span class="hBar" aria-hidden="true"><span style="width:${(k * 100).toFixed(1)}%"></span></span><span class="hOf">${esc(text)}</span></span>`;
   }
 
+  /** An honour's stamp as it is earned, for its banner (ui.js banner). */
+  honourStamp(stamp) {
+    return HONOUR_ART[stamp] ? stampSvg(HONOUR_ART[stamp](true)) : '';
+  }
+
   /** One row: a stamp, the words, and the side. */
   honourRow(r) {
     const T = HONOUR_TEXT[r.id], cls = r.earned ? 'got' : r.blank ? 'blank' : 'pale';
