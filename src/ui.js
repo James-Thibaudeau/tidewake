@@ -46,7 +46,7 @@ export class UI {
     document.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
     const ids = ['hud', 'goldBanked', 'goldCargo', 'rowCargo', 'hullBar', 'hullText', 'toasts', 'screenToasts', 'compass', 'compassStrip',
       'compassDeg', 'warning', 'minimap', 'clockIcon', 'clockText', 'weatherText', 'windArrow', 'windDial', 'windLabel',
-      'sailGauge', 'speedText', 'prompt', 'banner', 'bannerSub', 'bannerTitle', 'btnAction', 'btnActionLabel', 'btnSpy',
+      'sailGauge', 'speedText', 'prompt', 'banner', 'bannerArt', 'bannerSub', 'bannerTitle', 'btnAction', 'btnActionLabel', 'btnSpy',
       'vignette', 'damageFlash', 'fade', 'loading', 'loadingText', 'title', 'btnContinue', 'btnNew', 'titleHint',
       'portScreen', 'portName', 'portGold', 'portHull', 'btnRepair', 'upgradeGrid', 'btnSetSail', 'mapScreen', 'mapCanvas',
       'mapStats', 'pauseScreen', 'setSound', 'setMusic', 'setMusicVol', 'setQuality', 'setEffects', 'controlsHelp', 'wreckScreen', 'wreckText',
@@ -491,8 +491,9 @@ export class UI {
     if (btn) { this.el.btnActionLabel.textContent = t; btn.classList.remove('hidden'); }
   }
 
-  banner(title, sub = '') {
-    this.bannerQueue.push({ title, sub });
+  /** A big line in the middle of the screen, queued; `stamp` (an honour's, honours-rules.js STAMPS) sits above it. */
+  banner(title, sub = '', stamp = null) {
+    this.bannerQueue.push({ title, sub, stamp });
     if (!this.bannerBusy) this.nextBanner();
   }
   nextBanner() {
@@ -502,6 +503,8 @@ export class UI {
     this.bannerBusy = true;
     this.el.bannerTitle.textContent = item.title;
     this.el.bannerSub.textContent = item.sub;
+    this.el.bannerArt.innerHTML = item.stamp ? this.honourStamp(item.stamp) : '';
+    this.el.bannerArt.classList.toggle('hidden', !item.stamp);
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');

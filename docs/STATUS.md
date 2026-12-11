@@ -4525,7 +4525,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   - [ ] 20.4 the wail, the `yeti` cue and the sounds.
   - [ ] 20.5 together, and played by a person on a phone (its first
     piece, `state.yeti`, came with 20.2).
-- [ ] **Phase 21, Honours:** the game's achievements. About fifty things
+- [x] **Phase 21, Honours:** the game's achievements. About fifty things
   worth doing (55 at first, one secret, four waiting on Phases 19 and 20),
   each a rule over the save, as Grandma's news is, so an old save has what
   it has already done; a banner that never gets in the way; a page in the
@@ -4533,7 +4533,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   or sound. Planned for Opus and Sonnet: only the stamps' art (21.5) asks
   for Fable, and the phase is done without it. Design in
   [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped); 21.1 to
-  21.4 done, the stamps (21.5) still in [feature-plan.md](feature-plan.md).
+  21.5 done. Its four waiting honours switch on with 19.5 and 20.5
+  ([feature-plan.md](feature-plan.md), *Phase 21*).
   - [x] 21.1 the rules on paper: nothing in the game changes. The list,
     the rules and the page's rows (`honours-rules.js`, pure: `honourFacts`,
     `earned`, `progress`, `listed`, `look`, `rewardsDue`, `canShow`), the
@@ -4603,7 +4604,15 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     design moved to `shipped-plans.md`. Known: `debug.honours('reset')` on
     a save that has spent its gold below *A full purse*'s mark won't give that one
     back (the record is the only proof of it), as the rules intend.
-  - [ ] 21.5 the six stamps drawn (Fable; can wait).
+  - [x] 21.5 the six stamps drawn: `HONOUR_ART` in `ui/icons.js`, keyed by
+    `STAMPS`, an anchor, a book, a red sail, a boot, a whale's tail and a
+    lantern, each in its group's ink on cream, pressed a little crooked
+    with gaps where the ink ran short and a faint second print; pale grey
+    with no paper for one not yet earned. The same stamp sits above an
+    honour's banner (`ui.banner(title, sub, stamp)`, `#bannerArt`; smaller
+    on a short screen); a toast in port and the old save's count have none.
+    Seen in the game: the page at phone width, earned and pale, all six at
+    the row's 42 px, and the banner; the save restored.
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
   `layoutTown`: the menu's tabs as places with doors, keepers and

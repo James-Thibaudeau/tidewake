@@ -15,7 +15,7 @@
 // helm. Rewards (paints.js, the honours' rule) are given here the moment the count reaches them, once each.
 // No game system calls into this; nothing here changes a stat. Rules: honours-rules.js; words: honours-text.js.
 import { writeSave } from './save.js';
-import { honourFacts, look, score, rewardsDue, nextReward, canShow, listed, honour, normalizeHonours } from './honours-rules.js';
+import { STAMPS, honourFacts, look, score, rewardsDue, nextReward, canShow, listed, honour, normalizeHonours } from './honours-rules.js';
 import { HONOUR_TEXT, HONOUR_BANNER } from './honours-text.js';
 import { paintInfo } from './paints.js';
 
@@ -115,7 +115,7 @@ export class Honours {
     this.dirty = false; this.quiet = false; this.since = 0;
     void this.rec; // (made good: look() needs a record)
     const add = look(s, this.facts, s.day, quiet);
-    if (!quiet) for (const id of add) this.queue.push({ title: fill(HONOUR_BANNER.title, { name: HONOUR_TEXT[id].name }), sub: HONOUR_TEXT[id].line, id });
+    if (!quiet) for (const id of add) this.queue.push({ title: fill(HONOUR_BANNER.title, { name: HONOUR_TEXT[id].name }), sub: HONOUR_TEXT[id].line, id, stamp: STAMPS[honour(id).group] });
     const given = this.give();
     if (add.length || given.length || this.unsaved) this.save();
     this.game.ui?.honoursChanged?.(add.length > 0); // (the tab's dot, and the page if it's open)
@@ -178,7 +178,7 @@ export class Honours {
     if (item.toast) { ui.toast(item.toast, 'gold'); return; }
     // in port the banner is under the port's screen: a toast goes over it
     if (g.mode === 'docked') ui.toast(item.title, 'gold');
-    else ui.banner(item.title, item.sub);
+    else ui.banner(item.title, item.sub, item.stamp);
     g.audio.play('sighting');
   }
 

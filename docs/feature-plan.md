@@ -10,8 +10,8 @@ Designs for work that **hasn't shipped yet**:
 - Phase 20: the wailing in the north (a rumour on Frostharbor's board, a
   Yeti tangled in ropes on a plateau, and untying him under a hail of
   snowballs; 20.1, the fight on paper, has shipped);
-- Phase 21: Honours (the game's achievements; 21.1 to 21.4 have shipped,
-  left are the six stamps drawn);
+- Phase 21: Honours (the game's achievements; all five steps have shipped,
+  four honours wait for Phases 19 and 20);
 - Phase 22: a walk round the harbour (step off your ship at a port and
   walk its town: the menu's tabs as places, people to talk to, a bench
   with a view);
@@ -884,27 +884,15 @@ a person has played it on a phone.
 
 ## Phase 21: Honours
 
-21.1 to 21.4 have shipped: the rules, the game's side, the journal's page,
-the tab's dot. The design is *Phase 21* in
+21.1 to 21.5 have shipped: the rules, the game's side, the journal's page,
+the tab's dot, the six stamps. The design is *Phase 21* in
 [shipped-plans.md](shipped-plans.md#phase-21-honours-shipped), and what was
-built is in STATUS.md. Two things are left here.
+built is in STATUS.md. One thing is left here.
 
 **Waiting honours.** Four honours wait for Phases 19 and 20 (`waits` in
 `honours-rules.js`). 19.5 and 20.5 each switch on their own two:
 drop `waits` and add the id to `tools/honours-ids.json`. Every later phase
 brings its honours the same way (`CLAUDE.md`, *Honours*).
-
-**21.5, the stamps** (the only piece for Fable; not needed for the phase to
-be done). Branch `feature/honours-stamps`, after 21.3.
-
-| # | Piece | Model, effort |
-| --- | --- | --- |
-| 1 | Six stamps in the chart's style in `ui/icons.js` (`HONOUR_ART`, keyed by `STAMPS` in `honours-rules.js`: an anchor, a book, a red sail, a boot, a whale's tail, a lantern), inked and a little crooked, earned and pale, read at the size of a row on a phone; the same stamp on the banner | Fable 5.2, medium |
-
-Today each is a plain ring and the group's first letter in its ink. The
-page is `ui/honours.js`; look at it at desktop and phone sizes with the
-`browser-test` skill's *Honours* recipe (it is a page, so there is no
-gallery subject).
 
 **Later, maybe:** a figurehead for every honour (art, so Fable); Grandma
 saying something about the page; Sable having a tally of their own to tease
