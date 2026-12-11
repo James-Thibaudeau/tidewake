@@ -6234,6 +6234,15 @@ const checks = {
 
     const fmt = (k) => `${k} ${worst[k] ? worst[k].m.toFixed(2) : '?'} m`;
     const island = `${I?.name} (was ${Y.was}): ${I?.r.toFixed(0)} m round, ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor, ${(ownFar / 1000).toFixed(1)} km from any other level of its own, the coast within ${coastOff.toFixed(1)} m; the climb ${metres.toFixed(0)} m, ${v.stats.hops} hops (${v.stats.up.toFixed(2)} m up, ${v.stats.gap.toFixed(2)} m across at most), a ${v.stats.ladder} m ladder, ${v.stats.runs} runs at the cliffs; beach to the plateau's lantern in ${climbed.toFixed(0)} s (${used.jumps} jumps, ${used.waited.toFixed(1)} s waiting out the gust), then to the flower in ${toFlower.toFixed(0)} s`;
+    // his look (20.3): the gallery shows him, the ropes, the snow and the poses in every light
+    {
+      const { SHEETS } = await load('gallery/sheets.js');
+      const at = (name) => new Set((SHEETS[name]?.make({}).cells || []).filter((c) => c.q.show === 'yeti').map((c) => c.q.at));
+      const all = at('yeti');
+      for (const a of ['sit', 'scoop', 'throw', 'roll', 'roar', 'stand', 'wave', 'lope', 'ropes', 'knot', 'whip', 'slack', 'ball', 'fan', 'splash', 'forming', 'roller', 'burst', 'screen', 'kneel', 'hit', 'dazed', 'bonk']) if (!all.has(a)) errors.push(`the gallery's yeti sheet has no ${a}`);
+      const lit = new Set((SHEETS['yeti-lights']?.make({}).cells || []).map((c) => c.q.light));
+      for (const l of ['dawn', 'noon', 'sunset', 'night', 'overcast']) if (!lit.has(l)) errors.push(`the gallery's yeti-lights sheet has no ${l}`);
+    }
     return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
   },
   async dive(count = 150) {

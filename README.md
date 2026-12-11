@@ -208,10 +208,15 @@ src/
                   row, reached only by tidewake.debug.moves()),
                   yeti.js + yeti-layout.js (the Yeti's island: the beach and the whaler's wreck,
                   the climb by ledges, a ladder, ice and a gust, and the plateau with its bank,
-                  stakes, ropes as lines with heights, rocks and lantern; drawn plainly so far,
-                  reached only by tidewake.debug.yeti()) +
+                  stakes, ropes as lines with heights, rocks and lantern; reached only by
+                  tidewake.debug.yeti()) +
                   yeti-rules.js (the fight: knots, his throws by knots left, cover, rollers,
-                  hits and the knock-out) + yeti-pilot.js (the test runner),
+                  hits and the knock-out) + yeti-pilot.js (the test runner) +
+                  yeti-art.js (him: shaggy, white, a blue-grey face, big hands and feet, on a skeleton
+                  posed by hand: sitting tangled in the net, scooping, throwing, rolling, roaring,
+                  standing, waving, loping) + yeti-ropes.js (the stakes, knots and ropes: taut with a
+                  sag, whipping back slack) + yeti-snow.js (snowballs and their rings, the splash and
+                  the splat, the great snowball, snow on the screen),
                   town-level.js (a port's town as a level, from town-layout.js: the ground, colliders
                   from the lots, the places at their doors, the bench at the top) + town-ways.js (each
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
@@ -276,6 +281,8 @@ src/
   explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder; and sliding
                       ahead of an avalanche: seated, flat, the pop, the tumble, the mitten
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
+  explorer-yeti.js    the explorer on the Yeti's plateau: kneeling at a knot, a snowball in the face, dazed
+                      with stars, a heap of snow on the hat
   outfits.js      geometry for every wearable style, and the face texture
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
   sea-foam.js     the sea's foam: how much by distance from a shore and by the wind, whitecaps on the crests, the drift and the frame that follow the wind; the rules and the same rules as GLSL (pure)
@@ -343,7 +350,8 @@ src/
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), rival-view.js (the kraken, and Sable on foot in a land race),
-                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment)
+                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), yeti-view.js (the Yeti's plateau, played
+                  by the game's own fight to one moment and held)
 tools/
   serve.py        static dev server, caching off
   check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed

@@ -115,7 +115,7 @@ const HELP = `tidewake.debug
   frostspire(at?)          Frostspire (async): ashore on it; 'summit' = on the summit beside the tongue (E slides you off, and
                            the avalanche comes); 'slide' = at the fall's foot, the snow coming; a lantern's id (foot, low,
                            balcony, half, shoulder, toothFoot, tooth) = beside it. There, run() works on the avalanche
-  yeti(at?)                the Yeti's island (async; Phase 20, plain shapes so far): ashore on it, at the rowboat ('beach');
+  yeti(at?)                the Yeti's island (async; Phase 20, drawn but not yet in the game): ashore on it, at the rowboat ('beach');
                            'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied;
                            'freed' = there with him free. Says how the fight and the save's record stand
   oldSaltmarsh(at?)        Old Saltmarsh, the level (async): ashore on it, the mountain woken and the tempered chain fitted

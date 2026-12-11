@@ -35,7 +35,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `hull=his` is grandfather's ship (with any `tier` for the sails); `view=stern` and
   `view=waist` are close on her gallery and her rails.
 - `outfit`, `ship`, `prop`, `rowboat`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
-  `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `kraken`, `pacer`, `avalanche`.
+  `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `kraken`, `pacer`, `avalanche`, `yeti`.
 - `island`: one real island at sea, by name:
   `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`,
   or `form=twin` for the biggest island of a form;
@@ -77,6 +77,9 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   the rim, and letting go); the explorer takes the outfit subject's dress (`top=parka&hat=furHood`).
   Sheets `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide` (the parka in every pose,
   hood on and off).
+- `yeti`: the Yeti's plateau (Phase 20), the snow played by the game's own fight up to one moment and held:
+  `show=yeti&at=sit|scoop|throw|roll|roar|stand|wave|lope|freed|ropes|knot|whip|slack|ball|fan|splash|splat|forming|roller|burst|screen|kneel|hit|dazed|bonk|overview&view=spot`.
+  Sheets `yeti`, `yeti-lights`.
 - `pacer`: Sable on foot in a land race, run by the game's own `LandRace` on a
   generated island (`biome`, `seed`, `dist` as `level`):
   `show=pacer&moment=wait|ready|run|crouch|hop|search|top&side=front|quarter|side|back|wide&view=spot`;
@@ -99,7 +102,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
-`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`… (`gallery.list()` has
+`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`… (`gallery.list()` has
 them all), or `views` / `lights` / `distance` for the subject showing. A sheet
 takes the parameters already showing, so `gallery.set({ bottom: 'skirt' })` first
 narrows it.

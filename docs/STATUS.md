@@ -4597,7 +4597,45 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `state.yeti = { stage, tries, best }` is in (`normalizeYeti` in
     `yeti-rules.js`; old saves `none`; `tries` never written; nothing
     reads it yet).
-  - [ ] 20.3 the Yeti, the ropes, the snowballs and the poses.
+  - [x] 20.3 the Yeti, the ropes, the snowballs and the poses, swapped in
+    for 20.2's plain boxes. **Him** (`ashore/yeti-art.js`): in the props style,
+    a shaggy white lump (faceted fur with tufts, blue-shaded underneath), a
+    blue-grey face with round eyes under fur brows, a cowlick, a big mouth with
+    two teeth, and blue-grey hands and soles; a skeleton of joints posed by hand
+    (`buildYeti().update(dt, t, act)`): sitting tangled (sulking, rocking,
+    tugging at the net, feet up with their soles out), scooping, throwing (the
+    arm cocked back, the other flung out, tongue out to aim, then over and
+    let go), rolling (the great snowball patted together, then a shove),
+    roaring (when you're knocked out), standing, waving and loping. The cargo
+    net is his: a diamond mesh of rope over his shoulders that slides off when
+    he's free and lies in a heap behind him. **The ropes** (`ashore/yeti-ropes.js`):
+    split stakes with an iron band in heaps of snow; a knot lashed round each
+    stake's foot that swells and wriggles as you work it; each rope a tube taut
+    from his shoulder with a little sag, shivering when he tugs; untied, it
+    whips back across the snow, its end flung up, and lies in loops. **The snow**
+    (`ashore/yeti-snow.js`): snowballs that leave his hand and spin, each
+    with a shadow ring on the snow that darkens and grows as it falls; the
+    splash (lumps flying, a puff, and a splat left lying for a few seconds); the
+    great snowball patted together in front of him, rolling and kicking up
+    snow, and bursting where it stops; and the snow on the screen after a hit
+    (drawn in clip space, opaque and at the near plane, so the ink edges
+    outline it, off to one side of the middle; it slides down and thins out in
+    2 s). **The explorer** (`explorer-yeti.js`, `ctx.yeti` from `level.fight.pose`):
+    kneeling at a knot, both hands tugging in turn; the splat (arms flung up,
+    snow stuck on the face for a second before it drops); dazed (sat down in
+    the snow, wobbling, stars going round); and the snowball on the head (a
+    heap on the hat, a squash, a shake that throws it off: `level.fight.bonk()`,
+    for 20.5's freeing). In play from `debug.yeti()`: he faces you, scoops and
+    throws, rolls at 2–1 knots, roars while you're out, and on the last knot
+    stands, the net slides off and he waves now and then. **The gallery**:
+    `show=yeti` (`gallery/yeti-view.js`: the snow played by the game's own
+    fight to one moment and held), sheets `yeti` (26 cells) and `yeti-lights`
+    (six under five lights), every cell read; the `yeti` check holds both
+    sheets to what they show. In the browser: the fight played from
+    `debug.yeti('plateau')`: throws, three hits to the knock-out and back,
+    kneeling at a knot, freeing him from the last one, the bonk; no console
+    errors. Left for 20.5: the freeing scene (`bonk()`, the lope to the rim,
+    sitting down there), him on the rim at sea, the sounds' hooks.
   - [x] 20.4 the wail, the `yeti` cue and the sounds. **Nobody has
     listened to any of it.** The cue `yeti` in `music/themes.js`, on a theme of
     its own (`THEMES.yeti`): a scamper in B minor, the cold islands' key, so
