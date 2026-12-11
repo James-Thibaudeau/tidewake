@@ -274,12 +274,14 @@ const TOOK = 1e-3;
 export function reaches(level, P, from, to) {
   const far = Math.hypot(to.x - from.x, to.z - from.z), pools = level.pools || [];
   for (const run of [false, true]) {
+    // (every take-off so far at this pace, in this try or an earlier one: a try that takes off from one of them, as
+    // fast, makes a jump already made, and goes where it went: it is over. And a try that never got far enough to jump
+    // goes as every later one will. Most calls are meant to fail, so this is most of what they cost)
+    const took = [];
     for (let at = 0; at <= Math.min(far, 5); at += 0.2) {
       const ctl = new CharacterController(level, P);
       ctl.teleport(from.x, from.y + 0.05, from.z, 0);
-      // (a run that takes off from where it took off last time, as fast, makes the same jump again: it is over; and one
-      // that never got far enough to jump goes as every later one will)
-      let took = null, jumped = false;
+      let jumped = false;
       for (let i = 0; i < 360; i++) {
         const p = ctl.pos, dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz) || 1e-9;
         if (ctl.grounded && d < 0.55 && Math.abs(p.y - to.y) < 0.3) return true;
@@ -290,8 +292,8 @@ export function reaches(level, P, from, to) {
         if (gone >= at) jumped = true;
         if (ev.jumped) {
           const now = [p.x, p.y, p.z, ctl.vel.x, ctl.vel.z];
-          if (took && now.every((v, j) => Math.abs(v - took[j]) < TOOK)) break;
-          took = now;
+          if (took.some((t) => now.every((v, j) => Math.abs(v - t[j]) < TOOK))) break;
+          took.push(now);
         }
       }
       if (!jumped) break;

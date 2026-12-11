@@ -22,7 +22,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 node tools/check.mjs
 ```
 
-About half a minute, no browser. Run it after every change. It checks syntax,
+No browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
@@ -110,6 +110,16 @@ island and the water to the harbour's quay, its zones on the CPU and in its shad
 sums, who may cross, how a voyage ends, names (kept by id, never one in use, changed only in port, shown escaped), the far page inked and kept, the map
 finished once every island you name is named, the save's record and the house's shares, `far`). One group at a time:
 `node tools/check.mjs imports`.
+
+Each group runs in a process of its own, several at a time (half the cores,
+up to 6; `TIDEWAKE_CHECK_JOBS=2` for fewer when other sessions are checking
+too). A group whose inputs haven't changed since it last passed, in any
+worktree, isn't run again: its line says *unchanged since it passed*. So a
+run after a small change takes seconds to a minute, and a cold run about two
+minutes (`--fresh` runs every group). The cache keeps what each group read
+(`tools/check-runner.mjs`, in the git folder); a group can only read files
+through `readFileSync`, `existsSync` and `readdirSync` from that module, or
+`source` and `files` in `check.mjs`, or the cache won't see them.
 
 It can't see rendering or behaviour. For those, use the browser: the game
 for behaviour, the gallery for looks, the jukebox for the score.

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Fast checks that need no browser and no dependencies:
+// Checks that need no browser and no dependencies:
 //
-//   node tools/check.mjs            everything (about a second)
+//   node tools/check.mjs            everything: each group in a process of its own, several at a time (a few
+//                                   minutes from cold; a group whose inputs haven't changed since it passed is
+//                                   not run again: tools/check-runner.mjs)
+//   node tools/check.mjs --fresh    everything, cached or not
 //   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | forms | ridge | yeti | dive | far
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //   node tools/check.mjs far write  writes tools/far-baseline.json (only when the far sea is meant to change)
@@ -35,7 +38,7 @@
 // top-level declarations starting in column 0.
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, watchSources, runChild, runGroups } from './check-runner.mjs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -50,8 +53,8 @@ function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []);
 }
-const files = walk(SRC);
-const source = Object.fromEntries(files.map((f) => [f, readFileSync(f, 'utf8')]));
+// (as views that note which files a group looks at: check-runner.mjs)
+const { files, source } = watchSources(walk(SRC), Object.fromEntries(walk(SRC).map((f) => [f, readFileSync(f, 'utf8')])));
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
 
 // ------------------------------------------------------------------ parsing
@@ -7205,25 +7208,11 @@ function generatedRoute(L) {
 }
 
 // --------------------------------------------------------------------- main
-const [only, arg] = process.argv.slice(2);
+const flags = process.argv.slice(2).filter((a) => a.startsWith('--')), [only, given] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+const arg = given == null ? undefined : Number.isNaN(Number(given)) ? given : Number(given);
 if (only && !checks[only]) {
   console.error(`Unknown check "${only}". Choose from: ${Object.keys(checks).join(', ')}`);
   process.exit(2);
 }
-let failed = 0;
-for (const name of only ? [only] : Object.keys(checks)) {
-  const t0 = performance.now();
-  let result;
-  try { result = await checks[name](arg == null ? undefined : Number.isNaN(Number(arg)) ? arg : Number(arg)); }
-  catch (e) { result = { errors: [e.stack || String(e)], note: 'crashed' }; }
-  const ms = Math.round(performance.now() - t0);
-  if (result.errors.length) {
-    failed++;
-    console.log(`FAIL ${name} (${result.note}, ${ms} ms)`);
-    for (const e of result.errors.slice(0, 25)) console.log('  ' + e.replace(/\n/g, '\n  '));
-    if (result.errors.length > 25) console.log(`  …and ${result.errors.length - 25} more`);
-  } else {
-    console.log(`ok   ${name} (${result.note}, ${ms} ms)`);
-  }
-}
-process.exit(failed ? 1 : 0);
+if (flags.includes('--child')) await runChild(only, arg, checks[only]);
+else process.exit((await runGroups(only ? [only] : Object.keys(checks), arg, { fresh: flags.includes('--fresh') })) ? 1 : 0);
