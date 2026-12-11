@@ -828,6 +828,22 @@ body.touch .slotName { min-height: 44px; }
 .foundFoot { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 16px; flex-wrap: wrap; }
 .foundFoot .btn.big { padding: 10px 22px; }
 
+/* ------------------------------------------------------------- the naming card (ui/far-chart.js) */
+#nameScreen { z-index: 42; background: rgba(6, 16, 34, 0.62); }
+.nameCard h2 { font-size: 26px; }
+.nameText { margin: 0 0 12px; font-size: 14.5px; opacity: 0.9; }
+.nameChoices { display: flex; flex-direction: column; gap: 8px; }
+.nameChoice { font: 700 24px Caveat, cursive; padding: 6px 14px; }
+.nameOwn { display: flex; gap: 8px; margin-top: 12px; }
+.nameOwn input {
+  flex: 1; min-width: 0; font: 700 24px Caveat, cursive; color: var(--text); background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(244, 213, 141, 0.5); border-radius: 12px; padding: 4px 12px; user-select: text; -webkit-user-select: text;
+}
+.nameOwn input:focus { outline: none; border-color: var(--gold); }
+.nameWhy { min-height: 1.3em; margin-top: 8px; font-size: 13.5px; color: #ffb3a8; }
+.mapPage { display: flex; align-items: center; gap: 6px; }
+.mapPage .ico { width: 20px; height: 20px; }
+
 /* ------------------------------------------------------------- ashore */
 body.ashore #windDial, body.ashore #sailGauge, body.ashore #rowCargo { display: none; }
 #btnReturnShip { display: none; margin-top: 8px; }

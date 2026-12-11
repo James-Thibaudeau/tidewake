@@ -292,7 +292,7 @@ src/
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
   far-text.js     the crossing's lines: the edge's card, the shipwright, the crossing, provisions (placeholders until docs/far-sea-text.md is approved) (pure)
-  far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen
+  far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
@@ -309,6 +309,7 @@ src/
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
+                  far-chart.js (the chart's far page, drawn as you go, the naming card and the finished map's title block),
                   landmarks.js (the landmarks' pictures on the chart),
                   port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),
@@ -325,14 +326,15 @@ src/
                   island ambience), eruption.js (the mountain's boom, a fireball's whistle and splash, a
                   hit on the hull, the flank sliding, the bell), fireworks.js (a rocket's whoosh, a shell's
                   boom and crackle, a port's cheer), rival.js (the kraken, a race buoy's bell, Sable's distress
-                  flare), instruments.js (the score's instruments and reverb),
+                  flare), yeti.js (the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
+                  a rope whipping back), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
                   landmarks' themes, their cues ashore and at sea, and the sea's colour near an island),
                   score.js (the sequencer: what the next bar holds, changes of cue on the bar, and the
                   colours laid over a cue: rain, night, the northern lights) (all pure);
-                  jukebox.js (the jukebox page)
+                  jukebox.js (the jukebox page, and the Yeti's sounds to try and measure)
   music-cues.js   the music's director: which cue the game wants and how much of it, where the boat is
                   among the islands, and the hold that stops it flipping at a zone's edge (pure)
   save.js         localStorage save/load and save-version migration

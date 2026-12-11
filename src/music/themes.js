@@ -405,6 +405,57 @@ Object.assign(CUES, {
   },
 });
 
+// The Yeti on his plateau (Phase 20): a scamper round a big, cross, tangled
+// fellow. B minor, the cold islands' key, so it comes in over the climb's cue
+// with no bar of bed between. Quick staccato steps with rests between them,
+// tiptoeing up the chord; a scurry that runs and pounces back down; and his
+// stomp, low and heavy, that scurries off up again. Funny, never scary.
+// `free` is the freed sting's (STINGS below), not in the cue's form.
+THEMES.yeti = {
+  key: 'B minor', steps: 8, beats: 4,
+  phrases: {
+    tiptoe: {
+      chords: 'Bm | A | G | F#m',
+      tune: 'B4 . D5 . F#5 . D5 F#5 | A5 . E5 . C#5 . E5 A5 | B5 . G5 . D5 . G5 B5 | A5 . F#5 . C#5 - . .',
+    },
+    scurry: {
+      chords: 'Bm | G | A | Bm',
+      tune: 'F#5 E5 D5 E5 F#5 . B5 . | G5 F#5 E5 F#5 G5 . B5 . | A5 G5 F#5 G5 A5 . C#6 . | D6 . B5 . F#5 . B4 .',
+    },
+    stomp: {
+      chords: 'G | D | Em | A',
+      tune: 'G4 - . G4 - . B4 D5 | F#4 - . F#4 - . A4 D5 | E4 - . E4 - . G4 B4 | C#5 . E5 . A5 . C#6 .',
+    },
+    // freed: up the bright chord of the key and held at the top
+    free: {
+      chords: 'D | D',
+      tune: 'D5 F#5 A5 D6 . A5 D6 F#6 | A6 - - - - - . .',
+    },
+  },
+};
+
+// The fight: the scamper over his oom-pah on the horn, a layer more as the knots come
+// off (1 with six or five left, 2 with four or three, 3 with the last two: his three
+// tempers, YETI.stages). A fiddle has the tune, warm, with a shaker; then a celesta
+// doubles it and a harp and bodhrán join; at the end a tin whistle takes it up an
+// octave over a frame drum. `eager`: it starts on its tune and never rests.
+CUES.yeti = {
+  theme: 'yeti', tempo: 132, gain: 1.1, plain: true, urgent: true, eager: true,
+  form: ['tiptoe', 'scurry', 'stomp', 'scurry'], rest: [0, 0],
+  drift: 'Bm | G | A | Bm',
+  layers: {
+    bed: { voice: 'strings', vol: 0.28, oct: 3 },
+    bass: { voice: 'horn', vol: 0.55, from: 1, oct: 3, pattern: '1 . 0 . 1 . 0 .' },
+    melody: { voice: 'fiddle', vol: 1, from: 1 },
+    rhythm: { vol: 0.26, from: 1, pattern: 's . s s . s s .' },
+    sparkle: { voice: 'celesta', vol: 0.45, from: 2 },
+    counter: { voice: 'harp', vol: 0.42, from: 2, oct: 3, pattern: '. 5 8 5 . 5 8 5' },
+    drums: { vol: 0.3, from: 2, pattern: 'b . . b . . b .' },
+    descant: { voice: 'whistle', vol: 0.36, from: 3, shift: 12 },
+    stamp: { vol: 0.3, from: 3, pattern: 'd . . . d . . .' },
+  },
+};
+
 // Sable's theme. The director plays it from the moment the Redwing turns
 // up (the horn sting comes first, before the sails are in sight) until
 // Sable sails off: an encounter, a race, the tow and the kraken. Races are
@@ -587,4 +638,8 @@ export const STINGS = {
   // buried, a squeezebox letting its breath go
   'avalanche-out': { voice: 'celesta', oct: 4, steps: [2, 4, 6, 9, 6, 9], each: 0.13, vol: 1.3 },
   'avalanche-buried': { voice: 'squeezebox', oct: 3, steps: [4, 2, 0], each: 0.3, vol: 0.9 },
+  // the Yeti: freed, a fiddle up his theme's bright chord to a long top note; knocked out, a celesta
+  // wobbling round and down like the stars round your head
+  'yeti-freed': { voice: 'fiddle', theme: 'yeti', phrase: 'free', tempo: 132, shift: 0, vol: 1.1 },
+  'yeti-out': { voice: 'celesta', oct: 4, steps: [9, 7, 9, 7, 4, 2, 4, 0], each: 0.14, vol: 1.2 },
 };

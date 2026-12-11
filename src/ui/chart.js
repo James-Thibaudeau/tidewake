@@ -2,7 +2,8 @@
 // both (fog of war, islands, quests, the Redwing). Methods are mixed into UI
 // (see ../ui.js), so `this` is the UI instance. Rough water's hatching and
 // names on the chart are chart-seas.js; the landmarks' pictures, landmarks.js;
-// the ports' pictures, port-pictures.js.
+// the ports' pictures, port-pictures.js. The chart's far page (past the edge,
+// once crossed) is far-chart.js: openMap opens at the sea you are in.
 import { MAP_RES, MAP_CELL, WORLD_HALF } from '../config.js';
 import { bearingDeg } from '../util.js';
 import { $, TAU, clampN } from './shared.js';
@@ -247,7 +248,7 @@ export class ChartUI {
   mapFitZoom() {
     const c = this.el.mapCanvas;
     const w = c.clientWidth || window.innerWidth, h = c.clientHeight || window.innerHeight;
-    return Math.min(w, h) / (WORLD_HALF * 2.15);
+    return Math.min(w, h) / (this.mapHalf() * 2.15);
   }
 
   zoomMapAt(f, px, py) {
@@ -263,9 +264,9 @@ export class ChartUI {
   }
 
   clampMap() {
-    const m = this.map;
-    m.cx = clampN(m.cx, -WORLD_HALF, WORLD_HALF);
-    m.cz = clampN(m.cz, -WORLD_HALF, WORLD_HALF);
+    const m = this.map, half = this.mapHalf();
+    m.cx = clampN(m.cx, -half, half);
+    m.cz = clampN(m.cz, -half, half);
   }
 
   resizeMap() {
@@ -283,19 +284,20 @@ export class ChartUI {
     const m = this.map;
     if (m.open) return;
     m.open = true;
+    this.pickMapPage(); // (the sea you are in: far-chart.js)
     this.el.mapScreen?.classList.remove('hidden');
     this.resizeMap();
     const b = this.game.boat;
     const fit = this.mapFitZoom();
     m.zoom = clampN(Math.min((this.el.mapCanvas.clientWidth || 800), (this.el.mapCanvas.clientHeight || 600)) / 4200, fit, 1.2);
-    m.cx = b ? b.pos.x : 0; m.cz = b ? b.pos.z : 0;
+    m.cx = b && this.mapShipHere ? b.pos.x : 0; m.cz = b && this.mapShipHere ? b.pos.z : 0;
     this.clampMap();
-    this.buildFog();
+    if (m.page === 'far') this.buildFarInk(); else this.buildFog();
     m.dirty = true;
     this.updateMapStats();
     const loop = (now) => {
       if (!m.open) return;
-      if (now - m.fogT > 1000) { this.buildFog(); m.fogT = now; m.dirty = true; }
+      if (now - m.fogT > 1000) { if (m.page === 'far') this.buildFarInk(); else this.buildFog(); m.fogT = now; m.dirty = true; }
       if (m.dirty || now - m.lastDraw > 200) {
         this.drawMap(now);
         m.dirty = false; m.lastDraw = now;
@@ -339,6 +341,7 @@ export class ChartUI {
   updateMapStats() {
     const st = this.game.state, w = this.game.world;
     if (!st || !w || !this.el.mapStats) return;
+    if (this.map.page === 'far') return this.updateFarMapStats();
     const total = w.islands.length;
     const found = (st.treasures?.size || 0);
     this.el.mapStats.innerHTML =
@@ -348,6 +351,7 @@ export class ChartUI {
   }
 
   drawMap(now) {
+    if (this.map.page === 'far') return this.drawFarMap(now); // (past the edge: far-chart.js)
     const g = this.mapCtx, c = this.el.mapCanvas, game = this.game, st = game.state, world = game.world;
     if (!g || !st || !world) return;
     const dpr = this.mapDpr || 1, m = this.map;
@@ -458,9 +462,9 @@ export class ChartUI {
     this.drawCrewMarks(g, X, Y, dpr);   // his old crew's cards, waiting at their ports (ui/crew.js)
     this.drawQuestMarkers(g, X, Y, z, 14 * dpr);
     this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true);
-    // ship
+    // ship (not out there, where the home page has no ship on it)
     const b = game.boat;
-    if (b) {
+    if (b && this.mapShipHere) {
       g.save();
       g.translate(X(b.pos.x), Y(b.pos.z));
       g.rotate((bearingDeg(b.heading) * Math.PI) / 180);

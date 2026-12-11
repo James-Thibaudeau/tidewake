@@ -9,6 +9,7 @@
 // is all a session that can't listen has to go on.
 import { SoundSystem } from '../audio.js';
 import { VOICES } from '../audio/instruments.js';
+import { YETI_SOUNDS } from '../audio/yeti.js';
 import { CUES, RANGES, DRUMS, STINGS } from './themes.js';
 import { noteMidi, noteName, parseKey } from './notation.js';
 
@@ -21,6 +22,10 @@ const HELP = `jukebox
                           Low quality score; volume: 1 = as loud as in the game; rain, night, aurora: the cue's colours
                           (a cue with no such colour plays as it is); aurora is the northern lights' layer
   sting(name?)            a one-off phrase over whatever is on, in its key: sting('whale')
+  sound(name, opts?)      one of the Yeti's sounds (${YETI_SOUNDS.join(' | ')}): sound('yeti-wail', { near: 0 })
+                          for the wail far off, 1 right there; opts.volume 0-1, as by distance
+  measureSounds(list?)    each of those (or [name, opts] pairs), offline: loudness over the samples above -40 dB, peak,
+                          and whether it clipped
   note(voice, note?)      one note on one instrument: note('fiddle', 'A4'); no note = a run up its range
   state()                 what is playing: cue, intensity, phase, layers, key, bar
   measure(seconds?, cues?, colour?)   every cue (or those named) at full intensity through an offline context
@@ -79,6 +84,36 @@ function note(voice, name) {
   run.forEach((m, i) => A.voice(voice, m, t + i * 0.3, 0.28, 1));
   A.voice(voice, run[Math.floor(run.length / 2)], t + run.length * 0.3 + 0.2, 2, 1);
   return `${voice} ${noteName(run[0])} to ${noteName(run[run.length - 1])}`;
+}
+
+/** One of the Yeti's sound effects (audio/yeti.js), as the game would play it. */
+function sound(name, opts = {}) {
+  if (!YETI_SOUNDS.includes(name)) return `No sound called "${name}". Choose from: ${YETI_SOUNDS.join(', ')}.`;
+  if (!ready()) return 'No sound here.';
+  A.play(name, opts);
+  return name;
+}
+
+/** The Yeti's sounds, each alone through an offline context: loudness over the part that sounds (above -40 dB), peak, clipped. */
+async function measureSounds(list = [...YETI_SOUNDS.map((n) => [n, {}]), ['yeti-wail', { near: 0 }], ['snow-splat', { hit: true }], ['snow-splat', { big: true }]]) {
+  const rows = [];
+  for (const [name, opts] of list) {
+    const sr = 44100, ctx = new OfflineAudioContext(2, sr * 6, sr), S = new SoundSystem();
+    S.ctx = ctx;
+    S.build();
+    S._play(name, opts);
+    const buf = await ctx.startRendering();
+    let sum = 0, n = 0, peak = 0;
+    const d = buf.getChannelData(0), e = buf.getChannelData(1);
+    for (let i = 0; i < d.length; i++) {
+      const x = Math.max(Math.abs(d[i]), Math.abs(e[i]));
+      peak = Math.max(peak, x);
+      if (x > 0.01) { sum += d[i] * d[i] + e[i] * e[i]; n += 2; }
+    }
+    const dB = (x) => Math.round(200 * Math.log10(x || 1e-9)) / 10;
+    rows.push({ sound: name + (Object.keys(opts).length ? ' ' + JSON.stringify(opts) : ''), rms: dB(Math.sqrt(sum / (n || 1))), peak: dB(peak), clipped: peak >= 1 });
+  }
+  return rows;
 }
 
 const state = () => (A.ctx ? { ...A.musicState(), ...set } : { cue: null, phase: 'not started', ...set });
@@ -164,6 +199,12 @@ function build() {
     b.addEventListener('click', () => window.jukebox.sting(name));
     stings.append(b);
   }
+  const sounds = el('div', { className: 'row' });
+  for (const [label, name, opts] of [...YETI_SOUNDS.map((n) => [n, n, {}]), ['yeti-wail far off', 'yeti-wail', { near: 0 }], ['snow-splat on you', 'snow-splat', { hit: true }]]) {
+    const b = el('button', { textContent: label });
+    b.addEventListener('click', () => sound(name, opts));
+    sounds.append(b);
+  }
   const measureBtn = el('button', { textContent: 'Measure every cue' });
   measureBtn.addEventListener('click', async () => {
     report.textContent = 'Measuring…';
@@ -186,6 +227,8 @@ function build() {
     el('p', { className: 'small', textContent: 'Intensity: 0 is the bed alone, 3 is every layer. Volume 1 is as loud as the music is in the game, where it sits under the sea. Rain, night and the northern lights are colours: they change on the next bar, and a cue without one plays as it is.' }),
     el('h2', { textContent: 'One-off phrases' }), stings,
     el('p', { className: 'small', textContent: 'Played once over whatever cue is on, in its key. The whale\'s is what the score plays when a whale breaches.' }),
+    el('h2', { textContent: 'Sounds' }), sounds,
+    el('p', { className: 'small', textContent: 'The Yeti\'s, as the game plays them: his wail (far off, then near), his call when free and its answer, a roar, his laugh; a snowball thrown, landing, landing on you, the great roller, a rope whipping back.' }),
     el('h2', { textContent: 'Instruments' }), voices,
     el('p', { className: 'small', textContent: 'Each plays a run up its range, then one long note.' }),
     el('h2', { textContent: 'Levels' }), el('div', { className: 'row' }, measureBtn), report,
@@ -193,4 +236,4 @@ function build() {
 }
 
 build();
-window.jukebox = { play, stop: () => play(null), set: (o) => { Object.assign(set, o); if (A.ctx) { ready(); force(); } paint(); return state(); }, sting: (name = 'whale') => (ready() ? (A.musicPhrase(name), name) : 'No sound here.'), note, state, measure, help: () => { console.log(HELP); return HELP; }, audio: A };
+window.jukebox = { play, stop: () => play(null), set: (o) => { Object.assign(set, o); if (A.ctx) { ready(); force(); } paint(); return state(); }, sting: (name = 'whale') => (ready() ? (A.musicPhrase(name), name) : 'No sound here.'), note, sound, state, measure, measureSounds, help: () => { console.log(HELP); return HELP; }, audio: A };

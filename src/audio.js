@@ -10,6 +10,8 @@
 //                   bell and Sable's distress flare
 //   eruption.js     the mountain's boom, a fireball's whistle and splash, a hit, the
 //                   flank coming down, the town's bell
+//   yeti.js         the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
+//                   a rope whipping back
 //   ashore.js       footsteps, jump and land, the coin chime, the chest
 //                   fanfare and an island's ambience
 //   instruments.js  the score's instruments (this.voice) and its reverb
@@ -20,6 +22,7 @@ import { AshoreSounds } from './audio/ashore.js';
 import { FireworkSounds } from './audio/fireworks.js';
 import { EruptionSounds } from './audio/eruption.js';
 import { RivalSounds } from './audio/rival.js';
+import { YetiSounds } from './audio/yeti.js';
 import { Instruments } from './audio/instruments.js';
 import { MusicPlayer } from './audio/music.js';
 
@@ -421,9 +424,9 @@ export class SoundSystem {
         this.noise(t + 0.12, 0.12, { type: 'bandpass', freq: 900, q: 2, vol: 0.12 });
         break;
       default:
-        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t)) this.playAshore(name, opts, t, shift);
+        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t) && !this.playYeti(name, opts, t)) this.playAshore(name, opts, t, shift);
         break;
     }
   }
 }
-mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, Instruments, MusicPlayer);
+mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, YetiSounds, Instruments, MusicPlayer);

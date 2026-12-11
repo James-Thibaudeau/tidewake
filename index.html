@@ -246,8 +246,9 @@
 
   <div id="mapScreen" class="screen hidden">
     <canvas id="mapCanvas"></canvas>
-    <div class="mapHead"><span class="ico" data-icon="map"></span> Sea Chart</div>
+    <div class="mapHead"><span class="ico" data-icon="map"></span> <span id="mapTitle">Sea Chart</span></div>
     <div class="mapTools">
+      <button id="mapPage" class="btn mapPage hidden"><span class="ico" data-icon="book"></span> <span class="label"></span></button>
       <button id="mapZoomIn" class="iconBtn" aria-label="Zoom in"><span data-icon="plus"></span></button>
       <button id="mapZoomOut" class="iconBtn" aria-label="Zoom out"><span data-icon="minus"></span></button>
       <button id="mapCenter" class="iconBtn" aria-label="Centre on ship"><span data-icon="target"></span></button>
@@ -298,6 +299,24 @@
       <div class="foundFoot">
         <button id="foundLater" class="btn">Later</button>
         <button id="foundMain" class="btn primary big">Read the journal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="nameScreen" class="screen hidden" role="dialog" aria-labelledby="nameTitle">
+    <div class="foundCard nameCard">
+      <div class="eyebrow" id="nameEyebrow"></div>
+      <h2 id="nameTitle"></h2>
+      <p class="nameText" id="nameText"></p>
+      <div class="nameChoices" id="nameChoices"></div>
+      <div class="nameOwn hidden" id="nameOwn">
+        <input id="nameInput" type="text" autocomplete="off" spellcheck="false" aria-label="Name">
+        <button id="nameOk" class="btn primary">Name it</button>
+      </div>
+      <div class="nameWhy" id="nameWhy" aria-live="polite"></div>
+      <div class="foundFoot">
+        <button id="nameLater" class="btn">Later</button>
+        <button id="nameWrite" class="btn">Write my own</button>
       </div>
     </div>
   </div>

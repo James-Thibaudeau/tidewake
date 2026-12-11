@@ -5,6 +5,7 @@
 // toasts, pause and the shipwreck screen. The rest is mixed in from ui/:
 //   ui/chart.js   minimap, sea chart, map markers
 //   ui/chart-seas.js   rough water on the sea chart: hatching and names
+//   ui/far-chart.js    the chart's far page (past the edge), drawn as you go, and the naming card
 //   ui/landmarks.js    the landmarks' pictures on the chart and the minimap
 //   ui/port.js    port screen (shipwright, quest board, tailor, the tabs), journal
 //   ui/paint-yard.js   the paint yard tab at port
@@ -25,6 +26,7 @@ import { $, PX_PER_DEG, clampN, esc, fmt } from './ui/shared.js';
 import { ICONS } from './ui/icons.js';
 import { ChartUI } from './ui/chart.js';
 import { SeasUI } from './ui/chart-seas.js';
+import { FarChartUI } from './ui/far-chart.js';
 import { LandmarksUI } from './ui/landmarks.js';
 import { PortPicturesUI } from './ui/port-pictures.js';
 import { PortUI } from './ui/port.js';
@@ -72,6 +74,7 @@ export class UI {
     this.bindButtons();
     this.setupMinimap();
     this.setupMap();
+    this.setupFarChart();
     this.buildControlsHelp();
 
     window.addEventListener('resize', () => {
@@ -154,7 +157,7 @@ export class UI {
     this.on('mapZoomOut', () => this.zoomMapAt(1 / 1.5));
     this.on('mapCenter', () => {
       const b = g.boat;
-      if (b) { this.map.cx = b.pos.x; this.map.cz = b.pos.z; this.map.zoom = Math.max(this.map.zoom, this.mapFitZoom() * 4); this.map.dirty = true; }
+      if (b && this.mapShipHere) { this.map.cx = b.pos.x; this.map.cz = b.pos.z; this.map.zoom = Math.max(this.map.zoom, this.mapFitZoom() * 4); this.map.dirty = true; }
     });
     // Port tabs
     this.portTab = 'shipwright';
@@ -582,4 +585,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);
+mixin(UI, ChartUI, SeasUI, FarChartUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);

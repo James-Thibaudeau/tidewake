@@ -1,7 +1,8 @@
 // The far sea, the game's side (Phase 24.2: docs/feature-plan.md, "Past the edge of the chart"):
 // game.far. Fitting out at Port Haven's Stores, the edge's card, the crossing out and home (its scene
 // is far-crossing.js), which sea is live, provisions by the day out there and running out, a wreck out
-// there, and the far islands seen (by number: names are 24.3).
+// there, the far islands seen, the chart's far page inked as she sails (24.3: drawn by ui/far-chart.js), and
+// naming a far island: the card on its beach, and changing a name in port.
 //
 // Which sea is live: `game.world` is always the home sea, because everything that keeps a record by an
 // island's id (quests, the story, the crew, the chart, honours) is the home sea's. The sea the boat is
@@ -11,11 +12,13 @@
 // (game.js asks `far.away`). The far sea's World is built the first time it is needed: in the crossing.
 //
 // The rules are far-rules.js (pure), the words far-text.js (placeholders), the numbers FAR in config.js.
-import { FAR } from './config.js';
+import { FAR, SECRET_ISLANDS } from './config.js';
 import { World, IslandStreamer } from './world.js';
 import { shoreMap } from './ocean.js';
 import { setWaveSea } from './waves.js';
-import { mayCross, buyStores, useStores, storesOut, afterCrossing, voyageEnds, edgeLeadsTo, voyageAt, recordKey, daysLeft } from './far-rules.js';
+import { mayCross, buyStores, useStores, storesOut, afterCrossing, voyageEnds, edgeLeadsTo, voyageAt, recordKey, daysLeft, nameable, nameOf, giveName, mayRename, finishMap, namesInUse, suggestNames, inkAround, packMap, unpackMap } from './far-rules.js';
+import { nearShore } from './island-forms.js';
+import { NAMES } from './eruption-text.js';
 import { canSwitch } from './restore-rules.js';
 import { FAR_TEXT, fillFar } from './far-text.js';
 import { Crossing } from './far-crossing.js';
@@ -33,6 +36,9 @@ export class Far {
     this.crossing = null;             // the crossing's scene while it runs (far-crossing.js)
     this.offered = false;             // the edge's card has been shown on this run at the edge
     this.turned = null;               // why the edge's current last turned a ship ('own' | 'stores'), for the shipwright
+    this.bits = null;                 // the far page's grid, unpacked from state.far.map when first asked for (mapBits)
+    this.inkT = 0;                    // till the page is next inked round the boat
+    this.naming = false;              // the naming card is up
     game.events.on('dock', (I) => this.docked(I));
   }
 
@@ -75,7 +81,7 @@ export class Far {
 
   /** A new voyage: the home sea, nothing under way. */
   reset() {
-    this.crossing = null; this.offered = false; this.turned = null;
+    this.crossing = null; this.offered = false; this.turned = null; this.bits = null; this.inkT = 0;
     this.useSea('home');
   }
 
@@ -199,6 +205,7 @@ export class Far {
     const was = daysLeft(R.stores);
     R.stores = useStores(R.stores, dt);
     const now = daysLeft(R.stores);
+    this.inkWake(dt);
     if (storesOut(R.stores)) {
       g.ui.toast(T.sea.out, 'warn');
       this.cross('home', 'stores');
@@ -225,7 +232,7 @@ export class Far {
   sight(I, how) {
     if (!this.out || I.isReef || this.seen(I)) return;
     this.R.seen.push(recordKey('far', I));
-    this.game.ui.banner(fillFar(T.sea.island, { n: I.id }), how || T.sea.unnamed);
+    this.game.ui.banner(this.label(I), how || T.sea.unnamed);
     this.game.audio.play('discover');
     this.game.saveVoyage();
   }
@@ -252,6 +259,102 @@ export class Far {
 
   /** The port a voyage's end comes to (far-rules.js voyageEnds): Port Haven. (The far harbour, once it can be found, is 24.6's.) */
   endsAt(end) { return end.port === 'harbour' && this.harbourPort ? this.harbourPort : this.game.world.home; }
+
+  // ------------------------------------------------------------ the far page, drawn as you go
+
+  /** The far page's grid (far-rules.js FAR_MAP), unpacked from the save the first time it is asked for. */
+  mapBits() { return this.bits || (this.bits = unpackMap(this.R.map)); }
+
+  /** Every so often at the helm out there (update): the sea round the boat inked on the far page, and kept at once. */
+  inkWake(dt) {
+    this.inkT -= dt;
+    if (this.inkT > 0) return;
+    this.inkT = FAR.map.every;
+    const b = this.game.boat.pos;
+    if (inkAround(this.mapBits(), b.x, b.z, FAR.map.ink)) {
+      this.R.map = packMap(this.bits);
+      this.game.ui.map.dirty = true;
+    }
+  }
+
+  // ------------------------------------------------------------ names
+
+  /** What far island I is called: the name you gave it, or its number until then (the banner; the chart says "Unnamed island"). */
+  label(I) { return nameOf(this.R, I) || fillFar(T.sea.island, { n: I.id }); }
+
+  /** Every name in use, in either sea (far-rules.js namesInUse): no suggestion is one, and none may be typed. */
+  usedNames() {
+    const w = this.game.world;
+    return namesInUse(w.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, w.wreck?.name], this.R.names);
+  }
+
+  /**
+   * The first time you stand on far island I's beach: the naming card, if it has no name yet. "Later" leaves it
+   * unnamed, and the card comes again next time. (24.4 calls this from the beach.)
+   */
+  landed(I) { return this.offerName(I); }
+
+  /**
+   * At sea out there, slowed by the shore of a far island seen and not yet named: "Name this island" (game.js,
+   * with the other spots). A stand-in until the far islands can be landed on (24.4), whose beach calls landed().
+   */
+  interaction(boat) {
+    const g = this.game, W = this.world;
+    if (!this.out || this.crossing || this.naming || Math.abs(boat.speed) >= g.refits.landSpeed) return null;
+    for (const I of W.near(boat.pos.x, boat.pos.z)) {
+      if (!nameable(I, W) || nameOf(this.R, I) || !this.seen(I)) continue;
+      if (nearShore(I, boat.pos.x, boat.pos.z, g.refits.landRange)) return { prompt: T.name.prompt, action: () => this.offerName(I) };
+    }
+    return null;
+  }
+
+  /** A named island tapped on the far page: in port, the card to change its name; at sea, why not. */
+  rename(I) {
+    if (!nameOf(this.R, I)) return;
+    if (!mayRename(this.game.mode)) { this.game.ui.toast(T.chart.notHere, 'info'); return; }
+    this.offerName(I, true);
+  }
+
+  /**
+   * The naming card for far island I (ui/far-chart.js): three suggestions, your own, or later. `rename`: in port,
+   * a new name for one that has one. Resolves the name given, or null.
+   */
+  async offerName(I, rename = false) {
+    const g = this.game, W = this.farWorld(), own = nameOf(this.R, I);
+    if (this.naming || !nameable(I, W) || (rename ? !own || !mayRename(g.mode) : own)) return null;
+    this.naming = true;
+    g.ui.setPrompt(null);
+    const used = this.usedNames();
+    const why = (text) => {
+      const r = giveName(this.R, I, text, used, W);
+      return r.why === 'bad' ? fillFar(T.name.bad, { n: FAR.names.most }) : r.why ? T.name.taken : null;
+    };
+    const name = await g.ui.showNameCard({
+      eyebrow: T.name.eyebrow, title: rename ? fillFar(T.name.rename, { island: own }) : T.name.title, text: T.name.text,
+      suggestions: suggestNames(I, used), value: rename ? own : '', why,
+    });
+    this.naming = false;
+    return name ? this.setName(I, name) : null;
+  }
+
+  /**
+   * Give far island I the name `text`, if it may have it (far-rules.js giveName), and keep it at once. The last
+   * name given finishes the map: its day is kept for the title block, and a banner says so. Returns the name, or null.
+   */
+  setName(I, text) {
+    const g = this.game, W = this.farWorld(), r = giveName(this.R, I, text, this.usedNames(), W);
+    if (r.why) return null;
+    this.R.names = r.far.names;
+    const fin = finishMap(this.R, W, g.state.day);
+    if (fin.now) this.R.finished = fin.far.finished;
+    g.ui.toast(fillFar(T.name.done, { island: r.name }), 'gold');
+    g.audio.play('discover');
+    if (fin.now) g.ui.banner(T.map.banner, T.map.bannerSub);
+    g.ui.map.dirty = true;
+    g.events.emit('name', I, r.name);
+    if (g.mode === 'docked') g.savePortState(); else g.saveVoyage();
+    return r.name;
+  }
 
   // ------------------------------------------------------------ fitting out
 
