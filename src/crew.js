@@ -84,7 +84,7 @@ export class Crew {
   /** You meet them at their port, and say you'll help: their favour is a quest. */
   meet(id) {
     const g = this.game, M = crewById(id), C = this.C, L = CREW_LINES[id];
-    if (!M || C[id] !== 'lead' || g.mode !== 'docked' || g.dockedIsland !== this.port(M)) return false;
+    if (!M || C[id] !== 'lead' || !g.inPort || g.dockedIsland !== this.port(M)) return false;
     const F = this.draft(M);
     if (!F) return false;
     const day = g.state.day || 1, I = F.target != null ? this.world.islands[F.target] : null;
@@ -146,7 +146,7 @@ export class Crew {
     const wasOpen = !ui.el.portScreen?.classList.contains('hidden');
     ui.closePort();
     await ui.showStoryCards([...L.story.map((s) => ({ art, ...s })), { art, title: L.name, text: L.keep }]);
-    if (g.mode === 'docked' && wasOpen) ui.openPort(port, 'quests');
+    if (g.inPort && wasOpen) ui.openPort(port, 'quests');
     ui.toast(fill(CREW_TEXT.joined, { name: L.name }), 'gold');
     ui.toast(`${this.keepsakeName(M)} added to your wardrobe`, 'gold');
   }

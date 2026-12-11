@@ -69,7 +69,7 @@ export class PenPal {
     const g = this.game;
     if (!write(this.R, topic)) return false;
     g.audio.play('click');
-    if (g.mode === 'docked') g.savePortState(); else g.saveVoyage();
+    if (g.inPort) g.savePortState(); else g.saveVoyage();
     return true;
   }
 

@@ -1,0 +1,102 @@
+// Walking a port's town (Phase 22, docs/feature-plan.md, "Phase 22: A walk round the harbour"): the game's
+// side, game.towns.
+//   stepAshore()    the port screen's "Step ashore": the screen closes and you stand on the pier beside your
+//                   ship (ashore.js runs the walk, on ashore/town.js's level, with town: true)
+//   openPlace(P)    a place's pane: the port screen's own, over the town, which stands still while it is open
+//                   (held); its "Back to the town" closes it (game.setSail does, while you walk)
+//   going aboard    walking to your ship ("Go aboard") or the pause menu's "Return to ship" is ashore.leave(),
+//                   which for a town opens the port screen again, as if you had just docked
+//   lend(I)         what the sea has built (every island in range, Port Haven's town, pier and slipway among
+//                   them, and your ship) lent to the town's scene while you walk, and given back after: the
+//                   town is the one you sailed up to, and nothing is built a second time
+//   update(dt)      while you walk: your ship riding the swell at the pier, the town's lamps, clock and boats
+// While you walk you are still in port (game.inPort): what you buy is banked, the save is a port's, and a
+// reload puts you at the pier docked. Only Port Haven is walked so far; the other eight follow (22.5).
+import * as THREE from 'three';
+import { townSpec } from './town-styles.js';
+import { buildTownWalk } from './ashore/town.js';
+
+/** The towns that can be walked so far, by name. */
+export const WALKABLE = new Set(['Port Haven']);
+
+export class Towns {
+  constructor(game) {
+    this.game = game;
+  }
+
+  /** Can island I's town be walked (docked at it, in the home sea)? */
+  canWalk(I) {
+    const g = this.game;
+    return !!I && !!I.port && !I.camp && WALKABLE.has(I.name) && !!townSpec(I.name) && !g.far?.away;
+  }
+
+  /** Are you walking a town (from the level being laid until you are back aboard)? */
+  get walking() { return !!this.game.ashore?.level?.port; }
+
+  /** Is a place's pane open over the town? Then the town stands still. */
+  get held() { return this.walking && !this.game.ui.el.portScreen?.classList.contains('hidden'); }
+
+  /** The port screen's "Step ashore". */
+  async stepAshore() {
+    const g = this.game, I = g.dockedIsland;
+    if (g.mode !== 'docked' || !this.canWalk(I)) return;
+    g.ui.closePort();
+    if (!g.streamer.built.has(I)) g.streamer.buildAll(g.boat.pos.x, g.boat.pos.z);
+    await g.ashore.enter(I, { town: true, build: (J) => buildTownWalk(J, { lent: this.lend(J) }) });
+  }
+
+  /** Place P's pane, over the town. */
+  openPlace(P) {
+    const g = this.game;
+    if (!this.walking || this.held) return;
+    g.ui.setPrompt(null);
+    g.audio.play('click');
+    g.ui.openPort(g.ashore.island, P.tab);
+  }
+
+  /** "Back to the town": the pane closes and the town goes on; the places' badges as they are now. */
+  closePane() {
+    this.game.ui.closePort();
+    this.game.ashore.town.refresh();
+  }
+
+  /** After the Tailor's wardrobe (creator.js shows its own scene, then puts you back at the helm, at sea's keys): on foot again. */
+  resume() {
+    const g = this.game, A = g.ashore;
+    if (!this.walking || !A.active) return;
+    g.setView({ scene: A.scene, camera: g.camera });
+    g.input.setScheme('land');
+    g.boat.explorer.setPose('ground');
+  }
+
+  /**
+   * Lend island I's level what the sea has built: a group holding the sea's islands and your ship, set so
+   * that I's middle is the level's, and the shallows' map lined up the same way. giveBack() puts it all back.
+   */
+  lend(I) {
+    const g = this.game, holder = new THREE.Group(), lent = [];
+    holder.name = 'lent from the sea';
+    holder.position.set(-I.x, 0, -I.z);
+    const lend = (o) => { if (o?.parent) { lent.push([o, o.parent]); holder.add(o); } };
+    for (const rec of g.streamer.built.values()) lend(rec.group);
+    lend(g.boat.group);
+    const at = g.ocean.uniforms.uShoreAt.value, was = at.clone();
+    at.set(was.x + I.x, was.y + I.z);
+    return { holder, giveBack: () => { for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
+  }
+
+  /** Each frame you walk (not while a pane is open): your ship at the pier and the life of the islands. */
+  update(dt) {
+    if (!this.walking) return;
+    const g = this.game, A = g.ashore, w = g.weather, b = g.boat, p = A.ctl?.pos, I = A.island;
+    // (the ship rides the swell as she does docked; the explorer is ashore, so her helm's pose is not theirs)
+    const ex = b.explorer;
+    b.explorer = HELD;
+    try { b.animate(dt, g.elapsed, { angle: w.windAngle, strength: w.windStrength }, g.state.health / b.maxHealth, g.env.night, g.upv); } finally { b.explorer = ex; }
+    g.streamer.animate(g.elapsed, g.env.night, b.pos, g.isleEnv());
+    if (p) g.streamer.lod(I.x + p.x, I.z + p.z);
+  }
+}
+
+// what the boat's animate() poses at the helm while the explorer is ashore: nobody
+const HELD = { update() {} };

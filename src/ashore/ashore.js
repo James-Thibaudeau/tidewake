@@ -28,6 +28,9 @@
 // rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
 // The Yeti's fight (level.fight: yeti.js) runs before the controller.
 // A level's flower for the pressed-flower book (level.flower) is picked by flower-play.js.
+// A port's town (level.port: town.js, from the port screen by towns.js with `town: true`) is walked
+// from the pier beside your ship: its places open the port screen's panes (town-play.js), it keeps no
+// island record, and leaving it is going aboard, back to the port screen, docked.
 // A dive (level.dive: the test tank, dive-tank.js) is walked under water with DIVE's
 // numbers in place of ASHORE's; its air, bells and hose are dive-play.js.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
@@ -80,6 +83,7 @@ import { YetiPlay } from './yeti-play.js';
 import { sledding } from '../explorer-run.js';
 import { Picking } from './flower-play.js';
 import { Diving } from './dive-play.js';
+import { TownPlay } from './town-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -149,6 +153,7 @@ export class Ashore {
     this.yeti = new YetiPlay(this);
     this.picking = new Picking(this);
     this.diving = new Diving(this);
+    this.town = new TownPlay(this);
   }
 
   // ----------------------------------------------------------- at sea
@@ -197,23 +202,28 @@ export class Ashore {
 
   /** The island's saved record, made or brought to the level it has now (plans.js: a new level keeps visited and the chest). */
   progress(I) {
+    if (I.port) return { visited: true, coins: [], caches: [], chest: false }; // (a port's town keeps none: towns.js)
     const A = this.game.state.ashore || (this.game.state.ashore = {});
     const k = this.keyOf(I);
     return (A[k] = meetLevel(A[k], I.ashen ? 0 : levelVersion(I))); // (Old Saltmarsh's level is no plan's)
   }
 
   // ------------------------------------------------------------- arrive
-  /** opts.build: a level builder to use in place of the island's own (the test level: debug.js). */
+  /**
+   * opts.build: a level builder to use in place of the island's own (the test level: debug.js).
+   * opts.town: a port's town, stepped into from the port screen, docked (towns.js): no anchor, no rowboat.
+   */
   async enter(I, opts = {}) {
-    const g = this.game;
-    if (this.active || g.mode !== 'sailing') return;
-    g.boat.speed = 0; g.boat.sailLevel = 0;
-    g.saveVoyage(); // the voyage remembers the anchored boat (saved while still 'sailing')
+    const g = this.game, town = !!opts.town;
+    if (this.active || g.mode !== (town ? 'docked' : 'sailing')) return;
+    if (!town) {
+      g.boat.speed = 0; g.boat.sailLevel = 0;
+      g.saveVoyage(); // the voyage remembers the anchored boat (saved while still 'sailing')
+    }
     g.mode = 'landing';
     g.ui.setPrompt(null);
-    g.syncAnchor();
-    g.audio.play('dock');
-    await g.ui.fade(1, 0.6);
+    if (!town) { g.syncAnchor(); g.audio.play('dock'); }
+    await g.ui.fade(1, town ? 0.45 : 0.6);
 
     this.island = I;
     // the rowboat is drawn up on the beach facing the anchored ship
@@ -259,6 +269,7 @@ export class Ashore {
     this.yeti.enter(L);
     this.picking.enter(L, I);
     this.diving.enter(L, I);
+    this.town.enter(L);
     this.cam = new FollowCamera(g.camera, L);
     this.cam.snap(this.ctl, L.spawn.yaw);
     this.shadow = new GroundShadow();
@@ -288,9 +299,10 @@ export class Ashore {
     g.syncAnchor();
     document.body.classList.add('ashore');
     this.active = true;
-    g.ui.setAshore(this.nameOf(I), 0, this.remaining());
+    // (a town has no coins to count, and stepping into one is no landing: towns.js)
+    g.ui.setAshore(L.port ? null : this.nameOf(I), 0, this.remaining());
     g.saveVoyage();
-    g.events.emit('ashore:enter', I);
+    if (!L.port) g.events.emit('ashore:enter', I);
     // let a frame render before fading in so the camera is placed
     this.update(0.016, { jump: 0, action: 0 });
     await g.ui.fade(0, 0.6);
@@ -316,6 +328,7 @@ export class Ashore {
   async leave() {
     const g = this.game;
     if (!this.active) return;
+    const town = !!this.level.port;
     this.active = false;
     this.prompt = null;
     g.ui.setPrompt(null);
@@ -325,8 +338,9 @@ export class Ashore {
     this.yeti.leave();
     this.picking.leave();
     this.diving.leave();
-    g.events.emit('ashore:leave', this.island);
-    await g.ui.fade(1, 0.5);
+    this.town.leave();
+    if (!town) g.events.emit('ashore:leave', this.island);
+    await g.ui.fade(1, town ? 0.4 : 0.5);
     this.borrowSky(false);
     g.ocean.setCalm(null);
     g.ocean.setShoal(null);
@@ -354,6 +368,7 @@ export class Ashore {
     g.ui.setAshore(null);
     g.input.setScheme('sea');
     g.setView(null);
+    if (town) return this.aboard();
     g.mode = 'sailing';
     g.applyUpgrades(); // explorer back at the helm, anchor stowed
     g.dockCooldown = 3;
@@ -361,6 +376,17 @@ export class Ashore {
     g.saveVoyage();
     if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.nameOf(this.island)}. Bank it at a port!`, 'gold');
     await g.ui.fade(0, 0.6);
+  }
+
+  /** Back aboard from a town, at the pier: the port screen again, as if you had just docked (nothing banked twice). */
+  async aboard() {
+    const g = this.game, I = this.island;
+    g.mode = 'docked';
+    g.applyUpgrades(); // explorer back at the helm
+    g.cam.yaw = g.boat.heading; g.cam.lastLook = -10;
+    g.savePortState();
+    g.ui.openPort(I);
+    await g.ui.fade(0, 0.45);
   }
 
   /** Move the sky, sun, clouds, ocean and weather into (or back out of) the island scene. */
@@ -587,8 +613,9 @@ export class Ashore {
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null });
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
-    if (this.active) this.drag.update(dt);
+    if (this.active && !L.port) this.drag.update(dt); // (tied up at a pier, she drags no anchor)
     this.picking.update(dt, t, g.env.night);
+    this.town.update(ctl.pos);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
     this.updateLights(t);
@@ -806,6 +833,9 @@ export class Ashore {
     // a knot on the Yeti's plateau (yeti.js): pressing kneels, and the fight does the rest
     const kp = L.fight?.prompt(this.ctl);
     if (kp) { prompt = kp.prompt; action = kp.action; }
+    // a place in a town: its pane (town-play.js)
+    const tp = this.town.prompt(p);
+    if (tp) { prompt = tp.prompt; action = tp.action; }
     // the flower for the book (flower-play.js)
     const fl = this.picking.prompt(p);
     if (fl) { prompt = fl.prompt; action = fl.action; }
