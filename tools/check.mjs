@@ -4560,6 +4560,78 @@ const checks = {
     return { errors, note: `${built} towns walked by the real controller, ${(metres / 1000).toFixed(1)} km: ${walked.join(', ')}` };
   },
 
+  // The near kit (22.3): a home town up close: what stands about its streets, its kerbs and its washing.
+  // Every piece is drawn (every colour it names is in the kit or the palette), within the budget on foot
+  // on High and Low, out of the places, the way up's foot and the pier, on the ground and not over an
+  // edge; washing high enough to walk under; the town still walked by the real controller with the
+  // furniture in it; and no kit yet for the styles 22.5 brings.
+  async townnear() {
+    const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
+    const { world } = await realWorld();
+    const S = await load('town-styles.js'), { layoutTown, lotsOverlap } = await load('town-layout.js'), { meshTown } = await load('town-shapes.js');
+    const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
+    const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
+    const notes = [];
+    let home = 0;
+    for (const I of world.ports) {
+      const E = S.PORTS[I.name];
+      if (!E?.ready || !S.townSpec(I.name)) continue;
+      const L = buildTownLevel(I), name = I.name;
+      if (E.style !== 'home') { expect(N.nearKit(L.town) === null && N.meshNear(L) === null, `${name}: the ${E.style} style has a near kit before 22.5`); continue; }
+      home++;
+      let hi, lo;
+      try { hi = N.meshNear(L); lo = N.meshNear(L, { low: true }); } catch (e) { errors.push(`${name}: ${e.message}`); continue; }
+      // ---- the budget on foot, High and Low
+      const cost = [];
+      for (const [q, M, B, low] of [['High', hi, N.NEAR_BUDGET, false], ['Low', lo, N.NEAR_BUDGET.low, true]]) {
+        const C = N.nearCost(M, meshTown(L.town, { ground: L.groundAt, low }), { low });
+        expect(C.calls <= B.calls && C.triangles <= B.triangles, `${name} on foot on ${q}: ${C.calls} draws and ${Math.round(C.triangles)} triangles, over the budget of ${B.calls} and ${B.triangles}`);
+        cost.push(`${C.calls} draws, ${Math.round(C.triangles / 1000)}k triangles on ${q}`);
+      }
+      // ---- the same town twice is the same kit
+      const again = N.nearTown(L);
+      expect(JSON.stringify(again.items.map((T) => [T.kind, T.M])) === JSON.stringify(hi.near.items.map((T) => [T.kind, T.M])), `${name}: its near kit is not the same twice`);
+      // ---- what you'd walk into: out of the places, the way up's foot and the pier, standing on the ground
+      const solid = hi.near.items.filter((T) => T.solid);
+      for (const T of solid) {
+        const at = `${T.kind} at (${T.M.x.toFixed(1)}, ${T.M.z.toFixed(1)})`;
+        for (const Q of L.places) expect(Math.hypot(Q.x - T.M.x, Q.z - T.M.z) > 1.2, `${name}: a ${at} stands where you stand at the ${Q.id}`);
+        expect(!L.way?.foot || Math.hypot(L.way.foot.x - T.M.x, L.way.foot.z - T.M.z) > 1.2, `${name}: a ${at} stands at the foot of the way up`);
+        expect(!lotsOverlap({ x: T.M.x, z: T.M.z, yaw: 0, hw: 0.2, hd: 0.2 }, L.town.pier, 0), `${name}: a ${at} stands on the pier`);
+        const g = L.groundAt(T.M.x, T.M.z);
+        expect(Math.abs(T.M.y + 0.02 - g) < 0.06, `${name}: a ${at} is ${(T.M.y - g).toFixed(2)} m off the ground`);
+      }
+      for (const c of hi.solids) {
+        const [cx, cy, cz] = c.c, [hx, hy, hz] = c.h, cs = Math.cos(c.rot), sn = Math.sin(c.rot), base = cy - hy;
+        const under = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => L.groundAt(cx + (u * hx * cs + v * hz * sn) * 0.9, cz + (-u * hx * sn + v * hz * cs) * 0.9));
+        expect(under.every((y) => Math.abs(y - base) < 0.4), `${name}: something at (${cx.toFixed(1)}, ${cz.toFixed(1)}) stands over an edge (the ground under its corners is ${under.map((y) => (y - base).toFixed(2)).join(', ')} m from its foot)`);
+      }
+      // ---- washing: the cord over the lane and everything on it out of your way
+      for (const C of hi.near.cords) {
+        const len = Math.hypot(C.b[0] - C.a[0], C.b[2] - C.a[2]);
+        expect(len <= N.WASHING.span + 0.01, `${name}: a line of washing ${len.toFixed(1)} m long`);
+        for (const W of C.cloths) {
+          const x = C.a[0] + (C.b[0] - C.a[0]) * W.u, z = C.a[2] + (C.b[2] - C.a[2]) * W.u, top = C.a[1] + (C.b[1] - C.a[1]) * W.u - C.sag * 4 * W.u * (1 - W.u);
+          expect(top - W.h - L.groundAt(x, z) >= N.WASHING.headroom, `${name}: washing at (${x.toFixed(1)}, ${z.toFixed(1)}) hangs ${(top - W.h - L.groundAt(x, z)).toFixed(2)} m over the ground`);
+        }
+      }
+      // ---- no furniture in a door's way, nor anything of the level's inside it
+      for (const c of hi.solids) for (const k of L.colliders) {
+        const [b, t] = spanOf(k), [cb, ct] = spanOf(c);
+        if (inPlan(k, c.c[0], c.c[2], -0.05) && b < ct - 0.05 && t > cb + 0.05) { errors.push(`${name}: something at (${c.c[0].toFixed(1)}, ${c.c[2].toFixed(1)}) stands inside the level's ${k.tag}`); break; }
+      }
+      // ---- the town is still walked from the pier to every place and back, the furniture in it
+      const v = validateTown({ ...L, colliders: [...L.colliders, ...hi.solids] });
+      errors.push(...v.errors.map((e) => `${e} (with the near kit's furniture)`));
+      notes.push(`${name} ${cost.join(', ')} (${solid.length} things to walk round, ${hi.near.cords.length} lines of washing)`);
+    }
+    expect(home === 3, `${home} home towns with a near kit, not 3`);
+    // ---- a layout the near kit is given straight from layoutTown (as the gallery does) builds the same
+    const P = world.ports.find((I) => I.name === 'Port Haven');
+    expect(N.nearTown(buildTownLevel(P, { layout: layoutTown(P) })).items.length === N.nearTown(buildTownLevel(P)).items.length, 'Port Haven: the near kit differs with the layout handed in');
+    return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}` };
+  },
+
   // Islands with shapes (Phase 11): the world is where it was before any island had
   // one (tools/world-baseline.json); plain islands, ports and landmarks keep their
   // heights to the point; and a shaped island stays inside its bound, never puts land

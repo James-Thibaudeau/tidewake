@@ -223,6 +223,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   A port has a town when `PORTS[name].ready`; the rest keep `buildPort`'s huts.
   Laying out a town must draw nothing from the world's `rng()`. Things that live on islands get
   `update(time, night, boat, env)`: `env` is the hour, the wind and how far weather dims a lamp.
+  Up close (22.3): `town-near.js` (pure) is each style's near kit (`NEAR_KITS`; only `home` so far) laid on a
+  town level (`nearTown(level)`: door frames, sills, signs, goods, benches, kerbs, washing), its triangles
+  (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
+  (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
+  (`solids`), which the level hasn't. Anything new standing in a street goes through `nearTown`'s `free`.
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
@@ -420,7 +425,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

@@ -1,0 +1,129 @@
+// The gallery's `street` subject (Phase 22.3): a port's town on foot, as the game's own world and
+// streamer build it at sea, with the near kit (ashore/town-art.js) on top and its ground
+// textured, seen from where you would stand: an explorer at each place, looking at its door; up
+// the main street; on the square; under the washing in a lane; the view from the bench at the
+// top of the way up. `port` picks the town (a home port: the others' near kits come with 22.5),
+// `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. The note gives the town
+// on foot by count (draws and triangles) against NEAR_BUDGET.
+import * as THREE from 'three';
+import { Explorer } from '../explorer.js';
+import { DEFAULT_PROFILE } from '../cosmetics.js';
+import { initProps } from '../props.js';
+import { IslandStreamer, drawnHeight } from '../world.js';
+import { PORTS } from '../town-styles.js';
+import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
+import { buildTownLevel } from '../ashore/town-level.js';
+import { buildTownNear } from '../ashore/town-art.js';
+import { inPlan, spanOf } from '../ashore/town-ways.js';
+
+/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot. */
+export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving'];
+const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
+export const STREET_PARAMS = ['port', 'at', 'low', 'who'];
+export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['low', ['1']], ['who', ['0']]];
+
+const FOV = 55;
+const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
+/** A spot frame for the gallery's camera: from the eye E, looking at the target A (island space). */
+function frame(E, A) {
+  const dx = E.x - A.x, dy = E.y - A.y, dz = E.z - A.z, h = Math.hypot(dx, dz), d = Math.hypot(h, dy);
+  return { x: A.x, y: A.y, z: A.z, yaw: Math.atan2(dx, dz), pitch: Math.atan2(dy, h), span: 2 * d * Math.tan((FOV * Math.PI) / 360), fov: FOV };
+}
+// someone standing at P facing `yaw`, seen from behind and above as the ashore camera has them (closer in where
+// a building stands behind them: `walled(x, z)` says where one does; it swings round them a little before it comes in)
+const behind = (P, yaw, back = 4.6, up = 2.3, ahead = 2.2, walled = () => false) => {
+  const f = [Math.sin(yaw), Math.cos(yaw)];
+  const clear = (e, b) => { for (let t = 0.15; t <= 1; t += 0.1) if (walled(P.x - e[0] * b * t, P.z - e[1] * b * t)) return false; return true; };
+  let best = null;
+  for (const turn of [0, 0.35, -0.35, 0.7, -0.7]) {
+    const e = [Math.sin(yaw + turn), Math.cos(yaw + turn)];
+    let b = back;
+    while (b > 1.5 && !clear(e, b)) b -= 0.25;
+    if (!best || b > best.b + 0.5) best = { e, b };
+    if (b >= back * 0.7) break;
+  }
+  const { e, b } = best;
+  return frame({ x: P.x - e[0] * b, y: P.y + up, z: P.z - e[1] * b }, { x: P.x + f[0] * ahead, y: P.y + 1.3, z: P.z + f[1] * ahead });
+};
+
+export function streetView(q, stage, worldOf) {
+  initProps();
+  const warnings = [], W = worldOf(), name = q.port || 'Port Haven';
+  let I = W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
+  if (!I) { warnings.push(`port=${name} is not a port (${W.ports.map((K) => K.name).join(', ')})`); I = W.home; }
+  if (!NEAR_PORTS.includes(I.name)) { warnings.push(`${I.name} has no near kit yet (${NEAR_PORTS.join(', ')}): its town is drawn as from the sea`); }
+  const root = new THREE.Group(), holder = new THREE.Group();
+  holder.position.set(-I.x, 0, -I.z);
+  root.add(holder);
+  stage.add(root);
+  const low = q.low === '1', S = new IslandStreamer(holder, W, low ? 'low' : 'high');
+  S.build(I);
+  const rec = S.built.get(I), A = S.anims.find((X) => X.town), sea = A?.town;
+  for (const o of rec.lod.outline) o.visible = true;
+  for (const o of rec.lod.detail) o.visible = true;
+  for (const o of rec.lod.far) o.visible = false;
+  const L = A ? buildTownLevel(I, { ground: drawnHeight(I), layout: A.layout }) : null;
+  const near = L ? buildTownNear({ level: L, sea, low }) : null;
+  if (near) { root.add(near.group); near.show(true); }   // (the level is in the island's own space, as the explorer is)
+
+  // ---- the places
+  const PLACES = {};
+  let stand = null;
+  if (L) {
+    // (a building, or anything standing on the ground taller than the explorer's waist, of the level's or the near kit's)
+    const tall = [...L.colliders, ...(near?.solids || [])].filter((c) => { const [b, t] = spanOf(c), g = L.groundAt(...centreOf(c)); return t > g + 1.0 && b < g + 0.5; });
+    const T = L.town, racks = T.things.filter((K) => /Rack|stall|washing/.test(K.kind)), walled = (x, z) => T.lots.some((O) => {
+      const c = Math.cos(O.yaw), s = Math.sin(O.yaw), dx = x - O.x, dz = z - O.z;
+      return Math.abs(dx * c - dz * s) < O.hw + 0.6 && Math.abs(dx * s + dz * c) < O.hd + 0.6;
+    }) || tall.some((c) => inPlan(c, x, z, 0.3)) || racks.some((K) => Math.hypot(K.x - x, K.z - z) < 1.4);
+    const at = (P, yaw, [back, up, ahead] = []) => ({ ...behind(P, yaw, back, up, ahead, walled), me: { ...P, yaw } });
+    PLACES.pier = at(L.spawn, L.spawn.yaw, [5.5, 2.6, 6]);
+    for (const Q of L.places) PLACES[Q.id] = at(Q, Q.yaw);
+    // the quay: from its middle on the far side of the pier from the shipwright, looking along it towards him
+    const ship = L.places.find((Q) => Q.id === 'shipwright'), qp = T.at(-Math.sign(ship.lot.s) * 6, 8), qy = L.groundAt(qp.x, qp.z);
+    PLACES.quay = at({ x: qp.x, y: qy, z: qp.z }, Math.atan2(ship.x - qp.x, ship.z - qp.z), [5, 2.4, 6]);
+    // up the main street from its foot
+    const main = T.paving.find((P) => P.kind === 'main'), m0 = main.pts[1], m1 = main.pts[main.pts.length - 1];
+    PLACES.main = at({ x: m0.x, y: L.groundAt(m0.x, m0.z), z: m0.z }, Math.atan2(m1.x - m0.x, m1.z - m0.z), [5, 2.2, 8]);
+    // the square: from a corner by the sea, across to its pump
+    const pump = near?.near.items.find((X) => X.kind === 'pump')?.M || { x: T.square.x, y: L.groundAt(T.square.x, T.square.z), z: T.square.z };
+    // (the first corner with a clear view of the pump: a feature may stand in the square)
+    const sq = T.square, onSq = ([u, v]) => [sq.x + Math.cos(sq.yaw) * u + Math.sin(sq.yaw) * v, sq.z - Math.sin(sq.yaw) * u + Math.cos(sq.yaw) * v];
+    const sees = (p) => Math.hypot(pump.x - p[0], pump.z - p[1]) > 4 && [0, 0.2, 0.4, 0.6, 0.8].every((t) => !walled(p[0] + (pump.x - p[0]) * t, p[1] + (pump.z - p[1]) * t));
+    const corners = [[0, 0.8], [0.6, 0.7], [-0.6, 0.7], [0.8, 0], [-0.8, 0], [0.6, -0.7], [-0.6, -0.7]].map(([u, v]) => onSq([u * sq.hw, v * sq.hd]));
+    const c = corners.find(sees) || corners[0], toPump = Math.atan2(pump.x - c[0], pump.z - c[1]);
+    PLACES.square = at({ x: c[0], y: L.groundAt(c[0], c[1]), z: c[1] }, toPump, [4.5, 2.4, Math.hypot(pump.x - c[0], pump.z - c[1]) * 0.6]);
+    // a lane with washing across it: along the lane, under the line
+    const cord = near?.near.cords[0];
+    if (cord) {
+      const mx = (cord.a[0] + cord.b[0]) / 2, mz = (cord.a[2] + cord.b[2]) / 2, ux = cord.b[0] - cord.a[0], uz = cord.b[2] - cord.a[2], l = Math.hypot(ux, uz);
+      const P = { x: mx + (uz / l) * 7, z: mz - (ux / l) * 7 };
+      P.y = L.groundAt(P.x, P.z);
+      PLACES.lane = at(P, Math.atan2(mx - P.x, mz - P.z), [4.2, 1.9, 7]);
+    }
+    // the view from the bench at the top of the way up, out over the harbour
+    const B = L.way.bench, f = [Math.sin(B.yaw), Math.cos(B.yaw)], eye = { x: B.x - f[0] * 0.3, y: B.y + 1.25, z: B.z - f[1] * 0.3 };
+    PLACES.bench = { ...frame(eye, { x: eye.x + f[0] * 30, y: eye.y - 7, z: eye.z + f[1] * 30 }), me: null };
+    // the paving underfoot where the main street meets the quay: flagstones, the coping, cobbles and kerbs
+    const m = main.pts[0], g = L.groundAt(m.x, m.z), ux = -m.pz, uz = m.px;   // (up the street)
+    PLACES.paving = { ...frame({ x: m.x - ux * 3.2 + m.px * 1.6, y: g + 3.2, z: m.z - uz * 3.2 + m.pz * 1.6 }, { x: m.x + ux * 1.0, y: g, z: m.z + uz * 1.0 }), me: null };
+  }
+  let at = q.at || 'pier';
+  if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'pier'; }
+  const spot = PLACES[at];
+  if (spot?.me && q.who !== '0') {
+    stand = new Explorer(DEFAULT_PROFILE);
+    stand.setPose('ground');
+    stand.root.position.set(spot.me.x, spot.me.y, spot.me.z);
+    stand.root.rotation.y = spot.me.yaw;
+    stand.update(1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3 });
+    root.add(stand.root);
+  }
+  const C = near?.cost, B = low ? NEAR_BUDGET.low : NEAR_BUDGET;
+  return {
+    group: root, ground: 'sea', warnings, spot, level: L, near,
+    note: `${I.name}, ${at}${C ? `: on foot by count ${C.calls} draws, ${Math.round(C.triangles)} triangles (budget ${B.calls}, ${B.triangles}${low ? ', Low' : ''})` : ''}`,
+    update(dt, t, env) { S.animate(t, env.night, null, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 }); },
+    dispose() { near?.dispose(); stand?.dispose(); for (const [F, r] of [...S.built]) S.destroy(F, r); },
+  };
+}
