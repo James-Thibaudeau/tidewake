@@ -2,11 +2,12 @@
 
 The original designs for work that is now built, kept for reference: the
 reasoning behind the data model, the story and its writing rules, the ashore
-level rules, the sea and the score. Phases 0–17 are here whole (with Phase
-13's follow-up, hiding Old Saltmarsh's chest); so are the parts of
-later phases that have shipped (the seam and the plans that follow a coast
-from Phase 18, the run's seam from Phase 19), Phase 20 whole (the Yeti), Phase 21's honours but for their stamps, the ridge walk (an easter egg), the Sightings log as a list, all
-seven platforming improvements and the look-dev gallery. Many sections end with an
+level rules, the sea and the score. Phases 0 to 21 are here whole (with
+Phase 13's follow-up, hiding Old Saltmarsh's chest), and so are the ridge
+walk (an easter egg), the Sightings log as a list, the sea's foam, all seven
+platforming improvements and the look-dev gallery. Phases 22 to 24 are
+still being built: their designs stay in [feature-plan.md](feature-plan.md)
+until they ship. Many sections end with an
 *As built* or *Shipped* note on where the build differs. The code is the
 source of truth where the two disagree. Current state is in
 [STATUS.md](STATUS.md); designs for work still to come are in
@@ -57,14 +58,17 @@ Contents: [The original plan](#the-original-plan) ·
 [Delivery](#delivery) ·
 [Risks that were settled](#risks-that-were-settled) ·
 [File plan](#file-plan) ·
+[Phase 18, a level of its own for every island](#phase-18-a-level-of-its-own-for-every-island-shipped) ·
 [Phase 18.1, the seam](#phase-181-the-seam-shipped) ·
 [Phase 18.2, the plans that follow a coast](#phase-182-the-plans-that-follow-a-coast-shipped) ·
 [The Sightings log as a list](#the-sightings-log-as-a-list) ·
+[Phase 19, the avalanche on Frostspire](#phase-19-the-avalanche-on-frostspire-shipped) ·
 [Phase 19.1, the run's seam](#phase-191-the-runs-seam-shipped) ·
 [Phase 19.2, the trough on paper](#phase-192-the-trough-on-paper-shipped) ·
 [Phase 20, the wailing in the north](#phase-20-the-wailing-in-the-north-shipped) ·
 [Phase 20.1, the Yeti's fight on paper](#phase-201-the-yetis-fight-on-paper-shipped) ·
 [Phase 20.2, the Yeti's island](#phase-202-the-yetis-island-shipped) ·
+[The sea's foam](#the-seas-foam-shipped) ·
 [Phase 21, honours](#phase-21-honours-shipped)
 
 ---
@@ -1597,8 +1601,8 @@ moves to the shape:
   passes, the tip of a point.
 - **Passes.** Water a boat should reach (a lagoon, a cove, a crescent's
   bowl) opens to the sea through a pass at least 36u wide and 5u deep. That
-  fits the largest hull, and grandfather's ship (Phase 10 in
-  [feature-plan.md](feature-plan.md), `sizeScale` 1.4).
+  fits the largest hull, and grandfather's ship ([Phase 10](#phase-10-things-worth-buying-at-the-end),
+  `sizeScale` 1.4).
 
 ### The forms
 
@@ -2107,8 +2111,8 @@ three trips, the beach, and the port moved to a camp on Saffron Reach. 13.3
 (the refugees' quests, the new town growing back, and Old Saltmarsh as a
 level) is *Phase 13.3a* and *Phase 13.3b* below; the phase's saves, modules,
 checks and PRs close this section. This is the design as it was written;
-STATUS.md's Phase 13 entries say where the build differs. One follow-up is
-left in [feature-plan.md](feature-plan.md): hiding Old Saltmarsh's chest.
+STATUS.md's Phase 13 entries say where the build differs. Its one follow-up,
+hiding Old Saltmarsh's chest, has shipped too: [Old Saltmarsh's chest](#old-saltmarshs-chest-phase-13-follow-up).
 
 A mid-game set piece. The mountain behind a port town turns out to be a
 volcano. You answer the town's call, and so does Sable: for once you sail
@@ -2176,7 +2180,7 @@ It opens when all of these hold:
 
 *Dismasted* (chapter 5's encounter) then waits until the eruption is done.
 `rival.chapter` is **not** renumbered, so saves stay as they are; the
-eruption keeps its own state (see *Saves* in Phase 13 of [feature-plan.md](feature-plan.md)).
+eruption keeps its own state (see *Saves* in this phase, below).
 
 | chapter | Next encounter | Opens when |
 | --- | --- | --- |
@@ -2351,8 +2355,8 @@ zone's wear down and keep its swell.
 | The channel | Plain sea | Plain sea again, with pumice and steam near the old shore |
 
 - **The new town's growth** (a camp that becomes a town that is never
-  finished, as the refugees' quests are done) is 13.3's, in
-  [feature-plan.md](feature-plan.md) (*The new town grows*).
+  finished, as the refugees' quests are done) is 13.3's:
+  [Phase 13.3a](#phase-133a-the-refugees-quests-and-the-new-town-growing) below.
 - **The old island at sea** uses the parts built for Mount Cinderhorn
   (`sea-volcano.js`, 4.9) at a smaller size: the crater's rim, the lava
   river, the smoke. The old dock and a few roofs still show through the
@@ -2463,7 +2467,7 @@ finished and the town shows it; and Sable's later chapters remember it.
 
 The half of 13.3 that is not the level: the five quests on New Saltmarsh's
 board and the town's four looks. The other half, Old Saltmarsh as a level
-(13.3b), is in [feature-plan.md](feature-plan.md). This is the design as it
+(13.3b), is [Phase 13.3b](#phase-133b-old-saltmarsh-the-level) below. This is the design as it
 was written, then how the build differs.
 
 ### The new town grows
@@ -2737,9 +2741,9 @@ has moved.
 
 ## Phase 14.1: Port towns, the system and Port Haven
 
-Part of Phase 14, port towns, whose other three PRs are still to come in
-[feature-plan.md](feature-plan.md): the goals, the table of ports, the
-three styles and what a town touches are there. This is the part that is
+Part of [Phase 14, port towns](#phase-14-port-towns), whose other PRs are
+14.2 and 14.3 below: the goals, the table of ports, the three styles and
+what a town touches are there. This is the part that is
 built: how a town is laid out, lit and drawn, what it costs and how it is
 checked, with Port Haven as the one town to judge it by. What was measured
 is under 14.1 in [STATUS.md](STATUS.md).
@@ -4453,7 +4457,7 @@ ship's deck; and nothing in the phase changes a stat.
 
 The first of Phase 15's three parts (the phase's rules for all three, the
 pressed-flower book, and the phase's saves, modules and checks are in
-[feature-plan.md](feature-plan.md); the old crew is [Phase 15.3](#phase-153-the-old-crew) below). This is the
+[Phase 15](#phase-15-coming-home) and [Phase 15.2](#phase-152-the-pressed-flower-book); the old crew is [Phase 15.3](#phase-153-the-old-crew) below). This is the
 design as it was written; STATUS.md's 15.1 entry says where the build
 differs (30 kinds of news, her gifts at 5, 15 and 24 told and when
 you've told her everything).
@@ -4732,8 +4736,8 @@ that crew member.
 
 The whole phase has shipped. This is its overview as it was written: the
 rules for all four moves, what they touch, saves and checks. Each part has
-its own section below, with *As built* notes. Its "in smaller PRs" table
-stays in [feature-plan.md](feature-plan.md).
+its own section below, with *As built* notes, and *How it was split* is
+its PRs.
 
 On foot today you walk, run and jump, and the island does things to you:
 a steam vent throws you up, basalt crumbles, ice slides, a gust carries
@@ -5659,6 +5663,10 @@ One feature branch and PR per phase, matching how the repo already works
 | P16 | 16.1 to 16.3: see *Phase 16 in smaller PRs* | P7 (the director); 16.3 needed 15.1 |
 | P17 | 17.1 to 17.5: see *How it was split* under *Phase 17* | — (17.5 needed 17.1 to 17.4) |
 | Ridge | Ridge 1 to 4: see *The ridge walk in smaller PRs* | — |
+| P18 | 18.1 to 18.5c: see *Phase 18 in smaller PRs* | 17.1 to 17.3 |
+| P19 | 19.1 to 19.5: see *Phase 19 in smaller PRs* | 17.4 (the run) and Frostspire (4.11) |
+| P20 | 20.1 to 20.5: see *Phase 20 in smaller PRs* | — (20.5 needed the words approved) |
+| P21 | 21.1 to 21.5: see *Phase 21 in smaller PRs* | nothing: it reads what is already saved |
 
 Rows for the phases still to come are in [feature-plan.md](feature-plan.md).
 
@@ -5726,6 +5734,19 @@ The ones still open are in [feature-plan.md](feature-plan.md).
   (quests, hints, the chart's markers).
   (Settled in 10.3: the wreck site is retired once she is raised, and
   keeps only its rocks and the plaque.)
+- **Port islands and a town nobody can walk in** (settled by Phase 22):
+  the plan kept ports as menus and said a full town that invites landing
+  would be the argument for explorable ports later. Phase 22 is that: the
+  menu stays first, and *"Step ashore"* walks the town (Port Haven so far).
+- **One world, everywhere** (settled in 24.1): `WORLD_HALF`, the zones and
+  the chart's grid were constants read all over the code, and the shaders
+  had the zones baked in; the fallback was a walled-off corner of a bigger
+  first sea. 24.1 found a second `World` could be had (`World(seed, sea)`,
+  a zone table per sea), and 24.2 switches the live sea with the home sea
+  and both baselines exactly as they were.
+- **Working names for the Yeti** (settled 2026-12-07): the island is
+  Whaler's Fell, the hunters the Haugen brothers, and the flag the
+  footprint, approved with `docs/yeti-text.md`.
 
 ---
 
@@ -5762,11 +5783,265 @@ src/
 
 ---
 
+## Phase 18: A level of its own for every island (shipped)
+
+Built in seven PRs: 18.1 the seam ([#107](https://github.com/James-Thibaudeau/tidewake/pull/107)), 18.2 the plans that follow a
+coast ([#130](https://github.com/James-Thibaudeau/tidewake/pull/130)), 18.3 the plans for round islands ([#153](https://github.com/James-Thibaudeau/tidewake/pull/153)), 18.5a every
+island's move and vines over water ([#159](https://github.com/James-Thibaudeau/tidewake/pull/159)), 18.5b boulders ([#161](https://github.com/James-Thibaudeau/tidewake/pull/161)),
+18.4 set pieces ([#191](https://github.com/James-Thibaudeau/tidewake/pull/191)) and 18.5c up to three moves an island
+([#194](https://github.com/James-Thibaudeau/tidewake/pull/194)). The design as it was written follows, then where the build
+differs. 18.1 and 18.2 have notes of their own below; what was built, step
+by step, is in [STATUS.md](STATUS.md).
+
+**As built.** The rules held: every ordinary island in both seas has a plan
+that follows its coast (or, for a round one, an inland plan), a set piece
+and up to three moves, its own first; the test climber reaches the top of
+every one; old saves keep visited and their chests (`lv`, `RELEVELED`, 8 the
+next free). Where it differs:
+- **Plans:** all twelve are built. Three small volcanoes keep Climb exactly
+  as it was (Pumice Islet, Saltire Skerry, Tern Cay). No big island chains
+  two plans.
+- **Set pieces:** eight kits of the twenty (a windmill, a ruined lighthouse,
+  standing stones, a whale's bones, a bell in a frame, a hot spring, a
+  basalt organ, a giant clam), so neighbours differ from 1.5 km (`APART`),
+  not 3. On four low islands the piece stands beside the path; at sea the
+  model stands on the island's flattest high ground (`seaSpot`), which
+  needn't be where the level has it. The other twelve kits are under *Left
+  over from shipped phases* in [feature-plan.md](feature-plan.md).
+- **Moves:** `assignMoves` in `ashore/island-moves.js` (not `planFor`) hands
+  them out with no dice: an own move on a third of a biome's islands at
+  most, up to two more away from home, no move on more than half of a
+  biome's islands in all. Built of the plans' own: floes, vines over water,
+  boulder bridges and steps, a Horn's broken arm, the Sinkhole's pool, a
+  Tower's crumbling floors. Not built: a cave and a vent out of a Sinkhole,
+  swimming up the Falls, boulders to dam a channel, ladders down a Spine's
+  notches, a boulder bridge between hilltops.
+- **Ports** no longer stay menus for good: Phase 22 walks them.
+
+
+Every ordinary island is laid out the same way: the beach, a moat, a
+meadow, a cliff, a terrace, a mesa and the summit, in rings round the
+middle (`ashore/modules.js`). The biome changes what you climb on and
+the tier changes how hard it is, but the walk is always the same: cross
+the moat, go round, go up, go round, go up. After a dozen islands you
+know the next one before you land. And it pays no attention to the
+island's shape: since Phase 11, about three quarters of the islands have
+one (crescents, atolls, twins, clusters, long bars), and ashore every
+one of them is still a round layer cake.
+
+This phase gives every ordinary island a level of its own: its own
+**plan** (the shape of the walk), its own **set piece** (the one thing
+you'll remember it by) and its own **moves** (which of the platforming
+features it is about). It uses Phase 17's ladders, boulders and vines,
+and the vents, crumbling basalt, ice and gusts that are already built.
+
+It doesn't touch the landmark levels (the Elder Grove, Archway Isle, the
+Sunken Temple, Mount Cinderhorn, Frostspire), the ridge walk, Tumbledown
+Key or the wreck. Ports stay menus.
+
+Rules:
+- **Built from parts, not by hand.** There are about 95 ordinary
+  islands, too many to build one at a time. A plan is a generator with
+  dials. With a set piece and a mix of moves on top, and the island's own
+  seed, shape and size underneath, no two islands come out alike.
+- **The shape you sail past is the shape you walk.** An atoll is walked
+  round its reef, twins are two hills, a cluster is islets to hop
+  between. The level is built from the island's coast (`formSdf`), not
+  from rings.
+- **Neighbours differ.** No two islands within 1.5 km share a plan, and
+  none within 3 km share a set piece. That's the same spread rule that
+  `assignForms` uses for the coast.
+- **Difficulty stays where it is.** Easy, medium and hard still come from
+  the distance to Port Haven (`difficultyFor`), and the limits
+  (`LIMITS`, `ASHORE.design`) don't change. A plan says how it gets
+  gentler near home.
+- **The same promises on every island:** you land by the rowboat facing
+  your ship, there's a way from the beach to the top, lanterns are your
+  checkpoints, there's a vault for quest items, a cosmetic chest off the
+  main way, 25 to 50 coins, crabs and gulls on safe ground, falls are
+  never fatal, and nowhere is a dead end.
+- **Nothing gets harder to find.** The chest and the vault are always
+  where a plan says they are, and the chart's coin count keeps working.
+
+### The plans
+
+Twelve to start with, today's layer cake among them (all twelve are built). Each one says which
+coasts and sizes it suits, and which moves it is good for.
+
+| Plan | The walk | Coasts | Moves it suits |
+| --- | --- | --- | --- |
+| **Climb** | Today's layer cake: moat, cliff, terrace, mesa. Kept, but now one plan of twelve | Round, kidney, lobed | Any |
+| **Gorge** | The island is split by a ravine with a stream at the bottom: down one side, across, up the other | Any but the smallest | Ladders, vines, boulder bridges |
+| **Tower** | One tall ruin in the middle (a lighthouse, a watchtower, a windmill), climbed inside and out, floor by floor | Small and round | Ladders, crumbling floors |
+| **Falls** | Up beside a stream in steps: pools, falls, a spring at the top | Any with height | Vines over the pools, boulders to dam a channel, ice |
+| **Sinkhole** | Down into a hole in the middle, through a cave, out up a ladder or a vent, then up to a rim above it | Round, lobed | Ladders, vents, ice |
+| **Terraces** | Old farm terraces up the hill, each a small puzzle, with boulders to push into the steps | Round, kidney, teardrop | Boulders, ladders |
+
+Ring, Twin peaks, Islets, Spine, Horn and Cove, the six that follow a
+coast, are built (18.2): their design is
+[Phase 18.2](#phase-182-the-plans-that-follow-a-coast-shipped) below. Their moves come with 18.5:
+vines over water and ladders are built (18.5a), boulders (18.5b), and
+up to three moves an island with the plans' own (18.5c).
+
+- **Biome by biome:** every plan works in every landable biome, but each
+  biome leans towards some of them:
+  - temperate: Climb, Terraces, Gorge, Falls, Tower;
+  - rocky: Spine, Horn, Cove, Gorge;
+  - tropical: Ring, Islets, Falls, Twin peaks;
+  - volcanic: Sinkhole, Islets (over lava, on basalt), Spine;
+  - cold: Gorge, Falls (frozen), Spine, Tower.
+- **Size:** small islands (radius under 60 m) take only Tower, Islets,
+  Spine or Climb, all short, about 25 s at a walk. Big ones may chain two
+  plans: a Gorge whose far side is a Tower, or Twin peaks with Falls up
+  the higher hill.
+- **Near home:** every plan has an easy version, mostly walking (wide
+  steps, rails, bridges instead of gaps), as Climb does today.
+
+### Set pieces
+
+The one thing you remember an island by. It stands where the plan puts
+its top (or halfway, on a Gorge or a Sinkhole), and you can see it from
+the sea, as a small model on the island's sea view, so you can tell
+islands apart before you land.
+
+About twenty to start, each a small kit in the props style, and each
+saying which biomes and plans it fits:
+- a ruined lighthouse;
+- a watchtower;
+- a windmill;
+- a ring of standing stones;
+- a whale's bones;
+- a beached balloon;
+- a hermit's hut with a garden;
+- a bell in a wooden frame;
+- an old fort's wall and cannon;
+- a giant clam;
+- a stone face;
+- a waterfall shrine;
+- a smugglers' cave;
+- a sunken rowboat in a tree;
+- a frozen ship's figurehead;
+- a basalt organ (columns that hum in the wind);
+- a hot spring;
+- a lighthouse keeper's cottage;
+- a turtle nesting beach;
+- a shipwright's half-built hull.
+
+The set piece is the chest's spot or the summit's, and the chart card
+gets a line about it once you've been: *"Fern Cay: a windmill on the
+terraces."*
+
+### Moves
+
+Each island is about one or two moves, so it has a character of its
+own:
+- **On easy islands, one move**, met where it can't hurt, the way ice
+  and wind are now.
+- **On medium and hard islands, up to three.** Of those, one is the
+  island's own: met first on the way up and used most.
+- **The biome's own move:** an island keeps its biome's hazards (a vent
+  on a volcano, ice on a cold island). Which of Phase 17's moves join
+  them is up to the plan and the seed.
+- **Across the sea, every move turns up often.** No move is on more
+  than a third of a biome's islands, and every move on a biome's list is
+  on at least two of them.
+
+### How it's built
+
+- **A plan is a pure module** in `ashore/plans/`, and what plans share is
+  in `ashore/kit.js` (and, for plans that follow a coast,
+  `plans/coast*.js`): built in 18.1 and 18.2, see
+  [Phase 18.1](#phase-181-the-seam-shipped) below.
+- **Terrain from the coast:** a plan shapes its ground from the island's
+  coast (`formSdf`, `islandHeight`) plus shapes of its own (a ravine, a
+  hole, a saddle), rather than from rings. `levelgen.js` already builds
+  any height field.
+- **Which island gets what:** `ashore/plans.js` holds `planFor(I)`,
+  which returns `{ plan, piece, moves }`. Like `assignForms`, it goes
+  island by island in id order, each taking a choice from its seed and
+  skipping any that a neighbour within range already has. It draws
+  nothing from the world's `rng()`. A few islands can pick by name, as
+  `SHAPED` does (an *Atoll* is a Ring, a *Spire* a Tower).
+- **Set pieces:** their rules (`ashore/set-pieces.js`, pure) and their
+  art (`ashore/set-piece-art.js`), and a small model at sea, drawn with
+  the island (`props.js`).
+- **The music** follows how far along the route you are, not only how
+  high you are (`climb` in `music-cues.js`), since a Sinkhole goes down
+  first and Islets stay low.
+- **Sable:** every plan's route can be walked by the pacer, and a
+  plan's relics go along it as they do now. As in Phase 17, no race is
+  set on an island whose way up needs a boulder.
+- **Old Saltmarsh** (13.3b) is a level built by hand and picked by name,
+  like Tumbledown Key: it stays out of `planFor`, `PLANS` and the level
+  baseline.
+- **Flowers** (15.2): `placeFlower` goes by a layout's route and ground,
+  so it works on any plan, and the `flowers` check already runs over
+  every plan.
+
+### Saves
+
+Built in 18.1 ([Phase 18.1](#phase-181-the-seam-shipped) below):
+each island's record has `lv`, the version of its level. An island whose
+level changes keeps visited and its chest, and its coins and caches start
+fresh. Every island that changes in a PR gets the next `lv` not yet used
+(`RELEVELED` in `plans.js`).
+
+### Checks and tools
+
+A `plans` group in `tools/check.mjs`:
+- every ordinary island's plan, set piece and moves, as a table;
+  neighbours differ by the spread's rules; every plan, set piece and
+  move turns up as often as the rules above say; small islands only
+  take small plans;
+- for every plan, 150 generated layouts per biome it suits, in each
+  tier: the validator's limits, 25 to 50 coins, a vault, a chest off
+  the main way, lanterns, crabs and gulls on clear ground, and the test
+  climber from the beach to the top (and to the chest);
+- every island in the real world (not only the 150 test layouts) is laid
+  out and climbed once;
+- nowhere in any plan is a dead end: the ridge walk's "walk off the path
+  and get out" test, over every plan;
+- the landmarks, the ridge walk, Tumbledown Key and the wreck lay out
+  exactly as before;
+- old saves: a record with no `lv` keeps visited and the chest, and
+  drops its coins.
+
+The `layout`, `climb` and `critters` groups take every plan, not just
+the layer cake. The gallery gets a `plans` subject (one island per plan,
+from above and from the beach) and a `pieces` subject (every set piece,
+ashore and at sea). `tidewake.debug` gets a way to land on any plan with
+any set piece and moves.
+
+### Phase 18 in smaller PRs
+
+| PR | Branch | What it adds | Depends on |
+| --- | --- | --- | --- |
+| 18.1 | `chore/level-plans` | **Shipped** ([#107](https://github.com/James-Thibaudeau/tidewake/pull/107)). The seam: today's layout moved into `plans/climb.js`, `kit.js`, `planFor(I)` (Climb for every island), `lv` in the save, the checks over any plan. Nothing in the game changes | — |
+| 18.2 | `feature/plans-coasts` | **Shipped** ([#130](https://github.com/James-Thibaudeau/tidewake/pull/130)). The plans that follow a coast: Ring, Twin peaks, Islets, Spine, Horn, Cove. Islands with those shapes get them | 18.1; 17.1 to 17.3 |
+| 18.3 | `feature/plans-inland` | **Shipped** ([#153](https://github.com/James-Thibaudeau/tidewake/pull/153)). The plans for round islands: Gorge, Tower, Falls, Sinkhole, Terraces | 18.1; 17.1 to 17.3 |
+| 18.4 | `feature/set-pieces` | **Shipped** ([#191](https://github.com/James-Thibaudeau/tidewake/pull/191)). The set pieces, ashore and at sea, and the chart card's line | 18.1 |
+| 18.5a | `feature/island-moves` | **Shipped** ([#159](https://github.com/James-Thibaudeau/tidewake/pull/159)). Each island's move (`island-moves.js`: one each, a third of a biome's islands at most, two at least where two can take it); vines over water from jetties (`plans/coast-vines.js`) on Ring, Islets, Gorge and Falls islands about vines; ladders only on islands about ladders | 18.2, 18.3 |
+| 18.5b | `feature/island-boulders` | **Shipped** ([#161](https://github.com/James-Thibaudeau/tidewake/pull/161)). Boulders on the islands about them (`plans/coast-boulders.js`): a boulder bridge between two quays over a Ring's lagoon or a Gorge's stream, a boulder pushed to a step at the crown (Twin peaks, Cove, Islets) or a terrace's face (Terraces, Falls), held by `boulders.js`'s puzzle rules as they are laid. Volcanic islands left out (18.5c) | 18.5a |
+| 18.5c | `feature/island-moves-more` | **Shipped** ([#194](https://github.com/James-Thibaudeau/tidewake/pull/194)). Up to three moves on medium and hard islands (one the island's own, met first; the others laid where they fit); the Tower's crumbling floors, Horn's vines over a break in its arm, vines or a boulder over the Sinkhole's pool (which gives volcanic islands both), a ladder after a Gorge's vines; floes and the Falls' pools as water were already built. 39 islands at level 7, 11 in the far sea | 18.4, 18.5b |
+
+- 18.3 and 18.4 can be built at once: each plan is a file of its own,
+  and Phase 17's ladders, boulders and vines are all there.
+- If a plan PR runs long, split it by plan: each one is playable on its
+  own, and `planFor` only hands it out once it's there.
+
+**Done when:** every ordinary island is a level of its own, with a walk,
+a set piece and moves that fit its shape and its biome; no two islands
+in sight of each other are alike; the test climber reaches the top of
+every island in the real world; nobody can get stuck; old saves keep
+their chests; and the landmarks are untouched.
+
+---
+
 ## Phase 18.1: the seam (shipped)
 
 The first step of Phase 18, in which nothing in the game changes. The rest of
-Phase 18 (its rules, the plans for round islands, set pieces, moves) is in
-[feature-plan.md](feature-plan.md); the plans that follow a coast are
+Phase 18 (its rules, the plans for round islands, set pieces, moves) is
+[Phase 18](#phase-18-a-level-of-its-own-for-every-island-shipped) above; the plans that follow a coast are
 [Phase 18.2](#phase-182-the-plans-that-follow-a-coast-shipped) below. This is
 the design as it was written; STATUS.md's 18.1 entry says where the build
 differs (forty tries at a layout, Sprat Islet at `lv` 1, Climb held to
@@ -5806,7 +6081,7 @@ island's level changed again.
 ## Phase 18.2: the plans that follow a coast (shipped)
 
 The rest of Phase 18 (its rules, the plans for round islands, set pieces,
-moves) is still in [feature-plan.md](feature-plan.md). These six plans are
+moves) is [Phase 18](#phase-18-a-level-of-its-own-for-every-island-shipped) above. These six plans are
 built; each is a generator with dials, laid out from the island's coast.
 
 | Plan | The walk | Coasts | Moves it suits |
@@ -6386,23 +6661,21 @@ the horns before and after) and a sheet of it under each light.
 
 ### Phase 19 in smaller PRs
 
-Five PRs. The first, the seam, has shipped (*Phase 19.1* in
-[shipped-plans.md](shipped-plans.md#phase-191-the-runs-seam-shipped), with
-its pieces and how the build went), and so has the second, Frostspire's
-trough on paper (*Phase 19.2* there: it goes round the other way, west
-first, because the ice cave and the Tooth stand on the bench east of the
-pool; *Where it goes* above is the plan as it was); the next two can be built at once,
-because the ice gully from 19.1 gives the art and the score somewhere to be
-tried before Frostspire's own trough exists; the last puts them together on
+Five PRs, all shipped. The first two, the seam and Frostspire's trough on
+paper, have sections of their own below (*Phase 19.1* and *Phase 19.2*: the
+trough goes round the other way, west first, because the ice cave and the
+Tooth stand on the bench east of the pool; *Where it goes* above is the plan
+as it was); the next two were built at once, tried in the ice gully from
+19.1 before Frostspire's own trough existed; the last put them together on
 the mountain.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 19.1 | `chore/run-kinds` | **Shipped.** The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
-| 19.2 | `feature/avalanche-layout` | **Shipped.** Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
-| 19.3 | `feature/avalanche-art` | **Built.** The avalanche (`avalanche-art.js`), the ice kit (`ice-kit.js`), the poses, the gallery's `avalanche` subject and sheets; seen in the ice gully. Left for 19.5: the white fade, Frostspire's own horns, the look of you white with powder at the end | 19.1 | Fable 5.2, high |
-| 19.4 | `feature/avalanche-score` | **Built.** The `avalanche` cue (a run names its cue: `run.cue`), its two stings, the crack, the roar and the snow's thumps; measured in the jukebox and heard by nobody; played in the ice gully. Left for 19.5: snow in place of the run's dust, the cue on Frostspire itself | 19.1 | Fable 5.2, high |
-| 19.5 | `feature/avalanche` | Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
+| 19.1 | `chore/run-kinds` | **Shipped** ([#142](https://github.com/James-Thibaudeau/tidewake/pull/142)). The seam in `run.js` and `slide.js`; the ice gully; the checks. Nothing in the game changes | — | Opus 5.5, high |
+| 19.2 | `feature/avalanche-layout` | **Shipped** ([#157](https://github.com/James-Thibaudeau/tidewake/pull/157)). Frostspire's trough on paper: path, ground, obstacles, coins, horns, all checked in Node | 19.1 | Fable 5.2, high |
+| 19.3 | `feature/avalanche-art` | **Shipped** ([#165](https://github.com/James-Thibaudeau/tidewake/pull/165)). The avalanche (`avalanche-art.js`), the ice kit (`ice-kit.js`), the poses, the gallery's `avalanche` subject and sheets; seen in the ice gully. Left for 19.5: the white fade, Frostspire's own horns, the look of you white with powder at the end | 19.1 | Fable 5.2, high |
+| 19.4 | `feature/avalanche-score` | **Shipped** ([#166](https://github.com/James-Thibaudeau/tidewake/pull/166)). The `avalanche` cue (a run names its cue: `run.cue`), its two stings, the crack, the roar and the snow's thumps; measured in the jukebox and heard by nobody; played in the ice gully. Left for 19.5: snow in place of the run's dust, the cue on Frostspire itself | 19.1 | Fable 5.2, high |
+| 19.5 | `feature/avalanche` | **Shipped** ([#183](https://github.com/James-Thibaudeau/tidewake/pull/183)). Together on Frostspire: the game's side, the camera, the keepsake, the chart, tuning by hand, the docs | 19.2, 19.3, 19.4 | Fable 5.2, high |
 
 The pieces of each, in the order to do them. The model is the one to give
 the piece to if it is handed out by itself; a PR done in one session uses
@@ -6764,11 +7037,11 @@ debug island before the real one was wired up; the last put them together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 20.1 | `feature/yeti-rules` | **Shipped.** The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
-| 20.2 | `feature/yeti-level` | **Shipped.** The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
-| 20.3 | `feature/yeti-art` | **Shipped.** The Yeti, the net and ropes, snowballs and splashes, the explorer's poses, the gallery subject | 20.1 | Fable 5.2, high |
-| 20.4 | `feature/yeti-sound` | **Shipped.** The `yeti` cue and its two stings, the wail (near and far), snowball sounds; measured in the jukebox | — | Fable 5.2, high |
-| 20.5 | `feature/yeti` | **Shipped.** Together: the rumour, the wail at sea, the arena camera, the mittens, the freeing, the reward, the save, feel on a phone, the docs | 20.2, 20.3, 20.4; the text approved | Fable 5.2, high |
+| 20.1 | `feature/yeti-rules` | **Shipped** ([#148](https://github.com/James-Thibaudeau/tidewake/pull/148)). The fight's rules, the plateau's layout, the test runner and the `yeti` check. Nothing in the game changes | — | Opus 5.5, high |
+| 20.2 | `feature/yeti-level` | **Shipped** ([#158](https://github.com/James-Thibaudeau/tidewake/pull/158)). The island: its place in the world, the climb, the plateau built and drawn plainly; playable from `debug.yeti()` with plain boxes for him and the snowballs | 20.1 | Fable 5.2, high |
+| 20.3 | `feature/yeti-art` | **Shipped** ([#184](https://github.com/James-Thibaudeau/tidewake/pull/184)). The Yeti, the net and ropes, snowballs and splashes, the explorer's poses, the gallery subject | 20.1 | Fable 5.2, high |
+| 20.4 | `feature/yeti-sound` | **Shipped** ([#182](https://github.com/James-Thibaudeau/tidewake/pull/182)). The `yeti` cue and its two stings, the wail (near and far), snowball sounds; measured in the jukebox | — | Fable 5.2, high |
+| 20.5 | `feature/yeti` | **Shipped** ([#188](https://github.com/James-Thibaudeau/tidewake/pull/188)). Together: the rumour, the wail at sea, the arena camera, the mittens, the freeing, the reward, the save, feel on a phone, the docs | 20.2, 20.3, 20.4; the text approved | Fable 5.2, high |
 
 The pieces of each, in the order to do them. The model is the one to give
 the piece to if it is handed out by itself; a PR done in one session uses
@@ -6844,7 +7117,7 @@ played it as a person, nor on a real phone.
 
 The first step of Phase 20, in which nothing in the game changes. The rest
 of the phase (the island and its climb, the Yeti's look, the wail and the
-score, putting it together) is in [feature-plan.md](feature-plan.md), with
+score, putting it together) is [Phase 20](#phase-20-the-wailing-in-the-north-shipped) above, with
 the fight's design (*Untying him*, *How he throws*). STATUS.md's 20.1 entry
 has what was built and what it showed.
 
@@ -7210,10 +7483,11 @@ and the gallery's `foam` sheet has been read cell by cell.
 
 ## Phase 21: Honours (shipped)
 
-Built as four PRs, 21.1 to 21.4 (`feature/honours-rules`, `feature/honours-play`,
-`feature/honours-page`, `feature/honours`). STATUS.md's entries have what each
-settled. 21.5, the six stamps drawn, and the honours still waiting for
-Phases 19 and 20 are in [feature-plan.md](feature-plan.md). The design as it
+Built as five PRs, 21.1 to 21.5 (`feature/honours-rules`, `feature/honours-play`,
+`feature/honours-page`, `feature/honours`, `feature/honours-stamps`). STATUS.md's
+entries have what each settled. The four honours that waited for Phases 19 and
+20 came with 19.5 and 20.5; the ideas for later are under *Left over from
+shipped phases* in [feature-plan.md](feature-plan.md). The design as it
 was written follows; where the build differs:
 
 - **The tab's dot** is on the Honours tab and on the journal button, from
@@ -7563,18 +7837,18 @@ an old save.
 
 ### Phase 21 in smaller PRs
 
-Five PRs, four of them without Fable. The first is the rules on paper; the
-next two can be built at once, because one is the game's side and the other
-is the page and both only read 21.1; the fourth puts them together; the
-fifth is the art, and can wait as long as it likes.
+Five PRs, all shipped, four of them without Fable. The first was the rules
+on paper; the next two were built at once, because one is the game's side and
+the other is the page and both only read 21.1; the fourth put them together;
+the fifth was the art.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 21.1 | `feature/honours-rules` | The list, the rules, the words, the save's record, the `honours` check. Nothing in the game changes | — | Opus 5.5, high |
-| 21.2 | `feature/honours-play` | The game's side: earned as you play, the banner, the rewards, an old save's count, `debug.honours` | 21.1 | Opus 5.5, high |
-| 21.3 | `feature/honours-page` | The journal's tab, with plain stamps, at desktop and phone sizes | 21.1 | Opus 5.5, medium |
-| 21.4 | `feature/honours` | Together: the tab's dot, a pass in the browser, the recipe, the docs | 21.2, 21.3 | Sonnet 5.5, medium |
-| 21.5 | `feature/honours-stamps` | The six stamps drawn, and the stamp on the banner | 21.3 | Fable 5.2, medium |
+| 21.1 | `feature/honours-rules` | **Shipped** ([#167](https://github.com/James-Thibaudeau/tidewake/pull/167)). The list, the rules, the words, the save's record, the `honours` check. Nothing in the game changes | — | Opus 5.5, high |
+| 21.2 | `feature/honours-play` | **Shipped** ([#172](https://github.com/James-Thibaudeau/tidewake/pull/172)). The game's side: earned as you play, the banner, the rewards, an old save's count, `debug.honours` | 21.1 | Opus 5.5, high |
+| 21.3 | `feature/honours-page` | **Shipped** ([#171](https://github.com/James-Thibaudeau/tidewake/pull/171)). The journal's tab, with plain stamps, at desktop and phone sizes | 21.1 | Opus 5.5, medium |
+| 21.4 | `feature/honours` | **Shipped** ([#174](https://github.com/James-Thibaudeau/tidewake/pull/174)). Together: the tab's dot, a pass in the browser, the recipe, the docs | 21.2, 21.3 | Sonnet 5.5, medium |
+| 21.5 | `feature/honours-stamps` | **Shipped** ([#179](https://github.com/James-Thibaudeau/tidewake/pull/179)). The six stamps drawn, and the stamp on the banner | 21.3 | Fable 5.2, medium |
 
 The pieces of each, in the order to do them. The model is the one to give
 the piece to if it is handed out by itself; a PR done in one session uses
