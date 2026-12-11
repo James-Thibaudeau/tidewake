@@ -87,6 +87,7 @@ import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PA
 import { buildRidgeLevel } from '../ashore/ridge.js';
 import { avalancheView, AVALANCHE_PLACES, AVALANCHE_LEVELS } from './avalanche-view.js';
 import { yetiView, YETI_PLACES } from './yeti-view.js';
+import { diveView, DIVE_PLACES, DIVE_KINDS, DIVE_BANDS } from './dive-view.js';
 import { buildTumbledownLevel } from '../ashore/tumbledown.js';
 import { buildTumbledownLayout, TUMBLE, TIERS as TUMBLE_TIERS } from '../ashore/tumbledown-layout.js';
 import { buildSaltmarshLevel } from '../ashore/saltmarsh.js';
@@ -1373,6 +1374,15 @@ function levelPlaces(L) {
 }
 
 export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, piece: pieceView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom), yeti: yetiView };
+// a dive (Phase 23.3: dive-view.js), with a ship of some tier moored overhead, her sails furled
+SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
+  const boat = new Boat(to, {}), levels = Object.fromEntries(UPGRADES.map((U) => [U.key, clamp(tier, 0, MAX_TIER)]));
+  const values = Object.fromEntries(UPGRADES.map((U) => [U.key, upgradeValue(levels, U.key)])), wind = { angle: 0, strength: 0.3 };
+  boat.applyUpgrades(levels, values);
+  boat.place(0, 0, 0.6);
+  boat.lookYaw = 0;
+  return { boat, animate(dt, t, env) { boat.relWind = 1.8; boat.efficiency = 0; boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt, t, wind, 1, env.night, values); } };
+});
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
 SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new World(WORLD_SEED)));
 
@@ -1411,6 +1421,7 @@ const PARAMS = {
   pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
   avalanche: [...DRESS, 'at', 'after', 'level'],
   yeti: ['at'],
+  dive: ['kind', 'band', 'tier', 'ship', 'at', 'low', 'who'],
 };
 PARAMS.street = STREET_PARAMS;
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
@@ -1456,6 +1467,7 @@ export function controlsFor(show) {
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
     case 'avalanche': return [['at', AVALANCHE_PLACES], ['level', AVALANCHE_LEVELS], ['after', ['1']], ...dress];
     case 'yeti': return [['at', YETI_PLACES]];
+    case 'dive': return [['kind', DIVE_KINDS], ['at', DIVE_PLACES], ['band', DIVE_BANDS], ['tier', ['1', '2', '3']], ['ship', TIERS], ['low', ['1']], ['who', ['0']]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];
   }

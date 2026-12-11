@@ -1,12 +1,12 @@
 // Console helpers for going under water (Phase 23.2): tidewake.debug.dive().
 // The test tank (ashore/dive-tank-layout.js) has one of everything a site can
 // ask of you; a made-up site of any kind, or a real one by its id, is laid out
-// and drawn the same plain way (ashore/dive-tank.js). Nothing in the game leads
+// and drawn the same way (ashore/dive.js). Nothing in the game leads
 // to any of them yet: sites at sea are 23.6. Each go starts afresh: the
 // visit's record (state.ashore['dive-…']) is forgotten first, so every coin is
 // back. Coins picked up go into the hold, as ashore.
 import { LAID, placeSites } from './dive-rules.js';
-import { buildDiveLevel } from './ashore/dive-tank.js';
+import { buildDiveLevel } from './ashore/dive.js';
 import { madeSite, spotsOf } from './ashore/dive-tank-layout.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;

@@ -17,7 +17,7 @@ tidewake.debug.teleport('Frostspire')     // id, name or { x, z }
 tidewake.debug.critters('crab')           // ashore on a generated island: stand in front of its first crab ('gull': under its first gull, about to dive); critters() says where they all are
 tidewake.debug.moves('l3')                // the test level (ladders, boulders and vines so far): no argument = ashore on it, or where you stand, what you hold and where every boulder is; a ladder's id (l1 to l7) = at its foot; a boulder's (b1 to b4) = it is put back and you stand behind it; a vine's (v1 to v5) = where you jump to it (v3, v4: hung on it). A vine needs a held jump: keep Space down about 0.4 s of steps. Drive it with key events (KeyW/KeyS/Space/KeyE) and step()
 tidewake.debug.run('auto')               // the test gully (a boulder run): no argument = ashore beside the idol, or the run's state; 'go' = take the idol; 'auto' = a test runner plays it clean; 'coins' = and takes every coin; 'miss' = it gets things wrong and is caught; 'reset' = back at the plinth; 'ice' = the ice gully instead (a mouth, prompt 'Slide down', a plunge ridden as an ice slide, then the run at 10 m/s with the chaser it calls an avalanche), 'stone' = back to the first; the same 'go' / 'auto' / 'coins' / 'miss' / 'reset' work there. Watch it with step() and frame()
-tidewake.debug.dive('bell', { air: 15 })  // under water (Phase 23.2, plain boxes): no argument = the test tank (one of everything: coral heads, one that gives way, a crack, a bubble column, a kelp stalk, a current, a wreck with its anchor chain, two air bells), or how the dive stands once down; 'tank' = back to it; reef | kelp | wreck | ice = a made-up site ({ band: 'easy' | 'medium' | 'hard' }); a real site's id ('garden-reef24') = that one; line | bell | column | stalk | chain | current | crack | chest | edge = stand there; { tier: 1-3 } the gear, { air: s } the dial. Each go starts with every coin back. Out of air (air: 1, step) the hose hauls you up to the helm, coins kept; at the line E is "Go up"
+tidewake.debug.dive('bell', { air: 15 })  // under water (Phase 23): no argument = the test tank (one of everything: coral heads, one that gives way, a crack, a bubble column, a kelp stalk, a current, a wreck with its anchor chain, two air bells), or how the dive stands once down; 'tank' = back to it; reef | kelp | wreck | ice = a made-up site ({ band: 'easy' | 'medium' | 'hard' }); a real site's id ('garden-reef24') = that one; line | bell | column | stalk | chain | current | crack | chest | edge = stand there; { tier: 1-3 } the gear, { air: s } the dial. Each go starts with every coin back. Out of air (air: 1, step) the hose hauls you up to the helm, coins kept; at the line E is "Go up"
 tidewake.debug.frostspire('summit')      // Frostspire (async): no argument = ashore on it; 'summit' = on the tongue facing the mouth (prompt 'Slide down'); 'slide' = off the top and down the fall, at the run's start; a lantern (foot, low, balcony, half, shoulder, toothFoot, tooth) = beside it. Says the prompt, the run's state and lead, its record and whether the parka is yours. There, run('auto') / run('coins') / run('miss') play the avalanche
 tidewake.debug.yeti('plateau')          // the Yeti's island (async): no argument = ashore at the rowboat; 'plateau' = by the lantern, him angry; { knots: n } = n untied; 'freed' = the freeing scene (not saved); 'home' = him sat on his rim; { stage } = the record only
 tidewake.debug.tumbledown('idol')        // Tumbledown Key: no argument = ashore on it; 'idol' = beside the idol; a lantern's id (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
@@ -173,8 +173,10 @@ with a spot and a few `step()`s:
   hold. The helmet comes off (`explorer.faceMesh.parent.visible`).
 
 A dive borrows only the sun and the sky's light; the water is the level's fog and
-background. A screenshot right after `dive()` may show the frame before: `frame()`
-first.
+background. A screenshot right after `dive()` may show the frame before, or the
+fade still clearing: `step(2)` and `frame()` first. The look (23.3): `level.counts`
+(triangles, draws), the boat under `dive:ship` while down and back in the sea's
+scene after, `{ tier: 3 }` at `time(0)` for the deep lamp.
 
 ## The far sea (Phase 24)
 

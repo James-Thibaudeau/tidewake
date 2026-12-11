@@ -4966,7 +4966,34 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     keep a site's chest out of reach from the line. Also: going under water
     counts as going ashore for the honours (*Boots on the sand*); 23.6 should
     say whether it should.
-  - [ ] 23.3 the look. 23.4 the sound.
+  - [x] 23.3 the look: the test tank and every made-up site drawn for real.
+    `ashore/dive.js` builds a dive's level (`buildDiveLevel`, in place of
+    `dive-tank.js`), `dive-art.js` draws the layout by its kind, `dive-kit.js`
+    is the parts (coral heads, rock, casks, the wreck's planking, the berg and
+    its floes, bells, a chain and a kelp stalk to climb, weed, fans, anemones),
+    `dive-water.js` the water (a colour and a reach per kind, the net of light
+    on everything, the sea's top from below with the sun's window, shafts,
+    motes) and `explorer-dive.js` the diver (three gears: the copper helmet;
+    side ports, a breastplate and a red hose; the deep lamp, which carries the
+    hand lantern's light). Your own boat is lent to the level and moored over
+    the anchor line (`level.moor(boat)`), so her hull is overhead. Gallery:
+    subject `dive` (`gallery/dive-view.js`) and sheets `dive`, `dive-tank`,
+    `dive-diver`, `dive-lights`, `dive-low`. By count, high / Low, without the
+    ship and the diver: reef 56,260 / 45,404 triangles in 18 draws, kelp
+    51,336 / 39,781 in 13, wreck 31,908 / 29,556 in 12, ice 25,448 / 22,466 in
+    14; the test tank 61,728 in 16. No new number in `DIVE`. Found: the
+    ship's lanterns lit her keel and the sea floor orange at night, so their
+    reach is drawn in while she is moored; one side of a wreck's hull is laid
+    with a negative half-width (the art takes its size, the rules were never
+    wrong); Low saves only a fifth, because the sea floor's grid is most of
+    it; under the ice the chest sits in the dark of the berg and the gallery's
+    `chest` picture shows little; inside an air bell the camera is pushed
+    close against the helmet (the camera is 23.2's, left alone); a kelp site's
+    rock is still plain blocks with a cap; a reef site's `reef` ladder is
+    drawn as kelp. Checked in the game on the tank, each kind and each gear,
+    by day and at midnight, hauled up out of air and the boat given back.
+    Nobody has played it or looked at it moving by hand.
+  - [ ] 23.4 the sound.
   - [ ] The words drafted in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
   - [ ] 23.5 what lives there. 23.6 the sites at sea and the gear.
