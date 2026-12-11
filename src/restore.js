@@ -133,7 +133,7 @@ export class Restore {
     const port = g.dockedIsland;
     g.ui.closePort();
     await g.ui.showStoryCards([RESTORE.cards[n]]);
-    if (g.mode === 'docked') g.ui.openPort(port);
+    if (g.inPort) g.ui.openPort(port);
     const m = this.next;
     if (m) g.ui.toast(fill(needsPiece(R) ? RESTORE.nextToast : RESTORE.nextToastGold, this.vars(m)), 'info');
     return true;

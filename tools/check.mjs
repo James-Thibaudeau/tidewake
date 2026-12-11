@@ -5,7 +5,7 @@
 //                                   minutes from cold; a group whose inputs haven't changed since it passed is
 //                                   not run again: tools/check-runner.mjs)
 //   node tools/check.mjs --fresh    everything, cached or not
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | forms | ridge | yeti | dive | far
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | townplay | forms | ridge | yeti | dive | far
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //   node tools/check.mjs far write  writes tools/far-baseline.json (only when the far sea is meant to change)
 //
@@ -4630,6 +4630,29 @@ const checks = {
     const P = world.ports.find((I) => I.name === 'Port Haven');
     expect(N.nearTown(buildTownLevel(P, { layout: layoutTown(P) })).items.length === N.nearTown(buildTownLevel(P)).items.length, 'Port Haven: the near kit differs with the layout handed in');
     return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}` };
+  },
+
+  // Walking a town in the game (Phase 22.2): every place has a sign and a prompt (town-text.js) and nothing
+  // else has; every port towns.js lets you walk (WALKABLE, read from its source: it draws) has a town whose
+  // level gives you a way aboard on the pier, beside where you step ashore.
+  async townplay() {
+    const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
+    const { world } = await realWorld();
+    const { PLACE_TABS, buildTownLevel } = await load('ashore/town-level.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
+    for (const id of Object.keys(PLACE_TABS)) expect(PLACE_TEXT[id]?.sign && PLACE_TEXT[id]?.prompt, `town-text.js: the ${id} has no sign or prompt in PLACE_TEXT`);
+    for (const id of Object.keys(PLACE_TEXT)) expect(id in PLACE_TABS, `town-text.js: PLACE_TEXT's ${id} is no place of town-level.js`);
+    expect(TOWN_TEXT.aboard, 'town-text.js: no prompt to go aboard');
+    const m = source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m);
+    expect(m, 'towns.js: WALKABLE is not a plain list of names');
+    const names = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
+    for (const name of names) {
+      const I = world.ports.find((P) => P.name === name);
+      if (!I || !S.townSpec(name)) { errors.push(`towns.js: ${name} can be walked but is no port with a town`); continue; }
+      const L = buildTownLevel(I), A = L.aboard, near = Math.hypot(A.x - L.spawn.x, A.z - L.spawn.z);
+      expect(near < A.r + 1, `${name}: the way aboard is ${near.toFixed(1)} m from where you step ashore`);
+      expect(Math.abs(A.y - L.spawn.y) < 0.2, `${name}: the way aboard is not on the pier`);
+    }
+    return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
   },
 
   // Islands with shapes (Phase 11): the world is where it was before any island had

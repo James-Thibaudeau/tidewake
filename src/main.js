@@ -33,6 +33,7 @@ import { Yeti } from './yeti.js';
 import { Home } from './home.js';
 import { Crew } from './crew.js';
 import { Far } from './far.js';
+import { Towns } from './towns.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { installDebug } from './debug.js';
@@ -106,6 +107,7 @@ async function boot() {
   game.launch = new Launch(game);
   game.honours = new Honours(game);
   game.far = new Far(game); // (past the edge of the chart: which sea is live)
+  game.towns = new Towns(game); // (walking a port's town: towns.js)
 
   loadingText('Raising the sails…');
   await nextFrame();

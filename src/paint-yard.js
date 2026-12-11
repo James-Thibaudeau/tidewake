@@ -58,7 +58,7 @@ export class PaintYard {
     const L = { ...blankLivery(), ...this.livery, [part]: id ?? null };
     if (this.ship === 'his') s.restore.livery = L; else s.livery = L;
     this.apply();
-    if (g.mode === 'docked') g.savePortState(); else g.saveVoyage();
+    if (g.inPort) g.savePortState(); else g.saveVoyage();
     return true;
   }
 
