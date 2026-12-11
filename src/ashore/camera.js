@@ -97,12 +97,15 @@ export class FollowCamera {
   /**
    * The level as the camera sees it for pull-in: thin trunks, posts and leaf
    * discs are left out, so walking round a tree doesn't make the view pop in
-   * and out. Rebuilt if the level's colliders change.
+   * and out, and so are a town's rails and the air kept over its roofs.
+   * Rebuilt if the level's colliders change.
    */
   solidView() {
     const L = this.level;
     if (this.solid && this.solid.n === L.colliders.length) return this.solid;
     const thin = (c) => {
+      // (a town's rails are drawn waist high under tall colliders, and the air over a roof is only kept: town-level.js)
+      if (c.tag === 'rail' || c.tag === 'air') return true;
       if (c.type === 'cyl') return c.r < 1.2 || c.y1 - c.y0 < 0.6;
       // posts are thin both ways; a wall that's thin one way still blocks the view
       if (c.type === 'box') return Math.max(c.max[0] - c.min[0], c.max[2] - c.min[2]) < 0.9 || c.max[1] - c.min[1] < 0.35;

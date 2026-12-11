@@ -34,11 +34,16 @@ export class PortUI {
     this.portIsland = island || this.game.dockedIsland || null;
     this.setPortTab(tab);
     if (this.el.portName) this.el.portName.textContent = this.portIsland ? this.portIsland.name : 'Harbor';
+    // walking its town, a place opens its own pane over it: no tabs, and the way out is back to the town (towns.js)
+    const T = this.game.towns, town = !!T?.walking;
+    this.el.portScreen?.classList.toggle('town', town);
+    this.el.btnStepAshore?.classList.toggle('hidden', town || !T?.canWalk(this.portIsland));
     this.el.portScreen?.classList.remove('hidden');
     this.refreshPort();
   }
   closePort() {
     this.el.portScreen?.classList.add('hidden');
+    this.el.portScreen?.classList.remove('town');
     this.endPaintTry();
   }
 
@@ -60,7 +65,7 @@ export class PortUI {
     const hint = PORT_TAB_HINTS[tab], g = this.game, flags = g.state?.story?.flags;
     if (!hint || !flags || flags[hint.flag]) return;
     flags[hint.flag] = true;
-    if (g.mode === 'docked') g.savePortState();
+    if (g.inPort) g.savePortState();
     // a note at the top of the tab: toasts sit under the port sheet
     const pane = tab === 'quests' ? this.el.paneQuests : this.el.paneTailor;
     if (!pane) return;

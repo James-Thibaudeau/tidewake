@@ -1,0 +1,68 @@
+// A port's town on foot, drawn plainly (Phase 22.2, docs/feature-plan.md, "Phase 22: A walk round the
+// harbour"). The level is ashore/town-level.js's, the one the townwalk check walks; what you see is the
+// sea's own drawing of the island, lent to the level's scene while you walk (towns.js: the town, its pier,
+// the slipway, the trees, every island in sight and your ship at the pier), so nothing is built twice and
+// the port screen is as quick as ever. All this file draws is what the sea never had to: the way up
+// (town-ways.js: the stair round the clock tower, its gallery and rails, the bench at the top), from the
+// way's own colliders. Rails are drawn waist high: their colliders are taller so nobody hops one.
+// The near kit (doors, signs, paving with a texture: town-near.js, ashore/town-art.js) is 22.3's.
+import * as THREE from 'three';
+import { propMaterial, thinOutline, part, merge } from '../props.js';
+import { buildTownLevel } from './town-level.js';
+import { TOWN_TEXT } from '../town-text.js';
+
+// how a rail is drawn: its posts this far apart at most, its top bar this high over the walk
+const RAIL = { gap: 1.2, high: 1.0, post: 0.09, bar: 0.08 };
+
+/** An oriented box collider as { x, y, z, hx, hy, hz, rot } (the way up's colliders are all oboxes). */
+const boxOf = (c) => (c.type === 'obox' ? { x: c.c[0], y: c.c[1], z: c.c[2], hx: c.h[0], hy: c.h[1], hz: c.h[2], rot: c.rot } : null);
+
+/** A rail along box b: posts and a top bar and a middle one, standing on its foot (the walk's top). */
+function railParts(unit, b, color, out) {
+  const along = b.hx >= b.hz, len = 2 * Math.max(b.hx, b.hz), foot = b.y - b.hy;
+  // (the box's long side, in the island's space: an obox turns its x to (cos, -sin) and its z to (sin, cos))
+  const ux = along ? Math.cos(b.rot) : Math.sin(b.rot), uz = along ? -Math.sin(b.rot) : Math.cos(b.rot);
+  const n = Math.max(1, Math.ceil(len / RAIL.gap));
+  for (let i = 0; i <= n; i++) {
+    const s = -len / 2 + (len * i) / n;
+    out.push(part(unit, color, { x: b.x + ux * s, y: foot + RAIL.high / 2, z: b.z + uz * s, sx: RAIL.post, sy: RAIL.high, sz: RAIL.post, ry: b.rot }));
+  }
+  for (const [y, t] of [[RAIL.high, RAIL.bar], [RAIL.high * 0.5, RAIL.bar * 0.7]]) {
+    out.push(part(unit, color, { x: b.x, y: foot + y, z: b.z, sx: along ? len : t, sy: t, sz: along ? t : len, ry: b.rot }));
+  }
+}
+
+/** The way up as one batch: its treads, landings and gallery in stone, the bench in timber, the rails. */
+export function wayGeometry(way, colors) {
+  const unit = new THREE.BoxGeometry(1, 1, 1), out = [];
+  for (const c of way.colliders) {
+    const b = boxOf(c);
+    if (!b) continue;
+    if (c.tag === 'rail') { railParts(unit, b, colors.timber, out); continue; }
+    out.push(part(unit, c.tag === 'wood' ? colors.timber : colors.stone, { x: b.x, y: b.y, z: b.z, sx: 2 * b.hx, sy: 2 * b.hy, sz: 2 * b.hz, ry: b.rot }));
+  }
+  unit.dispose();
+  return out.length ? merge(out) : null;
+}
+
+/**
+ * Island I's town as a level to walk (null where it has none). `lent` is what towns.js lends it from the
+ * sea: { holder (a group to draw, the sea's islands and your ship in it, set so the island's middle is the
+ * level's), giveBack() }. Besides town-level.js's level: `group`, `port` (the island: ashore.js knows a town
+ * by it), the sea's own shallows (`shoal` with no radius: the shore map), the prompt aboard, and dispose().
+ */
+export function buildTownWalk(I, { lent }) {
+  const L = buildTownLevel(I);
+  if (!L) { lent.giveBack(); return null; }
+  const group = new THREE.Group();
+  group.name = 'town-walk';
+  group.add(lent.holder);
+  const geo = wayGeometry(L.way, L.town.spec.colors);
+  if (geo) group.add(new THREE.Mesh(geo, propMaterial), new THREE.Mesh(geo, thinOutline));
+  return {
+    ...L, group, port: I,
+    shoal: { x: 0, z: 0, r: 0, fade: 1 },
+    exit: { ...L.exit, prompt: TOWN_TEXT.aboard },
+    dispose() { geo?.dispose(); lent.giveBack(); },
+  };
+}

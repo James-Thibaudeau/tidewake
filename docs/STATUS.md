@@ -4873,7 +4873,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 done.
+  [feature-plan.md](feature-plan.md); 22.1 and 22.2 done.
   - [x] 22.1 the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -4884,7 +4884,19 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     flights moved, and Driftwood's boardwalk gets a step up from the quay.
     Roofs and rails keep you off them with tall colliders (`air`, `rail`).
     The plan's Phase 22 says what changed and what 22.2 and 22.5 have to draw.
-  - [ ] 22.2 Port Haven on foot, plainly (at once with 22.3).
+  - [x] 22.2 Port Haven on foot, plainly. *Step ashore* on Port Haven's port
+    screen walks the town (`towns.js`, `ashore/town.js`, `ashore/town-play.js`):
+    the level is 22.1's, its way up drawn plainly, and the rest is the sea's own
+    town, islands and moored ship, lent to the level and given back, so the port
+    screen is as quick as it was. Each place has a ring and a sign (a red dot for
+    the board's quests and Grandma's news); its prompt opens that pane of the
+    port screen with *Back to the town*. The prompt at the pier goes back aboard.
+    A save or reload in town is a save in port, and the music is the port's.
+    `tidewake.debug.town(port?, at?)`; the `townplay` check. Walked in the browser
+    at desktop and phone sizes. Left for later: the town's ground is
+    `islandHeight`, not the sea's drawn heights; the ashore camera pulls in to
+    1.4 m in tight lanes and can fill the view with a wall at night; no
+    `state.towns` yet; only Port Haven can be walked (`WALKABLE`).
   - [ ] 22.3 the near kit and the ground's texture.
   - [ ] The words drafted in [town-text.md](town-text.md) (118 lines), waiting
     for approval.

@@ -52,7 +52,7 @@ export class UI {
       'compassDeg', 'warning', 'minimap', 'clockIcon', 'clockText', 'weatherText', 'windArrow', 'windDial', 'windLabel',
       'sailGauge', 'speedText', 'prompt', 'banner', 'bannerArt', 'bannerSub', 'bannerTitle', 'btnAction', 'btnActionLabel', 'btnSpy',
       'vignette', 'damageFlash', 'fade', 'loading', 'loadingText', 'title', 'btnContinue', 'btnNew', 'titleHint',
-      'portScreen', 'portName', 'portGold', 'portHull', 'btnRepair', 'upgradeGrid', 'btnSetSail', 'mapScreen', 'mapCanvas',
+      'portScreen', 'portName', 'portGold', 'portHull', 'btnRepair', 'upgradeGrid', 'btnSetSail', 'btnStepAshore', 'btnTownBack', 'mapScreen', 'mapCanvas',
       'mapStats', 'pauseScreen', 'setSound', 'setMusic', 'setMusicVol', 'setQuality', 'setEffects', 'controlsHelp', 'wreckScreen', 'wreckText',
       'btnRespawn', 'confirm', 'confirmText', 'confirmYes', 'confirmNo', 'portTabs', 'paneShipwright', 'paneTailor',
       'tailorGrid', 'btnWardrobe', 'creatorScreen', 'questTracker', 'qtTitle', 'qtArrow', 'qtLabel', 'qtDist', 'compassQuest',
@@ -141,6 +141,8 @@ export class UI {
       g.newVoyage?.();
     });
     this.on('btnSetSail', () => g.setSail?.());
+    this.on('btnStepAshore', () => g.towns?.stepAshore()); // (a port whose town can be walked: towns.js)
+    this.on('btnTownBack', () => g.towns?.closePane());
     this.on('btnRepair', () => { g.repair?.(); this.refreshPort(); });
     this.on('btnResume', () => g.setPaused?.(false));
     this.on('btnReturnShip', () => { g.setPaused?.(false); g.ashore?.leave(); });

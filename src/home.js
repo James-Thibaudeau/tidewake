@@ -45,7 +45,7 @@ export class Home {
     if (!st.home || !Array.isArray(st.home.told)) st.home = normalizeHome(st.home, st);
     return st.home;
   }
-  get atHome() { return this.game.mode === 'docked' && this.game.dockedIsland === this.world.home; }
+  get atHome() { return this.game.inPort && this.game.dockedIsland === this.world.home; }
   get open() { return porchOpen(this.game.state); }
 
   note(key) {

@@ -32,6 +32,7 @@ import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
 import { honoursTable } from './debug-honours.js';
 import { dive } from './debug-dive.js';
+import { town } from './debug-town.js';
 import { farDebug, FAR_HELP } from './debug-far.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
@@ -129,6 +130,9 @@ const HELP = `tidewake.debug
                            'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
                            runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
                            gets every third obstacle wrong; 'reset' = everything put back
+  town(port?, at?)         a port's town on foot (async; Phase 22.2, drawn plainly): docks there if you aren't, then the port
+                           screen's "Step ashore". at: 'pier' | 'top' (the bench's spot) | a place (shipwright | paint |
+                           chandler | board | tailor | grandma). Walking it, no argument: where you are, the prompt, the places
   dive(what?, opts?)       under the keel (async; Phase 23.2, plain boxes in blue fog): no argument = the test tank, one of
                            everything (already down: how the dive stands); reef | kelp | wreck | ice = a made-up site of that
                            kind, { band: easy | medium | hard }; a real site's id (placeSites in dive-rules.js) = that site;
@@ -379,6 +383,8 @@ export function installDebug(game) {
 
     /** Under the keel (debug-dive.js): the test tank, a made-up site or a real one, a spot on it, the gear and the dial. Async. */
     dive(what, opts) { return dive(g, what, opts); },
+    /** On foot in a port's town (debug-town.js); `await` it. */
+    town(port, at) { return town(g, port, at); },
 
     /** The test pilot (debug-eruption.js): the whole run, and what each trip cost the hull. Async. */
     evacuate(opts = {}) { return evacuate(g, opts); },
