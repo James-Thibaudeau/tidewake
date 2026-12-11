@@ -82,7 +82,7 @@ import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { flowerView, FLOWER_CHOICES } from './flower-view.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
-import { avalancheView, AVALANCHE_PLACES } from './avalanche-view.js';
+import { avalancheView, AVALANCHE_PLACES, AVALANCHE_LEVELS } from './avalanche-view.js';
 import { buildTumbledownLevel } from '../ashore/tumbledown.js';
 import { buildTumbledownLayout, TUMBLE, TIERS as TUMBLE_TIERS } from '../ashore/tumbledown-layout.js';
 import { buildSaltmarshLevel } from '../ashore/saltmarsh.js';
@@ -1352,7 +1352,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView, avalanche: avalancheView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom) };
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
@@ -1386,7 +1386,7 @@ const PARAMS = {
   flower: ['kind', 'explorer'],
   kraken: ['moment', 'at'],
   pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
-  avalanche: ['at', 'after'],
+  avalanche: [...DRESS, 'at', 'after', 'level'],
 };
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
@@ -1426,7 +1426,7 @@ export function controlsFor(show) {
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];
     case 'kraken': return [['moment', KRAKEN_MOMENTS], ['at', KRAKEN_PLACES]];
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
-    case 'avalanche': return [['at', AVALANCHE_PLACES], ['after', ['1']]];
+    case 'avalanche': return [['at', AVALANCHE_PLACES], ['level', AVALANCHE_LEVELS], ['after', ['1']], ...dress];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];
   }

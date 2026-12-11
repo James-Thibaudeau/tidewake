@@ -876,7 +876,8 @@ const checks = {
       rival: { chapter: 8, wins: HONOURS.wins, losses: 0, flags: { met: true, title: TITLE } },
       eruption: { stage: 'done', quests: REFUGEE_QUESTS.length }, restore: { open: true, stage: LAUNCHED },
       ashore: Object.fromEntries([...W.chests.map((id) => [id, { visited: true, coins: [], caches: [], chest: true, lv: 0 }]),
-        [W.tumbledown, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }]]),
+        [W.tumbledown, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }],
+        [W.frost, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }]]),
       quests: { reports: Object.fromEntries(reportKinds.map((k) => [k, { state: 'done', port: 0, day: 1 }])) },
       sightings: { seen: Object.fromEntries(logKinds.map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
       fireworks: { cheered: nowPorts },
@@ -4773,28 +4774,28 @@ const checks = {
     }
     if (!ways.includes(0)) errors.push("the ice cave: walking in by its mouth doesn't reach the gold");
     if (ways.some((k) => k > 3 && k < 13)) errors.push(`the ice cave: its gold can be reached through a wall (from ${ways.filter((k) => k > 3 && k < 13).map((k) => `${Math.round((k / 16) * 360)}°`).join(', ')} round from the mouth)`);
-    // the ice slide: a ride from the top always ends, quickly but not too quickly, picking up the gold on the
-    // way at any frame rate, and leaves you standing on the beach; stepping off the tongue's end sets you
-    // off, and nothing on the climb does
+    // the ice slide: a ride down it (got on anywhere but off the top: going off the top is the avalanche's run)
+    // always ends at the fall's foot (its `end`, the run's plunge's foot), quickly but not too quickly, picking
+    // up the gold on the way at any frame rate, and leaves you standing on the pool's bank; stepping off the
+    // tongue's end sets you off, and nothing on the climb does
     const { SlideRide, slideTouch } = await load('ashore/slide.js');
-    const { overlaps } = await load('ashore/collide.js');
-    const S = L.slide, slideGold = L.coins.filter((q) => q.slide), got = new Set();
-    const ride = new SlideRide(S.path, ASHORE.slide, S.land).start(0, 0);
+    const S = L.slide, slideGold = L.coins.filter((q) => q.slide), got = new Set(), game = { ...L, colliders: [...L.colliders, ...L.troughSolids] };
+    if (Math.abs(S.end - L.run.plunge.to) > 1e-6 || Math.abs(S.end - S.land) > 0.05) errors.push(`the ice slide: it ends ${S.end?.toFixed(2)} m down, not at the fall's foot where the run's plunge does (${L.run.plunge.to.toFixed(2)})`);
+    const ride = new SlideRide(S.path, ASHORE.slide, S.land, S.end).start(0, 0);
     for (let n = 0; n < 2400 && ride.step(1 / 30); n++) for (const q of slideGold) if (Math.abs(q.x - ride.at.x) < 0.75 && Math.abs(q.z - ride.at.z) < 0.75 && Math.abs(q.y - ride.at.y) < 1) got.add(q.id);
-    if (ride.on || ride.s < S.path.length - 0.5) errors.push(`the ice slide: a ride from the top ends ${(S.path.length - ride.s).toFixed(1)} m short of the beach`);
-    // getting on at the bottom is a short slide onto the pool, not a crawl down the whole run
-    const late = new SlideRide(S.path, ASHORE.slide, S.land).start(S.until - 0.5, 0);
+    if (ride.on || Math.abs(ride.s - S.end) > 0.01) errors.push(`the ice slide: a ride from the top ends ${(S.end - ride.s).toFixed(1)} m short of the fall's foot`);
+    // getting on at the bottom is a moment's slide onto the pool
+    const late = new SlideRide(S.path, ASHORE.slide, S.land, S.end).start(S.until - 0.5, 0);
     for (let n = 0; n < 2400 && late.step(1 / 60); n++);
-    if (late.on || late.t > 2.5 || late.s > S.land + 6) errors.push(`the ice slide: getting on at its foot is a ride of ${late.t.toFixed(1)} s and ${(late.s - S.until).toFixed(1)} m (a moment, onto the pool)`);
-    if (ride.t < 4 || ride.t > 9) errors.push(`the ice slide: the ride takes ${ride.t.toFixed(1)} s (4 to 9)`);
+    if (late.on || late.t > 2.5 || late.s > S.land + 0.01) errors.push(`the ice slide: getting on at its foot is a ride of ${late.t.toFixed(1)} s and ${(late.s - S.until).toFixed(1)} m (a moment, onto the pool)`);
+    if (ride.t < 2.5 || ride.t > 9) errors.push(`the ice slide: the ride takes ${ride.t.toFixed(1)} s (2.5 to 9)`);
     if (ride.top < 12 || ride.top > ASHORE.slide.max) errors.push(`the ice slide: ${ride.top.toFixed(1)} m/s at its fastest (12 to ${ASHORE.slide.max})`);
     if (got.size < slideGold.length || slideGold.length < 5) errors.push(`the ice slide: a ride picks up ${got.size} of its ${slideGold.length} coins (all, and at least 5)`);
-    for (const q of S.path.pts) if (q.s > S.land + 0.5 && overlaps(L, { x: q.x, y: q.y + 0.03, z: q.z }, ASHORE.radius, ASHORE.height)) { errors.push(`the ice slide: something stands in its run at ${q.x.toFixed(1)}, ${q.z.toFixed(1)}`); break; }
-    const rider = new CharacterController(L, ASHORE), end = ride.at;
+    const rider = new CharacterController(game, ASHORE), end = ride.at, fl = Math.hypot(end.tx, end.tz) || 1;
     rider.teleport(end.x, end.y + 0.05, end.z, 0);
-    rider.vel.x = end.tx * ASHORE.slide.exit; rider.vel.z = end.tz * ASHORE.slide.exit;
+    rider.vel.x = (end.tx / fl) * ASHORE.slide.exit; rider.vel.z = (end.tz / fl) * ASHORE.slide.exit;
     for (let i = 0; i < 120; i++) rider.update(1 / 60, {});
-    if (!rider.grounded || rider.pos.y < 0.5 || Math.hypot(rider.pos.x - L.spawn.x, rider.pos.z - L.spawn.z) > 20) errors.push('the ice slide: the ride should leave you standing on the beach, near the rowboat');
+    if (!rider.grounded || Math.abs(rider.pos.y - L.groundAt(rider.pos.x, rider.pos.z)) > 0.2 || Math.hypot(rider.pos.x - L.pool.x, rider.pos.z - L.pool.z) > L.pool.r + 6) errors.push(`the ice slide: the ride should leave you standing on the pool's bank (${Math.hypot(rider.pos.x - L.pool.x, rider.pos.z - L.pool.z).toFixed(1)} m from the pool)`);
     const walker = new CharacterController(L, ASHORE);
     walker.teleport(S.mouth.x, S.mouth.y + 0.05, S.mouth.z, 0);
     let off = -1;
@@ -4855,16 +4856,38 @@ const checks = {
       for (let u = -R.half - 2.5; u <= R.half + 2.5 && !through; u += 0.5) through = walk(row.s0 - 5, u, { along: 1, across: 0, u }, 5, true).s > row.s1 + 2;
       if (!through) errors.push(`the avalanche's trough: on foot, nobody gets past the ${row.list[0].o.look || row.kind} ${(row.s0 - W.land).toFixed(0)} m along`);
     }
-    // a clean run ends on the beach by the rowboat, past the horns
+    // a clean run ends on the beach by the rowboat, past the horns. It starts by walking off the end of the tongue
+    // (the slide's touch, taken by the run: runOffTop), and the score is the avalanche's from going over until
+    // you are out between the horns, and not before or after; getting on the fall lower down is the slide's, with no snow
     {
+      const { runOffTop, runMusic } = await load('ashore/run.js');
+      const { cueFor } = await load('music-cues.js');
       const ctl = new CharacterController(foot, ASHORE), B = new BoulderRun(foot, ASHORE), M = R.mouth;
-      ctl.teleport(M.x, M.y + 0.2, M.z, 0);
-      B.begin(ctl);
+      if (runOffTop(B, S.until - 0.5) || runOffTop(B, (S.from + S.land) / 2)) errors.push('the avalanche run: touching the fall lower down brings the snow down (it should be a plain ride to its foot)');
+      ctl.teleport(M.x, M.y + 0.05, M.z, 0);
+      let off = -1;
+      for (let i = 0; i < 90 && off < 0; i++) { ctl.update(1 / 60, { wishX: Math.cos(S.a), wishZ: Math.sin(S.a) }); off = slideTouch(S, ctl.pos.x, ctl.pos.y, ctl.pos.z); }
+      if (!runOffTop(B, off)) errors.push(`the avalanche run: walking off the end of the tongue (${off.toFixed(1)} m down) doesn't set it off`);
+      const music = (st) => cueFor({ ashore: true, biome: 'cold', landmark: 'frost', climb: 0.6, run: runMusic(B, st === 'idle' ? null : ctl.run) }).cue, asked = new Set();
+      if (music('idle') === 'avalanche') errors.push('the avalanche run: the score plays the avalanche with nothing coming');
+      B.begin(ctl, Math.max(0, off));
       const drive = runPilot(B, {});
-      for (let t = 0; t < 60 && B.state !== 'done'; t += 1 / 60) B.update(1 / 60, ctl, drive(1 / 60));
+      for (let t = 0; t < 60 && B.state !== 'done'; t += 1 / 60) {
+        B.update(1 / 60, ctl, drive(1 / 60));
+        const cue = music(B.state);
+        if ((B.state === 'plunge' || B.state === 'run') !== (cue === 'avalanche')) asked.add(`${B.state}: ${cue}`);
+      }
+      if (asked.size) errors.push(`the avalanche run: the score should be the avalanche's from the tongue to the horns, and only then (${[...asked].join(', ')})`);
       const p = ctl.pos;
       if (B.state !== 'done' || Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z) > 20 || L.groundTag(p.x, p.z) === 'water') errors.push(`the avalanche run: a clean run ends ${B.state} at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}, ${Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z).toFixed(0)} m from the rowboat (done, within 20)`);
       av.end = Math.hypot(p.x - L.spawn.x, p.z - L.spawn.z);
+      if (runOffTop(B, off)) errors.push('the avalanche run: done, and stepping off the tongue starts it again before it is put back');
+    }
+    // its keepsake: the parka, for the Tailor's list, with its card's words; and the lines when you are buried or out
+    {
+      const parka = STYLES.find((x) => x.id === 'top:parka');
+      if (!parka || parka.source !== 'found:frost' || parka.secret || !parka.hint) errors.push('the avalanche run: its parka should be a top found on Frostspire, listed with a hint');
+      for (const k of ['parka', 'runBuried', 'runOutHorns']) if (!LINES[k]) errors.push(`the avalanche run: no line ${k} in story-text.js`);
     }
     const T = s.trough, RS = s.run;
     const runNote = `the avalanche: ${RS.metres.toFixed(0)} m in ${RS.seconds.toFixed(1)} s (a plunge of ${RS.plunge.seconds.toFixed(1)} s), the trough ${T.metres.toFixed(0)} m, no bend tighter than ${T.radius.toFixed(0)} m in radius with anything in sight beyond it, crossed once by the way up and never nearer it than ${T.way.toFixed(1)} m; ${av.crevasses} crevasses ${T.crevasse.toFixed(1)} m deep walked out of at ${(T.rise * 57.3).toFixed(0)}° at most, ${av.rows} rows got past on foot; ends ${av.end.toFixed(0)} m from the rowboat, the snow piled ${T.camp.toFixed(0)} m clear of the camp`;
@@ -5434,7 +5457,7 @@ const checks = {
           if (!id || !STINGS[id]) errors.push(`run-play.js: the ${chaser}'s sting for "${key}" is "${id}", and the score has none`);
         }
       }
-      if (!/cue: this\.run\.R\.cue/.test(playSrc)) errors.push('run-play.js: musicMoment() should hand the run\'s own cue to the score');
+      if (!/musicMoment\(\) \{ return runMusic\(this\.run\b/.test(playSrc) || !/cue: B\.R\.cue/.test(source[join(SRC, 'ashore', 'run.js')] || '')) errors.push('run-play.js: musicMoment() should hand the run\'s own cue to the score (runMusic in run.js)');
     }
     for (const [name, L] of levels) {
       const before = errors.length;

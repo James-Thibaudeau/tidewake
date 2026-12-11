@@ -112,6 +112,9 @@ const HELP = `tidewake.debug
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
+  frostspire(at?)          Frostspire (async): ashore on it; 'summit' = on the summit beside the tongue (E slides you off, and
+                           the avalanche comes); 'slide' = at the fall's foot, the snow coming; a lantern's id (foot, low,
+                           balcony, half, shoulder, toothFoot, tooth) = beside it. There, run() works on the avalanche
   yeti(at?)                the Yeti's island (async; Phase 20, plain shapes so far): ashore on it, at the rowboat ('beach');
                            'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied;
                            'freed' = there with him free. Says how the fight and the save's record stand
@@ -578,6 +581,40 @@ export function installDebug(game) {
       if (lamp) { ctl.teleport(lamp.x + 0.8, lamp.y + 0.1, lamp.z + 0.8, 0); A.cam.snap(ctl, 0); A.lastGroundY = ctl.pos.y; }
       const p = ctl.pos;
       return { island: `${I.name} (${I.id})`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt, run: A.running.run?.state, record: { ...A.progress(I) }, idol: (g.state.wardrobe || []).includes(L.idol.cosmetic) };
+    },
+
+    /**
+     * Frostspire (ashore/frostspire.js): ashore on it, at its rowboat. 'summit' stands you on the summit a step back
+     * from the tongue, the avalanche waiting; 'slide' puts you at the fall's foot with it coming (the plunge done);
+     * a lantern's id stands you by it. Once there, run() works on the avalanche. Says where you are and how the run
+     * and the island's record stand.
+     */
+    async frostspire(at) {
+      const A = g.ashore, I = g.world.islands.find((K) => K.landmark === 'frost');
+      if (!A.active || A.island !== I) {
+        if (A.active) await A.leave();
+        await api.ashore(I.id);
+      }
+      const L = A.level, ctl = A.ctl, K = A.running, lamp = at === 'summit' || at === 'slide' ? null : L.checkpoints.find((c) => c.id === at);
+      if (at != null && at !== 'summit' && at !== 'slide' && !lamp) return `frostspire(${JSON.stringify(at)}): try 'summit', 'slide' or a lantern, ${L.checkpoints.map((c) => c.id).join(', ')}.`;
+      if (at === 'summit' || at === 'slide') {
+        K.restart();
+        const M = L.run.mouth, b = L.run.back, yaw = Math.atan2(M.x - b.x, M.z - b.z);
+        ctl.teleport(M.x - Math.sin(yaw) * 0.7, M.y + 0.1, M.z - Math.cos(yaw) * 0.7, yaw); A.cam.snap(ctl, yaw); A.lastGroundY = ctl.pos.y;
+      }
+      if (at === 'slide') {
+        // (over the top, and down the fall at once: the rules' own plunge, stepped here)
+        K.begin();
+        for (let n = 0; n < 1200 && K.run.state === 'plunge'; n++) K.run.update(1 / 60, ctl, {});
+        A.cam.snap(ctl, ctl.yaw);
+      }
+      if (lamp) { K.restart(); ctl.teleport(lamp.x + 0.6, lamp.y + 0.1, lamp.z + 0.6, 0); A.cam.snap(ctl, 0); A.lastGroundY = ctl.pos.y; }
+      const p = ctl.pos, B = K.run;
+      return {
+        island: `${I.name} (${I.id})`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt,
+        run: B.state, lead: B.state === 'run' ? round((B.s - B.sb) / B.Q.speed, 2) : null, record: { ...(A.progress(I).run || {}) },
+        parka: (g.state.wardrobe || []).includes(L.keepsake.cosmetic),
+      };
     },
 
     /**
