@@ -45,10 +45,24 @@ const eruptionLevel = ({ kind, trip }) => (kind === 'run' ? Math.max(1, Math.min
 // (YETI.stages: six or five left is 1, four or three 2, the last two 3).
 const yetiLevel = ({ left }) => 1 + YETI.stages.reduce((s, st, i) => (left <= st.knots ? i : s), 0);
 
+/**
+ * How much of the `under` cue plays, 1-3, by how deep the diver is (metres down): a layer more
+ * past each of MUSIC.depthLevels. `was` is the level it had a moment ago: it is kept until you
+ * are MUSIC.depthSlack above the mark it came in at, so a sea floor that lies along a mark
+ * doesn't flick a layer on and off.
+ */
+export function diveLevel(depth, was = 0) {
+  const marks = MUSIC.depthLevels, lv = level(depth || 0, marks);
+  for (let k = Math.min(3, was); k > lv; k--) if (depth >= marks[k - 2] - MUSIC.depthSlack) return k;
+  return lv;
+}
+
 const RULES = [
   { cue: () => 'title', when: (s) => s.title, intensity: () => 2 },
   // The mountain wakes: above Sable's other business and any weather.
   { cue: (s) => eruptionCue(s.eruption), when: (s) => !!(s.eruption && eruptionCue(s.eruption)), intensity: (s) => eruptionLevel(s.eruption), urgent: (s) => s.eruption.kind !== 'beach' },
+  // Under water (ashore/dive-play.js): the dive's own cue, whatever is going on up top.
+  { cue: () => 'under', when: (s) => s.ashore && s.dive, intensity: (s) => diveLevel(s.dive.depth, s.dive.was), urgent: true },
   // Sable, wherever they turn up: at sea above any weather, and ashore for the foot race.
   { cue: (s) => SABLE[s.sable.kind], when: (s) => SABLE[s.sable?.kind], intensity: (s) => sableLevel(s.sable), urgent: (s) => s.sable.kind !== 'meet' && s.sable.kind !== 'tow' },
   // A boulder on your heels (ashore/run.js), or whatever a run says is (its `cue`: the avalanche): everything once it is close.
@@ -108,6 +122,8 @@ export function seaPlace(x, z, islands) {
  *               start: true before the off (a countdown, or adrift before the tow),
  *               lead: metres Sable leads a race by (negative: behind) }
  *   ghost       the ghost ship is out there
+ *   dive        under water (a level that is a dive), or null: { depth: metres down, was: the level the
+ *               cue had a moment ago (diveLevel) }
  *   yeti        ashore, the Yeti's fight while he is angry, or null: { left: knots still tied }
  *   eruption    the mountain behind Saltmarsh, or null: { kind: call | sable | run | beach,
  *               trip: 1-3 on the run, sable: the Redwing is near }
@@ -122,7 +138,7 @@ export function seaPlace(x, z, islands) {
  * moment (a cue that has no such colour ignores them): the northern lights
  * lay a celesta and warm strings over whatever cue the night has. On plain sea, the
  * faster she sails the more plays; a storm and rough water go by how bad it
- * is, a landmark by how near, an island underfoot by how high.
+ * is, a landmark by how near, an island underfoot by how high, a dive by how deep.
  */
 export function cueFor(s) {
   const rule = RULES.find((r) => r.when(s));
