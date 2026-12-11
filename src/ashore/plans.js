@@ -120,12 +120,13 @@ export function movePick(I, ways) {
  * The plan for an ordinary island: { plan, piece, moves, lv }. By its coast
  * (SUITS, ROUND, OWN), and Climb where the plan doesn't take its biome. Its
  * moves are the ones world.js handed out (I.moves: island-moves.js), or for a
- * made-up island one its plan can lay, by its seed. No set piece yet.
+ * made-up island one its plan can lay, by its seed. Its set piece is the one world.js
+ * handed out (I.piece: set-pieces.js), null for a made-up island (modules.js picks one by its seed).
  */
 export function planFor(I) {
   const kind = I.form?.kind || 'round';
   const want = I.plan || OWN[I.name] || (SUITS[kind] ? SUITS[kind][0] : round(I)), plan = (PLANS[want]?.biomes?.includes(I.biome) ? PLANS[want] : null) || CLIMB;
-  return { plan: plan.name, piece: null, moves: I.moves || ownMoves(I, plan), lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
+  return { plan: plan.name, piece: I.piece ?? null, moves: I.moves || ownMoves(I, plan), lv: Math.max(RELEVELED[I.name] ?? 0, plan.lv) };
 }
 
 // No two neighbours within this many metres share a plan (OWN, spreadPlans).

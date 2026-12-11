@@ -91,7 +91,10 @@ offered one at a time, a save from any count, the crates in open water) and New 
 nothing taken down as it grows), `eruption`) and islands with shapes (the world against `tools/world-baseline.json`,
 plain islands' heights to the point, water a boat can sail into on every crescent,
 atoll, cove and hook, every treasure within reach, and the spread of forms over
-the sea, `forms`) and port towns (every port a style and a feature of its own; each
+the sea, `forms`) and set pieces (every kit named and drawn, with
+solids on its ground; every ordinary island in both seas one that fits its biome and plan, none alike within
+`APART`; each laid on its level clear of everything there, at the top or a low plan's floor, and the test climber
+to it; its spot at sea; and on generated islands by every plan, `pieces`) and port towns (every port a style and a feature of its own; each
 town that is built on ground that takes it, clear of the pier and the slipway, its
 feature seen from the way in and on its own site (a gate astride the pier, a great light
 twice any other, houses on piles at the water's edge, a stair from the quay to the chapel strung with lanterns all the way,
@@ -432,8 +435,15 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   are `plans/coast-boulders.js` (`boulderOver`, from `cross`: a bridge between two quays over deep water; `boulderUp`
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
   they are laid; no volcanic plan lays one.
+  An island's set piece (18.4): `ashore/set-pieces.js` (pure) is the kits (`SET_PIECES`: the biomes and plans each
+  fits, the ground it takes, its solids), who gets which (`assignPieces`, called by `world.js` with no dice: `I.piece`,
+  none alike within `APART`), where it stands (`placePiece`, last in `layoutLevel` with no dice: `L.piece`, at the
+  summit or a Gorge's or Sinkhole's floor, with a `way` to it from the walk; its colliders stay in `L.piece`, so the
+  level baseline doesn't see it) and its spot at sea (`seaSpot`, drawn by `world.buildSetPieceSea`).
+  `ashore/set-piece-art.js` is the look, `set-piece-text.js` the words, `ui/island-card.js` the chart's card.
+  A new kit is an entry in `SET_PIECES`, a function in the art's `KITS` and a name in `PIECE_TEXT`.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

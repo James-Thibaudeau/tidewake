@@ -462,6 +462,7 @@ export class ChartUI {
     this.drawCrewMarks(g, X, Y, dpr);   // his old crew's cards, waiting at their ports (ui/crew.js)
     this.drawQuestMarkers(g, X, Y, z, 14 * dpr);
     this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true);
+    this.drawIslandCard(g, X, Y, z, dpr);   // the card of the island you tapped (island-card.js)
     // ship (not out there, where the home page has no ship on it)
     const b = game.boat;
     if (b && this.mapShipHere) {

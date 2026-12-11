@@ -8,6 +8,7 @@ import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, 
 import { placeSeaZones, seaAt, seaNamed } from './sea-zones.js';
 import { PREFIX, suffixesFor } from './island-names.js';
 import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.js';
+import { assignPieces, seaSpot, SEA_SCALE, SET_PIECES } from './ashore/set-pieces.js';
 import { farLook, cairnIsland } from './far-rules.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
@@ -25,6 +26,7 @@ import { buildCamp } from './sea-camp.js';
 import { buildRidgeDome } from './sea-ridge.js';
 import { buildTumbledownSea } from './sea-tumbledown.js';
 import { buildYetiSea } from './sea-yeti.js';
+import { buildSetPiece } from './ashore/set-piece-art.js';
 import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
@@ -198,6 +200,8 @@ export class World {
     // Which of Phase 17's moves each ordinary island is about (ashore/island-moves.js), once every
     // island has its name and shape. No rng() here, so nothing moves.
     assignMoves(this.islands);
+    // …and its set piece (ashore/set-pieces.js), no two alike within 1.5 km. No rng() here either.
+    assignPieces(this.islands);
 
     // Open-sea reefs
     for (let i = 0, t = 0; i < 50 && t < 3000; t++) {
@@ -274,6 +278,7 @@ export class World {
     for (const I of this.islands) this.finishIsland(I, rng);
     spreadPlans(this.islands, ordinaryIsland);
     assignMoves(this.islands);
+    assignPieces(this.islands);
     for (let i = 0, t = 0; i < FAR.reefs && t < 3000; t++) {
       const x = (rng() * 2 - 1) * (half - 300), z = (rng() * 2 - 1) * (half - 300);
       if (this.islands.some((I) => Math.hypot(I.x - x, I.z - z) < I.bound + (I.port ? 600 : 260)) || Math.hypot(x - W.x, z - W.z) < W.clear) continue;
@@ -1000,6 +1005,7 @@ export class IslandStreamer {
       if (F.mark === 'tumbledown') this.buildTumbledown(F, group, exclusions);
       if (F.mark === 'yeti') this.buildYetiSea(F, group);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
+      if (F.piece && ordinaryIsland(F)) this.buildSetPieceSea(F, group, exclusions);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
       const beacon = new THREE.Group();
@@ -1271,6 +1277,18 @@ export class IslandStreamer {
     const M = buildYetiSea(I, drawnHeight(I));
     group.add(M.group);
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+  }
+
+  /** An ordinary island's set piece, a small model on its high ground (ashore/set-pieces.js, seaSpot), so islands can be told apart from the sea. */
+  buildSetPieceSea(I, group, exclusions) {
+    const at = (I.pieceAt ??= seaSpot(I, I.piece, drawnHeight(I)) || false);
+    if (!at) return;
+    const M = buildSetPiece(I.piece, { scale: SEA_SCALE, seed: I.seed });
+    M.group.position.set(at.x, at.y, at.z);
+    M.group.rotation.y = at.rot;
+    group.add(M.group);
+    this.anims.push({ owner: I, update: (time) => M.update(0, time), dispose: M.dispose });
+    exclusions.push([at.x, at.z, SET_PIECES[I.piece].keep * SEA_SCALE]);
   }
 
   buildTumbledown(I, group, exclusions) {

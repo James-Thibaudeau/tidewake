@@ -1,7 +1,8 @@
 // Ashore levels for ordinary islands: the island's plan (plans.js) lays it
 // out (ashore/plans/), the layout is held to its limits here (validateLayout)
 // and a rare failure re-rolled, and its crabs and gulls go in last, then its
-// flower for the pressed-flower book (flowers.js). Also the
+// flower for the pressed-flower book (flowers.js), and its set piece
+// (set-pieces.js). Also the
 // route's numbers (routeStats) and what counts as a walk (walkableEdge), for
 // any plan. Pure data (no three.js) so it can be generated and checked in
 // Node; the geometry is built from it in levelgen.js. Follows the contract in
@@ -18,6 +19,7 @@ import { validateVines } from './vines.js';
 import { validateBoulders } from './boulders.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor, BUILT } from './plans.js';
+import { placePiece, pieceOf } from './set-pieces.js';
 
 const D = ASHORE.design;
 const HEADROOM = ASHORE.height + 0.2;
@@ -59,6 +61,8 @@ export function layoutLevel(I, opts = {}) {
   // …and its flower for the pressed-flower book after them, the same way (flowers.js)
   L.flower = placeFlower(L, I.seed);
   L.plan = name;
+  // …and its set piece last of all, with no dice, so nothing else moves (set-pieces.js)
+  L.piece = placePiece(L, opts.piece || pieceOf(I, name));
   return L;
 }
 
