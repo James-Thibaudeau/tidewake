@@ -19,7 +19,7 @@ import { toTell, giftDue, porchOpen, normalizeHome, PER_VISIT, AWAY_DAYS, WAVE_D
 import { CLOTH_COLORS } from './cosmetics.js';
 import { paintInfo } from './paints.js';
 import { GRANDMA_PROFILE } from './home-text.js';
-import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerOf } from './ashore/flowers.js';
+import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerOf, isFarKey } from './ashore/flowers.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEAR = 900;          // she comes down to the pier when you're this close to the harbor
@@ -148,14 +148,16 @@ export class Home {
   pressFlowers() {
     const g = this.game, st = g.state, F = this.H.flowers, ids = Object.keys(F.picked);
     if (!ids.length) return null;
-    const first = !Object.keys(F.pressed).length, I = this.world.islands[ids[0]];
+    // (a far island's flower is kept by its far key, `far:<id>`, and called what you named it: far.js)
+    const first = !Object.keys(F.pressed).length, far = isFarKey(ids[0]);
+    const I = far ? g.far?.islandOf(ids[0]) : this.world.islands[ids[0]];
     for (const id of ids) { F.pressed[id] = F.picked[id]; delete F.picked[id]; }
     const pages = bookPages(st);
     for (const R of BOOK_REWARDS) {
       if (R.cosmetic && pages >= R.at) g.unlockCosmetic(R.cosmetic, 'flowers');
       if (R.at === 'all' && everyKind(st, this.world.islands, this.kinds)) this.note(R.key);
     }
-    return { n: ids.length, first, kind: flowerOf(I), island: I?.name || '' };
+    return { n: ids.length, first, kind: flowerOf(I), island: (far && I ? g.far.bookName(I) : I?.name) || '' };
   }
 
   /** The kinds of flower that grow in this world (every biome and every landmark you can land on). */

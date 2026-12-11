@@ -6,6 +6,10 @@
 //
 // state.ashore[islandId] = { visited, coins: [id], caches: [id], chest: bool, lv }
 // (lv: the version of the island's level the record was made on; plans.js)
+// A far island's record is under `far:<id>` (far-rules.js recordKey: ids are each sea's own), and
+// so are its flowers'. Out there (game.far.out) the land is the far sea's, no quest, story or race
+// is on offer ashore, an island is called what you named it (far.label), and the first time you
+// stand on an unnamed one's beach the naming card comes up (far.landed).
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
 // news is worth telling (level.report: reports.js) and life of its own
@@ -38,6 +42,7 @@ import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
 import { LINES } from '../story-text.js';
 import { NAMES } from '../eruption-text.js';
+import { recordKey } from '../far-rules.js';
 import { generateLevel } from './levelgen.js';
 import { levelVersion, meetLevel } from './plans.js';
 import { buildWreckLevel } from './wreck.js';
@@ -150,10 +155,17 @@ export class Ashore {
   /** ...and that grandfather's anchor, as refitted so far, will hold at. */
   canLandNow(I) { return this.canLand(I) && !!this.game.refits?.holds(I); }
 
-  /** The island the boat could land on from here, or null. */
+  /** Is the boat in the far sea (far.js)? Its islands' records and names are its own. */
+  get far() { return !!this.game.far?.out; }
+  /** Where island I's record is kept in state.ashore (and its flower in the book): `far:<id>` out there. */
+  keyOf(I) { return recordKey(this.far ? 'far' : 'home', I); }
+  /** What island I is called: its name, or out there the one you gave it (its number until then). */
+  nameOf(I) { return this.far ? this.game.far.label(I) : I.name; }
+
+  /** The island the boat could land on from here (in the sea it is in), or null. */
   landingIsland(x, z) {
     const range = this.game.refits.landRange;
-    for (const I of this.game.world.near(x, z)) {
+    for (const I of this.game.seaWorld.near(x, z)) {
       if (I.isReef || I.port) continue;
       if (nearShore(I, x, z, range)) return I;
     }
@@ -170,9 +182,9 @@ export class Ashore {
     const no = this.game.refits.cantLand(I);
     if (no) return slow ? { prompt: no } : null;
     if (!slow) return { prompt: 'Slow down to drop anchor' };
-    // the rival captain may be waiting here for a race on foot
-    const sable = this.game.rival?.landEncounter(I);
-    return { prompt: sable ? `Drop anchor & go ashore: Sable is waiting on ${I.name}` : `Drop anchor & go ashore on ${I.name}`, action: () => this.enter(I) };
+    // the rival captain may be waiting here for a race on foot (never out there)
+    const sable = this.far ? null : this.game.rival?.landEncounter(I);
+    return { prompt: sable ? `Drop anchor & go ashore: Sable is waiting on ${I.name}` : `Drop anchor & go ashore on ${this.nameOf(I)}`, action: () => this.enter(I) };
   }
 
   /** Climb aboard grandfather's wreck (no anchor needed: you tie up alongside). */
@@ -184,7 +196,8 @@ export class Ashore {
   /** The island's saved record, made or brought to the level it has now (plans.js: a new level keeps visited and the chest). */
   progress(I) {
     const A = this.game.state.ashore || (this.game.state.ashore = {});
-    return (A[I.id] = meetLevel(A[I.id], I.ashen ? 0 : levelVersion(I))); // (Old Saltmarsh's level is no plan's)
+    const k = this.keyOf(I);
+    return (A[k] = meetLevel(A[k], I.ashen ? 0 : levelVersion(I))); // (Old Saltmarsh's level is no plan's)
   }
 
   // ------------------------------------------------------------- arrive
@@ -254,7 +267,7 @@ export class Ashore {
     this.reported = false;
     // a land race, if the rival is waiting on this island (never aboard the wreck)
     // (nor where there is a boulder to push, a ladder or a vine: Sable can't; nor where there is one to outrun)
-    const enc = !I.wreck && L.layout && !L.boulders?.length && !L.ladders?.length && !L.vines?.length && !L.run ? g.rival?.landEncounter(I) : null;
+    const enc = !I.wreck && !this.far && L.layout && !L.boulders?.length && !L.ladders?.length && !L.vines?.length && !L.run ? g.rival?.landEncounter(I) : null;
     this.race = enc ? new LandRace(this, L, enc) : null;
     this.trip = 0;
     this.coinRun = 0; this.coinAt = null;
@@ -272,7 +285,7 @@ export class Ashore {
     g.syncAnchor();
     document.body.classList.add('ashore');
     this.active = true;
-    g.ui.setAshore(I.name, 0, this.remaining());
+    g.ui.setAshore(this.nameOf(I), 0, this.remaining());
     g.saveVoyage();
     g.events.emit('ashore:enter', I);
     // let a frame render before fading in so the camera is placed
@@ -286,6 +299,14 @@ export class Ashore {
       flags.ashoreTutorial = true;
       g.ui.toast(g.ui.touch ? 'Drag the stick to walk, tap ▲ to jump. Find your way to the top!' : 'WASD to walk, Shift to run, Space to jump. Find your way to the top!', 'info');
     }
+    // out there, the first time you stand on an unnamed island's beach: the naming card (far.js)
+    if (this.far) this.offerName(I);
+  }
+
+  /** The naming card for far island I, from its beach (far.landed); the HUD takes the name given. */
+  async offerName(I) {
+    const name = await this.game.far.landed(I);
+    if (name && this.active && this.island === I) this.game.ui.setAshore(name, this.trip, this.remaining());
   }
 
   // ---------------------------------------------------------------- leave
@@ -334,7 +355,7 @@ export class Ashore {
     g.dockCooldown = 3;
     g.cam.yaw = g.boat.heading; g.cam.lastLook = -10;
     g.saveVoyage();
-    if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.island.name}. Bank it at a port!`, 'gold');
+    if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.nameOf(this.island)}. Bank it at a port!`, 'gold');
     await g.ui.fade(0, 0.6);
   }
 
@@ -396,7 +417,8 @@ export class Ashore {
     });
     // quest items wait at the vault, under a column of light you can see from below
     const V = L.vault, quests = this.game.quests;
-    this.questItems = (V && quests ? quests.itemsOn(this.island.id) : []).map((q, i) => {
+    // (no quest sends you to the far sea: its islands' ids are its own)
+    this.questItems = (V && quests && !this.far ? quests.itemsOn(this.island.id) : []).map((q, i) => {
       const geo = q.art === 'fitting' ? fittingGeo : q.item === MAP_FRAGMENT ? scrollGeo : bundleGeo;
       const m = new THREE.Group();
       const item = new THREE.Group();
@@ -696,7 +718,7 @@ export class Ashore {
     const R = this.level.report;
     if (R && !this.reported && Math.hypot(R.x - p.x, R.z - p.z) < R.r && Math.abs(R.y - p.y) < 1.5) { this.reported = true; g.reports?.walked(R.kind, this.island); }
     if (changed) {
-      g.ui.setAshore(this.island.name, this.trip, this.remaining());
+      g.ui.setAshore(this.nameOf(this.island), this.trip, this.remaining());
       this.saveT = 0.4; // batch saves
     }
     if (this.saveT > 0 && (this.saveT -= dt) <= 0) g.saveVoyage();
@@ -812,8 +834,8 @@ export class Ashore {
       item = { icon: 'coin', name: '100 gold', text: 'You own every piece the tailors sell, so the chest held gold instead.' };
     }
     g.saveVoyage();
-    g.ui.setAshore(this.island.name, this.trip, this.remaining());
-    await g.ui.showFound({ eyebrow: this.island.name, title: 'A hidden chest!', items: [item], main: 'Onward' });
+    g.ui.setAshore(this.nameOf(this.island), this.trip, this.remaining());
+    await g.ui.showFound({ eyebrow: this.nameOf(this.island), title: 'A hidden chest!', items: [item], main: 'Onward' });
     this.chests = this.chests.filter((x) => x !== c);
   }
 

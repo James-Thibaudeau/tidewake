@@ -1562,6 +1562,19 @@ you name are `nameable`: all but the harbour and the cairn's. Since far
 islands can't be landed on until 24.4, a prompt by a seen island's shore
 brings up the card; 24.4 calls `far.landed(I)` from the beach instead.
 
+**As built in 24.4.** Out there `game.js` offers `ashore.interaction` as at
+home, and the landing looks in `game.seaWorld`. `ashore.js` keeps a far
+island's record under `recordKey('far', I)` (`keyOf`) and calls it what
+you named it (`nameOf`: `far.label`); no race, quest item or story spot is
+offered on one. As the level comes in, `far.landed(I)` pencils it in if it
+wasn't and brings up the naming card; the stand-in prompt at sea is gone.
+The russet look is `BIOMES.russet` at sea and `PALETTE.russet` /
+`DECOR.russet` ashore (`L.look`), with two maple props. The flower is
+`ember` (`FLOWERS.ember`, `russet: true`); flowers are kept by the same far
+key (`isFarKey`, `farPages`), Grandma presses them as any (`far.islandOf`,
+`far.bookName`), and the book has a far page after the home pages. The
+book's *every kind* stays the home sea's. `debug.far('ashore', n)` lands.
+
 ### Checks and tools
 
 A `far` group in `tools/check.mjs`:

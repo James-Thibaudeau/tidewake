@@ -12,7 +12,9 @@ export const FAR_HELP = `  far(at?)                 past the edge of the chart (
                            sea's east edge (step(65) to watch it through); 'home' = the crossing home (step(65)); 'low' = a few
                            seconds of provisions left, out there; 'names' = every far island seen and named (its first
                            suggestion), the far page finished; 'blank' = the far page bare again (nothing seen, named
-                           or inked); no argument = how it stands`;
+                           or inked); far('ashore', n?) = ashore on far island n ('cairn' by default, 'russet' the first
+                           russet one), the anchor fitted, its naming card up if it has none (await it);
+                           no argument = how it stands`;
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
 
@@ -43,6 +45,38 @@ function standing(g) {
   };
 }
 
+/**
+ * Ashore on far island `n` (24.4; his last cairn's by default, or the first russet island with 'russet'): his ship
+ * put off its shore, the anchor that holds there fitted, and the level entered (the naming card comes up if it has
+ * no name). Resolves once the level is in.
+ */
+async function farAshore(g, n = 'cairn') {
+  const W = g.far.farWorld();
+  const I = n === 'cairn' ? W.cairn : n === 'russet' ? W.islands.find((J) => J.russet && !J.port) : W.islands[n];
+  if (!I || !g.ashore.canLand(I)) throw new Error(`far('ashore', ${JSON.stringify(n)})? An island you can land on: 'cairn', 'russet' or a number 0-${W.islands.length - 1} that isn't the harbour.`);
+  if (g.mode === 'ashore') await g.ashore.leave();
+  farDebug(g, I.id);
+  g.story.S.flags.anchor = 'fitted';
+  const up = g.state.upgrades;
+  while (!g.refits.holds(I) && (up.anchor || 0) < 9) up.anchor = (up.anchor || 0) + 1;
+  g.applyUpgrades();
+  // off its shore, close enough to land
+  for (let k = 0; k < 64; k++) {
+    const a = (k / 64) * Math.PI * 2, x = I.x + Math.cos(a) * (I.bound + 60), z = I.z + Math.sin(a) * (I.bound + 60);
+    if (W.heightAt(x, z) > -2) continue;
+    let d = I.bound + 60;
+    while (d > 0 && !g.ashore.landingIsland(I.x + Math.cos(a) * d, I.z + Math.sin(a) * d)) d -= 4;
+    const px = I.x + Math.cos(a) * d, pz = I.z + Math.sin(a) * d;
+    if (d <= 0 || W.heightAt(px, pz) > -1.5) continue;
+    g.boat.place(px, pz, Math.atan2(I.x - px, I.z - pz));
+    g.boat.speed = 0;
+    g.streamer.buildAll(g.boat.pos.x, g.boat.pos.z);
+    await g.ashore.enter(I);
+    return { ...standing(g), ashore: { id: I.id, key: recordKey('far', I), biome: I.biome, russet: !!I.russet, plan: g.ashore.level?.plan, flower: g.ashore.picking.F?.kind || null } };
+  }
+  throw new Error(`No water to anchor in off far island ${I.id}.`);
+}
+
 /** Where `at` is in the far sea: { x, z, heading }, in open water. */
 function spot(g, at) {
   const W = g.far.farWorld(), In = FAR.wayIn;
@@ -59,9 +93,10 @@ function spot(g, at) {
   throw new Error(`No open water off far island ${I.id}.`);
 }
 
-export function farDebug(g, at) {
+export function farDebug(g, at, n) {
   const F = g.far;
   if (at === undefined) return standing(g);
+  if (at === 'ashore') return farAshore(g, n);
   if (at === 'home') {
     if (!F.out) throw new Error("Not in the far sea: far('edge') first.");
     atHelm(g);

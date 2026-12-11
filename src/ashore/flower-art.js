@@ -1,5 +1,5 @@
 // The pressed-flower book's flowers ashore (flowers.js says which grows where):
-// eleven little low-poly plants, each built from its `look`, on the shared toon
+// twelve little low-poly plants, each built from its `look`, on the shared toon
 // material with a thin ink outline. The blooms are a second mesh, unlit, so at
 // night they keep their colour and glow faintly, like the moonflowers, with a
 // soft halo over them: you find one with your lantern. By day it sways a little.
@@ -161,6 +161,22 @@ const LOOKS = {
       const y = (small ? 0.01 : 0.02) + R * 0.45 * Math.sqrt(Math.max(0, 1 - (r / R) ** 2)) + 0.006;
       star(B, F, x, y, z, 5, 0.045, 0.15);
       B.push(part(ICO(0.01), F.heart, { x, y: y + 0.006, z }));
+    }
+    return [P, B];
+  },
+  // the russet isles' flower: a clump of red-leaved stems, each tipped with a spike of tiny fiery florets,
+  // scarlet at the foot of the spike and gold at its tip
+  ember(F) {
+    const P = [], B = [];
+    const tops = [[0, 0.4, 0], [0.09, 0.33, 0.05], [-0.08, 0.35, -0.05], [0.03, 0.29, -0.1], [-0.05, 0.27, 0.09]];
+    for (const [x, y, z] of tops) {
+      P.push(stem(x * 0.7, y * 0.7, z * 0.7, F.leaf, 0.011));
+      // narrow leaves up the stem, turned out of the wind
+      for (let k = 0; k < 3; k++) { const t = 0.2 + k * 0.17, a = k * 2.1 + x * 11; P.push(part(SPH(1), F.leaf, { x: x * t + Math.cos(a) * 0.03, y: y * t, z: z * t + Math.sin(a) * 0.03, sx: 0.045, sy: 0.01, sz: 0.014, ry: -a, rz: 0.4 })); }
+      for (let k = 0; k < 6; k++) {
+        const t = 0.7 + k * 0.06, a = k * 2.4 + z * 13, r = 0.018 - k * 0.002;
+        B.push(part(ICO(0.017 - k * 0.0015), k < 3 ? F.petal : F.heart, { x: x * t + Math.cos(a) * r, y: y * t, z: z * t + Math.sin(a) * r }));
+      }
     }
     return [P, B];
   },

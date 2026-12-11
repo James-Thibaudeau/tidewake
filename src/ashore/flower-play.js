@@ -6,7 +6,7 @@
 // and comes up with it (the pose is explorer-pick.js). A picked flower is in
 // state.home.flowers.picked at once, saved with the voyage, so neither a wreck
 // nor a reload loses it; Grandma presses it the next time you dock at Port
-// Haven (home.js).
+// Haven (home.js). A far island's flower is kept under its far key (`far:<id>`).
 import { flowerOf } from './flowers.js';
 import { buildFlower } from './flower-art.js';
 import { FLOWER_TEXT } from '../home-text.js';
@@ -43,9 +43,10 @@ export class Picking {
   /** A level has been built: its flower, if it has one and you haven't got it yet. */
   enter(level, I) {
     this.leave();
-    const kind = level.flower?.kind || flowerOf(I), R = this.record;
-    if (!kind || !level.flower || R.picked[I.id] || R.pressed[I.id]) return;
-    this.F = { ...level.flower, kind, id: I.id };
+    // (kept by the island's record key: a far island's is `far:<id>`, ashore.js keyOf)
+    const kind = level.flower?.kind || flowerOf(I), R = this.record, id = this.ashore.keyOf(I);
+    if (!kind || !level.flower || R.picked[id] || R.pressed[id]) return;
+    this.F = { ...level.flower, kind, id };
     this.art = buildFlower(kind);
     this.art.group.position.set(this.F.x, this.F.y + (this.F.lift || 0), this.F.z);   // (lift: a water lily floats on the water over the floor you wade on)
     this.art.group.rotation.y = (I.seed % 628) / 100;
@@ -98,7 +99,7 @@ export class Picking {
     // stood up with it
     const name = FLOWER_TEXT.names[F.kind];
     this.leave();
-    g.ui.setAshore(A.island.name, A.trip, A.remaining());
+    g.ui.setAshore(A.nameOf(A.island), A.trip, A.remaining());
     g.ui.toast(fill(FLOWER_TEXT.picked, { flower: name.charAt(0).toUpperCase() + name.slice(1) }), 'info');
     g.events.emit('flower', { island: A.island, kind: F.kind });
   }
