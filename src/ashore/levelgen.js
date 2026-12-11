@@ -353,7 +353,7 @@ export function generateLevel(island, opts = {}) {
   if (chestBranch) parts.push(...lookoutTreeParts(chestBranch.tree, chestBranch.nodes.filter((n) => n.type === 'piece').map((n) => n.piece)));
   parts.push(...rowboatStakeParts(L.rowboat));
   // the frames vines hang from (plans/coast-vines.js)
-  parts.push(...timberParts(L.frames));
+  parts.push(...timberParts(L.frames, L.vines));
   const merged = mergeGeometries(parts);
   for (const g of parts) g.dispose();
   merged.computeBoundingSphere();
