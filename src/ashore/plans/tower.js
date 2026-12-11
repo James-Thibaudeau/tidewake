@@ -3,10 +3,11 @@
 // climb its wall (a staircase; on a volcano further out a steam vent throws
 // you up); you walk round the gallery on its top to the tower standing on it,
 // and go up the tower's wall to the battlements (near home by a staircase
-// round it in two flights with a rest between; further out by a ladder). The
-// summit is the tower's top. The chest's tree stands down on the island, off
-// the way. Inside the tower, and floors that crumble, are not built (Phase 18.5,
-// the moves).
+// round it in two flights with a rest between; further out by a ladder on an
+// island about ladders, and on the rest by what is left of the tower's floors:
+// ledges out of its wall, every other one crumbling a moment after you land on
+// it, 18.5c). The summit is the tower's top. The chest's tree stands down on
+// the island, off the way. The inside of the tower is not built.
 // Pure data (no three.js); what it shares with the other plans for round
 // islands is in inland.js, and with the plans that follow a coast in coast.js.
 import { ASHORE } from '../../config.js';
@@ -29,7 +30,9 @@ function build(C) {
   if (tower < 0) throw new NoRoom('no room for the tower on the keep');
   up(C, keep, { parts: !easy && Hk.top - 2 > 4.8 ? 2 : 1, vent: true });
   C.lantern();
-  const how = up(C, tower, { parts: 2, wall: 'mesa', ladder: true, lantern: false });
+  // (away from home the staircase is what is left of the tower's floors: ledges out of its wall, and every other one
+  // gives way a moment after you land on it)
+  const how = up(C, tower, { parts: 2, wall: 'mesa', ladder: true, lantern: false, crumble: true });
   const H = T.hills[tower];
   // (where you come up onto the top: the ladder's head, or the staircase's last step)
   const at = how === 'ladder' ? C.ladders[C.ladders.length - 1] : C.B.pieces[C.B.pieces.length - 1];

@@ -17,7 +17,7 @@ import { layoutLevel, validateLayout, LIMITS, MODULE_TYPES } from './modules.js'
 import { pieceParts, lookoutTreeParts } from './pieces.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { timberParts } from './vine-art.js';
-import { buildVolcanicLife } from './volcanic-life.js';
+import { buildVolcanicLife, buildLooseLife } from './volcanic-life.js';
 import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
 import { onCrabLine, onGullPatch } from './critters.js';
@@ -381,8 +381,13 @@ export function generateLevel(island, opts = {}) {
   if (piece) { piece.group.position.set(L.piece.x, L.piece.y, L.piece.z); piece.group.rotation.y = L.piece.rot; group.add(piece.group); }
   const colliders = [...L.colliders, ...(L.piece?.colliders || [])];
   const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0);
-  const life = L.lava ? buildVolcanicLife(L, L.pieces.filter((p) => p.crumble), opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
+  const crumbly = L.pieces.filter((p) => p.crumble);
+  const life = L.lava ? buildVolcanicLife(L, crumbly, opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
   if (life) group.add(life.group);
+  // (a level with no lava of its own may still have steam vents and steps that give way: a sinkhole's or a tower's on a
+  // volcano, a tower's old floors anywhere)
+  const loose = !L.lava && (crumbly.length || L.vents?.length) ? buildLooseLife(L, crumbly, L.biome !== 'volcanic') : null;
+  if (loose) group.add(loose.group);
   const critters = L.critters.crabs.length + L.critters.gulls.length ? buildCritterLife(L, { quality: opts.quality }) : null;
   if (critters) group.add(critters.group);
   // the battlements, pools and falls of a plan for round islands (inland-art.js)
@@ -425,7 +430,7 @@ export function generateLevel(island, opts = {}) {
     flower: L.flower,
     // the set piece: { kind, x, y, z, rot, place, stand, way } (set-pieces.js)
     piece: L.piece,
-    update: life || critters || inland || piece ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); piece?.update(dt, t); } : undefined,
+    update: life || loose || critters || inland || piece ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); loose?.update(dt, t, ctx.hazards); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); piece?.update(dt, t); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,
     layout: L,
@@ -434,6 +439,7 @@ export function generateLevel(island, opts = {}) {
       for (const o of own) o.dispose();
       for (const d of decor) d.dispose();
       life?.dispose();
+      loose?.dispose();
       critters?.dispose();
       inland?.dispose();
       piece?.dispose();

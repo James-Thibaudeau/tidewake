@@ -7,13 +7,17 @@
 // everywhere but on the floor of the hole, so the way up it is from there (a
 // ladder further out, a staircase near home), and its top is the summit,
 // looking down into the hole. The chest's tree stands on the ring or down on
-// the island. The cave through to the hole, and a vent out of it, come with
-// Phase 18.5 (the moves).
+// the island. On an island about vines or boulders (18.5c) the pool is the way:
+// you swing over it by vines from a jetty on each bank (coast-vines.js), or
+// push a boulder off a quay into it and hop over (coast-boulders.js), to the
+// crag's foot. The cave through to the hole, and a vent out of it, are not built.
 // Pure data (no three.js); what it shares with the other plans for round
 // islands is in inland.js, and with the plans that follow a coast in coast.js.
 import { lerp, TAU } from '../../util.js';
 import { formSdf } from '../../island-forms.js';
 import { NoRoom } from './coast.js';
+import { vinesOver } from './coast-vines.js';
+import { boulderOver } from './coast-boulders.js';
 import { descend } from './coast-down.js';
 import { GROUND } from './coast-ground.js';
 import { inlandPlan, up, relax, INLAND_MODULES, ALL_BIOMES } from './inland.js';
@@ -49,11 +53,33 @@ function build(C) {
   const aNear = Math.atan2(C.pos.z - c.z, C.pos.x - c.x);
   descend(C, ring, { at: aNear, inner: true, parts: 1, wall: 'mesa' });
   C.lantern();
-  // round the pool to the crag, and up it
+  // over the pool by the island's vines or its boulder (18.5c), or round it; to the crag, and up it
+  const over = overPool(C, c, S.r, T.hills[crag]);
+  if (!over && (C.own('vine') || C.own('boulder'))) throw new NoRoom('no way over the pool by the island\'s own move');
+  if (over) C.lantern();
   up(C, crag, { parts: easy ? 2 : 1, wall: 'cliff', ladder: true });
   C.summit();
   C.chest([...C.spare(), ...ringTop(C, ring), ...pond(C, c, S.r + 1)]);
   C.cache([...pond(C, c, S.r), C.farEnd(4), ...C.spare(6).slice(2)]);
+}
+
+/**
+ * Over the pool in the hole towards the crag `H`, from the bank across from it: by vines from a jetty on each bank on
+ * an island that may lay them now, or by a boulder bridge between two quays. Tries a few lines across the water;
+ * false where neither fits (then you walk round).
+ */
+function overPool(C, c, r, H) {
+  if (!C.has('vine') && !C.has('boulder')) return false;
+  const a0 = Math.atan2(H.z - c.z, H.x - c.x);
+  // (to one side of the crag or the other: its foot is kept clear for the way up it)
+  for (const da of [0.95, -0.95, 1.25, -1.25, 0.65, -0.65, 1.55, -1.55]) {
+    const ux = Math.cos(a0 + da), uz = Math.sin(a0 + da);
+    const po = { x: c.x - ux * (r + 2), z: c.z - uz * (r + 2) }, pi = { x: c.x + ux * (r + 2), z: c.z + uz * (r + 2) };
+    if (!C.T.path(C.pos, po, { on: C.on, blocked: C.blocked })) continue;
+    if (C.has('vine') && vinesOver(C, po, pi)) return true;
+    if (C.has('boulder') && !C.boulders.length && boulderOver(C, po, pi)) return true;
+  }
+  return false;
 }
 
 /** Places on the ring's top, halfway between the hole's edge and the outer one. */
@@ -84,5 +110,5 @@ function cuts(I, toLevel, k, rng, opts) {
 }
 
 /** The Sinkhole plan (plans.js). */
-export const SINKHOLE = { name: 'sinkhole', lv: 4, can: ['ladder'], kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
+export const SINKHOLE = { name: 'sinkhole', lv: 4, can: ['ladder'], too: ['vine', 'boulder'], more: { vine: ['ladder'], boulder: ['ladder'] }, kinds: KINDS, biomes: ALL_BIOMES, fallback: 'climb', modules: INLAND_MODULES,
   layout: inlandPlan({ salt: 0x51c4, kinds: KINDS, deep: 36, cuts }, build) };

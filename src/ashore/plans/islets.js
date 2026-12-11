@@ -5,14 +5,16 @@
 // crossings to the islet with the most room, where a hill and its crown are
 // climbed to the summit. On an island about boulders, the first crossing with
 // room for it is a boulder bridge between two quays, and where none has, the
-// crown is a step a boulder is pushed to (coast-boulders.js). The chest's tree and the second pile of gold are on
+// crown is a step a boulder is pushed to (coast-boulders.js); away from home an
+// island about vines may have a boulder after them, and one whose boulder is a
+// bridge vines over the crossings after it (18.5c). The chest's tree and the second pile of gold are on
 // islets you pass through, off the way. Where the islets have all run
 // together into one, it is one walk and one hill.
 // Pure data (no three.js); what it shares with the other coast plans is in
 // coast.js, coast-links.js and coast-ground.js.
 import { coastPlan, NoRoom } from './coast.js';
 import { cross } from './coast-links.js';
-import { crownStep } from './coast-boulders.js';
+import { crownOrStep } from './coast-boulders.js';
 import { STAIRS } from '../stairs.js';
 
 const MODULES = [...Object.keys(STAIRS).map((k) => 'stair:' + k), 'vista', 'summit', 'gust', 'cache', 'branch:lookoutTree', 'branch:lookoutSpire', 'branch:lookoutPalm', 'branch:lookoutPine', 'cross:bridge', 'cross:ropeBridge', 'cross:stones', 'cross:pools', 'cross:log', 'cross:planks', 'cross:stacks', 'cross:floes', 'vine', 'boulder'];
@@ -56,13 +58,12 @@ function build(C) {
   const step = C.has('boulder') && !C.boulders.length, hill = C.addHill(top, K.R, C.faceHeight() * K.rise, step ? { crown: 0 } : {});
   if (hill < 0) throw new NoRoom('no room for a hill on the last islet');
   C.climb(hill, { parts: easy ? 1 : 2, lantern: true });
-  if (!step) C.crown(hill, K.crown + size * 1.5, { parts: 1 });
-  else if (crownStep(C, hill) < 0) throw new NoRoom('no room for the boulder at the crown');
+  crownOrStep(C, hill, K.crown + size * 1.5, { parts: 1 });
   C.summit();
   C.chest(C.spare());
   C.cache([C.farEnd(4), ...C.spare(6).slice(2)]);
 }
 
 /** The Islets plan (plans.js). */
-export const ISLETS = { name: 'islets', lv: 2, can: ['vine', 'boulder'], kinds: ['cluster'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
+export const ISLETS = { name: 'islets', lv: 2, can: ['vine', 'boulder'], more: { vine: ['boulder'], boulder: ['vine'] }, kinds: ['cluster'], biomes: ['temperate', 'rocky', 'tropical', 'cold'], fallback: 'climb', modules: MODULES,
   layout: coastPlan({ salt: 0x151e, kinds: ['cluster'], deep: 16 }, build) };

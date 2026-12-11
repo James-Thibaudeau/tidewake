@@ -343,15 +343,32 @@ export function ventSteam(vents) {
 }
 
 /**
+ * What moves on a level with no lava of its own (a plan for round islands on
+ * a volcano, a tower's old floors anywhere: plans/inland.js): steam from its
+ * vents and its crumbling pieces (`crumbles`: the pieces themselves; `dark`:
+ * not basalt). Returns { group, update(dt, t, hazards), dispose() }.
+ */
+export function buildLooseLife(L, crumbles, dark) {
+  const group = new THREE.Group();
+  group.name = 'loose';
+  const steam = ventSteam(L.vents || []), fallers = crumblingPieces(crumbles, pieceParts, { dark });
+  group.add(steam.group, fallers.group);
+  const update = (dt, t, hz) => { steam.update(t, hz); fallers.update(dt, t, hz); };
+  update(0, 0, null);
+  return { group, update, dispose() { steam.dispose(); fallers.dispose(); } };
+}
+
+/**
  * A level's crumbling pieces (`crumbles`: the pieces themselves), each drawn
  * on its own with its glowing cracks, so it can shake, fall and rise back as
  * hazards.js says. bodyOf(piece): its parts. Returns { group, update(dt, t,
  * hazards), dispose() }.
  */
-export function crumblingPieces(crumbles, bodyOf) {
+export function crumblingPieces(crumbles, bodyOf, { dark = false } = {}) {
   const group = new THREE.Group(), own = [];
-  const emberDim = new THREE.MeshBasicMaterial({ vertexColors: true, color: '#b35a2a' });
-  const emberHot = new THREE.MeshBasicMaterial({ vertexColors: true, color: '#ffffff' });
+  // (`dark`: old masonry, not basalt over lava: its cracks are dark, and show paler as it shakes)
+  const emberDim = new THREE.MeshBasicMaterial({ vertexColors: true, color: dark ? '#3b3129' : '#b35a2a' });
+  const emberHot = new THREE.MeshBasicMaterial({ vertexColors: true, color: dark ? '#8f7c68' : '#ffffff' });
   own.push(emberDim, emberHot);
   const pieces = crumbles.map((p) => {
     const body = mergeGeometries(bodyOf(p)), cracks = mergeGeometries(emberParts(p));
