@@ -36,8 +36,9 @@ export const EVENTS = {
   castaway: { place: { min: 170, max: 300, clear: 60 }, rescue: true }, // further off than the bottle: the waving is what you notice first
 };
 // The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js;
+// the Yeti freed on Whaler's Fell: yeti.js;
 // the pen pal's letters are counted as they come: pen-pal.js).
-export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'penpal', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'ridge'];
+export const LOG = ['whale', 'dolphins', 'turtles', 'bottle', 'penpal', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'yeti', 'ridge'];
 // Who ashore wants to hear about each kind: a giver role from quests.js.
 export const HEARS = { whale: 'chart', turtles: 'chart', dolphins: 'deliver', ghostShip: 'salvage', iceberg: 'retrieve', waterspout: 'retrieve',
   bloom: 'report', archCrabs: 'report', bottle: 'retrieve', ridge: 'chart', aurora: 'report' };

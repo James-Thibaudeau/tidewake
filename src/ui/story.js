@@ -8,6 +8,9 @@ import { bearingDeg } from '../util.js';
 import { $, PX_PER_DEG, fillVars, clampN, esc, fmt } from './shared.js';
 import { ICONS, STORY_ART } from './icons.js';
 
+// a mitten, for the Yeti's plateau: one gone for every snowball that hits you
+const MITT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8v-3.5c2.2-1.6 3.5-4.2 3.5-7.2 0-3.6-2.3-6.3-5.5-6.3S8.5 6.5 8.5 9.4L6.8 8.1C5.7 7.3 4.2 7.6 3.6 8.8c-.5 1 0 2.2.9 2.8L8 14.3z" fill="#e8413a" stroke="#0b1830" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 17.5h8.8" stroke="#f4efe4" stroke-width="2.4"/></svg>';
+
 export class StoryUI {
   // ------------------------------------------------------------ ashore
   /** Island panel while ashore (name = null hides it). */
@@ -34,6 +37,16 @@ export class StoryUI {
     el.classList.toggle('low', low);
     this.el.apAirDial.style.setProperty('--k', k.toFixed(3));
     this.el.apAirText.textContent = `${Math.round(k * 100)}%`;
+  }
+
+  /** The mittens on the Yeti's plateau (ashore/yeti-play.js): `n` of YETI.hits left, the rest gone; null hides them. */
+  setMittens(n, of = 3) {
+    const el = this.el.apMitts;
+    if (!el) return;
+    el.classList.toggle('hidden', n == null);
+    if (n == null) return;
+    el.setAttribute('aria-label', `${n} of ${of} mittens left`);
+    el.innerHTML = Array.from({ length: of }, (_, i) => `<span class="mitt${i < n ? '' : ' gone'}">${MITT}</span>`).join('');
   }
 
   /** The storm countdown while the anchor drags (seconds left; null hides it). */

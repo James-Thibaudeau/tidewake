@@ -520,6 +520,13 @@ export const SIGHTINGS = {
     count: 'Walked {n} times',
     first: 'First walked on day {day}',
   },
+  // (not seen at sea: freed, on Whaler's Fell; its count is how many splats it took: yeti.js, docs/yeti-text.md)
+  yeti: {
+    name: 'The Yeti of Whaler\'s Fell',
+    hint: 'Something is wailing near Frostharbor.',
+    about: 'Three metres of white fur, with a throwing arm to match. Since you untied him, he sits on the rim of his hill and watches the sea.',
+    best: ['Freed without a single splat', 'Freed with one splat', 'Freed with {n} splats'],
+  },
   first: 'First sighting',
   again: 'Sighting number {n}',
   unseen: 'Not yet seen',

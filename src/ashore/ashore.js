@@ -76,6 +76,7 @@ import { buildBoulders } from './boulder-art.js';
 import { Vines } from './vines.js';
 import { buildVines } from './vine-art.js';
 import { Running } from './run-play.js';
+import { YetiPlay } from './yeti-play.js';
 import { sledding } from '../explorer-run.js';
 import { Picking } from './flower-play.js';
 import { Diving } from './dive-play.js';
@@ -145,6 +146,7 @@ export class Ashore {
     this.drag = new AnchorDrag(this);
     this.sliding = new Sliding(this);
     this.running = new Running(this);
+    this.yeti = new YetiPlay(this);
     this.picking = new Picking(this);
     this.diving = new Diving(this);
   }
@@ -254,6 +256,7 @@ export class Ashore {
     if (this.vineArt) this.scene.add(this.vineArt.group);
     this.hissT = 0; this.grindT = 0;
     this.running.enter(L);
+    this.yeti.enter(L);
     this.picking.enter(L, I);
     this.diving.enter(L, I);
     this.cam = new FollowCamera(g.camera, L);
@@ -319,6 +322,7 @@ export class Ashore {
     this.drag.stop();
     this.sliding.stop();
     this.running.leave();
+    this.yeti.leave();
     this.picking.leave();
     this.diving.leave();
     g.events.emit('ashore:leave', this.island);
@@ -461,7 +465,7 @@ export class Ashore {
    */
   musicPlace() {
     const I = this.island, L = this.level, p = this.ctl?.pos;
-    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null };
+    if (!I || !L || !p) return { biome: I?.biome || null, landmark: I?.landmark || null, cue: L?.cue || null, wreck: !!I?.wreck, climb: 0, cave: false, run: null, yeti: null };
     const top = L.summit?.y || 0, C = L.cave; // { x, z, r }: only Archway Isle has one
     return {
       biome: I.biome || null, landmark: I.landmark || null, wreck: !!I.wreck,
@@ -469,6 +473,7 @@ export class Ashore {
       climb: top > 0 ? clamp(p.y / top, 0, 1) : 0,
       cave: !!C && Math.hypot(p.x - C.x, p.z - C.z) < C.r,
       run: this.running.musicMoment(), // (a boulder on your heels: run-play.js)
+      yeti: this.yeti.musicMoment(), // (the Yeti, angry and tangled: yeti-play.js)
     };
   }
 
@@ -581,6 +586,7 @@ export class Ashore {
     this.boulderArt?.update(dt);
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null });
+    this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
     if (this.active) this.drag.update(dt);
     this.picking.update(dt, t, g.env.night);
 

@@ -103,6 +103,16 @@ const PICTURES = {
     if (rec?.all) star(g, 0, -0.5);
   },
 
+  /** The Yeti's island, once he's free: a great white footprint, heel down, five round toes. */
+  yeti(g) {
+    g.fillStyle = '#f6f8fc';
+    g.beginPath(); g.ellipse(0, -0.12, 0.42, 0.5, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0, 0.5, 0.3, 0.34, 0, 0, TAU); g.fill(); g.stroke();
+    for (const [x, y, r] of [[-0.42, -0.74, 0.15], [-0.18, -0.9, 0.14], [0.08, -0.92, 0.13], [0.32, -0.82, 0.12], [0.5, -0.62, 0.11]]) {
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.stroke();
+    }
+  },
+
   /** The ridge walk: two peaks with a dotted path along the ridge between them, a small white dome on the left one. */
   ridge(g, lw) {
     const crest = [[-0.45, -0.42], [-0.25, -0.1], [0, 0.04], [0.22, -0.2], [0.5, -0.74]];
@@ -197,7 +207,7 @@ export class LandmarksUI {
    * about 22 px across whatever the zoom, growing with the island once it is
    * bigger than that, to about half the island's width.
    */
-  landmarkSize(I, z, dpr) { return Math.max(11 * dpr, I.r * z * 0.45); }
+  landmarkSize(I, z, dpr) { return I.mark === 'yeti' ? Math.max(7 * dpr, I.r * z * 0.2) : Math.max(11 * dpr, I.r * z * 0.45); }   // (the Yeti's footprint is small)
 
   /** Where the name goes so it clears the picture: the picture's top, on the chart. */
   landmarkTop(I, Y, z, dpr) { return Y(I.landmarkAt.z) - this.landmarkSize(I, z, dpr); }
@@ -205,6 +215,7 @@ export class LandmarksUI {
   /** Does this island have a picture on the chart yet? A landmark's once it's found; a secret's once it's reported too. */
   landmarkShown(I) {
     const st = this.game.state;
+    if (I.mark === 'yeti' && !['freed', 'told'].includes(st?.yeti?.stage)) return false;   // (the Yeti's footprint, once he's free)
     return !!I.landmarkAt && !!st?.discovered?.has(I.id) && (!I.secret || revealed(st.quests?.reports, I.secret));
   }
 

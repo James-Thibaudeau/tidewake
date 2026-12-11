@@ -83,6 +83,7 @@ Blanks the game fills in: `{captain}` your name.
 | 39 | `first:hull5` | You tell her the shipwright has nothing finer left to sell you. | "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it." |
 | 49 | `ship:raised` | You tell her his ship is off the rock and up on the slipway. | "I watched them tow her past the porch. I had to sit down. Go on, tell me everything the shipwright said, and don't leave out the rude bits." |
 | 50 | `ship:cabin` | You tell her his cabin is finished, lamp and all. | "His lamp lit in the harbor again. I can see it from my kitchen window, you know. I've been doing the washing up very slowly." |
+| 51 | `yeti:freed` | You tell her about the Yeti on Whaler's Fell, and the knots, and the snowball he dropped on your head. | "A Yeti! He swore something up north threw snowballs at him, and I said it was the cold getting to him. I'll have to tell him he was right. He'll be unbearable." |
 | 40 | `first:finale` | You tell her about your grand finale over the water. | "I saw it from the porch! The whole street came out in their nightclothes. Best night this town has had in years." |
 | 41 | `walk:moon (waits)` | You tell her you walked the bowl of Moon Island after dark. | "The flowers that open at night? He brought me one, pressed flat, and swore it glowed. It didn't. I kept it anyway." |
 | 42 | `seen:castaway (waits)` | You tell her about the castaway you brought home off a sandbar. | "Off a sandbar! He spent a night on one once. He said he was surveying it." |

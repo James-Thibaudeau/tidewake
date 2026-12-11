@@ -24,6 +24,7 @@ import { buildSaltmarshFire } from './sea-eruption.js';
 import { buildCamp } from './sea-camp.js';
 import { buildRidgeDome } from './sea-ridge.js';
 import { buildTumbledownSea } from './sea-tumbledown.js';
+import { buildYetiSea } from './sea-yeti.js';
 import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
@@ -485,6 +486,9 @@ export class World {
     if (I.name === YETI.was) {
       I.name = SECRET_ISLANDS.yeti;
       I.yeti = { x: I.x + YETI.at.x, z: I.z + YETI.at.z, y: YETI.plateau.y, turn: YETI.at.turn };
+      // (a small footprint on the chart once he's free, on his plateau: ui/landmarks.js; him on his rim at sea: sea-yeti.js)
+      I.mark = 'yeti';
+      I.landmarkAt = { x: I.yeti.x, z: I.yeti.z, y: islandHeight(I, I.yeti.x, I.yeti.z), rot: 0 };
     }
   }
 
@@ -994,6 +998,7 @@ export class IslandStreamer {
       if (F.landmark) this.buildLandmark(F, group, exclusions);
       if (F.secret === 'ridge') this.buildRidgeDome(F, group, exclusions);
       if (F.mark === 'tumbledown') this.buildTumbledown(F, group, exclusions);
+      if (F.mark === 'yeti') this.buildYetiSea(F, group);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
@@ -1261,6 +1266,13 @@ export class IslandStreamer {
   }
 
   /** Tumbledown Key's ruin on its hill and gate on its beach (sea-tumbledown.js); the great stone moves once the idol is out. */
+  /** The Yeti on his rim once he's free (sea-yeti.js; hidden until then, by env.yeti). */
+  buildYetiSea(I, group) {
+    const M = buildYetiSea(I, drawnHeight(I));
+    group.add(M.group);
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+  }
+
   buildTumbledown(I, group, exclusions) {
     const P = I.landmarkAt, G = I.gateAt, ruin = { x: P.x - I.x, z: P.z - I.z, rot: G.rot }, gate = { x: G.x - I.x, z: G.z - I.z, rot: G.rot };
     const M = buildTumbledownSea(ruin, gate, drawnHeight(I));

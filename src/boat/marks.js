@@ -173,6 +173,22 @@ export function drawMark(g, id, dark) {
 // ------------------------------------------------------------------ flags
 const flagCache = {};
 /**
+ * The Yeti flag's footprint (the Haugen brothers', yeti.js), on cloth W x H: a great
+ * white print, heel towards the mast, five round toes towards the fly. Also the paint yard's tile.
+ */
+export function drawFootprint(g, W, H, color = '#f6f8fc') {
+  const s = H / 64, cx = W * 0.47, cy = H * 0.52;
+  g.save();
+  g.fillStyle = color;
+  g.translate(cx, cy); g.rotate(-0.12);
+  // the sole: a broad pad and a narrower heel
+  g.beginPath(); g.ellipse(4 * s, 0, 17 * s, 15 * s, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(-14 * s, 1 * s, 12 * s, 10 * s, 0, 0, Math.PI * 2); g.fill();
+  // five toes fanned round the front, the big one on top
+  [[24, -14, 6.2], [28.5, -4.5, 5.4], [29, 5, 5], [26, 13.5, 4.6], [21, 20, 4]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x * s, y * s, r * s, 0, Math.PI * 2); g.fill(); });
+  g.restore();
+}
+/**
  * Ollie's drawing of your ship (the pen pal, pen-pal.js), on paper W x H: a child's
  * crayon boat on a scribbled sea, under a sun bigger than the boat. Also the paint yard's tile.
  */
@@ -209,7 +225,7 @@ export function drawCrayonShip(g, W, H) {
   g.restore();
 }
 /**
- * A flag's cloth: { color, color2, pattern: 'chequer' | 'band', shape: 'swallow' }.
+ * A flag's cloth: { color, color2, pattern: 'chequer' | 'band' | 'drawing' | 'footprint', shape: 'swallow' }.
  * u runs from the mast (0) to the fly (1). A swallowtail's fork is cut out,
  * so its material needs alphaTest.
  */
@@ -227,6 +243,7 @@ export function flagTexture(look) {
   }
   if (look.pattern === 'band') { g.fillStyle = look.color2; g.fillRect(0, H * 0.36, W, H * 0.28); }
   if (look.pattern === 'drawing') drawCrayonShip(g, W, H);
+  if (look.pattern === 'footprint') drawFootprint(g, W, H, look.color2);
   if (look.shape === 'swallow') {
     g.globalCompositeOperation = 'destination-out';
     g.beginPath(); g.moveTo(W * 0.68, H / 2); g.lineTo(W + 1, -1); g.lineTo(W + 1, H + 1); g.closePath(); g.fill();

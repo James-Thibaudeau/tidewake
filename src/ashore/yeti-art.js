@@ -4,7 +4,7 @@
 // and posed by hand each frame, as the explorer is. Funny, never scary: he
 // sulks, scowls, sticks his tongue out to aim and beams when he's free.
 //
-// buildYeti() → { group, hand, update(dt, t, act), dispose() }. `act` says what
+// buildYeti() → { group, hand, leaveNet(parent), takeNet(), update(dt, t, act), dispose() }. `act` says what
 // he is doing:
 //   pose   sit (tangled, sulking and tugging) | scoop (snow from beside him) |
 //          throw (k 0 → 0.7 the arm back, 0.7 → 1 let go) | roll (k 0 → 0.8 the
@@ -117,7 +117,7 @@ function heapParts() {
 }
 
 // ------------------------------------------------------------------ the skeleton
-/** Build him. Returns { group, hand, update(dt, t, act), dispose() }. */
+/** Build him. Returns { group, hand, leaveNet(parent), takeNet(), update(dt, t, act), dispose() }. */
 export function buildYeti() {
   const own = [], group = new THREE.Group();
   group.name = 'yeti:him';
@@ -236,6 +236,9 @@ export function buildYeti() {
 
   return {
     group, hand,
+    /** The net, once it's off, left lying where it fell (yeti.js: as he lopes away it stays behind). */
+    leaveNet(parent) { if (heap.parent !== parent) parent.attach(heap); },
+    takeNet() { if (heap.parent !== group) { group.add(heap); heap.position.set(0.3, 0, -1.9); heap.rotation.set(0, 0, 0); heap.scale.set(1, 1, 1); } },
     update(dt, t, act = {}) {
       const want = poseOf(act.pose || 'sit', clamp(act.k ?? 0, 0, 1), t, act.mood ?? 0);
       const r = act.snap ? 1 : 1 - Math.exp(-(want.rate || 10) * dt);

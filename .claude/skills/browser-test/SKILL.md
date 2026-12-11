@@ -19,6 +19,7 @@ tidewake.debug.moves('l3')                // the test level (ladders, boulders a
 tidewake.debug.run('auto')               // the test gully (a boulder run): no argument = ashore beside the idol, or the run's state; 'go' = take the idol; 'auto' = a test runner plays it clean; 'coins' = and takes every coin; 'miss' = it gets things wrong and is caught; 'reset' = back at the plinth; 'ice' = the ice gully instead (a mouth, prompt 'Slide down', a plunge ridden as an ice slide, then the run at 10 m/s with the chaser it calls an avalanche), 'stone' = back to the first; the same 'go' / 'auto' / 'coins' / 'miss' / 'reset' work there. Watch it with step() and frame()
 tidewake.debug.dive('bell', { air: 15 })  // under water (Phase 23.2, plain boxes): no argument = the test tank (one of everything: coral heads, one that gives way, a crack, a bubble column, a kelp stalk, a current, a wreck with its anchor chain, two air bells), or how the dive stands once down; 'tank' = back to it; reef | kelp | wreck | ice = a made-up site ({ band: 'easy' | 'medium' | 'hard' }); a real site's id ('garden-reef24') = that one; line | bell | column | stalk | chain | current | crack | chest | edge = stand there; { tier: 1-3 } the gear, { air: s } the dial. Each go starts with every coin back. Out of air (air: 1, step) the hose hauls you up to the helm, coins kept; at the line E is "Go up"
 tidewake.debug.frostspire('summit')      // Frostspire (async): no argument = ashore on it; 'summit' = on the tongue facing the mouth (prompt 'Slide down'); 'slide' = off the top and down the fall, at the run's start; a lantern (foot, low, balcony, half, shoulder, toothFoot, tooth) = beside it. Says the prompt, the run's state and lead, its record and whether the parka is yours. There, run('auto') / run('coins') / run('miss') play the avalanche
+tidewake.debug.yeti('plateau')          // the Yeti's island (async): no argument = ashore at the rowboat; 'plateau' = by the lantern, him angry; { knots: n } = n untied; 'freed' = the freeing scene (not saved); 'home' = him sat on his rim; { stage } = the record only
 tidewake.debug.tumbledown('idol')        // Tumbledown Key: no argument = ashore on it; 'idol' = beside the idol; a lantern's id (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
 tidewake.debug.oldSaltmarsh('bell')      // Old Saltmarsh, the level (async): no argument = ashore on it at its rowboat, the mountain woken and the tempered chain fitted if they weren't; seeds | charts | tools | bell = a step south of that quest's spot (walk north into it); a lantern's id (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them. To see the landing line instead: eruption('done') and refit(2), then slow down by its shore
 tidewake.debug.ridge('ruivo')             // the ridge walk: a step short of Pico Ruivo ('nest': by the chest; 'told': the report handed in; 'forget': all of it taken back)
@@ -119,6 +120,34 @@ real time: `await` between steps to see one go and the next come.
 - **Lower down:** touch the fall below the tongue (teleport onto it) and it is a plain ride to its foot,
   never the run.
 - **Phone:** `resize_window({ preset: 'mobile' })` mid-run: you sit low in the picture with the way ahead in view.
+
+## The Yeti (Phase 20)
+
+`game.yeti` is the sea side, `tidewake.ashore.yeti` the plateau's (`YetiPlay`), `ashore.level.fight` the fight
+(`F` its state). Wrap `ui.toast` and `ui.banner` first to read the words; `audio.play` to see his sounds.
+
+- **The rumour:** `give({ upgrades: 'max' })` (refit 4, the ice spikes), dock at Frostharbor (`placeAtDock`,
+  `startDocking`, step): the old salt's card in `#questOffers` and the Haugen brothers in `#rivalNotes`.
+  `button[data-yeti]` takes it: `state.yeti.stage` `heard`, the quest `yeti` pinned with a circle (`r` 300).
+- **The wail at sea:** `time(0)`, teleport 700 m from `I.yeti` (`world.islands.find((K) => K.yeti)`), step 30:
+  `yeti-wail` with a small `near`, and a toast naming the way; 200 m off, louder.
+- **The fight:** `await yeti('plateau')`: the banner, `#apMitts` shown. Stand a few metres in from the lantern
+  and step: *"Splat!"*s, then the knock-out (`F.state` `out`), a fade at 2.4 s (wrap `ui.fade`), back by the lantern
+  at 3 s with `F.tries` one more. Untying by hand gets you hit: to free him, drive the test runner
+  (`yetiPilot` from `/src/ashore/yeti-pilot.js`, with `F` and `ashore.ctl`) by wrapping `level.fight.update` to
+  pass it `pilot(dt)` in place of the input, from `yeti({ knots: 5 })`. Freed: *"Free!"*, the bonk's line, the
+  call's answer, `state.yeti` `freed` with `best`, and the camera lets go (`ashore.cam.arenaK` 0) once he sits.
+  Unwrap `fight.update` afterwards.
+- **The camera:** project you and him through `ashore.cam.camera` each step while the runner plays (he should
+  never be near the side; you low, him clear of the cards at the top), at desktop and
+  `resize_window({ preset: 'mobile' })`: a phone's framing only applies after a reload at that size.
+- **A later landing:** `ashore.leave()`, `yeti('beach')`, put yourself at the lantern (`level.yeti.lantern`) and
+  step 40: no mittens, *"He waves from the rim…"*, a `snow-whoosh` within 20 s. `yeti('home')` for the same at once.
+- **Told:** dock at Frostharbor: `stage` `told`, 250 gold, `flag:footprint` in `state.paints`, two cards. Then the
+  Sightings tab (`openJournal('sightings')`, `[data-sighting="yeti"]`), the chart (`openMap()`, `ui.map.cx/cz` on
+  the island), the paint yard (`openPort(P, 'paintyard')`, `button[data-part="flag"]`, `[data-try="footprint"]`
+  to see it on the mast) and `honours.rec.got['yeti:freed']`.
+- `yeti({ stage: 'none' })` (or heard, freed, told) sets only the record.
 
 ## Under water (Phase 23.2)
 

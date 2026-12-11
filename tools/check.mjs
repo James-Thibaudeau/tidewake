@@ -596,7 +596,7 @@ const checks = {
       stats: { wrecks: 3 }, upgrades: { hull: 2 }, wardrobe: ['hat:flowerCrown'], eruption: { stage: 'none' } };
     const all = { story: { chapter: 10, journals: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] }, rival: { chapter: 8, flags: { met: true } },
       sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])), rescue: { saved: 1 }, penpal: { read: true, stage: 7 } },
-      stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' },
+      stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' }, yeti: { stage: 'told', best: 0 },
       home: { noted: { 'first:rogue': 4, 'first:finale': 9 }, crew: { hattie: 'done', bram: 'done', wren: 'done', chips: 'done', ingrid: 'done', pip: 'done' } } };
     all.restore = { stage: 7 }; // (grandfather's ship, launched: restore-rules.js; his old crew all found, crew-rules.js)
     if (happened(fresh).length) errors.push(`a fresh save has news already: ${happened(fresh).join(', ')}`);
@@ -877,7 +877,7 @@ const checks = {
       wardrobe: own, paints: PAINTS.filter((p) => !p.earn).slice(0, 1).map(keyOf),
       story: { chapter: 10, journals: JOURNALS.map((J) => J.id), flags: { anchor: 'fitted', letters: true } },
       rival: { chapter: 8, wins: HONOURS.wins, losses: 0, flags: { met: true, title: TITLE } },
-      eruption: { stage: 'done', quests: REFUGEE_QUESTS.length }, restore: { open: true, stage: LAUNCHED },
+      eruption: { stage: 'done', quests: REFUGEE_QUESTS.length }, restore: { open: true, stage: LAUNCHED }, yeti: { stage: 'told', best: 0 },
       ashore: Object.fromEntries([...W.chests.map((id) => [id, { visited: true, coins: [], caches: [], chest: true, lv: 0 }]),
         [W.tumbledown, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }],
         [W.frost, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }]]),
@@ -1030,7 +1030,7 @@ const checks = {
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false, honours: 0 })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 } };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 }, yeti: { stage: 'told', best: 1 } };
     const full = { charted: true, honours: Infinity };
     for (const p of earned) if (!isEarned(done, p, full)) errors.push(`${keyOf(p)}: not earned when its rule is met`);
     // the honours' three (Phase 21): each at its count and not one short; the count comes in ctx, as charted does
@@ -5989,7 +5989,7 @@ const checks = {
   // and still freeing him in the end; the knock-out, cover and the gentler go doing what they say.
   async yeti() {
     const errors = [];
-    const { ASHORE, YETI } = await load('config.js');
+    const { ASHORE, YETI, REFITS } = await load('config.js');
     const { buildYetiLayout, plateauLocal, ropeHeight, ropeBoxes } = await load('ashore/yeti-layout.js');
     const { YetiFight, hitRadius, shotsFor, rollerFor, rollerStops, knockDir, coverOf } = await load('ashore/yeti-rules.js');
     const { yetiPilot, ropesAcross } = await load('ashore/yeti-pilot.js');
@@ -6251,6 +6251,92 @@ const checks = {
     const ashoreSrc = source[join(SRC, 'ashore', 'ashore.js')];
     if (!/\[SECRET_ISLANDS\.yeti\]: buildYetiLevel/.test(ashoreSrc)) errors.push('ashore.js should pick buildYetiLevel by the island\'s name (SECRET_LEVELS)');
 
+    // ---- 20.5, the game round the fight: where he sits once free; the rumour, the wail, the search circle, the freeing
+    // and the hand-in on paper (yeti.js, with a stand-in for the game); every line used; the rewards
+    let flow = '';
+    {
+      const r = T.rim;
+      if (!r) errors.push('the plateau has no rim spot for him once he is free (YETI.rim)');
+      else {
+        const d = Math.hypot(r.x - T.c.x, r.z - T.c.z);
+        if (d + T.yeti.r > T.r - 0.2) errors.push(`his spot on the rim is ${d.toFixed(1)} m out: he would sit in the bank (the plateau is ${T.r} m)`);
+        for (const [what, c, room] of [...T.stakes.map((k) => ['a stake', k, 0.6]), ...T.rocks.map((k) => ['a rock', k, 0.6]), ['the lantern', T.lantern.post, 1.5], ['the flower', { ...level.flower, r: 0.3 }, 1.5], ['the path', { x: T.lantern.x, z: T.lantern.z, r: 0 }, 4]]) {
+          const gap = Math.hypot(r.x - c.x, r.z - c.z) - (c.r || 0) - T.yeti.r;
+          if (gap < room) errors.push(`his spot on the rim is ${gap.toFixed(2)} m from ${what} (wants ${room} m)`);
+        }
+        if (Math.abs(Math.atan2(Math.sin(r.yaw - Math.atan2(r.x - T.c.x, r.z - T.c.z)), Math.cos(r.yaw - Math.atan2(r.x - T.c.x, r.z - T.c.z)))) > 1e-6) errors.push('on the rim he should face out, away from the middle');
+      }
+      const { Yeti, PORT, FLAG } = await load('yeti.js');
+      const { blankYeti: blank } = await load('ashore/yeti-rules.js');
+      const { paintInfo, isEarned, keyOf } = await load('paints.js');
+      const { SIGHTINGS } = await load('story-text.js');
+      const { LOG } = await load('sightings.js');
+      const { NEWS_LINES } = await load('home-text.js');
+      const played = [], found = [];
+      const state = { yeti: blank(), upgrades: { anchor: 3 }, banked: 0, stats: {}, paints: [], story: { flags: {} }, sightings: { seen: {} }, day: 5 };
+      const game = {
+        state, world, mode: 'sailing', boat: { pos: { x: 0, z: 0 } }, env: { night: 0 }, weather: { p: { fog: 0 } },
+        events: { on() {}, emit() {} }, quests: { Q: { pinned: null }, version: 0, pin(id) { this.Q.pinned = id; } },
+        audio: { play: (name, opts) => played.push([name, opts]) },
+        ui: { toast() {}, refreshPort() {}, isStoryOpen: false, isFoundOpen: false, showFound: async (o) => { found.push(o); } },
+        savePortState() {}, saveVoyage() {},
+      };
+      const Ye = new Yeti(game), other = world.ports.find((P) => P !== H);
+      if (Ye.island !== I || Ye.port !== H || PORT !== H?.name) errors.push(`yeti.js should find ${I?.name} and ${PORT}`);
+      if (Ye.offered(H)) errors.push('the rumour is on the board before the ice spikes are fitted');
+      state.upgrades.anchor = REFITS.length - 1;
+      if (!Ye.offered(H) || Ye.offered(other) || !Ye.card(H)) errors.push(`the rumour should be on ${PORT}'s board once the ice spikes are fitted, and nowhere else`);
+      if (Ye.quests().length || Ye.portNote(other)) errors.push('before the rumour is taken there is nothing to track, and no talk of him anywhere but Frostharbor');
+      // at sea, quest or no quest: by day and in clear weather nothing; at night in earshot a wail, nearer the louder
+      const sail = (x, z, night, fog, secs = 30) => { played.length = 0; game.env.night = night; game.weather.p.fog = fog; game.boat.pos = { x, z }; for (let t = 0; t < secs; t += 0.1) Ye.update(0.1); return played.filter(([n]) => n === 'yeti-wail'); };
+      const S = Y.sea, py = I.yeti;
+      if (sail(py.x + S.hear * 0.5, py.z, 0, 0).length) errors.push('he wails at sea by day in clear weather');
+      const close = sail(py.x + S.hear * 0.3, py.z, 1, 0), far = sail(py.x + S.hear * 0.9, py.z, 1, 0), fog = sail(py.x + S.hear * 0.5, py.z, 0, 1);
+      if (!close.length || !far.length || !fog.length) errors.push('at night or in fog within earshot he should be heard at sea');
+      else if (!(close[0][1].near > far[0][1].near && close[0][1].volume > far[0][1].volume)) errors.push('his wail should be nearer and louder the closer you sail');
+      if (sail(py.x + S.hear + 50, py.z, 1, 1).length) errors.push(`he is heard further off than ${S.hear} m`);
+      // taken: on the tracker, a search circle round the whole island (not the island itself), never stale
+      Ye.take();
+      const q = Ye.quests(), t = Ye.target();
+      if (state.yeti.stage !== 'heard' || q.length !== 1 || q[0].id !== 'yeti' || q[0].type !== 'story' || game.quests.Q.pinned !== 'yeti') errors.push('taking the rumour should put it on the tracker, pinned');
+      if (!t?.r || Math.hypot(t.x - I.x, t.z - I.z) + I.r > t.r || (Math.hypot(t.x - py.x, t.z - py.z) < 50)) errors.push('the search circle should hold the whole island, and not sit on it');
+      if (Ye.offered(H)) errors.push('the rumour is still on the board once taken');
+      // freed: kept with the fewest hits, his card in the log; and then the wailing stops
+      Ye.freed(I, 2); Ye.freed(I, 3);
+      if (state.yeti.stage !== 'freed' || state.yeti.best !== 2 || !state.sightings.seen.yeti) errors.push(`freed, the record should be freed with a best of 2 and his card in the log: ${JSON.stringify(state.yeti)}`);
+      if (sail(py.x + 100, py.z, 1, 1).length) errors.push('he still wails at sea once he is free');
+      const told = Ye.target();
+      if (!told || Math.hypot(told.x - H.dock.x, told.z - H.dock.z) > 1 || told.r) errors.push('once he is free the tracker should point at Frostharbor');
+      // told at Frostharbor (and only there): the gold, the flag (given with its card, so the yard needn't say it again), two cards
+      await Ye.onDock(other);
+      if (state.yeti.stage !== 'freed') errors.push('docking somewhere else should tell nobody');
+      await Ye.onDock(H);
+      if (state.yeti.stage !== 'told' || state.banked !== Y.gold || !state.paints.includes(FLAG) || found.length !== 2 || (state.stats.quests || 0) !== 1) errors.push(`told at Frostharbor: ${JSON.stringify({ stage: state.yeti.stage, banked: state.banked, paints: state.paints, cards: found.length })}`);
+      await Ye.onDock(H);
+      if (state.banked !== Y.gold || found.length !== 2) errors.push('he is told of twice');
+      if (Ye.quests().length || Ye.portNote(H)?.text === undefined) errors.push('once told, nothing to track and the hunters telling your story');
+      // an old save that freed him and never took the rumour is told all the same
+      const s2 = { ...state, yeti: { stage: 'freed', tries: 0, best: 0 }, banked: 0, paints: [], stats: {} };
+      game.state = s2;
+      await Ye.onDock(H);
+      if (s2.yeti.stage !== 'told' || s2.banked !== Y.gold) errors.push('freed without the rumour, docking at Frostharbor should still tell the old salt');
+      game.state = state;
+      flow = `told for ${Y.gold} gold and the flag; heard ${S.hear} m off at night or in fog`;
+      // the rewards: the flag at the paint yard (earned once told), his card with its picture and its count, Grandma's line
+      const flag = paintInfo(...FLAG.split(':'));
+      if (!flag || flag.kind !== 'flag' || !flag.earn || keyOf(flag) !== FLAG) errors.push(`${FLAG} should be an earned flag at the paint yard`);
+      else if (isEarned({ yeti: { stage: 'freed' } }, flag) || !isEarned({ yeti: { stage: 'told' } }, flag)) errors.push(`${FLAG} should be earned once he's told of, not before`);
+      const card = SIGHTINGS.yeti;
+      if (!LOG.includes('yeti') || !card?.name || !card.hint || !card.about || card.best?.length !== 3) errors.push('the Sightings tab should have his card: name, hint, about, and three ways to say how many splats');
+      if (!/^\s*yeti: \(seen\) =>/m.test(source[join(SRC, 'ui', 'icons.js')])) errors.push('his Sightings card has no picture (SIGHTING_ART.yeti in ui/icons.js)');
+      if (!NEWS_LINES['yeti:freed']?.did || !NEWS_LINES['yeti:freed'].says) errors.push('Grandma has nothing to say about the Yeti (yeti:freed)');
+      // every line of yeti-text.js is used, by its group and key
+      const words = await load('yeti-text.js'), rest = Object.entries(source).filter(([f]) => f.startsWith(SRC) && !f.endsWith('yeti-text.js')).map(([, t]) => t).join('\n');
+      for (const [group, lines] of Object.entries(words)) for (const key of Object.keys(lines)) if (!rest.includes(`${group}.${key}`)) errors.push(`yeti-text.js: ${group}.${key} is never used`);
+      // the island's game side is wired in: the play, and the score's moment
+      if (!/this\.yeti = new YetiPlay\(this\)/.test(ashoreSrc) || !/yeti: this\.yeti\.musicMoment\(\)/.test(ashoreSrc)) errors.push('ashore.js should run YetiPlay and hand its moment to the score (musicPlace)');
+    }
+
     const fmt = (k) => `${k} ${worst[k] ? worst[k].m.toFixed(2) : '?'} m`;
     const island = `${I?.name} (was ${Y.was}): ${I?.r.toFixed(0)} m round, ${Math.hypot(I.x - H.x, I.z - H.z).toFixed(0)} m from Frostharbor, ${(ownFar / 1000).toFixed(1)} km from any other level of its own, the coast within ${coastOff.toFixed(1)} m; the climb ${metres.toFixed(0)} m, ${v.stats.hops} hops (${v.stats.up.toFixed(2)} m up, ${v.stats.gap.toFixed(2)} m across at most), a ${v.stats.ladder} m ladder, ${v.stats.runs} runs at the cliffs; beach to the plateau's lantern in ${climbed.toFixed(0)} s (${used.jumps} jumps, ${used.waited.toFixed(1)} s waiting out the gust), then to the flower in ${toFlower.toFixed(0)} s`;
     // his look (20.3): the gallery shows him, the ropes, the snow and the poses in every light
@@ -6262,7 +6348,7 @@ const checks = {
       const lit = new Set((SHEETS['yeti-lights']?.make({}).cells || []).map((c) => c.q.light));
       for (const l of ['dawn', 'noon', 'sunset', 'night', 'overcast']) if (!lit.has(l)) errors.push(`the gallery's yeti-lights sheet has no ${l}`);
     }
-    return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries` };
+    return { errors, note: `${island}; ${spots.length} spots on the plateau; the ropes ${Math.min(...heights).toFixed(2)} m up at the inner ring (a hop), none on the outer; a way out of every throw for a runner reacting ${react} s late, the least room to spare (of up to 0.6 m): ${Object.keys(worst).map(fmt).join(', ')} (${Object.values(cases).reduce((a, b) => a + b, 0)} throws); a fan leaves ${lane.toFixed(2)} m between its splashes; ${knocks} knocks all on plain snow, ${far.toFixed(2)} m at most; the test runner frees him in ${times.join('; ')} at 30, 60 and 144 frames a second; one standing still is knocked out in ${still.first?.toFixed(1)} s; ${knocked} of 10 untying without looking are knocked out, and all free him within ${Math.max(...mashers.map((r) => r.outs + 1))} tries; ${flow}` };
   },
   async dive(count = 150) {
     // Under the keel (23.1): the rules on paper; 23.2's test tank. The jellyfish's and the moray's bumps are 23.5's to hold to

@@ -208,15 +208,17 @@ src/
                   row, reached only by tidewake.debug.moves()),
                   yeti.js + yeti-layout.js (the Yeti's island: the beach and the whaler's wreck,
                   the climb by ledges, a ladder, ice and a gust, and the plateau with its bank,
-                  stakes, ropes as lines with heights, rocks and lantern; reached only by
-                  tidewake.debug.yeti()) +
+                  stakes, ropes as lines with heights, rocks and lantern, his spot on the rim; the
+                  freeing scene and him at home on the rim; level.arena for the camera) +
                   yeti-rules.js (the fight: knots, his throws by knots left, cover, rollers,
                   hits and the knock-out) + yeti-pilot.js (the test runner) +
                   yeti-art.js (him: shaggy, white, a blue-grey face, big hands and feet, on a skeleton
                   posed by hand: sitting tangled in the net, scooping, throwing, rolling, roaring,
                   standing, waving, loping) + yeti-ropes.js (the stakes, knots and ropes: taut with a
                   sag, whipping back slack) + yeti-snow.js (snowballs and their rings, the splash and
-                  the splat, the great snowball, snow on the screen),
+                  the splat, the great snowball, snow on the screen) + yeti-play.js (the game's side:
+                  the mittens, his sounds and words, the knock-out's fade, the score's moment, saving the
+                  freeing),
                   town-level.js (a port's town as a level, from town-layout.js: the ground, colliders
                   from the lots, the places at their doors, the bench at the top) + town-ways.js (each
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
@@ -257,6 +259,7 @@ src/
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp
   sea-tumbledown.js  Tumbledown Key's ruin on its hill and gate on its beach, and where the great stone is
+  sea-yeti.js     the Yeti on his rim at sea once he's free, waving and throwing now and then
   sea-ridge.js    the radar dome on one island's peak, shown once a certain walk has been reported
   town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights); the home kit (pure)
   town-north.js   the northern kit: its templates, small things and palettes (pure)
@@ -305,6 +308,8 @@ src/
   eruption-fire.js  fireballs: the ring on the water, the streak, the splash, a fire on deck (pooled; no lights)
   eruption-folk.js  the townsfolk during the run: queueing on Saltmarsh's pier, walking out to the boat, safe on the beach at Saffron Reach
   eruption-folk-art.js  how the townsfolk look and move: little people in instanced, inked pieces that walk, wave and differ
+  yeti.js         the Yeti in the game: the rumour on Frostharbor's board, the search circle, the wail at sea, the record when he's freed, telling the old salt (gold and the flag)
+  yeti-text.js    the Yeti's words: the rumour, the wail, the plateau, the freeing, the hand-in (approved: docs/yeti-text.md) (pure)
   eruption-quests.js  the refugees' quests in the game: the card on New Saltmarsh's board, the crates afloat in the channel, handing in (gold, a chart, a paint, the bell) and the town grown by a look
   debug-eruption.js  tidewake.debug.eruption(), the test pilot debug.evacuate(), and debug.refugees() for the quests done
   eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach, afterwards, and the refugees' quests (pure)

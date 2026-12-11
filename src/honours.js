@@ -25,7 +25,7 @@ const NIGHT = 0.5;     // env.night past this is after dark (a chest by lantern 
 // what the game announces that may earn one (the rest is caught by the heartbeat)
 const EVENTS = ['setSail', 'discover', 'haul', 'wreck', 'respawn', 'upgrade', 'cosmetic', 'paint', 'outfit', 'pickup', 'sighting',
   'rogue', 'finale', 'restore', 'flower', 'crew', 'quest:complete', 'story:anchor', 'story:chest', 'story:journal', 'story:complete',
-  'rival:race', 'rival:complete', 'rival:chapter', 'ashore:enter', 'ashore:leave'];
+  'rival:race', 'rival:complete', 'rival:chapter', 'ashore:enter', 'ashore:leave', 'yeti'];
 
 export class Honours {
   constructor(game) {

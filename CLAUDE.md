@@ -147,12 +147,12 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .far  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .yeti  .far  .debug
 game.seaWorld  the world of the sea the boat is in (game.world, the home sea, is always the home sea)
 game.state     everything that is saved (see below)
 game.mode      title | sailing | crossing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
-game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest, name
+game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest, name, yeti
 ```
 
 - **Systems react to events** (`src/events.js`) instead of patching game
@@ -331,7 +331,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`{ x0, z0, x1, z1, y, floor }`: `hazards.js`). It is landed on with the tempered chain; below it
   `refits.cantLand` says `AFTER.tooHot`. Ordinary retrieve quests, a refit's fitting and Sable's rematch skip
   an `ashen` island. Sable's lines about it are `AFTERMATH` in `rival-text.js`.
-- **The Yeti** (Phase 20; 20.1 to 20.4 so far: the island is in the world, reached only by `tidewake.debug.yeti()`, drawn, with his music and sounds): the island the world's dice called Lark Rest (`YETI.was`; `world.js` renames it with no dice and gives it `I.yeti`)
+- **The Yeti** (Phase 20): the island the world's dice called Lark Rest (`YETI.was`; `world.js` renames it with no dice and gives it `I.yeti`)
   has a hand-built level, picked by name in `ashore.js` like Tumbledown Key's. `ashore/yeti-layout.js` (pure) lays out the climb
   (`buildYetiLayout`: the island turned half round so the plateau sits at the level's middle; `YETI_COAST` is its coast as the
   level is laid on it, checked against `formSdf`; `validateYeti` holds it to `ASHORE.design`) and the plateau
@@ -345,10 +345,18 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/yeti-ropes.js` the stakes, knots and ropes (taut, whipping back, slack), `ashore/yeti-snow.js` what he throws
   and the snow on the screen; `yeti.js` says which pose the fight wants (`level.art`; `art.act` holds one, for the
   gallery). The explorer's poses are `explorer-yeti.js` (`ctx.yeti`: kneel, splat, dazed, bonk). The gallery's subject
-  is `gallery/yeti-view.js`. The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
+  is `gallery/yeti-view.js`. The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`: `stage` none | heard | freed | told,
+  `best`; `tries` is never written).
   The numbers are `YETI` in `config.js`. His music (20.4) is the cue `yeti` (the director's `s.yeti = { left }`) and the stings
   `yeti-freed` and `yeti-out`; his sounds are `audio/yeti.js` (`YETI_SOUNDS`: the wail, `near` 0-1, the call and its answer, roar,
   laugh, a snowball's whoosh, splat and roll, the rope's whip), tried in the jukebox (`jukebox.sound`).
+  The game round it (20.5): `yeti.js` (`game.yeti`) is the rumour on Frostharbor's board, the story quest and its search circle,
+  the wail at sea, the record when he's freed (`freed(I, hits)`: the `yeti` event) and telling the old salt (the gold and the flag,
+  `flag:footprint`); `sea-yeti.js` is him on his rim at sea once free (`env.yeti`); `ashore/yeti-play.js` (`YetiPlay`, run by
+  `ashore.js`) is the game's side ashore: the mittens (`ui.setMittens`), sounds, words, the knock-out's fade, the score's moment,
+  saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
+  saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
+  are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
 - **Under the keel** (Phase 23; 23.1 and 23.2 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, drawn plainly): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
@@ -411,7 +419,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown), held to `validateBoulders` as
   they are laid; no volcanic plan lays one.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

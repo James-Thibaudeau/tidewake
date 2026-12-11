@@ -208,6 +208,26 @@ export const SIGHTING_ART = {
       <path d="M170 48 H206 L204 74 L196 68 L188 78 L180 70 L172 74 Z" fill="${sail}" ${rim}/>
       <path d="M172 80 H204 L202 100 L194 96 L186 102 L176 98 Z" fill="${sail}" ${rim}/></g>${lamps}`;
   },
+  // the Yeti of Whaler's Fell (yeti.js): sat on the rim of his hill, watching the sea; before, only the hill in the dark
+  yeti: (seen) => {
+    const snow = shade(seen, '#f4f8ff'), snow2 = shade(seen, '#d6e2f0'), rock = shade(seen, '#7d8a9a'), fur = shade(seen, '#f3f5f9'), face = shade(seen, '#93a8bf');
+    const him = seen ? `<g transform="translate(206 52)">
+      <path d="M-22 26 C-28 8 -22 -14 -2 -18 C18 -20 28 -4 26 18 C25 26 18 30 2 30 C-12 30 -20 30 -22 26 Z" fill="${fur}" ${INK}/>
+      <path d="M-14 22 C-18 14 -16 6 -10 4" stroke="#c5d3e6" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="4" cy="-4" rx="11" ry="9" fill="${face}" ${INK}/>
+      <circle cx="0" cy="-6" r="3.2" fill="#fff"/><circle cx="9" cy="-6" r="3.2" fill="#fff"/><circle cx="1" cy="-6" r="1.5" fill="#1d2232"/><circle cx="10" cy="-6" r="1.5" fill="#1d2232"/>
+      <path d="M-1 1 q5 4 10 0" stroke="#3a2840" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M-4 -22 q4 -8 8 -2" stroke="#f3f5f9" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M22 4 C34 -8 38 -22 34 -30" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/>
+      <ellipse cx="34" cy="-33" rx="6" ry="5" fill="#7f93aa" ${INK}/>
+      <ellipse cx="-12" cy="30" rx="9" ry="4" fill="#7f93aa" ${INK}/><ellipse cx="14" cy="30" rx="9" ry="4" fill="#7f93aa" ${INK}/></g>` : '';
+    return sightSky(seen, 'sgYeti', '#bcd6ef', '#eef4fb', '#4f86b8', '#3d6f9e') + `
+      <path d="M118 170 C126 128 146 92 170 84 L268 80 C286 92 300 118 312 170 Z" fill="${rock}" ${inkFor(seen)}/>
+      <path d="M164 88 C176 78 210 76 270 80 C262 92 236 96 206 96 C186 96 172 94 164 88 Z" fill="${snow}" ${inkFor(seen)}/>
+      <path d="M150 112 C160 104 176 104 186 112 M236 110 C250 102 270 104 280 116 M140 140 C150 132 168 132 176 140" stroke="${snow2}" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M-4 150 C40 144 80 148 120 150" stroke="${seen ? '#ffffff' : DARK}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>` + him
+      + (seen ? '<g fill="#ffffff" opacity=".85"><circle cx="40" cy="34" r="2"/><circle cx="96" cy="58" r="1.6"/><circle cx="140" cy="26" r="1.8"/><circle cx="292" cy="40" r="1.6"/><circle cx="66" cy="96" r="1.4"/></g>' : '');
+  },
   archCrabs: (seen) => {
     const crab = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s}) rotate(180)">
       <path d="M-10 -4 l-9 -7 M10 -4 l9 -7 M-11 2 l-9 2 M11 2 l9 2 M-9 6 l-7 6 M9 6 l7 6" stroke="${shade(seen, '#b33a26')}" stroke-width="3" stroke-linecap="round"/>
