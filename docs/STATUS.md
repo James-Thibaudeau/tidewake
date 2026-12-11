@@ -4724,9 +4724,32 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     islands keep still (`far.away`), and the minimap draws only the far
     islands seen. The save carries `state.sea` and `state.far`; a save
     mid-crossing is at the edge it left. The lines are placeholders in
-    `far-text.js`, to swap for the approved words. Not yet: `debug.income()`
-    against the 120 gold a day (the plan wants it before 24.7); nobody has
-    made the crossing by hand.
+    `far-text.js`, to swap for the approved words. Nobody has made the
+    crossing by hand.
+    - **The 120 gold a day, against `debug.income()`** (2026-12-10, 8 seeds ×
+      10 hours, set up as in *Late-game income, measured* above): **it
+      holds; no change.**
+      - Late-game income now: *relaxed* **2,590 an hour** (1,760–2,910 by
+        seed), *efficient* **4,160** (3,220–4,520). Both are up on Phase 10's
+        2,200 and 3,260, mostly deliveries and salvage jobs; the sums in the
+        plan that use 2,200 (the dive gear's) are now on the safe side.
+      - A full voyage: 8 days for 960 gold. The crossing out is a minute and
+        takes two days; the six left are 72 minutes out there; the way home
+        is a minute and takes none. So about 75 minutes at the helm for 960:
+        **22 minutes of relaxed income** (14 efficient), against the plan's
+        "under half an hour". The shortest voyage `mayCross` allows (3 days,
+        360) is 12 minutes out there for 8 minutes of relaxed income.
+      - Out there the lockers spend 600 gold an hour, under a quarter of
+        what the same hour earns at home. The far sea pays back almost no
+        gold, so every voyage is a net cost, but a light one: an evening of
+        two hours out there is about 1,400, one relaxed hour at home pays
+        for over four hours out there, and the house's 12,000 stays the
+        big thing to save for.
+      - Not trivial either: the restoration (23,000) has just emptied the
+        purse, and a refill each voyage is a real line on it. If it should
+        be dearer, 150 a day (1,200 a full voyage) is 28 minutes of relaxed
+        income, near what 960 was at Phase 10's 2,200 (26); nothing in the
+        measurement asks for it.
   - [ ] 24.3 the far chart and naming. 24.4 the far islands ashore and the
     russet isles. 24.5 the cairn. 24.6 the far harbour and the house (all
     four at once).
