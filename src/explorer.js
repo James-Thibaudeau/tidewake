@@ -6,7 +6,8 @@
 // body does rather than swinging on their own. On a ladder the hands and
 // feet go from rung to rung (explorer-ladder.js); pushing a boulder they lean
 // in with both hands on it (explorer-push.js); on a boulder run they slide,
-// stagger and are flattened (explorer-run.js).
+// stagger and are flattened (explorer-run.js); on the Yeti's plateau they kneel
+// at a knot, take a snowball in the face and sit dazed (explorer-yeti.js).
 //
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
@@ -24,6 +25,7 @@ import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
 import { poseRun, restRun } from './explorer-run.js';
 import { posePick } from './explorer-pick.js';
+import { poseYeti, restYeti } from './explorer-yeti.js';
 
 export { part, mergeParts };
 
@@ -446,6 +448,7 @@ export class Explorer {
       if (ctx?.push) posePush(this, dt, t, ctx); else this.pushing = 0; // (pushing a boulder: explorer-push.js)
       if (ctx?.run) poseRun(this, dt, t, ctx); else restRun(this); // (on a boulder run, or sliding ahead of an avalanche: explorer-run.js)
       if (ctx?.pick) posePick(this, dt, t, ctx); // (picking a flower for the book: explorer-pick.js)
+      if (ctx?.yeti) poseYeti(this, dt, t, ctx); else restYeti(this); // (on the Yeti's plateau: a knot, a splat, dazed: explorer-yeti.js)
     }
   }
 

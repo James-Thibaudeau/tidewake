@@ -112,7 +112,7 @@ const HELP = `tidewake.debug
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
-  yeti(at?)                the Yeti's island (async; Phase 20, plain shapes so far): ashore on it, at the rowboat ('beach');
+  yeti(at?)                the Yeti's island (async; Phase 20, drawn but not yet in the game): ashore on it, at the rowboat ('beach');
                            'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied;
                            'freed' = there with him free. Says how the fight and the save's record stand
   oldSaltmarsh(at?)        Old Saltmarsh, the level (async): ashore on it, the mountain woken and the tempered chain fitted

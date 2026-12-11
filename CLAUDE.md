@@ -309,8 +309,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`{ x0, z0, x1, z1, y, floor }`: `hazards.js`). It is landed on with the tempered chain; below it
   `refits.cantLand` says `AFTER.tooHot`. Ordinary retrieve quests, a refit's fitting and Sable's rematch skip
   an `ashen` island. Sable's lines about it are `AFTERMATH` in `rival-text.js`.
-- **The Yeti** (Phase 20; 20.1 and 20.2 so far: the island is in the world, reached only by `tidewake.debug.yeti()`, drawn
-  plainly): the island the world's dice called Lark Rest (`YETI.was`; `world.js` renames it with no dice and gives it `I.yeti`)
+- **The Yeti** (Phase 20; 20.1 to 20.3 so far: the island is in the world, reached only by `tidewake.debug.yeti()`, drawn): the island the world's dice called Lark Rest (`YETI.was`; `world.js` renames it with no dice and gives it `I.yeti`)
   has a hand-built level, picked by name in `ashore.js` like Tumbledown Key's. `ashore/yeti-layout.js` (pure) lays out the climb
   (`buildYetiLayout`: the island turned half round so the plateau sits at the level's middle; `YETI_COAST` is its coast as the
   level is laid on it, checked against `formSdf`; `validateYeti` holds it to `ASHORE.design`) and the plateau
@@ -319,7 +318,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `update(dt, ctl, input)` before the controller and give the controller `ev.input`; it keeps `level.movers` to the taut
   ropes; `shotsFor`, `knockDir` and the rest say what is fair) and `ashore/yeti-pilot.js` the test runner (`yetiPilot`).
   `ashore/yeti.js` builds the level and hands the fight to `ashore.js` as `level.fight` (`update` before the controller, the
-  *"Untie"* prompt). The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
+  *"Untie"* prompt, and `pose` for the explorer). The look (20.3): `ashore/yeti-art.js` is him (a skeleton posed by hand:
+  `buildYeti().update(dt, t, act)`, `act.pose` sit | scoop | throw | roll | roar | stand | wave | lope, and the net),
+  `ashore/yeti-ropes.js` the stakes, knots and ropes (taut, whipping back, slack), `ashore/yeti-snow.js` what he throws
+  and the snow on the screen; `yeti.js` says which pose the fight wants (`level.art`; `art.act` holds one, for the
+  gallery). The explorer's poses are `explorer-yeti.js` (`ctx.yeti`: kneel, splat, dazed, bonk). The gallery's subject
+  is `gallery/yeti-view.js`. The save's record is `state.yeti` (`normalizeYeti` in `yeti-rules.js`; nothing reads it yet).
   The numbers are `YETI` in `config.js`.
 - **Under the keel** (Phase 23; 23.1 and 23.2 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, drawn plainly): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
