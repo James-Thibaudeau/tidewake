@@ -30,7 +30,7 @@ tidewake.debug.income()                   // a test captain works the real quest
 tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.refugees(3)                // after `await eruption('done')`: 0-5 of the refugees' quests done (New Saltmarsh drawn at that look, the next quest on its board today); 'crate' = the boat beside the nearest crate afloat; refugees() says where it stands
 tidewake.debug.ship('launch')             // grandfather's ship: 0-6 = that many stages paid for; 'launch' = just launched, Grandma aboard for the sail round the point; 'his' / 'own' = launched and sailed, aboard that ship; ship() says where it stands
-tidewake.debug.far('edge')                // the far sea (Phase 24): his ship (launched and sailed if she wasn't), full lockers, at the way in; 'cairn' | 'harbour' | an island's number = off it; 'cross' = the crossing's scene from the home sea's east edge; 'home' = the crossing home; 'low' = seconds of provisions left; far() says how it stands
+tidewake.debug.far('edge')                // the far sea (Phase 24): his ship (launched and sailed if she wasn't), full lockers, at the way in; 'cairn' | 'harbour' | an island's number = off it; 'cross' = the crossing's scene from the home sea's east edge; 'home' = the crossing home; 'low' = seconds of provisions left; 'names' = every far island seen and named (the page finished); 'blank' = the far page bare again; far() says how it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
 tidewake.debug.honours()                  // the honours: earned and when, how far along, what each reads; honour('sea:rogue') earns one by its proof, banner and all; honours('reset') empties the record (the next look is an old save's)
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
@@ -150,6 +150,13 @@ sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of ste
   crossing home (`why: 'stores'`), and Grandma's line once docked.
 - **A wreck out there:** `tidewake.damage(1000, 'rock')`, step, `await` the fade: *"Wash ashore at Port Haven"*,
   and the save already home; `await tidewake.respawn()` docks there with `seen` and `open` kept.
+- **The far page (24.3):** out there `toggleMap()` opens it (`ui.map.page === 'far'`); `#mapPage` turns to the
+  other page once `state.far.open`. Sail a minute and `far().inked` grows; set `ui.map.zoom`, `cx`, `cz` and call
+  `ui.drawMap(performance.now())` before a shot. Naming: `far(n)` for an island, slide the boat to its shore at a
+  stop until `tidewake.prompt` is *"Name this island"*, then KeyE: the card (`ui.isNameOpen`, `#nameChoices`,
+  `#nameInput`). Type with real keys (they mustn't reach the game). The name is in the stored save at once. In port
+  (`far('home')`, step 65, await the fade), open the chart, turn the page and `ui.farChartTap(x, y)` on a named
+  island: the rename card. `far('names')` finishes the page for its title block; `far('blank')` clears it.
 - **The provisions shelf:** docked at Port Haven with his ship sailed with Grandma, the Stores tab's last
   card. Buttons carry `data-days`.
 

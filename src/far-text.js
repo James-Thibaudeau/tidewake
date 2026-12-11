@@ -1,10 +1,11 @@
-// Every line the far sea's crossing shows a player (Phase 24.2: far.js, ui/stores.js): the edge's
-// card, the shipwright on why the current turned you, the crossing out and home, provisions at the
-// Stores and at sea, running out, and the far islands' numbers.
+// Every line the far sea shows a player (Phase 24.2 and 24.3: far.js, ui/stores.js, ui/far-chart.js): the
+// edge's card, the shipwright on why the current turned you, the crossing out and home, provisions at the
+// Stores and at sea, running out, the far islands' numbers, the chart's far page, naming and the title block.
 //
 // PLACEHOLDERS. None of this is the far sea's writing: that is docs/far-sea-text.md, to be approved
 // before 24.5 and 24.6. Swap each line for the approved one, key for key; the code asks only for keys.
-// The edge card's title is the plan's own (docs/feature-plan.md, "Crossing").
+// The edge card's title is the plan's own (docs/feature-plan.md, "Crossing"); the chart's and naming's are
+// the draft's (docs/far-sea-text.md, section 5), unapproved.
 //
 // Pure: no three.js and no DOM.
 
@@ -56,9 +57,46 @@ export const FAR_TEXT = {
     grandma: 'Grandma: "You look half starved. Sit down, I\'ll put the kettle on."',
     island: 'Island {n}',
     unnamed: 'Unnamed island',
-    noChart: 'The chart has no page for these waters yet.',
     turnHome: 'Turn for home',
     edge: 'The far edge: the current turns you back',
+  },
+  // the chart's far page (24.3: ui/far-chart.js), drawn as you go; the page-turn button names the other page
+  chart: {
+    title: 'Past the edge',
+    home: 'Sea Chart',
+    toFar: 'Past the edge',
+    toHome: 'Home waters',
+    blank: 'Nothing here yet but you.',
+    wayIn: 'Where you came in',
+    unnamed: 'Unnamed island',
+    named: 'Islands named',
+    seen: 'Seen',
+    day: 'Day',
+    change: 'Change a name: tap an island',
+    notHere: 'Names can be changed in port.',
+  },
+  // naming a far island (24.3: far.js, ui/far-chart.js): the card the first time on its beach, and in port to change it
+  name: {
+    eyebrow: 'Past the edge of the chart',
+    title: 'Nobody has named this island.',
+    rename: 'A new name for {island}',
+    text: "It's yours to name. Pick one of these, or write your own.",
+    own: 'Write my own',
+    later: 'Later',
+    ok: 'Name it',
+    bad: 'Letters, spaces, hyphens and apostrophes only, up to {n} letters.',
+    taken: "There's an island called that already.",
+    done: "{island}. It's on your chart now, in your own hand.",
+    // until the far islands can be landed on (24.4): at sea, slowed by a far island's shore
+    prompt: 'Name this island',
+  },
+  // the title block (every island you name named)
+  map: {
+    title: 'Past the edge',
+    by: 'Charted and named by {captain}',
+    day: 'Finished on day {day}',
+    banner: 'A finished map',
+    bannerSub: 'Every island past the edge has a name',
   },
 };
 

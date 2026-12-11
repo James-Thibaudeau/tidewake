@@ -26,7 +26,6 @@ import { revealed } from './sightings.js';
 import { blankRescue } from './castaways.js';
 import { blankPenPal } from './pen-pal-rules.js';
 import { normalizeFar, seaOfSave } from './far-rules.js';
-import { FAR_TEXT } from './far-text.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 import { RUN } from './eruption-text.js';
 
@@ -476,7 +475,7 @@ export class Game {
   }
 
   revealAround(x, z, r) {
-    if (this.far?.away) return; // (the home chart's page: the far sea's is 24.3's)
+    if (this.far?.away) return; // (the home chart's page: the far sea's is inked by far.js)
     const rev = this.state.revealed;
     const c0x = Math.max(0, Math.floor((x - r + WORLD_HALF) / MAP_CELL)), c1x = Math.min(MAP_RES - 1, Math.floor((x + r + WORLD_HALF) / MAP_CELL));
     const c0z = Math.max(0, Math.floor((z - r + WORLD_HALF) / MAP_CELL)), c1z = Math.min(MAP_RES - 1, Math.floor((z + r + WORLD_HALF) / MAP_CELL));
@@ -577,7 +576,6 @@ export class Game {
 
   toggleMap() {
     if (this.mode === 'title' || this.mode === 'wrecking' || this.mode === 'wrecked') return;
-    if (this.far?.away && !this.ui.isMapOpen) { this.ui.toast(FAR_TEXT.sea.noChart, 'info'); return; } // (the far page is 24.3's)
     if (this.ui.isMapOpen) this.ui.closeMap(); else this.ui.openMap();
   }
 
@@ -605,6 +603,7 @@ export class Game {
     const acts = this.input.consumeActions(dt);
     if (acts.pause && this.ui.isStoryOpen) { this.ui.storyStep(Infinity); acts.pause = 0; }
     if (acts.pause && this.ui.isFoundOpen) { this.ui.closeFound('later'); acts.pause = 0; }
+    if (acts.pause && this.ui.isNameOpen) { this.ui.closeNameCard(null); acts.pause = 0; } // (the naming card: far-chart.js)
     // (the Sightings card closes first and leaves the journal open; the d-pad steps through it)
     if (acts.pause && this.ui.isSightingOpen) { this.ui.closeSighting(); acts.pause = 0; }
     if ((acts.prev || acts.next) && this.ui.isSightingOpen) this.ui.stepSighting(acts.next ? 1 : -1);
@@ -613,9 +612,9 @@ export class Game {
       else if (this.ui.isMapOpen) this.ui.closeMap();
       else if (this.mode !== 'wrecked') this.setPaused(!this.paused);
     }
-    if (acts.map && !this.paused) this.toggleMap();
+    if (acts.map && !this.paused && !this.ui.isNameOpen) this.toggleMap();
     if (acts.journal && !this.paused && !this.ui.isMapOpen && this.mode !== 'title') this.ui.toggleJournal();
-    const frozen = this.paused || this.ui.isMapOpen || this.ui.isJournalOpen || this.ui.isStoryOpen || this.ui.isFoundOpen;
+    const frozen = this.paused || this.ui.isMapOpen || this.ui.isJournalOpen || this.ui.isStoryOpen || this.ui.isFoundOpen || this.ui.isNameOpen;
     if (frozen) { this.input.consumeLook(); return; }
 
     this.elapsed += dt;
@@ -875,6 +874,11 @@ export class Game {
     if (!prompt && !busy && !away && this.ashore) {
       const ax = this.ashore.interaction(boat);
       if (ax) { prompt = ax.prompt; action = ax.action || null; }
+    }
+    if (!prompt && !busy && away) {
+      // out there, by a far island's shore: naming it (far.js; until it can be landed on, 24.4)
+      const fx = this.far.interaction(boat);
+      if (fx) { prompt = fx.prompt; action = fx.action || null; }
     }
     if (hail && !action && !spot) { prompt = hail.prompt; action = hail.action; }
     if (prompt !== this.prompt) { this.prompt = prompt; this.ui.setPrompt(prompt); }

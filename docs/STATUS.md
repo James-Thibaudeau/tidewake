@@ -4692,7 +4692,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
   on the first; a third of them are a new autumn biome; and on the far
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 and 24.2 done. The words come
+  [feature-plan.md](feature-plan.md); 24.1 to 24.3 done. The words come
   first for the rest.
   - [x] 24.1 a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
@@ -4759,9 +4759,40 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
         be dearer, 150 a day (1,200 a full voyage) is 28 minutes of relaxed
         income, near what 960 was at Phase 10's 2,200 (26); nothing in the
         measurement asks for it.
-  - [ ] 24.3 the far chart and naming. 24.4 the far islands ashore and the
-    russet isles. 24.5 the cairn. 24.6 the far harbour and the house (all
-    four at once).
+  - [x] 24.3 the far chart and naming (`ui/far-chart.js`, the naming rules
+    and the page's grid in `far-rules.js`, `far.js`). The chart (M) opens at
+    the sea you are in; once the edge has been crossed a button by its tools
+    turns to the other page. The far page is bare paper on the chart table
+    with a compass rose and the west edge you came in by (*"Where you came
+    in"*); the sea sailed is washed in behind you (`state.far.map`: a bit per
+    100 m cell, inked within 320 m of the boat every half second out there,
+    1,668 characters packed); an island seen is a pencil outline lettered
+    *"Unnamed island"*; one named (or landed on, once 24.4 records it) is
+    inked and lettered in Caveat, the player's hand. The naming card: three
+    suggestions from the game's name parts, none in use in either sea,
+    *"Write my own"* (letters, spaces, hyphens and apostrophes, up to 20; a
+    name in use is refused) and *"Later"*. Names are kept by the island's
+    record key the moment they are given (`setName`, the `name` event). In
+    port (Port Haven, or the far harbour once docking there is built),
+    tapping a named island on the far page changes its name; at sea it says
+    *"Names can be changed in port."* When every island you name has a name
+    (28: all but the harbour, the town's name, and the cairn's, his), the
+    day is kept (`state.far.finished`), a banner says so and the page gets a
+    title block bottom right: *Past the edge / Charted and named by
+    {captain} / Finished on day {n}*. The home chart and the minimap are
+    pixel for pixel what `main` draws (hashed at three zooms with the same
+    voyage). Settled: **a stand-in for the beach.** The plan names an island
+    the first time you stand on its beach, but far islands can't be landed
+    on until 24.4; until then, slowed by the shore of a far island seen and
+    unnamed, *"Name this island"* (E) brings up the card. 24.4 drops the
+    prompt and calls `far.landed(I)` on the beach. The harbour and the
+    cairn's island are drawn in pencil and not lettered: 24.5 and 24.6 give
+    them their names. The lines are the draft's (`docs/far-sea-text.md`,
+    section 5) as placeholders. Tested in the browser by script: crossing,
+    inking, the prompt, typing a taken name and a good one, a reload, the
+    rename in port, every island named; nobody has played it by hand.
+  - [ ] 24.4 the far islands ashore and the russet isles. 24.5 the cairn.
+    24.6 the far harbour and the house (all three at once).
   - [ ] 24.7 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
