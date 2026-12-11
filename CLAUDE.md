@@ -108,7 +108,8 @@ report on Pico Ruivo, the barrete at the nest, and nothing showing before the re
 no stat differing between the two ships, the launch's words, old saves keeping their own boat, water under her all
 the way down the ways, open water round the rock, her berth clear of every pier, `launch`) and the far sea on paper (the home sea unmoved with it built, the far sea against `tools/far-baseline.json`, the cairn's
 island and the water to the harbour's quay, its zones on the CPU and in its shader, every far island laid out, climbed and to its flower, provisions'
-sums, who may cross, how a voyage ends, names, the save's record and the house's shares, `far`). One group at a time:
+sums, who may cross, how a voyage ends, names (kept by id, never one in use, changed only in port, shown escaped), the far page inked and kept, the map
+finished once every island you name is named, the save's record and the house's shares, `far`). One group at a time:
 `node tools/check.mjs imports`.
 
 It can't see rendering or behaviour. For those, use the browser: the game
@@ -141,7 +142,7 @@ game.seaWorld  the world of the sea the boat is in (game.world, the home sea, is
 game.state     everything that is saved (see below)
 game.mode      title | sailing | crossing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
-game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest
+game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest, name
 ```
 
 - **Systems react to events** (`src/events.js`) instead of patching game
@@ -344,18 +345,22 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   hose, hauled up out of air to the helm). The test tank is `ashore/dive-tank-layout.js` (pure: `TANK`, a site whose `way` has
   one of every leg; `spotsOf`), drawn plainly with any other site by `ashore/dive-tank.js` (and the diver's gear, `diveGear`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (working lines until the approved set).
-- **Past the edge of the chart** (Phase 24; 24.1 and 24.2 so far: the far sea can be sailed, its islands by number): `new World(FAR.seed, 'far')`
+- **Past the edge of the chart** (Phase 24; 24.1 to 24.3 so far: the far sea can be sailed, charted as you go and its islands named): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
   `far-rules.js` (pure) is the rest: the islands' looks (russet is temperate with `I.russet`), the cairn's island, who may cross,
-  provisions, where an edge leads, the crossing's calendar, how a voyage ends, names, the save's record (`state.far`: `normalizeFar`;
+  provisions, where an edge leads, the crossing's calendar, how a voyage ends, names (which islands you name, `nameable`; `giveName`;
+  changed only in port, `mayRename`; the map finished, `finishMap`), the far page's grid (`FAR_MAP`, `inkAround`, `packMap`), the save's record (`state.far`: `normalizeFar`;
   `state.sea`: `seaOfSave`) and the house. Far islands have no `name` until given one, `I.plan` from `spreadPlans` and `I.away` for how
   hard they are. The home sea must stay exactly as it is.
   Which sea is live (24.2): `game.world` is always the home sea, because everything kept by an island's id (quests, the story, the
   crew, the chart, honours) is the home sea's; the boat's sea is `game.seaWorld`. `far.js` (`game.far`) switches it (`useSea`: the
   islands built, by swapping `game.streamer`; the ocean's shore map; the waves' zones on the CPU and in every shader that asks
   `followSea`, by `setWaveSea` in `waves.js`), offers the edge's card, runs the crossing (`far-crossing.js`, `game.mode` `crossing`),
-  provisions by the day and running out, and a wreck out there. Out there (`far.away`) the home sea's systems that live by its
+  provisions by the day and running out, a wreck out there, the far page inked round the boat (`inkWake`) and naming (`offerName`,
+  `setName`: the `name` event; `landed(I)` is the beach's call, and until 24.4 makes far islands landable a prompt by a seen one's
+  shore stands in, `far.interaction`). The chart's far page and the naming card are `ui/far-chart.js`: the chart opens at the sea
+  you are in (`map.page`), and once the edge is crossed a button turns to the other page. Out there (`far.away`) the home sea's systems that live by its
   islands keep still and its spots (ports, landing, Sable, salvage) are not offered; anything new that runs at sea and reads
   `game.world`'s islands by place must do the same or ask `game.seaWorld`. A material that draws the waves follows the sea with
   `followSea(material)`. Its words are `far-text.js`, placeholders until `docs/far-sea-text.md` is approved.

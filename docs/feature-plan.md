@@ -1480,6 +1480,16 @@ ashfall is the home sea's and is 0 out there. `WORLD_HALF` stays in the
 home-only files; `boat.js` reads `world.half`. The far sea's World is
 built in the crossing's haze, the first time it is needed.
 
+**As built in 24.3.** The far page is `ui/far-chart.js`, mixed into the UI
+beside `chart.js`, whose `drawMap` turns to it when `map.page` is `'far'`;
+`mapHalf()` gives the page's size, so the home page reads `WORLD_HALF` as
+before. Its grid is a bit a cell (`FAR_MAP` in `far-rules.js`, packed to
+base64 in `state.far.map`), inked by `far.js` round the boat out there.
+`state.far` gains `finished` (the day every island was named). The islands
+you name are `nameable`: all but the harbour and the cairn's. Since far
+islands can't be landed on until 24.4, a prompt by a seen island's shore
+brings up the card; 24.4 calls `far.landed(I)` from the beach instead.
+
 ### Checks and tools
 
 A `far` group in `tools/check.mjs`:
@@ -1515,8 +1525,9 @@ the harbour and the water to its quay, the zones (the far sea's shader and
 CPU agree), every far island laid out and climbed and to its flower,
 provisions, who may cross, how a voyage ends, names (typed, suggested, a
 record kept by id), the save's record and the house's shares. Still to
-add as each lands: names shown escaped (24.3), saves wired (24.2), and
-`far-text.js` (after the words).
+add as each lands: `far-text.js` (after the words). (24.2 wired the saves;
+24.3 added names shown escaped, the page's grid, renaming in port and the
+finished map.)
 
 `plans`, `flowers`, `towns`, `music` and `honours` take the far sea's
 islands, port and cues as they take the home sea's.

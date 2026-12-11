@@ -6604,7 +6604,7 @@ const checks = {
 
     // ---- the save's record (24.2 wires it in): an old save has none, and is in the home sea with nothing open
     const blank = R.normalizeFar(undefined);
-    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, cairn: false, harbour: false, house: 0, told: [] }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
+    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, finished: null, cairn: false, harbour: false, house: 0, told: [] }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
     const junk = R.normalizeFar({ open: 'yes', trips: -3, stores: 40, names: { 'far:2': ' Fair  Isle ', 'far:3': '<script>', 7: 'Home Rock' }, seen: ['far:1', 'far:1', 4], house: 9, told: ['own', 'own', 'notYet', 3] });
     expect(!junk.open && junk.trips === 0 && junk.stores === FAR.stores.lockers && JSON.stringify(junk.names) === '{"far:2":"Fair Isle"}' && junk.seen.join() === 'far:1' && junk.house === FAR.house.shares && junk.told.join() === 'own', `a bad record should be made good: ${JSON.stringify(junk)}`);
 
@@ -6617,9 +6617,10 @@ const checks = {
     expect(R.payShare({ ...blank, harbour: true }, FAR.house.share - 1, true).paid === null, 'a share was paid without the gold for it');
 
     const game = await farGame(far, before, errors);
+    const chart = await farChart(far, before, errors);
 
     const told = (o) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(', ');
-    return { errors, note: `${game}; the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
+    return { errors, note: `${game}; ${chart}; the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
   },
 };
 
@@ -6708,7 +6709,7 @@ async function farGame(far, home, errors) {
   expect(/game\.mode === 'crossing'\) game\.saveVoyage\(\)/.test(src('main.js')), 'closing the tab mid-crossing should save the voyage (at the edge it left)');
 
   // ---- the placeholder lines (far-text.js): every one asked for, by its key, somewhere
-  const users = ['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js'].map(src).join('\n');
+  const users = ['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js'].map(src).join('\n');
   const leaves = [];
   const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
   walk(FAR_TEXT, []);
@@ -6717,6 +6718,111 @@ async function farGame(far, home, errors) {
   expect(/PLACEHOLDERS/.test(src('far-text.js')), 'far-text.js should say its lines are placeholders, to swap for the approved words');
 
   return `the waves on the live sea (${farH.toFixed(2)} m at the far harbour out there, ${homeH.toFixed(2)} m with the home sea's zones), the edges, the crossing, provisions (${FAR.stores.lockers} days last ${FAR.stores.lockers * DAY_LENGTH} s), saves old, out there and mid-crossing, ${leaves.length} placeholder lines all used`;
+}
+
+/**
+ * The chart's far page and naming (Phase 24.3: far-rules.js, far.js, ui/far-chart.js; the `far` group): which islands
+ * you name and what a name may be, a name kept by the island's id and changed only in port, the map finished once
+ * every one is named, the page's grid inked and kept, the save, names shown escaped, and the home chart as it was.
+ * `far` and `home` are the two Worlds. Pushes what is wrong onto `errors`; returns a note.
+ */
+async function farChart(far, home, errors) {
+  const expect = (ok, what) => { if (!ok) errors.push(what); };
+  const { FAR, SECRET_ISLANDS } = await load('config.js');
+  const R = await load('far-rules.js');
+  const { NAMES } = await load('eruption-text.js');
+  const { migrate } = await load('save.js');
+  const src = (f) => source[join(SRC, f)] || '';
+  const farJs = src('far.js'), chartJs = src('ui/chart.js'), pageJs = src('ui/far-chart.js'), game = src('game.js');
+
+  // ---- which islands you name: every one but the harbour (its town's name) and his cairn's (he named it); no reef
+  const mine = far.islands.filter((I) => R.nameable(I, far));
+  expect(!R.nameable(far.harbour, far) && !R.nameable(far.cairn, far) && far.reefs.every((I) => !R.nameable(I, far)) && mine.length === far.islands.length - 2,
+    `the islands you name should be every far island but the harbour and the cairn's (${mine.length} of ${far.islands.length})`);
+
+  // ---- a name: made good, never one in use in either sea, kept by the island's id; its own name is not in its way
+  const used = (rec) => R.namesInUse(home.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, home.wreck?.name], rec.names);
+  const A = mine[0], B = mine[1], rec0 = R.normalizeFar(null);
+  const a = R.giveName(rec0, A, "  Gran's   Rest ", used(rec0), far);
+  expect(a.name === "Gran's Rest" && a.far.names[`far:${A.id}`] === "Gran's Rest" && Object.keys(rec0.names).length === 0 && R.nameOf(a.far, A) === "Gran's Rest" && R.nameOf(a.far, B) === null,
+    `a name should be made good and kept under the island's record key, the record it came from untouched: ${JSON.stringify(a)}`);
+  const why = (rec, I, text) => R.giveName(rec, I, text, used(rec), far).why || null;
+  expect(why(a.far, B, "gran's  REST") === 'taken' && why(a.far, B, 'Port Haven') === 'taken' && why(a.far, B, SECRET_ISLANDS.ridge) === 'taken' && why(a.far, B, NAMES.new) === 'taken',
+    'a name in use, in either sea, should not be given to another island');
+  expect(why(a.far, A, "GRAN'S REST") === null && why(a.far, B, '<b>x</b>') === 'bad' && why(a.far, B, '') === 'bad' && why(a.far, B, 'x'.repeat(FAR.names.most + 1)) === 'bad'
+    && why(a.far, far.harbour, 'Fine Name') === 'not' && why(a.far, far.cairn, 'Fine Name') === 'not',
+    "an island's own name should not stand in its way; a name that can't be one, or an island you don't name, should be refused");
+  const re = R.giveName(a.far, A, 'Kettle Rock', used(a.far), far);
+  expect(re.far && R.nameOf(re.far, A) === 'Kettle Rock' && Object.keys(re.far.names).length === 1 && R.recordKey('far', A) === `far:${A.id}`, 'a renamed island should keep one name, under the same record key');
+  expect(R.mayRename('docked') && !R.mayRename('sailing') && !R.mayRename('ashore') && !R.mayRename('crossing'), 'a name should be changed in port only, never at sea');
+
+  // ---- the map finished: once every island you name has a name, on the day of the last, and kept
+  let rec = rec0, now = 0, day = 0;
+  for (const [i, I] of mine.entries()) {
+    const n = R.giveName(rec, I, R.suggestNames(I, used(rec))[0], used(rec), far);
+    if (!n.far) { errors.push(`island ${I.id} could not be given its own first suggestion (${n.why})`); break; }
+    rec = n.far;
+    const f = R.finishMap(rec, far, 10 + i);
+    if (f.now) { now++; day = f.far.finished; }
+    rec = f.far;
+    if (i < mine.length - 1 && (R.mapFinished(rec, far) || rec.finished)) { errors.push(`the map is finished with ${i + 1} of ${mine.length} named`); break; }
+  }
+  const counted = R.namedCount(rec, far);
+  expect(now === 1 && day === 10 + mine.length - 1 && R.mapFinished(rec, far) && counted.named === mine.length && counted.of === mine.length, `the map should be finished once, on the day of the last name (${now} times, day ${day})`);
+  const later = R.finishMap(R.giveName(rec, A, 'Last Look Isle', used(rec), far).far, far, 99);
+  expect(!later.now && later.far.finished === day, 'a name changed after the map is finished should not finish it again, or move its day');
+  expect(new Set(Object.values(rec.names).map((n) => n.toLowerCase())).size === mine.length, 'every far island should end with a name of its own');
+
+  // ---- the page's grid: inked round the boat, kept packed, and nothing else on it
+  const bits = R.blankMap(), C = FAR.map.cell, In = FAR.wayIn;
+  expect(R.FAR_MAP.res * C >= FAR.half * 2 && R.inkedCells(bits) === 0 && R.unpackMap(R.packMap(bits)).every((v) => v === 0), 'a blank page should have nothing on it');
+  const first = R.inkAround(bits, In.x, In.z, FAR.map.ink), again = R.inkAround(bits, In.x, In.z, FAR.map.ink);
+  const want = Math.PI * (FAR.map.ink / C) ** 2;
+  expect(first > want * 0.85 && first < want * 1.15 && again === 0 && R.inkedCells(bits) === first, `inking round the way in should ink the cells within ${FAR.map.ink} m once (${first}, about ${Math.round(want)} wanted; again ${again})`);
+  const { cx, cz } = R.mapCell(In.x, In.z), farCell = R.mapCell(In.x + FAR.map.ink + C * 2, In.z);
+  expect(R.isInked(bits, cx, cz) && !R.isInked(bits, farCell.cx, farCell.cz) && !R.isInked(bits, -1, cz) && !R.isInked(bits, R.FAR_MAP.res, cz), 'the cell the boat is in should be inked, and nothing further off or off the page');
+  const corner = R.blankMap();
+  R.inkAround(corner, FAR.half - 10, FAR.half - 10, FAR.map.ink); R.inkAround(corner, -FAR.half + 10, -FAR.half + 10, FAR.map.ink);
+  for (let x = -FAR.half + 30; x < FAR.half; x += 40) R.inkAround(bits, x, 0, FAR.map.ink); // (a run right across the sea)
+  const packed = R.packMap(bits), back = R.unpackMap(packed);
+  expect(back.length === bits.length && back.every((v, i) => v === bits[i]) && packed.length < 2400 && R.inkedCells(corner) > 0, `the page should pack and unpack as it was, small (${packed.length} characters), its corners inkable`);
+  const cross = [...Array(R.FAR_MAP.res).keys()].every((x) => R.isInked(bits, x, R.mapCell(0, 0).cz));
+  expect(cross, 'a run right across the far sea should leave an unbroken band of ink');
+  expect(['', 'not base64 !!', R.packMap(new Uint8Array(10)), null, 42].every((s) => R.inkedCells(R.unpackMap(s)) === 0 && R.unpackMap(s).length === bits.length), 'a page that is not one should unpack blank');
+
+  // ---- the save: names, the page and the day it was finished come back as they went; an old save has none
+  const saved = migrate(JSON.parse(JSON.stringify({ sea: 'far', far: { ...rec, open: true, map: packed } })));
+  expect(saved.far.map === packed && saved.far.finished === day && JSON.stringify(saved.far.names) === JSON.stringify(rec.names), 'a save should keep the far page, its names and the day it was finished');
+  const old = migrate({ banked: 5, discovered: [0], far: { open: true, names: { 'far:3': 'Fine Isle' } } });
+  expect(old.far.finished === null && old.far.map === null && old.far.names['far:3'] === 'Fine Isle', "a save from before the far page should load with no page drawn, its names kept");
+  expect(R.normalizeFar({ finished: 'soon' }).finished === null && R.normalizeFar({ finished: 0 }).finished === null && R.normalizeFar({ finished: 12.7 }).finished === 12, 'a bad finished day should be made good');
+
+  // ---- the game's side: inked out there as she sails and kept at once; names given, kept and saved at once; changed only in port
+  expect(/const now = daysLeft\(R\.stores\);\s*this\.inkWake\(dt\);/.test(farJs) && /inkAround\(this\.mapBits\(\), b\.x, b\.z, FAR\.map\.ink\)\) \{\s*this\.R\.map = packMap\(this\.bits\);/.test(farJs),
+    'far.js should ink the far page round the boat only out there at the helm, and keep it in the record at once');
+  expect(/this\.R\.names = r\.far\.names;/.test(farJs) && /if \(g\.mode === 'docked'\) g\.savePortState\(\); else g\.saveVoyage\(\);\s*return r\.name;/.test(farJs) && /events\.emit\('name', I, r\.name\)/.test(farJs),
+    'far.js setName should keep a name in the record, save at once and say so (the `name` event)');
+  expect(/if \(!mayRename\(this\.game\.mode\)\) \{ this\.game\.ui\.toast\(T\.chart\.notHere/.test(farJs) && /rename \? !own \|\| !mayRename\(g\.mode\) : own/.test(farJs), 'a name should be changed only in port, and a first name only given to an island with none');
+  expect(/usedNames\(\) \{[\s\S]{0,120}namesInUse\(w\.islands\.map\(\(I\) => I\.name\), Object\.values\(SECRET_ISLANDS\), \[NAMES\.old, NAMES\.new, w\.wreck\?\.name\], this\.R\.names\)/.test(farJs),
+    "the game's names in use should be every name in the home sea (its islands, the secret ones, Saltmarsh's two, the wreck) and the far sea's given");
+  expect(/if \(acts\.pause && this\.ui\.isNameOpen\)/.test(game) && /\|\| this\.ui\.isNameOpen;/.test(game) && !/noChart/.test(game), 'the naming card should stop the game while it is up and close with Escape; the chart should open out there');
+
+  // ---- names shown escaped: never into the page as HTML unescaped (the card sets them as text, the canvas draws them)
+  const htmlIn = (text) => [...text.matchAll(/innerHTML\s*=([\s\S]*?);\n/g)].flatMap((m) => [...m[1].matchAll(/\$\{([^}]*)\}/g)].map((x) => x[1]));
+  const loose = [...htmlIn(pageJs), ...htmlIn(farJs)].filter((e) => !/^esc\(/.test(e.trim()));
+  expect(!loose.length, `the far page and far.js should escape everything they put into the page as HTML: ${loose.join(', ')}`);
+  expect([...farJs.matchAll(/\btext: ([^,}]+)/g)].every((m) => /^esc\(|^T\.name\.text$/.test(m[1].trim())), "far.js should escape every card item's text (showFound's items are HTML)");
+  expect(/\.textContent = title;/.test(pageJs) && /b\.textContent = s;/.test(pageJs) && !/innerHTML/.test(pageJs.match(/showNameCard\([\s\S]*?\n  \}/)?.[0] || 'innerHTML'), 'the naming card should set its title and suggestions as text');
+  expect(R.cleanName('<i>Isle</i>') === null && R.cleanName('Rock &amp; Roll') === null && R.cleanName('"Quoted"') === null, 'a name should never hold what HTML would read: only an apostrophe gets past cleanName, and it is escaped');
+
+  // ---- the home chart: drawn as it was unless the far page is showing; the chart opens at the sea you are in
+  expect(/drawMap\(now\) \{\s*if \(this\.map\.page === 'far'\) return this\.drawFarMap\(now\);/.test(chartJs) && /this\.map\.page = this\.game\.far\?\.away \? 'far' : 'home';/.test(pageJs)
+    && /btn\.classList\.toggle\('hidden', !this\.farPageOpen\)/.test(pageJs) && /get farPageOpen\(\) \{ return !!\(this\.game\.state\?\.far\?\.open \|\| this\.game\.far\?\.away\); \}/.test(pageJs),
+    'the chart should open at the sea you are in, the far page only past the edge, and the button to turn to it only once the edge has been crossed');
+  expect(/mapHalf\(\) \{ return this\.map\.page === 'far' \? FAR\.half : WORLD_HALF; \}/.test(pageJs) && /const x0 = X\(-WORLD_HALF\), y0 = Y\(-WORLD_HALF\), ws = WORLD_HALF \* 2 \* z;/.test(chartJs),
+    "the home chart should keep the home sea's size (mapHalf: WORLD_HALF on the home page)");
+
+  return `${mine.length} far islands to name (the harbour and the cairn's are not yours), names kept by id and changed in port, the map finished on the last; the far page ${R.FAR_MAP.res}² cells of ${C} m (${packed.length} characters packed, across the sea), names shown escaped`;
 }
 
 /**

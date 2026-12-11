@@ -286,7 +286,7 @@ src/
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
   far-text.js     the crossing's lines: the edge's card, the shipwright, the crossing, provisions (placeholders until docs/far-sea-text.md is approved) (pure)
-  far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen
+  far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
@@ -303,6 +303,7 @@ src/
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
+                  far-chart.js (the chart's far page, drawn as you go, the naming card and the finished map's title block),
                   landmarks.js (the landmarks' pictures on the chart),
                   port-pictures.js (the ports' features on the chart), port.js (port screen, journal),
                   paint-yard.js (the paint yard tab at port), stores.js (the Stores tab and the firework button at sea),

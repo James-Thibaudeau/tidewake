@@ -1,7 +1,8 @@
 // The far sea's rules (Phase 24: docs/feature-plan.md, "Past the edge of the chart"): what the
 // far sea's islands look like by where they lie, which one has his last cairn, when the edge
 // opens and to which ship, provisions and their sums, how a voyage ends, what a far island's
-// name may be and the names suggested for it, the save's record and the house's shares.
+// name may be, the names suggested for it and which islands you name, the chart's far page (its
+// grid, inked as you sail, and when it is finished), the save's record and the house's shares.
 // The numbers are FAR in config.js; the far sea's zones and bands are FAR_SEA in sea-zones.js;
 // world.js builds the far sea itself (`new World(FAR.seed, 'far')`).
 //
@@ -208,6 +209,123 @@ export function suggestNames(I, used, n = 3) {
   return out;
 }
 
+/**
+ * May the player name far island I (in the far World W)? Every island out there but two: the harbour, a port
+ * whose name is its town's (24.6), and his cairn's, the one island he named (24.5). Reefs and rocks aren't named.
+ */
+export const nameable = (I, W) => !!I && !I.isReef && !I.port && I.id !== W?.cairn?.id;
+
+/** The name the player gave far island I, or null (state.far.names, kept by its record's key). */
+export const nameOf = (far, I) => far?.names?.[recordKey('far', I)] ?? null;
+
+/**
+ * Give far island I the name `text` (typed, or a suggestion taken): { far, name }, a new record with it, or
+ * { why }: 'not' (not an island you name), 'bad' (it can't be a name: cleanName), 'taken' (in use, in either
+ * sea: `used`, from namesInUse). Its own name is not in its way, so a name can be given again, or recased.
+ */
+export function giveName(far, I, text, used, W) {
+  if (!nameable(I, W)) return { why: 'not' };
+  const name = cleanName(text);
+  if (!name) return { why: 'bad' };
+  const own = nameOf(far, I);
+  if (nameInUse(name, used) && !(own && fold(own) === fold(name))) return { why: 'taken' };
+  return { far: { ...far, names: { ...far.names, [recordKey('far', I)]: name } }, name };
+}
+
+/**
+ * Where a name may be changed: in port (the far harbour's chart, or Port Haven's), never at sea (`mode`,
+ * game.mode). The first name is given on the beach.
+ */
+export const mayRename = (mode) => mode === 'docked';
+
+/** How the far page stands: { named, of } of the islands you name (nameable) in far World W. */
+export function namedCount(far, W) {
+  let named = 0, of = 0;
+  for (const I of W.islands) if (nameable(I, W)) { of++; if (nameOf(far, I)) named++; }
+  return { named, of };
+}
+
+/** Is the far page finished: every island you name named? (Then it gets its title block.) */
+export function mapFinished(far, W) {
+  const n = namedCount(far, W);
+  return n.of > 0 && n.named === n.of;
+}
+
+/**
+ * The record once a name is given on `day`: the day the map was finished (`finished`, for its title block) is
+ * set the first time it is, and kept (a name can be changed, never taken away). Returns { far, now } (now: it
+ * was finished by this name).
+ */
+export function finishMap(far, W, day) {
+  if (far.finished || !mapFinished(far, W)) return { far, now: false };
+  return { far: { ...far, finished: Math.max(1, Math.floor(day) || 1) }, now: true };
+}
+
+// ---- the far page, drawn as you go
+
+/**
+ * The far page's grid (state.far.map): FAR.map.cell metres a cell, `res` cells each way across the far sea,
+ * one bit a cell: 1 where the sea has been sailed (inked within FAR.map.ink of the boat). Kept packed, in
+ * base64 (packMap), the moment it changes.
+ */
+export const FAR_MAP = { cell: FAR.map.cell, res: Math.ceil((FAR.half * 2) / FAR.map.cell) };
+const MAP_BYTES = Math.ceil((FAR_MAP.res * FAR_MAP.res) / 8);
+
+/** A page with nothing on it. */
+export const blankMap = () => new Uint8Array(MAP_BYTES);
+
+/** Is cell (cx, cz) inked? (Off the page: no.) */
+export function isInked(bits, cx, cz) {
+  const N = FAR_MAP.res;
+  if (cx < 0 || cz < 0 || cx >= N || cz >= N) return false;
+  const i = cz * N + cx;
+  return ((bits[i >> 3] >> (i & 7)) & 1) === 1;
+}
+
+/** The cell (x, z) is in, in metres from the far sea's middle. */
+export const mapCell = (x, z) => ({ cx: Math.floor((x + FAR.half) / FAR_MAP.cell), cz: Math.floor((z + FAR.half) / FAR_MAP.cell) });
+
+/** Ink every cell whose middle is within `r` metres of (x, z). Returns how many were new. */
+export function inkAround(bits, x, z, r) {
+  const N = FAR_MAP.res, C = FAR_MAP.cell, H = FAR.half;
+  const c0x = Math.max(0, Math.floor((x - r + H) / C)), c1x = Math.min(N - 1, Math.floor((x + r + H) / C));
+  const c0z = Math.max(0, Math.floor((z - r + H) / C)), c1z = Math.min(N - 1, Math.floor((z + r + H) / C));
+  let fresh = 0;
+  for (let cz = c0z; cz <= c1z; cz++) for (let cx = c0x; cx <= c1x; cx++) {
+    const wx = (cx + 0.5) * C - H, wz = (cz + 0.5) * C - H;
+    if ((wx - x) ** 2 + (wz - z) ** 2 >= r * r) continue;
+    const i = cz * N + cx, b = 1 << (i & 7);
+    if (bits[i >> 3] & b) continue;
+    bits[i >> 3] |= b; fresh++;
+  }
+  return fresh;
+}
+
+/** How many cells are inked. */
+export function inkedCells(bits) {
+  let n = 0;
+  for (const v of bits) for (let k = v; k; k &= k - 1) n++;
+  return n;
+}
+
+/** The page packed for the save (base64). */
+export function packMap(bits) {
+  let s = '';
+  for (let i = 0; i < bits.length; i += 0x8000) s += String.fromCharCode.apply(null, bits.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+/** The page from the save: a blank one if there is none, or it isn't one (the wrong size, not base64). */
+export function unpackMap(str) {
+  const out = blankMap();
+  if (typeof str !== 'string' || !str) return out;
+  let s;
+  try { s = atob(str); } catch { return out; }
+  if (s.length !== out.length) return out;
+  for (let i = 0; i < out.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
 // ---- the save's record (state.far, and state.sea: seaOfSave)
 
 /** The far sea's record, from a save (anything: an old save has none), made good. */
@@ -225,7 +343,9 @@ export function normalizeFar(raw) {
     stores: Math.max(0, Math.min(FAR.stores.lockers, Number.isFinite(R.stores) ? R.stores : 0)),
     names,
     seen: Array.isArray(R.seen) ? [...new Set(R.seen.filter((k) => /^far:\d+$/.test(k)))] : [],
-    map: typeof R.map === 'string' ? R.map : null,
+    map: typeof R.map === 'string' && R.map ? R.map : null,
+    // the day every island you name had a name (the far page's title block: finishMap), or null
+    finished: Number.isFinite(R.finished) && R.finished >= 1 ? Math.floor(R.finished) : null,
     cairn: R.cairn === true,
     harbour: R.harbour === true,
     house: count(R.house, FAR.house.shares),
