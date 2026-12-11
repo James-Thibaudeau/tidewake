@@ -609,6 +609,7 @@ export function installDebug(game) {
         A.cam.snap(ctl, ctl.yaw);
       }
       if (lamp) { K.restart(); ctl.teleport(lamp.x + 0.6, lamp.y + 0.1, lamp.z + 0.6, 0); A.cam.snap(ctl, 0); A.lastGroundY = ctl.pos.y; }
+      api.step(1 / 60);   // (one frame, for the prompt)
       const p = ctl.pos, B = K.run;
       return {
         island: `${I.name} (${I.id})`, me: { x: round(p.x, 1), y: round(p.y, 2), z: round(p.z, 1), grounded: ctl.grounded }, prompt: A.prompt,
