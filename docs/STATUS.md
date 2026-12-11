@@ -5085,7 +5085,7 @@ own moves) can be picked up any time.
     check holds the cue, its levels and which sounds are played where.
   - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
-  - [x] 23.5 what lives there (`feature/dive-life`). Nobody has played it by hand, and nobody has listened to its four sounds.
+  - [x] 23.5 ([#197](https://github.com/James-Thibaudeau/tidewake/pull/197), open) what lives there. Nobody has played it by hand, and nobody has listened to its four sounds.
     `ashore/dive-life.js` (pure) says who lives where and puts them on a
     site after its layout is validated, with dice of their own, so no site's
     layout moves: a silver shoal (reef, kelp), a ray (reef, and a wreck in
