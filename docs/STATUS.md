@@ -4967,7 +4967,8 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     counts as going ashore for the honours (*Boots on the sand*); 23.6 should
     say whether it should.
   - [ ] 23.3 the look.
-  - [x] 23.4 the sound. **Nobody has listened to any of it yet.** The cue
+  - [x] 23.4 the sound. The user heard `under` in the jukebox and liked it;
+    the dive's sounds and the muffle are measured, not yet heard on a dive. The cue
     `under` (theme `fathom`, G Lydian: home waters' notes, resting on G; 96
     to the minute, eager, so a dive starts on its tune): a flute over a
     rippling harp and a marimba in the shallows; from 8 m warm strings take
