@@ -4897,7 +4897,27 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     `islandHeight`, not the sea's drawn heights; the ashore camera pulls in to
     1.4 m in tight lanes and can fill the view with a wall at night; no
     `state.towns` yet; only Port Haven can be walked (`WALKABLE`).
-  - [ ] 22.3 the near kit and the ground's texture.
+  - [x] 22.3 the near kit and the ground's texture, for the home style
+    (Port Haven, Saltmarsh Harbor, Driftwood Landing; the other styles' come
+    with 22.5). `town-near.js` (pure) lays it on a town level: frames,
+    thresholds and handles at the doors, sills and window boxes, a sign and
+    the goods at each keeper's door, the notice board, benches, nets, pots,
+    barrels and crates on the quay, a pump and benches on the square, flower
+    pots, washing across the lanes (never lower than 2 m over the ground),
+    kerbs and the quay's coping. `ashore/town-art.js` draws it and the town's
+    own ground textured in the same draw (`ashore/town-ground.js`: flagstones,
+    cobbles, setts, earth, boards, masonry), and hands back the furniture as
+    colliders; `town-shapes.js` now tags its ground batch by what is laid (the
+    sea view is the same to the pixel). Nothing in the game draws it yet:
+    `ashore/town.js` is to call `buildTownNear` (how, in the head of
+    `town-art.js`), with the level laid on the sea's drawn heights so the kit
+    and the ground it is drawn on agree. The budget on foot is 18 draws and 72k triangles
+    (Low 14 and 40k); the three towns take 14 and 52-54k (Low 11 and 28-29k).
+    The `townnear` check holds the kit to the town: within the budget, out of
+    the places, the pier and the way up's foot, on level ground, headroom
+    under the washing, and every town still walked by the real controller with
+    the furniture in it. The gallery's `street` subject and the `town-street`,
+    `town-streets` and `town-street-low` sheets show it.
   - [ ] The words drafted in [town-text.md](town-text.md) (118 lines), waiting
     for approval.
   - [ ] 22.4 the people (the words approved first).

@@ -48,6 +48,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `show=town&port=Port Haven&at=quay|street|square|feature|light|cottage|slipway|beach|pans|stilts&view=spot`,
   or `view=deck|crow|chart` for the town from the sea and from above; `low=1`,
   `lod=mid|far`, `ship=<tier>` for a ship at the pier.
+- `street`: a home town on foot with its near kit (22.3), an explorer at each place:
+  `show=street&port=Port Haven&at=pier|quay|shipwright|paint|chandler|board|tailor|grandma|main|square|lane|bench|paving&view=spot`,
+  `low=1`, `who=0` for no explorer. The note gives the town on foot by count against `NEAR_BUDGET`.
+  Sheets `town-street` (one port by day and night), `town-streets`, `town-street-low`.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
@@ -103,7 +107,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
-`town-kits`, `towns-low`, `islands`, `island-places`, `cold-places`, `critters`,
+`town-kits`, `towns-low`, `town-street`, `town-streets`, `town-street-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`… (`gallery.list()` has

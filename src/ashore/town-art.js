@@ -1,0 +1,85 @@
+// A town up close, drawn (Phase 22.3): the near kit (town-near.js) and the town's ground with
+// its texture (town-ground.js), on top of the same buildings the sea draws (sea-town.js). Three
+// draws on High, two on Low:
+//   the ground   the sea town's own ground batch (quay, streets, square, plinths, piles, the
+//                quay's wall), every triangle drawn as what it is, with the kerbs and the
+//                quay's coping: it takes the place of the sea town's flat ground
+//   the things   doors' frames, sills, window boxes, signs, goods, benches, the pump, nets,
+//                pots, flower pots, washing and its posts, in one batch, and its ink (not on Low)
+// The town on foot (22.2's ashore/town.js) builds it from its level:
+//   const near = buildTownNear({ level, sea });   // sea: buildSeaTown's town (sea-town.js)
+//   scene.add(near.group); near.show(true);       // in the level's own (the island's) space; hides the sea town's flat ground
+//   level.colliders.push(...near.solids);         // the furniture, to walk round
+//   … near.show(false); near.dispose();           // back aboard
+import * as THREE from 'three';
+import { propMaterial, thinOutline } from '../props.js';
+import { meshNear, nearCost } from '../town-near.js';
+import { GROUND_TAGS } from '../town-shapes.js';
+import { townGroundMaterial, GROUND_LOOKS } from './town-ground.js';
+
+let groundMat = null;
+const PAVED = new Set(['quay', 'main', 'square', 'lane', 'path', 'boardwalk']);
+
+/** The town's ground as drawn on foot: the sea town's ground and the kerbs in one geometry, with `aKind` and `aDir`. */
+function groundGeometry(parts, looks) {
+  const n = parts.reduce((s, A) => s + A.position.length / 3, 0);
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), kind = new Float32Array(n), dir = new Float32Array(n * 2);
+  const look = GROUND_TAGS.map((t) => Math.max(0, GROUND_LOOKS.indexOf(looks[t] || 'masonry')));
+  // (from the sea each stretch of paving is its own shade, so the streets don't look flat; underfoot those shades
+  // would show as patches with straight edges, so each kind of paving is its own colour, and the stones vary instead)
+  const sum = GROUND_TAGS.map(() => [0, 0, 0, 0]);
+  for (const A of parts) for (let i = 0; i < A.position.length / 3; i++) { const t = sum[A.tags[i * 3]]; t[0] += A.color[i * 3]; t[1] += A.color[i * 3 + 1]; t[2] += A.color[i * 3 + 2]; t[3]++; }
+  let o = 0;
+  for (const A of parts) {
+    pos.set(A.position, o * 3); nrm.set(A.normal, o * 3); col.set(A.color, o * 3);
+    for (let i = 0; i < A.position.length / 3; i++) {
+      const tag = A.tags[i * 3], t = sum[tag];
+      kind[o + i] = look[tag]; dir[(o + i) * 2] = A.tags[i * 3 + 1]; dir[(o + i) * 2 + 1] = A.tags[i * 3 + 2];
+      if (PAVED.has(GROUND_TAGS[tag])) col.set([t[0] / t[3], t[1] / t[3], t[2] / t[3]], (o + i) * 3);
+    }
+    o += A.position.length / 3;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
+  g.setAttribute('aDir', new THREE.BufferAttribute(dir, 2));
+  g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * Build a town's near kit, in its island's own space. `level`: ashore/town-level.js's level;
+ * `sea`: the sea town drawn for the same island (sea-town.js's buildSeaTown, with its `mesh`);
+ * `low`: the Low quality town. Returns null where the town's style has no near kit yet. Else {
+ * group, ground, things, solids (colliders for the furniture), near (town-near.js's pieces),
+ * cost ({ calls, triangles }: the whole town on foot), show(on) (the textured ground in place of
+ * the sea town's flat one), dispose() }.
+ */
+export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
+  const N = meshNear(level, { low });
+  if (!N || !sea?.mesh) return null;
+  const M = sea.mesh, group = new THREE.Group();
+  group.name = 'town-near';
+  groundMat ||= townGroundMaterial();
+  const ground = new THREE.Mesh(groundGeometry([M.ground, N.ground], N.near.kit.ground), groundMat);
+  ground.receiveShadow = true;
+  group.add(ground);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(N.things.position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(N.things.normal, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(N.things.color, 3));
+  g.computeBoundingSphere();
+  const things = new THREE.Mesh(g, propMaterial);
+  things.castShadow = true;
+  group.add(things);
+  if (!low) group.add(new THREE.Mesh(g, thinOutline));
+  // the sea town's own flat ground: the same triangles, hidden while this one is shown
+  const flat = sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === M.ground.position) || null;
+  return {
+    group, ground, things, solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
+    show(on) { group.visible = on; if (flat) flat.visible = !on; },
+    dispose() { if (flat) flat.visible = true; ground.geometry.dispose(); g.dispose(); },
+  };
+}
