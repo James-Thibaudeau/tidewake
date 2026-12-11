@@ -4,8 +4,10 @@
 // sits tangled in the ropes. yeti-layout.js says where everything is (and is
 // checked in Node); this file puts it together, with the ground and the rock
 // in the cold kit (cold-art.js, cold-life.js), him (yeti-art.js), the stakes and
-// ropes (yeti-ropes.js) and what he throws (yeti-snow.js). The sounds are still
-// to come (20.4).
+// ropes (yeti-ropes.js) and what he throws (yeti-snow.js). Once he's free (20.5)
+// he stands, drops a snowball on your head, laughs, lopes to the rim (YETI.rim),
+// calls and sits down there; later he waves and now and then throws one at nothing.
+// What he does is said and played by yeti-play.js, from `fight.cues`.
 //
 // It is not a landmark: the island is an ordinary cold one that ashore.js
 // picks this level for by name (config.js, SECRET_ISLANDS.yeti). The fight is
@@ -13,9 +15,12 @@
 // controller each frame. Follows the level contract in shapes.js, plus
 // `ladders` (ladders.js), `gusts` (hazards.js), `flower` (flower-play.js) and
 //   fight   { F (the YetiFight), update(dt, ctl, input) → the input to give the
-//           controller, prompt(ctl) → { prompt, action } or null, set(opts) (debug.js:
-//           { knots: n } untied, `freed`, `angry`), pose (the explorer's: kneel, splat,
-//           dazed, bonk; explorer-yeti.js), bonk() (the snowball on your head) }
+//           controller, prompt(ctl) → { prompt, action } or null, set(opts) (debug.js,
+//           yeti-play.js: { knots: n } untied, `freed` (with `home`: already sat on his
+//           rim), `angry`), pose (the explorer's: kneel, splat, dazed, bonk;
+//           explorer-yeti.js), bonk() (the snowball on your head), cues (what he did this
+//           frame once free: stand, throw, bonk, huff, lope, call, toss), busy (being freed) }
+//   arena   { at(pos) → { x, y, z, tall } or null }: him, for the camera to keep in shot (camera.js)
 //   art     { him, ropes, snow, act } (act: his pose held as given, for the gallery)
 //   update(dt, t, { pos, night, hazards })   him, the ropes, the snowballs, the pennant and the snow
 import * as THREE from 'three';
@@ -25,11 +30,14 @@ import { noise2, TAU, dampAngle } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { snowBlockParts, frostLedgeParts } from './cold-art.js';
 import { buildColdLife } from './cold-life.js';
-import { buildYetiLayout, CLIMB } from './yeti-layout.js';
+import { buildYetiLayout, plateauLocal, CLIMB } from './yeti-layout.js';
 import { YetiFight } from './yeti-rules.js';
 import { buildYeti } from './yeti-art.js';
 import { buildRopes, stakeParts } from './yeti-ropes.js';
 import { buildSnow } from './yeti-snow.js';
+import { cyl } from './shapes.js';
+import { YETI } from '../config.js';
+import { ARENA } from '../yeti-text.js';
 
 const COL = {
   snow: '#f4f8ff', snow2: '#e6edf7', shade: '#cfdcec', rock: '#6f7b8a', rockDark: '#4f5b6b', rockTop: '#8d97a3',
@@ -188,8 +196,12 @@ export function buildYetiLevel(I, opts = {}) {
   const F = new YetiFight(level, { seed: 1 + ((I?.seed || 0) % 97) });
   const pose = { kneel: null, splat: null, dazed: null, bonk: null };
   level.art = { him, ropes, snow, act: null };
+  // what happened to him this frame, for ashore/yeti-play.js (the sounds and the words): 'stand' (the net slides
+  // off), 'throw' (a snowball for you, once he's free), 'bonk' (it lands on your head), 'huff' (he laughs and shakes),
+  // 'lope' (off to the rim), 'call' (there, he calls, and far off another answers), 'toss' (one at nothing, later)
+  const cues = [];
   level.fight = {
-    F, pose,
+    F, pose, cues,
     /** One frame of the fight, before the controller: what to give it (kneeling at a knot holds you still). */
     update(dt, ctl, input) {
       const ev = F.update(dt, ctl, input);
@@ -200,53 +212,175 @@ export function buildYetiLevel(I, opts = {}) {
       pose.bonk = pose.bonk != null && pose.bonk < 2 ? pose.bonk + dt : null;
       return ev.input;
     },
-    /** The snowball he drops on your head once he's free (20.5's freeing; no mitten). */
+    /** The snowball on your head once he's free (no mitten). */
     bonk() { pose.bonk = 0; },
-    /** By a knot you could untie (no holding the button: press once). */
-    prompt(ctl) { return F.kneel == null && F.nearKnot(ctl) >= 0 ? { prompt: 'Untie', action: () => {} } : null; },
-    /** debug.js: knots already untied, him free, or him angry from the start. */
-    set({ knots = 0, freed = false, angry = false } = {}) {
+    /** By a knot you could untie (no holding the button: press once), or kneeling at one. */
+    prompt(ctl) {
+      if (F.kneel != null) return { prompt: ARENA.untying };
+      return F.nearKnot(ctl) >= 0 ? { prompt: ARENA.untie, action: () => {} } : null;
+    },
+    /**
+     * debug.js and ashore/yeti-play.js: knots already untied, him free (`home`: already sat on his rim, as on a
+     * later landing; without it the freeing plays from the start), or him angry from the start.
+     */
+    set({ knots = 0, freed = false, angry = false, home = false } = {}) {
       F.reset(false);
       F.knots.forEach((k, i) => { k.untied = freed || i < knots; k.done = k.untied ? F.Y.untie : 0; });
       F.ropes();
       if (freed) F.state = 'freed';
       else if (angry) { F.state = 'fight'; F.next = F.time + F.Y.fight.first; }
       ropes.update(0, 0, F.knots, 0, true);
-      freedT = freed ? 10 : -1;
+      free = freed ? { t: home ? 99 : 0 } : null;
+      if (free && home) settle();
+      else unsettle();
+    },
+    /** Is he still being freed (the scene from the last knot until he sits down on the rim)? */
+    get busy() { return F.state === 'freed' && !free?.sat; },
+  };
+
+  // ---- him once he's free (20.5): stands as the net slides off, scoops one more and drops it gently on your head,
+  // laughs and shakes like a dog, lopes off to the rim, calls, and sits down there to watch the sea. Later he waves,
+  // and now and then throws one at nothing. `free`: { t (s since the last knot), loped, arrived, sat }.
+  const FR = YETI.free;
+  let free = null, yaw = him.group.rotation.y, waveT = 4, tossT = 9;
+  const nearAt = {};
+  const toss = [];   // snowballs he throws once free, stepped here (the fight stops once he's free): in F.balls too, to be drawn
+  const body = { x: T.c.x, z: T.c.z };
+  const atRim = cyl(T.rim.x, T.rim.z, T.yeti.r, y0 - 0.2, y0 + T.yeti.h, 'snow');
+  function settle() {
+    free.sat = free.loped = true;
+    body.x = T.rim.x; body.z = T.rim.z;
+    him.group.position.set(T.rim.x, y0, T.rim.z);
+    him.group.rotation.z = 0;
+    yaw = T.rim.yaw;
+    him.leaveNet(group);
+    if (!level.movers.includes(atRim)) level.movers.push(atRim);
+  }
+  // (back in the middle in his net: debug.js starting the fight again on a save that has freed him)
+  function unsettle() {
+    body.x = T.c.x; body.z = T.c.z;
+    him.group.position.set(T.c.x, y0, T.c.z);
+    him.group.rotation.z = 0;
+    him.takeNet();
+    toss.length = 0;
+    const i = level.movers.indexOf(atRim);
+    if (i >= 0) level.movers.splice(i, 1);
+  }
+  /** A snowball from his hand to (x, y, z), `T0` s in the air. */
+  const lob = (x, y, z, T0, high = false) => { const b = { x, y, z, t: T0, T: T0, born: F.time, kind: 'free', high, blocked: false }; toss.push(b); F.balls.push(b); };
+  const freeNow = (dt, t, pos) => {
+    const was = free.t;
+    free.t += dt;
+    const k = free.t, past = (at) => was < at && k >= at;
+    const act = { pose: 'stand', k: 0, mood: 1, ball: false, net: Math.min(1, k / 0.9) };
+    if (was === 0) cues.push('stand');
+    if (!free.loped) {
+      if (k >= FR.stand && k < FR.scoop) {
+        const q = (k - FR.stand) / (FR.scoop - FR.stand);
+        act.pose = q < 0.6 ? 'scoop' : 'throw'; act.k = q < 0.6 ? q / 0.6 : ((q - 0.6) / 0.4) * 0.7; act.ball = q > 0.35;
+      } else if (k >= FR.scoop && k < FR.scoop + 0.35) { act.pose = 'throw'; act.k = 0.7 + ((k - FR.scoop) / 0.35) * 0.3; }
+      // the one for you: a soft lob that comes down on your head
+      if (past(FR.scoop) && pos) { lob(pos.x, pos.y + 1.75, pos.z, FR.drop - FR.scoop); cues.push('throw'); }
+      if (past(FR.huff)) cues.push('huff');
+      // shaking the snow off like a dog
+      const sh = k - FR.huff;
+      him.group.rotation.z = sh > 0 && sh < 1.1 ? Math.sin(sh * 38) * 0.12 * (1 - sh / 1.1) : 0;
+      if (k >= FR.lope) {
+        if (past(FR.lope)) { cues.push('lope'); him.leaveNet(group); }
+        const dx = T.rim.x - body.x, dz = T.rim.z - body.z, d = Math.hypot(dx, dz), step = FR.speed * dt;
+        act.pose = 'lope';
+        if (d <= step) { settle(); free.sat = false; free.arrived = k; cues.push('call'); }
+        else { body.x += (dx / d) * step; body.z += (dz / d) * step; yaw = dampAngle(yaw, Math.atan2(dx, dz), 8, dt); }
+        him.group.position.set(body.x, y0, body.z);
+      } else if (pos) yaw = dampAngle(yaw, Math.atan2(pos.x - body.x, pos.z - body.z), 5, dt);
+    } else if (!free.sat) {
+      // on the rim: he turns to the sea, calls long and loud (with his head back, as a roar), and sits down
+      yaw = dampAngle(yaw, T.rim.yaw, 4, dt);
+      const q = k - free.arrived;
+      act.pose = q < 2.4 ? 'roar' : 'sit'; act.k = Math.min(1, q / 2.4);
+      if (q > 3.2) free.sat = true;
+    } else {
+      // at home on his rim: sitting, and now and then a wave to you, or a snowball thrown at nothing
+      yaw = dampAngle(yaw, T.rim.yaw, 3, dt);
+      act.pose = 'sit'; act.mood = 0.8;
+      // (anywhere up on the plateau: from the top of the path he's some 24 m off across it)
+      const near = !!pos && plateauLocal(T, pos.x, pos.z, nearAt).r < T.r + 2 && pos.y > y0 - 2;
+      waveT -= dt; tossT -= dt;
+      if (near && waveT > 0 && waveT < 2.6) { act.pose = 'wave'; yaw = dampAngle(yaw, Math.atan2(pos.x - body.x, pos.z - body.z), 5, dt); }
+      if (waveT <= 0) waveT = 9 + ((t * 13.7) % 5);
+      if (near && tossT > 0 && tossT < 1.3) { const q = 1 - tossT / 1.3; act.pose = q < 0.6 ? 'scoop' : 'throw'; act.k = q < 0.6 ? q / 0.6 : ((q - 0.6) / 0.4) * 0.7; act.ball = q > 0.35; }
+      if (tossT <= 0) {
+        tossT = 14 + ((t * 7.9) % 6);
+        if (near) {
+          // somewhere on the plateau well off to one side of you: it sails over and splashes, nowhere near
+          const a = Math.atan2(pos.x - T.c.x, pos.z - T.c.z) + ((t * 3.1) % 1 < 0.5 ? 0.9 : -0.9), r = T.r - 3;
+          const x = T.c.x + Math.sin(a) * r, z = T.c.z + Math.cos(a) * r;
+          if (Math.hypot(x - pos.x, z - pos.z) > 5) { lob(x, level.groundAt(x, z), z, 1.3, true); cues.push('toss'); }
+        }
+      }
+    }
+    return act;
+  };
+  // the snowballs he throws once free come down (yeti-snow.js draws and splashes them as any): the one on your head is a bonk
+  const stepToss = (dt) => {
+    for (let i = toss.length - 1; i >= 0; i--) {
+      const b = toss[i];
+      if ((b.t -= dt) > 0) continue;
+      toss.splice(i, 1);
+      const j = F.balls.indexOf(b);
+      if (j >= 0) F.balls.splice(j, 1);
+      F.ev.splashes.push(b);
+      if (!b.high) { level.fight.bonk(); cues.push('bonk'); }
+    }
+  };
+
+  // ---- the arena camera (camera.js): up on the plateau, him as a second subject, until he has sat down on his rim
+  const focus = { x: 0, y: 0, z: 0, tall: false }, at = {};
+  level.arena = {
+    at(p) {
+      if (level.art.act || (F.state === 'freed' && free?.sat)) return null;
+      if (plateauLocal(T, p.x, p.z, at).r > T.r + 0.8 || p.y < y0 - 1.5) return null;
+      focus.x = body.x; focus.y = y0 + 1.2; focus.z = body.z; focus.tall = F.state === 'freed';
+      return focus;
     },
   };
+
   // him, from the fight: sitting in the net and sulking; scooping and throwing; patting the great snowball together and
-  // shoving it; roaring when you're out; on his feet once he's free, the net slid off, waving now and then
-  let since = 9, last = 'throw', freedT = -1, yaw = him.group.rotation.y;
+  // shoving it; roaring when you're out; and once he's free, freeNow
+  let since = 9, last = 'throw';
   const act = { pose: 'sit', k: 0, mood: 0, ball: false, net: 0 };
-  const himNow = (dt, t) => {
+  const himNow = (dt, t, pos) => {
     const ev = F.ev, w = F.wind;
+    if (F.state === 'freed') {
+      free ||= { t: 0 };
+      return freeNow(dt, t, pos);
+    }
+    free = null;
     if (ev.threw) { since = 0; last = 'throw'; }
     if (ev.rolled) { since = 0; last = 'roll'; }
     since += dt;
-    if (F.state === 'freed') freedT = freedT < 0 ? 0 : freedT + dt; else freedT = -1;
-    act.ball = false; act.mood = F.state === 'fight' ? -0.8 : 0;
-    act.net = freedT < 0 ? 0 : Math.min(1, freedT / 0.9);
-    if (freedT >= 0) { act.pose = freedT > 1.2 && (freedT % 7) < 2.6 ? 'wave' : 'stand'; act.k = 0; act.mood = 1; }
-    else if (F.state === 'out') { const o = F.Y.out - F.outT; act.pose = o < 1.8 ? 'roar' : 'sit'; act.k = o / 1.8; act.mood = o < 1.8 ? -1 : 0.4; }
+    act.ball = false; act.mood = F.state === 'fight' ? -0.8 : 0; act.net = 0;
+    if (F.state === 'out') { const o = F.Y.out - F.outT; act.pose = o < 1.8 ? 'roar' : 'sit'; act.k = o / 1.8; act.mood = o < 1.8 ? -1 : 0.4; }
     else if (w && w.kind === 'roller') { act.pose = 'roll'; act.k = (1 - w.t / w.T) * 0.8; }
     else if (w) {
       const k = 1 - w.t / w.T;
       if (k < 0.45) { act.pose = 'scoop'; act.k = k / 0.45; act.ball = k > 0.3; } else { act.pose = 'throw'; act.k = ((k - 0.45) / 0.55) * 0.7; act.ball = true; }
     } else if (since < 0.4) { act.pose = last; act.k = last === 'roll' ? 0.8 + (since / 0.4) * 0.2 : 0.7 + (since / 0.4) * 0.3; act.ball = last === 'throw' && since < 0.05; }
     else { act.pose = 'sit'; act.k = 0; }
+    if (pos) yaw = dampAngle(yaw, Math.atan2(pos.x - T.c.x, pos.z - T.c.z), w ? 9 : 4, dt);
     return act;
   };
   level.update = (dt, t, { pos = null, night = 0, hazards = null } = {}) => {
+    cues.length = 0;
     life.update(dt, t, hazards, { pos, night });
+    if (F.state === 'freed') stepToss(dt);
     // him, turned to face you (or held as the gallery gives him)
-    const A = level.art.act || himNow(dt, t);
-    if (pos && !level.art.act) yaw = dampAngle(yaw, Math.atan2(pos.x - T.c.x, pos.z - T.c.z), F.wind ? 9 : 4, dt);
+    const A = level.art.act || himNow(dt, t, pos);
     him.group.rotation.y = yaw;
     him.update(dt, t, A);
     // the ropes shiver when he tugs on them, and whip back when untied
-    const tug = A.pose === 'sit' ? Math.max(0, Math.sin(t * 1.7)) ** 6 : A.pose === 'throw' || A.pose === 'roar' ? 0.6 : 0.2;
-    ropes.update(dt, t, F.knots, F.state === 'freed' ? 0 : tug);
+    const tug = F.state === 'freed' ? 0 : A.pose === 'sit' ? Math.max(0, Math.sin(t * 1.7)) ** 6 : A.pose === 'throw' || A.pose === 'roar' ? 0.6 : 0.2;
+    ropes.update(dt, t, F.knots, tug);
     snow.update(dt, t, F, { hand: him.hand, pos });
   };
   /** The gallery: turn him to face (x, z). */

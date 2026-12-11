@@ -39,6 +39,12 @@
 // the boulder rolls out and as it jams in the gate, climbs as the boulder
 // closes so the boulder is never between it and you, and shakes with it.
 //
+// In an arena (level.arena: the Yeti's plateau, ashore/yeti.js) it keeps you and
+// him both in shot: it eases round behind you and turned towards him, so his
+// wind-up is always in view, and stands further back (further still on a phone
+// held upright). It comes in over a second as you step up, with no cut, and the
+// stick moves you as it does everywhere: it is a second subject, not a lock-on.
+//
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
 // follows you down only once you drop below it (or up, past ASHORE.feel.camHold,
@@ -84,6 +90,8 @@ export class FollowCamera {
     this.vineYaw = 0;      // …and the side-on view of it
     this.shake = 0;        // on a boulder run: how hard the boulder shakes the view (m)
     this.runIn = Infinity; // on a run: seconds since its plunge handed over (the view comes round behind gently)
+    this.arenaK = 0;       // in an arena: 0..1, how far the view has come round to take in its second subject (eased)
+    this.focus = null;     // …and that subject: { x, y, z, tall }
   }
 
   /**
@@ -222,6 +230,21 @@ export class FollowCamera {
     else this.runIn = Infinity;
     this.shake = run ? chase.shake * run.close ** 1.5 : 0;
     const face = hub || ride || ladder || vine || run ? null : this.faceAt(p);
+    // in an arena (the Yeti's plateau): a second subject to keep in shot, eased in and out
+    const arena = hub || ride || ladder || vine || run || face ? null : this.level.arena?.at(p) || null;
+    if (arena) this.focus = arena;
+    this.arenaK = damp(this.arenaK, arena ? 1 : 0, 1.8, dt);
+    const A = this.arenaK > 0.01 && this.focus ? this.focus : null;
+    if (A) {
+      // behind you and turned towards him (all the way once you're a few metres off, so he never slips out of the
+      // side; quicker on a phone held upright, whose picture is narrow, and from higher up there: looking down, he
+      // comes down out from under the cards at the top)
+      const tall = this.camera.aspect < 1;
+      const fx = A.x - p.x, fz = A.z - p.z, d = Math.hypot(fx, fz), w = this.arenaK * smooth((d - 1.5) / 3);
+      if (idle > 0.6 && w > 0) this.yaw += wrap(Math.atan2(fx, fz) - this.yaw) * (1 - Math.exp(-(tall ? 7 : 3) * w * dt));
+      pitchT += ((tall ? 0.62 : 0.42) - pitchT) * this.arenaK;
+      extraT += this.arenaK * (2.2 + (tall ? 2.6 : 0) + (A.tall ? 1.4 : 0));
+    }
     if (run) {
       // (no dragging the view round on a run: it comes straight back)
       const C = chase.cam, want = run.back ? run.heading + Math.PI : run.look, ease = smooth(this.runIn / HAND_OVER);
@@ -287,7 +310,7 @@ export class FollowCamera {
       else if (!this.hubManual) this.hubOff = damp(this.hubOff, 0, 2.2, dt);
       this.yaw = this.faceIn + this.hubOff;
       pitchT = Math.max(pitchT, 0.38); extraT = Math.max(extraT, 2.6);
-    } else if (moving && sp > 0.6 && idle > 0.6) {
+    } else if (moving && sp > 0.6 && idle > 0.6 && !A) {
       this.hub = null;
       // swing in behind the direction of travel
       const heading = Math.atan2(v.x, v.z);
@@ -312,8 +335,12 @@ export class FollowCamera {
     this.ahead.z = damp(this.ahead.z, az, 3, dt);
     // (where the explorer is drawn, between physics steps, so the view doesn't stutter)
     const t = this.target, at = ctrl.drawn();
-    t.x = damp(t.x, at.x + this.ahead.x + (held ? (vine.x - at.x) * held : 0), held ? 5 : 14, dt);
-    t.z = damp(t.z, at.z + this.ahead.z + (held ? (vine.z - at.z) * held : 0), held ? 5 : 14, dt);
+    // (in an arena, a little of the way towards its second subject, so you sit low and he is in the middle;
+    // further on a phone held upright, which looks down from higher up, or he'd be under the cards at the top)
+    const lean = A ? (this.camera.aspect < 1 ? 0.36 : 0.22) * this.arenaK : 0;
+    const ox = A ? (A.x - at.x) * lean : 0, oz = A ? (A.z - at.z) * lean : 0;
+    t.x = damp(t.x, at.x + this.ahead.x + ox + (held ? (vine.x - at.x) * held : 0), held ? 5 : 14, dt);
+    t.z = damp(t.z, at.z + this.ahead.z + oz + (held ? (vine.z - at.z) * held : 0), held ? 5 : 14, dt);
     // height: on the ground (or a slide, or a ladder) it follows the feet; in the air it holds
     // the ground you left, so a hop doesn't bob the view, and moves only to keep
     // you in frame: below that ground, or thrown more than camHold above it

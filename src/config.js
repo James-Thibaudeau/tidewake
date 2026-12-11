@@ -379,6 +379,16 @@ export const ERUPTION = {
 //   gentle   after `after` knock-outs in one visit, everything he does takes `slow` times as long;
 //            after `keep`, the knots you've untied stay untied
 //   react    how late the test runner (yetiPilot) reacts, after the shadow ring shows (s)
+// 20.5, the game around the fight (yeti.js at sea, ashore/yeti-play.js on the island):
+//   rim      where he sits once he's free: `a` radians round from the path and `r` m out, facing out to sea
+//            (clear of the stakes, the rocks, the lantern and the flower)
+//   free     the freeing (ashore/yeti.js), seconds from the last knot: he stands, scoops one more, drops it on
+//            your head, laughs and shakes, lopes to the rim at `lope` m/s and calls once he's there
+//   sea      the wail at sea: heard within `hear` m of the plateau at night (sky.js night over `night`) or in fog
+//            (weather fog over `fog`), every `every` s (from, to); `near`: this close it's "Louder now";
+//            `seen`: freed, he is drawn on his rim at sea `scale` times his size, so he reads from the water
+//   gold     what the old salt at Frostharbor pays; `search`: the tracker's circle round the island,
+//            `r` m (600 m across) with its middle `off` m from the plateau
 export const YETI = {
   was: 'Lark Rest', at: { x: -3, z: 24, turn: Math.PI },
   plateau: { r: 16, y: 24, bank: 1.1, bankW: 0.9, drop: 9, gap: 3, pathDrop: 2.5, pathLen: 9, lantern: 14.3 },
@@ -403,6 +413,10 @@ export const YETI = {
   out: 3,
   gentle: { after: 2, slow: 1.15, keep: 4 },
   react: 0.35,
+  rim: { a: 2.2, r: 13.8 },
+  free: { stand: 1.2, scoop: 2.2, drop: 3.1, huff: 3.6, lope: 5.4, speed: 2.6 },
+  sea: { hear: 900, near: 260, night: 0.6, fog: 0.45, every: [8, 14], scale: 1.6 },
+  gold: 250, search: { r: 300, off: 140 },
 };
 
 // Grandfather's anchor, refitted a piece at a time (state.upgrades.anchor,

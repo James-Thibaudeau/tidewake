@@ -130,12 +130,23 @@ export class PortUI {
     this.el.questCount.innerHTML = `Active quests: <b>${n}/${MAX_ACTIVE}</b>${n ? ' · open the journal (<kbd>J</kbd>) to track or abandon them' : ''}. Rewards are paid when you dock.`;
     // (the pen pal's card, to write back to Lanternfall, sits above the work: it takes no slot)
     // (and the town's own quest at New Saltmarsh, under its own heading: eruption-quests.js)
-    const pal = this.penPalCard(), crew = this.crewBoardHTML(port) + this.refugeeBoardHTML(port);
+    const pal = this.penPalCard() + this.yetiBoardHTML(port), crew = this.crewBoardHTML(port) + this.refugeeBoardHTML(port);
     this.el.questOffers.innerHTML = pal + crew + (crew ? '<h3 class="sectionTitle">Work posted today</h3>' : '') + (offers.length
       ? offers.map((o) => this.questCard(o, 'offer')).join('')
       : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>');
     const badge = this.el.questBadge;
     if (badge) { badge.textContent = offers.length; badge.classList.toggle('hidden', !offers.length || !Qs.canAccept()); }
+  }
+
+  /** The old salt's rumour on Frostharbor's board (yeti.js): a card to take, once the ice spikes are fitted. It takes no slot. */
+  yetiBoardHTML(port) {
+    const C = this.game.yeti?.card(port);
+    if (!C) return '';
+    const coin = ICONS.coin.replace('<svg', '<svg class="ico" style="width:13px;height:13px;vertical-align:-2px"');
+    return `<div class="card qCard storyQ"><div class="giver">${this.avatar({ name: C.giver.replace(/^The /, '').toUpperCase() })}<span><b>${esc(C.giver)}</b> · ${esc(C.label)}</span></div>
+      <div class="qTitle">${esc(C.title)}</div><div class="qText">${esc(C.text)}</div>
+      <div class="qMeta"><span class="gold">${coin} ${fmt(C.gold)}</span></div>
+      <div class="row2"><button class="btn primary" data-yeti="take">${esc(C.button)}</button></div></div>`;
   }
 
   /** The refugees' quest on New Saltmarsh's board (eruption-quests.js): one card under its own heading, to take, being done, or waiting on your anchor. */
@@ -270,8 +281,9 @@ export class PortUI {
     let html = '';
     // what the harbor is saying about its mountain (eruption.js): at Saltmarsh before it wakes, the call
     // anywhere else once it has (with a button to track it), and the camp's talk at New Saltmarsh afterwards
-    const talk = this.game.eruption?.portNote(port);
-    if (talk) {
+    // (and at Frostharbor, the Haugen brothers telling of the wailing, then of you: yeti.js)
+    for (const talk of [this.game.eruption?.portNote(port), this.game.yeti?.portNote(port)]) {
+      if (!talk) continue;
       html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#7d8a6a">…</span><span><b>${esc(talk.eyebrow)}</b></span></div>
         <div class="qTitle">${esc(talk.title)}</div><div class="qText">${esc(talk.text)}</div>${talk.button ? `<div class="row2"><button class="btn" data-eruption="track">${esc(talk.button)}</button></div>` : ''}</div>`;
     }

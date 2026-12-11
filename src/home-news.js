@@ -64,6 +64,7 @@ export const NEWS = [
   { key: 'first:rogue', when: noted('first:rogue') },
   { key: 'journal:VII', when: journal('VII') },
   { key: 'walk:frostspire', when: walk('hat:furHood') },
+  { key: 'yeti:freed', when: (d) => ['freed', 'told'].includes(d.yeti?.stage) },   // the Yeti on Whaler's Fell (yeti.js)
   { key: 'seen:ghostShip', when: seen('ghostShip') },
   { key: 'sable:letter', when: rival(7) },
   { key: 'sable:kraken', when: rival(8) },

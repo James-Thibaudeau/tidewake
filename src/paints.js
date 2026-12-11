@@ -11,6 +11,7 @@ import { CRIMSON } from './rival-text.js';
 import { AURORA, CASTAWAY, HONOURS } from './config.js';
 import { drawingEarned } from './pen-pal-rules.js';
 import { BOOK_REWARDS } from './ashore/flowers.js';
+import { TOLD } from './yeti-text.js';
 
 // ------------------------------------------------------------------ parts
 // The parts of a ship you can paint, in the order the paint yard lists them,
@@ -40,7 +41,7 @@ export const KINDS = {
 // price: gold at the paint yard (bought once, then free to use on any part
 // of its kind). earn: unlocked by playing instead, never sold.
 // Colours are CSS hex. Cloth and flags may add a second colour and a pattern
-// (`stripe`, `chequer`, `band`, or a flag's `drawing`; a cloth may `fade` from its colour at the foot
+// (`stripe`, `chequer`, `band`, or a flag's `drawing` or `footprint`; a cloth may `fade` from its colour at the foot
 // to the second at the head); a flag may have a `swallow` (forked) tail.
 const P = (kind, id, name, price, look = {}, extra = {}) => ({ kind, id, name, price, ...look, ...extra });
 const EARN = (rule, hint) => ({ price: 0, earn: { rule, hint } });
@@ -88,6 +89,7 @@ export const PAINTS = [
   P('flag', 'chequered', 'Chequered', 300, { color: '#221e26', color2: '#f4efe4', pattern: 'chequer' }),
   P('flag', 'swallowtail', 'Swallowtail', 400, { color: '#c8433a', color2: '#f4efe4', pattern: 'band', shape: 'swallow' }),
   P('flag', 'drawing', "Ollie's drawing", 0, { color: '#fbf3dc', pattern: 'drawing' }, EARN('penpal', 'A gift from a pen pal')), // (a child's crayon drawing of your ship: boat/marks.js)
+  P('flag', 'footprint', TOLD.flag, 0, { color: '#2f5f9e', color2: '#f6f8fc', pattern: 'footprint' }, EARN('yeti', TOLD.earned)), // (the Haugen brothers', for the Yeti: yeti.js)
   P('flag', 'honours', 'Honours pennant', 0, { color: '#2a55a8', color2: '#e8b53a', pattern: 'band', shape: 'swallow' }, EARN('honours', 'Ten honours')),
   // figureheads
   P('figurehead', 'gildedEagle', 'Gilded eagle', 1500),
@@ -124,7 +126,8 @@ const RULES = {
   penpal: (s) => drawingEarned(s),                                           // met the pen pal at Lanternfall (pen-pal-rules.js)
   book: (s) => pagesFor(s) >= rewardAt('emblem:pressed'),                    // the pressed-flower book (ashore/flowers.js BOOK_REWARDS)
   bookPassed: (s) => pagesFor(s) >= rewardAt('figurehead:garland'),
-  refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
+  refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,
+  yeti: (s) => s.yeti?.stage === 'told',                                     // the Yeti freed and told at Frostharbor (yeti.js)   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
   honours: (s, ctx, p) => (ctx?.honours || 0) >= honoursAt(keyOf(p)),       // Phase 21: at 10, 25 and 40 honours (config.js HONOURS.rewards)
 };
 const honoursAt = (key) => HONOURS.rewards.find((R) => R.key === key)?.at ?? Infinity;

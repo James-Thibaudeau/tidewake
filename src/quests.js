@@ -342,7 +342,7 @@ export class QuestSystem {
   /** Story-track steps (main story, grandfather's anchor, the rival captain, sightings to report): never take a side-quest slot. */
   get storyQuests() {
     const g = this.game;
-    return [...(g.story?.quests() || []), ...(g.refits?.quests() || []), ...(g.restore?.quests() || []), ...(g.rival?.quests() || []), ...(g.reports?.quests() || []), ...(g.rescue?.quests() || []), ...(g.penPal?.quests() || []), ...(g.seaEvents?.chain.quests() || []), ...(g.eruption?.quests() || [])];
+    return [...(g.story?.quests() || []), ...(g.refits?.quests() || []), ...(g.restore?.quests() || []), ...(g.rival?.quests() || []), ...(g.reports?.quests() || []), ...(g.rescue?.quests() || []), ...(g.penPal?.quests() || []), ...(g.seaEvents?.chain.quests() || []), ...(g.eruption?.quests() || []), ...(g.yeti?.quests() || [])];
   }
   /** Everything worth tracking: story steps first, then side quests. */
   get tracked() { return [...this.storyQuests, ...this.active]; }
@@ -538,6 +538,7 @@ export class QuestSystem {
     if (q.type === 'story' && q.id === 'ghost') return this.game.seaEvents.chain.target();
     if (q.type === 'story' && q.id === 'eruption') return this.game.eruption.target(); // the mountain behind Saltmarsh
     if (q.type === 'story' && q.id === 'restore') return this.game.restore.target(); // grandfather's ship
+    if (q.type === 'story' && q.id === 'yeti') return this.game.yeti.target(); // the wailing on the ice (yeti.js)
     if (q.type === 'story') return q.id === 'rival' ? this.game.rival.target() : q.id === 'refit' ? this.game.refits.target() : this.game.story.target(q.id);
     if (q.crew) { const t = this.game.crew?.target(q); if (t) return t; }   // back to them (crew.js)
     if (q.refugee) { const t = this.game.eruption?.refugees.target(q); if (t) return t; }   // the town's (eruption-quests.js)

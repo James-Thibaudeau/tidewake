@@ -115,9 +115,12 @@ const HELP = `tidewake.debug
   frostspire(at?)          Frostspire (async): ashore on it; 'summit' = on the summit beside the tongue (E slides you off, and
                            the avalanche comes); 'slide' = at the fall's foot, the snow coming; a lantern's id (foot, low,
                            balcony, half, shoulder, toothFoot, tooth) = beside it. There, run() works on the avalanche
-  yeti(at?)                the Yeti's island (async; Phase 20, drawn but not yet in the game): ashore on it, at the rowboat ('beach');
-                           'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied;
-                           'freed' = there with him free. Says how the fight and the save's record stand
+  yeti(at?)                the Yeti's island (async; Phase 20): ashore on it, at the rowboat ('beach');
+                           'plateau' = by the plateau's lantern, him angry; { knots: n } = there with n knots untied
+                           ({ knots: 5 }: untie the last yourself, and the freeing is kept on the save);
+                           'freed' = there as the last knot comes off (the scene plays; nothing saved); 'home' = there
+                           with him sat on his rim, as on a later landing; { stage } = the save's record set to
+                           none | heard | freed | told (no landing). Says how the fight and the save's record stand
   oldSaltmarsh(at?)        Old Saltmarsh, the level (async): ashore on it, the mountain woken and the tempered chain fitted
                            if they weren't; seeds | charts | tools | bell = a step from that quest's spot; a lantern's id
                            (os-l0 to os-l5) = beside it. Says the spots and which quest items wait at them
@@ -620,12 +623,22 @@ export function installDebug(game) {
 
     /**
      * The Yeti's island (ashore/yeti.js): ashore on it, at its rowboat ('beach', or no argument). 'plateau' stands you
-     * by the plateau's lantern with him angry; { knots: n } with n of his knots untied; 'freed' with him free. Nothing
-     * of it is saved (state.yeti is untouched). Says where you are and how the fight stands.
+     * by the plateau's lantern with him angry; { knots: n } with n of his knots untied (untying the last there frees
+     * him as in play, and that is saved); 'freed' with the last knot just off and the freeing playing (nothing saved);
+     * 'home' with him sat on his rim. { stage } sets state.yeti.stage and nothing else. Says where you are and how the
+     * fight stands.
      */
     async yeti(at) {
       const A = g.ashore, I = g.world.islands.find((K) => K.yeti);
       if (!I) return 'No Yeti\'s island in this world.';
+      if (at && typeof at === 'object' && 'stage' in at) {
+        if (!['none', 'heard', 'freed', 'told'].includes(at.stage)) return `yeti({ stage }): none, heard, freed or told; not ${JSON.stringify(at.stage)}.`;
+        g.state.yeti.stage = at.stage;
+        if (at.stage === 'none' || at.stage === 'heard') g.state.yeti.best = null;
+        else g.state.yeti.best ??= 0;
+        g.quests.version++;
+        return { record: { ...g.state.yeti } };
+      }
       const fresh = !A.active || A.island !== I;
       if (fresh) {
         if (A.active) await A.leave();
@@ -633,11 +646,12 @@ export function installDebug(game) {
       }
       const L = A.level, ctl = A.ctl, F = L.fight?.F, T = L.yeti;
       const n = typeof at === 'object' && at ? at.knots : null;
-      if (at != null && at !== 'beach' && at !== 'plateau' && at !== 'freed' && !Number.isInteger(n)) return `yeti(${JSON.stringify(at)}): try 'beach', 'plateau', { knots: n } (0 to ${F.knots.length}) or 'freed'.`;
+      if (at != null && at !== 'beach' && at !== 'plateau' && at !== 'freed' && at !== 'home' && !Number.isInteger(n)) return `yeti(${JSON.stringify(at)}): try 'beach', 'plateau', { knots: n } (0 to ${F.knots.length}), 'freed', 'home' or { stage }.`;
       const put = (x, y, z, yaw) => { ctl.teleport(x, y + 0.2, z, yaw); A.cam.snap(ctl, yaw); A.lastGroundY = ctl.pos.y; };
       if (at === 'beach' && !fresh) { F.reset(false); put(L.spawn.x, L.spawn.y, L.spawn.z, L.spawn.yaw ?? 0); }
-      if (at === 'plateau' || at === 'freed' || Number.isInteger(n)) {
-        L.fight.set({ knots: Math.max(0, Math.min(F.knots.length, n || 0)), freed: at === 'freed', angry: at !== 'freed' });
+      if (at === 'plateau' || at === 'freed' || at === 'home' || Number.isInteger(n)) {
+        const free = at === 'freed' || at === 'home';
+        L.fight.set({ knots: Math.max(0, Math.min(F.knots.length, n || 0)), freed: free, home: at === 'home', angry: !free });
         put(T.lantern.x, T.lantern.y, T.lantern.z, T.lantern.yaw);
       }
       const p = ctl.pos;

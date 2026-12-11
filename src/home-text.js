@@ -194,6 +194,11 @@ export const NEWS_LINES = {
     did: 'You tell her all six of his old crew have stood on his deck.',
     says: "Look at that. He'd have cried. He cried at everything.",
   },
+  // the Yeti on Whaler's Fell (docs/yeti-text.md, line 36; approved 2026-12-07)
+  'yeti:freed': {
+    did: 'You tell her about the Yeti on Whaler\'s Fell, and the knots, and the snowball he dropped on your head.',
+    says: 'A Yeti! He swore something up north threw snowballs at him, and I said it was the cold getting to him. I\'ll have to tell him he was right. He\'ll be unbearable.',
+  },
   'eruption:done': {
     did: 'You tell her about the night the mountain went up, and the boats across to Saffron Reach.',
     says: "Three trips. Through that. I'm so proud of you I could burst, and so cross I could spit. Sit still and let me look at you.",

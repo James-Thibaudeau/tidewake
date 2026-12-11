@@ -710,7 +710,7 @@ export class Game {
       this.updateEffects(dt);
       // out there (or crossing), the home sea's systems that live by its islands and ports keep still (far.js)
       const home = this.mode !== 'title' && !this.far?.away;
-      if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.yeti?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
       if (this.mode !== 'title') this.crew?.update(dt, this.elapsed); // (his crew on his deck, out there too)
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       if (home) this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
@@ -747,6 +747,7 @@ export class Game {
       isle.ridge = revealed(s.quests?.reports, 'ridge'); // (the ridge walk's dome, once it's reported: sea-ridge.js)
       isle.tumbled = !!s.ashore?.[this.world.tumbledown?.id]?.run?.done; // (Tumbledown Key's boulder, down in its gate: sea-tumbledown.js; a home island, so the home world)
       isle.home = this.home?.seaEnv(); // (the lamp in Grandma's window: sea-town.js)
+      isle.yeti = !!this.yeti?.seaEnv(); // (the Yeti on his rim once he's free: sea-yeti.js)
       isle.restore = this.restore?.seaEnv() ?? 0; // (grandfather's ship on the slipway, and the rock where she lay: sea-slipway.js)
       this.streamer.animate(this.elapsed, this.env.night, this.boat.pos, isle);
       this.streamer.lod(this.camera.position.x, this.camera.position.z, this.spyOn ? 55 / this.camera.fov : 1);

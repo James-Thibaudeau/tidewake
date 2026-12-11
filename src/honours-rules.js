@@ -192,8 +192,8 @@ const PORT = [
 // Waiting for their phase (20.5): written now, shown, counted and checked nowhere. The phase that builds it drops
 // `waits` and adds the ids to tools/honours-ids.json (19.5 did so for the avalanche's two, now in ASHORE above).
 const WAITING = [
-  { id: 'yeti:freed', group: 'ashore', waits: '20.5', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage), proof: (d) => { const Y = obj(d, 'yeti'); if (!['freed', 'told'].includes(Y.stage)) Y.stage = 'freed'; } },
-  { id: 'yeti:clean', group: 'ashore', waits: '20.5', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage) && d.yeti.best === 0,
+  { id: 'yeti:freed', group: 'ashore', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage), proof: (d) => { const Y = obj(d, 'yeti'); if (!['freed', 'told'].includes(Y.stage)) Y.stage = 'freed'; } },
+  { id: 'yeti:clean', group: 'ashore', hidden: true, when: (d) => ['freed', 'told'].includes(d.yeti?.stage) && d.yeti.best === 0,
     proof: (d) => { const Y = obj(d, 'yeti'); if (!['freed', 'told'].includes(Y.stage)) Y.stage = 'freed'; Y.best = 0; } },
 ];
 

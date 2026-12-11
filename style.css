@@ -856,6 +856,11 @@ body.ashore #btnReturnShip { display: inline-flex; }
 #ashorePanel .apDrag { font-size: 12px; font-weight: 700; color: #ffd2cc; }
 #ashorePanel .ico { width: 16px; height: 16px; flex: none; }
 /* the dial of air, only under water (dive-play.js): a ring that runs down, red when low */
+/* the mittens on the Yeti's plateau (ashore/yeti-play.js): one goes grey and drops for every snowball that hits you */
+#ashorePanel .apMitts { gap: 4px; }
+#ashorePanel .mitt { width: 26px; height: 26px; transition: transform 0.3s, opacity 0.3s, filter 0.3s; }
+#ashorePanel .mitt svg { width: 100%; height: 100%; display: block; }
+#ashorePanel .mitt.gone { opacity: 0.35; filter: grayscale(1); transform: translateY(3px) rotate(-14deg); }
 #ashorePanel .apAir { font-size: 15px; }
 #ashorePanel .airDial { --k: 1; --c: #7fe0ff; width: 30px; height: 30px; flex: none; border-radius: 50%;
   background: radial-gradient(circle, #0b1830 52%, transparent 54%), conic-gradient(var(--c) calc(var(--k) * 1turn), rgba(255, 255, 255, 0.15) 0); }

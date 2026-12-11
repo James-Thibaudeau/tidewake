@@ -26,7 +26,9 @@ export class SightingsUI {
     const art = SIGHTING_ART[kind](!!s);
     if (!s) return { kind, seen: false, T, art };
     // (a walk is walked, not seen: its card says so where it has the words)
-    const count = s.n === 1 ? T.once || SIGHTINGS.countOnce : put(T.count || SIGHTINGS.count, { n: s.n });
+    // (the Yeti's is how many splats the try that freed him took: yeti.js)
+    const best = kind === 'yeti' ? g.state.yeti?.best : null;
+    const count = best != null ? put(T.best[Math.min(2, best)], { n: best }) : s.n === 1 ? T.once || SIGHTINGS.countOnce : put(T.count || SIGHTINGS.count, { n: s.n });
     const first = `${put(T.first || SIGHTINGS.firstSeen, { day: s.day || 1 })}${s.near ? `, ${s.near}` : ''}.`;
     // (a milestone earns a piece for the wardrobe, or a paint for the paint yard)
     const M = MILESTONES[kind], paint = M?.paint ? paintInfo(...M.paint.split(':')) : null;

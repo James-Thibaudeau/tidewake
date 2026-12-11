@@ -57,6 +57,8 @@ export const PEN_PAL = {
     crew: { about: "grandfather's old crew", wrote: 'I have been finding the people who sailed with my grandfather. They each have a story about him.', answer: 'Are any of them pirates? Ask them. Ask them for me.' },
     finale: { about: 'the fireworks', wrote: 'I set off a whole show of fireworks over the sea, forty of them.', answer: 'Were they loud? I like loud ones. Mum likes the quiet ones.' },
     moon: { about: 'Moon Island', wrote: 'There is an island shaped like the moon, and I mean to land on it.' },
+    // (the Yeti, Phase 20.5: a first draft, not in docs/yeti-text.md's approved set)
+    yeti: { about: 'the Yeti', wrote: 'I untied a Yeti from a net on a hill. He threw snowballs at me the whole time, and then he said thank you.', answer: 'A YETI. Is he soft? I would hug him. After the snowballs.' },
     castaway: { about: 'the castaway', wrote: 'I found somebody stuck on a sandbar and took them home.', answer: 'That was kind. If I am ever stuck on a sandbar, come and get me.' },
     // (SPARE: there to tell when there is little news)
     gulls: { about: 'the gulls', wrote: 'A gull follows my boat everywhere and steals my lunch.', answer: 'Give it a name. I would call it Steve.' },

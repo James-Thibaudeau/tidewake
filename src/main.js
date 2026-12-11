@@ -29,6 +29,7 @@ import { Rival } from './rival.js';
 import { PaintYard } from './paint-yard.js';
 import { Fireworks } from './fireworks.js';
 import { Eruption } from './eruption.js';
+import { Yeti } from './yeti.js';
 import { Home } from './home.js';
 import { Crew } from './crew.js';
 import { Far } from './far.js';
@@ -98,6 +99,7 @@ async function boot() {
   game.paintYard = new PaintYard(game);
   game.fireworks = new Fireworks(game);
   game.eruption = new Eruption(game);
+  game.yeti = new Yeti(game);
   game.home = new Home(game);
   game.crew = new Crew(game);
   game.restore = new Restore(game);

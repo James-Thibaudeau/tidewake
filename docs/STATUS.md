@@ -4508,7 +4508,7 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     - **The chart:** a star by Frostspire's mark once every coin came out in
       one run (`rec.all`), as Tumbledown Key's.
     - **Honours:** `frost:avalanche` (out between the horns) and `frost:all`
-      (every coin in one run) are live; two still wait, for Phase 20.
+      (every coin in one run) are live; Phase 20's two came with 20.5.
     - **The score:** the `frostspire` check asks `cueFor` every frame of a
       run on Frostspire itself: `avalanche` from the tongue to the horns
       and the island's own before and after. Not listened to.
@@ -4520,13 +4520,13 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     - **Not checked:** an honour's banner in the game (Node checks only), and
       the star on the chart in the browser. The run's art on a phone's frame
       time.
-- [ ] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
+- [x] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
   board of a wailing on the ice and a Yeti on a hill. On a cold island near
   Frostharbor, after a short climb, a Yeti sits on a plateau tangled in a
   whaler's ropes. You run round him untying six knots while he throws
   snowballs; three hits and you're knocked out and start again. Freed, he
-  stays on the island. Design, and which model suits each piece, in
-  [feature-plan.md](feature-plan.md).
+  stays on the island. The design is *Phase 20* in
+  [shipped-plans.md](shipped-plans.md#phase-20-the-wailing-in-the-north-shipped).
   - [x] The words, approved first: [yeti-text.md](yeti-text.md), approved
     as written on 2026-12-07 (36 lines: the rumour, the wail at sea, the
     plateau, the freeing, the hand-in and the flag, the Sightings card,
@@ -4672,8 +4672,77 @@ once, and so can 22.1, 23.1 and 24.1 (each is rules on paper).
     eager, urgent and plain, a layer more each temper, in the cold key with
     the tune on the next bar, the director's table for 6 to 1 knots, the two
     stings, and every sound the jukebox offers to one `audio/yeti.js` plays.
-  - [ ] 20.5 together, and played by a person on a phone (its first
-    piece, `state.yeti`, came with 20.2).
+  - [x] 20.5 together. **Nobody has played it as a person, nor on a real
+    phone, and nobody has listened to it.** Its first piece, `state.yeti`,
+    came with 20.2.
+    - **The rumour** (`yeti.js`, `game.yeti`): on Frostharbor's board once the
+      ice spikes are fitted (refit 4), the old salt's card with *"I'll go and
+      look"*; the Haugen brothers in the harbour talk. Taken, it is a story
+      quest (`yeti`), pinned, with a search circle 300 m across set 140 m off
+      the island by its id, so the island is in it but not at its middle.
+    - **The wail at sea:** at night or in fog within 900 m, every 8 to 14 s,
+      nearer and louder the closer you sail (`YETI.sea`). The first time a toast
+      says which way (*"Something is wailing, far off to the west."*), and
+      again under 260 m. It stops once he is free.
+    - **Ashore** (`ashore/yeti-play.js`, `YetiPlay` in `ashore.js`): he wails
+      while you climb; the first time up a roar and the banner *"A Yeti!"*, then
+      the tip; three mittens under the island's card (`#apMitts`) while you're
+      up there; the whoosh, roll, splat and rope's whip from the fight's events;
+      *"Splat!"* on a hit, the kneeling tip after a hit while untying, the
+      roller's line the first time; knocked out, his roar, the `yeti-out` sting
+      and a fade at 2.4 s, back by the lantern at 3 s. The score's moment
+      (`musicPlace` → `s.yeti`) while he is tangled and angry.
+    - **The freeing** (`ashore/yeti.js`, from `fight.cues`): the net slides off,
+      he scoops one more and drops it on your head (the bonk and *"That one was
+      on purpose…"*), laughs and shakes like a dog, lopes to his spot on the
+      rim (`YETI.rim`, `T.rim`), calls (and 2.3 s later the answer from across
+      the ice) and sits. The `yeti-freed` sting and the banner *"Free!"*. Saved
+      at once: `stage: 'freed'`, `best` the fewest hits, his Sightings card.
+      Later landings: he sits on his rim (a collider there), waves now and then
+      and throws one at nothing, anywhere you are on the plateau.
+    - **The arena camera** (`camera.js`, `level.arena`): on the plateau until he
+      has sat down, him as a second subject, eased in over a second with no
+      cut: behind you and turned towards him, from a little further back, the
+      view drawn a fifth of the way towards him. On a phone held upright, from
+      higher up, turned quicker and drawn further towards him. Measured over 28 s
+      of the test runner: he never came within 8% of the picture's side at
+      1.33 or 0.46; you sat between 0.47 and 0.68 of the height on desktop,
+      0.61 and 0.79 on a phone, him between 0.24 and 0.37, clear of the cards.
+    - **Told at Frostharbor** (docking there, freed; also a save that freed
+      him without the rumour): 250 gold banked, a quest counted, and two cards,
+      the old salt's and the hunters' with the Yeti flag (`flag:footprint`, a
+      white footprint on blue, given then so the paint yard doesn't announce it
+      again). The hunters then tell your story.
+    - **At sea and on the chart:** once he is free he sits on his rim at sea
+      (`sea-yeti.js`, half again as big, waving and throwing now and then when
+      you're within 600 m); the chart shows a white footprint on his plateau
+      (`I.mark`, `ui/landmarks.js`) once he is free.
+    - **Elsewhere:** his Sightings card (*"The Yeti of Whaler's Fell"*, with a
+      picture; the count says how many splats); Grandma's line (`yeti:freed`,
+      row 51 of [grandma-text.md](grandma-text.md)); a topic for Ollie (not in
+      the approved words: a first draft in `pen-pal-text.js`); his two honours,
+      `yeti:freed` and `yeti:clean`, live and in `tools/honours-ids.json`.
+    - **Debug:** `debug.yeti('home')` (him on his rim, as on a later landing)
+      and `debug.yeti({ stage })` beside the others; untying the last knot in
+      play from `{ knots: 5 }` saves it.
+    - **The `yeti` check** adds: his spot on the rim clear of every stake, rock,
+      the lantern, the flower and the path, facing out; the rumour only at
+      Frostharbor after refit 4; no wail by day in clear weather, one at night
+      or in fog, louder nearer, none past 900 m or once he's free; the search
+      circle round the whole island; freed kept with the fewest hits; told only
+      at Frostharbor and only once; the flag earned once told; his card, its
+      picture, Grandma's line; every line of `yeti-text.js` used.
+    - **In the browser** (desktop and a 375 × 812 phone): the board, the wail,
+      the fight, three hits and the knock-out, the freeing played by the test
+      runner, a later landing, the hand-in, the card, the chart, the flag on the
+      mast and both honours; no console errors. Found and fixed: he slipped out
+      of the side of a phone's picture (the view now turns quicker there), and
+      from the top of the path, 24 m off, he never waved.
+    - **Not checked:** how the throws, the hop over the ropes and a try's
+      length feel to a person (a person standing still is knocked out in about
+      6.5 s; the test runner frees him in about 30 s); a real phone's frame
+      time on the plateau; the sea figure looked at only by its numbers (on its
+      rim, at ground height, facing out), not in the gallery.
 - [x] **Phase 21, Honours:** the game's achievements. About fifty things
   worth doing (55 at first, one secret, four waiting on Phases 19 and 20),
   each a rule over the save, as Grandma's news is, so an old save has what

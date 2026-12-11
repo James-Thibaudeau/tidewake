@@ -107,6 +107,8 @@ export function buildYetiPlateau({ x = 0, y = YETI.plateau.y, z = 0, turn = 0 } 
   for (let i = 0; i < 3; i++) T.rocks.push({ ...at(wrap(R.first + (i * 2 * Math.PI) / 3), R.at), r: R.r, h: R.h });
   const spot = at(0, P.lantern), post = at(0, P.lantern, T.gap + 0.5);
   T.lantern = { ...spot, yaw: wrap(turn + Math.PI), post: { x: post.x, z: post.z, r: 0.12, h: 2.4 } };
+  // where he sits once he's free (20.5): on the rim, facing out (yaw: the way he faces, as the explorer's)
+  if (Y.rim) T.rim = { ...at(Y.rim.a, Y.rim.r), yaw: wrap(turn + Y.rim.a) };
   return T;
 }
 
