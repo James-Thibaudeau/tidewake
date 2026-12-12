@@ -8,17 +8,21 @@
 import { LAID, placeSites } from './dive-rules.js';
 import { buildDiveLevel } from './ashore/dive.js';
 import { madeSite, spotsOf } from './ashore/dive-tank-layout.js';
+import { CARDS, OVERHEAD } from './ashore/dive-life.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
 // where dive(spot) can stand you (spotsOf)
-export const DIVE_SPOTS = ['line', 'bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge'];
+export const DIVE_SPOTS = ['line', 'bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge', ...CARDS, 'jelly', 'moray'];
 
 /**
  * Under water. what: nothing or 'tank' = the test tank (or, already down, how
  * the dive stands); a kind ('reef' | 'kelp' | 'wreck' | 'ice') = a made-up
  * site of it, as far out as opts.band says; a real site's id = that site; a
  * spot (DIVE_SPOTS) = stand there on the site you are on. opts: { tier (the
- * gear, 1-3), air (seconds left on the dial), band }. Async.
+ * gear, 1-3), air (seconds left on the dial), band, overhead ('whale' |
+ * 'dolphins' | 'turtles': have one pass over now) }. A spot may be one of what
+ * lives there (23.5): a creature's kind, 'jelly' or 'moray' (on its doorstep:
+ * stand still). Async.
  */
 export async function dive(g, what, opts = {}) {
   const A = g.ashore, spot = DIVE_SPOTS.includes(what) ? what : null, here = A.active && !!A.level?.dive;
@@ -39,6 +43,10 @@ export async function dive(g, what, opts = {}) {
   const D = A.diving;
   if (!D.air) throw new Error('Not under water: the dive did not start.');
   if (opts.air != null) D.air.air = Math.max(0.1, Math.min(D.air.max, opts.air));
+  if (opts.overhead) {
+    if (!OVERHEAD.includes(opts.overhead)) throw new Error(`overhead: one of ${OVERHEAD.join(', ')}.`);
+    D.overhead = opts.overhead; D.life.over = null; D.life.overT = 0;
+  }
   if (spot) {
     const S = spotsOf(A.level, D.air.hose.reach)[spot];
     if (!S) return `This site has no ${spot}. It has: ${Object.keys(spotsOf(A.level, D.air.hose.reach)).join(', ')}.`;

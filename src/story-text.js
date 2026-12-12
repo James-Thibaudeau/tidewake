@@ -527,6 +527,49 @@ export const SIGHTINGS = {
     about: 'Three metres of white fur, with a throwing arm to match. Since you untied him, he sits on the rim of his hill and watches the sea.',
     best: ['Freed without a single splat', 'Freed with one splat', 'Freed with {n} splats'],
   },
+  // Under the keel (Phase 23.5; seen under water by walking close: ashore/dive-life.js). Working lines: the names,
+  // hints and abouts are the draft's (docs/dive-text.md, lines 22 to 29), not approved yet.
+  shoal: {
+    name: 'A silver shoal',
+    hint: 'Seen on reefs and in the kelp.',
+    about: 'A thousand fish that move as one, part round you, and close up behind.',
+  },
+  ray: {
+    name: 'A ray',
+    hint: 'Seen on sand, in warm water.',
+    about: 'Flat as a rug on the sand, until it lifts off and flies.',
+  },
+  octopus: {
+    name: 'An octopus',
+    hint: 'Seen among rocks and wrecks.',
+    about: "It's the colour of the rock. Then it isn't, and it's gone.",
+  },
+  seahorses: {
+    name: 'Seahorses',
+    hint: 'Seen in the weed, in warm water.',
+    about: 'Tails wrapped round the weed, holding on against the current.',
+  },
+  clam: {
+    name: 'A giant clam',
+    hint: 'Seen on reefs, in warm water.',
+    about: "Big enough to sit in. It doesn't want you to. It shuts.",
+  },
+  turtleAsleep: {
+    name: 'A sleeping turtle',
+    hint: 'Seen under ledges, in warm water.',
+    about: 'Wedged under a ledge, fast asleep. Tiptoe.',
+  },
+  seal: {
+    name: 'A seal',
+    hint: 'Seen under the ice.',
+    about: 'It comes right up to your helmet to see what you are, then shows off.',
+  },
+  // (hidden until seen, sightings.js HIDDEN, so its hint is never shown)
+  eye: {
+    name: 'The eye below',
+    hint: 'Something far below.',
+    about: 'At the lip of the Deep, something far below opened one eye, looked up at you, and closed it again.',
+  },
   first: 'First sighting',
   again: 'Sighting number {n}',
   unseen: 'Not yet seen',

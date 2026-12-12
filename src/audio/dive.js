@@ -3,14 +3,15 @@
 // filter, footsteps and the rest through a gentler one), a low bed of water that deepens
 // with you, the helmet's breath of bubbles, and the dive's own moments: over the side, the
 // hose going taut, ducking into an air bell, the dial full, running low, the last bubbles,
-// the haul up and breaking the surface, and being set back at a bell. These play on a bus
+// the haul up and breaking the surface, being set back at a bell, and what lives there
+// (23.5: a card made, a jellyfish's bump, the moray coming out and its snap). These play on a bus
 // of their own, past the filters: they are written as they sound under water. Made from
 // the same noise and oscillators as the rest; no samples. The game's side is
 // ashore/dive-play.js, which says how the dive stands each frame (setDive) and plays the
 // moments by name. Nobody has listened to them yet.
 
 // The sounds this file plays, for the jukebox's buttons.
-export const DIVE_SOUNDS = ['dive-in', 'dive-breath', 'dive-hose', 'dive-bell', 'dive-filled', 'dive-low', 'dive-out', 'dive-haul', 'dive-back'];
+export const DIVE_SOUNDS = ['dive-in', 'dive-breath', 'dive-hose', 'dive-bell', 'dive-filled', 'dive-low', 'dive-out', 'dive-haul', 'dive-back', 'dive-sight', 'dive-sting', 'dive-rear', 'dive-snap'];
 
 // The muffle: where each filter sits under water (Hz), and how fast the world goes dull
 // and comes back (seconds). Above water both stand wide open.
@@ -148,6 +149,34 @@ export class DiveSounds {
         // set back at the last bell: a swirl of water past your ears and a few bubbles
         this.wash(t, 0.45, { type: 'bandpass', freq: 700, sweep: 220, q: 1.2, vol: 0.16 * v, attack: 0.12 });
         this.bubbles(t + 0.2, 0.4, 5, [500, 1100], 0.06 * v);
+        return true;
+      }
+      case 'dive-sight': {
+        // something for the book: two round notes a fifth apart, and one small bubble
+        this.tone(659, t, 0.7, { type: 'sine', vol: 0.1 * v, attack: 0.01, dest: this.wet });
+        this.tone(988, t + 0.16, 0.9, { type: 'sine', vol: 0.09 * v, attack: 0.01, dest: this.wet });
+        this.tone(988 * 2, t + 0.16, 0.3, { type: 'sine', vol: 0.02 * v, attack: 0.01, dest: this.wet });
+        this.bubble(t + 0.5, 1200, 0.04 * v);
+        return true;
+      }
+      case 'dive-sting': {
+        // a jellyfish's bump: a soft wobble of a note falling away, and the water you were pushed through
+        this.tone(520, t, 0.28, { type: 'sine', vol: 0.16 * v, attack: 0.005, glide: 210, dest: this.wet });
+        this.tone(780, t + 0.02, 0.18, { type: 'triangle', vol: 0.05 * v, attack: 0.005, glide: 320, dest: this.wet });
+        this.wash(t + 0.03, 0.35, { type: 'bandpass', freq: 600, sweep: 240, q: 1, vol: 0.1 * v, attack: 0.04 });
+        return true;
+      }
+      case 'dive-rear': {
+        // the moray comes out to look at you: gravel shifting, and a low note that rises (move)
+        this.wash(t, 0.3, { type: 'bandpass', freq: 1400, q: 2, vol: 0.06 * v, attack: 0.03 });
+        this.tone(110, t + 0.05, 0.7, { type: 'triangle', vol: 0.12 * v, attack: 0.1, glide: 165, dest: this.wet });
+        return true;
+      }
+      case 'dive-snap': {
+        // its jaws shut: a hard clack on water, and a swirl
+        this.tone(900, t, 0.05, { type: 'square', vol: 0.07 * v, attack: 0.002, glide: 300, dest: this.wet });
+        this.tone(180, t, 0.12, { type: 'sine', vol: 0.16 * v, attack: 0.003, glide: 90, dest: this.wet });
+        this.wash(t + 0.03, 0.3, { type: 'bandpass', freq: 800, sweep: 300, q: 1, vol: 0.1 * v, attack: 0.03 });
         return true;
       }
       default: return false;

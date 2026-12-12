@@ -9,18 +9,23 @@
 //
 // Also where debug.dive() can stand you on any site (spotsOf): by a bell, a
 // bubble column, a stalk or a chain, before a current or a crack, at the
-// chest, at the hose's edge, or back at the anchor line.
+// chest, at the hose's edge, or back at the anchor line; and by each thing that
+// lives there (23.5): a step from where its card is made, short of a
+// jellyfish's line, on the moray's doorstep.
 // Pure: no three.js and no DOM, so tools/check.mjs lays it out and walks it.
 import { DIVE } from '../config.js';
 import { seedOf, tierFor } from '../dive-rules.js';
 import { clamp } from '../util.js';
 import { layoutSite } from './dive-layout.js';
+import { CREATURES } from './dive-life.js';
 import { ladderFrame, ladderGrip } from './ladders.js';
 
 /** The tank as a site: a reef further out (crumbling coral), on the first gear, 10 m down. */
 export const TANK = {
   id: 'tank', kind: 'reef', band: 'medium', diff: 0.5, tier: 1, depth: 10, seed: seedOf('tank'),
   way: ['lane', 'heads', 'crack', 'lane', 'column', 'lane', 'stalk+current', 'lane', 'hull'],
+  // (one of everything that lives at any site: dive-life.js. The eye is down its crack)
+  life: { cards: ['shoal', 'ray', 'octopus', 'seahorses', 'clam', 'turtleAsleep', 'seal', 'eye'], jelly: 1, each: 2, moray: 1 },
 };
 
 /** Lay out the tank (the same every time). */
@@ -75,6 +80,26 @@ export function spotsOf(L, reach = L.hose.reach) {
     S.edge = { x, y, z, yaw: Math.atan2(x, z) };
     break;
   }
+  // what lives there: on the way beside each of the eight, facing it
+  const life = L.life || { list: [], jellies: [], morays: [] };
+  for (const c of life.list) {
+    // (as near as makes its card, short of what it sits in; the seal and the eye from the way itself)
+    const dx = c.from.x - c.x, dz = c.from.z - c.z, d = Math.hypot(dx, dz) || 1, far = c.kind === 'seal' || c.kind === 'eye';
+    const k = far ? 1 : Math.min(1, Math.max(DIVE.life.near[c.kind] * 0.6, (CREATURES[c.kind].solid || 0) + 0.7) / d);
+    const x = c.x + dx * k, z = c.z + dz * k, y = far ? c.from.y : L.groundAt(x, z);
+    S[c.kind] = { x, y, z, yaw: Math.atan2(-dx, -dz) };
+  }
+  const j = life.jellies[0], m = life.morays[0];
+  if (j) {
+    // (2 m short of the middle of its line, on the side the way comes from)
+    const mx2 = (j.ax + j.bx) / 2, mz2 = (j.az + j.bz) / 2, len = Math.hypot(j.bx - j.ax, j.bz - j.az) || 1;
+    let nx = -(j.bz - j.az) / len, nz = (j.bx - j.ax) / len;
+    const n = R[j.at] || L.line;
+    if ((n.x - mx2) * nx + (n.z - mz2) * nz < 0) { nx = -nx; nz = -nz; }
+    const x = mx2 + nx * 2, z = mz2 + nz * 2;
+    S.jelly = { x, y: Math.max(j.y, L.groundAt(x, z)), z, yaw: Math.atan2(-nx, -nz) };
+  }
+  if (m) S.moray = { x: m.dx, y: m.y, z: m.dz, yaw: Math.atan2(m.x - m.dx, m.z - m.dz) };
   return S;
 }
 

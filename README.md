@@ -233,7 +233,9 @@ src/
                   moored overhead, bubbles) + dive-art.js (a site's layout drawn by its kind) + dive-kit.js
                   (the parts: coral, rock, wreck, ice, bells, weed) + dive-water.js (the water's colour, the
                   net of light, the sea's top from below, shafts, motes) + dive-play.js (a dive's game side: the
-                  dial, bells, the hose, hauled up out of air); reached only by tidewake.debug.dive(),
+                  dial, bells, the hose, hauled up out of air, the cards made) + dive-life.js (what lives at a site:
+                  who lives where and where each is put, pure) + dive-creatures.js (what they do: the eight that
+                  look back, jellyfish and the moray that bump, pure) + dive-life-art.js (them drawn); reached only by tidewake.debug.dive(),
                   town-art.js (a home town's near kit drawn for a town level: its things and their ink, the
                   kerbs, the town's ground textured in one draw, the furniture's colliders) + town-ground.js
                   (the paving's texture: flagstones, cobbles, setts, earth, boards, masonry); the gallery's

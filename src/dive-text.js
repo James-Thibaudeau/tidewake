@@ -10,4 +10,8 @@ export const DIVE_TEXT = {
   low: 'Air running low. Find a bell, or head back to the line.',
   out: 'Out of air! The hose hauls you up.',
   first: 'Walk on the bottom: hold jump while you fall to sink slowly. Bubbles lift you; currents push.',
+  // what lives there (23.5): working lines, not in the draft yet
+  jelly: 'A jellyfish! It only pushes you back. Wait for a gap, walk round, or jump over.',
+  moray: 'A moray! It snaps at whoever stands still by its hole. Keep moving.',
+  overhead: { whale: 'A great shadow passes overhead: the whale.', dolphins: 'Dolphins pass overhead.', turtles: 'Turtles paddle by overhead.' },
 };

@@ -4,6 +4,7 @@
 //   dive-art.js     the sea floor, what is solid, and each kind's dressing
 //   dive-water.js   the water's colour, the sea's top from below, shafts of
 //                   light, motes, the net of light on the sand
+//   dive-life-art.js  what lives there (23.5: level.life, dive-life.js)
 // and what moves: bubble columns (always rising; a gush when one throws you),
 // a trickle from each air bell, currents (streaks: a few as one stirs, many as
 // it blows), dead coral that shakes and drops. Overhead is your own ship: the
@@ -13,8 +14,10 @@
 // Follows the level contract in shapes.js, plus `dive` (the water: fog and
 // background), `bells`, `line`, `hose`, `hoseTop` (where the hose meets the
 // ship), `tier`, `depth`, `site` and `counts` (triangles and draws, for the
-// gallery); its checkpoints are none (a bell is a dive's checkpoint:
-// dive-air.js). update(dt, t, { eye, night, sun, weather, hazards }).
+// gallery), `life` (what lives there: its colliders are added to the level's);
+// its checkpoints are none (a bell is a dive's checkpoint: dive-air.js).
+// update(dt, t, { eye, night, sun, weather, hazards, life, pos, overhead }): `life`
+// is the game's DiveLife (dive-play.js); with none the creatures keep their own company.
 import * as THREE from 'three';
 import { merge, thinOutline } from '../props.js';
 import { clamp, mulberry32 } from '../util.js';
@@ -25,6 +28,7 @@ import { DIVE_TEXT } from '../dive-text.js';
 import { diveWater, buildSurface, buildShafts, buildMotes, KIND } from './dive-water.js';
 import { buildDiveArt } from './dive-art.js';
 import { solid, anchorParts } from './dive-kit.js';
+import { buildDiveLife } from './dive-life-art.js';
 
 const PER_VENT = 28, PER_BELL = 5, STREAKS = 26;
 
@@ -41,7 +45,8 @@ export function buildDiveLevel(I, opts = {}) {
   const water = diveWater(L), art = buildDiveArt(L, water, { low });
   const surface = buildSurface(water), motes = buildMotes(water, low ? 90 : 260, rng);
   const shafts = buildShafts(water, L.depth, low ? 7 : L.kind === 'ice' ? 18 : 14, 42, rng);
-  group.add(art.group, surface.mesh, shafts.mesh, motes.points);
+  const creatures = buildDiveLife(L, water, { low });
+  group.add(art.group, surface.mesh, shafts.mesh, motes.points, creatures.group);
 
   // ---- your anchor on the sand, off to one side of where you arrive (so its line is never between the camera and you), and the line up
   const S = L.spawn, fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), ax = S.x + fz * 1.6 - fx * 0.4, az = S.z - fx * 1.6 - fz * 0.4, ay = L.groundAt(ax, az);
@@ -117,7 +122,10 @@ export function buildDiveLevel(I, opts = {}) {
     anchor: { x: ax, y: ay, z: az },
     bells: L.bells,
     cracks: L.cracks,
-    colliders: L.colliders,
+    // (what you can't walk through of what lives there: a clam, a rock with something in it)
+    colliders: [...L.colliders, ...(L.life?.solids || [])],
+    life: L.life,
+    creatures,
     groundAt: L.groundAt,
     groundTag: L.groundTag,
     waterY: -Infinity,
@@ -161,6 +169,7 @@ export function buildDiveLevel(I, opts = {}) {
       shafts.update(day, surface.under);
       motes.update(day, ctx.height);
       berth();
+      creatures.update(dt, t, ctx.life || null, ctx);
       // what crumbles: shakes, then drops away, then is back
       const H = ctx.hazards;
       for (const c of art.crumbles) {
@@ -212,7 +221,7 @@ export function buildDiveLevel(I, opts = {}) {
     dispose() {
       unmoor();
       group.removeFromParent();
-      art.dispose(); surface.dispose(); shafts.dispose(); motes.dispose(); water.dispose();
+      creatures.dispose(); art.dispose(); surface.dispose(); shafts.dispose(); motes.dispose(); water.dispose();
       for (const g of own) g.dispose();
       for (const m of [bubbleMat, ...mats]) m.dispose();
       bubbles.dispose();

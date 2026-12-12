@@ -13,6 +13,11 @@
 //          heads | shelf | wreck | deck | stern | berg | floes | weed
 //                                    close on one piece of the set dressing
 //          diver | helmet | back | walk | float | duck | haul   the diver's poses
+//          shoal | ray | ray-fly | octopus | octopus-red | octopus-jet | seahorses |
+//          clam | clam-shut | turtleAsleep | seal | eye | jelly | jelly-bump |
+//          moray | moray-rear | moray-snap | whale | dolphins | turtles
+//                                    what lives there (23.5: dive-life.js), close, each held
+//                                    at one moment of what it does; the last three pass overhead
 // The note says how much is drawn (triangles and draws, without the ship and
 // the diver, which are the game's own).
 import { buildDiveLevel } from '../ashore/dive.js';
@@ -20,11 +25,15 @@ import { TANK, madeSite, spotsOf } from '../ashore/dive-tank-layout.js';
 import { diveGear } from '../explorer-dive.js';
 import { hoseFor } from '../ashore/dive-air.js';
 import { LAID } from '../dive-rules.js';
+import { DIVE } from '../config.js';
+import { DiveLife } from '../ashore/dive-creatures.js';
 
 const SPOTS = ['bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge'];
 const DRESS = ['heads', 'shelf', 'wreck', 'deck', 'stern', 'berg', 'floes', 'weed'];
 const POSES = ['diver', 'helmet', 'back', 'walk', 'float', 'duck', 'haul'];
-export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', ...SPOTS, ...DRESS, ...POSES];
+const LIFE = ['shoal', 'ray', 'ray-fly', 'octopus', 'octopus-red', 'octopus-jet', 'seahorses', 'clam', 'clam-shut', 'turtleAsleep', 'seal', 'eye', 'jelly', 'jelly-bump', 'moray', 'moray-rear', 'moray-snap', 'whale', 'dolphins', 'turtles'];
+const PASSING = ['whale', 'dolphins', 'turtles'];
+export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', ...SPOTS, ...DRESS, ...POSES, ...LIFE];
 export const DIVE_KINDS = ['tank', ...LAID];
 export const DIVE_BANDS = ['easy', 'medium', 'hard'];
 
@@ -84,6 +93,62 @@ export function diveView(q, stage, shipFor) {
     spot = at === 'helmet' ? P(me.x, y + 1.62, me.z, 1.5, me.yaw + 0.55, 0.08, 30) : at === 'back' ? P(me.x, y + 1.0, me.z, 3.4, me.yaw + Math.PI - 0.5, 0.12, 30)
       : at === 'duck' ? P(me.x, y + 1.7, me.z, 4.6, me.yaw + 0.7, -0.1, 55) : P(me.x, y + 1.0, me.z, at === 'haul' ? 5 : 3.4, me.yaw + 0.6, 0.1, 30);
   }
+  // ---- what lives there: a DiveLife of the gallery's own, held at one moment
+  let live = null, hold = () => {}, overhead = null, who = null;
+  if (LIFE.includes(at)) {
+    const [name, pose2] = at.split('-');
+    live = new DiveLife(level, DIVE);
+    const c = live.card(name), j = live.jellies[0], m = live.morays[0];
+    // (a camera with nothing of the site between it and what it looks at: the first turn from the diver's side that is clear)
+    const inside = (c, x, y, z) => (c.type === 'cyl' ? Math.hypot(x - c.x, z - c.z) < c.r + 0.3 && y < (c.y1 ?? c.top ?? 99) && y > (c.y0 ?? -99)
+      : c.type === 'obox' ? Math.hypot(x - c.c[0], z - c.c[2]) < Math.hypot(c.h[0], c.h[2]) && Math.abs(y - c.c[1]) < c.h[1] + 0.3
+        : x > c.min[0] - 0.3 && x < c.max[0] + 0.3 && y > c.min[1] - 0.3 && y < c.max[1] + 0.3 && z > c.min[2] - 0.3 && z < c.max[2] + 0.3);
+    const clear = (x, y, z, span, yaw, pitch, fov) => {
+      const dist = span / 2 / Math.tan((fov * Math.PI) / 360), cp = Math.cos(pitch);
+      for (let k = 0.25; k <= 1.001; k += 0.075) {
+        const qx = x + Math.sin(yaw) * cp * dist * k, qy = y + Math.sin(pitch) * dist * k, qz = z + Math.cos(yaw) * cp * dist * k, g = level.groundAt(qx, qz);
+        if ((Number.isFinite(g) && g > qy - 0.2) || level.colliders.some((c) => inside(c, qx, qy, qz))) return false;
+      }
+      return true;
+    };
+    const look = (x, y, z, span, yaw, pitch = 0.16, fov = 40, turns = [0.75, -0.75, 0.3, -0.3, 1.3, -1.3, 2, -2, 2.8]) => {
+      for (const lift of [0, 0.25, 0.5]) for (const turn of turns) if (clear(x, y, z, span, yaw + turn, pitch + lift, fov)) return P(x, y, z, span, yaw + turn, pitch + lift, fov);
+      return P(x, y, z, span, yaw + 0.75, pitch + 0.6, fov);
+    };
+    const beside = (o, y, span, pitch = 0.16, turns = undefined) => look(o.x, y, o.z, span, Math.atan2(me.x - o.x, me.z - o.z), pitch, 40, turns);
+    if (PASSING.includes(name)) {
+      overhead = name;
+      hold = () => { live.over = { kind: name, u: 0.5, a: P0.yaw + 0.9, off: 1 }; };
+      spot = P(level.anchor.x, -level.depth * 0.45, level.anchor.z, level.depth * 1.1, P0.yaw + 2.4, -0.95, 70);
+    } else if (name === 'jelly' && j && S.jelly) {
+      me = S.jelly;
+      spot = look(j.x, j.y + 1, j.z, 4.5, Math.atan2(me.x - j.x, me.z - j.z), 0.12);
+      const at0 = { x: j.x, z: j.z, u: j.u };
+      hold = () => { j.u = at0.u; live.placeJelly(j); if (pose2) j.puff = 0.9; };
+    } else if (name === 'moray' && m && S.moray) {
+      me = S.moray;
+      hold = () => { if (pose2) { m.state = pose2; m.t = -1e9; m.k = pose2 === 'snap' ? 1 : 0.55; } };
+      spot = look(m.x + m.fx * 0.6, m.y + 0.45, m.z + m.fz * 0.6, 3.2, Math.atan2(m.fx, m.fz), 0.2, 40, [0.95, -0.95, 0.6, -0.6, 1.3, -1.3]);
+    } else if (c && S[name]) {
+      me = S[name];
+      who = name === 'clam' && !pose2 || name === 'octopus' || name === 'ray' ? null : { pos: { x: me.x, y: me.y, z: me.z }, vel: { x: 0, y: 0, z: 0 }, yaw: me.yaw, knock() {} };
+      if (at === 'ray-fly') hold = () => { c.state = 'fly'; c.u = 0.3; live.stepCard(c, 0, null); };
+      if (at === 'octopus-red') hold = () => { c.state = 'rest'; c.k = 1; };
+      if (at === 'octopus-jet') hold = () => { c.state = 'jet'; c.u = 0.4; c.k = 1; live.stepCard(c, 0, null); };
+      if (name === 'eye') hold = () => { c.state = 'look'; c.k = 1; c.t = 9; live.stepCard(c, 0, null); };
+      if (name === 'seal') {
+        for (let i = 0; i < 900 && c.state !== 'look'; i++) live.update(1 / 30, who);
+        hold = () => { if (c.state === 'look') c.t = 9; };
+      }
+      const span = { shoal: 6, seal: 4.5, eye: 6, turtleAsleep: 4, ray: 5 }[name] || 3.6;
+      if (name === 'eye') spot = P(c.x, c.gy - 0.6, c.z, span, Math.atan2(me.x - c.x, me.z - c.z) + 0.5, 0.95, 45);
+      else if (name === 'seal') spot = P((c.px + me.x) / 2, me.y + 1.5, (c.pz + me.z) / 2, span, Math.atan2(c.px - me.x, c.pz - me.z) + Math.PI / 2, 0.05, 40);
+      else if (at === 'ray-fly' || at === 'octopus-jet') { hold(); spot = look(c.px, c.py, c.pz, 5, Math.atan2(me.x - c.px, me.z - c.pz), 0.15); }
+      // (the seahorses turn away from you: seen from beyond them, you behind)
+      else if (name === 'seahorses') spot = beside(c, c.y + 1, 3, 0.1, [2.4, -2.4, 1.8, -1.8, 3.1]);
+      else spot = beside(c, c.y + 0.4, span, name === 'ray' ? 0.5 : 0.16);
+    } else warnings.push(`this site has no ${name} (it has ${[...live.cards.map((q) => q.kind), j && 'jelly', m && 'moray'].filter(Boolean).join(', ') || 'nothing living'})`);
+  }
   spot ||= follow(P0, 11, 0.2, 0.5);
   const here = { x: me.x, y: me.y + lift, z: me.z };
   ex.root.position.set(here.x, here.y, here.z);
@@ -96,7 +161,8 @@ export function diveView(q, stage, shipFor) {
     note: `a dive: ${site.id} (${level.kind}, ${level.depth} m, gear ${tier}); ${C.tris.toLocaleString('en')} triangles in ${C.draws} draws${q.low === '1' ? ' on Low' : ''}, without the ship and the diver`,
     update(dt, t, env) {
       ship.animate(dt, t, env);
-      level.update(dt, t, { eye: env.eye, night: env.night, sun: env.sun, weather: env.weather, height: env.height });
+      if (live) { live.update(dt, who, { overhead }); hold(); }
+      level.update(dt, t, { eye: env.eye, night: env.night, sun: env.sun, weather: env.weather, height: env.height, life: live, pos: live ? here : null });
       ex.update(dt, t, { ...pose, turn: 0, windRel: Math.PI, windStrength: 0.2, dive });
       gear.update(here, { line: level.line, top: level.hoseTop, reach: hose.reach, taut: false, out: dive.haul, depth: level.depth }, t, dt);
     },

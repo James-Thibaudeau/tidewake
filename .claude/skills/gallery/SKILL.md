@@ -87,8 +87,9 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   hood on and off).
 - `dive`: a dive (Phase 23.3), your ship moored overhead: `show=dive&kind=tank|reef|kelp|wreck|ice&view=spot`
   with `at=line|up|hull|wide|bell|column|stalk|chain|current|crack|chest|edge|heads|shelf|wreck|deck|stern|berg|floes|weed`
-  or a pose `at=diver|helmet|back|walk|float|duck|haul`; `tier=1-3` the gear, `band=easy|medium|hard`, `ship=<tier>`,
-  `low=1`, `who=0`. The note gives triangles and draws. Sheets `dive`, `dive-tank`, `dive-diver`, `dive-lights`, `dive-low`.
+  or a pose `at=diver|helmet|back|walk|float|duck|haul`, or what lives there (23.5), each held at one moment:
+  `at=shoal|ray|ray-fly|octopus|octopus-red|octopus-jet|seahorses|clam|clam-shut|turtleAsleep|seal|eye|jelly|jelly-bump|moray|moray-rear|moray-snap|whale|dolphins|turtles`; `tier=1-3` the gear, `band=easy|medium|hard`, `ship=<tier>`,
+  `low=1`, `who=0`. The note gives triangles and draws. Sheets `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`.
 - `yeti`: the Yeti's plateau (Phase 20), the snow played by the game's own fight up to one moment and held:
   `show=yeti&at=sit|scoop|throw|roll|roar|stand|wave|lope|freed|ropes|knot|whip|slack|ball|fan|splash|splat|forming|roller|burst|screen|kneel|hit|dazed|bonk|overview&view=spot`.
   Sheets `yeti`, `yeti-lights`.
@@ -114,7 +115,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `town-kits`, `towns-low`, `town-street`, `town-streets`, `town-street-low`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
-`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-lights`, `dive-low`… (`gallery.list()` has
+`ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`… (`gallery.list()` has
 them all), or `views` / `lights` / `distance` for the subject showing. A sheet
 takes the parameters already showing, so `gallery.set({ bottom: 'skirt' })` first
 narrows it.

@@ -612,7 +612,7 @@ export class Ashore {
     this.ladderArt?.update(dt, t, ctl.ladder?.l);
     this.boulderArt?.update(dt);
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
-    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, chase: this.running.run?.state || null, sun: g.env.lightDir, weather: g.weather.p });
+    L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, life: this.diving.life, chase: this.running.run?.state || null, sun: g.env.lightDir, weather: g.weather.p });
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
     if (this.active && !L.port) this.drag.update(dt); // (tied up at a pier, she drags no anchor)
     this.picking.update(dt, t, g.env.night);
