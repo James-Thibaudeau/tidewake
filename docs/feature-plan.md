@@ -52,9 +52,8 @@ scheduled; the gaps they leave are under *Known issues* in
   Sinkhole's floor and a vent out of it; swimming up the Falls and caves
   behind them; boulders to dam a channel; ladders down a Spine's notches;
   a boulder bridge between two hilltops; big islands chaining two plans
-  (a Gorge whose far side is a Tower). Five volcanic islands (on Climb and
-  Tower) are about nothing but their vents, and Twin peaks lays no second
-  move.
+  (a Gorge whose far side is a Tower). Three volcanic islands (on Climb)
+  are about nothing but their vents, and Twin peaks lays no second move.
 - **Phase 21, later, maybe:** a figurehead for every honour (art, so
   Fable); Grandma saying something about the page; Sable having a tally of
   their own to tease you with. Every new phase brings its own honours

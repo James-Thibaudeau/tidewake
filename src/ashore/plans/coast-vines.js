@@ -5,7 +5,8 @@
 // one, hung from a timber frame: a post on each shore, a beam along the gap
 // over the swing and an arm out to each vine, all to one side of the way (the
 // camera takes the other). Each is held to vines.js's own rules
-// (validateVines) as it is hung, with the real controller: the jetties give
+// (validateVines, stopping at the first error: of a hundred or so tried on a
+// wide pool, all but one fail) as it is hung, with the real controller: the jetties give
 // you an edge to jump from (a shelving beach gives none) and a deck as high
 // to land on, and a miss comes down in the water. Water no vine fits keeps
 // its stones. (Not between hilltops: pumped hard, letting go over a dry notch
@@ -86,7 +87,7 @@ function hang(C, a, ux, uz, e0, y0, e1, y1, solid = []) {
           colliders.push(obox(v.x + nx * off * 0.5, top + 0.12, v.z + nz * off * 0.5, FRAME.t, FRAME.t, off * 0.5 + 0.3, rot, 'wood'));
         }
         const level = { colliders: [...B.colliders, ...solid, ...colliders], vines, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 };
-        if (!validateVines(level, ASHORE).errors.length) return { vines, timbers, colliders, from, to };
+        if (!validateVines(level, ASHORE, { first: true }).errors.length) return { vines, timbers, colliders, from, to };
       }
     }
   }

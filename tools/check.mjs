@@ -185,14 +185,14 @@ async function realWorld() {
  * and ladders all lay out the islands facing home, and plans lays the coastal ones out facing home twice). Keyed
  * by what the island is now, so one changed since (the eruption) is laid out again. Every caller gets its own
  * copy of the colliders, which the test climber's crumbling rock moves; nothing else in a layout is changed by
- * a check.
+ * a check. `work`: the controller's steps the layout took (its tests of vines, boulders and the rest), as first laid out.
  */
 const laidOut = new Map();
 async function worldLayout(I, landingAngle) {
-  const { layoutLevel } = await load('ashore/modules.js');
+  const { layoutLevel } = await load('ashore/modules.js'), { work } = await load('ashore/controller.js');
   const key = JSON.stringify([landingAngle, I.form?.kind, Object.entries(I).filter(([, v]) => v === null || (typeof v !== 'object' && typeof v !== 'function'))]);
   let L = laidOut.get(key);
-  if (!L) laidOut.set(key, (L = layoutLevel(I, { landingAngle })));
+  if (!L) { const s0 = work.steps; laidOut.set(key, (L = layoutLevel(I, { landingAngle }))); L.work = work.steps - s0; }
   return { ...L, colliders: L.colliders.map((c) => ({ ...c, ...(c.c && { c: [...c.c] }), ...(c.min && { min: [...c.min], max: [...c.max] }) })) };
 }
 
@@ -3331,9 +3331,11 @@ const checks = {
       if (typeof P.layout !== 'function') errors.push(`plan ${key}: no layout()`);
       if (!P.modules?.length || P.modules.some((m) => !MODULE_TYPES.includes(m))) errors.push(`plan ${key}: its modules are not all in MODULE_TYPES`);
       if (!Array.isArray(P.can) || P.can.some((m) => !MOVES.includes(m))) errors.push(`plan ${key}: the moves it can lay (can) are not all moves`);
-      // (18.5c) `too`: moves it has learnt to lay as an island's own since; `more`: the moves it lays after each own move (`none`: on an island with none)
-      const ownable = [...(P.can || []), ...(P.too || [])], after = Object.entries(P.more || {});
+      // (18.5c) `too`: moves it has learnt to lay as an island's own since; `late`: since islands were given all their others
+      // (island-moves.js, lateMoves); `more`: the moves it lays after each own move (`none`: on an island with none)
+      const ownable = [...(P.can || []), ...(P.too || []), ...(P.late || [])], after = Object.entries(P.more || {});
       if ((P.too || []).some((m) => !MOVES.includes(m) || P.can.includes(m))) errors.push(`plan ${key}: \`too\` should be moves that are not in \`can\``);
+      if ((P.late || []).some((m) => !MOVES.includes(m) || P.can.includes(m) || P.too?.includes(m))) errors.push(`plan ${key}: \`late\` should be moves that are not in \`can\` or \`too\``);
       for (const [own, list] of after) if ((own !== 'none' && !ownable.includes(own)) || !Array.isArray(list) || list.some((m) => !MOVES.includes(m) || m === own)) errors.push(`plan ${key}: more.${own} is not a list of other moves after a move it can lay`);
       for (const m of [...ownable, ...after.flatMap(([, list]) => list)].filter((m) => BUILT.includes(m))) if (!P.modules.includes(m)) errors.push(`plan ${key}: it can lay ${m}s, and has no "${m}" module`);
     }
@@ -3492,7 +3494,10 @@ const checks = {
     // again more than a few times (docs/STATUS.md has the sweep every 2° this stands in for)
     const { startCoast } = await load('ashore/plans/coast.js');
     const STRAY = 35, angOff = (a, b) => (Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) * 180) / Math.PI;
-    let landings = 0, puts = 0, strayMost = 0, rolls = 0;
+    // (and none takes long to lay out: its tests by the real controller, vines' above all, held to WORK steps a landing; Thistle
+    // Point's vines took six million and three seconds before validateVines learnt to stop at the first error)
+    const WORK = 1e6;
+    let landings = 0, puts = 0, strayMost = 0, rolls = 0, most = { work: 0, at: '' };
     const coastal = ordinary.filter((I) => PLANS[planFor(I).plan]?.kinds);
     for (const I of coastal) {
       const c = planFor(I), P = PLANS[c.plan];
@@ -3516,6 +3521,8 @@ const checks = {
         const deg = k * 90 + (k ? (own * 180) / Math.PI : 0), L = await worldLayout(I, home + (deg * Math.PI) / 180);
         landings++; rolls += L.attempt;
         const what = `${I.name} (${c.plan}), landed on ${deg.toFixed(0)}° round from the side facing home`;
+        if (L.work > most.work) most = { work: L.work, at: I.name };
+        if (L.work > WORK) errors.push(`${what}: ${(L.work / 1e6).toFixed(1)} million steps of the controller to lay out (at most ${WORK / 1e6} million: a phone waits for every one)`);
         if (L.plan !== c.plan || !L.validation.ok) { errors.push(`${what}: ${L.wanted ? 'no room for it, laid out by ' + L.plan : L.validation.errors.slice(0, 2).join('; ')}`); continue; }
         if (angOff(L.a0, home + (deg * Math.PI) / 180) > STRAY || L.attempt >= 8) errors.push(`${what}: the rowboat put in ${angOff(L.a0, home + (deg * Math.PI) / 180).toFixed(0)}° round from the ship after ${L.attempt + 1} tries`);
         if (L.checkpoints.length < 3 || L.checkpoints.length > 5 || !L.vault || !L.chests.length) errors.push(`${what}: ${L.checkpoints.length} lanterns, ${L.vault ? 'a' : 'no'} vault, ${L.chests.length} chests`);
@@ -3573,7 +3580,7 @@ const checks = {
     if (fresh.visited || fresh.chest || fresh.coins.length || fresh.caches.length || fresh.lv !== 1) errors.push('a new record should be unvisited, empty and at the level it is made on');
     const told = (o) => Object.entries(o).map(([k, n]) => `${n} ${k}`).join(', ');
     const nPlans = Object.keys(PLANS).length;
-    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}; each island's own laid from every landing and met first, its others ${extra.laid} times of ${extra.owed} (${extra.two.size} islands with two moves or more, ${extra.three.size} with three); ${towers.floors} crumbling floors on the towers with no ladder; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; the Falls' ${ledgePools.n} pools up on the hill on ${ledgePools.levels} levels waded in from ${ledgePools.ways} sides and out again (and ${ledgePools.ice} of ice in the cold); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
+    return { errors, note: `${nPlans} plan${nPlans === 1 ? '' : 's'}; Climb lays out ${keys.length} test islands as before Phase 18; ${ordinary.length} ordinary islands in the world (${told(byPlan)}; ${told(tiers)}; ${told(versions)}), all laid out and climbed, ${Math.round(secs / Math.max(1, ordinary.length))} s each on average; no two islands within 1.5 km on the same plan and no shaped island on Climb; moves: ${moveNote}; each island's own laid from every landing and met first, its others ${extra.laid} times of ${extra.owed} (${extra.two.size} islands with two moves or more, ${extra.three.size} with three); ${towers.floors} crumbling floors on the towers with no ladder; ${coastal.length} islands on a plan that follows their coast or one for round islands, laid out from ${landings} landings (${rolls} re-rolls; ${(most.work / 1e6).toFixed(2)} million steps of the controller at most, ${most.at}), the rowboat put in from ${puts} bearings, ${strayMost.toFixed(0)}° from the ship at most; the Falls' ${ledgePools.n} pools up on the hill on ${ledgePools.levels} levels waded in from ${ledgePools.ways} sides and out again (and ${ledgePools.ice} of ice in the cold); landmarks, the wreck and the ridge walk at level 0; old saves keep visited and their chests` };
   },
 
   // The pressed-flower book (15.2, ashore/flowers.js): one flower on every island it grows on, in the game's

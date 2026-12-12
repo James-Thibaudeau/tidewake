@@ -22,7 +22,11 @@
 // `I.moves` is the island's own move first, then the others; the plan lays the
 // others only once the island's own is laid, and only where they fit, so the
 // own move is the one a level is sure to have. planFor (plans.js) reads them
-// back; a made-up island (the checks') takes its moves by its seed.
+// back; a made-up island (the checks') takes its moves by its seed. Last, a
+// move a plan has learnt after all that (`late`: a Tower's boulder) goes to an
+// island still with none, where it is on fewer than a third of the biome's
+// islands as their own and half in all (lateMoves), so nothing handed out
+// before it moves.
 // Pure data (no three.js) so it runs in Node.
 import { SECRET_ISLANDS, ASHORE_BIOMES } from '../config.js';
 import { difficultyFor } from './kit.js';
@@ -53,10 +57,10 @@ const notAfter = (I, m) => !!NOT_AFTER[I.name ?? (I.away != null ? `far:${I.id}`
 // keeps the move it was given then now that boulders are laid too (18.5b).
 const TIE = ['ladder', 'vine'];
 
-/** The moves island I's plan can lay there as the island's own (no ladder near home): the plan's `can`, or with `too` those as well. */
-export function movesOpen(I, too = true) {
+/** The moves island I's plan can lay there as the island's own (no ladder near home): the plan's `can`, or with `too` those as well, and with `late` (as `too` unless said) its `late`. */
+export function movesOpen(I, too = true, late = too) {
   const P = PLANS[planFor(I).plan], easy = difficultyFor(I).tier === 'easy';
-  return [...(P.can || []), ...((too && P.too) || [])].filter((m) => !(easy && m === 'ladder') && !CANT[I.name]?.includes(m));
+  return [...(P.can || []), ...((too && P.too) || []), ...((late && P.late) || [])].filter((m) => !(easy && m === 'ladder') && !CANT[I.name]?.includes(m));
 }
 
 /** The moves island I's plan can lay there after the island's own move `own` (null: it has none), in the island's order: none near home. */
@@ -102,15 +106,34 @@ export function assignMoves(islands) {
     // Horn's arm, vines or a boulder over a Sinkhole's pool), the one on fewest islands so far, by its seed between two
     for (const I of list.slice().sort((a, b) => a.id - b.id)) {
       if (I.moves.length) continue;
-      const ways = movesOpen(I).filter((m) => used[m] < cap);
+      const ways = movesOpen(I, true, false).filter((m) => used[m] < cap);
       if (!ways.length) continue;
       const least = Math.min(...ways.map((m) => used[m])), m = movePick(I, ways.filter((w) => used[w] === least));
       used[m]++;
       I.moves = [m];
     }
+    const own = { ...used };
     moreMoves(list, used);
+    lateMoves(list, own, used);
   }
   return islands;
+}
+
+/**
+ * A move a plan learnt to lay after the islands had all their others (`late`), to an island of a biome's still with
+ * none, in id order: one its plan lays there that is the own move of fewer than a third of the biome's islands so far
+ * (`own`) and on fewer than half in all (`used`), the one on fewest, by its seed between two. Changes both counts.
+ */
+function lateMoves(list, own, used) {
+  const cap = moveCap(list.length), capAll = moveCapAll(list.length);
+  for (const I of list.slice().sort((a, b) => a.id - b.id)) {
+    if (I.moves.length) continue;
+    const ways = (PLANS[planFor(I).plan].late || []).filter((m) => movesOpen(I).includes(m) && own[m] < cap && used[m] < capAll);
+    if (!ways.length) continue;
+    const least = Math.min(...ways.map((m) => own[m])), m = movePick(I, ways.filter((w) => own[w] === least));
+    own[m]++; used[m]++;
+    I.moves = [m];
+  }
 }
 
 /** The moves a biome's islands have besides their own (18.5c), added to `I.moves` in id order; `used`: how many islands each move is on so far. */

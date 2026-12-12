@@ -18,6 +18,9 @@ import { moveCapsule, makeResult, overlaps } from './collide.js';
 
 const STEP = 1 / 120; // fixed physics step (s)
 
+/** How many physics steps every controller has taken, all told: what a check counts to hold how much work a layout's tests do. */
+export const work = { steps: 0 };
+
 /**
  * How much of gravity pulls at this moment. `jump` is the jump in progress:
  * 'held' (the button is still down), 'cut' (let go while rising) or null
@@ -166,6 +169,7 @@ export class CharacterController {
 
   step(dt, input, ev) {
     const P = this.P, v = this.vel;
+    work.steps++;
     // ---- wish direction & speed
     // (reeling from a bump, knock(): no steering until it has run its course)
     const reeling = this.reel > 0;

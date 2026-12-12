@@ -44,8 +44,8 @@ export function layoutLevel(I, opts = {}) {
   const name = opts.plan || planFor(I).plan, plan = PLANS[name];
   if (!plan) throw new Error(`no plan called "${name}"`);
   // (the island's own move, the first of its moves, is the one a level must lay; the others are laid where they fit: 18.5c.
-  // One the plan has learnt since, `too`, is owed only on an island of the world's, each of which is known to have room for it)
-  const moves = opts.moves || I.moves || madeUpMoves(I, plan), owed = moves.slice(0, 1).filter((m) => BUILT.includes(m) && ((plan.can || []).includes(m) || (!!I.moves && (plan.too || []).includes(m))));
+  // One the plan has learnt since, `too` or `late`, is owed only on an island of the world's, each of which is known to have room for it)
+  const moves = opts.moves || I.moves || madeUpMoves(I, plan), owed = moves.slice(0, 1).filter((m) => BUILT.includes(m) && ((plan.can || []).includes(m) || (!!I.moves && [...(plan.too || []), ...(plan.late || [])].includes(m))));
   let L = null;
   for (let attempt = 0; attempt < 40; attempt++) {
     L = plan.layout(I, { ...opts, moves, attempt });
