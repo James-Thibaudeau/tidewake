@@ -9,6 +9,7 @@
 //                                       windows' glazing bars), the window panes (with when
 //                                       each lights), the lamps, the chimneys, the sails of
 //                                       the windmills
+//   laidTop(ground)                     the top of the paving as drawn, at any point (what you walk on)
 //   townCost(mesh, { low })             draw calls and triangles at each level of detail
 // Colours here are linear, as three.js keeps them. The ground batch also says what each
 // triangle is (GROUND_TAGS) and which way it runs, for the town on foot's textured ground
@@ -63,6 +64,40 @@ export function batch(panes = false, tags = false) {
       n++;
     },
     done() { return { position: pos.slice(0, n * 3), normal: nrm.slice(0, n * 3), color: col.slice(0, n * 3), warm: panes ? warm.slice(0, n * 3) : null, lit: panes ? lit.slice(0, n * 2) : null, tags: tags ? tg.slice(0, n * 3) : null, triangles: n / 3 }; },
+  };
+}
+
+/** The tags of the ground batch that are paving laid on the ground (the rest are plinths, piles and walls, or a stair's treads). */
+const LAID = new Set(['quay', 'main', 'square', 'lane', 'path'].map((k) => TAG[k]));
+
+/**
+ * What is laid on the ground, as it is drawn: (x, z) => the top of the highest triangle there that faces up, or
+ * -Infinity. `G`: a tagged batch as `done()` gives it (meshTown's ground; the near kit's kerbs). `all`: every
+ * tag in it, not only the paving. So whoever walks there stands on the stones, not on a guess at them.
+ */
+export function laidTop(G, { all = false } = {}) {
+  const cells = new Map(), P = G.position, key = (i, j) => i * 65536 + j;
+  for (let t = 0; t < P.length; t += 9) {
+    if (!(all || LAID.has(G.tags[t])) || G.normal[t + 1] < 0.5) continue;
+    const xs = [P[t], P[t + 3], P[t + 6]], zs = [P[t + 2], P[t + 5], P[t + 8]];
+    for (let i = Math.floor(Math.min(...xs)); i <= Math.floor(Math.max(...xs)); i++) for (let j = Math.floor(Math.min(...zs)); j <= Math.floor(Math.max(...zs)); j++) {
+      const k = key(i, j), list = cells.get(k);
+      if (list) list.push(t); else cells.set(k, [t]);
+    }
+  }
+  return (x, z) => {
+    const list = cells.get(key(Math.floor(x), Math.floor(z)));
+    let top = -Infinity;
+    if (!list) return top;
+    for (const t of list) {
+      const ax = P[t], az = P[t + 2], bx = P[t + 3] - ax, bz = P[t + 5] - az, cx = P[t + 6] - ax, cz = P[t + 8] - az, d = bx * cz - cx * bz;
+      if (Math.abs(d) < 1e-9) continue;
+      const px = x - ax, pz = z - az, u = (px * cz - cx * pz) / d, v = (bx * pz - px * bz) / d;
+      if (u < -1e-4 || v < -1e-4 || u + v > 1.0001) continue;
+      const y = P[t + 1] + u * (P[t + 4] - P[t + 1]) + v * (P[t + 7] - P[t + 1]);
+      if (y > top) top = y;
+    }
+    return top;
   };
 }
 

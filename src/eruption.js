@@ -21,7 +21,8 @@ import { FINAL_CHAPTER } from './rival.js';
 import { Run } from './eruption-run.js';
 import { Refugees } from './eruption-quests.js';
 import { buildSaltmarshFire } from './sea-eruption.js';
-import { drawnHeight, glowTexture } from './world.js';
+import { glowTexture } from './world.js';
+import { drawnHeight } from './island-forms.js';
 import { setAshfall } from './sea-zones.js';
 import { lerp, bearingDeg, headingOf, wrapAngle } from './util.js';
 

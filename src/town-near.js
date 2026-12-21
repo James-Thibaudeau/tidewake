@@ -17,11 +17,12 @@
 //   nearTown(level, { low })         every piece: { items, cords, kerbs, solids, style, kit }
 //   meshNear(level, { low })         its triangles: { things, ground (kerbs and the quay's
 //                                    coping, tagged as town-shapes.js's ground is), solids }
+//   walkNear(level, near)            the level with the kit in it, to walk: its furniture, its kerbs underfoot
 //   nearCost(near, sea, { low })     a town on foot by count: the sea's town up close and
 //                                    the near kit (its ink not on Low)
 import { WOOD, DARKWOOD, IRON, BRASS, THINGS } from './town-bits.js';
 import { lotPoint, lotsOverlap, QUAY } from './town-layout.js';
-import { batch, emit, hexColor, townCost, GROUND_TAGS } from './town-shapes.js';
+import { batch, emit, hexColor, townCost, laidTop, GROUND_TAGS } from './town-shapes.js';
 import { hash2, headingOf } from './util.js';
 import { obox } from './ashore/shapes.js';
 import { inPlan, spanOf } from './ashore/town-ways.js';
@@ -38,6 +39,9 @@ export const NEAR_BUDGET = { calls: 18, triangles: 72000, low: { calls: 14, tria
 /** Washing: the cord's height over the lane at its lowest, how far it may span and sag, how many lines a town has,
  * how long what hangs from it, and the room it always leaves over the ground (nothing hangs in your face). */
 export const WASHING = { clear: 2.8, span: 9, sag: 0.22, most: 8, cloth: [0.35, 0.75], headroom: 2.0 };
+
+/** How high a kerb's top, or the coping's, stands over the paving beside it. */
+const KERB = 0.07;
 
 const SAIL = '#efe6d2', RED = '#c9453a', TEAL = '#2f6f7a', CREAM = '#f4e9d2', ROPE = '#c9b48a', NET = '#5f7f6a', TERRACOTTA = '#b8643e';
 
@@ -308,6 +312,16 @@ export function nearTown(level, { low = false } = {}) {
     }
   }
 
+  // (a pot or a crate whose foot comes down on a kerb stands on it)
+  for (const I of items) {
+    if (!I.solid) continue;
+    for (const R of kerbs) for (let j = 1; j < R.pts.length; j++) {
+      const p = R.pts[j - 1], n = R.pts[j], dx = n.x - p.x, dz = n.z - p.z, u = ((I.M.x - p.x) * dx + (I.M.z - p.z) * dz) / (dx * dx + dz * dz || 1e-9);
+      const off = (I.M.x - p.x - dx * u) * p.px + (I.M.z - p.z - dz * u) * p.pz;
+      if (u >= 0 && u <= 1 && off >= R.from && off <= R.to) I.M.y = Math.max(I.M.y, p.y + (n.y - p.y) * u + KERB - 0.02);
+    }
+  }
+
   // ---- the furniture you'd walk into, as colliders (the level hasn't them: ashore/town.js adds them when it draws the kit)
   const solids = items.filter((I) => I.solid).map((I) => solidOf(I)).filter(Boolean);
   return { style: T.style, kit: K, items, cords, kerbs, solids };
@@ -317,6 +331,12 @@ export function nearTown(level, { low = false } = {}) {
 function nearSeg(x, z, a, b) {
   const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
   return Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
+}
+
+// one box of a piece's parts as a collider
+function partBox([, , w, h, d, x, y, z], M) {
+  const [cx, cz] = lotPoint(M, M.mirror ? -x : x, z);
+  return obox(cx, M.y + y + h / 2, cz, w / 2, h / 2, d / 2, M.yaw, 'wood');
 }
 
 /** A piece of furniture as a box collider round its parts (null if it is too low to walk into). */
@@ -375,7 +395,7 @@ export function meshNear(level, { low = false } = {}) {
     for (let j = 1; j < R.pts.length; j++) {
       const p = R.pts[j - 1], n = R.pts[j], ux = n.x - p.x, uz = n.z - p.z, l = Math.hypot(ux, uz) || 1;
       G.mark(TAG[R.tag], ux / l, uz / l);
-      const inner = (P) => [P.x + P.px * R.from, P.y + 0.07, P.z + P.pz * R.from], outer = (P) => [P.x + P.px * R.to, P.y + 0.07, P.z + P.pz * R.to];
+      const inner = (P) => [P.x + P.px * R.from, P.y + KERB, P.z + P.pz * R.from], outer = (P) => [P.x + P.px * R.to, P.y + KERB, P.z + P.pz * R.to];
       const low = (P) => [P.x + P.px * R.to, P.lo, P.z + P.pz * R.to], foot = (P) => [P.x + P.px * R.from, P.y - 0.02, P.z + P.pz * R.from];
       face(G, inner(p), inner(n), outer(n), outer(p), [0, 1, 0], col);
       face(G, outer(p), outer(n), low(n), low(p), [p.px, 0, p.pz], side);
@@ -402,6 +422,22 @@ function tube(B, a, b, r, col) {
   const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, sx = (dz / l) * r, sz = (-dx / l) * r;
   const at = (p, u, v) => [p[0] + sx * u, p[1] + r * v, p[2] + sz * u];
   for (const [u0, v0, u1, v1, n] of [[-1, 1, 1, 1, [0, 1, 0]], [1, 1, 1, -1, [sx / r, 0, sz / r]], [1, -1, -1, -1, [0, -1, 0]], [-1, -1, -1, 1, [-sx / r, 0, -sz / r]]]) face(B, at(a, u0, v0), at(b, u0, v0), at(b, u1, v1), at(a, u1, v1), n, col);
+}
+
+/**
+ * A town's level with its near kit `N` (meshNear's) in it, to walk: the furniture among the colliders, and the
+ * kerbs and the quay's coping underfoot where they stand proud of the paving; `screens` is what
+ * stands out from the walls above your head (signs, sills, flower boxes): nothing to walk into, but in the way of a
+ * camera close to the wall. `level` itself is left as it was.
+ */
+export function walkNear(level, N) {
+  const kerb = laidTop(N.ground, { all: true });
+  const screens = [];
+  for (const { kind, parts, M } of N.near.items) {
+    if (kind === 'sign') screens.push(partBox(['box', '', 0.24, 0.9, 1.1, 0, 1.93, 0.53], M));
+    if (kind === 'facade') for (const p of parts) if (p[0] === 'box' && p[6] > 2 && Math.max(p[2], p[4]) > 0.5) screens.push(partBox(p, M));
+  }
+  return { ...level, screens, colliders: [...level.colliders, ...N.solids], groundAt: (x, z) => Math.max(level.groundAt(x, z), kerb(x, z)) };
 }
 
 /**
