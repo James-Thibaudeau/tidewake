@@ -62,7 +62,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       by enough to see.
       Gallery sheet `sea-shadows`; check `seashadow`. Nobody has played it
       by hand, or on a phone
-      (PR_LINK).
+      ([#201](https://github.com/James-Thibaudeau/tidewake/pull/201)).
 - [x] **The wreck as the first walkable level** (left over from Phase 3): a
   short, safe walk from the beach up the bow rocks, down the deck and over
   the caved-in planks to grandfather's cabin. It needs no anchor (you climb
