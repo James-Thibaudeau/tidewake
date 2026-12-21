@@ -4343,7 +4343,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       every biome and plan has at least two. The look is
       `ashore/set-piece-art.js` (the windmill's sails turn, the bell sways,
       the spring steams), the words `set-piece-text.js`.
-    - Six more kits (PRLINK), so fourteen of the plan's twenty: a watchtower,
+    - Six more kits
+      ([#199](https://github.com/James-Thibaudeau/tidewake/pull/199)), so fourteen of the plan's twenty: a watchtower,
       a beached balloon, a hermit's hut and garden, an old fort and its
       cannon, a great stone face, a rowboat stuck in a tree. They were picked
       for the biomes and plans that had the fewest: tropical (two to four kits
