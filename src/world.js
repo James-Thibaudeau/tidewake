@@ -14,6 +14,7 @@ import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } 
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, foamUniforms } from './sea-foam.js';
+import { CAST_GLSL, takeCast } from './sea-shadow.js';
 import { buildWreckModel, wreckRocks, WRECK_STACKS, WRECK_SOLID, WRECK_MOORING } from './ashore/wreck.js';
 import { buildElderTree } from './elder-tree.js';
 import { buildSeaArch, ARCH } from './sea-arch.js';
@@ -718,6 +719,7 @@ ${WAVE_AGO_GLSL}
 varying vec2 vUv;
 varying vec2 vAt;
 varying vec2 vSurf;
+varying vec3 vWorld;
 #include <fog_pars_vertex>
 void main() {
   vUv = uv;
@@ -729,6 +731,7 @@ void main() {
   float h = waveHeightK(wp.xz, k), amp = max(uWaveScale * k.x * 1.25 + swellAt(k) * 3.2, 0.05);
   vSurf = vec2(h, waveAgo(wp.xz, k, 0.9)) / amp;
   wp.y = h + position.y;
+  vWorld = wp.xyz;
   vec4 mvPosition = viewMatrix * wp;
   gl_Position = projectionMatrix * mvPosition;
   #include <fog_vertex>
@@ -738,13 +741,15 @@ uniform vec3 uColor;
 uniform vec3 uLight;
 uniform float uTime;
 varying vec2 vUv;
+varying vec3 vWorld;
+${CAST_GLSL}
 #include <fog_pars_fragment>
 void main() {
   float a = vUv.x * 6.2831853;
   float edge = 0.62 + 0.07 * sin(a * 37.0 + uTime * 0.8) + 0.05 * sin(a * 13.0 - uTime * 0.5);
   float band = step(vUv.y, edge);
   float inner = step(vUv.y, edge * 0.45 + 0.04 * sin(a * 29.0 + uTime));
-  gl_FragColor = vec4(uColor * uLight, band * (0.42 + inner * 0.22));
+  gl_FragColor = vec4(uColor * uLight * castTint(vWorld), band * (0.42 + inner * 0.22));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -760,10 +765,13 @@ uniform vec3 uLight;
 varying vec2 vUv;
 varying vec2 vAt;
 varying vec2 vSurf;
+varying vec3 vWorld;
 ${NOISE_GLSL}
 ${FOAM_RULES_GLSL}
+${CAST_GLSL}
 #include <fog_pars_fragment>
 void main() {
+  vec3 sun = castTint(vWorld); // (asked before any pixel is dropped: it looks at its neighbours)
   float s = foamState(uFoamWind.z, 0.0);            // 0 a calm, 1 a gale
   float v = vUv.y / mix(0.3, 1.0, s);                // 0 at the inside edge, 1 at the surf's outer edge today
   if (v > 1.3) discard;
@@ -780,7 +788,7 @@ void main() {
   float lace = step(mix(0.6, 0.44, max(was, s * 0.6)), rag + (0.5 - v / max(reach, 0.01)) * 0.25) * (1.0 - smoothstep(reach - 0.2, reach, v));
   float alpha = max(max(wash, line) * 0.95, lace * 0.8);
   if (alpha < 0.01) discard;
-  gl_FragColor = vec4(vec3(0.97, 0.99, 1.0) * min(uLight * 1.1, vec3(1.0)), alpha);
+  gl_FragColor = vec4(vec3(0.97, 0.99, 1.0) * min(uLight * 1.1, vec3(1.0)) * sun, alpha);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -792,7 +800,7 @@ function ringMaterial(frag, extra = {}) {
     vertexShader: ringVert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
-  return m;
+  return takeCast(m); // (the shadows on the sea lie on these too)
 }
 // (both drawn with the live sea's zones: waves.js, setWaveSea)
 const shallowMat = followSea(ringMaterial(shallowFrag, { uColor: { value: new THREE.Color('#5fe0d2') } }));

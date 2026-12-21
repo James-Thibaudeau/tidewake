@@ -44,6 +44,25 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     The sky shader made stray NaN pixels (`pow` of a value rounded just
     below zero), which bloom blurred into large black areas. The sky is
     fixed, and a guard pass now scrubs NaN/Inf before bloom.
+  - Shadows on the sea (`src/sea-shadow.js`): the boat, the cliffs, the
+    piers, the sea stacks and the ice throw one hard-edged band of darker
+    water that bends over the waves. It reads the shadow maps already drawn
+    for the land, so there is nothing new to draw. A cloud's shadow and a
+    cliff's don't add up; the surf, the pale ring round a shore and the wake
+    are shaded with the water under them; the light on the clear shallows'
+    bed fades in it. Gone by dusk, at night and under an overcast sky.
+    - The shadow maps now look 1,000 m towards the sun for what throws a
+      shadow, not 300 m: with a low sun the water (and the land) in a tall
+      mountain's lee was lit. It costs up to 9 draw calls.
+    - Cost on High at 3000×2000 on the development Mac, against the same
+      views before: 0.2 to 0.8 ms on a frame of 15 to 17 ms. Low is as it
+      was: no shadow maps, and none of this is compiled.
+    - Measured: with the picture's camera held and the shadow maps' moved
+      and turned as if sailing, at most one pixel in 1.5 million changed
+      by enough to see.
+      Gallery sheet `sea-shadows`; check `seashadow`. Nobody has played it
+      by hand, or on a phone
+      (PR_LINK).
 - [x] **The wreck as the first walkable level** (left over from Phase 3): a
   short, safe walk from the beach up the bow rocks, down the deck and over
   the caved-in planks to grandfather's cabin. It needs no anchor (you climb
@@ -5361,8 +5380,12 @@ From Phase 18.2 (the plans that follow a coast):
   islands push a boulder to their crown. Big islands don't chain two plans.
 
 From the visual effects (`src/fx.js`, `src/toon.js`):
-- [ ] Shadows on the ocean: the boat and cliffs cast none on the water
-  (the custom water shader needs the shadow chunks and the cel band).
+- [x] Shadows on the ocean: the boat, the cliffs and the towns cast them
+  now (`src/sea-shadow.js`; see the visual upgrade, above).
+- [ ] Shadows on the sea stop where the shadow maps do: they thin out from
+  490 m and are gone at 665 m on desktop, 98 m and 133 m on touch, so a far
+  mountain's shadow isn't seen from the open sea. Nobody has tried them on
+  a real phone.
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like

@@ -4,6 +4,7 @@
 // Three things larger than a wave give the eye something to read: paler water over the
 // shallows round a shore (shoreMap), darker gust bands running downwind, and the shadows of
 // the clouds. All three only colour the water; its shape, and how a boat rides it, is waves.js.
+// The boat's and the cliffs' own shadows are sea-shadow.js, darkening the water by the clouds' rule.
 // Home waters (sea-zones.js) are the shallows at their strongest: clear turquoise water
 // with the sand showing through (SHALLOWS_GLSL below, kept in a block of its own).
 // The zones also darken the open sea a shade, and rough water more, with whitecaps that
@@ -14,6 +15,7 @@ import { WAVE_GLSL, WAVE_LOD_GLSL, NOISE_GLSL, waveUniforms, followSea } from '.
 import { ROGUE } from './config.js';
 import { clamp, smoothstep } from './util.js';
 import { CALM, CALM_GLSL } from './ashore/still-water.js';
+import { SEA_CAST, CAST_GLSL, takeCast } from './sea-shadow.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
@@ -129,7 +131,7 @@ void main() {
 // with distance and at a shallow angle, where water only shows the sky.
 const lin = (hex) => { const c = new THREE.Color(hex); return `vec3(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)})`; };
 const SHALLOWS_GLSL = /* glsl */ `
-vec3 clearShallows(vec3 col, vec2 p, vec3 v, vec3 n, float hn, float off, float dist, float k) {
+vec3 clearShallows(vec3 col, vec2 p, vec3 v, vec3 n, float hn, float off, float dist, float k, float inCast) {
   if (k <= 0.001) return col;
   // the edge is a lumpy bank, not a ring: the fade is pushed in and out, most at its middle
   // (and the bank drops off quickly there, with a paler lip of sand just inside it)
@@ -159,11 +161,11 @@ vec3 clearShallows(vec3 col, vec2 p, vec3 v, vec3 n, float hn, float off, float 
     // ripple bands in the sand
     float rip = sin((bp.x * 0.5 + bp.y * 0.85 + vnoise(bp * 0.09 + 3.0) * 9.0) * 1.4);
     bed *= 1.0 - smoothstep(0.35 - aa, 0.35 + aa, rip) * 0.11 * (1.0 - smoothstep(50.0, 150.0, dist));
-    // slow caustic lines, where two drifting patterns agree; fainter without the sun on the water
+    // slow caustic lines, where two drifting patterns agree; fainter without the sun on the water, and in a ship's or a cliff's shadow
     vec2 cq = bp * 0.28;
     float ca = vnoise(cq + vec2(uTime * 0.05, uTime * 0.03));
     float cb = vnoise(cq * 1.31 + 11.0 - vec2(uTime * 0.04, -uTime * 0.045));
-    bed += ${lin('#e9fff2')} * (1.0 - smoothstep(0.015, 0.04 + aa * 0.5, abs(ca - cb))) * mix(0.1, 0.3, clamp(uCloud.w * 1.25, 0.0, 1.0));
+    bed += ${lin('#e9fff2')} * (1.0 - smoothstep(0.015, 0.04 + aa * 0.5, abs(ca - cb))) * mix(0.1, 0.3, clamp(uCloud.w * 1.25, 0.0, 1.0)) * (1.0 - inCast * 0.75);
     col = mix(col, bed, see * mix(0.7, 0.42, deep));
   }
   return col;
@@ -209,6 +211,7 @@ ${FOAM_RULES_GLSL}
 ${FOAM_GLSL}
 ${SHALLOWS_GLSL}
 ${CALM_GLSL}
+${CAST_GLSL}
 void main() {
   vec2 p = vWorld.xz;
   // the weather's wave scale and swell as the sea zones leave them here (half in home
@@ -264,6 +267,9 @@ void main() {
   // cloud shadows: only the thick of a cloud throws one, its thin edges let the sun through
   float cloudThr = mix(0.66, 0.34, uCloud.z);
   float shade = smoothstep(cloudThr + 0.05, cloudThr + 0.17, vCloud) * uCloud.w * uBig.z;
+  // ...and the boat's, the cliffs' and the towns': where a cloud has the sun already, they take only what is left of it
+  float inCast = castShade(vWorld);
+  shade = max(shade, inCast);
 
   // ---- water body: deep navy troughs rising smoothly to blue, teal where a face catches the light
   float slope = length(n.xz);
@@ -301,7 +307,7 @@ void main() {
   // close to a shore the sand shows through: turquoise, fading with the daylight
   col = mix(col, uShallow, shoal * 0.5 * (1.0 - uLantern.w * 0.7));
   // home waters: clear water over sand (SHALLOWS_GLSL)
-  col = clearShallows(col, p, v, n, hn, off, dist, vSea.x * uBig.x);
+  col = clearShallows(col, p, v, n, hn, off, dist, vSea.x * uBig.x, inCast);
 
   // ---- foam (sea-foam.js): the lace by a shore, the whitecaps, and what foam does to far water
   float rag;
@@ -317,7 +323,7 @@ void main() {
   foam = max(foam, rd * 0.6);
 
   // ---- lighting
-  vec3 light = uAmbient + uLightCol * (1.0 - shade * 0.75);
+  vec3 light = uAmbient + uLightCol * (1.0 - shade * ${SEA_CAST.dark});
   float ld = length(vWorld - uLantern.xyz);
   light += vec3(1.0, 0.72, 0.38) * uLantern.w * (step(ld, uLanternR * 0.45) * 0.35 + step(ld, uLanternR) * 0.35);
   // a firework overhead colours the water under it for a moment, in two bands like the lantern's
@@ -413,10 +419,10 @@ export class Ocean {
       uCloud: { value: new THREE.Vector4(0, 0, 0.3, 0) },  // (drift x, drift z, sky cover, how dark a shadow is)
       uCloudDir: { value: new THREE.Vector2(1, 0) },
     };
-    this.material = followSea(new THREE.ShaderMaterial({
+    this.material = followSea(takeCast(new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader, fragmentShader, fog: true,
       defines: quality === 'low' ? { LOW_Q: 1 } : {},
-    })); // (drawn with the live sea's zones: waves.js, setWaveSea)
+    }))); // (drawn with the live sea's zones: waves.js, setWaveSea; and the shadows on it: sea-shadow.js)
     this.mesh = new THREE.Mesh(oceanGeometry(4200, segs), this.material);
     this.mesh.name = 'ocean';
     this.mesh.frustumCulled = false;

@@ -307,6 +307,7 @@ src/
   outfit-hair.js  the hair styles, in locks from a scalp with a hairline
   outfit-hats.js  the hats, and pressing the hair to fit inside each
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
+  sea-shadow.js   the shadows the boat, the cliffs and the towns throw on the sea, read from the sun's shadow maps (fx.js): when there are any, how far off they go, and the GLSL for the sea, the surf and the wake (pure)
   sea-foam.js     the sea's foam: how much by distance from a shore and by the wind, whitecaps on the crests, the drift and the frame that follow the wind; the rules and the same rules as GLSL (pure)
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
   weather.js      weather states, wind, rain, lightning, wind streaks
