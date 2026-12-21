@@ -5028,7 +5028,7 @@ own moves) can be picked up any time.
     under the washing, and every town still walked by the real controller with
     the furniture in it. The gallery's `street` subject and the `town-street`,
     `town-streets` and `town-street-low` sheets show it.
-  - [x] The near kit in the game (PRLINK): walking Port
+  - [x] The near kit in the game ([#200](https://github.com/James-Thibaudeau/tidewake/pull/200)): walking Port
     Haven draws it, with the ground textured, and going aboard takes it away
     again. The level is laid on the ground as it is drawn: the sea's own heights
     (`drawnHeight`, now in `island-forms.js`) and the paving's own triangles
