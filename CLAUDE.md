@@ -263,6 +263,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `boat/parts.js`, built by `boat/his-ship.js`): `boat.setShip('his' | 'own')` picks the look and
   `boat.style` is the index into `HULL_STYLE`, `SIZE_SCALE` and the figurehead mounts; stats still come
   only from `applyUpgrades`. Each ship has its own livery (`paintYard.livery`). She is never named.
+- **Characters**: everybody (you, Sable, Grandma, the old crew) is an `Explorer` (`explorer.js`) dressed by `outfits.js`,
+  with the head in `outfit-head.js`, `outfit-face.js`, `outfit-hair.js` and `outfit-hats.js`. What keeps things from clipping:
+  a new hat needs an entry in `FITS` (`pressHair` presses the hair inside it); what lies on the clothes is placed by the
+  surface `R(y, a)` (`onBody`, `band`, `cord`, `patch`), never by a number; a detail thinner than the ink line is `flat`; what
+  hangs below the hips goes on the `hem` bone, built with `drape`, and `explorer-cloth.js` bends it with the thighs.
 - **`UI`, `Boat` and `SoundSystem` are each one class split over several
   files.** The core is `src/ui.js` / `src/boat.js` / `src/audio.js`; the rest
   is mixed in from `src/ui/`, `src/boat/` and `src/audio/` (see the header of

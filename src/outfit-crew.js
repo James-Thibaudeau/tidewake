@@ -17,10 +17,10 @@ const cone = (r, h, seg = 5) => new THREE.ConeGeometry(r, h, seg);
 const BRASS = '#d9a441', BRASS2 = '#a87a26', SILVER = '#d4d9de', SILVER2 = '#98a0a8', CREAM = '#f4ecdc';
 
 // ------------------------------------------------------------------- hats
-/** The hats: head space, as HATS in outfits.js. `HC` is the head's centre. */
+/** The hats, for outfit-hats.js: the cap's parts (it seats them), and the pencil in head space (`HC` is the head's centre). */
 export const CREW_HATS = {
   /** Wren's lookout's cap: a long knitted stocking cap with a cream stripe, slouched down the back to a bobble. */
-  lookout(c, K, HC) {
+  lookout(c, K) {
     const h = c.hat, { part, group } = K;
     const parts = [
       part(new THREE.SphereGeometry(0.385, 20, 10, 0, TAU, 0, 1.4), h.base, { sx: 1.03, sz: 1.04 }),
@@ -33,7 +33,7 @@ export const CREW_HATS = {
         part(sph(0.08, 10, 8), CREAM, { y: 0.53 }),
       ], { y: 0.3, z: -0.03, rx: -0.6 }),
     ];
-    return group(parts, { y: HC - 0.02, z: -0.02, rx: -0.26 });
+    return parts;
   },
   /** Chips's stub of carpenter's pencil, tucked behind the right ear: no hat at all. */
   pencil(c, K, HC) {
@@ -45,66 +45,56 @@ export const CREW_HATS = {
       part(cone(0.008, 0.018, 6), LEAD, { y: 0.154 }),
     ];
     // (lying along the side of the head over the ear, its point toward the front, tipped down a little)
-    return group(parts, { x: 0.352, y: HC + 0.02, z: -0.04, rx: PI / 2 - 0.28, rz: 0.12, order: 'ZXY' });
+    return group(parts, { x: 0.372, y: HC + 0.02, z: -0.04, rx: PI / 2 - 0.28, rz: 0.12, order: 'ZXY' });
   },
 };
-/** Hats that are no hat: the hair stays as it is (outfits.js buildHead). */
-export const HATLESS = new Set(['pencil']);
 
 // ------------------------------------------------------------------- neck
 /** Bram's bosun's whistle: a silver bosun's call on a white lanyard, hanging on the chest. Torso space. */
-export function whistle(T, p, K, CHEST_R) {
-  const { part, group } = K, CORD = '#efe7d6';
-  const rr = (CHEST_R[p.top.style] ?? 0.232) + 0.01, tilt = 0.4;
-  T.push(part(new THREE.TorusGeometry(rr, 0.007, 4, 16, PI), CORD, { y: 0.56, rx: PI / 2 + tilt }));
-  T.push(part(tor(0.08, 0.007, 4, 14), CORD, { y: 0.585, rx: PI / 2 }));
-  const y = 0.56 - rr * Math.sin(tilt), z = rr * Math.cos(tilt) + 0.014;
+export function whistle(T, K, low) {
+  const { part, group, onBody, R } = K;
+  T.push(K.cord('#efe7d6', R, low, 0.007));
   const call = [
     part(tor(0.012, 0.004, 4, 8), SILVER2, { y: -0.004 }),                              // the shackle it hangs from
     part(cyl(0.011, 0.007, 0.11, 8), SILVER, { x: -0.01, y: -0.03, rz: PI / 2 - 0.35 }), // the gun (the pipe)
     part(sph(0.024, 10, 8), SILVER, { x: 0.045, y: -0.05 }),                            // the buoy
     part(box(0.07, 0.022, 0.006), SILVER2, { x: 0.01, y: -0.058, rz: -0.35 }),          // the keel under them
   ];
-  T.push(group(call, { y, z, rx: -0.2, s: 1.15 }));
+  T.push(group(call, { ...onBody(R, 0, low, 0.016), s: 1.2 }));
 }
 
 /** Pip's neckerchief: the plain one's knot and front point, with white spots. Torso space, over the neckerchief outfits.js draws. */
 export function spots(T, K) {
-  const { part } = K;
-  // on the front point (the cone outfits.js lays on the chest: y 0.44, z 0.222, leaning out by 0.12)
-  for (const [x, y] of [[0, 0.48], [-0.04, 0.495], [0.04, 0.495], [-0.022, 0.445], [0.022, 0.445], [0, 0.405]]) {
-    T.push(part(sph(0.011, 6, 4), '#fff8e7', { x, y, z: 0.252 + (0.44 - y) * 0.12, sz: 0.45 }));
-  }
-  // and round the collar
-  for (let i = 0; i < 7; i++) {
-    const a = PI / 2 + (i - 3) * 0.42;
-    T.push(part(sph(0.01, 6, 4), '#fff8e7', { x: Math.sin(a - PI / 2) * 0.128, y: 0.538, z: Math.cos(a - PI / 2) * 0.128, sy: 0.6 }));
-  }
+  const { part, flat, onBody, R } = K, dot = (a, y, off, r) => T.push(flat(part(sph(r, 8, 6), '#fff8e7', { ...onBody(R, a, y, off), sz: 0.4 })));
+  for (const [a, y] of [[-0.3, 0.475], [0.3, 0.475], [-0.13, 0.455], [0.13, 0.455], [-0.17, 0.415], [0.17, 0.415], [0, 0.425], [0, 0.38]]) dot(a, y, 0.016, 0.011);
 }
 
 // ----------------------------------------------------------------- extras
 /** Hattie's cook's apron: a bib and a skirt across the front, tied at the waist and round the neck. Torso space. */
-export function apron(T, p, c, K) {
-  const { part, R } = K, ec = c.extra, base = ec.base, dark = ec.dark;
-  const bibTop = 0.43, waist = 0.12;
+export function apron(T, hem, c, K) {
+  const { part, flat, drape, inward, R } = K, ec = c.extra, base = ec.base, dark = ec.dark;
+  const bibTop = 0.43, waist = 0.12, wrap = 0.98, at = (y) => 0.262 + (0.315 - 0.262) * (waist - y) / 0.36;
+  const front = (r0, r1, y0, y1, col, w, rows) => drape(r0, r1, y0, y1, col, { seg: 18, rows, ts: -w, tl: w * 2 });
   T.push(
     // the bib, over the chest
-    part(cyl(R(bibTop) + 0.014, R(waist + 0.02) + 0.016, bibTop - waist, 18, true, -0.52, 1.04), base, { y: (bibTop + waist) / 2 }),
-    part(cyl(R(bibTop) + 0.016, R(bibTop) + 0.016, 0.022, 18, true, -0.53, 1.06), dark, { y: bibTop - 0.011 }),
-    // the skirt, from the waist to the middle of the thigh, wider than any skirt under it
-    part(cyl(0.264, 0.35, 0.36, 22, true, -0.98, 1.96), base, { y: waist - 0.18 }),
-    part(cyl(0.351, 0.352, 0.03, 22, true, -0.99, 1.98), dark, { y: waist - 0.345 }),
-    // a pocket across the front, the waist tie and its bow at the back
-    part(cyl(0.3, 0.312, 0.08, 14, true, -0.36, 0.72), dark, { y: -0.03 }),
-    part(cyl(0.262, 0.262, 0.03, 22, true), dark, { y: waist + 0.005 }),
-    part(sph(0.035, 8, 6), dark, { x: 0.035, y: waist, z: -0.262, sx: 1.4, sz: 0.5 }),
-    part(sph(0.035, 8, 6), dark, { x: -0.035, y: waist, z: -0.262, sx: 1.4, sz: 0.5 }),
-    part(box(0.02, 0.09, 0.012), dark, { x: 0.02, y: waist - 0.06, z: -0.264, rz: 0.2 }),
-    part(box(0.02, 0.09, 0.012), dark, { x: -0.02, y: waist - 0.06, z: -0.264, rz: -0.2 }),
-    // round the neck
-    part(tor(0.106, 0.011, 4, 16), dark, { y: 0.548, rx: PI / 2 + 0.2 }),
+    front(R(bibTop) + 0.014, R(waist + 0.02) + 0.016, bibTop, waist, base, 0.52, 4),
+    flat(front(R(bibTop) + 0.016, R(bibTop) + 0.017, bibTop, bibTop - 0.022, dark, 0.52, 1)),
+    // the skirt starts at the waist; the tie round it and its bow at the back
+    front(at(waist), at(0.02), waist, 0.02, base, wrap, 2),
+    part(cyl(0.266, 0.266, 0.03, 26, true), dark, { y: waist + 0.005 }),
+    part(sph(0.035, 8, 6), dark, { x: 0.035, y: waist, z: -0.266, sx: 1.4, sz: 0.5 }),
+    part(sph(0.035, 8, 6), dark, { x: -0.035, y: waist, z: -0.266, sx: 1.4, sz: 0.5 }),
+    part(box(0.02, 0.09, 0.012), dark, { x: 0.02, y: waist - 0.06, z: -0.27, rz: 0.2 }),
+    part(box(0.02, 0.09, 0.012), dark, { x: -0.02, y: waist - 0.06, z: -0.27, rz: -0.2 }),
   );
-  for (const s of [-1, 1]) T.push(K.band(dark, R, [[s * 0.5, bibTop - 0.005], [s * 0.47, 0.49], [s * 0.42, 0.535]], 0.028, 0.018, 3));
+  // the rest of it hangs to the middle of the thigh, over any skirt under it, and moves with the legs
+  hem.push(
+    front(at(0.022), at(-0.24), 0.022, -0.24, base, wrap, 6),
+    inward(front(at(0.022) - 0.006, at(-0.24) - 0.006, 0.022, -0.24, dark, wrap, 6)),   // (its back, seen when a knee lifts it)
+    flat(front(at(-0.21) + 0.004, at(-0.24) + 0.004, -0.21, -0.241, dark, wrap, 1)),
+    flat(front(at(0.0) + 0.004, at(-0.08) + 0.005, 0.0, -0.08, dark, 0.36, 2)),   // a pocket across the front
+  );
+  for (const s of [-1, 1]) T.push(K.band(dark, R, [[s * 0.47, bibTop - 0.005], [s * 0.5, 0.5], [s * 0.75, 0.56], [s * 1.6, 0.575], [s * 3.14, 0.572]], 0.024, 0.018, 5));
 }
 
 /** Ingrid's brass dividers, hung from the belt on a cord at her right hip. Torso space, a solid thing. */

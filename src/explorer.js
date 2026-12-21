@@ -11,15 +11,18 @@
 //
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
-// setAppearance(). Style geometry lives in outfits.js.
+// setAppearance(). Style geometry lives in outfits.js, the head's in outfit-head.js.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { normalizeProfile, DEFAULT_PROFILE } from './cosmetics.js';
 import {
-  part, mergeParts, buildOutfit, backRadius, faceParams, acquireFace, releaseFace, faceGeometry, BONES,
+  part, mergeParts, buildOutfit, backRadius, BONES,
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
+import { faceGeometry } from './outfit-head.js';
+import { faceParams, acquireFace, releaseFace } from './outfit-face.js';
+import { HemCloth } from './explorer-cloth.js';
 import { poseLadder } from './explorer-ladder.js';
 import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
@@ -35,9 +38,10 @@ export const charMaterial = toonMaterial({ vertexColors: true, gradientMap: toon
 const inkOutline = outlineMaterial(0.016, 0x1a1420);
 const headOutline = outlineMaterial(0.016 / HEAD_SCALE, 0x1a1420);
 
-function inked(geo, parent, mat = charMaterial, ink = inkOutline) {
+/** `line` is the shape the ink is drawn from, when some of `geo` lies too flat to have any (outfit-kit.js `flat`). */
+function inked(geo, parent, mat = charMaterial, ink = inkOutline, line = geo) {
   const m = new THREE.Mesh(geo, mat);
-  const o = new THREE.Mesh(geo, ink);
+  const o = new THREE.Mesh(line, ink);
   parent.add(m, o);
   return m;
 }
@@ -198,6 +202,7 @@ export class Explorer {
     pelvis.add(torso);
     this.torso = torso;
     look.torso = lookGroup(torso);
+    look.hem = lookGroup(torso);
 
     // brass spyglass on the belt (shown once the spyglass is upgraded)
     const sg = mergeParts([
@@ -276,13 +281,17 @@ export class Explorer {
     this.profile = p;
     const { parts, tail, armOut } = buildOutfit(p);
     this.armOut = armOut;
+    this.cloth = null;
     for (const k of BONES) {
       const g = this.looks[k];
       clearLook(g);
       if (parts[k].length) {
-        const geo = mergeParts(parts[k]);
+        const thick = parts[k].filter((pt) => !pt.userData.flat);
+        const geo = mergeParts(parts[k]), line = thick.length < parts[k].length || k === 'hem' ? mergeParts(thick) : geo;
         for (const pt of parts[k]) pt.dispose();
-        inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline);
+        if (k === 'hem') this.cloth = new HemCloth(geo, line);
+        const m = inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline, k === 'hem' ? this.cloth.outline : line);
+        if (k === 'hem') for (const o of [m, m.parent.children[1]]) o.frustumCulled = false; // (it moves out of the bounds it was made with)
       }
     }
     if (p.head !== this.faceShape) {
@@ -452,6 +461,7 @@ export class Explorer {
       if (ctx?.yeti) poseYeti(this, dt, t, ctx); else restYeti(this); // (on the Yeti's plateau: a knot, a splat, dazed: explorer-yeti.js)
       if (ctx?.dive) poseDive(this, dt, t, ctx); else restDive(this); // (under water: leaning in, sculling, in a bell, hauled up: explorer-dive.js)
     }
+    this.cloth?.update(this); // (the hem of a skirt, a coat, an apron, over the legs as they are now: explorer-cloth.js)
   }
 
   /** Head and torso twist toward ctx.lookRel (relative to the root), or idle glances. */

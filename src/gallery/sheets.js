@@ -6,7 +6,7 @@
 // `make(base)` gets the parameters already in the URL, so a sheet can be
 // narrowed: `?sheet=tops-back&bottom=skirt&pose=run` is the same grid with a
 // skirt on, mid-stride.
-import { stylesFor } from '../cosmetics.js';
+import { stylesFor, HEAD_SHAPES, EYE_SHAPES, SKIN_TONES } from '../cosmetics.js';
 import { POSES, LIGHTS, VIEWS, WEATHERS } from './presets.js';
 import { ASHORE_BIOMES } from '../config.js';
 import { paintsOf } from '../paints.js';
@@ -15,6 +15,7 @@ import { PORTS } from '../town-styles.js';
 import { FLOWER_KINDS } from '../ashore/flowers.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';
 
+const HEAD_VIEWS = ['brow', 'face', 'profile', 'nape', 'crown'];   // close on the explorer's head, from all round
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
 const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
@@ -75,11 +76,19 @@ export const SHEETS = {
   'tops-back': { about: 'Every top with every bag, from behind', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'back' }) },
   'tops-side': { about: 'Every top with every bag, from the side', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'side' }) },
   'tops-front': { about: 'Every top with every neckwear, from the front', tile: PORTRAIT, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'front' }) },
+  'collars': { about: 'Every top with every neckwear, close on the chest', tile: SQUARE, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'chest', hat: 'none' }) },
+  'straps': { about: 'Every top with every bag, close on the side and the back', tile: SQUARE, make: rows({ side: { view: 'shoulder' }, back: { view: 'behind' }, 'side, backpack': { view: 'shoulder', extra: 'backpack' }, 'back, backpack': { view: 'behind', extra: 'backpack' } }, 'top', ids('top'), { show: 'outfit', hat: 'none' }) },
   'pins': { about: 'Every top with every bag or pin, from the front', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'front' }) },
   'scarves': { about: 'Every top with every neckwear, from behind (the scarf tail)', tile: PORTRAIT, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'rear' }) },
   'bottoms': { about: 'Every top over every bottom', tile: PORTRAIT, make: grid('top', ids('top'), 'bottom', ids('bottom'), { show: 'outfit', view: 'quarter' }) },
   'running': { about: 'Every top over every bottom, mid-stride at a run', tile: PORTRAIT, make: grid('top', ids('top'), 'bottom', ids('bottom'), { show: 'outfit', view: 'quarter', pose: 'run', phase: '0.15' }) },
+  'hems': { about: 'Everything that hangs below the hips, in every pose, from the side the legs swing', tile: PORTRAIT, make: paired({ skirt: { bottom: 'skirt', top: 'vest' }, coat: { top: 'coat', bottom: 'trousers' }, 'coat, skirt': { top: 'coat', bottom: 'skirt' }, parka: { top: 'parka', bottom: 'cargo' }, apron: { extra: 'apron', bottom: 'shorts' }, 'apron, skirt': { extra: 'apron', bottom: 'skirt', top: 'sailor' } }, ['pose'], Object.keys(POSES), { show: 'outfit', view: 'quarter', phase: '0.15' }) },
   'hats': { about: 'Every hat on every hair style', tile: SMALL, make: grid('hair', ids('hair'), 'hat', ids('hat'), { show: 'outfit', view: 'face' }) },
+  'hair': { about: 'Every hair style with no hat, from every side', tile: SQUARE, make: grid('hair', ids('hair'), 'view', HEAD_VIEWS, { show: 'outfit', hat: 'none' }) },
+  'hats-round': { about: 'Every hat from every side, on the hair showing', tile: SMALL, make: grid('view', HEAD_VIEWS, 'hat', ids('hat'), { show: 'outfit' }) },
+  'hats-back': { about: 'Every hat on every hair style, from behind', tile: SMALL, make: grid('hair', ids('hair'), 'hat', ids('hat'), { show: 'outfit', view: 'nape' }) },
+  'heads': { about: 'Every head shape from the front, a quarter and the side', tile: SQUARE, make: grid('view', ['brow', 'face', 'profile'], 'head', HEAD_SHAPES.map((h) => h.id), { show: 'outfit', hat: 'none' }) },
+  'faces': { about: 'Every eye shape on every skin tone', tile: SMALL, make: grid('eyeShape', EYE_SHAPES.map((e) => e.id), 'skin', SKIN_TONES.map((k) => k.id), { show: 'outfit', view: 'brow', hat: 'none', freckles: '1' }) },
   'boots': { about: 'Every pair of boots under every bottom', tile: PORTRAIT, make: grid('bottom', ids('bottom'), 'boots', ids('boots'), { show: 'outfit', view: 'quarter' }) },
   'poses': { about: 'The current outfit in every pose, front, side and back', tile: PORTRAIT, make: grid('view', ['front', 'side', 'back'], 'pose', Object.keys(POSES), { show: 'outfit', phase: '0.15' }) },
   'crew': { about: "His old crew (crew-text.js), each in their own clothes and keepsake: front, quarter, side and back, and close on the face", tile: PORTRAIT, make: grid('profile', ['hattie', 'bram', 'wren', 'chips', 'ingrid', 'pip'], 'view', ['front', 'quarter', 'side', 'back', 'face'], { show: 'outfit' }) },

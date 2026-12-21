@@ -55,7 +55,8 @@ export function seaPlace(zone, severity) {
 //   fit    frame the whole subject (a 30° lens, so little distortion)
 //   game   the game's own lens, from behind: how it will be seen (`sail`, `foot`),
 //          or the sea itself from low and from high (`horizon`, `aloft`, `high`)
-//   face   a close-up of the explorer's head (outfits only)
+//   face   a close-up of the explorer's head (outfits only): `face`, `brow`, `profile`, `nape`, `crown`
+//   chest  a close-up of the explorer's clothes: `chest`, `shoulder`, `behind`
 //   helm   a close-up of the explorer at the helm (ships only)
 //   bow    a close-up of the anchor at the bow (ships only)
 //   spot   a close-up of one place in a big subject, chosen with `at` (levels, the sea arch)
@@ -75,6 +76,13 @@ export const VIEWS = {
   aloft: { kind: 'game', yaw: Math.PI - 0.6, pitch: 0.6, dist: 170, fov: 55 }, // from a masthead far taller than hers: the run of the crests
   high: { kind: 'game', yaw: Math.PI - 0.6, pitch: 0.62, dist: 430, fov: 55 }, // a gull's view, just under the clouds: gusts, cloud shadows, shallows
   face: { kind: 'face', yaw: 0.3, pitch: 0.05 },
+  brow: { kind: 'face', yaw: 0, pitch: 0.02 },            // the explorer's head from straight ahead,
+  profile: { kind: 'face', yaw: Math.PI / 2, pitch: 0.02 }, // from the side,
+  nape: { kind: 'face', yaw: Math.PI - 0.6, pitch: 0.12 },  // from behind,
+  crown: { kind: 'face', yaw: 0.5, pitch: 0.75 },         // and from above
+  chest: { kind: 'chest', yaw: 0.25, pitch: 0.12 },       // close on the explorer's clothes: the chest,
+  shoulder: { kind: 'chest', yaw: Math.PI / 2 - 0.25, pitch: 0.12 }, // the side,
+  behind: { kind: 'chest', yaw: Math.PI - 0.35, pitch: 0.15 },  // and the back
   helm: { kind: 'helm', yaw: 0.65, pitch: 0.16 },
   bow: { kind: 'bow', yaw: 0.95, pitch: 0.22 },
   stem: { kind: 'stem', yaw: -0.85, pitch: 0.12 },       // the ship: close on the figurehead, from the port bow
