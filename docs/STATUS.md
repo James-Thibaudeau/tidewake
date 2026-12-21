@@ -112,7 +112,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     you, Sable, Grandma, the old crew. The same draw calls a figure, 18%
     more triangles. New sheets: `hair`, `hats-round`, `hats-back`, `heads`,
     `faces`, `collars`, `hems`, `straps`. Looked at in the gallery, the
-    creator, on a ladder and on a vine; nobody has played it by hand.
+    creator, on a ladder and on a vine; nobody has played it by hand
+    ([#198](https://github.com/James-Thibaudeau/tidewake/pull/198)).
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed
