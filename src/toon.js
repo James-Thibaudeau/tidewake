@@ -141,9 +141,21 @@ export function outlineGeometry(geo) {
   return copy;
 }
 
+/**
+ * The outline copy of a shape whose owner moves the vertices itself, every frame
+ * (explorer-cloth.js): it turns the outline's directions along with the points,
+ * so they aren't worked out again from the start each time.
+ */
+export function ownOutline(geo) {
+  const copy = outlineGeometry(geo);
+  sources.get(copy).own = true;
+  return copy;
+}
+
 // The copy as the shape is now: the same arrays (or a new copy if the shape
 // got new ones), and new directions if its vertices moved.
 function refresh(copy, made) {
+  if (made.own) return copy;
   const { geo } = made, pos = geo.attributes.position;
   if (pos.array !== copy.attributes.position.array || geo.attributes.normal?.array !== copy.attributes.normal.array
     || geo.index?.array !== copy.index?.array) {

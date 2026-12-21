@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-11.
+Updated 2026-12-21.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 24) ·
@@ -100,8 +100,20 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     leaving the shirt's), and straps lie over the sailor collar, pocket
     flaps and lapels instead of passing through them
     ([#32](https://github.com/James-Thibaudeau/tidewake/pull/32)).
-  - Still open: thighs come through a skirt or coat front at a run (the
-    cloth is rigid).
+  - Second pass, on the head, the hair, the face and clipping: heads are
+    egg-shaped with a jaw, a chin and a small nose instead of a wide ball;
+    the six hair styles are cut from a scalp with a hairline, in thick
+    locks; the face is redrawn, with no shadow band across the mouth. Hair
+    is pressed inside whatever hat is worn, so none comes through. Scarves,
+    collars, pendants and straps lie on the clothes that are worn, thin
+    details have no ink of their own, and skirts, coat tails, aprons and the
+    parka's hem bend with the thighs (`explorer-cloth.js`), which closes the
+    thighs coming through at a run. Everybody drawn as an explorer has it:
+    you, Sable, Grandma, the old crew. The same draw calls a figure, 18%
+    more triangles. New sheets: `hair`, `hats-round`, `hats-back`, `heads`,
+    `faces`, `collars`, `hems`, `straps`. Looked at in the gallery, the
+    creator, on a ladder and on a vine; nobody has played it by hand
+    ([#198](https://github.com/James-Thibaudeau/tidewake/pull/198)).
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed

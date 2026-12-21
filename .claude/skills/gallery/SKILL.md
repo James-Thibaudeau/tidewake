@@ -103,11 +103,14 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   to hold its first crab or gull at one moment, and a cold one `at=pond|gust`
   with `gust=calm|warn|blow`.
 
+- `outfit` has close views of its own: `brow`, `face`, `profile`, `nape`, `crown` on the head,
+  `chest`, `shoulder`, `behind` on the clothes.
+
 ## Contact sheets
 
 **After changing how something looks, take the contact sheet that covers it**
 and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
-`running`, `hats`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
+`running`, `hats`, `hats-back`, `hats-round`, `hair`, `heads`, `faces`, `collars`, `straps`, `hems`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `foam`, `shallows`, `rough`, `rogue`, `forms`,

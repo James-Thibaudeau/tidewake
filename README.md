@@ -299,7 +299,13 @@ src/
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
   explorer-yeti.js    the explorer on the Yeti's plateau: kneeling at a knot, a snowball in the face, dazed
                       with stars, a heap of snow on the hat
-  outfits.js      geometry for every wearable style, and the face texture
+  explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
+  outfits.js      geometry for the clothes: tops, bottoms, boots, neckwear, bags, and the surface they lie on
+  outfit-kit.js   the helpers every wearable is built with, and the head's size and place
+  outfit-head.js  the head: its shapes, the nose and ears, where the face goes
+  outfit-face.js  the face texture: eyes, brows, mouth, cheeks
+  outfit-hair.js  the hair styles, in locks from a scalp with a hairline
+  outfit-hats.js  the hats, and pressing the hair to fit inside each
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
   sea-foam.js     the sea's foam: how much by distance from a shore and by the wind, whitecaps on the crests, the drift and the frame that follow the wind; the rules and the same rules as GLSL (pure)
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
