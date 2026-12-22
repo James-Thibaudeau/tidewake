@@ -8,6 +8,9 @@ import { bearingDeg } from '../util.js';
 import { $, PX_PER_DEG, fillVars, clampN, esc, fmt } from './shared.js';
 import { ICONS, STORY_ART } from './icons.js';
 
+// how long a line of a hail stays up (ms): time to read it
+const hailMs = (text) => Math.max(3400, 1500 + text.length * 55);
+
 // a mitten, for the Yeti's plateau: one gone for every snowball that hits you
 const MITT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8v-3.5c2.2-1.6 3.5-4.2 3.5-7.2 0-3.6-2.3-6.3-5.5-6.3S8.5 6.5 8.5 9.4L6.8 8.1C5.7 7.3 4.2 7.6 3.6 8.8c-.5 1 0 2.2.9 2.8L8 14.3z" fill="#e8413a" stroke="#0b1830" stroke-width="1.6" stroke-linejoin="round"/><path d="M7.6 17.5h8.8" stroke="#f4efe4" stroke-width="2.4"/></svg>';
 
@@ -198,9 +201,10 @@ export class StoryUI {
    * one after another without stopping the game. Resolves when they're done
    * (or when another hail replaces them).
    */
-  hail(speaker, lines) {
+  hail(speaker, lines, { town = false } = {}) {
     const el = this.el.hail;
     if (!el || !lines?.length) return Promise.resolve();
+    el.classList.toggle('town', town);   // (somebody in a town, not a captain across the water)
     const token = this.hailToken = (this.hailToken || 0) + 1;
     clearTimeout(this.hailTimer);
     return new Promise((resolve) => {
@@ -212,9 +216,19 @@ export class StoryUI {
         this.el.hailName.textContent = speaker;
         this.el.hailText.textContent = text;
         el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-        this.hailTimer = setTimeout(next, Math.max(3400, 1500 + text.length * 55));
+        this.hailTimer = setTimeout(next, hailMs(text));
       };
       next();
     });
+  }
+
+  /** How long `lines` stay up, in seconds. */
+  hailTime(lines) { return lines.reduce((s, l) => s + hailMs(l), 0) / 1000; }
+
+  /** Whatever is being said, no more of it (a pane opens over the town; you go aboard). */
+  hush() {
+    this.hailToken = (this.hailToken || 0) + 1;
+    clearTimeout(this.hailTimer);
+    this.el.hail?.classList.remove('show');
   }
 }

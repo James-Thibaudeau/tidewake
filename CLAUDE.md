@@ -104,7 +104,7 @@ twice any other, houses on piles at the water's edge, a stair from the quay to t
 five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
 triangles counted against the budget, `towns`) and walking the ports (each port's town as a level: every place and the way up to
 its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to,
-no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, `townplay`) and the ridge walk (its baked data: one
+no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, `townplay`; its people: everybody on the ground as it is drawn with room round them, a day and a night of their walks at 30, 60 and 144 frames a second with you in the way, every line somebody's and said, whoever has come home at every port, the budget on foot with them in it, old saves, `townfolk`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
@@ -239,7 +239,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
   (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
-- **Walking a town** (Phase 22; 22.1 to 22.3 so far, only Port Haven): *Step ashore* on the port screen
+- **Walking a town** (Phase 22; 22.1 to 22.4 so far, only Port Haven): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
   builds `buildTownLevel(I, { ground, paved, layout })` (`ashore/town-level.js`) on the ground as the sea draws it (`drawnHeight` in `island-forms.js`,
   `laidTop` in `town-shapes.js`), draws the way up and the near kit, and lends the level the sea's
@@ -250,6 +250,14 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   and the town keeps still while a pane is open (`towns.held`). `level.streets` has the camera keep out of the houses (`STREET` in
   `ashore/camera.js`; `level.screens` is what juts out over your head, in its way but not in yours). The words are `town-text.js`; the debug is
   `debug-town.js` (`tidewake.debug.town(port?, at?)`).
+  Its people (22.4): `town-people.js` (pure) is who and where (`PEOPLE` by town: keepers' looks, townsfolk with a place or a
+  walk in the town's own `[s, d]`; `guestsAt` for Grandma, Sable, his crew and the castaways, by where they live;
+  `placePeople(level, port, guests)` on the level as walked, `validatePeople`, `FIGURE` and `peopleCost`), `ashore/town-crowd.js` (pure)
+  how they move (`Crowd`: each person's `now`; no colliders, they go round you), `town-lines.js` (pure) which line
+  (`lineOf`), `town-record.js` (pure) the save's `state.towns`, `ashore/town-folk-art.js` the look (one skinned mesh, its ink
+  and the soft quads: 3 draws however many; the shapes are `pieces(q)` in `eruption-folk-art.js`, where `q = 1` is the eruption's and must stay as it is)
+  and `ashore/town-people-play.js` (`ashore.town.people`) the game's side. Lines go on the hail banner (`ui.hail(…, { town: true })`).
+  What the harbor is saying comes from `towns.harborTalk(I)`, for the board and the townsfolk alike: new harbor talk goes there.
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
@@ -485,7 +493,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/set-piece-art.js` is the look, `set-piece-text.js` the words, `ui/island-card.js` the chart's card.
   A new kit is an entry in `SET_PIECES`, a function in the art's `KITS` and a name in `PIECE_TEXT`.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

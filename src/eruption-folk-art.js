@@ -5,14 +5,16 @@
 // in a bun), a hat or a headscarf; trousers and shoes or a dress; arms with cuffs and
 // hands; some carry a pack, some are children. Legs and arms swing as they walk, and
 // some wave at the boat. Every piece is toon shaded and inked; the look of each figure
-// comes from its number, so it keeps it while it walks.
+// comes from its number, so it keeps it while it walks. A port town's people are cut from the
+// same pieces (`pieces`, with fewer sides and none of the smallest bits), drawn another way:
+// ashore/town-folk-art.js.
 import * as THREE from 'three';
 import { part, mergeParts } from './outfits.js';
 import { toonMaterial, toonGradient, outlineMaterial } from './toon.js';
 import { hash2 } from './util.js';
 
 const W = '#ffffff';     // tinted per figure
-const HIP = 0.86, HIP_X = 0.1, SHOULDER = 1.39, SHOULDER_X = 0.25;
+export const HIP = 0.86, HIP_X = 0.1, SHOULDER = 1.39, SHOULDER_X = 0.25;
 const COATS = ['#b5483c', '#3f6b8c', '#d0a347', '#5e7d4a', '#8a5a7a', '#e0d6c0', '#6b5444', '#2f5560', '#c47a3a', '#7d8a94', '#a33f5a', '#4f8f86'];
 const LEGS = ['#3d3a46', '#5a4636', '#2f3f55', '#6f6352', '#454545', '#7a6a4a'];
 const SKIN = ['#f0c9a4', '#d9a47a', '#b97f55', '#8d5a3a', '#f3d3b8', '#c98e64'];
@@ -20,34 +22,38 @@ const HAIR = ['#2a1d16', '#5a3a22', '#8a5a2e', '#c99a52', '#d8d2c8', '#7a2e1e', 
 const HATS = ['#6b4a2e', '#3a3430', '#d8c48a', '#2f4a5e', '#8a3a2e'];
 const STYLES = ['short', 'long', 'bun', 'hat', 'scarf'];
 
-/** The pieces, in figure space (feet at 0, facing +z). Limbs hang from their joint at 0. */
-function pieces() {
-  const cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n);
-  const ball = (r, w = 10, h = 8) => new THREE.SphereGeometry(r, w, h);
-  const cap = (r) => new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.55);
+/**
+ * The pieces, in figure space (feet at 0, facing +z). Limbs hang from their joint at 0. `q`: how round they are
+ * (1: the crowd's own); under a half, only what shows from across a street is kept.
+ */
+export function pieces(q = 1) {
+  const n = (k, least) => Math.max(Math.min(k, least), Math.round(k * q)), small = (parts) => (q < 0.5 ? [] : parts);
+  const cyl = (a, b, h, k = 10) => (q < 0.5 ? new THREE.CylinderGeometry(a, b, h, Math.min(n(k, 4), 6), 1, true) : new THREE.CylinderGeometry(a, b, h, n(k, 5)));   // (far off, no ends)
+  const ball = (r, w = 10, h = 8) => new THREE.SphereGeometry(r, n(w, 5), n(h, 3));
+  const cap = (r) => new THREE.SphereGeometry(r, n(12, 6), n(6, 3), 0, Math.PI * 2, 0, Math.PI * 0.55);
   const hair = (more) => [part(cap(0.162), W, { y: 1.64, z: -0.012, rx: -0.3 }), ...more];
   return {
     body: [
       part(cyl(0.2, 0.25, 0.72, 12), W, { y: 1.06, sz: 0.78 }),
       part(ball(0.2, 12, 6), W, { y: 1.41, sx: 1.22, sy: 0.42, sz: 0.8 }),
-      part(cyl(0.245, 0.245, 0.06, 12), '#4a3a2e', { y: 0.9, sz: 0.8 }),
-      part(new THREE.BoxGeometry(0.07, 0.05, 0.03), '#e3c46a', { y: 0.9, z: 0.195 }),
-      ...[1.03, 1.16, 1.29].map((y) => part(ball(0.017, 6, 4), '#3a3030', { y, z: 0.183 - (y - 1.03) * 0.06 })),
-      part(cyl(0.115, 0.14, 0.07, 12), '#f4efe6', { y: 1.47, sz: 0.85 }),
+      ...small([part(cyl(0.245, 0.245, 0.06, 12), '#4a3a2e', { y: 0.9, sz: 0.8 }), part(new THREE.BoxGeometry(0.07, 0.05, 0.03), '#e3c46a', { y: 0.9, z: 0.195 })]),
+      ...small([1.03, 1.16, 1.29].map((y) => part(ball(0.017, 6, 4), '#3a3030', { y, z: 0.183 - (y - 1.03) * 0.06 }))),
+      ...small([part(cyl(0.115, 0.14, 0.07, 12), '#f4efe6', { y: 1.47, sz: 0.85 })]),
     ],
     dress: [part(cyl(0.24, 0.42, 0.58, 14), W, { y: 0.56, sz: 0.86 })],
     skin: [
-      part(cyl(0.06, 0.066, 0.1, 8), W, { y: 1.49 }),
+      ...small([part(cyl(0.06, 0.066, 0.1, 8), W, { y: 1.49 })]),
       part(ball(0.15, 14, 10), W, { y: 1.63, sx: 0.95, sz: 0.97 }),
-      part(ball(0.034, 8, 6), W, { y: 1.61, z: 0.145 }),
-      ...[1, -1].map((s) => part(ball(0.036, 8, 6), W, { x: s * 0.142, y: 1.62, sx: 0.5 })),
-      ...[1, -1].map((s) => part(ball(0.02, 6, 4), '#1a1420', { x: s * 0.055, y: 1.665, z: 0.128 })),
-      part(new THREE.BoxGeometry(0.06, 0.012, 0.01), '#7a3a32', { y: 1.565, z: 0.14 }),
+      ...small([
+        part(ball(0.034, 8, 6), W, { y: 1.61, z: 0.145 }),
+        ...[1, -1].map((s) => part(ball(0.036, 8, 6), W, { x: s * 0.142, y: 1.62, sx: 0.5 })),
+        ...[1, -1].map((s) => part(ball(0.02, 6, 4), '#1a1420', { x: s * 0.055, y: 1.665, z: 0.128 })),
+        part(new THREE.BoxGeometry(0.06, 0.012, 0.01), '#7a3a32', { y: 1.565, z: 0.14 }),
+      ]),
     ],
     arm: [
       part(cyl(0.078, 0.066, 0.54, 8), W, { y: -0.27 }),
-      part(ball(0.082, 8, 6), W, { sy: 0.8 }),
-      part(cyl(0.072, 0.072, 0.05, 8), '#ede7da', { y: -0.52 }),
+      ...small([part(ball(0.082, 8, 6), W, { sy: 0.8 }), part(cyl(0.072, 0.072, 0.05, 8), '#ede7da', { y: -0.52 })]),
     ],
     hand: [part(ball(0.064, 8, 6), W, { y: -0.6, sz: 0.8 })],
     leg: [
@@ -60,7 +66,7 @@ function pieces() {
     hat: [
       part(cyl(0.27, 0.27, 0.025, 16), W, { y: 1.74 }),
       part(cyl(0.135, 0.155, 0.15, 14), W, { y: 1.82 }),
-      part(cyl(0.158, 0.158, 0.04, 14), '#3a2c24', { y: 1.77 }),
+      ...small([part(cyl(0.158, 0.158, 0.04, 14), '#3a2c24', { y: 1.77 })]),
     ],
     scarf: [
       part(cap(0.168), W, { y: 1.635, z: -0.01, rx: -0.45 }),

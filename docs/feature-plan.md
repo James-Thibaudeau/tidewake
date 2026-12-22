@@ -3,9 +3,9 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 22: a walk round the harbour (step off your ship at a port and
   walk its town: the menu's tabs as places, people to talk to, a bench
-  with a view). 22.1 to 22.3 have shipped: Port Haven can be walked,
-  plainly drawn; left are the people, the other eight towns and the
-  near kit in the game;
+  with a view). 22.1 to 22.4 are built: Port Haven can be
+  walked, with its people in it; left are the other eight towns, and
+  the benches' views, keepsakes and honours;
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice). 23.1 to
   23.4 have shipped: the rules, the test tank, the look and the sound;
@@ -333,11 +333,11 @@ together.
 | 22.1 | `feature/town-walk-rules` | **Shipped** ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)). The walkable town on paper: `ashore/town-level.js` from `layoutTown`, the places, the ways up, the `townwalk` check over all nine. Nothing in the game changes | — | Opus 5.5, high |
 | 22.2 | `feature/haven-on-foot` | **Shipped** ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)). Port Haven walked, drawn as the sea draws it: *"Step ashore"*, the colliders, the places opening their panes, back aboard, `debug.town()` | 22.1 | Fable 5.2, high |
 | 22.3 | `feature/town-near` | **Shipped** ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)). The near kit and the ground's texture for the home style; the gallery's street views and sheets; the budget on foot | 22.1 | Fable 5.2, high |
-| 22.4 | `feature/townsfolk` | People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
+| 22.4 | `claude/townsfolk-627771` | **Built, waiting to be played**. People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
 | 22.5 | `feature/towns-on-foot` | The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
 | 22.6 | `feature/town-walk` | Together: the benches' views, the keepsakes, the walking arrangement of `haven` and `harbour`, honours, a phone, the docs | all of them | Fable 5.2, high |
 
-**As built so far** (22.1 to 22.3; the detail is in [STATUS.md](STATUS.md)).
+**As built so far** (22.1 to 22.4; the detail is in [STATUS.md](STATUS.md)).
 What the PRs left have to pick up:
 - The near kit and the textured ground are drawn in the game when Port
   Haven is walked, on a level laid on the ground as it is drawn
@@ -349,12 +349,24 @@ What the PRs left have to pick up:
   (22.6: the benches' views).
 - Driftwood Landing has a spot with no way back to the pier once it is laid
   on its drawn paving: fix it in 22.5, before it is walkable.
-- Only Port Haven can be walked (`WALKABLE` in `towns.js`), and there is no
-  `state.towns` yet.
-- The checks so far: `townwalk` (22.1), `townplay` (22.2), `townnear` (22.3).
+- Only Port Haven can be walked (`WALKABLE` in `towns.js`).
+- **People** (22.4) are data: a town in 22.5 needs its entry in `PEOPLE`
+  (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
+  walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).
+  His crew and the castaways turn up at their own ports by themselves, and the
+  castaways' lines are in. The rescued goat, whose home is Driftwood Landing, has
+  no figure yet: 22.5 has to draw one.
+- The people take 3 draws and up to 17.4k triangles (Low 10.8k), so Port
+  Haven on foot is at 17 of 18 draws and 71.8k of 72k (Low 14 of 14, 39.6k
+  of 40k). **There is nothing left to spend**: a near kit bigger than the home
+  one needs fewer people (`FIGURE.most`) or a trim.
+- `state.towns` (`town-record.js`) keeps, by port, how often you have walked
+  it, who has said what they say once, and `top` for 22.6's bench (never
+  set yet).
+- The checks so far: `townwalk` (22.1), `townplay` (22.2), `townnear` (22.3),
+  `townfolk` (22.4).
 
-**Before 22.4: the words** (`docs/town-text.md`, to approve first, as the
-eruption's and the Yeti's were): the keepers' lines by port, about four
+**The words** (`docs/town-text.md`, approved on 2026-12-22): the keepers' lines by port, about four
 townsfolk a town, the castaways' thanks, the Old Salt's first word. About
 120 short lines, most of them one sentence.
 
@@ -1262,12 +1274,12 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P22 | 22.4 to 22.6 (22.1 to 22.3 shipped): see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 (done) |
+| P22 | 22.5 and 22.6 (22.1 to 22.4 built): see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 (done) |
 | P23 | 23.5 to 23.8 (23.1 to 23.4 shipped): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
 | P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22; its honours need 21.1 (done) |
 
 Phases 22, 23 and 24 don't depend on each other. Each next step waits on
-its words being approved first (`docs/town-text.md` before 22.4,
+its words being approved first (Phase 22's are;
 `docs/dive-text.md` before 23.6, `docs/far-sea-text.md` before 24.5 and
 24.6); 23.5 needs only the tank. Built in this order, each has something
 for the next: a far harbour to walk in, and far water to dive in.

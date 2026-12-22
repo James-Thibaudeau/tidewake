@@ -338,10 +338,15 @@ export class Rival {
     if (this.R.chapter === 7) this.updateFlare(dt, elapsed);
     else if (this.flare) this.endFlare();
 
-    const s = this.redwing;
+    this.ride(dt, elapsed, wind, true);
+  }
+
+  /** The Redwing on the water this frame, where she is out (`free`: under way, so kept off you and the land; towns.js rides her at the pier). */
+  ride(dt, elapsed, wind, free = false) {
+    const g = this.game, s = this.redwing;
     if (s && s.group.visible) {
-      this.keepApart(s);
-      if (this.towing) this.keepOffLand(s);
+      if (free) this.keepApart(s);
+      if (free && this.towing) this.keepOffLand(s);
       s.animate(dt, elapsed, wind, 1, g.env.night, s.up);
       const u = s.wakeMat.uniforms, pu = this.player.wakeMat.uniforms;
       u.uLight.value.copy(pu.uLight.value);
@@ -926,6 +931,17 @@ export class Rival {
     const known = this.world.ports.filter((P) => s.discovered.has(P.id));
     if (!known.length) return this.world.home;
     return known[Math.floor(mulberry32((s.day || 1) * 2654435 + this.world.seed)() * known.length)];
+  }
+
+  /** Is Sable in port here (the board's rematch card)? Then the Redwing lies at her mooring, if nothing else of theirs is going on. */
+  moorFriend(port) {
+    if (!this.portNotes(port).friend) return false;
+    if (!this.act) {
+      const m = this.mooring(port);
+      this.showRedwing(m.x, m.z, m.heading);
+      this.act = { type: 'waiting', x: port.dock.x, z: port.dock.z, port: port.id };
+    }
+    return this.act.type === 'waiting' && this.act.port === port.id;
   }
 
   /** Notes for the port's Quest Board: harbor talk, or Sable in person. */

@@ -3,9 +3,10 @@
 // and the place's name over it, with the port screen's badge beside it (a job on the board you can take,
 // Grandma's news). Standing on one shows its prompt; pressing it opens the port screen's own pane over the
 // town (towns.js). Run by ashore.js on a level with `places`; nothing on any other.
-// The keepers, the bench's view and the keepsake are 22.4 and 22.6.
+// Its people (22.4) are ashore/town-people-play.js's, run from here. The bench's view and the keepsake are 22.6.
 import * as THREE from 'three';
 import { PLACE_TEXT } from '../town-text.js';
+import { TownPeople } from './town-people-play.js';
 
 // how near the spot you must stand (across, and up or down), and how near its sign shows
 const NEAR = { r: 1.3, dy: 1.2, sign: 30 };
@@ -50,6 +51,7 @@ export class TownPlay {
     this.ashore = ashore;
     this.places = [];
     this.group = null;
+    this.people = new TownPeople(ashore);
   }
 
   get game() { return this.ashore.game; }
@@ -76,11 +78,13 @@ export class TownPlay {
       return { ...P, words, ring, sign, n: 0 };
     });
     this.ashore.scene.add(this.group);
+    this.people.enter(L);
     this.refresh();
   }
 
   leave() {
     if (!this.group) return;
+    this.people.leave();
     this.ashore.scene.remove(this.group);
     for (const Q of this.places) {
       Q.ring.geometry.dispose(); Q.ring.material.dispose();
@@ -92,6 +96,7 @@ export class TownPlay {
 
   /** The badges, as the port screen's tabs would show them now (after a pane closes, and as you step ashore). */
   refresh() {
+    this.people.refresh();
     const g = this.game, I = this.ashore.island, Qs = g.quests;
     for (const Q of this.places) {
       let n = 0;
@@ -104,8 +109,9 @@ export class TownPlay {
     }
   }
 
-  /** Each frame: the spot you stand on glows; signs show when near enough to read and fade further off. */
-  update(pos) {
+  /** Each frame: the spot you stand on glows; signs show when near enough to read and fade further off; the people go about their day. */
+  update(dt, pos) {
+    this.people.update(dt, pos);
     for (const Q of this.places) {
       const d = Math.hypot(Q.x - pos.x, Q.z - pos.z), on = d < NEAR.r && Math.abs(Q.y - pos.y) < NEAR.dy;
       Q.ring.material.opacity = on ? 1 : 0.75;
@@ -114,13 +120,13 @@ export class TownPlay {
     }
   }
 
-  /** The place you are standing at: its prompt, and pressing it opens its pane (towns.js), or null. */
+  /** The place you are standing at: its prompt, and pressing it opens its pane (towns.js); else whoever you could talk to; or null. */
   prompt(pos) {
     let best = null, bd = NEAR.r;
     for (const Q of this.places) {
       const d = Math.hypot(Q.x - pos.x, Q.z - pos.z);
       if (d < bd && Math.abs(Q.y - pos.y) < NEAR.dy) { bd = d; best = Q; }
     }
-    return best ? { prompt: best.words.prompt, action: () => this.game.towns?.openPlace(best) } : null;
+    return best ? { prompt: best.words.prompt, action: () => this.game.towns?.openPlace(best) } : this.people.prompt(pos);
   }
 }

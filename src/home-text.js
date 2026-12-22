@@ -45,6 +45,10 @@ export const PORCH = {
   ],
   // before Journal I: she sends you out to his ship
   locked: "Grandma is on the porch with her knitting. \"Go on, go and see his ship first. Then come back and tell me about it.\"",
+  // walking up to her in the town (22.4), said before the pane opens: the first time, by day, and at night at her window
+  walked: 'You walked up! He always came up those steps two at a time, and arrived purple. Sit down.',
+  day: "There you are. Sit. The step's warm.",
+  window: "Grandma opens the window. \"It's late, love. Come in the morning and tell me. Or now. I'm up anyway.\"",
 };
 
 // What you tell her (`did`, in the narration's voice) and what she says back.

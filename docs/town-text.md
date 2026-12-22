@@ -1,16 +1,18 @@
 # A walk round the harbor: the words
 
 Every line Phase 22 (walking the port towns) needs, town by town.
-**Not approved yet.** This is a first draft for the user to read; 22.4 (the
-people at Port Haven) waits on it, and 22.5 (the other eight) on the same
-lines. Nothing in the game reads these lines yet. A change to a line once it
-is approved is made in the code and here together.
+**Approved by the user on 2026-12-22**, as drafted, with the three open
+choices settled (below). Port Haven's lines are in the game (22.4); the
+other eight towns' follow with 22.5, and the benches, views and keepsakes
+(lines 6 to 8 and 106 to 115) with 22.6. A change to a line is made in the
+code and here together.
 
-The lines will live in `src/town-text.js`, except Grandma's, in
+The lines live in `src/town-text.js`, except Grandma's, in
 `src/home-text.js` (and as lines 52 to 54 of [grandma-text.md](grandma-text.md)),
 and the castaways' thanks, in `src/castaway-text.js` beside their cards.
-Each line has a number to mark changes against, and the key it will live
-under. The keys are a first guess for 22.4 to keep or rename.
+Each line has a number to mark changes against. In the code: `TOWN_TEXT`
+(what section 1 calls `ASHORE`), `FIRST_WORD`, `KEEPERS`, `FOLK`, and
+`home` for each castaway.
 
 Blanks the game fills in: `{captain}` your name, `{port}` the town.
 
@@ -32,17 +34,13 @@ own card, and Sable on the pier opens the rematch card.
   are "she", Bram and Chips "he"; the castaways as `castaway-text.js` has
   them). The grandparents and his ship are never named. Harbor, not harbour.
 
-## Open: for the user to pick
+## The three choices, settled on 2026-12-22
 
-1. **"The old salt"**, lowercase, as the Yeti's words decided, though the
-   plan writes *the Old Salt*. The draft keeps it lowercase: one old salt
-   in every port, by the board.
-2. **Frostharbor's keepsake.** The plan's working name is *fur-lined
-   mittens*, but the wardrobe has no hands (Grandma's socks were picked for
-   the same reason). The draft gives **a fur collar** (line 112); the other
-   choice is **a fur-lined hood**.
-3. **Lanternfall's keepsake** is *a paper lantern for the mast*: a piece for
-   the paint yard, not the wardrobe. The draft keeps it so (line 113).
+1. **"The old salt"**, lowercase: one old salt in every port, by the board.
+2. **Frostharbor's keepsake is a fur collar** (line 112), because the
+   wardrobe has no hands for mittens.
+3. **Lanternfall's keepsake is a paper lantern for the mast** (line 113): a
+   piece for the paint yard, not the wardrobe.
 
 ---
 
@@ -246,7 +244,7 @@ the paint yard, for Lanternfall's).
 | 109 | Driftwood Landing | Net-mender's smock | Patched with sailcloth from six different wrecks, and none of them match. |
 | 110 | Northwatch | Watchman's cloak | Grey wool, heavy as a blanket. For long nights on the wall. |
 | 111 | Coralgate | Coral brooch | A little pink branch of coral, pinned on the left as they do in Coralgate. |
-| 112 | Frostharbor | Fur collar *(decision 2)* | Thick and warm, and it smells faintly of the longhall fire. |
+| 112 | Frostharbor | Fur collar | Thick and warm, and it smells faintly of the longhall fire. |
 | 113 | Lanternfall | Paper lantern | A paper lantern for your mast, lit at dusk like the ones on the stair. Ask for it at the paint yard. |
 | 114 | Brightwater | Red sash | Everybody in Brightwater has one. Now you do. |
 | 115 | Windrest | Miller's cap | Flat, so the wind can't take it. Dusted with flour, which won't come out. |

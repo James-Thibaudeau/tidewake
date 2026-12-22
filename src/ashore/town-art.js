@@ -55,7 +55,7 @@ function groundGeometry(parts, looks) {
  * `sea`: the sea town drawn for the same island (sea-town.js's buildSeaTown, with its `mesh`);
  * `low`: the Low quality town. Returns null where the town's style has no near kit yet. Else {
  * group, ground, things, level (`level` with the furniture and the kerbs in it: walkNear), solids (colliders
- * for the furniture), near (town-near.js's pieces),
+ * for the furniture), low (as built), near (town-near.js's pieces),
  * cost ({ calls, triangles }: the whole town on foot), show(on) (the textured ground in place of
  * the sea town's flat one), dispose() }.
  */
@@ -81,7 +81,7 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
   // the sea town's own flat ground: the same triangles, hidden while this one is shown
   const flat = sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === M.ground.position) || null;
   return {
-    group, ground, things, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
+    group, ground, things, low, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
     show(on) { group.visible = on; if (flat) flat.visible = !on; },
     dispose() { if (flat) flat.visible = true; ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
   };

@@ -3,8 +3,11 @@
 // textured, seen from where you would stand: an explorer at each place, looking at its door; up
 // the main street; on the square; under the washing in a lane; the view from the bench at the
 // top of the way up. `port` picks the town (a home port: the others' near kits come with 22.5),
-// `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. The note gives the town
-// on foot by count (draws and triangles) against NEAR_BUDGET.
+// `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
+// the hour has them, with Sable and Grandma: `folk=0` leaves them out, and `meet=<id>` (shipwright,
+// paint, chandler, board, tailor, grandma, sable, or a townsperson's id in town-people.js) looks one in
+// the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
+// against NEAR_BUDGET, people and all.
 import * as THREE from 'three';
 import { Explorer } from '../explorer.js';
 import { DEFAULT_PROFILE } from '../cosmetics.js';
@@ -17,12 +20,17 @@ import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { inPlan, spanOf } from '../ashore/town-ways.js';
+import { PEOPLE, guestsAt, placePeople } from '../town-people.js';
+import { Crowd } from '../ashore/town-crowd.js';
+import { TownFolk } from '../ashore/town-folk-art.js';
 
 /** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot. */
 export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
-export const STREET_PARAMS = ['port', 'at', 'low', 'who'];
-export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['low', ['1']], ['who', ['0']]];
+/** Everybody `meet` can look at: a town's keepers, Grandma, Sable and its townsfolk. */
+export const streetPeople = (port = 'Port Haven') => (PEOPLE[port] ? [...Object.keys(PEOPLE[port].keepers), 'grandma', 'sable', ...PEOPLE[port].folk.map((F) => F.id)] : []);
+export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
+export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople()], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
 
 const FOV = 55;
 const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
@@ -110,9 +118,31 @@ export function streetView(q, stage, worldOf) {
     const m = main.pts[0], g = L.groundAt(m.x, m.z), ux = -m.pz, uz = m.px;   // (up the street)
     PLACES.paving = { ...frame({ x: m.x - ux * 3.2 + m.px * 1.6, y: g + 3.2, z: m.z - uz * 3.2 + m.pz * 1.6 }, { x: m.x + ux * 1.0, y: g, z: m.z + uz * 1.0 }), me: null };
   }
+  // ---- its people
+  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true })) : null;
+  let crowd = null, art = null, met = null, looked = q.light === 'night';
+  if (folk) {
+    warnings.push(...folk.errors);
+    crowd = new Crowd(walk, folk.people);
+    art = new TownFolk(crowd.list, { low });
+    root.add(art.group);
+    if (q.meet) {
+      met = crowd.list.find((P) => P.id === q.meet) || null;
+      if (!met) warnings.push(`meet=${q.meet} is nobody in ${I.name} (${crowd.list.map((P) => P.id).join(', ')})`);
+    }
+  }
+  // (met: their face, from as near as you'd stand to talk)
+  const facing = () => {
+    const N = met.now;
+    // (two who talk to each other are looked at from the side: the other would be in the way)
+    const facing = crowd.list.some((P) => P !== met && P.now.out && Math.hypot(P.now.x - N.x - Math.sin(N.yaw) * 1.3, P.now.z - N.z - Math.cos(N.yaw) * 1.3) < 0.7);
+    const a = N.yaw + ((q.turn != null && q.turn !== '' ? +q.turn || 0 : facing ? -60 : 0) * Math.PI) / 180, s = met.look.size || 1, tall = N.window ? 1.35 : 0.98 * s;
+    return { ...frame({ x: N.x + Math.sin(a) * 2.7, y: N.y + tall + 0.45, z: N.z + Math.cos(a) * 2.7 }, { x: N.x, y: N.y + tall, z: N.z }), me: null };
+  };
+
   let at = q.at || 'pier';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'pier'; }
-  const spot = PLACES[at];
+  const spot = met ? facing() : PLACES[at];
   if (spot?.me && q.who !== '0') {
     stand = new Explorer(DEFAULT_PROFILE);
     stand.setPose('ground');
@@ -121,11 +151,20 @@ export function streetView(q, stage, worldOf) {
     stand.update(1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3 });
     root.add(stand.root);
   }
-  const C = near?.cost, B = low ? NEAR_BUDGET.low : NEAR_BUDGET;
+  const eye = () => ({ x: spot.x + Math.sin(spot.yaw) * 3, y: spot.y + 1, z: spot.z + Math.cos(spot.yaw) * 3 }), me = met || !spot?.me ? { x: 0, y: -99, z: 0 } : spot.me;
+  if (art) { crowd.settle(q.light === 'night' ? 1 : 0, me); if (met) Object.assign(spot, facing()); art.update(eye(), 0, walk.groundAt); }
+  const C = near && { calls: near.cost.calls + (art?.cost.calls || 0), triangles: near.cost.triangles + (art?.cost.triangles || 0) }, B = low ? NEAR_BUDGET.low : NEAR_BUDGET;
   return {
-    group: root, ground: 'sea', warnings, spot, level: L, near,
-    note: `${I.name}, ${at}${C ? `: on foot by count ${C.calls} draws, ${Math.round(C.triangles)} triangles (budget ${B.calls}, ${B.triangles}${low ? ', Low' : ''})` : ''}`,
-    update(dt, t, env) { S.animate(t, env.night, null, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 }); },
-    dispose() { near?.dispose(); stand?.dispose(); for (const [F, r] of [...S.built]) S.destroy(F, r); },
+    group: root, ground: 'sea', warnings, spot, level: L, near, crowd, art,
+    note: `${I.name}, ${met ? `meeting the ${met.id}` : at}${C ? `: on foot by count ${C.calls} draws, ${Math.round(C.triangles)} triangles (budget ${B.calls}, ${B.triangles}${low ? ', Low' : ''})` : ''}`,
+    update(dt, t, env) { S.animate(t, env.night, null, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 });
+      if (!art) return;
+      // (settled at the picture's own hour; then they go about their day, but whoever is being looked at stays put)
+      if (looked !== env.night > 0.5) { looked = env.night > 0.5; crowd.settle(env.night, me); if (met) Object.assign(spot, facing()); }
+      if (met) { met.held = 0; if (met.route) met.wait = 9; }
+      crowd.update(dt || 0, me, env.night, () => false);
+      art.update(eye(), t, walk.groundAt);
+    },
+    dispose() { art?.dispose(); near?.dispose(); stand?.dispose(); for (const [F, r] of [...S.built]) S.destroy(F, r); },
   };
 }

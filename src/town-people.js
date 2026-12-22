@@ -1,0 +1,319 @@
+// Who is in a town on foot, and where (Phase 22.4, docs/feature-plan.md, "People"). Pure: no three.js, no
+// DOM, so tools/check.mjs can stand everybody up in Node. What they say is town-text.js; how they move is
+// ashore/town-crowd.js; how they are drawn, ashore/town-folk-art.js; the game's side, ashore/town-people-play.js.
+//   PEOPLE[port]              a town's people as data: a look for each keeper, and its townsfolk: where they stand
+//                             or what they walk (in the town's own measure, `s` along the quay and `d` up the hill,
+//                             as town-layout.js's T.at), what they have to say, and who is still out after dark
+//   guestsAt(port, F)         who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
+//   placePeople(level, port, guests)   everybody stood on the ground of the level as it is walked: each a
+//                             person { id, kind, look, x, y, z, yaw, route?, … } (below)
+//   lookOfProfile(profile)    a look from a wardrobe profile (cosmetics.js), for those who have one already
+//   peopleCost(n, low)        what they cost to draw, by count, against town-near.js's NEAR_BUDGET
+// A keeper stands beside their door, never in it; a walk is found over the paving, clear of the houses, the
+// furniture, the water, the places' spots and whoever is standing about.
+import { overlaps } from './ashore/collide.js';
+import { surfaceAt } from './ashore/town-level.js';
+import { lotPoint } from './town-layout.js';
+import { headingOf, wrapAngle } from './util.js';
+import { SKIN_TONES, HAIR_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
+import { CREW, homePort } from './crew-rules.js';
+import { CREW_PROFILES } from './crew-text.js';
+import { SABLE_PROFILE } from './rival-text.js';
+import { GRANDMA_PROFILE } from './home-text.js';
+import { whoAt, ROSTER } from './castaways.js';
+
+/** How much room somebody takes: their radius and height, and how far they keep from a place's spot and from each other. */
+export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8 };
+
+/**
+ * What a figure is drawn with, in triangles, at most (ashore/town-folk-art.js says so if one goes over): `fine`
+ * up close, `plain` further off. `near` of them are fine and inked, the next `mid` plain and inked, the rest plain.
+ * `quads`: the soft shadow, the lantern's pool of light and its glow, all in one draw. `most`: how many a town holds.
+ */
+export const FIGURE = { fine: 1320, plain: 320, quads: 6, most: 19, high: { near: 4, mid: 6 }, low: { near: 2, mid: 0 } };
+
+/** What `n` people cost to draw: { calls, triangles }. */
+export function peopleCost(n, low = false) {
+  const Q = low ? FIGURE.low : FIGURE.high, fine = Math.min(n, Q.near), mid = Math.min(n - fine, Q.mid);
+  return { calls: n ? 3 : 0, triangles: fine * FIGURE.fine * 2 + mid * FIGURE.plain * 2 + (n - fine - mid) * FIGURE.plain + n * FIGURE.quads };
+}
+
+// ------------------------------------------------------------------ the towns
+// A look: skin, hairCol, coat, legs, hatCol (colours); hair: short | long | bun | curls | tail | none; hat: none |
+// brim | cap | straw | scarf | tricorn; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
+// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net).
+// A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at), or `walk: [[s, d], …]`
+// there and back again at `pace` m/s with a rest of `rest` s at each end. `night`: still out after dark, with a lantern.
+// `says`: a key of town-text.js's FOLK, or 'talk' for what the harbor is saying (ui/port.js's harborTalk).
+export const PEOPLE = {
+  'Port Haven': {
+    keepers: {
+      shipwright: { skin: '#b97f55', hair: 'short', hairCol: '#3f2416', hat: 'none', coat: '#d8cbb0', legs: '#3d4a5e', apron: '#7a4e2c', beard: true, size: 1.06, hold: 'hammer' },
+      paint: { skin: '#f0c9a4', hair: 'bun', hairCol: '#d4642a', hat: 'none', coat: '#3f8f9a', legs: '#5a4636', apron: '#efe6d2', splashes: true, size: 0.97, hold: 'brush' },
+      chandler: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a3372e', coat: '#c98f2e', legs: '#454545', neck: '#a3372e', size: 1.0, hold: 'rope' },
+      board: { skin: '#d9a47a', hair: 'short', hairCol: '#e6e2da', hat: 'cap', hatCol: '#24344f', coat: '#2b3f5e', legs: '#4a4640', beard: true, size: 0.95, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#6f4329', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#7a3f78', legs: '#2f2a3a', dress: true, neck: '#e8c25a', size: 1.02, hold: 'tape' },
+    },
+    folk: [
+      { id: 'fish', at: [16, 8.4], face: 'sea', says: 'fish', look: { skin: '#f0c9a4', hair: 'bun', hairCol: '#8a5a2e', hat: 'scarf', hatCol: '#3f6b8c', coat: '#b5483c', legs: '#5a4636', dress: true, apron: '#e9eef0', size: 1.0, hold: 'fish' } },
+      { id: 'child', at: [4.5, 4], face: [0, -20], says: 'child', look: { skin: '#c98e64', hair: 'tail', hairCol: '#2a1d16', hat: 'none', coat: '#e0a62a', legs: '#2f5560', size: 0.66 } },
+      { id: 'basket', walk: [[9, 6], [0, 15], [0, 40], [9, 49]], pace: 1.05, rest: 6, night: true, says: 'basket', look: { skin: '#8d5a3a', hair: 'bun', hairCol: '#2a1d16', hat: 'none', coat: '#5e7d4a', legs: '#5a4636', dress: true, shawl: '#d0a347', size: 0.98, hold: 'basket' } },
+      { id: 'clock', at: [5.4, 45.8], face: [0, 38], night: true, says: 'clock', look: { skin: '#f3d3b8', hair: 'short', hairCol: '#a9adb8', hat: 'brim', hatCol: '#3a3430', coat: '#4a4f63', legs: '#33343f', neck: '#c9a44a', size: 1.04 } },
+      { id: 'gossip', at: [25, 8], face: [26.2, 7.2], night: true, says: 'talk', look: { skin: '#d9a47a', hair: 'short', hairCol: '#7a2e1e', hat: 'cap', hatCol: '#5e7d4a', coat: '#6b5444', legs: '#2f3f55', beard: true, size: 1.02 } },
+      { id: 'friend', at: [26.2, 7.2], face: [25, 8], look: { skin: '#f0c9a4', hair: 'long', hairCol: '#c99a52', hat: 'none', coat: '#a33f5a', legs: '#454545', dress: true, size: 0.96 } },
+      { id: 'nets', at: [38, 4], face: 'sea', look: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'straw', hatCol: '#d8c48a', coat: '#7d8a94', legs: '#6f6352', size: 1.0, hold: 'net' } },
+      { id: 'watch', walk: [[12, 5.6], [48, 6]], pace: 1.1, rest: 5, night: true, look: { skin: '#c98e64', hair: 'short', hairCol: '#5a3a22', hat: 'cap', hatCol: '#2f4a5e', coat: '#2f5560', legs: '#3d3a46', size: 1.05 } },
+      { id: 'porter', walk: [[-6, 7], [0, 14], [0, 35], [-26, 35]], pace: 1.15, rest: 4, look: { skin: '#f0c9a4', hair: 'short', hairCol: '#c99a52', hat: 'none', coat: '#c47a3a', legs: '#5a4636', pack: true, size: 1.04 } },
+      { id: 'lane', walk: [[30, 35], [6, 35], [0, 41], [-7, 50]], pace: 0.95, rest: 7, look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#4f8f86', legs: '#6f6352', dress: true, size: 0.99 } },
+      { id: 'square', at: [-9, 54], face: [0, 50], says: 'talk', look: { skin: '#f3d3b8', hair: 'curls', hairCol: '#d8d2c8', hat: 'none', coat: '#8a5a7a', legs: '#454545', dress: true, shawl: '#e0d6c0', size: 0.93, stoop: 0.08, hold: 'stick' } },
+      { id: 'hoop', walk: [[7, 57], [-4, 57], [-8, 50]], pace: 1.9, rest: 3, look: { skin: '#d9a47a', hair: 'short', hairCol: '#8a5a2e', hat: 'cap', hatCol: '#b5483c', coat: '#3f6b8c', legs: '#7a6a4a', size: 0.63 } },
+    ],
+  },
+};
+
+// ------------------------------------------------------------------ looks from the wardrobe
+const HAIR_AS = { buns: 'bun', bun: 'bun', bob: 'long', long: 'long', ponytail: 'tail', braids: 'long', curly: 'curls', buzz: 'short', spiky: 'short', short: 'short' };
+const HAT_AS = { none: 'none', straw: 'straw', pith: 'straw', grandPith: 'straw', tricorn: 'tricorn', rivalTricorn: 'tricorn', bandana: 'scarf', captain: 'cap', fisher: 'cap', lookout: 'cap', bobble: 'cap', pencil: 'none' };
+
+/** A figure's look from a wardrobe profile (Grandma's, Sable's, his crew's, a castaway's). */
+export function lookOfProfile(P, more = {}) {
+  const cloth = (S) => color(CLOTH_COLORS, S?.color).base, has = (S) => S && S.style !== 'none';
+  return {
+    skin: color(SKIN_TONES, P.skin).base, hair: HAIR_AS[P.hair?.style] || 'short', hairCol: color(HAIR_COLORS, P.hair?.color).base,
+    hat: HAT_AS[P.hat?.style] || (has(P.hat) ? 'cap' : 'none'), hatCol: cloth(P.hat), coat: cloth(P.top), legs: cloth(P.bottom),
+    dress: P.bottom?.style === 'skirt', hem: P.bottom?.style === 'skirt' ? cloth(P.bottom) : null,
+    apron: P.extra?.style === 'apron' ? cloth(P.extra) : null, pack: P.extra?.style === 'backpack',
+    shawl: P.neck?.style === 'shawl' ? cloth(P.neck) : null, neck: has(P.neck) && P.neck.style !== 'shawl' ? cloth(P.neck) : null, size: 1, ...more,
+  };
+}
+
+// ------------------------------------------------------------------ who else is there
+/** Which castaways live at `port` now: those you have carried home (castaways.js's record), each kind once. */
+export function castawaysHome(port, rescue) {
+  const out = [], n = rescue?.next || 0;
+  for (let k = 0; k < n; k++) {
+    if (rescue.aboard && k === n - 1) continue;   // (still aboard: they are on your deck, not at home)
+    const W = whoAt(k);
+    if (W.home === port && !out.some((X) => X.id === W.id)) out.push(W);
+  }
+  return out;
+}
+
+/** His crew who live at port island I once Grandma has dealt their cards (crew-rules.js). */
+export const crewHome = (world, I, crew) => CREW.filter((M) => crew?.[M.id] && homePort(world, M) === I);
+
+/**
+ * Who else is in the town today: F = { crew: [CREW entries], castaways: [roster entries], sable, grandma, scarf }
+ * (`scarf`: Grandma has given her shawl away). Each { id, kind, look, wave?, says? }; placePeople finds them a spot.
+ */
+export function guestsAt(F = {}) {
+  const out = [];
+  if (F.grandma) out.push({ id: 'grandma', kind: 'grandma', look: lookOfProfile(GRANDMA_PROFILE, { size: 0.93, stoop: 0.06, ...(F.scarf ? { shawl: null, neck: color(CLOTH_COLORS, 'plum').base } : {}) }) });
+  if (F.sable) out.push({ id: 'sable', kind: 'sable', look: lookOfProfile(SABLE_PROFILE) });
+  for (const M of F.crew || []) out.push({ id: M.id, kind: 'crew', look: lookOfProfile(CREW_PROFILES[M.id]) });
+  for (const W of F.castaways || []) {
+    if (!W.profile) continue;   // (the goat: her shape comes with her town, 22.5)
+    out.push({ id: W.id, kind: 'castaway', wave: true, look: lookOfProfile(W.letter ? SISTER : W.profile) });
+    if (W.partner) out.push({ id: `${W.id}2`, kind: 'castaway', with: W.id, wave: true, look: lookOfProfile(W.partner) });
+  }
+  return out;
+}
+// the hermit stays on his sandbar: it is his sister who lives at Coralgate (castaway-text.js)
+const SISTER = { ...ROSTER.find((W) => W.letter).profile, hair: { style: 'buns', color: 'platinum' }, bottom: { style: 'skirt', color: 'coral' }, top: { style: 'jumper', color: 'cream' }, extra: { style: 'none' } };
+
+// ------------------------------------------------------------------ room to stand
+const _p = { x: 0, y: 0, z: 0 };
+
+/** Is there room for somebody at (x, z) of level L, on its ground: clear of everything, dry, and not at an edge? `r`: how much room. */
+export function roomAt(L, x, z, r = BODY.r) {
+  const y = L.groundAt(x, z);
+  if (!Number.isFinite(y) || y < 1.2) return false;
+  // (a little off the ground, so a slope or a kerb beside your feet isn't something you'd walk into)
+  _p.x = x; _p.y = y + 0.3; _p.z = z;
+  if (overlaps(L, _p, r, BODY.h - 0.3)) return false;
+  for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (Math.abs(L.groundAt(x + u * (r + 0.1), z + v * (r + 0.1)) - y) > 0.42) return false;
+  return true;
+}
+
+/** The nearest spot to (x, z) with room, that `ok(x, z)` allows, within `reach`; or null. */
+export function roomNear(L, x, z, ok = () => true, reach = 4) {
+  for (let r = 0; r <= reach; r += 0.25) for (let k = 0, n = r ? Math.ceil(r * 12) : 1; k < n; k++) {
+    const a = (k / n) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+    if (ok(px, pz) && roomAt(L, px, pz)) return { x: px, z: pz };
+  }
+  return null;
+}
+
+/** Where the keeper of place P stands: beside the door with their back to the wall, out of the way of whoever comes to it. */
+export function keeperSpot(L, P) {
+  const f = [Math.sin(P.yaw), Math.cos(P.yaw)], r = [f[1], -f[0]];   // (toward the door, and along the wall)
+  let best = null;
+  for (let u = -2.6; u <= 2.61; u += 0.1) for (let v = -0.4; v <= 1.6; v += 0.1) {
+    if (Math.abs(u) < 0.95 || Math.hypot(u, v) < BODY.spot + 0.05) continue;
+    const x = P.x + r[0] * u + f[0] * v, z = P.z + r[1] * u + f[1] * v, cost = Math.abs(Math.abs(u) - 1.2) + Math.abs(v - 0.5) * 0.5;
+    if ((best && cost >= best.cost) || Math.abs(L.groundAt(x, z) - P.y) > 0.6 || !roomAt(L, x, z)) continue;
+    best = { x, z, cost };
+  }
+  if (!best) return null;
+  // (turned to the street, a little toward whoever stands at the door)
+  const out = P.yaw + Math.PI, to = headingOf(P.x - best.x, P.z - best.z);
+  return { x: best.x, y: L.groundAt(best.x, best.z), z: best.z, yaw: wrapAngle(out + wrapAngle(to - out) * 0.45) };
+}
+
+// ------------------------------------------------------------------ walks
+const GRID = 0.5;
+
+/** A leg from a to b with room all the way along it, that `ok` allows? */
+function legClear(L, a, b, ok, r) {
+  const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.2);
+  for (let i = 0; i <= n; i++) {
+    const x = a.x + ((b.x - a.x) * i) / n, z = a.z + ((b.z - a.z) * i) / n;
+    if (!ok(x, z) || !roomAt(L, x, z, r)) return false;
+  }
+  return true;
+}
+
+/**
+ * The way on foot from A to B over level L's paving, as points: the shortest over a grid with room round every
+ * cell, pulled straight where a straight leg has room. `ok(x, z)`: where they may go at all. Null if there is none.
+ */
+export function wayBetween(L, A, B, ok) {
+  const pad = 14, snap = (v) => Math.floor(v / GRID) * GRID, x0 = snap(Math.min(A.x, B.x) - pad), z0 = snap(Math.min(A.z, B.z) - pad);   // (one grid for every leg)
+  const nx = Math.ceil((Math.max(A.x, B.x) + pad - x0) / GRID) + 1, nz = Math.ceil((Math.max(A.z, B.z) + pad - z0) / GRID) + 1;
+  const at = (i) => ({ x: x0 + (i % nx) * GRID, z: z0 + Math.floor(i / nx) * GRID });
+  const free = new Int8Array(nx * nz), room = (i) => { if (!free[i]) { const p = at(i); free[i] = L.paveAt(p.x, p.z) && ok(p.x, p.z) && roomAt(L, p.x, p.z, 0.45) ? 1 : -1; } return free[i] > 0; };
+  const cell = (P) => {
+    let best = -1, bd = 2;
+    const ci = Math.round((P.x - x0) / GRID), cj = Math.round((P.z - z0) / GRID);
+    for (let j = Math.max(0, cj - 4); j <= cj + 4; j++) for (let i = ci - 4; i <= ci + 4; i++) { const k = j * nx + i, p = at(k), d = Math.hypot(p.x - P.x, p.z - P.z); if (d < bd && room(k)) { bd = d; best = k; } }
+    return best;
+  };
+  const start = cell(A), goal = cell(B);
+  if (start < 0 || goal < 0) return null;
+  const G = at(goal), cost = new Float32Array(nx * nz).fill(Infinity), from = new Int32Array(nx * nz).fill(-1), heap = [[0, start]];
+  const push = (n) => { let i = heap.push(n) - 1; while (i && heap[(i - 1) >> 1][0] > heap[i][0]) { const j = (i - 1) >> 1; [heap[i], heap[j]] = [heap[j], heap[i]]; i = j; } };
+  const pop = () => {
+    const top = heap[0], last = heap.pop();
+    if (heap.length) { heap[0] = last; for (let i = 0; ;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[c][0] >= heap[i][0]) break; [heap[i], heap[c]] = [heap[c], heap[i]]; i = c; } }
+    return top;
+  };
+  cost[start] = 0;
+  while (heap.length) {
+    const [, k] = pop();
+    if (k === goal) break;
+    const i = k % nx, j = Math.floor(k / nx), p = at(k), y = L.groundAt(p.x, p.z);
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+      if ((!di && !dj) || i + di < 0 || j + dj < 0 || i + di >= nx || j + dj >= nz) continue;
+      const n = k + dj * nx + di;
+      if (!room(n) || (di && dj && !(room(k + di) && room(k + dj * nx)))) continue;
+      const q = at(n), len = GRID * Math.hypot(di, dj), c = cost[k] + len;
+      if (c >= cost[n] || Math.abs(L.groundAt(q.x, q.z) - y) > 0.6 * len + 0.12) continue;
+      cost[n] = c; from[n] = k;
+      push([c + Math.hypot(q.x - G.x, q.z - G.z), n]);
+    }
+  }
+  if (cost[goal] === Infinity) return null;
+  const cells = [];
+  for (let k = goal; k >= 0; k = from[k]) cells.unshift(at(k));
+  const paved = (x, z) => !!L.paveAt(x, z) && ok(x, z), out = [cells[0]];
+  for (let i = 0; i < cells.length - 1;) {
+    let j = cells.length - 1;
+    while (j > i + 1 && !legClear(L, cells[i], cells[j], paved, 0.42)) j--;
+    out.push(cells[j]);
+    i = j;
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ everybody, stood up
+/**
+ * Everybody in `port`'s town on level L (the level as it is walked: walkNear's), `guests` (guestsAt's) among
+ * them. Each person:
+ *   id, kind ('keeper' | 'folk' | 'grandma' | 'sable' | 'crew' | 'castaway'), look, night, says, wave
+ *   x, y, z, yaw     where they stand (a walk's first point), on the ground as it is drawn
+ *   place            the place they keep (a keeper's, Grandma's)
+ *   route, pace, rest   a walk: its points in order, there and back
+ *   window           (Grandma) where she is after dark: at her lit window, over its sill
+ * Whoever has no room to stand or walk is left out, and named in `errors`.
+ */
+export function placePeople(L, port, guests = []) {
+  const D = PEOPLE[port], T = L.town, people = [], errors = [];
+  if (!D) return { people, errors };
+  const at = ([s, d]) => { const P = T.at(s, d); return { x: P.x, z: P.z }; };
+  // (nobody at a place's own spot, at the foot of the way up, where you step ashore or beside whoever is there already)
+  const keepOff = [...L.places, L.way?.foot, L.spawn].filter(Boolean);
+  const clear = (x, z) => keepOff.every((P) => Math.hypot(P.x - x, P.z - z) > BODY.spot + 0.25) && people.every((Q) => Math.hypot(Q.x - x, Q.z - z) > BODY.apart + 0.1);
+  const add = (P) => { people.push({ night: true, ...P }); };
+  const face = (F, p) => {
+    if (F === 'hill' || F === 'sea' || !F) { const a = at([0, 0]), b = at([0, 10]), k = F === 'hill' ? 1 : -1; return headingOf((b.x - a.x) * k, (b.z - a.z) * k); }
+    const q = at(F);
+    return headingOf(q.x - p.x, q.z - p.z);
+  };
+  for (const P of L.places) {
+    if (!D.keepers[P.id]) continue;
+    const S = keeperSpot(L, P);
+    if (S) add({ id: P.id, kind: 'keeper', place: P.id, look: D.keepers[P.id], ...S });
+    else errors.push(`${port}: no room for a keeper at the ${P.id}`);
+  }
+  for (const G of guests) {
+    if (G.kind === 'grandma') {
+      const P = L.places.find((Q) => Q.id === 'grandma'), C = P?.lot;
+      if (!C) { errors.push(`${port}: no porch for Grandma`); continue; }
+      // (on her step beside the door by day; after dark behind the front window that is always lit: town-styles.js's cottage)
+      const side = C.mirror ? -1 : 1, [x, z] = lotPoint(C, side * PORCH.x, C.hd + PORCH.z), [wx, wz] = lotPoint(C, side * PORCH.window, C.hd - 0.1);
+      add({ ...G, place: 'grandma', x, z, y: surfaceAt(L, x, z, C.floor + 0.3), yaw: C.yaw, window: { x: wx, z: wz, y: C.floor + 0.1, yaw: C.yaw } });
+    } else if (G.kind === 'sable') {
+      // on the pier, on the side the Redwing lies (rival.js mooring), a few steps toward the town from your ship
+      const A = L.aboard, S = L.spawn, up = [Math.sin(S.yaw), Math.cos(S.yaw)], across = Math.hypot(A.x - S.x, A.z - S.z) || 1, over = [(S.x - A.x) / across, (S.z - A.z) / across];
+      const mid = { x: S.x + over[0] * 0.9, z: S.z + over[1] * 0.9 }, x = mid.x + over[0] * 1.35 + up[0] * 5, z = mid.z + over[1] * 1.35 + up[1] * 5;
+      add({ ...G, x, z, y: surfaceAt(L, x, z, S.y + 0.3), yaw: headingOf(-over[0] - up[0] * 0.5, -over[1] - up[1] * 0.5) });
+    } else {
+      const pal = G.with && people.find((Q) => Q.id === G.with), want = pal || at(GUEST_SPOTS[people.filter((Q) => Q.kind === 'crew' || Q.kind === 'castaway').length % GUEST_SPOTS.length]);
+      const S = roomNear(L, want.x, want.z, clear, pal ? 2 : 6);
+      if (S) add({ ...G, ...S, y: L.groundAt(S.x, S.z), yaw: face('sea', S) });
+      else errors.push(`${port}: no room for ${G.id}`);
+    }
+  }
+  // (with a street full of guests, the last of the townsfolk stay in: no more than may be drawn)
+  const full = () => people.length >= FIGURE.most;
+  for (const F of D.folk.filter((X) => X.at)) {
+    if (full()) break;
+    const want = at(F.at), S = roomNear(L, want.x, want.z, clear, 3);
+    if (S) add({ night: false, ...F, kind: 'folk', ...S, y: L.groundAt(S.x, S.z), yaw: face(F.face, S) });
+    else errors.push(`${port}: no room for the ${F.id} at (${want.x.toFixed(1)}, ${want.z.toFixed(1)})`);
+  }
+  for (const F of D.folk.filter((X) => X.walk)) {
+    if (full()) break;
+    const route = [];
+    for (let i = 1; i < F.walk.length; i++) {
+      const way = wayBetween(L, route[route.length - 1] || at(F.walk[0]), at(F.walk[i]), clear);
+      if (!way) { errors.push(`${port}: no way for the ${F.id} from ${F.walk[i - 1]} to ${F.walk[i]}`); route.length = 0; break; }
+      route.push(...(route.length ? way.slice(1) : way));
+    }
+    if (route.length < 2) continue;
+    const a = route[0], b = route[1];
+    add({ night: false, ...F, kind: 'folk', route, x: a.x, z: a.z, y: L.groundAt(a.x, a.z), yaw: headingOf(b.x - a.x, b.z - a.z) });
+  }
+  return { people, errors };
+}
+/** Grandma's step beside the door, and her window, along her cottage's front (town-styles.js's cottage). */
+const PORCH = { x: 0.42, z: 0.32, window: 1.45 };
+/** Where whoever has come home stands, in turn: along the quay and by the square ([s, d]). */
+const GUEST_SPOTS = [[10, 7.5], [-5, 6], [20, 7.5], [5, 52], [30, 7.5], [-6, 50]];
+
+/**
+ * Hold a town's people to the level: everybody on the ground as it is drawn, with room; every walk with room all
+ * along it, on paving, dry; nobody in a place's spot. Returns the errors.
+ */
+export function validatePeople(L, port, people) {
+  const errors = [], bad = (P, what) => errors.push(`${port}: the ${P.id} ${what}`);
+  for (const P of people) {
+    for (const Q of L.places) if (Q.id !== 'grandma' && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.spot) bad(P, `stands where you stand at the ${Q.id}`);
+    for (const Q of people) if (Q !== P && !P.route && !Q.route && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.apart) bad(P, `stands in the ${Q.id}`);
+    if (P.kind === 'grandma' || P.kind === 'sable') continue;   // (on her step, and on the pier: neither is the ground)
+    if (Math.abs(P.y - L.groundAt(P.x, P.z)) > 0.01) bad(P, 'is off the ground');
+    if (!roomAt(L, P.x, P.z)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+    for (let i = 1; i < (P.route?.length || 0); i++) if (!legClear(L, P.route[i - 1], P.route[i], (x, z) => !!L.paveAt(x, z), BODY.r)) bad(P, `walks into something between (${P.route[i - 1].x.toFixed(1)}, ${P.route[i - 1].z.toFixed(1)}) and (${P.route[i].x.toFixed(1)}, ${P.route[i].z.toFixed(1)})`);
+  }
+  return errors;
+}

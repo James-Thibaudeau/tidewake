@@ -47,7 +47,7 @@ for the journal. The pause screen lists them once a pad is connected.
 - **Captain Sable:** once you have your grandfather's first journal, the Redwing, a ship with crimson sails, starts turning up. She is rigged to match your own upgrades, and her captain will race you at sea (round buoys, and once through fog by compass bearing) and on foot, and the story moves on whether you win or lose. Harbor talk on the Quest Board says where the crimson sails were last seen.
 - **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue, a pale ship with green lanterns, or the northern lights over the cold north. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
 - **Fireworks:** every port has **Stores** that sell rockets, a festival crate with specials in it (a heart, a star, an owl's face) and a grand finale. At sea, press `F` (or tap the rocket) to set one off and `G` (or tap its label) to change what is loaded. They are best at night, a port will cheer one set off beside it after dark, and a wreck doesn't take them.
-- **Port Haven is a town:** a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. (The other ports' towns are on the way.)
+- **Port Haven is a town:** a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. Step ashore and walk it: the keepers at their doors, townsfolk about their day, and Grandma on her porch. (The other ports' towns are on the way.)
 - Every new voyage starts with the character creator. Restyle any time for free at a port's **Tailor** tab, where new hats, coats and boots are sold. Rarer pieces are hidden on the islands.
 - With a spyglass, hold `Z` (or the spyglass button) to look through it from the explorer's eyes; drag to pan. Islands you spot through it are charted from afar.
 
@@ -224,7 +224,9 @@ src/
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
                   makes it fair, and the test walker) + town.js (a town's level in the game: the
                   near kit and the way up drawn, the sea's islands and boat lent to it) + town-play.js (the
-                  places' rings, signs and prompts),
+                  places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
+                  walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
+                  draws in all) + town-people-play.js (the game's side: who says what as you walk up),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
                   DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
@@ -281,7 +283,10 @@ src/
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
   towns.js        walking a port's town (game.towns): Step ashore, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane
-  town-text.js    the places' signs and prompts, and the way aboard (pure)
+  town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)
+  town-people.js  who is in a town on foot and where: the keepers, the townsfolk and their walks, whoever has come home; what they cost to draw (pure)
+  town-lines.js   which line each of them says as you walk up (pure)
+  town-record.js  what the save keeps of the towns you have walked (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,

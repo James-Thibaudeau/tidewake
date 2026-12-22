@@ -14,10 +14,12 @@ import { KINDS, SPECIALS } from '../fireworks/shells.js';
 import { PORTS } from '../town-styles.js';
 import { FLOWER_KINDS } from '../ashore/flowers.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';
+import { PEOPLE } from '../town-people.js';
 
 const HEAD_VIEWS = ['brow', 'face', 'profile', 'nape', 'crown'];   // close on the explorer's head, from all round
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
+const FOLK = [...Object.keys(PEOPLE['Port Haven'].keepers), 'grandma', 'sable'];   // who is met in every town-folk sheet
 const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
 
 // The ship's paint-yard parameters (subjects.js), and the part of the livery
@@ -208,6 +210,9 @@ export const SHEETS = {
     const port = base.show === 'street' && base.port ? base.port : 'Port Haven', at = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', ...(port === 'Port Haven' ? ['grandma'] : []), 'main', 'square', 'lane', 'paving', 'bench'];
     return { cols: 4, cells: at.flatMap((a) => ['noon', 'night'].map((light) => ({ label: `${a} · ${light}`, q: { ...carry(base, { show: 'street', port, view: 'spot', light }), at: a } }))) };
   } },
+  'town-folk': { about: "Port Haven's people, each looked in the face from where you'd stand to talk, by day (whoever walks, resting): the five keepers, Grandma on her step, Sable on the pier and the townsfolk", tile: SQUARE, make: strip('meet', [...FOLK, ...PEOPLE['Port Haven'].folk.map((F) => F.id)], { show: 'street', view: 'spot', light: 'noon' }, 5) },
+  'town-folk-night': { about: "Port Haven's people after dark, each looked in the face: the keepers, Grandma at her window, Sable, and the townsfolk still out, with their lanterns", tile: SQUARE, make: strip('meet', [...FOLK, ...PEOPLE['Port Haven'].folk.filter((F) => F.night).map((F) => F.id)], { show: 'street', view: 'spot', light: 'night' }, 4) },
+  'town-folk-round': { about: 'The five keepers, Grandma and Sable from the front, both sides and behind, by day', tile: SQUARE, make: wrapped('turn', ['0', '90', '180', '270'], 'meet', FOLK, 7, { show: 'street', view: 'spot', light: 'noon' }) },
   'town-streets': { about: 'The three home towns on foot at noon, side by side: the quay, the main street, the square and a lane, each in its own colours', tile: LANDSCAPE, make: rows({ 'Port Haven': { port: 'Port Haven' }, 'Saltmarsh Harbor': { port: 'Saltmarsh Harbor' }, 'Driftwood Landing': { port: 'Driftwood Landing' } }, 'at', ['quay', 'main', 'square', 'lane'], { show: 'street', view: 'spot', light: 'noon' }) },
   'town-street-low': { about: "One port's town on foot on Low (a phone's): no ink on the near kit, no sills or handles, at noon and at night", tile: LANDSCAPE, make: (base) => grid('at', ['pier', 'quay', 'square', 'lane'], 'light', ['noon', 'night'], { show: 'street', port: base.show === 'street' && base.port ? base.port : 'Port Haven', view: 'spot', low: '1' })(base) },
   'cinderhorn-places': { about: "Mount Cinderhorn's walkable level, place by place: the whole of it, the beach and the forge, the old flow, the face and a vent, the shoulder, the crater, the descent and the fall of lava, the ridge, the knoll and the tally marks, the chimney, the broken rim, the Horn and its tip", tile: LANDSCAPE, make: strip('at', ['overview', 'sea', 'beach', 'forge', 'flow', 'wall', 'vent', 'shoulder', 'crater', 'descent', 'fall', 'ridge', 'knoll', 'tally', 'chimney', 'rim', 'horn', 'tip'], { show: 'cinderhorn', view: 'spot' }, 3) },
