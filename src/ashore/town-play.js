@@ -14,6 +14,16 @@ const SIGN = { y: 2.5, w: 2.6, h: 0.65 };
 
 const ringGeo = new THREE.RingGeometry(0.48, 0.72, 40).rotateX(-Math.PI / 2);
 
+/** The ring for place P, laid along the ground of level L (paving, a step, the slope of a lane), so none of it goes under. */
+function ringOn(L, P) {
+  const g = ringGeo.clone(), A = g.attributes.position;
+  for (let i = 0; i < A.count; i++) {
+    const y = L.groundAt(P.x + A.getX(i), P.z + A.getZ(i));
+    A.setY(i, Math.abs(y - P.y) < 0.6 ? y - P.y : 0);
+  }
+  return g;
+}
+
 /** A label drawn on a canvas: the place's name, in the game's lettering, light on a dark band; and the badge, a red dot with a count, at its top right (as the port screen's tabs have). */
 function labelTexture(text, n = 0) {
   const c = document.createElement('canvas'), x = c.getContext('2d');
@@ -53,7 +63,7 @@ export class TownPlay {
     this.places = L.places.map((P) => {
       const words = PLACE_TEXT[P.id];
       const ringMat = new THREE.MeshBasicMaterial({ color: '#ffc93c', transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-      const ring = new THREE.Mesh(ringGeo, ringMat);
+      const ring = new THREE.Mesh(ringOn(L, P), ringMat);
       ring.position.set(P.x, P.y + 0.03, P.z);
       ring.renderOrder = 2;
       ring.userData.noCast = true;
@@ -73,7 +83,7 @@ export class TownPlay {
     if (!this.group) return;
     this.ashore.scene.remove(this.group);
     for (const Q of this.places) {
-      Q.ring.material.dispose();
+      Q.ring.geometry.dispose(); Q.ring.material.dispose();
       Q.sign.material.map.dispose(); Q.sign.material.dispose();
     }
     this.places = [];

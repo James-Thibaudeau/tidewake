@@ -343,15 +343,16 @@ together.
 
 **As built so far** (22.1 to 22.3; the detail is in [STATUS.md](STATUS.md)).
 What the PRs left have to pick up:
-- **The near kit isn't drawn in the game yet.** `ashore/town.js` builds the
-  level on `islandHeight` (`buildTownLevel(I)`), not the sea's drawn
-  heights, and doesn't call `buildTownNear`. Lay the level on the drawn
-  heights and draw the kit in the same PR, so the kit and its ground agree
-  (how is in the head of `ashore/town-art.js`). Only the home style has a
-  near kit (`NEAR_KITS`); the budget on foot is 18 draws and 72k triangles
-  (Low 14 and 40k), and the three home towns take 14 and 52-54k.
-- The ashore camera pulls in to 1.4 m in tight lanes and can fill the view
-  with a wall at night.
+- The near kit and the textured ground are drawn in the game when Port
+  Haven is walked, on a level laid on the ground as it is drawn
+  (`ashore/town.js`). Only the home style has a near kit (`NEAR_KITS`); the
+  budget on foot is 18 draws and 72k triangles (Low 14 and 40k), and the
+  three home towns take 14 and 52-54k.
+- The camera keeps out of the houses and rises over your head with a wall
+  behind you. It is still close at a shop's door and on the bench's spot
+  (22.6: the benches' views).
+- Driftwood Landing has a spot with no way back to the pier once it is laid
+  on its drawn paving: fix it in 22.5, before it is walkable.
 - Only Port Haven can be walked (`WALKABLE` in `towns.js`), and there is no
   `state.towns` yet.
 - The checks so far: `townwalk` (22.1), `townplay` (22.2), `townnear` (22.3).

@@ -4840,13 +4840,13 @@ const checks = {
       const again = N.nearTown(L);
       expect(JSON.stringify(again.items.map((T) => [T.kind, T.M])) === JSON.stringify(hi.near.items.map((T) => [T.kind, T.M])), `${name}: its near kit is not the same twice`);
       // ---- what you'd walk into: out of the places, the way up's foot and the pier, standing on the ground
-      const solid = hi.near.items.filter((T) => T.solid);
+      const solid = hi.near.items.filter((T) => T.solid), feet = N.walkNear(L, hi).groundAt;   // (a kerb's top is ground too)
       for (const T of solid) {
         const at = `${T.kind} at (${T.M.x.toFixed(1)}, ${T.M.z.toFixed(1)})`;
         for (const Q of L.places) expect(Math.hypot(Q.x - T.M.x, Q.z - T.M.z) > 1.2, `${name}: a ${at} stands where you stand at the ${Q.id}`);
         expect(!L.way?.foot || Math.hypot(L.way.foot.x - T.M.x, L.way.foot.z - T.M.z) > 1.2, `${name}: a ${at} stands at the foot of the way up`);
         expect(!lotsOverlap({ x: T.M.x, z: T.M.z, yaw: 0, hw: 0.2, hd: 0.2 }, L.town.pier, 0), `${name}: a ${at} stands on the pier`);
-        const g = L.groundAt(T.M.x, T.M.z);
+        const g = feet(T.M.x, T.M.z);
         expect(Math.abs(T.M.y + 0.02 - g) < 0.06, `${name}: a ${at} is ${(T.M.y - g).toFixed(2)} m off the ground`);
       }
       for (const c of hi.solids) {
@@ -4882,11 +4882,29 @@ const checks = {
 
   // Walking a town in the game (Phase 22.2): every place has a sign and a prompt (town-text.js) and nothing
   // else has; every port towns.js lets you walk (WALKABLE, read from its source: it draws) has a town whose
-  // level gives you a way aboard on the pier, beside where you step ashore.
+  // level gives you a way aboard on the pier, beside where you step ashore; and laid as the game lays it, on
+  // the ground, the paving and the kerbs as they are drawn, your feet and the furniture are on them, and the
+  // camera keeps out of the houses at every door.
   async townplay() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world } = await realWorld();
     const { PLACE_TABS, buildTownLevel } = await load('ashore/town-level.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
+    const { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop, GROUND_TAGS } = await load('town-shapes.js');
+    const N = await load('town-near.js'), { validateTown } = await load('ashore/town-walk.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
+    const { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js'), { ASHORE } = await load('config.js');
+    // (the highest triangle over a point, looked for the slow way: every one of them, not laidTop's cells)
+    const topOf = (x, z, B, only) => {
+      let top = -Infinity;
+      const P = B.position;
+      for (let t = 0; t < P.length; t += 9) {
+        if (B.normal[t + 1] < 0.5 || (only && !only.has(GROUND_TAGS[B.tags[t]]))) continue;
+        const ax = P[t], az = P[t + 2], bx = P[t + 3] - ax, bz = P[t + 5] - az, cx = P[t + 6] - ax, cz = P[t + 8] - az, d = bx * cz - cx * bz;
+        if (Math.abs(d) < 1e-9) continue;
+        const u = ((x - ax) * cz - cx * (z - az)) / d, v = (bx * (z - az) - (x - ax) * bz) / d;
+        if (u >= 0 && v >= 0 && u + v <= 1) top = Math.max(top, P[t + 1] + u * (P[t + 4] - P[t + 1]) + v * (P[t + 7] - P[t + 1]));
+      }
+      return top;
+    };
     for (const id of Object.keys(PLACE_TABS)) expect(PLACE_TEXT[id]?.sign && PLACE_TEXT[id]?.prompt, `town-text.js: the ${id} has no sign or prompt in PLACE_TEXT`);
     for (const id of Object.keys(PLACE_TEXT)) expect(id in PLACE_TABS, `town-text.js: PLACE_TEXT's ${id} is no place of town-level.js`);
     expect(TOWN_TEXT.aboard, 'town-text.js: no prompt to go aboard');
@@ -4899,6 +4917,39 @@ const checks = {
       const L = buildTownLevel(I), A = L.aboard, near = Math.hypot(A.x - L.spawn.x, A.z - L.spawn.z);
       expect(near < A.r + 1, `${name}: the way aboard is ${near.toFixed(1)} m from where you step ashore`);
       expect(Math.abs(A.y - L.spawn.y) < 0.2, `${name}: the way aboard is not on the pier`);
+      // ---- the level the game lays (ashore/town.js): on the island and its paving as the sea draws them, the near
+      // kit in it. Your feet are on what is drawn: the paving, a kerb's top, the bare ground beside them; every
+      // piece of furniture stands on it; and the whole tour is still walked from the pier and back
+      const drawn = drawnHeight(I), T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G);
+      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path']);
+      let under = 0, over = 0, n = 0, worst = 0;
+      for (const [B, all] of [[M.ground, false], ...(kit ? [[kit.ground, true]] : [])]) for (let t = 0; t < B.position.length; t += 9) {
+        if (B.normal[t + 1] < 0.5 || !(all || paving.has(GROUND_TAGS[B.tags[t]]))) continue;
+        const [x, y, z] = [0, 1, 2].map((k) => (B.position[t + k] + B.position[t + 3 + k] + B.position[t + 6 + k]) / 3), d = y - walk.groundAt(x, z);
+        n++;
+        if (d > 0.01) { under++; worst = Math.max(worst, d); }
+      }
+      for (let k = 0; k < 4000; k++) {
+        const a = k * 2.399963, r = 60 * Math.sqrt((k + 0.5) / 4000), x = T.square.x + Math.cos(a) * r, z = T.square.z + Math.sin(a) * r, y = walk.groundAt(x, z);
+        const shown = Math.max(drawn(x, z), topOf(x, z, M.ground, paving), kit ? topOf(x, z, kit.ground, null) : -Infinity);
+        if (Math.abs(y - shown) > 0.01) over++;
+      }
+      expect(n > 1000 && !under, `${name}: ${under} of ${n} stones of its paving and kerbs are over your feet, by up to ${worst.toFixed(2)} m`);
+      expect(!over, `${name}: at ${over} of 4000 points round the square you stand off the ground as it is drawn`);
+      for (const Th of kit?.near.items || []) if (Th.solid && Th.kind !== 'post') expect(Math.abs(Th.M.y + 0.02 - walk.groundAt(Th.M.x, Th.M.z)) < 0.03, `${name}: a ${Th.kind} at (${Th.M.x.toFixed(1)}, ${Th.M.z.toFixed(1)}) doesn't stand on the ground as it is drawn`);
+      errors.push(...validateTown(walk).errors.map((e) => `${e} (as the game lays it)`));
+      // ---- the camera at every place's door, whichever way you turn: what it shows starts clear of the houses
+      // (nothing nearer than its near edge is drawn), and it never sits on top of you
+      const boxes = walk.colliders.filter((c) => c.type === 'obox' && c.tag !== 'air' && c.tag !== 'rail' && Math.max(c.h[0], c.h[2]) > 0.6);
+      for (const Q of walk.places) for (let k = 0; k < 8; k++) {
+        const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect: 1.5, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
+        ctl.teleport(Q.x, Q.y + 0.05, Q.z, yaw);
+        cam.snap(ctl, yaw);
+        for (let f = 0; f < 60; f++) { ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false); }
+        const d = ['x', 'y', 'z'].map((e) => cam.target[e] - eye[e]), far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
+        expect(far > 1.5, `${name}: the camera is ${far.toFixed(2)} m from you at the ${Q.id}, turned ${k * 45}° from the door`);
+        expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something at the ${Q.id}, turned ${k * 45}° from the door`);
+      }
     }
     return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
   },

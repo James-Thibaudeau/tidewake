@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { WORLD_HALF, ERUPTION, SECRET_ISLANDS, TUMBLEDOWN, YETI, FAR } from './config.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU, headingOf } from './util.js';
-import { edgeFactor, islandHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
+import { edgeFactor, islandHeight, drawnHeight, formSdf, sheltered, coastPoint, shapeIsland, assignForms } from './island-forms.js';
 import { placeSeaZones, seaAt, seaNamed } from './sea-zones.js';
 import { PREFIX, suffixesFor } from './island-names.js';
 import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.js';
@@ -919,27 +919,6 @@ const beamMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
 });
 const beamGeo = new THREE.ConeGeometry(7, 70, 24, 6, true).translate(0, -35, 0).rotateZ(Math.PI / 2);
-
-/**
- * An island's terrain as its mesh draws it (buildTerrain's grid, each square
- * split corner to corner the same way), in island space: what is laid on the
- * ground has to follow the triangles, not the smooth height they sample.
- */
-export function drawnHeight(I) {
-  const B = I.r * 1.3, seg = clamp(Math.round((B * 2) / (I.r > 200 ? 5 : 4)), 40, 160), S = (2 * B) / seg, memo = new Map();
-  const at = (i, j) => {
-    const k = j * (seg + 1) + i;
-    let h = memo.get(k);
-    if (h === undefined) memo.set(k, (h = Math.max(-8, islandHeight(I, I.x - B + i * S, I.z - B + j * S))));
-    return h;
-  };
-  return (lx, lz) => {
-    const fx = (lx + B) / S, fz = (lz + B) / S, i = Math.floor(fx), j = Math.floor(fz);
-    if (i < 0 || j < 0 || i >= seg || j >= seg) return -8;
-    const u = fx - i, v = fz - j, a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
-    return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
-  };
-}
 
 export class IslandStreamer {
   constructor(scene, world, quality) {

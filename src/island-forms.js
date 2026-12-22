@@ -28,6 +28,7 @@
 //
 //   formSdf(I, x, z)        metres to the coast: negative on land, 0 at the waterline
 //   islandHeight(I, x, z)   the ground (or the seabed, to -40)
+//   drawnHeight(I)          the ground as its mesh draws it, in the island's own space: (lx, lz) => height
 //   nearShore(I, x, z, r)   is a boat here close enough to land?
 //   sheltered(I, x, z, m)   is this point in the island's own water (bowl, lagoon, bay, pass)?
 //   coastPoint(I, a)        the point of the coast that lies at angle `a` from the centre
@@ -490,6 +491,27 @@ export function shapeIsland(I, kind, face, arch = false) {
   if (I.form.cuts) I.form.peak = Math.min(I.peak, CARVED.steep * I.form.depth);
   traceIsland(I);
   if (!arch && !I.form.prims && !SHAPES[kind]?.open) findSpots(I);
+}
+
+/**
+ * An island's terrain as its mesh draws it (world.js buildTerrain's grid, each square
+ * split corner to corner the same way), in island space: what is laid on the
+ * ground has to follow the triangles, not the smooth height they sample.
+ */
+export function drawnHeight(I) {
+  const B = I.r * 1.3, seg = clamp(Math.round((B * 2) / (I.r > 200 ? 5 : 4)), 40, 160), S = (2 * B) / seg, memo = new Map();
+  const at = (i, j) => {
+    const k = j * (seg + 1) + i;
+    let h = memo.get(k);
+    if (h === undefined) memo.set(k, (h = Math.max(-8, islandHeight(I, I.x - B + i * S, I.z - B + j * S))));
+    return h;
+  };
+  return (lx, lz) => {
+    const fx = (lx + B) / S, fz = (lz + B) / S, i = Math.floor(fx), j = Math.floor(fz);
+    if (i < 0 || j < 0 || i >= seg || j >= seg) return -8;
+    const u = fx - i, v = fz - j, a = at(i, j), b = at(i + 1, j), c = at(i, j + 1), d = at(i + 1, j + 1);
+    return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+  };
 }
 
 /**

@@ -5007,7 +5007,7 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.3 done.
+  [feature-plan.md](feature-plan.md); 22.1 to 22.3 done, and drawn in the game.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5027,9 +5027,7 @@ own moves) can be picked up any time.
     port screen with *Back to the town*. The prompt at the pier goes back aboard.
     A save or reload in town is a save in port, and the music is the port's.
     `tidewake.debug.town(port?, at?)`; the `townplay` check. Walked in the browser
-    at desktop and phone sizes. Left for later: the town's ground is
-    `islandHeight`, not the sea's drawn heights; the ashore camera pulls in to
-    1.4 m in tight lanes and can fill the view with a wall at night; no
+    at desktop and phone sizes. Left for later: no
     `state.towns` yet; only Port Haven can be walked (`WALKABLE`).
   - [x] 22.3 ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)) the near kit and the ground's texture, for the home style
     (Port Haven, Saltmarsh Harbor, Driftwood Landing; the other styles' come
@@ -5042,16 +5040,28 @@ own moves) can be picked up any time.
     own ground textured in the same draw (`ashore/town-ground.js`: flagstones,
     cobbles, setts, earth, boards, masonry), and hands back the furniture as
     colliders; `town-shapes.js` now tags its ground batch by what is laid (the
-    sea view is the same to the pixel). Nothing in the game draws it yet:
-    `ashore/town.js` is to call `buildTownNear` (how, in the head of
-    `town-art.js`), with the level laid on the sea's drawn heights so the kit
-    and the ground it is drawn on agree. The budget on foot is 18 draws and 72k triangles
+    sea view is the same to the pixel). The budget on foot is 18 draws and 72k triangles
     (Low 14 and 40k); the three towns take 14 and 52-54k (Low 11 and 28-29k).
     The `townnear` check holds the kit to the town: within the budget, out of
     the places, the pier and the way up's foot, on level ground, headroom
     under the washing, and every town still walked by the real controller with
     the furniture in it. The gallery's `street` subject and the `town-street`,
     `town-streets` and `town-street-low` sheets show it.
+  - [x] The near kit in the game ([#200](https://github.com/James-Thibaudeau/tidewake/pull/200)): walking Port
+    Haven draws it, with the ground textured, and going aboard takes it away
+    again. The level is laid on the ground as it is drawn: the sea's own heights
+    (`drawnHeight`, now in `island-forms.js`) and the paving's own triangles
+    (`laidTop` in `town-shapes.js`), so feet, furniture and stones agree to the
+    centimetre (before, up to half the paving was more than 5 cm off your feet,
+    and 36 cm at worst). `walkNear` in `town-near.js` puts the furniture among the
+    colliders and the kerbs underfoot. In the game the town takes 14 draws, 11 on
+    Low. The camera keeps out of the houses (`STREET` in `ashore/camera.js`, for a
+    level with `streets`): with a wall behind you it rises to look down over your
+    hat, where it used to stop 1.4 m from your back, and it knows the signs, sills
+    and flower boxes over your head. `townplay` now lays the town as the game
+    does and holds all of this to it. Walked in the browser by a script, on High
+    and Low, by day and after dusk: every place and its pane, the bench, and
+    aboard and back twice. Nobody has walked it by hand yet, nor on a phone.
   - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [town-text.md](town-text.md) (118 lines), waiting
     for approval.
   - [ ] 22.4 the people (the words approved first).
@@ -5152,7 +5162,7 @@ own moves) can be picked up any time.
     check holds the cue, its levels and which sounds are played where.
   - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), waiting
     for approval before 23.6.
-  - [x] 23.5 ([#197](https://github.com/James-Thibaudeau/tidewake/pull/197), open) what lives there. Nobody has played it by hand, and nobody has listened to its four sounds.
+  - [x] 23.5 ([#197](https://github.com/James-Thibaudeau/tidewake/pull/197)) what lives there. Nobody has played it by hand, and nobody has listened to its four sounds.
     `ashore/dive-life.js` (pure) says who lives where and puts them on a
     site after its layout is validated, with dice of their own, so no site's
     layout moves: a silver shoal (reef, kelp), a ray (reef, and a wreck in
@@ -5386,6 +5396,16 @@ From the visual effects (`src/fx.js`, `src/toon.js`):
   490 m and are gone at 665 m on desktop, 98 m and 133 m on touch, so a far
   mountain's shadow isn't seen from the open sea. Nobody has tried them on
   a real phone.
+
+From Phase 22 (Port Haven on foot):
+- [ ] With a wall right behind you the camera still comes close: about 2 m
+  at a shop's door when you turn your back on it, 1.7 m at Grandma's, and
+  1.4 m on the bench's spot under the lighthouse, where your back hides
+  much of the view (for 22.6, with the benches' views).
+- [ ] A place's sign in the air is large when the camera is close under it.
+- [ ] Driftwood Landing can't be walked on its paving as drawn: the test
+  finds no way back to the pier from a spot at about (50, 11, -2). It passes
+  on the smooth ground. To fix before 22.5 opens it.
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like
