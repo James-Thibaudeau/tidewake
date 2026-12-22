@@ -11,9 +11,10 @@
 //   into (`solids`, in its own space: +z is its front, which faces the way you
 //   come up). set-piece-art.js draws each one to these numbers.
 // - assignPieces: which kit each ordinary island of a sea has (`I.piece`), with
-//   no dice: island by island, the ones with fewest kits to choose from first,
-//   each taking a kit no island within APART has, the one its biome has least
-//   of (its seed breaks a tie). world.js calls it once the world is made.
+//   no dice: island by island, always the one with the fewest kits still open to
+//   it, each taking a kit no island within APART has, the one its biome has least
+//   of (then the one its neighbours will miss least, then by its seed). world.js
+//   calls it once the world is made.
 // - placePiece: where on a laid-out level it stands (layout.piece), called by
 //   modules.js last of all, after the crabs, the gulls and the flower, and with
 //   no dice: nothing else on the island moves, so no island needs a new `lv`.
@@ -54,6 +55,13 @@ export const RIB_SPAN = 1.15;
 // The hot spring's rim: rocks round a pool.
 export const RIM = { n: 9, r: 1.75, rock: 0.42, h: [0.55, 0.62, 0.5, 0.6, 0.66, 0.52, 0.58, 0.64, 0.5] };
 
+// The fort: its broken wall along the back, a block at a time (x, half its width, height), and the wall's middle and half its thickness (z).
+export const FORT = { z: -1.0, hz: 0.34, wall: [[-0.3, 0.55, 2.3], [0.7, 0.45, 2.3], [1.45, 0.3, 1.25], [1.86, 0.16, 0.6]], turret: { x: -1.35, z: -0.8, r: 0.88, h: 3.0 }, gun: { x: 0.55, z: 0.75, turn: 0.5 } };
+// The watchtower's legs: this far out at the ground, and at the platform they carry.
+export const LEGS = { foot: 1.0, head: 0.82, top: 4.0 };
+// The hermit's garden: a raised bed beside the hut, low enough to walk over.
+export const BED = { x: 1.35, z: 0.2, hx: 0.75, hz: 1.1, h: 0.46 };
+
 /**
  * The kits. biomes, plans: what it fits. r: the ground it takes (a circle round
  * its middle, level and clear); keep: what grows stays outside this; tall: how
@@ -77,6 +85,19 @@ export const SET_PIECES = {
     solids: ORGAN.map(([x, z, r, h]) => c(x, z, r, h)) },
   clam: { biomes: ['tropical'], plans: BUT('tower'), r: 1.8, keep: 2.4, tall: 1.6,
     solids: [c(0, 0.15, 1.3, 0.6), b(0, -0.95, 1.2, 0.28, 1.55)] },
+  watchtower: { biomes: ['temperate', 'rocky', 'tropical', 'volcanic'], plans: BUT('gorge', 'sinkhole'), r: 1.75, keep: 2.6, tall: 7.4,
+    solids: [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([x, z]) => c(x * 0.95, z * 0.95, 0.17, LEGS.top)) },
+  balloon: { biomes: ['temperate', 'tropical', 'rocky', 'cold'], plans: ALL, r: 2.45, keep: 3.1, tall: 3.4,
+    solids: [c(0.75, 0, 1.4, 2.9), b(-0.65, 0, 0.45, 0.45, 1.3), c(-1.75, 0.1, 0.5, 0.85)] },
+  hut: { biomes: ['temperate', 'tropical'], plans: ALL, r: 2.5, keep: 3.0, tall: 3.4,
+    solids: [c(-0.85, -0.45, 1.1, 2.2), b(BED.x, BED.z, BED.hx, BED.hz, BED.h), c(BED.x, -0.45, 0.12, 1.75), c(-1.75, 0.8, 0.26, 0.62)] },
+  fort: { biomes: ['tropical', 'temperate', 'rocky', 'volcanic'], plans: BUT('gorge', 'sinkhole'), r: 2.45, keep: 3.0, tall: 3.7,
+    solids: [c(FORT.turret.x, FORT.turret.z, FORT.turret.r, FORT.turret.h), ...FORT.wall.map(([x, hx, h]) => b(x, FORT.z, hx, FORT.hz, h)),
+      b(FORT.gun.x, FORT.gun.z, 0.36, 0.85, 0.95, FORT.gun.turn), c(-0.75, 0.75, 0.32, 0.42)] },
+  face: { biomes: ['volcanic', 'tropical', 'rocky'], plans: ALL, r: 1.75, keep: 2.8, tall: 3.7,
+    solids: [b(0, 0.05, 1.2, 0.95, 3.4)] },
+  rowboat: { biomes: ['tropical', 'temperate'], plans: ALL, r: 1.6, keep: 3.2, tall: 6.2,
+    solids: [c(0, 0, 0.5, 3.0)] },
 };
 export const PIECE_KINDS = Object.keys(SET_PIECES);
 
@@ -85,7 +106,7 @@ export const fits = (k, biome, plan) => !!SET_PIECES[k] && SET_PIECES[k].biomes.
 
 // ------------------------------------------------------------- who has what
 // No two islands within this many metres have the same set piece.
-export const APART = 1500;
+export const APART = 3000;
 const hashOf = (I) => Math.imul((I.seed | 0) ^ 0x2c1b3c6d, 2246822519) >>> 0;
 
 /** The kits that fit island I (by its biome and its plan). */
@@ -99,22 +120,25 @@ export function piecesFor(I, plan = planFor(I).plan) {
  */
 export function assignPieces(islands, planOf = (I) => planFor(I).plan) {
   const list = islands.filter((I) => { I.piece = null; return ordinaryIsland(I); });
-  const open = new Map(list.map((I) => [I, piecesFor(I, planOf(I))]));
-  const used = {};
-  const order = list.slice().sort((a, b) => open.get(a).length - open.get(b).length || a.id - b.id);
-  for (const I of order) {
-    const ways = open.get(I);
-    if (!ways.length) continue;
-    const near = list.filter((J) => J !== I && J.piece && Math.hypot(J.x - I.x, J.z - I.z) < APART);
-    let free = ways.filter((k) => !near.some((J) => J.piece === k));
-    // (none free: the one whose nearest twin is furthest off; tools/check.mjs says so)
+  const ways = new Map(list.map((I) => [I, piecesFor(I, planOf(I))])), left = new Map(list.map((I) => [I, new Set(ways.get(I))]));
+  const apart = (I, J) => Math.hypot(J.x - I.x, J.z - I.z), used = {}, todo = new Set(list.filter((I) => ways.get(I).length));
+  while (todo.size) {
+    // the island with the fewest kits still open to it goes next, before a neighbour takes its last
+    const I = [...todo].reduce((a, b) => (left.get(b).size - left.get(a).size || ways.get(b).length - ways.get(a).length || b.id - a.id) < 0 ? b : a);
+    todo.delete(I);
+    let free = [...left.get(I)];
+    // (none open: the one whose nearest twin is furthest off; tools/check.mjs says so)
     if (!free.length) {
-      const gap = (k) => Math.min(...list.filter((J) => J !== I && J.piece === k).map((J) => Math.hypot(J.x - I.x, J.z - I.z)));
-      free = [ways.reduce((a, k) => (gap(k) > gap(a) ? k : a), ways[0])];
+      const gap = (k) => Math.min(...list.filter((J) => J.piece === k).map((J) => apart(I, J)));
+      free = [ways.get(I).reduce((a, k) => (gap(k) > gap(a) ? k : a))];
     }
-    const count = (k) => used[I.biome + ':' + k] || 0, least = Math.min(...free.map(count)), tied = free.filter((k) => count(k) === least);
+    const near = [...todo].filter((J) => apart(I, J) < APART);
+    // of those, the one its biome has least of; then the one its neighbours still to come will miss least; then by its seed
+    const count = (k) => used[I.biome + ':' + k] || 0, missed = (k) => near.reduce((n, J) => n + (left.get(J).has(k) ? 1 / left.get(J).size : 0), 0);
+    const least = Math.min(...free.map(count)), few = free.filter((k) => count(k) === least), cost = Math.min(...few.map(missed)), tied = few.filter((k) => missed(k) < cost + 1e-9);
     I.piece = tied[hashOf(I) % tied.length];
     used[I.biome + ':' + I.piece] = count(I.piece) + 1;
+    for (const J of near) left.get(J).delete(I.piece);
   }
   return islands;
 }
@@ -316,7 +340,11 @@ export function placePiece(L, kind) {
     for (const bo of L.boulders || []) if (bo.track.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < R + bo.r + 1)) return null;
     // nothing standing there: a wall, a trunk, a rock
     for (const pl of plans) {
-      if (pl.y1 < lo + 0.1 || pl.y0 > hi + 3) continue;
+      if (pl.y1 < lo - FOOTING || pl.y0 > hi + 3) continue;
+      // (its sides, down to the kit's footing: a wall flush with the ground is still in the way of that)
+      const by = pl.x0 < x + R && pl.x1 > x - R && pl.z0 < z + R && pl.z1 > z - R;
+      if (by && pl.foot.some(([ax, az], i) => toSeg(x, z, ax, az, ...pl.foot[(i + 1) % pl.foot.length]) < R)) return null;
+      if (pl.y1 < lo + 0.1) continue;
       for (let i = 0; i <= 12; i++) {
         const a = (i / 12) * TAU, rr = i === 12 ? 0 : R + 0.2, px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
         if (nearPlan(pl, px, pz) && insidePoly(pl.foot, px, pz)) return null;
@@ -400,13 +428,14 @@ export function seaSpot(I, kind, ground) {
     for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU, g = ground(x + Math.cos(a) * r, z + Math.sin(a) * r); lo = Math.min(lo, g); hi = Math.max(hi, g); }
     if (lo < 1) continue;
     if (!flattest || hi - lo < flattest.spread) flattest = { x, z, y: lo, spread: hi - lo };
-    // (on the lowest ground under it: the ground on its high side may stand over its foot, by its footing and a third of it)
-    if (hi - lo > FOOTING * SEA_SCALE + K.tall * SEA_SCALE * 0.3) continue;
+    // (on the lowest ground under it: the ground on its high side may stand over its foot, by its footing and a third of it,
+    // and never by more than half of it: a hot spring is no taller than its rocks)
+    if (hi - lo > Math.min(FOOTING * SEA_SCALE + K.tall * SEA_SCALE * 0.3, K.tall * SEA_SCALE * 0.5)) continue;
     const score = h - 3 * (hi - lo);
     if (!best || score > best.score) best = { x, z, y: lo, score };
   }
-  // (an island all steep slopes: the flattest of it)
-  best ||= flattest;
+  // (an island all steep slopes: the flattest of it, up on its footing so the slope doesn't bury it)
+  if (!best && flattest) best = { ...flattest, y: flattest.y + Math.min(FOOTING * SEA_SCALE, flattest.spread / 2) };
   if (!best) return null;
   const wx = I.x + best.x, wz = I.z + best.z;
   return { x: best.x, y: best.y, z: best.z, rot: Math.atan2(-wx, -wz) };
