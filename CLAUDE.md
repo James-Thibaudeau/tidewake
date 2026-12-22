@@ -34,7 +34,7 @@ secret not on the page, in the total or in another line until earned, hidden one
 nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
 wreck; the CPU and the shaders agree, `seazones`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
-caps below a light wind; the shaders' rules are the CPU's, `foam`), how the boat rides the
+caps below a light wind; the shaders' rules are the CPU's, `foam`), the shadows on the sea (whole by day, none by dusk, at night or under cloud, gone before the shadow maps end, nothing compiled in on Low, `seashadow`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
 `ride`), still water ashore (the sea by every stepping stone standing in it is still, on every coast island
 in the game's own world and generated ones; the CPU and the shaders read the same numbers, `still`), rough water's rogue waves and ice (the wave is the same on the CPU as
@@ -182,6 +182,11 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
   frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
   the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
+- **Shadows on the sea**: `sea-shadow.js` (pure) reads the sun's shadow maps that `fx.js` draws for the land
+  (`castFrom`, `stepCast`), and hands the water one hard-edged band: `castShade(world)` in `ocean.js`, joined to the
+  clouds' shadows by `max`, so nothing is darkened twice, and `castTint(world)` for what lies on the water in a layer of
+  its own (the surf, the pale ring, the wake). A new layer of that sort goes through `takeCast(material)`, and asks before
+  any `discard`. Low has no shadow maps, so none of it is compiled.
 - **The score**: `music-cues.js` says which cue the game wants
   (`cueFor`, from `game.musicNow()`), `music/score.js` turns the cue into bars of notes,
   `audio/music.js` writes them onto the audio clock and

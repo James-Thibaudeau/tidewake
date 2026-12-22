@@ -15,6 +15,7 @@ import {
 } from 'postprocessing';
 import { CSM } from 'three/addons/csm/CSM.js';
 import { rimUniforms, glowBoost } from './toon.js';
+import { castFrom, stepCast } from './sea-shadow.js';
 import { isTouch } from './config.js';
 import { clamp, lerp } from './util.js';
 
@@ -167,6 +168,10 @@ float toonShadowMask(const in float s) {
 
 // Where each shadow cascade ends, in metres from the camera; the last is where shadows stop.
 const SHADOW_SPLITS = { desktop: [39, 88, 700], touch: [39, 140] };
+// How far towards the sun a cascade looks for what throws a shadow into it (`margin`), and how deep its map
+// is (`far`), in metres. With a low sun a tall mountain shades the sea a kilometre off: at 300 m the water in
+// its lee was lit. The bias stays the same in metres whatever the depth.
+const SHADOW_DEPTH = { margin: 1000, far: 2800, bias: 0.42 };
 
 // ------------------------------------------------------------ the system
 const _v = new THREE.Vector3();
@@ -241,12 +246,13 @@ export class FX {
       shadowMapSize: isTouch ? 1024 : 2048,
       lightDirection: new THREE.Vector3(-1, -1, -1).normalize(),
       lightIntensity: 2,
-      lightNear: 1, lightFar: 1400, lightMargin: 300,
-      shadowBias: -0.0003,
+      lightNear: 1, lightFar: SHADOW_DEPTH.far, lightMargin: SHADOW_DEPTH.margin,
+      shadowBias: -SHADOW_DEPTH.bias / SHADOW_DEPTH.far,
     });
     this.csm.fade = true;
     for (const L of this.csm.lights) L.shadow.normalBias = 0.04;
     patchToonShadows();
+    castFrom(this.csm); // (the sea reads the same maps: sea-shadow.js)
     scene.add(this.rig);
   }
 
@@ -297,6 +303,7 @@ export class FX {
     const shadowView = view.scene === game.scene || view.scene === game.ashore?.scene;
     if (!this.enabled) {
       if (this.csm) env.sun.visible = true;
+      stepCast(null);
       env.uniforms.uSunHDR.value = env.uniforms.uAuroraHDR.value = 1;
       this.frame++;
       return;
@@ -317,6 +324,7 @@ export class FX {
         if (this.frame % 20 === 0) this.scan(view.scene);
         this.csm.update();
       }
+      stepCast(shadowView ? this.csm : null, env);
     }
 
     if (f.bloom) { env.uniforms.uSunHDR.value = 6; env.uniforms.uAuroraHDR.value = 1.3; }

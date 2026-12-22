@@ -3,6 +3,7 @@
 // threads that stretch along the trail and thin out as they age.
 import * as THREE from 'three';
 import { waveHeight, NOISE_GLSL } from './waves.js';
+import { CAST_GLSL, takeCast } from './sea-shadow.js';
 
 const MAXP = 72;          // history points per strip
 const STRIPS = 3;         // 0 = stern trail, 1/2 = port/starboard arms
@@ -15,8 +16,10 @@ attribute float aInt;
 varying vec2 vUv;
 varying float vAge;
 varying float vInt;
+varying vec3 vWorld;
 void main() {
   vUv = uv; vAge = aAge; vInt = aInt;
+  vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   mv.z += 0.4; // sit just above the water so crests don't slice it
   gl_Position = projectionMatrix * mv;
@@ -27,8 +30,11 @@ uniform vec3 uLight;
 varying vec2 vUv;
 varying float vAge;
 varying float vInt;
+varying vec3 vWorld;
 ${NOISE_GLSL}
+${CAST_GLSL}
 void main() {
+  vec3 sun = castTint(vWorld); // (asked before any pixel is dropped: it looks at its neighbours)
   if (vAge >= 0.999 || vInt < 0.01) discard;
   float across = vUv.y;
   // feathered edges across the ribbon
@@ -46,7 +52,7 @@ void main() {
   float a = smoothstep(thr, thr + 0.09, f) * edge;
   a *= (1.0 - vAge) * (1.0 - vAge * 0.4) * vInt * 0.72;
   if (a < 0.01) discard;
-  gl_FragColor = vec4(vec3(0.86, 0.92, 0.95) * min(uLight, vec3(1.05)), a);
+  gl_FragColor = vec4(vec3(0.86, 0.92, 0.95) * min(uLight, vec3(1.05)) * sun, a);
   #include <colorspace_fragment>
 }`;
 
@@ -73,11 +79,11 @@ export class Wake {
     g.setAttribute('aAge', new THREE.BufferAttribute(this.ages, 1));
     g.setAttribute('aInt', new THREE.BufferAttribute(this.ints, 1));
     g.setIndex(idx);
-    this.material = new THREE.ShaderMaterial({
+    this.material = takeCast(new THREE.ShaderMaterial({
       uniforms: { uLight: { value: new THREE.Color(1, 1, 1) }, uScale: { value: 1 } },
       vertexShader: vert, fragmentShader: frag,
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    });
+    }));
     this.mesh = new THREE.Mesh(g, this.material);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 3;

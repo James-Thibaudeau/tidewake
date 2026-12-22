@@ -152,10 +152,6 @@ export class RoughWater {
     this.ice = new THREE.InstancedMesh(geo, propMaterial, MAX_ICE);
     this.ink = new THREE.InstancedMesh(geo, thinOutline, MAX_ICE);
     for (const m of [this.ice, this.ink]) { m.count = 0; m.frustumCulled = false; m.name = 'growlers'; this.game.scene.add(m); }
-    // They cast no shadows: the sea takes none, so it would only cost a draw for every
-    // shadow cascade (fx.js would turn it on for any toon mesh not marked as seen to).
-    this.ice.userData.fxShadow = true;
-    this.ice.receiveShadow = true;
   }
 
   /** Is this growler's place clear of every shore and rock? Asked of the world once for each. */
