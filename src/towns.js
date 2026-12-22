@@ -71,7 +71,8 @@ export class Towns {
 
   /**
    * Lend island I's level what the sea has built: a group holding the sea's islands and your ship, set so
-   * that I's middle is the level's, and the shallows' map lined up the same way. giveBack() puts it all back.
+   * that I's middle is the level's, and the shallows' map lined up the same way; and I's town as the sea drew it
+   * (`town`, with what it was built from) and its `layout`. giveBack() puts it all back.
    */
   lend(I) {
     const g = this.game, holder = new THREE.Group(), lent = [];
@@ -82,7 +83,8 @@ export class Towns {
     lend(g.boat.group);
     const at = g.ocean.uniforms.uShoreAt.value, was = at.clone();
     at.set(was.x + I.x, was.y + I.z);
-    return { holder, giveBack: () => { for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
+    const T = g.streamer.anims.find((A) => A.owner === I && A.town);
+    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
   }
 
   /** Each frame you walk (not while a pane is open): your ship at the pier and the life of the islands. */

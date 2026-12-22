@@ -6,14 +6,15 @@
 //                quay's coping: it takes the place of the sea town's flat ground
 //   the things   doors' frames, sills, window boxes, signs, goods, benches, the pump, nets,
 //                pots, flower pots, washing and its posts, in one batch, and its ink (not on Low)
-// The town on foot (22.2's ashore/town.js) builds it from its level:
+// The town on foot (ashore/town.js, and the gallery's street view) builds it from its level, laid on the
+// ground and the paving as they are drawn (drawnHeight in island-forms.js, laidTop in town-shapes.js):
 //   const near = buildTownNear({ level, sea });   // sea: buildSeaTown's town (sea-town.js)
-//   scene.add(near.group); near.show(true);       // in the level's own (the island's) space; hides the sea town's flat ground
-//   level.colliders.push(...near.solids);         // the furniture, to walk round
-//   … near.show(false); near.dispose();           // back aboard
+//   group.add(near.group); near.show(true);       // in the level's own (the island's) space; hides the sea town's flat ground
+//   walk on near.level                            // the level with the furniture to walk round and the kerbs underfoot
+//   … near.dispose();                             // back aboard: the sea town's flat ground shows again
 import * as THREE from 'three';
 import { propMaterial, thinOutline } from '../props.js';
-import { meshNear, nearCost } from '../town-near.js';
+import { meshNear, nearCost, walkNear } from '../town-near.js';
 import { GROUND_TAGS } from '../town-shapes.js';
 import { townGroundMaterial, GROUND_LOOKS } from './town-ground.js';
 
@@ -53,7 +54,8 @@ function groundGeometry(parts, looks) {
  * Build a town's near kit, in its island's own space. `level`: ashore/town-level.js's level;
  * `sea`: the sea town drawn for the same island (sea-town.js's buildSeaTown, with its `mesh`);
  * `low`: the Low quality town. Returns null where the town's style has no near kit yet. Else {
- * group, ground, things, solids (colliders for the furniture), near (town-near.js's pieces),
+ * group, ground, things, level (`level` with the furniture and the kerbs in it: walkNear), solids (colliders
+ * for the furniture), near (town-near.js's pieces),
  * cost ({ calls, triangles }: the whole town on foot), show(on) (the textured ground in place of
  * the sea town's flat one), dispose() }.
  */
@@ -74,12 +76,13 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
   const things = new THREE.Mesh(g, propMaterial);
   things.castShadow = true;
   group.add(things);
-  if (!low) group.add(new THREE.Mesh(g, thinOutline));
+  const ink = low ? null : new THREE.Mesh(g, thinOutline);
+  if (ink) group.add(ink);
   // the sea town's own flat ground: the same triangles, hidden while this one is shown
   const flat = sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === M.ground.position) || null;
   return {
-    group, ground, things, solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
+    group, ground, things, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
     show(on) { group.visible = on; if (flat) flat.visible = !on; },
-    dispose() { if (flat) flat.visible = true; ground.geometry.dispose(); g.dispose(); },
+    dispose() { if (flat) flat.visible = true; ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
   };
 }

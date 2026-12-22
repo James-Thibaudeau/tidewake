@@ -9,8 +9,10 @@ import * as THREE from 'three';
 import { Explorer } from '../explorer.js';
 import { DEFAULT_PROFILE } from '../cosmetics.js';
 import { initProps } from '../props.js';
-import { IslandStreamer, drawnHeight } from '../world.js';
+import { IslandStreamer } from '../world.js';
+import { drawnHeight } from '../island-forms.js';
 import { PORTS } from '../town-styles.js';
+import { laidTop } from '../town-shapes.js';
 import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
@@ -62,7 +64,7 @@ export function streetView(q, stage, worldOf) {
   for (const o of rec.lod.outline) o.visible = true;
   for (const o of rec.lod.detail) o.visible = true;
   for (const o of rec.lod.far) o.visible = false;
-  const L = A ? buildTownLevel(I, { ground: drawnHeight(I), layout: A.layout }) : null;
+  const L = A ? buildTownLevel(I, { ground: drawnHeight(I), paved: laidTop(sea.mesh.ground), layout: A.layout }) : null;
   const near = L ? buildTownNear({ level: L, sea, low }) : null;
   if (near) { root.add(near.group); near.show(true); }   // (the level is in the island's own space, as the explorer is)
 

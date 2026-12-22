@@ -203,19 +203,21 @@ export function placesFor(T, out0 = null) {
 // ------------------------------------------------------------------ the level
 /**
  * Island I's town as a level (null where the port has no town). `ground(x, z)` is the island's height
- * in its own space (default: islandHeight; the game passes the ground as it is drawn). Follows the
- * level contract in shapes.js, plus:
+ * in its own space (default: islandHeight; the game passes the ground as it is drawn), and `paved(x, z)`
+ * the top of the paving as it is drawn there, -Infinity where there is none (town-shapes.js laidTop; without
+ * it, the ground and what each kind of paving lifts, on a grid of half a metre). Follows the level contract in shapes.js, plus:
  *   town        the layout (layoutTown's)
  *   places      [{ id, tab, lot, x, y, z, yaw }]: where to stand to open each pane
  *   way         { feature, pieces, foot, top, bench: { x, y, z, yaw }, keepsake: { x, y, z } }: the way up
  *               (its pieces as town-ways.js lays them), the bench at its top, where you stand to sit
  *               and which way you look, and the keepsake beside it
  *   aboard      { x, y, z, r }: walk into this on the pier to go back aboard
+ *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
  *   pier        the pier as an oriented box (layoutTown's)
  *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair'
  */
-export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, I.z + z), layout = layoutTown(I) } = {}) {
+export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, I.z + z), paved = null, layout = layoutTown(I) } = {}) {
   const T = layout;
   if (!T) return null;
   const W = TOWN_WALK, D = I.dock, dir = [Math.cos(D.angle), Math.sin(D.angle)], perp = [-dir[1], dir[0]];
@@ -237,8 +239,12 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   // the way up (town-ways.js), with its own paving where it is a path
   const way = wayFor(T, ground, colliders);
   const paveAt = paveGrid(T.paving, way.paving || []);
+  // (with the paving as drawn to stand on, only the way up's own, which the sea never draws, goes by the grid)
+  const byGrid = !paved ? paveAt : way.paving?.length ? paveGrid(way.paving) : () => '';
   const groundAt = (x, z) => {
-    const g = ground(x, z), k = paveAt(x, z);
+    const g = ground(x, z), laid = paved ? paved(x, z) : -Infinity;
+    if (laid > g) return laid;
+    const k = byGrid(x, z);
     if (k === 'quay') return Math.max(QUAY.top, g + LIFT.quay);
     if (k === 'main') return Math.max(QUAY.top + 0.08, g + LIFT.main);
     return k && LIFT[k] ? g + LIFT[k] : g;
@@ -279,7 +285,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   return {
     ...level, bounds: { r: I.r * 1.3 }, edge: { x: cx, z: cz, r },
     spawn, exit: { x: ax, y: W.pier.top, z: az, r: 1.4 }, aboard: { x: ax, y: W.pier.top, z: az, r: 1.4 }, fallBack: spawn,
-    checkpoints: [], coins: [], caches: [], chests: [], vault: null,
+    checkpoints: [], coins: [], caches: [], chests: [], vault: null, streets: true,
     summit: { x: way.bench.x, y: way.bench.y, z: way.bench.z },
     places, way,
   };

@@ -45,6 +45,10 @@
 // held upright). It comes in over a second as you step up, with no cut, and the
 // stick moves you as it does everywhere: it is a second subject, not a lock-on.
 //
+// Among houses (level.streets: a town, ashore/town-level.js) a wall close behind
+// you doesn't bring it in on top of you: it rises until it sees you over the
+// wall, or down the front of it, and it never goes into one.
+//
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
 // follows you down only once you drop below it (or up, past ASHORE.feel.camHold,
@@ -56,6 +60,12 @@ const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 const HAND_OVER = 1.4; // seconds the view takes to come round behind you after a run's plunge (camera, run)
+// Among houses: how far back it wants to stand (`room`, m) and how far makes it worth rising for (`worth`: less, and all
+// you'd see is the top of your hat); how it looks for a way up to that (rad: by `step`, to `top`), how fast it rises and
+// comes down (1/s); the least it stands off, and how near is so near that it rises whatever it gains (`pinned`, m). What it
+// keeps clear is the near edge of the picture, `near` in front of it and `wide` to each side: nothing nearer is drawn, so
+// with a wall square behind you it may stand back into it.
+const STREET = { room: 4.2, worth: 2.8, step: 0.14, top: 1.25, up: 5, down: 1.6, least: 0.9, pinned: 1.2, near: 0.2, wide: 0.5 };
 const LEAD = -0.075; // seconds of the player's turning the tower view leads by (tuned: holding left hugs the trunk very slightly)
 
 export class FollowCamera {
@@ -82,6 +92,7 @@ export class FollowCamera {
     this.lead = 0;
     this.faceIn = 0;       // on a cliff face: the eased way in at the rock
     this.duck = 0;         // 0..1: how far the view has dropped to get under something overhead
+    this.lift = 0;         // among houses: how much higher the view looks from, to clear a wall behind you (rad, eased)
     this.solid = null;     // the level minus thin things, for pull-in checks
     this.rideSide = 0;     // down an ice slide: 0..1, how far the view has swung out to the side of it
     this.rideHead = null;  // …and the way the slide runs, smoothed
@@ -111,7 +122,7 @@ export class FollowCamera {
       if (c.type === 'box') return Math.max(c.max[0] - c.min[0], c.max[2] - c.min[2]) < 0.9 || c.max[1] - c.min[1] < 0.35;
       return Math.max(c.h[0], c.h[2]) < 0.45 || c.h[1] < 0.18;
     };
-    this.solid = { n: L.colliders.length, colliders: L.colliders.filter((c) => !thin(c)), groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
+    this.solid = { n: L.colliders.length, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || [])], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
     return this.solid;
   }
 
@@ -161,9 +172,10 @@ export class FollowCamera {
     this.hub = null;
     this.swing = null;
     this.duck = 0;
+    this.lift = this.level.streets ? this.wantLift(this.dist) : 0;
     // start already pulled in if something solid is in the way (no pop after a teleport)
-    const hit = raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
-    if (hit.hit) this.cur = Math.max(1.4, hit.dist - 0.4);
+    const hit = this.level.streets ? this.clearWay(this.offsetDir(), this.dist + 0.3) : raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
+    if (hit.hit) this.cur = Math.max(this.level.streets ? STREET.least : 1.4, hit.dist - (this.level.streets ? 0 : 0.4));
     this.place();
   }
 
@@ -360,15 +372,48 @@ export class FollowCamera {
     const up = raycast(this.solidView(), t, this.offsetDir(this.pitch), full + 0.3);
     const over = up.hit && up.point.y > t.y + 1.2;
     this.duck = damp(this.duck, over ? 1 : 0, over ? 6 : 2, dt);
+    // among houses: up over a wall close behind, rather than in on top of you
+    const streets = !!this.level.streets;
+    if (streets) { const l = this.wantLift(full); this.lift = damp(this.lift, l, l > this.lift ? STREET.up : STREET.down, dt); }
     const dir = this.offsetDir();
-    const hit = raycast(this.solidView(), t, dir, full + 0.3);
-    const want = hit.hit ? Math.max(1.4, hit.dist - 0.4) : full;
+    const hit = streets ? this.clearWay(dir, full + 0.3) : raycast(this.solidView(), t, dir, full + 0.3);
+    const want = hit.hit ? Math.max(streets ? STREET.least : 1.4, hit.dist - (streets ? 0 : 0.4)) : full;
     this.cur = want < this.cur ? damp(this.cur, want, 10, dt) : damp(this.cur, want, 2.5, dt);
+    // (easing in, it would be inside the wall for a moment: from there you see the back of everything)
+    if (streets) this.cur = Math.min(this.cur, want);
     this.place();
   }
 
-  /** From the target out to the camera. By default at the ducked pitch (see `duck`). */
-  offsetDir(pitch = this.pitch * (1 - 0.75 * this.duck)) {
+  /** Among houses: how far to raise the view (rad) to stand STREET.room back (or `full`, if nearer): the least that will do, else the most there is where that is worth it, else not at all. */
+  wantLift(full) {
+    const base = this.pitch * (1 - 0.75 * this.duck), room = Math.min(STREET.room, full);
+    const clear = (p) => this.clearWay(this.offsetDir(p), room).dist;
+    const low = clear(base);
+    let best = base, most = low;
+    for (let p = base + STREET.step; most < room - 1e-3 && p <= STREET.top; p += STREET.step) { const d = clear(p); if (d > most + 0.2) { best = p; most = d; } }
+    // (right up against a wall there is no room at all where it is: then anything is better)
+    return low > STREET.pinned && most < Math.min(STREET.worth, room) ? 0 : best - base;
+  }
+
+  /**
+   * Among houses: how far out along `dir`, up to `far`, the camera can stand with the whole near edge of its
+   * picture clear, not only the middle ({ hit, dist }, as raycast's).
+   */
+  clearWay(dir, far) {
+    // (looking down, the picture's edge leans back towards the wall behind)
+    const view = this.solidView(), t = this.target, near = STREET.near - 0.2 * Math.abs(dir.y), first = raycast(view, t, dir, far - near);
+    let dist = first.dist, hit = first.hit;
+    const sx = -Math.cos(this.yaw) * STREET.wide, sz = Math.sin(this.yaw) * STREET.wide;
+    for (const e of [-1, 1]) {
+      const d = { x: dir.x * dist + sx * e, y: dir.y * dist, z: dir.z * dist + sz * e }, l = Math.hypot(d.x, d.y, d.z);
+      const side = raycast(view, t, d, l);
+      if (side.hit) { hit = true; dist *= side.dist / l; }
+    }
+    return { hit, dist: dist + near };
+  }
+
+  /** From the target out to the camera. By default at the ducked pitch (see `duck`), raised among houses (`lift`). */
+  offsetDir(pitch = this.pitch * (1 - 0.75 * this.duck) + this.lift) {
     const cp = Math.cos(pitch);
     return { x: -Math.sin(this.yaw) * cp, y: Math.sin(pitch), z: -Math.cos(this.yaw) * cp };
   }

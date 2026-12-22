@@ -104,7 +104,7 @@ twice any other, houses on piles at the water's edge, a stair from the quay to t
 five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
 triangles counted against the budget, `towns`) and walking the ports (each port's town as a level: every place and the way up to
 its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to,
-no fall over `safeDrop` but into the water, `townwalk`) and the ridge walk (its baked data: one
+no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, `townplay`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
@@ -233,15 +233,17 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   town level (`nearTown(level)`: door frames, sills, signs, goods, benches, kerbs, washing), its triangles
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
-  (`solids`), which the level hasn't. Anything new standing in a street goes through `nearTown`'s `free`.
-- **Walking a town** (Phase 22; 22.1 to 22.3 so far, Port Haven drawn plainly): *Step ashore* on the port screen
+  (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
+- **Walking a town** (Phase 22; 22.1 to 22.3 so far, only Port Haven): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
-  builds `buildTownLevel(I)` (`ashore/town-level.js`) and draws only the way up, and lends the level the sea's
+  builds `buildTownLevel(I, { ground, paved, layout })` (`ashore/town-level.js`) on the ground as the sea draws it (`drawnHeight` in `island-forms.js`,
+  `laidTop` in `town-shapes.js`), draws the way up and the near kit, and lends the level the sea's
   own islands and boat (moved under it, given back on leaving) and the ocean's shore map, so nothing is built twice.
   `ashore/town-play.js` (`ashore.town`) is the places' rings, signs and prompts; a place opens its pane of the
   port screen (`towns.openPlace`, `#portScreen.town`), and the way aboard at the pier is the level's `exit`
   (`ashore.aboard()`: docked again). While walking, `game.inPort` is true (save as docked, music as docked),
-  and the town keeps still while a pane is open (`towns.held`). The words are `town-text.js`; the debug is
+  and the town keeps still while a pane is open (`towns.held`). `level.streets` has the camera keep out of the houses (`STREET` in
+  `ashore/camera.js`; `level.screens` is what juts out over your head, in its way but not in yours). The words are `town-text.js`; the debug is
   `debug-town.js` (`tidewake.debug.town(port?, at?)`).
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
   draws every spark as one GPU point and lights the sea under a burst, and `fireworks.js` is the
