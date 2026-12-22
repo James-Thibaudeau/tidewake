@@ -5801,12 +5801,13 @@ next free). Where it differs:
 - **Plans:** all twelve are built. Three small volcanoes keep Climb exactly
   as it was (Pumice Islet, Saltire Skerry, Tern Cay). No big island chains
   two plans.
-- **Set pieces:** eight kits of the twenty (a windmill, a ruined lighthouse,
-  standing stones, a whale's bones, a bell in a frame, a hot spring, a
-  basalt organ, a giant clam), so neighbours differ from 1.5 km (`APART`),
-  not 3. On four low islands the piece stands beside the path; at sea the
+- **Set pieces:** eight kits of the twenty at first (a windmill, a ruined
+  lighthouse, standing stones, a whale's bones, a bell in a frame, a hot
+  spring, a basalt organ, a giant clam), then six more (a watchtower, a
+  balloon, a hermit's hut, a fort, a stone face, a rowboat in a tree), which
+  took `APART` from 1.5 km to the 3 the plan wanted. On four low islands the piece stands beside the path; at sea the
   model stands on the island's flattest high ground (`seaSpot`), which
-  needn't be where the level has it. The other twelve kits are under *Left
+  needn't be where the level has it. The other six kits are under *Left
   over from shipped phases* in [feature-plan.md](feature-plan.md).
 - **Moves:** `assignMoves` in `ashore/island-moves.js` (not `planFor`) hands
   them out with no dice: an own move on a third of a biome's islands at

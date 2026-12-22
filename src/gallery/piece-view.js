@@ -4,7 +4,7 @@
 // stands them in a row); `explorer=1` stands the explorer beside it, for its
 // size. On its island: `show=level&at=piece&piece=<kind>`; at sea, on the real
 // island that has it: `show=island&piece=<kind>&at=piece`. The sheets are
-// `pieces`, `pieces-ashore` and `pieces-sea`.
+// `pieces`, `pieces-round`, `pieces-ashore` and `pieces-sea`.
 import * as THREE from 'three';
 import { buildSetPiece } from '../ashore/set-piece-art.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';

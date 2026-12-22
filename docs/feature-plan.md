@@ -37,17 +37,13 @@ scheduled; the gaps they leave are under *Known issues* in
 [STATUS.md](STATUS.md).
 
 - **Phase 18, set pieces** (`SET_PIECES` in `ashore/set-pieces.js`, a
-  function in the art's `KITS`, a name in `PIECE_TEXT`): eight of the
-  plan's twenty kits are built (a windmill, a ruined lighthouse, standing
-  stones, a whale's bones, a bell in a frame, a hot spring, a basalt organ,
-  a giant clam). Still to build: a watchtower, a beached balloon, a
-  hermit's hut with a garden, an old fort's wall and cannon, a stone face,
-  a waterfall shrine, a smugglers' cave, a sunken rowboat in a tree, a
-  frozen ship's figurehead, a lighthouse keeper's cottage, a turtle nesting
-  beach, a shipwright's half-built hull. The plan wanted no two islands
-  within 3 km to share a kit; with eight it is 1.5 km (`APART`), and 64
-  pairs in the home sea share one within 3 km. Raise `APART` once there
-  are enough. The basalt organ doesn't hum yet (no sound).
+  function in the art's `KITS`, a name in `PIECE_TEXT`): fourteen of the
+  plan's twenty kits are built, and no two islands within 3 km share one
+  (`APART`), as the plan wanted. Still to build, for variety only: a
+  waterfall shrine, a smugglers' cave, a frozen ship's figurehead, a
+  lighthouse keeper's cottage, a turtle nesting beach, a shipwright's
+  half-built hull. Cold and volcanic islands have the fewest to choose
+  from (seven and six at most). The basalt organ doesn't hum yet (no sound).
 - **Phase 18, the plans' own moves not built:** a cave through to a
   Sinkhole's floor and a vent out of it; swimming up the Falls and caves
   behind them; boulders to dam a channel; ladders down a Spine's notches;
