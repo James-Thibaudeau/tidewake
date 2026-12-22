@@ -5079,7 +5079,7 @@ own moves) can be picked up any time.
   - [x] The words ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [town-text.md](town-text.md) (118 lines), approved as
     drafted on 2026-12-22: "the old salt" in lowercase, a fur collar as
     Frostharbor's keepsake, a paper lantern for the mast as Lanternfall's.
-  - [x] 22.4 (PR_LINK) the people of Port Haven. The five keepers stand at their
+  - [x] 22.4 ([#202](https://github.com/James-Thibaudeau/tidewake/pull/202)) the people of Port Haven. The five keepers stand at their
     doors, each with a look of their own, and say one line a visit, in turn, never
     after you have opened their pane; the old salt's first word comes once.
     Twelve townsfolk by day, seven standing and five on walks; after dark four are out,
@@ -5439,8 +5439,8 @@ From the visual effects (`src/fx.js`, `src/toon.js`):
 From Phase 22 (Port Haven on foot):
 - [ ] Sable's rematches at sea may never start from Port Haven: *Crossed bows*, *Open
   water* and *Fog run* taken from its board said "There's no room to race here"
-  on every try (*Open water* on eight days running), docked or on foot. `planCourse` in
-  `race.js` finds no course from off that pier. It was so before 22.4.
+  on every try (*Crossed bows* from the docked board too; *Open water* on eight days running). `planCourse` in
+  `race.js` finds no course from off that pier. 22.4 doesn't touch it.
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
   nobody has a collider, so that nobody can block you.
 - [ ] With a wall right behind you the camera still comes close: about 2 m
