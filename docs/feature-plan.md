@@ -4,7 +4,8 @@ Designs for work that **hasn't shipped yet**:
 - Phase 22: a walk round the harbour (step off your ship at a port and
   walk its town: the menu's tabs as places, people to talk to, a bench
   with a view). 22.1 to 22.4 are built: Port Haven can be
-  walked, with its people in it; left are the other eight towns, and
+  walked, with its people in it, and of 22.5 Saltmarsh Harbor and
+  Driftwood Landing; left are the towns of the other two styles, and
   the benches' views, keepsakes and honours;
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice). 23.1 to
@@ -347,15 +348,17 @@ What the PRs left have to pick up:
 - The camera keeps out of the houses and rises over your head with a wall
   behind you. It is still close at a shop's door and on the bench's spot
   (22.6: the benches' views).
-- Driftwood Landing has a spot with no way back to the pier once it is laid
-  on its drawn paving: fix it in 22.5, before it is walkable.
-- Only Port Haven can be walked (`WALKABLE` in `towns.js`).
+- `WALKABLE` in `towns.js` says which ports can be walked: Port Haven,
+  Saltmarsh Harbor (until its mountain wakes) and Driftwood Landing so far.
+- **The two home ports** (22.5) are built. A town may say where somebody come
+  home stands (`spots` in `PEOPLE`), and may keep you off its market stalls
+  (`shutStalls`). 22.6 has from them: Driftwood's bench on the hull looks up at
+  the town, with its back to the sea.
 - **People** (22.4) are data: a town in 22.5 needs its entry in `PEOPLE`
   (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
   walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).
   His crew and the castaways turn up at their own ports by themselves, and the
-  castaways' lines are in. The rescued goat, whose home is Driftwood Landing, has
-  no figure yet: 22.5 has to draw one.
+  castaways' lines are in, and the rescued goat has a figure (`look.goat`).
 - The people take 3 draws and up to 17.4k triangles (Low 10.8k), so Port
   Haven on foot is at 17 of 18 draws and 71.8k of 72k (Low 14 of 14, 39.6k
   of 40k). **There is nothing left to spend**: a near kit bigger than the home

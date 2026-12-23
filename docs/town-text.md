@@ -2,8 +2,9 @@
 
 Every line Phase 22 (walking the port towns) needs, town by town.
 **Approved by the user on 2026-12-22**, as drafted, with the three open
-choices settled (below). Port Haven's lines are in the game (22.4); the
-other eight towns' follow with 22.5, and the benches, views and keepsakes
+choices settled (below). Port Haven's lines are in the game (22.4), and
+Saltmarsh Harbor's and Driftwood Landing's (22.5); the other six towns'
+follow with 22.5, and the benches, views and keepsakes
 (lines 6 to 8 and 106 to 115) with 22.6. A change to a line is made in the
 code and here together.
 

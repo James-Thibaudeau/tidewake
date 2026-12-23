@@ -52,10 +52,11 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `show=street&port=Port Haven&at=pier|quay|shipwright|paint|chandler|board|tailor|grandma|main|square|lane|bench|paving&view=spot`,
   `low=1`, `who=0` for no explorer. The note gives the town on foot by count against `NEAR_BUDGET`.
   Its people are out (22.4; `folk=0` for none), and the count has them in it:
-  `meet=<id>` looks one in the face (`shipwright|paint|chandler|board|tailor|grandma|sable`, or a townsperson's id in
+  `meet=<id>` looks one in the face (`shipwright|paint|chandler|board|tailor|grandma|sable`, whoever of his crew and the castaways lives there (`chips|goat|fisher` at Driftwood Landing), or a townsperson's id in
   `PEOPLE`, `town-people.js`), `turn=<degrees>` goes round them, `light=night` gives them lanterns.
   Sheets `town-street` (one port by day and night), `town-streets`, `town-street-low`,
-  `town-folk`, `town-folk-night`, `town-folk-round`.
+  `town-folk`, `town-folk-night`, `town-folk-round`: all but `town-streets` are of the port the page shows
+  (`gallery.show({ show: 'street', port: 'Driftwood Landing' })`, then the sheet).
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:

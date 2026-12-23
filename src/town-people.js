@@ -4,7 +4,7 @@
 //   PEOPLE[port]              a town's people as data: a look for each keeper, and its townsfolk: where they stand
 //                             or what they walk (in the town's own measure, `s` along the quay and `d` up the hill,
 //                             as town-layout.js's T.at), what they have to say, and who is still out after dark
-//   guestsAt(port, F)         who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
+//   guestsAt(F)               who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
 //   placePeople(level, port, guests)   everybody stood on the ground of the level as it is walked: each a
 //                             person { id, kind, look, x, y, z, yaw, route?, … } (below)
 //   lookOfProfile(profile)    a look from a wardrobe profile (cosmetics.js), for those who have one already

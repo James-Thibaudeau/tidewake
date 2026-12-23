@@ -11,7 +11,7 @@ const TOWN_SPOTS = ['pier', 'top'];
 /**
  * On foot in a town. port: its name or id (default Port Haven); at: 'pier' | 'top' (on the bench's spot) |
  * a place's id (shipwright | paint | chandler | board | tailor | grandma) | one of its people's ids (town-people.js:
- * fish | child | basket | clock | gossip | square | sable …), a step and a half in front of them. Already walking it, town() says
+ * fish | child | basket | clock | gossip | square | sable | chips | goat …), a step and a half in front of them. Already walking it, town() says
  * how it stands. Async.
  */
 export async function town(g, port, at) {
