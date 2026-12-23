@@ -241,8 +241,8 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   // (a frozen pond is walked on like paving: its people may cross it)
   const grid = paveGrid(T.paving, way.paving || []), pond = T.pond && pondTop(T.pond, ground);
   const paveAt = pond ? (x, z) => grid(x, z) || (pond(x, z).ice ? 'ice' : '') : grid;
-  // (with the paving as drawn to stand on, only the way up's own, which the sea never draws, goes by the grid)
-  const byGrid = !paved ? grid : way.paving?.length ? paveGrid(way.paving) : () => '';
+  // (with the paving as drawn to stand on, nothing goes by the grid: the way up's own is the near kit's to draw and lay)
+  const byGrid = !paved ? grid : () => '';
   const groundAt = (x, z) => {
     const g = ground(x, z), laid = paved ? paved(x, z) : -Infinity;
     if (laid > g) return laid;

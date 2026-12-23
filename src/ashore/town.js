@@ -8,17 +8,20 @@
 //                   sea's flat one (town-near.js, drawn by ashore/town-art.js), where the town's style has one
 //   the way up      what the sea never had to draw (town-ways.js: the stair round the clock tower, its gallery
 //                   and rails, the bench at the top), from the way's own colliders. Rails are drawn waist
-//                   high: their colliders are taller so nobody hops one.
+//                   high: their colliders are taller so nobody hops one. A kit's `rail` says how: posts and
+//                   bars, or 'wall', a low whitewashed wall (the southern towns').
 import * as THREE from 'three';
 import { propMaterial, thinOutline, part, merge } from '../props.js';
+import { WOOD } from '../town-bits.js';
 import { drawnHeight } from '../island-forms.js';
 import { laidTop } from '../town-shapes.js';
+import { nearKit } from '../town-near.js';
 import { buildTownLevel } from './town-level.js';
 import { buildTownNear } from './town-art.js';
 import { TOWN_TEXT } from '../town-text.js';
 
 // how a rail is drawn: its posts this far apart at most, its top bar this high over the walk
-const RAIL = { gap: 1.2, high: 1.0, post: 0.09, bar: 0.08 };
+const RAIL = { gap: 1.2, high: 1.0, post: 0.09, bar: 0.08, wall: 0.8, thick: 0.17 };
 
 /** An oriented box collider as { x, y, z, hx, hy, hz, rot } (the way up's colliders are all oboxes). */
 const boxOf = (c) => (c.type === 'obox' ? { x: c.c[0], y: c.c[1], z: c.c[2], hx: c.h[0], hy: c.h[1], hz: c.h[2], rot: c.rot } : null);
@@ -38,14 +41,28 @@ function railParts(unit, b, color, out) {
   }
 }
 
-/** The way up as one batch: its treads, landings and gallery in stone, the bench in timber, the rails. */
-export function wayGeometry(way, colors) {
+/**
+ * Town T's way up as one batch: its treads, landings and gallery in stone, the bench in timber, the rails.
+ * What the sea has drawn already (`drawn`: Lanternfall's lantern stair) is left out.
+ */
+export function wayGeometry(way, T) {
+  const colors = T.spec.colors, timber = colors.timber || WOOD, kit = nearKit(T), walls = kit?.rail === 'wall';
   const unit = new THREE.BoxGeometry(1, 1, 1), out = [];
   for (const c of way.colliders) {
     const b = boxOf(c);
-    if (!b) continue;
-    if (c.tag === 'rail') { railParts(unit, b, colors.timber, out); continue; }
-    out.push(part(unit, c.tag === 'wood' ? colors.timber : colors.stone, { x: b.x, y: b.y, z: b.z, sx: 2 * b.hx, sy: 2 * b.hy, sz: 2 * b.hz, ry: b.rot }));
+    if (!b || c.drawn) continue;
+    if (c.tag === 'rail' && walls) {
+      const along = b.hx >= b.hz, foot = b.y - b.hy;
+      out.push(part(unit, colors.white, { x: b.x, y: foot + RAIL.wall / 2 - 0.05, z: b.z, sx: along ? 2 * b.hx : RAIL.thick, sy: RAIL.wall + 0.1, sz: along ? RAIL.thick : 2 * b.hz, ry: b.rot }));
+      continue;
+    }
+    if (c.tag === 'rail') { railParts(unit, b, timber, out); continue; }
+    if (c.tag === 'wood' && walls) {
+      // (the bench at the top, as the ones in the streets: whitewashed, a slab of tiles on it)
+      out.push(part(unit, colors.white, { x: b.x, y: b.y - 0.04, z: b.z, sx: 2 * b.hx, sy: 2 * b.hy - 0.08, sz: 2 * b.hz, ry: b.rot }), part(unit, kit.colors.tile, { x: b.x, y: b.y + b.hy - 0.03, z: b.z, sx: 2 * b.hx + 0.1, sy: 0.08, sz: 2 * b.hz + 0.08, ry: b.rot }));
+      continue;
+    }
+    out.push(part(unit, c.tag === 'wood' ? timber : colors.stone, { x: b.x, y: b.y, z: b.z, sx: 2 * b.hx, sy: 2 * b.hy, sz: 2 * b.hz, ry: b.rot }));
   }
   unit.dispose();
   return out.length ? merge(out) : null;
@@ -67,7 +84,7 @@ export function buildTownWalk(I, { lent }) {
   group.add(lent.holder);
   const near = buildTownNear({ level: L, sea });
   if (near) { group.add(near.group); near.show(true); }
-  const geo = wayGeometry(L.way, L.town.spec.colors);
+  const geo = wayGeometry(L.way, L.town);
   const ink = geo && new THREE.Mesh(geo, thinOutline);
   if (geo) group.add(new THREE.Mesh(geo, propMaterial), ink);
   return {

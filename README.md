@@ -283,6 +283,7 @@ src/
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   town-near-north.js the northern towns' near kit, as its differences from the home one: stone, coral and snow (pure)
+  town-near-south.js  the southern near kit (Lanternfall, Brightwater, Windrest): what differs from the home one, and each palette's look (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
   towns.js        walking a port's town (game.towns): Step ashore, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane
   town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)

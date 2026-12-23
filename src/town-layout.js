@@ -17,7 +17,7 @@ import { clamp, hash2, headingOf, wrapAngle } from './util.js';
 import { townSpec, TOWN_ARC, FEATURE_SITES } from './town-styles.js';
 
 /** What ground a building can stand on: `minGround` high at least, and no more than `maxStep` of fall under it. */
-export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6 };
+export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6, nose: 1.2 };
 /** What stands at the water's edge (a fort, a gate on the quay): its floor no lower than the quay's, and never over water a boat can sail into (`AGROUND`). */
 export const SHORE = { minGround: AGROUND };
 /**
@@ -236,6 +236,9 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     const dep = T[kind].size[1], [x, z] = lotPoint(square, lx * plus, lz - dep / 2);
     return lot(kind, x, z, ahead, { ...o, s: lx, d: (sq.d[0] + sq.d[1]) / 2 - lz + dep / 2 });
   };
+  // the main street, as a box: where the coast bends in, a row's lots turn toward it as they stand back from the shore
+  // (Brightwater's cantina stood right across it), and one may put no more than its nose, `LOT.nose`, into the way
+  const [mx, mz] = onAxis((QUAY.d[1] + sq.d[0]) / 2), mainStreet = { x: mx, z: mz, yaw: ahead, hw: K.street / 2, hd: (sq.d[0] - QUAY.d[1]) / 2 };
   const lowest = (L) => lowestGround(L.footing);
   /** Why a lot can't stand where it is (null = it can). */
   const refuse = (L, own = null) => {
@@ -250,6 +253,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     if (lighthouse && own !== 'lighthouse' && Math.hypot(L.x - lighthouse.x, L.z - lighthouse.z) < Math.max(L.hw, L.hd) + 4.5) return 'lighthouse';
     for (const R of reserved) if (lotsOverlap(L, R, 1)) return R.name;
     if (own !== 'square' && lotsOverlap(L, square, 0.8)) return 'square';
+    if (L.row >= 0 && lotsOverlap(L, mainStreet, -LOT.nose)) return 'street';
     for (const O of lots) if (lotsOverlap(L, O, LOT.apart)) return 'lot';
     return null;
   };

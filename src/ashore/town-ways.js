@@ -257,7 +257,7 @@ function hullWay(T, ground) {
   return { pieces: P, bench: [lx, 0.9, top, Math.PI], keepsake: [lx + 1.0, -0.6, top], foot: [pts[0][0], pts[0][1]] };
 }
 
-/** Lanternfall: the lantern stair itself, as town-shapes.js lays its treads, each split to rise no more than a step. */
+/** Lanternfall: the lantern stair itself, as town-shapes.js draws its treads, each split to rise no more than a step. */
 function stairWay(T, ground) {
   const W = TOWN_WALK, L = T.feature, P = [];
   for (const Pv of T.paving) {
@@ -282,13 +282,13 @@ function stairWay(T, ground) {
       const prev = j ? ys[j - 1] : ys[0] - 0.2, k = Math.max(1, Math.ceil(Math.abs(ys[j] - prev) / W.rise - 1e-9));
       for (let i = 0; i < k; i++) {
         const t0 = ((j + i / k) * total) / n, t1 = ((j + (i + 1) / k) * total) / n, c = along((t0 + t1) / 2);
-        P.push(piece(c.x, c.z, c.ux, c.uz, (t1 - t0) / 2 + 0.02, half, prev + ((ys[j] - prev) * (i + 1)) / k, { frame: ISLAND }));
+        P.push(piece(c.x, c.z, c.ux, c.uz, (t1 - t0) / 2 + 0.02, half, prev + ((ys[j] - prev) * (i + 1)) / k, { frame: ISLAND, drawn: true }));
       }
     }
   }
   // the chapel's terrace: its plinth, railed where it falls away
   const terrace = piece(0, 0, 0, 1, L.hd + 0.15, L.hw + 0.15, 0, { laid: false, rail: 'all' });
-  return { pieces: P, extra: [terrace], bench: [2.6, 3.4 + W.bench.hd + 0.05, 0, 0], keepsake: [-2.6, 4.0, 0], foot: null };
+  return { pieces: P, extra: [terrace], bench: [-5.4, 3.6, 0, 0], keepsake: [-6.8, 3.7, 0], foot: null };   // (on the terrace, looking out over its balustrade under the lanterns)
 }
 
 /** Frostharbor: the path up the hill (layoutTown's) to the longhall's door, the bench beside it. */
@@ -319,7 +319,7 @@ export function wayFor(T, ground, colliders) {
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
   const L = T.feature, F = { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor }, W = make(T, ground);
   const B = W.frame || F, out = [];
-  for (const P of W.pieces) if (P.laid !== false) out.push(laid(P.frame || F, P, ground));
+  for (const P of W.pieces) if (P.laid !== false) out.push(P.drawn ? { ...laid(P.frame || F, P, ground), drawn: true } : laid(P.frame || F, P, ground));
   // a bench on the ground where the way's top is: at the height of the ground there
   const by = W.bench[2] ?? ground(...lotPoint(B, W.bench[0], W.bench[1])) - B.floor;
   const b = bench(B, W.bench[0], W.bench[1], by, W.bench[3]);

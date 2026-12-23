@@ -342,7 +342,7 @@ together.
 What the PRs left have to pick up:
 - The near kit and the textured ground are drawn in the game when Port
   Haven is walked, on a level laid on the ground as it is drawn
-  (`ashore/town.js`). The home and northern styles have near kits (`NEAR_KITS`:
+  (`ashore/town.js`). Each style has a near kit (`NEAR_KITS`:
   a kit is told as its differences from the home one, `over`); the
   budget on foot is 18 draws and 72k triangles (Low 14 and 40k), and the
   three home towns take 14 and 52-54k.
@@ -351,12 +351,17 @@ What the PRs left have to pick up:
   (22.6: the benches' views).
 - Driftwood Landing has a spot with no way back to the pier once it is laid
   on its drawn paving: fix it in 22.5, before it is walkable.
-- Port Haven and the three northern towns can be walked (`WALKABLE` in `towns.js`).
+- Port Haven, the three northern and the three southern towns can be walked (`WALKABLE` in `towns.js`).
 - **The northern towns** differ from the plan in small ways: the fort's back
   parapet has a gap where the stair comes up, and its front one is low in the
   middle, to see out over from the bench; Frostharbor's bench
   stands left of the hall's path, looking down it between the roofs; and its snow
   lies almost down to the beach, from the sea too.
+- **The south** (22.5) is built: `town-near-south.js` is its kit, told as
+  what differs from the home one (`over` in `town-near.js`), with a look per
+  palette. 22.6 has from it: a lantern beam that crosses a phone's picture
+  at Lanternfall's board, the way up's 2 draws that no budget counts, and
+  a goat and cart for Brightwater's boy.
 - **People** (22.4) are data: a town in 22.5 needs its entry in `PEOPLE`
   (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
   walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).

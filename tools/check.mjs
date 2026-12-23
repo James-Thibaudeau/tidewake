@@ -4988,6 +4988,22 @@ const checks = {
       expect(n > 1000 && !under, `${name}: ${under} of ${n} stones of its paving and kerbs are over your feet, by up to ${worst.toFixed(2)} m`);
       expect(!over, `${name}: at ${over} of 4000 points round the square you stand off the ground as it is drawn`);
       for (const Th of kit?.near.items || []) if (Th.solid && Th.kind !== 'post') expect(Math.abs(Th.M.y + 0.02 - walk.groundAt(Th.M.x, Th.M.z)) < 0.03, `${name}: a ${Th.kind} at (${Th.M.x.toFixed(1)}, ${Th.M.z.toFixed(1)}) doesn't stand on the ground as it is drawn`);
+      // a stair the sea draws is the stair you climb, tread by tread, and a main street is clear all the way up it
+      const treads = G.way?.colliders.filter((c) => c.drawn) || [];
+      let odd = 0, steps = 0;
+      for (let t = 0; t < M.ground.position.length; t += 9) {
+        if (M.ground.normal[t + 1] < 0.5 || GROUND_TAGS[M.ground.tags[t]] !== 'stair') continue;
+        const [x, y, z] = [0, 1, 2].map((k) => (M.ground.position[t + k] + M.ground.position[t + 3 + k] + M.ground.position[t + 6 + k]) / 3);
+        steps++;
+        if (Math.abs(Math.max(...treads.filter((c) => inPlan(c, x, z)).map((c) => spanOf(c)[1])) - y) > 0.02) odd++;
+      }
+      expect(!odd && !!steps === !!treads.length, `${name}: ${odd} of ${steps} treads of its stair are drawn where you don't stand`);
+      for (const R of T.paving.filter((K) => K.kind === 'main' && !K.steps)) for (const c of R.pts) {
+        const y = walk.groundAt(c.x, c.z);
+        let best = 0, run = 0;
+        for (let e = -R.w / 2; e <= R.w / 2; e += 0.1) { const x = c.x + c.px * e, z = c.z + c.pz * e; run = walk.colliders.some((k) => inPlan(k, x, z, 0.05) && spanOf(k)[1] > y + 0.4 && spanOf(k)[0] < y + 1.6) ? 0 : run + 0.1; best = Math.max(best, run); }
+        expect(best >= 3, `${name}: only ${best.toFixed(1)} m of its main street is clear at (${c.x.toFixed(1)}, ${c.z.toFixed(1)})`);
+      }
       errors.push(...validateTown(walk).errors.map((e) => `${e} (as the game lays it)`));
       // ---- the camera at every place's door, whichever way you turn: what it shows starts clear of the houses
       // (nothing nearer than its near edge is drawn), and it never sits on top of you

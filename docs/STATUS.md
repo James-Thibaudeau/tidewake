@@ -5103,7 +5103,7 @@ own moves) can be picked up any time.
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
   - [ ] 22.5 the other eight towns, in three pieces: the northern towns
-    (below), the southern towns, and the two home ports left.
+    and the southern towns (below), and the two home ports left.
     - [x] **Northwatch, Coralgate and Frostharbor on foot** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). *Step ashore* at each, with a
       near kit in the northern style (`town-near-north.js`, pure: told as its
       differences from the home kit, with looks for the coral and the snow), the keepers
@@ -5122,7 +5122,36 @@ own moves) can be picked up any time.
       Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
       by day and night at desktop size, by day at a phone's; everybody's line; his crew
       at home. Nobody has played it by hand.
-    - [ ] Lanternfall, Brightwater and Windrest.
+    - [x] The south ([#204](https://github.com/James-Thibaudeau/tidewake/pull/204)): Lanternfall, Brightwater and Windrest can be
+      walked. The southern near kit is `town-near-south.js` (pure): whitewashed door
+      frames and tiled signs, benches of masonry with a band of tiles, an orange
+      tree in a tub where the home towns have a pump, jars, fruit and hats by the
+      doors, balcony railings with light between the bars, low white walls up the ways. Each palette has a look of its own (`looks`):
+      paper lanterns at Lanternfall, red tiles and peppers at Brightwater, blue
+      tiles and flour sacks at Windrest. The home ground's textures suit all three.
+      Lanternfall's lantern stair is climbed as the sea draws it (treads over
+      25 cm are split in two), with its bench on the chapel's terrace, looking out
+      over the lighthouse; Brightwater's stair goes round the ring's wall to the
+      top tier; Windrest's path goes past the five mills. Each has five keepers
+      and ten townsfolk. The newlyweds, Hattie and the fisherman, Wren and the
+      birdwatcher turn up at theirs.
+      Brightwater's cantina stood across its main street and left 10 cm: a row
+      house may now put no more than 1.2 m into it (`LOT.nose`), which moves a few
+      of Brightwater's houses at sea too, and no other town's.
+      With everybody home: Lanternfall 16 of 18 draws and 70.8k of 72k triangles
+      (Low 13 of 14 and 40.0k of 40k), Brightwater 16 and 67.4k (13 and 38.6k), Windrest
+      18 and 71.6k (14 and 39.3k). The way up itself (2 draws, up to 4.6k triangles with its
+      ink) is drawn on top of that and was never in the count, at Port Haven either.
+      `townplay` also holds a drawn stair to the one you climb, and every main
+      street to 3 m clear. Walked in the browser by a script holding the keys down: every
+      place and its pane, the bench and back; looked at on High and
+      Low, by day and night and at a phone's size. Nobody has played them by hand.
+      Known: on a phone a lantern beam can cross the picture at
+      Lanternfall's quest board; the boy with the goat-cart at Brightwater
+      has neither goat nor cart; a little grass (4 cm) comes up through one spot of the
+      lantern stair, from the sea too; and the console warns of a few townsfolk
+      over `FIGURE`'s triangles each, north and south, though every town is within its
+      budget by real count with everybody out.
     - [ ] Saltmarsh Harbor and Driftwood Landing.
   - [ ] 22.6 together, and walked by a person on a phone.
 - [ ] **Phase 23, under the keel:** diving gear in three tiers at the

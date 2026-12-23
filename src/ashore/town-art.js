@@ -80,9 +80,12 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
   if (ink) group.add(ink);
   // the sea town's own flat ground: the same triangles, hidden while this one is shown
   const flat = sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === M.ground.position) || null;
+  // (on foot on Low the mills' sails go without their ink, a draw more than a phone has to spare: nearCost counts it so)
+  const sails = low ? sea.sailInk : null, mills = sails?.count;
+  const show = (on) => { group.visible = on; if (flat) flat.visible = !on; if (sails) sails.count = on ? 0 : mills; };
   return {
     group, ground, things, low, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
-    show(on) { group.visible = on; if (flat) flat.visible = !on; },
-    dispose() { if (flat) flat.visible = true; ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
+    show,
+    dispose() { show(false); ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
   };
 }
