@@ -5102,7 +5102,7 @@ own moves) can be picked up any time.
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
   - [ ] 22.5 the other eight towns.
-    - [x] The home style ([#PR](https://github.com/James-Thibaudeau/tidewake/pull/PR)): Saltmarsh Harbor and
+    - [x] The home style ([#206](https://github.com/James-Thibaudeau/tidewake/pull/206)): Saltmarsh Harbor and
       Driftwood Landing can be walked. Saltmarsh until its mountain wakes: after that
       neither New Saltmarsh's camp nor the old town offers *Step ashore* (`townplay`
       holds that). Each has its five keepers with looks of their own, twelve
