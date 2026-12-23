@@ -5458,7 +5458,7 @@ own moves) can be picked up any time.
     naming it, picking its flower, the crossing home, Grandma pressing it,
     the book's far page, the landing prompt by name, a home island's record
     unchanged, a reload out there; nobody has played it by hand.
-  - [x] 24.6a (PR_LINK) the eastern town kit, art and data only: no port has it, and
+  - [x] 24.6a ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)) the eastern town kit, art and data only: no port has it, and
     nothing in the game changes. **Nobody has looked at it yet but the
     session that built it**: `gallery.sheet('east-kits')`, `'east-towns'`,
     `'east-places'` and `'east-close'`. `town-east.js` tells one set of
