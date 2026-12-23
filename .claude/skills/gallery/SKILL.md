@@ -53,12 +53,13 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   (`foot` and `top` of the way up; `pond` is Frostharbor's)
   `low=1`, `who=0` for no explorer. The note gives the town on foot by count against `NEAR_BUDGET`.
   Its people are out (22.4; `folk=0` for none), and the count has them in it:
-  `meet=<id>` looks one in the face (`shipwright|paint|chandler|board|tailor|grandma|sable`, or a townsperson's id in
+  `meet=<id>` looks one in the face (`shipwright|paint|chandler|board|tailor|grandma|sable`, whoever of his crew and the castaways lives there (`chips|goat|fisher` at Driftwood Landing), or a townsperson's id in
   `PEOPLE`, `town-people.js`), `turn=<degrees>` goes round them, `light=night` gives them lanterns.
   Sheets `town-street` (one port by day and night), `town-streets`, `town-streets-north` (the three
   northern towns, by day and at dusk), `town-streets-south` (the southern three, at night too), `town-street-low`,
-  `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`. `town-street`, `town-street-low`, `town-folk` and `town-folk-night` take the port
-  the page shows: `gallery.show({ show: 'street', port: 'Coralgate' })` first.
+  `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`. `town-street`, `town-street-low`, `town-folk`,
+  `town-folk-night` and `town-folk-round` take the port the page shows:
+  `gallery.show({ show: 'street', port: 'Coralgate' })` first.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:

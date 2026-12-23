@@ -241,6 +241,7 @@ function ringWay(T, ground) {
 
 /** Driftwood Landing's upturned hull: a stair up her ribs along her landward side, to a lookout on her keel. */
 function hullWay(T, ground) {
+  const L = T.feature;
   // (two metres wide: near her keel it is railed on both sides)
   const W = TOWN_WALK, len = 22, beam = 9, H = 7.6, n = Math.ceil(7.75 / W.rise), x0 = -8, w = 2, P = [];
   const side = (x, y) => { const t = x / (len / 2); return (beam / 2) * hullHalf(t, Math.min(1, y / (H * hullTop(t)))) + w / 2 + 0.05; };
@@ -254,6 +255,8 @@ function hullWay(T, ground) {
   // the lookout: across her keel from where the stair comes up, 3 m along her
   const [ex, ez, top] = pts[n - 1], z0 = ez - w / 2, z1 = 1.5, lx = ex + W.tread / 2 + 1.5;
   P.push(piece(lx, (z0 + z1) / 2, 1, 0, 1.5, (z1 - z0) / 2, top, { rail: 'all', tag: 'wood' }));
+  // and a step up from the quay onto her deck before the stair: it is two steps' height there
+  P.push(piece(-L.hw - 0.45, -L.hd + 2.1, 0, 1, 1.9, 0.3, -0.3, { tag: 'wood', rail: false }));
   return { pieces: P, bench: [lx, 0.9, top, Math.PI], keepsake: [lx + 1.0, -0.6, top], foot: [pts[0][0], pts[0][1]] };
 }
 

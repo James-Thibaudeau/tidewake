@@ -4,7 +4,7 @@
 //   PEOPLE[port]              a town's people as data: a look for each keeper, and its townsfolk: where they stand
 //                             or what they walk (in the town's own measure, `s` along the quay and `d` up the hill,
 //                             as town-layout.js's T.at), what they have to say, and who is still out after dark
-//   guestsAt(port, F)         who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
+//   guestsAt(F)               who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
 //   placePeople(level, port, guests)   everybody stood on the ground of the level as it is walked: each a
 //                             person { id, kind, look, x, y, z, yaw, route?, … } (below)
 //   lookOfProfile(profile)    a look from a wardrobe profile (cosmetics.js), for those who have one already
@@ -20,10 +20,10 @@ import { CREW, homePort } from './crew-rules.js';
 import { CREW_PROFILES } from './crew-text.js';
 import { SABLE_PROFILE } from './rival-text.js';
 import { GRANDMA_PROFILE } from './home-text.js';
-import { whoAt, ROSTER } from './castaways.js';
+import { whoAt, ROSTER, FISHER_HOMES } from './castaways.js';
 
-/** How much room somebody takes: their radius and height, and how far they keep from a place's spot and from each other. */
-export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8 };
+/** How much room somebody takes: their radius and height, how far they keep from a place's spot and from each other, and the goat's radius (she is longer than she is wide). */
+export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8, goat: 0.6 };
 
 /**
  * What a figure is drawn with, in triangles, at most (ashore/town-folk-art.js says so if one goes over): `fine`
@@ -41,11 +41,12 @@ export function peopleCost(n, low = false) {
 // ------------------------------------------------------------------ the towns
 // A look: skin, hairCol, coat, legs, hatCol (colours); hair: short | long | bun | curls | tail | none; hat: none |
 // brim | cap | straw | scarf | tricorn; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
-// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | shovel | spyglass | oilcan | knitting).
+// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | rake | shovel | spyglass | oilcan | knitting). `goat`: the rescued goat, and nothing else.
 // A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at); or `perch: [x, z, y]` to stand on
 // something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor); or `walk: [[s, d], …]`
 // there and back again at `pace` m/s with a rest of `rest` s at each end. `night`: still out after dark, with a lantern.
 // `says`: a key of town-text.js's FOLK, or 'talk' for what the harbor is saying (ui/port.js's harborTalk).
+// `spots`: where somebody come home stands in this town, by id ({ at, face }), in place of the next of GUEST_SPOTS.
 export const PEOPLE = {
   'Port Haven': {
     keepers: {
@@ -68,6 +69,52 @@ export const PEOPLE = {
       { id: 'lane', walk: [[30, 35], [6, 35], [0, 41], [-7, 50]], pace: 0.95, rest: 7, look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#4f8f86', legs: '#6f6352', dress: true, size: 0.99 } },
       { id: 'square', at: [-9, 54], face: [0, 50], says: 'talk', look: { skin: '#f3d3b8', hair: 'curls', hairCol: '#d8d2c8', hat: 'none', coat: '#8a5a7a', legs: '#454545', dress: true, shawl: '#e0d6c0', size: 0.93, stoop: 0.08, hold: 'stick' } },
       { id: 'hoop', walk: [[7, 57], [-4, 57], [-8, 50]], pace: 1.9, rest: 3, look: { skin: '#d9a47a', hair: 'short', hairCol: '#8a5a2e', hat: 'cap', hatCol: '#b5483c', coat: '#3f6b8c', legs: '#7a6a4a', size: 0.63 } },
+    ],
+  },
+  'Saltmarsh Harbor': {
+    keepers: {
+      shipwright: { skin: '#8d5a3a', hair: 'curls', hairCol: '#2a1d16', hat: 'none', coat: '#7d8a94', legs: '#3d3a46', apron: '#6f5a48', size: 1.05, hold: 'hammer' },
+      paint: { skin: '#f3d3b8', hair: 'long', hairCol: '#7a2e1e', hat: 'none', coat: '#f1ece0', legs: '#5a4636', apron: '#c9d6d2', splashes: true, size: 0.98, hold: 'brush' },
+      chandler: { skin: '#d9a47a', hair: 'bun', hairCol: '#8a5a2e', hat: 'none', coat: '#2f7a6e', legs: '#454545', dress: true, apron: '#efe6d2', size: 1.0, hold: 'rope' },
+      board: { skin: '#b97f55', hair: 'short', hairCol: '#d8d2c8', hat: 'straw', hatCol: '#cdbb86', coat: '#3a4a5c', legs: '#4a4640', beard: true, size: 0.96, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#f0c9a4', hair: 'short', hairCol: '#2a1d16', hat: 'brim', hatCol: '#d8c48a', coat: '#e6ddc6', legs: '#6f6352', neck: '#2f7a6e', size: 1.01, hold: 'tape' },
+    },
+    folk: [
+      { id: 'panner', at: [-36.5, 8.5], face: [-41, 8], says: 'panner', look: { skin: '#b97f55', hair: 'short', hairCol: '#5a3a22', hat: 'straw', hatCol: '#e2d6ac', coat: '#f1ece0', legs: '#7a6a4a', size: 1.03, hold: 'rake' } },
+      { id: 'ringer', at: [-3.5, 44], face: [0, 38], says: 'ringer', look: { skin: '#f0c9a4', hair: 'short', hairCol: '#c99a52', hat: 'none', coat: '#3d6a8a', legs: '#5a4636', neck: '#e8b23a', size: 0.68 } },
+      { id: 'fisher', at: [-23, 4], face: 'sea', says: 'fisher', look: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'cap', hatCol: '#3a3430', coat: '#5a6670', legs: '#4a4640', size: 0.98, stoop: 0.07, hold: 'net' } },
+      { id: 'boat', at: [11.6, 2.4], face: [12, -4], says: 'boat', look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#6f8f4a', legs: '#5e6470', apron: '#f4f1ea', splashes: true, size: 1.0, hold: 'brush' } },
+      { id: 'gossip', at: [21, 8], face: [22.2, 7.2], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#a9adb8', hat: 'scarf', hatCol: '#2f8f9a', coat: '#8a5a7a', legs: '#454545', dress: true, shawl: '#f1ece0', size: 0.96 } },
+      { id: 'friend', at: [22.2, 7.2], face: [21, 8], look: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#8a7d68', coat: '#b5783c', legs: '#3d3a46', size: 1.04 } },
+      { id: 'elder', at: [8, 54], face: [0, 48], night: true, says: 'talk', look: { skin: '#f0c9a4', hair: 'none', hairCol: '#d8d2c8', hat: 'none', coat: '#4a5a6a', legs: '#5a4636', beard: true, neck: '#c9453a', size: 0.94, stoop: 0.08, hold: 'stick' } },
+      { id: 'watch', walk: [[-30, 6], [-6, 6.4]], pace: 1.1, rest: 5, night: true, look: { skin: '#d9a47a', hair: 'short', hairCol: '#2a1d16', hat: 'cap', hatCol: '#2f5560', coat: '#2a5a6a', legs: '#3d3a46', size: 1.04 } },
+      { id: 'salter', walk: [[-28, 8], [0, 9], [0, 24], [-38, 24]], pace: 1.1, rest: 4, look: { skin: '#a86b3f', hair: 'none', hairCol: '#2a1d16', hat: 'straw', hatCol: '#d8c48a', coat: '#e8ece6', legs: '#6f6352', pack: true, size: 1.05 } },
+      { id: 'basket', walk: [[8, 8], [0, 15], [0, 36], [24, 36]], pace: 1.0, rest: 6, night: true, look: { skin: '#c98e64', hair: 'tail', hairCol: '#5a3a22', hat: 'none', coat: '#3d6a8a', legs: '#5a4636', dress: true, apron: '#f4f1ea', size: 0.98, hold: 'basket' } },
+      { id: 'lane', walk: [[-26, 48], [-10, 48], [-6, 58], [10, 60]], pace: 0.95, rest: 7, look: { skin: '#f3d3b8', hair: 'long', hairCol: '#c99a52', hat: 'none', coat: '#6f8f4a', legs: '#454545', dress: true, shawl: '#eef0ea', size: 1.0 } },
+      { id: 'hoop', walk: [[5, 55], [12, 52], [16, 48]], pace: 1.8, rest: 3, look: { skin: '#8d5a3a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#e8b23a', legs: '#2f5560', size: 0.62 } },
+    ],
+  },
+  'Driftwood Landing': {
+    keepers: {
+      shipwright: { skin: '#d9a47a', hair: 'tail', hairCol: '#7a2e1e', hat: 'none', coat: '#5f7f86', legs: '#4a443c', apron: '#7d6a50', size: 1.02, hold: 'hammer' },
+      paint: { skin: '#6f4329', hair: 'short', hairCol: '#1d1d24', hat: 'scarf', hatCol: '#b8794a', coat: '#9a9286', legs: '#4f6d70', apron: '#d8d0bd', splashes: true, size: 1.03, hold: 'brush' },
+      chandler: { skin: '#f0c9a4', hair: 'none', hairCol: '#8a5a2e', hat: 'cap', hatCol: '#4f6d70', coat: '#8a6b4a', legs: '#3d3a46', beard: true, size: 1.05, hold: 'rope' },
+      board: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'brim', hatCol: '#55524d', coat: '#4f5a50', legs: '#5f5b55', beard: true, size: 0.94, stoop: 0.12, hold: 'stick' },
+      tailor: { skin: '#f3d3b8', hair: 'curls', hairCol: '#a9adb8', hat: 'none', coat: '#b8794a', legs: '#4a443c', dress: true, apron: '#8f9a92', size: 0.95, hold: 'tape' },
+    },
+    // (Chips by the hull, where the card says; the goat at the heap of nets, where she shouldn't be)
+    spots: { chips: { at: [-11, 6.5], face: [-20, 5] }, goat: { at: [12.9, 3.6], face: [14.5, 2.5] } },
+    folk: [
+      { id: 'stilts', perch: [2.9, 5.1, 0], face: 'sea', night: true, says: 'stilts', look: { skin: '#8d5a3a', hair: 'long', hairCol: '#2a1d16', hat: 'none', coat: '#a33f5a', legs: '#454545', dress: true, shawl: '#b3ada2', size: 0.98 } },
+      { id: 'mender', at: [7, 4], face: 'sea', says: 'mender', look: { skin: '#b97f55', hair: 'short', hairCol: '#5a3a22', hat: 'cap', hatCol: '#8a3a2e', coat: '#7d776c', legs: '#4f6d70', size: 1.01, hold: 'net' } },
+      { id: 'comber', at: [24, 7.6], face: 'sea', says: 'comber', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#c99a52', hat: 'straw', hatCol: '#c9b48a', coat: '#4f8f86', legs: '#7a6a4a', size: 0.99, hold: 'stick' } },
+      { id: 'gossip', at: [-4, 8.4], face: [0, 4], night: true, says: 'talk', look: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#6b6358', coat: '#5a6a4a', legs: '#4a443c', neck: '#b8794a', size: 1.04 } },
+      { id: 'elder', at: [4.5, 47.5], face: 'sea', night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#a5a3a8', hat: 'none', coat: '#6b6f86', legs: '#454545', dress: true, shawl: '#c9a06a', size: 0.92, stoop: 0.08, hold: 'stick' } },
+      { id: 'child', walk: [[-7, 6], [4, 8], [0, 14], [0, 23]], pace: 1.4, rest: 4, says: 'child', look: { skin: '#d9a47a', hair: 'tail', hairCol: '#7a2e1e', hat: 'none', coat: '#c98f2e', legs: '#4f6d70', size: 0.66, hold: 'stick' } },
+      { id: 'watch', walk: [[-9, 4.6], [9, 6.4], [0, 13], [0, 34]], pace: 1.1, rest: 5, night: true, look: { skin: '#8d5a3a', hair: 'short', hairCol: '#2a1d16', hat: 'cap', hatCol: '#3f5a6a', coat: '#3f5a6a', legs: '#3d3a46', beard: true, size: 1.05 } },
+      { id: 'basket', walk: [[0, 26], [0, 46], [-9, 47], [-16, 48]], pace: 1.0, rest: 6, look: { skin: '#f0c9a4', hair: 'bun', hairCol: '#8a5a2e', hat: 'scarf', hatCol: '#5f7f86', coat: '#8a7a5e', legs: '#5a4636', dress: true, apron: '#c9c3b6', size: 1.0, hold: 'basket' } },
+      { id: 'porter', walk: [[26, 24], [0, 24], [0, 36], [-14, 36]], pace: 1.15, rest: 4, look: { skin: '#c98e64', hair: 'short', hairCol: '#c99a52', hat: 'none', coat: '#7a5a4a', legs: '#4a443c', pack: true, size: 1.06 } },
+      { id: 'hoop', walk: [[14, 56], [4, 53], [-6, 48]], pace: 1.8, rest: 3, look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#5f7f86', legs: '#7a6a4a', size: 0.63 } },
     ],
   },
   Lanternfall: {
@@ -212,6 +259,9 @@ export function lookOfProfile(P, more = {}) {
 }
 
 // ------------------------------------------------------------------ who else is there
+/** Everybody who may one day be home at `port`, for the gallery: { crew, castaways }, as guestsAt takes them. */
+export const livesAt = (port) => ({ crew: CREW.filter((C) => C.port === port), castaways: castawaysHome(port, { next: ROSTER.length + FISHER_HOMES.length }) });
+
 /** Which castaways live at `port` now: those you have carried home (castaways.js's record), each kind once. */
 export function castawaysHome(port, rescue) {
   const out = [], n = rescue?.next || 0;
@@ -236,7 +286,7 @@ export function guestsAt(F = {}) {
   if (F.sable) out.push({ id: 'sable', kind: 'sable', look: lookOfProfile(SABLE_PROFILE) });
   for (const M of F.crew || []) out.push({ id: M.id, kind: 'crew', look: lookOfProfile(CREW_PROFILES[M.id]) });
   for (const W of F.castaways || []) {
-    if (!W.profile) continue;   // (the goat: her shape comes with her town, 22.5)
+    if (W.goat) { out.push({ id: W.id, kind: 'castaway', look: { goat: true, size: 1 } }); continue; }
     out.push({ id: W.id, kind: 'castaway', wave: true, look: lookOfProfile(W.letter ? SISTER : W.profile) });
     if (W.partner) out.push({ id: `${W.id}2`, kind: 'castaway', with: W.id, wave: true, look: lookOfProfile(W.partner) });
   }
@@ -259,11 +309,11 @@ export function roomAt(L, x, z, r = BODY.r) {
   return true;
 }
 
-/** The nearest spot to (x, z) with room, that `ok(x, z)` allows, within `reach`; or null. */
-export function roomNear(L, x, z, ok = () => true, reach = 4) {
+/** The nearest spot to (x, z) with room, that `ok(x, z)` allows, within `reach`; or null. `room`: how much of it. */
+export function roomNear(L, x, z, ok = () => true, reach = 4, room = BODY.r) {
   for (let r = 0; r <= reach; r += 0.25) for (let k = 0, n = r ? Math.ceil(r * 12) : 1; k < n; k++) {
     const a = (k / n) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
-    if (ok(px, pz) && roomAt(L, px, pz)) return { x: px, z: pz };
+    if (ok(px, pz) && roomAt(L, px, pz, room)) return { x: px, z: pz };
   }
   return null;
 }
@@ -395,9 +445,9 @@ export function placePeople(L, port, guests = []) {
       const mid = { x: S.x + over[0] * 0.9, z: S.z + over[1] * 0.9 }, x = mid.x + over[0] * 1.35 + up[0] * 5, z = mid.z + over[1] * 1.35 + up[1] * 5;
       add({ ...G, x, z, y: surfaceAt(L, x, z, S.y + 0.3), yaw: headingOf(-over[0] - up[0] * 0.5, -over[1] - up[1] * 0.5) });
     } else {
-      const pal = G.with && people.find((Q) => Q.id === G.with), want = pal || at(GUEST_SPOTS[people.filter((Q) => Q.kind === 'crew' || Q.kind === 'castaway').length % GUEST_SPOTS.length]);
-      const S = roomNear(L, want.x, want.z, clear, pal ? 2 : 6);
-      if (S) add({ ...G, ...S, y: L.groundAt(S.x, S.z), yaw: face('sea', S) });
+      const pal = G.with && people.find((Q) => Q.id === G.with), own = D.spots?.[G.id], want = pal || at(own ? own.at : GUEST_SPOTS[people.filter((Q) => Q.kind === 'crew' || Q.kind === 'castaway').length % GUEST_SPOTS.length]);
+      const S = roomNear(L, want.x, want.z, clear, pal ? 2 : 6, G.look.goat ? BODY.goat : BODY.r);
+      if (S) add({ ...G, ...S, y: L.groundAt(S.x, S.z), yaw: face(own?.face || 'sea', S) });
       else errors.push(`${port}: no room for ${G.id}`);
     }
   }

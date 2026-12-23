@@ -13,13 +13,13 @@
 //                   town is the one you sailed up to, and nothing is built a second time
 //   update(dt)      while you walk: your ship riding the swell at the pier, the town's lamps, clock and boats
 // While you walk you are still in port (game.inPort): what you buy is banked, the save is a port's, and a
-// reload puts you at the pier docked. WALKABLE says which towns can be walked so far (22.5 opens the rest).
+// reload puts you at the pier docked. WALKABLE says which towns can be walked: all nine (Saltmarsh's until the mountain wakes: `I.camp`).
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
 
 /** The towns that can be walked so far, by name. */
-export const WALKABLE = new Set(['Port Haven', 'Lanternfall', 'Northwatch', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor']);
+export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor']);
 
 export class Towns {
   constructor(game) {

@@ -5009,8 +5009,8 @@ wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
 water, is built in the test tank and waits to be played. 22.4, the people of
-Port Haven, is built and waits to be played too; of 22.5, the three northern
-towns are built and wait to be played. Once the
+Port Haven, and 22.5, the other eight towns, are built and wait to be played too;
+22.6 is what is next of Phase 22. Once the
 words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (six more set pieces, some of the plans'
@@ -5022,7 +5022,7 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.4 done, 22.5 under way.
+  [feature-plan.md](feature-plan.md); 22.1 to 22.5 done.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5102,8 +5102,7 @@ own moves) can be picked up any time.
     for five minutes at 30, 60 and 144 frames a second with you in the way. Walked in the browser by a
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
-  - [ ] 22.5 the other eight towns, in three pieces: the northern towns
-    and the southern towns (below), and the two home ports left.
+  - [x] 22.5 the other eight towns, in three pieces. All nine can be walked.
     - [x] **Northwatch, Coralgate and Frostharbor on foot** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). *Step ashore* at each, with a
       near kit in the northern style (`town-near-north.js`, pure: told as its
       differences from the home kit, with looks for the coral and the snow), the keepers
@@ -5152,7 +5151,27 @@ own moves) can be picked up any time.
       lantern stair, from the sea too; and the console warns of a few townsfolk
       over `FIGURE`'s triangles each, north and south, though every town is within its
       budget by real count with everybody out.
-    - [ ] Saltmarsh Harbor and Driftwood Landing.
+    - [x] The home style ([#206](https://github.com/James-Thibaudeau/tidewake/pull/206)): Saltmarsh Harbor and
+      Driftwood Landing can be walked. Saltmarsh until its mountain wakes: after that
+      neither New Saltmarsh's camp nor the old town offers *Step ashore* (`townplay`
+      holds that). Each has its five keepers with looks of their own, twelve
+      townsfolk at Saltmarsh and ten at Driftwood, and the approved words. At
+      Driftwood, Chips stands by the hull and the rescued goat by a heap of
+      nets: she has a figure of her own (`look.goat` in `ashore/town-folk-art.js`),
+      grazes, and looks up when you come near. Nobody lives at Saltmarsh.
+      Driftwood's spot with no way back was a market stall: from the slope above, a
+      jump just reached its counter, among the goods. Nobody hops onto the stalls
+      there now (`shutStalls` in `town-styles.js`). Also at Driftwood: the step up
+      from the quay to each boardwalk is drawn, a step is laid up to the
+      hull's deck before her stair, and the end of the quay's hidden wall no longer
+      stands half a metre out of that deck. A box of flowers is left out where it would
+      hang low over a shop's door, in the camera's way (one, at Saltmarsh's
+      shipwright). With everybody home: Saltmarsh 16 of 18 draws and 69.6k of 72k
+      triangles (Low 13 of 14, 39.2k of 40k), Driftwood 16 and 70.6k (13 and 39.3k); no limit
+      was raised. Port Haven's level, kit and people are the same to the number.
+      Walked in the browser by a script holding the keys down, up the bell tower and up the
+      hull, everybody spoken to and every pane opened, by day; looked at by night, and
+      on Low at a phone's size. Nobody has played them by hand, nor on a phone.
   - [ ] 22.6 together, and walked by a person on a phone.
 - [ ] **Phase 23, under the keel:** diving gear in three tiers at the
   shipwright, and about sixteen dive sites (reef gardens, kelp, wrecks,
@@ -5508,9 +5527,14 @@ From Phase 22 (Port Haven on foot):
 - [ ] At Frostharbor's bench the camera stands over the longhall's stone
   floor, which fills the bottom third of the picture (for 22.6 too).
 - [ ] A place's sign in the air is large when the camera is close under it.
-- [ ] Driftwood Landing can't be walked on its paving as drawn: the test
-  finds no way back to the pier from a spot at about (50, 11, -2). It passes
-  on the smooth ground. To fix before 22.5 opens it.
+- [x] Driftwood Landing couldn't be walked on its paving as drawn: the test
+  found no way back to the pier from a spot at about (50, 11, -2), a market
+  stall's counter (22.5).
+- [ ] In the other towns you can still hop onto a market stall from uphill, and
+  stand among the goods. There is a way off every one; `shutStalls` in
+  `town-styles.js` would keep you off.
+- [ ] On a phone the longest prompts (*"Read the quest board"*) run under the
+  joystick's ring (for 22.6's phone pass).
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like

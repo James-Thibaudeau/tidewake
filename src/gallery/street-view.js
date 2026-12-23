@@ -4,9 +4,9 @@
 // the main street; on the square; under the washing in a lane; the view from the bench at the
 // top of the way up. `port` picks the town (one whose style has a near kit),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
-// the hour has them, with Sable, Grandma and whoever has come home there (his crew, the castaways): `folk=0` leaves them out, and `meet=<id>` (shipwright,
-// paint, chandler, board, tailor, grandma, sable, or a townsperson's id in town-people.js) looks one in
-// the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
+// the hour has them, with Sable, Grandma, and whoever of his crew and the castaways lives there, as if
+// they had all come home: `folk=0` leaves them out, and `meet=<id>` (shipwright, paint, chandler, board,
+// tailor, grandma, sable, chips, goat, or a townsperson's id in town-people.js) looks one in the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
 // against NEAR_BUDGET, people and all.
 import * as THREE from 'three';
 import { Explorer } from '../explorer.js';
@@ -21,16 +21,14 @@ import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { wayGeometry } from '../ashore/town.js';
 import { inPlan, spanOf } from '../ashore/town-ways.js';
-import { PEOPLE, guestsAt, castawaysHome, placePeople } from '../town-people.js';
-import { CREW, homePort } from '../crew-rules.js';
+import { PEOPLE, guestsAt, livesAt, placePeople } from '../town-people.js';
+import { streetPeople } from './sheets.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
 /** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot, the foot of the way up, its top, a frozen pond. */
 export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving', 'foot', 'top', 'pond'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
-/** Everybody `meet` can look at: a town's keepers, Grandma, Sable and its townsfolk. */
-export const streetPeople = (port = 'Port Haven') => (PEOPLE[port] ? [...Object.keys(PEOPLE[port].keepers), 'grandma', 'sable', ...PEOPLE[port].folk.map((F) => F.id)] : []);
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
 export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
 
@@ -58,9 +56,6 @@ const behind = (P, yaw, back = 4.6, up = 2.3, ahead = 2.2, walled = () => false)
   const { e, b } = best;
   return frame({ x: P.x - e[0] * b, y: P.y + up, z: P.z - e[1] * b }, { x: P.x + f[0] * ahead, y: P.y + 1.3, z: P.z + f[1] * ahead });
 };
-
-/** Whoever could have come home to port I by now: his crew who live there, and its castaways. */
-const homeAt = (W, I) => ({ crew: CREW.filter((M) => homePort(W, M) === I), castaways: castawaysHome(I.name, { next: 99 }) });
 
 export function streetView(q, stage, worldOf) {
   initProps();
@@ -141,7 +136,7 @@ export function streetView(q, stage, worldOf) {
     PLACES.paving = { ...frame({ x: m.x - ux * 3.2 + m.px * 1.6, y: g + 3.2, z: m.z - uz * 3.2 + m.pz * 1.6 }, { x: m.x + ux * 1.0, y: g, z: m.z + uz * 1.0 }), me: null };
   }
   // ---- its people
-  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true, ...homeAt(W, I) })) : null;
+  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true, ...livesAt(I.name) })) : null;
   let crowd = null, art = null, met = null, looked = q.light === 'night';
   if (folk) {
     warnings.push(...folk.errors);

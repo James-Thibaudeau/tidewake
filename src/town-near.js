@@ -188,7 +188,8 @@ export function nearTown(level, { low = false } = {}) {
   const first = (what, cands, o) => { const kind = K.instead?.[what] || what; for (const [x, z, yaw] of cands) if (free(x, z, reachOf(kind), o?.own, o?.rc)) return put(kind, x, z, yaw, o); return null; };
 
   // ---- doors, windows: a frame, a handle and a threshold at every door; a sill under every window, a box of flowers under some
-  const D = K.door;
+  // (none so low over the door you stand at that the camera, your back to the wall, has no room under it)
+  const D = K.door, lowOver = ([x, y, z]) => level.places.some((Q) => Math.hypot(Q.x - x, Q.z - z) < 1.6 && y - Q.y < 2.9);
   T.lots.forEach((L, li) => {
     const tpl = tk[L.kind], parts = [];
     for (const p of tpl.parts) {
@@ -211,8 +212,9 @@ export function nearTown(level, { low = false } = {}) {
       const o = off + 0.06, at = face === 'f' ? [along, o] : face === 'b' ? [along, -o] : face === 'r' ? [o, along] : [-o, along], wide = face === 'f' || face === 'b';
       parts.push(['box', 'sill', wide ? w + 0.16 : 0.13, 0.07, wide ? 0.13 : w + 0.16, at[0], y - 0.07, at[1]]);
       if (face === 'f' && y > 2 && how === 's' && rnd(li * 7 + pi, 13) < K.boxes) {
-        const bz = o + 0.1;
-        parts.push(['box', TERRACOTTA, w + 0.08, 0.2, 0.22, along, y - 0.3, bz], ['ball', '#4f9a3c', w / 2, 0.1, 0.1, along, y - 0.08, bz]);
+        const bz = o + 0.1, box = ['box', TERRACOTTA, w + 0.08, 0.2, 0.22, along, y - 0.3, bz];
+        if (lowOver(partBox(box, { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror }).c)) return;
+        parts.push(box, ['ball', '#4f9a3c', w / 2, 0.1, 0.1, along, y - 0.08, bz]);
         for (let k = 0; k < 3; k++) parts.push(['hip', ['#e8413a', '#f4d35e', '#e88ac0', '#f4f1ea'][Math.floor(rnd(li * 11 + pi, k) * 4)], 0.13, 0.13, 0.13, along + (k - 1) * w * 0.32, y - 0.06, bz + 0.02]);
       }
     });

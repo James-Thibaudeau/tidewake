@@ -149,7 +149,7 @@ real time: `await` between steps to see one go and the next come.
   to see it on the mast) and `honours.rec.got['yeti:freed']`.
 - `yeti({ stage: 'none' })` (or heard, freed, told) sets only the record.
 
-## Port Haven on foot (Phase 22)
+## A town on foot (Phase 22)
 
 `await tidewake.debug.town('Port Haven', at?)` docks, steps ashore and stands you
 at `pier`, `top`, a place (`board`, `grandma` …) or beside somebody (`fish`,
@@ -166,6 +166,9 @@ said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 - **Sable:** `state.rival.chapter = 8` with only Port Haven discovered puts them there every day.
 - **Sayings run in real time**, `step()` doesn't: read `#hailText` right after
   a short step.
+- **Whoever has come home:** `state.sightings.rescue = { next: 14, aboard: null, saved: 14 }` and
+  `crew.C.chips = 'done'` before stepping ashore put every castaway and Chips at their ports (the goat, Chips and
+  a fisherman at Driftwood Landing). `town()` with no port, or one that doesn't exist (`undefined`), is Port Haven.
 - **The port screen fades in** by CSS, which a hidden tab holds still: read
   `towns.held` and `ui.portTab` rather than a screenshot.
 

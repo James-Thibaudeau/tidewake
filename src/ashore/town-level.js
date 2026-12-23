@@ -14,7 +14,7 @@
 // Pure (no three.js, no DOM): town-walk.js holds it to its limits in Node, and 22.2 builds it.
 import { ASHORE } from '../config.js';
 import { islandHeight } from '../island-forms.js';
-import { layoutTown, lotPoint, pondTop, QUAY, STILTS } from '../town-layout.js';
+import { layoutTown, lotPoint, lotsOverlap, pondTop, QUAY, STILTS } from '../town-layout.js';
 import { FEATURE_SITES } from '../town-styles.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
@@ -137,29 +137,46 @@ function thingColliders(T, ground, out) {
   for (const Th of T.things) {
     const parts = K.things[Th.kind];
     if (!parts) continue;
-    partColliders({ x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k }, parts, out, 'wood', ASHORE.height);
+    const M = { x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k };
+    partColliders(M, parts, out, 'wood', ASHORE.height);
+    const air = T.spec.shutStalls && stallAir(M, parts);
+    if (air) out.push(air);
   }
+}
+
+/**
+ * The air over a stall (anything with a counter under an awning), kept as over a roof, all of it from the ground up:
+ * on a hill a full jump from behind one just reaches its post's top, and from there you come down on the counter, in
+ * among the goods. For a town whose spec says `shutStalls` (Driftwood Landing, where the townplay check found it).
+ */
+function stallAir(M, parts) {
+  const k = M.k || 1, boxes = parts.filter((p) => p[0] === 'box'), legs = boxes.filter((p) => p[6] * k < ASHORE.height);
+  if (legs.length === boxes.length || !legs.some((p) => Math.min(p[2], p[4]) * k > 2 * ASHORE.radius)) return null;
+  const hw = Math.max(...legs.map((p) => Math.abs(p[5]) + p[2] / 2)) * k, hd = Math.max(...legs.map((p) => Math.abs(p[7]) + p[4] / 2)) * k;
+  const h = Math.max(...legs.map((p) => p[6] + p[3])) * k + ROOF_AIR;
+  return obox(M.x, M.y + h / 2, M.z, hw, h / 2, hd, M.yaw, 'air');
 }
 
 /**
  * The boardwalks before the houses on piles, as town-shapes.js draws them (planks at the stilts' deck), and
  * how you get onto one: it begins a little seaward of the quay's end and half a metre above it, so it is
- * carried back along the quay's front and a step laid up to it from the quay.
+ * carried back along the quay's front and a step laid up to it from the quay. The sea never draws those two:
+ * they go in `added`, the way up's own, and are drawn with it (ashore/town.js).
  */
-function boardwalks(T, ground, out) {
+function boardwalks(T, ground, out, added) {
   const D = STILTS.deck - 0.1, thick = 0.3;
   for (const P of T.paving) {
     if (P.kind !== 'boardwalk' || P.pts.length < 2) continue;
-    const plank = (x, z, ux, uz, hl, hw, top) => out.push(obox(x, top - thick / 2, z, hw, thick / 2, hl, Math.atan2(ux, uz), 'wood'));
+    const plank = (x, z, ux, uz, hl, hw, top, to = out) => to.push(obox(x, top - thick / 2, z, hw, thick / 2, hl, Math.atan2(ux, uz), 'wood'));
     for (let i = 1; i < P.pts.length; i++) {
       const a = P.pts[i - 1], b = P.pts[i], l = Math.hypot(b.x - a.x, b.z - a.z);
       if (l > 1e-3) plank((a.x + b.x) / 2, (a.z + b.z) / 2, (b.x - a.x) / l, (b.z - a.z) / l, l / 2 + 0.05, P.w / 2, D);
     }
     const [a, b] = P.pts, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, back = 0.8;
-    const cx = a.x - ux * back, cz = a.z - uz * back, off = P.w / 2 + 0.3, sx = cx - a.px * off, sz = cz - a.pz * off;
-    plank(cx, cz, ux, uz, back + 0.05, P.w / 2, D);
+    const cx = a.x - ux * (back + 0.05), cz = a.z - uz * (back + 0.05), off = P.w / 2 + 0.3, sx = cx - a.px * off, sz = cz - a.pz * off;
+    plank(cx, cz, ux, uz, back + 0.05, P.w / 2, D, added);
     const quay = Math.max(QUAY.top, ground(sx - a.px * 0.6, sz - a.pz * 0.6) + LIFT.quay);
-    out.push(obox(sx, (quay + D) / 2 - 0.5, sz, 0.35, 0.5, back, Math.atan2(ux, uz), 'wood'));
+    added.push(obox(sx, (quay + D) / 2 - 0.5, sz, 0.35, 0.5, back, Math.atan2(ux, uz), 'wood'));
   }
 }
 
@@ -253,13 +270,15 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
     return k && LIFT[k] ? g + LIFT[k] : g;
   };
   // the quay's wall: down into the water along its edge to the sea and across both its ends
+  // (never up through the deck of something on piles that stands over it: Driftwood Landing's hull)
+  const deckOver = (x, z) => T.lots.reduce((y, L) => (L.footing === 'stilts' && lotsOverlap(L, { x, z, yaw: 0, hw: 0.2, hd: 0.2 }) ? Math.min(y, L.floor) : y), Infinity);
   for (const P of T.paving) {
     if (P.kind !== 'quay') continue;
     const half = P.w / 2, top = (x, z) => Math.max(QUAY.top, ground(x, z) + LIFT.quay);
     const wall = (ax, az, bx, bz, nx, nz) => {
       const l = Math.hypot(bx - ax, bz - az);
       if (l < 1e-3) return;
-      const x = (ax + bx) / 2 - nx * 0.15, z = (az + bz) / 2 - nz * 0.15, y1 = Math.max(top(ax - nx * 0.2, az - nz * 0.2), top(bx - nx * 0.2, bz - nz * 0.2));
+      const x = (ax + bx) / 2 - nx * 0.15, z = (az + bz) / 2 - nz * 0.15, y1 = Math.min(Math.max(top(ax - nx * 0.2, az - nz * 0.2), top(bx - nx * 0.2, bz - nz * 0.2)), deckOver(x, z));
       colliders.push(obox(x, (QUAY.foot + y1) / 2, z, 0.15, (y1 - QUAY.foot) / 2, l / 2 + 0.05, Math.atan2(bx - ax, bz - az), 'stone'));
     };
     for (let i = 1; i < P.pts.length; i++) { const a = P.pts[i - 1], b = P.pts[i]; wall(a.x + a.px * half, a.z + a.pz * half, b.x + b.px * half, b.z + b.pz * half, a.px, a.pz); }
@@ -268,7 +287,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
       wall(p.x - p.px * half, p.z - p.pz * half, p.x + p.px * half, p.z + p.pz * half, ux / ul, uz / ul);
     }
   }
-  boardwalks(T, ground, colliders);
+  boardwalks(T, ground, colliders, way.colliders);
   colliders.push(...way.colliders);
   // (where it snows, snow lies on everything but the stones)
   const snowy = T.spec.palette === 'snow';

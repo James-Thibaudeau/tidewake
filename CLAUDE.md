@@ -240,7 +240,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
   (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
-- **Walking a town** (Phase 22; 22.1 to 22.4, and of 22.5 the northern and southern towns: all but Saltmarsh Harbor and Driftwood Landing): *Step ashore* on the port screen
+- **Walking a town** (Phase 22; 22.1 to 22.5, all nine towns; Saltmarsh Harbor until its mountain wakes): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
   builds `buildTownLevel(I, { ground, paved, layout })` (`ashore/town-level.js`) on the ground as the sea draws it (`drawnHeight` in `island-forms.js`,
   `laidTop` in `town-shapes.js`), draws the way up and the near kit, and lends the level the sea's
@@ -252,7 +252,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `ashore/camera.js`; `level.screens` is what juts out over your head, in its way but not in yours). The words are `town-text.js`; the debug is
   `debug-town.js` (`tidewake.debug.town(port?, at?)`).
   Its people (22.4): `town-people.js` (pure) is who and where (`PEOPLE` by town: keepers' looks, townsfolk with a place or a
-  walk in the town's own `[s, d]`; `guestsAt` for Grandma, Sable, his crew and the castaways, by where they live;
+  walk in the town's own `[s, d]`; `guestsAt` for Grandma, Sable, his crew and the castaways, by where they live, at the town's `spots` for them where it has any;
   `placePeople(level, port, guests)` on the level as walked, `validatePeople`, `FIGURE` and `peopleCost`), `ashore/town-crowd.js` (pure)
   how they move (`Crowd`: each person's `now`; no colliders, they go round you), `town-lines.js` (pure) which line
   (`lineOf`), `town-record.js` (pure) the save's `state.towns`, `ashore/town-folk-art.js` the look (one skinned mesh, its ink
