@@ -70,7 +70,7 @@ const tall = {
     ['b', -1.0, 3.4, 0.7, 1.1, 2.7], ['b', 1.0, 5.2, 0.65, 0.8, 2.7],
   ],
   block: [['box', 'wall', 4.6, 6.3, 5.4, 0, 0, 0], ['gable', 'roof', 5.0, 1.6, 5.8, 0, 6.3, 0, 'x', 'wall', 0.2]],
-  smoke: [[-2.0, 8.5, 0], [2.0, 8.5, 0]], door: -1.35,
+  smoke: [[-2.0, 8.5, 0], [2.0, 8.5, 0]], door: -1.35, stand: 0.5,   // (you stand clear of the bay window)
 };
 
 // a terrace of three, each front its own brick or stone, one slate roof over them
@@ -189,6 +189,8 @@ const THINGS_NORTH = {
     ['cyl', IRON, 0.08, 3.4, 0.13, 0, 0, 0, 6], ['cyl', IRON, 0.18, 0.35, 0.2, 0, 0, 0, 6], ['box', IRON, 0.5, 0.06, 0.06, 0, 3.15, 0],
     ['box', 'glass', 0.34, 0.46, 0.34, 0, 3.4, 0], ['hip', IRON, 0.5, 0.3, 0.5, 0, 3.86, 0],
   ],
+  // (a shorter one, up the path to the longhall)
+  pathLamp: [['cyl', IRON, 0.07, 2.3, 0.11, 0, 0, 0, 5], ['box', 'glass', 0.32, 0.42, 0.32, 0, 2.3, 0], ['hip', IRON, 0.46, 0.26, 0.46, 0, 2.72, 0]],
   cross: [
     ['box', 'stone', 2.4, 0.4, 2.4, 0, 0, 0], ['box', 'stone', 1.6, 0.4, 1.6, 0, 0.4, 0], ['box', 'stone', 0.9, 2.6, 0.9, 0, 0.8, 0],
     ['hip', 'stone', 1.0, 0.8, 1.0, 0, 3.4, 0], ['box', BRASS, 0.6, 0.4, 0.05, 0, 1.6, 0.46],

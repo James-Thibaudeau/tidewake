@@ -4972,7 +4972,7 @@ const checks = {
       // kit in it. Your feet are on what is drawn: the paving, a kerb's top, the bare ground beside them; every
       // piece of furniture stands on it; and the whole tour is still walked from the pier and back
       const drawn = drawnHeight(I), T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G);
-      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path']);
+      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path', 'ice', 'bank']);
       let under = 0, over = 0, n = 0, worst = 0;
       for (const [B, all] of [[M.ground, false], ...(kit ? [[kit.ground, true]] : [])]) for (let t = 0; t < B.position.length; t += 9) {
         if (B.normal[t + 1] < 0.5 || !(all || paving.has(GROUND_TAGS[B.tags[t]]))) continue;

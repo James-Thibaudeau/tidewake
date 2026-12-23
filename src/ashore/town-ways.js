@@ -202,15 +202,6 @@ function fortWay(T, ground) {
   const walk = piece(0, 0, 0, 1, 7, 10, top, { laid: false, rail: 'all' });
   return { pieces: [land, ...flight], extra: [walk], bench: [0, 3.4, top, 0], keepsake: [1.4, 3.0, top], foot: [flight[flight.length - 1].cx, flight[flight.length - 1].cz] };
 }
-/** The fort's parts with a gap in the back parapet where the stair comes up. */
-function fortParts(parts) {
-  return parts.flatMap((p) => {
-    if (!(p[0] === 'box' && p[2] === 20 && p[3] === 0.9 && p[7] === -6.55)) return [p];
-    const gap = [0.5, 2.0], half = p[2] / 2;
-    return [['box', p[1], gap[0] + half, p[3], p[4], (-half + gap[0]) / 2, p[6], p[7]], ['box', p[1], half - gap[1], p[3], p[4], (gap[1] + half) / 2, p[6], p[7]]];
-  });
-}
-
 /** Coralgate's gate: one long flight up the back of the gate, over the arch, to the top of a tower. */
 function gateWay(T, ground) {
   // (two metres wide: the battlements along the top's back edge stand over the inside of its last treads)
@@ -316,9 +307,6 @@ function ridgeWay(T) {
 }
 
 const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: gateWay, bullRing: ringWay, upturnedHull: hullWay, lanternStair: stairWay, longhall: hallWay, windmills: ridgeWay };
-
-/** A feature's parts as its colliders take them (the fort's parapet has a gap where its stair comes up). */
-export const featureParts = (kind, parts) => (kind === 'fort' ? fortParts(parts) : parts);
 
 /**
  * Town T's way up, laid: its pieces as colliders (pushed into `colliders`, which it reads for what is

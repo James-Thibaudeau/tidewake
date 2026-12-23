@@ -13,12 +13,15 @@
 //   masonry   plinths, kerbs, the quay's wall: dressed blocks on a face, slabs on a top; a
 //             wet band and weed at the waterline, barnacles under it
 //   timber    piles: grain up them, weed and wet at the waterline
+//   snow      Frostharbor's lanes, its path and the banks: trodden snow, footprints, a glint of frost
+//   swept     its quay, main street and square: flagstones swept clear, snow left in the joints and in drifts
+//   ice       its pond: blue and clear with white cracks, skates' curves over it, snow blown in from the edge
 // The detail fades with distance before it can shimmer. The geometry carries `aKind` (an index
 // into GROUND_LOOKS) and `aDir` (the way the paving runs, in the plane).
 import { toonGradient, toonMaterial } from '../toon.js';
 
 /** The looks the shader draws, by index (`aKind`). */
-export const GROUND_LOOKS = ['flags', 'cobbles', 'setts', 'earth', 'path', 'boards', 'masonry', 'timber'];
+export const GROUND_LOOKS = ['flags', 'cobbles', 'setts', 'earth', 'path', 'boards', 'masonry', 'timber', 'snow', 'swept', 'ice'];
 
 const NOISE = /* glsl */ `
 float tgHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -90,7 +93,38 @@ vec3 tgGround(vec3 c, vec3 wp, vec3 n, float kind, vec2 dir, float dist) {
     col *= 1.0 - smoothstep(0.6, 0.9, tgNoise(vec2(fq.x * 30.0, fq.y * 0.8))) * 0.25 * near;
     return tgWater(col, wp, fq, near);
   }
+  if (k == 8) {
+    // snow: soft hollows in blue, trodden greyer down the middle of a way, footprints, a glint here and there
+    float soft = tgNoise(p * 0.8) * 0.6 + tgNoise(p * 2.7 + 4.0) * 0.4;
+    vec3 col = mix(c, vec3(0.84, 0.9, 0.97), 0.55);
+    col = mix(col, vec3(0.62, 0.72, 0.86), smoothstep(0.45, 0.85, soft) * 0.4 * (0.4 + 0.6 * mid));
+    if (face) return col;
+    col = mix(col, col * vec3(0.76, 0.8, 0.87), tgStroke(tq * vec2(1.7, 2.6) + 1.0, 0.4, 0.17, 0.11) * 0.75 * near);
+    return mix(col, vec3(1.0), tgDots(p * 9.0, 0.06, 0.1) * 0.9 * near);
+  }
   if (face) return c;   // (the open side of a stair, a step: plain)
+  if (k == 9) {
+    // swept flags: snow packed in the joints, a dusting in the hollows, drifts with a soft edge, a broom's strokes
+    vec4 b = tgBond(tq / vec2(1.2, 0.85), 0.045);
+    vec3 snow = vec3(0.86, 0.91, 0.97), col = c * (1.0 + (b.y - 0.5) * 0.2 * (0.4 + 0.6 * mid));
+    col *= 1.0 - tgStroke(tq * 0.9 + 2.0, 0.2, 0.36, 0.018) * 0.25 * near;
+    col = mix(col, snow, b.x * (0.55 + 0.45 * tgNoise(p * 1.3)) * mid);
+    float drift = tgNoise(p * 0.32 + 2.0) * 0.65 + tgNoise(p * 1.6 + 6.0) * 0.35;
+    col = mix(col, snow, smoothstep(0.56, 0.62, drift) * 0.9);
+    return mix(col, snow, smoothstep(0.62, 0.8, tgNoise(tq * vec2(0.8, 7.0))) * 0.3 * near);
+  }
+  if (k == 10) {
+    // ice: deep and shallow in broad patches, long white cracks, the curves skates have cut, snow blown over
+    float deep = tgNoise(p * 0.45 + 1.0), crack = abs(tgNoise(p * 0.6 + 11.0) - 0.5), fw = fwidth(crack) + 1e-4;
+    vec3 col = mix(c * vec3(0.72, 0.86, 0.95), c * 1.12, smoothstep(0.3, 0.7, deep));
+    col = mix(col, vec3(0.9, 0.96, 1.0), (1.0 - smoothstep(0.006, 0.006 + fw * 1.5, crack)) * 0.8 * (0.3 + 0.7 * mid));
+    for (int i = 0; i < 3; i++) {
+      vec2 o = p + vec2(float(i) * 3.7, float(i) * 1.9);
+      float d = abs(length(fract(o / 5.2) * 5.2 - 2.6) - (1.1 + 0.45 * float(i))), w = fwidth(d) + 1e-4;
+      col = mix(col, vec3(0.88, 0.94, 0.98), (1.0 - smoothstep(0.012, 0.012 + w, d)) * 0.6 * near);
+    }
+    return mix(col, vec3(0.88, 0.93, 0.98), smoothstep(0.6, 0.68, tgNoise(p * 0.7 + 21.0)) * 0.7);
+  }
   if (k == 0) {
     // the quay: flagstones in courses along it, each a shade; dark joints; worn hollows; cracks; lichen and salt
     vec4 b = tgBond(tq / vec2(1.35, 0.95), 0.03);

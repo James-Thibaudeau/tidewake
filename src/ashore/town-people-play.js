@@ -98,7 +98,7 @@ export class TownPeople {
    * pair speaks for both. The harbor's talk is said once each: two people don't tell you the same thing) */
   repeats(P) { return P.kind === 'castaway' ? !!P.with || hasMet(this.R, P.id) : P.says === 'talk' && this.heard >= this.talk.length; }
 
-  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard }); }
+  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard, freed: !!this.game.yeti?.free }); }
 
   speak(P) {
     const g = this.game, S = this.lineFor(P);
