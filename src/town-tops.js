@@ -1,7 +1,7 @@
 // The top of each town's way up (Phase 22.6): the bench's view and the keepsake beside it, as data per town.
 //   TOPS[port]        { piece | paint, wrap, view }: what waits there (a wardrobe piece's id, cosmetics.js, or a
 //                     thing at the paint yard, paints.js), the colour of the cloth it is done up in, and how the view is framed
-//   topOf(port)       a town's, or a plain one for a town that has none written yet (no keepsake, the plain view):
+//   topOf(port)       a town's, or a plain one for a town that has none written yet (no keepsake and no parcel, the plain view):
 //                     so a tenth town needs only its line here
 //   viewOf(level, port, { ship, tall })   where the camera stands while you sit, and which way it looks
 //   takeTop(state, port)   sit down there: true the first time, when the keepsake is yours (kept in town-record.js)
@@ -31,7 +31,7 @@ export const TOPS = {
   Windrest: { piece: 'hat:millerCap', wrap: '#efe6d2', view: { right: 1.6, up: 5.4, back: -3.4, turn: -0.12 } },
 };
 
-export const topOf = (port) => ({ ...(TOPS[port] || { wrap: '#c9b48a' }), view: { ...PLAIN, ...TOPS[port]?.view } });
+export const topOf = (port) => ({ wrap: null, ...TOPS[port], view: { ...PLAIN, ...TOPS[port]?.view } });
 
 /** The middle of the bench of level L, on the ground (its `sit` spot is in front of it). */
 export function benchOf(L) {

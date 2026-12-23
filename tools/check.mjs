@@ -5251,7 +5251,7 @@ const checks = {
     expect(left && names.includes(left.port) && KEEPSAKES[left.port]?.ash, "Old Saltmarsh has nothing left behind, or not Saltmarsh's, or no line for it");
     // ---- a tenth town with nothing written yet
     const plain = T.topOf('A tenth town');
-    expect(!plain.piece && !plain.paint && plain.wrap && Object.values(plain.view).every(Number.isFinite), 'a town with no line in TOPS should have a plain view and no keepsake');
+    expect(!plain.piece && !plain.paint && plain.wrap === null && Object.values(plain.view).every(Number.isFinite), 'a town with no line in TOPS should have a plain view, no keepsake and no parcel nobody can open');
 
     const eye = () => ({ set(x, y, z) { Object.assign(this, { x, y, z }); } }), notes = [];
     for (const name of names) {
