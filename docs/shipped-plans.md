@@ -8283,7 +8283,7 @@ townsfolk a town, the castaways' thanks, the Old Salt's first word. About
 - **Sitting** is the bench's own (`ashore/town-bench.js`): a drag looks round a
   little; the stick, a jump or the action button gets you up. The camera's way
   there and back goes round whatever stands between.
-- **The keepsakes:** seven wardrobe pieces and Saltmarsh's hat come from a source of their own
+- **The keepsakes:** eight wardrobe pieces come from a source of their own
   (`'town'`); Lanternfall's lantern is a new part of the ship, *Masthead*, at the
   paint yard. Each waits by its bench as a parcel in a cloth until it is yours.
   Saltmarsh's, if the mountain woke first, lies in the yard under Old

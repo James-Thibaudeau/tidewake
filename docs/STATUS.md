@@ -5212,8 +5212,8 @@ picked up any time.
   - [x] 22.6 (PR22_6) together. **The benches:** at the top of each town's way up
     *Sit*; you turn and sit, and the camera lifts to a view framed for that town (roofs,
     pier, your ship, the sea). A drag looks round a little; the stick, a jump or the
-    button gets you up. The first time, what was left there is yours: seven pieces
-    for the wardrobe and Saltmarsh's hat (`outfit-town.js`), and Lanternfall's paper lantern, a new
+    button gets you up. The first time, what was left there is yours: eight pieces
+    for the wardrobe (`outfit-town.js`), and Lanternfall's paper lantern, a new
     part of the ship at the paint yard (*Masthead*, `boat/mast-lantern.js`), lit
     at dusk. Each waits as a parcel by its bench until then. If the mountain woke
     before you sat at Saltmarsh, its hat lies in the ash of Old Saltmarsh, in the yard
