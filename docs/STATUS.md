@@ -5545,7 +5545,7 @@ picked up any time.
     and 26,306 triangles up close on High, 22,922, 18,654 and 23,534 on Low
     (24,000 allowed), 11 draws and 9. The nine home towns are as they were:
     the same layouts and triangles, and the same pictures.
-  - [x] 24.6b, first piece (PRLINK): the eastern **near kit**, what
+  - [x] 24.6b, first piece ([#212](https://github.com/James-Thibaudeau/tidewake/pull/212)): the eastern **near kit**, what
     an eastern town has that only shows on foot. No port has it and nothing
     in the game changes. **Nobody has looked at it yet but the session that
     built it**: `gallery.sheet('east-streets')`, `'east-doors'`,
