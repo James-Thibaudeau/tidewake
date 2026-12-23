@@ -10,6 +10,7 @@ import { SKIN_TONES, HAIR_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
 import { part, mergeParts, inward, group, flat, cyl, sph, box, tor, cone, mix, PI, TAU, HC, HEAD_SCALE, GOLD } from './outfit-kit.js';
 import { buildHead } from './outfit-head.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
+import { HARBOR, harborTail, watchCloak, furCollar, SMOCK, smock, coralBrooch, redSash } from './outfit-town.js';
 
 export { part, mergeParts, HC, HEAD_SCALE };
 
@@ -40,7 +41,7 @@ function resolve(p) {
 
 // How far the outer layer sits from the torso centre at chest height, so
 // straps and packs ride on top of whatever is worn.
-const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238, parka: 0.272 };
+const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238, parka: 0.272, smock: 0.254 };
 // Half the angle each poncho panel (front, back) wraps; the rest is open at the sides
 const PONCHO_HALF = 0.82;
 // The middle height of the sailor shirt's collar flap on the back
@@ -110,6 +111,9 @@ function backProfile(p) {
     dome(PARKA.top, PARKA.r0, 0.13);
     for (const y of PARKA.quilt) ring(y + 0.012, y - 0.012, parkaR(y) + 0.012);
     ring(PARKA.hem + 0.035, PARKA.hem - 0.035, PARKA.r1 + 0.035);   // the fur round the hem
+  } else if (top === 'smock') {
+    ring(SMOCK.top, SMOCK.hem, SMOCK.r0, SMOCK.r1);
+    dome(SMOCK.top, SMOCK.r0, SMOCK.r0 * 0.5);
   }
 
   if (p.extra.style === 'satchel') {
@@ -226,8 +230,8 @@ const drape = (r0, r1, y0, y1, col, { seg = 26, rows = 5, ts = 0, tl = TAU } = {
 
 /** Mark a torso part as rigid: it is authored on the shaped body and isn't reshaped with the clothes. */
 const rigid = (g) => { g.userData.rigid = true; return g; };
-/** What outfit-crew.js builds the old crew's keepsakes with: the same helpers as everything here. */
-const crewKit = (R) => ({ part, group, rigid, flat, inward, band, cord, drape, onBody, R, bodyWidth, bodyDepth });
+/** What outfit-crew.js and outfit-town.js build their keepsakes with: the same helpers as everything here. */
+const crewKit = (R) => ({ part, group, rigid, flat, inward, band, cord, patch, drape, yoke, onBody, R, bodyWidth, bodyDepth });
 
 /** Narrow a torso-space part into the body's shape, in place. */
 function shapeBody(geo) {
@@ -298,7 +302,7 @@ export function buildOutfit(p) {
   );
   buildHead(B, p, c);
   // long skirts of cloth at the hip: the arms hang a little wider to clear them
-  const armOut = { coat: 0.09, poncho: 0.04, parka: 0.06 }[p.top.style] ?? 0;
+  const armOut = { coat: 0.09, poncho: 0.04, parka: 0.06, smock: 0.05 }[p.top.style] ?? 0;
   return { parts: B, tail, armOut };
 }
 
@@ -457,8 +461,8 @@ function buildTorso(B, p, c, R) {
       B.hem.push(flat(drape(at(-0.01) + 0.003, at(-0.135) + 0.003, -0.01, -0.135, c.bottom.dark, { seg: 1, rows: 4, ts: a, tl: 0.05 })));
     }
   }
-  // (a jumper and a parka come down over the belt)
-  if (top !== 'jumper' && top !== 'parka') {
+  // (a jumper, a parka and a smock come down over the belt)
+  if (top !== 'jumper' && top !== 'parka' && top !== 'smock') {
     T.push(
       part(cyl(0.245, 0.245, 0.055, 16), BELT, { y: 0.11 }),
       part(box(0.085, 0.065, 0.03), BUCKLE, { y: 0.11, z: 0.245 }),
@@ -545,6 +549,8 @@ function buildTorso(B, p, c, R) {
     );
     for (const a of [-0.42, 0, 0.42]) T.push(flat(band(tc.dark, R, [[a, 0.46], [a, 0.15]], 0.034, 0.009, 8)));
     for (const a of [-0.21, 0.21]) for (const y of [0.2, 0.28, 0.36]) T.push(flat(part(sph(0.016, 8, 6), tc.dark, onBody(R, a, y, 0.002))));
+  } else if (top === 'smock') {
+    smock(T, B.hem, tc, crewKit(R));   // Driftwood Landing's (outfit-town.js)
   } else if (top === 'parka') {
     const K = PARKA;
     T.push(
@@ -595,7 +601,7 @@ function buildArms(B, p, c) {
         part(sph(0.058, 10, 8), c.skin),
         tube(0.056, 0.045, 0, -L1, c.skin),
       );
-    } else if (top === 'coat' || top === 'jumper') {
+    } else if (top === 'coat' || top === 'jumper' || top === 'smock') {
       SH.push(
         part(sph(0.07, 10, 8), tc.base),
         tube(0.068, 0.058, 0, -L1, tc.base),
@@ -625,11 +631,11 @@ function buildArms(B, p, c) {
         hoop(0.058, 0.026, -wrist + 0.03, PARKA.fur),
         tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
       );
-    } else if (top === 'coat' || top === 'jumper') {
+    } else if (top === 'coat' || top === 'jumper' || top === 'smock') {
       EL.push(
         part(sph(0.058, 8, 6), tc.base),
         tube(0.058, 0.05, 0, -wrist + 0.03, tc.base),
-        hoop(0.05, 0.013, -wrist + 0.03, top === 'jumper' ? tc.dark : sc.base),
+        hoop(0.05, 0.013, -wrist + 0.03, top === 'coat' ? sc.base : tc.dark),
         tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
       );
     } else {
@@ -654,9 +660,9 @@ const PENDANT_Y = 0.488;
 
 function buildNeck(B, p, c, tail, R) {
   const T = B.torso, st = p.neck.style, nc = c.neck;
-  if (st === 'scarf' || st === 'grandScarf') {
-    const grand = st === 'grandScarf';
-    const base = grand ? '#c25a4c' : nc.base, dark = grand ? '#97423a' : nc.dark;
+  if (st === 'scarf' || st === 'grandScarf' || st === 'harborScarf') {
+    const grand = st === 'grandScarf', knit = st === 'harborScarf';   // (Port Haven's, knitted in its colours: outfit-town.js)
+    const base = grand ? '#c25a4c' : knit ? HARBOR.base : nc.base, dark = grand ? '#97423a' : knit ? HARBOR.dark : nc.dark;
     T.push(
       cord(base, (y) => R(y), 0.55, grand ? 0.056 : 0.052, 0.59),   // (a roll of cloth, resting on the collar all the way round)
       part(sph(0.05, 10, 8), dark, { ...onBody(R, 0.55, 0.545, 0.036), sy: 0.85, sz: 0.8 }),
@@ -689,6 +695,11 @@ function buildNeck(B, p, c, tail, R) {
         part(box(0.112, 0.032, 0.03), '#e8c98a', { z: 0.23 }),
         part(box(0.11, 0.03, 0.035), dark, { z: 0.27 }),
       );
+    } else if (knit) {
+      tail.seg2Z = 0.26;
+      tail.len2 = 0.27;
+      for (const a of [-0.45, 0.95, -1.3]) T.push(flat(part(tor(0.055, 0.012, 5, 12), a > 0 ? HARBOR.red : HARBOR.cream, { ...onBody(R, a, 0.556 + 0.02 * Math.abs(a), 0.03), order: 'YXZ', ry: a + PI / 2 })));
+      harborTail(B.tail1, B.tail2);
     } else {
       tail.seg2Z = 0.21;
       tail.len2 = 0.205;
@@ -709,6 +720,10 @@ function buildNeck(B, p, c, tail, R) {
     );
     if (ash) T.push(flat(patch('#3a3230', R, (u, v) => [u * (0.2 * (1 - v) + 0.03), 0.392 - v * 0.05], 0.019)));
     if (st === 'spotted') spots(T, crewKit(R));   // Pip's (the old crew: outfit-crew.js)
+  } else if (st === 'watchCloak') {
+    watchCloak(T, B.hem, crewKit(R), CHEST_R[p.top.style] ?? 0.232);   // Northwatch's, and Frostharbor's collar (outfit-town.js)
+  } else if (st === 'furCollar') {
+    furCollar(T, crewKit(R));
   } else if (st === 'whistle') {
     whistle(T, crewKit(R), PENDANT_Y);   // Bram's bosun's whistle
   } else if (st === 'shawl') {
@@ -818,6 +833,10 @@ function buildExtra(B, p, c, R) {
     apron(T, B.hem, c, crewKit(R));   // Hattie's (the old crew: outfit-crew.js)
   } else if (st === 'dividers') {
     dividers(T, crewKit(R));      // Ingrid's
+  } else if (st === 'coralBrooch') {
+    coralBrooch(T, crewKit(R));   // Coralgate's, and Brightwater's sash (outfit-town.js)
+  } else if (st === 'redSash') {
+    redSash(T, B.hem, crewKit(R));
   } else if (st === 'crabPin') {
     // A little enamel crab pinned high on the chest, on a brass back: red
     // shell, two raised claws, legs either side. A solid thing, placed on the

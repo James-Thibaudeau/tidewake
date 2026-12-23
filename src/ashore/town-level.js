@@ -1,4 +1,4 @@
-// A port's town as a level to walk round (Phase 22.1, docs/feature-plan.md, "Phase 22: A walk round
+// A port's town as a level to walk round (Phase 22.1, docs/shipped-plans.md, "Phase 22: A walk round
 // the harbour"). Laid from the same layoutTown(I) the sea view is drawn from, so the quay, the streets,
 // the square and every house are where they are from the deck; nothing is laid out a second time.
 //   the ground     the island's, with the paving on it as town-shapes.js lays it (the quay no lower than

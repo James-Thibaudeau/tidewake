@@ -6,7 +6,7 @@
 // `make(base)` gets the parameters already in the URL, so a sheet can be
 // narrowed: `?sheet=tops-back&bottom=skirt&pose=run` is the same grid with a
 // skirt on, mid-stride.
-import { stylesFor, HEAD_SHAPES, EYE_SHAPES, SKIN_TONES } from '../cosmetics.js';
+import { STYLES, stylesFor, HEAD_SHAPES, EYE_SHAPES, SKIN_TONES } from '../cosmetics.js';
 import { POSES, LIGHTS, VIEWS, WEATHERS } from './presets.js';
 import { ASHORE_BIOMES } from '../config.js';
 import { paintsOf } from '../paints.js';
@@ -31,7 +31,7 @@ const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
 
 // The ship's paint-yard parameters (subjects.js), and the part of the livery
 // each one sets (`hull` and `sail` already name an upgrade tier).
-export const PAINT_PARAMS = { hullPaint: 'hull', trim: 'trim', deck: 'deck', cloth: 'sail', emblem: 'emblem', flag: 'flag', pennant: 'pennant', figurehead: 'figurehead' };
+export const PAINT_PARAMS = { hullPaint: 'hull', trim: 'trim', deck: 'deck', cloth: 'sail', emblem: 'emblem', flag: 'flag', pennant: 'pennant', figurehead: 'figurehead', masthead: 'masthead' };
 const PORTRAIT = [250, 330], LANDSCAPE = [420, 300], SQUARE = [300, 300], SMALL = [200, 200];
 
 // A sheet of another subject keeps only how things are lit, not what was showing.
@@ -109,6 +109,9 @@ export const SHEETS = {
   'boots': { about: 'Every pair of boots under every bottom', tile: PORTRAIT, make: grid('bottom', ids('bottom'), 'boots', ids('boots'), { show: 'outfit', view: 'quarter' }) },
   'poses': { about: 'The current outfit in every pose, front, side and back', tile: PORTRAIT, make: grid('view', ['front', 'side', 'back'], 'pose', Object.keys(POSES), { show: 'outfit', phase: '0.15' }) },
   'crew': { about: "His old crew (crew-text.js), each in their own clothes and keepsake: front, quarter, side and back, and close on the face", tile: PORTRAIT, make: grid('profile', ['hattie', 'bram', 'wren', 'chips', 'ingrid', 'pip'], 'view', ['front', 'quarter', 'side', 'back', 'face'], { show: 'outfit' }) },
+  'town-keepsakes': { about: "What waits by the towns' benches (outfit-town.js), each worn: the front, a quarter, the side and the back, then mid-stride at a run from a quarter and from behind", tile: PORTRAIT, make: (base) => ({ cols: 6,
+    cells: STYLES.filter((S) => S.source === 'town').flatMap((S) => [['front'], ['quarter'], ['side'], ['back'], ['quarter', 'run'], ['back', 'run']].map(([view, pose]) => ({ label: `${S.name} · ${view}${pose ? ', running' : ''}`,
+      q: { ...carry(base, { show: 'outfit', view }), hat: 'none', neck: 'none', extra: 'none', ...(pose ? { pose, phase: '0.15' } : {}), [S.slot]: S.style } }))) }) },
   'dust': { about: 'The dust at the feet (ashore/feel.js) on every surface: a take-off, a landing and a sharp turn at a run, early and late', tile: PORTRAIT, make: rows({ 'take-off': { dust: 'jump', pose: 'jump' }, 'landing': { dust: 'land' }, 'landing, late': { dust: 'land', age: '0.45' }, 'turn': { dust: 'turn', pose: 'run', phase: '0.15' } }, 'surface', ['sand', 'grass', 'leaf', 'stone', 'wood', 'snow', 'water'], { show: 'outfit', view: 'quarter' }) },
   // ---- ships
   'ships': { about: 'Every upgrade tier, from the bow quarter and the side', tile: LANDSCAPE, make: grid('view', ['quarter', 'side'], 'tier', ['0', '1', '2', '3', '4', '5'], { show: 'ship' }) },
@@ -130,6 +133,7 @@ export const SHEETS = {
   'cloths': { about: 'Every sail cloth on sail tiers 0, 2, 4 and 5, from the side', tile: LANDSCAPE, make: grid('tier', ['0', '2', '4', '5'], 'cloth', paintIds('cloth'), { show: 'ship', view: 'side' }) },
   'emblems': { about: 'Every sail emblem on tiers 0, 2 and 4, and on a midnight cloth, from the side', tile: LANDSCAPE, make: paired({ ...TIER_ROWS(['0', '2', '4']), 'midnight cloth': { tier: '2', cloth: 'midnight' } }, ['emblem'], paintIds('emblem'), { show: 'ship', view: 'side' }) },
   'flags': { about: 'Every flag at the masthead with the same pennant, on sail tiers 2, 3 and 4', tile: LANDSCAPE, make: paired(TIER_ROWS(['2', '3', '4']), ['flag', 'pennant'], paintIds('flag'), { show: 'ship', view: 'masthead', spyglass: '0' }) },
+  'mast-lanterns': { about: 'The paper lantern at the masthead (Lanternfall\'s keepsake) on every sail tier with every lantern of the ship\'s own: by day and at night, close and from the game\'s camera (`hull=his` first for grandfather\'s ship)', tile: LANDSCAPE, make: rows(Object.fromEntries([['close, day', 'masthead', 'noon'], ['close, night', 'masthead', 'night'], ['sailing, night', 'sail', 'night']].map(([name, view, light]) => [name, { view, light }])), 'tier', ['0', '1', '2', '3', '4', '5'], { show: 'ship', masthead: 'paperLantern' }) },
   'figureheads': { about: 'Every figurehead on every hull with a stem (tiers 2-5), close on the bow', tile: LANDSCAPE, make: grid('tier', ['2', '3', '4', '5'], 'figurehead', paintIds('figurehead'), { show: 'ship', view: 'stem', canvas: '0', anchor: 'none' }) },
   // ---- the living sea
   'sealife': { about: 'Everything the living sea turns up, one of each', tile: LANDSCAPE, make: strip('kind', ['whale', 'dolphin', 'turtle', 'gull', 'fish', 'bottle', 'berg', 'spout', 'ghost'], { show: 'sealife', view: 'quarter' }, 3) },
@@ -231,6 +235,10 @@ export const SHEETS = {
   'town-streets-south': { about: 'The three southern towns on foot, side by side, by day, at dusk and at night: the quay, the main street, the square, a lane, the foot of the way up and its top', tile: LANDSCAPE, make: rows(Object.fromEntries(SOUTHERN.flatMap((port) => ['noon', 'sunset', 'night'].map((light) => [`${port}, ${light}`, { port, light }]))), 'at', ['quay', 'main', 'square', 'lane', 'foot', 'top'], { show: 'street', view: 'spot' }) },
   'town-folk-south': { about: "The three southern towns' keepers and townsfolk, each looked in the face from where you'd stand to talk, by day", tile: SQUARE, make: (base) => ({ cols: 8, cells: SOUTHERN.flatMap((port) => [...Object.keys(PEOPLE[port].keepers), ...PEOPLE[port].folk.map((F) => F.id)].map((id) => ({ label: `${port} · ${id}`, q: { ...carry(base, { show: 'street', port, view: 'spot', light: 'noon' }), meet: id, ...(id === 'whitewash' ? { turn: '90' } : {}) } }))) }) },   // (she has her nose to the wall)
   'town-streets-north': { about: 'The three northern towns on foot, side by side, by day and at dusk: the quay, the main street, the square, a lane and the foot of the way up', tile: LANDSCAPE, make: rows(Object.fromEntries(Object.keys(NORTHERN).flatMap((port) => ['noon', 'sunset'].map((light) => [`${port}, ${light}`, { port, light }]))), 'at', ['quay', 'main', 'square', 'lane', 'foot'], { show: 'street', view: 'spot' }) },
+  // ---- the benches at the top of the ways up (Phase 22.6)
+  'town-benches': { about: "Every town's view from the bench at the top of its way up, as the game frames it while you sit, your ship at the pier: by day, at sunset and at night", tile: LANDSCAPE, make: grid('light', ['noon', 'sunset', 'night'], 'port', TOWNS, { show: 'street', at: 'bench', view: 'spot' }) },
+  'town-benches-tall': { about: "Every town's view from the bench on a phone held upright, by day and at night", tile: [220, 440], make: grid('port', TOWNS, 'light', ['noon', 'night'], { show: 'street', at: 'bench', view: 'spot', tall: '1', low: '1' }) },
+  'town-seats': { about: "Every town's bench, somebody sitting on it, and what waits beside it (`light=night` shows them after dark)", tile: LANDSCAPE, make: (base) => strip('port', TOWNS, { show: 'street', at: 'seat', view: 'spot' }, 3)(base) },
   'town-street-low': { about: "One port's town on foot on Low (a phone's): no ink on the near kit, no sills or handles, at noon and at night", tile: LANDSCAPE, make: (base) => grid('at', ['pier', 'quay', 'square', 'lane'], 'light', ['noon', 'night'], { show: 'street', port: base.show === 'street' && base.port ? base.port : 'Port Haven', view: 'spot', low: '1' })(base) },
   'cinderhorn-places': { about: "Mount Cinderhorn's walkable level, place by place: the whole of it, the beach and the forge, the old flow, the face and a vent, the shoulder, the crater, the descent and the fall of lava, the ridge, the knoll and the tally marks, the chimney, the broken rim, the Horn and its tip", tile: LANDSCAPE, make: strip('at', ['overview', 'sea', 'beach', 'forge', 'flow', 'wall', 'vent', 'shoulder', 'crater', 'descent', 'fall', 'ridge', 'knoll', 'tally', 'chimney', 'rim', 'horn', 'tip'], { show: 'cinderhorn', view: 'spot' }, 3) },
   'cinderhorn-night': { about: "Mount Cinderhorn's walkable level at night: the lava's light in the crater, on the descent and on the knoll", tile: LANDSCAPE, make: strip('at', ['overview', 'shoulder', 'crater', 'descent', 'fall', 'knoll', 'chimney', 'horn', 'lantern'], { show: 'cinderhorn', view: 'spot', light: 'night' }, 3) },

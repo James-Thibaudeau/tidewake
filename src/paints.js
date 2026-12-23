@@ -4,7 +4,7 @@
 // boat draws (liveryFor). Nothing here changes a stat.
 //
 // A livery is plain JSON (it lives in the save):
-//   { hull, trim, deck, sail, emblem, flag, pennant, figurehead }
+//   { hull, trim, deck, sail, emblem, flag, pennant, figurehead, masthead }
 // Each field is a paint id, or null for the hull tier's own look.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
@@ -25,16 +25,18 @@ export const LIVERY_PARTS = [
   { id: 'flag', name: 'Flag', kind: 'flag' },
   { id: 'pennant', name: 'Pennant', kind: 'flag' },
   { id: 'figurehead', name: 'Figurehead', kind: 'figurehead' },
+  { id: 'masthead', name: 'Masthead', kind: 'masthead' },
 ];
 export const PART_IDS = LIVERY_PARTS.map((p) => p.id);
 
-// The paint yard's shelves, one per kind.
+// The paint yard's shelves, one per kind (`gifts`: nothing on it is sold).
 export const KINDS = {
   paint: { name: 'Paints', about: 'For the hull, the trim and the deck.' },
   cloth: { name: 'Sail cloth', about: 'Every sail on the ship, in one cloth.' },
   emblem: { name: 'Sail emblems', about: 'One mark on the mainsail, in place of its usual pattern.' },
   flag: { name: 'Flags and pennants', about: 'For the masthead flag and the long pennant.' },
   figurehead: { name: 'Figureheads', about: 'Carved for the bow.' },
+  masthead: { name: 'Masthead lanterns', about: 'Hung from the masthead, and lit at dusk.', gifts: true },
 };
 
 // ------------------------------------------------------------------ catalog
@@ -98,6 +100,8 @@ export const PAINTS = [
   P('figurehead', 'seaSerpent', 'Sea serpent', 2500),
   P('figurehead', 'mermaid', 'Mermaid', 3000),
   P('figurehead', 'garland', 'Garland', 0, {}, EARN('bookPassed', 'More pages in your book of pressed flowers than in his')),
+  // hung at the masthead (boat/mast-lantern.js)
+  P('masthead', 'paperLantern', 'Paper lantern', 0, { color: '#e8743a' }, EARN('lanternfall', 'At the top of Lanternfall, on foot')),
 ];
 
 // Ids are unique within a kind (there is an owl emblem and an owl figurehead),
@@ -128,6 +132,7 @@ const RULES = {
   bookPassed: (s) => pagesFor(s) >= rewardAt('figurehead:garland'),
   refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,
   yeti: (s) => s.yeti?.stage === 'told',                                     // the Yeti freed and told at Frostharbor (yeti.js)   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
+  lanternfall: (s) => !!s.towns?.Lanternfall?.top,                           // by the bench at the top of its lantern stair (town-tops.js)
   honours: (s, ctx, p) => (ctx?.honours || 0) >= honoursAt(keyOf(p)),       // Phase 21: at 10, 25 and 40 honours (config.js HONOURS.rewards)
 };
 const honoursAt = (key) => HONOURS.rewards.find((R) => R.key === key)?.at ?? Infinity;
@@ -176,7 +181,7 @@ function lookOf(p) {
  * The saved livery as the boat draws it (Boat.setLivery):
  *   { hull, trim, deck, sail, flag, pennant }  CSS hex colours
  *   sailLook, flagLook, pennantLook            { color2, pattern, shape } for a patterned one
- *   emblem, figurehead                         ids
+ *   emblem, figurehead, masthead               ids
  * A part left at the tier's look is left out. Null when every part is.
  */
 export function liveryFor(livery) {
@@ -185,7 +190,7 @@ export function liveryFor(livery) {
     const id = L[part];
     if (!id) continue;
     const p = paintInfo(kindOf(part), id);
-    if (part === 'emblem' || part === 'figurehead') { out[part] = id; continue; }
+    if (part === 'emblem' || part === 'figurehead' || part === 'masthead') { out[part] = id; continue; }
     out[part] = p.color;
     const look = lookOf(p);
     if (look) out[part + 'Look'] = look;

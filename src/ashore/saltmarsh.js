@@ -177,6 +177,7 @@ export function buildSaltmarshLevel(I, opts = {}) {
     summit: L.summit,
     vault: L.vault,
     questSpots: L.questSpots,
+    leftBehind: L.leftBehind, // (Saltmarsh's keepsake, if you never climbed the tower: town-bench.js)
     // hazards (hazards.js): the vent that throws you, the rock that crumbles, the stream of lava
     vents: L.vents,
     crumbles: L.crumbles,

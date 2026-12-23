@@ -99,6 +99,7 @@ export class BoatRig {
     const on = this.dismasted;
     for (const m of [this.boom, this.rig, this.mainSheet, this.flag]) m.visible = !on;
     if (this.wreckage) this.wreckage.visible = on;
+    if (this.mastLantern) this.applyMastLantern();
     if (!on) return;
     for (const m of [this.jib, this.jibSheet, this.jibSheetSlack, this.pennant.mesh, this.heart, ...this.nests,
       ...(this.extraPennants || []).map((p) => p.mesh)]) m.visible = false;
@@ -324,6 +325,7 @@ export class BoatRig {
     }
 
     if (this.ship === 'his') this.animateHis(t, night);
+    this.swingMastLantern(t, night);
     this.updateWake(dt, fx, fz);
   }
 

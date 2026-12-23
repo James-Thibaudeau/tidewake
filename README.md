@@ -47,7 +47,7 @@ for the journal. The pause screen lists them once a pad is connected.
 - **Captain Sable:** once you have your grandfather's first journal, the Redwing, a ship with crimson sails, starts turning up. She is rigged to match your own upgrades, and her captain will race you at sea (round buoys, and once through fog by compass bearing) and on foot, and the story moves on whether you win or lose. Harbor talk on the Quest Board says where the crimson sails were last seen.
 - **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue, a pale ship with green lanterns, or the northern lights over the cold north. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
 - **Fireworks:** every port has **Stores** that sell rockets, a festival crate with specials in it (a heart, a star, an owl's face) and a grand finale. At sea, press `F` (or tap the rocket) to set one off and `G` (or tap its label) to change what is loaded. They are best at night, a port will cheer one set off beside it after dark, and a wreck doesn't take them.
-- **Port Haven is a town:** a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. Step ashore and walk it: the keepers at their doors, townsfolk about their day, and Grandma on her porch. Northwatch, Coralgate and Frostharbor can be walked too, up to the fort, the gate and the longhall. (The other ports' towns are on the way.)
+- **Every port is a town.** Port Haven's is a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. Step ashore and walk it: the keepers at their doors, townsfolk about their day, and Grandma on her porch. The other eight can be walked too. Every one has a way up, to a clock tower's gallery, a fort's wall, a bull ring's rim or a ridge of windmills, and a bench at the top: sit down for the view, and take home what somebody left there for you.
 - Every new voyage starts with the character creator. Restyle any time for free at a port's **Tailor** tab, where new hats, coats and boots are sold. Rarer pieces are hidden on the islands.
 - With a spyglass, hold `Z` (or the spyglass button) to look through it from the explorer's eyes; drag to pan. Islands you spot through it are charted from afar.
 
@@ -148,6 +148,7 @@ src/
   debug-honours.js  the table behind tidewake.debug.honours()
   debug-far.js    tidewake.debug.far(): his ship in the far sea, the crossing, how it stands
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
+  outfit-town.js  what waits by the towns' benches as wardrobe geometry (scarf, two hats, smock, cloak, brooch, collar, sash)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
   restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and
@@ -227,7 +228,8 @@ src/
                   near kit and the way up drawn, the sea's islands and boat lent to it) + town-play.js (the
                   places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
                   walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
-                  draws in all) + town-people-play.js (the game's side: who says what as you walk up),
+                  draws in all) + town-people-play.js (the game's side: who says what as you walk up) +
+                  town-bench.js (the bench at the top: sitting down, the view, the keepsake beside it),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
                   DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
@@ -292,11 +294,14 @@ src/
   town-people.js  who is in a town on foot and where: the keepers, the townsfolk and their walks, whoever has come home; what they cost to draw (pure)
   town-lines.js   which line each of them says as you walk up (pure)
   town-record.js  what the save keeps of the towns you have walked (pure)
+  town-tops.js    the bench at the top of each town: how its view is framed, the keepsake beside it, how near the top you are (pure)
+  town-near-way.js  the way up drawn in the near kit: stairs, galleries, rails, the bench, the keepsake's parcel (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,
-                  which figurehead), parts.js (shared textures and helpers, each hull's look), marks.js (sail
+                  which figurehead), mast-lantern.js (Lanternfall's paper lantern at the masthead),
+                  parts.js (shared textures and helpers, each hull's look), marks.js (sail
                   emblems, flag cloths), figureheads.js (the figureheads and each hull's mount),
                   his-ship.js (grandfather's ship: a hull style bigger and grander than any tier)
   wake.js         the wake ribbons behind a boat
@@ -307,6 +312,7 @@ src/
   explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder; and sliding
                       ahead of an avalanche: seated, flat, the pop, the tumble, the mitten
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
+  explorer-sit.js     the explorer on a town's bench: sitting down, looking about, getting up
   explorer-yeti.js    the explorer on the Yeti's plateau: kneeling at a knot, a snowball in the face, dazed
                       with stars, a heap of snow on the hat
   explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
@@ -390,7 +396,7 @@ src/
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
-                  by the game's own fight to one moment and held), street-view.js (a home or northern town on foot, place by place, with the near kit)
+                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit; its bench and the view from it)
 tools/
   serve.py        static dev server, caching off
   check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed

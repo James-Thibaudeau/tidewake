@@ -13,6 +13,7 @@ and never touches the save.
 jukebox.help()
 jukebox.play('home', 3)                    // a cue at intensity 0-3; another play() changes on the next bar line
 jukebox.play('grove', 1)                   // an island's cue: 1 is the beach, 2 the way up, 3 the top (0: Archway's storm cave)
+jukebox.play('haven-walk', 2)              // a port's tune on foot (and harbour-walk): 2 in the streets, 3 near the bench at the top
 jukebox.set({ rests: true, low: true })    // the long rests between statements, as in the game; the Low quality score
 jukebox.set({ rain: true, night: true })   // a cue's colours (a cue without one plays as it is)
 jukebox.set({ night: true, aurora: true }) // the northern lights' celesta and strings over the night's cue

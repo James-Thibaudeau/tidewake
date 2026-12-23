@@ -885,6 +885,8 @@ const checks = {
       quests: { reports: Object.fromEntries(reportKinds.map((k) => [k, { state: 'done', port: 0, day: 1 }])) },
       sightings: { seen: Object.fromEntries(logKinds.map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
       fireworks: { cheered: nowPorts },
+      // (the mountain woke before Saltmarsh was walked: landing on what is left of it, and what lies in its ash, stand for it)
+      towns: Object.fromEntries(W.ports.map((id) => [W.towns[id], { walked: id === W.moved.from ? 0 : 1, top: true, met: [] }])),
       home: { lastDay: 400, told: [], gifts: [], noted: { 'first:rogue': 3, 'first:finale': 9, 'flowers:all': 9 }, crew: Object.fromEntries(CREW_IDS.map((id) => [id, 'done'])), flowers: { picked: {}, pressed: Object.fromEntries(pressed.map((id) => [id, 9])) } },
       honours: { got: {}, noted: { storm: 4, night: 5, ...Object.fromEntries(nowPorts.map((id) => [`port:${id}`, 2])) } },
     });
@@ -896,6 +898,19 @@ const checks = {
       ['things to wear', own.length, HONOURS.wardrobe], ['kinds to report', reportKinds.filter((k) => !SECRETS.includes(k)).length, HONOURS.reports]]) expect(have >= want, `${want} ${what} asked for, and the game has ${have}`);
     for (const id of [...SUMMIT_HATS, 'neck:shawl']) expect(STYLES.some((s) => s.id === id), `${id} is not in the wardrobe`);
     expect(HONOURS.km.every((k, i) => !i || k > HONOURS.km[i - 1]) && HONOURS.jobs[1] > HONOURS.jobs[0], 'a ladder (km, jobs) should climb');
+
+    // ---- the towns on foot (22.6): their names are the save's (town-record.js), eight of the nine is not all of them, and nothing is walked by docking
+    const { PORTS: TOWNS } = await load('town-styles.js');
+    expect(W.ports.every((id) => TOWNS[W.towns[id]]?.ready) && new Set(Object.values(W.towns)).size === W.ports.length, "honourFacts: the towns' names are not the ports' as first laid out");
+    for (const [id, key, want] of [['port:streets', 'walked', 1], ['port:seats', 'top', true]]) {
+      const short = JSON.parse(JSON.stringify({ towns: all.towns, ashore: {} }));
+      short.towns[W.towns[W.home]][key] = key === 'top' ? false : 0;
+      short.towns[W.towns[W.moved.from]] = { walked: 1, top: true, met: [] };
+      expect(!honour(id).when(short, W) && honour(id).count(short, W).n === W.ports.length - 1, `${id}: earned with a town short`);
+      short.towns[W.towns[W.home]][key] = want;
+      expect(honour(id).when(short, W), `${id}: not earned by all of the towns, Saltmarsh walked before its mountain woke`);
+    }
+    expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { [W.towns[W.home]]: { walked: 0, top: false, met: ['salt'] } }, ashore: { [W.moved.from]: { visited: true } } }, W)), 'a town honour is earned with no town walked');
 
     // ---- a bar never runs past its total; an earned one stays earned when its rule stops holding
     const over = structuredClone(all);
@@ -1010,7 +1025,7 @@ const checks = {
     const errors = [];
     const P = await load('paints.js');
     const { PAINTS, LIVERY_PARTS, KINDS, keyOf, ownsPaint, isEarned, newlyEarned, liveryFor, normalizeLivery, blankLivery, paintsOf } = P;
-    const RANGE = { paint: [200, 600], cloth: [400, 1000], emblem: [500, 1200], flag: [150, 400], figurehead: [1500, 3000] };
+    const RANGE = { paint: [200, 600], cloth: [400, 1000], emblem: [500, 1200], flag: [150, 400], figurehead: [1500, 3000], masthead: [200, 2000] };
     const keys = new Set();
     for (const p of PAINTS) {
       const k = keyOf(p);
@@ -1024,14 +1039,14 @@ const checks = {
       if (p.color2 && !p.pattern) errors.push(`${k}: a second colour with no pattern`);
     }
     for (const kind of Object.keys(KINDS)) {
-      if (!paintsOf(kind).some((p) => !p.earn)) errors.push(`${kind}: nothing to buy`);
+      if (paintsOf(kind).some((p) => !p.earn) === !!KINDS[kind].gifts) errors.push(`${kind}: ${KINDS[kind].gifts ? 'a shelf of gifts that sells something' : 'nothing to buy'}`);
       if (!LIVERY_PARTS.some((part) => part.kind === kind)) errors.push(`${kind}: no part takes it`);
     }
     // earned items: locked on a fresh save, unlocked by what they say
     const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
     const earned = PAINTS.filter((p) => p.earn);
     for (const p of earned) if (isEarned(fresh, p, { charted: false, honours: 0 })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 }, yeti: { stage: 'told', best: 1 } };
+    const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 }, yeti: { stage: 'told', best: 1 }, towns: { Lanternfall: { walked: 1, top: true } } };
     const full = { charted: true, honours: Infinity };
     for (const p of earned) if (!isEarned(done, p, full)) errors.push(`${keyOf(p)}: not earned when its rule is met`);
     // the honours' three (Phase 21): each at its count and not one short; the count comes in ctx, as charted does
@@ -1942,6 +1957,11 @@ const checks = {
       [{ ...clear, storm: 1, ghost: true }, 'ghost', 1],
       [{ ...clear, storm: 1, docked: true }, 'harbour', 2],
       [{ ...clear, band: 'home', docked: true, homePort: true }, 'haven', 2],
+      // on foot in a port: the walking arrangements, everything near the top of the way up, whatever the weather
+      [{ ...clear, docked: true, town: { climb: 0 } }, 'harbour-walk', 2],
+      [{ ...clear, storm: 1, docked: true, town: { climb: 0.9 } }, 'harbour-walk', 3],
+      [{ ...clear, band: 'home', docked: true, homePort: true, town: { climb: 0.1 } }, 'haven-walk', 2],
+      [{ ...clear, band: 'home', docked: true, homePort: true, town: null }, 'haven', 2],
       [{ ...clear, band: 'home', title: true, docked: false }, 'title', 2],
       [{ ...clear, storm: 1, ashore: true, biome: 'volcanic', climb: 0.5 }, 'volcanic', 2],
       [{ ...clear, fog: 0.18, ashore: true, biome: 'cold', climb: 1 }, 'cold', 3],
@@ -1978,6 +1998,13 @@ const checks = {
       const got = cueFor({ ...clear, sable: { kind } }), Q = CUES[got.cue];
       expect(Q?.theme === 'sable', `Sable's ${kind}: cueFor gives "${got.cue}", which is not a version of Sable's theme`);
       expect(!Q || got.urgent === !!Q.urgent, `Sable's ${kind}: the director's hold (urgent ${got.urgent}) disagrees with the cue "${got.cue}" (urgent ${!!Q?.urgent})`);
+    }
+    // on foot in a port (22.6): the port's own tune, key and hand on it, quicker, with a layer more at the top; heard as you step ashore, and slower at night
+    for (const [port, hand] of [['haven', 'guitar'], ['harbour', 'squeezebox']]) {
+      const A = CUES[port], B = CUES[`${port}-walk`];
+      expect(B && B.theme === A.theme && keyOf(`${port}-walk`) === keyOf(port) && B.layers.melody.voice === hand && A.layers.melody.voice === hand, `${port}-walk should be the ${port} cue's tune, in its key, on the ${hand}`);
+      expect(B.tempo >= A.tempo * 1.2 && B.calm && !B.plain && Object.values(B.layers).some((L) => L.from === 3) && B.layers.bed.voice === 'strings', `${port}-walk should be at a walk (a fifth quicker or more), on strings, with a layer for the top of the way up, and take the night's colour`);
+      expect(cueFor({ ...clear, docked: true, homePort: port === 'haven', town: { climb: 0 } }).urgent && !cueFor({ ...clear, docked: true, homePort: port === 'haven' }).urgent, `${port}-walk should come in as you step ashore, without the hold`);
     }
     for (const id of ['sable-horn', 'sable-won', 'sable-lost']) expect(STINGS[id], `no sting "${id}" for Sable`);
     if (CUES.storm && keyOf('storm') !== keyOf('coastal')) {
@@ -4603,6 +4630,12 @@ const checks = {
       slots.delete('fire');   // (a fire basket's flame is drawn lit, in its own colour)
       for (const [name, pal] of Object.entries(K.palettes)) for (const s of slots) if (s[0] !== '#' && !pal[s] && !pal[s.replace(/\d$/, '')]) errors.push(`${style}: the ${name} palette has no "${s}"`);
     }
+    // a box's last entry is the faces it leaves out (letters) or, on a paper lantern, that it is round (true): neither is read as the other, lit or drawn as a plain box
+    for (const [last, faces] of [[undefined, 12], ['u', 10], [true, 12]]) {
+      const B = M.batch(), hung = [], part = ['box', 'paper', 1, 1, 1, 0, 1, 0, last], at = { x: 0, y: 0, z: 0, yaw: 0 };
+      M.emit(B, at, [part], () => [1, 1, 1]); M.emit(B, at, [part], () => [1, 1, 1], hung);
+      expect(B.done().position.length / 9 === faces && hung[0]?.round === (last === true), `town-shapes.js emit: a box that ends in ${JSON.stringify(last)} should be ${faces} triangles, and round only when it says true`);
+    }
     // ---- the eastern kit (Phase 24.6a), which no port has yet: its three looks, and a small town of each on the far harbour's island
     const trials = [];
     {
@@ -5083,17 +5116,27 @@ const checks = {
         for (const [way, path] of [['up', up], ['down', [...up].reverse()]]) { const w = walkPath(walk, path); expect(w.ok, `${name}: walking ${way} its stair, ${w.why} at (${w.at.x.toFixed(1)}, ${w.at.y.toFixed(1)}, ${w.at.z.toFixed(1)})`); }
       }
       errors.push(...validateTown(walk).errors.map((e) => `${e} (as the game lays it)`));
-      // ---- the camera at every place's door, whichever way you turn: what it shows starts clear of the houses
-      // (nothing nearer than its near edge is drawn), and it never sits on top of you
+      // ---- the camera at every place's door, whichever way you turn, and standing before the bench at the top: what it shows
+      // starts clear of the houses (nothing nearer than its near edge is drawn), it never sits on top of you, and with a wall close
+      // behind it looks past your shoulder (on a phone held upright there is no room at the side: there it rises). It holds still there
       const boxes = walk.colliders.filter((c) => c.type === 'obox' && c.tag !== 'air' && c.tag !== 'rail' && Math.max(c.h[0], c.h[2]) > 0.6);
-      for (const Q of walk.places) for (let k = 0; k < 8; k++) {
-        const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect: 1.5, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
+      const looks = [...walk.places.flatMap((Q) => Array.from({ length: 8 }, (_, k) => [Q, k])), [{ id: 'bench', ...walk.way.bench }, 0]];
+      for (const aspect of [1.5, 0.46]) for (const [Q, k] of looks) {
+        const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect, fov: 60, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
         ctl.teleport(Q.x, Q.y + 0.05, Q.z, yaw);
         cam.snap(ctl, yaw);
-        for (let f = 0; f < 60; f++) { ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false); }
-        const d = ['x', 'y', 'z'].map((e) => cam.target[e] - eye[e]), far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
-        expect(far > 1.5, `${name}: the camera is ${far.toFixed(2)} m from you at the ${Q.id}, turned ${k * 45}° from the door`);
-        expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something at the ${Q.id}, turned ${k * 45}° from the door`);
+        let turns = 0, was = 0, from = cam.cur;
+        for (let f = 0; f < 60; f++) {
+          ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false);
+          if (f < 20) { from = cam.cur; continue; }   // (it settles first)
+          const go = Math.abs(cam.cur - from) > 0.02 ? Math.sign(cam.cur - from) : 0;
+          if (go) { if (was && go !== was) turns++; was = go; from = cam.cur; }
+        }
+        const P = cam.past, T = cam.target, d = [T.x + P.x - eye.x, T.y + P.y - eye.y, T.z + P.z - eye.z], far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
+        const at = `at the ${Q.id}, turned ${k * 45}° from ${Q.id === 'bench' ? 'it' : 'the door'}${aspect < 1 ? ', on a phone' : ''}`;
+        expect(far > 1.5 || (far > 1 && (Math.abs(P.s) > 0.28 || (aspect < 1 && P.y > 0.35))), `${name}: the camera is ${far.toFixed(2)} m from you ${at}, and looks into your back`);
+        expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something ${at}`);
+        expect(turns < 2, `${name}: the camera won't hold still ${at}: in and out ${turns} times in a second`);
       }
     }
     // ---- once the mountain has woken, neither of the two islands it moved can be walked: the port there is a camp
@@ -5224,6 +5267,88 @@ const checks = {
     expect(R.meet(rec, 'salt') && !R.meet(rec, 'salt') && R.hasMet(rec, 'salt'), 'what is said once is said twice');
     for (const w of ['freshState', 'continueGame', 'knowledge']) expect(/towns/.test(source[join(SRC, 'game.js')].slice(source[join(SRC, 'game.js')].indexOf(`  ${w}() {`)).split(/^ {2}\}$/m)[0]), `game.js: ${w}() leaves out the towns you have walked`);
     return { errors, note: `${notes.join('; ')}; ${homes} castaways' homes, his crew at theirs` };
+  },
+
+  // The benches at the top of the towns (Phase 22.6, town-tops.js, ashore/town-bench.js): every town's has a view that shows your
+  // ship, the pier and the open sea with nothing in its way, upright phone or not; the camera's way up to it and back goes through
+  // no wall; what waits beside each is real, worded, hinted at and given once, its parcel on the ground by the bench; Saltmarsh's
+  // can still be found once its mountain has woken; the score's top of the way is the bench's and no house's; and a town with
+  // nothing written for it (a tenth) has a plain view and no keepsake.
+  async benches() {
+    const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
+    const { world } = await realWorld(), T = await load('town-tops.js'), { PORTS } = await load('town-styles.js'), { migrate } = await load('save.js'), { MUSIC, ASHORE } = await load('config.js');
+    const { STYLES } = await load('cosmetics.js'), { PAINTS, keyOf, isEarned } = await load('paints.js'), { KEEPSAKES, TOWN_TEXT } = await load('town-text.js');
+    const { buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js'), N = await load('town-near.js');
+    const { spanOf, inPlan, TOWN_WALK } = await load('ashore/town-ways.js'), { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js');
+    const names = Object.keys(PORTS).filter((n) => PORTS[n].ready), same = (a, b) => [...a].sort().join() === [...b].sort().join();
+    expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town, by the name in PORTS");
+    expect(TOWN_TEXT.sit && TOWN_TEXT.found && TOWN_TEXT.view?.length === 2 && TOWN_TEXT.view[0].includes('{port}'), 'town-text.js: the bench has no prompt, banner or line for what was left there');
+    // ---- the keepsakes: a wardrobe piece or a thing at the paint yard, each somebody's, and none without a town
+    const given = new Set();
+    for (const [name, { piece, paint, wrap }] of Object.entries(T.TOPS)) {
+      const S = STYLES.find((x) => x.id === piece), P = PAINTS.find((x) => keyOf(x) === paint);
+      expect(!!S !== !!P, `${name}: its keepsake (${piece || paint}) is no wardrobe piece or paint-yard thing`);
+      if (S) expect(S.source === 'town' && S.hint?.includes(name), `${name}: ${piece} should come from a town (source 'town'), its hint naming it`);
+      if (P) for (const top of [false, true]) expect(!!P.earn && isEarned({ rival: { flags: {} }, wardrobe: [], paints: [], towns: { [name]: { walked: 1, top, met: [] } } }, P, {}) === top, `${name}: ${paint} should be earned by sitting there and by nothing less`);
+      expect(!given.has(piece || paint) && given.add(piece || paint), `${name}: ${piece || paint} is another town's too`);
+      expect(/^#[0-9a-f]{6}$/.test(wrap || ''), `${name}: the cloth round its keepsake has no colour`);
+      expect(KEEPSAKES[name]?.line && !/[—{]/.test(KEEPSAKES[name].line), `${name}: no line for its keepsake's card`);
+    }
+    for (const S of STYLES) if (S.source === 'town') expect(given.has(S.id), `${S.id} comes from a town, and no town has it`);
+    // ---- given once, and kept: a save from before there were towns, and one that walked them before there were views
+    for (const old of [migrate({ v: 1 }), migrate({ v: 1, towns: { [names[0]]: { walked: 3, met: ['salt'] } } })]) {
+      expect(!T.hasTop(old, names[0]) && T.takeTop(old, names[0]) && !T.takeTop(old, names[0]), 'the keepsake is not given once');
+      expect(T.hasTop(migrate(JSON.parse(JSON.stringify({ v: 1, towns: old.towns }))), names[0]), 'having sat there is lost on a reload');
+    }
+    // ---- Saltmarsh's, once the mountain has woken: lying in the ash of the old town, under the name the town was walked by
+    const { buildSaltmarshLayout } = await load('ashore/saltmarsh-layout.js'), left = buildSaltmarshLayout?.()?.leftBehind;
+    expect(left && names.includes(left.port) && KEEPSAKES[left.port]?.ash, "Old Saltmarsh has nothing left behind, or not Saltmarsh's, or no line for it");
+    // ---- a tenth town with nothing written yet
+    const plain = T.topOf('A tenth town');
+    expect(!plain.piece && !plain.paint && plain.wrap === null && Object.values(plain.view).every(Number.isFinite), 'a town with no line in TOPS should have a plain view, no keepsake and no parcel nobody can open');
+
+    const eye = () => ({ set(x, y, z) { Object.assign(this, { x, y, z }); } }), notes = [];
+    for (const name of names) {
+      const I = world.ports.find((P) => P.name === name), drawn = drawnHeight(I), Y = layoutTown(I), M = meshTown(Y, { ground: drawn });
+      const G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: Y }), kit = N.meshNear(G), L = N.walkNear(G, kit), ship = { x: I.dock.x - I.x, z: I.dock.z - I.z }, B = L.way.bench;
+      for (const tall of [false, true]) errors.push(...T.sitOut(L, name, { ship, tall }));
+      // (a town with no line of its own still has something to look at from its bench: never the inside of a wall)
+      const V = T.viewOf(L, 'A tenth town', { ship });
+      expect(['x', 'y', 'z', 'yaw', 'pitch'].every((k) => Number.isFinite(V[k])), `${name}: the plain view is no view`);
+      // ---- the parcel: in its own cloth, last in the batch, on the ground beside the bench
+      const wrapped = N.meshNear(G, { parcel: T.topOf(name).wrap }), P = wrapped.things.position, from = kit.things.position.length;
+      let lo = Infinity, hi = -Infinity, far = 0;
+      for (let k = from; k < P.length; k += 3) { lo = Math.min(lo, P[k + 1]); hi = Math.max(hi, P[k + 1]); far = Math.max(far, Math.hypot(P[k] - B.x, P[k + 2] - B.z)); }
+      const K = L.way.keepsake, under = surfaceAt(L, K.x, K.z, K.y + 0.5);
+      expect(P.length > from, `${name}: no parcel by the bench`);
+      expect(far < 3.6 && Math.abs(lo - under) < 0.12 && hi - lo < 0.8, `${name}: the parcel is ${far.toFixed(1)} m from the bench's spot, its foot ${(lo - under).toFixed(2)} m off the ground`);
+      // ---- the camera, from behind you as you stand there up to the view, a drag to each side, and back: never in a wall, and no jump
+      const solids = L.colliders.filter((c) => c.tag !== 'rail' && c.tag !== 'air' && spanOf(c)[1] - spanOf(c)[0] > 0.3);
+      for (const aspect of [1.6, 0.46]) {
+        const at = `${name}${aspect < 1 ? ', on a phone' : ''}`, pos = eye(), look = eye(), cam = new FollowCamera({ aspect, fov: 60, position: pos, lookAt: (x, y, z) => look.set(x, y, z) }, L), ctl = new CharacterController(L, ASHORE), D = T.benchOf(L), V2 = T.viewOf(L, name, { ship, tall: aspect < 1 });
+        ctl.teleport(B.x, B.y + 0.05, B.z, B.yaw); cam.snap(ctl, B.yaw);
+        let walls = 0, jump = 0;
+        const run = (secs, dx = 0) => { for (let f = 0; f < secs * 30; f++) {
+          const was = { x: pos.x, y: pos.y, z: pos.z };
+          ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx, dy: 0, zoom: 0 }, false);
+          // (nothing nearer than the picture's near edge is drawn: that is what must be clear)
+          const l = Math.hypot(look.x - pos.x, look.y - pos.y, look.z - pos.z), [x, y, z] = ['x', 'y', 'z'].map((e) => pos[e] + ((look[e] - pos[e]) / l) * 0.22);
+          jump = Math.max(jump, Math.hypot(pos.x - was.x, pos.y - was.y, pos.z - was.z));
+          if (solids.some((c) => inPlan(c, x, z, -0.01) && spanOf(c)[0] < y && spanOf(c)[1] > y)) walls++;
+        } };
+        run(0.5); cam.sit(V2, { x: Math.sin(D.yaw), z: Math.cos(D.yaw) }); run(3);
+        expect(Math.hypot(pos.x - V2.x, pos.y - V2.y, pos.z - V2.z) < 0.05, `${at}: sitting, the camera doesn't come to the view`);
+        run(1, 30); run(2, -30); cam.sit(null); run(2.5);
+        expect(!walls && jump < 0.9, `${at}: on its way to the view and back the camera is in a wall for ${walls} frames, and moves ${jump.toFixed(2)} m at most in one`);
+        expect(!cam.seen && Math.hypot(pos.x - ctl.pos.x, pos.z - ctl.pos.z) < 12, `${at}: getting up, the camera doesn't come back to you`);
+      }
+      // ---- the score: everything plays by the bench, and in no street, at no door
+      expect(T.climbOf(L, B) === 1 && T.climbOf(L, L.spawn) === 0, `${name}: the top of the way up isn't the bench, or the pier isn't its foot`);
+      for (const Q of L.places) expect(T.climbOf(L, Q) < MUSIC.townTop - 0.05, `${name}: at the ${Q.id} the score plays as at the top (${T.climbOf(L, Q).toFixed(2)})`);
+      notes.push(name);
+    }
+    expect(T.climbOf(null, { x: 0, y: 0, z: 0 }) === 0 && T.climbOf({ way: null }, { x: 0, y: 0, z: 0 }) === 0, 'climbOf: a level with no way up should be 0');
+    return { errors, note: `${notes.length} benches, ${given.size} keepsakes` };
   },
 
   // Islands with shapes (Phase 11): the world is where it was before any island had
@@ -6427,6 +6552,7 @@ const checks = {
     const used = climber.stats;
     expect(errors.length || used.launches - before.launches === 1, `the climber should be thrown once, by the vent under the bell tower: ${used.launches - before.launches}`);
     const roof = climber(L, L.roofWay, 'roof', errors, 2);
+    climber(L, L.leftWay, 'what was left behind', errors, 2);
     const chest = climber(L, L.chestWay, 'chest', errors, 2) + climber(L, L.chestBack, 'chest back', errors, 2);
     // the chest: hidden from the way up (validateSaltmarsh holds it at eye height; here, from a camera's height
     // over it too), off the way up, and its way down a stair nobody climbs to get to the bell

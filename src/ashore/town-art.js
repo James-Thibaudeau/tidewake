@@ -4,7 +4,7 @@
 //   the ground   the sea town's own ground batch (quay, streets, square, plinths, piles, the
 //                quay's wall), every triangle drawn as what it is, with the kerbs and the
 //                quay's coping: it takes the place of the sea town's flat ground
-//   the things   doors' frames, sills, window boxes, signs, goods, benches, the pump, nets,
+//   the things   the way up (its stair, rails and bench: town-near-way.js), doors' frames, sills, window boxes, signs, goods, benches, the pump, nets,
 //                pots, flower pots, washing and its posts, in one batch, and its ink (not on Low)
 // The town on foot (ashore/town.js, and the gallery's street view) builds it from its level, laid on the
 // ground and the paving as they are drawn (drawnHeight in island-forms.js, laidTop in town-shapes.js):
@@ -57,10 +57,10 @@ function groundGeometry(parts, looks) {
  * group, ground, things, level (`level` with the furniture and the kerbs in it: walkNear), solids (colliders
  * for the furniture), low (as built), near (town-near.js's pieces),
  * cost ({ calls, triangles }: the whole town on foot), show(on) (the textured ground in place of
- * the sea town's flat one), dispose() }.
+ * the sea town's flat one), takeParcel() (the keepsake by the bench is yours: `parcel`, its cloth's colour, drew it), dispose() }.
  */
-export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
-  const N = meshNear(level, { low });
+export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false, parcel = null }) {
+  const N = meshNear(level, { low, parcel });
   if (!N || !sea?.mesh) return null;
   const M = sea.mesh, group = new THREE.Group();
   group.name = 'town-near';
@@ -86,6 +86,8 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false }) {
   return {
     group, ground, things, low, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low }),
     show,
+    // (it is the last of the batch; the ink's copy goes by the same range: toon.js)
+    takeParcel() { g.setDrawRange(0, N.before * 3); },
     dispose() { show(false); ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
   };
 }

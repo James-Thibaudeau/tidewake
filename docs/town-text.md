@@ -2,10 +2,11 @@
 
 Every line Phase 22 (walking the port towns) needs, town by town.
 **Approved by the user on 2026-12-22**, as drafted, with the three open
-choices settled (below). Port Haven's lines are in the game (22.4), and
-the other eight towns' (22.5); the benches, views and keepsakes
-(lines 6 to 8 and 106 to 115) follow with 22.6. A change to a line is made in the
-code and here together.
+choices settled (below), and all of it is in the game: Port Haven's lines (22.4),
+the other eight towns' (22.5), the benches and keepsakes (lines 6 to 8 and
+106 to 115, 22.6). A change to a line is made in the code and here together.
+**Not yet approved:** the working lines 22.6 needed besides, in
+[section 8](#8-working-lines-waiting-to-be-approved).
 
 The lines live in `src/town-text.js`, except Grandma's, in
 `src/home-text.js` (and as lines 52 to 54 of [grandma-text.md](grandma-text.md)),
@@ -260,3 +261,18 @@ porch pane; before it opens she says one of these. Lines 52 to 54 of
 | 116 | `porch.walked` | The first time you walk up from the pier | "You walked up! He always came up those steps two at a time, and arrived purple. Sit down." |
 | 117 | `porch.day` | By day, after that | "There you are. Sit. The step's warm." |
 | 118 | `porch.window` | At night, at her lit window | Grandma opens the window. "It's late, love. Come in the morning and tell me. Or now. I'm up anyway." |
+
+## 8. Working lines, waiting to be approved
+
+Written for 22.6, where something needed words this file didn't have. They
+are in the game as they stand here until the user says otherwise.
+
+| # | Where | Line |
+|---|---|---|
+| 119 | The Tailor's wardrobe, under a keepsake not yet yours (one a town) | At the top of {port}, on foot |
+| 120 | The paint yard, the new part of the ship | Masthead |
+| 121 | …its shelf, and the line under it | Masthead lanterns / Hung from the masthead, and lit at dusk. |
+| 122 | …and what is on it, before and after | Paper lantern / At the top of Lanternfall, on foot |
+| 123 | The Honours page: *Shore leave* | Step ashore in a town |
+| 124 | The Honours page: *Knows every street* | Walk all nine towns |
+| 125 | The Honours page: *The best seat in town* | Sit on the bench at the top of every town |

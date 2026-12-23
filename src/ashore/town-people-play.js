@@ -57,6 +57,9 @@ export class TownPeople {
     this.art.update(g.camera.position, this.t, L.groundAt);
   }
 
+  /** Where everybody out of doors is now. */
+  get standing() { return (this.crowd?.list || []).filter((P) => P.now.out).map((P) => P.now); }
+
   leave() {
     if (!this.crowd) return;
     this.ashore.scene.remove(this.art.group);

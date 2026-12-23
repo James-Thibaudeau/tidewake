@@ -108,6 +108,9 @@ const ICO = (() => {
   const f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
   return { v, f };
 })();
+/** A part of something stood on the ground: a box on it is drawn without its underside, which nobody sees. */
+export const stood = (p) => (p[0] === 'box' && p[6] === 0 && !p[8] ? [...p.slice(0, 8), 'u'] : p);
+
 /** A unit ball as loose triangles ({ position, normal }), for sea-town.js's smoke. */
 export function ballArrays() {
   const position = [], normal = [];
@@ -144,14 +147,18 @@ export function emit(B, M, parts, paint, lanterns = null) {
   const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
   for (const p of parts) {
     const kind = p[0], isPaper = typeof p[1] === 'string' && p[1].startsWith('paper'), lit = (p[1] === 'glass' || p[1] === 'fire' || isPaper) && kind === 'box';
-    if (lit && lanterns) { const [, slot, w, h, d, x, y, z, round] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null, round }); continue; }
+    if (lit && lanterns) { const [, slot, w, h, d, x, y, z, round] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null, round: round === true }); continue; }
     if (p[1] === 'fire') continue;                    // (a fire is only ever drawn lit)
     const col = paint(p[1]);
     if (kind === 'box') {
-      const [, , w, h, d, x, y, z] = p, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2;
-      quad([x0, y, z1], [x1, y, z1], [x1, y1, z1], [x0, y1, z1], col); quad([x1, y, z0], [x0, y, z0], [x0, y1, z0], [x1, y1, z0], col);
-      quad([x1, y, z1], [x1, y, z0], [x1, y1, z0], [x1, y1, z1], col); quad([x0, y, z0], [x0, y, z1], [x0, y1, z1], [x0, y1, z0], col);
-      quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col); quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], col);
+      // (its last entry, `bare`: the faces nobody sees, left out: 'f' its front, 'b' back, 'r' and 'l' its sides, 't' top, 'u' under; a paper lantern's is `true` when it is round)
+      const [, , w, h, d, x, y, z, last] = p, bare = typeof last === 'string' ? last : '', x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2, show = (f) => !bare.includes(f);
+      if (show('f')) quad([x0, y, z1], [x1, y, z1], [x1, y1, z1], [x0, y1, z1], col);
+      if (show('b')) quad([x1, y, z0], [x0, y, z0], [x0, y1, z0], [x1, y1, z0], col);
+      if (show('r')) quad([x1, y, z1], [x1, y, z0], [x1, y1, z0], [x1, y1, z1], col);
+      if (show('l')) quad([x0, y, z0], [x0, y, z1], [x0, y1, z1], [x0, y1, z0], col);
+      if (show('t')) quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col);
+      if (show('u')) quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], col);
     } else if (kind === 'gable') {
       const [, , w, h, d, x, y, z, ridge, cap, over = 0.3] = p, capCol = paint(cap || p[1]);
       // u runs along the ridge, v across it
@@ -310,7 +317,7 @@ export function meshTown(T, { ground, low = false } = {}) {
   T.lots.forEach((L, li) => {
     const tpl = K.templates[L.kind], paint = paintFor(L.seed), M = { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror };
     const timber = tpl.timber && hash2(L.seed, 11, seed) < 0.45, lanterns = [];
-    emit(Bd, M, timber ? [...tpl.parts, ...tpl.timber] : tpl.parts, paint, lanterns);
+    emit(Bd, M, (timber ? [...tpl.parts, ...tpl.timber] : tpl.parts).map(stood), paint, lanterns);
     emit(Bl, M, tpl.block || tpl.parts.filter((p) => p[1] !== 'glass' && p[1] !== 'fire'), paint);
     for (const Q of lanterns) lantern(Q, nLantern++);
     tpl.panes.forEach((p, pi) => {
@@ -369,7 +376,7 @@ export function meshTown(T, { ground, low = false } = {}) {
     // the plinth: stone from the lowest ground under it up to the floor, and steps down from the door …
     const pm = { x: L.x, y: 0, z: L.z, yaw: L.yaw }, stone = paint('plinth');
     G.mark(L.footing !== 'stilts' ? TAG.plinth : TAG.deck, Math.sin(L.yaw), Math.cos(L.yaw));
-    if (L.footing !== 'stilts') emit(G, pm, [['box', '#000000', L.hw * 2 + 0.3, L.floor - L.base + 0.7, L.hd * 2 + 0.3, 0, L.base - 0.7, 0]], () => stone);
+    if (L.footing !== 'stilts') emit(G, pm, [['box', '#000000', L.hw * 2 + 0.3, L.floor - L.base + 0.7, L.hd * 2 + 0.3, 0, L.base - 0.7, 0, 'u']], () => stone);
     else {
       // … or a deck on piles: a post from the sea bed at each corner and halfway along each long side, wherever the ground is below the deck
       const deck = paint('board'), post = hexColor(PILE), parts = [['box', 'deck', L.hw * 2 + 0.3, 0.35, L.hd * 2 + 0.3, 0, L.floor - 0.35, 0]];
@@ -381,13 +388,13 @@ export function meshTown(T, { ground, low = false } = {}) {
       G.mark(TAG.pile);
       emit(G, pm, parts.slice(1), () => post);
     }
-    if (L.steps) emit(Bd, M, K.things.steps.slice(0, L.steps).map((p) => { const q = [...p]; q[5] += tpl.door || 0; q[7] += L.hd; return q; }), paint);
+    if (L.steps) emit(Bd, M, K.things.steps.slice(0, L.steps).map((p) => { const q = [...p]; q[5] += tpl.door || 0; q[7] += L.hd; q[8] = 'bu'; return q; }), paint);   // (its back is the plinth, or the step above)
   });
 
   // ---- the small things, each on the ground where it stands
   T.things.forEach((Th, i) => {
     const y = Th.y ?? ground(Th.x, Th.z) - 0.05, M = { x: Th.x, y, z: Th.z, yaw: Th.yaw, k: Th.k }, lanterns = [];
-    emit(Th.keep ? Bd : Sm, M, thingParts(K, Th), paintFor(1000 + i), lanterns);
+    emit(Th.keep ? Bd : Sm, M, thingParts(K, Th).map(stood), paintFor(1000 + i), lanterns);
     for (const Q of lanterns) lantern(Q, nLantern++, Th.kind === 'lampPost');
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });

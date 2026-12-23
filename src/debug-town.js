@@ -6,10 +6,11 @@ import { WALKABLE } from './towns.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
 /** Where town(port, at) can stand you besides the places' ids. */
-const TOWN_SPOTS = ['pier', 'top'];
+const TOWN_SPOTS = ['pier', 'top', 'sit'];
 
 /**
- * On foot in a town. port: its name or id (default Port Haven); at: 'pier' | 'top' (on the bench's spot) |
+ * On foot in a town. port: its name or id (default Port Haven); at: 'pier' | 'top' (on the bench's spot) | 'sit' (sat on it: step
+ * two or three seconds on for the view, the banner and, the first time, what was left there) |
  * a place's id (shipwright | paint | chandler | board | tailor | grandma) | one of its people's ids (town-people.js:
  * fish | child | basket | clock | gossip | square | sable | chips | goat …), a step and a half in front of them. Already walking it, town() says
  * how it stands. Async.
@@ -32,13 +33,14 @@ export async function town(g, port, at) {
   }
   if (!A.active || A.level?.port !== I) throw new Error('Not in the town: stepping ashore did not happen (a card open?).');
   if (g.towns.held) g.towns.closePane();
-  const L = A.level, P = at === 'pier' ? L.spawn : at === 'top' ? L.way.bench : L.places.find((Q) => Q.id === at) || beside(A.town.people.crowd, at);
+  const L = A.level, P = at === 'pier' ? L.spawn : at === 'top' || at === 'sit' ? L.way.bench : L.places.find((Q) => Q.id === at) || beside(A.town.people.crowd, at);
   if (at != null && !P) return `town(${JSON.stringify(port)}, ${JSON.stringify(at)}): try ${[...TOWN_SPOTS, ...L.places.map((Q) => Q.id), ...(A.town.people.crowd?.list || []).filter((Q) => Q.kind !== 'keeper').map((Q) => Q.id)].join(', ')}.`;
   if (P) {
     A.ctl.teleport(P.x, P.y + 0.05, P.z, P.yaw);
     A.cam.snap(A.ctl, P.yaw);
     A.lastGroundY = P.y;
     A.update(0.016, { jump: 0, action: 0 });
+    if (at === 'sit') A.town.bench.sit();
   }
   return standing(g);
 }
@@ -59,6 +61,7 @@ function standing(g) {
     places: Object.fromEntries(L.places.map((Q) => [Q.id, { tab: Q.tab, far: round(Math.hypot(Q.x - p.x, Q.z - p.z)) }])),
     people: Object.fromEntries((A.town.people.crowd?.list || []).map((P) => [P.id, P.now.out ? round(Math.hypot(P.now.x - p.x, P.now.z - p.z)) : 'in'])),
     said: document.getElementById('hail')?.classList.contains('show') ? `${document.getElementById('hailName').textContent}: ${document.getElementById('hailText').textContent}` : null,
+    sat: A.town.bench.busy, top: !!g.state.towns?.[A.island.name]?.top,
     bench: round(Math.hypot(L.way.bench.x - p.x, L.way.bench.z - p.z)), pier: round(Math.hypot(L.spawn.x - p.x, L.spawn.z - p.z)),
   };
 }

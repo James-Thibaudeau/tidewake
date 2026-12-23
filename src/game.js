@@ -783,14 +783,14 @@ export class Game {
   /** Where the player is and what the sea and sky are doing, as the music's director reads it (cueFor in music-cues.js). */
   musicNow() {
     const b = this.boat.pos, w = this.weather.p, Z = this.seaWorld.zones, sea = Z.seaAt(b.x, b.z, this._musicSea ||= {});
-    // (walking a town is being in port: its harbour's music, 22.6 gives it its walking arrangement)
+    // (walking a town is being in port: its harbour's music, in its walking arrangement)
     const town = !!this.towns?.walking, ashore = this.mode === 'ashore' && !town;
     // which islands are near changes slowly: look twice a second
     const P = this._musicPlace ||= { at: -1 };
     if (!ashore && Math.abs(this.elapsed - P.at) >= 0.5) Object.assign(P, seaPlace(b.x, b.z, this.seaWorld.islands), { at: this.elapsed });
     return {
       title: this.mode === 'title', ashore,
-      docked: this.inPort, homePort: this.dockedIsland === this.world.home,
+      docked: this.inPort, homePort: this.dockedIsland === this.world.home, town: town ? this.ashore.town.musicPlace() : null,
       sable: this.rival?.musicMoment() ?? null,
       ghost: this.seaEvents?.live?.kind === 'ghostShip',
       aurora: this.env.auroraLit,

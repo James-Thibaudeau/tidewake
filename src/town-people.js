@@ -1,4 +1,4 @@
-// Who is in a town on foot, and where (Phase 22.4, docs/feature-plan.md, "People"). Pure: no three.js, no
+// Who is in a town on foot, and where (Phase 22.4, docs/shipped-plans.md, "People"). Pure: no three.js, no
 // DOM, so tools/check.mjs can stand everybody up in Node. What they say is town-text.js; how they move is
 // ashore/town-crowd.js; how they are drawn, ashore/town-folk-art.js; the game's side, ashore/town-people-play.js.
 //   PEOPLE[port]              a town's people as data: a look for each keeper, and its townsfolk: where they stand

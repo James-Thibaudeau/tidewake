@@ -43,6 +43,7 @@ export class BoatLivery {
     for (const p of this.extraPennants || []) paintFlag(p.mat, Lv.pennant || (lv.sail === 4 ? '#9c2f27' : GOLD), Lv.pennant ? Lv.pennantLook : null);
     this.wreckClothMat?.color.set(cloth || SAIL_BASE[lv.sail]);
     this.applyFigurehead();
+    this.applyMastLantern();   // (boat/mast-lantern.js)
   }
 
   /**
@@ -66,7 +67,7 @@ export class BoatLivery {
   /**
    * Repaint the boat. livery: { hull, trim, deck, sail, flag, pennant } (CSS
    * hex, each optional; `sail` dyes every sail), `sailLook` / `flagLook` /
-   * `pennantLook` for a patterned cloth, `emblem` and `figurehead` ids; or
+   * `pennantLook` for a patterned cloth, `emblem`, `figurehead` and `masthead` ids; or
    * null for the tier's look.
    */
   setLivery(livery) {

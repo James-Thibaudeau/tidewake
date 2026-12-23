@@ -1,4 +1,4 @@
-// The southern towns up close (Phase 22.5, docs/feature-plan.md, "The look, close up"): what
+// The southern towns up close (Phase 22.5, docs/shipped-plans.md, "The look, close up"): what
 // Lanternfall, Brightwater and Windrest have that only shows on foot, as town-near.js's home
 // kit is for the home towns. It is told as what differs from that one: white surrounds and
 // tiled signs, benches of whitewashed masonry with a band of tiles, an orange tree in a tiled

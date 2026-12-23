@@ -1,4 +1,4 @@
-// The words of a town on foot (Phase 22, docs/feature-plan.md, "Phase 22: A walk round the harbour").
+// The words of a town on foot (Phase 22, docs/shipped-plans.md, "Phase 22: A walk round the harbour").
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
 // is made there and here together. A town's come in with its people (town-people.js).
@@ -16,12 +16,28 @@ export const PLACE_TEXT = {
   grandma: { sign: 'Grandma', prompt: "Visit Grandma's porch" },
 };
 
-/** The rest: the prompt on the pier beside your ship and beside somebody with a line, the pause screen's button, a fall into the harbor. (The port screen's "Back to the town" is in index.html.) */
+/** The rest (`sit`, `view`, `found`: the bench at the top: its prompt, its banner in two lines, and what waited there): the prompt on the pier beside your ship and beside somebody with a line, the pause screen's button, a fall into the harbor. (The port screen's "Back to the town" is in index.html.) */
 export const TOWN_TEXT = {
   aboard: 'Go aboard',
   pause: 'Back to the ship',
   talk: 'Talk',
   splash: 'Splash! Back on the pier, and a lot wetter.',
+  sit: 'Sit',
+  view: ['The best seat in {port}', 'The harbor, your ship, and the sea you came in by'],
+  found: "Somebody left something by the bench. It's for you.",
+};
+
+/** What was left by each town's bench (town-tops.js says what it is), on its card. `ash`: Saltmarsh's, found in Old Saltmarsh. */
+export const KEEPSAKES = {
+  'Port Haven': { line: "Knitted in the town's colours. Somebody left it on the bench for whoever made it up all four flights. Find it in the Tailor's wardrobe." },
+  'Saltmarsh Harbor': { line: "A wide straw hat, white with salt at the brim. Find it in the Tailor's wardrobe.", ash: "Found in the ash of Old Saltmarsh. A bit scorched. Still a good hat. Find it in the Tailor's wardrobe." },
+  'Driftwood Landing': { line: "Patched with sailcloth from six different wrecks, and none of them match. Find it in the Tailor's wardrobe." },
+  Northwatch: { line: "Grey wool, heavy as a blanket. For long nights on the wall. Find it in the Tailor's wardrobe." },
+  Coralgate: { line: "A little pink branch of coral, pinned on the left as they do in Coralgate. Find it in the Tailor's wardrobe." },
+  Frostharbor: { line: "Thick and warm, and it smells faintly of the longhall fire. Find it in the Tailor's wardrobe." },
+  Lanternfall: { line: 'A paper lantern for your mast, lit at dusk like the ones on the stair. Ask for it at the paint yard.' },
+  Brightwater: { line: "Everybody in Brightwater has one. Now you do. Find it in the Tailor's wardrobe." },
+  Windrest: { line: "Flat, so the wind can't take it. Dusted with flour, which won't come out. Find it in the Tailor's wardrobe." },
 };
 
 /** The old salt's first word in each town, said once, the first time you walk up to the board. */

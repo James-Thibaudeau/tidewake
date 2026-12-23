@@ -71,6 +71,8 @@ const RULES = [
   { cue: () => 'yeti', when: (s) => s.ashore && s.yeti, intensity: (s) => yetiLevel(s.yeti), urgent: true },
   // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
   { cue: ashoreCue, when: (s) => s.ashore, intensity: ashoreLevel, urgent: true },
+  // Walking a port (ashore/town-play.js): the port's tune in its walking arrangement, and everything near the top of the way up. Stepping ashore needn't wait.
+  { cue: (s) => (s.homePort ? 'haven-walk' : 'harbour-walk'), when: (s) => s.docked && s.town, intensity: (s) => ((s.town.climb || 0) > MUSIC.townTop ? 3 : 2), urgent: true },
   // In port the weather is outside: Port Haven's own tune, or the harbour's.
   { cue: (s) => (s.homePort ? 'haven' : 'harbour'), when: (s) => s.docked, intensity: () => 2 },
   // The ghost ship: the score falls silent but for a music box, far off.
@@ -117,6 +119,7 @@ export function seaPlace(x, z, islands) {
  *   biome, landmark, cue, wreck, climb, cave   ashore: the island's biome and landmark, the level's
  *               own cue if it names one, aboard the wreck or not, how far up the level the player is (0 the beach, 1 the
  *               summit), and whether they are in a storm cave
+ *   town        on foot in a port, or null: { climb: how far up the way to the bench at its top, 0-1 }
  *   region, landmark, near   at sea: seaPlace() below
  *   sable       what Sable is up to, or null: { kind: meet | race | fog | pacer | tow | kraken,
  *               start: true before the off (a countdown, or adrift before the tow),

@@ -1,4 +1,4 @@
-// The northern towns up close (Phase 22.5, docs/feature-plan.md, "The look, close up"): what town-near.js's
+// The northern towns up close (Phase 22.5, docs/shipped-plans.md, "The look, close up"): what town-near.js's
 // home kit is to Port Haven, for Northwatch, Coralgate and Frostharbor. Told as what differs from the home
 // kit (town-near.js puts it over that one): white sash sills and door cases, iron-bound signs, granite setts
 // and flags underfoot, coal, wool, oil and kegs by the doors, an iron pump, clipped box in tubs.

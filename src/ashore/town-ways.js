@@ -259,7 +259,8 @@ function hullWay(T, ground) {
   P.push(piece(lx, (z0 + z1) / 2, 1, 0, 1.5, (z1 - z0) / 2, top, { rail: 'all', tag: 'wood' }));
   // and a step up from the quay onto her deck before the stair: it is two steps' height there
   P.push(piece(-L.hw - 0.45, -L.hd + 2.1, 0, 1, 1.9, 0.3, -0.3, { tag: 'wood', rail: false }));
-  return { pieces: P, bench: [lx, 0.9, top, Math.PI], keepsake: [lx + 1.0, -0.6, top], foot: [pts[0][0], pts[0][1]] };
+  // (the bench in its far corner, turned to the harbour and the way in past her stem)
+  return { pieces: P, bench: [lx + 0.75, z0 + 0.85, top, -0.8], keepsake: [lx + 1.1, 0.1, top], foot: [pts[0][0], pts[0][1]] };
 }
 
 /**
@@ -301,8 +302,8 @@ const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: g
 
 /**
  * Town T's way up, laid: its pieces as colliders (pushed into `colliders`, which it reads for what is
- * beside them), its rails, its bench. Returns { feature, pieces, colliders, paving, foot, bench, keepsake }
- * (`bench`: where you stand to sit; foot, bench and keepsake in the island's space, y filled in by the level).
+ * beside them), its rails, its bench. Returns { feature, pieces, colliders, paving, foot, bench, seat, keepsake }
+ * (`bench`: where you stand to sit; `seat`: the bench's own collider; foot, bench and keepsake in the island's space, y filled in by the level).
  */
 export function wayFor(T, ground, colliders) {
   const kind = T.spec.feature, make = WAYS[kind];
@@ -323,6 +324,6 @@ export function wayFor(T, ground, colliders) {
   return {
     feature: kind, pieces: W.pieces.length, colliders: out, rails: rails.length, paving: W.paving || [],
     treads: W.pieces.map((P) => { const G = P.frame || F, [x, z] = lotPoint(G, P.cx, P.cz); return { x, z, y: G.floor + P.top }; }),
-    foot: footAt, bench: b.sit, keepsake: at(W.keepsake), door: W.door ?? null,
+    foot: footAt, bench: b.sit, seat: b.collider, keepsake: at(W.keepsake), door: W.door ?? null,
   };
 }
