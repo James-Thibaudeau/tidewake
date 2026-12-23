@@ -4378,7 +4378,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       footing where the whole island is steeper: most hot springs were buried
       in their hills. Ashore a wall flush with the ground no longer runs into
       a kit's footing. New sheet: `pieces-round`.
-    - The last six kits (PRLINK), so all twenty: a waterfall
+    - The last six kits
+      ([#208](https://github.com/James-Thibaudeau/tidewake/pull/208)), so all twenty: a waterfall
       shrine, a smugglers' cave, a frozen ship's figurehead, a lighthouse
       keeper's cottage, a turtle nesting beach, a shipwright's half-built
       hull. Built, not yet played by a person.
