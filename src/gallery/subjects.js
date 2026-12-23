@@ -38,7 +38,8 @@ import { NAMES } from '../eruption-text.js';
 import { campFrame } from '../camp-layout.js';
 import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
-import { kit } from './town-kit.js';
+import { kit, KIT_PORTS } from './town-kit.js';
+import { trialView, trialControls, TRIAL_PARAMS } from './trial-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
 import { islandHeight, drawnHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel, wreckRocks } from '../ashore/wreck.js';
@@ -1385,6 +1386,8 @@ SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
   return { boat, animate(dt, t, env) { boat.relWind = 1.8; boat.efficiency = 0; boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt, t, wind, 1, env.night, values); } };
 });
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
+// a small town in a kit no port has yet (trial-view.js: the eastern one, Phase 24.6)
+SUBJECTS.trial = trialView;
 SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new World(WORLD_SEED)));
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
@@ -1404,7 +1407,7 @@ const PARAMS = {
   eruption: ['at', 'trip', 'after', 'grown'],
   island: ['name', 'form', 'pick', 'piece', 'at', 'reported', 'tumbled'],
   town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
-  kit: ['port', 'ship'],
+  kit: ['port', 'ship', 'low'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
   cinderhorn: ['kind', 'n', 'at', 'journal'],
@@ -1425,6 +1428,7 @@ const PARAMS = {
   dive: ['kind', 'band', 'tier', 'ship', 'at', 'low', 'who'],
 };
 PARAMS.street = STREET_PARAMS;
+PARAMS.trial = TRIAL_PARAMS;
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
   const known = new Set(['show', ...(PARAMS[show] || []), ...also]);
@@ -1451,7 +1455,8 @@ export function controlsFor(show, q = {}) {
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']], ['grown', ['0', '1', '2', '3']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['piece', SET_KINDS], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
-    case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];
+    case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
+    case 'trial': return trialControls();
     case 'street': return streetControls(q.port);
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
