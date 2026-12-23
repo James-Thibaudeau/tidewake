@@ -5437,7 +5437,7 @@ From the visual effects (`src/fx.js`, `src/toon.js`):
   a real phone.
 
 From Phase 22 (Port Haven on foot):
-- [x] Sable's rematches at sea never started from Port Haven: *Crossed bows*,
+- [x] ([#203](https://github.com/James-Thibaudeau/tidewake/pull/203)) Sable's rematches at sea never started from Port Haven: *Crossed bows*,
   *Open water* and *Fog run* always said "There's no room to race here". No
   race is sailed in home waters (Phase 9.2), and the start line, 150 m off the
   pier, was too deep in them for the planner to find a way out. From Port
