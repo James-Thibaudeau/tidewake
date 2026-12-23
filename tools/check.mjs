@@ -4618,16 +4618,70 @@ const checks = {
     expect(portPictureKey({ port: true, camp: true, name: 'New Saltmarsh' }) === 'camp' && !portPictureKey({ port: false, name: 'Old Saltmarsh' }), 'after the eruption the camp should show its tents on the chart, and Old Saltmarsh no port picture');
     // ---- the kits: houses the size the plan asks for, and every colour a part names is in every palette
     for (const [style, K] of Object.entries(S.KITS)) {
-      for (const [k, per] of [['cottage', 1], ['house', 1], ['tall', 1], ['row', 3]]) {
-        const [w, , h] = K.templates[k].size;
+      const sets = [K.templates, ...Object.values(K.templatesFor || {})];   // (a palette may have buildings of its own: the eastern kit's)
+      for (const templates of sets) for (const [k, per] of [['cottage', 1], ['house', 1], ['tall', 1], ['row', 3]]) {
+        const [w, , h] = templates[k].size;
         expect(w / per >= 4 && w / per <= 6 && h >= 3 && h <= 8, `${style}: a ${k} should be 4-6 m wide and 3-8 m tall, not ${(w / per).toFixed(1)} by ${h}`);
       }
-      for (const k of ['cottage', 'house', 'tall', 'row', 'warehouse', 'tavern', 'church']) expect(!!K.templates[k], `${style}: the kit has no ${k}`);
+      for (const templates of sets) for (const k of ['cottage', 'house', 'tall', 'row', 'warehouse', 'tavern', 'church']) expect(!!templates[k], `${style}: the kit has no ${k}`);
       const slots = new Set(['shutter', 'plinth', 'quay', 'quayWall', 'street', 'cobble', 'glass']);
-      for (const tpl of Object.values(K.templates)) for (const p of [...tpl.parts, ...(tpl.timber || []), ...(tpl.block || [])]) { slots.add(p[1]); if (p[0] === 'gable' && p[9]) slots.add(p[9]); }
+      for (const tpl of sets.flatMap((t) => Object.values(t))) for (const p of [...tpl.parts, ...(tpl.timber || []), ...(tpl.block || [])]) { slots.add(p[1]); if (p[0] === 'gable' && p[9]) slots.add(p[9]); }
       for (const parts of Object.values(K.things)) for (const p of parts) slots.add(p[1]);
       slots.delete('fire');   // (a fire basket's flame is drawn lit, in its own colour)
       for (const [name, pal] of Object.entries(K.palettes)) for (const s of slots) if (s[0] !== '#' && !pal[s] && !pal[s.replace(/\d$/, '')]) errors.push(`${style}: the ${name} palette has no "${s}"`);
+    }
+    // a box's last entry is the faces it leaves out (letters) or, on a paper lantern, that it is round (true): neither is read as the other, lit or drawn as a plain box
+    for (const [last, faces] of [[undefined, 12], ['u', 10], [true, 12]]) {
+      const B = M.batch(), hung = [], part = ['box', 'paper', 1, 1, 1, 0, 1, 0, last], at = { x: 0, y: 0, z: 0, yaw: 0 };
+      M.emit(B, at, [part], () => [1, 1, 1]); M.emit(B, at, [part], () => [1, 1, 1], hung);
+      expect(B.done().position.length / 9 === faces && hung[0]?.round === (last === true), `town-shapes.js emit: a box that ends in ${JSON.stringify(last)} should be ${faces} triangles, and round only when it says true`);
+    }
+    // ---- the eastern kit (Phase 24.6a), which no port has yet: its three looks, and a small town of each on the far harbour's island
+    const trials = [];
+    {
+      const { World } = await realWorld(), { FAR } = await load('config.js'), { drawnHeight } = await load('island-forms.js');
+      const I = new World(FAR.seed, 'far').harbour, g = drawnHeight(I), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
+      const looks = Object.keys(S.KITS.eastern.palettes);
+      expect(['vermilion', 'snow', 'redTile'].every((k) => looks.includes(k) && S.TRIALS[k]) && Object.keys(S.KITS.eastern.templatesFor).every((k) => looks.includes(k)), `the eastern kit should have its three palettes, each on trial: ${looks.join(', ')}`);
+      for (const [name, P] of Object.entries(S.TRIALS)) {
+        const spec = S.specOf(name, P), T = L.layoutTown(I, spec), n = `the ${name} trial town`;
+        expect(!S.townSpec(name) && !S.PORTS[name], `${name} is on trial, and a port too`);
+        for (const [k, tpl] of Object.entries(spec.kit.templates)) {
+          expect(tpl.panes.length && tpl.panes.every((p) => p[6] === 'paper'), `${name}: the ${k}'s windows should all be paper screens`);
+          // no writing: nothing on the walls to write on
+          expect(![...tpl.parts, ...(tpl.block || [])].some((p) => p[1] === 'sign' || p[1] === 'clock'), `${name}: the ${k} has a sign or a clock face: there is no writing in the eastern towns`);
+          // every slope the right way up (a face wound the wrong way isn't drawn at all)
+          for (const p of [...tpl.parts, ...(tpl.block || [])]) if (p[0] === 'face' && ['roof', 'rib', 'ridge', 'snow'].includes(p[1])) {
+            const [, , a, b, d] = p, ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]);
+            if (p.flat(2).some((v) => typeof v === 'number' && !Number.isFinite(v)) || ny < -1e-6) { errors.push(`${name}: a slope of the ${k}'s roof faces down`); break; }
+          }
+          const top = Math.max(...tpl.parts.flatMap((p) => (p[0] === 'face' ? p.slice(2).map((v) => v[1]) : p[0] === 'quad' ? [] : [p[0] === 'ball' ? p[6] + p[3] : p[6] + p[3]])));
+          expect(Math.abs(top - tpl.size[2]) < 0.6, `${name}: the ${k} is ${top.toFixed(1)} m tall, not the ${tpl.size[2]} m its size says`);
+        }
+        const count = (list) => list.reduce((c, K) => ({ ...c, [K.kind]: (c[K.kind] || 0) + 1 }), {}), lots = count(T.lots), things = count(T.things);
+        expect(JSON.stringify(T.lots) === JSON.stringify(L.layoutTown(I, spec).lots), `${n}: laid out twice, it comes out differently`);
+        expect(T.lots.length >= 18 && T.lots.length <= 35 && !T.feature && !!T.church && !!T.light, `${n} should be small, 18-35 buildings, with its hall, its lighthouse and no feature of its own: it has ${T.lots.length}`);
+        for (const k of Object.keys(spec.kit.templates)) expect(lots[k] > 0, `${n} has no ${k}`);
+        for (const [k, least] of [['stoneLantern', 6], ['pathLamp', 2], ['pineWall', 2], ['skiff', 2], ['netRack', 2], ['fishRack', 1], ['barrel', 3], ['cross', 1]]) expect((things[k] || 0) >= least, `${n}: ${things[k] || 0} of its ${k} (${least} at least)`);
+        T.lots.forEach((K, i) => {
+          const where = `${n}: the ${K.kind} at ${K.x.toFixed(0)}, ${K.z.toFixed(0)}`, lo = Math.min(...[-1, 0, 1].flatMap((fx) => [-1, 0, 1].map((fz) => H(...L.lotPoint(K, fx * K.hw, fz * K.hd)))));
+          expect(lo >= L.lowestGround(K.footing) && (K.footing !== 'ground' || K.floor - lo <= L.LOT.maxStep + 1e-6), `${where} is on ground that doesn't take it`);
+          expect(!L.lotsOverlap(K, T.pier, 0.3) && T.lots.slice(0, i).every((O) => !L.lotsOverlap(K, O, 0.2)), `${where} stands on the pier or another building`);
+        });
+        for (const Th of T.things) if (['skiff', 'netRack', 'fishRack', 'pineWall', 'stoneLantern'].includes(Th.kind) && (H(Th.x, Th.z) < 0.4 || T.lots.some((K) => { const dx = Th.x - K.x, dz = Th.z - K.z, c = Math.cos(K.yaw), s = Math.sin(K.yaw); return Math.abs(dx * c - dz * s) < K.hw && Math.abs(dx * s + dz * c) < K.hd; }))) errors.push(`${n}: a ${Th.kind} stands in the water or in a building`);
+        const hi = M.meshTown(T, { ground: g }), lo = M.meshTown(T, { ground: g, low: true });
+        for (const [q, mesh, B] of [['High', hi, S.TOWN_BUDGET], ['Low', lo, S.TOWN_BUDGET.low]]) {
+          const C = M.townCost(mesh);
+          expect(C.near.calls <= B.calls && C.near.triangles <= B.triangles && C.far.calls <= S.TOWN_BUDGET.far.calls && C.far.triangles <= S.TOWN_BUDGET.far.triangles, `${n} on ${q}: ${C.near.calls} draws and ${Math.round(C.near.triangles)} triangles up close, ${C.far.calls} and ${Math.round(C.far.triangles)} from far off: over the budget`);
+          for (const k of ['ground', 'buildings', 'blocks', 'small', 'panes']) if (!(mesh[k].triangles > 0) || mesh[k].position.some((v) => !Number.isFinite(v))) errors.push(`${n} on ${q}: the ${k} batch is empty or broken`);
+        }
+        const Y = hi.tally;
+        expect(Math.abs(Y.lit / Y.windows - S.TOWN_NIGHT.lit) < 0.12 && Y.paper >= 20 && hi.lamps.length >= 30, `${n} at night: ${Y.lit} of ${Y.windows} screens lit, ${Y.paper} paper lanterns, ${hi.lamps.length} lamps`);
+        // a screen glows through the whole sheet: warmest in the middle, dimmer at its edges, never dark there
+        const W = hi.panes.warm, L0 = hi.panes.lit, sheet = L0.findIndex((v, i) => i % 2 === 0 && v < 1) * 1.5, sum = (i) => W[i] + W[i + 1] + W[i + 2];
+        expect(sum(sheet) > sum(sheet + 3) && sum(sheet + 3) > 0.25 * sum(sheet), `${n}: its paper screens should glow from the middle out`);
+        trials.push(`${name} ${T.lots.length} buildings, ${Math.round(M.townCost(hi).near.triangles)} triangles (${Math.round(M.townCost(lo).near.triangles)} on Low)`);
+      }
     }
     // ---- each town that is built
     const built = [], lampsBy = {};
@@ -4868,7 +4922,7 @@ const checks = {
     // Northwatch is a British harbour town on a temperate island (made so after its rng() calls)
     expect(world.ports.find((P) => P.name === 'Northwatch')?.biome === 'temperate', 'Northwatch should stand on a temperate island');
     const huts = world.ports.filter((P) => !S.townSpec(P.name)).length;
-    return { errors, note: `${Object.keys(S.PORTS).length} ports, ${new Set(feats).size} features; ${built.join('; ') || 'no towns'}; ${huts ? `${huts} ports keep their huts` : 'every port has its town'}` };
+    return { errors, note: `${Object.keys(S.PORTS).length} ports, ${new Set(feats).size} features; the eastern kit on trial: ${trials.join(', ')}; ${built.join('; ') || 'no towns'}; ${huts ? `${huts} ports keep their huts` : 'every port has its town'}` };
   },
 
   // Walking the ports (Phase 22.1): each town as a level (ashore/town-level.js), held to

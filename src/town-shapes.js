@@ -41,6 +41,8 @@ export function hexColor(hex) {
 
 // a paper lantern's light: its own colour, warmed and brightened
 const paperLit = (c) => [Math.min(1, c[0] * 0.55 + 0.6), Math.min(1, c[1] * 0.55 + 0.38), Math.min(1, c[2] * 0.45 + 0.1)];
+// … and one under an eave, close to its own colour: a red one glows red
+const roundLit = (c) => [Math.min(1, c[0] * 0.7 + 0.35), Math.min(1, c[1] * 0.8 + 0.1), Math.min(1, c[2] * 0.6 + 0.02)];
 
 // a growing batch of loose triangles: position, normal and colour a corner (and, for panes, what it shows when lit and when;
 // `tags`: what each corner is and which way it runs, as `mark` last said)
@@ -145,12 +147,12 @@ export function emit(B, M, parts, paint, lanterns = null) {
   const quad = (a, b, d, e, col) => { tri(a, b, d, col); tri(a, d, e, col); };
   for (const p of parts) {
     const kind = p[0], isPaper = typeof p[1] === 'string' && p[1].startsWith('paper'), lit = (p[1] === 'glass' || p[1] === 'fire' || isPaper) && kind === 'box';
-    if (lit && lanterns) { const [, slot, w, h, d, x, y, z] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null }); continue; }
+    if (lit && lanterns) { const [, slot, w, h, d, x, y, z, round] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null, round: round === true }); continue; }
     if (p[1] === 'fire') continue;                    // (a fire is only ever drawn lit)
     const col = paint(p[1]);
     if (kind === 'box') {
-      // (`bare`: the faces nobody sees, left out: 'f' its front, 'b' back, 'r' and 'l' its sides, 't' top, 'u' under)
-      const [, , w, h, d, x, y, z, bare = ''] = p, x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2, show = (f) => !bare.includes(f);
+      // (its last entry, `bare`: the faces nobody sees, left out: 'f' its front, 'b' back, 'r' and 'l' its sides, 't' top, 'u' under; a paper lantern's is `true` when it is round)
+      const [, , w, h, d, x, y, z, last] = p, bare = typeof last === 'string' ? last : '', x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2, show = (f) => !bare.includes(f);
       if (show('f')) quad([x0, y, z1], [x1, y, z1], [x1, y1, z1], [x0, y1, z1], col);
       if (show('b')) quad([x1, y, z0], [x0, y, z0], [x0, y1, z0], [x1, y1, z0], col);
       if (show('r')) quad([x1, y, z1], [x1, y, z0], [x1, y1, z0], [x1, y1, z1], col);
@@ -186,6 +188,9 @@ export function emit(B, M, parts, paint, lanterns = null) {
         const [a, b, d] = f.map((i) => ICO.v[i]);
         tri([x + a[0] * rx, y + a[1] * ry, z + a[2] * rz], [x + b[0] * rx, y + b[1] * ry, z + b[2] * rz], [x + d[0] * rx, y + d[1] * ry, z + d[2] * rz], col, a, b, d);
       }
+    } else if (kind === 'face') {
+      const [, , a, b, d, e] = p;
+      if (e) quad(a, b, d, e, col); else tri(a, b, d, col);
     } else if (kind === 'quad') {
       const [, , w, h, face, x, y, z] = p;
       quad(...panel(face, x, y, z, w, h), col);
@@ -288,12 +293,18 @@ export function meshTown(T, { ground, low = false } = {}) {
     const [a, b, d, e] = corners.map(P), order = mx > 0 ? [a, b, d, a, d, e] : [a, d, b, a, e, d];
     for (const p of order) Pn.put(...p, 0, 1, 0, day, lit, on, offAt);
   };
+  // a paper screen: lit through the whole sheet, warmest in the middle and dimmer out to its edges (its lattice stands dark against it)
+  const screen = (M, [a, b, d, e], day, lit, on, offAt) => {
+    const c = Math.cos(M.yaw), s = Math.sin(M.yaw), mx = M.mirror ? -1 : 1, edge = [lit[0] * 0.62, lit[1] * 0.5, lit[2] * 0.4], mid = a.map((v, i) => (v + d[i]) / 2);
+    const put = ([lx, ly, lz], glow) => Pn.put(M.x + lx * mx * c + lz * s, M.y + ly, M.z - lx * mx * s + lz * c, 0, 1, 0, day, glow, on, offAt);
+    for (const [p, q] of [[a, b], [b, d], [d, e], [e, a]]) { put(mid, lit); put(mx > 0 ? p : q, edge); put(mx > 0 ? q : p, edge); }
+  };
   const lantern = (L, n, quayLamp = false) => {
     // a lantern's glass: a little box of panes that all light together, and a glow round it (every other one on Low);
     // a fire burns day and night, and its glow is bigger; a paper lantern is its own colour by day, and lit in it
-    const [w, h, d] = L.box, [x, y, z] = L.local, on = L.fire ? -1 : N.from + 0.05 * hash2(n, 3, seed), col = L.fire ? fireCol : L.paper ? paperLit(L.paper) : lampCol;
-    // (a paper lantern hangs on a string across the way: its faces look up and down the way, and its sides are left to the glow)
-    for (const [face, o] of L.paper ? [['f', d / 2], ['b', d / 2]] : [['f', d / 2], ['b', d / 2], ['r', w / 2], ['l', w / 2]]) {
+    const [w, h, d] = L.box, [x, y, z] = L.local, on = L.fire ? -1 : N.from + 0.05 * hash2(n, 3, seed), col = L.fire ? fireCol : L.paper ? (L.round ? roundLit : paperLit)(L.paper) : lampCol;
+    // (a paper lantern hangs on a string across the way: its faces look up and down the way, and its sides are left to the glow; one under an eave is `round`, seen from every side)
+    for (const [face, o] of L.paper && !L.round ? [['f', d / 2], ['b', d / 2]] : [['f', d / 2], ['b', d / 2], ['r', w / 2], ['l', w / 2]]) {
       const cs = face === 'f' ? panel('f', x, y, z + o, w, h) : face === 'b' ? panel('b', x, y, z - o, w, h) : face === 'r' ? panel('r', x + o, y, z, d, h) : panel('l', x - o, y, z, d, h);
       pane(L.M, cs, L.fire ? fireCol : L.paper || off, col, on, 9);
     }
@@ -310,20 +321,27 @@ export function meshTown(T, { ground, low = false } = {}) {
     emit(Bl, M, tpl.block || tpl.parts.filter((p) => p[1] !== 'glass' && p[1] !== 'fire'), paint);
     for (const Q of lanterns) lantern(Q, nLantern++);
     tpl.panes.forEach((p, pi) => {
-      const how = p[6], h1 = hash2(li, pi * 3 + 1, seed), h2 = hash2(li, pi * 3 + 2, seed), h3 = hash2(li * 5 + 1, pi + 9, seed);
+      const how = p[6], when = p[7] || how, paper = how === 'paper', h1 = hash2(li, pi * 3 + 1, seed), h2 = hash2(li, pi * 3 + 2, seed), h3 = hash2(li * 5 + 1, pi + 9, seed);
       const always = how === 'always' || (L.role === 'cottage' && pi === 0);   // Grandma's window is lit every night, whatever the hour
       let on = 9, offAt = 9, lit = hexColor(W.warm[Math.floor(h3 * W.warm.length)]);
       if (always) on = N.from - 0.04;
-      else if (how === 'early') on = N.from;
+      else if (when === 'early') on = N.from;
       else if (how === 'church') { if (h1 < 0.85) on = N.from + 0.1 + h2 * 0.1; lit = hexColor(W.church[pi % W.church.length]); }
       else if (how !== 'dark' && h1 < N.lit) { on = N.from + h2 * (N.to - N.from); if (hash2(li * 13 + pi, 41, seed + 5) < N.bed) offAt = 0.1 + 0.85 * hash2(li, pi + 77, seed); }
-      pane(M, paneAt(p, 0.03), how === 'dark' ? frame : glass, lit, on, offAt);
+      if (paper) screen(M, paneAt(p, 0.03), hexColor(W.paper), lit, on, offAt);
+      else pane(M, paneAt(p, 0.03), how === 'dark' ? frame : glass, lit, on, offAt);
       if (how !== 'dark') { tally.windows++; if (on < 1) tally.lit++; if (offAt < 1) tally.bed++; if (always) tally.always++; }
       if (how === 's') {
         const sw = p[3] * 0.42, col = paint('shutter');
         for (const side of [-1, 1]) quadTo(Bd, M, paneAt(p, 0.025, side * (p[3] / 2 + sw / 2 + 0.03), sw), col);
       }
-      if (!low && how !== 'dark' && p[3] >= 0.6) {
+      if (!low && paper) {
+        // a screen's lattice, in place of glazing bars: uprights every half metre or so, and two bars across. It lights
+        // with the paper, and is never far from its colour: dark bars break up into what looks like writing from far off
+        const n = Math.max(2, Math.round(p[3] / 0.48)), wood = hexColor(W.lattice), dusk = [lit[0] * 0.5, lit[1] * 0.36, lit[2] * 0.24], bar = (...at) => pane(M, paneAt(p, 0.045, ...at), wood, dusk, on, offAt);
+        for (let k = 1; k < n; k++) bar((k / n - 0.5) * p[3], 0.075);
+        for (const k of p[4] > 1.2 ? [0.3, 0.66] : [0.5]) bar(0, p[3], p[4] * k, 0.075);
+      } else if (!low && how !== 'dark' && p[3] >= 0.6) {
         // glazing bars: with the small things, so only from close by (and not at all on Low)
         quadTo(Sm, M, paneAt(p, 0.045, 0, 0.07), frame);
         quadTo(Sm, M, paneAt(p, 0.045, 0, p[3], p[4] / 2 - 0.035, 0.07), frame);

@@ -11,7 +11,7 @@ import { POSES, LIGHTS, VIEWS, WEATHERS } from './presets.js';
 import { ASHORE_BIOMES } from '../config.js';
 import { paintsOf } from '../paints.js';
 import { KINDS, SPECIALS } from '../fireworks/shells.js';
-import { PORTS } from '../town-styles.js';
+import { PORTS, TRIALS } from '../town-styles.js';
 import { FLOWER_KINDS } from '../ashore/flowers.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';
 import { PEOPLE, guestsAt, livesAt } from '../town-people.js';
@@ -26,6 +26,7 @@ export const streetPeople = (port = 'Port Haven', night = false) => (PEOPLE[port
 export const streetNames = (port) => [...Object.keys(PEOPLE[port].keepers), ...(port === 'Port Haven' ? ['grandma'] : []), 'sable', ...guestsAt(livesAt(port)).map((G) => G.id)];
 const SOUTHERN = TOWNS.filter((k) => PORTS[k].style === 'southern');
 const NORTHERN = Object.fromEntries(Object.entries(PORTS).filter(([, P]) => P.style === 'northern'));
+const EAST_LIGHTS = Object.fromEntries(['high', 'low'].flatMap((q) => ['noon', 'sunset', 'night'].map((light) => [`${q}, ${light}`, { light, ...(q === 'low' ? { low: '1' } : {}) }])));
 const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
 
 // The ship's paint-yard parameters (subjects.js), and the part of the livery
@@ -217,6 +218,11 @@ export const SHEETS = {
   'towns-low': { about: 'Every port that has its town at night on Low, from a deck 400 m out and from the crow\'s nest: what the cheapest town looks like after dark', tile: LANDSCAPE, make: grid('port', TOWNS, 'view', ['deck', 'crow'], { show: 'town', light: 'night', low: '1' }) },
   'town-kits': { about: "Each built port's kit in its colours, every template side by side, with a ship of tier 1 and one of tier 5 in front: a town mustn't make the ship look like a toy, or the other way round", tile: LANDSCAPE, make: rows(Object.fromEntries(TOWNS.map((port) => [port, { port }])), 'light', ['noon', 'night'], { show: 'kit', view: 'quarter' }) },
   'town-far': { about: "One port's town as it is drawn from further and further off (near, mid, far), on High and on Low, at noon and at night, from the crow's nest", tile: LANDSCAPE, make: (base) => rows({ 'high, noon': { light: 'noon' }, 'high, night': { light: 'night' }, 'low, noon': { light: 'noon', low: '1' }, 'low, night': { light: 'night', low: '1' } }, 'lod', ['near', 'mid', 'far'], { show: 'town', port: base.show === 'town' && base.port ? base.port : 'Port Haven', view: 'crow' })(base) },
+  // ---- the eastern kit (Phase 24.6), in its three palettes, before any port has it
+  'east-kits': { about: 'The eastern kit in its three palettes, every template side by side, by day, at dusk and at night, on High and on Low', tile: LANDSCAPE, make: rows(EAST_LIGHTS, 'port', Object.keys(TRIALS), { show: 'kit', view: 'quarter' }) },
+  'east-towns': { about: "A small eastern town in each palette on the far harbour's island: from a deck on the way in, from the crow's nest and the whole of it, by day, at dusk and at night, on High and on Low", tile: LANDSCAPE, make: (base) => ({ cols: 6, cells: Object.keys(TRIALS).flatMap((palette) => ['deck', 'crow', 'spot'].flatMap((view) => Object.entries(EAST_LIGHTS).map(([name, light]) => ({ label: `${palette} · ${view} · ${name}`, q: { ...carry(base, { show: 'trial', palette, view }), ...light } })))) }) },
+  'east-places': { about: "The eastern town's places in each palette, by day and at night: the quay, the street, the square, the hall, the inn, houses, a cottage, a storehouse, the lighthouse, the beach", tile: LANDSCAPE, make: rows(Object.fromEntries(Object.keys(TRIALS).flatMap((palette) => ['noon', 'night'].map((light) => [`${palette}, ${light}`, { palette, light }]))), 'at', ['quay', 'street', 'square', 'hall', 'inn', 'houses', 'cottage', 'store', 'light', 'beach'], { show: 'trial', view: 'spot' }) },
+  'east-close': { about: "The eastern kit's parts from close by, in each palette, by day and at night: a wall with a pine over it, a boat drawn up, a stone lantern, a paper screen, the hall's eaves, a cottage's ridge", tile: LANDSCAPE, make: rows(Object.fromEntries(Object.keys(TRIALS).flatMap((palette) => ['noon', 'night'].map((light) => [`${palette}, ${light}`, { palette, light }]))), 'at', ['wall', 'skiff', 'lantern', 'screen', 'eaves', 'ridge'], { show: 'trial', view: 'spot' }) },
   // ---- a town on foot (Phase 22.3): the near kit and the ground's texture, from where you'd stand
   'town-street': { about: "One port's town on foot (Port Haven unless the page shows another home port), by day and by night: from the pier, along the quay, at each keeper's door (the shipwright, the paint yard, the chandler, the board, the Tailor, and Grandma at Port Haven), up the main street, on the square, under the washing in a lane, the paving underfoot and the view from the bench", tile: LANDSCAPE, make: (base) => {
     const port = base.show === 'street' && base.port ? base.port : 'Port Haven', at = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', ...(port === 'Port Haven' ? ['grandma'] : []), 'main', 'square', 'lane', 'paving', ...(port in NORTHERN ? ['foot', 'top'] : []), ...(PORTS[port]?.pond ? ['pond'] : []), 'bench'];

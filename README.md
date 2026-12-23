@@ -279,6 +279,7 @@ src/
   town-styles.js  port towns as data: which port has which style and feature, and each style's kit (templates, palettes, rows, lights); the home kit (pure)
   town-north.js   the northern kit: its templates, small things and palettes (pure)
   town-south.js   the southern kit: its templates, small things (paper lanterns on strings among them) and palettes (pure)
+  town-east.js    the eastern kit, for the far sea's ports to come: its templates in three looks (tile, thatch, red tile), small things and palettes (pure)
   town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall, the lantern stair's chapel, the bull ring, the windmills and their sails (pure)
   town-bits.js    what every kit shares: fixed colours, a door's lantern, the small things, the upturned hull's shape (pure)
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
@@ -392,7 +393,7 @@ src/
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
-                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side),
+                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit; its bench and the view from it)

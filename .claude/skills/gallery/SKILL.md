@@ -65,6 +65,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `gallery.show({ show: 'street', port: 'Coralgate' })` first.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
+  `port=vermilion|snow|redTile` is the eastern kit (24.6a), which no port has yet; `low=1`.
+- `trial`: a small town of the eastern kit on the far harbour's island:
+  `show=trial&palette=vermilion|snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
+  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `east-kits`, `east-towns`, `east-places`, `east-close`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
   `at=mountain|summit|town|dock|reach|jetty|channel`. With `after=1`, New Saltmarsh
   at `grown=0-3` (its four looks, by refugees' quests done):
@@ -126,7 +130,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
-`town-kits`, `towns-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
+`town-kits`, `towns-low`, `east-kits`, `east-towns`, `east-places`, `east-close`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`… (`gallery.list()` has
