@@ -5805,10 +5805,12 @@ next free). Where it differs:
   lighthouse, standing stones, a whale's bones, a bell in a frame, a hot
   spring, a basalt organ, a giant clam), then six more (a watchtower, a
   balloon, a hermit's hut, a fort, a stone face, a rowboat in a tree), which
-  took `APART` from 1.5 km to the 3 the plan wanted. On four low islands the piece stands beside the path; at sea the
-  model stands on the island's flattest high ground (`seaSpot`), which
-  needn't be where the level has it. The other six kits are under *Left
-  over from shipped phases* in [feature-plan.md](feature-plan.md).
+  took `APART` from 1.5 km to the 3 the plan wanted, then the last six (a
+  waterfall shrine, a smugglers' cave, a frozen ship's figurehead, a
+  lighthouse keeper's cottage, a turtle nesting beach, a shipwright's
+  half-built hull). The turtles are on the sand by the landing. On five low
+  islands the piece stands beside the path; at sea the model stands on the island's flattest high ground (`seaSpot`), which
+  needn't be where the level has it. The organ doesn't hum.
 - **Moves:** `assignMoves` in `ashore/island-moves.js` (not `planFor`) hands
   them out with no dice: an own move on a third of a biome's islands at
   most, up to two more away from home, no move on more than half of a

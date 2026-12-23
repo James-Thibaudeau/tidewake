@@ -902,8 +902,8 @@ function island(q, stage) {
   }
   // the ridge walk's dome on its peak, close, as you'd see it from the side facing home
   if (I.secret) PLACES.dome = { ...P(I.landmarkAt.x, I.landmarkAt.z, I.landmarkAt.y + 4), span: 60, yaw: from(I, home) + 0.4, pitch: 0.16 };
-  // its set piece on its high ground (world.js, buildSetPieceSea), from the side facing home
-  if (I.pieceAt) { const A = I.pieceAt, T = SET_PIECES[I.piece].tall * SEA_SCALE; PLACES.piece = { ...P(I.x + A.x, I.z + A.z, A.y + T * 0.45), span: T * 2.6 + 12, yaw: from(I, home) + 0.35, pitch: 0.12 }; }
+  // its set piece where it stands (world.js, buildSetPieceSea), from its front: the side facing home, or for one on the shore the water
+  if (I.pieceAt) { const A = I.pieceAt, T = SET_PIECES[I.piece].tall * SEA_SCALE; PLACES.piece = { ...P(I.x + A.x, I.z + A.z, A.y + T * 0.45), span: T * 2.6 + 12, yaw: A.rot + 0.35, pitch: 0.12 }; }
   // Tumbledown Key's ruin on its hill and its gate on the beach, each from the sea's side
   if (I.mark === 'tumbledown') {
     const G = I.gateAt, side = { x: G.x + Math.sin(G.rot) * 100, z: G.z + Math.cos(G.rot) * 100 };
