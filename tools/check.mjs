@@ -3859,11 +3859,11 @@ const checks = {
     const { ASHORE_BIOMES, FAR } = await load('config.js');
     const climber = await testClimber();
     // ---- every kit: words, a look, solids inside its ground, biomes and plans that are
-    const art = source[join(SRC, 'ashore', 'set-piece-art.js')] || '';
+    const art = ['set-piece-art.js', 'set-piece-more.js'].map((f) => source[join(SRC, 'ashore', f)] || '').join('\n');
     for (const k of PIECE_KINDS) {
       const K = SET_PIECES[k];
       if (!PIECE_TEXT.names[k]) errors.push(`set piece ${k}: no name in PIECE_TEXT.names`);
-      if (!new RegExp(`\\n  ${k}\\(\\) \\{`).test(art)) errors.push(`set piece ${k}: not drawn in ashore/set-piece-art.js`);
+      if (!new RegExp(`\\n  ${k}\\(\\) \\{`).test(art)) errors.push(`set piece ${k}: not drawn in ashore/set-piece-art.js or set-piece-more.js`);
       for (const b of K.biomes) if (!ASHORE_BIOMES.has(b)) errors.push(`set piece ${k}: biome "${b}" is not one you land on`);
       for (const p of K.plans) if (!PLANS[p]) errors.push(`set piece ${k}: no plan called "${p}"`);
       if (!(K.keep >= K.r)) errors.push(`set piece ${k}: what grows keeps ${K.keep} m off, inside its ground (${K.r} m)`);
@@ -3900,6 +3900,7 @@ const checks = {
       const P = L.piece;
       if (!P) { errors.push(`${what}: no set piece laid out`); return 0; }
       if (LOW.includes(L.plan) && P.place !== 'low' && I.name) errors.push(`${what}: not down on the floor (${P.place}), but the chart says "${PIECE_TEXT.where[L.plan]}"`);
+      if (SET_PIECES[P.kind].shore && I.name && (P.place !== 'shore' || L.T.groundTag(P.x, P.z) !== 'sand')) errors.push(`${what}: the ${P.kind} belongs on the shore, and stands on ${L.T.groundTag(P.x, P.z)} (${P.place})`);
       // nothing of the layout's under it
       const mine = P.colliders.map(colliderPlan);
       for (const [ci, pl] of L.colliders.map(colliderPlan).entries()) {
@@ -3918,7 +3919,8 @@ const checks = {
         const dx = B.x - A.x, dz = B.z - A.z, t = Math.max(0, Math.min(1, ((fx - A.x) * dx + (fz - A.z) * dz) / (dx * dx + dz * dz || 1))), d = Math.hypot(fx - A.x - dx * t, fz - A.z - dz * t);
         if (d < bd) { bd = d; best = i; }
       }
-      if (best < 0 || bd > 1) { errors.push(`${what}: the way to the ${P.kind} doesn't leave from the way up (${bd.toFixed(1)} m off it)`); return 0; }
+      // (1.5 m: a walk that starts where a jump lands starts beside the route's node there; the climber walks it all the same)
+      if (best < 0 || bd > 1.5) { errors.push(`${what}: the way to the ${P.kind} doesn't leave from the way up (${bd.toFixed(1)} m off it)`); return 0; }
       const nodes = [...R.slice(0, best), ...P.way.map(([x, z]) => ({ type: 'ground', x, z, y: L.T.groundAt(x, z) })), { type: 'ground', ...P.stand }];
       return climber(level, nodes, `${what}, to the ${P.kind}`, errors, 3);
     };

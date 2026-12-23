@@ -36,10 +36,10 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `view=waist` are close on her gallery and her rails.
 - `outfit`, `ship`, `prop`, `rowboat`, `tree`, `arch`, `volcano`, `spire`, `wreck`, `grove`,
   `archway`, `cinderhorn`, `frostspire`, `level`, `sealife`, `kraken`, `pacer`, `avalanche`, `yeti`, `dive`.
-- `piece`: a set piece on its own (Phase 18.4): `show=piece&kind=windmill|lighthouse|stones|bones|bell|spring|organ|clam|watchtower|balloon|hut|fort|face|rowboat`,
+- `piece`: a set piece on its own (Phase 18.4): `show=piece&kind=windmill|lighthouse|stones|bones|bell|spring|organ|clam|watchtower|balloon|hut|fort|face|rowboat|shrine|cave|figurehead|cottage|turtles|hull`,
   or `kind=all` for every one in a row; `explorer=1` stands the explorer beside it. At sea:
   `show=island&piece=<kind>&at=piece` (the island the world gives it; `pick=1` the next). Ashore:
-  `show=level&piece=<kind>&at=piece&view=spot`. Sheets `pieces`, `pieces-round`, `pieces-ashore`, `pieces-sea`.
+  `show=level&piece=<kind>&at=piece&view=spot`. Sheets `pieces`, `pieces-round`, `pieces-new` (the last six), `pieces-ashore`, `pieces-sea`.
 - `island`: one real island at sea, by name:
   `show=island&name=Moon Island&at=chart|deck|crow|back|bowl|mouth|horn|flowers`,
   or `form=twin` for the biggest island of a form;
@@ -124,7 +124,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `running`, `hats`, `hats-back`, `hats-round`, `hair`, `heads`, `faces`, `collars`, `straps`, `hems`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
-`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
+`fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
 `town-kits`, `towns-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,

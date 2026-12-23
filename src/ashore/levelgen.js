@@ -232,7 +232,7 @@ function buildDecor(L, group, colliders, quality, seed) {
     e.set(rng() * 0.6, rng() * TAU, rng() * 0.4); q.setFromEuler(e);
     v.set(x, h - s * 0.25, z); sc.set(s, s * (0.8 + rng() * 0.6), s);
     m.compose(v, q, sc);
-    if (crabWalk(x, z, 0.5 + 0.85 * s) || byFlower(x, z, 0.7 + 0.85 * s)) return;
+    if (crabWalk(x, z, 0.5 + 0.85 * s) || byFlower(x, z, 0.7 + 0.85 * s) || byPiece(x, z, 0.5 + 0.85 * s)) return;
     (buckets[D.boulder || 'rock'] ||= []).push(m.clone());
     colliders.push(cyl(x, z, 0.8 * s, h - 1, h + s * 1.1, 'stone'));
   };

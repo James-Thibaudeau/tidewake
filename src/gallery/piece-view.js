@@ -1,10 +1,10 @@
 // The gallery's look at set pieces (Phase 18.4: the rules ashore/set-pieces.js,
-// the look ashore/set-piece-art.js): one kit on the floor, as it stands ashore,
-// its moving parts going. `kind` is which (windmill, lighthouse, … clam; `all`
+// the look ashore/set-piece-art.js and set-piece-more.js): one kit on the floor, as it stands ashore,
+// its moving parts going. `kind` is which (windmill, lighthouse, … hull; `all`
 // stands them in a row); `explorer=1` stands the explorer beside it, for its
 // size. On its island: `show=level&at=piece&piece=<kind>`; at sea, on the real
 // island that has it: `show=island&piece=<kind>&at=piece`. The sheets are
-// `pieces`, `pieces-round`, `pieces-ashore` and `pieces-sea`.
+// `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore` and `pieces-sea`.
 import * as THREE from 'three';
 import { buildSetPiece } from '../ashore/set-piece-art.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';

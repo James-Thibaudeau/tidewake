@@ -152,6 +152,8 @@ export const SHEETS = {
   // ---- the pressed-flower book (ashore/flower-art.js)
   'pieces': { about: 'Every set piece on the floor with the explorer for size, by day and by night', tile: SQUARE, make: wrapped('light', ['noon', 'night'], 'kind', PIECE_KINDS, 7, { show: 'piece', view: 'spot', explorer: '1' }) },
   'pieces-round': { about: 'Every set piece from the front, the side, the back and above', tile: SQUARE, make: wrapped('view', ['front', 'side', 'rear', 'top'], 'kind', PIECE_KINDS, 7, { show: 'piece' }) },
+  'pieces-new': { about: 'The last six set pieces (set-piece-more.js) with the explorer for size: as you come up to each, from the front, the side, the back and above, and at night', tile: SQUARE,
+    make: (base) => { const six = PIECE_KINDS.slice(-6); return { cols: 6, cells: [['spot'], ['front'], ['side'], ['rear'], ['top'], ['spot', 'night']].flatMap(([view, light]) => six.map((k) => ({ label: `${k} · ${light || view}`, q: { ...carry(base, { show: 'piece', explorer: '1' }), kind: k, view, ...(light && { light }) } }))) }; } },
   'pieces-ashore': { about: 'Every set piece where it stands on a generated island of a biome it fits, from where you stand to look at it', tile: SQUARE,
     make: (base) => ({ cols: 5, cells: PIECE_KINDS.map((k) => ({ label: k, q: { ...carry(base, { show: 'level', at: 'piece', view: 'spot' }), piece: k, biome: SET_PIECES[k].biomes[0] } })) }) },
   'pieces-sea': { about: 'Every set piece on the real island that has it, at sea: close, and from the deck', tile: LANDSCAPE, make: wrapped('at', ['piece', 'deck'], 'piece', PIECE_KINDS, 7, { show: 'island', view: 'spot' }) },
