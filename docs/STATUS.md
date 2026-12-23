@@ -5199,7 +5199,7 @@ picked up any time.
       grazes, and looks up when you come near. Nobody lives at Saltmarsh.
       Driftwood's spot with no way back was a market stall: from the slope above, a
       jump just reached its counter, among the goods. Nobody hops onto the stalls
-      there now (`shutStalls` in `town-styles.js`). Also at Driftwood: the step up
+      there now (nor in any other town, since: see Known issues). Also at Driftwood: the step up
       from the quay to each boardwalk is drawn, a step is laid up to the
       hull's deck before her stair, and the end of the quay's hidden wall no longer
       stands half a metre out of that deck. A box of flowers is left out where it would
