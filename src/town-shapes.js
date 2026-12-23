@@ -27,6 +27,8 @@ const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
 /** How long a stair's treads are (Lanternfall's lantern stair). */
 const TREAD = 1.0;
+/** …and how high a step of one may rise: a taller tread is split (ashore/town-ways.js's TOWN_WALK.rise, so you walk on what is drawn). */
+const STEP = 0.25;
 /** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall. */
 export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall'];
 const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
@@ -396,7 +398,11 @@ export function meshTown(T, { ground, low = false } = {}) {
       ys.push(Math.max(QUAY.top + 0.08, g + 0.2, Pv.top != null ? Pv.top - (total - ((j + 1) * total) / n) * 0.5 : -Infinity));
     }
     for (let j = 0; j < n; j++) {
-      const a = along((j * total) / n), b = along(((j + 1) * total) / n), y = ys[j], y0 = j ? ys[j - 1] : y - 0.2;
+      const was = j ? ys[j - 1] : ys[j] - 0.2, k = Math.max(1, Math.ceil(Math.abs(ys[j] - was) / STEP - 1e-9));
+      for (let i = 0; i < k; i++) step(along(((j + i / k) * total) / n), along(((j + (i + 1) / k) * total) / n), was + ((ys[j] - was) * i) / k, was + ((ys[j] - was) * (i + 1)) / k);
+    }
+    // one step, from a to b along the stair, its top at y and the one before it at y0
+    function step(a, b, y0, y) {
       const edge = (p, e, yy) => [p.x + p.px * e * half, yy, p.z + p.pz * e * half];
       faceTo(G, edge(a, -1, y), edge(a, 1, y), edge(b, 1, y), edge(b, -1, y), [0, 1, 0], top);
       if (Math.abs(y - y0) > 0.01) faceTo(G, edge(a, -1, y0), edge(a, 1, y0), edge(a, 1, y), edge(a, -1, y), y > y0 ? [-a.ux, 0, -a.uz] : [a.ux, 0, a.uz], dark);
@@ -490,7 +496,7 @@ export function townCost(M, { low = M.low } = {}) {
   const always = { calls: 3, triangles: M.ground.triangles + M.panes.triangles + M.lamps.filter((l) => !l.dim).length };   // the ground, the panes, the lamps' glow
   const mid = { calls: always.calls + 2 + turning, triangles: always.triangles + M.buildings.triangles + puffs + sails };  // + the buildings, their smoke, the mills' sails
   const near = {
-    calls: mid.calls + (low ? 5 : 7) + turning,        // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands (and the streaks, not on Low), the sails' ink
+    calls: mid.calls + (low ? 4 : 6) + (M.clock.length ? 1 : 0) + turning,        // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands where it has one (and the streaks, not on Low), the sails' ink
     triangles: mid.triangles + M.buildings.triangles + M.small.triangles * (low ? 1 : 2) + boats * 2 + hands + streaks + sails,
   };
   const far = { calls: always.calls + 2, triangles: always.triangles + M.blocks.triangles + 2 };         // + the plain blocks, the glow over the town

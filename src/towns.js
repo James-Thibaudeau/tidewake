@@ -19,7 +19,7 @@ import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
 
 /** The towns that can be walked so far, by name. */
-export const WALKABLE = new Set(['Port Haven']);
+export const WALKABLE = new Set(['Port Haven', 'Lanternfall', 'Brightwater', 'Windrest']);
 
 export class Towns {
   constructor(game) {

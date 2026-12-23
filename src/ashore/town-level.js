@@ -239,8 +239,8 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   // the way up (town-ways.js), with its own paving where it is a path
   const way = wayFor(T, ground, colliders);
   const paveAt = paveGrid(T.paving, way.paving || []);
-  // (with the paving as drawn to stand on, only the way up's own, which the sea never draws, goes by the grid)
-  const byGrid = !paved ? paveAt : way.paving?.length ? paveGrid(way.paving) : () => '';
+  // (with the paving as drawn to stand on, nothing goes by the grid: the way up's own is the near kit's to draw and lay)
+  const byGrid = !paved ? paveAt : () => '';
   const groundAt = (x, z) => {
     const g = ground(x, z), laid = paved ? paved(x, z) : -Infinity;
     if (laid > g) return laid;

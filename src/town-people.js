@@ -70,6 +70,69 @@ export const PEOPLE = {
       { id: 'hoop', walk: [[7, 57], [-4, 57], [-8, 50]], pace: 1.9, rest: 3, look: { skin: '#d9a47a', hair: 'short', hairCol: '#8a5a2e', hat: 'cap', hatCol: '#b5483c', coat: '#3f6b8c', legs: '#7a6a4a', size: 0.63 } },
     ],
   },
+  Lanternfall: {
+    keepers: {
+      shipwright: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'scarf', hatCol: '#e8a03a', coat: '#f1e6cc', legs: '#4a4f63', apron: '#8a5a38', size: 1.05, hold: 'hammer' },
+      paint: { skin: '#d9a47a', hair: 'curls', hairCol: '#2a1d16', hat: 'none', coat: '#e07a8a', legs: '#4a4640', apron: '#f4ecd8', splashes: true, size: 0.98, hold: 'brush' },
+      chandler: { skin: '#b97f55', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#2f8f9a', legs: '#454545', dress: true, neck: '#f4d35e', size: 0.99, hold: 'rope' },
+      board: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'straw', hatCol: '#e6d7a4', coat: '#f4efe2', legs: '#3d4a5e', beard: true, size: 0.95, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#6f4329', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#e0533f', legs: '#5a2f3a', dress: true, shawl: '#f2c14e', size: 1.02, hold: 'tape' },
+    },
+    folk: [
+      { id: 'lamplighter', walk: [[3, 6], [30, 6]], pace: 0.95, rest: 6, night: true, says: 'lamplighter', look: { skin: '#a86b3f', hair: 'short', hairCol: '#a9adb8', hat: 'cap', hatCol: '#a8432f', coat: '#3a4f6e', legs: '#33343f', neck: '#f2a03a', size: 1.03, hold: 'stick' } },
+      { id: 'mother', at: [4, 56], face: [0, 50], says: 'mother', look: { skin: '#d9a47a', hair: 'bun', hairCol: '#7a6a5e', hat: 'none', coat: '#8a5fa8', legs: '#454545', dress: true, shawl: '#f4e2ea', size: 0.97 } },
+      { id: 'choir', perch: [2.45, 9.49, -1.95], face: 'sea', says: 'choir', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#7a3b2a', hat: 'none', coat: '#fbf8f1', legs: '#3d4a5e', dress: true, neck: '#c75a45', size: 0.98 } },
+      { id: 'sweets', at: [-12, 5.6], face: 'sea', says: 'sweets', look: { skin: '#8d5a3a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#f2a03a', legs: '#5a4636', dress: true, apron: '#fbf8f1', size: 1.0, hold: 'basket' } },
+      { id: 'gossip', at: [24, 8], face: [25.2, 7.2], night: true, says: 'talk', look: { skin: '#c98e64', hair: 'short', hairCol: '#2a1d16', hat: 'straw', hatCol: '#e6d7a4', coat: '#5fa8b8', legs: '#6f6352', size: 1.03 } },
+      { id: 'friend', at: [25.2, 7.2], face: [24, 8], look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#f4d35e', legs: '#454545', dress: true, size: 0.97 } },
+      { id: 'evening', at: [-5, 50.2], face: [0, 40], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'short', hairCol: '#d8d2c8', hat: 'brim', hatCol: '#5a4a3a', coat: '#7a8f6a', legs: '#4a4640', size: 1.0, stoop: 0.06, hold: 'stick' } },
+      { id: 'bridesmaid', walk: [[8, 57], [-3, 58], [3, 50]], pace: 1.8, rest: 3, look: { skin: '#d9a47a', hair: 'tail', hairCol: '#3f2416', hat: 'none', coat: '#f7b8c4', legs: '#f4efe2', dress: true, size: 0.64 } },
+      { id: 'porter', walk: [[6, 23.7], [42, 23.7]], pace: 1.15, rest: 5, look: { skin: '#7f4a2a', hair: 'short', hairCol: '#1d1d24', hat: 'none', coat: '#cfe0d8', legs: '#7a5a3a', pack: true, size: 1.05 } },
+      { id: 'lane', walk: [[-6, 36.2], [-36, 36.2]], pace: 0.95, rest: 7, night: true, look: { skin: '#b97f55', hair: 'bun', hairCol: '#2a1d16', hat: 'none', coat: '#4f8f86', legs: '#454545', dress: true, shawl: '#e8736a', size: 0.99, hold: 'basket' } },
+    ],
+  },
+  Brightwater: {
+    keepers: {
+      shipwright: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'straw', hatCol: '#e0cb8a', coat: '#e6d3a8', legs: '#5a4636', apron: '#7a4e2c', beard: true, size: 1.06, hold: 'hammer' },
+      paint: { skin: '#6f4329', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#d98a2a', legs: '#5a2f24', dress: true, apron: '#f4ecd8', splashes: true, size: 0.98, hold: 'brush' },
+      chandler: { skin: '#d9a47a', hair: 'short', hairCol: '#5a3a22', hat: 'none', coat: '#a8432f', legs: '#454545', neck: '#f2c14e', beard: true, size: 1.03, hold: 'rope' },
+      board: { skin: '#b97f55', hair: 'short', hairCol: '#e6e2da', hat: 'brim', hatCol: '#7a5a3a', coat: '#c9a86a', legs: '#4a4640', beard: true, size: 0.95, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#8d5a3a', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#fbf3e2', legs: '#454545', dress: true, neck: '#c8322f', size: 1.0, hold: 'tape' },
+    },
+    folk: [
+      { id: 'dancer', at: [5, 53], face: [0, 48], night: true, says: 'dancer', look: { skin: '#a86b3f', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#c8322f', legs: '#2f2a3a', dress: true, hem: '#e8413a', neck: '#f2c14e', size: 1.0 } },
+      { id: 'fan', at: [-26, 8], face: 'sea', says: 'fan', look: { skin: '#f0c9a4', hair: 'short', hairCol: '#a9adb8', hat: 'straw', hatCol: '#ecd9a0', coat: '#f6efe0', legs: '#b59a6a', size: 1.06 } },
+      { id: 'peppers', walk: [[4, 24.6], [40, 23.7]], pace: 1.0, rest: 6, says: 'peppers', look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'scarf', hatCol: '#e8b23a', coat: '#5f8a4a', legs: '#5a4636', dress: true, apron: '#f4ecd8', size: 0.99, hold: 'basket' } },
+      { id: 'cart', at: [13.5, 6.4], face: [4, 4], says: 'cart', look: { skin: '#c98e64', hair: 'short', hairCol: '#2a1d16', hat: 'straw', hatCol: '#d8c48a', coat: '#e0a62a', legs: '#7a5a3a', size: 0.7, hold: 'rope' } },
+      { id: 'gossip', at: [25, 8], face: [26.2, 7.2], night: true, says: 'talk', look: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a8432f', coat: '#d9b36a', legs: '#5a4636', size: 1.04 } },
+      { id: 'friend', at: [26.2, 7.2], face: [25, 8], look: { skin: '#d9a47a', hair: 'long', hairCol: '#3f2416', hat: 'none', coat: '#e07a4a', legs: '#454545', dress: true, size: 0.96 } },
+      { id: 'partner', at: [6.4, 52], face: [5, 53], night: true, look: { skin: '#6f4329', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#2a2420', coat: '#fbf3e2', legs: '#2f2a3a', neck: '#c8322f', size: 1.04 } },
+      { id: 'siesta', at: [-6, 50], face: 'sea', says: 'talk', look: { skin: '#b97f55', hair: 'short', hairCol: '#e6e2da', hat: 'straw', hatCol: '#e0cb8a', coat: '#8fa86a', legs: '#6f6352', size: 0.96, stoop: 0.08, hold: 'stick' } },
+      { id: 'porter', walk: [[-4, 7], [0, 14], [0, 35], [-30, 36.2]], pace: 1.1, rest: 5, look: { skin: '#c98e64', hair: 'short', hairCol: '#5a3a22', hat: 'none', coat: '#c47a3a', legs: '#4a4640', pack: true, size: 1.05 } },
+      { id: 'watch', walk: [[-6, 5.6], [-30, 5.6]], pace: 1.0, rest: 6, night: true, look: { skin: '#a86b3f', hair: 'short', hairCol: '#3f2416', hat: 'cap', hatCol: '#5a2f24', coat: '#7a3b2a', legs: '#3d3a46', size: 1.04 } },
+    ],
+  },
+  Windrest: {
+    keepers: {
+      shipwright: { skin: '#d9a47a', hair: 'tail', hairCol: '#5a3a22', hat: 'none', coat: '#3f7fbf', legs: '#efe6d2', apron: '#8a6b45', size: 1.02, hold: 'hammer' },
+      paint: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'scarf', hatCol: '#2f6fb0', coat: '#fbfaf6', legs: '#3d4a5e', apron: '#dfe9ee', splashes: true, size: 1.03, hold: 'brush' },
+      chandler: { skin: '#f0c9a4', hair: 'curls', hairCol: '#c99a52', hat: 'none', coat: '#f4efe2', legs: '#5a4636', dress: true, apron: '#cfe0ec', size: 1.0, hold: 'basket' },
+      board: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'cap', hatCol: '#2a5a9a', coat: '#4a6a8a', legs: '#efe6d2', beard: true, size: 0.95, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#8d5a3a', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#2f6fb0', legs: '#33343f', dress: true, neck: '#fbfaf6', size: 1.01, hold: 'tape' },
+    },
+    folk: [
+      { id: 'miller', at: [-13, 72], face: 'sea', says: 'miller', look: { skin: '#f3e2d2', hair: 'short', hairCol: '#efe9dc', hat: 'cap', hatCol: '#f7f3e8', coat: '#f4efe2', legs: '#d8d0be', apron: '#fbfaf6', beard: true, size: 1.07 } },
+      { id: 'kite', at: [23, 72], face: 'sea', says: 'kite', look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#e8b23a', legs: '#2f5560', size: 0.72, hold: 'rope' } },
+      { id: 'whitewash', at: [-8, 36.4], face: 'hill', says: 'whitewash', look: { skin: '#b97f55', hair: 'bun', hairCol: '#3f2416', hat: 'scarf', hatCol: '#fbfaf6', coat: '#5f93c4', legs: '#454545', dress: true, apron: '#fbfaf6', splashes: true, size: 0.98, hold: 'brush' } },
+      { id: 'chase', walk: [[4, 5.4], [30, 7], [-16, 5.4]], pace: 2.2, rest: 2, says: 'chase', look: { skin: '#f0c9a4', hair: 'short', hairCol: '#8a5a2e', hat: 'none', coat: '#8a6b45', legs: '#4a4f63', neck: '#c8553a', size: 1.02 } },
+      { id: 'gossip', at: [24, 8], face: [25.2, 7.2], night: true, says: 'talk', look: { skin: '#a86b3f', hair: 'short', hairCol: '#2a1d16', hat: 'cap', hatCol: '#2f6fb0', coat: '#dfe5e2', legs: '#4a6a8a', beard: true, size: 1.03 } },
+      { id: 'friend', at: [25.2, 7.2], face: [24, 8], look: { skin: '#d9a47a', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#6fa8d0', legs: '#454545', dress: true, size: 0.97 } },
+      { id: 'square', at: [5, 53], face: [0, 48], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#d8d2c8', hat: 'none', coat: '#3a4f6e', legs: '#33343f', dress: true, shawl: '#e3eef4', size: 0.93, stoop: 0.08, hold: 'stick' } },
+      { id: 'sacks', walk: [[-4, 7], [0, 14], [0, 35], [30, 36.2]], pace: 1.05, rest: 5, look: { skin: '#c98e64', hair: 'short', hairCol: '#efe9dc', hat: 'none', coat: '#e6e0d0', legs: '#6f6352', pack: true, size: 1.05 } },
+      { id: 'lane', walk: [[6, 23.7], [42, 23.7]], pace: 0.95, rest: 7, night: true, look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#fbfaf6', legs: '#454545', dress: true, shawl: '#3f8fcf', size: 1.0, hold: 'basket' } },
+      { id: 'hoop', walk: [[-4, 57], [6, 57], [8, 50]], pace: 1.9, rest: 3, look: { skin: '#d9a47a', hair: 'short', hairCol: '#5a3a22', hat: 'straw', hatCol: '#ecd9a0', coat: '#4f9ac0', legs: '#f4f1ea', size: 0.62 } },
+    ],
+  },
 };
 
 // ------------------------------------------------------------------ looks from the wardrobe
@@ -164,6 +227,9 @@ export function keeperSpot(L, P) {
 // ------------------------------------------------------------------ walks
 const GRID = 0.5;
 
+/** Paving people walk on: any but a stair (its treads stand over the ground they go by: whoever is on it has a `perch`). */
+const walked = (L, x, z) => { const kind = L.paveAt(x, z); return !!kind && kind !== 'stair'; };
+
 /** A leg from a to b with room all the way along it, that `ok` allows? */
 function legClear(L, a, b, ok, r) {
   const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.2);
@@ -182,7 +248,7 @@ export function wayBetween(L, A, B, ok) {
   const pad = 14, snap = (v) => Math.floor(v / GRID) * GRID, x0 = snap(Math.min(A.x, B.x) - pad), z0 = snap(Math.min(A.z, B.z) - pad);   // (one grid for every leg)
   const nx = Math.ceil((Math.max(A.x, B.x) + pad - x0) / GRID) + 1, nz = Math.ceil((Math.max(A.z, B.z) + pad - z0) / GRID) + 1;
   const at = (i) => ({ x: x0 + (i % nx) * GRID, z: z0 + Math.floor(i / nx) * GRID });
-  const free = new Int8Array(nx * nz), room = (i) => { if (!free[i]) { const p = at(i); free[i] = L.paveAt(p.x, p.z) && ok(p.x, p.z) && roomAt(L, p.x, p.z, 0.45) ? 1 : -1; } return free[i] > 0; };
+  const free = new Int8Array(nx * nz), room = (i) => { if (!free[i]) { const p = at(i); free[i] = walked(L, p.x, p.z) && ok(p.x, p.z) && roomAt(L, p.x, p.z, 0.45) ? 1 : -1; } return free[i] > 0; };
   const cell = (P) => {
     let best = -1, bd = 2;
     const ci = Math.round((P.x - x0) / GRID), cj = Math.round((P.z - z0) / GRID);
@@ -216,7 +282,7 @@ export function wayBetween(L, A, B, ok) {
   if (cost[goal] === Infinity) return null;
   const cells = [];
   for (let k = goal; k >= 0; k = from[k]) cells.unshift(at(k));
-  const paved = (x, z) => !!L.paveAt(x, z) && ok(x, z), out = [cells[0]];
+  const paved = (x, z) => walked(L, x, z) && ok(x, z), out = [cells[0]];
   for (let i = 0; i < cells.length - 1;) {
     let j = cells.length - 1;
     while (j > i + 1 && !legClear(L, cells[i], cells[j], paved, 0.42)) j--;
@@ -324,7 +390,7 @@ export function validatePeople(L, port, people) {
     }
     if (Math.abs(P.y - L.groundAt(P.x, P.z)) > 0.01) bad(P, 'is off the ground');
     if (!roomAt(L, P.x, P.z)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
-    for (let i = 1; i < (P.route?.length || 0); i++) if (!legClear(L, P.route[i - 1], P.route[i], (x, z) => !!L.paveAt(x, z), BODY.r)) bad(P, `walks into something between (${P.route[i - 1].x.toFixed(1)}, ${P.route[i - 1].z.toFixed(1)}) and (${P.route[i].x.toFixed(1)}, ${P.route[i].z.toFixed(1)})`);
+    for (let i = 1; i < (P.route?.length || 0); i++) if (!legClear(L, P.route[i - 1], P.route[i], (x, z) => walked(L, x, z), BODY.r)) bad(P, `walks into something between (${P.route[i - 1].x.toFixed(1)}, ${P.route[i - 1].z.toFixed(1)}) and (${P.route[i].x.toFixed(1)}, ${P.route[i].z.toFixed(1)})`);
   }
   return errors;
 }
