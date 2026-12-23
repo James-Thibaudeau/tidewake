@@ -4858,11 +4858,11 @@ const checks = {
     return { errors, note: `${built} towns walked by the real controller, ${(metres / 1000).toFixed(1)} km: ${walked.join(', ')}` };
   },
 
-  // The near kit (22.3): a home town up close: what stands about its streets, its kerbs and its washing.
+  // The near kit (22.3, 22.5): a town up close, in every style that has a kit: what stands about its streets, its kerbs and its washing.
   // Every piece is drawn (every colour it names is in the kit or the palette), within the budget on foot
   // on High and Low, out of the places, the way up's foot and the pier, on the ground and not over an
   // edge; washing high enough to walk under; the town still walked by the real controller with the
-  // furniture in it; and no kit yet for the styles 22.5 brings.
+  // furniture in it; and every town that can be walked has one.
   async townnear() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world } = await realWorld();
@@ -4870,13 +4870,14 @@ const checks = {
     const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
     const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
     const notes = [];
-    let home = 0;
+    let kits = 0;
+    const names = [...(source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
     for (const I of world.ports) {
       const E = S.PORTS[I.name];
       if (!E?.ready || !S.townSpec(I.name)) continue;
       const L = buildTownLevel(I), name = I.name;
-      if (E.style !== 'home') { expect(N.nearKit(L.town) === null && N.meshNear(L) === null, `${name}: the ${E.style} style has a near kit before 22.5`); continue; }
-      home++;
+      if (!N.nearKit(L.town)) { expect(N.meshNear(L) === null && !names.includes(name), `${name} can be walked, but the ${E.style} style has no near kit`); continue; }
+      kits++;
       let hi, lo;
       try { hi = N.meshNear(L); lo = N.meshNear(L, { low: true }); } catch (e) { errors.push(`${name}: ${e.message}`); continue; }
       // ---- the budget on foot, High and Low
@@ -4923,7 +4924,7 @@ const checks = {
       errors.push(...v.errors.map((e) => `${e} (with the near kit's furniture)`));
       notes.push(`${name} ${cost.join(', ')} (${solid.length} things to walk round, ${hi.near.cords.length} lines of washing)`);
     }
-    expect(home === 3, `${home} home towns with a near kit, not 3`);
+    expect(kits >= 3 && names.length, `${kits} towns with a near kit, and ${names.length} that can be walked`);
     // ---- a layout the near kit is given straight from layoutTown (as the gallery does) builds the same
     const P = world.ports.find((I) => I.name === 'Port Haven');
     expect(N.nearTown(buildTownLevel(P, { layout: layoutTown(P) })).items.length === N.nearTown(buildTownLevel(P)).items.length, 'Port Haven: the near kit differs with the layout handed in');
@@ -4971,7 +4972,7 @@ const checks = {
       // kit in it. Your feet are on what is drawn: the paving, a kerb's top, the bare ground beside them; every
       // piece of furniture stands on it; and the whole tour is still walked from the pier and back
       const drawn = drawnHeight(I), T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G);
-      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path']);
+      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path', 'ice', 'bank']);
       let under = 0, over = 0, n = 0, worst = 0;
       for (const [B, all] of [[M.ground, false], ...(kit ? [[kit.ground, true]] : [])]) for (let t = 0; t < B.position.length; t += 9) {
         if (B.normal[t + 1] < 0.5 || !(all || paving.has(GROUND_TAGS[B.tags[t]]))) continue;
@@ -5040,6 +5041,8 @@ const checks = {
       for (const k of says) expect(k === 'talk' || X.FOLK[name]?.[k], `${name}: a townsperson says '${k}', which isn't in FOLK`);
       for (const k of Object.keys(X.FOLK[name] || {})) expect(says.filter((s) => s === k).length === 1, `${name}: nobody (or more than one) says FOLK's '${k}'`);
       expect(says.includes('talk'), `${name}: nobody says the harbor's talk`);
+      // (a line that changes once the Yeti is free, said then and not before)
+      for (const [k, F] of Object.entries(X.FOLK[name] || {})) if (F.freed) for (const freed of [false, true]) expect(lineOf({ id: k, kind: 'folk', says: k }, { port: name, R: blank(), freed })?.lines[0] === (freed ? F.freed : F.line), `${name}: '${k}' says the wrong line ${freed ? 'once the Yeti is free' : 'before the Yeti is free'}`);
       expect(new Set([...Object.keys(D.keepers), ...D.folk.map((F) => F.id)]).size === Object.keys(D.keepers).length + D.folk.length, `${name}: two people with one id`);
       const heard = new Set(), rec = blank();
       for (let v = 1; v <= 3; v++) for (const id of Object.keys(D.keepers)) { rec.walked = v; const S = lineOf({ id, kind: 'keeper', place: id }, { port: name, R: rec }); if (S?.once) R.meet(rec, S.once); if (S) heard.add(S.lines[0]); }
@@ -5087,7 +5090,7 @@ const checks = {
             if (!n.out || n.window !== was[i][2]) return;
             if (step * fps > Math.max(q.pace || 0, 0) + 5) note(q, 'jumps');
             if (q.route) gone.set(q, gone.get(q) + step);
-            if (q.kind === 'grandma' || q.kind === 'sable') return;
+            if (q.kind === 'grandma' || q.kind === 'sable' || q.perch) return;   // (none of them on the ground, and none of them moves)
             if (f % 4 === 0 && !P.roomAt(L, n.x, n.z, 0.22)) note(q, 'is in something, or at an edge');
             if (q.route && f % 4 === 0 && Math.hypot(n.x - me.x, n.z - me.z) > 4 && ![[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(([u, v]) => L.paveAt(n.x + u, n.z + v))) note(q, 'is off the paving, and not to go round you');
             if (Math.abs(n.y - L.groundAt(n.x, n.z)) > 0.01) note(q, 'is off the ground');

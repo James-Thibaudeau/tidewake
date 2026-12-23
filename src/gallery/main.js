@@ -338,7 +338,7 @@ function boot() {
     menu('zone', Object.keys(SEA_PLACES), q.zone, (v) => set({ zone: v }));
     if (q.zone === 'rough' || q.zone === 'offing') menu('severity', Object.keys(ROUGH_PLACES), q.severity, (v) => set({ severity: v }));
     menu('rogue', ['4', '3', '2', '1', '0', '-1'], q.rogue, (v) => set({ rogue: v }));
-    for (const [key, choices] of controlsFor(q.show)) menu(key, choices, q[key], (v) => set({ [key]: v }));
+    for (const [key, choices] of controlsFor(q.show, q)) menu(key, choices, q[key], (v) => set({ [key]: v }));
     menu('sheet', [...Object.keys(SHEETS), 'props'], '', (v) => { if (v) sheet(v); });
   }
 
@@ -434,7 +434,7 @@ function boot() {
     list: () => ({
       subjects: Object.keys(SUBJECTS), views: Object.keys(VIEWS), lights: Object.keys(LIGHTS),
       sheets: Object.fromEntries([...Object.entries(SHEETS).map(([k, s]) => [k, s.about]), ['props', 'Every prop']]),
-      parameters: Object.fromEntries(controlsFor(q.show)),
+      parameters: Object.fromEntries(controlsFor(q.show, q)),
     }),
   };
 }

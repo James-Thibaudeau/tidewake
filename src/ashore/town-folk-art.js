@@ -53,12 +53,16 @@ function extras(q) {
     basket: [part(cyl(0.19, 0.13, 0.17, 10), '#b98a4e', { y: HAND - 0.26, z: 0.03, sx: 1.2, rx: 0.3 }), ...(fine ? [part(new THREE.TorusGeometry(0.17, 0.014, 3, 5, Math.PI), '#8a6234', { y: HAND - 0.18, z: 0.03, sy: 1.1 }), ...[['#d9a55a', -0.08, 0.0], ['#c8553a', 0.07, 0.05], ['#6f9a4a', 0.04, -0.07]].map(([c, x, z]) => part(ball(0.075, 5, 4), c, { x, y: HAND - 0.17, z: z + 0.03 }))] : [])],
     fish: [part(ball(0.07, 8, 5), '#8fb0c4', { y: HAND - 0.17, sy: 2.6, sz: 0.55 }), part(new THREE.ConeGeometry(0.075, 0.12, 4), '#6d92a8', { y: HAND + 0.03, rx: Math.PI, sz: 0.4 })],
     net: [part(new THREE.ConeGeometry(0.19, 0.62, n(9, 5), 1, true), '#6f8f7a', { y: HAND - 0.28, sz: 0.6 }), part(cyl(0.19, 0.19, 0.03, 9), '#c9b48a', { y: HAND - 0.58, sz: 0.6 })],
+    shovel: [part(cyl(0.017, 0.017, 1.3, 6), '#a07040', { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), '#8a6a4a', { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
+    spyglass: [part(cyl(0.034, 0.03, 0.18, 7), '#c9a44a', { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), '#6b4a32', { y: HAND, z: 0.25, rx: Math.PI / 2 })],
+    oilcan: [part(cyl(0.1, 0.13, 0.24, 8), '#b08a3a', { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), '#b08a3a', { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), '#8a6a2a', { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
+    knitting: [part(box(0.2, 0.26, 0.03), '#a8483e', { y: 1.06, z: 0.24, rx: -0.12 }), ...[1, -1].map((s) => part(cyl(0.008, 0.008, 0.3, 4), '#e6d2a4', { x: s * 0.07, y: 1.2, z: 0.26, rz: s * 0.8 }))],
     // the lantern, hung from its ring at 0
     lamp: [part(box(0.13, 0.025, 0.13), '#7a5426', { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), '#7a5426', { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), '#c9a44a', { y: -0.04 })] : [])],
   };
 }
 
-const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish'];   // not drawn from across a street
+const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish', 'spyglass', 'knitting'];   // not drawn from across a street
 const shapes = new Map();   // q -> { name: { position, normal, color, ink, count } }
 /** Every piece at `q`, once: its points, and which way its ink is pushed. */
 function shapesAt(q) {
@@ -95,13 +99,13 @@ function piecesOf(L) {
   if (L.shawl) out.push(['shawl', BODY, L.shawl]);
   if (L.neck) out.push(['neck', BODY, L.neck]);
   if (L.pack) out.push(['pack', BODY, W]);
-  if (L.hold) out.push([L.hold, L.hold === 'tape' ? BODY : ARM_R, W]);
+  if (L.hold) out.push([L.hold, L.hold === 'tape' || L.hold === 'knitting' ? BODY : ARM_R, W]);
   out.push(['lamp', LAMP, W]);
   return out;
 }
 
 // how the right arm carries each thing (forward, out), and whether it works at it a little
-const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12] };
+const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08] };
 
 // ------------------------------------------------------------------ the soft lot
 const softMaterial = () => new THREE.ShaderMaterial({
@@ -224,7 +228,7 @@ export class TownFolk {
     this.people.forEach((P, i) => {
       const N = P.now;
       if (!N.out) return;
-      const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma';
+      const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma' || !!P.perch;
       if (!N.window) lay(0, 0.42, 0.95 * s, N.x, N.y + 0.02, N.z, !on);
       if (N.lamp > 0.02 && !N.window) {
         const flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.05 + Math.sin(t * 23 + i) * 0.03;

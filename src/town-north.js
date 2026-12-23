@@ -70,7 +70,7 @@ const tall = {
     ['b', -1.0, 3.4, 0.7, 1.1, 2.7], ['b', 1.0, 5.2, 0.65, 0.8, 2.7],
   ],
   block: [['box', 'wall', 4.6, 6.3, 5.4, 0, 0, 0], ['gable', 'roof', 5.0, 1.6, 5.8, 0, 6.3, 0, 'x', 'wall', 0.2]],
-  smoke: [[-2.0, 8.5, 0], [2.0, 8.5, 0]], door: -1.35,
+  smoke: [[-2.0, 8.5, 0], [2.0, 8.5, 0]], door: -1.35, stand: 0.5,   // (you stand clear of the bay window)
 };
 
 // a terrace of three, each front its own brick or stone, one slate roof over them
@@ -189,6 +189,8 @@ const THINGS_NORTH = {
     ['cyl', IRON, 0.08, 3.4, 0.13, 0, 0, 0, 6], ['cyl', IRON, 0.18, 0.35, 0.2, 0, 0, 0, 6], ['box', IRON, 0.5, 0.06, 0.06, 0, 3.15, 0],
     ['box', 'glass', 0.34, 0.46, 0.34, 0, 3.4, 0], ['hip', IRON, 0.5, 0.3, 0.5, 0, 3.86, 0],
   ],
+  // (a shorter one, up the path to the longhall)
+  pathLamp: [['cyl', IRON, 0.07, 2.3, 0.11, 0, 0, 0, 5], ['box', 'glass', 0.32, 0.42, 0.32, 0, 2.3, 0], ['hip', IRON, 0.46, 0.26, 0.46, 0, 2.72, 0]],
   cross: [
     ['box', 'stone', 2.4, 0.4, 2.4, 0, 0, 0], ['box', 'stone', 1.6, 0.4, 1.6, 0, 0.4, 0], ['box', 'stone', 0.9, 2.6, 0.9, 0, 0.8, 0],
     ['hip', 'stone', 1.0, 0.8, 1.0, 0, 3.4, 0], ['box', BRASS, 0.6, 0.4, 0.05, 0, 1.6, 0.46],
@@ -198,6 +200,12 @@ const THINGS_NORTH = {
     ['box', WOOD, 0.2, 0.2, 2.2, 0, 3.4, 0.8], ['box', IRON, 0.05, 2.2, 0.05, 0, 2.3, 3.55], ['box', '#b98a56', 0.8, 0.6, 0.8, 0, 1.7, 3.55],
   ],
   steps: [['box', 'plinth', 1.5, 0.5, 0.6, 0, -0.5, 0.3], ['box', 'plinth', 1.5, 0.5, 0.6, 0, -1.0, 0.9]],
+};
+
+/** Frostharbor's in their place: a fir with snow on it for a fruit tree, split logs under the snow for a bed of flowers. */
+const THINGS_SNOW = {
+  fruitTree: [['cyl', '#5a4030', 0.14, 0.7, 0.2, 0, 0, 0, 5], ['cyl', '#2f5a44', 0.1, 1.5, 1.15, 0, 0.6, 0, 7], ['cyl', '#eef3f8', 0.1, 0.9, 0.72, 0, 1.5, 0, 7], ['cyl', '#356650', 0, 1.5, 0.75, 0, 1.75, 0, 7], ['cyl', '#f4f7fa', 0, 0.7, 0.36, 0, 2.6, 0, 7]],
+  flowers: [['box', '#8a6a4a', 1.8, 0.28, 0.5, 0, 0, 0], ['box', '#a5825a', 1.6, 0.22, 0.46, 0.04, 0.28, 0], ['box', '#eef3f8', 1.7, 0.08, 0.54, 0.04, 0.5, 0]],
 };
 
 // the palettes' shared colours: the stone of the plinths and the quay, slate, sash windows' white
@@ -212,7 +220,7 @@ const SHARED = {
 /** The northern kit. */
 export const NORTH = {
   templates: { cottage, house, tall, row, warehouse, tavern, church, lighthouse, fort, gate, longhall },
-  things: THINGS_NORTH,
+  things: THINGS_NORTH, thingsFor: { snow: THINGS_SNOW },
   palettes: {
     // Northwatch: grey and honey stone, red brick terraces, some black-and-white half-timber
     stone: {

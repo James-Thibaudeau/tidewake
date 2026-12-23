@@ -31,6 +31,7 @@ import { buildSetPiece } from './ashore/set-piece-art.js';
 import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
+import { townSpec } from './town-styles.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
 
 export const BIOMES = {
@@ -1069,6 +1070,7 @@ export class IslandStreamer {
     const P = paletteOf(I);
     const cs = {}; for (const k of ['sand', 'grass', 'grass2', 'rock', 'wet', 'snow', 'lava']) if (P[k]) cs[k] = new THREE.Color(P[k]);
     const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
+    const snowed = (I.port && townSpec(I.name)?.snowed) || Infinity;   // (a snowbound port: snow lies from this height, over the grass)
     const tmp = new THREE.Color();
     const mat = new Float32Array(N * N); // 0 sand, 1 grass, 2 rock, 3 snow, 4 lava
     for (let k = 0; k < N * N; k++) {
@@ -1082,7 +1084,7 @@ export class IslandStreamer {
       else {
         tmp.copy(n > 0.1 ? cs.grass2 : cs.grass); id = 1;
         if (ny < 0.74 || (I.biome === 'volcanic' && h > I.peak * 0.45) || (I.biome === 'rocky' && h > I.peak * 0.7)) { tmp.copy(cs.rock); id = 2; }
-        if (h > snowLine + n * 6 && ny > 0.55) { tmp.copy(cs.snow); id = 3; }
+        if ((h > snowLine + n * 6 || h > snowed + n * 0.8) && ny > 0.55) { tmp.copy(cs.snow); id = 3; }
         if (I.crater && h < I.peak * 0.78 && Math.hypot(x - I.x, z - I.z) < I.r * 0.15) { tmp.copy(cs.lava); id = 4; }
       }
       mat[k] = id;
@@ -1461,6 +1463,7 @@ export class IslandStreamer {
         (buckets[type] ||= []).push(m.clone());
       }
     }
+    if (I.port && townSpec(I.name)?.snowed) delete buckets.grassTuft;   // (under the snow)
     const grassCol = new THREE.Color(P.grass).multiplyScalar(1.05);
     const tint = new THREE.Color();
     for (const [type, mats] of Object.entries(buckets)) {

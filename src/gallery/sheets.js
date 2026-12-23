@@ -20,6 +20,7 @@ const HEAD_VIEWS = ['brow', 'face', 'profile', 'nape', 'crown'];   // close on t
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
 const FOLK = [...Object.keys(PEOPLE['Port Haven'].keepers), 'grandma', 'sable'];   // who is met in every town-folk sheet
+const NORTHERN = Object.fromEntries(Object.entries(PORTS).filter(([, P]) => P.style === 'northern'));
 const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
 
 // The ship's paint-yard parameters (subjects.js), and the part of the livery
@@ -56,6 +57,11 @@ function rows(named, colKey, cols, fixed) {
     cols: cols.length,
     cells: Object.entries(named).flatMap(([name, r]) => cols.map((c) => ({ label: `${name} · ${c}`, q: { ...carry(base, fixed), severity: null, ...r, [colKey]: c } }))),
   });
+}
+/** A town's people looked in the face, at one light: its keepers, Sable (and Grandma at Port Haven) and the townsfolk `who` picks. */
+function meeting(base, who, light, cols) {
+  const port = base.show === 'street' && PEOPLE[base.port] ? base.port : 'Port Haven', all = [...FOLK.filter((id) => port === 'Port Haven' || id !== 'grandma'), ...PEOPLE[port].folk.filter(who).map((F) => F.id)];
+  return { cols, cells: all.map((id) => ({ label: id, q: { ...carry(base, { show: 'street', port, view: 'spot', light }), meet: id } })) };
 }
 // The sea's places, plain to rough; the three rough zones by name, from inside and from outside.
 const ZONES = { coastal: { zone: 'coastal' }, shallows: { zone: 'shallows' }, bank: { zone: 'bank' }, open: { zone: 'open' },
@@ -207,13 +213,14 @@ export const SHEETS = {
   'town-far': { about: "One port's town as it is drawn from further and further off (near, mid, far), on High and on Low, at noon and at night, from the crow's nest", tile: LANDSCAPE, make: (base) => rows({ 'high, noon': { light: 'noon' }, 'high, night': { light: 'night' }, 'low, noon': { light: 'noon', low: '1' }, 'low, night': { light: 'night', low: '1' } }, 'lod', ['near', 'mid', 'far'], { show: 'town', port: base.show === 'town' && base.port ? base.port : 'Port Haven', view: 'crow' })(base) },
   // ---- a town on foot (Phase 22.3): the near kit and the ground's texture, from where you'd stand
   'town-street': { about: "One port's town on foot (Port Haven unless the page shows another home port), by day and by night: from the pier, along the quay, at each keeper's door (the shipwright, the paint yard, the chandler, the board, the Tailor, and Grandma at Port Haven), up the main street, on the square, under the washing in a lane, the paving underfoot and the view from the bench", tile: LANDSCAPE, make: (base) => {
-    const port = base.show === 'street' && base.port ? base.port : 'Port Haven', at = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', ...(port === 'Port Haven' ? ['grandma'] : []), 'main', 'square', 'lane', 'paving', 'bench'];
+    const port = base.show === 'street' && base.port ? base.port : 'Port Haven', at = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', ...(port === 'Port Haven' ? ['grandma'] : []), 'main', 'square', 'lane', 'paving', ...(port in NORTHERN ? ['foot', 'top'] : []), ...(PORTS[port]?.pond ? ['pond'] : []), 'bench'];
     return { cols: 4, cells: at.flatMap((a) => ['noon', 'night'].map((light) => ({ label: `${a} · ${light}`, q: { ...carry(base, { show: 'street', port, view: 'spot', light }), at: a } }))) };
   } },
-  'town-folk': { about: "Port Haven's people, each looked in the face from where you'd stand to talk, by day (whoever walks, resting): the five keepers, Grandma on her step, Sable on the pier and the townsfolk", tile: SQUARE, make: strip('meet', [...FOLK, ...PEOPLE['Port Haven'].folk.map((F) => F.id)], { show: 'street', view: 'spot', light: 'noon' }, 5) },
-  'town-folk-night': { about: "Port Haven's people after dark, each looked in the face: the keepers, Grandma at her window, Sable, and the townsfolk still out, with their lanterns", tile: SQUARE, make: strip('meet', [...FOLK, ...PEOPLE['Port Haven'].folk.filter((F) => F.night).map((F) => F.id)], { show: 'street', view: 'spot', light: 'night' }, 4) },
+  'town-folk': { about: "One town's people (Port Haven's unless the page shows another port), each looked in the face from where you'd stand to talk, by day (whoever walks, resting): the five keepers, Grandma on her step, Sable on the pier and the townsfolk", tile: SQUARE, make: (base) => meeting(base, () => true, 'noon', 5) },
+  'town-folk-night': { about: "One town's people (as town-folk) after dark, each looked in the face: the keepers, Grandma at her window, Sable, and the townsfolk still out, with their lanterns", tile: SQUARE, make: (base) => meeting(base, (F) => F.night, 'night', 4) },
   'town-folk-round': { about: 'The five keepers, Grandma and Sable from the front, both sides and behind, by day', tile: SQUARE, make: wrapped('turn', ['0', '90', '180', '270'], 'meet', FOLK, 7, { show: 'street', view: 'spot', light: 'noon' }) },
   'town-streets': { about: 'The three home towns on foot at noon, side by side: the quay, the main street, the square and a lane, each in its own colours', tile: LANDSCAPE, make: rows({ 'Port Haven': { port: 'Port Haven' }, 'Saltmarsh Harbor': { port: 'Saltmarsh Harbor' }, 'Driftwood Landing': { port: 'Driftwood Landing' } }, 'at', ['quay', 'main', 'square', 'lane'], { show: 'street', view: 'spot', light: 'noon' }) },
+  'town-streets-north': { about: 'The three northern towns on foot, side by side, by day and at dusk: the quay, the main street, the square, a lane and the foot of the way up', tile: LANDSCAPE, make: rows(Object.fromEntries(Object.keys(NORTHERN).flatMap((port) => ['noon', 'sunset'].map((light) => [`${port}, ${light}`, { port, light }]))), 'at', ['quay', 'main', 'square', 'lane', 'foot'], { show: 'street', view: 'spot' }) },
   'town-street-low': { about: "One port's town on foot on Low (a phone's): no ink on the near kit, no sills or handles, at noon and at night", tile: LANDSCAPE, make: (base) => grid('at', ['pier', 'quay', 'square', 'lane'], 'light', ['noon', 'night'], { show: 'street', port: base.show === 'street' && base.port ? base.port : 'Port Haven', view: 'spot', low: '1' })(base) },
   'cinderhorn-places': { about: "Mount Cinderhorn's walkable level, place by place: the whole of it, the beach and the forge, the old flow, the face and a vent, the shoulder, the crater, the descent and the fall of lava, the ridge, the knoll and the tally marks, the chimney, the broken rim, the Horn and its tip", tile: LANDSCAPE, make: strip('at', ['overview', 'sea', 'beach', 'forge', 'flow', 'wall', 'vent', 'shoulder', 'crater', 'descent', 'fall', 'ridge', 'knoll', 'tally', 'chimney', 'rim', 'horn', 'tip'], { show: 'cinderhorn', view: 'spot' }, 3) },
   'cinderhorn-night': { about: "Mount Cinderhorn's walkable level at night: the lava's light in the crater, on the descent and on the knoll", tile: LANDSCAPE, make: strip('at', ['overview', 'shoulder', 'crater', 'descent', 'fall', 'knoll', 'chimney', 'horn', 'lantern'], { show: 'cinderhorn', view: 'spot', light: 'night' }, 3) },

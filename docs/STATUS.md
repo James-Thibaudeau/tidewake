@@ -5009,7 +5009,8 @@ wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
 water, is built in the test tank and waits to be played. 22.4, the people of
-Port Haven, is built and waits to be played too; 22.5 follows it. Once the
+Port Haven, is built and waits to be played too; of 22.5, the three northern
+towns are built and wait to be played. Once the
 words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (six more set pieces, some of the plans'
@@ -5021,7 +5022,7 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.4 done.
+  [feature-plan.md](feature-plan.md); 22.1 to 22.4 done, 22.5 under way.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5101,7 +5102,28 @@ own moves) can be picked up any time.
     for five minutes at 30, 60 and 144 frames a second with you in the way. Walked in the browser by a
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
-  - [ ] 22.5 the other eight towns.
+  - [ ] 22.5 the other eight towns, in three pieces: the northern towns
+    (below), the southern towns, and the two home ports left.
+    - [x] **Northwatch, Coralgate and Frostharbor on foot** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). *Step ashore* at each, with a
+      near kit in the northern style (`town-near-north.js`, pure: told as its
+      differences from the home kit, with looks for the coral and the snow), the keepers
+      and nine townsfolk a town with the approved words, and Bram, Pip, Ingrid
+      and the castaways where they live. The ways up are drawn as they are
+      walked: through a gap in the fort's back parapet, up the gate's flight and between
+      the lamps to the longhall. New on the ground: snow, swept snow
+      and ice in `town-ground.js`. Frostharbor has a frozen pond with a skater, lamps
+      up the path to the hall, and snow lying over its grass almost down to the
+      beach, from the sea too (`snowed` in `town-styles.js`: colour only, its heights and
+      trees are the same; its fruit trees are now firs and its flower beds firewood).
+      The seal hunter has another line once the Yeti is free. On foot, by the
+      `townfolk` check with 19 people out: Northwatch 65k triangles, Coralgate 69k, Frostharbor
+      70k, at 17 of 18 draws; Low 37k, 40k and 40k, at 14 of 14. **Nothing is left to
+      spend on Low** at Coralgate and Frostharbor (under 150 triangles each).
+      Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
+      by day and night at desktop size, by day at a phone's; everybody's line; his crew
+      at home. Nobody has played it by hand.
+    - [ ] Lanternfall, Brightwater and Windrest.
+    - [ ] Saltmarsh Harbor and Driftwood Landing.
   - [ ] 22.6 together, and walked by a person on a phone.
 - [ ] **Phase 23, under the keel:** diving gear in three tiers at the
   shipwright, and about sixteen dive sites (reef gardens, kelp, wrecks,
@@ -5454,6 +5476,8 @@ From Phase 22 (Port Haven on foot):
   at a shop's door when you turn your back on it, 1.7 m at Grandma's, and
   1.4 m on the bench's spot under the lighthouse, where your back hides
   much of the view (for 22.6, with the benches' views).
+- [ ] At Frostharbor's bench the camera stands over the longhall's stone
+  floor, which fills the bottom third of the picture (for 22.6 too).
 - [ ] A place's sign in the air is large when the camera is close under it.
 - [ ] Driftwood Landing can't be walked on its paving as drawn: the test
   finds no way back to the pier from a spot at about (50, 11, -2). It passes
