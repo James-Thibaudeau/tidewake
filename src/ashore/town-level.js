@@ -5,7 +5,7 @@
 //                  its top, a walled edge to the sea), the pier out to your ship, the boardwalks on piles
 //   colliders      every building from its own template's parts (a box, a roof, a tower, a battery, an
 //                  arch), on its plinth or its deck on piles; the steps at its door; the small things;
-//                  the air over a pitched roof (tag 'air'), kept so nobody stands on one
+//                  the air over a pitched roof or a market stall (tag 'air'), kept so nobody stands on one
 //   places         the port screen's tabs as doors: a spot in front of each, chosen by rule (placesFor)
 //   the way up     each town's way up to its feature (wayFor: a stair round a tower, a stair to a wall
 //                  walk, the lantern stair, a path), its rails (tag 'rail'), and the bench at the top,
@@ -142,19 +142,16 @@ function thingColliders(T, ground, out) {
     if (!parts) continue;
     const M = { x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k };
     partColliders(M, parts, out, 'wood', ASHORE.height);
-    const air = T.spec.shutStalls && stallAir(M, parts);
-    if (air) out.push(air);
+    if (Th.kind === 'stall') out.push(stallAir(M, parts));
   }
 }
 
 /**
- * The air over a stall (anything with a counter under an awning), kept as over a roof, all of it from the ground up:
- * on a hill a full jump from behind one just reaches its post's top, and from there you come down on the counter, in
- * among the goods. For a town whose spec says `shutStalls` (Driftwood Landing, where the townplay check found it).
+ * The air over a market stall, kept as over a roof, all of it from the ground up: on a hill a full jump from behind
+ * one just reaches its post's top, and from there you would come down on the counter, in among the goods.
  */
 function stallAir(M, parts) {
-  const k = M.k || 1, boxes = parts.filter((p) => p[0] === 'box'), legs = boxes.filter((p) => p[6] * k < ASHORE.height);
-  if (legs.length === boxes.length || !legs.some((p) => Math.min(p[2], p[4]) * k > 2 * ASHORE.radius)) return null;
+  const k = M.k || 1, legs = parts.filter((p) => p[0] === 'box' && p[6] * k < ASHORE.height);   // (posts and counter, not the awning)
   const hw = Math.max(...legs.map((p) => Math.abs(p[5]) + p[2] / 2)) * k, hd = Math.max(...legs.map((p) => Math.abs(p[7]) + p[4] / 2)) * k;
   const h = Math.max(...legs.map((p) => p[6] + p[3])) * k + ROOF_AIR;
   return obox(M.x, M.y + h / 2, M.z, hw, h / 2, hd, M.yaw, 'air');

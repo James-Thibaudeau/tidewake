@@ -5632,9 +5632,9 @@ From Phase 22 (Port Haven on foot):
 - [x] Driftwood Landing couldn't be walked on its paving as drawn: the test
   found no way back to the pier from a spot at about (50, 11, -2), a market
   stall's counter (22.5).
-- [ ] In the other towns you can still hop onto a market stall from uphill, and
-  stand among the goods. There is a way off every one; `shutStalls` in
-  `town-styles.js` would keep you off.
+- [x] In the other towns you could still hop onto a market stall from uphill,
+  and stand among the goods. All eight did; the air over every stall is kept
+  now, in every town (the `townplay` check walks and jumps at each).
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
 
