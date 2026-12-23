@@ -85,7 +85,7 @@ export function startCoast(I0, opts, spec) {
   const surfaces = []; // the surface each walk is on (-1: the low ground)
   const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
     spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], boulders: [], calm: null, vents: [], inland: null,
-    moves: opts.moves || [] };
+    moves: opts.moves || [], notch: opts.notch || null };
   /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder'), as its own move or one of its others? */
   C.about = (m) => C.moves.includes(m);
   /** Is move `m` the island's own (the first of its moves): the one met first, which a level must lay? */
@@ -346,7 +346,7 @@ export function startCoast(I0, opts, spec) {
    * any hilltop that has (so the plan has room for it from any landing).
    */
   C.chest = (spots) => {
-    if (chestAt(spots) || chestAt([...C.spare(6), ...T.hills.flatMap((H, h) => C.onTop(h))], true)) return true;
+    if (chestAt(spots) || chestAt([...C.spare(6), ...T.hills.flatMap((H, h) => (H.low ? [] : C.onTop(h)))], true)) return true;
     throw new NoRoom('nowhere for the chest');
   };
   const chestAt = (spots, loose = false) => {
@@ -482,7 +482,7 @@ export function startCoast(I0, opts, spec) {
       const i = clamp(Math.round((w.length - 1) * f), 1, w.length - 1), [x0, z0] = w[i - 1], [x1, z1] = w[i], l = Math.hypot(x1 - x0, z1 - z0) || 1;
       return { x: (x0 + x1) / 2, z: (z0 + z1) / 2, nx: -(z1 - z0) / l, nz: (x1 - x0) / l };
     };
-    const low = walks.filter((w, i) => surfaces[i] < 0 && w.length > 4), high = walks.filter((w, i) => surfaces[i] >= 0 && w.length > 3);
+    const low = walks.filter((w, i) => surfaces[i] < 0 && w.length > 4), high = walks.filter((w, i) => surfaces[i] >= 0 && !T.hills[surfaces[i]]?.low && w.length > 3);
     const fr = [0.5, 0.35, 0.65, 0.22, 0.78];
     const beach = low.slice(0, 1).flatMap((w) => fr.map((f) => along(w, f)));
     const n = C.shoreIn, s = C.spawn;
@@ -501,7 +501,7 @@ export function startCoast(I0, opts, spec) {
       if ((on < 0 ? T.d(x, z) >= 4.5 : T.within(T.hills[on], x, z) >= 3) && !T.byFace(x, z, 2.6) && [...wide, ...more].every((q) => Math.hypot(q.x - x, q.z - z) > 5)) { const a = r3() * TAU; more.push({ x, z, nx: Math.cos(a), nz: Math.sin(a) }); }
     }
     wide.push(...more);
-    const terrace = [...high.flatMap((w) => fr.map((f) => along(w, f))), ...T.hills.map((H, i) => ({ x: H.x + 0.1 * i, z: H.z, nx: 1, nz: 0 }))];
+    const terrace = [...high.flatMap((w) => fr.map((f) => along(w, f))), ...T.hills.map((H, i) => ({ x: H.x + 0.1 * i, z: H.z, nx: 1, nz: 0 })).filter((p, i) => !T.hills[i].low)];
     // (on the plans for round islands, none at the foot of a rock face or on the edge of one: a test walker beside
     // a crab there would stand on the cliff above it; critters.js only looks for ground that drops away)
     const off = (list) => (spec.snug ? list.filter((q) => !T.byFace(q.x, q.z, 4.2)) : list);

@@ -7,7 +7,8 @@
 // may add land of its own (a stack in a lagoon) and cut water of its own (a
 // stream down a gorge, a pool in a sinkhole). A hill may be a ring round a hole
 // (a sinkhole's rim), and may be drawn as masonry (a tower) or as a terrace wall
-// with fields on its top (`look`). Also here: finding a way over
+// with fields on its top (`look`). A low saddle of rock may join two hills (the
+// floor of a notch between them: addSaddle). Also here: finding a way over
 // the ground from one place to another (path), how far everything is from
 // where you land on foot (geodesic), and the separate pieces of land (lands).
 // Pure data (no three.js); coast-art.js builds the mesh from it, coast.js lays
@@ -128,11 +129,12 @@ export function coastGround(I, k, opts = {}) {
     return H.Rh ? Math.min(w, r - Rin(H, a) - W) : w;
   };
   /** The hill whose top (x, z) is on (the highest, where one stands on another), or -1 on the low ground. */
+  // (a saddle, `low`, runs in under the hills it joins: its top is only what shows between them)
   // (a hill is passed over at a glance where (x, z) is further out than its longest ray: past Rmax, within() is
   // below -W, so it can't be on its top; past Rmax + pad it can't be near its face either)
   const levelAt = (x, z) => {
     let on = -1;
-    for (let i = 0; i < hills.length; i++) { const H = hills[i]; if (Math.abs(x - H.x) < H.Rmax && Math.abs(z - H.z) < H.Rmax && within(H, x, z) > 0) on = i; }
+    for (let i = 0; i < hills.length; i++) { const H = hills[i]; if (Math.abs(x - H.x) < H.Rmax && Math.abs(z - H.z) < H.Rmax && within(H, x, z) > 0 && !(H.low && on >= 0)) on = i; }
     return on;
   };
   /** Is (x, z) within `pad` m of a rock face? */
@@ -140,7 +142,7 @@ export function coastGround(I, k, opts = {}) {
     const far = H.Rmax + pad + 0.01;
     if (Math.abs(x - H.x) >= far || Math.abs(z - H.z) >= far) return false;
     const w = within(H, x, z);
-    return w < pad && w > -W - pad;
+    return w < pad && w > -W - pad && !(H.low && hills.some((K) => !K.low && within(K, x, z) > 0));
   });
   /**
    * A hill at (x, z), `top` high, at most `Rnom` from its middle to the foot
@@ -159,7 +161,7 @@ export function coastGround(I, k, opts = {}) {
     // (it may stand over what the hill it stands on stands on, all the way down)
     const under = new Set(over);
     for (let i = on; i >= 0; i = hills[i].on) under.add(i);
-    const fits = (px, pz) => { const rm = roomAt(px, pz); return (P ? within(P, px, pz) >= rm : d(px, pz) >= rm) && hills.every((H, i) => under.has(i) || within(H, px, pz) < -W - rm * 0.5); };
+    const fits = (px, pz) => { const rm = roomAt(px, pz); return (P ? within(P, px, pz) >= rm : d(px, pz) >= rm) && hills.every((H, i) => under.has(i) || (H.low && P) || within(H, px, pz) < -W - rm * 0.5); };
     const Rh = hole ? new Float32Array(N) : null;
     for (let i = 0; i < N; i++) {
       const a = (i / N) * TAU, c = Math.cos(a), s = Math.sin(a);
@@ -177,6 +179,24 @@ export function coastGround(I, k, opts = {}) {
     const H = hills[hills.length - 1];
     H.Rf = (a) => Rof(H, a);
     if (Rh) H.Rhf = (a) => Rin(H, a);
+    return hills.length - 1;
+  };
+  /**
+   * A saddle between hills `a` and `b`, `top` high: a flat floor `half` m to
+   * either side of the line between them, run in under both, with a rock face
+   * on its two open sides. It hides no more of a hill than stands below it
+   * (heightUnder takes the higher of the two). Returns its number.
+   */
+  const addSaddle = (a, b, top, half) => {
+    const A = hills[a], Z = hills[b], L = Math.hypot(Z.x - A.x, Z.z - A.z), t = Math.atan2(Z.z - A.z, Z.x - A.x);
+    const rA = A.Rf(t), gap = L - rA - Z.Rf(t + Math.PI), m = rA + gap / 2, x = A.x + Math.cos(t) * m, z = A.z + Math.sin(t) * m, R = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const q = (i / N) * TAU, u = Math.abs(Math.cos(q - t)) / (gap / 2 + 3.2), v = Math.abs(Math.sin(q - t)) / half;
+      R[i] = (u ** 4 + v ** 4) ** -0.25 * (1 + 0.05 * noise2(Math.cos(q) * 1.7 + 2.9, Math.sin(q) * 1.7 - 5.3, seed + 4));
+    }
+    const H = { x, z, R, top, on: -1, crown: 0, foot: base(x, z), Rmax: Math.max(...R), Rmin: Math.min(...R), Rf: null, low: true, joins: [a, b] };
+    H.Rf = (q) => Rof(H, q);
+    hills.push(H);
     return hills.length - 1;
   };
   /** The unseen walls that keep anyone from walking up hill H's face, whatever the controller makes of steep ground. */
@@ -218,6 +238,7 @@ export function coastGround(I, k, opts = {}) {
       const a = Math.atan2(dz, dx), R = Rof(H, a);
       if (r >= R) continue;
       if (H.Rh) { const Rh = Rin(H, a); if (r <= Rh) continue; if (r < Rh + W) { h = lerp(h, H.top, smoothstep(Rh, Rh + W, r)); continue; } }
+      if (H.low) { h = Math.max(h, r <= R - W ? H.top : lerp(h, H.top, smoothstep(R, R - W, r))); continue; }
       h = r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : lerp(h, H.top, smoothstep(R, R - W, r));
     }
     return h;
@@ -245,6 +266,7 @@ export function coastGround(I, k, opts = {}) {
     if (dips.length && poolAt(x, z)) return 'water';
     for (let i = hills.length - 1; i >= 0; i--) {
       const w = within(hills[i], x, z);
+      if (hills[i].low && w > -W - 0.1 && hills.some((K) => !K.low && within(K, x, z) > -W - 0.1)) continue; // (under the hill it runs into)
       if (w > 0) return hills[i].look === 'masonry' ? 'stone' : opts.snow ? 'snow' : 'grass';
       if (w > -W - 0.1) return 'stone';
     }
@@ -389,6 +411,6 @@ export function coastGround(I, k, opts = {}) {
 
   const T = { coast: true, cuts: opts.cuts || [], k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
     at: (r, a) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r }), d, inland, base, heightUnder, heightAt, groundAt, groundTag, sandy: !!opts.sandy,
-    dips, poolAt, within, levelAt, byFace, addHill, hillWalls, walkable, path, geodesic, lands };
+    dips, poolAt, within, levelAt, byFace, addHill, addSaddle, hillWalls, walkable, path, geodesic, lands };
   return T;
 }

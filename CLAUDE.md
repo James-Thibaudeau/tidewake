@@ -69,7 +69,8 @@ over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
 the ice slide to the fall's foot; the avalanche: off the tongue is the run and lower down a plain ride, the runner out
 between the horns, the `avalanche` cue from the tongue to the horns and nowhere else, the parka and its words, `frostspire`), ladders (every ladder on every level that has one
 within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
-by walking past, and the test climber through the test level, `ladders`), boulders (every boulder on every level that has one
+by walking past, and the test climber through the test level; a Spine's notches, on every island that has one and on made-up ones: the climber down
+and up, no way in from the plain, nowhere to be stuck, `ladders`), boulders (every boulder on every level that has one
 within its limits and a real puzzle: no way up or over without it, two easy hops with it; not moved by brushing past,
 rolled at its pace and stopped when you let go, never pulled, never left where it can't be pushed on, still while you
 stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good, `boulders`), vines (every vine on every level that has one
@@ -488,7 +489,8 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   layout that leaves out the own move where it is in `BUILT`; the others are laid where they fit, and an island with no
   room for one at all is in `NOT_AFTER`. Vines over water are `plans/coast-vines.js` (`vinesOver`, from
   `cross`: a jetty on each shore and a timber frame, `L.frames`, drawn by `timberParts` in `vine-art.js`), held to
-  `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`). Boulders
+  `validateVines` as they are hung; a ladder only where the island is about ladders (`climbOrLadder`); a Spine about ladders has a notch or two between its knolls gone
+  down into and out of by ladder (`plans/coast-notch.js`: the floor is a saddle, a hill with `low: true`, too high to jump onto from the plain). Boulders
   are `plans/coast-boulders.js` (`boulderOver`, from `cross`: a bridge between two quays over deep water; `boulderUp`
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown; `crownOrStep`: that or the
   staircase), held to `validateBoulders` as they are laid. The plans' own (18.5c): a Horn about vines cuts a break in
