@@ -137,8 +137,24 @@ function thingColliders(T, ground, out) {
   for (const Th of T.things) {
     const parts = K.things[Th.kind];
     if (!parts) continue;
-    partColliders({ x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k }, parts, out, 'wood', ASHORE.height);
+    const M = { x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k };
+    partColliders(M, parts, out, 'wood', ASHORE.height);
+    const air = T.spec.shutStalls && stallAir(M, parts);
+    if (air) out.push(air);
   }
+}
+
+/**
+ * The air over a stall (anything with a counter under an awning), kept as over a roof, all of it from the ground up:
+ * on a hill a full jump from behind one just reaches its post's top, and from there you come down on the counter, in
+ * among the goods. For a town whose spec says `shutStalls` (Driftwood Landing, where the townplay check found it).
+ */
+function stallAir(M, parts) {
+  const k = M.k || 1, boxes = parts.filter((p) => p[0] === 'box'), legs = boxes.filter((p) => p[6] * k < ASHORE.height);
+  if (legs.length === boxes.length || !legs.some((p) => Math.min(p[2], p[4]) * k > 2 * ASHORE.radius)) return null;
+  const hw = Math.max(...legs.map((p) => Math.abs(p[5]) + p[2] / 2)) * k, hd = Math.max(...legs.map((p) => Math.abs(p[7]) + p[4] / 2)) * k;
+  const h = Math.max(...legs.map((p) => p[6] + p[3])) * k + ROOF_AIR;
+  return obox(M.x, M.y + h / 2, M.z, hw, h / 2, hd, M.yaw, 'air');
 }
 
 /**

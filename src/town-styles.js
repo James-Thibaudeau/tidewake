@@ -59,12 +59,13 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
  * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
  * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
  * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
- * much steeper, for the snow) and `smoke` (how many chimneys smoke, over the kit's).
+ * much steeper, for the snow), `smoke` (how many chimneys smoke, over the kit's) and
+ * `shutStalls` (nobody hops onto its market stalls: ashore/town-level.js).
  */
 export const PORTS = {
   'Port Haven': { style: 'home', palette: 'haven', feature: 'clockTower', quay: [-12.5, 52], rows: 6, cottage: true, slipway: true, ready: true },
   'Saltmarsh Harbor': { style: 'home', palette: 'saltmarsh', feature: 'bellTower', quay: [-34, 34], rows: 6, pans: true, ready: true },
-  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-16, 16], rows: 5, stilts: true, smoke: 0.5, ready: true },
+  'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-16, 16], rows: 5, stilts: true, shutStalls: true, smoke: 0.5, ready: true },
   Northwatch: { style: 'northern', palette: 'stone', feature: 'fort', quay: [-34, 34], rows: 6, ready: true },
   Coralgate: { style: 'northern', palette: 'coral', feature: 'gate', quay: [-34, 34], rows: 6, ready: true },
   Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, ready: true },
