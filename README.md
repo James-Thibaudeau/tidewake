@@ -280,6 +280,7 @@ src/
   town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall, the lantern stair's chapel, the bull ring, the windmills and their sails (pure)
   town-bits.js    what every kit shares: fixed colours, a door's lantern, the small things, the upturned hull's shape (pure)
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
+  town-stair.js   Lanternfall's lantern stair step by step: what is drawn, walked on and hung with lanterns (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   town-near-north.js the northern towns' near kit, as its differences from the home one: stone, coral and snow (pure)

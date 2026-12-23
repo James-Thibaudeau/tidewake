@@ -13,7 +13,8 @@
 //   Frostharbor             the path up the hill to the longhall's door
 //   Windrest                a path along the ridge in front of all five mills
 // Pure: no three.js, no DOM.
-import { lotPoint, QUAY } from '../town-layout.js';
+import { lotPoint } from '../town-layout.js';
+import { stairOf } from '../town-stair.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox } from './shapes.js';
 
@@ -50,7 +51,8 @@ export const spanOf = (c) => (c.type === 'box' ? [c.min[1], c.max[1]] : c.type =
  * A piece of something walked on, in frame F's space: its middle, the way along it (ax, az), half its
  * length and width, its top over F's floor. `rail`: which sides may take a rail ('sides', the two
  * along it; 'all'; or none); `slab`: its thickness where there is room under it; `laid: false` for
- * one that stands on something already there (a wall's top) and only wants its rails.
+ * one that stands on something already there (a wall's top) and only wants its rails; `solid`: built up from
+ * the ground however much room there is.
  */
 export const piece = (cx, cz, ax, az, hl, hw, top, o = {}) => ({ cx, cz, ax, az, hl, hw, top, rail: 'sides', ...o });
 
@@ -65,7 +67,7 @@ export function laid(F, P, ground) {
   const top = F.floor + P.top, [x, z] = corner(F, P, 0, 0);
   let lo = Infinity, hi = -Infinity;
   for (const [u, v] of [[0, 0], [-1, -1], [-1, 1], [1, -1], [1, 1]]) { const g = ground(...corner(F, P, u * P.hl, v * P.hw)); lo = Math.min(lo, g); hi = Math.max(hi, g); }
-  const bottom = top - hi >= TOWN_WALK.room ? top - (P.slab ?? TOWN_WALK.slab) : Math.min(top - (P.slab ?? TOWN_WALK.slab), lo - 0.3);
+  const bottom = !P.solid && top - hi >= TOWN_WALK.room ? top - (P.slab ?? TOWN_WALK.slab) : Math.min(top - (P.slab ?? TOWN_WALK.slab), lo - 0.3);
   return obox(x, (top + bottom) / 2, z, P.hw, (top - bottom) / 2, P.hl, F.yaw + Math.atan2(P.ax, P.az), P.tag || 'stone');
 }
 
@@ -260,38 +262,23 @@ function hullWay(T, ground) {
   return { pieces: P, bench: [lx, 0.9, top, Math.PI], keepsake: [lx + 1.0, -0.6, top], foot: [pts[0][0], pts[0][1]] };
 }
 
-/** Lanternfall: the lantern stair itself, as town-shapes.js draws its treads, each split to rise no more than a step. */
+/**
+ * Lanternfall: the lantern stair itself, as town-stair.js lays it. The flight up the street lies on the hill and is
+ * walked as paving is (town-level.js's groundAt); the one built up to the chapel is solid, a piece a step.
+ */
 function stairWay(T, ground) {
-  const W = TOWN_WALK, L = T.feature, P = [];
+  const L = T.feature, P = [];
+  let footAt = null;
   for (const Pv of T.paving) {
     if (!Pv.steps) continue;
-    const pts = Pv.pts, half = Pv.w / 2, lens = [0];
-    for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
-    const total = lens[lens.length - 1], n = Math.max(1, Math.round(total / 1.0));   // (town-shapes.js's TREAD)
-    const along = (t) => {
-      let i = 1;
-      while (i < pts.length - 1 && lens[i] < t) i++;
-      const a = pts[i - 1], b = pts[i], k = Math.min(1, Math.max(0, (t - lens[i - 1]) / Math.max(1e-6, lens[i] - lens[i - 1]))), l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, px: b.px, pz: b.pz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l };
-    };
-    const ys = [];
-    for (let j = 0; j < n; j++) {
-      const c = along(((j + 0.5) * total) / n);
-      let g = -Infinity;
-      for (const e of [-1, 0, 1]) g = Math.max(g, ground(c.x + c.px * e * half, c.z + c.pz * e * half));
-      ys.push(Math.max(QUAY.top + 0.08, g + 0.2, Pv.top != null ? Pv.top - (total - ((j + 1) * total) / n) * 0.5 : -Infinity));
-    }
-    for (let j = 0; j < n; j++) {
-      const prev = j ? ys[j - 1] : ys[0] - 0.2, k = Math.max(1, Math.ceil(Math.abs(ys[j] - prev) / W.rise - 1e-9));
-      for (let i = 0; i < k; i++) {
-        const t0 = ((j + i / k) * total) / n, t1 = ((j + (i + 1) / k) * total) / n, c = along((t0 + t1) / 2);
-        P.push(piece(c.x, c.z, c.ux, c.uz, (t1 - t0) / 2 + 0.02, half, prev + ((ys[j] - prev) * (i + 1)) / k, { frame: ISLAND, drawn: true }));
-      }
-    }
+    const F = stairOf(Pv, ground);
+    if (!F.level) continue;
+    footAt = F.point(0, 0);
+    for (const { t0, t1, y } of F.steps) { const c = F.point((t0 + t1) / 2, 0); P.push(piece(c.x, c.z, F.ux, F.uz, (t1 - t0) / 2 + 0.02, F.half, y[0], { frame: ISLAND, drawn: true, solid: true })); }
   }
   // the chapel's terrace: its plinth, railed where it falls away
   const terrace = piece(0, 0, 0, 1, L.hd + 0.15, L.hw + 0.15, 0, { laid: false, rail: 'all' });
-  return { pieces: P, extra: [terrace], bench: [-5.4, 3.6, 0, 0], keepsake: [-6.8, 3.7, 0], foot: null };   // (on the terrace, looking out over its balustrade under the lanterns)
+  return { pieces: P, extra: [terrace], bench: [-5.4, 3.6, 0, 0], keepsake: [-6.8, 3.7, 0], footAt };   // (on the terrace, looking out over its balustrade under the lanterns)
 }
 
 /** Frostharbor: the path up the hill (layoutTown's) to the longhall's door, the bench beside it. */
@@ -332,7 +319,7 @@ export function wayFor(T, ground, colliders) {
   for (const P of [...W.pieces, ...(W.extra || [])]) rails.push(...railed(P.frame || F, [P], ground, all));
   out.push(...rails);
   const at = (p, y) => { if (!p) return null; const [x, z] = lotPoint(B, p[0], p[1]); return { x, z, y: y ?? (p[2] != null ? B.floor + p[2] : undefined) }; };
-  const footAt = W.foot ? (() => { const [x, z] = lotPoint(F, W.foot[0], W.foot[1]); return { x, z }; })() : null;
+  const footAt = W.footAt || (W.foot ? (() => { const [x, z] = lotPoint(F, W.foot[0], W.foot[1]); return { x, z }; })() : null);
   return {
     feature: kind, pieces: W.pieces.length, colliders: out, rails: rails.length, paving: W.paving || [],
     treads: W.pieces.map((P) => { const G = P.frame || F, [x, z] = lotPoint(G, P.cx, P.cz); return { x, z, y: G.floor + P.top }; }),

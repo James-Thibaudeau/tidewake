@@ -128,7 +128,7 @@ export const PEOPLE = {
     folk: [
       { id: 'lamplighter', walk: [[3, 6], [30, 6]], pace: 0.95, rest: 6, night: true, says: 'lamplighter', look: { skin: '#a86b3f', hair: 'short', hairCol: '#a9adb8', hat: 'cap', hatCol: '#a8432f', coat: '#3a4f6e', legs: '#33343f', neck: '#f2a03a', size: 1.03, hold: 'stick' } },
       { id: 'mother', at: [4, 56], face: [0, 50], says: 'mother', look: { skin: '#d9a47a', hair: 'bun', hairCol: '#7a6a5e', hat: 'none', coat: '#8a5fa8', legs: '#454545', dress: true, shawl: '#f4e2ea', size: 0.97 } },
-      { id: 'choir', perch: [2.45, 9.49, -1.95], face: 'sea', says: 'choir', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#7a3b2a', hat: 'none', coat: '#fbf8f1', legs: '#3d4a5e', dress: true, neck: '#c75a45', size: 0.98 } },
+      { id: 'choir', perch: [2.45, 9.49, -3.19], face: 'sea', says: 'choir', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#7a3b2a', hat: 'none', coat: '#fbf8f1', legs: '#3d4a5e', dress: true, neck: '#c75a45', size: 0.98 } },
       { id: 'sweets', at: [-12, 5.6], face: 'sea', says: 'sweets', look: { skin: '#8d5a3a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#f2a03a', legs: '#5a4636', dress: true, apron: '#fbf8f1', size: 1.0, hold: 'basket' } },
       { id: 'gossip', at: [24, 8], face: [25.2, 7.2], night: true, says: 'talk', look: { skin: '#c98e64', hair: 'short', hairCol: '#2a1d16', hat: 'straw', hatCol: '#e6d7a4', coat: '#5fa8b8', legs: '#6f6352', size: 1.03 } },
       { id: 'friend', at: [25.2, 7.2], face: [24, 8], look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#f4d35e', legs: '#454545', dress: true, size: 0.97 } },
