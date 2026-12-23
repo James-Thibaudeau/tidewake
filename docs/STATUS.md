@@ -4478,7 +4478,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       `ladders`. Walked in the game: Moss Reach (the vine over the break),
       Cedar Islet (a floor giving way), Star Cay (the boulder into the
       pool), Thistle Point and Star Reach (laid as the check says).
-  - [x] 18.5d (PRLINK) ladders down a Spine's notches: built, not yet played
+  - [x] 18.5d ([#213](https://github.com/James-Thibaudeau/tidewake/pull/213)) ladders down a Spine's notches: built, not yet played
     by hand. On a Spine about ladders one gap between two knolls is no
     longer bridged: you climb down a ladder into it and up another out.
     The first knoll's own ladder stays, so you have met the move before the
