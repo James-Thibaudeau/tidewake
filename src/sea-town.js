@@ -234,13 +234,13 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     hands = add(new THREE.InstancedMesh(g, mat.hands, M.clock.length * 2), detail);
   }
   // ---- the windmills' sails: one set a mill, turned with the wind (standing still from far off, in the mill's block)
-  let sails = null, sailTurn = 0, sailAt = null;
+  let sails = null, sailInk = null, sailTurn = 0, sailAt = null;
   if (M.mills.length) {
     const g = geometry(M.sails);
     sails = add(new THREE.InstancedMesh(g, propMaterial, M.mills.length), outlines);
-    const ink = add(new THREE.InstancedMesh(g, thinOutline, M.mills.length), detail);
-    ink.instanceMatrix = sails.instanceMatrix;
-    sails.frustumCulled = ink.frustumCulled = false;
+    sailInk = add(new THREE.InstancedMesh(g, thinOutline, M.mills.length), detail);
+    sailInk.instanceMatrix = sails.instanceMatrix;
+    sails.frustumCulled = sailInk.frustumCulled = false;
   }
   const Z = new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
   const setClock = (hours) => {
@@ -327,5 +327,5 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
   }
   setLod('near');
   update(0, 0);
-  return { group, outlines, detail, far, setLod, update, dispose() { for (const o of own) o.dispose(); }, cost: townCost(M), mesh: M };
+  return { group, outlines, detail, far, sailInk, setLod, update, dispose() { for (const o of own) o.dispose(); }, cost: townCost(M), mesh: M };
 }

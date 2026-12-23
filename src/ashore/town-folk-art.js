@@ -73,12 +73,16 @@ function extras(q) {
     goatFace: fine ? [...[1, -1].map((s) => part(ball(0.021, 7, 5), '#1a1420', { x: s * 0.083, y: 1.03, z: 0.575 })), part(ball(0.03, 7, 5), '#c99a92', { y: 0.97, z: 0.705, sx: 1.2, sy: 0.75, sz: 0.6 }), part(box(0.055, 0.01, 0.01), '#7a3a32', { y: 0.918, z: 0.7 })] : [],
     goatLeg: [part(cyl(0.05, 0.036, 0.46, 7), GOAT.shade, { y: -0.23 }), part(cyl(0.04, 0.05, 0.08, 7), GOAT.hoof, { y: -0.48 })],
     goatTail: [part(new THREE.ConeGeometry(0.05, 0.17, n(6, 4)), GOAT.white, { y: 0.07, z: -0.03, rx: -0.4 })],
+    shovel: [part(cyl(0.017, 0.017, 1.3, 6), '#a07040', { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), '#8a6a4a', { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
+    spyglass: [part(cyl(0.034, 0.03, 0.18, 7), '#c9a44a', { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), '#6b4a32', { y: HAND, z: 0.25, rx: Math.PI / 2 })],
+    oilcan: [part(cyl(0.1, 0.13, 0.24, 8), '#b08a3a', { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), '#b08a3a', { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), '#8a6a2a', { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
+    knitting: [part(box(0.2, 0.26, 0.03), '#a8483e', { y: 1.06, z: 0.24, rx: -0.12 }), ...[1, -1].map((s) => part(cyl(0.008, 0.008, 0.3, 4), '#e6d2a4', { x: s * 0.07, y: 1.2, z: 0.26, rz: s * 0.8 }))],
     // the lantern, hung from its ring at 0
     lamp: [part(box(0.13, 0.025, 0.13), '#7a5426', { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), '#7a5426', { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), '#c9a44a', { y: -0.04 })] : [])],
   };
 }
 
-const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish', 'rake'];   // not drawn from across a street
+const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish', 'rake', 'spyglass', 'knitting'];   // not drawn from across a street
 const shapes = new Map();   // q -> { name: { position, normal, color, ink, count } }
 /** Every piece at `q`, once: its points, and which way its ink is pushed. */
 function shapesAt(q) {
@@ -116,13 +120,13 @@ function piecesOf(L) {
   if (L.shawl) out.push(['shawl', BODY, L.shawl]);
   if (L.neck) out.push(['neck', BODY, L.neck]);
   if (L.pack) out.push(['pack', BODY, W]);
-  if (L.hold) out.push([L.hold, L.hold === 'tape' ? BODY : ARM_R, W]);
+  if (L.hold) out.push([L.hold, L.hold === 'tape' || L.hold === 'knitting' ? BODY : ARM_R, W]);
   out.push(['lamp', LAMP, W]);
   return out;
 }
 
 // how the right arm carries each thing (forward, out), and whether it works at it a little
-const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0] };
+const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08] };
 
 // ------------------------------------------------------------------ the soft lot
 const softMaterial = () => new THREE.ShaderMaterial({

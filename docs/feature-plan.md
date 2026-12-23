@@ -3,10 +3,9 @@
 Designs for work that **hasn't shipped yet**:
 - Phase 22: a walk round the harbour (step off your ship at a port and
   walk its town: the menu's tabs as places, people to talk to, a bench
-  with a view). 22.1 to 22.4 are built: Port Haven can be
-  walked, with its people in it, and of 22.5 Saltmarsh Harbor and
-  Driftwood Landing; left are the towns of the other two styles, and
-  the benches' views, keepsakes and honours;
+  with a view). 22.1 to 22.5 are built: all nine towns can be walked,
+  with their people in them; left is 22.6, the benches' views,
+  keepsakes and honours;
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice). 23.1 to
   23.4 have shipped: the rules, the test tank, the look and the sound;
@@ -335,33 +334,45 @@ together.
 | 22.2 | `feature/haven-on-foot` | **Shipped** ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)). Port Haven walked, drawn as the sea draws it: *"Step ashore"*, the colliders, the places opening their panes, back aboard, `debug.town()` | 22.1 | Fable 5.2, high |
 | 22.3 | `feature/town-near` | **Shipped** ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)). The near kit and the ground's texture for the home style; the gallery's street views and sheets; the budget on foot | 22.1 | Fable 5.2, high |
 | 22.4 | `claude/townsfolk-627771` | **Built, waiting to be played** ([#202](https://github.com/James-Thibaudeau/tidewake/pull/202)). People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
-| 22.5 | `feature/towns-on-foot` | The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
+| 22.5 | `feature/towns-on-foot` | **Built, waiting to be played** (the north [#205](https://github.com/James-Thibaudeau/tidewake/pull/205), the south [#204](https://github.com/James-Thibaudeau/tidewake/pull/204), the home style [#206](https://github.com/James-Thibaudeau/tidewake/pull/206)). The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
 | 22.6 | `feature/town-walk` | Together: the benches' views, the keepsakes, the walking arrangement of `haven` and `harbour`, honours, a phone, the docs | all of them | Fable 5.2, high |
 
-**As built so far** (22.1 to 22.4; the detail is in [STATUS.md](STATUS.md)).
+**As built so far** (22.1 to 22.5; the detail is in [STATUS.md](STATUS.md)).
 What the PRs left have to pick up:
 - The near kit and the textured ground are drawn in the game when Port
   Haven is walked, on a level laid on the ground as it is drawn
-  (`ashore/town.js`). Only the home style has a near kit (`NEAR_KITS`); the
+  (`ashore/town.js`). Each style has a near kit (`NEAR_KITS`:
+  a kit is told as its differences from the home one, `over`); the
   budget on foot is 18 draws and 72k triangles (Low 14 and 40k), and the
   three home towns take 14 and 52-54k.
 - The camera keeps out of the houses and rises over your head with a wall
   behind you. It is still close at a shop's door and on the bench's spot
   (22.6: the benches' views).
-- `WALKABLE` in `towns.js` says which ports can be walked: Port Haven,
-  Saltmarsh Harbor (until its mountain wakes) and Driftwood Landing so far.
+- All nine towns can be walked (`WALKABLE` in `towns.js`): Saltmarsh Harbor
+  until its mountain wakes.
+- **The northern towns** differ from the plan in small ways: the fort's back
+  parapet has a gap where the stair comes up, and its front one is low in the
+  middle, to see out over from the bench; Frostharbor's bench
+  stands left of the hall's path, looking down it between the roofs; and its snow
+  lies almost down to the beach, from the sea too.
+- **The south** (22.5) is built: `town-near-south.js` is its kit, told as
+  what differs from the home one (`over` in `town-near.js`), with a look per
+  palette. 22.6 has from it: a lantern beam that crosses a phone's picture
+  at Lanternfall's board, the way up's 2 draws that no budget counts, and
+  a goat and cart for Brightwater's boy.
 - **The two home ports** (22.5) are built. A town may say where somebody come
   home stands (`spots` in `PEOPLE`), and may keep you off its market stalls
   (`shutStalls`). 22.6 has from them: Driftwood's bench on the hull looks up at
   the town, with its back to the sea.
-- **People** (22.4) are data: a town in 22.5 needs its entry in `PEOPLE`
+- **People** (22.4) are data: a town needs its entry in `PEOPLE`
   (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
   walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).
   His crew and the castaways turn up at their own ports by themselves, and the
   castaways' lines are in, and the rescued goat has a figure (`look.goat`).
 - The people take 3 draws and up to 17.4k triangles (Low 10.8k), so Port
   Haven on foot is at 17 of 18 draws and 71.8k of 72k (Low 14 of 14, 39.6k
-  of 40k). **There is nothing left to spend**: a near kit bigger than the home
+  of 40k). **There is nothing left to spend** (nor at Coralgate and
+  Frostharbor on Low): a near kit bigger than the home
   one needs fewer people (`FIGURE.most`) or a trim.
 - `state.towns` (`town-record.js`) keeps, by port, how often you have walked
   it, who has said what they say once, and `top` for 22.6's bench (never
@@ -377,8 +388,8 @@ townsfolk a town, the castaways' thanks, the Old Salt's first word. About
   `ashore/town.js`, `ashore/town-play.js`, `ashore.js`, `ui/port.js` and
   `debug.js`; 22.3 has `town-near.js`, `ashore/town-art.js` and the
   gallery. `ashore/town-level.js` and the check are 22.1's.
-- 22.5 is three pieces that can be handed out apart: the northern towns,
-  the southern towns, and the two home ports left.
+- 22.5 was built in three pieces: the northern towns, the southern towns,
+  and the two home ports left. 22.6 is what is next.
 - **Honours** (Phase 21's rule: a feature brings its own), switched on in
   22.6: *Shore leave* (step ashore in a town), *Knows every street* (all
   nine), *The best seat in town* (every bench).
@@ -1277,7 +1288,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P22 | 22.5 and 22.6 (22.1 to 22.4 built): see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 (done) |
+| P22 | 22.6 (22.1 to 22.5 built): see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 (done) |
 | P23 | 23.5 to 23.8 (23.1 to 23.4 shipped): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
 | P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22; its honours need 21.1 (done) |
 

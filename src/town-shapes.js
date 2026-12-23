@@ -15,7 +15,7 @@
 // triangle is (GROUND_TAGS) and which way it runs, for the town on foot's textured ground
 // (town-near.js, ashore/town-art.js); the sea view draws it without.
 import { clamp, hash2, TAU } from './util.js';
-import { lotPoint, QUAY, STILTS } from './town-layout.js';
+import { lotPoint, pondLevel, POND, QUAY, STILTS } from './town-layout.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { hullHalf, hullTop } from './town-bits.js';
 import { millSails } from './town-features.js';
@@ -23,12 +23,14 @@ import { millSails } from './town-features.js';
 /** What a moored boat costs (sea-saltmarsh.js's fishing boat; sea-town.js says so if this stops being true). */
 export const BOAT_TRIANGLES = 360;
 // a fire basket's flame; the piles under a stilt house or a boardwalk, and the boardwalk's planks
-const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a';
+const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a', ICE = '#a9d2e4', BANK = '#eef3f8';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
 /** How long a stair's treads are (Lanternfall's lantern stair). */
 const TREAD = 1.0;
-/** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall. */
-export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall'];
+/** …and how high a step of one may rise: a taller tread is split (ashore/town-ways.js's TOWN_WALK.rise, so you walk on what is drawn). */
+const STEP = 0.25;
+/** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall, a frozen pond and the snow banked round it. */
+export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall', 'ice', 'bank'];
 const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
 
 const linear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
@@ -68,7 +70,7 @@ export function batch(panes = false, tags = false) {
 }
 
 /** The tags of the ground batch that are paving laid on the ground (the rest are plinths, piles and walls, or a stair's treads). */
-const LAID = new Set(['quay', 'main', 'square', 'lane', 'path'].map((k) => TAG[k]));
+const LAID = new Set(['quay', 'main', 'square', 'lane', 'path', 'ice', 'bank'].map((k) => TAG[k]));
 
 /**
  * What is laid on the ground, as it is drawn: (x, z) => the top of the highest triangle there that faces up, or
@@ -396,7 +398,11 @@ export function meshTown(T, { ground, low = false } = {}) {
       ys.push(Math.max(QUAY.top + 0.08, g + 0.2, Pv.top != null ? Pv.top - (total - ((j + 1) * total) / n) * 0.5 : -Infinity));
     }
     for (let j = 0; j < n; j++) {
-      const a = along((j * total) / n), b = along(((j + 1) * total) / n), y = ys[j], y0 = j ? ys[j - 1] : y - 0.2;
+      const was = j ? ys[j - 1] : ys[j] - 0.2, k = Math.max(1, Math.ceil(Math.abs(ys[j] - was) / STEP - 1e-9));
+      for (let i = 0; i < k; i++) step(along(((j + i / k) * total) / n), along(((j + (i + 1) / k) * total) / n), was + ((ys[j] - was) * i) / k, was + ((ys[j] - was) * (i + 1)) / k);
+    }
+    // one step, from a to b along the stair, its top at y and the one before it at y0
+    function step(a, b, y0, y) {
       const edge = (p, e, yy) => [p.x + p.px * e * half, yy, p.z + p.pz * e * half];
       faceTo(G, edge(a, -1, y), edge(a, 1, y), edge(b, 1, y), edge(b, -1, y), [0, 1, 0], top);
       if (Math.abs(y - y0) > 0.01) faceTo(G, edge(a, -1, y0), edge(a, 1, y0), edge(a, 1, y), edge(a, -1, y), y > y0 ? [-a.ux, 0, -a.uz] : [a.ux, 0, a.uz], dark);
@@ -450,6 +456,24 @@ export function meshTown(T, { ground, low = false } = {}) {
     });
   }
 
+  // ---- a frozen pond: the ice, level, and the snow swept off it banked round its edge
+  if (T.pond) {
+    const P = T.pond, y = pondLevel(P, ground), n = 24, ice = hexColor(ICE), bank = hexColor(BANK), rim = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU, u = Math.cos(a), v = Math.sin(a), l = Math.hypot(u * P.rx, v * P.rz), out = (o) => lotPoint(P, u * P.rx * (1 + o / l), v * P.rz * (1 + o / l));
+      const [ix, iz] = out(0), [lx, lz] = out(POND.edge), [bx, bz] = out(POND.bank);
+      rim.push([[ix, y, iz], [lx, y + POND.lip, lz], [bx, ground(bx, bz) - 0.04, bz]]);
+    }
+    for (let i = 0; i < n; i++) {
+      const p = rim[i], q = rim[(i + 1) % n];
+      G.mark(TAG.ice, Math.sin(P.yaw), Math.cos(P.yaw));
+      faceTo(G, [P.x, y, P.z], p[0], q[0], q[0], [0, 1, 0], ice);
+      G.mark(TAG.bank, Math.sin(P.yaw), Math.cos(P.yaw));
+      faceTo(G, p[0], p[1], q[1], q[0], [0, 1, 0], bank);
+      faceTo(G, p[1], p[2], q[2], q[1], [0, 1, 0], bank);
+    }
+  }
+
   // ---- one set of a windmill's sails, round its hub, in the feature's colours: sea-town.js turns a copy for each mill
   let sails = null;
   if (mills.length) { const S = batch(); emit(S, { x: 0, y: 0, z: 0, yaw: 0 }, millSails(), paintFor((T.feature || T.lots.find((L) => K.templates[L.kind].mill)).seed)); sails = S.done(); }
@@ -490,7 +514,7 @@ export function townCost(M, { low = M.low } = {}) {
   const always = { calls: 3, triangles: M.ground.triangles + M.panes.triangles + M.lamps.filter((l) => !l.dim).length };   // the ground, the panes, the lamps' glow
   const mid = { calls: always.calls + 2 + turning, triangles: always.triangles + M.buildings.triangles + puffs + sails };  // + the buildings, their smoke, the mills' sails
   const near = {
-    calls: mid.calls + (low ? 5 : 7) + turning,        // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands (and the streaks, not on Low), the sails' ink
+    calls: mid.calls + (low ? 4 : 6) + (M.clock.length ? 1 : 0) + turning,        // + the buildings' ink, the small things (and their ink, not on Low), the boats and theirs, the clock's hands where it has one (and the streaks, not on Low), the sails' ink
     triangles: mid.triangles + M.buildings.triangles + M.small.triangles * (low ? 1 : 2) + boats * 2 + hands + streaks + sails,
   };
   const far = { calls: always.calls + 2, triangles: always.triangles + M.blocks.triangles + 2 };         // + the plain blocks, the glow over the town

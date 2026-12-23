@@ -14,11 +14,11 @@
 // Pure (no three.js, no DOM): town-walk.js holds it to its limits in Node, and 22.2 builds it.
 import { ASHORE } from '../config.js';
 import { islandHeight } from '../island-forms.js';
-import { layoutTown, lotPoint, lotsOverlap, QUAY, STILTS } from '../town-layout.js';
+import { layoutTown, lotPoint, lotsOverlap, pondTop, QUAY, STILTS } from '../town-layout.js';
 import { FEATURE_SITES } from '../town-styles.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
-import { TOWN_WALK, inPlan, spanOf, wayFor, featureParts } from './town-ways.js';
+import { TOWN_WALK, inPlan, spanOf, wayFor } from './town-ways.js';
 
 /** The places, and the port screen's tab each opens (ui/port.js's data-tab). */
 export const PLACE_TABS = { shipwright: 'shipwright', paint: 'paintyard', chandler: 'stores', board: 'quests', tailor: 'tailor', grandma: 'grandma' };
@@ -122,7 +122,7 @@ function lotColliders(T, out) {
     const M = { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror };
     if (L.footing === 'stilts') out.push(obox(L.x, L.floor - 0.175, L.z, L.hw + 0.15, 0.175, L.hd + 0.15, L.yaw, 'wood'));
     else { const y0 = L.base - 0.7; out.push(obox(L.x, (y0 + L.floor) / 2, L.z, L.hw + 0.15, (L.floor - y0) / 2, L.hd + 0.15, L.yaw, 'stone')); }
-    partColliders(M, L.role === 'feature' ? featureParts(L.kind, tpl.parts) : tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
+    partColliders(M, tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
     // the steps down from its door, built up from the ground
     for (const p of K.things.steps.slice(0, L.steps)) {
       const [, , w, h, d, x, y, z] = p, lx = (L.mirror ? -1 : 1) * (x + (tpl.door || 0)), lz = z + L.hd, y0 = L.base - 0.7, y1 = L.floor + y + h;
@@ -202,7 +202,7 @@ export function placesFor(T, out0 = null) {
   const chandler = bySide(-side)[0];
   const tailor = T.lots.filter((L) => L.row >= 1 && L.role === 'street' && L.footing === 'ground' && Math.abs(L.s) - L.hw < T.spec.kit.street / 2 + 2.5).sort((a, b) => a.row - b.row || Math.abs(a.s) - Math.abs(b.s))[0];
   const door = (id, L) => {
-    const tpl = T.spec.kit.templates[L.kind], [x, z] = lotPoint(L, (L.mirror ? -1 : 1) * (tpl.door || 0), L.hd + 0.6 * L.steps + TOWN_WALK.door);
+    const tpl = T.spec.kit.templates[L.kind], [x, z] = lotPoint(L, (L.mirror ? -1 : 1) * (tpl.door || 0), L.hd + 0.6 * L.steps + TOWN_WALK.door + (tpl.stand || 0));   // (`stand`: further out, past a bay window beside the door)
     return { id, tab: PLACE_TABS[id], lot: L, x, z, yaw: L.yaw + Math.PI };
   };
   const out = [door('shipwright', ship), door('paint', paint), door('chandler', chandler)];
@@ -232,7 +232,7 @@ export function placesFor(T, out0 = null) {
  *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
  *   pier        the pier as an oriented box (layoutTown's)
- *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair'
+ *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair' | 'ice' (a pond)
  */
 export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, I.z + z), paved = null, layout = layoutTown(I) } = {}) {
   const T = layout;
@@ -255,12 +255,15 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
 
   // the way up (town-ways.js), with its own paving where it is a path
   const way = wayFor(T, ground, colliders);
-  const paveAt = paveGrid(T.paving, way.paving || []);
-  // (with the paving as drawn to stand on, only the way up's own, which the sea never draws, goes by the grid)
-  const byGrid = !paved ? paveAt : way.paving?.length ? paveGrid(way.paving) : () => '';
+  // (a frozen pond is walked on like paving: its people may cross it)
+  const grid = paveGrid(T.paving, way.paving || []), pond = T.pond && pondTop(T.pond, ground);
+  const paveAt = pond ? (x, z) => grid(x, z) || (pond(x, z).ice ? 'ice' : '') : grid;
+  // (with the paving as drawn to stand on, nothing goes by the grid: the way up's own is the near kit's to draw and lay)
+  const byGrid = !paved ? grid : () => '';
   const groundAt = (x, z) => {
     const g = ground(x, z), laid = paved ? paved(x, z) : -Infinity;
     if (laid > g) return laid;
+    if (pond && !paved) { const P = pond(x, z); if (P.y > g) return P.y; }
     const k = byGrid(x, z);
     if (k === 'quay') return Math.max(QUAY.top, g + LIFT.quay);
     if (k === 'main') return Math.max(QUAY.top + 0.08, g + LIFT.main);
@@ -286,7 +289,9 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   }
   boardwalks(T, ground, colliders, way.colliders);
   colliders.push(...way.colliders);
-  const groundTag = (x, z) => { const k = paveAt(x, z); return k ? 'paving' : ground(x, z) < 1.4 ? 'sand' : 'grass'; };
+  // (where it snows, snow lies on everything but the stones)
+  const snowy = T.spec.palette === 'snow';
+  const groundTag = (x, z) => { const k = paveAt(x, z); return k && !(snowy && (k === 'lane' || k === 'path')) ? 'paving' : ground(x, z) < 1.4 ? 'sand' : snowy ? 'snow' : 'grass'; };
 
   // where you step ashore: on the pier beside your ship, looking up at the town
   const ship = D.endR - 6, [sx, sz] = along(ship, 0.9), [ax, az] = along(ship, 1.5);

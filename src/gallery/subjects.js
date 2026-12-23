@@ -1435,7 +1435,7 @@ const PIECE_KINDS = ['block', 'bridge', 'column', 'disc', 'ledge', 'vista', 'pla
 const TIERS = ['0', '1', '2', '3', '4', '5'];
 const SET_KINDS = Object.keys(SET_PIECES);   // the set pieces (ashore/set-pieces.js)
 /** The parameters a subject takes, as [key, choices] pairs, for the page's menus. */
-export function controlsFor(show) {
+export function controlsFor(show, q = {}) {
   const styles = (slot) => STYLES.filter((s) => s.slot === slot).map((s) => s.style);
   const dress = SLOTS.map((slot) => [slot, styles(slot)]);
   switch (show) {
@@ -1452,7 +1452,7 @@ export function controlsFor(show) {
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['piece', SET_KINDS], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', Object.keys(PORTS).filter((k) => townSpec(k))], ['ship', TIERS]];
-    case 'street': return streetControls();
+    case 'street': return streetControls(q.port);
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'frostspire': return [['at', FROST_PLACES], ['journal', ['0']], ['kind', [...new Set(buildFrostspireLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

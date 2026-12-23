@@ -17,7 +17,7 @@ import { clamp, hash2, headingOf, wrapAngle } from './util.js';
 import { townSpec, TOWN_ARC, FEATURE_SITES } from './town-styles.js';
 
 /** What ground a building can stand on: `minGround` high at least, and no more than `maxStep` of fall under it. */
-export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6 };
+export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6, nose: 1.2 };
 /** What stands at the water's edge (a fort, a gate on the quay): its floor no lower than the quay's, and never over water a boat can sail into (`AGROUND`). */
 export const SHORE = { minGround: AGROUND };
 /**
@@ -63,6 +63,27 @@ export function lotsOverlap(A, B, apart = 0) {
     if (Math.abs(dx * ux + dz * uz) > ra + rb + apart) return false;
   }
   return true;
+}
+
+/** A frozen pond (Frostharbor's): its bank is `lip` high round the ice, `edge` out from it, and `bank` wide in all, down to the snow. */
+export const POND = { lip: 0.16, edge: 0.35, bank: 1.5 };
+/** Pond P (layoutTown's `pond`) on `ground`: the level its ice lies at, over the highest ground under it. */
+export function pondLevel(P, ground) {
+  let y = -Infinity;
+  for (const k of [0, 0.5, 1]) for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; y = Math.max(y, ground(...lotPoint(P, Math.cos(a) * P.rx * k, Math.sin(a) * P.rz * k))); }
+  return y + 0.05;
+}
+/** What of pond P is over (x, z): (x, z) => { y (-Infinity off it), ice }. */
+export function pondTop(P, ground) {
+  const y = pondLevel(P, ground), c = Math.cos(P.yaw), s = Math.sin(P.yaw);
+  return (x, z) => {
+    const dx = x - P.x, dz = z - P.z, lx = dx * c - dz * s, lz = dx * s + dz * c, k = Math.hypot(lx / P.rx, lz / P.rz);
+    if (k <= 1) return { y, ice: true };
+    const off = Math.hypot(lx, lz) * (1 - 1 / k);   // (how far past the ice)
+    if (off > POND.bank) return { y: -Infinity, ice: false };
+    const top = y + POND.lip, u = (off - POND.edge) / (POND.bank - POND.edge);
+    return { y: u < 0 ? y + POND.lip * (off / POND.edge) : top + (ground(x, z) - top) * u, ice: false };
+  };
 }
 
 /**
@@ -147,6 +168,7 @@ const pick = (mix, roll) => {
  *   paving     [{ kind: 'quay' | 'main' | 'square' | 'lane' | 'path' | 'boardwalk', w, pts: [{ x, z, px, pz }] }]
  *              a ribbon each: the points down its middle, and the way across it at each
  *              (the quay's is the way to the sea: its wall stands on that edge)
+ *   pond       { x, z, yaw, rx, rz } a frozen pond, where the port has one (pondLevel, pondTop: how it lies)
  *   things     [{ kind, x, z, yaw, k, keep }] the small things: `keep` ones are still drawn from mid distance
  *   berths     [{ x, z, yaw, ashore }] boats along the quay and pulled up the beach
  *   reserved   [{ name, x, z, yaw, hw, hd }] ground held back (Port Haven's slipway)
@@ -214,6 +236,9 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     const dep = T[kind].size[1], [x, z] = lotPoint(square, lx * plus, lz - dep / 2);
     return lot(kind, x, z, ahead, { ...o, s: lx, d: (sq.d[0] + sq.d[1]) / 2 - lz + dep / 2 });
   };
+  // the main street, as a box: where the coast bends in, a row's lots turn toward it as they stand back from the shore
+  // (Brightwater's cantina stood right across it), and one may put no more than its nose, `LOT.nose`, into the way
+  const [mx, mz] = onAxis((QUAY.d[1] + sq.d[0]) / 2), mainStreet = { x: mx, z: mz, yaw: ahead, hw: K.street / 2, hd: (sq.d[0] - QUAY.d[1]) / 2 };
   const lowest = (L) => lowestGround(L.footing);
   /** Why a lot can't stand where it is (null = it can). */
   const refuse = (L, own = null) => {
@@ -228,6 +253,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     if (lighthouse && own !== 'lighthouse' && Math.hypot(L.x - lighthouse.x, L.z - lighthouse.z) < Math.max(L.hw, L.hd) + 4.5) return 'lighthouse';
     for (const R of reserved) if (lotsOverlap(L, R, 1)) return R.name;
     if (own !== 'square' && lotsOverlap(L, square, 0.8)) return 'square';
+    if (L.row >= 0 && lotsOverlap(L, mainStreet, -LOT.nose)) return 'street';
     for (const O of lots) if (lotsOverlap(L, O, LOT.apart)) return 'lot';
     return null;
   };
@@ -428,6 +454,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   for (let s = q[0] + 5; s < q[1] - 2; s += K.lamp.post) thing('lampPost', Math.abs(s) < 5 ? s + 6 : s, QUAY.d[0] + 2.2, { y: QUAY.top, keep: true });
   // … and along the boardwalk, on its landward edge
   for (const [end, far] of walks) for (let k = 1; k * K.lamp.post < Math.abs(far - end) - 2; k++) thing('lampPost', end + Math.sign(far - end) * k * K.lamp.post, STILTS.walk[1] - 0.3, { y: STILTS.deck - 0.1, keep: true });
+  // … and up the path to the hall, by turns on either side of it (Frostharbor: "follow the lamps")
+  if (spec.pathLamps) for (const P of paving.filter((R) => R.kind === 'path')) for (let i = 1, n = 0; i < P.pts.length - 1; i += spec.pathLamps, n++) {
+    const p = P.pts[i], e = (n % 2 ? -1 : 1) * (P.w / 2 + 0.45);
+    put('pathLamp', p.x + p.px * e, p.z + p.pz * e, ahead, { keep: true });
+  }
   for (const L of lots) {
     if (L.kind === 'warehouse') {
       // (a loft on piles has its barrels out on the boardwalk)
@@ -525,10 +556,18 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   for (const R of reserved) for (let j = -2; j <= 2; j++) exclusions.push([...lotPoint(R, 0, j * R.hd / 2.5), R.hw + 1.5]);
   for (const B of things) if (B.kind === 'netRack' || B.kind === 'fishRack' || B.kind === 'stall' || B.kind === 'saltPan') exclusions.push([B.x, B.z, B.kind === 'saltPan' ? 4.4 : 3.2]);
 
+  // ---- Frostharbor's frozen pond, on the level ground by the end of a lane, and no tree in it
+  let pond = null;
+  if (spec.pond) {
+    const P = at(spec.pond.s, spec.pond.d);
+    pond = { x: P.x, z: P.z, yaw: headingOf(P.nx, P.nz), rx: spec.pond.rx, rz: spec.pond.rz };
+    exclusions.push([pond.x, pond.z, Math.max(pond.rx, pond.rz) + POND.bank + 1]);
+  }
+
   const mid = onAxis(sq.d[0]), far = Math.max(...lots.map((L) => Math.hypot(L.x - mid[0], L.z - mid[1])));
   return {
     port: I.name, style: spec.style, spec, at, ahead, dock: { x: P0.x, z: P0.z, nx: dir[0], nz: dir[1] },
-    lots, feature, church, cottage, paving, things, berths, reserved, lighthouse, light, square, pier, exclusions,
+    lots, feature, church, cottage, paving, pond, things, berths, reserved, lighthouse, light, square, pier, exclusions,
     centre: { x: mid[0], y: H(mid[0], mid[1]) + 6, z: mid[1], r: far },
   };
 }

@@ -156,6 +156,9 @@ at `pier`, `top`, a place (`board`, `grandma` …) or beside somebody (`fish`,
 `gossip`, `sable` …); its answer says the prompt, how far everybody is and what is being
 said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 
+- **The northern towns** (22.5): the same with `'Northwatch'`, `'Coralgate'` or `'Frostharbor'`. The first
+  docking may open a card (`ui.isFoundOpen`), which freezes the game: `ui.closeFound('later')` first.
+  His crew are home once `game.crew.C[id]` is `'done'`; castaways by `state.sightings.rescue.next`.
 - **Day and night:** set `tidewake.state.dayT` (0.42, 0.0) and `step(1)` before stepping
   ashore. Change it while you walk and people go in only out of your sight, and lanterns fade.
 - **A new visit** is `await tidewake.ashore.leave()` and `town()` again: the

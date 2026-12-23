@@ -5009,7 +5009,8 @@ wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
 water, is built in the test tank and waits to be played. 22.4, the people of
-Port Haven, is built and waits to be played too; 22.5 follows it. Once the
+Port Haven, and 22.5, the other eight towns, are built and wait to be played too;
+22.6 is what is next of Phase 22. Once the
 words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (six more set pieces, some of the plans'
@@ -5021,7 +5022,7 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.4 done.
+  [feature-plan.md](feature-plan.md); 22.1 to 22.5 done.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5101,7 +5102,55 @@ own moves) can be picked up any time.
     for five minutes at 30, 60 and 144 frames a second with you in the way. Walked in the browser by a
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
-  - [ ] 22.5 the other eight towns.
+  - [x] 22.5 the other eight towns, in three pieces. All nine can be walked.
+    - [x] **Northwatch, Coralgate and Frostharbor on foot** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). *Step ashore* at each, with a
+      near kit in the northern style (`town-near-north.js`, pure: told as its
+      differences from the home kit, with looks for the coral and the snow), the keepers
+      and nine townsfolk a town with the approved words, and Bram, Pip, Ingrid
+      and the castaways where they live. The ways up are drawn as they are
+      walked: through a gap in the fort's back parapet, up the gate's flight and between
+      the lamps to the longhall. New on the ground: snow, swept snow
+      and ice in `town-ground.js`. Frostharbor has a frozen pond with a skater, lamps
+      up the path to the hall, and snow lying over its grass almost down to the
+      beach, from the sea too (`snowed` in `town-styles.js`: colour only, its heights and
+      trees are the same; its fruit trees are now firs and its flower beds firewood).
+      The seal hunter has another line once the Yeti is free. On foot, by the
+      `townfolk` check with 19 people out: Northwatch 65k triangles, Coralgate 69k, Frostharbor
+      70k, at 17 of 18 draws; Low 37k, 40k and 40k, at 14 of 14. **Nothing is left to
+      spend on Low** at Coralgate and Frostharbor (under 150 triangles each).
+      Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
+      by day and night at desktop size, by day at a phone's; everybody's line; his crew
+      at home. Nobody has played it by hand.
+    - [x] The south ([#204](https://github.com/James-Thibaudeau/tidewake/pull/204)): Lanternfall, Brightwater and Windrest can be
+      walked. The southern near kit is `town-near-south.js` (pure): whitewashed door
+      frames and tiled signs, benches of masonry with a band of tiles, an orange
+      tree in a tub where the home towns have a pump, jars, fruit and hats by the
+      doors, balcony railings with light between the bars, low white walls up the ways. Each palette has a look of its own (`looks`):
+      paper lanterns at Lanternfall, red tiles and peppers at Brightwater, blue
+      tiles and flour sacks at Windrest. The home ground's textures suit all three.
+      Lanternfall's lantern stair is climbed as the sea draws it (treads over
+      25 cm are split in two), with its bench on the chapel's terrace, looking out
+      over the lighthouse; Brightwater's stair goes round the ring's wall to the
+      top tier; Windrest's path goes past the five mills. Each has five keepers
+      and ten townsfolk. The newlyweds, Hattie and the fisherman, Wren and the
+      birdwatcher turn up at theirs.
+      Brightwater's cantina stood across its main street and left 10 cm: a row
+      house may now put no more than 1.2 m into it (`LOT.nose`), which moves a few
+      of Brightwater's houses at sea too, and no other town's.
+      With everybody home: Lanternfall 16 of 18 draws and 70.8k of 72k triangles
+      (Low 13 of 14 and 40.0k of 40k), Brightwater 16 and 67.4k (13 and 38.6k), Windrest
+      18 and 71.6k (14 and 39.3k). The way up itself (2 draws, up to 4.6k triangles with its
+      ink) is drawn on top of that and was never in the count, at Port Haven either.
+      `townplay` also holds a drawn stair to the one you climb, and every main
+      street to 3 m clear. Walked in the browser by a script holding the keys down: every
+      place and its pane, the bench and back; looked at on High and
+      Low, by day and night and at a phone's size. Nobody has played them by hand.
+      Known: on a phone a lantern beam can cross the picture at
+      Lanternfall's quest board; the boy with the goat-cart at Brightwater
+      has neither goat nor cart; a little grass (4 cm) comes up through one spot of the
+      lantern stair, from the sea too; and the console warns of a few townsfolk
+      over `FIGURE`'s triangles each, north and south, though every town is within its
+      budget by real count with everybody out.
     - [x] The home style ([#206](https://github.com/James-Thibaudeau/tidewake/pull/206)): Saltmarsh Harbor and
       Driftwood Landing can be walked. Saltmarsh until its mountain wakes: after that
       neither New Saltmarsh's camp nor the old town offers *Step ashore* (`townplay`
@@ -5117,8 +5166,8 @@ own moves) can be picked up any time.
       hull's deck before her stair, and the end of the quay's hidden wall no longer
       stands half a metre out of that deck. A box of flowers is left out where it would
       hang low over a shop's door, in the camera's way (one, at Saltmarsh's
-      shipwright). With everybody home: Saltmarsh 17 of 18 draws and at most 70k of 72k
-      triangles (Low 14 of 14, 39k of 40k), Driftwood 17 and 72k (14 and 40k); no limit
+      shipwright). With everybody home: Saltmarsh 16 of 18 draws and 69.6k of 72k
+      triangles (Low 13 of 14, 39.2k of 40k), Driftwood 16 and 70.6k (13 and 39.3k); no limit
       was raised. Port Haven's level, kit and people are the same to the number.
       Walked in the browser by a script holding the keys down, up the bell tower and up the
       hull, everybody spoken to and every pane opened, by day; looked at by night, and
@@ -5475,6 +5524,8 @@ From Phase 22 (Port Haven on foot):
   at a shop's door when you turn your back on it, 1.7 m at Grandma's, and
   1.4 m on the bench's spot under the lighthouse, where your back hides
   much of the view (for 22.6, with the benches' views).
+- [ ] At Frostharbor's bench the camera stands over the longhall's stone
+  floor, which fills the bottom third of the picture (for 22.6 too).
 - [ ] A place's sign in the air is large when the camera is close under it.
 - [x] Driftwood Landing couldn't be walked on its paving as drawn: the test
   found no way back to the pier from a spot at about (50, 11, -2), a market

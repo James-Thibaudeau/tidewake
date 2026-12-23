@@ -1,7 +1,7 @@
 // The words of a town on foot (Phase 22, docs/feature-plan.md, "Phase 22: A walk round the harbour").
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
-// is made there and here together. A town's are here once it can be walked (towns.js WALKABLE).
+// is made there and here together. A town's come in with its people (town-people.js).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.
@@ -29,6 +29,12 @@ export const FIRST_WORD = {
   'Port Haven': 'Ashore at last! Every door on the quay has somebody behind it. And the clock tower has a stair, if your legs are young.',
   'Saltmarsh Harbor': "Welcome to Saltmarsh. Mind the salt pans, they're deeper than they look. Climb the bell tower before you go: you can see the mountain from the top.",
   'Driftwood Landing': "Everything here washed up one day, me included. Walk out to the old hull. There's a stair up her side to the keel.",
+  Lanternfall: 'Every lantern on the stair is lit by hand. Climb to the chapel and count them. Everybody gets a different number.',
+  Brightwater: "Hot, isn't it? The ring's the coolest place in town, up on the rim. Take the stair round the wall.",
+  Windrest: 'Five mills on the ridge, and a path past every one. Hold on to your hat.',
+  Northwatch: "The fort's open to anybody with legs. Up the back, through the gap, and you can see all the way to the ice.",
+  Coralgate: "Through the gate and you're in. Over it, and you're on top of the world. There's a flight round the back.",
+  Frostharbor: "Stamp your feet, you'll keep them. The path up to the longhall is cut in the snow. Follow the lamps.",
 };
 
 /** Who each keeper is, over what they say. */
@@ -57,9 +63,51 @@ export const KEEPERS = {
     board: ["Mind the step. It's mind the step all the way, here.", "That hull up there sailed for sixty years. Now she's a house. Not a bad way to end up."],
     tailor: ['Smocks, mostly. Nets catch on anything with buttons.', 'Patched, not new. Everything at the Landing is patched.'],
   },
+  Lanternfall: {
+    shipwright: ['Ships come in at night just to see the stair lit. Then they hit the pier.', 'Mended by lantern light, same as by day. Better, some say.'],
+    paint: ["Lantern colours: amber, rose, and a green you'll only see after dark.", 'Paint your trim gold. Lanternfall will love you for it.'],
+    chandler: ['Paper lanterns, candles, rockets. We like a bit of light.', 'Letters going out? The post bag goes from here. Somebody writes a lot of them.'],
+    board: ['Every lantern on that stair was lit for somebody.', 'Weddings on the stair, all summer. Mind the rice.'],
+    tailor: ['Something bright. Nobody in Lanternfall wears grey.', "A sash for dancing. You'll be dancing. Everybody does, eventually."],
+  },
+  Brightwater: {
+    shipwright: ['Hot here. The timber shrinks. I swell it back with buckets.', "Sun's hard on paint and pitch. Let me look her over."],
+    paint: ['Ochre, red earth, sun yellow. Brightwater colours.', 'Bright, I said. Brighter than that.'],
+    chandler: ["Peppers? Hattie's got the good ones. I've got rope.", "Water barrels. Fill every one. It's a long way to anywhere cooler."],
+    board: ["They don't fight bulls in the ring any more. They dance in it. Better for the bulls.", "Hattie's soup will put hair on your chest. Or take it off. Depends on the day."],
+    tailor: ['A red sash. Everyone here has one. Everyone here is right.', 'Straw for the sun. Nothing else keeps your head on.'],
+  },
+  Windrest: {
+    shipwright: ["Wind's free in Windrest. Sails aren't.", 'Five mills on the ridge, and I made every sail on them.'],
+    paint: ["Whitewash, and blue for the doors. That's the rule. I'll break it for you.", "White in the sun hurts your eyes. That's how you know it's clean."],
+    chandler: ['Flour from the mills, fresh this morning. Biscuits for the voyage.', "Ship's biscuits. Not the good kind. Nobody makes the good kind."],
+    board: ["When all five mills turn at once, there's weather coming.", "Wren's up in the third mill. She sees everything. Wave."],
+    tailor: ['A cap for the wind. Flat, so it stays on.', 'Flour on your sleeve. Everybody in Windrest has flour on their sleeve.'],
+  },
+  Northwatch: {
+    shipwright: ['Stone town, wooden boats. We do our best.', "If the ice has had a go at your hull, I'll put it right."],
+    paint: ["Fort grey is our best seller. It's our only seller. I'm joking.", 'Paint it bright up here, so they see you coming through the fog.'],
+    chandler: ['Lamp oil by the barrel. The great light drinks it.', 'Two blankets, at least. The wind finds the one you forgot.'],
+    board: ["That light's never gone out. Bram sees to it.", "The fort's guns haven't fired in a hundred years. Except at New Year."],
+    tailor: ["Wool, and more wool. It's Northwatch.", 'A cloak. A proper one. The kind you could sleep in on a wall.'],
+  },
+  Coralgate: {
+    shipwright: ['Through the gate and straight to me. Everybody does.', "Coral's hard on a keel. Let me see the scrapes."],
+    paint: ["Coral pink. Don't laugh. It's lovely on a hull.", 'The gate was painted this colour two hundred years ago. We touch it up every spring.'],
+    chandler: ['Everything that comes to Coralgate comes through that gate. Including you.', 'Charts? The harbor office has better. Ask for Pip.'],
+    board: ['Pip runs this harbor. Steered through a gale once, so they say.', "Under the gate's a good place to stand in the rain. Best gossip in town."],
+    tailor: ['A brooch, a collar, something with a bit of pink.', 'Pin it on the left. Everybody here pins it on the left.'],
+  },
+  Frostharbor: {
+    shipwright: ["Ice spikes, ice runners, ice everything. What'll it be?", "Leave her too long in the harbor and she'll freeze in. Ask me how I know."],
+    paint: ["Paint doesn't dry here till summer. Come back in summer.", "Red on snow. You'll see it for miles."],
+    chandler: ["Candles, oil, and something hot in a jar. You'll want all three.", 'Snow goggles? Those are for the mountain. You want soup.'],
+    board: ['In out of the cold, or stand in it. Your choice.', "The longhall fire's never been let out. Not once. Ingrid sees to it."],
+    tailor: ["Fur-lined, double-stitched. Nobody's ears fall off on my watch.", "Your nose is blue. That's not a colour I sell."],
+  },
 };
 
-/** The four in each town with a line of their own: who they are, and what they say as you walk up. */
+/** The four in each town with a line of their own: who they are, and what they say as you walk up (`freed`: once the Yeti is). */
 export const FOLK = {
   'Port Haven': {
     fish: { who: 'A fish-seller', line: 'Fresh this morning! Well. This morning-ish.' },
@@ -78,5 +126,41 @@ export const FOLK = {
     comber: { who: 'A beachcomber', line: 'Found a door on the beach this morning. Not the house, just the door.' },
     stilts: { who: 'Someone on a stilt house', line: 'Tide comes right under the floor at night. Sends you to sleep.' },
     child: { who: 'A child with a stick', line: "Have you seen the goat? She's always somewhere she shouldn't be." },
+  },
+  Lanternfall: {
+    lamplighter: { who: 'A lamplighter', line: 'One hundred and twelve lanterns, every night. Or thereabouts.' },
+    mother: { who: "A bride's mother", line: "Third wedding this week, and it's only Wednesday." },
+    choir: { who: 'A choir singer on the stair', line: "We practise on the stair. The echo's better, and we can't escape." },
+    sweets: { who: 'A sweet-seller', line: "Lantern cakes! Glow in the dark. They don't. But they're lovely." },
+  },
+  Brightwater: {
+    dancer: { who: 'A dancer from the ring', line: "Dance at sunset, sleep through noon. That's Brightwater." },
+    fan: { who: 'A man fanning himself', line: "Hot, isn't it? It's always hot. I say it anyway." },
+    peppers: { who: 'A woman with a pepper basket', line: "Hattie's soup. Have you had Hattie's soup? Have it." },
+    cart: { who: 'A boy with a goat-cart', line: 'Peppers for Hattie, one cart a day. The goat eats every third one.' },
+  },
+  Windrest: {
+    miller: { who: 'A miller covered in flour', line: "Wind's good today. Flour by the sackful." },
+    kite: { who: 'A kite-flyer', line: "It went up the mill and round the sail and came back. I didn't do anything." },
+    whitewash: { who: 'A woman whitewashing', line: 'Every spring, every wall. Takes me till the next spring.' },
+    chase: { who: 'Somebody chasing a hat', line: 'Has anybody seen a hat? Brown, round, going that way?' },
+  },
+  Northwatch: {
+    soldier: { who: 'A soldier on the wall', line: "Nothing to report. There's never anything to report. I love it." },
+    lamp: { who: 'A lamp-carrier', line: 'Up the light with the oil, twice a day. My legs are like iron.' },
+    knitting: { who: 'A woman knitting', line: 'A jumper for the winter. Started it last winter.' },
+    spyglass: { who: 'A boy with a spyglass', line: "I can see the ice! No. It's a gull. I can see a gull." },
+  },
+  Coralgate: {
+    gatekeeper: { who: 'A gatekeeper', line: "Nobody's shut that gate in forty years. I'm still the keeper, though." },
+    diver: { who: 'A diver drying off', line: "The coral's never the same twice. You'd like it down there." },
+    shells: { who: 'A girl selling shells', line: "One shell, one copper. Two shells, three coppers. The second one's special." },
+    arch: { who: 'An old man under the arch', line: "Rain's coming. I'll stand here till it's gone. I stand here a lot." },
+  },
+  Frostharbor: {
+    seal: { who: 'A seal hunter', line: "My brother tells the stories. I'm the one who says they're true.", freed: "Big lump, wasn't he? Lovely throwing arm." },
+    shovel: { who: 'Someone shovelling snow', line: "Clear the path, it snows again. Clear the path. It's a living." },
+    scarves: { who: 'A child in too many scarves', line: "I can't feel my nose. Is it still there?" },
+    skater: { who: 'A skater on the frozen pond', line: "Watch this! No, don't watch this." },
   },
 };
