@@ -224,7 +224,7 @@ export class TownFolk {
     this.people.forEach((P, i) => {
       const N = P.now;
       if (!N.out) return;
-      const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma';
+      const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma' || !!P.perch;
       if (!N.window) lay(0, 0.42, 0.95 * s, N.x, N.y + 0.02, N.z, !on);
       if (N.lamp > 0.02 && !N.window) {
         const flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.05 + Math.sin(t * 23 + i) * 0.03;

@@ -42,7 +42,8 @@ export function peopleCost(n, low = false) {
 // A look: skin, hairCol, coat, legs, hatCol (colours); hair: short | long | bun | curls | tail | none; hat: none |
 // brim | cap | straw | scarf | tricorn; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
 // size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net).
-// A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at), or `walk: [[s, d], …]`
+// A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at); or `perch: [x, z, y]` to stand on
+// something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor); or `walk: [[s, d], …]`
 // there and back again at `pace` m/s with a rest of `rest` s at each end. `night`: still out after dark, with a lantern.
 // `says`: a key of town-text.js's FOLK, or 'talk' for what the harbor is saying (ui/port.js's harborTalk).
 export const PEOPLE = {
@@ -276,6 +277,11 @@ export function placePeople(L, port, guests = []) {
   }
   // (with a street full of guests, the last of the townsfolk stay in: no more than may be drawn)
   const full = () => people.length >= FIGURE.most;
+  for (const F of D.folk.filter((X) => X.perch)) {
+    if (full()) break;
+    const [lx, lz, ly] = F.perch, [x, z] = lotPoint(T.feature, lx, lz);
+    add({ night: false, ...F, kind: 'folk', x, z, y: surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: face(F.face, { x, z }) });
+  }
   for (const F of D.folk.filter((X) => X.at)) {
     if (full()) break;
     const want = at(F.at), S = roomNear(L, want.x, want.z, clear, 3);
@@ -311,6 +317,11 @@ export function validatePeople(L, port, people) {
     for (const Q of L.places) if (Q.id !== 'grandma' && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.spot) bad(P, `stands where you stand at the ${Q.id}`);
     for (const Q of people) if (Q !== P && !P.route && !Q.route && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.apart) bad(P, `stands in the ${Q.id}`);
     if (P.kind === 'grandma' || P.kind === 'sable') continue;   // (on her step, and on the pier: neither is the ground)
+    if (P.perch) {
+      if (Math.abs(P.y - L.town.feature.floor - P.perch[2]) > 0.6) bad(P, `has nothing to stand on at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+      if (overlaps(L, { x: P.x, y: P.y + 0.3, z: P.z }, BODY.r, BODY.h - 0.3)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+      continue;
+    }
     if (Math.abs(P.y - L.groundAt(P.x, P.z)) > 0.01) bad(P, 'is off the ground');
     if (!roomAt(L, P.x, P.z)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
     for (let i = 1; i < (P.route?.length || 0); i++) if (!legClear(L, P.route[i - 1], P.route[i], (x, z) => !!L.paveAt(x, z), BODY.r)) bad(P, `walks into something between (${P.route[i - 1].x.toFixed(1)}, ${P.route[i - 1].z.toFixed(1)}) and (${P.route[i].x.toFixed(1)}, ${P.route[i].z.toFixed(1)})`);
