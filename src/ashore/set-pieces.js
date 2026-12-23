@@ -9,7 +9,7 @@
 // - SET_PIECES: each kit, the biomes and plans it fits, how much ground it
 //   takes (`r`, and `keep`: what grows keeps this far off), and what you bump
 //   into (`solids`, in its own space: +z is its front, which faces the way you
-//   come up). set-piece-art.js draws each one to these numbers.
+//   come up). set-piece-art.js and set-piece-more.js draw each one to these numbers.
 // - assignPieces: which kit each ordinary island of a sea has (`I.piece`), with
 //   no dice: island by island, always the one with the fewest kits still open to
 //   it, each taking a kit no island within APART has, the one its biome has least
@@ -37,8 +37,8 @@ const BUT = (...not) => ALL.filter((p) => !not.includes(p));
 // Plans whose set piece stands halfway, down on the floor (in the ravine, in the hole), where there's room.
 export const LOW = ['gorge', 'sinkhole'];
 
-// A solid, in a kit's own space: cyl [x, z, r, h], or box [x, z, hx, hz, h, turn] (turn about y, radians).
-const c = (x, z, r, h) => ({ cyl: [x, z, r, h] });
+// A solid, in a kit's own space: cyl [x, z, r, h], or box [x, z, hx, hz, h, turn] (turn about y, radians); `tag` its surface, stone if none.
+const c = (x, z, r, h, tag) => ({ cyl: [x, z, r, h], tag });
 const b = (x, z, hx, hz, h, turn = 0) => ({ box: [x, z, hx, hz, h, turn] });
 
 // The standing stones: five round a flat altar, the front left open.
@@ -61,12 +61,30 @@ export const FORT = { z: -1.0, hz: 0.34, wall: [[-0.3, 0.55, 2.3], [0.7, 0.45, 2
 export const LEGS = { foot: 1.0, head: 0.82, top: 4.0 };
 // The hermit's garden: a raised bed beside the hut, low enough to walk over.
 export const BED = { x: 1.35, z: 0.2, hx: 0.75, hz: 1.1, h: 0.46 };
+// The waterfall shrine: the rock the water comes over (its middle, half sizes and height), the fall down its face (from y), the pool under it and the shrine beside.
+export const SHRINE = { rock: { x: 0, z: -1.0, hx: 1.6, hz: 0.65, h: 3.3 }, fall: { x: -0.5, y: 3.0, z: -0.22, wide: 0.8 }, pool: { x: -0.5, z: 0.6, r: 1.1, h: 0.42 }, house: { x: 1.2, z: 0.45 } };
+// (its rim: stones round the front of the pool, from the rock on one side to the shrine on the other; the water inside is a paddle deep)
+export const POOL_RIM = Array.from({ length: 10 }, (_, k) => { const a = -0.45 + (k / 9) * (Math.PI + 0.9); return [SHRINE.pool.x + Math.cos(a) * SHRINE.pool.r, SHRINE.pool.z + Math.sin(a) * SHRINE.pool.r, 0.2 + (k % 3) * 0.035]; });
+// The smugglers' cave: its hump of rock, its mouth (half as wide, as high), and the boom over it that swings the goods in.
+export const CAVE = { hx: 1.95, z: -0.55, hz: 1.05, h: 2.7, mouth: 0.78, high: 1.7, boom: { x: 0.75, z: -0.45, top: 4.7 } };
+// The ship in the ice: her bow, broken off aft (z from, to), half as wide and as high there, tipped up by `rake`.
+export const BOW = { aft: -1.75, stem: 0.75, half: 1.15, high: 3.0, rake: 0.32 };
+// The keeper's cottage: its walls (middle, half sizes, height of the eaves and of the ridge) and its signal mast.
+export const COTTAGE = { x: -0.45, z: -0.45, hx: 1.3, hz: 0.88, eaves: 1.7, ridge: 2.75, mast: { x: 1.55, z: 0.45, top: 6.3 } };
+// The turtles' beach: the sand they come up on (you walk on it), and the carved post that says to mind them.
+export const BEACH = { r: 2.2, h: 0.24, post: { x: 1.15, z: -1.15, top: 3.7 }, turtle: { x: -0.75, z: 0.05, turn: 0.5 } };
+// The half-built hull: half her length, half her beam, her keel's height on the blocks and her sheer's, and the sheerlegs over her.
+export const HULL = { half: 2.15, beam: 0.92, keel: 0.5, sheer: 1.95, legs: { x: -0.35, foot: 1.75, top: 5.4 } };
 
 /**
  * The kits. biomes, plans: what it fits. r: the ground it takes (a circle round
  * its middle, level and clear); keep: what grows stays outside this; tall: how
  * high it stands (m, ashore), for the camera and the gallery. solids: what you
- * bump into, in its own space (+z its front).
+ * bump into, in its own space (+z its front). level: how far the ground under it
+ * may rise and fall, for one that lies low on it (SLOPE for the rest). shore: it
+ * belongs on the sand by the way up from the landing, not at the top, where there's room;
+ * it is a bank of sand itself, and lies on the highest ground under it, not the lowest.
+ * body: how high the part to see is, without its mast, boom, legs or rock, for how much of a hill at sea may stand over its foot.
  */
 export const SET_PIECES = {
   windmill: { biomes: ['temperate', 'rocky'], plans: BUT('gorge', 'sinkhole'), r: 1.7, keep: 3.8, tall: 7.4,
@@ -98,6 +116,18 @@ export const SET_PIECES = {
     solids: [b(0, 0.05, 1.2, 0.95, 3.4)] },
   rowboat: { biomes: ['tropical', 'temperate'], plans: ALL, r: 1.6, keep: 3.2, tall: 6.2,
     solids: [c(0, 0, 0.5, 3.0)] },
+  shrine: { biomes: ['temperate', 'tropical', 'rocky', 'volcanic'], plans: ALL, r: 2.45, keep: 3.0, tall: 3.8, body: 2.2,
+    solids: [b(SHRINE.rock.x, SHRINE.rock.z, SHRINE.rock.hx, SHRINE.rock.hz, SHRINE.rock.h), c(SHRINE.pool.x, SHRINE.pool.z, SHRINE.pool.r - 0.1, 0.2, 'water'), ...POOL_RIM.map(([x, z, r]) => c(x, z, r, 0.55)), c(SHRINE.house.x, SHRINE.house.z, 0.5, 1.9)] },
+  cave: { biomes: ['rocky', 'cold', 'volcanic', 'tropical'], plans: ALL, r: 2.55, keep: 3.0, tall: 4.8, body: CAVE.h,
+    solids: [b(0, CAVE.z, CAVE.hx, CAVE.hz, CAVE.h), b(0, 0.7, 0.75, 0.3, 1.0), c(1.45, 0.95, 0.3, 0.8)] },
+  figurehead: { biomes: ['cold'], plans: ALL, r: 2.3, keep: 3.0, tall: 5.2,
+    solids: [b(0, -0.75, 1.15, 0.95, 3.0), c(0, 0.45, 0.85, 1.6), c(-1.45, 0.35, 0.6, 0.9), c(1.45, 0.1, 0.65, 1.2)] },
+  cottage: { biomes: ['temperate', 'rocky', 'cold', 'volcanic'], plans: BUT('gorge', 'sinkhole'), r: 2.35, keep: 3.0, tall: 6.4, body: COTTAGE.ridge,
+    solids: [b(COTTAGE.x, COTTAGE.z, COTTAGE.hx, COTTAGE.hz, 2.3), c(COTTAGE.mast.x, COTTAGE.mast.z, 0.2, 5.5)] },
+  turtles: { biomes: ['tropical'], plans: ['ring', 'islets', 'horn'], r: 2.3, keep: 2.9, tall: 3.8, level: 0.44, shore: true,
+    solids: [c(0, 0, BEACH.r + 0.08, -0.14, 'sand'), c(0, 0, BEACH.r - 0.1, 0.06, 'sand'), c(0, 0, BEACH.r - 0.3, BEACH.h, 'sand'), c(BEACH.post.x, BEACH.post.z, 0.2, 3.3), c(BEACH.turtle.x, BEACH.turtle.z, 0.68, 0.75)] },
+  hull: { biomes: ['temperate', 'tropical', 'rocky', 'cold'], plans: BUT('tower', 'gorge', 'sinkhole'), r: 2.6, keep: 3.1, tall: 5.5, body: 2.2,
+    solids: [b(0, 0, HULL.half, HULL.beam, 2.1), ...[-1, 1].map((s) => c(HULL.legs.x, s * HULL.legs.foot, 0.16, 2.2)), b(1.35, 1.7, 0.42, 0.2, 0.75)] },
 };
 export const PIECE_KINDS = Object.keys(SET_PIECES);
 
@@ -154,9 +184,10 @@ export function pieceOf(I, plan = planFor(I).plan) {
 /** Kit k's solids at (x, y, z), turned by rot (its +z towards (sin rot, cos rot)), as colliders. */
 export function pieceSolids(k, x, y, z, rot) {
   return SET_PIECES[k].solids.map((s) => {
-    if (s.cyl) { const [lx, lz, r, h] = s.cyl, [wx, wz] = toWorld(lx, lz, rot); return cyl(x + wx, z + wz, r, y - FOOTING, y + h, 'stone'); }
+    const tag = s.tag || 'stone';
+    if (s.cyl) { const [lx, lz, r, h] = s.cyl, [wx, wz] = toWorld(lx, lz, rot); return cyl(x + wx, z + wz, r, y - FOOTING, y + h, tag); }
     const [lx, lz, hx, hz, h, turn] = s.box, [wx, wz] = toWorld(lx, lz, rot);
-    return obox(x + wx, y + (h - FOOTING) / 2, z + wz, hx, (h + FOOTING) / 2, hz, rot + turn, 'stone');
+    return obox(x + wx, y + (h - FOOTING) / 2, z + wz, hx, (h + FOOTING) / 2, hz, rot + turn, tag);
   });
 }
 
@@ -302,7 +333,7 @@ function walkable(L, plans, pools) {
 
 /**
  * Where island I's set piece stands on its laid-out level L: { kind, x, y, z,
- * rot, place ('top' | 'low' | 'way'), stand: { x, y, z } (where you look at it
+ * rot, place ('top' | 'low' | 'way' | 'shore'), stand: { x, y, z } (where you look at it
  * from), way: [[x, z], …] (from a point of the way on foot to `stand`), r, keep,
  * colliders }, or null where it can't (tools/check.mjs finds none in the world).
  */
@@ -323,7 +354,7 @@ export function placePiece(L, kind) {
       if (!Number.isFinite(h)) return null;
       lo = Math.min(lo, h); hi = Math.max(hi, h);
     }
-    if (lo < 0.9 || hi - lo > SLOPE) return null;
+    if (lo < 0.9 || hi - lo > (K.level ?? SLOPE)) return null;
     if (walks.some((w) => toLine(w, x, z) < R + 0.9)) return null;
     if (nodes.some((n) => Math.hypot(n.x - x, n.z - z) < R + 1 + (n.piece?.r || 0))) return null;
     if (L.pieces.some((p) => Math.hypot(p.cx - x, p.cz - z) < R + 0.6 + (p.r || Math.hypot(p.hx, p.hz)))) return null;
@@ -352,7 +383,7 @@ export function placePiece(L, kind) {
     }
     // nothing round it to fall off or into, no ice and no gust (what makes a crab's bump safe: critters.js)
     if (!clearGround(L, x, z, x, z, R + 0.3, lo)) return null;
-    return lo;
+    return K.shore ? hi : lo;
   };
   // where you stand to look at it, in front of it facing `to`, on the ground you walk to from the way
   const settle = (x, z, y, to, place, foot) => {
@@ -369,12 +400,13 @@ export function placePiece(L, kind) {
   // round a point, nearest first: rings out to `far`, starting on the side away from where you land
   let flood = null;
   const foot = () => (flood ||= walkable(L, plans, pools));
-  const around = (A, place, near, far) => {
+  const around = (A, place, near, far, ok = null) => {
     const a0 = Math.atan2(A.z - L.spawn.z, A.x - L.spawn.x);
     for (let d = near; d <= far; d += 0.75) {
       const n = Math.max(12, Math.round((TAU * d) / 1.4));
       for (let k = 0; k < n; k++) {
         const a = a0 + ((k % 2 ? -1 : 1) * Math.ceil(k / 2) * TAU) / n, x = A.x + Math.cos(a) * d, z = A.z + Math.sin(a) * d;
+        if (ok && !ok(x, z)) continue;
         const y = room(x, z);
         if (y == null) continue;
         const got = settle(x, z, y, A, place, foot());
@@ -383,43 +415,53 @@ export function placePiece(L, kind) {
     }
     return null;
   };
+  // open ground beside the way, `offs` to either side of it, nearest to A first
+  const beside = (A, place, offs) => {
+    const spots = [];
+    for (const w of walks) for (let i = 1; i < w.length; i++) for (const t of [0.5, 1]) {
+      const x = lerp(w[i - 1][0], w[i][0], t), z = lerp(w[i - 1][1], w[i][1], t), dx = w[i][0] - w[i - 1][0], dz = w[i][1] - w[i - 1][1], l = Math.hypot(dx, dz) || 1;
+      for (const s of [1, -1]) for (const off of offs) {
+        const p = { x: x - (dz / l) * off * s, z: z + (dx / l) * off * s, on: { x, z } };
+        p.d = Math.hypot(p.x - A.x, p.z - A.z);
+        spots.push(p);
+      }
+    }
+    spots.sort((p, q) => p.d - q.d);
+    for (const p of spots) {
+      const y = room(p.x, p.z), at = y == null ? null : settle(p.x, p.z, y, p.on, place, foot());
+      if (at) return at;
+    }
+    return null;
+  };
+  if (K.shore) {
+    const sandy = around(L.spawn, 'shore', R + 5, R + 45, (x, z) => T.groundTag(x, z) === 'sand');
+    if (sandy) return sandy;
+  }
   const top = L.summit, low = LOW.includes(L.plan) ? floorOf(L) : null;
-  let got = (low && around(low, 'low', R + 1.5, R + 10)) || (top && around(top, 'top', R + 2.4, R + 16));
+  const got = (low && around(low, 'low', R + 1.5, R + 10)) || (top && around(top, 'top', R + 2.4, R + 16));
   if (got) return got;
   // no room up there (a ridge's crown is narrow): the open ground beside the way nearest the top (or the floor)
-  const A = low || top || L.spawn, spots = [];
-  for (const w of walks) for (let i = 1; i < w.length; i++) for (const t of [0.5, 1]) {
-    const x = lerp(w[i - 1][0], w[i][0], t), z = lerp(w[i - 1][1], w[i][1], t), dx = w[i][0] - w[i - 1][0], dz = w[i][1] - w[i - 1][1], l = Math.hypot(dx, dz) || 1;
-    for (const s of [1, -1]) for (const off of [R + 1.6, R + 2.6, R + 4]) {
-      const p = { x: x - (dz / l) * off * s, z: z + (dx / l) * off * s, on: { x, z } };
-      p.d = Math.hypot(p.x - A.x, p.z - A.z);
-      spots.push(p);
-    }
-  }
-  spots.sort((p, q) => p.d - q.d);
-  for (const p of spots) {
-    const y = room(p.x, p.z);
-    if (y == null) continue;
-    got = settle(p.x, p.z, y, p.on, 'way', foot());
-    if (got) return got;
-  }
-  return null;
+  return beside(low || top || L.spawn, 'way', [R + 1.6, R + 2.6, R + 4]);
 }
 
 // ------------------------------------------------------------- at sea
 // At sea a set piece is a small model on the island (world.js), this many times its size ashore so it reads from the deck.
 export const SEA_SCALE = 2.6;
+// Below this an island is drawn as sand at sea (world.js: grass starts from 1.9 to 2.6 m up).
+const SAND_TOP = 2;
 
 /**
  * Where kit `kind` stands on island I at sea, in island space: { x, y, z, rot }
  * on the flattest of its high ground (`ground(lx, lz)`: the island as drawn),
  * on the lowest ground under it (its footing and a little of it go into the
- * rest), facing Port Haven. Null where nothing is high and flat enough.
+ * rest), facing Port Haven; one that belongs on the shore, on the beach
+ * (beachSpot). Null where nothing is high and flat enough.
  */
 export function seaSpot(I, kind, ground) {
   const K = SET_PIECES[kind];
   if (!K) return null;
-  const r = K.r * SEA_SCALE, step = Math.max(3, I.r / 24);
+  if (K.shore) return beachSpot(I, K, ground);
+  const r = K.r * SEA_SCALE, step = Math.max(3, I.r / 24), high = (K.body || K.tall) * SEA_SCALE;
   let best = null, flattest = null;
   for (let x = -I.r; x <= I.r; x += step) for (let z = -I.r; z <= I.r; z += step) {
     const h = ground(x, z);
@@ -429,8 +471,8 @@ export function seaSpot(I, kind, ground) {
     if (lo < 1) continue;
     if (!flattest || hi - lo < flattest.spread) flattest = { x, z, y: lo, spread: hi - lo };
     // (on the lowest ground under it: the ground on its high side may stand over its foot, by its footing and a third of it,
-    // and never by more than half of it: a hot spring is no taller than its rocks)
-    if (hi - lo > Math.min(FOOTING * SEA_SCALE + K.tall * SEA_SCALE * 0.3, K.tall * SEA_SCALE * 0.5)) continue;
+    // and never by more than half of it: a hot spring is no taller than its rocks, and a cottage's mast says nothing of the cottage)
+    if (hi - lo > Math.min(FOOTING * SEA_SCALE + high * 0.3, high * 0.5)) continue;
     const score = h - 3 * (hi - lo);
     if (!best || score > best.score) best = { x, z, y: lo, score };
   }
@@ -439,4 +481,21 @@ export function seaSpot(I, kind, ground) {
   if (!best) return null;
   const wx = I.x + best.x, wz = I.z + best.z;
   return { x: best.x, y: best.y, z: best.z, rot: Math.atan2(-wx, -wz) };
+}
+
+/** Where a kit that belongs on the shore stands at sea: on the flattest of the dry sand, rather on the side facing home, its front down the beach to the water. */
+function beachSpot(I, K, ground) {
+  const r = K.r * SEA_SCALE, step = Math.max(2, I.r / 60), far = I.r * 1.1, d = Math.hypot(I.x, I.z) || 1;
+  let best = null;
+  for (let x = -far; x <= far; x += step) for (let z = -far; z <= far; z += step) {
+    const h = ground(x, z);
+    if (!(h > 1.2 && h < SAND_TOP)) continue;
+    let lo = h, hi = h, dx = 0, dz = 0;
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * TAU, g = ground(x + Math.cos(a) * r, z + Math.sin(a) * r); lo = Math.min(lo, g); hi = Math.max(hi, g); dx -= g * Math.cos(a); dz -= g * Math.sin(a); }
+    if (lo < 0) continue;
+    const score = (-3 * (x * I.x + z * I.z)) / (d * I.r) - (hi - lo);
+    // (at the sand's own height in the middle: its bank goes down into the low side, and the beach comes up over its back)
+    if (!best || score > best.score) best = { x, y: (lo + hi) / 2, z, rot: Math.atan2(dx, dz), score };
+  }
+  return best && { x: best.x, y: best.y, z: best.z, rot: best.rot };
 }

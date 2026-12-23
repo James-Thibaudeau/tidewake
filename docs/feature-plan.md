@@ -16,8 +16,8 @@ Designs for work that **hasn't shipped yet**:
   Japanese style, the far sea's look). 24.1 to 24.4 have shipped: the far
   sea can be sailed, charted, named and landed on; left are the cairn,
   the eastern town kit, the harbour, the house and the villages;
-- what is left over from shipped phases (set-piece kits, a few of the
-  plans' own moves, ideas for honours);
+- what is left over from shipped phases (a few of the plans' own moves,
+  ideas for honours);
 - an idea not decided: weather with a place;
 - what is left of the gallery.
 
@@ -36,14 +36,8 @@ Small pieces of phases that have otherwise shipped. Nothing here is
 scheduled; the gaps they leave are under *Known issues* in
 [STATUS.md](STATUS.md).
 
-- **Phase 18, set pieces** (`SET_PIECES` in `ashore/set-pieces.js`, a
-  function in the art's `KITS`, a name in `PIECE_TEXT`): fourteen of the
-  plan's twenty kits are built, and no two islands within 3 km share one
-  (`APART`), as the plan wanted. Still to build, for variety only: a
-  waterfall shrine, a smugglers' cave, a frozen ship's figurehead, a
-  lighthouse keeper's cottage, a turtle nesting beach, a shipwright's
-  half-built hull. Cold and volcanic islands have the fewest to choose
-  from (seven and six at most). The basalt organ doesn't hum yet (no sound).
+- **Phase 18, set pieces:** all twenty kits are built. The basalt organ
+  doesn't hum yet (no sound).
 - **Phase 18, the plans' own moves not built:** a cave through to a
   Sinkhole's floor and a vent out of it; swimming up the Falls and caves
   behind them; boulders to dam a channel; ladders down a Spine's notches;

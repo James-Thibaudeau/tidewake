@@ -202,7 +202,7 @@ export class World {
     // Which of Phase 17's moves each ordinary island is about (ashore/island-moves.js), once every
     // island has its name and shape. No rng() here, so nothing moves.
     assignMoves(this.islands);
-    // …and its set piece (ashore/set-pieces.js), no two alike within 1.5 km. No rng() here either.
+    // …and its set piece (ashore/set-pieces.js), no two alike within 3 km. No rng() here either.
     assignPieces(this.islands);
 
     // Open-sea reefs
