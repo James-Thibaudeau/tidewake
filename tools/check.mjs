@@ -5045,7 +5045,7 @@ const checks = {
     const { world } = await realWorld();
     const { PLACE_TABS, buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { stairOf } = await load('town-stair.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
     const { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop, GROUND_TAGS } = await load('town-shapes.js');
-    const N = await load('town-near.js'), { validateTown, walkPath } = await load('ashore/town-walk.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
+    const N = await load('town-near.js'), { validateTown, walkPath, walkMap } = await load('ashore/town-walk.js'), { overlaps } = await load('ashore/collide.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
     const { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js'), { ASHORE } = await load('config.js');
     // (the highest triangle over a point, looked for the slow way: every one of them, not laidTop's cells)
     const topOf = (x, z, B, only) => {
@@ -5066,6 +5066,7 @@ const checks = {
     const m = source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m);
     expect(m, 'towns.js: WALKABLE is not a plain list of names');
     const names = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
+    let stalls = 0, hops = 0;
     for (const name of names) {
       const I = world.ports.find((P) => P.name === name);
       if (!I || !S.townSpec(name)) { errors.push(`towns.js: ${name} can be walked but is no port with a town`); continue; }
@@ -5116,6 +5117,33 @@ const checks = {
         for (const [way, path] of [['up', up], ['down', [...up].reverse()]]) { const w = walkPath(walk, path); expect(w.ok, `${name}: walking ${way} its stair, ${w.why} at (${w.at.x.toFixed(1)}, ${w.at.y.toFixed(1)}, ${w.at.z.toFixed(1)})`); }
       }
       errors.push(...validateTown(walk).errors.map((e) => `${e} (as the game lays it)`));
+      // ---- nobody gets up onto a stall's counter, among the goods: not by any walk, drop or hop from the pier, and not by
+      // running or walking at it from any side and jumping (a full jump from uphill carries furthest)
+      const M2 = walkMap(walk), been = new Set([M2.spawn]);
+      for (const i of been) for (let e = M2.from[i]; e < M2.from[i + 1]; e++) if (M2.to[e] >= 0) been.add(M2.to[e]);
+      for (const Th of T.things.filter((K) => K.kind === 'stall')) {
+        const base = Th.y ?? drawn(Th.x, Th.z) - 0.05, c = Math.cos(Th.yaw), s = Math.sin(Th.yaw), k = Th.k || 1;
+        const on = (p) => p.y > base + 0.6 * k && Math.abs((p.x - Th.x) * c - (p.z - Th.z) * s) < 1.25 * k && Math.abs((p.x - Th.x) * s + (p.z - Th.z) * c) < 0.85 * k;
+        const at = `the stall at (${Th.x.toFixed(1)}, ${Th.z.toFixed(1)})`;
+        let got = [...been].some((i) => on(M2.at(i))) ? 'by walking and hopping there from the pier' : '';
+        stalls++;
+        for (let a = 0; a < 16 && !got; a++) for (const run of [false, true]) for (const leap of [1.4, 2.1, 2.8, 3.5]) {
+          const x = Th.x + Math.cos((a / 8) * Math.PI) * 4.5, z = Th.z + Math.sin((a / 8) * Math.PI) * 4.5, y = walk.groundAt(x, z);
+          if (got || y < walk.waterY || overlaps(walk, { x, y: y + 0.4, z }, ASHORE.radius, ASHORE.height - 0.4)) continue;
+          const ctl = new CharacterController(walk, ASHORE), wishX = (Th.x - x) / 4.5, wishZ = (Th.z - z) / 4.5;
+          ctl.teleport(x, y + 0.05, z, 0);
+          hops++;
+          for (let f = 0, jumped = -1; f < 120; f++) {
+            const jump = jumped < 0 && Math.hypot(ctl.pos.x - Th.x, ctl.pos.z - Th.z) < leap;
+            if (jump) jumped = f;
+            // (in the air you let go of the stick over its middle, to come down there)
+            const over = jumped >= 0 && Math.hypot(ctl.pos.x - Th.x, ctl.pos.z - Th.z) < 0.5;
+            ctl.update(1 / 60, { wishX: over ? 0 : wishX, wishZ: over ? 0 : wishZ, run, jumpPressed: jump, jumpHeld: jumped >= 0 });
+            if (ctl.grounded && on(ctl.pos)) { got = `${run ? 'running' : 'walking'} at it and jumping ${leap} m out`; break; }
+          }
+        }
+        expect(!got, `${name}: you can get up onto ${at}, ${got}`);
+      }
       // ---- the camera at every place's door, whichever way you turn, and standing before the bench at the top: what it shows
       // starts clear of the houses (nothing nearer than its near edge is drawn), it never sits on top of you, and with a wall close
       // behind it looks past your shoulder (on a phone held upright there is no room at the side: there it rises). It holds still there
@@ -5148,7 +5176,7 @@ const checks = {
     expect(open().join() === names.filter((n) => n !== 'Saltmarsh Harbor').sort().join() && world.ports.some((I) => I.camp), `after the eruption the towns that can be walked are ${open().join(', ')}`);
     world.applyEruption(false);
     expect(open().includes('Saltmarsh Harbor') === names.includes('Saltmarsh Harbor'), 'Saltmarsh Harbor is not itself again once the eruption is undone');
-    return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
+    return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; nobody onto any of ${stalls} stalls (${hops} jumps at them); ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
   },
 
   // The people of a town on foot (22.4): who stands where, how they move, what they say, what they cost.
