@@ -103,7 +103,7 @@ export function color(palette, id) {
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
 // 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS),
 // 'crew' (a keepsake from one of his old crew: crew-rules.js CREW), 'flowers' (from Grandma, for the pressed-flower book's
-// pages: ashore/flowers.js BOOK_REWARDS).
+// pages: ashore/flowers.js BOOK_REWARDS), 'town' (left by the bench at the top of a port's way up: town-tops.js).
 // `hint` is shown on locked items. `secret`: not listed anywhere until you own it
 // (the ridge walk's hat: nothing may point to the walk before you find it).
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
@@ -137,6 +137,8 @@ export const STYLES = [
   S('hat', 'fisher', "Fisherman's cap", 'quest:castaway', { hint: 'A castaway would give you the cap off his head' }),
   S('hat', 'lookout', "Lookout's cap", 'crew', { hint: 'An old lookout at Windrest' }),
   S('hat', 'pencil', "Carpenter's pencil", 'crew', { hint: 'An old carpenter at Driftwood Landing' }),
+  S('hat', 'saltPanner', "Salt-panner's hat", 'town', { hint: 'At the top of Saltmarsh Harbor, on foot' }),
+  S('hat', 'millerCap', "Miller's cap", 'town', { hint: 'At the top of Windrest, on foot' }),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -145,6 +147,7 @@ export const STYLES = [
   S('top', 'poncho', 'Poncho', 'tailor', { price: 120 }),
   S('top', 'coat', 'Long coat', 'tailor', { price: 200 }),
   S('top', 'jumper', "Fisherman's jumper", 'grandma', { hint: 'Grandma is knitting something' }),
+  S('top', 'smock', "Net-mender's smock", 'town', { hint: 'At the top of Driftwood Landing, on foot' }),
   S('top', 'parka', 'Fur parka', 'found:frost', { hint: 'Out between the horns, below Frostspire' }), // (ashore/run-play.js)
 
   // bottoms
@@ -171,6 +174,9 @@ export const STYLES = [
   S('neck', 'idol', 'Stone idol', 'found:tumbledown', { hint: 'Carried out of the ruin on Tumbledown Key' }), // (ashore/run-play.js)
   S('neck', 'whistle', "Bosun's whistle", 'crew', { hint: 'An old bosun at Northwatch' }),
   S('neck', 'spotted', 'Spotted neckerchief', 'crew', { hint: 'An old cabin hand at Coralgate' }),
+  S('neck', 'harborScarf', 'Harbor scarf', 'town', { hint: 'At the top of Port Haven, on foot' }),
+  S('neck', 'watchCloak', "Watchman's cloak", 'town', { hint: 'At the top of Northwatch, on foot' }),
+  S('neck', 'furCollar', 'Fur collar', 'town', { hint: 'At the top of Frostharbor, on foot' }),
 
   // extras
   S('extra', 'satchel', 'Satchel'),
@@ -179,6 +185,8 @@ export const STYLES = [
   S('extra', 'crabPin', 'Crab pin', 'quest:archCrabs', { hint: 'A naturalist would know' }),
   S('extra', 'apron', "Cook's apron", 'crew', { hint: 'An old cook at Brightwater' }),
   S('extra', 'dividers', 'Brass dividers', 'crew', { hint: 'An old navigator at Frostharbor' }),
+  S('extra', 'coralBrooch', 'Coral brooch', 'town', { hint: 'At the top of Coralgate, on foot' }),
+  S('extra', 'redSash', 'Red sash', 'town', { hint: 'At the top of Brightwater, on foot' }),
   S('extra', 'buttonhole', 'Buttonhole flower', 'flowers', { hint: 'Ten pages in your book of pressed flowers' }),
 ];
 
@@ -186,7 +194,7 @@ export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
   'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'top:parka', 'extra:none', 'extra:crabPin',
-  'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole']);
+  'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

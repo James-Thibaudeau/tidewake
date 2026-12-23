@@ -1,4 +1,4 @@
-// Walking a port's town (Phase 22, docs/feature-plan.md, "Phase 22: A walk round the harbour"): the game's
+// Walking a port's town (Phase 22, docs/shipped-plans.md, "Phase 22: A walk round the harbour"): the game's
 // side, game.towns.
 //   stepAshore()    the port screen's "Step ashore": the screen closes and you stand on the pier beside your
 //                   ship (ashore.js runs the walk, on ashore/town.js's level, with town: true)
@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
+import { hasTop, topOf } from './town-tops.js';
 
 /** The towns that can be walked so far, by name. */
 export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor']);
@@ -44,7 +45,7 @@ export class Towns {
     if (g.mode !== 'docked' || !this.canWalk(I)) return;
     g.ui.closePort();
     if (!g.streamer.built.has(I)) g.streamer.buildAll(g.boat.pos.x, g.boat.pos.z);
-    await g.ashore.enter(I, { town: true, build: (J) => buildTownWalk(J, { lent: this.lend(J) }) });
+    await g.ashore.enter(I, { town: true, build: (J) => buildTownWalk(J, { lent: this.lend(J), parcel: hasTop(g.state, J.name) ? null : topOf(J.name).wrap }) });
   }
 
   /** Place P's pane, over the town. */

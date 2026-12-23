@@ -1,11 +1,6 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 22: a walk round the harbour (step off your ship at a port and
-  walk its town: the menu's tabs as places, people to talk to, a bench
-  with a view). 22.1 to 22.5 are built: all nine towns can be walked,
-  with their people in them; left is 22.6, the benches' views,
-  keepsakes and honours;
 - Phase 23: under the keel (a copper helmet and an air hose: a slow walk
   on the sea floor at reefs, kelp, wrecks and under the ice). 23.1 to
   23.4 have shipped: the rules, the test tank, the look and the sound;
@@ -22,7 +17,7 @@ Designs for work that **hasn't shipped yet**:
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of everything that has shipped (phases 0 to 21, the ridge
+The designs of everything that has shipped (phases 0 to 22, the ridge
 walk, the platforming improvements, the gallery, the Sightings log and the
 sea's foam) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR; while a phase is
@@ -54,358 +49,10 @@ scheduled; the gaps they leave are under *Known issues* in
   Fable); Grandma saying something about the page; Sable having a tally of
   their own to tease you with. Every new phase brings its own honours
   (`CLAUDE.md`, *Honours*).
-
----
-
-## Phase 22: A walk round the harbour
-
-Phase 14 gave every port a town: a quay, a main street, a square, rows of
-houses up the hill and one thing nobody else has. You see all of it from
-the deck and can't set foot in any of it. Docking opens a menu. The plan
-has said twice that a full town invites landing and that a menu in front
-of it would start to feel like a locked door. This phase opens the door:
-at a port with a town you can step off your ship and walk round it.
-
-Nothing moves out of the menu. The town is somewhere to be, not a longer
-way to the shipwright.
-
-Decisions (open to change):
-- **The menu stays, and stays first.** Docking opens the port screen as it
-  does today, and everything it sells is still sold there. *"Step ashore"*
-  is a button on it, beside *"Set sail"*. Nobody ever has to walk to buy
-  a sail.
-- **The town you sailed up to is the town you walk in.** The level is laid
-  from the same `layoutTown(I)` the sea view is drawn from: the same quay,
-  streets, square, lots and feature, in the same places. Nothing is laid
-  out a second time by hand.
-- **Outsides only.** No building has an inside. A door, a stall or a sign
-  is a place to stand and press the action button, and what opens is the
-  port screen's own pane (the shipwright's, the Tailor's, the board).
-- **Safe.** A town has no platforming to fail: no gaps you must jump, no
-  crabs, no gusts. Fall off the quay and you are back on the pier, wet.
-  Each town has one optional way up (see *The way up*), and that is a
-  walk with a view, not a climb.
-- **People are the reason to walk.** What is only on foot is who is
-  there: the keepers at their doors, townsfolk with a line each, his old
-  crew where they live, the castaways you brought home, Sable when the
-  Redwing is in, and at Port Haven, Grandma on her porch.
-- **No gold lying about.** Coins in a street would be somebody's. A town
-  gives one keepsake, at the top of its way up, and nothing else to pick
-  up.
-- **Port Haven first**, then the other eight, as Phase 14 went.
-- **New Saltmarsh is not in this phase.** The camp on Saffron Reach is not
-  a Phase 14 town (`camp-layout.js`); it keeps its menu. Saltmarsh Harbor
-  can be walked until the mountain wakes; after that the old island has
-  its own level (13.3b).
-
-### Stepping ashore
-
-- **From the port screen:** *"Step ashore"*. The screen closes, the camera
-  comes down from the docked view to behind your explorer, standing on the
-  pier beside your ship. No rowboat: she is tied up.
-- **Back aboard:** walk to your ship on the pier (*"Go aboard"*), or pause
-  and choose *"Back to the ship"*. Either opens the port screen again, as
-  if you had just docked. Nothing is banked twice.
-- **Your ship is there,** moored and riding the swell, in her own paint,
-  with whoever is aboard (a castaway being carried, his crew on his deck).
-- **Time, weather and night are the sea's own:** rain falls in the square,
-  the windows light one by one after dusk as they do from the deck, and
-  the clock tower tells the hour.
-
-### Places
-
-A place is a spot in front of a door or a stall, with a sign that reads at
-a glance. Standing on it shows a prompt; pressing it opens that pane over
-the paused town.
-
-| Place | Where the layout puts it | Opens |
-| --- | --- | --- |
-| The shipwright's yard | On the quay, the side the boat lies (Port Haven: by the slipway) | Shipwright |
-| The paint yard | Beside the shipwright's, hulls' worth of paint pots outside | Paint Yard |
-| The chandler's | On the quay, a stall with rockets in a rack | Stores |
-| The board | On the square, under the feature where there is one | Quest Board |
-| The Tailor's | The first lot on the main street with a door to the street | Tailor |
-| Grandma's porch | Her cottage at Port Haven (`cottage: true`) | Grandma |
-
-- A place is chosen from the layout by rule, in `ashore/town-level.js`
-  (pure), so every town has all five and the check can prove each can be
-  walked to.
-- A badge on a tab today (a quest ready to hand in, Grandma's news) shows
-  over the place's sign too.
-- The first time you step ashore the Old Salt, by the board, says one
-  line about the town, and that is the only teaching there is.
-
-### People
-
-- **The keepers** stand at their places: the shipwright, the painter, the
-  chandler, the Old Salt, the Tailor. Each has a look of their own in the
-  port's style and two or three lines they say when you walk up, before
-  the pane opens (never after the first press: nobody is made to listen).
-- **Townsfolk** are the figures the eruption already has (`FolkArt`:
-  instanced, a crowd in a couple of dozen draws). A town has about a dozen
-  by day: some on set walks (quay to square, up the main street), some
-  standing. Three or four in each town can be spoken to and have a line.
-  At night most are indoors and the ones left carry lanterns.
-- **Harbour talk moves into mouths.** The board's talk (where the crimson
-  sails were last seen, the news of the sea) is said by townsfolk as well
-  as written on the board. The same lines; nothing new to keep in step.
-- **His old crew** (15.3) are found where their card says: Hattie in
-  Brightwater, Bram in Northwatch, Wren in Windrest, Chips in Driftwood
-  Landing, Ingrid in Frostharbor, Pip in Coralgate. Walking up to one
-  opens the same card the board does now. The board keeps the card too.
-- **Castaways** (16.2) you carried home are in their home port afterwards:
-  one figure each, who waves when you pass and says a line of thanks once.
-- **Sable,** when *"Captain Sable is in port"*: on the pier by the
-  Redwing. Walking up is the rematch card.
-- **Grandma** is on her porch by day and at her lit window at night. The
-  porch pane opens from her. She is still never named, and neither is he.
-- Nobody walks into you, follows you or stops you. People step round the
-  player (the figures have no collider; the keepers stand behind theirs).
-
-### The way up
-
-Each town's feature is the thing you saw from the sea. On foot there is a
-way up to it, and at the top a bench. Sit (the action button) and the
-camera lifts to the view: the harbour, your ship at the pier, the sea you
-came in by. That view is the town's reward; beside the bench is its
-keepsake.
-
-| Port | The way up | Keepsake (working names) |
-| --- | --- | --- |
-| Port Haven | A stair round the clock tower's shaft, four flights to a gallery 9 m up | A harbour scarf |
-| Saltmarsh Harbor | The same round the bell tower (until the mountain wakes) | A salt-panner's hat |
-| Driftwood Landing | The boardwalk out to the upturned hull, and a stair up her landward side to a lookout on her keel | A net-mender's smock |
-| Northwatch | A stair up the back of the fort, through a gap in its parapet, to the wall walk | A watchman's cloak |
-| Coralgate | A flight up the back of the gate, over the arch, to the top of a tower | A coral brooch |
-| Frostharbor | The hill path to the longhall's door | Fur-lined mittens |
-| Lanternfall | The lantern stair itself, to the chapel | A paper lantern for the mast |
-| Brightwater | A flight up the side of its terrace, then a stair round the ring's wall to the rim | A red sash |
-| Windrest | The ridge path past all five mills | A miller's cap |
-
-- Every way up is stairs and paths the test climber walks: no jump is
-  needed anywhere (`ASHORE.design` with every gap at zero).
-- Saltmarsh's keepsake must not be lost with the town: if the mountain
-  woke before you climbed, it is found in Old Saltmarsh's level instead
-  (a spot in `saltmarsh-layout.js`, off the way up).
-
-**What 22.1 settled** (the level, `ashore/town-ways.js`; what the drawing in
-22.2 and 22.5 has to match):
-- **The towers:** the stair is 1.5 m wide round the shaft, starting on the
-  courses at its foot that stand out past it, with a short flight up to them
-  at the back. The gallery is 2 m wide on three sides; its side over the last
-  flight's landing is held back 0.6 m, for headroom.
-- **Lanternfall:** `town-shapes.js` draws the lantern stair's last flight
-  with treads rising 0.5 m. The level splits each into steps of 0.25 m; draw
-  them that way in 22.5.
-- **Coralgate:** the flight is 2 m wide, because the battlements along the
-  tower's top stand over the inside of its last treads.
-- **Brightwater:** the ring's front has its own door steps, so the flight
-  runs up the terrace's side, into the hill. The terrace is railed round, and
-  the stair round the wall has 0.6 m treads.
-- **Driftwood Landing:** the boardwalk is drawn 0.5 m above the quay's end
-  and 0.6 m off its corner. The level carries it back along the quay's front
-  and lays a step up from the quay, which has to be drawn. The hull's stair is
-  2 m wide on her landward side; her porch is on the other.
-- **Northwatch:** the battery's whole top is railed round its outer edge,
-  because its parapets can be hopped onto.
-- **Rails:** a rail's collider is 3.2 m over its walk, and 1.9 m over
-  anything within 1.2 m you could stand on, stopping under whatever is over
-  it. It is drawn as an ordinary rail, so nobody hops it.
-- **Roofs:** the 8 m of air over a pitched roof is a collider, so nobody
-  stands on one. Rails are tagged `rail` and the air `air`: the camera (22.2)
-  should see through both.
-- **The places**, by rule:
-  - the shipwright: the quay's lot nearest the slipway, else the first on
-    the side the boat lies;
-  - the paint yard: the next one along;
-  - the chandler: the first on the other side;
-  - the Tailor: the lowest street lot nearest the main street;
-  - the board: before the feature's door where the feature stands on the
-    square, else at the square's head;
-  - each one 0.9 m out from its door's steps.
-
-### The look, close up
-
-The towns were drawn to be seen from a boat, inside a budget of 16 draws
-and 30,000 triangles (`TOWN_BUDGET`). On foot you stand a metre from a
-wall.
-
-- **The same buildings**, from `town-shapes.js`'s batches, so nothing is
-  modelled twice.
-- **A near kit** on top (`town-near.js`): doors with frames and handles,
-  shop signs, steps at thresholds, shutters, the paving of the quay and
-  the square, kerbs, barrels, crates, nets, benches, a pump on the square,
-  washing on lines across the lanes. Data per style, like the kits.
-- **Ground with a texture:** paving, cobbles and packed earth, as
-  Tumbledown Key's and the ridge walk's grounds are shaders over vertex
-  colours.
-- **A budget of its own** for a town on foot, counted by the check like
-  the sea's, and a lower one for phones.
-- **The camera** is the ashore camera. Lanes are narrow: it is pulled in
-  as in any small room, and never goes inside a building (the check that
-  holds the docked camera to that holds this one too).
-
-### Saves
-
-`state.towns = { [port]: { walked, top, met } }`, keyed by the port's name
-as the world first laid it out (`world.firstPorts`), so the camp counts as
-Saltmarsh:
-- `walked`: you have stepped ashore there;
-- `top`: you have sat on the bench (the keepsake is given then);
-- `met`: who has said their once-only line (a castaway's thanks, the Old
-  Salt's first word).
-
-Added in `freshState()`, defaulted in `migrate()` (old saves: empty),
-copied in `continueGame()` and written at ports, as usual. Where you were
-standing is not saved: a reload in town is a reload docked.
-
-### Modules
-
-```
-src/
-  town-near.js            the near kit as data: doors, signs, street
-                          furniture, by style (pure)
-  town-people.js          who is in a town and where: keepers, folk and
-                          their walks, the crew, castaways, Sable (pure)
-  town-text.js            every line said in a town (pure)
-  towns.js                the game's side (game.towns): stepping ashore and
-                          back, opening a place's pane, the record
-  ashore/town-level.js    the level from layoutTown: ground, colliders from
-                          the lots, the places, the way up, the bench (pure)
-  ashore/town-ways.js     each port's way up, and how anything walked on is
-                          laid and railed (pure)
-  ashore/town-walk.js     what makes a walkable town fair, and the test
-                          walker (pure)
-  ashore/town.js          builds it
-  ashore/town-art.js      the near kit drawn, the ground's texture
-  ashore/town-play.js     places and their prompts, people's lines, the
-                          bench and its view, the keepsake
-```
-
-`town-near.js`, `town-people.js`, `town-text.js` and
-`ashore/town-level.js` join the list of pure modules. The level is picked
-in `ashore.js` for an island with `I.port` whose town is `ready`. The port
-screen learns to open over the town (`ui.openPort(I, tab)` from
-`game.mode === 'ashore'`), which is the one change to the menu.
-
-### Checks and tools
-
-A `townwalk` group in `tools/check.mjs`, over all nine towns in the game's
-own world:
-- **every place is there and can be walked to:** the five places (six at
-  Port Haven) each on a real lot, on ground, clear of every collider, and
-  the test climber from the pier to each and back without a jump;
-- **the way up:** walked from the pier to the bench and back; no step over
-  `stepUp`, no gap, no drop over `safeDrop` beside it without a rail;
-- **nowhere to be stuck:** from every walkable spot there is a way back to
-  the pier; a fall into the harbour from anywhere lands you on the pier;
-- **the colliders are the buildings:** every lot's boxes match what
-  `town-shapes.js` draws, and no door opens into a neighbour;
-- **people stand on ground:** every keeper, every walk, each of his crew
-  at their own port before and after the eruption, every castaway's home;
-- **the budget:** draws and triangles on foot, full and low;
-- **the camera:** from every place and along the main street, never
-  inside a building;
-- **saves:** an old save loads with no towns walked; Saltmarsh's record
-  and keepsake survive the eruption;
-- every line in `town-text.js` is used and every key it asks for exists.
-
-`towns` (Phase 14's check) still holds: nothing here may move a building.
-
-22.1 checks the first three, plus that nothing you can reach lets you fall
-more than `safeDrop` onto anything but water. The rest arrive with the PR
-that adds what they check.
-
-**Debug:** `tidewake.debug.town(port?, at?)`: on foot in a town, at
-`'pier'`, a place or `'top'`. **Gallery:** the `town` subject gains
-`at=street` views (the quay, the square, the main street, the bench's
-view) and a sheet of them for each town, by day and at night.
-
-### Phase 22 in smaller PRs
-
-Six PRs. The first is the town on paper. The next two can be built at
-once (one is walking, the other is looking). The people need the words
-approved. The other eight towns follow Port Haven, and the last puts it
-together.
-
-| PR | Branch | What it adds | Depends on | Model, effort |
-| --- | --- | --- | --- | --- |
-| 22.1 | `feature/town-walk-rules` | **Shipped** ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)). The walkable town on paper: `ashore/town-level.js` from `layoutTown`, the places, the ways up, the `townwalk` check over all nine. Nothing in the game changes | — | Opus 5.5, high |
-| 22.2 | `feature/haven-on-foot` | **Shipped** ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)). Port Haven walked, drawn as the sea draws it: *"Step ashore"*, the colliders, the places opening their panes, back aboard, `debug.town()` | 22.1 | Fable 5.2, high |
-| 22.3 | `feature/town-near` | **Shipped** ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)). The near kit and the ground's texture for the home style; the gallery's street views and sheets; the budget on foot | 22.1 | Fable 5.2, high |
-| 22.4 | `claude/townsfolk-627771` | **Built, waiting to be played** ([#202](https://github.com/James-Thibaudeau/tidewake/pull/202)). People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
-| 22.5 | `feature/towns-on-foot` | **Built, waiting to be played** (the north [#205](https://github.com/James-Thibaudeau/tidewake/pull/205), the south [#204](https://github.com/James-Thibaudeau/tidewake/pull/204), the home style [#206](https://github.com/James-Thibaudeau/tidewake/pull/206)). The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
-| 22.6 | `feature/town-walk` | Together: the benches' views, the keepsakes, the walking arrangement of `haven` and `harbour`, honours, a phone, the docs | all of them | Fable 5.2, high |
-
-**As built so far** (22.1 to 22.5; the detail is in [STATUS.md](STATUS.md)).
-What the PRs left have to pick up:
-- The near kit and the textured ground are drawn in the game when Port
-  Haven is walked, on a level laid on the ground as it is drawn
-  (`ashore/town.js`). Each style has a near kit (`NEAR_KITS`:
-  a kit is told as its differences from the home one, `over`); the
-  budget on foot is 18 draws and 72k triangles (Low 14 and 40k), and the
-  three home towns take 14 and 52-54k.
-- The camera keeps out of the houses and rises over your head with a wall
-  behind you. It is still close at a shop's door and on the bench's spot
-  (22.6: the benches' views).
-- All nine towns can be walked (`WALKABLE` in `towns.js`): Saltmarsh Harbor
-  until its mountain wakes.
-- **The northern towns** differ from the plan in small ways: the fort's back
-  parapet has a gap where the stair comes up, and its front one is low in the
-  middle, to see out over from the bench; Frostharbor's bench
-  stands left of the hall's path, looking down it between the roofs; and its snow
-  lies almost down to the beach, from the sea too.
-- **The south** (22.5) is built: `town-near-south.js` is its kit, told as
-  what differs from the home one (`over` in `town-near.js`), with a look per
-  palette. 22.6 has from it: a lantern beam that crosses a phone's picture
-  at Lanternfall's board, the way up's 2 draws that no budget counts, and
-  a goat and cart for Brightwater's boy.
-- **The two home ports** (22.5) are built. A town may say where somebody come
-  home stands (`spots` in `PEOPLE`), and may keep you off its market stalls
-  (`shutStalls`). 22.6 has from them: Driftwood's bench on the hull looks up at
-  the town, with its back to the sea.
-- **People** (22.4) are data: a town needs its entry in `PEOPLE`
-  (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
-  walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).
-  His crew and the castaways turn up at their own ports by themselves, and the
-  castaways' lines are in, and the rescued goat has a figure (`look.goat`).
-- The people take 3 draws and up to 17.4k triangles (Low 10.8k), so Port
-  Haven on foot is at 17 of 18 draws and 71.8k of 72k (Low 14 of 14, 39.6k
-  of 40k). **There is nothing left to spend** (nor at Coralgate and
-  Frostharbor on Low): a near kit bigger than the home
-  one needs fewer people (`FIGURE.most`) or a trim.
-- `state.towns` (`town-record.js`) keeps, by port, how often you have walked
-  it, who has said what they say once, and `top` for 22.6's bench (never
-  set yet).
-- The checks so far: `townwalk` (22.1), `townplay` (22.2), `townnear` (22.3),
-  `townfolk` (22.4).
-
-**The words** (`docs/town-text.md`, approved on 2026-12-22): the keepers' lines by port, about four
-townsfolk a town, the castaways' thanks, the Old Salt's first word. About
-120 short lines, most of them one sentence.
-
-- 22.2 and 22.3 touch different files: 22.2 has `towns.js`,
-  `ashore/town.js`, `ashore/town-play.js`, `ashore.js`, `ui/port.js` and
-  `debug.js`; 22.3 has `town-near.js`, `ashore/town-art.js` and the
-  gallery. `ashore/town-level.js` and the check are 22.1's.
-- 22.5 was built in three pieces: the northern towns, the southern towns,
-  and the two home ports left. 22.6 is what is next.
-- **Honours** (Phase 21's rule: a feature brings its own), switched on in
-  22.6: *Shore leave* (step ashore in a town), *Knows every street* (all
-  nine), *The best seat in town* (every bench).
-- If usage is short, 22.1 to 22.4 are Port Haven on foot with its people,
-  and that is a feature by itself.
-
-**Later, maybe:** New Saltmarsh on foot, growing as its quests are done;
-one inside (the longhall, with Ingrid by the fire); a festival night in
-each town; handing a parcel to a person instead of a pier.
-
-**Done when:** every port with a town has *"Step ashore"*; the port screen
-is exactly as quick as it was; every place opens its pane and can be
-walked to by the test climber; each town has people who say something, his
-crew where they live and a bench with a view; no one can be stuck, hurt or
-lost in a town; the budget holds on a phone; old saves load; and a person
-has walked Port Haven at dusk on a phone.
+- **Phase 22, later, maybe:** New Saltmarsh on foot, growing as its quests
+  are done; one inside (the longhall, with Ingrid by the fire); a festival
+  night in each town; handing a parcel to a person instead of a pier; a goat
+  and a cart for Brightwater's boy (nothing is left to spend on them on Low).
 
 ---
 
@@ -981,7 +628,12 @@ in the south.
 - **If Sable's story isn't done,** the harbour is there, the house is
   shut and nobody says whose it was. The offer comes after the Deep.
 - With Phase 22 in, the far harbour is walked like any town, and the
-  house is at the top of its way up.
+  house is at the top of its way up. What a tenth town needs on foot is
+  data: `WALKABLE` (`towns.js`), its people (`PEOPLE` and their lines), its
+  way up (`ashore/town-ways.js`), and for the bench a line in `TOPS`
+  (`town-tops.js`: the view, the keepsake) and one in `KEEPSAKES`
+  (`town-text.js`). The `benches` check reads the towns in `PORTS`, and the
+  two honours that count towns read `honourFacts`.
 
 ### Coming home and telling
 
@@ -1288,14 +940,12 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P22 | 22.6 (22.1 to 22.5 built): see *Phase 22 in smaller PRs* | Phase 14 (the towns, done); its honours need 21.1 (done) |
 | P23 | 23.5 to 23.8 (23.1 to 23.4 shipped): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
-| P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22; its honours need 21.1 (done) |
+| P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
-Phases 22, 23 and 24 don't depend on each other. Each next step waits on
-its words being approved first (Phase 22's are;
-`docs/dive-text.md` before 23.6, `docs/far-sea-text.md` before 24.5 and
-24.6); 23.5 needs only the tank. Built in this order, each has something
+Phases 23 and 24 don't depend on each other. Each next step waits on
+its words being approved first (`docs/dive-text.md` before 23.6,
+`docs/far-sea-text.md` before 24.5 and 24.6); 23.5 needs only the tank. Built in this order, each has something
 for the next: a far harbour to walk in, and far water to dive in.
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).

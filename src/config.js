@@ -766,6 +766,7 @@ export const MUSIC = {
   storm: 0.3, stormLevels: [0.6, 0.85], roughLevels: [0.7, 0.9], fog: 0.4, rain: 0.3,
   ahead: 0.25, level: 1, sableLead: 30,
   islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
+  townTop: 0.6, // walking a town: this far up the way to its bench (0-1) everything plays
   aurora: 0.25, // the northern lights' layer plays once they are this bright (0-1)
   depthLevels: [8, 16], depthSlack: 1.5, // under water: metres down from which `under` plays its second and third levels, and how far back up before one goes
 };

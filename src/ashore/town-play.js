@@ -1,15 +1,17 @@
-// The places of a town on foot (Phase 22.2, docs/feature-plan.md, "Places"): each one a spot before a door
+// The places of a town on foot (Phase 22.2, docs/shipped-plans.md, "Places"): each one a spot before a door
 // (ashore/town-level.js placesFor), marked plainly until 22.3's signs: a ring on the ground where you stand
 // and the place's name over it, with the port screen's badge beside it (a job on the board you can take,
 // Grandma's news). Standing on one shows its prompt; pressing it opens the port screen's own pane over the
 // town (towns.js). Run by ashore.js on a level with `places`; nothing on any other.
-// Its people (22.4) are ashore/town-people-play.js's, run from here. The bench's view and the keepsake are 22.6.
+// Its people (22.4) are ashore/town-people-play.js's, and the bench at the top with its keepsake (22.6) ashore/town-bench.js's, both run from here.
 import * as THREE from 'three';
 import { PLACE_TEXT } from '../town-text.js';
+import { climbOf } from '../town-tops.js';
 import { TownPeople } from './town-people-play.js';
+import { TownBench } from './town-bench.js';
 
 // how near the spot you must stand (across, and up or down), and how near its sign shows
-const NEAR = { r: 1.3, dy: 1.2, sign: 30 };
+const NEAR = { r: 1.3, dy: 1.2, sign: 30, under: 2 };
 // the sign: how high over the spot, and how big
 const SIGN = { y: 2.5, w: 2.6, h: 0.65 };
 
@@ -52,13 +54,18 @@ export class TownPlay {
     this.places = [];
     this.group = null;
     this.people = new TownPeople(ashore);
+    this.bench = new TownBench(ashore);
   }
 
   get game() { return this.ashore.game; }
 
+  /** Sitting on the bench at the top: the stick is its own. */
+  get busy() { return this.bench.busy; }
+
   /** Mark level L's places (nothing on a level without them). */
   enter(L) {
     this.leave();
+    this.bench.enter(L);
     if (!L.places?.length) return;
     this.group = new THREE.Group();
     this.group.name = 'places';
@@ -79,10 +86,12 @@ export class TownPlay {
     });
     this.ashore.scene.add(this.group);
     this.people.enter(L);
+    L.company = () => this.people.standing;   // (the camera, close to a wall, looks past your shoulder on the side with nobody in the way: camera.js)
     this.refresh();
   }
 
   leave() {
+    this.bench.leave();
     if (!this.group) return;
     this.people.leave();
     this.ashore.scene.remove(this.group);
@@ -112,12 +121,20 @@ export class TownPlay {
   /** Each frame: the spot you stand on glows; signs show when near enough to read and fade further off; the people go about their day. */
   update(dt, pos) {
     this.people.update(dt, pos);
+    const away = this.bench.view, eye = this.game.camera.position;   // (from the bench, the view is only the town)
+    if (this.group) this.group.visible = away < 0.5;
     for (const Q of this.places) {
       const d = Math.hypot(Q.x - pos.x, Q.z - pos.z), on = d < NEAR.r && Math.abs(Q.y - pos.y) < NEAR.dy;
       Q.ring.material.opacity = on ? 1 : 0.75;
-      Q.sign.material.opacity = Math.max(0, Math.min(1, (NEAR.sign - d) / 6));
+      // (close under one, it would fill the picture)
+      Q.sign.material.opacity = Math.max(0, Math.min(1, (NEAR.sign - d) / 6, (Q.sign.position.distanceTo(eye) - NEAR.under) / 2));
       Q.sign.visible = Q.sign.material.opacity > 0.01;
     }
+  }
+
+  /** For the score (music-cues.js): how near the top of the way up you are, by the ground you last stood on. */
+  musicPlace() {
+    return { climb: climbOf(this.ashore.level, this.ashore.ctl.pos, this.ashore.lastGroundY) };
   }
 
   /** The place you are standing at: its prompt, and pressing it opens its pane (towns.js); else whoever you could talk to; or null. */
@@ -127,6 +144,6 @@ export class TownPlay {
       const d = Math.hypot(Q.x - pos.x, Q.z - pos.z);
       if (d < bd && Math.abs(Q.y - pos.y) < NEAR.dy) { bd = d; best = Q; }
     }
-    return best ? { prompt: best.words.prompt, action: () => this.game.towns?.openPlace(best) } : this.people.prompt(pos);
+    return best ? { prompt: best.words.prompt, action: () => this.game.towns?.openPlace(best) } : this.bench.prompt(pos) || this.people.prompt(pos);
   }
 }

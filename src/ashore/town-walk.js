@@ -1,4 +1,4 @@
-// What makes a walkable town fair (Phase 22.1, docs/feature-plan.md, "Checks and tools"), and the test
+// What makes a walkable town fair (Phase 22.1, docs/shipped-plans.md, "Checks and tools"), and the test
 // walker that proves it with the real controller. town-level.js lays the level; this holds it to its limits.
 //   walkMap(L)        every place a capsule can stand, on a half-metre grid within the town's edge (the
 //                     ground, the paving, the top of anything solid), and the moves between neighbours:

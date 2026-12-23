@@ -74,6 +74,9 @@ export const HONOUR_TEXT = {
   'port:cheer': { name: 'A cheer from the quay', line: 'Fire a rocket a port can see' },
   'port:cheerAll': { name: 'Every harbour lit', line: 'A cheer from every port' },
   'port:finale': { name: 'The grand finale', line: 'Set one off' },
+  'port:shore': { name: 'Shore leave', line: 'Step ashore in a town' },
+  'port:streets': { name: 'Knows every street', line: 'Walk all nine towns' },
+  'port:seats': { name: 'The best seat in town', line: 'Sit on the bench at the top of every town' },
   // waiting for Phases 19 and 20 (not shown until their phase is in)
   'frost:avalanche': { name: 'Out between the horns', line: 'Outrun the avalanche' },
   'frost:all': { name: 'Powder and gold', line: 'Every coin in one run' },

@@ -52,6 +52,11 @@ const chestsOpen = (d) => Object.entries(d.ashore || {}).filter(([, r]) => r?.ch
 const reported = (d) => REPORT_KINDS.filter((k) => d.quests?.reports?.[k]?.state === 'done');
 const runOf = (d, id) => (id == null ? null : d.ashore?.[id]?.run || null);
 
+/** The towns you have walked, by their ports' first ids. Saltmarsh's went with the eruption: afterwards, landing on what is left of it counts. */
+export const townsWalked = (d, W) => W.ports.filter((id) => n0(d.towns?.[W.towns[id]]?.walked) > 0 || (id === W.moved.from && !!d.ashore?.[id]?.visited));
+/** …and whose bench you have sat on (or, at Old Saltmarsh, found what waited by it: ashore/town-bench.js). */
+export const benchesSat = (d, W) => W.ports.filter((id) => !!d.towns?.[W.towns[id]]?.top);
+
 /**
  * The ports you have tied up at, by their first ids: noted on `dock` (21.2), and, for an old save, every port
  * whose quest board has been drawn (a board is drawn the first time you tie up there: ui/port.js openPort).
@@ -187,6 +192,12 @@ const PORT = [
   { id: 'port:cheerAll', when: (d, W) => cheeredBy(d, W).length === W.ports.length, count: (d, W) => between(cheeredBy(d, W).length, W.ports.length),
     proof: (d, W) => { const F = obj(d, 'fireworks'); F.cheered = [...new Set([...ids(F.cheered), ...W.ports])]; } },
   { id: 'port:finale', when: noted('first:finale'), proof: (d) => { obj(d, 'home', 'noted')['first:finale'] = 1; } },
+  // the towns on foot (Phase 22.6)
+  { id: 'port:shore', when: (d) => Object.values(d.towns || {}).some((T) => n0(T?.walked) > 0), proof: (d, W) => { obj(d, 'towns', W.towns[W.home]).walked = 1; } },
+  { id: 'port:streets', when: (d, W) => townsWalked(d, W).length === W.ports.length, count: (d, W) => between(townsWalked(d, W).length, W.ports.length),
+    proof: (d, W) => { for (const id of W.ports) atLeast(obj(d, 'towns', W.towns[id]), 'walked', 1); } },
+  { id: 'port:seats', when: (d, W) => benchesSat(d, W).length === W.ports.length, count: (d, W) => between(benchesSat(d, W).length, W.ports.length),
+    proof: (d, W) => { for (const id of W.ports) obj(d, 'towns', W.towns[id]).top = true; } },
 ];
 
 // Waiting for their phase (20.5): written now, shown, counted and checked nowhere. The phase that builds it drops
@@ -218,6 +229,7 @@ export const TOTAL = COUNTED.length;
  *   islands    every island's id (charting the whole sea)
  *   ports      the ports as first laid out (world.firstPorts): Saltmarsh counts, wherever its port is now
  *   moved      { from, to }: Saltmarsh's port, and the camp it moves to (ERUPTION)
+ *   towns      { [port's id]: its name as first laid out }, as the save's record of the towns has them (town-record.js)
  *   treasures  every island with treasure in its shallows
  *   chests     every island with a chest a captain can open: the landable ones, and Old Saltmarsh (whose chest
  *              is there once the mountain has woken), but not Saffron Reach (a port by then, so its chest is
@@ -239,6 +251,7 @@ export function honourFacts(world) {
     home: world.home.id,
     islands: world.islands.map((I) => I.id),
     ports: [...first],
+    towns: Object.fromEntries((world.firstPorts || world.ports).map((I) => [I.id, (I.id === ERUPTION.from && world.before?.A.name) || I.name])),
     moved: { from: ERUPTION.from, to: ERUPTION.to },
     treasures: world.islands.filter((I) => I.treasure).map((I) => I.id),
     chests, biome,

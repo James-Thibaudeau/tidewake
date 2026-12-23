@@ -5003,15 +5003,13 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 ## Next up
 
-What is left of [feature-plan.md](feature-plan.md). Phases 22, 23 and 24
-are each part built. Phase 22's words are approved; the others' next steps
-wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
+What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
+waits to be played; phases 23 and 24 are each part built, and their next
+steps wait for their words: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
-water, is built in the test tank and waits to be played. 22.4, the people of
-Port Haven, and 22.5, the other eight towns, are built and wait to be played too;
-22.6 is what is next of Phase 22. Once the
-words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
+water, is built in the test tank and waits to be played. Once the
+words are in, 23.6 and 24.5 can each run beside the other. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (six more set pieces, some of the plans'
 own moves) can be picked up any time.
@@ -5022,7 +5020,8 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.5 done.
+  [shipped-plans.md](shipped-plans.md); all six PRs are built, and nobody has
+  walked it by hand yet.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5032,7 +5031,7 @@ own moves) can be picked up any time.
     the towers' stairs go round the shaft, Coralgate's and Brightwater's
     flights moved, and Driftwood's boardwalk gets a step up from the quay.
     Roofs and rails keep you off them with tall colliders (`air`, `rail`).
-    The plan's Phase 22 says what changed and what 22.2 and 22.5 have to draw.
+    The design says what changed and what 22.2 and 22.5 had to draw.
   - [x] 22.2 ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)) Port Haven on foot, plainly. *Step ashore* on Port Haven's port
     screen walks the town (`towns.js`, `ashore/town.js`, `ashore/town-play.js`):
     the level is 22.1's, its way up drawn plainly, and the rest is the sea's own
@@ -5180,7 +5179,42 @@ own moves) can be picked up any time.
       Walked in the browser by a script holding the keys down, up the bell tower and up the
       hull, everybody spoken to and every pane opened, by day; looked at by night, and
       on Low at a phone's size. Nobody has played them by hand, nor on a phone.
-  - [ ] 22.6 together, and walked by a person on a phone.
+  - [x] 22.6 (PR22_6) together. **The benches:** at the top of each town's way up
+    *Sit*; you turn and sit, and the camera lifts to a view framed for that town (roofs,
+    pier, your ship, the sea). A drag looks round a little; the stick, a jump or the
+    button gets you up. The first time, what was left there is yours: seven pieces
+    for the wardrobe and Saltmarsh's hat (`outfit-town.js`), and Lanternfall's paper lantern, a new
+    part of the ship at the paint yard (*Masthead*, `boat/mast-lantern.js`), lit
+    at dusk. Each waits as a parcel by its bench until then. If the mountain woke
+    before you sat at Saltmarsh, its hat lies in the ash of Old Saltmarsh, in the yard
+    under the bell. All of it is a line a town in `town-tops.js`, `KEEPSAKES` and the
+    wardrobe, so a tenth town needs no code. Driftwood's bench looks out to sea now,
+    and Frostharbor's over the terrace's edge.
+    **The score:** `haven-walk` and `harbour-walk`: the ports' own tunes at a walk (106 beats
+    a minute for 80), guitar or squeezebox on the tune, strings under it, a ukulele off the
+    beat, a brush on the drums, and a descant near the top of the way up. Measured within 2 dB of
+    their neighbours, none clipped; **nobody has listened**.
+    **Honours:** *Shore leave*, *Knows every street*, *The best seat in town* (62 on the page now).
+    Landing on Old Saltmarsh, and the hat in its ash,
+    stand for Saltmarsh once its mountain has woken.
+    **The camera, close to a wall:** with your back to a door or the tower's shaft it steps aside
+    and looks past your shoulder, on the side with nobody in the way, instead of down
+    at your hat; a phone held upright has no room at the side, and there it rises as before.
+    A sign in the air fades when the camera is right under it.
+    **A phone:** a long prompt no longer runs under the joystick's ring at any size from 320 px
+    (it wraps, over its button), the buttons fit beside each other on the smallest, and
+    a banner stands clear of the journal's and the chart's buttons (every banner in the game, on
+    a narrow screen). On Low, a town on foot draws in less time than the open sea does.
+    **The budget:** the way up is counted now, and fits: beams, rafters and steps nobody can see
+    were dropped. No limit was raised. Brightwater's boy still has no goat and no cart: there
+    is no room for them on Low.
+    New check `benches`; `townplay` holds the camera at every door at both shapes, and
+    that it doesn't hunt. Tried in the browser: all nine benches, every keepsake's
+    card, all three honours, a real save from before there were towns, the walking cues coming in,
+    and Coralgate's at a phone's size with taps. **Nobody has played it by hand, seen it on a
+    real phone or listened to it.** Working lines to approve: section 8 of
+    [town-text.md](town-text.md).
+  - [ ] Walked by a person, at dusk, on a phone.
 - [ ] **Phase 23, under the keel:** diving gear in three tiers at the
   shipwright, and about sixteen dive sites (reef gardens, kelp, wrecks,
   under the ice, the temple's drowned court, the lip of the Deep). A dive
@@ -5528,21 +5562,23 @@ From Phase 22 (Port Haven on foot):
   (Sable's first, *Crossed bows*), still says to sail out first.
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
   nobody has a collider, so that nobody can block you.
-- [ ] With a wall right behind you the camera still comes close: about 2 m
-  at a shop's door when you turn your back on it, 1.7 m at Grandma's, and
-  1.4 m on the bench's spot under the lighthouse, where your back hides
-  much of the view (for 22.6, with the benches' views).
-- [ ] At Frostharbor's bench the camera stands over the longhall's stone
-  floor, which fills the bottom third of the picture (for 22.6 too).
-- [ ] A place's sign in the air is large when the camera is close under it.
+- [x] With a wall right behind you the camera came close, and your back hid
+  much of the view (22.6): it looks past your shoulder now. It is still
+  1.1 to 1.5 m from you there, so you are large at one side of the picture.
+- [x] At Frostharbor's bench the camera stood over the longhall's stone
+  floor (22.6): its view is from the terrace's edge.
+- [x] A place's sign in the air is large when the camera is close under it
+  (22.6): it fades from 4 m, and is gone at 2 m.
+- [ ] Brightwater's boy with the goat-cart has neither goat nor cart: there is
+  no room for them in the budget on Low (22.6).
 - [x] Driftwood Landing couldn't be walked on its paving as drawn: the test
   found no way back to the pier from a spot at about (50, 11, -2), a market
   stall's counter (22.5).
 - [ ] In the other towns you can still hop onto a market stall from uphill, and
   stand among the goods. There is a way off every one; `shutStalls` in
   `town-styles.js` would keep you off.
-- [ ] On a phone the longest prompts (*"Read the quest board"*) run under the
-  joystick's ring (for 22.6's phone pass).
+- [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
+  joystick's ring (22.6).
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like

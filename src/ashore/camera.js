@@ -47,7 +47,11 @@
 //
 // Among houses (level.streets: a town, ashore/town-level.js) a wall close behind
 // you doesn't bring it in on top of you: it rises until it sees you over the
-// wall, or down the front of it, and it never goes into one.
+// wall, or down the front of it, and it never goes into one. Where it must stand close all the same (your back to a door)
+// it steps to one side and up, and looks past your shoulder: what you came to look at is what you see, not your back.
+//
+// Sitting on the bench at the top of a town (sit(), called by town-bench.js) it lifts to a view given to it, and
+// eases back to you as you stand. A drag there looks round a little and is kept until you do.
 //
 // In a jump it keeps the height of the last ground stood on, so hops read
 // against a still horizon: it rises once you land somewhere higher, and
@@ -61,11 +65,19 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const smooth = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
 const HAND_OVER = 1.4; // seconds the view takes to come round behind you after a run's plunge (camera, run)
 // Among houses: how far back it wants to stand (`room`, m) and how far makes it worth rising for (`worth`: less, and all
-// you'd see is the top of your hat); how it looks for a way up to that (rad: by `step`, to `top`), how fast it rises and
+// you'd see is the top of your hat); how it looks for a way up to that (rad: by `step`, to `top` where it can step at least
+// `beside` aside to look past your shoulder, else to `over`), how fast it rises and
 // comes down (1/s); the least it stands off, and how near is so near that it rises whatever it gains (`pinned`, m). What it
 // keeps clear is the near edge of the picture, `near` in front of it and `wide` to each side: nothing nearer is drawn, so
 // with a wall square behind you it may stand back into it.
-const STREET = { room: 4.2, worth: 2.8, step: 0.14, top: 1.25, up: 5, down: 1.6, least: 0.9, pinned: 1.2, near: 0.2, wide: 0.5 };
+const STREET = { room: 4.2, worth: 2.8, step: 0.14, top: 0.8, over: 1.25, beside: 0.3, up: 5, down: 1.6, least: 0.9, pinned: 1.2, near: 0.2, wide: 0.5 };
+// Past your shoulder: it begins to step aside with less than `from` metres behind you and is all the way with `all`; how far to
+// the side (m, and never more than `across` of the way to the picture's edge) and up (more on a phone held upright, whose
+// picture has no room at the side), how much it keeps from what stands beside you (m) and how fast it goes (1/s)
+const SHOULDER = { from: 3.1, all: 1.9, side: 0.8, across: 0.58, up: 0.2, tall: 0.5, keep: 0.6, rate: 4 };
+// Sitting: how long the view takes to lift to the bench's and to come back (s), how far a drag may turn and tip it (rad), and
+// how far out over the drop it swings (m) when a wall stands straight between the two (a tower's shaft)
+const SIT = { lift: 1.6, back: 0.9, turn: 0.75, tip: 0.2, swing: 3.5 };
 const LEAD = -0.075; // seconds of the player's turning the tower view leads by (tuned: holding left hugs the trunk very slightly)
 
 export class FollowCamera {
@@ -93,6 +105,7 @@ export class FollowCamera {
     this.faceIn = 0;       // on a cliff face: the eased way in at the rock
     this.duck = 0;         // 0..1: how far the view has dropped to get under something overhead
     this.lift = 0;         // among houses: how much higher the view looks from, to clear a wall behind you (rad, eased)
+    this.past = { x: 0, y: 0, z: 0, s: 0, side: 1, want: 1, rise: false }; // …and close to a wall, how far it has stepped aside, to look past your shoulder (`s`: across the picture, m, eased)
     this.solid = null;     // the level minus thin things, for pull-in checks
     this.rideSide = 0;     // down an ice slide: 0..1, how far the view has swung out to the side of it
     this.rideHead = null;  // …and the way the slide runs, smoothed
@@ -103,6 +116,9 @@ export class FollowCamera {
     this.runIn = Infinity; // on a run: seconds since its plunge handed over (the view comes round behind gently)
     this.arenaK = 0;       // in an arena: 0..1, how far the view has come round to take in its second subject (eased)
     this.focus = null;     // …and that subject: { x, y, z, tall }
+    this.seat = null;      // sitting: the view asked for ({ x, y, z, yaw, pitch }: town-tops.js viewOf), or null
+    this.seen = null;      // …the one it is in, or on its way out of, how it was turned by a drag, and round what it goes
+    this.seenK = 0;        // …and how far into it: 0..1
   }
 
   /**
@@ -120,7 +136,8 @@ export class FollowCamera {
       if (c.type === 'cyl') return c.r < 1.2 || c.y1 - c.y0 < 0.6;
       // posts are thin both ways; a wall that's thin one way still blocks the view
       if (c.type === 'box') return Math.max(c.max[0] - c.min[0], c.max[2] - c.min[2]) < 0.9 || c.max[1] - c.min[1] < 0.35;
-      return Math.max(c.h[0], c.h[2]) < 0.45 || c.h[1] < 0.18;
+      // (a town's cornice is thin, and as wide as its tower: you would look down from inside it)
+      return Math.max(c.h[0], c.h[2]) < 0.45 || (c.h[1] < 0.18 && !(L.streets && Math.min(c.h[0], c.h[2]) > 2));
     };
     this.solid = { n: L.colliders.length, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || [])], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
     return this.solid;
@@ -171,12 +188,51 @@ export class FollowCamera {
     this.lastLook = -Infinity;
     this.hub = null;
     this.swing = null;
+    this.seat = this.seen = null; this.seenK = 0;
     this.duck = 0;
     this.lift = this.level.streets ? this.wantLift(this.dist) : 0;
+    this.past.s = this.past.x = this.past.y = this.past.z = 0;
     // start already pulled in if something solid is in the way (no pop after a teleport)
-    const hit = this.level.streets ? this.clearWay(this.offsetDir(), this.dist + 0.3) : raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
+    const hit = this.level.streets ? this.pastShoulder(this.offsetDir(), this.dist + 0.3, Infinity) : raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
     if (hit.hit) this.cur = Math.max(this.level.streets ? STREET.least : 1.4, hit.dist - (this.level.streets ? 0 : 0.4));
     this.place();
+  }
+
+  /** Lift to view V ({ x, y, z, yaw, pitch }) and stay there, or (null) come back to the explorer. `out`: { x, z }, the way out over the drop. */
+  sit(V, out = null) {
+    this.seat = V;
+    if (!V) { if (this.seen) this.seen.back = true; return; }
+    this.seen = { V, turn: 0, tip: 0, out, round: this.roundFrom(V, out) };
+  }
+
+  /** Which way to swing between the camera and view V: null for straight there, else out over the drop (`out`), or that and to one side: the first with nothing in its way. */
+  roundFrom(V, out) {
+    if (!out) return null;
+    const p = this.camera.position, view = this.solidView(), side = (e) => ({ x: (out.x - out.z * e) * 0.71, z: (out.z + out.x * e) * 0.71 });
+    const at = (R, k) => { const b = R ? Math.sin(Math.PI * k) * SIT.swing : 0; return { x: p.x + (V.x - p.x) * k + (R ? R.x * b : 0), y: p.y + (V.y - p.y) * k + b * 0.3, z: p.z + (V.z - p.z) * k + (R ? R.z * b : 0) }; };
+    const clear = (R) => {
+      let a = at(R, 0);
+      for (let i = 1; i <= 10; i++) { const b = at(R, i / 10), d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z }, l = Math.hypot(d.x, d.y, d.z); if (l > 0.01 && raycast(view, a, d, l).hit) return false; a = b; }
+      return true;
+    };
+    const ways = [null, out, side(1), side(-1)];
+    return ways.find(clear) ?? (clear(null) ? null : out);
+  }
+
+  /** The bench's view, mixed over the one the follow camera has just set. */
+  seeSeat(dt) {
+    this.seenK = Math.max(0, Math.min(1, this.seenK + (this.seat ? dt / SIT.lift : -dt / SIT.back)));
+    if (!this.seat && this.seenK === 0) { this.seen = null; return; }
+    const S = this.seen, V = this.seat || S.V;
+    // (getting up: the follow camera has waited behind the view, so the way back is another than the way there)
+    if (S.back) { S.round = this.roundFrom(V, S.out); S.back = false; }
+    const k = smooth(this.seenK), cam = this.camera, p = cam.position, P = this.past, T = this.target, t = { x: T.x + P.x, y: T.y + P.y, z: T.z + P.z }, far = 14;
+    // (once there, the follow camera waits behind the view, so getting up is looking the same way)
+    if (this.seat && this.seenK === 1) { this.yaw = V.yaw + S.turn; this.lastLook = this.time; }
+    const yaw = V.yaw + S.turn, pitch = V.pitch + S.tip, cp = Math.cos(pitch), bow = S.round ? Math.sin(Math.PI * k) * SIT.swing : 0;
+    const mix = (a, b) => a + (b - a) * k;
+    p.set(mix(p.x, V.x) + (bow ? S.round.x * bow : 0), mix(p.y, V.y) + bow * 0.3, mix(p.z, V.z) + (bow ? S.round.z * bow : 0));
+    cam.lookAt(mix(t.x, V.x + Math.sin(yaw) * cp * far), mix(t.y, V.y - Math.sin(pitch) * far), mix(t.z, V.z + Math.cos(yaw) * cp * far));
   }
 
   /**
@@ -198,13 +254,16 @@ export class FollowCamera {
    */
   update(dt, ctrl, look, moving) {
     this.time += dt;
-    // ---- manual look
-    if (look.dx || look.dy) {
+    // ---- manual look (sitting, it turns the bench's view, a little way)
+    if (this.seat) {
+      const S = this.seen, lim = (v, m) => Math.max(-m, Math.min(m, v));
+      S.turn = lim(S.turn - look.dx * 0.004, SIT.turn); S.tip = lim(S.tip + look.dy * 0.003, SIT.tip);
+    } else if (look.dx || look.dy) {
       this.yaw -= look.dx * 0.006;
       this.pitch = Math.min(1.2, Math.max(-0.05, this.pitch + look.dy * 0.004));
       this.lastLook = this.time;
     }
-    if (look.zoom) this.dist = Math.min(14, Math.max(4, this.dist * Math.exp(look.zoom * 0.0012)));
+    if (look.zoom && !this.seat) this.dist = Math.min(14, Math.max(4, this.dist * Math.exp(look.zoom * 0.0012)));
 
     // ---- auto framing (only once the player has let go of the view)
     const sp = ctrl.speed, p = ctrl.pos, v = ctrl.vel;
@@ -376,32 +435,77 @@ export class FollowCamera {
     const streets = !!this.level.streets;
     if (streets) { const l = this.wantLift(full); this.lift = damp(this.lift, l, l > this.lift ? STREET.up : STREET.down, dt); }
     const dir = this.offsetDir();
-    const hit = streets ? this.clearWay(dir, full + 0.3) : raycast(this.solidView(), t, dir, full + 0.3);
+    const hit = streets ? this.pastShoulder(dir, full + 0.3, dt) : raycast(this.solidView(), t, dir, full + 0.3);
     const want = hit.hit ? Math.max(streets ? STREET.least : 1.4, hit.dist - (streets ? 0 : 0.4)) : full;
     this.cur = want < this.cur ? damp(this.cur, want, 10, dt) : damp(this.cur, want, 2.5, dt);
     // (easing in, it would be inside the wall for a moment: from there you see the back of everything)
     if (streets) this.cur = Math.min(this.cur, want);
     this.place();
+    if (this.seen) this.seeSeat(dt);
   }
 
-  /** Among houses: how far to raise the view (rad) to stand STREET.room back (or `full`, if nearer): the least that will do, else the most there is where that is worth it, else not at all. */
+  /**
+   * Among houses, looking out along `dir` with `plain` metres of room straight behind you: the step aside that looks past
+   * your shoulder, { side (1: right), across, up } in metres. It goes to the side with more room and nobody standing where it
+   * would look from (level.company: a town's people), or to `only` that one, and only as far as still leaves it the room it had.
+   */
+  aside(dir, far, plain, only = 0) {
+    const t = this.target, tall = this.camera.aspect < 1, rx = -Math.cos(this.yaw), rz = Math.sin(this.yaw);   // (across the picture, to the right)
+    const k = smooth((SHOULDER.from - Math.max(STREET.least, plain)) / (SHOULDER.from - SHOULDER.all));
+    if (!k) return { side: only || 1, across: 0, up: 0 };
+    const room = (e) => Math.max(0, raycast(this.solidView(), t, { x: rx * e, y: 0, z: rz * e }, SHOULDER.side + SHOULDER.keep).dist - SHOULDER.keep);
+    const half = Math.max(plain, STREET.least) * Math.tan(((this.camera.fov || 60) * Math.PI) / 360) * this.camera.aspect;
+    const up = k * (tall ? SHOULDER.tall : SHOULDER.up), most = k * Math.min(SHOULDER.side, SHOULDER.across * half), folk = this.level.company?.() || [];
+    const step = (side) => {
+      const across = Math.min(most, room(side)), ex = t.x + dir.x * plain + rx * side * SHOULDER.side, ez = t.z + dir.z * plain + rz * side * SHOULDER.side;
+      if (folk.some((F) => Math.hypot(F.x - ex, F.z - ez) < 1.1)) return { side, across: 0, up: 0 };
+      const f = [1, 0.6, 0.3].find((q) => this.clearWay(dir, far, { x: t.x + rx * side * across * q, y: t.y + up * q, z: t.z + rz * side * across * q }).dist >= Math.min(plain, SHOULDER.all) - 0.1) || 0;
+      return { side, across: across * f, up: up * f };
+    };
+    if (only) return step(only);
+    const R = step(1), L = step(-1);
+    return L.across > R.across + 0.05 ? L : R;
+  }
+
+  /** Among houses: how far out along `dir` it can stand (as clearWay), once it has stepped aside (`past`, eased by `dt`) for want of room. */
+  pastShoulder(dir, far, dt) {
+    const P = this.past, t = this.target, plain = this.clearWay(dir, far);
+    if (Math.abs(P.s) < 0.02) P.side = P.want;
+    const A = P.rise ? { side: P.side, across: 0, up: 0 } : this.aside(dir, far, plain.dist, P.side);
+    if (!A.up && Math.abs(P.s) < 0.01 && P.y < 0.01) { P.x = P.y = P.z = P.s = 0; return plain; }
+    const ease = 1 - Math.exp(-SHOULDER.rate * dt);
+    P.s += (A.side * A.across - P.s) * ease;
+    P.y += (A.up - P.y) * ease;
+    P.x = -Math.cos(this.yaw) * P.s; P.z = Math.sin(this.yaw) * P.s;
+    return this.clearWay(dir, far, { x: t.x + P.x, y: t.y + P.y, z: t.z + P.z });
+  }
+
+  /**
+   * Among houses: how far to raise the view (rad) to stand STREET.room back (or `full`, if nearer): the least that will do,
+   * else the most there is where that is worth it, else not at all. Where it can look past your shoulder instead, it needn't go so high.
+   */
   wantLift(full) {
     const base = this.pitch * (1 - 0.75 * this.duck), room = Math.min(STREET.room, full);
     const clear = (p) => this.clearWay(this.offsetDir(p), room).dist;
-    const low = clear(base);
-    let best = base, most = low;
-    for (let p = base + STREET.step; most < room - 1e-3 && p <= STREET.top; p += STREET.step) { const d = clear(p); if (d > most + 0.2) { best = p; most = d; } }
+    // (whether it looks past your shoulder or over your head is settled here for both, and it takes more to change its mind than to keep to it)
+    const low = clear(base), P = this.past, enough = STREET.beside + (P.rise ? 0.12 : -0.06);
+    const beside = (p, d) => { const A = this.aside(this.offsetDir(p), room, d); P.want = A.side; return this.camera.aspect >= 1 && A.across > enough; };
+    let best = base, most = low, p = base + STREET.step;
+    const rise = (top) => { for (; most < room - 1e-3 && p <= top; p += STREET.step) { const d = clear(p); if (d > most + 0.2) { best = p; most = d; } } };
+    if (beside(base, low)) rise(STREET.top);
+    // (no room beside you, or none left once it has risen a little)
+    if (!beside(best, most)) { rise(STREET.over); P.rise = this.camera.aspect >= 1 && best - base > STREET.step; } else P.rise = false;
     // (right up against a wall there is no room at all where it is: then anything is better)
     return low > STREET.pinned && most < Math.min(STREET.worth, room) ? 0 : best - base;
   }
 
   /**
    * Among houses: how far out along `dir`, up to `far`, the camera can stand with the whole near edge of its
-   * picture clear, not only the middle ({ hit, dist }, as raycast's).
+   * picture clear, not only the middle ({ hit, dist }, as raycast's), from the target or from `t`.
    */
-  clearWay(dir, far) {
+  clearWay(dir, far, t = this.target) {
     // (looking down, the picture's edge leans back towards the wall behind)
-    const view = this.solidView(), t = this.target, near = STREET.near - 0.2 * Math.abs(dir.y), first = raycast(view, t, dir, far - near);
+    const view = this.solidView(), near = STREET.near - 0.2 * Math.abs(dir.y), first = raycast(view, t, dir, far - near);
     let dist = first.dist, hit = first.hit;
     const sx = -Math.cos(this.yaw) * STREET.wide, sz = Math.sin(this.yaw) * STREET.wide;
     for (const e of [-1, 1]) {
@@ -419,7 +523,7 @@ export class FollowCamera {
   }
 
   place() {
-    const t = this.target, d = this.offsetDir(), cam = this.camera;
+    const T = this.target, P = this.past, t = { x: T.x + P.x, y: T.y + P.y, z: T.z + P.z }, d = this.offsetDir(), cam = this.camera;
     let x = t.x + d.x * this.cur, y = t.y + d.y * this.cur, z = t.z + d.z * this.cur;
     const g = this.level.groundAt(x, z);
     const floor = Math.max(Number.isFinite(g) ? g : -Infinity, this.level.waterY ?? 0) + 0.3;

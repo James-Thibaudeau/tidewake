@@ -1,4 +1,4 @@
-// A town up close (Phase 22.3, docs/feature-plan.md, "The look, close up"): what a port's
+// A town up close (Phase 22.3, docs/shipped-plans.md, "The look, close up"): what a port's
 // town has that only shows on foot, as data per style in town-styles.js's notation, and
 // where it goes in a town laid out by town-layout.js and walked as ashore/town-level.js's
 // level. On top of the same buildings the sea draws (town-shapes.js), nothing modelled twice:
@@ -15,19 +15,20 @@
 // the town (nothing in a place, on the pier or in the way up; washing over every head;
 // the furniture's solids leave every place walkable).
 //   nearTown(level, { low })         every piece: { items, cords, kerbs, solids, style, kit }
-//   meshNear(level, { low })         its triangles: { things, ground (kerbs and the quay's
+//   meshNear(level, { low, parcel })  its triangles: { things (the way up among them: town-near-way.js), ground (kerbs and the quay's
 //                                    coping, tagged as town-shapes.js's ground is), solids }
 //   walkNear(level, near)            the level with the kit in it, to walk: its furniture, its kerbs underfoot
 //   nearCost(near, sea, { low })     a town on foot by count: the sea's town up close and
 //                                    the near kit (its ink not on Low)
 import { WOOD, DARKWOOD, IRON, BRASS, THINGS } from './town-bits.js';
 import { lotPoint, lotsOverlap, QUAY } from './town-layout.js';
-import { batch, emit, hexColor, townCost, laidTop, GROUND_TAGS } from './town-shapes.js';
+import { batch, emit, hexColor, townCost, laidTop, stood, GROUND_TAGS } from './town-shapes.js';
 import { hash2, headingOf } from './util.js';
 import { obox } from './ashore/shapes.js';
 import { inPlan, spanOf } from './ashore/town-ways.js';
 import { NORTH_NEAR, NORTH_LOOKS } from './town-near-north.js';
 import { SOUTH_NEAR } from './town-near-south.js';
+import { wayItems, parcelItem } from './town-near-way.js';
 
 /**
  * A town on foot, by count: the sea's town as drawn up close, its ground textured, and the near
@@ -41,6 +42,9 @@ export const NEAR_BUDGET = { calls: 18, triangles: 72000, low: { calls: 14, tria
 /** Washing: the cord's height over the lane at its lowest, how far it may span and sag, how many lines a town has,
  * how long what hangs from it, and the room it always leaves over the ground (nothing hangs in your face). */
 export const WASHING = { clear: 2.8, span: 9, sag: 0.22, most: 8, cloth: [0.35, 0.75], headroom: 2.0 };
+
+/** On Low, a box smaller than this (its longest side, and its second shortest) isn't drawn. */
+const TINY = { long: 0.2, wide: 0.05 };
 
 /** How high a kerb's top, or the coping's, stands over the paving beside it. */
 const KERB = 0.07;
@@ -122,7 +126,7 @@ const HOME_NEAR = {
  * lot's edge and how high they go, and `sign: [x, z]`, where its keeper's sign hangs), `balcony` (how
  * far apart the bars of its balconies' railings are), `instead` (what stands where the home kit has something else:
  * { pump: 'orangeTree' }), `reach` (how far its own things reach), `rail` (how the way up's rails are drawn:
- * ashore/town.js), `kerb` ({ high, tag }: a kerb higher than most, drawn as another kind of ground), `door.cased`
+ * town-near-way.js), `kerb` ({ high, tag }: a kerb higher than most, drawn as another kind of ground), `door.cased`
  * (its templates draw a door's case flat already, which does for Low: true for its sides, 'all' for its lintel too)
  * and `features` (by feature: parts of its own up close, in the feature lot's space, nothing to walk into).
  */
@@ -195,10 +199,10 @@ export function nearTown(level, { low = false } = {}) {
     for (const p of tpl.parts) {
       if (p[0] !== 'quad' || p[1] !== 'door' || p[4] !== 'f') continue;
       const [, , w, h, , x, y, z] = p, ground = y < 0.05;
-      if (!low || !D.cased) parts.push(['box', 'frame', D.jamb, h + D.lintel, D.depth, x - w / 2 - D.jamb / 2, y, z], ['box', 'frame', D.jamb, h + D.lintel, D.depth, x + w / 2 + D.jamb / 2, y, z]);
-      if (!low || D.cased !== 'all') parts.push(['box', 'frame', w + D.jamb * 2 + 0.12, D.lintel, D.depth + 0.06, x, y + h, z]);
-      if (ground) parts.push(['box', 'sill', w + D.jamb * 2 + 0.1, 0.08, D.sill, x, y - 0.06, z + D.sill / 2 - 0.04]);
-      if (!low && h >= 1.4 && w <= 1.3) parts.push(['box', BRASS, 0.07, 0.07, 0.07, x + w * 0.32, y + 0.92, z + 0.03]);
+      if (!low || !D.cased) parts.push(['box', 'frame', D.jamb, h + D.lintel, D.depth, x - w / 2 - D.jamb / 2, y, z, 'bu'], ['box', 'frame', D.jamb, h + D.lintel, D.depth, x + w / 2 + D.jamb / 2, y, z, 'bu']);   // (what is against the wall isn't drawn)
+      if (!low || D.cased !== 'all') parts.push(['box', 'frame', w + D.jamb * 2 + 0.12, D.lintel, D.depth + 0.06, x, y + h, z, 'b']);
+      if (ground) parts.push(['box', 'sill', w + D.jamb * 2 + 0.1, 0.08, D.sill, x, y - 0.06, z + D.sill / 2 - 0.04, 'bu']);
+      if (!low && h >= 1.4 && w <= 1.3) parts.push(['box', BRASS, 0.07, 0.07, 0.07, x + w * 0.32, y + 0.92, z + 0.03, 'b']);
     }
     // (a balcony's railing is one dark panel from the sea: up close, the light between its bars)
     if (K.balcony) for (const p of tpl.parts) {
@@ -210,9 +214,9 @@ export function nearTown(level, { low = false } = {}) {
       const [face, along, y, w, , off, how] = P;
       if (how === 'dark' || how === 'church' || overBalcony(tpl, P)) return;
       const o = off + 0.06, at = face === 'f' ? [along, o] : face === 'b' ? [along, -o] : face === 'r' ? [o, along] : [-o, along], wide = face === 'f' || face === 'b';
-      parts.push(['box', 'sill', wide ? w + 0.16 : 0.13, 0.07, wide ? 0.13 : w + 0.16, at[0], y - 0.07, at[1]]);
+      parts.push(['box', 'sill', wide ? w + 0.16 : 0.13, 0.07, wide ? 0.13 : w + 0.16, at[0], y - 0.07, at[1], { f: 'b', b: 'f', r: 'l', l: 'r' }[face]]);
       if (face === 'f' && y > 2 && how === 's' && rnd(li * 7 + pi, 13) < K.boxes) {
-        const bz = o + 0.1, box = ['box', TERRACOTTA, w + 0.08, 0.2, 0.22, along, y - 0.3, bz];
+        const bz = o + 0.1, box = ['box', TERRACOTTA, w + 0.08, 0.2, 0.22, along, y - 0.3, bz, 'bt'];
         if (lowOver(partBox(box, { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror }).c)) return;
         parts.push(box, ['ball', '#4f9a3c', w / 2, 0.1, 0.1, along, y - 0.08, bz]);
         for (let k = 0; k < 3; k++) parts.push(['hip', ['#e8413a', '#f4d35e', '#e88ac0', '#f4f1ea'][Math.floor(rnd(li * 11 + pi, k) * 4)], 0.13, 0.13, 0.13, along + (k - 1) * w * 0.32, y - 0.06, bz + 0.02]);
@@ -403,7 +407,7 @@ const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
  * and the washing), `ground` (kerbs and coping, tagged as the town's ground batch is, so they
  * are drawn with it), and the near kit itself (`near`: nearTown's). Null for a style with none.
  */
-export function meshNear(level, { low = false } = {}) {
+export function meshNear(level, { low = false, parcel = null } = {}) {
   const N = nearTown(level, { low });
   if (!N) return null;
   const T = level.town, K = N.kit, colors = T.spec.colors, seed = 2203 + T.lots.length;
@@ -415,7 +419,10 @@ export function meshNear(level, { low = false } = {}) {
     return hexColor(typeof c === 'string' ? c : c[Math.floor(hash2(s, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length]);
   };
   const B = batch(), G = batch(false, true);
-  for (const I of N.items) emit(B, I.M, I.parts, paintFor(I.seed));
+  // (on Low what is too small to make out from where a phone's camera stands is left out: wires, knobs, a sign's fine print)
+  const seen = (p) => !low || p[0] !== 'box' || (Math.max(p[2], p[3], p[4]) >= TINY.long && [p[2], p[3], p[4]].sort((a, b) => a - b)[1] >= TINY.wide);
+  for (const I of N.items) emit(B, I.M, (I.solid ? I.parts.map(stood) : I.parts).filter(seen), paintFor(I.seed));
+  for (const I of wayItems(level, K, { low })) emit(B, I.M, I.parts, paintFor(I.seed));
   // the washing: a cord sagging between its two walls, and what hangs from it (both faces, so it shows from either side)
   const rope = hexColor(ROPE);
   for (const C of N.cords) {
@@ -453,7 +460,10 @@ export function meshNear(level, { low = false } = {}) {
       face(G, foot(p), foot(n), inner(n), inner(p), [-p.px, 0, -p.pz], side);
     }
   }
-  return { things: B.done(), ground: G.done(), near: N, solids: N.solids };
+  // (last in the batch, so it can be left off the end once it's yours: ashore/town-art.js)
+  const before = B.triangles;
+  if (parcel) { const I = parcelItem(level, parcel); emit(B, I.M, I.parts, paintFor(0)); }
+  return { things: B.done(), ground: G.done(), near: N, solids: N.solids, before };
 }
 
 // four corners into a batch, turned to face `n`

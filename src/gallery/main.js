@@ -206,7 +206,8 @@ function boot() {
       subject.group.localToWorld(orbit.target.set(f.x || 0, f.y, f.z || 0));
       // (...and through which lens: a wide one looks straight down on an island from under the clouds)
       orbit.fov = f.fov ?? FIT_FOV;
-      orbit.dist = f.span / 2 / Math.tan((orbit.fov * Math.PI) / 360) / Math.min(1, camera.aspect);
+      // (`exact`: an eye that stands where it stands, however narrow the picture: a view as the game frames it)
+      orbit.dist = f.span / 2 / Math.tan((orbit.fov * Math.PI) / 360) / (f.exact ? 1 : Math.min(1, camera.aspect));
     }
   }
 

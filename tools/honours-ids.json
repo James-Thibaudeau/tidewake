@@ -60,6 +60,9 @@
     "port:paint",
     "port:cheer",
     "port:cheerAll",
-    "port:finale"
+    "port:finale",
+    "port:shore",
+    "port:streets",
+    "port:seats"
   ]
 }

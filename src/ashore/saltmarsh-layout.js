@@ -33,7 +33,11 @@
 // (from the square down to the chest; back up is the same way reversed),
 // `roofWay` (from the fourth roof to the fifth) and
 // `questSpots`: where each of the refugees' quests keeps its item
-// (SALTMARSH_SPOTS, in the order of the quests, each further up than the last).
+// (SALTMARSH_SPOTS, in the order of the quests, each further up than the last),
+// and `leftBehind`: what waited at the top of Saltmarsh's bell tower when you could
+// walk the town (town-tops.js), blown down to the yard's far end, off the way up,
+// for whoever hadn't climbed it before the mountain woke (town-bench.js); `leftWay`
+// is the climber's way to it.
 import { ASHORE } from '../config.js';
 import { noise2 } from '../util.js';
 import { box, obox, cyl } from './shapes.js';
@@ -288,6 +292,9 @@ export function buildSaltmarshLayout() {
     bell: { x: 20.6, y: stumpTop, z: -9.4 },              // beside the bell, on the tower's stump
   };
 
+  // ---- what was by the bench on the bell tower (Phase 22.6): at the seaward corner of the yard, over what is left of the town
+  const leftBehind = { x: 27.4, y: R.yard.top, z: 2.2, port: 'Saltmarsh Harbor' };
+
   // ---- coins: they show the way
   for (const [x, z] of [[-6.4, 59.4], [-5, 59.6]]) coin(x, saltGround(x, z), z);
   row(0, 62, 0, 57, P2.top, 3); coin(0, P1.top + 0.9, 55.3); row(0, 52.5, 1.6, 44, R.quay.top, 4);
@@ -330,6 +337,8 @@ export function buildSaltmarshLayout() {
   ];
   // …to the fifth roof: from the fourth, a running jump
   const roofWay = [n(roofs[3], 19.6, 35.4), n(roofs[3], 21.6, 35.4), n(roofs[4], 26, 35.4), w(roofs[4], 27.2, 35.2)];
+  // …to what was left behind: from the way up, along the yard past the foot of the tower
+  const leftWay = [w(Y, 15.4, -3.6), w(Y, 22, -1.6), w(Y, leftBehind.x, leftBehind.z)];
   // …and to the chest: from the square by the office, through the breach and down the net loft's stair
   const chest = { id: 'os-chest', x: -24, y: R.first.top, z: 26.5, yaw: Math.PI };
   const chestWay = [w(SW, -25.35, 15.4), w(SW, -28.55, 19.6), w(SW, -28.55, 21.6), ...lofts.slice().reverse().map((p) => n(p, p.cx, R.first.z0 + 1.1)), n(tiers.firstW, -23.9, 25.4), w(tiers.firstW, -24.6, 26.2)];
@@ -342,7 +351,7 @@ export function buildSaltmarshLayout() {
   const clear = (x, z, pad = 0) => !(x > T.x0 - pad && x < T.x1 + pad && z > T.z0 - pad && z < T.z1 + 22 + pad) && Math.hypot(x - rowboat.x, z - rowboat.z) > 5 + pad;
 
   return {
-    colliders, blocks, pieces, houses, roofs, steps, stones, climb, shelf, spires, tiers, route, chestWay, chestBack, roofWay, rowboat, loft, lofts, breach,
+    colliders, blocks, pieces, houses, roofs, steps, stones, climb, shelf, spires, tiers, route, chestWay, chestBack, roofWay, leftWay, rowboat, loft, lofts, breach,
     office, shed, hull, well, stalls, bollards, props, bell, stump, dock: [P1, P2], vent: V, clear,
     vents, crumbles, pools,
     groundAt: saltGround,
@@ -361,6 +370,7 @@ export function buildSaltmarshLayout() {
     summit: { x: bell.x, y: stumpTop, z: bell.z },
     vault: { x: 21.4, y: stumpTop, z: -10.4 },
     questSpots,
+    leftBehind,
   };
 }
 
@@ -427,12 +437,15 @@ export function validateSaltmarsh(L, P = ASHORE) {
   const stand = (x, y, z) => { ctl.teleport(x, y + 0.3, z, 0); return ctl.grounded ? ctl.pos.y : -Infinity; };
   const steam = (c) => L.vents.some((v) => Math.hypot(v.x - c.x, v.z - c.z) < 0.1);
   const spots = SALTMARSH_SPOTS.map((k) => ({ id: k, ...(L.questSpots[k] || {}) }));
-  for (const [what, list] of [['coin', L.coins.filter((c) => !steam(c))], ['cache', L.caches], ['chest', L.chests], ['lantern', L.checkpoints], ['spot', [{ id: 'spawn', ...L.spawn }, { id: 'vault', ...L.vault }, ...spots]]]) {
+  for (const [what, list] of [['coin', L.coins.filter((c) => !steam(c))], ['cache', L.caches], ['chest', L.chests], ['lantern', L.checkpoints], ['spot', [{ id: 'spawn', ...L.spawn }, { id: 'vault', ...L.vault }, { id: 'leftBehind', ...L.leftBehind }, ...spots]]]) {
     for (const c of list) {
       const air = what === 'coin' && L.pieces.every((p) => Math.abs(p.top - c.y) > 0.01) && Math.abs(c.y - L.groundAt(c.x, c.z)) > 0.01;
       if (!air && !(Math.abs(stand(c.x, c.y, c.z) - c.y) < 0.15)) errors.push(`${what} ${c.id ?? ''}: not on ground you can stand on (${c.x?.toFixed(1)}, ${c.y?.toFixed(1)}, ${c.z?.toFixed(1)})`);
     }
   }
+  // what was left behind is off the way up: not walked into on the way to the bell, and not over an edge
+  const off = Math.min(...L.route.map((q) => Math.abs(q.y - L.leftBehind.y) < 1.5 ? Math.hypot(q.x - L.leftBehind.x, q.z - L.leftBehind.z) : Infinity));
+  if (off < 5) errors.push(`what was left behind is ${off.toFixed(1)} m from the way up: it should be off it`);
   // the four spots: in the quests' order each is higher than the last, the way up passes each, in that order
   let last = -Infinity, far = -1;
   for (const s of spots) {

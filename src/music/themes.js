@@ -279,6 +279,40 @@ export const CUES = {
     },
   },
 
+  // Ashore in a port (Phase 22.6): the same tune at a walk, for the same hands. The bass steps up
+  // the chord a note a beat, a ukulele chops between the steps, a hand drum and a shaker keep it
+  // moving, and the strings are up under it. Near the top of a town's way up a fiddle joins the
+  // squeezebox. In D like the port's own cue, so stepping ashore changes it on the next bar.
+  'harbour-walk': {
+    theme: 'tidewake', tempo: 106, gain: 0.95, calm: true,
+    form: ['a', 'a2', 'b', 'a3'], rest: [8, 18],
+    drift: 'D | G | D | A',
+    layers: {
+      bed: { voice: 'strings', vol: 0.34, oct: 3 },
+      bass: { voice: 'guitar', vol: 0.75, from: 1, oct: 2, pattern: '1 - 3 - 5 - 8 -' },
+      melody: { voice: 'squeezebox', vol: 1.4, from: 1 },
+      counter: { voice: 'ukulele', vol: 0.4, from: 1, oct: 4, pattern: '. 1 . 3 . 5 . 3' },
+      rhythm: { vol: 0.34, from: 2, pattern: 'd . . s d . s s' },
+      descant: { voice: 'fiddle', vol: 0.6, from: 3 },
+    },
+  },
+
+  // Port Haven on foot: the guitar has the tune, as at its pier, and at the top of the clock tower
+  // the flute from home waters comes in over it.
+  'haven-walk': {
+    theme: 'tidewake', tempo: 106, gain: 1.02, calm: true,
+    form: ['a', 'a2', 'b', 'a3'], rest: [8, 18],
+    drift: 'D | G | D | A',
+    layers: {
+      bed: { voice: 'strings', vol: 0.34, oct: 3 },
+      bass: { voice: 'guitar', vol: 0.7, from: 1, oct: 2, pattern: '1 - 3 - 5 - 8 -' },
+      melody: { voice: 'guitar', vol: 1.5, from: 1 },
+      counter: { voice: 'ukulele', vol: 0.4, from: 1, oct: 4, pattern: '. 1 . 3 . 5 . 3' },
+      rhythm: { vol: 0.3, from: 2, pattern: 'd . . s d . s s' },
+      descant: { voice: 'flute', vol: 0.55, from: 3 },
+    },
+  },
+
   // A storm: driving and dark, and a thrill. The squeezebox has the tune,
   // the guitar hammers the root, and the drums never stop.
   storm: {

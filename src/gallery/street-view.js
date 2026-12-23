@@ -1,8 +1,8 @@
 // The gallery's `street` subject (Phase 22.3): a port's town on foot, as the game's own world and
 // streamer build it at sea, with the near kit (ashore/town-art.js) on top and its ground
 // textured, seen from where you would stand: an explorer at each place, looking at its door; up
-// the main street; on the square; under the washing in a lane; the view from the bench at the
-// top of the way up. `port` picks the town (one whose style has a near kit),
+// the main street; on the square; under the washing in a lane; and from the bench at the top of the way up,
+// sitting there, as the game frames it (town-tops.js; `tall=1` as on a phone held upright), your ship at the pier (`ship`, its tier: 3). `port` picks the town (one whose style has a near kit),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
 // the hour has them, with Sable, Grandma, and whoever of his crew and the castaways lives there, as if
 // they had all come home: `folk=0` leaves them out, and `meet=<id>` (shipwright, paint, chandler, board,
@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { Explorer } from '../explorer.js';
 import { DEFAULT_PROFILE } from '../cosmetics.js';
-import { initProps, propMaterial, thinOutline } from '../props.js';
+import { initProps } from '../props.js';
 import { IslandStreamer } from '../world.js';
 import { drawnHeight } from '../island-forms.js';
 import { PORTS } from '../town-styles.js';
@@ -19,18 +19,21 @@ import { laidTop } from '../town-shapes.js';
 import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
-import { wayGeometry } from '../ashore/town.js';
-import { inPlan, spanOf } from '../ashore/town-ways.js';
+import { topOf, viewOf, benchOf } from '../town-tops.js';
+import { inPlan, spanOf, TOWN_WALK } from '../ashore/town-ways.js';
+import { Boat } from '../boat.js';
+import { MAX_TIER } from '../boat/parts.js';
+import { UPGRADES, upgradeValue } from '../config.js';
 import { PEOPLE, guestsAt, livesAt, placePeople } from '../town-people.js';
 import { streetPeople } from './sheets.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
-/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot, the foot of the way up, its top, a frozen pond. */
-export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving', 'foot', 'top', 'pond'];
+/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the view from the bench and whoever sits there, the paving underfoot, the foot of the way up, its top, a frozen pond. */
+export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'seat', 'paving', 'foot', 'top', 'pond'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
-export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
-export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
+export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn', 'ship', 'tall', 'took'];
+export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']], ['ship', Array.from({ length: MAX_TIER + 1 }, (_, i) => String(i))], ['tall', ['1']], ['took', ['1']]];
 
 const FOV = 55;
 const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
@@ -74,12 +77,20 @@ export function streetView(q, stage, worldOf) {
   for (const o of rec.lod.detail) o.visible = true;
   for (const o of rec.lod.far) o.visible = false;
   const L = A ? buildTownLevel(I, { ground: drawnHeight(I), paved: laidTop(sea.mesh.ground), layout: A.layout }) : null;
-  const near = L ? buildTownNear({ level: L, sea, low }) : null;
+  const near = L ? buildTownNear({ level: L, sea, low, parcel: q.took === '1' ? null : topOf(I.name).wrap }) : null;
   if (near) { root.add(near.group); near.show(true); }   // (the level is in the island's own space, as the explorer is)
 
-  // (what the sea never drew: the way up, its rails and its bench)
-  const way = L && wayGeometry(L.way, L.town);
-  if (way) root.add(new THREE.Mesh(way, propMaterial), new THREE.Mesh(way, thinOutline));
+  // your ship at the pier, for the view from the bench (or asked for)
+  let boat = null, values = null;
+  if (L && (q.at === 'bench' || q.ship != null)) {
+    boat = new Boat(root, { npc: true });
+    const tier = Math.max(0, Math.min(MAX_TIER, Number.parseInt(q.ship ?? '3', 10) || 0)), levels = Object.fromEntries(UPGRADES.map((U) => [U.key, tier]));
+    values = Object.fromEntries(UPGRADES.map((U) => [U.key, upgradeValue(levels, U.key)]));
+    boat.applyUpgrades(levels, values);
+    boat.setCharacterVisible(false);
+    boat.place(I.dock.x - I.x, I.dock.z - I.z, I.dock.heading);
+    boat.sailLevel = 0; boat.sailVis = 0.06;
+  }
 
   // ---- the places
   const PLACES = {};
@@ -116,9 +127,12 @@ export function streetView(q, stage, worldOf) {
       P.y = L.groundAt(P.x, P.z);
       PLACES.lane = at(P, Math.atan2(mx - P.x, mz - P.z), [4.2, 1.9, 7]);
     }
-    // the view from the bench at the top of the way up, out over the harbour
-    const B = L.way.bench, f = [Math.sin(B.yaw), Math.cos(B.yaw)], eye = { x: B.x - f[0] * 0.3, y: B.y + 1.25, z: B.z - f[1] * 0.3 };
-    PLACES.bench = { ...frame(eye, { x: eye.x + f[0] * 30, y: eye.y - 7, z: eye.z + f[1] * 30 }), me: null };
+    // sitting on the bench at the top of the way up, as the game frames it
+    const B = L.way.bench, f = [Math.sin(B.yaw), Math.cos(B.yaw)], V = viewOf(L, I.name, { ship: { x: I.dock.x - I.x, z: I.dock.z - I.z }, tall: q.tall === '1' }), cp = Math.cos(V.pitch);
+    PLACES.bench = { ...frame(V, { x: V.x + Math.sin(V.yaw) * cp * 30, y: V.y - Math.sin(V.pitch) * 30, z: V.z + Math.cos(V.yaw) * cp * 30 }), exact: true, me: B, sit: true };
+    // and the bench itself, whoever sits on it looked in the face, the keepsake beside them
+    const seat = benchOf(L);
+    PLACES.seat = { ...frame({ x: seat.x + f[0] * 3.0 - f[1] * 1.5, y: seat.y + 1.7, z: seat.z + f[1] * 3.0 + f[0] * 1.5 }, { x: seat.x, y: seat.y + 0.7, z: seat.z }), me: B, sit: true };
     // the foot of the way up, looking up it at the feature; and standing by the bench at its top, seen from behind
     const path = T.paving.find((P) => P.kind === 'path' || P.steps), F0 = L.way.foot || path?.pts[0], M0 = T.feature;
     if (F0) PLACES.foot = at({ x: F0.x, y: L.groundAt(F0.x, F0.z), z: F0.z }, Math.atan2(M0.x - F0.x, M0.z - F0.z), [5, 2.2, 6]);
@@ -157,6 +171,8 @@ export function streetView(q, stage, worldOf) {
     return { ...frame({ x: N.x + Math.sin(a) * 2.7, y: N.y + tall + 0.45, z: N.z + Math.cos(a) * 2.7 }, { x: N.x, y: N.y + tall, z: N.z }), me: null };
   };
 
+  if (boat) boat.animate(0.02, 0, { angle: 0, strength: 0.5 }, 1, q.light === 'night' ? 1 : 0, values);
+
   let at = q.at || 'pier';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place in ${I.name} (${Object.keys(PLACES).join(', ')})`); at = 'pier'; }
   const spot = met ? facing() : PLACES[at];
@@ -165,7 +181,7 @@ export function streetView(q, stage, worldOf) {
     stand.setPose('ground');
     stand.root.position.set(spot.me.x, spot.me.y, spot.me.z);
     stand.root.rotation.y = spot.me.yaw;
-    stand.update(1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3 });
+    stand.update(1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3, sit: spot.sit ? { k: 1, back: TOWN_WALK.bench.sit, high: TOWN_WALK.bench.h } : null });
     root.add(stand.root);
   }
   const eye = () => ({ x: spot.x + Math.sin(spot.yaw) * 3, y: spot.y + 1, z: spot.z + Math.cos(spot.yaw) * 3 }), me = met || !spot?.me ? { x: 0, y: -99, z: 0 } : spot.me;
@@ -175,6 +191,7 @@ export function streetView(q, stage, worldOf) {
     group: root, ground: 'sea', warnings, spot, level: L, near, crowd, art,
     note: `${I.name}, ${met ? `meeting the ${met.id}` : at}${C ? `: on foot by count ${C.calls} draws, ${Math.round(C.triangles)} triangles (budget ${B.calls}, ${B.triangles}${low ? ', Low' : ''})` : ''}`,
     update(dt, t, env) { S.animate(t, env.night, null, { dayT: env.dayT, wind: env.wind, dim: env.dim ?? 1 });
+      if (boat) { boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt || 0, t, { angle: 0, strength: 0.5 }, 1, env.night, values); }
       if (!art) return;
       // (settled at the picture's own hour; then they go about their day, but whoever is being looked at stays put)
       if (looked !== env.night > 0.5) { looked = env.night > 0.5; crowd.settle(env.night, me); if (met) Object.assign(spot, facing()); }
@@ -182,6 +199,6 @@ export function streetView(q, stage, worldOf) {
       crowd.update(dt || 0, me, env.night, () => false);
       art.update(eye(), t, walk.groundAt);
     },
-    dispose() { art?.dispose(); near?.dispose(); way?.dispose(); stand?.dispose(); for (const [F, r] of [...S.built]) S.destroy(F, r); },
+    dispose() { art?.dispose(); near?.dispose(); boat?.dispose(); stand?.dispose(); for (const [F, r] of [...S.built]) S.destroy(F, r); },
   };
 }

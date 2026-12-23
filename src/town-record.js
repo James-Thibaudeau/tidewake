@@ -1,7 +1,7 @@
-// What the save keeps of the towns you have walked (Phase 22, docs/feature-plan.md, "Saves"):
+// What the save keeps of the towns you have walked (Phase 22, docs/shipped-plans.md, "Saves"):
 //   state.towns = { [port]: { walked, top, met } }, by the port's name as the world first laid it out
 //     walked   how many times you have stepped ashore there (whose turn it is of a keeper's two lines)
-//     top      you have sat on the bench at the top of its way up (22.6 gives the keepsake then)
+//     top      you have sat on the bench at the top of its way up, and what waited there is yours (town-tops.js takeTop)
 //     met      who has said what they only say once: 'salt' (the old salt's first word), 'grandma' (the first
 //              time you walk up to her), a castaway's id (their thanks)
 // Kept the moment it happens: walking a town is being in port. Pure: no three.js, no DOM.

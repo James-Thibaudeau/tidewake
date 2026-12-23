@@ -30,7 +30,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
 ## Subjects
 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`, `cloth`,
-  `emblem`, `flag`, `pennant`, `figurehead` (ids from `paints.js`); `view=stem` is
+  `emblem`, `flag`, `pennant`, `figurehead`, `masthead` (ids from `paints.js`); `view=stem` is
   close on the figurehead, `view=masthead` the flags.
   `hull=his` is grandfather's ship (with any `tier` for the sails); `view=stern` and
   `view=waist` are close on her gallery and her rails.
@@ -52,6 +52,9 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `show=street&port=Port Haven&at=pier|quay|shipwright|paint|chandler|board|tailor|grandma|main|square|lane|bench|paving|foot|top|pond&view=spot`,
   (`foot` and `top` of the way up; `pond` is Frostharbor's)
   `low=1`, `who=0` for no explorer. The note gives the town on foot by count against `NEAR_BUDGET`.
+  `at=bench` is the game's own view from the bench at the top (`tall=1` as an upright phone frames it), `at=seat` you sitting on it;
+  `ship=<tier>` is yours at the pier, `took=1` with the keepsake's parcel gone. Sheets `town-benches`, `town-benches-tall`, `town-seats`,
+  and what waits there: `town-keepsakes`, `mast-lanterns`.
   Its people are out (22.4; `folk=0` for none), and the count has them in it:
   `meet=<id>` looks one in the face (`shipwright|paint|chandler|board|tailor|grandma|sable`, whoever of his crew and the castaways lives there (`chips|goat|fisher` at Driftwood Landing), or a townsperson's id in
   `PEOPLE`, `town-people.js`), `turn=<degrees>` goes round them, `light=night` gives them lanterns.
@@ -123,7 +126,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-ashore`, `pieces-sea`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
-`town-kits`, `towns-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
+`town-kits`, `towns-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`… (`gallery.list()` has

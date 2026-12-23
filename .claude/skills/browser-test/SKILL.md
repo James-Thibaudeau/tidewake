@@ -152,7 +152,7 @@ real time: `await` between steps to see one go and the next come.
 ## A town on foot (Phase 22)
 
 `await tidewake.debug.town('Port Haven', at?)` docks, steps ashore and stands you
-at `pier`, `top`, a place (`board`, `grandma` …) or beside somebody (`fish`,
+at `pier`, `top`, `sit` (on the bench already), a place (`board`, `grandma` …) or beside somebody (`fish`,
 `gossip`, `sable` …); its answer says the prompt, how far everybody is and what is being
 said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 
@@ -169,6 +169,12 @@ said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 - **Whoever has come home:** `state.sightings.rescue = { next: 14, aboard: null, saved: 14 }` and
   `crew.C.chips = 'done'` before stepping ashore put every castaway and Chips at their ports (the goat, Chips and
   a fisherman at Driftwood Landing). `town()` with no port, or one that doesn't exist (`undefined`), is Port Haven.
+- **The bench** (22.6): at `'top'` the prompt is *Sit*. The answer's `sat` says you are on it and `top` that the town's
+  record has it. The first time there is a banner, then a card (*"Wonderful!"*) once you have looked a while: `step(5)`,
+  then wait half a second. A jump or the stick gets you up. In a voyage where the mountain has woken, Saltmarsh's
+  hat is at `ashore.level.leftBehind` on Old Saltmarsh.
+- **The walking score:** `debug.music()` after a real click on the page (no click, no sound) and about 5 s of real
+  time: `haven-walk` or `harbour-walk`, a layer more by the bench than on the pier.
 - **The port screen fades in** by CSS, which a hidden tab holds still: read
   `towns.held` and `ui.portTab` rather than a screenshot.
 

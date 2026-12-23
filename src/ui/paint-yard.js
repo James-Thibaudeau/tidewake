@@ -25,6 +25,12 @@ function swatchStyle(p) {
   return `background: ${c}`;
 }
 
+let lanternTile = null;
+/** A masthead's paper lantern, for its tile. */
+function lanternPicture(p) {
+  return (lanternTile ||= `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#27406b"/><circle cx="48" cy="52" r="38" fill="#ff9440" opacity="0.28"/><path d="M14 14h34v10" fill="none" stroke="#1c1a22" stroke-width="4"/><path d="M40 28h16c10 6 12 14 12 24s-2 18-12 24H40c-10-6-12-14-12-24s2-18 12-24z" fill="${p.color}" stroke="#1c1a22" stroke-width="3"/><path d="M31 40h34M28 52h40M31 64h34" stroke="#ffd08a" stroke-width="2.5"/><path d="M39 24h18v5H39zM39 75h18v5H39z" fill="#5b2f22"/></svg>`)}`);
+}
+
 let drawingTile = null;
 /** Ollie's drawing (the pen pal), for its tile. */
 function drawingPicture(paper) {
@@ -122,6 +128,7 @@ export class PaintYardUI {
       const tag = on ? 'On the ship' : !p ? 'Free' : have ? 'Yours' : locked ? esc(p.earn.hint) : `${coin} ${fmt(p.price)}`;
       const pic = kind === 'emblem' && p ? `<img class="swPic" alt="" src="${markPicture(p.id)}">`
         : kind === 'figurehead' && p && stem ? `<img class="swPic" alt="" src="${Y.figureThumb(p.id)}">`
+          : kind === 'masthead' && p ? `<img class="swPic" alt="" src="${lanternPicture(p)}">`
           : kind === 'figurehead' ? `<span class="swPic swIcon">${ICONS.hull}</span>`
           : `<span class="swPic${p?.shape === 'swallow' ? ' swallow' : ''}" style="${swatchStyle(p)}"></span>`;
       return `<div class="yardTile${on ? ' on' : ''}${(p ? p.id : null) === trying ? ' trying' : ''}${have ? '' : ' unowned'}${locked ? ' locked' : ''}" data-try="${id}" role="button" tabindex="0">
@@ -145,6 +152,6 @@ export class PaintYardUI {
     box.querySelector('.yardBar').classList.toggle('hidden', !bar);
     box.querySelector('.yardTiles').innerHTML = tiles;
     const livery = { ...Y.livery, [part]: showing };
-    Y.drawPreview(this.el.yardPreview, livery, { figurehead: 'bow', flag: 'masthead', pennant: 'masthead' }[part] || 'ship');
+    Y.drawPreview(this.el.yardPreview, livery, { figurehead: 'bow', flag: 'masthead', pennant: 'masthead', masthead: 'masthead' }[part] || 'ship');
   }
 }

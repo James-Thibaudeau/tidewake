@@ -512,7 +512,8 @@ export class Ashore {
     const t = g.elapsed;
     // stick / WASD relative to the camera: up = away from the camera
     const mv = g.input.move;
-    const hold = !!this.race?.hold || this.picking.busy; // a race's countdown: stay on the start line (and kneeling by a flower)
+    const hold = !!this.race?.hold || this.picking.busy || this.town.busy; // a race's countdown: stay on the start line (and kneeling by a flower, and sitting on a town's bench)
+    this.town.bench.update(dt, acts, mv);
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
     // (and hauled up out of air the hose carries you: dive-play.js)
@@ -599,7 +600,7 @@ export class Ashore {
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
     // (sliding ahead of an avalanche you sit: no stride, and no footfalls)
     const sled = sledding(ctl.run);
-    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, yeti: L.fight?.pose || null, dive: this.diving.pose });
+    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, sit: this.town.bench.pose, yeti: L.fight?.pose || null, dive: this.diving.pose });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -783,7 +784,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
-    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
+    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy || this.town.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r && !this.diving.haul) { prompt = L.exit.prompt || 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
