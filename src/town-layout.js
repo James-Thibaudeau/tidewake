@@ -15,6 +15,7 @@ import { AGROUND } from './config.js';
 import { islandHeight, edgeFactor } from './island-forms.js';
 import { clamp, hash2, headingOf, wrapAngle } from './util.js';
 import { townSpec, TOWN_ARC, FEATURE_SITES } from './town-styles.js';
+import { stairOf } from './town-stair.js';
 
 /** What ground a building can stand on: `minGround` high at least, and no more than `maxStep` of fall under it. */
 export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6, nose: 1.2 };
@@ -28,8 +29,8 @@ export const SHORE = { minGround: AGROUND };
 export const STILTS = { deck: 2.3, deep: AGROUND, front: -0.3, walk: [-1.25, -0.1] };
 /** The slipway's lot at Port Haven (Phase 10.3 builds on it): along the shore, and from out in the water to up the beach. */
 export const SLIPWAY = { s: [-31, -18], d: [-12, 16] };
-/** Lanternfall's lantern stair: a string of paper lanterns across it every so many metres; a string across a lane is drawn this much smaller. */
-export const STAIR = { every: 2.6, lane: 0.75 };
+/** Lanternfall's lantern stair: a string of paper lanterns across it every so many metres; a string across a lane is drawn this much smaller; its last flight begins this far inside the square; houses keep this far off its sides. */
+export const STAIR = { every: 2.6, lane: 0.75, into: 2.5, clear: 1.0 };
 /** The quay: its top, how far it runs inland, and how far down its wall goes. */
 export const QUAY = { top: 1.7, d: [0.5, 11], foot: -2.4 };
 
@@ -50,6 +51,16 @@ export function lighthouseSpot(I) {
 export function lotPoint(L, lx, lz) {
   const c = Math.cos(L.yaw), s = Math.sin(L.yaw);
   return [L.x + lx * c + lz * s, L.z - lx * s + lz * c];
+}
+
+/**
+ * A small thing's parts: its kit's, and where it has `legs` (a string of lanterns across a slope: how far each of its
+ * two posts goes on down, left and right) those posts as long as that.
+ */
+export function thingParts(K, Th) {
+  const parts = K.things[Th.kind];
+  if (!parts || !Th.legs) return parts;
+  return parts.map((p) => { const down = p[0] === 'box' && p[3] > 1 ? Math.max(0, Th.legs[p[5] < 0 ? 0 : 1]) : 0; return down ? ['box', p[1], p[2], p[3] + down, p[4], p[5], p[6] - down, p[7]] : p; });
 }
 
 /** Do two lots (rectangles: x, z, yaw, hw, hd) come within `apart` of each other? */
@@ -241,6 +252,8 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   const [mx, mz] = onAxis((QUAY.d[1] + sq.d[0]) / 2), mainStreet = { x: mx, z: mz, yaw: ahead, hw: K.street / 2, hd: (sq.d[0] - QUAY.d[1]) / 2 };
   const lowest = (L) => lowestGround(L.footing);
   /** Why a lot can't stand where it is (null = it can). */
+  // (where the main street is a stair, all of it up the hill is kept clear, its lanterns' posts included, whichever way the hill turns the houses)
+  const [swx, swz] = onAxis(QUAY.d[1] + 50), stairWay = { x: swx, z: swz, yaw: ahead, hw: K.street / 2 + STAIR.clear, hd: 50 };
   const refuse = (L, own = null) => {
     if (L.base < lowest(L)) return 'water';
     if (L.footing === 'ground' && L.floor - L.base > (T[L.kind].plinth || LOT.maxStep)) return 'steep';   // (a chapel may stand on a terrace)
@@ -254,6 +267,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     for (const R of reserved) if (lotsOverlap(L, R, 1)) return R.name;
     if (own !== 'square' && lotsOverlap(L, square, 0.8)) return 'square';
     if (L.row >= 0 && lotsOverlap(L, mainStreet, -LOT.nose)) return 'street';
+    if (L.row >= 0 && FEATURE_SITES[spec.feature] === 'line' && lotsOverlap(L, stairWay)) return 'stair';
     for (const O of lots) if (lotsOverlap(L, O, LOT.apart)) return 'lot';
     return null;
   };
@@ -354,7 +368,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
           L = stand(lotAt(q, side * (s + widths[q] / 2), dFront + (k > 1 ? (wob - 0.5) * 0.9 : 0), { row: k, role: k === 0 ? 'quay' : 'street', mirror, seed: 10 + lots.length }));
           if (L || q === first) break;
         }
-        if (!L) { s += 1.5; continue; }
+        if (!L) { s += site === 'line' ? 0.5 : 1.5; continue; }   // (as near a stair as it may stand)
         if (L.kind === first) first = null;
         L.garden = L.kind === 'cottage' && k >= 3;
         s += L.hw * 2 + R.gap + wob * 0.9; n++;
@@ -415,9 +429,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   ribbon('quay', QUAY.d[1] - QUAY.d[0], along(q[0], q[1], (QUAY.d[0] + QUAY.d[1]) / 2));
   ribbon('main', K.street, through([onAxis(site === 'pierFoot' ? QUAY.d[0] + 0.3 : QUAY.d[1] - 0.5), onAxis(sq.d[0] + 0.5)]), { steps: site === 'line' });   // (through the gate, where there is one)
   // Lanternfall's lantern stair: the main street is a stair, and it goes on up from the square to the chapel,
-  // its last flight climbing to the chapel's terrace (`top`)
+  // its last flight climbing from inside the square to the chapel's terrace (`top`): town-stair.js lays both step by step
   const stairTop = site === 'line' ? feature.d - feature.hd - 0.3 : 0;
-  if (site === 'line') ribbon('main', K.street, through([onAxis(sq.d[1] - 0.5), onAxis(stairTop)]), { steps: true, top: feature.floor });
+  if (site === 'line') ribbon('main', K.street, through([onAxis(sq.d[1] - STAIR.into), onAxis(stairTop)]), { steps: true, top: feature.floor });
+  if (site === 'line') feature.steps = 0;   // (the stair is the way up to its door: none of its own on top of that)
+  const flights = paving.filter((P) => P.steps).map((P) => stairOf(P, H)), onStair = (x, z) => Math.max(-Infinity, ...flights.map((F) => F.at(x, z)));
   // the boardwalk over the surf before the houses on piles, on each side from the quay's end to the last of them
   const walks = [];
   for (const side of [1, -1]) {
@@ -445,7 +461,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   if (up.length) ribbon('path', 1.7, through(up));
 
   // ---- the small things
-  const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y });
+  const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y, legs: o.legs });
   const thing = (kind, s, d, o) => { const P = at(s, d); put(kind, P.x, P.z, headingOf(P.nx, P.nz), o); };
   const near = (L, kind, lx, lz, o) => put(kind, ...lotPoint(L, lx, lz), L.yaw, o);
   const free = (x, z, r) => !lots.some((L) => Math.hypot(L.x - x, L.z - z) < Math.max(L.hw, L.hd) + r);
@@ -476,6 +492,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       for (const [tx, tz] of [[m * (L.hw + 2.4), 0.5], [-m * (L.hw + 2.6), -1]]) {
         const [x, z] = lotPoint(L, tx, tz);
         if (!all && !free(x, z, 1.6)) continue;
+        if (flights.some((F) => inside({ ...F.point(F.length / 2, 0), yaw: ahead, hw: F.half, hd: F.length / 2 }, x, z, 1.6))) continue;   // (none on the stair)
         put('fruitTree', x, z, tx, { k: 0.9 + hash2(L.seed, 9, seed) * 0.35, keep: true });
         if (!all) break;
       }
@@ -495,11 +512,12 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     for (const s of [-9, 9]) thing('stall', s, QUAY.d[1] - 3.6, { y: QUAY.top, turn: s > 0 ? 0.15 : -0.15 });
   }
   if (K.things.lanterns) {
-    // up the stair and across the plaza, one string every few metres, at the height of the step it stands on (the last
-    // flight climbs above the ground to the chapel's terrace). Their lanterns show from any distance; posts and cords, close by
+    // up the stair and across the plaza, one string every few metres, at the height of the step it stands on, each of
+    // its posts down to the ground at its own side (`legs`). Their lanterns show from any distance; posts and cords, close by
+    const string = (x, z, yaw, y, k = 1) => put('lanterns', x, z, yaw, { y: y - 0.05, k, legs: [-1, 1].map((e) => (y - 0.05 - H(...lotPoint({ x, z, yaw }, e * 3 * k, 0)) + 0.3) / k) });
     if (site === 'line') for (let d = QUAY.d[1] + 1.2; d <= stairTop - 0.8; d += STAIR.every) {
       const [x, z] = onAxis(d);
-      put('lanterns', x, z, ahead, { y: Math.max(H(x, z), feature.floor - (stairTop - d) * 0.5 - 0.2) - 0.05 });
+      string(x, z, ahead, Math.max(H(x, z), onStair(x, z)));
     }
     // across a lane, in the gaps between the houses above it, every other gap, both posts clear of everything
     const clear = (x, z) => !lots.some((L) => inside(L, x, z, 0.25)) && !inside(square, x, z, 0.5);
@@ -509,7 +527,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       for (let i = 1; i < row.length && strung < 3; i += 2) {
         const s = (row[i - 1].s + row[i - 1].hw + row[i].s - row[i].hw) / 2, P = at(s, Ln.d), r = 3.0 * STAIR.lane;
         if (Math.abs(s) < K.street / 2 + 2 || !clear(P.x + P.nx * r, P.z + P.nz * r) || !clear(P.x - P.nx * r, P.z - P.nz * r)) continue;
-        put('lanterns', P.x, P.z, headingOf(P.nx, P.nz) + Math.PI / 2, { k: STAIR.lane });
+        string(P.x, P.z, headingOf(P.nx, P.nz) + Math.PI / 2, H(P.x, P.z), STAIR.lane);
         strung++;
       }
     }

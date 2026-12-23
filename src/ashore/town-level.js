@@ -14,7 +14,8 @@
 // Pure (no three.js, no DOM): town-walk.js holds it to its limits in Node, and 22.2 builds it.
 import { ASHORE } from '../config.js';
 import { islandHeight } from '../island-forms.js';
-import { layoutTown, lotPoint, lotsOverlap, pondTop, QUAY, STILTS } from '../town-layout.js';
+import { layoutTown, lotPoint, lotsOverlap, pondTop, thingParts, QUAY, STILTS } from '../town-layout.js';
+import { stairOf } from '../town-stair.js';
 import { FEATURE_SITES } from '../town-styles.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
@@ -28,6 +29,8 @@ export const PLACE_TABS = { shipwright: 'shipwright', paint: 'paintyard', chandl
 const LIFT = { quay: 0.12, main: 0.2, square: 0.24, lane: 0.14, path: 0.17 };
 const KINDS = ['', 'path', 'lane', 'square', 'main', 'quay', 'stair'];
 const CELL = 0.5;
+// how far to the side of a stair up from the square its quest board is read (clear of the lanterns' posts)
+const BESIDE_STAIR = 5.2;
 
 /**
  * The paving as a grid: which ribbon covers each cell (the highest in KINDS where two cross), so the
@@ -135,7 +138,7 @@ function lotColliders(T, out) {
 function thingColliders(T, ground, out) {
   const K = T.spec.kit;
   for (const Th of T.things) {
-    const parts = K.things[Th.kind];
+    const parts = thingParts(K, Th);
     if (!parts) continue;
     const M = { x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k };
     partColliders(M, parts, out, 'wood', ASHORE.height);
@@ -187,6 +190,7 @@ function boardwalks(T, ground, out, added) {
  *   paint       the next along the quay from it, away from the pier
  *   chandler    the first on the quay the other side of the pier
  *   board       on the square: before the feature's door where the feature stands there, else at the square's head
+ *               (beside the foot of the stair, where the way on up is one: never before it)
  *   tailor      the first lot up the main street (the lowest row, the nearest the street)
  *   grandma     her cottage
  * The tavern keeps its own door. Each is { id, tab, lot, x, z, yaw }: where to stand, facing the door.
@@ -211,7 +215,7 @@ export function placesFor(T, out0 = null) {
     const [x, z] = lotPoint(T.feature, 0, out0 ?? T.feature.hd + TOWN_WALK.door);
     out.push({ id: 'board', tab: PLACE_TABS.board, lot: T.feature, x, z, yaw: T.feature.yaw + Math.PI });
   }
-  else { const [x, z] = lotPoint(T.square, 0, -T.square.hd + 3.5); out.push({ id: 'board', tab: PLACE_TABS.board, lot: null, x, z, yaw: T.ahead + Math.PI }); }
+  else { const [x, z] = lotPoint(T.square, FEATURE_SITES[T.spec.feature] === 'line' ? -BESIDE_STAIR : 0, -T.square.hd + 3.5); out.push({ id: 'board', tab: PLACE_TABS.board, lot: null, x, z, yaw: T.ahead + Math.PI }); }
   out.push(door('tailor', tailor));
   if (T.cottage) out.push(door('grandma', T.cottage));
   return out;
@@ -260,7 +264,10 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   const paveAt = pond ? (x, z) => grid(x, z) || (pond(x, z).ice ? 'ice' : '') : grid;
   // (with the paving as drawn to stand on, nothing goes by the grid: the way up's own is the near kit's to draw and lay)
   const byGrid = !paved ? grid : () => '';
-  const groundAt = (x, z) => {
+  // (a stair that lies on the hill is walked as paving is: town-stair.js)
+  const flights = T.paving.filter((P) => P.steps).map((P) => stairOf(P, ground)).filter((F) => !F.level);
+  const groundAt = (x, z) => { let y = pavedAt(x, z); for (const F of flights) y = Math.max(y, F.at(x, z)); return y; };
+  const pavedAt = (x, z) => {
     const g = ground(x, z), laid = paved ? paved(x, z) : -Infinity;
     if (laid > g) return laid;
     if (pond && !paved) { const P = pond(x, z); if (P.y > g) return P.y; }

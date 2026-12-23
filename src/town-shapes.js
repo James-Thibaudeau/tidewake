@@ -14,8 +14,9 @@
 // Colours here are linear, as three.js keeps them. The ground batch also says what each
 // triangle is (GROUND_TAGS) and which way it runs, for the town on foot's textured ground
 // (town-near.js, ashore/town-art.js); the sea view draws it without.
-import { clamp, hash2, TAU } from './util.js';
-import { lotPoint, pondLevel, POND, QUAY, STILTS } from './town-layout.js';
+import { hash2, TAU } from './util.js';
+import { lotPoint, pondLevel, thingParts, POND, QUAY, STILTS } from './town-layout.js';
+import { stairOf } from './town-stair.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { hullHalf, hullTop } from './town-bits.js';
 import { millSails } from './town-features.js';
@@ -25,10 +26,6 @@ export const BOAT_TRIANGLES = 360;
 // a fire basket's flame; the piles under a stilt house or a boardwalk, and the boardwalk's planks
 const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a', ICE = '#a9d2e4', BANK = '#eef3f8';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
-/** How long a stair's treads are (Lanternfall's lantern stair). */
-const TREAD = 1.0;
-/** …and how high a step of one may rise: a taller tread is split (ashore/town-ways.js's TOWN_WALK.rise, so you walk on what is drawn). */
-const STEP = 0.25;
 /** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall, a frozen pond and the snow banked round it. */
 export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall', 'ice', 'bank'];
 const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
@@ -372,43 +369,23 @@ export function meshTown(T, { ground, low = false } = {}) {
   // ---- the small things, each on the ground where it stands
   T.things.forEach((Th, i) => {
     const y = Th.y ?? ground(Th.x, Th.z) - 0.05, M = { x: Th.x, y, z: Th.z, yaw: Th.yaw, k: Th.k }, lanterns = [];
-    emit(Th.keep ? Bd : Sm, M, K.things[Th.kind], paintFor(1000 + i), lanterns);
+    emit(Th.keep ? Bd : Sm, M, thingParts(K, Th), paintFor(1000 + i), lanterns);
     for (const Q of lanterns) lantern(Q, nLantern++, Th.kind === 'lampPost');
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });
 
-  // ---- a stair: treads about a metre long up the ribbon, each level across its width, a riser before it and its
-  // sides down into the ground; its last flight climbs to `top` (the chapel's terrace) at no more than half a metre a metre
+  // ---- a stair, as town-stair.js lays it: each step's top, a riser before it, and its sides down into the ground
   function stair(Pv) {
-    const pts = Pv.pts, half = Pv.w / 2, top = hexColor(colors.cobble), dark = top.map((c) => c * 0.78), len = [0];
-    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
-    const total = len[len.length - 1], n = Math.max(1, Math.round(total / TREAD));
-    const along = (t) => {
-      let i = 1;
-      while (i < pts.length - 1 && len[i] < t) i++;
-      const a = pts[i - 1], b = pts[i], k = clamp((t - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]), 0, 1), l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-      return { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, px: b.px, pz: b.pz, ux: (b.x - a.x) / l, uz: (b.z - a.z) / l };
-    };
-    const ys = [];
-    G.mark(TAG.stair, pts[pts.length - 1].x - pts[0].x, pts[pts.length - 1].z - pts[0].z);
-    for (let j = 0; j < n; j++) {
-      const c = along(((j + 0.5) * total) / n);
-      let g = -Infinity;
-      for (const e of [-1, 0, 1]) g = Math.max(g, ground(c.x + c.px * e * half, c.z + c.pz * e * half));
-      ys.push(Math.max(QUAY.top + 0.08, g + 0.2, Pv.top != null ? Pv.top - (total - ((j + 1) * total) / n) * 0.5 : -Infinity));
-    }
-    for (let j = 0; j < n; j++) {
-      const was = j ? ys[j - 1] : ys[j] - 0.2, k = Math.max(1, Math.ceil(Math.abs(ys[j] - was) / STEP - 1e-9));
-      for (let i = 0; i < k; i++) step(along(((j + i / k) * total) / n), along(((j + (i + 1) / k) * total) / n), was + ((ys[j] - was) * i) / k, was + ((ys[j] - was) * (i + 1)) / k);
-    }
-    // one step, from a to b along the stair, its top at y and the one before it at y0
-    function step(a, b, y0, y) {
-      const edge = (p, e, yy) => [p.x + p.px * e * half, yy, p.z + p.pz * e * half];
-      faceTo(G, edge(a, -1, y), edge(a, 1, y), edge(b, 1, y), edge(b, -1, y), [0, 1, 0], top);
-      if (Math.abs(y - y0) > 0.01) faceTo(G, edge(a, -1, y0), edge(a, 1, y0), edge(a, 1, y), edge(a, -1, y), y > y0 ? [-a.ux, 0, -a.uz] : [a.ux, 0, a.uz], dark);
-      for (const e of [-1, 1]) {
-        const ga = ground(...[edge(a, e, 0)[0], edge(a, e, 0)[2]]) - 0.3, gb = ground(...[edge(b, e, 0)[0], edge(b, e, 0)[2]]) - 0.3;
-        if (ga < y || gb < y) faceTo(G, edge(a, e, Math.min(ga, y)), edge(b, e, Math.min(gb, y)), edge(b, e, y), edge(a, e, y), [a.px * e, 0, a.pz * e], dark);
+    const F = stairOf(Pv, ground), top = hexColor(colors.cobble), dark = top.map((c) => c * 0.78);
+    const edge = (t, e, y) => { const p = F.point(t, e); return [p.x, y, p.z]; };
+    G.mark(TAG.stair, F.ux, F.uz);
+    for (const { t0, t1, was, y } of F.steps) {
+      faceTo(G, edge(t0, -1, y[0]), edge(t0, 1, y[1]), edge(t1, 1, y[1]), edge(t1, -1, y[0]), [0, 1, 0], top);
+      const up = y[0] + y[1] - was[0] - was[1];
+      if (Math.abs(up) > 0.01) faceTo(G, edge(t0, -1, was[0]), edge(t0, 1, was[1]), edge(t0, 1, y[1]), edge(t0, -1, y[0]), up > 0 ? [-F.ux, 0, -F.uz] : [F.ux, 0, F.uz], dark);
+      for (const [e, h] of [[-1, y[0]], [1, y[1]]]) {
+        const p = F.point(t0, e), q = F.point(t1, e), ga = ground(p.x, p.z) - 0.3, gb = ground(q.x, q.z) - 0.3;
+        if (ga < h || gb < h) faceTo(G, edge(t0, e, Math.min(ga, h)), edge(t1, e, Math.min(gb, h)), edge(t1, e, h), edge(t0, e, h), [F.px * e, 0, F.pz * e], dark);
       }
     }
   }

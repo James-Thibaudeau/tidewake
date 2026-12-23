@@ -4696,9 +4696,30 @@ const checks = {
           expect(length > 55, `${n}'s lantern stair is only ${Math.round(length)} m long, quay to chapel`);
           const seen = strings.filter((Th) => !hidden([Th.x, (Th.y ?? H(Th.x, Th.z)) + 3.1, Th.z])).length;
           expect(strings.length >= length / L.STAIR.every - 2 && seen >= strings.length * 0.7, `${n}'s lantern stair should be strung with lanterns all the way, most of them seen from the way in: ${strings.length} strings, ${seen} seen`);
+          // the stair on its hill (town-stair.js): each flight begins on the paving at its foot, no step rises more than
+          // a step, the street's flight lies on the ground all the way, and the last reaches the terrace
+          const { stairOf } = await load('town-stair.js'), stairs = flights.map((P) => stairOf(P, H)), [street, last2] = stairs;
+          for (const F of stairs) {
+            const p = F.point(0, -1), q = F.point(0, 1), off = Math.min(F.steps[0].was[0] - H(p.x, p.z), F.steps[0].was[1] - H(q.x, q.z));
+            expect(off < 0.4, `${n}: a flight of its lantern stair hangs ${off.toFixed(1)} m over the ground at its foot`);
+            for (const S1 of F.steps) for (const e of [0, 1]) if (S1.y[e] - S1.was[e] > 0.26) { errors.push(`${n}: a step of its lantern stair rises ${(S1.y[e] - S1.was[e]).toFixed(2)} m`); break; }
+          }
+          for (const S1 of street.steps) for (const e of [-1, 1]) {
+            const p = street.point((S1.t0 + S1.t1) / 2, e), off = S1.y[(e + 1) / 2] - H(p.x, p.z);
+            if (S1.y[0] > L.QUAY.top + 0.1 && (off > 0.6 || off < 0)) { errors.push(`${n}: a step of the stair up from the quay lies ${off.toFixed(2)} m off the hill at (${p.x.toFixed(0)}, ${p.z.toFixed(0)})`); break; }
+          }
+          expect(Math.abs(last2.steps[last2.steps.length - 1].y[0] - T.feature.floor) < 0.03 && [-1, 0, 1].every((e) => { const p = last2.point(last2.length + last2.landing, e), dx = p.x - T.feature.x, dz = p.z - T.feature.z; return dx * Math.sin(T.feature.yaw) + dz * Math.cos(T.feature.yaw) < T.feature.hd; }), `${n}'s lantern stair doesn't reach its chapel's terrace`);
+          // nothing but its lanterns stands on it
+          for (const Th of T.things) if (Th.kind !== 'lanterns' && stairs.some((F) => F.at(Th.x, Th.z) > -Infinity)) errors.push(`${n}: a ${Th.kind} stands on its lantern stair`);
           // each string over the step it stands on: not buried in the last flight, not floating over the first
-          const treadAt = (Th) => Math.max(L.QUAY.top + 0.08, H(Th.x, Th.z), T.feature.floor - Math.hypot(Th.x - last.x, Th.z - last.z) * 0.5);
+          const treadAt = (Th) => Math.max(H(Th.x, Th.z), ...stairs.map((F) => F.at(Th.x, Th.z)));
           for (const Th of strings) if (Math.abs((Th.y ?? H(Th.x, Th.z)) + 0.05 - treadAt(Th)) > 0.6) { errors.push(`${n}: a string of lanterns at ${Th.x.toFixed(0)}, ${Th.z.toFixed(0)} stands ${((Th.y ?? 0) - treadAt(Th)).toFixed(1)} m off its step`); break; }
+        }
+        // a string of lanterns has both its posts in the ground, on the stair and across a lane
+        for (const Th of T.things.filter((K) => K.kind === 'lanterns')) for (const p of L.thingParts(spec.kit, Th)) {
+          if (p[0] !== 'box' || p[3] < 1) continue;
+          const [x, z] = L.lotPoint(Th, p[5] * Th.k, 0), foot = (Th.y ?? H(Th.x, Th.z)) + p[6] * Th.k - H(x, z);
+          if (foot > 0) { errors.push(`${n}: a post of its lanterns ends ${foot.toFixed(1)} m over the ground at (${x.toFixed(0)}, ${z.toFixed(0)})`); break; }
         }
         if (site === 'headland') expect(T.feature.s > spec.quay[1] || T.feature.s < spec.quay[0], `${n}'s ${spec.feature} should stand on the shore past the quay's end`);
       }
@@ -4939,9 +4960,9 @@ const checks = {
   async townplay() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world } = await realWorld();
-    const { PLACE_TABS, buildTownLevel } = await load('ashore/town-level.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
+    const { PLACE_TABS, buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { stairOf } = await load('town-stair.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
     const { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop, GROUND_TAGS } = await load('town-shapes.js');
-    const N = await load('town-near.js'), { validateTown } = await load('ashore/town-walk.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
+    const N = await load('town-near.js'), { validateTown, walkPath } = await load('ashore/town-walk.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
     const { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js'), { ASHORE } = await load('config.js');
     // (the highest triangle over a point, looked for the slow way: every one of them, not laidTop's cells)
     const topOf = (x, z, B, only) => {
@@ -4982,20 +5003,21 @@ const checks = {
       }
       for (let k = 0; k < 4000; k++) {
         const a = k * 2.399963, r = 60 * Math.sqrt((k + 0.5) / 4000), x = T.square.x + Math.cos(a) * r, z = T.square.z + Math.sin(a) * r, y = walk.groundAt(x, z);
-        const shown = Math.max(drawn(x, z), topOf(x, z, M.ground, paving), kit ? topOf(x, z, kit.ground, null) : -Infinity);
+        const shown = Math.max(drawn(x, z), topOf(x, z, M.ground, paving), ...T.paving.filter((K) => K.steps && K.top == null).map((K) => stairOf(K, drawn).at(x, z)), kit ? topOf(x, z, kit.ground, null) : -Infinity);
         if (Math.abs(y - shown) > 0.01) over++;
       }
       expect(n > 1000 && !under, `${name}: ${under} of ${n} stones of its paving and kerbs are over your feet, by up to ${worst.toFixed(2)} m`);
       expect(!over, `${name}: at ${over} of 4000 points round the square you stand off the ground as it is drawn`);
       for (const Th of kit?.near.items || []) if (Th.solid && Th.kind !== 'post') expect(Math.abs(Th.M.y + 0.02 - walk.groundAt(Th.M.x, Th.M.z)) < 0.03, `${name}: a ${Th.kind} at (${Th.M.x.toFixed(1)}, ${Th.M.z.toFixed(1)}) doesn't stand on the ground as it is drawn`);
       // a stair the sea draws is the stair you climb, tread by tread, and a main street is clear all the way up it
-      const treads = G.way?.colliders.filter((c) => c.drawn) || [];
+      // (a flight that lies on the hill is ground, one built up is solid: town-stair.js)
+      const flights = T.paving.filter((K) => K.steps).map((K) => stairOf(K, drawn)), treads = G.way?.colliders.filter((c) => c.drawn) || [];
       let odd = 0, steps = 0;
       for (let t = 0; t < M.ground.position.length; t += 9) {
         if (M.ground.normal[t + 1] < 0.5 || GROUND_TAGS[M.ground.tags[t]] !== 'stair') continue;
         const [x, y, z] = [0, 1, 2].map((k) => (M.ground.position[t + k] + M.ground.position[t + 3 + k] + M.ground.position[t + 6 + k]) / 3);
         steps++;
-        if (Math.abs(Math.max(...treads.filter((c) => inPlan(c, x, z)).map((c) => spanOf(c)[1])) - y) > 0.02) odd++;
+        if (Math.abs(Math.max(flights.find((F) => !F.level)?.at(x, z) ?? -Infinity, ...treads.filter((c) => inPlan(c, x, z)).map((c) => spanOf(c)[1])) - y) > 0.02) odd++;
       }
       expect(!odd && !!steps === !!treads.length, `${name}: ${odd} of ${steps} treads of its stair are drawn where you don't stand`);
       for (const R of T.paving.filter((K) => K.kind === 'main' && !K.steps)) for (const c of R.pts) {
@@ -5003,6 +5025,12 @@ const checks = {
         let best = 0, run = 0;
         for (let e = -R.w / 2; e <= R.w / 2; e += 0.1) { const x = c.x + c.px * e, z = c.z + c.pz * e; run = walk.colliders.some((k) => inPlan(k, x, z, 0.05) && spanOf(k)[1] > y + 0.4 && spanOf(k)[0] < y + 1.6) ? 0 : run + 0.1; best = Math.max(best, run); }
         expect(best >= 3, `${name}: only ${best.toFixed(1)} m of its main street is clear at (${c.x.toFixed(1)}, ${c.z.toFixed(1)})`);
+      }
+      // …and that stair is the way up: the walker keeps to it from the quay to the top and down again, by its middle and
+      // near either side of it, and nothing (the quest board, a bench) stands in the way
+      if (flights.length) for (const e of [0, -0.6, 0.6]) {
+        const up = flights.flatMap((F) => { const out = []; for (let t = 0.3; t < F.length; t += 0.5) { const p = F.point(t, e); out.push({ ...p, y: surfaceAt(walk, p.x, p.z, F.steps.find((q) => q.t1 >= t).y[1] + 1) }); } return out; });
+        for (const [way, path] of [['up', up], ['down', [...up].reverse()]]) { const w = walkPath(walk, path); expect(w.ok, `${name}: walking ${way} its stair, ${w.why} at (${w.at.x.toFixed(1)}, ${w.at.y.toFixed(1)}, ${w.at.z.toFixed(1)})`); }
       }
       errors.push(...validateTown(walk).errors.map((e) => `${e} (as the game lays it)`));
       // ---- the camera at every place's door, whichever way you turn: what it shows starts clear of the houses

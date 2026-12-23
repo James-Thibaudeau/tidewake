@@ -5147,10 +5147,18 @@ own moves) can be picked up any time.
       Low, by day and night and at a phone's size. Nobody has played them by hand.
       Known: on a phone a lantern beam can cross the picture at
       Lanternfall's quest board; the boy with the goat-cart at Brightwater
-      has neither goat nor cart; a little grass (4 cm) comes up through one spot of the
-      lantern stair, from the sea too; and the console warns of a few townsfolk
+      has neither goat nor cart; and the console warns of a few townsfolk
       over `FIGURE`'s triangles each, north and south, though every town is within its
       budget by real count with everybody out.
+      **Fixed since: the lantern stair couldn't be climbed.** Its last flight was laid down from
+      the chapel at a fixed slope and ended 3.5 m over the square, its lanterns' posts in the air
+      with it, and the quest board stood in its way; the check only asked that the bench could be
+      reached, and there was a way round over the grass. `town-stair.js` now lays both flights:
+      the street's lies on the hill, tilted across with it, and the chapel's climbs from inside the
+      square. Every post goes down to the ground at its own side (across the lanes too), the board
+      stands beside the stair, houses keep off it (a few of Lanternfall's moved a little, at sea
+      too), and the chapel's own door steps and a fruit tree no longer stand on it. `towns` and `townplay`
+      hold all that, and walk the stair itself both ways.
     - [x] The home style ([#206](https://github.com/James-Thibaudeau/tidewake/pull/206)): Saltmarsh Harbor and
       Driftwood Landing can be walked. Saltmarsh until its mountain wakes: after that
       neither New Saltmarsh's camp nor the old town offers *Step ashore* (`townplay`
