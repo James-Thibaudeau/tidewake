@@ -5102,7 +5102,7 @@ own moves) can be picked up any time.
     script, by day and night, on High and Low and at a phone's size; nobody
     has played it by hand.
   - [ ] 22.5 the other eight towns.
-    - [x] The south ([#PR](https://github.com/James-Thibaudeau/tidewake/pull/PR)): Lanternfall, Brightwater and Windrest can be
+    - [x] The south ([#204](https://github.com/James-Thibaudeau/tidewake/pull/204)): Lanternfall, Brightwater and Windrest can be
       walked. The southern near kit is `town-near-south.js` (pure): whitewashed door
       frames and tiled signs, benches of masonry with a band of tiles, an orange
       tree in a tub where the home towns have a pump, jars, fruit and hats by the
