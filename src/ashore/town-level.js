@@ -157,6 +157,13 @@ function stallAir(M, parts) {
   return obox(M.x, M.y + h / 2, M.z, hw, h / 2, hd, M.yaw, 'air');
 }
 
+/** What a kit draws face by face and you would still walk into (the eastern lighthouse's tower, a skiff's hull): told as `solid` in a template and `solids` by thing, never drawn. */
+function faceColliders(T, ground, out) {
+  const K = T.spec.kit;
+  for (const L of T.lots) if (K.templates[L.kind].solid) partColliders({ x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror }, K.templates[L.kind].solid, out);
+  for (const Th of T.things) if (K.solids?.[Th.kind]) partColliders({ x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k }, K.solids[Th.kind], out, 'wood');
+}
+
 /**
  * The boardwalks before the houses on piles, as town-shapes.js draws them (planks at the stilts' deck), and
  * how you get onto one: it begins a little seaward of the quay's end and half a metre above it, so it is
@@ -199,7 +206,7 @@ export function placesFor(T, out0 = null) {
   let ship;
   if (slip) ship = [...quay].sort((a, b) => Math.hypot(a.x - slip.x, a.z - slip.z) - Math.hypot(b.x - slip.x, b.z - slip.z))[0];
   else ship = bySide(1)[0];
-  const side = Math.sign(ship.s), along = bySide(side), paint = along[along.indexOf(ship) + 1] || along.find((L) => L !== ship);
+  const side = Math.sign(ship.s), along = bySide(side), paint = along[along.indexOf(ship) + 1] || along.find((L) => L !== ship) || bySide(-side)[1];   // (a small town may have one lot on that side)
   const chandler = bySide(-side)[0];
   const tailor = T.lots.filter((L) => L.row >= 1 && L.role === 'street' && L.footing === 'ground' && Math.abs(L.s) - L.hw < T.spec.kit.street / 2 + 2.5).sort((a, b) => a.row - b.row || Math.abs(a.s) - Math.abs(b.s))[0];
   const door = (id, L) => {
@@ -242,6 +249,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   const colliders = [];
   lotColliders(T, colliders);
   thingColliders(T, ground, colliders);
+  faceColliders(T, ground, colliders);
 
   // the pier, as world.js builds it: planks on piles from just inside the coast out to deep water, a wider deck at its end
   const start = D.coastR * 0.9, len = D.endR - start, yaw = Math.atan2(dir[0], dir[1]);

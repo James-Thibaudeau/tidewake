@@ -5038,7 +5038,8 @@ waits to be played; phases 23 and 24 are each part built, and their next
 steps wait for their words: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6b (its harbour's
 name and the cairn's page are the user's to pick). 24.6a, the eastern town
-kit, is built and waits to be looked at in the gallery. 23.5, what lives under
+kit, is built and waits to be looked at in the gallery, and so does its near
+kit, for walking such a town (a first piece of 24.6b). 23.5, what lives under
 water, is built in the test tank and waits to be played. Once the
 words are in, 23.6 and 24.5 can each run beside the other. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
@@ -5544,8 +5545,27 @@ picked up any time.
     and 26,306 triangles up close on High, 22,922, 18,654 and 23,534 on Low
     (24,000 allowed), 11 draws and 9. The nine home towns are as they were:
     the same layouts and triangles, and the same pictures.
+  - [x] 24.6b, first piece ([#212](https://github.com/James-Thibaudeau/tidewake/pull/212)): the eastern **near kit**, what
+    an eastern town has that only shows on foot. No port has it and nothing
+    in the game changes. **Nobody has looked at it yet but the session that
+    built it**: `gallery.sheet('east-streets')`, `'east-doors'`,
+    `'east-near'` and `'east-streets-low'`. `town-near-east.js` is the
+    harbour's, and *snow* and *redTile* are told as what differs: framed
+    doors a step up, benches spread with red felt, tubs, bales, bamboo,
+    umbrellas and hats by the doors, octopus pots on the quay; on the square
+    a red maple in a ring of stone, a stone basin with a bamboo pipe, or a
+    tree in red flower. There is no writing: a sign is the thing itself
+    hung under the eaves (a boat, a brush, a rocket, a hat), and the notice
+    board's sheets are blank. The three trial towns are laid as walked
+    levels without an entry in `PORTS`, for the gallery
+    (`show=street&port=vermilion`) and the `townnear` check only, which
+    holds them to the walked ports' rules. On foot they leave, for people, a
+    gate and a house, 33,636, 38,322 and 32,862 triangles on High and
+    12,792, 17,240 and 12,099 on Low (vermilion, snow, red tile), 13 draws
+    of 18 and 10 of 14. The nine home towns' levels and near kits are as
+    they were, by hash.
   - [ ] 24.5 the cairn. 24.6b the far harbour in that kit (its entry in
-    `PORTS`, the gate, the race in, the near kit for walking it) and the
+    `PORTS`, the gate, the race in, walking it) and the
     house. 24.7 the two fishing villages, after 24.6b. What each picks up is
     in the plan, under *Phase 24 in smaller PRs*.
   - [ ] 24.8 together, and a voyage made by a person.

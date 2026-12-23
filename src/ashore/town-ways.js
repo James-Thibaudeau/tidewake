@@ -12,6 +12,7 @@
 //   Driftwood Landing       a stair up her ribs, along her side, to a lookout on her keel
 //   Frostharbor             the path up the hill to the longhall's door
 //   Windrest                a path along the ridge in front of all five mills
+//   a town with no feature  its own path up the hill, to a bench at the end of it
 // Pure: no three.js, no DOM.
 import { lotPoint } from '../town-layout.js';
 import { stairOf } from '../town-stair.js';
@@ -298,6 +299,12 @@ function ridgeWay(T) {
   return { pieces: [], paving: [{ kind: 'path', w: 1.7, pts }], frame: F, bench: [0, 0, null, 0], keepsake: [1.4, -0.4, null], foot: null };
 }
 
+/** A town with no feature (the far sea's, Phase 24.6): the path it has up the hill (layoutTown's), and a bench at the end of it, looking back down to the sea. */
+function pathWay(T) {
+  const { pts } = T.paving.find((P) => P.kind === 'path'), end = pts[pts.length - 1], from = pts[pts.length - 2];
+  return { pieces: [], frame: { x: end.x, z: end.z, yaw: Math.atan2(from.x - end.x, from.z - end.z), floor: 0 }, bench: [0, -1.1, null, 0], keepsake: [1.4, -1.0, null], foot: null };
+}
+
 const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: gateWay, bullRing: ringWay, upturnedHull: hullWay, lanternStair: stairWay, longhall: hallWay, windmills: ridgeWay };
 
 /**
@@ -306,9 +313,9 @@ const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: g
  * (`bench`: where you stand to sit; `seat`: the bench's own collider; foot, bench and keepsake in the island's space, y filled in by the level).
  */
 export function wayFor(T, ground, colliders) {
-  const kind = T.spec.feature, make = WAYS[kind];
+  const kind = T.spec.feature, make = kind ? WAYS[kind] : pathWay;
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
-  const L = T.feature, F = { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor }, W = make(T, ground);
+  const L = T.feature, F = L ? { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor } : ISLAND, W = make(T, ground);
   const B = W.frame || F, out = [];
   for (const P of W.pieces) if (P.laid !== false) out.push(P.drawn ? { ...laid(P.frame || F, P, ground), drawn: true } : laid(P.frame || F, P, ground));
   // a bench on the ground where the way's top is: at the height of the ground there

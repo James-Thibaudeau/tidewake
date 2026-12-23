@@ -4966,20 +4966,32 @@ const checks = {
   // Every piece is drawn (every colour it names is in the kit or the palette), within the budget on foot
   // on High and Low, out of the places, the way up's foot and the pier, on the ground and not over an
   // edge; washing high enough to walk under; the town still walked by the real controller with the
-  // furniture in it; and every town that can be walked has one.
+  // furniture in it; and every town that can be walked has one. The eastern kit's three trial towns, which no
+  // port has yet, are held to all of it too, and to having no writing anywhere.
   async townnear() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world } = await realWorld();
     const S = await load('town-styles.js'), { layoutTown, lotsOverlap } = await load('town-layout.js'), { meshTown } = await load('town-shapes.js');
     const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
     const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
-    const notes = [];
+    const notes = [], spare = [];
     let kits = 0;
     const names = [...(source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
-    for (const I of world.ports) {
-      const E = S.PORTS[I.name];
-      if (!E?.ready || !S.townSpec(I.name)) continue;
-      const L = buildTownLevel(I), name = I.name;
+    // every port with a town, and each palette on trial: the eastern kit's small town on the far harbour's island (Phase 24.6b)
+    const { World } = await realWorld(), { FAR } = await load('config.js'), harbour = new World(FAR.seed, 'far').harbour;
+    const towns = [...world.ports.filter((I) => S.PORTS[I.name]?.ready && S.townSpec(I.name)).map((I) => ({ name: I.name, E: S.PORTS[I.name], lay: () => buildTownLevel(I) })),
+      ...Object.entries(S.TRIALS).map(([k, E]) => ({ name: `the ${k} trial town`, E, trial: k, lay: () => buildTownLevel(harbour, { layout: layoutTown(harbour, S.specOf(k, E)) }) }))];
+    for (const { name, E, trial, lay } of towns) {
+      const L = lay();
+      if (trial) {
+        // (a town with no feature has its five places all the same, and a bench at the end of its path)
+        expect(new Set(L.places.map((Q) => Q.lot || Q.id)).size === 5 && L.way.bench.y > L.spawn.y + 3, `${name}: its places are ${L.places.map((Q) => Q.id).join(', ')}, its bench at ${L.way.bench.y.toFixed(1)} m`);
+        // no writing: no board behind a sign, nothing pinned up but bare sheets, and no box anywhere that is a thin dark stroke on a sheet
+        const K = N.nearKit(L.town), pale = (c) => c[0] === '#' && [1, 3, 5].every((i) => parseInt(c.slice(i, i + 2), 16) > 0xb0), sheets = K.board.filter((p) => p[0] === 'quad');
+        expect(K && K !== N.NEAR_KITS.home, `${name}: the ${E.style} style has no near kit`);
+        for (const [id, parts] of [...Object.entries(K.signs), ['board', K.board]]) expect(!parts.some((p) => p[1] === 'sign' || p[1] === 'ink'), `${name}: the ${id}'s sign has a board to write on: there is no writing in the eastern towns`);
+        expect(sheets.length && sheets.every((p) => pale(p[1])) && !sheets.some((p, i) => sheets.some((o, j) => j !== i && Math.abs(o[5] - p[5]) < (o[2] + p[2]) / 2 && o[6] < p[6] + p[3] && p[6] < o[6] + o[3])), `${name}: the sheets on its notice board should be bare, none over another`);
+      }
       if (!N.nearKit(L.town)) { expect(N.meshNear(L) === null && !names.includes(name), `${name} can be walked, but the ${E.style} style has no near kit`); continue; }
       kits++;
       let hi, lo;
@@ -4989,6 +5001,7 @@ const checks = {
       for (const [q, M, B, low] of [['High', hi, N.NEAR_BUDGET, false], ['Low', lo, N.NEAR_BUDGET.low, true]]) {
         const C = N.nearCost(M, meshTown(L.town, { ground: L.groundAt, low }), { low });
         expect(C.calls <= B.calls && C.triangles <= B.triangles, `${name} on foot on ${q}: ${C.calls} draws and ${Math.round(C.triangles)} triangles, over the budget of ${B.calls} and ${B.triangles}`);
+        if (trial) spare.push(`${trial} ${Math.round(B.triangles - C.triangles)} on ${q}`);
         cost.push(`${C.calls} draws, ${Math.round(C.triangles / 1000)}k triangles on ${q}`);
       }
       // ---- the same town twice is the same kit
@@ -5028,11 +5041,11 @@ const checks = {
       errors.push(...v.errors.map((e) => `${e} (with the near kit's furniture)`));
       notes.push(`${name} ${cost.join(', ')} (${solid.length} things to walk round, ${hi.near.cords.length} lines of washing)`);
     }
-    expect(kits >= 3 && names.length, `${kits} towns with a near kit, and ${names.length} that can be walked`);
+    expect(kits === towns.length && names.length, `${kits} towns with a near kit, and ${names.length} that can be walked`);
     // ---- a layout the near kit is given straight from layoutTown (as the gallery does) builds the same
     const P = world.ports.find((I) => I.name === 'Port Haven');
     expect(N.nearTown(buildTownLevel(P, { layout: layoutTown(P) })).items.length === N.nearTown(buildTownLevel(P)).items.length, 'Port Haven: the near kit differs with the layout handed in');
-    return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}` };
+    return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}; triangles left for a far port's people, gate and house: ${spare.join(', ')}` };
   },
 
   // Walking a town in the game (Phase 22.2): every place has a sign and a prompt (town-text.js) and nothing
