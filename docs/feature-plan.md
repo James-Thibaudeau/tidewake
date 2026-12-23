@@ -335,7 +335,7 @@ together.
 | 22.2 | `feature/haven-on-foot` | **Shipped** ([#189](https://github.com/James-Thibaudeau/tidewake/pull/189)). Port Haven walked, drawn as the sea draws it: *"Step ashore"*, the colliders, the places opening their panes, back aboard, `debug.town()` | 22.1 | Fable 5.2, high |
 | 22.3 | `feature/town-near` | **Shipped** ([#190](https://github.com/James-Thibaudeau/tidewake/pull/190)). The near kit and the ground's texture for the home style; the gallery's street views and sheets; the budget on foot | 22.1 | Fable 5.2, high |
 | 22.4 | `claude/townsfolk-627771` | **Built, waiting to be played** ([#202](https://github.com/James-Thibaudeau/tidewake/pull/202)). People at Port Haven: the keepers, the folk and their walks, harbour talk, Grandma on her porch, Sable on the pier | 22.2; the text approved | Fable 5.2, high |
-| 22.5 | `feature/towns-on-foot` | **The northern three built, waiting to be played** (PRLINK). The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
+| 22.5 | `feature/towns-on-foot` | **The northern three built, waiting to be played** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). The other eight: the northern and southern near kits, each way up, the crew and the castaways at home, each town's sheet | 22.2, 22.3, 22.4 | Fable 5.2, high |
 | 22.6 | `feature/town-walk` | Together: the benches' views, the keepsakes, the walking arrangement of `haven` and `harbour`, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **As built so far** (22.1 to 22.4 and the northern towns of 22.5; the detail is in [STATUS.md](STATUS.md)).

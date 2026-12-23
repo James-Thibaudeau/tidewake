@@ -5104,7 +5104,7 @@ own moves) can be picked up any time.
     has played it by hand.
   - [ ] 22.5 the other eight towns, in three pieces: the northern towns
     (below), the southern towns, and the two home ports left.
-    - [x] **Northwatch, Coralgate and Frostharbor on foot** (PRLINK). *Step ashore* at each, with a
+    - [x] **Northwatch, Coralgate and Frostharbor on foot** ([#205](https://github.com/James-Thibaudeau/tidewake/pull/205)). *Step ashore* at each, with a
       near kit in the northern style (`town-near-north.js`, pure: told as its
       differences from the home kit, with looks for the coral and the snow), the keepers
       and nine townsfolk a town with the approved words, and Bram, Pip, Ingrid
