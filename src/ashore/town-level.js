@@ -14,7 +14,7 @@
 // Pure (no three.js, no DOM): town-walk.js holds it to its limits in Node, and 22.2 builds it.
 import { ASHORE } from '../config.js';
 import { islandHeight } from '../island-forms.js';
-import { layoutTown, lotPoint, QUAY, STILTS } from '../town-layout.js';
+import { layoutTown, lotPoint, lotsOverlap, QUAY, STILTS } from '../town-layout.js';
 import { FEATURE_SITES } from '../town-styles.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
@@ -267,13 +267,15 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
     return k && LIFT[k] ? g + LIFT[k] : g;
   };
   // the quay's wall: down into the water along its edge to the sea and across both its ends
+  // (never up through the deck of something on piles that stands over it: Driftwood Landing's hull)
+  const deckOver = (x, z) => T.lots.reduce((y, L) => (L.footing === 'stilts' && lotsOverlap(L, { x, z, yaw: 0, hw: 0.2, hd: 0.2 }) ? Math.min(y, L.floor) : y), Infinity);
   for (const P of T.paving) {
     if (P.kind !== 'quay') continue;
     const half = P.w / 2, top = (x, z) => Math.max(QUAY.top, ground(x, z) + LIFT.quay);
     const wall = (ax, az, bx, bz, nx, nz) => {
       const l = Math.hypot(bx - ax, bz - az);
       if (l < 1e-3) return;
-      const x = (ax + bx) / 2 - nx * 0.15, z = (az + bz) / 2 - nz * 0.15, y1 = Math.max(top(ax - nx * 0.2, az - nz * 0.2), top(bx - nx * 0.2, bz - nz * 0.2));
+      const x = (ax + bx) / 2 - nx * 0.15, z = (az + bz) / 2 - nz * 0.15, y1 = Math.min(Math.max(top(ax - nx * 0.2, az - nz * 0.2), top(bx - nx * 0.2, bz - nz * 0.2)), deckOver(x, z));
       colliders.push(obox(x, (QUAY.foot + y1) / 2, z, 0.15, (y1 - QUAY.foot) / 2, l / 2 + 0.05, Math.atan2(bx - ax, bz - az), 'stone'));
     };
     for (let i = 1; i < P.pts.length; i++) { const a = P.pts[i - 1], b = P.pts[i]; wall(a.x + a.px * half, a.z + a.pz * half, b.x + b.px * half, b.z + b.pz * half, a.px, a.pz); }

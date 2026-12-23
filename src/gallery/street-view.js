@@ -21,16 +21,13 @@ import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { inPlan, spanOf } from '../ashore/town-ways.js';
 import { PEOPLE, guestsAt, livesAt, placePeople } from '../town-people.js';
+import { streetPeople } from './sheets.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
 /** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot. */
 export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
-/** Everybody `meet` can look at: a town's keepers, Grandma at home, Sable, whoever lives there, and its townsfolk (`night`: those still out). */
-export const streetPeople = (port = 'Port Haven', night = false) => (PEOPLE[port] ? [...streetNames(port), ...PEOPLE[port].folk.filter((F) => F.night || !night).map((F) => F.id)] : []);
-/** …and those of them who are somebody: all but the townsfolk. */
-export const streetNames = (port) => [...Object.keys(PEOPLE[port].keepers), ...(port === 'Port Haven' ? ['grandma'] : []), 'sable', ...guestsAt(livesAt(port)).map((G) => G.id)];
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
 export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', [...new Set(NEAR_PORTS.flatMap((port) => streetPeople(port)))]], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
 

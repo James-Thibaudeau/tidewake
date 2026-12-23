@@ -14,13 +14,16 @@ import { KINDS, SPECIALS } from '../fireworks/shells.js';
 import { PORTS } from '../town-styles.js';
 import { FLOWER_KINDS } from '../ashore/flowers.js';
 import { PIECE_KINDS, SET_PIECES } from '../ashore/set-pieces.js';
-import { PEOPLE } from '../town-people.js';
-import { streetPeople, streetNames } from './street-view.js';
+import { PEOPLE, guestsAt, livesAt } from '../town-people.js';
 
 const HEAD_VIEWS = ['brow', 'face', 'profile', 'nape', 'crown'];   // close on the explorer's head, from all round
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
 const streetPort = (base) => (base.show === 'street' && PEOPLE[base.port] ? base.port : 'Port Haven');   // whose people a town-folk sheet meets
+/** Everybody `meet` can look at: a town's keepers, Grandma at home, Sable, whoever lives there, and its townsfolk (`night`: those still out). */
+export const streetPeople = (port = 'Port Haven', night = false) => (PEOPLE[port] ? [...streetNames(port), ...PEOPLE[port].folk.filter((F) => F.night || !night).map((F) => F.id)] : []);
+/** …and those of them who are somebody: all but the townsfolk. */
+export const streetNames = (port) => [...Object.keys(PEOPLE[port].keepers), ...(port === 'Port Haven' ? ['grandma'] : []), 'sable', ...guestsAt(livesAt(port)).map((G) => G.id)];
 const paintIds = (kind) => paintsOf(kind).map((p) => p.id);
 
 // The ship's paint-yard parameters (subjects.js), and the part of the livery
