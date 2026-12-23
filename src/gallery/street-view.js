@@ -4,9 +4,9 @@
 // the main street; on the square; under the washing in a lane; the view from the bench at the
 // top of the way up. `port` picks the town (a home port: the others' near kits come with 22.5),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
-// the hour has them, with Sable and Grandma: `folk=0` leaves them out, and `meet=<id>` (shipwright,
-// paint, chandler, board, tailor, grandma, sable, or a townsperson's id in town-people.js) looks one in
-// the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
+// the hour has them, with Sable, Grandma, and whoever of his crew and the castaways lives there, as if
+// they had all come home: `folk=0` leaves them out, and `meet=<id>` (shipwright, paint, chandler, board,
+// tailor, grandma, sable, chips, goat, or a townsperson's id in town-people.js) looks one in the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
 // against NEAR_BUDGET, people and all.
 import * as THREE from 'three';
 import { Explorer } from '../explorer.js';
@@ -20,17 +20,19 @@ import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { inPlan, spanOf } from '../ashore/town-ways.js';
-import { PEOPLE, guestsAt, placePeople } from '../town-people.js';
+import { PEOPLE, guestsAt, livesAt, placePeople } from '../town-people.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
 /** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot. */
 export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
-/** Everybody `meet` can look at: a town's keepers, Grandma, Sable and its townsfolk. */
-export const streetPeople = (port = 'Port Haven') => (PEOPLE[port] ? [...Object.keys(PEOPLE[port].keepers), 'grandma', 'sable', ...PEOPLE[port].folk.map((F) => F.id)] : []);
+/** Everybody `meet` can look at: a town's keepers, Grandma at home, Sable, whoever lives there, and its townsfolk (`night`: those still out). */
+export const streetPeople = (port = 'Port Haven', night = false) => (PEOPLE[port] ? [...streetNames(port), ...PEOPLE[port].folk.filter((F) => F.night || !night).map((F) => F.id)] : []);
+/** …and those of them who are somebody: all but the townsfolk. */
+export const streetNames = (port) => [...Object.keys(PEOPLE[port].keepers), ...(port === 'Port Haven' ? ['grandma'] : []), 'sable', ...guestsAt(livesAt(port)).map((G) => G.id)];
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
-export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople()], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
+export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', [...new Set(NEAR_PORTS.flatMap((port) => streetPeople(port)))]], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
 
 const FOV = 55;
 const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
@@ -119,7 +121,7 @@ export function streetView(q, stage, worldOf) {
     PLACES.paving = { ...frame({ x: m.x - ux * 3.2 + m.px * 1.6, y: g + 3.2, z: m.z - uz * 3.2 + m.pz * 1.6 }, { x: m.x + ux * 1.0, y: g, z: m.z + uz * 1.0 }), me: null };
   }
   // ---- its people
-  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true })) : null;
+  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true, ...livesAt(I.name) })) : null;
   let crowd = null, art = null, met = null, looked = q.light === 'night';
   if (folk) {
     warnings.push(...folk.errors);

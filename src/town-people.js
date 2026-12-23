@@ -20,7 +20,7 @@ import { CREW, homePort } from './crew-rules.js';
 import { CREW_PROFILES } from './crew-text.js';
 import { SABLE_PROFILE } from './rival-text.js';
 import { GRANDMA_PROFILE } from './home-text.js';
-import { whoAt, ROSTER } from './castaways.js';
+import { whoAt, ROSTER, FISHER_HOMES } from './castaways.js';
 
 /** How much room somebody takes: their radius and height, how far they keep from a place's spot and from each other, and the goat's radius (she is longer than she is wide). */
 export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8, goat: 0.6 };
@@ -82,7 +82,7 @@ export const PEOPLE = {
     folk: [
       { id: 'panner', at: [-36.5, 8.5], face: [-41, 8], says: 'panner', look: { skin: '#b97f55', hair: 'short', hairCol: '#5a3a22', hat: 'straw', hatCol: '#e2d6ac', coat: '#f1ece0', legs: '#7a6a4a', size: 1.03, hold: 'rake' } },
       { id: 'ringer', at: [-3.5, 44], face: [0, 38], says: 'ringer', look: { skin: '#f0c9a4', hair: 'short', hairCol: '#c99a52', hat: 'none', coat: '#3d6a8a', legs: '#5a4636', neck: '#e8b23a', size: 0.68 } },
-      { id: 'fisher', at: [-23, 4], face: 'sea', says: 'fisher', look: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'cap', hatCol: '#3a3430', coat: '#5a6670', legs: '#4a4640', beard: true, size: 0.98, stoop: 0.07, hold: 'net' } },
+      { id: 'fisher', at: [-23, 4], face: 'sea', says: 'fisher', look: { skin: '#c98e64', hair: 'short', hairCol: '#e6e2da', hat: 'cap', hatCol: '#3a3430', coat: '#5a6670', legs: '#4a4640', size: 0.98, stoop: 0.07, hold: 'net' } },
       { id: 'boat', at: [11.6, 2.4], face: [12, -4], says: 'boat', look: { skin: '#6f4329', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#6f8f4a', legs: '#5e6470', apron: '#f4f1ea', splashes: true, size: 1.0, hold: 'brush' } },
       { id: 'gossip', at: [21, 8], face: [22.2, 7.2], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#a9adb8', hat: 'scarf', hatCol: '#2f8f9a', coat: '#8a5a7a', legs: '#454545', dress: true, shawl: '#f1ece0', size: 0.96 } },
       { id: 'friend', at: [22.2, 7.2], face: [21, 8], look: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#8a7d68', coat: '#b5783c', legs: '#3d3a46', size: 1.04 } },
@@ -106,10 +106,10 @@ export const PEOPLE = {
     spots: { chips: { at: [-11, 6.5], face: [-20, 5] }, goat: { at: [12.9, 3.6], face: [14.5, 2.5] } },
     folk: [
       { id: 'stilts', perch: [2.9, 5.1, 0], face: 'sea', night: true, says: 'stilts', look: { skin: '#8d5a3a', hair: 'long', hairCol: '#2a1d16', hat: 'none', coat: '#a33f5a', legs: '#454545', dress: true, shawl: '#b3ada2', size: 0.98 } },
-      { id: 'mender', at: [7, 4], face: 'sea', says: 'mender', look: { skin: '#b97f55', hair: 'short', hairCol: '#5a3a22', hat: 'cap', hatCol: '#8a3a2e', coat: '#7d776c', legs: '#4f6d70', apron: '#a08a66', size: 1.01, hold: 'net' } },
-      { id: 'comber', at: [20, 8.6], face: 'sea', says: 'comber', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#c99a52', hat: 'straw', hatCol: '#c9b48a', coat: '#4f8f86', legs: '#7a6a4a', pack: true, size: 0.99, hold: 'stick' } },
+      { id: 'mender', at: [7, 4], face: 'sea', says: 'mender', look: { skin: '#b97f55', hair: 'short', hairCol: '#5a3a22', hat: 'cap', hatCol: '#8a3a2e', coat: '#7d776c', legs: '#4f6d70', size: 1.01, hold: 'net' } },
+      { id: 'comber', at: [24, 7.6], face: 'sea', says: 'comber', look: { skin: '#f0c9a4', hair: 'long', hairCol: '#c99a52', hat: 'straw', hatCol: '#c9b48a', coat: '#4f8f86', legs: '#7a6a4a', size: 0.99, hold: 'stick' } },
       { id: 'gossip', at: [-4, 8.4], face: [0, 4], night: true, says: 'talk', look: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#6b6358', coat: '#5a6a4a', legs: '#4a443c', neck: '#b8794a', size: 1.04 } },
-      { id: 'elder', at: [9, 51], face: [0, 48], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#d8d2c8', hat: 'none', coat: '#6b6f86', legs: '#454545', dress: true, shawl: '#c9a06a', size: 0.92, stoop: 0.08, hold: 'stick' } },
+      { id: 'elder', at: [4.5, 47.5], face: 'sea', night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'bun', hairCol: '#a5a3a8', hat: 'none', coat: '#6b6f86', legs: '#454545', dress: true, shawl: '#c9a06a', size: 0.92, stoop: 0.08, hold: 'stick' } },
       { id: 'child', walk: [[-7, 6], [4, 8], [0, 14], [0, 23]], pace: 1.4, rest: 4, says: 'child', look: { skin: '#d9a47a', hair: 'tail', hairCol: '#7a2e1e', hat: 'none', coat: '#c98f2e', legs: '#4f6d70', size: 0.66, hold: 'stick' } },
       { id: 'watch', walk: [[-9, 4.6], [9, 6.4], [0, 13], [0, 34]], pace: 1.1, rest: 5, night: true, look: { skin: '#8d5a3a', hair: 'short', hairCol: '#2a1d16', hat: 'cap', hatCol: '#3f5a6a', coat: '#3f5a6a', legs: '#3d3a46', beard: true, size: 1.05 } },
       { id: 'basket', walk: [[0, 26], [0, 46], [-9, 47], [-16, 48]], pace: 1.0, rest: 6, look: { skin: '#f0c9a4', hair: 'bun', hairCol: '#8a5a2e', hat: 'scarf', hatCol: '#5f7f86', coat: '#8a7a5e', legs: '#5a4636', dress: true, apron: '#c9c3b6', size: 1.0, hold: 'basket' } },
@@ -136,6 +136,9 @@ export function lookOfProfile(P, more = {}) {
 }
 
 // ------------------------------------------------------------------ who else is there
+/** Everybody who may one day be home at `port`, for the gallery: { crew, castaways }, as guestsAt takes them. */
+export const livesAt = (port) => ({ crew: CREW.filter((C) => C.port === port), castaways: castawaysHome(port, { next: ROSTER.length + FISHER_HOMES.length }) });
+
 /** Which castaways live at `port` now: those you have carried home (castaways.js's record), each kind once. */
 export function castawaysHome(port, rescue) {
   const out = [], n = rescue?.next || 0;
