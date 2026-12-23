@@ -174,7 +174,8 @@ const pick = (mix, roll) => {
  *   lots       [{ kind, x, z, yaw, hw, hd, h, floor, base, mirror, seed, row, role, footing, steps, garden }]
  *              a building each: where it stands, which way its door faces, its floor's
  *              height and the lowest ground under it (its plinth goes down to that)
- *   feature    the lot that is the port's feature (also in lots), with its `top`
+ *   feature    the lot that is the port's feature (also in lots), with its `top`; null where the port
+ *              has none among its lots (the far harbour's stands out in the water)
  *   church, cottage   those lots, where the town has them
  *   paving     [{ kind: 'quay' | 'main' | 'square' | 'lane' | 'path' | 'boardwalk', w, pts: [{ x, z, px, pz }] }]
  *              a ribbon each: the points down its middle, and the way across it at each
@@ -280,7 +281,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   // where world.js puts the glow and the beam); where the feature is the lighthouse, it stands in its place
   const lamp = (L) => { const l = T[L.kind].light, [x, z] = lotPoint(L, (L.mirror ? -1 : 1) * l.x, l.z); return { x, y: L.floor + l.y, z }; };
   const fk = spec.feature, site = FEATURE_SITES[fk];
-  if (T[fk].light) lighthouse = null;
+  if (T[fk]?.light) lighthouse = null;
   else if (T.lighthouse && lighthouse) {
     const L = lot('lighthouse', lighthouse.x, lighthouse.z, headingOf(lighthouse.x, lighthouse.z), { role: 'lighthouse', seed: 4, footing: 'shore' });
     lots.push(L);
@@ -291,7 +292,8 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   // quay (a headland), astride the foot of the pier, the hilltop above the town, or the shallows
   const FEAT = { role: 'feature', seed: 1 };
   let feature = null;
-  if (site === 'square') feature = stand(lotOn(fk, 0, square.hd - 1.4, FEAT), 'square');
+  if (!fk) feature = null;
+  else if (site === 'square') feature = stand(lotOn(fk, 0, square.hd - 1.4, FEAT), 'square');
   else if (site === 'pierFoot') {
     // at the back of the quay's edge, or a little further up where the water before it is too deep
     for (const up of [0, 0.5, 1, 1.5, 2, 3]) {
@@ -326,9 +328,9 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       break;
     }
   } else throw new Error(`town-layout.js: no site "${site}" yet (${fk})`);
-  if (!feature) throw new Error(`town-layout.js: ${I.name} has no ground for its ${fk}`);
-  feature.top = feature.floor + T[fk].size[2];
-  if (T[fk].light) { light = lamp(feature); lighthouse = { x: light.x, z: light.z }; }
+  if (fk && !feature) throw new Error(`town-layout.js: ${I.name} has no ground for its ${fk}`);
+  if (feature) feature.top = feature.floor + T[fk].size[2];
+  if (T[fk]?.light) { light = lamp(feature); lighthouse = { x: light.x, z: light.z }; }
 
   // ---- the church: behind the square to one side (the other side, or nearer its middle, where the ground won't
   // take it), or on a hill too steep for that, beside the square with its length along the hill and its door to the street
@@ -530,6 +532,24 @@ export function layoutTown(I, spec = townSpec(I.name)) {
         string(P.x, P.z, headingOf(P.nx, P.nz) + Math.PI / 2, H(P.x, P.z), STAIR.lane);
         strung++;
       }
+    }
+  }
+  // the eastern kit's: stone lanterns at the square's corners and by turns up the main street, racks of nets and fish and
+  // small boats drawn up on the shingle past either end of the quay, and a low wall with a pine over it beside some houses
+  if (K.things.stoneLantern) {
+    for (const [fx, fz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put('stoneLantern', ...lotPoint(square, fx * (square.hw - 0.9), fz * (square.hd - 0.9)), ahead, { keep: true });
+    for (let d = QUAY.d[1] + 2.5, n = 0; d < sq.d[0] - 1; d += 5, n++) { const [x, z] = onAxis(d), e = (n % 2 ? -1 : 1) * (K.street / 2 + 0.5); put('stoneLantern', x + Math.cos(ahead) * e, z - Math.sin(ahead) * e, ahead, { keep: true }); }
+    const beach = (kind, s, d, r, o) => { const P = at(s, d), h = H(P.x, P.z); if (h > 0.45 && h < 3.2 && free(P.x, P.z, r) && !(lighthouse && Math.hypot(P.x - lighthouse.x, P.z - lighthouse.z) < r + 3.5)) thing(kind, s, d, o); };
+    for (const side of [1, -1]) {
+      const s0 = side > 0 ? q[1] : q[0];
+      for (const [r, d, turn] of [[4.5, 4.9, 0.25], [9.5, 5.3, -0.2], [21, 5.0, 0.12]]) beach('skiff', s0 + side * r, d, 0.5, { turn: side * turn, keep: true });
+      for (const [r, d, kind, turn] of [[6, 8.6, 'netRack', 0.2], [12.5, 9.0, 'fishRack', -0.15], [18.5, 8.6, 'netRack', -0.25], [14.8, 6.4, 'barrel', 0]]) beach(kind, s0 + side * r, d, 0.5, { turn });
+    }
+    for (const L of lots) {
+      if (L.row < 1 || hash2(L.seed, 21, seed) > 0.6) continue;
+      const e = hash2(L.seed, 22, seed) < 0.5 ? -1 : 1, [wx, wz] = lotPoint(L, e * (L.hw + 3.0), L.hd - 0.6), W = { x: wx, z: wz, yaw: L.yaw, hw: 2.4, hd: 0.9 };
+      if (lots.some((O) => lotsOverlap(W, O, 0.2)) || lotsOverlap(W, square, 0.5) || lotsOverlap(W, mainStreet, 0.8) || things.some((B) => B.kind === 'pineWall' && Math.hypot(B.x - wx, B.z - wz) < 6)) continue;
+      put('pineWall', wx, wz, L.yaw, { keep: true });
     }
   }
   // a crane on the quay before the first two warehouses, where the kit has one

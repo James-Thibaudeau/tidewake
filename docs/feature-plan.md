@@ -1174,10 +1174,11 @@ chart drawn from made-up records (blank, half drawn, finished).
 
 ### Phase 24 in smaller PRs
 
-Eight PRs. The first is the second sea on paper and is the one that could
+Nine PRs. The first is the second sea on paper and is the one that could
 change this plan. The crossing follows it; then the chart, the islands,
 the cairn and the harbour can each be built at once; the villages follow
-the harbour, whose PR builds the eastern kit; the last puts it together.
+the harbour, whose first half (24.6a) builds the eastern kit; the last puts
+it together.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
@@ -1186,8 +1187,9 @@ the harbour, whose PR builds the eastern kit; the last puts it together.
 | 24.3 | `feature/far-chart` | **Shipped** ([#181](https://github.com/James-Thibaudeau/tidewake/pull/181)). The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
 | 24.4 | `feature/far-islands` | **Shipped** ([#187](https://github.com/James-Thibaudeau/tidewake/pull/187)). Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
 | 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
-| 24.6 | `feature/far-harbour` | The eastern kit (`town-east.js`, the paper pane) and the tenth port: its town, the gate in the water, the race in, the house and its three shares | 24.2; the text approved | Fable 5.2, high |
-| 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6 | Fable 5.2, high |
+| 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
+| 24.6b | `feature/far-harbour` | The tenth port: its town in the vermilion palette, the gate in the water, the race in, the house and its three shares, its near kit for walking | 24.6a; the text approved | Fable 5.2, high |
+| 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6b | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, to approve
@@ -1199,9 +1201,23 @@ About 110 lines.
 
 - 24.3 to 24.6 touch different files: 24.3 has `ui/far-chart.js` and
   `ui/chart.js`; 24.4 has the palette, `ashore/flowers.js` and
-  `ui/book.js`; 24.5 has one spot on one island; 24.6 has
-  `sea-far-harbour.js`, `town-east.js` and `town-styles.js`. `far.js` is
-  24.2's. 24.7 adds to 24.6's kit, so it waits for it.
+  `ui/book.js`; 24.5 has one spot on one island; 24.6b has
+  `sea-far-harbour.js` and `town-styles.js`. `far.js` is
+  24.2's. 24.7 uses 24.6's kit, so it waits for it.
+- **What 24.6b picks up from 24.6a:** an entry in `PORTS` for the harbour
+  once it has a name, written as `TRIALS.vermilion` in `town-styles.js`
+  is, and then that trial can go (`TRIALS` is only for the gallery and the
+  check). A town may have `feature: null`; the harbour's feature is the
+  gate, which stands in the water and is not the kit's. The trial town
+  costs 25,694 triangles on High and 22,922 on Low, of 30,000 and 24,000,
+  so the gate and the house have about 1,000 to share on Low, unless a few
+  houses go. The house on the hill is a template still to draw: it is to be
+  the kit's largest. There is no near kit for the style yet (`NEAR_KITS`
+  in `town-near.js`), so the town can't be walked.
+- **… and 24.7:** the snow village wants `snowed` in its entry, as
+  Frostharbor has, or its houses stand in snow on green ground. The red
+  tile town is the dearest (23,534 on Low), so its pagoda needs room made
+  for it.
 - **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far
@@ -1289,7 +1305,7 @@ One feature branch and PR per phase, matching how the repo already works
 Phases 22, 23 and 24 don't depend on each other. Each next step waits on
 its words being approved first (Phase 22's are;
 `docs/dive-text.md` before 23.6, `docs/far-sea-text.md` before 24.5 and
-24.6); 23.5 needs only the tank. Built in this order, each has something
+24.6b); 23.5 needs only the tank. Built in this order, each has something
 for the next: a far harbour to walk in, and far water to dive in.
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).

@@ -5036,8 +5036,9 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phases 22, 23 and 24
 are each part built. Phase 22's words are approved; the others' next steps
 wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
-[far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
-name and the cairn's page are the user's to pick). 23.5, what lives under
+[far-sea-text.md](far-sea-text.md) before 24.5 and 24.6b (its harbour's
+name and the cairn's page are the user's to pick). 24.6a, the eastern town
+kit, is built and waits to be looked at in the gallery. 23.5, what lives under
 water, is built in the test tank and waits to be played. 22.4, the people of
 Port Haven, and 22.5, the other eight towns, are built and wait to be played too;
 22.6 is what is next of Phase 22. Once the
@@ -5358,7 +5359,7 @@ picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.4 done. The words come
+  [feature-plan.md](feature-plan.md); 24.1 to 24.4 and 24.6a done. The words come
   first for the rest.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
@@ -5487,8 +5488,32 @@ picked up any time.
     naming it, picking its flower, the crossing home, Grandma pressing it,
     the book's far page, the landing prompt by name, a home island's record
     unchanged, a reload out there; nobody has played it by hand.
-  - [ ] 24.5 the cairn. 24.6 the eastern town kit, the far harbour and the
-    house (all three at once). 24.7 the two fishing villages, after 24.6.
+  - [x] 24.6a ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)) the eastern town kit, art and data only: no port has it, and
+    nothing in the game changes. **Nobody has looked at it yet but the
+    session that built it**: `gallery.sheet('east-kits')`, `'east-towns'`,
+    `'east-places'` and `'east-close'`. `town-east.js` tells one set of
+    eight buildings three ways (`LOOKS`, one a palette): *vermilion* (white
+    plaster, blue-grey tile, red lacquer), *snow* (thick thatch with snow
+    on it, dark cedar) and *redTile* (red roofs in white mortar, coral
+    stone, a lion-dog on the ridge). Roofs are hipped below and gabled
+    above, with corners that turn up, on a new part of the notation
+    (`face`, any flat face). Windows are paper screens (a pane's
+    `how: 'paper'`): lit through the whole sheet, warmest in the middle,
+    their lattice a darker amber, because dark bars broke up into what
+    looked like writing from far off. There is no writing anywhere. Beside
+    them: stone lanterns at the square's corners and up the way, paper
+    lanterns under the eaves, nets and fish drying, rope-bound barrels, low
+    walls with a pine over them, boats on the shingle. Until the ports have
+    names, `TRIALS` (`town-styles.js`) is a small town of 21 buildings in
+    each palette, which the gallery stands on the far harbour's island
+    (`show=trial`) and the `towns` check lays out and counts: 25,694, 21,398
+    and 26,306 triangles up close on High, 22,922, 18,654 and 23,534 on Low
+    (24,000 allowed), 11 draws and 9. The nine home towns are as they were:
+    the same layouts and triangles, and the same pictures.
+  - [ ] 24.5 the cairn. 24.6b the far harbour in that kit (its entry in
+    `PORTS`, the gate, the race in, the near kit for walking it) and the
+    house. 24.7 the two fishing villages, after 24.6b. What each picks up is
+    in the plan, under *Phase 24 in smaller PRs*.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

@@ -16,22 +16,27 @@
 //   ['quad',  slot, w, h, face, x, y, z]         a flat panel on a wall: face 'f' | 'b' |
 //                                                 'l' | 'r', the middle of its foot at (x, y, z);
 //                                                 or 'u', lying flat face up, its middle there
+//   ['face',  slot, a, b, c, d]                  a flat face of three or four corners, each [x, y, z],
+//                                                 counter-clockwise from outside (the eastern roofs)
 // `slot` names a colour in the lot's palette (or is a colour itself: '#rrggbb').
 // `panes` are windows, drawn apart so they can light up after dark:
-//   [face, along, y, w, h, off, how]   `along` the wall and `off` out from the middle;
+//   [face, along, y, w, h, off, how, when]   `along` the wall and `off` out from the middle;
 //                                       how: 's' shutters, 'early' lit first and all night,
 //                                       'always' lit every night whatever the hour, 'dark'
-//                                       never lit, 'church' coloured glass
+//                                       never lit, 'church' coloured glass, 'paper' a paper screen,
+//                                       lit softly through the whole sheet (`when`: 'early', as above)
 // `block` is what is left of the building from far off and `smoke` the tops of
-// chimneys that smoke. A box of 'glass' is a lantern: it lights at dusk with a glow round it.
+// chimneys that smoke. A box of 'glass' is a lantern: it lights at dusk with a glow round it
+// (and one of 'paper' a paper lantern: town-south.js; with a ninth entry, seen from every side).
 // A feature may also say where its lamp is if it is the port's lighthouse (`light`), and
 // that it stands on the quay or on piles over the shallows (`footing`): town-features.js.
 // The shared pieces (lantern, the small things) are in town-bits.js, the northern kit
-// in town-north.js, the southern in town-south.js.
+// in town-north.js, the southern in town-south.js, the eastern (the far sea's) in town-east.js.
 import { WOOD, DARKWOOD, IRON, BRASS, lantern, THINGS } from './town-bits.js';
 import { bellTower, upturnedHull } from './town-features.js';
 import { NORTH } from './town-north.js';
 import { SOUTH } from './town-south.js';
+import { EAST } from './town-east.js';
 
 /** A town's cost at full detail, by count: what tools/check.mjs holds every town to.
  * Set from today's Port Haven on Low (2026-11-30, 1280×720): a frame there is about
@@ -319,7 +324,7 @@ const HOME = {
   smoke: 0.34,                                    // how much of it: 1 is every chimney
 };
 
-export const KITS = { home: HOME, northern: NORTH, southern: SOUTH };
+export const KITS = { home: HOME, northern: NORTH, southern: SOUTH, eastern: EAST };
 
 /**
  * A kit with its roofs `k` times steeper (Frostharbor's, for the snow): every gable on
@@ -345,10 +350,23 @@ const steeper = new Map();
 /** What a town is built from: its port's entry, kit and palette (null if the port's town isn't built yet). */
 export function townSpec(name) {
   const P = PORTS[name];
-  let K = P && KITS[P.style];
-  if (!P || !P.ready || !K) return null;
+  return P?.ready && KITS[P.style] ? specOf(name, P) : null;
+}
+
+/** … and of any entry written as PORTS' are, whether or not there is such a port (`TRIALS`). */
+export function specOf(name, P) {
+  let K = KITS[P.style];
+  // (a palette may have buildings of its own: the far villages' thatch and red tile)
+  if (K.templatesFor?.[P.palette]) K = { ...K, templates: { ...K.templates, ...K.templatesFor[P.palette] } };
   if (P.steep) { if (!steeper.has(name)) steeper.set(name, steepen(K, P.steep, P.feature)); K = steeper.get(name); }
-  // (a palette may have small things of its own: Frostharbor's firs and firewood)
+  // (… or small things of its own: Frostharbor's firs and firewood)
   if (K.thingsFor?.[P.palette] || P.smoke) K = { ...K, things: { ...K.things, ...K.thingsFor?.[P.palette] }, smoke: P.smoke ?? K.smoke };
   return { name, ...P, kit: K, colors: K.palettes[P.palette] };
 }
+
+/**
+ * Towns to try a kit out on, for the gallery and tools/check.mjs: no port has them, and the
+ * game never builds one. The far sea's three ports (Phase 24.6 and 24.7) get entries in PORTS
+ * once they have names; until then each palette of the eastern kit stands as a small town here.
+ */
+export const TRIALS = Object.fromEntries(Object.keys(EAST.palettes).map((palette) => [palette, { style: 'eastern', palette, feature: null, quay: [-20, 26], rows: 4, pathLamps: 3 }]));
