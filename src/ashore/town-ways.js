@@ -210,7 +210,7 @@ function gateWay(T, ground) {
   const flight = flightDown(L, ground, lx + W.stair / 2, zb, top, 1, 0, { w, to: 0 });
   // the tops of the two towers and the span between: their own stone, with rails where they fall away
   const tops = [[-6.2, 0, 2.95, 3.5, top], [6.2, 0, 2.95, 3.5, top], [0, 0, 3.25, 3.4, 12.6]].map(([x, z, hl, hw, y]) => piece(x, z, 1, 0, hl, hw, y, { laid: false, rail: 'all' }));
-  return { pieces: [land, ...flight], extra: tops, bench: [-6.2, 1.2, top, 0], keepsake: [-4.6, 1.0, top], foot: [flight[flight.length - 1].cx, flight[flight.length - 1].cz] };
+  return { pieces: [land, ...flight], extra: tops, bench: [-5.1, 1.2, top, 0], keepsake: [-7.3, 1.0, top], foot: [flight[flight.length - 1].cx, flight[flight.length - 1].cz] };
 }
 
 /** Brightwater's bull ring: a flight up to its terrace, then a stair round the outside of its wall to the rim. */
@@ -294,7 +294,8 @@ function stairWay(T, ground) {
 /** Frostharbor: the path up the hill (layoutTown's) to the longhall's door, the bench beside it. */
 function hallWay(T) {
   const L = T.feature;
-  return { pieces: [], bench: [3.6, L.hd + 2.4, null, 0], keepsake: [5.2, L.hd + 2.0, null], foot: null };
+  // (turned a little toward the path: down it, between the roofs, is the sea)
+  return { pieces: [], bench: [-2.9, L.hd + 1.3, null, 0.08], keepsake: [-4.7, L.hd + 1.1, null], foot: null };
 }
 
 /** Windrest: a path along the ridge in front of all five mills, the bench past the last of them. */

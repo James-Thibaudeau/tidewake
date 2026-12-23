@@ -2,9 +2,9 @@
 // streamer build it at sea, with the near kit (ashore/town-art.js) on top and its ground
 // textured, seen from where you would stand: an explorer at each place, looking at its door; up
 // the main street; on the square; under the washing in a lane; the view from the bench at the
-// top of the way up. `port` picks the town (a home port: the others' near kits come with 22.5),
+// top of the way up. `port` picks the town (one whose style has a near kit),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
-// the hour has them, with Sable and Grandma: `folk=0` leaves them out, and `meet=<id>` (shipwright,
+// the hour has them, with Sable, Grandma and whoever has come home there (his crew, the castaways): `folk=0` leaves them out, and `meet=<id>` (shipwright,
 // paint, chandler, board, tailor, grandma, sable, or a townsperson's id in town-people.js) looks one in
 // the face, `turn` degrees round them. The note gives the town on foot by count (draws and triangles)
 // against NEAR_BUDGET, people and all.
@@ -20,17 +20,18 @@ import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { inPlan, spanOf } from '../ashore/town-ways.js';
-import { PEOPLE, guestsAt, placePeople } from '../town-people.js';
+import { PEOPLE, guestsAt, castawaysHome, placePeople } from '../town-people.js';
+import { CREW, homePort } from '../crew-rules.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
-/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot. */
-export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving'];
+/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the bench, the paving underfoot, the foot of the way up, its top, a frozen pond. */
+export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'paving', 'foot', 'top', 'pond'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
 /** Everybody `meet` can look at: a town's keepers, Grandma, Sable and its townsfolk. */
 export const streetPeople = (port = 'Port Haven') => (PEOPLE[port] ? [...Object.keys(PEOPLE[port].keepers), 'grandma', 'sable', ...PEOPLE[port].folk.map((F) => F.id)] : []);
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn'];
-export const streetControls = () => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople()], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
+export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']]];
 
 const FOV = 55;
 const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
@@ -49,12 +50,16 @@ const behind = (P, yaw, back = 4.6, up = 2.3, ahead = 2.2, walled = () => false)
     const e = [Math.sin(yaw + turn), Math.cos(yaw + turn)];
     let b = back;
     while (b > 1.5 && !clear(e, b)) b -= 0.25;
+    if (b < back && b > 2.1) b -= 0.5;   // (the picture's edge needs a little more room than its middle)
     if (!best || b > best.b + 0.5) best = { e, b };
     if (b >= back * 0.7) break;
   }
   const { e, b } = best;
   return frame({ x: P.x - e[0] * b, y: P.y + up, z: P.z - e[1] * b }, { x: P.x + f[0] * ahead, y: P.y + 1.3, z: P.z + f[1] * ahead });
 };
+
+/** Whoever could have come home to port I by now: his crew who live there, and its castaways. */
+const homeAt = (W, I) => ({ crew: CREW.filter((M) => homePort(W, M) === I), castaways: castawaysHome(I.name, { next: 99 }) });
 
 export function streetView(q, stage, worldOf) {
   initProps();
@@ -81,7 +86,7 @@ export function streetView(q, stage, worldOf) {
   let stand = null;
   if (L) {
     // (a building, or anything standing on the ground taller than the explorer's waist, of the level's or the near kit's)
-    const tall = [...L.colliders, ...(near?.solids || [])].filter((c) => { const [b, t] = spanOf(c), g = L.groundAt(...centreOf(c)); return t > g + 1.0 && b < g + 0.5; });
+    const tall = [...L.colliders, ...(near?.solids || [])].filter((c) => { const [b, t] = spanOf(c), g = L.groundAt(...centreOf(c)); return t > g + 1.0 && b < g + 1.0; });
     const T = L.town, racks = T.things.filter((K) => /Rack|stall|washing/.test(K.kind)), walled = (x, z) => T.lots.some((O) => {
       const c = Math.cos(O.yaw), s = Math.sin(O.yaw), dx = x - O.x, dz = z - O.z;
       return Math.abs(dx * c - dz * s) < O.hw + 0.6 && Math.abs(dx * s + dz * c) < O.hd + 0.6;
@@ -114,12 +119,23 @@ export function streetView(q, stage, worldOf) {
     // the view from the bench at the top of the way up, out over the harbour
     const B = L.way.bench, f = [Math.sin(B.yaw), Math.cos(B.yaw)], eye = { x: B.x - f[0] * 0.3, y: B.y + 1.25, z: B.z - f[1] * 0.3 };
     PLACES.bench = { ...frame(eye, { x: eye.x + f[0] * 30, y: eye.y - 7, z: eye.z + f[1] * 30 }), me: null };
+    // the foot of the way up, looking up it at the feature; and standing by the bench at its top, seen from behind
+    const path = T.paving.find((P) => P.kind === 'path'), F0 = L.way.foot || path?.pts[0], M0 = T.feature;
+    if (F0) PLACES.foot = at({ x: F0.x, y: L.groundAt(F0.x, F0.z), z: F0.z }, Math.atan2(M0.x - F0.x, M0.z - F0.z), [5, 2.2, 6]);
+    PLACES.top = { ...frame({ x: B.x - f[0] * 5 - f[1] * 3, y: B.y + 3.4, z: B.z - f[1] * 5 + f[0] * 3 }, { x: B.x + f[0] * 2, y: B.y + 0.8, z: B.z + f[1] * 2 }), me: { x: B.x + f[0] * 0.9, y: B.y, z: B.z + f[1] * 0.9, yaw: B.yaw } };
+    // (where the top is the ground before its door, from in front of it)
+    if (!L.way.foot) PLACES.top = { ...frame({ x: B.x + f[0] * 6 + f[1] * 2.5, y: B.y + 2.4, z: B.z + f[1] * 6 - f[0] * 2.5 }, { x: B.x - f[0] * 2, y: B.y + 2.2, z: B.z - f[1] * 2 }), me: PLACES.top.me };
+    if (T.pond) {
+      // (from its side down the hill, over the ice)
+      const D = T.at(0, 0), dx = D.x - T.at(0, 10).x, dz = D.z - T.at(0, 10).z, l = Math.hypot(dx, dz), y = L.groundAt(T.pond.x, T.pond.z);
+      PLACES.pond = { ...frame({ x: T.pond.x + (dx / l) * 8, y: y + 3.6, z: T.pond.z + (dz / l) * 8 }, { x: T.pond.x, y: y + 0.3, z: T.pond.z }), me: null };
+    }
     // the paving underfoot where the main street meets the quay: flagstones, the coping, cobbles and kerbs
     const m = main.pts[0], g = L.groundAt(m.x, m.z), ux = -m.pz, uz = m.px;   // (up the street)
     PLACES.paving = { ...frame({ x: m.x - ux * 3.2 + m.px * 1.6, y: g + 3.2, z: m.z - uz * 3.2 + m.pz * 1.6 }, { x: m.x + ux * 1.0, y: g, z: m.z + uz * 1.0 }), me: null };
   }
   // ---- its people
-  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true })) : null;
+  const walk = near?.level || L, folk = L && PEOPLE[I.name] && q.folk !== '0' ? placePeople(walk, I.name, guestsAt({ grandma: !!L.town.cottage, sable: true, ...homeAt(W, I) })) : null;
   let crowd = null, art = null, met = null, looked = q.light === 'night';
   if (folk) {
     warnings.push(...folk.errors);

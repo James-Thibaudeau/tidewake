@@ -92,7 +92,7 @@ export const fort = {
   parts: [
     ['box', 'stone2', 21, 1.2, 15, 0, 0, 0],
     ['box', 'stone', 20, 3.6, 14, 0, 1.2, 0],
-    ...[-8, -4, 0, 4, 8].map((x) => merlon('stone', x, 4.8, 6.55, 2.6, 0.9, 1.3)),
+    ...[-8, -4, 4, 8].map((x) => merlon('stone', x, 4.8, 6.55, 2.6, 0.9, 1.3)), merlon('stone', 0, 4.8, 6.55, 2.6, 0.9, 0.5),   // (low in the middle, to see out over from the bench)
     ['box', 'stone', 0.9, 1.3, 14, -9.55, 4.8, 0], ['box', 'stone', 0.9, 1.3, 14, 9.55, 4.8, 0],
     ['box', 'stone', 10.5, 0.9, 0.9, -4.75, 4.8, -6.55], ['box', 'stone', 8, 0.9, 0.9, 6, 4.8, -6.55],   // (the gap: the stair up from the town, town-ways.js's fortWay)
     ...[-6, -2, 2, 6].flatMap((x) => [['box', IRON, 0.45, 0.45, 2.2, x, 5.05, 6.3], ['box', WOOD, 1.0, 0.5, 1.4, x, 4.8, 5.0]]),

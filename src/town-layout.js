@@ -452,7 +452,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   for (const [end, far] of walks) for (let k = 1; k * K.lamp.post < Math.abs(far - end) - 2; k++) thing('lampPost', end + Math.sign(far - end) * k * K.lamp.post, STILTS.walk[1] - 0.3, { y: STILTS.deck - 0.1, keep: true });
   // … and up the path to the hall, by turns on either side of it (Frostharbor: "follow the lamps")
   if (spec.pathLamps) for (const P of paving.filter((R) => R.kind === 'path')) for (let i = 1, n = 0; i < P.pts.length - 1; i += spec.pathLamps, n++) {
-    const p = P.pts[i], e = (n % 2 ? 1 : -1) * (P.w / 2 + 0.45);
+    const p = P.pts[i], e = (n % 2 ? -1 : 1) * (P.w / 2 + 0.45);
     put('pathLamp', p.x + p.px * e, p.z + p.pz * e, ahead, { keep: true });
   }
   for (const L of lots) {

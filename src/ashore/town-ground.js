@@ -99,7 +99,7 @@ vec3 tgGround(vec3 c, vec3 wp, vec3 n, float kind, vec2 dir, float dist) {
     vec3 col = mix(c, vec3(0.84, 0.9, 0.97), 0.55);
     col = mix(col, vec3(0.62, 0.72, 0.86), smoothstep(0.45, 0.85, soft) * 0.4 * (0.4 + 0.6 * mid));
     if (face) return col;
-    col = mix(col, col * vec3(0.76, 0.8, 0.87), tgStroke(tq * vec2(1.7, 2.6) + 1.0, 0.4, 0.17, 0.11) * 0.75 * near);
+    col = mix(col, col * vec3(0.76, 0.8, 0.87), tgStroke(tq * vec2(2.1, 3.0) + 1.0, 0.34, 0.14, 0.09) * 0.6 * near);
     return mix(col, vec3(1.0), tgDots(p * 9.0, 0.06, 0.1) * 0.9 * near);
   }
   if (face) return c;   // (the open side of a stair, a step: plain)

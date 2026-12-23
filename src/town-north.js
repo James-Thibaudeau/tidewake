@@ -202,6 +202,12 @@ const THINGS_NORTH = {
   steps: [['box', 'plinth', 1.5, 0.5, 0.6, 0, -0.5, 0.3], ['box', 'plinth', 1.5, 0.5, 0.6, 0, -1.0, 0.9]],
 };
 
+/** Frostharbor's in their place: a fir with snow on it for a fruit tree, split logs under the snow for a bed of flowers. */
+const THINGS_SNOW = {
+  fruitTree: [['cyl', '#5a4030', 0.14, 0.7, 0.2, 0, 0, 0, 5], ['cyl', '#2f5a44', 0.1, 1.5, 1.15, 0, 0.6, 0, 7], ['cyl', '#eef3f8', 0.1, 0.9, 0.72, 0, 1.5, 0, 7], ['cyl', '#356650', 0, 1.5, 0.75, 0, 1.75, 0, 7], ['cyl', '#f4f7fa', 0, 0.7, 0.36, 0, 2.6, 0, 7]],
+  flowers: [['box', '#8a6a4a', 1.8, 0.28, 0.5, 0, 0, 0], ['box', '#a5825a', 1.6, 0.22, 0.46, 0.04, 0.28, 0], ['box', '#eef3f8', 1.7, 0.08, 0.54, 0.04, 0.5, 0]],
+};
+
 // the palettes' shared colours: the stone of the plinths and the quay, slate, sash windows' white
 const SHARED = {
   door: ['#1f3b4d', '#6b1f24', '#203a2a', '#2a2a30', '#3d5a80', '#7a5a2f'],
@@ -214,7 +220,7 @@ const SHARED = {
 /** The northern kit. */
 export const NORTH = {
   templates: { cottage, house, tall, row, warehouse, tavern, church, lighthouse, fort, gate, longhall },
-  things: THINGS_NORTH,
+  things: THINGS_NORTH, thingsFor: { snow: THINGS_SNOW },
   palettes: {
     // Northwatch: grey and honey stone, red brick terraces, some black-and-white half-timber
     stone: {
