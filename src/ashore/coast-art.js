@@ -62,7 +62,8 @@ export function buildCoastTerrain(T, pal, seed) {
     const base0 = pos.length / 3, cols = SEG + 1, last = rows.length - 1;
     for (let i = 0; i < rows.length; i++) for (let j = 0; j < cols; j++) {
       const a = (j / SEG) * TAU, R = H.Rf(a), r = rows[i](R), x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
-      const under = T.heightUnder(x, z, hi);
+      // (a saddle's ends run in under the hills it joins)
+      const under = H.low ? T.base(x, z) : T.heightUnder(x, z, hi);
       const h = i === last ? under - 0.5 : r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : under + (H.top - under) * smooth((R - r) / W);
       if (r >= R - W - 1e-4) { const k = noise2(x * 0.11, z * 0.11, seed + 5); tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); } // strata
       else grass(x, z, true);
@@ -245,7 +246,7 @@ export function coastDecor(L, { D, rng, free, put, boulder, stack, low, tall }) 
     if (on >= 0) topArea += 9; else if (T.d(x, z) > G.beach + 1.5) plainArea += 9;
   }
   const plain = (x, z) => T.levelAt(x, z) < 0 && T.d(x, z) > G.beach + 1.5 && !T.byFace(x, z, 1.6);
-  const top = (x, z) => { const on = T.levelAt(x, z); return on >= 0 && on !== highest && T.within(T.hills[on], x, z) > 2.2 && !T.byFace(x, z, 1.6); };
+  const top = (x, z) => { const on = T.levelAt(x, z); return on >= 0 && on !== highest && !T.hills[on].low && T.within(T.hills[on], x, z) > 2.2 && !T.byFace(x, z, 1.6); };
   const crown = (x, z) => T.levelAt(x, z) === highest && T.within(T.hills[highest], x, z) > 1.2;
   const beach = (x, z) => { const d = T.d(x, z); return d > 1.5 && d < G.beach + 0.5 && T.levelAt(x, z) < 0; };
   // (a sand bar grows little: what its beach has, and a palm or a pine here and there)
@@ -262,12 +263,15 @@ export function coastDecor(L, { D, rng, free, put, boulder, stack, low, tall }) 
     scatter(Math.round(clamp(topArea / 14, 10, 90) * D.tufts), (x, z) => { const on = T.levelAt(x, z); return on >= 0 && T.within(T.hills[on], x, z) > 0.6 && !T.byFace(x, z, 0.6); }, [['grassTuft', 1]], 1, 0.1);
   }
   // boulders tumbled against the foot of each rock face
+  // (none against a saddle: a boulder there would be a step up into the notch)
+  const byNotch = (x, z, pad) => T.hills.some((K) => K.low && T.within(K, x, z) > -GROUND.face - pad);
   T.hills.forEach((H, hi) => {
+    if (H.low) return;
     const every = D.boulders[H.on >= 0 ? 1 : 0], n = Math.round((TAU * H.Rmax) / every);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU + (rng() - 0.5) * 0.04, s = (H.on >= 0 ? 0.9 : 1.3) + rng() * (H.on >= 0 ? 0.8 : 1.4), r = H.Rf(a) + 0.5 + s * 0.35;
       const x = H.x + Math.cos(a) * r, z = H.z + Math.sin(a) * r;
-      if (rng() < 0.35 || !free(x, z, 0.6 + s * 0.6)) continue;
+      if (rng() < 0.35 || !free(x, z, 0.6 + s * 0.6) || byNotch(x, z, 1.4 + s)) continue;
       if (T.levelAt(x, z) !== H.on || T.byFace(x, z, -0.1) && T.hills.some((K, ki) => ki !== hi && T.within(K, x, z) > -GROUND.face - 0.3 && T.within(K, x, z) < 0.3)) continue;
       if (H.on < 0 ? T.d(x, z) < 2.5 : T.within(T.hills[H.on], x, z) < 1.6) continue;
       boulder(x, z, s);

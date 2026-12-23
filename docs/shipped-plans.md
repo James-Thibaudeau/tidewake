@@ -5818,9 +5818,9 @@ next free). Where it differs:
   most, up to two more away from home, no move on more than half of a
   biome's islands in all. Built of the plans' own: floes, vines over water,
   boulder bridges and steps, a Horn's broken arm, the Sinkhole's pool, a
-  Tower's crumbling floors. Not built: a cave and a vent out of a Sinkhole,
-  swimming up the Falls, boulders to dam a channel, ladders down a Spine's
-  notches, a boulder bridge between hilltops.
+  Tower's crumbling floors, ladders down a Spine's notches. Not built: a cave
+  and a vent out of a Sinkhole, swimming up the Falls, boulders to dam a
+  channel, a boulder bridge between hilltops.
 - **Ports** no longer stay menus for good: Phase 22 walks them.
 
 

@@ -4478,6 +4478,41 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       `ladders`. Walked in the game: Moss Reach (the vine over the break),
       Cedar Islet (a floor giving way), Star Cay (the boulder into the
       pool), Thistle Point and Star Reach (laid as the check says).
+  - [x] 18.5d ([#213](https://github.com/James-Thibaudeau/tidewake/pull/213)) ladders down a Spine's notches: built, not yet played
+    by hand. On a Spine about ladders one gap between two knolls is no
+    longer bridged: you climb down a ladder into it and up another out.
+    The first knoll's own ladder stays, so you have met the move before the
+    first notch.
+    - The notch's floor is a low saddle of rock joining the two knolls
+      (`addSaddle` in `plans/coast-ground.js`), 2.05 m above the plain: too
+      high to jump onto from outside, so there is no walking round, and a
+      short safe drop off either side of it, from where you walk back to
+      the first ladder. Laid by `plans/coast-notch.js`: which gaps can take
+      one (3.2 to 13 m between the walls, both ladders within
+      `ASHORE.design`), the best first. One on a medium island, one or two
+      on a hard one (two only with four knolls), none near home; the other
+      gaps keep their planks, bridges or treetops. A landing with no room
+      for one is laid out just as it was.
+    - 17 islands lay out differently and are at level 9 (`RELEVELED`,
+      `FAR_RELEVELED`): Turtle Islet, Mist Islet, Sable Reach, Juniper Key,
+      Fern Reach, Storm Cay, Echo Cove, Kelp Rest, Bramble Highlands, Gannet
+      Key, Drift Key, Sable Point, Copper Cay, Saffron Reach, Seal Point, and
+      islands 7 and 22 of the far sea. Every other ordinary island in both
+      seas was laid out from 12 landings before and after, and is the same
+      to the piece; no island's plan, move or set piece changed. Over eight
+      landings on each, 117 of 136 have a notch.
+    - The `ladders` check takes all 17 as levels, and 16 made-up Spines: the
+      test climber from beach to summit, every notch down by one ladder and
+      up by the other, no jump into it from the plain, nowhere on its floor
+      to be stuck, and a way back to the rowboat from both its sides.
+      Walking off a ledge above a ladder is now held to not catching *that*
+      ladder: in a narrow notch you may walk on into the one across it.
+    - The gallery's `level` now draws ladders (it never had), and takes
+      `name=<a real island>` with `from=<degrees>`, `at=notch` and
+      `at=notchout`; the sheet is `notches`. In the game Mist Islet's was
+      gone down and up with the keys. Turning round on its floor (4.6 m from
+      ladder to ladder) the camera is close for about a third of a second
+      before it swings behind you on the second ladder.
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -5611,10 +5646,10 @@ From Phase 18.3 (the plans for round islands):
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] Of the plans' own moves from the design, ladders down a Spine's
-  notches and a boulder bridge between two hilltops are not built. Floes,
-  vines over a break in a Horn's arm (18.5c), vines over a Ring's lagoon
-  and between Islets (18.5a) and boulder bridges over water (18.5b) are; no
+- [ ] Of the plans' own moves from the design, a boulder bridge between two
+  hilltops is not built. Floes, vines over a break in a Horn's arm (18.5c),
+  vines over a Ring's lagoon and between Islets (18.5a), boulder bridges
+  over water (18.5b) and ladders down a Spine's notches (18.5d) are; no
   Islets crossing in the world has deep water wide enough for one, so those
   islands push a boulder to their crown. Big islands don't chain two plans.
 

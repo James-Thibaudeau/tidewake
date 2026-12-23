@@ -33,6 +33,7 @@ import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/she
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
+import { ordinaryIsland } from '../ashore/island-moves.js';
 import { buildSaltmarshFire } from '../sea-eruption.js';
 import { NAMES } from '../eruption-text.js';
 import { campFrame } from '../camp-layout.js';
@@ -1216,6 +1217,8 @@ function fireworks(q, stage) {
 // `critter=alert|snap|sulk|hang|dive` holds its first crab or gull at one
 // moment, with an explorer standing where it happens (otherwise they go
 // about on their own: the crabs walk their lines and the gulls circle).
+// `name=Mist Islet` is a real island's level instead, by the plan, the moves and
+// the set piece the world gives it, landed on facing home, or `from` degrees round.
 const CRITTER_POSES = ['alert', 'snap', 'sulk', 'hang', 'dive'];
 /** The level's crabs and gulls (critters.js) run on to the moment `pose` names; returns them and where the explorer stands. */
 function poseCritters(lv, pose) {
@@ -1249,8 +1252,10 @@ function level(q, stage) {
   const dist = num(q.dist, 2500);
   // (biome=russet: a russet isle past the edge of the chart, 24.4: a temperate island with I.russet)
   const russet = q.biome === 'russet';
-  const I = { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: russet ? 'temperate' : q.biome || 'temperate', russet, landmark: null };
-  const opts = { quality: 'high', landingAngle: Math.PI / 2 };
+  const real = q.name ? (galleryWorld ||= new World(WORLD_SEED)).islands.find((J) => J.name === q.name && ordinaryIsland(J)) : null;
+  if (q.name && !real) warnings.push(`name=${q.name} is not an ordinary island`);
+  const I = real || { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: russet ? 'temperate' : q.biome || 'temperate', russet, landmark: null };
+  const opts = { quality: 'high', landingAngle: real ? Math.atan2(-I.z, -I.x) + (num(q.from, 0) * Math.PI) / 180 : Math.PI / 2 };
   // (plan=ring|twin|islets|spine|horn|cove|tower|terraces|gorge|sinkhole|falls: laid out by that plan)
   if (q.plan && !PLANS[q.plan]) warnings.push(`plan=${q.plan} is not one of ${Object.keys(PLANS).join(', ')}`);
   else if (q.plan) opts.plan = q.plan;
@@ -1274,6 +1279,9 @@ function level(q, stage) {
   // (its vines, hanging still: ashore.js draws them the same way)
   const vArt = lv.vines?.length ? buildVines(lv.vines) : null;
   if (vArt) lv.group.add(vArt.group);
+  // (and its ladders)
+  const lArt = lv.ladders?.length ? buildLadders(lv.ladders) : null;
+  if (lArt) lv.group.add(lArt.group);
   const GUSTS = { calm: { state: 'calm', k: 0, stir: 0 }, warn: { state: 'warn', k: 0, stir: 0.8 }, blow: { state: 'blow', k: 1, stir: 1 } };
   if (q.gust && !GUSTS[q.gust]) warnings.push(`gust=${q.gust} is not one of ${Object.keys(GUSTS).join(', ')}`);
   const hazards = GUSTS[q.gust] ? { gusts: (lv.gusts || []).map(() => GUSTS[q.gust]) } : null;
@@ -1298,7 +1306,7 @@ function level(q, stage) {
   return { group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: PLACES[at], note: `${lv.layout.biome}, ${lv.layout.tier}${q.at ? ', ' + at : ''}`,
     // (a volcanic island's lava flows and bubbles, and its vents steam; a cold one's pennants fly and its snow falls)
     // (and every island's crabs walk their lines and its gulls circle, unless held)
-    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); vArt?.dispose(); lv.dispose(); } };
+    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); vArt?.dispose(); lArt?.dispose(); lv.dispose(); } };
 }
 
 /**
@@ -1345,6 +1353,14 @@ function levelPlaces(L) {
     }
     const l = (L.ladders || [])[0];
     if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };
+    // (its first notch crossed by ladder: from its open side, a little from above; and from its floor, at the ladder out)
+    const S = L.T.hills.find((H) => H.low);
+    if (S) {
+      const Z = L.T.hills[S.joins[1]], A = L.T.hills[S.joins[0]], n = L.T.inland(S.x, S.z), ax = Z.x - A.x, az = Z.z - A.z, al = Math.hypot(ax, az), sg = -az * n.x + ax * n.z > 0 ? -1 : 1;
+      out.notch = { x: S.x, y: S.top + 1, z: S.z, span: 17, yaw: Math.atan2((-az / al) * sg, (ax / al) * sg) + 0.25, pitch: 0.42 };
+      const u = L.ladders.filter((l) => Math.abs(l.y0 - S.top) < 0.05).pop();
+      if (u) out.notchout = { x: u.x, y: (u.y0 + u.y1) / 2, z: u.z, span: (u.y1 - u.y0) + 5, yaw: u.rot, pitch: 0.5 };
+    }
     // (its first vines and the frame they hang from, from the side the game's camera takes, a little along the way)
     const vs = [], v0 = (L.vines || [])[0];
     for (let v = v0; v; v = L.vines.find((w) => w.id === v.next)) vs.push(v);
@@ -1418,7 +1434,7 @@ const PARAMS = {
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
   oldsaltmarsh: ['at'],
-  level: ['biome', 'seed', 'r', 'dist', 'plan', 'move', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['name', 'from', 'biome', 'seed', 'r', 'dist', 'plan', 'move', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],
@@ -1469,7 +1485,7 @@ export function controlsFor(show, q = {}) {
     case 'tumbledown': return [['at', TUMBLE_PLACES], ['fallen', ['1']]];
     case 'oldsaltmarsh': return [['at', SALT_PLACES]];
     case 'ridge': return [['at', [...RIDGE_LEVEL_PLACES, 'data']], ['data', ['1']], ['low', ['1']]];
-    case 'level': return [['biome', [...ASHORE_BIOMES, 'russet']], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature', 'whole', 'landing', 'boulder', 'ladder', 'vine', 'vinetop', 'piece']], ['piece', SET_KINDS], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
+    case 'level': return [['biome', [...ASHORE_BIOMES, 'russet']], ['at', ['moat', 'cliff', 'mesa', 'chest', 'top', 'crab', 'gull', 'arch', 'feature', 'whole', 'landing', 'boulder', 'ladder', 'notch', 'notchout', 'vine', 'vinetop', 'piece']], ['piece', SET_KINDS], ['critter', CRITTER_POSES], ['kind', PIECE_KINDS], ['n', TIERS], ['seed', ['4401', '1121', '77', '31337']]];
     case 'sealife': return [['kind', SEALIFE], ['who', CASTAWAY_WHO], ['fire', ['1']]];
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];

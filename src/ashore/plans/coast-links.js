@@ -195,9 +195,11 @@ export function climbOrLadder(C, h, opts = {}) {
  * you stand (or at bearing `at` from its middle): you walk to its foot and
  * climb. The face must be no taller than a ladder may be (design.ladder).
  * `down`: from its top instead, where you stand, down to the ground at its
- * foot (at bearing `at`): you walk to its head and go down.
+ * foot (at bearing `at`): you walk to its head and go down. `floor`: the hill
+ * its foot stands on, where that isn't the one `h` does (a notch's saddle:
+ * coast-notch.js).
  */
-export function ladderUp(C, h, { at = null, kind = null, down = false } = {}) {
+export function ladderUp(C, h, { at = null, kind = null, down = false, floor = C.T.hills[h].on } = {}) {
   const { T, B, look } = C, { route, modules, keepOut } = B;
   const H = T.hills[h];
   const a0 = at ?? Math.atan2(C.pos.z - H.z, C.pos.x - H.x);
@@ -208,7 +210,7 @@ export function ladderUp(C, h, { at = null, kind = null, down = false } = {}) {
     const c = (p1.z - p0.z) / tl, s = -(p1.x - p0.x) / tl, F = at(a);
     if (c * Math.cos(a) + s * Math.sin(a) < 0.9) continue;
     const foot = { x: F.x + c * 0.9, z: F.z + s * 0.9 }, y0 = T.groundAt(foot.x, foot.z);
-    if (!Number.isFinite(y0) || T.levelAt(foot.x, foot.z) !== H.on || C.blocked(foot.x, foot.z) || (H.on < 0 && T.d(foot.x, foot.z) < GROUND.shore + 0.4)) continue;
+    if (!Number.isFinite(y0) || T.levelAt(foot.x, foot.z) !== floor || C.blocked(foot.x, foot.z) || (floor < 0 && T.d(foot.x, foot.z) < GROUND.shore + 0.4)) continue;
     const tall = H.top - y0;
     if (tall > D.ladder || tall < D.ladderMin) continue;
     if (B.pieces.some((p) => Math.hypot(p.cx - foot.x, p.cz - foot.z) < (p.r || Math.hypot(p.hx, p.hz)) + 2)) continue;
@@ -227,7 +229,7 @@ export function ladderUp(C, h, { at = null, kind = null, down = false } = {}) {
       modules.push({ type: 'ladder' });
       keepOut.push([foot.x, foot.z, 1.8]);
       C.pos = { x: foot.x, z: foot.z };
-      C.on = H.on;
+      C.on = floor;
       return l;
     }
     C.walkTo(foot);
