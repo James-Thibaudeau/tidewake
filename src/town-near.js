@@ -112,11 +112,11 @@ const HOME_NEAR = {
   },
 };
 
-/** The near kit of each style (the northern and southern come with their towns on foot, 22.5). */
+/** The near kit of each style. A kit may have `looks`: a kit of its own for a palette that needs one (`{ [palette]: kit }`). */
 export const NEAR_KITS = { home: HOME_NEAR };
 
-/** A town's near kit, or null where its style has none yet. */
-export const nearKit = (T) => NEAR_KITS[T.style] || null;
+/** A town's near kit (its palette's own, where it has one), or null where its style has none yet. */
+export const nearKit = (T) => NEAR_KITS[T.style]?.looks?.[T.spec.palette] || NEAR_KITS[T.style] || null;
 
 // ------------------------------------------------------------------ placing it
 // how far from what each kind keeps: its own reach, and the room left at a place, the way up's foot and the pier;

@@ -80,7 +80,7 @@ export class Crowd {
     // (where they'd be if you weren't there, pushed out of your way)
     let wx = 0, wz = 0;
     const px = S.x - me.x, pz = S.z - me.z, pd = Math.hypot(px, pz);
-    if (pd < CROWD.touch && Math.abs(S.y - me.y) < 1.5 && P.kind !== 'grandma') {
+    if (pd < CROWD.touch && Math.abs(S.y - me.y) < 1.5 && P.kind !== 'grandma' && !P.perch) {   // (nobody steps back off a wall)
       const a = pd > 0.05 ? headingOf(px, pz) : P.yaw;
       for (const t of [0, 0.7, -0.7, 1.4, -1.4]) {
         const x = me.x + Math.sin(a + t) * CROWD.touch, z = me.z + Math.cos(a + t) * CROWD.touch;
