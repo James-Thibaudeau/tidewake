@@ -5209,7 +5209,7 @@ picked up any time.
       Walked in the browser by a script holding the keys down, up the bell tower and up the
       hull, everybody spoken to and every pane opened, by day; looked at by night, and
       on Low at a phone's size. Nobody has played them by hand, nor on a phone.
-  - [x] 22.6 (PR22_6) together. **The benches:** at the top of each town's way up
+  - [x] 22.6 ([#210](https://github.com/James-Thibaudeau/tidewake/pull/210)) together. **The benches:** at the top of each town's way up
     *Sit*; you turn and sit, and the camera lifts to a view framed for that town (roofs,
     pier, your ship, the sea). A drag looks round a little; the stick, a jump or the
     button gets you up. The first time, what was left there is yours: eight pieces
