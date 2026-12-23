@@ -12,6 +12,7 @@ import { normalizePenPal, fromOldSave } from './pen-pal-rules.js';
 import { normalizeYeti } from './ashore/yeti-rules.js';
 import { normalizeHonours } from './honours-rules.js';
 import { normalizeFar, seaOfSave } from './far-rules.js';
+import { normalizeTowns } from './town-record.js';
 
 export function loadSave() {
   try {
@@ -72,6 +73,8 @@ export function migrate(d) {
   if (d.eruption.stage === 'done') movePort(d);
   // Grandma's porch (home-news.js): a save from before it has told her everything but its three newest pieces of news
   d.home = normalizeHome(d.home, d);
+  // the towns you have walked (town-record.js): none, before there were any to walk
+  d.towns = normalizeTowns(d.towns);
   // grandfather's ship (restore-rules.js): still on the rock, before there was anything to save
   d.restore = normalizeRestore(d.restore);
   // the Yeti (ashore/yeti-rules.js): never heard of, before there was anything to save; a try's knock-outs are never kept

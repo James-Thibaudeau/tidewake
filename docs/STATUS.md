@@ -5004,13 +5004,13 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phases 22, 23 and 24
-are each part built, and each next step but one waits for its words to be
-approved first: [town-text.md](town-text.md) before 22.4,
-[dive-text.md](dive-text.md) before 23.6 and
+are each part built. Phase 22's words are approved; the others' next steps
+wait for theirs: [dive-text.md](dive-text.md) before 23.6 and
 [far-sea-text.md](far-sea-text.md) before 24.5 and 24.6 (its harbour's
 name and the cairn's page are the user's to pick). 23.5, what lives under
-water, is built in the test tank and waits to be played. Once the words are in,
-22.4, 23.6 and 24.5 can each run at once. Whether the slow walk under
+water, is built in the test tank and waits to be played. 22.4, the people of
+Port Haven, is built and waits to be played too; 22.5 follows it. Once the
+words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (six more set pieces, some of the plans'
 own moves) can be picked up any time.
@@ -5021,7 +5021,7 @@ own moves) can be picked up any time.
   townsfolk with lines, his crew where they live, castaways at home, Sable
   on the pier, Grandma on her porch, and a bench with a view at the top of
   each town's feature. The menu stays as quick as it is. Design in
-  [feature-plan.md](feature-plan.md); 22.1 to 22.3 done, and drawn in the game.
+  [feature-plan.md](feature-plan.md); 22.1 to 22.4 done.
   - [x] 22.1 ([#169](https://github.com/James-Thibaudeau/tidewake/pull/169)) the walkable town on paper, and the `townwalk` check. Each of the
     nine towns is a level in Node (`ashore/town-level.js`, the ways up in
     `town-ways.js`, the rules and the test walker in `town-walk.js`). Every
@@ -5076,9 +5076,31 @@ own moves) can be picked up any time.
     does and holds all of this to it. Walked in the browser by a script, on High
     and Low, by day and after dusk: every place and its pane, the bench, and
     aboard and back twice. Nobody has walked it by hand yet, nor on a phone.
-  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [town-text.md](town-text.md) (118 lines), waiting
-    for approval.
-  - [ ] 22.4 the people (the words approved first).
+  - [x] The words ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [town-text.md](town-text.md) (118 lines), approved as
+    drafted on 2026-12-22: "the old salt" in lowercase, a fur collar as
+    Frostharbor's keepsake, a paper lantern for the mast as Lanternfall's.
+  - [x] 22.4 ([#202](https://github.com/James-Thibaudeau/tidewake/pull/202)) the people of Port Haven. The five keepers stand at their
+    doors, each with a look of their own, and say one line a visit, in turn, never
+    after you have opened their pane; the old salt's first word comes once.
+    Twelve townsfolk by day, seven standing and five on walks; after dark four are out,
+    with lanterns. Four have a line, and two say the harbor's
+    talk, which is the Quest Board's own (`towns.harborTalk`). *Talk* beside
+    somebody says it again. Grandma is on her step by day and leans out of her lit
+    window at night. Sable stands on the pier with the Redwing at her mooring when
+    they are in port, and *Talk* there opens the board with the rematch card (a
+    rematch taken on foot goes aboard first). His crew and the castaways are
+    placed by where they live, so nobody extra is at Port Haven yet.
+    Nobody has a collider: walkers go round you, or wait, and whoever stands steps back.
+    The rules are pure (`town-people.js`, `ashore/town-crowd.js`, `town-lines.js`,
+    `town-record.js`); `ashore/town-folk-art.js` draws them all in 3 draws and
+    `ashore/town-people-play.js` is the game's side. On foot the town is now at 17
+    of 18 draws and 71.8k of 72k triangles, Low 14 of 14 and 39.6k of 40k (the
+    Redwing, like your own ship, isn't in that count). The save keeps
+    `state.towns`. The pause screen's button reads *Back to the ship* in a town, and a
+    fall into the harbor has its own words. The `townfolk` check walks everybody
+    for five minutes at 30, 60 and 144 frames a second with you in the way. Walked in the browser by a
+    script, by day and night, on High and Low and at a phone's size; nobody
+    has played it by hand.
   - [ ] 22.5 the other eight towns.
   - [ ] 22.6 together, and walked by a person on a phone.
 - [ ] **Phase 23, under the keel:** diving gear in three tiers at the
@@ -5415,6 +5437,12 @@ From the visual effects (`src/fx.js`, `src/toon.js`):
   a real phone.
 
 From Phase 22 (Port Haven on foot):
+- [ ] Sable's rematches at sea may never start from Port Haven: *Crossed bows*, *Open
+  water* and *Fog run* taken from its board said "There's no room to race here"
+  on every try (*Crossed bows* from the docked board too; *Open water* on eight days running). `planCourse` in
+  `race.js` finds no course from off that pier. 22.4 doesn't touch it.
+- [ ] Chase one of the townsfolk into a corner and you can stand inside them:
+  nobody has a collider, so that nobody can block you.
 - [ ] With a wall right behind you the camera still comes close: about 2 m
   at a shop's door when you turn your back on it, 1.7 m at Grandma's, and
   1.4 m on the bench's spot under the lighthouse, where your back hides

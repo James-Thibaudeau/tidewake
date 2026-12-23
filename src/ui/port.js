@@ -284,17 +284,14 @@ export class PortUI {
     if (!box) return;
     const n = rv && port ? rv.portNotes(port) : null;
     let html = '';
+    // (towns.js gathers it: in a town on foot its people say the same)
     // what the harbor is saying about its mountain (eruption.js): at Saltmarsh before it wakes, the call
     // anywhere else once it has (with a button to track it), and the camp's talk at New Saltmarsh afterwards
     // (and at Frostharbor, the Haugen brothers telling of the wailing, then of you: yeti.js)
-    for (const talk of [this.game.eruption?.portNote(port), this.game.yeti?.portNote(port)]) {
-      if (!talk) continue;
-      html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#7d8a6a">…</span><span><b>${esc(talk.eyebrow)}</b></span></div>
+    for (const talk of this.game.towns?.harborTalk(port) || []) {
+      const sails = talk.title === n?.rumour?.title;   // (the crimson sails: Sable's, and marked so)
+      html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:${sails ? '#e8413a' : '#7d8a6a'}">${sails ? '!' : '…'}</span><span><b>${esc(talk.eyebrow)}</b></span></div>
         <div class="qTitle">${esc(talk.title)}</div><div class="qText">${esc(talk.text)}</div>${talk.button ? `<div class="row2"><button class="btn" data-eruption="track">${esc(talk.button)}</button></div>` : ''}</div>`;
-    }
-    if (n?.rumour) {
-      html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#e8413a">!</span><span><b>${esc(n.rumour.eyebrow)}</b></span></div>
-        <div class="qTitle">${esc(n.rumour.title)}</div><div class="qText">${esc(n.rumour.text)}</div></div>`;
     }
     if (n?.friend) {
       const f = n.friend;

@@ -41,6 +41,7 @@ import { BookUI } from './ui/book.js';
 import { SightingsUI } from './ui/sightings.js';
 import { HonoursUI } from './ui/honours.js';
 import { FAR_TEXT } from './far-text.js';
+import { TOWN_TEXT } from './town-text.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -183,7 +184,7 @@ export class UI {
       const b = e.target.closest('button[data-rematch]');
       if (!b) return;
       this.click();
-      g.rival?.rematch(b.dataset.rematch);
+      if (g.towns?.walking) g.towns.rematch(b.dataset.rematch); else g.rival?.rematch(b.dataset.rematch);
     });
     // Quests: board, tracker, journal
     this.el.questOffers?.addEventListener('click', (e) => {
@@ -562,7 +563,8 @@ export class UI {
   // ------------------------------------------------------------ pause
   showPause() {
     this.refreshSettings();
-    const home = $('btnTurnHome');
+    const home = $('btnTurnHome'), ship = $('btnReturnShip');
+    if (ship) ship.textContent = this.game.towns?.walking ? TOWN_TEXT.pause : 'Return to ship';
     if (home) { home.textContent = FAR_TEXT.sea.turnHome; home.classList.toggle('hidden', !this.game.far?.canTurnHome); }
     this.buildControlsHelp();
     this.el.pauseScreen?.classList.remove('hidden');

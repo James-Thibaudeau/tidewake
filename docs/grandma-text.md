@@ -94,6 +94,18 @@ Blanks the game fills in: `{captain}` your name.
 | 47 | `gift 24: top:jumper` | A fisherman's jumper | "A proper fisherman's jumper. Every family knits its own stitch, so if you ever wash up somewhere, they'll know whose you are." |
 | 48 | `gift all: neck:shawl` | Her shawl | "You've told me everything now. Take my shawl. He bought it at Brightwater, and I never told him it itched." |
 
+## Walking up to her porch (22.4), approved 2026-12-22
+
+What she says as you walk up through the town, before the porch pane opens
+(`PORCH` in `src/home-text.js`; lines 116 to 118 of
+[town-text.md](town-text.md)).
+
+| # | Key | When | Her line |
+|---|---|---|---|
+| 52 | `walked` | The first time you walk up from the pier | "You walked up! He always came up those steps two at a time, and arrived purple. Sit down." |
+| 53 | `day` | By day, after that | "There you are. Sit. The step's warm." |
+| 54 | `window` | At night, at her lit window | Grandma opens the window. "It's late, love. Come in the morning and tell me. Or now. I'm up anyway." |
+
 ## The pressed-flower book (15.2): a first draft, not approved
 
 Her cards about the book (`NEWS_LINES`, told like any other news but never

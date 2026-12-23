@@ -26,6 +26,7 @@ import { revealed } from './sightings.js';
 import { blankRescue } from './castaways.js';
 import { blankPenPal } from './pen-pal-rules.js';
 import { normalizeFar, seaOfSave } from './far-rules.js';
+import { blankTowns } from './town-record.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 import { RUN } from './eruption-text.js';
 
@@ -109,6 +110,8 @@ export class Game {
       yeti: blankYeti(),
       // honours (honours-rules.js): what has been earned and when, and what happened that the save keeps nowhere else
       honours: blankHonours(),
+      // the towns you have walked (town-record.js): how often, and who has said what they only say once
+      towns: blankTowns(),
       // past the edge of the chart (far.js, far-rules.js): the sea the boat is in, and the far sea's record
       sea: 'home', far: normalizeFar(null),
     };
@@ -153,7 +156,7 @@ export class Game {
     d.profile = s.profile; d.wardrobe = s.wardrobe; d.quests = s.quests;
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
-    d.restore = s.restore; d.yeti = s.yeti; d.honours = s.honours;
+    d.restore = s.restore; d.yeti = s.yeti; d.honours = s.honours; d.towns = s.towns;
     d.sea = s.sea; d.far = s.far;
     migrate(d); // stamps the current version
     return d;
@@ -234,7 +237,7 @@ export class Game {
     s.profile = normalizeProfile(d.profile); s.wardrobe = d.wardrobe; s.quests = d.quests;
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
-    s.restore = d.restore; s.yeti = d.yeti; s.honours = d.honours;
+    s.restore = d.restore; s.yeti = d.yeti; s.honours = d.honours; s.towns = d.towns;
     s.sea = seaOfSave(d.sea); s.far = normalizeFar(d.far);
     this.state = s;
     this.far?.reset(); // (the home sea, until the save says otherwise: far.load below)

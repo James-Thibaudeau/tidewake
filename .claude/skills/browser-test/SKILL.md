@@ -149,6 +149,23 @@ real time: `await` between steps to see one go and the next come.
   to see it on the mast) and `honours.rec.got['yeti:freed']`.
 - `yeti({ stage: 'none' })` (or heard, freed, told) sets only the record.
 
+## Port Haven on foot (Phase 22)
+
+`await tidewake.debug.town('Port Haven', at?)` docks, steps ashore and stands you
+at `pier`, `top`, a place (`board`, `grandma` …) or beside somebody (`fish`,
+`gossip`, `sable` …); its answer says the prompt, how far everybody is and what is being
+said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
+
+- **Day and night:** set `tidewake.state.dayT` (0.42, 0.0) and `step(1)` before stepping
+  ashore. Change it while you walk and people go in only out of your sight, and lanterns fade.
+- **A new visit** is `await tidewake.ashore.leave()` and `town()` again: the
+  keepers' other line. What is said once is in `state.towns['Port Haven'].met`.
+- **Sable:** `state.rival.chapter = 8` with only Port Haven discovered puts them there every day.
+- **Sayings run in real time**, `step()` doesn't: read `#hailText` right after
+  a short step.
+- **The port screen fades in** by CSS, which a hidden tab holds still: read
+  `towns.held` and `ui.portTab` rather than a screenshot.
+
 ## Under water (Phase 23.2)
 
 The test tank is reached only by `await tidewake.debug.dive()`. What to check, each

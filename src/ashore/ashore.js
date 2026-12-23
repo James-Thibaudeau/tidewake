@@ -44,6 +44,7 @@ import { propMesh, part, merge, propMaterial, thinOutline } from '../props.js';
 import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
 import { LINES } from '../story-text.js';
+import { TOWN_TEXT } from '../town-text.js';
 import { NAMES } from '../eruption-text.js';
 import { recordKey } from '../far-rules.js';
 import { generateLevel } from './levelgen.js';
@@ -616,7 +617,7 @@ export class Ashore {
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
     if (this.active && !L.port) this.drag.update(dt); // (tied up at a pier, she drags no anchor)
     this.picking.update(dt, t, g.env.night);
-    this.town.update(ctl.pos);
+    this.town.update(dt, ctl.pos);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
     this.updateLights(t);
@@ -924,6 +925,7 @@ export class Ashore {
     if (fell) g.ui.toast('A long way down! Back at your last lantern.', 'info');
     else if (lava) g.ui.toast(LINES.lava, 'info');
     else if (lost) g.ui.toast(lost, 'info');
+    else if (this.level.port) g.ui.toast(TOWN_TEXT.splash, 'info');
     await g.ui.fade(0, 0.4);
   }
 }

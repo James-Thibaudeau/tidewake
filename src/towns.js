@@ -2,6 +2,8 @@
 // side, game.towns.
 //   stepAshore()    the port screen's "Step ashore": the screen closes and you stand on the pier beside your
 //                   ship (ashore.js runs the walk, on ashore/town.js's level, with town: true)
+//   harborTalk(I)   what the harbor is saying at port I: the board's notes (ui/port.js writes them, the townsfolk say them)
+//   rematch(id)     a rematch taken from the board while you walk: aboard first, then the race
 //   openPlace(P)    a place's pane: the port screen's own, over the town, which stands still while it is open
 //                   (held); its "Back to the town" closes it (game.setSail does, while you walk)
 //   going aboard    walking to your ship ("Go aboard") or the pause menu's "Return to ship" is ashore.leave(),
@@ -50,8 +52,27 @@ export class Towns {
     const g = this.game;
     if (!this.walking || this.held) return;
     g.ui.setPrompt(null);
+    g.ashore.town.people.opened(P.id);
     g.audio.play('click');
     g.ui.openPort(g.ashore.island, P.tab);
+  }
+
+  /**
+   * What the harbor is saying at port I, as its Quest Board has it: [{ eyebrow, title, text, button? }]: its mountain
+   * (eruption.js), the Yeti at Frostharbor (yeti.js), and where the crimson sails were last seen (rival.js).
+   */
+  harborTalk(I) {
+    const g = this.game;
+    return I ? [g.eruption?.portNote(I), g.yeti?.portNote(I), g.rival?.portNotes(I).rumour].filter(Boolean) : [];
+  }
+
+  /** A rematch with Sable, taken from the board over the town: back aboard, and then out to race. */
+  async rematch(id) {
+    const g = this.game;
+    if (!this.walking || !g.ashore.active) return;
+    g.ui.closePort();
+    await g.ashore.leave();
+    g.rival?.rematch(id);
   }
 
   /** "Back to the town": the pane closes and the town goes on; the places' badges as they are now. */
@@ -81,10 +102,13 @@ export class Towns {
     const lend = (o) => { if (o?.parent) { lent.push([o, o.parent]); holder.add(o); } };
     for (const rec of g.streamer.built.values()) lend(rec.group);
     lend(g.boat.group);
+    // (the Redwing, when she lies across the pier: her captain is ashore, so not at her helm: town-people.js)
+    const wing = g.rival?.moorFriend(I) ? g.rival.redwing : null;
+    if (wing) { lend(wing.group); wing.setCharacterVisible(false); }
     const at = g.ocean.uniforms.uShoreAt.value, was = at.clone();
     at.set(was.x + I.x, was.y + I.z);
     const T = g.streamer.anims.find((A) => A.owner === I && A.town);
-    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
+    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { wing?.setCharacterVisible(true); for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
   }
 
   /** Each frame you walk (not while a pane is open): your ship at the pier and the life of the islands. */
@@ -95,6 +119,7 @@ export class Towns {
     const ex = b.explorer;
     b.explorer = HELD;
     try { b.animate(dt, g.elapsed, { angle: w.windAngle, strength: w.windStrength }, g.state.health / b.maxHealth, g.env.night, g.upv); } finally { b.explorer = ex; }
+    g.rival?.ride(dt, g.elapsed, { angle: w.windAngle, strength: w.windStrength });
     g.streamer.animate(g.elapsed, g.env.night, b.pos, g.isleEnv());
     if (p) g.streamer.lod(I.x + p.x, I.z + p.z);
   }
