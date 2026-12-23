@@ -59,7 +59,8 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
  * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
  * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
  * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
- * much steeper, for the snow) and `smoke` (how many chimneys smoke, over the kit's).
+ * much steeper, for the snow), `smoke` (how many chimneys smoke, over the kit's), `snowed` (snow lies over the grass from this height up), `pathLamps` (a lamp
+ * every so many points of the path up the hill) and `pond` (a frozen one: its middle in s and d, its half-sizes).
  */
 export const PORTS = {
   'Port Haven': { style: 'home', palette: 'haven', feature: 'clockTower', quay: [-12.5, 52], rows: 6, cottage: true, slipway: true, ready: true },
@@ -67,7 +68,7 @@ export const PORTS = {
   'Driftwood Landing': { style: 'home', palette: 'driftwood', feature: 'upturnedHull', quay: [-16, 16], rows: 5, stilts: true, smoke: 0.5, ready: true },
   Northwatch: { style: 'northern', palette: 'stone', feature: 'fort', quay: [-34, 34], rows: 6, ready: true },
   Coralgate: { style: 'northern', palette: 'coral', feature: 'gate', quay: [-34, 34], rows: 6, ready: true },
-  Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, ready: true },
+  Frostharbor: { style: 'northern', palette: 'snow', feature: 'longhall', quay: [-34, 34], rows: 6, steep: 1.4, smoke: 0.85, snowed: 1.5, pathLamps: 3, pond: { s: -45, d: 45, rx: 4.8, rz: 3.2 }, ready: true },
   Lanternfall: { style: 'southern', palette: 'lanterns', feature: 'lanternStair', quay: [-34, 34], rows: 5, ready: true },
   Brightwater: { style: 'southern', palette: 'ochre', feature: 'bullRing', quay: [-34, 34], rows: 5, ready: true },
   Windrest: { style: 'southern', palette: 'whitewash', feature: 'windmills', quay: [-34, 34], rows: 5, ready: true },
@@ -346,5 +347,7 @@ export function townSpec(name) {
   let K = P && KITS[P.style];
   if (!P || !P.ready || !K) return null;
   if (P.steep) { if (!steeper.has(name)) steeper.set(name, steepen(K, P.steep, P.feature)); K = steeper.get(name); }
-  return { name, ...P, kit: P.smoke ? { ...K, smoke: P.smoke } : K, colors: K.palettes[P.palette] };
+  // (a palette may have small things of its own: Frostharbor's firs and firewood)
+  if (K.thingsFor?.[P.palette] || P.smoke) K = { ...K, things: { ...K.things, ...K.thingsFor?.[P.palette] }, smoke: P.smoke ?? K.smoke };
+  return { name, ...P, kit: K, colors: K.palettes[P.palette] };
 }

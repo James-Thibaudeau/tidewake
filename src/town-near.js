@@ -26,6 +26,7 @@ import { batch, emit, hexColor, townCost, laidTop, GROUND_TAGS } from './town-sh
 import { hash2, headingOf } from './util.js';
 import { obox } from './ashore/shapes.js';
 import { inPlan, spanOf } from './ashore/town-ways.js';
+import { NORTH_NEAR, NORTH_LOOKS } from './town-near-north.js';
 import { SOUTH_NEAR } from './town-near-south.js';
 
 /**
@@ -119,18 +120,23 @@ const HOME_NEAR = {
  * A near kit told as what differs from the home one (its colours, signs and things over the home kit's). Besides the
  * home kit's fields it may have: `body` (by template: { front, back, top }, its walls where they stand in from the
  * lot's edge and how high they go, and `sign: [x, z]`, where its keeper's sign hangs), `balcony` (how
- * far apart the bars of its balconies' railings are), `instead` (what stands where
- * the home kit has something else: { pump: 'orangeTree' }), `reach` (how far its own things reach) and `rail`
- * (how the way up's rails are drawn: ashore/town.js).
+ * far apart the bars of its balconies' railings are), `instead` (what stands where the home kit has something else:
+ * { pump: 'orangeTree' }), `reach` (how far its own things reach), `rail` (how the way up's rails are drawn:
+ * ashore/town.js), `kerb` ({ high, tag }: a kerb higher than most, drawn as another kind of ground), `door.cased`
+ * (its templates draw a door's case flat already, which does for Low: true for its sides, 'all' for its lintel too)
+ * and `features` (by feature: parts of its own up close, in the feature lot's space, nothing to walk into).
  */
 const over = (K, base = HOME_NEAR) => ({
   ...base, ...K, colors: { ...base.colors, ...K.colors }, signs: { ...base.signs, ...K.signs }, goods: { ...base.goods, ...K.goods }, things: { ...base.things, ...K.things },
+  reach: { ...base.reach, ...K.reach }, features: { ...base.features, ...K.features },
 });
+const NORTHERN = over(NORTH_NEAR);
 const SOUTHERN = over(SOUTH_NEAR);
 
 /** The near kit of each style. A kit may have `looks`: a kit of its own for a palette that needs one (`{ [palette]: kit }`). */
 export const NEAR_KITS = {
   home: HOME_NEAR,
+  northern: { ...NORTHERN, looks: Object.fromEntries(Object.entries(NORTH_LOOKS).map(([k, look]) => [k, over(look, NORTHERN)])) },
   southern: { ...SOUTHERN, looks: Object.fromEntries(Object.entries(SOUTH_NEAR.looks).map(([k, look]) => [k, over(look, SOUTHERN)])) },
 };
 
@@ -147,7 +153,7 @@ const REACH = { post: 0.15, bench: 0.9, pump: 1.1, board: 1.0, nets: 0.9, lobste
  * Every piece of a town's near kit, in the island's space. `level`: ashore/town-level.js's
  * buildTownLevel (its town, ground, places, way and colliders). Returns null for a style with
  * no near kit yet. Else { style, kit, items: [{ kind, parts, M, seed, solid }], cords: [{ a, b,
- * sag, cloths }], kerbs: [{ pts, from, to, tag, color }] (each a run along one edge), solids
+ * sag, cloths }], kerbs: [{ pts, from, to, high, tag, color }] (each a run along one edge), solids
  * (the furniture you'd walk into, as colliders: none are in the level by themselves) }.
  */
 export function nearTown(level, { low = false } = {}) {
@@ -188,10 +194,8 @@ export function nearTown(level, { low = false } = {}) {
     for (const p of tpl.parts) {
       if (p[0] !== 'quad' || p[1] !== 'door' || p[4] !== 'f') continue;
       const [, , w, h, , x, y, z] = p, ground = y < 0.05;
-      if (!(low && D.cased)) {
-        parts.push(['box', 'frame', D.jamb, h + D.lintel, D.depth, x - w / 2 - D.jamb / 2, y, z], ['box', 'frame', D.jamb, h + D.lintel, D.depth, x + w / 2 + D.jamb / 2, y, z]);
-        parts.push(['box', 'frame', w + D.jamb * 2 + 0.12, D.lintel, D.depth + 0.06, x, y + h, z]);
-      }
+      if (!low || !D.cased) parts.push(['box', 'frame', D.jamb, h + D.lintel, D.depth, x - w / 2 - D.jamb / 2, y, z], ['box', 'frame', D.jamb, h + D.lintel, D.depth, x + w / 2 + D.jamb / 2, y, z]);
+      if (!low || D.cased !== 'all') parts.push(['box', 'frame', w + D.jamb * 2 + 0.12, D.lintel, D.depth + 0.06, x, y + h, z]);
       if (ground) parts.push(['box', 'sill', w + D.jamb * 2 + 0.1, 0.08, D.sill, x, y - 0.06, z + D.sill / 2 - 0.04]);
       if (!low && h >= 1.4 && w <= 1.3) parts.push(['box', BRASS, 0.07, 0.07, 0.07, x + w * 0.32, y + 0.92, z + 0.03]);
     }
@@ -212,6 +216,7 @@ export function nearTown(level, { low = false } = {}) {
         for (let k = 0; k < 3; k++) parts.push(['hip', ['#e8413a', '#f4d35e', '#e88ac0', '#f4f1ea'][Math.floor(rnd(li * 11 + pi, k) * 4)], 0.13, 0.13, 0.13, along + (k - 1) * w * 0.32, y - 0.06, bz + 0.02]);
       }
     });
+    if (K.features?.[L.kind]) parts.push(...K.features[L.kind]);
     if (parts.length) items.push({ kind: 'facade', parts, M: { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror }, seed: L.seed, solid: false, reach: 0 });
   });
 
@@ -288,7 +293,7 @@ export function nearTown(level, { low = false } = {}) {
     return Math.abs(dx * c - dz * s) < L.hw && out < (B?.front ?? L.hd) && out > -(B?.back ?? L.hd);
   };
   const hit = (x, z, ux, uz) => { for (let t = 1.0; t < WASHING.span; t += 0.2) { const L = T.lots.find((O) => inside(O, x + ux * t, z + uz * t)); if (L) return { L, t: t - 0.2 }; } return null; };
-  const wall = { house: 4.3, tall: 5.6, row: 3.7, warehouse: 3.8, ...Object.fromEntries(Object.entries(K.body || {}).map(([k, B]) => [k, B.top])) };
+  const wall = { house: 4.3, tall: 5.6, row: 3.7, warehouse: 3.8, ...Object.fromEntries(Object.entries(K.body || {}).filter(([, B]) => B.top).map(([k, B]) => [k, B.top])) };
   for (const P of T.paving.filter((R) => R.kind === 'lane')) {
     let last = -Infinity;
     P.pts.forEach((p, i) => {
@@ -330,7 +335,7 @@ export function nearTown(level, { low = false } = {}) {
     for (const e of coping ? [1] : [-1, 1]) {
       let run = [];
       // (a kerb stands on the ground just outside the paving's edge; the coping on the quay's wall, just inside its edge)
-      const end = () => { if (run.length > 1) kerbs.push({ pts: run, from: coping ? -0.36 : -0.06, to: coping ? 0.06 : 0.26, tag: 'plinth', color: coping ? 'coping' : 'kerb' }); run = []; };
+      const end = () => { if (run.length > 1) kerbs.push({ pts: run, from: coping ? -0.36 : -0.06, to: coping ? 0.06 : 0.26, tag: (!coping && K.kerb?.tag) || 'plinth', high: (!coping && K.kerb?.high) || KERB, color: coping ? 'coping' : 'kerb' }); run = []; };
       P.pts.forEach((p) => {
         const x = p.x + p.px * e * (P.w / 2), z = p.z + p.pz * e * (P.w / 2), y = groundAt(x - p.px * e * 0.15, z - p.pz * e * 0.15);
         if (blocked(x, z, y, coping) || (!coping && wider(x, z, P.kind))) { end(); return; }
@@ -346,7 +351,7 @@ export function nearTown(level, { low = false } = {}) {
     for (const R of kerbs) for (let j = 1; j < R.pts.length; j++) {
       const p = R.pts[j - 1], n = R.pts[j], dx = n.x - p.x, dz = n.z - p.z, u = ((I.M.x - p.x) * dx + (I.M.z - p.z) * dz) / (dx * dx + dz * dz || 1e-9);
       const off = (I.M.x - p.x - dx * u) * p.px + (I.M.z - p.z - dz * u) * p.pz;
-      if (u >= 0 && u <= 1 && off >= R.from && off <= R.to) I.M.y = Math.max(I.M.y, p.y + (n.y - p.y) * u + KERB - 0.02);
+      if (u >= 0 && u <= 1 && off >= R.from && off <= R.to) I.M.y = Math.max(I.M.y, p.y + (n.y - p.y) * u + R.high - 0.02);
     }
   }
 
@@ -439,7 +444,7 @@ export function meshNear(level, { low = false } = {}) {
     for (let j = 1; j < R.pts.length; j++) {
       const p = R.pts[j - 1], n = R.pts[j], ux = n.x - p.x, uz = n.z - p.z, l = Math.hypot(ux, uz) || 1;
       G.mark(TAG[R.tag], ux / l, uz / l);
-      const inner = (P) => [P.x + P.px * R.from, P.y + KERB, P.z + P.pz * R.from], outer = (P) => [P.x + P.px * R.to, P.y + KERB, P.z + P.pz * R.to];
+      const inner = (P) => [P.x + P.px * R.from, P.y + R.high, P.z + P.pz * R.from], outer = (P) => [P.x + P.px * R.to, P.y + R.high, P.z + P.pz * R.to];
       const low = (P) => [P.x + P.px * R.to, P.lo, P.z + P.pz * R.to], foot = (P) => [P.x + P.px * R.from, P.y - 0.02, P.z + P.pz * R.from];
       face(G, inner(p), inner(n), outer(n), outer(p), [0, 1, 0], col);
       face(G, outer(p), outer(n), low(n), low(p), [p.px, 0, p.pz], side);

@@ -30,6 +30,9 @@ export const FIRST_WORD = {
   Lanternfall: 'Every lantern on the stair is lit by hand. Climb to the chapel and count them. Everybody gets a different number.',
   Brightwater: "Hot, isn't it? The ring's the coolest place in town, up on the rim. Take the stair round the wall.",
   Windrest: 'Five mills on the ridge, and a path past every one. Hold on to your hat.',
+  Northwatch: "The fort's open to anybody with legs. Up the back, through the gap, and you can see all the way to the ice.",
+  Coralgate: "Through the gate and you're in. Over it, and you're on top of the world. There's a flight round the back.",
+  Frostharbor: "Stamp your feet, you'll keep them. The path up to the longhall is cut in the snow. Follow the lamps.",
 };
 
 /** Who each keeper is, over what they say. */
@@ -65,9 +68,30 @@ export const KEEPERS = {
     board: ["When all five mills turn at once, there's weather coming.", "Wren's up in the third mill. She sees everything. Wave."],
     tailor: ['A cap for the wind. Flat, so it stays on.', 'Flour on your sleeve. Everybody in Windrest has flour on their sleeve.'],
   },
+  Northwatch: {
+    shipwright: ['Stone town, wooden boats. We do our best.', "If the ice has had a go at your hull, I'll put it right."],
+    paint: ["Fort grey is our best seller. It's our only seller. I'm joking.", 'Paint it bright up here, so they see you coming through the fog.'],
+    chandler: ['Lamp oil by the barrel. The great light drinks it.', 'Two blankets, at least. The wind finds the one you forgot.'],
+    board: ["That light's never gone out. Bram sees to it.", "The fort's guns haven't fired in a hundred years. Except at New Year."],
+    tailor: ["Wool, and more wool. It's Northwatch.", 'A cloak. A proper one. The kind you could sleep in on a wall.'],
+  },
+  Coralgate: {
+    shipwright: ['Through the gate and straight to me. Everybody does.', "Coral's hard on a keel. Let me see the scrapes."],
+    paint: ["Coral pink. Don't laugh. It's lovely on a hull.", 'The gate was painted this colour two hundred years ago. We touch it up every spring.'],
+    chandler: ['Everything that comes to Coralgate comes through that gate. Including you.', 'Charts? The harbor office has better. Ask for Pip.'],
+    board: ['Pip runs this harbor. Steered through a gale once, so they say.', "Under the gate's a good place to stand in the rain. Best gossip in town."],
+    tailor: ['A brooch, a collar, something with a bit of pink.', 'Pin it on the left. Everybody here pins it on the left.'],
+  },
+  Frostharbor: {
+    shipwright: ["Ice spikes, ice runners, ice everything. What'll it be?", "Leave her too long in the harbor and she'll freeze in. Ask me how I know."],
+    paint: ["Paint doesn't dry here till summer. Come back in summer.", "Red on snow. You'll see it for miles."],
+    chandler: ["Candles, oil, and something hot in a jar. You'll want all three.", 'Snow goggles? Those are for the mountain. You want soup.'],
+    board: ['In out of the cold, or stand in it. Your choice.', "The longhall fire's never been let out. Not once. Ingrid sees to it."],
+    tailor: ["Fur-lined, double-stitched. Nobody's ears fall off on my watch.", "Your nose is blue. That's not a colour I sell."],
+  },
 };
 
-/** The four in each town with a line of their own: who they are, and what they say as you walk up. */
+/** The four in each town with a line of their own: who they are, and what they say as you walk up (`freed`: once the Yeti is). */
 export const FOLK = {
   'Port Haven': {
     fish: { who: 'A fish-seller', line: 'Fresh this morning! Well. This morning-ish.' },
@@ -92,5 +116,23 @@ export const FOLK = {
     kite: { who: 'A kite-flyer', line: "It went up the mill and round the sail and came back. I didn't do anything." },
     whitewash: { who: 'A woman whitewashing', line: 'Every spring, every wall. Takes me till the next spring.' },
     chase: { who: 'Somebody chasing a hat', line: 'Has anybody seen a hat? Brown, round, going that way?' },
+  },
+  Northwatch: {
+    soldier: { who: 'A soldier on the wall', line: "Nothing to report. There's never anything to report. I love it." },
+    lamp: { who: 'A lamp-carrier', line: 'Up the light with the oil, twice a day. My legs are like iron.' },
+    knitting: { who: 'A woman knitting', line: 'A jumper for the winter. Started it last winter.' },
+    spyglass: { who: 'A boy with a spyglass', line: "I can see the ice! No. It's a gull. I can see a gull." },
+  },
+  Coralgate: {
+    gatekeeper: { who: 'A gatekeeper', line: "Nobody's shut that gate in forty years. I'm still the keeper, though." },
+    diver: { who: 'A diver drying off', line: "The coral's never the same twice. You'd like it down there." },
+    shells: { who: 'A girl selling shells', line: "One shell, one copper. Two shells, three coppers. The second one's special." },
+    arch: { who: 'An old man under the arch', line: "Rain's coming. I'll stand here till it's gone. I stand here a lot." },
+  },
+  Frostharbor: {
+    seal: { who: 'A seal hunter', line: "My brother tells the stories. I'm the one who says they're true.", freed: "Big lump, wasn't he? Lovely throwing arm." },
+    shovel: { who: 'Someone shovelling snow', line: "Clear the path, it snows again. Clear the path. It's a living." },
+    scarves: { who: 'A child in too many scarves', line: "I can't feel my nose. Is it still there?" },
+    skater: { who: 'A skater on the frozen pond', line: "Watch this! No, don't watch this." },
   },
 };

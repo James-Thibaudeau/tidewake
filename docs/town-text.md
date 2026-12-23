@@ -3,7 +3,7 @@
 Every line Phase 22 (walking the port towns) needs, town by town.
 **Approved by the user on 2026-12-22**, as drafted, with the three open
 choices settled (below). Port Haven's lines are in the game (22.4), and
-Lanternfall's, Brightwater's and Windrest's (22.5); the other five towns'
+those of the three northern and the three southern towns (22.5); the other two towns'
 follow with 22.5, and the benches, views and keepsakes
 (lines 6 to 8 and 106 to 115) with 22.6. A change to a line is made in the
 code and here together.

@@ -4972,7 +4972,7 @@ const checks = {
       // kit in it. Your feet are on what is drawn: the paving, a kerb's top, the bare ground beside them; every
       // piece of furniture stands on it; and the whole tour is still walked from the pier and back
       const drawn = drawnHeight(I), T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G);
-      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path']);
+      const walk = kit ? N.walkNear(G, kit) : G, paving = new Set(['quay', 'main', 'square', 'lane', 'path', 'ice', 'bank']);
       let under = 0, over = 0, n = 0, worst = 0;
       for (const [B, all] of [[M.ground, false], ...(kit ? [[kit.ground, true]] : [])]) for (let t = 0; t < B.position.length; t += 9) {
         if (B.normal[t + 1] < 0.5 || !(all || paving.has(GROUND_TAGS[B.tags[t]]))) continue;
@@ -5057,6 +5057,8 @@ const checks = {
       for (const k of says) expect(k === 'talk' || X.FOLK[name]?.[k], `${name}: a townsperson says '${k}', which isn't in FOLK`);
       for (const k of Object.keys(X.FOLK[name] || {})) expect(says.filter((s) => s === k).length === 1, `${name}: nobody (or more than one) says FOLK's '${k}'`);
       expect(says.includes('talk'), `${name}: nobody says the harbor's talk`);
+      // (a line that changes once the Yeti is free, said then and not before)
+      for (const [k, F] of Object.entries(X.FOLK[name] || {})) if (F.freed) for (const freed of [false, true]) expect(lineOf({ id: k, kind: 'folk', says: k }, { port: name, R: blank(), freed })?.lines[0] === (freed ? F.freed : F.line), `${name}: '${k}' says the wrong line ${freed ? 'once the Yeti is free' : 'before the Yeti is free'}`);
       expect(new Set([...Object.keys(D.keepers), ...D.folk.map((F) => F.id)]).size === Object.keys(D.keepers).length + D.folk.length, `${name}: two people with one id`);
       const heard = new Set(), rec = blank();
       for (let v = 1; v <= 3; v++) for (const id of Object.keys(D.keepers)) { rec.walked = v; const S = lineOf({ id, kind: 'keeper', place: id }, { port: name, R: rec }); if (S?.once) R.meet(rec, S.once); if (S) heard.add(S.lines[0]); }
