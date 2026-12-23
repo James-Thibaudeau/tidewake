@@ -205,6 +205,7 @@ export const FRIEND = {
     'Fancy a race? No stakes. All right, small stakes.',
   ],
   card: { title: 'Captain Sable is in port', text: 'The Redwing is tied up along the pier. Sable is up for a rematch of any of your old races, for a small purse.' },
+  out: 'Sable leads the way out past home waters, where there is room to race.',
   rematchGold: 80,
   rematchWin: ['Yours! I am out of practice at losing. I rather like it.'],
   rematchLose: ['Mine! Same again tomorrow?'],

@@ -5437,10 +5437,17 @@ From the visual effects (`src/fx.js`, `src/toon.js`):
   a real phone.
 
 From Phase 22 (Port Haven on foot):
-- [ ] Sable's rematches at sea may never start from Port Haven: *Crossed bows*, *Open
-  water* and *Fog run* taken from its board said "There's no room to race here"
-  on every try (*Crossed bows* from the docked board too; *Open water* on eight days running). `planCourse` in
-  `race.js` finds no course from off that pier. 22.4 doesn't touch it.
+- [x] Sable's rematches at sea never started from Port Haven: *Crossed bows*,
+  *Open water* and *Fog run* always said "There's no room to race here". No
+  race is sailed in home waters (Phase 9.2), and the start line, 150 m off the
+  pier, was too deep in them for the planner to find a way out. From Port
+  Haven the race now starts out past their edge, 1,250 m from the dock, and a
+  line says so (*"Sable leads the way out past home waters, where there is
+  room to race."*, a working line). Every other port is as it was. The course
+  planner is a file of its own (`race-course.js`, pure), and the new `rematch`
+  check lays every race from every port, before and after the eruption, under
+  twelve winds on six days. A race asked for at sea, deep in home waters
+  (Sable's first, *Crossed bows*), still says to sail out first.
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
   nobody has a collider, so that nobody can block you.
 - [ ] With a wall right behind you the camera still comes close: about 2 m

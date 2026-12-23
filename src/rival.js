@@ -24,7 +24,8 @@ import { mulberry32, headingOf, bearingDeg, clamp, TAU } from './util.js';
 import { sheltered, formSdf } from './island-forms.js';
 import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
-import { AutoHelm, planCourse, raceWater, SeaRace } from './race.js';
+import { AutoHelm, SeaRace } from './race.js';
+import { layCourse, openWater, raceWater, rematchStart } from './race-course.js';
 import { TowLine } from './tow.js';
 import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
@@ -242,14 +243,7 @@ export class Rival {
     return null;
   }
 
-  isOpen(x, z, clear) {
-    const W = this.world;
-    if (Math.abs(x) > WORLD_HALF - 700 || Math.abs(z) > WORLD_HALF - 700) return false;
-    if (W.islands.some((I) => Math.hypot(I.x - x, I.z - z) < I.bound + clear)) return false;
-    if (W.reefs.some((F) => Math.hypot(F.x - x, F.z - z) < F.bound + clear * 0.5)) return false;
-    if (W.wreck && Math.hypot(W.wreck.x - x, W.wreck.z - z) < W.wreck.bound + clear * 0.5) return false;
-    return W.heightAt(x, z) < -8;
-  }
+  isOpen(x, z, clear) { return openWater(this.world, x, z, clear); }
 
   nearestPort(x, z, knownOnly = true) {
     let best = this.world.home, bd = Infinity;
@@ -549,13 +543,8 @@ export class Rival {
   /** The player took the challenge: plan a course from here and line up. */
   startRace(enc, from = null, rematch = false) {
     const g = this.game, p = this.player;
-    const spec = { sprint: { legs: 1, legLen: [520, 680] }, buoys: { legs: 3, legLen: [380, 540], upwind: true }, fog: { legs: 3, legLen: [300, 420] } }[enc.kind];
     const rng = mulberry32(((g.state.day || 1) * 7919 + this.R.wins * 31 + this.R.losses * 17 + enc.id.length) | 0);
-    let course = null;
-    const origin = from || { x: p.pos.x, z: p.pos.z };
-    for (let t = 0; t < 8 && !course; t++) {
-      course = planCourse(this.world, origin, { ...spec, heading: t ? undefined : (from?.heading ?? p.heading), windAngle: g.weather.windAngle, rng });
-    }
+    const course = layCourse(this.world, enc.kind, from || { x: p.pos.x, z: p.pos.z, heading: p.heading }, { windAngle: g.weather.windAngle, rng });
     if (!course) { g.ui.toast('There\'s no room to race here. Sail out into open water.', 'info'); return false; }
     const s = this.ensureRedwing();
     this.syncShip();
@@ -975,17 +964,17 @@ export class Rival {
       g.ui.toast(`Sable will meet you on ${land.name}.`, 'info');
       return true;
     }
-    const D = port.dock, a = D.angle;
-    let from = null;
-    for (const d of [150, 220, 300]) {
-      const x = D.x + Math.cos(a) * d, z = D.z + Math.sin(a) * d;
-      if (this.isOpen(x, z, 20)) { from = { x, z, heading: D.heading }; break; }
-    }
+    const from = rematchStart(this.world, port);
     if (!from) { g.ui.toast('There is no room to race off this harbor.', 'info'); return false; }
     g.setSail();
     this.clearAct();
     R.flags.rematch = null; // only a race on foot waits for you (on its island)
-    return this.startRace(enc, from, true);
+    if (!this.startRace(enc, from, true)) return false;
+    if (from.out) { // a long way from the pier: have the islands there standing, and say where you are
+      g.streamer.buildAll(this.player.pos.x, this.player.pos.z);
+      g.ui.toast(FRIEND.out, 'info');
+    }
+    return true;
   }
 
   // ------------------------------------------------------- quest / map glue

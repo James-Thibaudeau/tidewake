@@ -154,7 +154,8 @@ src/
                   the ship on them stand (pure)
   restore-text.js everything the shipwright says, the stage cards in his journal's voice, the plaque, the launch's words
   launch.js       his ship's launch at Port Haven, the sail with Grandma, switching ships at the shipwright's
-  race.js         the AI helmsman, race courses and buoy races
+  race.js         the AI helmsman and buoy races
+  race-course.js  where a race can be sailed: laying its course, and where a rematch from a port starts (pure)
   tow.js          a tow line between two boats
   kraken.js       the finale set piece
   ashore/         going ashore: ashore.js (visit flow, pickups), levelgen.js + modules.js +

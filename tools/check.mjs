@@ -5,7 +5,7 @@
 //                                   minutes from cold; a group whose inputs haven't changed since it passed is
 //                                   not run again: tools/check-runner.mjs)
 //   node tools/check.mjs --fresh    everything, cached or not
-//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | seashadow | aurora | castaway | penpal | music | seazones | foam | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | townplay | townfolk | forms | ridge | yeti | dive | divelife | far
+//   node tools/check.mjs imports    one group: syntax | imports | names | mixins | text | dom | gallery | props | save | home | crew | honours | restore | launch | paints | fireworks | sea | seashadow | aurora | castaway | penpal | music | seazones | foam | rematch | rogue | ride | layout | climb | critters | plans | flowers | grove | archway | temple | cinderhorn | frostspire | ladders | boulders | vines | run | tumbledown | saltmarsh | eruption | towns | townwalk | townplay | townfolk | forms | ridge | yeti | dive | divelife | far
 //   node tools/check.mjs layout 500 layouts for 500 synthetic islands (default 150)
 //   node tools/check.mjs far write  writes tools/far-baseline.json (only when the far sea is meant to change)
 //
@@ -2280,8 +2280,8 @@ const checks = {
     if (!(ROUGH.gold > 1) || Z.goldBonus(0, 0) !== 1 || Z.goldBonus(2400, 300) !== 1 || marks.some((M) => Z.goldBonus(M.x + M.r, M.z) !== 1)) errors.push('a find should be worth more in rough water only: not at home, in plain sea or off a landmark in its calm pocket');
     const gameSrc = source[join(SRC, 'game.js')];
     if (!/goldBonus\(I\.treasure\.x, I\.treasure\.z\)/.test(gameSrc) || !/value: Math\.round\([^\n]*goldBonus\(x, z\)\)/.test(gameSrc) || !SEAS.haul) errors.push('game.js should price treasure (haulTreasure) and salvage (updateFlotsam) with goldBonus(), and say so (SEAS.haul)');
-    // races and the kraken's trench keep out (race.js needs three.js, so its source is read)
-    if (!/function clearAt[^}]*raceWater\(x, z\)/s.test(source[join(SRC, 'race.js')]) || !/!raceWater\(/.test(source[join(SRC, 'rival.js')])) errors.push('race.js (clearAt) and rival.js (the Deep) should both ask raceWater()');
+    // races and the kraken's trench keep out (the courses themselves are laid by the rematch group)
+    if (!/function clearAt[^}]*raceWater\(x, z\)/s.test(source[join(SRC, 'race-course.js')]) || !/!raceWater\(/.test(source[join(SRC, 'rival.js')])) errors.push('race-course.js (clearAt) and rival.js (the Deep) should both ask raceWater()');
 
     // fades are wide, and nothing steps as you cross one
     const k = [1, 1, 0];
@@ -2551,6 +2551,56 @@ const checks = {
     for (const i of F.CAP_WAVES) if (!F.FOAM_GLSL.includes(`vec4(${f6(WAVES[i].dx)}, ${f6(WAVES[i].dz)}, ${f6(WAVES[i].k)}, ${f6(TAU / WAVES[i].omega)}), uWavePhase[${i}], uWaveTurn[${i}]`)) errors.push(`FOAM_GLSL: the caps don't keep time by wave ${i} as waves.js has it`);
     if (!F.FOAM_GLSL.includes(`uFoamWind.xy * (${f6(C.drift)} * uFoamWind.z * age)`)) errors.push("FOAM_GLSL: a cap's cell should drift at SEA_FOAM.drift");
     return { errors, note: `${places.length * 2 + 2} seas with the wind turning, ${WAVES.length} waves` };
+  },
+
+  // Sable's rematches at sea (race-course.js): from every port in the game's own world, before the mountain
+  // wakes and after, every kind of sea race finds its course under any wind, day after day. The start is in
+  // water a race may use, and the course stays off land, rocks, rough water and home waters all the way.
+  async rematch() {
+    const errors = [], expect = (ok, msg) => { if (!ok && errors.length < 20) errors.push(msg); };
+    const { COURSES, layCourse, rematchStart, raceWater } = await load('race-course.js');
+    const { bandAt } = await load('sea-zones.js');
+    const { ENCOUNTERS, FRIEND } = await load('rival-text.js');
+    const { NAMES } = await load('eruption-text.js');
+    const { mulberry32 } = await load('util.js');
+    const { world } = await realWorld();
+    const kinds = Object.keys(COURSES), races = ENCOUNTERS.filter((e) => COURSES[e.kind]);
+    expect(kinds.every((k) => races.some((e) => e.kind === k)) && ENCOUNTERS.every((e) => COURSES[e.kind] || ['summit', 'relics', 'tow'].includes(e.kind)), 'every race of Sable\'s at sea should have its course in COURSES, and no other');
+    expect(FRIEND.out && /rematchStart\(this\.world, port\)/.test(source[join(SRC, 'rival.js')]) && /layCourse\(this\.world, enc\.kind/.test(source[join(SRC, 'rival.js')]), 'rival.js should start a rematch at rematchStart() and lay it with layCourse()');
+    let laid = 0, asked = 0, furthest = 0;
+    const led = new Set();
+    for (const label of ['before', 'after']) {
+      if (label === 'after') world.applyEruption(true, NAMES);
+      for (const P of world.ports) {
+        const at = `${P.name} (${label} the mountain wakes)`, from = rematchStart(world, P);
+        expect(from, `${at}: nowhere to start a rematch`);
+        if (!from) continue;
+        const off = Math.hypot(from.x - P.dock.x, from.z - P.dock.z);
+        expect(raceWater(from.x, from.z) && bandAt(from.x, from.z) !== 'home', `${at}: a rematch starts where no race may be sailed`);
+        expect(from.out ? off < 1700 : off < 301, `${at}: a rematch starts ${off.toFixed(0)} m from the dock`);
+        if (from.out) { led.add(P.name); furthest = Math.max(furthest, off); }
+        for (const e of races) for (let day = 1; day <= 6; day++) for (let w = 0; w < 12; w++) {
+          asked++;
+          const C = layCourse(world, e.kind, from, { windAngle: (w * Math.PI) / 6, rng: mulberry32((day * 7919 + e.id.length) | 0) });
+          expect(C, `${at}: no room for ${e.title} on day ${day} with the wind at ${w * 30} degrees`);
+          if (!C) continue;
+          laid++;
+          expect(C.gates.length === COURSES[e.kind].legs, `${at}: ${e.title} has ${C.gates.length} buoys`);
+          let A = C.start;
+          for (const B of C.gates) {
+            const n = Math.ceil(Math.hypot(B.x - A.x, B.z - A.z) / 10);
+            for (let i = 0; i <= n; i++) {
+              const x = A.x + ((B.x - A.x) * i) / n, z = A.z + ((B.z - A.z) * i) / n;
+              expect(world.heightAt(x, z) < -4 && !world.rockHit(x, z, 8) && raceWater(x, z), `${at}: ${e.title}'s course runs over land, rocks, rough water or home waters at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+            }
+            A = B;
+          }
+        }
+      }
+      if (label === 'after') world.applyEruption(false);
+    }
+    expect(led.has(world.home.name), 'Port Haven lies in home waters: its rematches should start out past them');
+    return { errors, note: `${races.length} races from ${world.ports.length} ports, before and after the mountain wakes: ${laid} of ${asked} courses laid; out past home waters from ${[...led].join(', ')}, ${furthest.toFixed(0)} m from the dock` };
   },
 
   // Rough water's hazards (rogue.js; the ridge is in waves.js): the rogue wave is the

@@ -90,7 +90,7 @@ simulate(dt, ctl, ...)         // ctl.drive (default 1) scales the sail's thrust
 
 `Explorer` gains `dispose()`.
 
-### `race.js`
+### `race.js` and `race-course.js` (the course, pure)
 
 ```js
 // AI helmsman: sails an NPC boat toward a point, tacking when it lies upwind
@@ -102,6 +102,10 @@ class AutoHelm {
 // A course in open water: every leg clear of land, rocks and the world's edge.
 planCourse(world, from {x, z}, opts { legs, legLen: [min, max], heading?, windAngle, rng })
   → { start: { x, z, heading }, gates: [{ x, z, r }], length } | null
+// The course for a kind of race (COURSES), and where a rematch from a port's board starts:
+// off its pier, or from Port Haven out past home waters (`out`), where no race is sailed.
+layCourse(world, kind, from, { windAngle, rng })  → a course | null
+rematchStart(world, port)  → { x, z, heading, out } | null
 class SeaRace {
   constructor(game, redwing, course, opts { title, fog, pace, onFinish({ won, time }) })
   start()            // line both boats up, sails furled, then 3-2-1-Go (ui.countdown)
