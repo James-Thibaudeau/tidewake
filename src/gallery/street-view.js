@@ -2,7 +2,8 @@
 // streamer build it at sea, with the near kit (ashore/town-art.js) on top and its ground
 // textured, seen from where you would stand: an explorer at each place, looking at its door; up
 // the main street; on the square; under the washing in a lane; and from the bench at the top of the way up,
-// sitting there, as the game frames it (town-tops.js; `tall=1` as on a phone held upright), your ship at the pier (`ship`, its tier: 3). `port` picks the town (one whose style has a near kit),
+// sitting there, as the game frames it (town-tops.js; `tall=1` as on a phone held upright), your ship at the pier (`ship`, its tier: 3). `port` picks the town (one whose style has a near kit; or
+// a palette of the eastern kit, vermilion, snow or redTile: the small town it stands as until a port has it),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
 // the hour has them, with Sable, Grandma, and whoever of his crew and the castaways lives there, as if
 // they had all come home: `folk=0` leaves them out, and `meet=<id>` (shipwright, paint, chandler, board,
@@ -14,13 +15,14 @@ import { DEFAULT_PROFILE } from '../cosmetics.js';
 import { initProps } from '../props.js';
 import { IslandStreamer } from '../world.js';
 import { drawnHeight } from '../island-forms.js';
-import { PORTS } from '../town-styles.js';
+import { PORTS, TRIALS } from '../town-styles.js';
 import { laidTop } from '../town-shapes.js';
 import { NEAR_BUDGET, NEAR_KITS } from '../town-near.js';
 import { buildTownLevel } from '../ashore/town-level.js';
 import { buildTownNear } from '../ashore/town-art.js';
 import { topOf, viewOf, benchOf } from '../town-tops.js';
 import { inPlan, spanOf, TOWN_WALK } from '../ashore/town-ways.js';
+import { trialTown } from './trial-view.js';
 import { Boat } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { UPGRADES, upgradeValue } from '../config.js';
@@ -32,8 +34,9 @@ import { TownFolk } from '../ashore/town-folk-art.js';
 /** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the view from the bench and whoever sits there, the paving underfoot, the foot of the way up, its top, a frozen pond. */
 export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'seat', 'paving', 'foot', 'top', 'pond'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
+const ON_TRIAL = Object.keys(TRIALS).filter((k) => NEAR_KITS[TRIALS[k].style]);   // (towns no port has yet: trial-view.js)
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn', 'ship', 'tall', 'took'];
-export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']], ['ship', Array.from({ length: MAX_TIER + 1 }, (_, i) => String(i))], ['tall', ['1']], ['took', ['1']]];
+export const streetControls = (port) => [['port', [...NEAR_PORTS, ...ON_TRIAL]], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']], ['ship', Array.from({ length: MAX_TIER + 1 }, (_, i) => String(i))], ['tall', ['1']], ['took', ['1']]];
 
 const FOV = 55;
 const centreOf = (c) => (c.type === 'box' ? [(c.min[0] + c.max[0]) / 2, (c.min[2] + c.max[2]) / 2] : c.type === 'cyl' ? [c.x, c.z] : [c.c[0], c.c[2]]);
@@ -62,15 +65,15 @@ const behind = (P, yaw, back = 4.6, up = 2.3, ahead = 2.2, walled = () => false)
 
 export function streetView(q, stage, worldOf) {
   initProps();
-  const warnings = [], W = worldOf(), name = q.port || 'Port Haven';
-  let I = W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
-  if (!I) { warnings.push(`port=${name} is not a port (${W.ports.map((K) => K.name).join(', ')})`); I = W.home; }
-  if (!NEAR_PORTS.includes(I.name)) { warnings.push(`${I.name} has no near kit yet (${NEAR_PORTS.join(', ')}): its town is drawn as from the sea`); }
-  const root = new THREE.Group(), holder = new THREE.Group();
+  const warnings = [], W = worldOf(), name = q.port || 'Port Haven', trial = ON_TRIAL.find((k) => k.toLowerCase() === name.toLowerCase());
+  const root = new THREE.Group(), holder = new THREE.Group(), low = q.low === '1', TT = trial ? trialTown(trial, holder, low) : null;
+  let I = TT ? TT.I : W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
+  if (!I) { warnings.push(`port=${name} is not a port (${[...W.ports.map((K) => K.name), ...ON_TRIAL].join(', ')})`); I = W.home; }
+  if (!trial && !NEAR_PORTS.includes(I.name)) { warnings.push(`${I.name} has no near kit yet (${NEAR_PORTS.join(', ')}): its town is drawn as from the sea`); }
   holder.position.set(-I.x, 0, -I.z);
   root.add(holder);
   stage.add(root);
-  const low = q.low === '1', S = new IslandStreamer(holder, W, low ? 'low' : 'high');
+  const S = TT ? TT.S : new IslandStreamer(holder, W, low ? 'low' : 'high');
   S.build(I);
   const rec = S.built.get(I), A = S.anims.find((X) => X.town), sea = A?.town;
   for (const o of rec.lod.outline) o.visible = true;
@@ -116,7 +119,7 @@ export function streetView(q, stage, worldOf) {
     // (the first corner with a clear view of the pump: a feature may stand in the square)
     const sq = T.square, onSq = ([u, v]) => [sq.x + Math.cos(sq.yaw) * u + Math.sin(sq.yaw) * v, sq.z - Math.sin(sq.yaw) * u + Math.cos(sq.yaw) * v];
     const sees = (p) => Math.hypot(pump.x - p[0], pump.z - p[1]) > 4 && [0, 0.2, 0.4, 0.6, 0.8].every((t) => !walled(p[0] + (pump.x - p[0]) * t, p[1] + (pump.z - p[1]) * t));
-    const corners = [[0, 0.8], [0.6, 0.7], [-0.6, 0.7], [0.8, 0], [-0.8, 0], [0.6, -0.7], [-0.6, -0.7]].map(([u, v]) => onSq([u * sq.hw, v * sq.hd]));
+    const corners = [...(trial ? [[-0.32, -0.35]] : []), [0, 0.8], [0.6, 0.7], [-0.6, 0.7], [0.8, 0], [-0.8, 0], [0.6, -0.7], [-0.6, -0.7]].map(([u, v]) => onSq([u * sq.hw, v * sq.hd]));
     const c = corners.find(sees) || corners[0], toPump = Math.atan2(pump.x - c[0], pump.z - c[1]);
     PLACES.square = at({ x: c[0], y: L.groundAt(c[0], c[1]), z: c[1] }, toPump, [4.5, 2.4, Math.hypot(pump.x - c[0], pump.z - c[1]) * 0.6]);
     // a lane with washing across it: along the lane, under the line
@@ -133,12 +136,12 @@ export function streetView(q, stage, worldOf) {
     // and the bench itself, whoever sits on it looked in the face, the keepsake beside them
     const seat = benchOf(L);
     PLACES.seat = { ...frame({ x: seat.x + f[0] * 3.0 - f[1] * 1.5, y: seat.y + 1.7, z: seat.z + f[1] * 3.0 + f[0] * 1.5 }, { x: seat.x, y: seat.y + 0.7, z: seat.z }), me: B, sit: true };
-    // the foot of the way up, looking up it at the feature; and standing by the bench at its top, seen from behind
-    const path = T.paving.find((P) => P.kind === 'path' || P.steps), F0 = L.way.foot || path?.pts[0], M0 = T.feature;
+    // the foot of the way up (a trial's a little way along it, clear of the notice board), looking up it at the feature; and standing by the bench at its top, seen from behind
+    const path = T.paving.find((P) => P.kind === 'path' || P.steps), F0 = L.way.foot || path?.pts[trial ? 3 : 0], M0 = T.feature || B;
     if (F0) PLACES.foot = at({ x: F0.x, y: L.groundAt(F0.x, F0.z), z: F0.z }, Math.atan2(M0.x - F0.x, M0.z - F0.z), [5, 2.2, 6]);
     PLACES.top = { ...frame({ x: B.x - f[0] * 5 - f[1] * 3, y: B.y + 3.4, z: B.z - f[1] * 5 + f[0] * 3 }, { x: B.x + f[0] * 2, y: B.y + 0.8, z: B.z + f[1] * 2 }), me: { x: B.x + f[0] * 0.9, y: B.y, z: B.z + f[1] * 0.9, yaw: B.yaw } };
     // (where the top is the ground before its door, from in front of it)
-    const [out, up, side] = T.style === 'northern' ? [6, 2.4, -2.5] : [9, 3.2, 3];
+    const [out, up, side] = T.style === 'northern' || !T.feature ? [6, 2.4, -2.5] : [9, 3.2, 3];
     if (!L.way.foot) PLACES.top = { ...frame({ x: B.x + f[0] * out - f[1] * side, y: B.y + up, z: B.z + f[1] * out + f[0] * side }, { x: B.x - f[0] * 2, y: B.y + 2.2, z: B.z - f[1] * 2 }), me: PLACES.top.me };
     if (T.pond) {
       // (from its side down the hill, over the ice)

@@ -5,7 +5,7 @@
 //                  its top, a walled edge to the sea), the pier out to your ship, the boardwalks on piles
 //   colliders      every building from its own template's parts (a box, a roof, a tower, a battery, an
 //                  arch), on its plinth or its deck on piles; the steps at its door; the small things;
-//                  the air over a pitched roof (tag 'air'), kept so nobody stands on one
+//                  the air over a pitched roof or a market stall (tag 'air'), kept so nobody stands on one
 //   places         the port screen's tabs as doors: a spot in front of each, chosen by rule (placesFor)
 //   the way up     each town's way up to its feature (wayFor: a stair round a tower, a stair to a wall
 //                  walk, the lantern stair, a path), its rails (tag 'rail'), and the bench at the top,
@@ -142,22 +142,26 @@ function thingColliders(T, ground, out) {
     if (!parts) continue;
     const M = { x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k };
     partColliders(M, parts, out, 'wood', ASHORE.height);
-    const air = T.spec.shutStalls && stallAir(M, parts);
-    if (air) out.push(air);
+    if (Th.kind === 'stall') out.push(stallAir(M, parts));
   }
 }
 
 /**
- * The air over a stall (anything with a counter under an awning), kept as over a roof, all of it from the ground up:
- * on a hill a full jump from behind one just reaches its post's top, and from there you come down on the counter, in
- * among the goods. For a town whose spec says `shutStalls` (Driftwood Landing, where the townplay check found it).
+ * The air over a market stall, kept as over a roof, all of it from the ground up: on a hill a full jump from behind
+ * one just reaches its post's top, and from there you would come down on the counter, in among the goods.
  */
 function stallAir(M, parts) {
-  const k = M.k || 1, boxes = parts.filter((p) => p[0] === 'box'), legs = boxes.filter((p) => p[6] * k < ASHORE.height);
-  if (legs.length === boxes.length || !legs.some((p) => Math.min(p[2], p[4]) * k > 2 * ASHORE.radius)) return null;
+  const k = M.k || 1, legs = parts.filter((p) => p[0] === 'box' && p[6] * k < ASHORE.height);   // (posts and counter, not the awning)
   const hw = Math.max(...legs.map((p) => Math.abs(p[5]) + p[2] / 2)) * k, hd = Math.max(...legs.map((p) => Math.abs(p[7]) + p[4] / 2)) * k;
   const h = Math.max(...legs.map((p) => p[6] + p[3])) * k + ROOF_AIR;
   return obox(M.x, M.y + h / 2, M.z, hw, h / 2, hd, M.yaw, 'air');
+}
+
+/** What a kit draws face by face and you would still walk into (the eastern lighthouse's tower, a skiff's hull): told as `solid` in a template and `solids` by thing, never drawn. */
+function faceColliders(T, ground, out) {
+  const K = T.spec.kit;
+  for (const L of T.lots) if (K.templates[L.kind].solid) partColliders({ x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror }, K.templates[L.kind].solid, out);
+  for (const Th of T.things) if (K.solids?.[Th.kind]) partColliders({ x: Th.x, y: Th.y ?? ground(Th.x, Th.z) - 0.05, z: Th.z, yaw: Th.yaw, k: Th.k }, K.solids[Th.kind], out, 'wood');
 }
 
 /**
@@ -202,7 +206,7 @@ export function placesFor(T, out0 = null) {
   let ship;
   if (slip) ship = [...quay].sort((a, b) => Math.hypot(a.x - slip.x, a.z - slip.z) - Math.hypot(b.x - slip.x, b.z - slip.z))[0];
   else ship = bySide(1)[0];
-  const side = Math.sign(ship.s), along = bySide(side), paint = along[along.indexOf(ship) + 1] || along.find((L) => L !== ship);
+  const side = Math.sign(ship.s), along = bySide(side), paint = along[along.indexOf(ship) + 1] || along.find((L) => L !== ship) || bySide(-side)[1];   // (a small town may have one lot on that side)
   const chandler = bySide(-side)[0];
   const tailor = T.lots.filter((L) => L.row >= 1 && L.role === 'street' && L.footing === 'ground' && Math.abs(L.s) - L.hw < T.spec.kit.street / 2 + 2.5).sort((a, b) => a.row - b.row || Math.abs(a.s) - Math.abs(b.s))[0];
   const door = (id, L) => {
@@ -245,6 +249,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   const colliders = [];
   lotColliders(T, colliders);
   thingColliders(T, ground, colliders);
+  faceColliders(T, ground, colliders);
 
   // the pier, as world.js builds it: planks on piles from just inside the coast out to deep water, a wider deck at its end
   const start = D.coastR * 0.9, len = D.endR - start, yaw = Math.atan2(dir[0], dir[1]);

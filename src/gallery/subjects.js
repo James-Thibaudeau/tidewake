@@ -41,6 +41,7 @@ import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit, KIT_PORTS } from './town-kit.js';
 import { trialView, trialControls, TRIAL_PARAMS } from './trial-view.js';
+import { nearView, nearControls, NEAR_PARAMS } from './near-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
 import { islandHeight, drawnHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel, wreckRocks } from '../ashore/wreck.js';
@@ -1404,6 +1405,8 @@ SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
 // a small town in a kit no port has yet (trial-view.js: the eastern one, Phase 24.6)
 SUBJECTS.trial = trialView;
+// a town's near kit side by side (near-view.js, Phase 24.6b)
+SUBJECTS.near = nearView;
 SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new World(WORLD_SEED)));
 
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
@@ -1445,6 +1448,7 @@ const PARAMS = {
 };
 PARAMS.street = STREET_PARAMS;
 PARAMS.trial = TRIAL_PARAMS;
+PARAMS.near = NEAR_PARAMS;
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
   const known = new Set(['show', ...(PARAMS[show] || []), ...also]);
@@ -1473,6 +1477,7 @@ export function controlsFor(show, q = {}) {
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
     case 'trial': return trialControls();
+    case 'near': return nearControls();
     case 'street': return streetControls(q.port);
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

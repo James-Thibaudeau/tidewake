@@ -288,6 +288,7 @@ src/
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   town-near-north.js the northern towns' near kit, as its differences from the home one: stone, coral and snow (pure)
   town-near-south.js  the southern near kit (Lanternfall, Brightwater, Windrest): what differs from the home one, and each palette's look (pure)
+  town-near-east.js  the eastern near kit (the far sea's, no port has it yet): signs that are the things themselves, tubs, bales, jars, a tree or a basin on the square, each palette's look (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
   towns.js        walking a port's town (game.towns): Step ashore, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane
   town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)
@@ -393,10 +394,10 @@ src/
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
-                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette),
+                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette), near-view.js (a style's near kit side by side),
                   aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
-                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit; its bench and the view from it)
+                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the eastern trial towns too; its bench and the view from it)
 tools/
   serve.py        static dev server, caching off
   check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed

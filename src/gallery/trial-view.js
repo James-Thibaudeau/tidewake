@@ -4,6 +4,7 @@
 // drawn by the game's own streamer. `palette` picks the look (vermilion, snow, redTile);
 // `at` a close look for the `spot` view (none = the whole town); the views `deck`, `crow`
 // and `chart` are as the `town` subject's; `low=1` is Low and `lod=mid|far` further off.
+// On foot, with the near kit, it is the `street` subject's (street-view.js: `port` a palette), which asks trialTown() for it.
 import * as THREE from 'three';
 import { FAR } from '../config.js';
 import { islandHeight } from '../island-forms.js';
@@ -24,21 +25,25 @@ class TrialStreamer extends IslandStreamer {
   buildPort(I, group, exclusions) { this.buildPier(I, group, exclusions); this.buildTown(I, group, exclusions, this.trial); }
 }
 
+/** The trial town of a palette: the far harbour's island as it would be there, the town laid out on it, and a streamer to draw it in `holder`. */
+export function trialTown(palette, holder, low = false) {
+  farWorld ||= new World(FAR.seed, 'far');
+  const H0 = farWorld.harbour, I = { ...H0, name: palette, russet: palette === 'vermilion', biome: BIOME[palette] || H0.biome };
+  const T = layoutTown(I, specOf(palette, TRIALS[palette])), S = new TrialStreamer(holder, farWorld, low ? 'low' : 'high');
+  S.trial = T;
+  return { I, T, S };
+}
+
 export function trialView(q, stage) {
   initProps();
   const warnings = [];
   let palette = q.palette || 'vermilion', lod = q.lod || 'near', at = q.at || 'town';
   if (!TRIALS[palette]) { warnings.push(`palette=${palette} is not on trial (${Object.keys(TRIALS).join(', ')})`); palette = 'vermilion'; }
   if (!LODS.includes(lod)) { warnings.push(`lod=${lod} is not a level of detail (${LODS.join(', ')})`); lod = 'near'; }
-  farWorld ||= new World(FAR.seed, 'far');
-  const H0 = farWorld.harbour, I = { ...H0, name: palette, russet: palette === 'vermilion', biome: BIOME[palette] || H0.biome };
-  const T = layoutTown(I, specOf(palette, TRIALS[palette])), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
-  const root = new THREE.Group(), holder = new THREE.Group();
+  const root = new THREE.Group(), holder = new THREE.Group(), { I, T, S } = trialTown(palette, holder, q.low === '1'), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
   holder.position.set(-I.x, 0, -I.z);
   root.add(holder);
   stage.add(root);
-  const S = new TrialStreamer(holder, farWorld, q.low === '1' ? 'low' : 'high');
-  S.trial = T;
   S.build(I);
   const rec = S.built.get(I);
   for (const o of rec.lod.outline) o.visible = lod !== 'far';
