@@ -160,22 +160,23 @@ function stallAir(M, parts) {
 /**
  * The boardwalks before the houses on piles, as town-shapes.js draws them (planks at the stilts' deck), and
  * how you get onto one: it begins a little seaward of the quay's end and half a metre above it, so it is
- * carried back along the quay's front and a step laid up to it from the quay.
+ * carried back along the quay's front and a step laid up to it from the quay. The sea never draws those two:
+ * they go in `added`, the way up's own, and are drawn with it (ashore/town.js).
  */
-function boardwalks(T, ground, out) {
+function boardwalks(T, ground, out, added) {
   const D = STILTS.deck - 0.1, thick = 0.3;
   for (const P of T.paving) {
     if (P.kind !== 'boardwalk' || P.pts.length < 2) continue;
-    const plank = (x, z, ux, uz, hl, hw, top) => out.push(obox(x, top - thick / 2, z, hw, thick / 2, hl, Math.atan2(ux, uz), 'wood'));
+    const plank = (x, z, ux, uz, hl, hw, top, to = out) => to.push(obox(x, top - thick / 2, z, hw, thick / 2, hl, Math.atan2(ux, uz), 'wood'));
     for (let i = 1; i < P.pts.length; i++) {
       const a = P.pts[i - 1], b = P.pts[i], l = Math.hypot(b.x - a.x, b.z - a.z);
       if (l > 1e-3) plank((a.x + b.x) / 2, (a.z + b.z) / 2, (b.x - a.x) / l, (b.z - a.z) / l, l / 2 + 0.05, P.w / 2, D);
     }
     const [a, b] = P.pts, l = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, back = 0.8;
-    const cx = a.x - ux * back, cz = a.z - uz * back, off = P.w / 2 + 0.3, sx = cx - a.px * off, sz = cz - a.pz * off;
-    plank(cx, cz, ux, uz, back + 0.05, P.w / 2, D);
+    const cx = a.x - ux * (back + 0.05), cz = a.z - uz * (back + 0.05), off = P.w / 2 + 0.3, sx = cx - a.px * off, sz = cz - a.pz * off;
+    plank(cx, cz, ux, uz, back + 0.05, P.w / 2, D, added);
     const quay = Math.max(QUAY.top, ground(sx - a.px * 0.6, sz - a.pz * 0.6) + LIFT.quay);
-    out.push(obox(sx, (quay + D) / 2 - 0.5, sz, 0.35, 0.5, back, Math.atan2(ux, uz), 'wood'));
+    added.push(obox(sx, (quay + D) / 2 - 0.5, sz, 0.35, 0.5, back, Math.atan2(ux, uz), 'wood'));
   }
 }
 
@@ -281,7 +282,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
       wall(p.x - p.px * half, p.z - p.pz * half, p.x + p.px * half, p.z + p.pz * half, ux / ul, uz / ul);
     }
   }
-  boardwalks(T, ground, colliders);
+  boardwalks(T, ground, colliders, way.colliders);
   colliders.push(...way.colliders);
   const groundTag = (x, z) => { const k = paveAt(x, z); return k ? 'paving' : ground(x, z) < 1.4 ? 'sand' : 'grass'; };
 

@@ -4935,7 +4935,7 @@ const checks = {
   // else has; every port towns.js lets you walk (WALKABLE, read from its source: it draws) has a town whose
   // level gives you a way aboard on the pier, beside where you step ashore; and laid as the game lays it, on
   // the ground, the paving and the kerbs as they are drawn, your feet and the furniture are on them, and the
-  // camera keeps out of the houses at every door.
+  // camera keeps out of the houses at every door. Once the mountain has woken, Saltmarsh's can't be walked.
   async townplay() {
     const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
     const { world } = await realWorld();
@@ -5002,6 +5002,15 @@ const checks = {
         expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something at the ${Q.id}, turned ${k * 45}° from the door`);
       }
     }
+    // ---- once the mountain has woken, neither of the two islands it moved can be walked: the port there is a camp
+    const can = source[join(SRC, 'towns.js')].match(/^    return (!!I && .*WALKABLE\.has\(I\.name\) && !!townSpec\(I\.name\)).*;$/m)?.[1], { NAMES } = await load('eruption-text.js');
+    expect(can, "towns.js: canWalk isn't the line this check reads");
+    const canWalk = can ? new Function('WALKABLE', 'townSpec', `return (I) => ${can};`)(new Set(names), S.townSpec) : () => false, open = () => world.islands.filter(canWalk).map((I) => I.name).sort();
+    expect(open().join() === [...names].sort().join(), `towns.js: the towns that can be walked are ${open().join(', ')}, not WALKABLE's`);
+    world.applyEruption(true, NAMES);
+    expect(open().join() === names.filter((n) => n !== 'Saltmarsh Harbor').sort().join() && world.ports.some((I) => I.camp), `after the eruption the towns that can be walked are ${open().join(', ')}`);
+    world.applyEruption(false);
+    expect(open().includes('Saltmarsh Harbor') === names.includes('Saltmarsh Harbor'), 'Saltmarsh Harbor is not itself again once the eruption is undone');
     return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
   },
 
@@ -5022,7 +5031,7 @@ const checks = {
     for (const I of world.ports) {
       const crew = P.crewHome(world, I, allCrew), away = P.castawaysHome(I.name, everyone), G = P.guestsAt({ crew, castaways: away });
       for (const C of crew) expect(homePort(world, C) === I && G.some((Q) => Q.id === C.id && Q.look?.skin), `${I.name}: ${C.id} lives here but isn't in the street`);
-      for (const W of away) if (W.profile) {
+      for (const W of away) if (W.profile || W.goat) {
         homes++;
         const Q = G.find((K) => K.id === W.id), S = Q && lineOf(Q, { port: I.name, R: blank() });
         expect(S?.lines[0] === CASTAWAY_TEXT.who[W.id].home[0] && S.once === W.id, `${I.name}: ${W.id}, home again, says nothing`);

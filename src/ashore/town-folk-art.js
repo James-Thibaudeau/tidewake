@@ -5,6 +5,8 @@
 //                 set by hand each frame. Every figure is in it twice, fine and plain; which one is drawn goes by
 //                 how near they are (the index is written again as they change places), as FIGURE says
 //   their ink     the nearest of them again, pushed out (toon.js's outline)
+//   the goat      the rescued one (sea-castaway.js's buildGoat), on the same bones: her forelegs hang from the arms',
+//                 her tail from the hem's, and she carries no lantern
 //   the soft lot  a shadow under each, and after dark their lantern's pool of light on the ground and its glow
 //   const art = new TownFolk(crowd.list, { low }); group.add(art.group);
 //   art.update(eye, t, ground)    each frame, after the crowd's: eye is the camera's place
@@ -14,12 +16,15 @@ import { part, mergeParts } from '../outfits.js';
 import { toonMaterial, toonGradient, outlineMaterial, outlineNormals } from '../toon.js';
 import { pieces, HIP, HIP_X, SHOULDER, SHOULDER_X } from '../eruption-folk-art.js';
 import { FIGURE } from '../town-people.js';
+import { damp, smoothstep } from '../util.js';
 
 const W = '#ffffff';                       // tinted as the look says
 const Q = { fine: 0.72, plain: 0.4 };      // how round: pieces(q)
 const BODY = 0, HEAD = 1, ARM_L = 2, ARM_R = 3, LEG_L = 4, LEG_R = 5, HEM = 6, LAMP = 7, BONES = 8;
 const NECK = 1.47, HAND = -0.6;
 const GLASS = '#ffd98a';
+// the goat's colours (sea-castaway.js's), and where her neck and her legs are jointed: [y, z]
+const GOAT = { white: '#f3efe6', shade: '#d9d2c4', horn: '#8d7a62', hoof: '#3b3430', neck: [0.76, 0.38], hip: [0.52, 0.27], wide: 0.13, tail: [0.76, -0.41] };
 
 // ------------------------------------------------------------------ what is their own
 /** The extra pieces, in figure space as eruption-folk-art.js's are (what is held hangs from the shoulder, its hand at HAND). */
@@ -53,12 +58,27 @@ function extras(q) {
     basket: [part(cyl(0.19, 0.13, 0.17, 10), '#b98a4e', { y: HAND - 0.26, z: 0.03, sx: 1.2, rx: 0.3 }), ...(fine ? [part(new THREE.TorusGeometry(0.17, 0.014, 3, 5, Math.PI), '#8a6234', { y: HAND - 0.18, z: 0.03, sy: 1.1 }), ...[['#d9a55a', -0.08, 0.0], ['#c8553a', 0.07, 0.05], ['#6f9a4a', 0.04, -0.07]].map(([c, x, z]) => part(ball(0.075, 5, 4), c, { x, y: HAND - 0.17, z: z + 0.03 }))] : [])],
     fish: [part(ball(0.07, 8, 5), '#8fb0c4', { y: HAND - 0.17, sy: 2.6, sz: 0.55 }), part(new THREE.ConeGeometry(0.075, 0.12, 4), '#6d92a8', { y: HAND + 0.03, rx: Math.PI, sz: 0.4 })],
     net: [part(new THREE.ConeGeometry(0.19, 0.62, n(9, 5), 1, true), '#6f8f7a', { y: HAND - 0.28, sz: 0.6 }), part(cyl(0.19, 0.19, 0.03, 9), '#c9b48a', { y: HAND - 0.58, sz: 0.6 })],
+    rake: [part(cyl(0.017, 0.017, 1.9, 6), '#a07040', { y: HAND + 0.28, z: 0.16, rx: 0.38 }), part(box(0.46, 0.14, 0.03), '#c9a46a', { y: HAND + 1.16, z: 0.51, rx: 0.38 })],
+    // the goat, standing where a figure does and facing the same way; her legs hang from their joints at 0
+    goat: [part(ball(0.3, 13, 9), GOAT.white, { y: 0.64, sx: 0.8, sy: 0.92, sz: 1.5 }), part(ball(0.2, 9, 6), GOAT.white, { y: 0.71, z: 0.3, sx: 0.85, sz: 0.95 })],
+    goatHead: [
+      part(cyl(0.085, 0.125, 0.3, 8), GOAT.white, { y: GOAT.neck[0] + 0.08, z: GOAT.neck[1] + 0.03, rx: 0.35 }),
+      part(ball(0.12, 10, 7), GOAT.white, { y: 1.0, z: 0.5, sx: 0.85, sy: 0.9, sz: 1.15 }), part(ball(0.082, 8, 5), GOAT.white, { y: 0.955, z: 0.62, sx: 0.85, sy: 0.85, sz: 1.15 }),
+      part(new THREE.ConeGeometry(0.042, 0.17, n(6, 4)), GOAT.shade, { y: 0.825, z: 0.6, rx: Math.PI }),
+      ...[1, -1].flatMap((s) => [
+        part(new THREE.ConeGeometry(0.032, 0.17, n(6, 4)), GOAT.horn, { x: s * 0.05, y: 1.15, z: 0.44, rx: -0.45, rz: s * -0.12 }), part(new THREE.ConeGeometry(0.02, 0.14, n(6, 4)), GOAT.horn, { x: s * 0.068, y: 1.255, z: 0.36, rx: -1.15, rz: s * -0.12 }),
+        part(ball(0.058, 7, 4), GOAT.shade, { x: s * 0.14, y: 1.0, z: 0.44, sx: 1.6, sy: 0.45, sz: 0.75, rz: s * -0.35 }),
+      ]),
+    ],
+    goatFace: fine ? [...[1, -1].map((s) => part(ball(0.021, 7, 5), '#1a1420', { x: s * 0.083, y: 1.03, z: 0.575 })), part(ball(0.03, 7, 5), '#c99a92', { y: 0.97, z: 0.705, sx: 1.2, sy: 0.75, sz: 0.6 }), part(box(0.055, 0.01, 0.01), '#7a3a32', { y: 0.918, z: 0.7 })] : [],
+    goatLeg: [part(cyl(0.05, 0.036, 0.46, 7), GOAT.shade, { y: -0.23 }), part(cyl(0.04, 0.05, 0.08, 7), GOAT.hoof, { y: -0.48 })],
+    goatTail: [part(new THREE.ConeGeometry(0.05, 0.17, n(6, 4)), GOAT.white, { y: 0.07, z: -0.03, rx: -0.4 })],
     // the lantern, hung from its ring at 0
     lamp: [part(box(0.13, 0.025, 0.13), '#7a5426', { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), '#7a5426', { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), '#c9a44a', { y: -0.04 })] : [])],
   };
 }
 
-const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish'];   // not drawn from across a street
+const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish', 'rake'];   // not drawn from across a street
 const shapes = new Map();   // q -> { name: { position, normal, color, ink, count } }
 /** Every piece at `q`, once: its points, and which way its ink is pushed. */
 function shapesAt(q) {
@@ -69,7 +89,7 @@ function shapesAt(q) {
     const g = mergeParts(parts), A = g.attributes;
     out[name] = { position: A.position.array, normal: A.normal.array, color: A.color.array, ink: outlineNormals(g), count: A.position.count };
     // (what is drawn on a face or a coat, not standing out from it, gets next to no ink of its own)
-    const S = out[name], own = name === 'skin' || name === 'body', flat = name === 'brows' || name === 'splashes';
+    const S = out[name], own = name === 'skin' || name === 'body', flat = name === 'brows' || name === 'splashes' || name === 'goatFace';
     for (let i = 0; i < S.ink.length; i += 3) if (flat || (own && S.color[i] + S.color[i + 1] + S.color[i + 2] < 2.99)) for (let k = 0; k < 3; k++) S.ink[i + k] *= 0.01;
     g.dispose();
   }
@@ -83,6 +103,7 @@ const HATS = { brim: 'hat', cap: 'cap', straw: 'straw', scarf: 'scarf', tricorn:
 
 /** Look L as pieces: [name, bone, colour]. */
 function piecesOf(L) {
+  if (L.goat) return [['goat', BODY, W], ['goatHead', HEAD, W], ['goatFace', HEAD, W], ...[ARM_L, ARM_R, LEG_L, LEG_R].map((b) => ['goatLeg', b, W]), ['goatTail', HEM, W]];
   const out = [['body', BODY, L.coat], ['skin', HEAD, L.skin], ['arm', ARM_L, L.coat], ['arm', ARM_R, L.coat], ['hand', ARM_L, L.skin], ['hand', ARM_R, L.skin], ['leg', LEG_L, L.legs], ['leg', LEG_R, L.legs], ['brows', HEAD, L.hairCol]];
   if (L.dress) out.push(['dress', HEM, L.hem || L.coat]);
   // (a headscarf covers the hair; under any other hat it is short, or hangs out behind)
@@ -101,7 +122,7 @@ function piecesOf(L) {
 }
 
 // how the right arm carries each thing (forward, out), and whether it works at it a little
-const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12] };
+const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0] };
 
 // ------------------------------------------------------------------ the soft lot
 const softMaterial = () => new THREE.ShaderMaterial({
@@ -225,8 +246,8 @@ export class TownFolk {
       const N = P.now;
       if (!N.out) return;
       const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma' || !!P.perch;
-      if (!N.window) lay(0, 0.42, 0.95 * s, N.x, N.y + 0.02, N.z, !on);
-      if (N.lamp > 0.02 && !N.window) {
+      if (!N.window) lay(0, 0.42, (P.look.goat ? 1.25 : 0.95) * s, N.x, N.y + 0.02, N.z, !on);
+      if (N.lamp > 0.02 && !N.window && lamp) {
         const flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.05 + Math.sin(t * 23 + i) * 0.03;
         lay(1, 0.3 * light * N.lamp * flick, 5.2, lamp.x, (on ? N.y : ground(lamp.x, lamp.z)) + 0.025, lamp.z, !on);
         lay(2, 0.75 * light * N.lamp * flick, 1.1, lamp.x, lamp.y, lamp.z, false);
@@ -247,8 +268,24 @@ export class TownFolk {
     return M;
   }
 
+  /** The goat's: chewing, now and then down for another mouthful, unless you are near: then she looks at you. No lantern. */
+  poseGoat(P, i, t) {
+    const N = P.now, G = GOAT, step = Math.sin(N.stride) * N.go * 0.5, B = this.bones, at = i * BONES, root = this._root ||= new THREE.Matrix4();
+    root.compose(_v.set(N.x, N.y + Math.abs(Math.cos(N.stride)) * 0.03 * N.go, N.z), _q.setFromEuler(_e.set(0, N.yaw, 0)), _s.setScalar(P.look.size || 1));
+    B[at + BODY].matrixWorld.copy(root);
+    const watched = P.held > 0 || Math.abs(N.head) > 0.12, down = watched ? 0 : smoothstep(0.1, 0.5, Math.sin(t * 0.45 + i));
+    P.graze = damp(P.graze ?? down, down, 3, Math.min(0.1, Math.max(0, t - (P.grazed ?? t)))); P.grazed = t;
+    this.joint(i, HEAD, root, 0, G.neck[0], G.neck[1], P.graze * 1.15 + Math.sin(t * 7) * 0.03, N.head * 0.9, Math.sin(t * 3.5) * 0.035, 0).multiply(_b.makeTranslation(0, -G.neck[0], -G.neck[1]));
+    for (const [b, s, z, k] of [[ARM_L, 1, 1, 1], [ARM_R, -1, 1, -1], [LEG_L, 1, -1, -1], [LEG_R, -1, -1, 1]]) this.joint(i, b, root, s * G.wide, G.hip[0], z * G.hip[1], step * k, 0, 0);
+    const flick = Math.max(0, Math.sin(t * 0.9 + 1)) ** 8;
+    this.joint(i, HEM, root, 0, G.tail[0], G.tail[1], 0, 0, Math.sin(t * 22) * 0.5 * flick);
+    B[at + LAMP].matrixWorld.copy(NONE);
+    return null;
+  }
+
   /** One figure's bones for this frame. Returns where its lantern hangs. */
   pose(P, i, t) {
+    if (P.look.goat) return this.poseGoat(P, i, t);
     const N = P.now, L = P.look, s = L.size || 1, go = N.go, step = Math.sin(N.stride) * go, own = i * 1.7, B = this.bones, at = i * BONES, talk = P.held > 0 ? 1 : 0;
     const bob = Math.abs(Math.cos(N.stride)) * 0.045 * go * s, root = this._root ||= new THREE.Matrix4(), body = this._body ||= new THREE.Matrix4();
     root.compose(_v.set(N.x, N.y + bob, N.z), _q.setFromEuler(_e.set(0, N.yaw, step * 0.03)), _s.setScalar(s));
