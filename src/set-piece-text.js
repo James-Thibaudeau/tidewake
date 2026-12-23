@@ -19,6 +19,12 @@ export const PIECE_TEXT = {
     fort: 'an old fort and its cannon',
     face: 'a great stone face',
     rowboat: 'a rowboat stuck in a tree',
+    shrine: 'a waterfall shrine',
+    cave: "a smugglers' cave",
+    figurehead: "a frozen ship's figurehead",
+    cottage: "a lighthouse keeper's cottage",
+    turtles: 'a turtle nesting beach',
+    hull: "a shipwright's half-built hull",
   },
   // where it stands, by the island's plan (true wherever on it the kit stands: the top, or under it; a Gorge's and a
   // Sinkhole's down on the floor, which tools/check.mjs makes sure of)

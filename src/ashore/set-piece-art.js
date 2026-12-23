@@ -3,7 +3,10 @@
 // to the same numbers as the solids you bump into. Its +z is its front, and
 // y = 0 is its foot: its footing goes FOOTING m on down into the ground, so it
 // stands on a slope. What moves is a mesh of its own: the windmill's sails,
-// the bell, a pennant, the hot spring's steam and the hermit's smoke.
+// the bell, a pennant, the hot spring's steam and the hermit's smoke, water that
+// falls. What glows (a lamp, a window) is a mesh of its own too, lit by itself.
+// The first fourteen kits are here, the later six in set-piece-more.js, and what
+// they are all built from (colours, beams, planks) in set-piece-bits.js.
 //
 // buildSetPiece(kind, { scale, seed }) → { group, update(dt, t), dispose() }:
 // ashore at scale 1 (levelgen.js), at sea a small model on the island's high
@@ -12,57 +15,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, jitter, propMaterial, thinOutline } from '../props.js';
 import { TAU } from '../util.js';
+import { C, box, cylG, lump, footing, beam, boatLines } from './set-piece-bits.js';
+import { MORE_KITS } from './set-piece-more.js';
 import { SET_PIECES, FOOTING, ORGAN, RIBS, RIB_SPAN, RIM, FORT, LEGS, BED } from './set-pieces.js';
 
-const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const cylG = (rt, rb, h, n = 10) => new THREE.CylinderGeometry(rt, rb, h, n);
-const lump = (r, seed, amt = 0.12) => jitter(new THREE.IcosahedronGeometry(r, 1), r * amt, seed);
-
-// Colours, in the props' palette.
-const C = {
-  footing: '#8e867a', footing2: '#6f685f',
-  wash: '#efe6d2', wash2: '#cdbfa2', roof: '#8a4a32', roof2: '#6a3826', door: '#6a4a30', glass: '#3a3a48', sail: '#f3ead6', spar: '#7a5a3a',
-  tower: '#e9e2d4', tower2: '#c9bfae', band: '#c4513e', band2: '#9a3a2c', rubble: '#cfc6b4', ivy: '#5f9a4a',
-  stone: '#9a958c', stone2: '#77726a', moss: '#7ea35a', slab: '#8f8a80',
-  bone: '#efe6cf', bone2: '#cdbf9d', socket: '#5a4e40',
-  timber: '#8b6440', timber2: '#6a4a2e', shingle: '#6b5a4a', bronze: '#b8873a', bronze2: '#8a5f22', rope: '#cdb68a',
-  rock: '#6f6a66', rock2: '#55504d', water: '#7fd3d6', water2: '#5bb8c4', steam: '#f4f6f8',
-  basalt: '#4d4648', basalt2: '#3a3436', cap: '#635a5c',
-  shell: '#e8cdd6', shell2: '#a77f95', mantle: '#6fbfb4', pearl: '#fbf3ee',
-  silk: '#d65a45', silk2: '#f1e3c2', wicker: '#b98a4e', wicker2: '#8a6234', sack: '#a8926a',
-  thatch: '#d0a95a', thatch2: '#a37c3a', soil: '#5a4230', leaf: '#6fae4c', leaf2: '#4c8a3c', cloth: '#5f7fa8', straw: '#e3c474',
-  iron: '#43474f', iron2: '#2f3239', bore: '#0f1013',
-  bark: '#7a5a42', bark2: '#5a4030', hull: '#c9473a', hull2: '#f0e6d0', plank: '#a9784a',
-};
-
-/** The footing: a skirt of rough stone from just under the ground down into it, `r` wide. */
-function footing(r, P) {
-  P.push(part(jitter(cylG(r, r * 1.08, FOOTING + 0.15, 12), 0.05, 3), C.footing, { y: -FOOTING / 2 + 0.05, c2: C.footing2, split: 0.6 }));
-}
-
-/** A beam from a to b ([x, y, z] each): square, `w` thick, or round where `r2` is given (`w` its radius at a, `r2` at b). */
-const UP = new THREE.Vector3(0, 1, 0);
-function beam(a, b, w, color, r2 = 0, t = {}) {
-  const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), len = D.length();
-  const g = r2 ? cylG(r2, w, len, t.n || 7) : box(w, len, w);
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, D.normalize()));
-  return part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color, { c2: t.c2, split: t.split });
-}
-
-/** A rowboat's lines: a round shape of radius 1 drawn out to a bow and a stern (along x), its ends swept up. */
-function boatLines(g, L, W, H) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), e = Math.min(1, Math.abs(x));
-    p.setXYZ(i, x * L, y * H + 0.3 * e * e * H, z * W * (1 - 0.3 * e * e));
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
 // --------------------------------------------------------------------- kits
-// Each returns { body: [geometry], moving: [{ parts: [geometry], pivot: [x, y, z], spin|sway|wave }],
-// steam: [[x, y, z]] and puff: what is not as PUFF has it }.
+// Each returns { body: [geometry], moving: [{ parts: [geometry], pivot: [x, y, z], spin|sway|wave|fall }],
+// glow: [geometry] (lit by itself, day and night), steam: [[x, y, z]] and puff: what is not as PUFF has it }.
+// A `fall` ({ gap, speed }) is water: parts the same every `gap` m down, slid down by up to one gap and back again.
 const KITS = {
   windmill() {
     const P = [], sails = [];
@@ -335,19 +295,26 @@ const KITS = {
     hook.push(part(new THREE.TorusGeometry(0.26, 0.05, 5, 8, Math.PI), C.iron, { y: -1.26, rz: Math.PI }));
     return { body: P, moving: [{ parts: hook, pivot: bow, sway: 0.12 }] };
   },
+  ...MORE_KITS,
 };
 
 /** Every kit has a look. */
 export const PIECE_LOOKS = Object.keys(KITS);
 
-function meshOf(parts, own) {
+const glowMaterial = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+/** The parts as one mesh and its ink line (none on what glows, or on falling water). */
+function meshOf(parts, own, { glow = false, inked = !glow } = {}) {
   const geo = mergeGeometries(parts);
   for (const p of parts) p.dispose();
   geo.computeBoundingSphere();
   own.push(geo);
-  const g = new THREE.Group(), mesh = new THREE.Mesh(geo, propMaterial), ink = new THREE.Mesh(geo, thinOutline);
+  const g = new THREE.Group(), mesh = new THREE.Mesh(geo, glow ? glowMaterial : propMaterial);
+  g.add(mesh);
+  if (!inked) return g;
+  const ink = new THREE.Mesh(geo, thinOutline);
   ink.userData.lod = 'outline';
-  g.add(mesh, ink);
+  g.add(ink);
   return g;
 }
 
@@ -381,15 +348,16 @@ function steamPuffs(spots, group, own, how = PUFF) {
 export function buildSetPiece(kind, opts = {}) {
   const K = KITS[kind];
   if (!K) throw new Error(`no set piece called "${kind}"`);
-  const { body, moving, steam = [], puff } = K(), own = [], group = new THREE.Group();
+  const { body, moving, glow = [], steam = [], puff } = K(), own = [], group = new THREE.Group();
   group.name = `piece:${kind}`;
   group.add(meshOf(body, own));
+  if (glow.length) group.add(meshOf(glow, own, { glow: true }));
   const movers = moving.map((m) => {
     const pivot = new THREE.Group();
     pivot.position.set(...m.pivot);
-    pivot.add(meshOf(m.parts, own));
+    pivot.add(meshOf(m.parts, own, { inked: !m.fall }));
     group.add(pivot);
-    return { ...m, pivot };
+    return { ...m, pivot, pivot0: m.pivot[1] };
   });
   const puffs = steam.length ? steamPuffs(steam, group, own, { ...PUFF, ...puff }) : null;
   group.scale.setScalar(opts.scale || 1);
@@ -400,6 +368,7 @@ export function buildSetPiece(kind, opts = {}) {
       for (const m of movers) {
         if (m.spin) m.pivot.rotation.z = -(t + phase) * m.spin;
         if (m.sway) m.pivot.rotation.x = Math.sin((t + phase) * 1.3) * m.sway;
+        if (m.fall) m.pivot.position.y = m.pivot0 - (((t + phase) * m.fall.speed) % m.fall.gap);
         if (m.wave) m.pivot.rotation.y = Math.sin((t + phase) * 1.7) * m.wave;
       }
       puffs?.update(t + phase);

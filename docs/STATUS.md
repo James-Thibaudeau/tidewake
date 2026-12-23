@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-21.
+Updated 2026-12-23.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 24) ·
@@ -4187,7 +4187,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
   three of Phase 17's moves, its own first. The landmark levels weren't
   touched. Its design is now in
   [shipped-plans.md](shipped-plans.md#phase-18-a-level-of-its-own-for-every-island-shipped);
-  what is left over (six more set pieces, some of the plans' own moves)
+  what is left over (some of the plans' own moves, the basalt organ's hum)
   is in [feature-plan.md](feature-plan.md#left-over-from-shipped-phases),
   and the gaps are under *Known issues*. The set pieces haven't been played
   by a person.
@@ -4354,7 +4354,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
   - [x] 18.4 ([#191](https://github.com/James-Thibaudeau/tidewake/pull/191)) set pieces: built, not yet played by a person. Every
     ordinary island, in the home sea and the far one, has one thing to
     remember it by, ashore and at sea, and the chart's card says it once
-    you've been there (*"Fern Cay: a windmill on the islets."*).
+    you've been there (*"Fern Cay: a shipwright's half-built hull on the
+    islets."*).
     - The first eight kits: a windmill, a ruined lighthouse, a ring of
       standing stones, a whale's bones, a bell in a wooden frame, a hot
       spring, a basalt organ, a giant clam. Each says which biomes and
@@ -4377,17 +4378,46 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       footing where the whole island is steeper: most hot springs were buried
       in their hills. Ashore a wall flush with the ground no longer runs into
       a kit's footing. New sheet: `pieces-round`.
-    - Still to build: the plan's other six kits, and the organ's hum (no
-      sound yet). They are listed under *Left over from shipped phases* in
+    - The last six kits
+      ([#208](https://github.com/James-Thibaudeau/tidewake/pull/208)), so all twenty: a waterfall
+      shrine, a smugglers' cave, a frozen ship's figurehead, a lighthouse
+      keeper's cottage, a turtle nesting beach, a shipwright's half-built
+      hull. Built, not yet played by a person.
+      - Cold and volcanic islands had the fewest to choose from: cold had six
+        or seven by plan and now has eight to eleven, volcanic four to six
+        and now six to nine. The figurehead is the cold islands' own, the
+        turtles the tropical ones' own.
+      - The turtles belong on the sand by the landing, not at the top: a kit
+        may say `shore` (placed on the beach ashore, on the flattest dry sand
+        at sea: `beachSpot`) and `level` (how far its ground may rise and
+        fall).
+      - The art is `ashore/set-piece-more.js`; what both art files share moved
+        to `ashore/set-piece-bits.js`. A kit may have parts that glow by night
+        (`glow`: lamps, windows, the shrine's flame) and falling water
+        (`fall`).
+      - The islands were handed out afresh: 78 of the home sea's 93 ordinary
+        islands and 22 of the far sea's 29 have another set piece than they
+        had (28 and 7 of them one of the new six). Which island has which is
+        saved nowhere.
+      - At sea how much of a hill may stand over a kit's foot goes by its
+        `body`, without its mast, boom or legs: a cottage was hidden up to its
+        chimney by the peak it stood on.
+      - A scattered boulder no longer stands on a set piece or in front of
+        one: they paid it no heed before. And a long line on the chart's card
+        is drawn smaller on a phone, where it ran off both sides.
+      - New sheet: `pieces-new`.
+    - Still to build: the organ's hum (no sound yet), under *Left over from
+      shipped phases* in
       [feature-plan.md](feature-plan.md#left-over-from-shipped-phases).
     - Who gets which: `assignPieces` (no dice, as `assignMoves`) gives
       each island a kit no island within `APART` has (1.5 km with the first
-      eight kits, 3 km with fourteen), the least used in its biome.
+      eight kits, 3 km since), the least used in its biome.
     - Where it stands: `placePiece`, last in `layoutLevel` with no dice, at
       the summit, or on a Gorge or a Sinkhole at the floor; on level,
       clear of everything a level has, and with a way to it from the walk
-      that the test climber takes. On four low islands (rings and
-      islets) no spot on top has room and it stands beside the path. It
+      that the test climber takes (the turtles: on the sand). On five
+      low islands (four rings and one of islets) no spot on top has room and it
+      stands beside the path. It
       moves nothing else on the level, so no island needed a new `lv`
       (7 in `RELEVELED` is still unused) and Climb's baseline is as it was.
     - At sea: a model 2.6 times as big on the island's flattest high
@@ -5013,8 +5043,8 @@ Port Haven, and 22.5, the other eight towns, are built and wait to be played too
 22.6 is what is next of Phase 22. Once the
 words are in, 23.6 and 24.5 can each run beside it. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
-Left over from shipped phases (six more set pieces, some of the plans'
-own moves) can be picked up any time.
+Left over from shipped phases (some of the plans' own moves) can be
+picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5467,14 +5497,17 @@ own moves) can be picked up any time.
 ## Known issues
 
 From Phase 18.4 (set pieces):
-- [ ] Nobody has played the six newer kits by hand (the watchtower, the
-  balloon, the hut, the fort, the stone face, the rowboat in a tree).
+- [ ] Nobody has played the twelve newer kits by hand (the watchtower, the
+  balloon, the hut, the fort, the stone face, the rowboat in a tree; the
+  shrine, the cave, the figurehead, the cottage, the turtles, the hull).
 - [ ] From far out only the tall kits show (the windmill, the watchtower, the
   lighthouse, and whatever stands on a bare summit); on a big wooded island
   the hut, the balloon, the rowboat, the bones and the clam show only as you
-  come close.
-- [ ] On four low islands (rings and islets) the set piece stands beside
-  the path, not on top: no spot up there has the room.
+  come close. Of the last six, the cottage, the figurehead, the hull and the
+  cave show on an open hill and not among trees; the shrine and the turtles
+  only close.
+- [ ] On five low islands (four rings and one of islets) the set piece stands
+  beside the path, not on top: no spot up there has the room.
 - [ ] At sea the model stands on the island's flattest high ground, which
   needn't be where the level puts it ashore.
 

@@ -49,10 +49,14 @@ export class IslandCardUI {
   drawIslandCard(g, X, Y, z, dpr) {
     const m = this.map, I = m.card != null && this.game.world?.islands[m.card];
     if (!I || !this.game.state?.discovered?.has(I.id) || m.page === 'far') return;
-    const text = this.islandCardLine(I), size = Math.round(14 * dpr), pad = 10 * dpr;
+    const text = this.islandCardLine(I), pad = 10 * dpr, W = g.canvas.width, font = (px) => `600 ${px}px Fredoka, sans-serif`;
+    let size = Math.round(14 * dpr);
     g.save();
-    g.font = `600 ${size}px Fredoka, sans-serif`;
-    const W = g.canvas.width, w = g.measureText(text).width + pad * 2, h = size + pad * 1.6;
+    g.font = font(size);
+    // (a long line on a phone: smaller, so it fits)
+    const room = W - 16 * dpr - pad * 2, long = g.measureText(text).width;
+    if (long > room) { size = Math.floor((size * room) / long); g.font = font(size); }
+    const w = g.measureText(text).width + pad * 2, h = size + pad * 1.6;
     const x = Math.min(Math.max(8 * dpr, X(I.x) - w / 2), W - w - 8 * dpr), y = Math.min(Y(I.z) + I.r * 1.05 * z + 8 * dpr, g.canvas.height - h - 70 * dpr);
     g.fillStyle = 'rgba(255,248,231,0.96)'; g.strokeStyle = '#6b5536'; g.lineWidth = 2 * dpr;
     g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 8 * dpr) : g.rect(x, y, w, h); g.fill(); g.stroke();
