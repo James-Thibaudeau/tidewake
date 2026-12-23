@@ -340,6 +340,7 @@ function buildings(L) {
       ['quad', 'door', 0.9, 1.7, 'f', 0, 0, 1.96],
     ],
     panes: ['f', 'b', 'l', 'r'].map((f) => screen(f, 0, 8.62, 1.6, 1.45, 0.95, 'early')),
+    solid: [['box', 'stone', 3.7, 4.1, 3.7, 0, 0, 0], ['box', 'stone', 3.0, 4.1, 3.0, 0, 4.1, 0]],
     block: null, smoke: [], door: 0,
   };
   return { cottage, house, tall, row, warehouse, tavern, church, lighthouse };
@@ -404,6 +405,12 @@ const THINGS_EAST = {
   steps: [['box', 'stone', 1.6, 0.5, 0.6, 0, -0.5, 0.3], ['box', 'stone', 1.6, 0.5, 0.6, 0, -1.0, 0.9]],
 };
 
+/** What of them you walk into that is drawn face by face, as boxes (ashore/town-level.js). */
+const SOLIDS = {
+  skiff: [['box', 'hull', 1.5, 0.72, 4.0, 0, 0, -0.3], ['box', 'hull', 0.6, 0.95, 0.8, 0, 0, 2.05]],
+  pineWall: [['cyl', 'bark', 0.2, 2.1, 0.2, 1.15, -0.3, -0.68]],
+};
+
 // ------------------------------------------------------------------ the palettes
 
 const SHARED = {
@@ -416,7 +423,7 @@ const SHARED = {
 export const EAST = {
   templates: buildings(LOOKS.vermilion),
   templatesFor: { snow: buildings(LOOKS.snow), redTile: buildings(LOOKS.redTile) },
-  things: THINGS_EAST,
+  things: THINGS_EAST, solids: SOLIDS,
   palettes: {
     // Sable's harbour: dark timber, white plaster, blue-grey tile, red lacquer
     vermilion: {

@@ -840,7 +840,7 @@ it together.
 | 24.4 | `feature/far-islands` | **Shipped** ([#187](https://github.com/James-Thibaudeau/tidewake/pull/187)). Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
 | 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
 | 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
-| 24.6b | `feature/far-harbour` | The tenth port: its town in the vermilion palette, the gate in the water, the race in, the house and its three shares, its near kit for walking | 24.6a; the text approved | Fable 5.2, high |
+| 24.6b | `feature/far-harbour` | The tenth port: its town in the vermilion palette, the gate in the water, the race in, the house and its three shares, walking it (its near kit is built) | 24.6a; the text approved | Fable 5.2, high |
 | 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6b | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
@@ -864,12 +864,22 @@ About 110 lines.
   costs 25,694 triangles on High and 22,922 on Low, of 30,000 and 24,000,
   so the gate and the house have about 1,000 to share on Low, unless a few
   houses go. The house on the hill is a template still to draw: it is to be
-  the kit's largest. There is no near kit for the style yet (`NEAR_KITS`
-  in `town-near.js`), so the town can't be walked.
+  the kit's largest. The style's near kit is built (`town-near-east.js`,
+  a piece of 24.6b done ahead of it), and all three trial towns are walked
+  by the `townnear` check and in the gallery. On foot the vermilion town
+  leaves 33,636 triangles on High and 12,792 on Low for its people, gate
+  and house. Nineteen people, a home port's number, cost 17,394 and
+  10,834, so about 16,200 and 1,950 are left for the gate and the house.
+  Still to do for walking it: its places' words and people, its way up
+  (a town with no feature gets a bench at the end of its path, `pathWay`
+  in `ashore/town-ways.js`; the harbour's is to go to the house), and its
+  line in `TOPS` and `KEEPSAKES`. On this island one side of the quay has
+  only one lot for a keeper, so the paint yard is on the other side.
 - **… and 24.7:** the snow village wants `snowed` in its entry, as
   Frostharbor has, or its houses stand in snow on green ground. The red
   tile town is the dearest (23,534 on Low), so its pagoda needs room made
-  for it.
+  for it. On foot, with nineteen people, it has about 1,250 left on Low and
+  the snow town about 6,400.
 - **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far

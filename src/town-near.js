@@ -28,6 +28,7 @@ import { obox } from './ashore/shapes.js';
 import { inPlan, spanOf } from './ashore/town-ways.js';
 import { NORTH_NEAR, NORTH_LOOKS } from './town-near-north.js';
 import { SOUTH_NEAR } from './town-near-south.js';
+import { EAST_NEAR, EAST_LOOKS } from './town-near-east.js';
 import { wayItems, parcelItem } from './town-near-way.js';
 
 /**
@@ -126,7 +127,7 @@ const HOME_NEAR = {
  * lot's edge and how high they go, and `sign: [x, z]`, where its keeper's sign hangs), `balcony` (how
  * far apart the bars of its balconies' railings are), `instead` (what stands where the home kit has something else:
  * { pump: 'orangeTree' }), `reach` (how far its own things reach), `rail` (how the way up's rails are drawn:
- * town-near-way.js), `kerb` ({ high, tag }: a kerb higher than most, drawn as another kind of ground), `door.cased`
+ * town-near-way.js), `step` (how high its doors stand over a lot's floor, on a stone step), `kerb` ({ high, tag }: a kerb higher than most, drawn as another kind of ground), `door.cased`
  * (its templates draw a door's case flat already, which does for Low: true for its sides, 'all' for its lintel too)
  * and `features` (by feature: parts of its own up close, in the feature lot's space, nothing to walk into).
  */
@@ -136,12 +137,14 @@ const over = (K, base = HOME_NEAR) => ({
 });
 const NORTHERN = over(NORTH_NEAR);
 const SOUTHERN = over(SOUTH_NEAR);
+const EASTERN = over(EAST_NEAR);
 
 /** The near kit of each style. A kit may have `looks`: a kit of its own for a palette that needs one (`{ [palette]: kit }`). */
 export const NEAR_KITS = {
   home: HOME_NEAR,
   northern: { ...NORTHERN, looks: Object.fromEntries(Object.entries(NORTH_LOOKS).map(([k, look]) => [k, over(look, NORTHERN)])) },
   southern: { ...SOUTHERN, looks: Object.fromEntries(Object.entries(SOUTH_NEAR.looks).map(([k, look]) => [k, over(look, SOUTHERN)])) },
+  eastern: { ...EASTERN, looks: Object.fromEntries(Object.entries(EAST_LOOKS).map(([k, look]) => [k, over(look, EASTERN)])) },
 };
 
 /** A town's near kit (its palette's own, where it has one), or null where its style has none yet. */
@@ -165,7 +168,7 @@ export function nearTown(level, { low = false } = {}) {
   if (!K) return null;
   const tk = T.spec.kit.templates, seed = 2203 + T.lots.length, items = [], cords = [], kerbs = [];
   const rnd = (a, b) => hash2(a, b, seed);
-  const groundAt = level.groundAt, reachOf = (kind) => K.reach?.[kind] ?? REACH[kind] ?? 0.6;
+  const groundAt = level.groundAt, sill = (K.step ?? 0) + 0.05, reachOf = (kind) => K.reach?.[kind] ?? REACH[kind] ?? 0.6;
 
   // ---- what stands where: nothing in a place, at the way up's foot, on the pier, in anything the level has, or in another
   const spots = [...level.places, ...(level.way?.foot ? [{ ...level.way.foot, id: 'foot' }] : [])];
@@ -198,7 +201,7 @@ export function nearTown(level, { low = false } = {}) {
     const tpl = tk[L.kind], parts = [];
     for (const p of tpl.parts) {
       if (p[0] !== 'quad' || p[1] !== 'door' || p[4] !== 'f') continue;
-      const [, , w, h, , x, y, z] = p, ground = y < 0.05;
+      const [, , w, h, , x, y, z] = p, ground = y < sill;
       if (!low || !D.cased) parts.push(['box', 'frame', D.jamb, h + D.lintel, D.depth, x - w / 2 - D.jamb / 2, y, z, 'bu'], ['box', 'frame', D.jamb, h + D.lintel, D.depth, x + w / 2 + D.jamb / 2, y, z, 'bu']);   // (what is against the wall isn't drawn)
       if (!low || D.cased !== 'all') parts.push(['box', 'frame', w + D.jamb * 2 + 0.12, D.lintel, D.depth + 0.06, x, y + h, z, 'b']);
       if (ground) parts.push(['box', 'sill', w + D.jamb * 2 + 0.1, 0.08, D.sill, x, y - 0.06, z + D.sill / 2 - 0.04, 'bu']);
@@ -231,7 +234,7 @@ export function nearTown(level, { low = false } = {}) {
   // sides: never before a door, nor where it would stand in a place or in anything else the town has there)
   const lay = (L, Q, kinds, gap) => {
     const tpl = tk[L.kind], m = L.mirror ? -1 : 1, door = m * (tpl.door || 0);
-    const doors = tpl.parts.filter((p) => p[0] === 'quad' && p[1] === 'door' && p[4] === 'f' && p[6] < 0.05).map((p) => [m * p[5], p[2] / 2]);
+    const doors = tpl.parts.filter((p) => p[0] === 'quad' && p[1] === 'door' && p[4] === 'f' && p[6] < sill).map((p) => [m * p[5], p[2] / 2]);
     const slots = [];
     for (let u = gap; u < L.hw * 2; u += 0.3) for (const side of [1, -1]) slots.push([door + side * u, L.hd + 0.62, 0, side]);
     for (let u = 0.45; u < L.hd * 1.4; u += 0.3) for (const side of [1, -1]) slots.push([side * (L.hw + 0.62), L.hd - u, side * Math.PI / 2, 0]);
@@ -261,7 +264,7 @@ export function nearTown(level, { low = false } = {}) {
     }
     if (!L || !K.signs[Q.id]) continue;
     // the sign: out from the wall beside the door, on the side with the wall to hang it from
-    const tpl = tk[L.kind], m = L.mirror ? -1 : 1, dw = tpl.parts.find((p) => p[0] === 'quad' && p[1] === 'door' && p[6] < 0.05)?.[2] || 1;
+    const tpl = tk[L.kind], m = L.mirror ? -1 : 1, dw = tpl.parts.find((p) => p[0] === 'quad' && p[1] === 'door' && p[6] < sill)?.[2] || 1;
     const door = m * (tpl.door || 0), hung = K.body?.[L.kind]?.sign, sx = door + (door > 0 ? -1 : 1) * (dw / 2 + 0.55), [x, z] = hung ? lotPoint(L, m * hung[0], hung[1]) : lotPoint(L, sx, L.hd);
     items.push({ kind: 'sign', parts: K.signs[Q.id], M: { x, y: L.floor, z, yaw: L.yaw }, seed: L.seed, solid: false, reach: 0 });
     // what they sell, along the wall (none in front of a door, a step or a window you'd want to see)
@@ -387,8 +390,9 @@ function partBox([, , w, h, d, x, y, z], M) {
 function solidOf(I) {
   let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of I.parts) {
-    if (p[0] === 'quad' || (p[0] === 'ball' && p[6] - p[3] > 1.85) || (p[0] === 'hip' && p[6] > 1.85)) continue;   // (a tree's crown is over your head)
+    if (p[0] === 'quad' || (p[0] === 'ball' && p[6] - p[3] > 1.85) || ((p[0] === 'hip' || p[0] === 'cyl') && p[6] > 1.85)) continue;   // (a tree's crown is over your head, and a parasol)
     let w, d, h, x, y, z;
+    if (p[0] === 'face') { for (const v of p.slice(2)) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y1 = Math.max(y1, v[1]); z0 = Math.min(z0, v[2]); z1 = Math.max(z1, v[2]); } continue; }
     if (p[0] === 'cyl') { const r = Math.max(p[2], p[4]); [w, h, d, x, y, z] = [r * 2, p[3], r * 2, p[5], p[6], p[7]]; }
     else if (p[0] === 'ball') { [w, h, d, x, y, z] = [p[2] * 2, p[3] * 2, p[4] * 2, p[5], p[6] - p[3], p[7]]; }
     else [, , w, h, d, x, y, z] = p;
@@ -402,6 +406,17 @@ function solidOf(I) {
 // ------------------------------------------------------------------ triangles
 const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
 
+/** A slot's colour in near kit K over a palette's `colors`: one of a list by the piece's seed `s`. */
+export const nearPaint = (K, colors, s, seed = 0) => (slot) => {
+  if (slot[0] === '#') return hexColor(slot);
+  let c = K.colors[slot] ?? colors[slot] ?? colors[slot.replace(/\d$/, '')];
+  if (typeof c === 'string' && c[0] !== '#') c = colors[c];          // (a near colour that is one of the palette's)
+  if (!c) throw new Error(`town-near.js: neither the near kit nor the palette has "${slot}"`);
+  return hexColor(typeof c === 'string' ? c : c[Math.floor(hash2(s, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length]);
+};
+/** Is part p drawn on Low? (What is too small to make out from where a phone's camera stands is left out: wires, knobs, a sign's fine print.) */
+export const seenOnLow = (p) => p[0] !== 'box' || (Math.max(p[2], p[3], p[4]) >= TINY.long && [p[2], p[3], p[4]].sort((a, b) => a - b)[1] >= TINY.wide);
+
 /**
  * The near kit as triangles (pure arrays, as town-shapes.js's batches): `things` (every piece
  * and the washing), `ground` (kerbs and coping, tagged as the town's ground batch is, so they
@@ -411,16 +426,9 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   const N = nearTown(level, { low });
   if (!N) return null;
   const T = level.town, K = N.kit, colors = T.spec.colors, seed = 2203 + T.lots.length;
-  const paintFor = (s) => (slot) => {
-    if (slot[0] === '#') return hexColor(slot);
-    let c = K.colors[slot] ?? colors[slot] ?? colors[slot.replace(/\d$/, '')];
-    if (typeof c === 'string' && c[0] !== '#') c = colors[c];          // (a near colour that is one of the palette's)
-    if (!c) throw new Error(`town-near.js: neither the near kit nor the palette has "${slot}"`);
-    return hexColor(typeof c === 'string' ? c : c[Math.floor(hash2(s, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length]);
-  };
+  const paintFor = (s) => nearPaint(K, colors, s, seed);
   const B = batch(), G = batch(false, true);
-  // (on Low what is too small to make out from where a phone's camera stands is left out: wires, knobs, a sign's fine print)
-  const seen = (p) => !low || p[0] !== 'box' || (Math.max(p[2], p[3], p[4]) >= TINY.long && [p[2], p[3], p[4]].sort((a, b) => a - b)[1] >= TINY.wide);
+  const seen = (p) => !low || seenOnLow(p);
   for (const I of N.items) emit(B, I.M, (I.solid ? I.parts.map(stood) : I.parts).filter(seen), paintFor(I.seed));
   for (const I of wayItems(level, K, { low })) emit(B, I.M, I.parts, paintFor(I.seed));
   // the washing: a cord sagging between its two walls, and what hangs from it (both faces, so it shows from either side)
