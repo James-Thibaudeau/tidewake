@@ -349,7 +349,13 @@ What the PRs left have to pick up:
   (22.6: the benches' views).
 - Driftwood Landing has a spot with no way back to the pier once it is laid
   on its drawn paving: fix it in 22.5, before it is walkable.
-- Only Port Haven can be walked (`WALKABLE` in `towns.js`).
+- `WALKABLE` in `towns.js` says which ports can be walked: Port Haven and
+  the three southern towns so far.
+- **The south** (22.5) is built: `town-near-south.js` is its kit, told as
+  what differs from the home one (`over` in `town-near.js`), with a look per
+  palette. 22.6 has from it: a lantern beam that crosses a phone's picture
+  at Lanternfall's board, the way up's 2 draws that no budget counts, and
+  a goat and cart for Brightwater's boy.
 - **People** (22.4) are data: a town in 22.5 needs its entry in `PEOPLE`
   (`town-people.js`: the keepers' looks, and its townsfolk with a place or a
   walk) and its words in `town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`).

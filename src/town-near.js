@@ -118,7 +118,8 @@ const HOME_NEAR = {
 /**
  * A near kit told as what differs from the home one (its colours, signs and things over the home kit's). Besides the
  * home kit's fields it may have: `body` (by template: { front, back, top }, its walls where they stand in from the
- * lot's edge and how high they go, and `sign: [x, z]`, where its keeper's sign hangs), `instead` (what stands where
+ * lot's edge and how high they go, and `sign: [x, z]`, where its keeper's sign hangs), `balcony` (how
+ * far apart the bars of its balconies' railings are), `instead` (what stands where
  * the home kit has something else: { pump: 'orangeTree' }), `reach` (how far its own things reach) and `rail`
  * (how the way up's rails are drawn: ashore/town.js).
  */
@@ -193,6 +194,12 @@ export function nearTown(level, { low = false } = {}) {
       }
       if (ground) parts.push(['box', 'sill', w + D.jamb * 2 + 0.1, 0.08, D.sill, x, y - 0.06, z + D.sill / 2 - 0.04]);
       if (!low && h >= 1.4 && w <= 1.3) parts.push(['box', BRASS, 0.07, 0.07, 0.07, x + w * 0.32, y + 0.92, z + 0.03]);
+    }
+    // (a balcony's railing is one dark panel from the sea: up close, the light between its bars)
+    if (K.balcony) for (const p of tpl.parts) {
+      if (p[0] !== 'quad' || p[1] !== IRON || p[4] !== 'f' || p[2] < 0.9) continue;
+      const [, , w, h, , x, y, z] = p, n = Math.round((w - 0.1) / K.balcony), step = (w - 0.1) / n;
+      for (let i = 0; i < n; i++) parts.push(['quad', 'between', step - 0.1, h - 0.2, 'f', x - w / 2 + 0.05 + step * (i + 0.5), y + 0.08, z + 0.012]);
     }
     if (!low) tpl.panes.forEach((P, pi) => {
       const [face, along, y, w, , off, how] = P;

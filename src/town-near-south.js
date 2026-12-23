@@ -74,10 +74,11 @@ const BLUE = '#2f6fb0', TEAL = '#2f8f9a', TILE_RED = '#b8452f';
 export const SOUTH_NEAR = {
   ground: { quay: 'flags', main: 'cobbles', square: 'flags', lane: 'earth', path: 'path', boardwalk: 'boards', stair: 'setts', plinth: 'masonry', deck: 'boards', pile: 'timber', wall: 'masonry' },
   // (`tile`: the band on a bench, a tub, a sign; `ink`: what is painted on a sign)
-  colors: { frame: 'trim', sill: 'trim', kerb: 'plinth', coping: 'stone', tile: TEAL, ink: '#24506e', cloth: ['#fbf8f1', '#f2c14e', '#7fb2d9', '#fbf8f1', '#e8736a', '#8fcab8'] },
+  colors: { frame: 'trim', sill: 'trim', kerb: 'plinth', coping: 'stone', tile: TEAL, ink: '#24506e', between: '#e2dac8', cloth: ['#fbf8f1', '#f2c14e', '#7fb2d9', '#fbf8f1', '#e8736a', '#8fcab8'] },
   kerbs: ['main', 'lane'],
   door: { jamb: 0.15, lintel: 0.16, depth: 0.1, sill: 0.34, cased: true },   // (`cased`: the templates draw a white surround already, which does for Low)
-  boxes: 0.4,
+  boxes: 0.3,
+  balcony: 0.4,
   rail: 'wall',              // the way up's rails: low whitewashed walls
   // the walls stand in from a lot's edge, behind the balconies and the arcades (town-south.js's templates)
   body: {

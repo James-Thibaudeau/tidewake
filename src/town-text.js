@@ -1,7 +1,7 @@
 // The words of a town on foot (Phase 22, docs/feature-plan.md, "Phase 22: A walk round the harbour").
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
-// is made there and here together. Port Haven's are here (22.4); the other eight towns' come with 22.5.
+// is made there and here together. A town's come in with its people (town-people.js).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.

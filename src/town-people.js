@@ -121,8 +121,8 @@ export const PEOPLE = {
       tailor: { skin: '#8d5a3a', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#2f6fb0', legs: '#33343f', dress: true, neck: '#fbfaf6', size: 1.01, hold: 'tape' },
     },
     folk: [
-      { id: 'miller', at: [-13, 72], face: 'sea', says: 'miller', look: { skin: '#f3e2d2', hair: 'short', hairCol: '#efe9dc', hat: 'cap', hatCol: '#f7f3e8', coat: '#f4efe2', legs: '#d8d0be', apron: '#fbfaf6', beard: true, size: 1.07 } },
-      { id: 'kite', at: [23, 72], face: 'sea', says: 'kite', look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#e8b23a', legs: '#2f5560', size: 0.72, hold: 'rope' } },
+      { id: 'miller', at: [-8.5, 72], face: 'sea', says: 'miller', look: { skin: '#f3e2d2', hair: 'short', hairCol: '#efe9dc', hat: 'cap', hatCol: '#f7f3e8', coat: '#f4efe2', legs: '#d8d0be', apron: '#fbfaf6', beard: true, size: 1.07 } },
+      { id: 'kite', at: [28, 72], face: 'sea', says: 'kite', look: { skin: '#7f4a2a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#e8b23a', legs: '#2f5560', size: 0.72, hold: 'rope' } },
       { id: 'whitewash', at: [-8, 36.4], face: 'hill', says: 'whitewash', look: { skin: '#b97f55', hair: 'bun', hairCol: '#3f2416', hat: 'scarf', hatCol: '#fbfaf6', coat: '#5f93c4', legs: '#454545', dress: true, apron: '#fbfaf6', splashes: true, size: 0.98, hold: 'brush' } },
       { id: 'chase', walk: [[4, 5.4], [30, 7], [-16, 5.4]], pace: 2.2, rest: 2, says: 'chase', look: { skin: '#f0c9a4', hair: 'short', hairCol: '#8a5a2e', hat: 'none', coat: '#8a6b45', legs: '#4a4f63', neck: '#c8553a', size: 1.02 } },
       { id: 'gossip', at: [24, 8], face: [25.2, 7.2], night: true, says: 'talk', look: { skin: '#a86b3f', hair: 'short', hairCol: '#2a1d16', hat: 'cap', hatCol: '#2f6fb0', coat: '#dfe5e2', legs: '#4a6a8a', beard: true, size: 1.03 } },

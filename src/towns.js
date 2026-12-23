@@ -13,7 +13,7 @@
 //                   town is the one you sailed up to, and nothing is built a second time
 //   update(dt)      while you walk: your ship riding the swell at the pier, the town's lamps, clock and boats
 // While you walk you are still in port (game.inPort): what you buy is banked, the save is a port's, and a
-// reload puts you at the pier docked. Only Port Haven is walked so far; the other eight follow (22.5).
+// reload puts you at the pier docked. WALKABLE says which ports can be walked.
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
