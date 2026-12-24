@@ -8,9 +8,9 @@ Designs for work that **hasn't shipped yet**:
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
   second sea with a blank chart: you name the islands; its ports, two
   fishing villages and Sable's own harbour on the far side, are built in a
-  Japanese style, the far sea's look). 24.1 to 24.4 have shipped: the far
-  sea can be sailed, charted, named and landed on; left are the cairn,
-  the eastern town kit, the harbour, the house and the villages;
+  Japanese style, the far sea's look). 24.1 to 24.5 have shipped: the far
+  sea can be sailed, charted, named and landed on, and his last cairn is
+  there; left are the harbour, the house and the villages;
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - an idea not decided: weather with a place;
@@ -765,8 +765,20 @@ The russet look is `BIOMES.russet` at sea and `PALETTE.russet` /
 `DECOR.russet` ashore (`L.look`), with two maple props. The flower is
 `ember` (`FLOWERS.ember`, `russet: true`); flowers are kept by the same far
 key (`isFarKey`, `farPages`), Grandma presses them as any (`far.islandOf`,
-`far.bookName`), and the book has a far page after the home pages. The
+`far.label`), and the book has a far page after the home pages. The
 book's *every kind* stays the home sea's. `debug.far('ashore', n)` lands.
+
+**As built in 24.5.** `generateFar` marks the cairn's island `I.hisCairn`
+(a cold island's own cairn is `L.cairn`, a different thing). `modules.js` asks
+`placeCairn` (`ashore/far-cairn.js`, pure) last of all, after the set piece:
+it is a kit like those (`CAIRN`), laid by the function they share,
+`placeKit`, on the sand by the landing with a way to it. `levelgen.js` builds
+it and hands it on as `level.hisCairn`; `ashore/cairn-play.js` (`CairnPlay`,
+`ashore.cairn`) is the prompt, the lifting and the page, shown by
+`ui.showFound`'s new `page: { text, sign }`. At sea `world.buildCairnSea`
+stands it where `cairnAtSea` says. The name is a word, not a record:
+`far.called(I)` gives the one you gave, or his for his. What 24.8 adds is the
+crew's lines there: `CairnPlay.read` is the place.
 
 ### Checks and tools
 
@@ -838,14 +850,14 @@ it together.
 | 24.2 | `feature/far-crossing` | **Shipped** ([#176](https://github.com/James-Thibaudeau/tidewake/pull/176)). Fitting out at the Stores, the edge's card, the crossing and back, which sea is live, stores by the day, the save, `debug.far()`. The far sea can be sailed; its islands have numbers for names | 24.1 | Opus 5.5, high |
 | 24.3 | `feature/far-chart` | **Shipped** ([#181](https://github.com/James-Thibaudeau/tidewake/pull/181)). The far page, drawn as you go; naming; the title block | 24.2 | Opus 5.5, high |
 | 24.4 | `feature/far-islands` | **Shipped** ([#187](https://github.com/James-Thibaudeau/tidewake/pull/187)). Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
-| 24.5 | `feature/far-cairn` | His last cairn and its page | 24.2; the text approved | Fable 5.2, medium |
+| 24.5 | `claude/far-cairn-faea3c` | **Built, waiting to be played** ([#214](https://github.com/James-Thibaudeau/tidewake/pull/214)). His last cairn and its page; the approved words for all that has shipped | 24.2; the text approved | Fable 5.2, medium |
 | 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
 | 24.6b | `feature/far-harbour` | The tenth port: its town in the vermilion palette, the gate in the water, the race in, the house and its three shares, walking it (its near kit is built) | 24.6a; the text approved | Fable 5.2, high |
 | 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6b | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
-**Before any of it: the words** (`docs/far-sea-text.md`, to approve
-first). This phase adds to the story, so the words come before the code:
+**Before any of it: the words** (`docs/far-sea-text.md`, approved
+2026-12-23). This phase adds to the story, so the words come before the code:
 the cards at the edge, the cairn's page (his last word on where he
 stopped), the crew at sea, the harbour's name and its people, the two
 villages' names and theirs, Sable on the pier, the house, Grandma's news.
@@ -961,11 +973,10 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P23 | 23.5 to 23.8 (23.1 to 23.4 shipped): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
-| P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.6b to 24.8 (24.1 to 24.5 and 24.6a built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
-Phases 23 and 24 don't depend on each other. Each next step waits on
-its words being approved first (`docs/dive-text.md` before 23.6,
-`docs/far-sea-text.md` before 24.5 and 24.6b); 23.5 needs only the tank. Built in this order, each has something
+Phases 23 and 24 don't depend on each other. 23.6 waits on its words
+(`docs/dive-text.md`); 24's are approved (`docs/far-sea-text.md`); 23.5 needs only the tank. Built in this order, each has something
 for the next: a far harbour to walk in, and far water to dive in.
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).

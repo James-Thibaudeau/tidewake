@@ -11,7 +11,9 @@
 // shaders (waves.js, setWaveSea). Out there the home sea's systems that live by its islands keep still
 // (game.js asks `far.away`). The far sea's World is built the first time it is needed: in the crossing.
 //
-// The rules are far-rules.js (pure), the words far-text.js (placeholders), the numbers FAR in config.js.
+// His last cairn's island (24.5) is the one far island with a name before you came: T.cairn.name (called, sight).
+//
+// The rules are far-rules.js (pure), the words far-text.js, the numbers FAR in config.js.
 import { FAR, SECRET_ISLANDS } from './config.js';
 import { World, IslandStreamer } from './world.js';
 import { shoreMap } from './ocean.js';
@@ -125,7 +127,9 @@ export class Far {
       const why = mayCross({ ship: st.restore?.ship, stores: this.R.stores, restore: st.restore });
       if (why) {
         // (before his ship has sailed with Grandma, the edge is only the edge: nothing to say)
-        if (why !== 'notYet' && canSwitch(st.restore) && !this.R.told.includes(why)) this.turned = why;
+        if (why === 'notYet' || !canSwitch(st.restore)) return;
+        if (why === 'stores') g.ui.toast(T.edge.stores, 'warn');
+        if (!this.R.told.includes(why)) this.turned = why;
         return;
       }
     }
@@ -135,7 +139,7 @@ export class Far {
   /** The edge's card: sail on (the crossing), or not today (the current turns her, as ever). */
   async offer(to) {
     const g = this.game, C = T.edge[to === 'far' ? 'out' : 'home'];
-    const choice = await g.ui.showFound({ eyebrow: C.eyebrow, title: C.title, items: [{ icon: to === 'far' ? 'map' : 'home', name: C.name, text: esc(C.text) }], main: C.main, later: C.later });
+    const choice = await g.ui.showFound({ title: C.title, items: [{ icon: to === 'far' ? 'map' : 'home', text: esc(C.text) }], main: C.main, later: C.later });
     if (choice === 'main' && g.mode === 'sailing' && !this.crossing) this.cross(to);
   }
 
@@ -175,7 +179,6 @@ export class Far {
       R.stores = afterCrossing(R.stores); // (the crossing's days, taken only now: a save mid-crossing still has them)
       g.mode = 'sailing';
       g.dockCooldown = 4;
-      g.ui.banner(T.crossing.arrived, T.crossing.arrivedSub);
       g.saveVoyage();
       return;
     }
@@ -225,13 +228,13 @@ export class Far {
 
   /**
    * A far island seen for the first time (sailed near, or caught in the spyglass): pencilled in (`seen`,
-   * kept the moment it happens), and shown by its number until it has a name (24.3). No gold: the far
-   * sea pays in names.
+   * kept the moment it happens). His last cairn's says so: it has its name already. No gold: the far sea
+   * pays in names.
    */
   sight(I, how) {
     if (!this.out || I.isReef || this.seen(I)) return;
     this.R.seen.push(recordKey('far', I));
-    this.game.ui.banner(this.label(I), how || T.sea.unnamed);
+    this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || how || '');
     this.game.audio.play('discover');
     this.game.saveVoyage();
   }
@@ -278,8 +281,11 @@ export class Far {
 
   // ------------------------------------------------------------ names
 
-  /** What far island I is called: the name you gave it, or its number until then (the banner; the chart says "Unnamed island"). */
-  label(I) { return nameOf(this.R, I) || fillFar(T.sea.island, { n: I.id }); }
+  /** The name far island I has: the one you gave it, or his for the one he named (24.5), or null until it has one. */
+  called(I) { return nameOf(this.R, I) || (I?.hisCairn ? T.cairn.name : null); }
+
+  /** What far island I is called wherever a name is shown (the banner, ashore, the book): its name, or "Unnamed island". */
+  label(I) { return this.called(I) || T.chart.unnamed; }
 
   /** The far island kept under record key `key` (`far:<id>`: far-rules.js recordKey), or null: the book's and Grandma's, at home. */
   islandOf(key) {
@@ -287,13 +293,10 @@ export class Far {
     return m ? this.farWorld().islands[+m[1]] || null : null;
   }
 
-  /** What the book calls far island I: the name you gave it, or "Unnamed island". */
-  bookName(I) { return nameOf(this.R, I) || T.chart.unnamed; }
-
-  /** Every name in use, in either sea (far-rules.js namesInUse): no suggestion is one, and none may be typed. */
+  /** Every name in use, in either sea (far-rules.js namesInUse), his island's and the far harbor's too: no suggestion is one, and none may be typed. */
   usedNames() {
     const w = this.game.world;
-    return namesInUse(w.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, w.wreck?.name], this.R.names);
+    return namesInUse(w.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, w.wreck?.name, T.cairn.name, T.harbor.name], this.R.names);
   }
 
   /**
@@ -328,7 +331,7 @@ export class Far {
       return r.why === 'bad' ? fillFar(T.name.bad, { n: FAR.names.most }) : r.why ? T.name.taken : null;
     };
     const name = await g.ui.showNameCard({
-      eyebrow: T.name.eyebrow, title: rename ? fillFar(T.name.rename, { island: own }) : T.name.title, text: T.name.text,
+      title: rename ? fillFar(T.name.rename, { island: own }) : T.name.title, text: T.name.text,
       suggestions: suggestNames(I, used), value: rename ? own : '', why,
     });
     this.naming = false;
@@ -359,6 +362,12 @@ export class Far {
   /** Is the provisions shelf at the Stores here? At Port Haven, once his ship has sailed with Grandma. */
   shelfAt(I) { return !!I && I === this.game.world.home && canSwitch(this.game.state.restore); }
 
+  /** What is in her lockers, in words: "Aboard: 3.5 days" (the Stores). */
+  get aboard() {
+    const n = Math.round(this.R.stores * 10) / 10;
+    return n === 1 ? T.stores.aboardOne : fillFar(T.stores.aboard, { days: n });
+  }
+
   /** Buy up to `days` days of provisions with banked gold (whole days, as the lockers have room for). */
   buy(days) {
     const g = this.game, st = g.state, R = this.R;
@@ -367,7 +376,7 @@ export class Far {
     if (!r.bought) return 0;
     R.stores = r.stores; st.banked = r.gold;
     g.audio.play('upgrade');
-    g.ui.toast(fillFar(T.stores.bought, { n: daysLeft(R.stores) }), 'gold');
+    g.ui.toast(this.aboard, 'gold');
     g.savePortState();
     return r.bought;
   }

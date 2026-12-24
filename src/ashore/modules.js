@@ -20,6 +20,7 @@ import { validateBoulders } from './boulders.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor, madeUpMoves, BUILT } from './plans.js';
 import { placePiece, pieceOf } from './set-pieces.js';
+import { placeCairn } from './far-cairn.js';
 
 const D = ASHORE.design;
 const HEADROOM = ASHORE.height + 0.2;
@@ -65,6 +66,8 @@ export function layoutLevel(I, opts = {}) {
   L.plan = name;
   // …and its set piece last of all, with no dice, so nothing else moves (set-pieces.js)
   L.piece = placePiece(L, opts.piece || pieceOf(I, name));
+  // (and on the one far island that has it, his last cairn, the same way: far-cairn.js)
+  if (I.hisCairn) L.hisCairn = placeCairn(L);
   return L;
 }
 

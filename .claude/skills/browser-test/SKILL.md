@@ -224,7 +224,7 @@ sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of ste
   `far`, `trips` 1 and two days gone from the lockers. The save then says `sea: 'far'`.
 - **The edge's card:** `far('edge')`, then put the boat at the west edge heading out
   (`tidewake.boat.place(-4700, 0, -Math.PI / 2)`, sail up, `wind(270, 1.2)`) and step: `ui.isFoundOpen`,
-  *"Home lies back across the swell."*. `tidewake.ui.closeFound('later')` and the current turns her;
+  *"Turn for home?"*. `tidewake.ui.closeFound('later')` and the current turns her;
   `closeFound('main')` starts the crossing home. From home, his ship with three days or more at any edge
   gets *"Past here the chart is blank."*; your own boat (`launch.setShip('own')`) is turned, and docking at
   Port Haven then has the shipwright say why (once: `state.far.told`).
@@ -232,7 +232,7 @@ sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of ste
   time, then step once: docked at Port Haven, at dusk (`dayT` 0.74) if it wasn't past it, gold banked.
 - **Reload out there:** `tidewake.saveVoyage()`, navigate to the page again, `tidewake.continueGame()`: `far().live` is
   `far`, the boat where it was. Mid-crossing, the save says the sea it left and the edge it left from.
-- **Running out:** `far('low')` and step: the low warning, then *"The provisions are gone…"* and the
+- **Running out:** `far('low')` and step: the low warning, then *"The last of the stores is gone…"* and the
   crossing home (`why: 'stores'`), and Grandma's line once docked.
 - **A wreck out there:** `tidewake.damage(1000, 'rock')`, step, `await` the fade: *"Wash ashore at Port Haven"*,
   and the save already home; `await tidewake.respawn()` docks there with `seen` and `open` kept.
@@ -243,6 +243,10 @@ sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of ste
   `#nameInput`). Type with real keys (they mustn't reach the game). The name is in the stored save at once. In port
   (`far('home')`, step 65, await the fade), open the chart, turn the page and `ui.farChartTap(x, y)` on a named
   island: the rename card. `far('names')` finishes the page for its title block; `far('blank')` clears it.
+- **His last cairn (24.5):** `await far('ashore')` lands on its island: `ashore.level.hisCairn` says where (`stand`: where the
+  prompt, *Lift the top stone*, is). KeyE, `step(1.2)`: the card is his page, `state.far.cairn` is true and in the stored save;
+  `ui.closeFound('main')`, await, step: the stone goes back and, the first time, a toast. Its name is *Far Enough* on the banner,
+  the landing prompt and the far page.
 - **The provisions shelf:** docked at Port Haven with his ship sailed with Grandma, the Stores tab's last
   card. Buttons carry `data-days`.
 

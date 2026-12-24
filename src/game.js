@@ -473,7 +473,7 @@ export class Game {
   // ------------------------------------------------------------ discovery
   discover(I, how) {
     const s = this.state;
-    if (this.far?.out) return this.far.sight(I, how); // (a far island is seen, by its number: far.js)
+    if (this.far?.out) return this.far.sight(I, how); // (a far island is seen, by its name if it has one: far.js)
     if (s.discovered.has(I.id)) return;
     s.discovered.add(I.id);
     s.stats.discoveries = s.discovered.size;

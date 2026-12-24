@@ -28,6 +28,8 @@ import { buildRidgeDome } from './sea-ridge.js';
 import { buildTumbledownSea } from './sea-tumbledown.js';
 import { buildYetiSea } from './sea-yeti.js';
 import { buildSetPiece } from './ashore/set-piece-art.js';
+import { cairnAtSea, CAIRN, CAIRN_AT_SEA } from './ashore/far-cairn.js';
+import { buildFarCairn } from './ashore/far-cairn-art.js';
 import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
@@ -300,6 +302,7 @@ export class World {
     this.harbour = this.islands[0];
     this.ports = [this.harbour];
     this.cairn = cairnIsland(this.islands, W);
+    if (this.cairn) this.cairn.hisCairn = true; // (its beach has the cairn, ashore and at sea: ashore/far-cairn.js)
   }
 
   /** A rocky outcrop with grandfather's ship run aground beside it. */
@@ -994,6 +997,7 @@ export class IslandStreamer {
       if (F.mark === 'yeti') this.buildYetiSea(F, group);
       if (F.moonflowers && F.form) this.buildMoonflowers(F, group);
       if (F.piece && ordinaryIsland(F)) this.buildSetPieceSea(F, group, exclusions);
+      if (F.hisCairn) this.buildCairnSea(F, group, exclusions);
       this.buildDecor(F, group, exclusions);
       // treasure beacon
       const beacon = new THREE.Group();
@@ -1278,6 +1282,18 @@ export class IslandStreamer {
     group.add(M.group);
     this.anims.push({ owner: I, update: (time) => M.update(0, time), dispose: M.dispose });
     exclusions.push([at.x, at.z, SET_PIECES[I.piece].keep * SEA_SCALE]);
+  }
+
+  /** His last cairn on its beach, on the side you sail in from (ashore/far-cairn.js, cairnAtSea). */
+  buildCairnSea(I, group, exclusions) {
+    const at = (I.cairnAt ??= cairnAtSea(I, drawnHeight(I)) || false);
+    if (!at) return;
+    const M = buildFarCairn({ scale: CAIRN_AT_SEA });
+    M.group.position.set(at.x, at.y, at.z);
+    M.group.rotation.y = at.rot;
+    group.add(M.group);
+    this.anims.push({ owner: I, update: (time) => M.update(0, time), dispose: M.dispose });
+    exclusions.push([at.x, at.z, CAIRN.keep * CAIRN_AT_SEA]);
   }
 
   buildTumbledown(I, group, exclusions) {
