@@ -67,17 +67,19 @@ export class StoryUI {
 
   /**
    * A celebratory pop-up for things the player finds.
-   * opts: { eyebrow, title, items: [{ icon, name, text (may contain <kbd>) }], main, later }
+   * opts: { eyebrow, title, items: [{ icon, name, text (may contain <kbd>) }], page, main, later }
+   * page: { text, sign }: a page in grandfather's hand, over any items (his last cairn's).
    * Resolves 'main' or 'later' (Esc, the Later button).
    */
-  showFound({ eyebrow = '', title = 'You found something!', items = [], main = 'Wonderful!', later = null }) {
+  showFound({ eyebrow = '', title = 'You found something!', items = [], page = null, main = 'Wonderful!', later = null }) {
     this.foundOpen = true;
     this.setPrompt(null);
     this.el.foundEyebrow.textContent = eyebrow;
     this.el.foundTitle.textContent = title;
-    this.el.foundItems.innerHTML = items.map((it) => `<div class="foundItem">
+    const his = page ? `<div class="jPage foundPage"><p>${esc(page.text)}</p><p class="sign">${esc(page.sign)}</p></div>` : '';
+    this.el.foundItems.innerHTML = his + items.map((it) => `<div class="foundItem">
       <div class="foundIcon">${ICONS[it.icon] || ICONS.star}</div>
-      <div><div class="foundName">${esc(it.name)}</div><div class="foundText">${it.text || ''}</div></div></div>`).join('');
+      <div>${it.name ? `<div class="foundName">${esc(it.name)}</div>` : ''}<div class="foundText">${it.text || ''}</div></div></div>`).join('');
     this.el.foundMain.textContent = main;
     this.el.foundLater.textContent = later || '';
     this.el.foundLater.classList.toggle('hidden', !later);

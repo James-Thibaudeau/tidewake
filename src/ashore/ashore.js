@@ -8,7 +8,7 @@
 // (lv: the version of the island's level the record was made on; plans.js)
 // A far island's record is under `far:<id>` (far-rules.js recordKey: ids are each sea's own), and
 // so are its flowers'. Out there (game.far.out) the land is the far sea's, no quest, story or race
-// is on offer ashore, an island is called what you named it (far.label), and the first time you
+// is on offer ashore, an island is called what you named it (far.called), and the first time you
 // stand on an unnamed one's beach the naming card comes up (far.landed).
 // A level may carry story spots (level.spots, with `looks`: places that show a
 // line), a chest with a cosmetic of its own (chest.cosmetic), a place whose
@@ -28,6 +28,7 @@
 // rules in run.js, and drawn by run-art.js. The anchor dragging in a storm is anchor-drag.js.
 // The Yeti's fight (level.fight: yeti.js) runs before the controller.
 // A level's flower for the pressed-flower book (level.flower) is picked by flower-play.js.
+// His last cairn (level.hisCairn, on one far island) is cairn-play.js.
 // A port's town (level.port: town.js, from the port screen by towns.js with `town: true`) is walked
 // from the pier beside your ship: its places open the port screen's panes (town-play.js), it keeps no
 // island record, and leaving it is going aboard, back to the port screen, docked.
@@ -88,6 +89,7 @@ import { sledding } from '../explorer-run.js';
 import { Picking } from './flower-play.js';
 import { Diving } from './dive-play.js';
 import { TownPlay } from './town-play.js';
+import { CairnPlay } from './cairn-play.js';
 
 // Hand-built levels for landmark islands, by island.landmark; the rest are generated.
 const LANDMARK_LEVELS = { grove: buildGroveLevel, arch: buildArchwayLevel, ruins: buildTempleLevel, volcano: buildCinderhornLevel, frost: buildFrostspireLevel };
@@ -158,6 +160,7 @@ export class Ashore {
     this.picking = new Picking(this);
     this.diving = new Diving(this);
     this.town = new TownPlay(this);
+    this.cairn = new CairnPlay(this);
   }
 
   // ----------------------------------------------------------- at sea
@@ -170,8 +173,10 @@ export class Ashore {
   get far() { return !!this.game.far?.out; }
   /** Where island I's record is kept in state.ashore (and its flower in the book): `far:<id>` out there. */
   keyOf(I) { return recordKey(this.far ? 'far' : 'home', I); }
-  /** What island I is called: its name, or out there the one you gave it (its number until then). */
+  /** What island I is called: its name, or out there the one you gave it ("Unnamed island" until then). */
   nameOf(I) { return this.far ? this.game.far.label(I) : I.name; }
+  /** The same in a sentence, after ` on` or ` from`: nothing for a far island with no name yet. */
+  at(word, I) { return this.far && !this.game.far.called(I) ? '' : ` ${word} ${this.nameOf(I)}`; }
 
   /** The island the boat could land on from here (in the sea it is in), or null. */
   landingIsland(x, z) {
@@ -195,7 +200,7 @@ export class Ashore {
     if (!slow) return { prompt: 'Slow down to drop anchor' };
     // the rival captain may be waiting here for a race on foot (never out there)
     const sable = this.far ? null : this.game.rival?.landEncounter(I);
-    return { prompt: sable ? `Drop anchor & go ashore: Sable is waiting on ${I.name}` : `Drop anchor & go ashore on ${this.nameOf(I)}`, action: () => this.enter(I) };
+    return { prompt: sable ? `Drop anchor & go ashore: Sable is waiting on ${I.name}` : `Drop anchor & go ashore${this.at('on', I)}`, action: () => this.enter(I) };
   }
 
   /** Climb aboard grandfather's wreck (no anchor needed: you tie up alongside). */
@@ -273,6 +278,7 @@ export class Ashore {
     this.running.enter(L);
     this.yeti.enter(L);
     this.picking.enter(L, I);
+    this.cairn.enter(L);
     this.diving.enter(L, I);
     this.town.enter(L);
     this.cam = new FollowCamera(g.camera, L);
@@ -342,6 +348,7 @@ export class Ashore {
     this.running.leave();
     this.yeti.leave();
     this.picking.leave();
+    this.cairn.leave();
     this.diving.leave();
     this.town.leave();
     if (!town) g.events.emit('ashore:leave', this.island);
@@ -380,7 +387,7 @@ export class Ashore {
     g.cam.yaw = g.boat.heading; g.cam.lastLook = -10;
     g.saveVoyage();
     if (dive) g.dive.surfaced(this.trip, hauled);
-    else if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.nameOf(this.island)}. Bank it at a port!`, 'gold');
+    else if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard${this.at('from', this.island)}. Bank it at a port!`, 'gold');
     await g.ui.fade(0, 0.6);
   }
 
@@ -517,7 +524,7 @@ export class Ashore {
     const t = g.elapsed;
     // stick / WASD relative to the camera: up = away from the camera
     const mv = g.input.move;
-    const hold = !!this.race?.hold || this.picking.busy || this.town.busy; // a race's countdown: stay on the start line (and kneeling by a flower, and sitting on a town's bench)
+    const hold = !!this.race?.hold || this.picking.busy || this.cairn.busy || this.town.busy; // a race's countdown: stay on the start line (and kneeling by a flower, lifting the cairn's stone, and sitting on a town's bench)
     this.town.bench.update(dt, acts, mv);
     const wish = hold ? { x: 0, z: 0 } : this.cam.toWorld(mv.x, mv.y);
     // (on an ice slide the slide carries you, and the controller rests: slide.js)
@@ -605,7 +612,7 @@ export class Ashore {
     const sway = ctl.ladder && hz.wind ? 0.07 * hz.wind.k * Math.sign(hz.wind.dz * Math.sin(ctl.yaw) - hz.wind.dx * Math.cos(ctl.yaw)) : 0;
     // (sliding ahead of an avalanche you sit: no stride, and no footfalls)
     const sled = sledding(ctl.run);
-    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, sit: this.town.bench.pose, yeti: L.fight?.pose || null, dive: this.diving.pose });
+    ex.update(dt, t, { footSpeed: riding || sled ? 0 : hs, grounded: ctl.grounded, vy: riding ? -2.5 : ctl.vel.y, turn: riding ? 0 : turn, ...blown, ladder: ctl.ladder, sway, push: ctl.push || this.cairn.pose, vine: ctl.vine, run: ctl.run, shake: this.running.shake, pick: this.picking.pose, sit: this.town.bench.pose, yeti: L.fight?.pose || null, dive: this.diving.pose });
     // sliding: lying back against the ice, feet first (and on a boulder run: back in a slide, forward in a stumble)
     const lean = this.sliding.lean || this.running.lean, back = Math.abs(lean) > 1e-3;
     ex.root.rotation.order = back ? 'YXZ' : 'XYZ';
@@ -623,6 +630,7 @@ export class Ashore {
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
     if (this.active && !L.port && !L.dive) this.drag.update(dt); // (tied up at a pier, she drags no anchor; nor over a dive, which costs no hull)
     this.picking.update(dt, t, g.env.night);
+    this.cairn.update(dt);
     this.town.update(dt, ctl.pos);
 
     this.cam.update(dt, ctl, g.input.consumeLook(), hs > 0.3);
@@ -789,7 +797,7 @@ export class Ashore {
 
   updatePrompt(acts) {
     const g = this.game, p = this.ctl.pos, L = this.level;
-    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy || this.town.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
+    if (this.sliding.active || this.ctl.ladder || this.ctl.vine || this.running.active || this.picking.busy || this.cairn.busy || this.town.busy) { if (this.prompt) { this.prompt = null; g.ui.setPrompt(null); } return; }
     let prompt = null, action = null;
     if (Math.hypot(L.exit.x - p.x, L.exit.z - p.z) < L.exit.r && !this.diving.haul) { prompt = L.exit.prompt || 'Row back to your ship'; action = () => this.leave(); }
     const near = (s) => s && Math.hypot(s.x - p.x, s.z - p.z) < s.r && Math.abs(s.y - p.y) < 1.2;
@@ -847,6 +855,9 @@ export class Ashore {
     // the flower for the book (flower-play.js)
     const fl = this.picking.prompt(p);
     if (fl) { prompt = fl.prompt; action = fl.action; }
+    // his last cairn (cairn-play.js)
+    const cp = this.cairn.prompt(p);
+    if (cp) { prompt = cp.prompt; action = cp.action; }
     // the rival's challenge comes first; nothing else during a countdown
     const rp = this.race?.prompt();
     if (rp) { prompt = rp.prompt; action = rp.action; }

@@ -1,4 +1,4 @@
-// The pressed-flower book's pictures (ui/book.js): eleven flowers pressed flat,
+// The pressed-flower book's pictures (ui/book.js): twelve flowers pressed flat,
 // one for each kind in ashore/flowers.js, drawn in the ink and flat colours of
 // the story cards (icons.js STORY_ART), a little faded, the way a pressed flower
 // is. Each returns SVG for a viewBox of 0 0 80 100, the stem's foot at the
@@ -106,14 +106,23 @@ export const FLOWER_ART = {
     for (const [x, y] of [[24, 62], [36, 56], [48, 60], [58, 66], [30, 70], [44, 70], [18, 74], [62, 76]]) s += petals(x, y, 5, 3.2, 3.6, 2.4, '#a866d6') + `<circle cx="${x}" cy="${y}" r="1.1" fill="#f0d2f4"/>`;
     return s;
   },
-  // the russet isles' flower: three red-leaved stems, each tipped with a tapering spike of tiny florets, scarlet to gold
+  // rowan blossom, the russet isles' (its id is from before it had a name): a woody sprig, two leaves gone russet
+  // with their leaflets in pairs, and a flat head of small white flowers
   ember: () => {
-    let s = '';
-    for (const [x1, y1, b] of [[30, 30, -5], [42, 18, 2], [56, 34, 5]]) {
-      s += stem(40, 96, x1, y1 + 22, b, 1.5, '#8a4a30');
-      for (let i = 0; i < 3; i++) { const t = 0.3 + i * 0.18, x = 40 + (x1 - 40) * t, y = 96 + (y1 + 22 - 96) * t; s += leaf(f(x), f(y), 12 - i * 2, i % 2 ? -30 : -150, 2.6, '#b2472e'); }
-      for (let k = 0; k < 7; k++) { const y = y1 + 22 - k * 3.6, w = 4.4 - k * 0.45; s += `<ellipse cx="${f(x1 + (k % 2 ? 1.6 : -1.6))}" cy="${f(y)}" rx="${f(w)}" ry="${f(w * 0.7)}" fill="${k < 4 ? '#e2462a' : '#ffb43a'}" ${THIN}/>`; }
+    let s = stem(40, 97, 40, 46, 3, 2.4, '#7a5642');
+    for (const [y0, side] of [[84, -1], [74, 1]]) {
+      const x1 = 40 + side * 31, y1 = y0 - 13;
+      s += stem(40, y0, x1, y1, 0, 1, '#8a4a30');
+      for (let k = 1; k <= 3; k++) {
+        const t = k * 0.27, x = f(40 + (x1 - 40) * t), y = f(y0 + (y1 - y0) * t);
+        s += leaf(x, y, 14, side > 0 ? -66 : -114, 5.4, '#c0562e') + leaf(x, y, 13, side > 0 ? 42 : 138, 5.4, '#d27440');
+      }
+      s += leaf(x1 - side * 4, y1 + 1, 13, side > 0 ? -22 : -158, 5.4, '#c0562e');
     }
+    // the head: a stalk to each flower from the top of the sprig, the flowers side by side in a low dome
+    const heads = [[18, 36], [28, 29], [40, 26], [52, 29], [62, 36], [24, 42], [34, 38], [46, 38], [56, 42]];
+    for (const [x, y] of heads) s += stem(40, 52, x, y + 2, 0, 0.8, '#7f8a4e');
+    for (const [x, y] of heads) s += tiny(x, y, 7, '#fbf6e8', '#ecd58e');
     return s;
   },
   // a moonflower: a white trumpet, its five folds, heart-shaped leaves on a curling vine

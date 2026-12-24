@@ -849,6 +849,9 @@ body.touch .slotName { min-height: 44px; }
 .foundName { font-weight: 700; font-size: 18px; line-height: 1.2; }
 .foundText { font-size: 13.5px; opacity: 0.88; line-height: 1.35; margin-top: 2px; }
 .foundText kbd { font-size: 11px; }
+/* a page of his in the card (his last cairn's) */
+.foundPage { min-height: 0; padding: 14px 18px 10px; animation: foundItemIn 0.4s ease-out both; }
+.foundPage p:last-child { margin-bottom: 0; }
 .foundFoot { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 16px; flex-wrap: wrap; }
 .foundFoot .btn.big { padding: 10px 22px; }
 
@@ -1118,3 +1121,6 @@ body.touch #btnFireworkKind { min-height: 30px; padding: 2px 9px; }
   font-style: italic; font-weight: normal; font-size: 20px; color: #8a3a22; }
 .porchGift.bookGift svg { width: 34px; height: 42px; flex: none; }
 .jPage.book .crewNote { color: #8a6a3c; }
+.jPage.book .bookLeaves + .crewNote { margin-top: 12px; }
+.jPage.book .flowerName { display: inline-block; margin-right: 6px; color: #4a3a2a; }
+.jPage.book .flowerName::first-letter { text-transform: uppercase; }

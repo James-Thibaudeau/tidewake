@@ -16,7 +16,7 @@
 //   ui/book.js    the pressed-flower book: its page in the journal, Grandma's card, the chart's flowers
 //   ui/sightings.js   the journal's Sightings tab: the list and the full card
 //   ui/honours.js the journal's Honours tab: the head, the groups and their stamps
-//   ui/flower-pictures.js   the book's eleven pressed flowers (SVG)
+//   ui/flower-pictures.js   the book's twelve pressed flowers (SVG)
 //   ui/story.js   ashore panel, Found! pop-up, story cards, quest tracker, races and hails
 //   ui/icons.js   SVG icons and story card art
 //   ui/shared.js  esc(), fmt() and other small helpers

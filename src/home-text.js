@@ -257,8 +257,10 @@ export const FLOWER_TEXT = {
     thrift: 'sea thrift', campion: 'sea campion', hibiscus: 'hibiscus', fireweed: 'fireweed', poppy: 'arctic poppy',
     forgetMeNot: 'forget-me-nots', samphire: 'rock samphire', lily: 'water lily', heather: 'mountain heather',
     saxifrage: 'purple saxifrage', moonflower: 'moonflower',
-    ember: 'fire heather', // (the russet isles' flower, 24.4: a placeholder until docs/far-sea-text.md, decision 5, is picked)
+    ember: 'rowan blossom', // (the russet isles': docs/far-sea-text.md, decision 5; its id is from before it had a name)
   },
+  // what the book says of a flower, where it says anything (ui/book.js: the far page)
+  cards: { ember: 'It grows only on the russet isles, and turns redder as the year goes on.' },
   pick: 'Pick the {flower}',
   picked: '{flower}, for the book. It rides in your hat band until you are home.',
   grows: 'a flower grows here',

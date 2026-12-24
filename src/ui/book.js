@@ -4,7 +4,7 @@
 // Crew): a line counting its pages against his, then a page for each island
 // pressed, with the flower's picture (flower-pictures.js), the island's name and
 // the day, in Grandma's neat hand (and after them the far page, 24.4: a flower from each far
-// island, by the name you gave it); her card on the porch when she presses what you
+// island, by its name out there); her card on the porch when she presses what you
 // brought; and a small flower by a pressed island's name on the chart. Methods are
 // mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { FLOWERS, HIS_BOOK, flowerOf, bookPages, carried, farPages, isFarKey } from '../ashore/flowers.js';
@@ -34,9 +34,10 @@ export class BookUI {
     // the far page (24.4): a flower from every far island, called what you named it (far.js)
     const far = farPages(st).map(([id, day]) => {
       const I = g.far?.islandOf(id), kind = flowerOf(I);
-      return kind ? leaf(kind, g.far.bookName(I), day) : '';
+      return kind ? leaf(kind, g.far.label(I), day) : '';
     }).join('');
-    const farPage = far ? `<h4 class="bookFar">${esc(FAR_TEXT.book.title)}</h4><p class="crewNote">${esc(FAR_TEXT.book.line)}</p><div class="bookLeaves">${far}</div>` : '';
+    const card = farPages(st).some(([id]) => flowerOf(g.far?.islandOf(id)) === 'ember') ? `<p class="crewNote"><b class="flowerName">${esc(FLOWER_TEXT.names.ember)}</b> ${esc(FLOWER_TEXT.cards.ember)}</p>` : '';
+    const farPage = far ? `<h4 class="bookFar">${esc(FAR_TEXT.book.title)}</h4><p class="crewNote">${esc(FAR_TEXT.book.line)}</p><div class="bookLeaves">${far}</div>${card}` : '';
     const held = carried(st);
     const note = held ? `<p class="crewNote">${esc(fill(T.carried, { n: held, home: g.world.home.name }))}</p>` : '';
     return `<div class="jPage book"><div class="jNo">${esc(keeper ? T.keeper : T.eyebrow)}</div><h3>${esc(T.title)}</h3>
