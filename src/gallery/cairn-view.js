@@ -28,7 +28,7 @@ function visitor(to, x, y, z, yaw, lift, warnings) {
   ex.root.rotation.y = yaw;
   to.add(ex.root);
   const push = lift > 0 ? { b: { hands: handsAt(lift) } } : null;
-  return { step(dt, t) { ex.update(dt, t, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3, push }); }, dispose() { ex.dispose(); } };
+  return { update: (dt, t) => ex.update(dt, t, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.3, push }), dispose: () => ex.dispose() };
 }
 
 /** The cairn alone on the floor. */
@@ -41,7 +41,7 @@ function alone(lift, q, stage, warnings) {
   return {
     group, ground: 'floor', warnings, note: `cairn${lift ? `, stone up ${lift}` : ''}`,
     spot: { x: 0.3, y: CAIRN.tall * 0.47, z: 0, span: CAIRN.tall + 1.2, yaw: 0.45, pitch: 0.16 },
-    update(dt, t) { A.update(dt, t); ex?.step(dt, t); },
+    update(dt, t) { A.update(dt, t); ex?.update(dt, t); },
     dispose() { A.dispose(); ex?.dispose(); },
   };
 }
@@ -84,7 +84,7 @@ export function cairnView(q, stage) {
   };
   return {
     group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: spots[q.at], note: `the cairn ashore, ${q.at}`,
-    update(dt, t, env) { lv.update?.(dt, t, { night: env.night }); ex?.step(dt, t); },
+    update(dt, t, env) { lv.update?.(dt, t, { night: env.night }); ex?.update(dt, t); },
     dispose() { ex?.dispose(); lv.dispose(); },
   };
 }
