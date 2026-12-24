@@ -527,8 +527,8 @@ export const SIGHTINGS = {
     about: 'Three metres of white fur, with a throwing arm to match. Since you untied him, he sits on the rim of his hill and watches the sea.',
     best: ['Freed without a single splat', 'Freed with one splat', 'Freed with {n} splats'],
   },
-  // Under the keel (Phase 23.5; seen under water by walking close: ashore/dive-life.js). Working lines: the names,
-  // hints and abouts are the draft's (docs/dive-text.md, lines 22 to 29), not approved yet.
+  // Under the keel (Phase 23.5; seen under water by walking close: ashore/dive-life.js). The names,
+  // hints and abouts are docs/dive-text.md's, lines 22 to 29: change one there and here together.
   shoal: {
     name: 'A silver shoal',
     hint: 'Seen on reefs and in the kelp.',

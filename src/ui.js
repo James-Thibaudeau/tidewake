@@ -40,6 +40,7 @@ import { CrewUI } from './ui/crew.js';
 import { BookUI } from './ui/book.js';
 import { SightingsUI } from './ui/sightings.js';
 import { HonoursUI } from './ui/honours.js';
+import { DiveUI } from './ui/dive.js';
 import { FAR_TEXT } from './far-text.js';
 import { TOWN_TEXT } from './town-text.js';
 
@@ -258,6 +259,7 @@ export class UI {
       this.el.upgradeGrid.addEventListener('click', (e) => {
         if (e.target.closest('button[data-refit]:not([disabled])')) { this.click(); g.refits.fit(); return; }
         if (e.target.closest('button[data-restore]:not([disabled])')) { this.click(); g.restore.pay(); return; }
+        if (e.target.closest('button[data-gear]:not([disabled])')) { this.click(); g.dive.buy(); return; }
         if (e.target.closest('button[data-ship]:not([disabled])')) { this.click(); g.launch.switchShip(); return; }
         const b = e.target.closest('button[data-key]');
         if (!b || b.disabled) return;
@@ -595,4 +597,4 @@ export class UI {
   hideWreck() { this.el.wreckScreen?.classList.add('hidden'); }
 }
 
-mixin(UI, ChartUI, SeasUI, FarChartUI, IslandCardUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI);
+mixin(UI, ChartUI, SeasUI, FarChartUI, IslandCardUI, LandmarksUI, PortPicturesUI, PortUI, StoryUI, PaintYardUI, StoresUI, PorchUI, CrewUI, BookUI, SightingsUI, HonoursUI, DiveUI);

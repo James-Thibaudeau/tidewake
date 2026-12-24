@@ -356,7 +356,7 @@ export class PortUI {
         <div class="cardCur">${esc(cur.label)}</div>
         <div class="cardNext">${next ? `Next: <b>${esc(next.label)}</b>` : 'The finest on the seas.'}</div>
         ${btn}</div>`;
-    }).join('') + this.anchorCard() + this.restoreCard();
+    }).join('') + this.anchorCard() + this.gearCard() + this.restoreCard();
   }
 
   /** Grandfather's anchor at the shipwright: its refit tier, and the refit button when the fitting is aboard. */

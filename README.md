@@ -240,7 +240,7 @@ src/
                   net of light, the sea's top from below, shafts, motes) + dive-play.js (a dive's game side: the
                   dial, bells, the hose, hauled up out of air, the cards made) + dive-life.js (what lives at a site:
                   who lives where and where each is put, pure) + dive-creatures.js (what they do: the eight that
-                  look back, jellyfish and the moray that bump, pure) + dive-life-art.js (them drawn); reached only by tidewake.debug.dive(),
+                  look back, jellyfish and the moray that bump, pure) + dive-life-art.js (them drawn); entered from the sea by ../dive.js,
                   town-art.js (a town's near kit drawn for a town level: its things and their ink, the
                   kerbs, the town's ground textured in one draw, the furniture's colliders) + town-ground.js
                   (the paving's texture: flagstones, cobbles, setts, earth, boards, masonry); drawn by
@@ -330,9 +330,12 @@ src/
   weather.js      weather states, wind, rain, lightning, wind streaks
   waves.js        shared CPU/GPU wave function (the wave set itself is WAVE_DEFS in config.js), and a rogue wave's ridge
   dive-rules.js   under the keel: the gear's tiers, each kind of dive site and where it may lie, placing them with no dice, when you may dive and what coming up costs (pure)
-  dive-text.js    the words a dive says (working lines for the test tank until the approved set, 23.6)
+  dive.js         under the keel, the game's side (game.dive): the dive sites of the home sea, charting one, the prompt by its buoy, over the side and back, the diving gear at the shipwright
+  sea-dive.js     a dive site from the deck: the pale patch with something dark in it, by its kind, and the buoy
+  dive-jobs.js    the board's jobs at a dive site (pure)
+  dive-text.js    the words of diving: the gear, the prompts, under water, the board's jobs (docs/dive-text.md)
   explorer-dive.js the diver's gear by tier (helmet, hose, deep lamp) and the poses under water
-  debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial
+  debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial; divesites(): the boat beside a site at sea, the gear owned
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
   far-text.js     the far sea's lines, as docs/far-sea-text.md has them: the edge's card, the shipwright, the crossing, provisions, the chart and naming, his last cairn (pure)
@@ -365,6 +368,7 @@ src/
                   + flower-pictures.js (the book's eleven drawings),
                   sightings.js (the journal's Sightings tab: the list and the full card),
                   honours.js (the journal's Honours tab: the head, the groups, the rows, the tab's dot),
+                  dive.js (the diving gear's card at the shipwright, the dive sites' helmets on the chart),
                   story.js (Found! pop-up, story cards, quest tracker, races), icons.js, shared.js
   input.js        keyboard, mouse and touch controls
   gamepad.js      a gamepad (standard Gamepad API), read by input.js once a frame while one is connected
@@ -395,7 +399,7 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette), near-view.js (a style's near kit side by side),
-                  aurora-view.js (the northern lights over the cold sea), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
+                  aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the eastern trial towns too; its bench and the view from it)
 tools/

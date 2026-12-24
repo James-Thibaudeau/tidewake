@@ -180,7 +180,7 @@ export function lateGameIncome(game, opts = {}) {
     }
     // the board: today's offers, best pay for the time first
     Q.active = active;
-    const offers = g.quests.generate(P, dayAt()).filter((o) => !done.has(o.id) && !active.some((q) => q.id === o.id));
+    const offers = g.quests.generate(P, dayAt()).filter((o) => !done.has(o.id) && !active.some((q) => q.id === o.id) && !o.dive); // (the test captain doesn't dive)
     const est = (o) => {
       const d = o.dist, v = 20;
       return o.type === 'retrieve' ? (2 * d) / v + T.climb[difficultyFor(W.islands[o.target]).tier] : d / v + (o.type === 'sighting' ? 300 : 60);

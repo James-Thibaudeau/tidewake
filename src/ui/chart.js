@@ -89,6 +89,7 @@ export class ChartUI {
     if (Wk && Math.abs(Wk.x - bx) < MINI_RANGE + 50 && Math.abs(Wk.z - bz) < MINI_RANGE + 50) this.drawWreck(g, X(Wk.x), Y(Wk.z), Math.max(5, Sz / 22));
     if (!away) this.drawMiniLandmarks(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // the ones you have found (landmarks.js)
     if (!away) this.drawMiniPortPictures(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // and the ports' features (port-pictures.js)
+    if (!away) this.drawMiniDiveMarks(g, X, Y, Math.max(4.5, Sz / 28), bx, bz, MINI_RANGE); // a helmet for each dive site (ui/dive.js)
     // treasure glints & ports
     const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 250);
     for (const I of away ? [] : game.world.islands) {
@@ -459,6 +460,7 @@ export class ChartUI {
       g.strokeText(name, X(Wk.x), ty);
       g.fillStyle = '#6a2a14'; g.fillText(name, X(Wk.x), ty);
     }
+    this.drawDiveMarks(g, X, Y, 7 * dpr);   // a helmet for each dive site charted (ui/dive.js)
     this.drawCrewMarks(g, X, Y, dpr);   // his old crew's cards, waiting at their ports (ui/crew.js)
     this.drawQuestMarkers(g, X, Y, z, 14 * dpr);
     this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true);

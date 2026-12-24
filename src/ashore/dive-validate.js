@@ -126,6 +126,9 @@ export function validateSite(L) {
   const need = [...L.route.map((n) => ['way', n]), ...L.bells.map((b) => [b.id, b]), ...L.coins.map((c) => [c.id, c]), ...L.chests.map((c) => ['cosmetic chest', c]),
     ['chest', L.chest], ['vault', L.vault], ...L.branches.flatMap((b) => b.nodes.map((n) => [b.name, n]))];
   for (const [what, q] of need) if (!inHose(L, q.x, q.y, q.z)) { errors.push(`${what} at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}: past the hose (${L.hose.reach - DIVE.hose.edge} m out, ${L.hose.depth} m down)`); break; }
+  // the chest is a walk away, never a few steps from where you land (the test tank is short on purpose)
+  const out = L.chest ? Math.hypot(L.chest.x - L.line.x, L.chest.z - L.line.z) : 0;
+  if (L.chest && !L.site?.way && out < L.hose.reach * D.chestOut) errors.push(`the chest is only ${out.toFixed(1)} m from the anchor line (at least ${(L.hose.reach * D.chestOut).toFixed(1)})`);
   if (-L.depth < -L.hose.depth - 1e-6) errors.push(`the floor is ${L.depth} m down, deeper than the hose reaches (${L.hose.depth})`);
   // coins, chests, bells
   if (L.coins.length < 20 || L.coins.length > 40) errors.push(`${L.coins.length} coins (20 to 40)`);

@@ -110,6 +110,8 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   or a pose `at=diver|helmet|back|walk|float|duck|haul`, or what lives there (23.5), each held at one moment:
   `at=shoal|ray|ray-fly|octopus|octopus-red|octopus-jet|seahorses|clam|clam-shut|turtleAsleep|seal|eye|jelly|jelly-bump|moray|moray-rear|moray-snap|whale|dolphins|turtles`; `tier=1-3` the gear, `band=easy|medium|hard`, `ship=<tier>`,
   `low=1`, `who=0`. The note gives triangles and draws. Sheets `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`.
+- `site`: a dive site from the deck (23.6): `show=site&kind=reef|kelp|wreck|ice&at=helm|off|above|buoy|over&view=spot`, `seen=0` before it is
+  charted (no buoy), `ship=0`. Sheets `dive-sites`, `dive-sites-lights`.
 - `yeti`: the Yeti's plateau (Phase 20), the snow played by the game's own fight up to one moment and held:
   `show=yeti&at=sit|scoop|throw|roll|roar|stand|wave|lope|freed|ropes|knot|whip|slack|ball|fan|splash|splat|forming|roller|burst|screen|kneel|hit|dazed|bonk|overview&view=spot`.
   Sheets `yeti`, `yeti-lights`.

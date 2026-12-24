@@ -5069,15 +5069,15 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
-waits to be played; phases 23 and 24 are each part built. 23.6's words are
-[dive-text.md](dive-text.md); 24's are approved
-([far-sea-text.md](far-sea-text.md), 2026-12-23), so 24.6b, the far harbour
-(Rowanmouth), can go ahead. 24.5, his last cairn, is built and waits to be
-played. 24.6a, the eastern town
+waits to be played; phases 23 and 24 are each part built, and the words of both
+are approved ([dive-text.md](dive-text.md) and
+[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.7 (the drowned court and
+the lip of the Deep) and 24.6b (the far harbour, Rowanmouth) can go ahead.
+24.5, his last cairn, is built and waits to be played. 24.6a, the eastern town
 kit, is built and waits to be looked at in the gallery, and so does its near
-kit, for walking such a town (a first piece of 24.6b). 23.5, what lives under
-water, is built in the test tank and waits to be played. Whether the slow walk under
-water is fun is still the user's call: nobody has played the tank by hand.
+kit, for walking such a town (a first piece of 24.6b). 23.6, the dive sites at
+sea and the diving gear, is built and waits to be played: whether the slow walk
+under water is fun is still the user's call, and nobody has done it by hand.
 Left over from shipped phases (some of the plans' own moves) can be
 picked up any time.
 
@@ -5288,7 +5288,7 @@ picked up any time.
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 to 23.5 done.
+  [feature-plan.md](feature-plan.md); 23.1 to 23.6 done.
   - [x] 23.1 ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)) the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
@@ -5419,7 +5419,29 @@ picked up any time.
     snap, dolphins overhead. In the gallery: sheet `dive-life`, every cell
     read. The lines for the jellyfish, the moray and what passes overhead
     are working lines, not in the draft.
-  - [ ] 23.6 the sites at sea and the gear.
+  - [x] 23.6 ([#215](https://github.com/James-Thibaudeau/tidewake/pull/215)) the sites at sea and the gear. The 14 sites are in the home sea:
+    a patch of pale water with something dark in it by its kind
+    (`sea-dive.js`), charted when you first come within 180 m, with a
+    buoy and a helmet on the chart from then on (a tick once its chest is
+    open: `ui/dive.js`). Slow down by the buoy and E is *"Dive"*, or the prompt
+    says why not. `dive.js` (`game.dive`) runs it. The gear is a card at any
+    shipwright once the Copper-Clad Hull is fitted (1,500, 3,000 and 5,000
+    gold, still to be tuned in 23.8). Saved in `state.dive` (`tier`, `told`, `sites`), so no
+    island's record moves; a reload during a dive is at the helm by the buoy.
+    Half the salvage jobs with a site in range name one your gear reaches
+    (`dive-jobs.js`): an ordinary retrieve quest whose item waits by the site's
+    chest. Its dice are its own, so a board without one is as it was.
+    Decided: a dive does **not** count for *Boots on the sand*; the cards from
+    under water show from the day you own a helmet (the eye only once seen)
+    and count for no honour yet (23.8's *Good company* will); a site's
+    chest is at least half the hose's reach from the anchor line; the sea is judged
+    rough or not at the site, not under the boat (two sites lie right at the limit, and
+    refused you in fair weather). New check `divesites`. Placing the sites adds about
+    0.2 s to loading. In the gallery: `show=site`, sheets `dive-sites` and
+    `dive-sites-lights`. Tried in the running game from the console: gear bought, a site
+    charted, down and up by the line, out of air, a reload mid-dive, a job handed
+    in, one lost in a wreck, nothing in the far sea. **Nobody has played it by hand.**
+    Working lines to read: section 8 of [dive-text.md](dive-text.md).
   - [ ] 23.7 the drowned court and the lip of the Deep.
   - [ ] 23.8 together, and dived by a person on a phone.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at

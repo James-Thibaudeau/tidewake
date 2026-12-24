@@ -23,7 +23,7 @@
 import { DIVE } from '../config.js';
 import { DiveAir, dial } from './dive-air.js';
 import { diveGear } from '../explorer-dive.js';
-import { DIVE_TEXT } from '../dive-text.js';
+import { DOWN, LIFE } from '../dive-text.js';
 import { diveLevel } from '../music-cues.js';
 import { DiveLife } from './dive-creatures.js';
 import { overheadFor } from './dive-life.js';
@@ -59,7 +59,9 @@ export class Diving {
     this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false; this.deep = 0; this.hoseAt = -9;
     g.ui.setAir(1, false);
     document.body.classList.add('diving');
-    g.ui.toast(DIVE_TEXT.first, 'info');
+    // (what to do down there, on your first dive)
+    const said = g.state.dive.told;
+    if (!said.tip) { said.tip = true; g.ui.toast(DOWN.tip, 'info'); }
     g.audio.setDive({ depth: level.depth || 0, low: false, out: false, bell: false });
     g.audio.play('dive-in');
   }
@@ -80,16 +82,16 @@ export class Diving {
     const g = this.ashore.game, ev = this.air.update(dt, ctl, input);
     if (ev.bell && !this.inBell) {
       g.audio.play('dive-bell');
-      if (!this.toldBell) { this.toldBell = true; g.ui.toast(DIVE_TEXT.bell, 'info'); }
+      if (!this.toldBell) { this.toldBell = true; g.ui.toast(DOWN.bell, 'info'); }
     }
     this.inBell = !!ev.bell;
     if (ev.filled) g.audio.play('dive-filled');
-    if (ev.low && !this.wasLow && !ev.out) { g.ui.toast(DIVE_TEXT.low, 'info'); g.audio.play('dive-low'); }
+    if (ev.low && !this.wasLow && !ev.out) { g.ui.toast(DOWN.low, 'info'); g.audio.play('dive-low'); }
     this.wasLow = ev.low;
     if (ev.out) {
       // the bubbles stop, the edges dim, and the hose takes you up
       this.haul = { t: 0, v: 0, gone: false };
-      g.ui.toast(DIVE_TEXT.out, 'info');
+      g.ui.toast(DOWN.out, 'info');
       g.audio.play('dive-out');
       g.audio.play('dive-haul', { delay: 0.1, dur: 1.5 });
     }
@@ -119,7 +121,7 @@ export class Diving {
       // (the hose's creak as it goes taut, and not again while you lean on it)
       if (ev.taut && !this.taut && t - this.hoseAt > 1.5) { this.hoseAt = t; g.audio.play('dive-hose'); }
       this.taut = ev.taut;
-      if (ev.tell) g.ui.toast(DIVE_TEXT.hose, 'info');
+      if (ev.tell) g.ui.toast(DOWN.hose, 'info');
       if (ev.setBack) {
         // down a crack too deep for the hose: a blink, and back at the last bell (or the line)
         A.cam.snap(ctl, ctl.yaw);
@@ -127,7 +129,7 @@ export class Diving {
         A.hazards?.reset();
         g.ui.fade(1, 0).then(() => g.ui.fade(0, 0.5));
         g.audio.play('dive-back');
-        g.ui.toast(air.last ? DIVE_TEXT.setBack : DIVE_TEXT.setBackLine, 'info');
+        g.ui.toast(air.last ? DOWN.setBack : DOWN.setBackLine, 'info');
       }
     }
     const d = dial(air.air, air.max), k = Math.round(d.k * 200) / 200;
@@ -151,11 +153,11 @@ export class Diving {
       g.ui.banner(T.name, n === 1 ? SIGHTINGS.first : SIGHTINGS.again.replace('{n}', n));
       g.audio.play('dive-sight');
     }
-    const tell = (key) => { if (!this.told[key]) { this.told[key] = true; g.ui.toast(DIVE_TEXT[key], 'info'); } };
+    const tell = (key) => { if (!this.told[key]) { this.told[key] = true; g.ui.toast(LIFE[key], 'info'); } };
     if (ev.bumped) { g.audio.play('dive-sting'); tell('jelly'); }
     if (ev.reared) { g.audio.play('dive-rear'); tell('moray'); }
     if (ev.snapped || ev.missed) g.audio.play('dive-snap', { volume: ev.snapped ? 1 : 0.6 });
-    if (L.over && !was) g.ui.toast(DIVE_TEXT.overhead[L.over.kind], 'info');
+    if (L.over && !was) g.ui.toast(LIFE.overhead[L.over.kind], 'info');
   }
 
   /** For the score (ashore.js, musicPlace): how deep you are while under water, and the level the cue had a moment ago; or null. */

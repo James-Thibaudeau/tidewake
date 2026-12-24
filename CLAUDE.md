@@ -84,7 +84,9 @@ gentler go; the island in the game's own world and its coast, the climber from t
 the cliffs but the way laid, old saves' records, `yeti`), dive sites (how many of each kind in the game's own world, each where its kind may be,
 placed with no dice and nothing else moved; 150 of each kind laid out within their limits; the test diver on every site in
 the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
-with the coins kept; stopped at the hose's edge and never stuck there, `dive`), what lives at them (every creature a card, a picture and words, none in the log
+with the coins kept; stopped at the hose's edge and never stuck there, `dive`), the sites at sea and the gear (the three tiers in order and only with the Copper-Clad Hull,
+when you may dive at every site, its chest a walk from the anchor line, what each is called before the eruption and after, the board's jobs only where your gear reaches,
+old saves, no honour of an island's for a dive, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
 before one is seen; each only at a kind of site it may live at, on every site in the world and 60 made-up ones of each kind; every
 jellyfish and moray bumped into at 30, 60 and 144 frames a second, leaving you on your feet on level sand within the hose; a diver who
 keeps walking never caught by a moray; each card made by standing at its spot, `divelife`) and the mountain behind Saltmarsh
@@ -155,7 +157,7 @@ which the other systems hang off:
 
 ```
 game.world  .streamer  .boat  .ocean  .env (sky)  .weather  .input  .audio  .fx
-game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .yeti  .far  .debug
+game.ui  .creator  .story  .ashore  .quests  .rival  .refits  .reports  .seaEvents  .rescue  .penPal  .rough  .paintYard  .fireworks  .eruption  .home  .crew  .restore  .launch  .honours  .yeti  .dive  .far  .debug
 game.seaWorld  the world of the sea the boat is in (game.world, the home sea, is always the home sea)
 game.state     everything that is saved (see below)
 game.mode      title | sailing | crossing | docking | docked | landing | ashore | wrecking | wrecked
@@ -409,7 +411,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
   saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
   are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
-- **Under the keel** (Phase 23; 23.1 to 23.4 so far: the rules on paper, and a test tank reached only by `tidewake.debug.dive()`, with its look): `dive-rules.js` (pure)
+- **Under the keel** (Phase 23; 23.1 to 23.6 so far): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
   (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
@@ -424,20 +426,27 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   (a new `look` a layout lays needs one there: the `dive` check asks), `ashore/dive-water.js` the water (`diveWater(L)`: the fog's colour and reach per kind,
   the materials everything under water is drawn in, with the net of light; `buildSurface`, `buildShafts`, `buildMotes`) and `explorer-dive.js` the diver
   (`diveGear` by tier, `poseDive` from `ctx.dive`). The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
-  the debug is `debug-dive.js`. The words are `dive-text.js` (working lines until the approved set).
+  the debug is `debug-dive.js`. The words are `dive-text.js` (approved in `docs/dive-text.md`; its section 8 lists the ones still to be read).
   Its sound (23.4): the cue is `under` (theme `fathom`; the director's `s.dive = { depth, was }`, a layer more past each of
   `MUSIC.depthLevels` by `diveLevel` in `music-cues.js`, from `Diving.musicMoment()`); `audio/dive.js` (`DiveSounds`,
   `DIVE_SOUNDS`) is the muffle (the sea's bus and the on-foot sounds' each through a filter while `audio.setDive(...)` says
   you are under; the score is not muffled), the bed of water, the helmet's breath and the dive's moments, which play on a
   bus of their own (`this.wet`) past the filters. `dive-play.js` calls them; they are tried in the jukebox
   (`jukebox.sound`, `jukebox.under()`).
+  At sea (23.6): `dive.js` (`game.dive`) places the sites as the game starts, charts one on first sight, gives the prompt by its
+  buoy (`interaction`: *"Dive"* or why not; the sea is judged at the site, not under the boat), takes you over (`over`: `ashore.enter` with an island of
+  its own whose `record` is the save's, so `state.ashore` never sees a dive) and sells the gear (`card`, `buy`). The save is `state.dive`
+  (`tier`, `told`, `sites[id]` = `{ seen, visited, chest, piece, coins }`: `normalizeDive`); a dive counts for no honour until 23.8's. `sea-dive.js` is a site from the
+  deck, `ui/dive.js` the gear's card and the chart's helmets, `dive-jobs.js` (pure) the board's jobs (`q.dive`: a retrieve quest whose item is at the site's
+  chest, in a salvage job's place, with dice of its own). A site is called by its kind and nearest island (`siteNames`). They are the home sea's only.
+  The debug is `divesites()`, the gallery's subject `gallery/site-view.js` (`show=site`).
   What lives there (23.5): `ashore/dive-life.js` (pure) says who lives at which kind of site (`CREATURES`: the eight with
   cards; `BUMPERS`: jellyfish and the moray; `livesAt`, `lifeFor`) and puts them on a site (`placeLife`, called by
   `layoutSite` once the layout is valid, with dice of its own: `L.life` = `list`, `jellies`, `morays`, `solids`), only where
   `clearSea` says a bump is safe; `ashore/dive-creatures.js` (pure) is what they do (`DiveLife.update(dt, ctl, opts)` after
   the controller, as the crabs: `seen`, `bumped`, `reared`, `snapped`; a bump is `ctl.knock()` and nothing more);
   `ashore/dive-life-art.js` draws them from that state. `dive-play.js` makes the cards (the `sighting` event; `UNDER` and
-  `HIDDEN` in `sightings.js`: shown in the log once one is seen) and asks `overheadFor` which of the living sea's passes
+  `HIDDEN` in `sightings.js`: shown in the log from the day you own the gear) and asks `overheadFor` which of the living sea's passes
   over. The eye lives only at a site of kind `deep` (23.7); the tank has one. A new creature is an entry in `CREATURES`, a
   place in `placeLife`, a case in `DiveLife.stepCard`, a branch in the art, its words and picture; the numbers are `DIVE.life`.
 - **Past the edge of the chart** (Phase 24; 24.1 to 24.5 so far: the far sea can be sailed, charted as you go, its islands landed on and named, and his last cairn found): `new World(FAR.seed, 'far')`
@@ -512,7 +521,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   A new kit is an entry in `SET_PIECES`, a function in `MORE_KITS` and a name in `PIECE_TEXT`. It reshuffles which island has
   which: `I.piece` is worked out as the world is built and may be saved nowhere.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-jobs.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
   `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.

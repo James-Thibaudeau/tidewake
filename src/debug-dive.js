@@ -1,11 +1,11 @@
 // Console helpers for going under water (Phase 23.2): tidewake.debug.dive().
 // The test tank (ashore/dive-tank-layout.js) has one of everything a site can
 // ask of you; a made-up site of any kind, or a real one by its id, is laid out
-// and drawn the same way (ashore/dive.js). Nothing in the game leads
-// to any of them yet: sites at sea are 23.6. Each go starts afresh: the
-// visit's record (state.ashore['dive-…']) is forgotten first, so every coin is
-// back. Coins picked up go into the hold, as ashore.
-import { LAID, placeSites } from './dive-rules.js';
+// and drawn the same way (ashore/dive.js). Each go starts afresh with a record
+// of its own, so every coin is there and the save's (state.dive) isn't touched.
+// Coins picked up go into the hold, as ashore. divesites() is the game's own
+// way in: the gear, the boat beside a site at sea, and where they all stand.
+import { LAID, blankSite, blankDive } from './dive-rules.js';
 import { buildDiveLevel } from './ashore/dive.js';
 import { madeSite, spotsOf } from './ashore/dive-tank-layout.js';
 import { CARDS, OVERHEAD } from './ashore/dive-life.js';
@@ -31,14 +31,13 @@ export async function dive(g, what, opts = {}) {
   if (!spot || !here || tierChange) {
     // (a spot with new gear: the site you are on again; the tank is no site of the world's)
     const site = what == null || what === 'tank' ? null : spot ? (A.level?.site?.id === 'tank' ? null : A.level?.site || null)
-      : LAID.includes(what) ? madeSite(what, opts.band) : placeSites(g.world).find((s) => s.id === what);
-    if (site === undefined) throw new Error(`dive(${JSON.stringify(what)}): try nothing (the tank), ${LAID.join(', ')}, a site's id (${placeSites(g.world).slice(0, 3).map((s) => s.id).join(', ')}, …) or a spot: ${DIVE_SPOTS.join(', ')}.`);
+      : LAID.includes(what) ? madeSite(what, opts.band) : g.dive.sites.find((s) => s.id === what);
+    if (site === undefined) throw new Error(`dive(${JSON.stringify(what)}): try nothing (the tank), ${LAID.join(', ')}, a site's id (${g.dive.sites.slice(0, 3).map((s) => s.id).join(', ')}, …) or a spot: ${DIVE_SPOTS.join(', ')}.`);
     if (A.active) await A.leave();
     if (g.mode !== 'sailing') throw new Error('Be at sea first: await tidewake.debug.start(), and close any card.');
     const id = `dive-${site?.id || 'tank'}`, b = g.boat;
-    if (g.state.ashore) delete g.state.ashore[id];
     const gear = opts.tier || undefined;
-    await A.enter({ id, name: site ? `Dive: ${site.id}` : 'The test tank', biome: 'temperate', seed: 1, x: b.pos.x + 60, z: b.pos.z, site, gear }, { build: buildDiveLevel });
+    await A.enter({ id, name: site ? `Dive: ${site.id}` : 'The test tank', biome: 'temperate', seed: 1, x: b.pos.x + 60, z: b.pos.z, site, gear, record: blankSite() }, { build: buildDiveLevel });
   }
   const D = A.diving;
   if (!D.air) throw new Error('Not under water: the dive did not start.');
@@ -71,4 +70,23 @@ function standing(g) {
     coins: A.remaining().coins, hold: g.state.cargo, prompt: A.prompt,
     spots: Object.keys(spotsOf(L, D.air.hose.reach)),
   };
+}
+
+/**
+ * The dive sites at sea (dive.js), by the game's own rules. where: a site's id or a kind (its first) = the boat
+ * beside it, stopped, in the sight of it; 'near' = the one nearest the boat; 'forget' = the gear and every record
+ * gone. opts: { gear (own this tier, 0-3, first), off (metres from the site's middle: 6) }. Nothing: every site, what it's called, the gear it needs, how it stands.
+ */
+export function diveSites(g, where, opts = {}) {
+  const D = g.dive, b = g.boat.pos;
+  if (where === 'forget') { g.state.dive = blankDive(); return 'No gear, and no site seen.'; }
+  if (opts.gear != null) g.state.dive.tier = Math.max(0, Math.min(3, opts.gear | 0));
+  const far = (s) => Math.hypot(s.x - b.x, s.z - b.z), names = D.names;
+  if (where != null) {
+    const s = where === 'near' ? [...D.sites].sort((p, q) => far(p) - far(q))[0] : D.sites.find((q) => q.id === where || q.kind === where);
+    if (!s) throw new Error(`divesites(${JSON.stringify(where)}): a site's id, a kind (${LAID.join(', ')}), 'near' or 'forget'.`);
+    g.debug.teleport({ x: s.x, z: s.z }, opts.off ?? 6);
+    return { site: s.id, called: names[s.id], needs: s.tier, gear: D.tier, off: round(far(s)), depth: s.depth };
+  }
+  return { gear: D.tier, sites: D.sites.map((s) => ({ id: s.id, called: names[s.id], needs: s.tier, depth: s.depth, off: Math.round(far(s)), ...(D.D.sites[s.id] ? { ...D.D.sites[s.id], coins: D.D.sites[s.id].coins.length } : { seen: false }) })) };
 }
