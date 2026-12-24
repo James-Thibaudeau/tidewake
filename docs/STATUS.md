@@ -5419,7 +5419,7 @@ picked up any time.
     snap, dolphins overhead. In the gallery: sheet `dive-life`, every cell
     read. The lines for the jellyfish, the moray and what passes overhead
     are working lines, not in the draft.
-  - [x] 23.6 the sites at sea and the gear. The 14 sites are in the home sea:
+  - [x] 23.6 ([#215](https://github.com/James-Thibaudeau/tidewake/pull/215)) the sites at sea and the gear. The 14 sites are in the home sea:
     a patch of pale water with something dark in it by its kind
     (`sea-dive.js`), charted when you first come within 180 m, with a
     buoy and a helmet on the chart from then on (a tick once its chest is
