@@ -38,7 +38,8 @@ export const FLOWERS = {
   saxifrage: { landmark: 'frost', look: 'cushion', petal: '#9a52d0', heart: '#f0d2f4', leaf: '#5f7a52' },
   moonflower: { moon: true, look: 'moon', petal: '#f4f6ff', heart: '#e8f0b0', leaf: '#4f8a5a' },
   // the russet isles' own, past the edge of the chart (Phase 24.4: a russet island is temperate with I.russet)
-  ember: { russet: true, look: 'ember', petal: '#e2462a', heart: '#ffb43a', leaf: '#9a3a26' },
+  // rowan blossom (24.5; its id is from before it had a name, and is kept in saves)
+  ember: { russet: true, look: 'rowan', petal: '#fbf6e8', heart: '#ecd58e', leaf: '#a8452c' },
 };
 export const FLOWER_KINDS = Object.keys(FLOWERS);
 const BY_BIOME = Object.fromEntries(FLOWER_KINDS.filter((k) => FLOWERS[k].biome).map((k) => [FLOWERS[k].biome, k]));

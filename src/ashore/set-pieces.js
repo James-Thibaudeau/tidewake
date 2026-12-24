@@ -182,8 +182,10 @@ export function pieceOf(I, plan = planFor(I).plan) {
 
 // ------------------------------------------------------------- where it stands
 /** Kit k's solids at (x, y, z), turned by rot (its +z towards (sin rot, cos rot)), as colliders. */
-export function pieceSolids(k, x, y, z, rot) {
-  return SET_PIECES[k].solids.map((s) => {
+export const pieceSolids = (k, x, y, z, rot) => solidsAt(SET_PIECES[k].solids, x, y, z, rot);
+/** The same for any kit's list of solids (his last cairn's is not a set piece: far-cairn.js). */
+function solidsAt(solids, x, y, z, rot) {
+  return solids.map((s) => {
     const tag = s.tag || 'stone';
     if (s.cyl) { const [lx, lz, r, h] = s.cyl, [wx, wz] = toWorld(lx, lz, rot); return cyl(x + wx, z + wz, r, y - FOOTING, y + h, tag); }
     const [lx, lz, hx, hz, h, turn] = s.box, [wx, wz] = toWorld(lx, lz, rot);
@@ -338,8 +340,14 @@ function walkable(L, plans, pools) {
  * colliders }, or null where it can't (tools/check.mjs finds none in the world).
  */
 export function placePiece(L, kind) {
-  const K = SET_PIECES[kind];
-  if (!K) return null;
+  return SET_PIECES[kind] ? placeKit(L, kind, SET_PIECES[kind]) : null;
+}
+
+/**
+ * placePiece for a kit that needn't be a set piece (his last cairn: far-cairn.js), the ground it takes and its solids
+ * told as theirs are. One laid after the level's set piece keeps clear of it and of the way to it.
+ */
+export function placeKit(L, kind, K) {
   const T = L.T, R = K.r;
   const walks = (L.walks || []).filter((w) => w.length);
   const nodes = [...L.route, ...L.branches.flatMap((br) => br.nodes)].filter((n) => Number.isFinite(n.x));
@@ -364,6 +372,7 @@ export function placePiece(L, kind) {
     if (L.vault && Math.hypot(L.vault.x - x, L.vault.z - z) < R + 1.2) return null;
     if (Math.hypot(L.spawn.x - x, L.spawn.z - z) < R + 5 || Math.hypot(L.exit.x - x, L.exit.z - z) < L.exit.r + R + 2) return null;
     if (way && toLine(way, x, z) < R + 1.2) return null;
+    if (L.piece && (Math.hypot(L.piece.x - x, L.piece.z - z) < R + L.piece.keep + 0.6 || toLine(L.piece.way, x, z) < R + 1.2)) return null;
     if (onCrabLine(L.critters, x, z, R + 2.6) || L.critters?.gulls.some((g) => Math.hypot(g.x - x, g.z - z) < g.r + R + 0.6)) return null;
     if (pools.some((P) => (P.r != null ? Math.hypot(P.x - x, P.z - z) < P.r + R + 0.8 : x > P.x0 - R - 0.8 && x < P.x1 + R + 0.8 && z > P.z0 - R - 0.8 && z < P.z1 + R + 0.8))) return null;
     for (const l of L.ladders || []) if (Math.hypot(l.x - x, l.z - z) < R + 2) return null;
@@ -383,7 +392,7 @@ export function placePiece(L, kind) {
     }
     // nothing round it to fall off or into, no ice and no gust (what makes a crab's bump safe: critters.js)
     if (!clearGround(L, x, z, x, z, R + 0.3, lo)) return null;
-    return K.shore ? hi : lo;
+    return K.shore && !K.stones ? hi : lo; // (a bank of sand on the highest ground under it, stones on the lowest)
   };
   // where you stand to look at it, in front of it facing `to`, on the ground you walk to from the way
   const settle = (x, z, y, to, place, foot) => {
@@ -393,7 +402,7 @@ export function placePiece(L, kind) {
       const s = { x: x + cx * (R + 0.9), z: z + cz * (R + 0.9) }, w = foot.reach(s.x, s.z, { x, z, r: R });
       if (!w) continue;
       const rot = Math.atan2(s.x - x, s.z - z);
-      return { kind, x, y, z, rot, place, stand: { x: s.x, y: T.groundAt(s.x, s.z), z: s.z }, way: w, r: R, keep: K.keep, colliders: pieceSolids(kind, x, y, z, rot) };
+      return { kind, x, y, z, rot, place, stand: { x: s.x, y: T.groundAt(s.x, s.z), z: s.z }, way: w, r: R, keep: K.keep, colliders: solidsAt(K.solids, x, y, z, rot) };
     }
     return null;
   };

@@ -85,6 +85,7 @@ import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { flowerView, FLOWER_CHOICES } from './flower-view.js';
 import { pieceView, PIECE_CHOICES } from './piece-view.js';
+import { cairnView, CAIRN_PLACES, CAIRN_PARAMS } from './cairn-view.js';
 import { SET_PIECES, SEA_SCALE } from '../ashore/set-pieces.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
 import { buildRidgeLevel } from '../ashore/ridge.js';
@@ -1405,6 +1406,8 @@ SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
 // a small town in a kit no port has yet (trial-view.js: the eastern one, Phase 24.6)
 SUBJECTS.trial = trialView;
+// his last cairn, alone and on the far island that has it (cairn-view.js, Phase 24.5)
+SUBJECTS.cairn = cairnView;
 // a town's near kit side by side (near-view.js, Phase 24.6b)
 SUBJECTS.near = nearView;
 SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new World(WORLD_SEED)));
@@ -1448,6 +1451,7 @@ const PARAMS = {
 };
 PARAMS.street = STREET_PARAMS;
 PARAMS.trial = TRIAL_PARAMS;
+PARAMS.cairn = CAIRN_PARAMS;
 PARAMS.near = NEAR_PARAMS;
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
@@ -1477,6 +1481,7 @@ export function controlsFor(show, q = {}) {
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
     case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
     case 'trial': return trialControls();
+    case 'cairn': return [['at', CAIRN_PLACES], ['lift', ['0.5', '1']], ['explorer', ['1']]];
     case 'near': return nearControls();
     case 'street': return streetControls(q.port);
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

@@ -66,16 +66,15 @@ export class StoresUI {
     const g = this.game, st = g.state, F = g.far, S = FAR_TEXT.stores;
     if (!F?.shelfAt(g.dockedIsland)) return '';
     const have = st.far.stores, room = Math.floor(FAR.stores.lockers - have + 1e-9), day = FAR.stores.day;
-    const fill = Math.min(room, Math.floor(st.banked / day));
-    const buy = (n, label) => `<button class="btn${st.banked >= n * day ? ' primary' : ''}" data-store="provisions" data-days="${n}" ${st.banked >= n * day ? '' : 'disabled'}>${esc(label)} ${coin} ${fmt(n * day)}</button>`;
-    const btns = st.restore?.ship !== 'his' ? `<button class="btn" disabled>${esc(S.hisOnly)}</button>`
+    const buy = (n, line) => `<button class="btn${st.banked >= n * day ? ' primary' : ''}" data-store="provisions" data-days="${n}" ${st.banked >= n * day ? '' : 'disabled'}>${esc(fillFar(line, { gold: fmt(n * day) }))}</button>`;
+    // ("Fill her lockers" is every day there is room for, and waits until you have the gold for all of them)
+    const btns = st.restore?.ship !== 'his' ? `<div class="cardCur">${esc(S.hisOnly)}</div>`
       : room <= 0 ? `<button class="btn" disabled>${esc(S.full)}</button>`
-      : buy(1, S.one) + (fill > 1 ? buy(fill, fillFar(S.fill, { n: fill })) : '');
+      : buy(1, S.one) + (room > 1 ? buy(room, S.fill) : '');
     return `<div class="card">
         <div class="cardHead"><div class="cardIcon">${ICONS.chest}</div>
-          <div><div class="cardName">${esc(S.name)}</div><div class="cardStat">${esc(fillFar(S.stat, { price: day }))}</div></div></div>
-        <div class="cardCur">${esc(fillFar(S.about, { n: FAR.stores.lockers }))}</div>
-        <div class="cardCur">${esc(fillFar(S.aboard, { n: Math.round(have * 10) / 10, most: FAR.stores.lockers }))}</div>
+          <div><div class="cardName">${esc(S.name)}</div><div class="cardStat">${esc(F.aboard)}</div></div></div>
+        <div class="cardCur">${esc(fillFar(S.about, { days: FAR.stores.lockers }))}</div>
         ${btns}</div>`;
   }
 

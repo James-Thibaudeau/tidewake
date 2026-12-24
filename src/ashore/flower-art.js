@@ -164,19 +164,35 @@ const LOOKS = {
     }
     return [P, B];
   },
-  // the russet isles' flower: a clump of red-leaved stems, each tipped with a spike of tiny fiery florets,
-  // scarlet at the foot of the spike and gold at its tip
-  ember(F) {
-    const P = [], B = [];
-    const tops = [[0, 0.4, 0], [0.09, 0.33, 0.05], [-0.08, 0.35, -0.05], [0.03, 0.29, -0.1], [-0.05, 0.27, 0.09]];
-    for (const [x, y, z] of tops) {
-      P.push(stem(x * 0.7, y * 0.7, z * 0.7, F.leaf, 0.011));
-      // narrow leaves up the stem, turned out of the wind
-      for (let k = 0; k < 3; k++) { const t = 0.2 + k * 0.17, a = k * 2.1 + x * 11; P.push(part(SPH(1), F.leaf, { x: x * t + Math.cos(a) * 0.03, y: y * t, z: z * t + Math.sin(a) * 0.03, sx: 0.045, sy: 0.01, sz: 0.014, ry: -a, rz: 0.4 })); }
-      for (let k = 0; k < 6; k++) {
-        const t = 0.7 + k * 0.06, a = k * 2.4 + z * 13, r = 0.018 - k * 0.002;
-        B.push(part(ICO(0.017 - k * 0.0015), k < 3 ? F.petal : F.heart, { x: x * t + Math.cos(a) * r, y: y * t, z: z * t + Math.sin(a) * r }));
+  // rowan blossom, the russet isles': a sapling of three woody shoots, each with a flat head of small cream-white
+  // flowers over leaves gone russet, their leaflets in pairs down the stalk and one at the tip
+  rowan(F) {
+    const P = [], B = [], wood = '#6b4a3a';
+    const heads = [[0.01, 0.46, 0, 0.1], [0.16, 0.34, 0.07, 0.08], [-0.13, 0.37, -0.08, 0.085]];
+    P.push(stem(0.01, 0.42, 0, wood, 0.017));
+    for (const [x, y, z, r] of heads) {
+      if (r < 0.1) { const s = stem(x, y - 0.16, z, wood, 0.011); s.translate(0.004, 0.13, 0); P.push(s); }
+      // the head: round white flowers packed close in a low dome, a cream eye in every other one
+      for (let k = 0; k < 13; k++) {
+        const ring = k ? (k < 6 ? 1 : 2) : 0, a = k * (ring === 1 ? TAU / 5 : TAU / 7) + x * 7, d = r * [0, 0.5, 0.95][ring];
+        const fx = x + Math.cos(a) * d, fz = z + Math.sin(a) * d, fy = y + r * [0.34, 0.24, 0][ring];
+        B.push(part(ICO(r * 0.31, 1), F.petal, { x: fx, y: fy, z: fz, sy: 0.75 }));
+        if (k % 2 === 0) B.push(part(ICO(r * 0.1), F.heart, { x: fx + Math.cos(a) * r * 0.1, y: fy + r * 0.2, z: fz + Math.sin(a) * r * 0.1 }));
       }
+    }
+    // the leaves: a stalk out and a little up, four pairs of leaflets along it and one at its end
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4 + 0.5, y = 0.12 + i * 0.035, len = 0.25 - i * 0.012, c = Math.cos(a), s = Math.sin(a);
+      const at = (t) => [c * len * t, y + len * (0.42 * t - 0.3 * t * t), s * len * t];
+      for (let k = 1; k <= 4; k++) for (const side of [-1, 1]) {
+        const [lx, ly, lz] = at(0.2 + k * 0.17), w = 0.036;
+        P.push(part(SPH(1), F.leaf, { x: lx - s * side * w, y: ly - 0.004, z: lz + c * side * w, sx: 0.016, sy: 0.007, sz: 0.038, ry: -a, rx: side * 0.3 }));
+      }
+      const [tx, ty, tz] = at(1);
+      P.push(part(SPH(1), F.leaf, { x: tx, y: ty, z: tz, sx: 0.036, sy: 0.005, sz: 0.013, ry: -a }));
+      const [mx, my, mz] = at(0.9), st = stem(mx, my - y, mz, F.leaf, 0.005);
+      st.translate(0, y, 0);
+      P.push(st);
     }
     return [P, B];
   },

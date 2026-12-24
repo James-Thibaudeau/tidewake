@@ -9,7 +9,7 @@ import { ASHORE } from './config.js';
 
 const _m = new THREE.Matrix4(), _t = new THREE.Vector3(), _pole = new THREE.Vector3();
 
-/** ctx: { push: ctl.push { b } } */
+/** ctx: { push: ctl.push { b } } (b.top: the boulder's; or b.hands, how high the hands go: the cairn's stone, ashore/cairn-play.js) */
 export function posePush(ex, dt, t, ctx) {
   dt = Math.min(dt, 1 / 20);
   const b = ctx.push.b;
@@ -22,7 +22,7 @@ export function posePush(ex, dt, t, ctx) {
   ex.pelvis.updateMatrix();
   ex.torso.updateMatrix();
   _m.multiplyMatrices(ex.pelvis.matrix, ex.torso.matrix).invert();
-  const y = clamp(b.top - 0.12, 0.6, 1.1), z = ASHORE.radius + 0.1;
+  const y = b.hands ?? clamp(b.top - 0.12, 0.6, 1.1), z = ASHORE.radius + 0.1;
   for (const arm of Object.values(ex.arms)) {
     const s = arm.side;
     _t.set(s * 0.19, y + heave, z).applyMatrix4(_m);

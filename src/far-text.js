@@ -1,63 +1,62 @@
-// Every line the far sea shows a player (Phase 24.2 and 24.3: far.js, ui/stores.js, ui/far-chart.js): the
-// edge's card, the shipwright on why the current turned you, the crossing out and home, provisions at the
-// Stores and at sea, running out, the far islands' numbers, the chart's far page, naming and the title block,
-// and the pressed-flower book's far page (24.4: ui/book.js).
+// Every line the far sea shows a player (Phase 24: far.js, far-crossing.js, ui/stores.js, ui/far-chart.js,
+// ui/book.js, ashore/cairn-play.js): provisions at the Stores, the edge's card, the shipwright on why the current
+// turned you, the crossing out and home, provisions at sea and running out, the chart's far page, naming and the
+// title block, his last cairn and its page, and the pressed-flower book's far page.
 //
-// PLACEHOLDERS. None of this is the far sea's writing: that is docs/far-sea-text.md, to be approved
-// before 24.5 and 24.6. Swap each line for the approved one, key for key; the code asks only for keys.
-// The edge card's title is the plan's own (docs/feature-plan.md, "Crossing"); the chart's and naming's are
-// the draft's (docs/far-sea-text.md, section 5), unapproved.
+// The words are docs/far-sea-text.md, approved 2026-12-23: a line changed here is changed there too. What that
+// file has no line for is a plain label (the chart's buttons and counts, the days left at sea, the far edges'
+// warning), and says nothing in anybody's voice. The far harbor, the house, Sable, Grandma's news, the crew's
+// lines and the rest of Wren's calls are in that file, and come in as they are built (24.6b to 24.8).
 //
 // Pure: no three.js and no DOM.
 
 export const FAR_TEXT = {
-  // the edge's card (showFound: eyebrow, title, one item, main and later)
+  // the edge's card (showFound: title, text, main and later)
   edge: {
-    out: { eyebrow: "The chart's edge", title: 'Past here the chart is blank.', name: 'Off the edge of the chart', text: 'Two days of open water, and then whatever is out there.', main: 'Sail on', later: 'Not today' },
-    home: { eyebrow: 'The way you came in', title: 'Home lies back across the swell.', name: 'Turn for home', text: 'Port Haven by dusk. What you have charted out here is kept.', main: 'Sail for home', later: 'Not yet' },
+    out: { title: 'Past here the chart is blank.', text: 'The current that always turned you back has let go of her. Ahead is open sea, and no chart has a single line on it.', main: 'Sail on', later: 'Not today' },
+    home: { title: 'Turn for home?', text: 'The crossing back takes none of your stores.', main: 'Turn for home', later: 'Not today' },
+    // (a toast: his ship at the edge, too few stores aboard)
+    stores: 'Not enough in her lockers for the crossing. Take on provisions at Port Haven.',
   },
   // the shipwright at Port Haven, the first time the current turned a ship for each reason (mayCross's keys)
   shipwright: {
-    own: 'Shipwright: "Your own boat is no good past the edge. No lockers for a long trip, and nobody to stand a watch. His ship has both."',
-    stores: 'Shipwright: "She\'ll want provisions before the edge: two days to cross and some to spare. The Stores sell them by the day."',
+    own: 'Shipwright: "Turned you back, did it? That current turns anything with a small hold and no one to stand a watch. His ship has the lockers for a long voyage. Take her."',
+    stores: 'Shipwright: "You\'ll want more than a sandwich out there. The Stores sell provisions by the day. Fill her up."',
   },
-  // the crossing's scene: what is said as it goes (at: seconds in), out and home
+  // the crossing's scene: what is said as it goes (at: seconds in; a line with a `sub` is a banner), out and home
   crossing: {
     out: [
-      { at: 4, text: 'The chart ends here. The current lets her go.' },
+      { at: 4, text: 'Off the chart', sub: 'Open sea, two days of it' },
       { at: 18, text: 'Day one. Nothing but swell, all the way round.' },
-      { at: 34, text: 'Day two. The crew stand their watches.' },
+      { at: 34, text: 'Day two. A strange bird rides the yard for an hour, then flies on ahead.' },
     ],
     home: [
-      { at: 4, text: 'She turns for home.' },
-      { at: 22, text: 'The swell runs long and easy behind her.' },
+      { at: 44, text: 'Home waters', sub: "Port Haven's light, right where you left it" },
     ],
-    land: 'Land! A smudge on the horizon.',
-    landWren: 'Wren: "Land! Two points to port."',
-    arrived: 'Uncharted water',
-    arrivedSub: 'Past the edge of the chart',
+    // land in sight: a banner (the first crossing's, then every later one's), and who says so
+    first: { text: 'Land', sub: 'A smudge on the horizon, where no chart has anything' },
+    again: { text: 'Past the edge', sub: 'The far sea' },
+    land: 'A smudge on the horizon, dead ahead.',
+    landWren: 'Wren: "Land! Dead ahead!"',
   },
   // the provisions shelf at the Stores (Port Haven, once his ship is launched and sailed with Grandma)
   stores: {
     name: 'Provisions',
-    about: 'Food and water for his crew, by the day. Her lockers hold {n} days. The crossing out takes two.',
-    stat: '{price} gold a day',
-    aboard: 'His lockers: {n} of {most} days.',
-    full: 'Lockers full',
-    hisOnly: 'For his ship only',
-    one: 'Buy a day',
-    fill: 'Fill her lockers ({n} days)',
-    bought: 'Provisions aboard: {n} days.',
+    about: 'Food and fresh water for a long voyage, by the day. Her lockers hold {days} days.',
+    aboard: 'Aboard: {days} days',
+    aboardOne: 'Aboard: 1 day',
+    full: 'Her lockers are full.',
+    hisOnly: 'Only his ship has lockers for a long voyage.',
+    one: 'Buy a day: {gold} gold',
+    fill: 'Fill her lockers: {gold} gold',
   },
   // at sea out there
   sea: {
-    days: '{n} days of provisions left.',
-    day: 'One day of provisions left.',
-    low: 'Provisions low: turn for home soon',
-    out: 'The provisions are gone. The crew turn her for home.',
-    grandma: 'Grandma: "You look half starved. Sit down, I\'ll put the kettle on."',
-    island: 'Island {n}',
-    unnamed: 'Unnamed island',
+    days: '{n} days of stores left.',
+    day: 'One day of stores left. When they run out, the crew will take her home.',
+    low: 'Less than a day of stores left',
+    out: 'The last of the stores is gone. The crew turn her for home. Your gold is safe in the hold.',
+    grandma: 'Grandma: "Came home hungry? So did he, every time. The crew used to say they could smell my kitchen from the edge of the chart."',
     turnHome: 'Turn for home',
     edge: 'The far edge: the current turns you back',
   },
@@ -70,6 +69,7 @@ export const FAR_TEXT = {
     blank: 'Nothing here yet but you.',
     wayIn: 'Where you came in',
     unnamed: 'Unnamed island',
+    his: 'Named by him',
     named: 'Islands named',
     seen: 'Seen',
     day: 'Day',
@@ -78,7 +78,6 @@ export const FAR_TEXT = {
   },
   // naming a far island (24.3: far.js, ui/far-chart.js): the card the first time on its beach, and in port to change it
   name: {
-    eyebrow: 'Past the edge of the chart',
     title: 'Nobody has named this island.',
     rename: 'A new name for {island}',
     text: "It's yours to name. Pick one of these, or write your own.",
@@ -89,7 +88,21 @@ export const FAR_TEXT = {
     taken: "There's an island called that already.",
     done: "{island}. It's on your chart now, in your own hand.",
   },
-  // the pressed-flower book's far page (24.4: ui/book.js), the draft's line 95
+  // his last cairn (24.5: ashore/cairn-play.js), on the island nearest the way in: the one far island he named
+  cairn: {
+    name: 'Far Enough',
+    banner: 'Named already, in a hand you know',
+    prompt: 'Lift the top stone',
+    eyebrow: 'A page under a stone',
+    title: 'As far as he got',
+    page: "Past the edge of every chart, and the islands go on and on. I could name them for the rest of my life. I thought about it for a whole afternoon, sitting on this beach. Then I thought about the kettle, and who'd be filling it. So this is as far as I go. Whoever comes next: they're yours. Choose better names than I did.",
+    sign: 'Turned for home, and glad to',
+    main: 'Onward',
+    after: 'Everything past here is yours to name.',
+  },
+  // the far harbor (24.6b builds it): its name, kept from any island you name until then
+  harbor: { name: 'Rowanmouth' },
+  // the pressed-flower book's far page (24.4: ui/book.js)
   book: {
     title: 'Past the Edge',
     line: 'A flower from every island you named, as he brought her one from every island he named.',
@@ -98,7 +111,7 @@ export const FAR_TEXT = {
   map: {
     title: 'Past the edge',
     by: 'Charted and named by {captain}',
-    day: 'Finished on day {day}',
+    day: 'Day {day}',
     banner: 'A finished map',
     bannerSub: 'Every island past the edge has a name',
   },

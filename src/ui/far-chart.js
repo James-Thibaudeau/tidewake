@@ -17,6 +17,7 @@ import { FAR_TEXT, fillFar } from '../far-text.js';
 
 const T = FAR_TEXT;
 const HAND = 'Caveat, "Segoe Print", "Bradley Hand", cursive'; // the player's hand, not the printed chart's
+const HIS_INK = '#7a4a22'; // his, gone brown
 const INK = '#33230f', PENCIL = 'rgba(72,66,60,0.72)', PAPER = '#efe4c4';
 // the inner ground of an inked island, by its look (russet: temperate in autumn)
 const GROUND = { russet: '#c98a4a', cold: '#e6edf0', volcanic: '#66544a', rocky: '#a89c86', tropical: '#86c76a', temperate: '#93c271' };
@@ -187,8 +188,9 @@ export class FarChartUI {
     const fs = Math.round(clampN(13 + m.zoom * 22, 13, 22) * dpr);
     g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineJoin = 'round';
     for (const { I, name, sx, sy } of shown) {
-      if (!name && !nameable(I, Wd)) continue; // (his cairn's island and the harbour are lettered by 24.5 and 24.6)
       const ty = sy - I.r * 0.95 * z - 3 * dpr;
+      if (I.hisCairn) { this.drawHisName(g, I, sx, ty, fs, dpr); continue; }
+      if (!name && !nameable(I, Wd)) continue; // (the harbor is lettered by 24.6b)
       g.font = name ? `700 ${Math.round(fs * 1.25)}px ${HAND}` : `500 ${fs}px ${HAND}`;
       g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)';
       g.strokeText(name || T.chart.unnamed, sx, ty);
@@ -223,6 +225,19 @@ export class FarChartUI {
 
     this.drawCompassRose(g, W, H, dpr);
     if (R.finished) this.drawTitleBlock(g, W, H, dpr, R.finished);
+  }
+
+  /** The one far island he named (24.5), lettered in his hand: browner than yours, and crooked, as his always was. */
+  drawHisName(g, I, sx, ty, fs, dpr) {
+    const name = T.cairn.name, big = Math.round(fs * 1.25), small = Math.round(fs * 0.85);
+    g.save();
+    g.translate(sx, ty - small);
+    g.rotate(-0.055);
+    g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)'; g.fillStyle = HIS_INK;
+    g.font = `500 ${small}px ${HAND}`; g.strokeText(T.chart.his, 0, small * 0.85); g.fillText(T.chart.his, 0, small * 0.85);
+    g.font = `700 ${big}px ${HAND}`; g.strokeText(name, 0, 0); g.fillText(name, 0, 0);
+    this.drawBookMark(g, I, 0, 0, fs, dpr, `far:${I.id}`, name);
+    g.restore();
   }
 
   /** The finished map's title block, bottom right, in your hand: what it is, who drew it, and the day it was finished. */
@@ -283,13 +298,12 @@ export class FarChartUI {
   get isNameOpen() { return !!this.nameCard; }
 
   /**
-   * The naming card. opts: { eyebrow, title, text, suggestions: [names], value (a name to start from, renaming),
+   * The naming card. opts: { title, text, suggestions: [names], value (a name to start from, renaming),
    * why(text) (a line saying why it can't be that name, or null) }. Resolves the name chosen, or null (Later).
    */
-  showNameCard({ eyebrow = '', title = '', text = '', suggestions = [], value = '', why = () => null }) {
+  showNameCard({ title = '', text = '', suggestions = [], value = '', why = () => null }) {
     if (this.nameCard) this.closeNameCard(null);
     this.setPrompt(null);
-    $('nameEyebrow').textContent = eyebrow;
     $('nameTitle').textContent = title;
     $('nameText').textContent = text;
     $('nameWhy').textContent = '';

@@ -30,6 +30,7 @@ export class Crossing {
     this.days = Math.max(0, end.day + end.dayT - (st.day + st.dayT) - C.seconds / DAY_LENGTH);
     this.added = 0;
     this.lines = [...FAR_TEXT.crossing[to === 'far' ? 'out' : 'home']];
+    this.first = !st.far.trips; // (the first time over: land is a surprise)
     this.swapped = false; this.called = false; this.done = false;
   }
 
@@ -56,10 +57,14 @@ export class Crossing {
     }
     // once the haze has closed in, the other sea
     if (!this.swapped && t >= C.close) this.swap();
-    while (this.lines.length && t >= this.lines[0].at) g.ui.toast(this.lines.shift().text, 'info');
+    while (this.lines.length && t >= this.lines[0].at) {
+      const l = this.lines.shift();
+      if (l.sub) g.ui.banner(l.text, l.sub); else g.ui.toast(l.text, 'info');
+    }
     if (this.to === 'far' && !this.called && t >= C.seconds - C.lift + 3) {
       this.called = true;
-      const wren = g.crew?.aboard?.some((M) => M.id === 'wren');
+      const wren = g.crew?.aboard?.some((M) => M.id === 'wren'), land = FAR_TEXT.crossing[this.first ? 'first' : 'again'];
+      g.ui.banner(land.text, land.sub);
       g.ui.toast(wren ? FAR_TEXT.crossing.landWren : FAR_TEXT.crossing.land, 'info');
     }
     if (t >= C.seconds) { this.done = true; this.far.arrive(this); }

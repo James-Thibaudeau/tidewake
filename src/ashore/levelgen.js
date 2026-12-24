@@ -6,7 +6,8 @@
 // lists of what crumbles, throws you up and blows (hazards.js). Every island
 // has its crabs and gulls (critters.js; drawn by critter-art.js), and nothing
 // grows where a crab walks, nor on the book's flower or the way to it (flowers.js).
-// Every ordinary island has its set piece (set-pieces.js; drawn by set-piece-art.js).
+// Every ordinary island has its set piece (set-pieces.js; drawn by set-piece-art.js), and one
+// far island his last cairn on its beach (far-cairn.js; far-cairn-art.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PROPS, propMaterial, propOutline, thinOutline } from '../props.js';
@@ -24,6 +25,8 @@ import { onCrabLine, onGullPatch } from './critters.js';
 import { buildCoastTerrain, coastDecor } from './coast-art.js';
 import { buildInlandArt } from './inland-art.js';
 import { buildSetPiece } from './set-piece-art.js';
+import { buildFarCairn } from './far-cairn-art.js';
+import { CAIRN } from './far-cairn.js';
 import { stillWater } from './still-water.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
@@ -193,8 +196,9 @@ function buildDecor(L, group, colliders, quality, seed) {
   const F = L.flower, way = F?.from ? [F.from, [F.x, F.z]] : [[F?.x, F?.z], [F?.x, F?.z]];
   const byFlower = (x, z, pad) => !!F && toSegment(x, z, way[0], way[1]) < pad;
   // (nor on the set piece, nor across the way to it: set-pieces.js. The same again)
-  const S = L.piece, sway = S?.way || [];
-  const byPiece = (x, z, pad) => !!S && (Math.hypot(S.x - x, S.z - z) < S.keep + pad || sway.some((p, i) => i && toSegment(x, z, sway[i - 1], p) < 0.8 + pad));
+  // (nor on his last cairn, the one far island that has it: far-cairn.js)
+  const stands = [L.piece, L.hisCairn].filter(Boolean);
+  const byPiece = (x, z, pad) => stands.some((S) => Math.hypot(S.x - x, S.z - z) < S.keep + pad || S.way.some((p, i) => i && toSegment(x, z, S.way[i - 1], p) < 0.8 + pad));
   const put = (type, x, z, s, rotX = 0) => {
     const h = T.groundAt(x, z);
     if (!Number.isFinite(h)) return false;
@@ -206,6 +210,7 @@ function buildDecor(L, group, colliders, quality, seed) {
     if (TALL.has(type) && onGullPatch(L.critters, x, z)) return true;
     if (type !== 'grassTuft' && type !== 'pebble' && byFlower(x, z, 0.7 + (TALL.has(type) ? 0.4 : 0.6) * s)) return true;
     if (byPiece(x, z, (TALL.has(type) ? 0.4 : 0.3) * s)) return true;
+    if (TALL.has(type) && L.hisCairn && Math.hypot(L.hisCairn.x - x, L.hisCairn.z - z) < CAIRN.open) return true; // (nor a tree the camera would be in as you lift its stone)
     (buckets[type] ||= []).push(m.clone());
     if (TALL.has(type)) colliders.push(cyl(x, z, 0.32 * s, h - 0.3, h + 3.2 * s, 'wood'));
     return true;
@@ -379,7 +384,10 @@ export function generateLevel(island, opts = {}) {
   // the set piece (set-pieces.js; drawn by set-piece-art.js), and what you bump into on it
   const piece = L.piece ? buildSetPiece(L.piece.kind, { seed: island.seed }) : null;
   if (piece) { piece.group.position.set(L.piece.x, L.piece.y, L.piece.z); piece.group.rotation.y = L.piece.rot; group.add(piece.group); }
-  const colliders = [...L.colliders, ...(L.piece?.colliders || [])];
+  // his last cairn, the same way
+  const cairn = L.hisCairn ? buildFarCairn() : null;
+  if (cairn) { cairn.group.position.set(L.hisCairn.x, L.hisCairn.y, L.hisCairn.z); cairn.group.rotation.y = L.hisCairn.rot; group.add(cairn.group); }
+  const colliders = [...L.colliders, ...(L.piece?.colliders || []), ...(L.hisCairn?.colliders || [])];
   const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0);
   const crumbly = L.pieces.filter((p) => p.crumble);
   const life = L.lava ? buildVolcanicLife(L, crumbly, opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
@@ -430,7 +438,9 @@ export function generateLevel(island, opts = {}) {
     flower: L.flower,
     // the set piece: { kind, x, y, z, rot, place, stand, way } (set-pieces.js)
     piece: L.piece,
-    update: life || loose || critters || inland || piece ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); loose?.update(dt, t, ctx.hazards); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); piece?.update(dt, t); } : undefined,
+    // his last cairn: its layout and its art (far-cairn.js; its stone is lifted by cairn-play.js)
+    hisCairn: cairn ? { ...L.hisCairn, art: cairn } : null,
+    update: life || loose || critters || inland || piece || cairn ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); loose?.update(dt, t, ctx.hazards); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); piece?.update(dt, t); cairn?.update(dt, t); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,
     layout: L,
@@ -443,6 +453,7 @@ export function generateLevel(island, opts = {}) {
       critters?.dispose();
       inland?.dispose();
       piece?.dispose();
+      cairn?.dispose();
     },
   };
   return level;

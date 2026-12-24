@@ -157,7 +157,7 @@ export class Home {
       if (R.cosmetic && pages >= R.at) g.unlockCosmetic(R.cosmetic, 'flowers');
       if (R.at === 'all' && everyKind(st, this.world.islands, this.kinds)) this.note(R.key);
     }
-    return { n: ids.length, first, kind: flowerOf(I), island: (far && I ? g.far.bookName(I) : I?.name) || '' };
+    return { n: ids.length, first, kind: flowerOf(I), island: (far && I ? g.far.label(I) : I?.name) || '' };
   }
 
   /** The kinds of flower that grow in this world (every biome and every landmark you can land on). */

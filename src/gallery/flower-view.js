@@ -1,7 +1,7 @@
 // The gallery's look at the pressed-flower book's flowers (ashore/flower-art.js,
 // the rules ashore/flowers.js): one flower as it grows on its island, on the
 // floor, swaying and (after dark) glowing as it does in the game. `kind` is
-// which (thrift, campion, … moonflower; `all` stands the eleven in a row);
+// which (thrift, campion, … moonflower; `all` stands them all in a row);
 // `explorer=1` stands the explorer beside it, for its size. The `flowers`
 // sheet is every kind by day and by night.
 import * as THREE from 'three';

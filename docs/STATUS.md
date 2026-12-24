@@ -5069,14 +5069,14 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
-waits to be played; phases 23 and 24 are each part built, and their next
-steps wait for their words: [dive-text.md](dive-text.md) before 23.6 and
-[far-sea-text.md](far-sea-text.md) before 24.5 and 24.6b (its harbour's
-name and the cairn's page are the user's to pick). 24.6a, the eastern town
+waits to be played; phases 23 and 24 are each part built. 23.6's words are
+[dive-text.md](dive-text.md); 24's are approved
+([far-sea-text.md](far-sea-text.md), 2026-12-23), so 24.6b, the far harbour
+(Rowanmouth), can go ahead. 24.5, his last cairn, is built and waits to be
+played. 24.6a, the eastern town
 kit, is built and waits to be looked at in the gallery, and so does its near
 kit, for walking such a town (a first piece of 24.6b). 23.5, what lives under
-water, is built in the test tank and waits to be played. Once the
-words are in, 23.6 and 24.5 can each run beside the other. Whether the slow walk under
+water, is built in the test tank and waits to be played. Whether the slow walk under
 water is fun is still the user's call: nobody has played the tank by hand.
 Left over from shipped phases (some of the plans' own moves) can be
 picked up any time.
@@ -5429,8 +5429,8 @@ picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.4 and 24.6a done. The words come
-  first for the rest.
+  [feature-plan.md](feature-plan.md); 24.1 to 24.5 and 24.6a done, and the words
+  for the rest approved.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -5446,9 +5446,10 @@ picked up any time.
     easy. Found: the shaders bake one sea's zones, and `WORLD_HALF`, the
     chart's grid and `world.home` are read in about twenty files; the plan's
     Phase 24 lists them for 24.2. Nothing in the game changes.
-  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [far-sea-text.md](far-sea-text.md) (96 lines, with
-    the harbor's name and the cairn's page left for the user to pick),
-    waiting for approval.
+  - [x] The words ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [far-sea-text.md](far-sea-text.md), approved
+    2026-12-23: the far harbor is Rowanmouth and the calm water round it
+    Rowanmouth Roads, the cairn's island is Far Enough, its page is *He
+    turned back for home*, and the russet flower is rowan blossom.
   - [x] 24.2 ([#176](https://github.com/James-Thibaudeau/tidewake/pull/176)) fitting out, the crossing and back (`far.js`, `far-crossing.js`,
     `far-text.js`, `debug-far.js`). At Port Haven, once his ship has sailed
     with Grandma, the Stores sell provisions by the day (his ship only).
@@ -5599,7 +5600,33 @@ picked up any time.
     12,792, 17,240 and 12,099 on Low (vermilion, snow, red tile), 13 draws
     of 18 and 10 of 14. The nine home towns' levels and near kits are as
     they were, by hash.
-  - [ ] 24.5 the cairn. 24.6b the far harbour in that kit (its entry in
+  - [x] 24.5 ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)) his last cairn and its page. Far Enough, the island
+    nearest the way in, has six flat stones and his red pennant on a
+    driftwood pole on its beach, seen as you sail in (three times its size
+    at sea, on the shore that faces the way in) and a few steps from
+    wherever you land. *"Lift the top stone"*: you step up and tip the stone
+    back, and the card is his page. It is kept the first time
+    (`state.far.cairn`, saved at once) with the line that the rest of the
+    sea is yours to name, and there to read again. The island is the one you
+    don't name: its banner says *"Named already, in a hand you know"*, and
+    the far page letters it in faded brown, crooked, *"Named by him"*. Far
+    Enough and Rowanmouth can't be given to an island of yours.
+    `ashore/far-cairn.js` (pure) says where it stands, with the set pieces'
+    own rules for ground (`placeKit`) and no dice, so nothing else on the
+    island moved but trees within 10 m, which are left out so the camera
+    has room. The approved words are in for all that has shipped, and the
+    lines the file doesn't have were dropped. Changed by that: an unnamed
+    island is *"Unnamed island"* everywhere (it had a number at sea); land is
+    a banner, the first crossing's its own; at the edge with too few stores a
+    line says so; *"Fill her lockers"* waits until you can pay for all of it.
+    Grandma's line when the stores ran out is still a toast as you dock
+    (24.8 has the porch). Rowan blossom is redrawn, ashore and in the book:
+    white heads over russet leaves in pairs. The gallery has `show=cairn`
+    and the sheets `cairn` and `cairn-places`. Tested in the browser by
+    script: the first crossing, sailing up, landing, the page read twice, a
+    reload, the far page, the flower picked and pressed, the Stores, the
+    edge, a phone's card. Nobody has played it by hand.
+  - [ ] 24.6b the far harbour in that kit (its entry in
     `PORTS`, the gate, the race in, walking it) and the
     house. 24.7 the two fishing villages, after 24.6b. What each picks up is
     in the plan, under *Phase 24 in smaller PRs*.

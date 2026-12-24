@@ -1,10 +1,12 @@
 # Past the edge of the chart: the words
 
 Every line Phase 24 (the far sea) needs, in the order a player meets them.
-**Not approved yet.** This is a first draft for the user to read; 24.5 (the
-cairn) and 24.6 (the far harbor) wait on it, and 24.2 to 24.4 use
-placeholders until it is approved. Nothing in the game reads these lines yet.
-A change to a line once it is approved is made in the code and here together.
+**Approved by the user, 2026-12-23**, with the five decisions below. In the
+game so far (24.5): fitting out, the edge, the crossing, the chart and
+naming, the cairn and the book's far page, in `src/far-text.js`. The rest
+(Wren's calls beyond the first, the crew's lines, the far harbor, the house,
+Sable's and Grandma's news) is built in 24.6b to 24.8. A change to a line is
+made in the code and here together; the `far` check holds the cairn's.
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,
@@ -15,11 +17,11 @@ Each line has a number to mark changes against, and the key it will live
 under. The keys are a first guess for 24.2 to 24.7 to keep or rename.
 
 Blanks the game fills in: `{captain}` your name, `{island}` a far island's
-name as you gave it, `{harbor}` the far harbor's name (decision 1), `{cairn}`
-the cairn island's name (decision 2), `{days}` / `{n}` a count, `{gold}` a
+name as you gave it, `{harbor}` the far harbor's name (*Rowanmouth*), `{cairn}`
+the cairn island's name (*Far Enough*), `{days}` / `{n}` a count, `{gold}` a
 price, `{side}` port or starboard, `{points}` a count of points in words
 (*Two*), `{day}` the day on the calendar, `{share}` the roof, the shutters
-or the garden, `{flower}` the russet isles' flower (decision 5).
+or the garden, `{flower}` the russet isles' flower (*rowan blossom*).
 
 ## The voice
 
@@ -33,37 +35,22 @@ or the garden, `{flower}` the russet isles' flower (decision 5).
 - Plain words, short lines, harbor not harbour, plain ASCII apostrophes.
   The grandparents and his ship are never named; Sable is "they".
 
-## Open: for the user to pick
+## Decided by the user, 2026-12-23
 
-1. **The far harbor's name.** It is Sable's home port and the crimson sails'.
-   It lies in the russet isles (autumn colours).
-   - **a. Rowanmouth.** Rowan trees are the red-berried ones; a harbor at a
-     river's mouth. Sounds lived-in.
-   - **b. Farhaven.** Port Haven's mirror on the far side. Plain, and Sable
-     would pretend not to notice.
-   - **c. Emberquay.** Red sails, red leaves. Brighter, more storybook.
-2. **The cairn island's name**, the one name in the far sea he gave. His
-   names are jokes (*Cat's Nap*, the one named after lunch).
-   - **a. Far Enough.**
-   - **b. Turnabout.**
-   - **c. Kettle Island** (goes with page option 3b: he thought of the kettle).
-3. **What the cairn's page says, and so when he was here.** Journal VII has
-   him turn for home at the top of the map, at the end. This page is from
-   another, earlier voyage that no journal tells, and the crew below don't
-   know about it (all three options keep that true).
-   - **a. He followed the crimson sails.** Young, before the crew, he chased
-     Sable's grandmother off the edge of the chart, lost her, landed here,
-     and turned back. It explains how the crimson sails come and go.
-   - **b. He turned back for home.** He found a whole new sea, and chose the
-     kitchen. Warm, and it echoes Journal VII without repeating it.
-   - **c. He ran out of biscuits.** The funny one: he meant to go on, the
-     stores said no, and he leaves the names to whoever comes next.
-   The three pages are lines 46a, 46b and 46c. Line 47 (his sign-off) goes
-   with whichever is picked.
-4. **The calm water round the far harbor** has no name in `SEAS` yet (line 59):
-   **a.** *{harbor} Roads*, **b.** *The Lee*, **c.** *Still water*.
-5. **The russet isles' flower** (line 96): **a.** *fire heather*,
-   **b.** *rowan blossom* (pairs with 1a), **c.** *ember aster*.
+1. **The far harbor is Rowanmouth.** Rowan trees are the red-berried ones; a
+   harbor at a river's mouth. It is Sable's home port and the crimson sails',
+   in the russet isles. (Not taken: *Farhaven*, *Emberquay*.)
+2. **The cairn's island is Far Enough**, the one name in the far sea he gave.
+   (Not taken: *Turnabout*, *Kettle Island*.)
+3. **The cairn's page is "He turned back for home"** (line 46b), signed off
+   with line 47. He found a whole new sea, and chose the kitchen; it echoes
+   Journal VII without repeating it. This page is from another, earlier voyage
+   that no journal tells, and the crew don't know about it. (Dropped: 46a, *He
+   followed the crimson sails*, and 46c, *He ran out of biscuits*.)
+4. **The calm water round the far harbor is Rowanmouth Roads** (line 59).
+   (Not taken: *The Lee*, *Still water*.)
+5. **The russet isles' flower is rowan blossom** (line 96). Its id in the code
+   and in saves stays `ember`. (Not taken: *fire heather*, *ember aster*.)
 
 ---
 
@@ -154,18 +141,11 @@ The island nearest the way in. A cairn on the beach, a page under a stone.
 
 | # | Where | Line |
 |---|---|---|
-| 43 | `CAIRN.banner` (sailing up) | **{cairn}** / Named already, in a hand you know |
+| 43 | `CAIRN.banner` (sailing up) | **Far Enough** / Named already, in a hand you know |
 | 44 | `CAIRN.prompt` (by the cairn) | Lift the top stone |
 | 45 | `CAIRN.eyebrow` / `CAIRN.title` (the card) | A page under a stone / As far as he got |
 
-**The page**, one of (decision 3). In his journal's voice.
-
-> 46a · **He followed the crimson sails.** "She went over the edge of the
-> chart this morning as if it wasn't there, so I went after her. Lost her
-> in the night. Found this instead. A whole sea, and not a name on it. I
-> could stay out here for years. But there is somebody at home who will
-> want to know where I've been, and I'd like to be the one to tell her.
-> Let the crimson sails have the far side. I'll have the kitchen."
+**The page** (decision 3), in his journal's voice.
 
 > 46b · **He turned back for home.** "Past the edge of every chart, and the
 > islands go on and on. I could name them for the rest of my life. I
@@ -174,15 +154,9 @@ The island nearest the way in. A cairn on the beach, a page under a stone.
 > I go. Whoever comes next: they're yours. Choose better names than I
 > did."
 
-> 46c · **He ran out of biscuits.** "I meant to go on. I had a list of
-> names ready. Then I counted the stores, and the stores won. This
-> is as far as I get. I've called this one {cairn}, because it is. The
-> rest are for whoever comes after me. Don't call any of them after your
-> lunch. Trust me."
-
 | # | Where | Line |
 |---|---|---|
-| 47 | the page's sign-off (with whichever is picked) | Turned for home, and glad to |
+| 47 | the page's sign-off | Turned for home, and glad to |
 | 48 | `CAIRN.after` (toast, once the card closes) | Everything past here is yours to name. |
 | 49 | `CAIRN.chart` (the cairn island on the far page) | Named by him |
 
@@ -211,7 +185,7 @@ A port like any other once found.
 | 56 | `HARBOR.banner` (first sight) | **{harbor}** / Three piers, and a house on the hill |
 | 57 | `HARBOR.found` (toast, first dock) | {harbor} is on your chart. You can bank, save and mend here, and buy provisions. |
 | 58 | `HARBOR.wake` (coming to here after a wreck) | You come to on the quay at {harbor}, with a blanket round you and a crowd asking questions. |
-| 59 | `SEAS.pocket` (the calm water round it, decision 4) | {harbor} Roads |
+| 59 | `SEAS.pocket` (the calm water round it, decision 4) | Rowanmouth Roads |
 
 **The race in**, the first time, once Sable's story is done (the Deep).
 Sable meets you off the last island and races you to the third pier, for fun.
@@ -313,4 +287,4 @@ Phases 22 and 23).
 | # | Where | Line |
 |---|---|---|
 | 95 | `BOOK.far` (the page's title and line, 24.4) | Past the Edge / A flower from every island you named, as he brought her one from every island he named. |
-| 96 | `FLOWERS.russet` (the flower's name and its card, decision 5) | Fire heather / It grows only on the russet isles, and turns redder as the year goes on. |
+| 96 | `FLOWERS.russet` (the flower's name and its card, decision 5) | Rowan blossom / It grows only on the russet isles, and turns redder as the year goes on. |
