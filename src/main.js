@@ -34,6 +34,7 @@ import { Home } from './home.js';
 import { Crew } from './crew.js';
 import { Far } from './far.js';
 import { Towns } from './towns.js';
+import { Dive } from './dive.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { installDebug } from './debug.js';
@@ -108,6 +109,7 @@ async function boot() {
   game.honours = new Honours(game);
   game.far = new Far(game); // (past the edge of the chart: which sea is live)
   game.towns = new Towns(game); // (walking a port's town: towns.js)
+  game.dive = new Dive(game); // (dive sites and the diving gear)
 
   loadingText('Raising the sails…');
   await nextFrame();

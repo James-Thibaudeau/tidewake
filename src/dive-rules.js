@@ -2,7 +2,10 @@
 // deep and how far the hose reaches, how much air), each kind of site (how deep,
 // which gear it needs, where in the world it may be), placing the sites in the
 // world, when you may go over the side (mayDive) and what coming up costs,
-// out of air or not (surface: nothing but the walk). The numbers are DIVE in
+// out of air or not (surface: nothing but the walk). Then what the game at sea
+// asks (dive.js): the save's record (normalizeDive), the next gear a shipwright
+// sells (nextGear), what a site is called (siteNames), and the sites a board
+// may name (jobSites). The numbers are DIVE in
 // config.js; a site's level is ashore/dive-layout.js, its air and hose
 // ashore/dive-air.js.
 //
@@ -21,10 +24,11 @@
 // the Deep: `hand` in DIVE.kinds) are placed with their levels (23.7).
 // Pure: no three.js and no DOM, so tools/check.mjs runs it in Node.
 import { DIVE, WORLD_HALF } from './config.js';
-import { TAU, lerp, clamp } from './util.js';
+import { TAU, lerp, clamp, bearingDeg, headingOf } from './util.js';
 import { formSdf, coastPoint } from './island-forms.js';
 import { seaAt, bandAt, SEA_ZONES } from './sea-zones.js';
 import { difficultyFor } from './ashore/kit.js';
+import { SITE } from './dive-text.js';
 
 const K = DIVE.kinds, S = DIVE.sites;
 /** Every kind of site, and those laid out by rule (the rest are built by hand). */
@@ -56,6 +60,71 @@ export function siteDepth(kind, x, z) {
   return { band, diff, depth, tier: clamp(tierFor(depth), R.tier[0], R.tier[1]) };
 }
 
+/**
+ * The gear a shipwright sells next to a save with `dive` (state.dive) and
+ * `upgrades`: { tier, cost }, or null if none is on sale: the Copper-Clad Hull
+ * (DIVE.needs) isn't fitted yet, or you own the last. Gear once bought is yours
+ * whatever hull you sail.
+ */
+export function nextGear(dive, upgrades) {
+  const tier = (dive?.tier | 0) + 1;
+  if (tier >= DIVE.gear.length || !gearShown(dive, upgrades)) return null;
+  return { tier, cost: DIVE.gear[tier].cost };
+}
+/** Does the shipwright's grid have the diving gear's card? */
+export const gearShown = (dive, upgrades) => (dive?.tier | 0) > 0 || (upgrades?.[DIVE.needs.key] | 0) >= DIVE.needs.lvl;
+
+// ----------------------------------------------------------- what is saved
+/** state.dive before anything: no gear, nothing said, no site seen. */
+export const blankDive = () => ({ tier: 0, told: {}, sites: {} });
+/** A site's record: seen (charted), visited, its chest open, the chest off the way open (`piece`), the coins taken. */
+export const blankSite = () => ({ seen: false, visited: false, chest: false, piece: false, coins: [] });
+/** The lines said once: the shipwright's, the one for a captain with no gear, the first dive's. */
+export const TOLD = ['card', 'noGear', 'tip'];
+
+/** state.dive as a save has it, whatever is there (an old save: no gear, nothing seen). */
+export function normalizeDive(d) {
+  const out = blankDive(), o = d && typeof d === 'object' ? d : {};
+  out.tier = clamp(Number.isFinite(o.tier) ? Math.floor(o.tier) : 0, 0, DIVE.gear.length - 1);
+  for (const k of TOLD) if (o.told?.[k]) out.told[k] = true;
+  for (const [id, r] of Object.entries(o.sites && typeof o.sites === 'object' ? o.sites : {})) {
+    if (!r || typeof r !== 'object') continue;
+    out.sites[id] = { seen: true, visited: !!r.visited, chest: !!r.chest, piece: !!r.piece, coins: Array.isArray(r.coins) ? r.coins.filter((c) => typeof c === 'string') : [] };
+  }
+  return out;
+}
+
+// ----------------------------------------------------- names, and the board
+const POINTS = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+/** The island a site lies nearest (by its coast). */
+export function nearestIsland(world, site) {
+  let best = null, bd = Infinity;
+  for (const I of world.islands) {
+    if (I.isReef || I.wreck || Math.hypot(I.x - site.x, I.z - site.z) - I.bound * 1.6 > bd) continue;
+    const d = formSdf(I, site.x, site.z);
+    if (d < bd) { bd = d; best = I; }
+  }
+  return best;
+}
+/**
+ * What each site is called, by id: its kind and the nearest island ("the wreck
+ * off Gull Rock"). Two of a kind off the same island go by which side of it
+ * they lie ("the ice north of Frostspire"). `isles`: the nearest islands by
+ * site id, if they are known already (their names may change: the eruption).
+ */
+export function siteNames(world, sites, isles = null) {
+  const at = sites.map((s) => ({ s, I: isles?.[s.id] || nearestIsland(world, s) })), out = {};
+  for (const { s, I } of at) {
+    const twin = at.some((o) => o.s !== s && o.s.kind === s.kind && o.I === I);
+    const where = twin ? `${POINTS[Math.round(bearingDeg(headingOf(s.x - I.x, s.z - I.z)) / 45) % 8]} of` : 'off';
+    out[s.id] = `the ${SITE.kinds[s.kind]} ${where} ${I.name}`;
+  }
+  return out;
+}
+
+/** The sites a board may name a job at: those the gear owned reaches, with no job there already (`taken`: ids). */
+export const jobSites = (sites, dive, taken = new Set()) => sites.filter((s) => s.tier <= (dive?.tier | 0) && !taken.has(s.id));
+
 // ------------------------------------------------------- when you may dive
 /**
  * May you go over the side here and now? `now`: { tier (the gear owned), speed
@@ -76,7 +145,7 @@ export function mayDive(site, now) {
 // --------------------------------------------------------------- coming up
 /**
  * Back at the helm, by the anchor line or hauled up out of air: it costs nothing
- * but the walk. `record` is a site's ({ seen, visited, chest, coins: [ids] }),
+ * but the walk. `record` is a site's (blankSite),
  * `found` what you picked up down there ({ coins: [ids], gold, items: [] }).
  * Every coin and everything picked up is kept, the chest stays as you left it,
  * and the site is as you left it. Returns { record, gold, items, at: 'helm' }.
@@ -84,7 +153,7 @@ export function mayDive(site, now) {
 export function surface(record = {}, found = {}, why = 'line') {
   const coins = [...new Set([...(record.coins || []), ...(found.coins || [])])];
   return {
-    record: { seen: true, visited: true, chest: !!record.chest || !!found.chest, coins },
+    record: { seen: true, visited: true, chest: !!record.chest || !!found.chest, piece: !!record.piece || !!found.piece, coins },
     gold: found.gold || 0, items: [...(found.items || [])], at: 'helm', why,
   };
 }

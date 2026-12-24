@@ -665,9 +665,13 @@ export const ASHORE = {
 //   design  limits for a site's required moves: jumpUp, gapWalk, gapRun as
 //           ASHORE's (about three quarters of what the jump really does,
 //           `node tools/check.mjs dive` holds them to it); `crack` the widest a
-//           crack across the way may be; no drop hurts under water
+//           crack across the way may be; no drop hurts under water; `chestOut`
+//           the least of the hose's reach a site's chest may lie from the line
 //   gear    by tier (0 none): how deep the hose reaches (m), how far from the
 //           anchor line (m), seconds of air on a full dial, its price
+//   needs   the upgrade a shipwright wants fitted first (the Copper-Clad Hull)
+//   chest   gold in the chest at a way's end; `job` what a board's job at a site
+//           pays over an ordinary salvage job's, by the gear the site needs
 //   air     `stop`: the test diver stops this long at every turn (s), where the
 //           way bends by more than `turn` (radians); a site must leave it
 //           `reserve` of a fill on every stretch; the dial shows low under `low`
@@ -687,7 +691,9 @@ export const ASHORE = {
 //           off any coast (the landing's range and the shelf), `dock` m from a
 //           pier, `treasure` m from a beam, `rocks` m from a stack (past the
 //           hose); a kelp forest or a wreck off a coast within `coast` m of it;
-//           a reef garden in warm water south of `warm` (z) or in home waters
+//           a reef garden in warm water south of `warm` (z) or in home waters;
+//           `sight` how near (m) you sail to one to chart it, `over` how near its
+//           middle you may dive from
 export const DIVE = {
   ...ASHORE,
   walk: 2.4, run: 3.6,
@@ -697,7 +703,7 @@ export const DIVE = {
   maxFall: 4, sink: 0.5,
   coyote: 0.15, buffer: 0.15,
   touch: { coyote: 0.18, buffer: 0.18 },
-  design: { ...ASHORE.design, jumpUp: 1.6, gapWalk: 2.4, gapRun: 3.8, safeDrop: Infinity, crack: 2.2, launchUp: 5, ladder: 7 },
+  design: { ...ASHORE.design, jumpUp: 1.6, gapWalk: 2.4, gapRun: 3.8, safeDrop: Infinity, crack: 2.2, launchUp: 5, ladder: 7, chestOut: 0.5 },
   vent: { ...ASHORE.vent, over: 1.8, steerAbove: 3 },
   crumble: { hold: 1.4, back: 4 },
   gust: { ...ASHORE.gust, push: 2.2 },
@@ -708,6 +714,8 @@ export const DIVE = {
     { depth: 20, reach: 60, air: 120, cost: 3000 },
     { depth: 35, reach: 75, air: 150, cost: 5000, lamp: true },
   ],
+  needs: { key: 'hull', lvl: 2 },
+  chest: 120, job: [0, 40, 70, 100],
   air: { stop: 2, turn: 0.35, reserve: 0.1, low: 0.25 },
   bell: { r: 1.2, y: 0.6, fill: 1.5 },
   hose: { under: 3, edge: 3 },
@@ -720,7 +728,7 @@ export const DIVE = {
     court: { depth: [14, 20], tier: [2, 2], hand: true },
     deep: { depth: [30, 35], tier: [3, 3], hand: true },
   },
-  sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500 },
+  sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500, sight: 180, over: 18 },
   // What lives at a site (ashore/dive-life.js). A bump (a jellyfish's, the moray's) knocks you
   // `push` m/s away with a hop of `hop`; no steering for `reel` s, nothing bumps you again for
   // `grace` s. `reach`: the furthest a bump may carry you (checked); every place one can happen

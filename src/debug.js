@@ -31,7 +31,7 @@ import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run-check.js';
 import { CREW, crewById } from './crew-rules.js';
 import { honoursTable } from './debug-honours.js';
-import { dive } from './debug-dive.js';
+import { dive, diveSites } from './debug-dive.js';
 import { town } from './debug-town.js';
 import { farDebug, FAR_HELP } from './debug-far.js';
 
@@ -133,13 +133,17 @@ const HELP = `tidewake.debug
   town(port?, at?)         a port's town on foot (async; Phase 22.2, drawn plainly): docks there if you aren't, then the port
                            screen's "Step ashore". at: 'pier' | 'top' (the bench's spot) | a place (shipwright | paint |
                            chandler | board | tailor | grandma). Walking it, no argument: where you are, the prompt, the places
-  dive(what?, opts?)       under the keel (async; Phase 23.2, plain boxes in blue fog): no argument = the test tank, one of
+  dive(what?, opts?)       under the keel (async): no argument = the test tank, one of
                            everything (already down: how the dive stands); reef | kelp | wreck | ice = a made-up site of that
-                           kind, { band: easy | medium | hard }; a real site's id (placeSites in dive-rules.js) = that site;
+                           kind, { band: easy | medium | hard }; a real site's id (divesites() lists them) = that site;
                            line | bell | column | stalk | chain | current | crack | chest | edge = stand there on this site;
                            shoal | ray | octopus | seahorses | clam | turtleAsleep | seal | eye | jelly | moray = by what
                            lives there (23.5; on the moray's doorstep: stand still); { overhead: whale | dolphins | turtles };
                            { tier: 1-3 } = the gear worn, { air: seconds } = the dial. Out of air hauls you up to the helm
+  divesites(where?, opts?) the dive sites at sea (Phase 23.6), by the game's own way in: no argument = all of them, what each is
+                           called, the gear it needs, its record; an id or a kind = the boat stopped beside it (E dives);
+                           'near' = the nearest; 'forget' = the gear and every record gone. { gear: 0-3 } = own that tier,
+                           { off: metres } = how far from its middle (150 = just in sight of it)
   honours(what?)           Phase 21: no argument = the table (earned and when, how far along, what each rule reads);
                            'reset' = the record emptied: the next look is an old save's, told of in one banner at the helm
   honour(id)               earn one by its proof (the smallest change to the save that earns it), banner and all
@@ -385,6 +389,8 @@ export function installDebug(game) {
 
     /** Under the keel (debug-dive.js): the test tank, a made-up site or a real one, a spot on it, the gear and the dial. Async. */
     dive(what, opts) { return dive(g, what, opts); },
+    /** The dive sites at sea (debug-dive.js): the boat beside one, the gear owned, how each stands. */
+    divesites(where, opts) { return diveSites(g, where, opts); },
     /** On foot in a port's town (debug-town.js); `await` it. */
     town(port, at) { return town(g, port, at); },
 

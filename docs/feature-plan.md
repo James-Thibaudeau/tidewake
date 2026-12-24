@@ -233,9 +233,10 @@ you are down, if one was near the ship when you went over.
 
 ### Saves
 
-`state.dive = { tier, sites }`:
+`state.dive = { tier, told, sites }`:
 - `tier`: 0 to 3, the gear owned;
-- `sites[id]`: `{ seen, visited, chest, coins }`, the record an island's
+- `told`: what has been said once (the shipwright's word, the first tip);
+- `sites[id]`: `{ seen, visited, chest, piece, coins }` (`piece`: the chest off the way), the record an island's
   level has in `state.ashore`, kept apart so no island's record moves.
 
 Added in `freshState()`, defaulted in `migrate()` (old saves: tier 0,
@@ -322,7 +323,7 @@ tank; the two built by hand follow the look; the last puts it together.
 | 23.3 | `feature/dive-look` | **Shipped** ([#193](https://github.com/James-Thibaudeau/tidewake/pull/193)). The look: the sea floor, the four kinds' set dressing, the surface and the hull from below, light, the diver; the gallery subject | 23.1 | Fable 5.2, high |
 | 23.4 | `feature/dive-sound` | **Shipped** ([#192](https://github.com/James-Thibaudeau/tidewake/pull/192)). The `under` cue (a layer more the deeper you are), the world muffled, bubbles, the hose, the haul up; measured in the jukebox | — | Fable 5.2, high |
 | 23.5 (built) | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
-| 23.6 | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
+| 23.6 (built) | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
 | 23.7 | `feature/dive-places` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
 | 23.8 | `feature/dive` | Together: Grandma's and Chips's lines, honours, feel on a phone, prices against income, the docs | all of them | Fable 5.2, high |
 
@@ -337,30 +338,28 @@ tank; the two built by hand follow the look; the last puts it together.
 - **The words** (`docs/dive-text.md`, about 40 lines) are approved before
   23.6.
 
-**As built so far** (23.1 to 23.5; the detail is in [STATUS.md](STATUS.md)).
-Only `tidewake.debug.dive()` dives: the test tank, a made-up site of each
-kind, or a real site by id. What the PRs left have to pick up:
-- **Nobody has played the tank by hand** with a keyboard or a thumb, so
+**As built so far** (23.1 to 23.6; the detail is in [STATUS.md](STATUS.md)).
+The sites are at sea and the gear is sold. What the PRs left have to pick up:
+- **Nobody has dived by hand** with a keyboard or a thumb, so
   whether the slow walk is fun is still open, and it is the user's call.
 - 14 sites are placed with no dice (4 reef gardens, 3 kelp, 5 wrecks, 2
   under the ice); no reef is in sight of Port Haven, and both ice sites
   need the third tier.
-- **A site's chest can be in reach from the line**: the tank's is 10.5 m
-  from it, though its way is 114 m, and real sites wind the same way. 23.6
-  should keep the chest out of reach from the line.
-- Going under counts as going ashore for *Boots on the sand*: 23.6 says
-  whether it should.
+- A site's chest is at least half the hose's reach from the line
+  (`DIVE.design.chestOut`; the tank is let off). 23.7's court should hold to it.
+- A dive counts for no honour: its record is `state.dive`, not `state.ashore`, and
+  the eight cards are not in `LOG`. 23.8's honours should read `state.dive`.
+- Prices, a site's chest (120 gold) and what a job pays over a salvage job
+  (`DIVE.job`) are first guesses: 23.8 tunes them against income. The test
+  captain of `debug.income()` takes no dive jobs.
 - Under the ice the chest sits in the dark of the berg; inside an air bell
   the camera is pushed against the helmet; a kelp site's rock is still
   plain blocks; a reef site's `reef` ladder is drawn as kelp. Low saves
   only a fifth of the triangles (the sea floor's grid is most of them).
-- The words are placeholders in `dive-text.js` until `docs/dive-text.md`
-  is approved.
-- **What lives there (23.5)** is on every site the world lays, but seen only
-  in the tank. The eight cards (`UNDER` in `sightings.js`) show in the log
-  only once one has been seen: 23.6 should show them from the day the gear is
-  owned (`underKinds`), and say whether they count for any honour (none
-  does). The eye has its card, picture and rule but lives only at a site of
+- The words are approved (2026-12-23); section 8 of `docs/dive-text.md` has the
+  lines written since, still to be read.
+- **What lives there (23.5):** the eight cards (`UNDER` in `sightings.js`) show in the
+  log from the day the gear is owned. The eye has its card, picture and rule but lives only at a site of
   kind `deep`: 23.7's lip of the Deep lays its own. Not every site has room
   for everything (a wreck in three has a moray, a few ice sites no seal);
   the lines for the jellyfish, the moray and what passes overhead are not in
@@ -960,12 +959,12 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P23 | 23.5 to 23.8 (23.1 to 23.4 shipped): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
+| P23 | 23.7 and 23.8 (23.1 to 23.6 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
 | P24 | 24.5 to 24.8 (24.1 to 24.4 shipped): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 Phases 23 and 24 don't depend on each other. Each next step waits on
-its words being approved first (`docs/dive-text.md` before 23.6,
-`docs/far-sea-text.md` before 24.5 and 24.6b); 23.5 needs only the tank. Built in this order, each has something
+its words being approved first (`docs/far-sea-text.md` before 24.5 and
+24.6b); diving's are. Built in this order, each has something
 for the next: a far harbour to walk in, and far water to dive in.
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).

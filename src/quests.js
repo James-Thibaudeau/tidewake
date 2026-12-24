@@ -19,6 +19,9 @@
 //            returns the item to the island. Only offered once you can go
 //            ashore. The map-fragment variant charts an unknown island when
 //            you hand it in.
+//            A board's job at a dive site (Phase 23.6) is one marked `dive: <site id>`: its
+//            `target` is the site's name ashore ('dive-<id>'), the item waits by the site's
+//            chest, and it stands in a salvage job's place once your gear reaches the site.
 //   sighting: active (see that kind of sea event inside the search circle,
 //            sea-events.js) → ready → done at any port. While it is active
 //            the director makes that kind likelier in the circle.
@@ -39,6 +42,8 @@ import { STYLES, owns } from './cosmetics.js';
 import { difficultyFor } from './ashore/kit.js';
 import { BOUNTY_KINDS, HEARS, canHappenAt } from './sightings.js';
 import { SIGHTINGS, BOUNTY } from './story-text.js';
+import { diveOffer } from './dive-jobs.js';
+import { JOB } from './dive-text.js';
 
 export const MAX_ACTIVE = 3;
 const OFFERS_PER_BOARD = 3;
@@ -278,6 +283,8 @@ export class QuestSystem {
       return null;
     }
     if (type === 'salvage') {
+      const under = this.diveJob(port, P, [dmin, dmax], base);
+      if (under) return under;
       for (let tries = 0; tries < 40; tries++) {
         const a = rng() * TAU, d = dmin + rng() * (dmax - dmin);
         const x = P.x + Math.cos(a) * d, z = P.z + Math.sin(a) * d;
@@ -294,6 +301,15 @@ export class QuestSystem {
       return null;
     }
     return null;
+  }
+
+  /** A salvage job at a dive site (dive-jobs.js), or null: never before your gear reaches one. */
+  diveJob(port, P, band, base) {
+    const D = this.game.dive;
+    if (!D?.tier) return null;
+    const taken = new Set(this.active.map((q) => q.dive).filter(Boolean));
+    const J = diveOffer({ sites: D.sites, dive: D.D, names: D.names, taken, port: port.name, P, band, id: base.id });
+    return J && { ...base, ...J.offer, ...this.maybeCosmetic(J.offer, J.offer.dist, J.rng) };
   }
 
   /** Far-flung jobs sometimes come with a tailor piece as a bonus. */
@@ -475,7 +491,7 @@ export class QuestSystem {
       }
       if (q.type === 'retrieve' && q.state === 'ready') {
         q.state = 'active'; changed = true;
-        this.game.ui.toast(q.refugee ? this.game.eruption.refugees.lostLine(q) : `The ${lc(q.item)} washed back up on ${this.island(q.target).name}.`, 'warn');
+        this.game.ui.toast(q.refugee ? this.game.eruption.refugees.lostLine(q) : q.dive ? `The ${lc(q.item)} sank back to the bottom.` : `The ${lc(q.item)} washed back up on ${this.island(q.target).name}.`, 'warn');
       }
     }
     if (changed) { this.syncHold(); this.version++; this.game.saveVoyage(); }
@@ -571,6 +587,11 @@ export class QuestSystem {
     }
     if (q.type === 'retrieve') {
       if (q.state === 'ready') { const O = this.island(q.from); return { x: O.dock.x, z: O.dock.z, label: `Return the ${lc(q.item)} to ${O.name}` }; }
+      if (q.dive) {
+        const D = this.game.dive, s = D.site(q.dive), site = D.names[q.dive];
+        if (!D.D.sites[q.dive]?.seen) return { ...q.hint, label: fill(JOB.search, { site }) };
+        return { x: s.x, z: s.z, label: fill(JOB.dive, { site }) };
+      }
       const I = this.island(q.target);
       if (!this.game.state.discovered.has(I.id)) return { x: q.hint.x, z: q.hint.z, r: q.hint.r, label: `Search for ${I.name}` };
       return { x: I.x, z: I.z, label: `Go ashore and climb ${I.name}` };

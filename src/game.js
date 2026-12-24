@@ -27,6 +27,7 @@ import { blankRescue } from './castaways.js';
 import { blankPenPal } from './pen-pal-rules.js';
 import { normalizeFar, seaOfSave } from './far-rules.js';
 import { blankTowns } from './town-record.js';
+import { blankDive } from './dive-rules.js';
 import { LINES, SIGHTINGS, SEAS } from './story-text.js';
 import { RUN } from './eruption-text.js';
 
@@ -112,6 +113,8 @@ export class Game {
       honours: blankHonours(),
       // the towns you have walked (town-record.js): how often, and who has said what they only say once
       towns: blankTowns(),
+      // under the keel (dive.js, dive-rules.js): the diving gear owned, and each dive site's record
+      dive: blankDive(),
       // past the edge of the chart (far.js, far-rules.js): the sea the boat is in, and the far sea's record
       sea: 'home', far: normalizeFar(null),
     };
@@ -157,6 +160,7 @@ export class Game {
     d.story = s.story; d.ashore = s.ashore; d.hold = s.hold; d.rival = s.rival; d.sightings = s.sightings;
     d.paints = s.paints; d.livery = s.livery; d.fireworks = s.fireworks; d.eruption = s.eruption; d.home = s.home;
     d.restore = s.restore; d.yeti = s.yeti; d.honours = s.honours; d.towns = s.towns;
+    d.dive = s.dive;
     d.sea = s.sea; d.far = s.far;
     migrate(d); // stamps the current version
     return d;
@@ -179,6 +183,7 @@ export class Game {
       const at = this.far ? this.far.voyageAt() : { sea: s.sea, x: this.boat.pos.x, z: this.boat.pos.z, heading: this.boat.heading };
       d.sea = at.sea;
       d.voyage = { x: at.x, z: at.z, heading: at.heading, cargo: s.cargo, health: s.health, pending: [...s.pending] };
+      if (this.dive?.down) d.voyage.dive = true; // (a reload is a reload at the helm, by the buoy)
     }
     writeSave(d);
   }
@@ -238,6 +243,7 @@ export class Game {
     s.story = d.story; s.ashore = d.ashore; s.hold = d.hold; s.rival = d.rival; s.sightings = d.sightings;
     s.paints = d.paints; s.livery = d.livery; s.fireworks = d.fireworks; s.eruption = d.eruption; s.home = d.home;
     s.restore = d.restore; s.yeti = d.yeti; s.honours = d.honours; s.towns = d.towns;
+    s.dive = d.dive;
     s.sea = seaOfSave(d.sea); s.far = normalizeFar(d.far);
     this.state = s;
     this.far?.reset(); // (the home sea, until the save says otherwise: far.load below)
@@ -270,6 +276,7 @@ export class Game {
     }
     this.honours?.load(); // (the first look is quiet: an old save's honours, told of in one banner at the helm)
     this.beginSailing();
+    if (v?.dive) this.dive?.reloaded();
     // voyages from before the story get the prologue once
     if ((s.story?.chapter || 0) === 0) this.story?.showPrologue();
   }
@@ -723,6 +730,7 @@ export class Game {
       // out there (or crossing), the home sea's systems that live by its islands and ports keep still (far.js)
       const home = this.mode !== 'title' && !this.far?.away;
       if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.yeti?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      this.dive?.update(dt, this.elapsed, home); // (the home sea's dive sites: gone from sight anywhere else)
       if (this.mode !== 'title') this.crew?.update(dt, this.elapsed); // (his crew on his deck, out there too)
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
       if (home) this.rescue?.update(dt, this.elapsed); // (a castaway on deck)
@@ -887,6 +895,11 @@ export class Game {
         if (d < 40) close = true;
       }
       if (close && !prompt && Math.abs(boat.speed) < 7) prompt = 'Sail onto the treasure to haul it up';
+    }
+    // over the side at a dive site (dive.js: the home sea's, all of them)
+    if (!prompt && !busy && !away) {
+      const dx = this.dive?.interaction(b.x, b.z, boat.speed);
+      if (dx) { prompt = dx.prompt; action = dx.action || null; }
     }
     // a spot's hint ("Slow down to dock", "Sail onto the treasure…") keeps E from starting Sable's race there
     const spot = !!prompt;

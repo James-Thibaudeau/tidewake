@@ -83,6 +83,7 @@ import { clamp } from '../util.js';
 import { RIDGE } from '../ashore/ridge-data.js';
 import { buildRidgeData, RIDGE_PLACES } from './ridge-view.js';
 import { auroraView, AURORA_PLACES } from './aurora-view.js';
+import { siteView, siteControls, SITE_PARAMS } from './site-view.js';
 import { flowerView, FLOWER_CHOICES } from './flower-view.js';
 import { pieceView, PIECE_CHOICES } from './piece-view.js';
 import { SET_PIECES, SEA_SCALE } from '../ashore/set-pieces.js';
@@ -1392,7 +1393,7 @@ function levelPlaces(L) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v));
 }
 
-export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, piece: pieceView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom), yeti: yetiView };
+export const SUBJECTS = { outfit, ship, prop, rowboat, tree, arch, temple, volcano, eruption, island, town, kit, spire, wreck, grove, archway, ruins, cinderhorn, frostspire, ridge, tumbledown, oldsaltmarsh, level, sealife, fireworks, aurora: auroraView, flower: flowerView, piece: pieceView, kraken: krakenView, pacer: pacerView, avalanche: (q, stage) => avalancheView(q, stage, profileFrom), yeti: yetiView, site: siteView };
 // a dive (Phase 23.3: dive-view.js), with a ship of some tier moored overhead, her sails furled
 SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
   const boat = new Boat(to, {}), levels = Object.fromEntries(UPGRADES.map((U) => [U.key, clamp(tier, 0, MAX_TIER)]));
@@ -1449,6 +1450,7 @@ const PARAMS = {
 PARAMS.street = STREET_PARAMS;
 PARAMS.trial = TRIAL_PARAMS;
 PARAMS.near = NEAR_PARAMS;
+PARAMS.site = SITE_PARAMS;
 /** The keys in `q` that the subject `show` doesn't read (`also`: the page's own parameters). */
 export function unknownParams(show, q, also) {
   const known = new Set(['show', ...(PARAMS[show] || []), ...also]);
@@ -1478,6 +1480,7 @@ export function controlsFor(show, q = {}) {
     case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
     case 'trial': return trialControls();
     case 'near': return nearControls();
+    case 'site': return siteControls();
     case 'street': return streetControls(q.port);
     case 'ruins': return [['at', TEMPLE_PLACES], ['journal', ['0']], ['kind', [...new Set(buildTempleLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];
     case 'cinderhorn': return [['at', CINDER_PLACES], ['journal', ['0']], ['kind', [...new Set(buildCinderhornLayout().pieces.map((p) => p.kind))]], ['n', TIERS]];

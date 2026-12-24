@@ -13,6 +13,7 @@ import { normalizeYeti } from './ashore/yeti-rules.js';
 import { normalizeHonours } from './honours-rules.js';
 import { normalizeFar, seaOfSave } from './far-rules.js';
 import { normalizeTowns } from './town-record.js';
+import { normalizeDive } from './dive-rules.js';
 
 export function loadSave() {
   try {
@@ -79,6 +80,8 @@ export function migrate(d) {
   d.restore = normalizeRestore(d.restore);
   // the Yeti (ashore/yeti-rules.js): never heard of, before there was anything to save; a try's knock-outs are never kept
   d.yeti = normalizeYeti(d.yeti);
+  // under the keel (dive-rules.js): no gear and no site seen, before there was anything to save
+  d.dive = normalizeDive(d.dive);
   // honours (honours-rules.js): an old save's record is empty, and the game's first look enters what it has earned, quietly
   d.honours = normalizeHonours(d.honours);
   // past the edge of the chart (far-rules.js): an old save is in the home sea, with nothing open

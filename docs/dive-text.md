@@ -1,18 +1,18 @@
 # Under the keel: the words
 
 Every line Phase 23 (diving) needs, in the order a player meets them.
-**Not approved yet.** This is a first draft for the user to read; 23.6 (the
-sites at sea and the gear) waits on it, and 23.2 to 23.5 use placeholders
-until it is approved. Nothing in the game reads these lines yet. A change to
-a line once it is approved is made in the code and here together.
+**Approved** by the user on 2026-12-23, with the three choices below settled.
+Sections 1 to 4 and 6 are in the game (23.6); 5 comes with 23.7 and 7 with
+23.8. A change to a line is made in the code and here together. The lines
+the game needed that were not in the draft are in section 8, still to be read.
 
-The lines will live in `src/dive-text.js` (the gear, the prompts, under
+The lines live in `src/dive-text.js` (the gear, the prompts, under
 water, the two places, the board's jobs), except the eight Sightings cards,
 which go with the others in `src/story-text.js` (`SIGHTINGS`), Chips's line,
 in `src/crew-text.js`, Sable's, in `src/rival-text.js` (`FRIEND`), and
 Grandma's, in `src/home-text.js` (and as lines 55 and 56 of
 [grandma-text.md](grandma-text.md)). Each line has a number to mark changes
-against, and the key it will live under. The keys are a first guess.
+against, and the key it lives under.
 
 Blanks the game fills in: `{gold}` a price, `{depth}` metres, `{n}` a count,
 `{site}` a site as the chart names it (*the wreck off Gull Rock*), `{item}` a quest's item, `{port}` a port.
@@ -27,19 +27,20 @@ Blanks the game fills in: `{gold}` a price, `{depth}` metres, `{n}` a count,
 - Plain words, harbor not harbour, plain ASCII apostrophes. Metres as
   numbers: *10 m*.
 
-## Open: for the user to pick
+## Decided (2026-12-23)
 
 1. **The gear's names.** The plan's working names are *Copper helmet*,
    *Long hose*, *Deep lamp* (lines 2 to 4). They read well on the
-   shipwright's grid; the draft keeps them.
+   shipwright's grid; the draft keeps them. **Kept.**
 2. **The drowned court's keepsake** (line 30). The draft makes it a carved
    fish on a cord, twin to the one on Grandma's mantelpiece that "looks
    disappointed in me" (her line 25). The other choice is a **seaweed-green
-   cloak**, as the statues wear it.
+   cloak**, as the statues wear it. **The carved fish** (built in 23.7).
 3. **What the site list calls a site** on the chart and the board (`{site}`):
    by kind and the nearest island (*the wreck off Gull Rock*), or given names
    of their own like the landmarks. The draft assumes the first, which needs
-   no new words.
+   no new words. **By kind and nearest island.** Two of a kind off one island
+   are told apart by where they lie (*the ice north of Frostspire*).
 
 ---
 
@@ -124,9 +125,9 @@ A salvage job may name a dive site, offered only once your gear reaches it.
 
 | # | Where | Line |
 |---|---|---|
-| 35 | `JOB.title` | The chest went down with her |
-| 36 | `JOB.text` | A trader lost her strongbox at {site}. Dive for it and bring it back to {port}. |
-| 37 | `JOB.kelp` / `JOB.reef` (two more for the board to choose from) | A fisherman dropped his grandfather's knife at {site}. "It's down there somewhere. Bring it up?" / The harbor's bell buoy lost its bell at {site}. It's somewhere on the bottom. |
+| 35 | `JOB.wreck.title`, `JOB.ice.title` | The chest went down with her |
+| 36 | `JOB.wreck.text`, `JOB.ice.text` | A trader lost her strongbox at {site}. Dive for it and bring it back to {port}. |
+| 37 | `JOB.kelp.text` / `JOB.reef.text` (a job at a kelp forest, at a reef garden) | A fisherman dropped his grandfather's knife at {site}. "It's down there somewhere. Bring it up?" / The harbor's bell buoy lost its bell at {site}. It's somewhere on the bottom. |
 
 ## 7. Chips, Sable and Grandma
 
@@ -141,3 +142,20 @@ A salvage job may name a dive site, offered only once your gear reaches it.
 |---|---|---|---|
 | 40 | `dive:first` | You tell her you walked on the sea floor in a copper helmet. | "On the bottom? He wanted to, you know. He tried the helmet on once, got stuck in it, and had to be sawn out. He never wore a hat again." |
 | 41 | `dive:deep` | You tell her you stood at the lip of the Deep, and something looked back. | "It looked at you? Well, of course it did. You're worth a look. Have a biscuit, you've gone pale." |
+
+## 8. Working lines: to be read
+
+Lines the game needed that were not in the draft. They are in
+`src/dive-text.js` as they stand here.
+
+| # | Where | Line |
+|---|---|---|
+| 42 | `LIFE.jelly` (toast, the first bump) | A jellyfish! It only pushes you back. Wait for a gap, walk round, or jump over. |
+| 43 | `LIFE.moray` (toast, the first snap) | A moray! It snaps at whoever stands still by its hole. Keep moving. |
+| 44 | `LIFE.overhead` (toast, what passes over) | A great shadow passes overhead: the whale. / Dolphins pass overhead. / Turtles paddle by overhead. |
+| 45 | `DOWN.chest` (the card of a site's own chest) | Old gold, a little green at the edges. It goes in the hold. |
+| 46 | `DOWN.setBack` / `DOWN.setBackLine` (down a crack) | Too deep for the hose: back at the last air bell. / Too deep for the hose: back at the anchor line. |
+| 47 | `SITE.kinds` (in `{site}`: *the reef garden off Tern Crag*) | reef garden / kelp forest / wreck / ice |
+| 48 | `JOB.kelp.title`, `.item` / `JOB.reef.title`, `.item` | Salvage the old knife, Old knife / Salvage the buoy's bell, Buoy's bell |
+| 49 | `JOB.dive` / `JOB.search` (the tracker) | Dive at {site} / Search for {site} |
+| 50 | quests.js (a wreck with a job's item aboard) | The {item} sank back to the bottom. |

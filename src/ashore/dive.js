@@ -24,7 +24,7 @@ import { clamp, mulberry32 } from '../util.js';
 import { DIVE } from '../config.js';
 import { layoutTank } from './dive-tank-layout.js';
 import { layoutSite } from './dive-layout.js';
-import { DIVE_TEXT } from '../dive-text.js';
+import { DOWN } from '../dive-text.js';
 import { diveWater, buildSurface, buildShafts, buildMotes, KIND } from './dive-water.js';
 import { buildDiveArt } from './dive-art.js';
 import { solid, anchorParts } from './dive-kit.js';
@@ -134,12 +134,13 @@ export function buildDiveLevel(I, opts = {}) {
     bounds: { r: DIVE.gear[DIVE.gear.length - 1].reach + 1 },
     shoal: { x: 0, z: 0, r: 1, fade: 1 },
     spawn: L.spawn,
-    exit: { ...L.exit, prompt: DIVE_TEXT.goUp },
+    exit: { ...L.exit, prompt: DOWN.up },
     checkpoints: [],
     coins: L.coins,
-    // (the site's chest and the one off the way are gold here: the record of a site's chest is 23.6's)
-    caches: [{ id: 'treasure', x: L.chest.x, y: L.chest.y, z: L.chest.z, value: 120 }, ...L.chests.map((c, i) => ({ id: 'side' + i, x: c.x, y: c.y, z: c.z, value: 60 }))],
-    chests: [],
+    caches: [],
+    // the chest at the way's end (gold, and the tick on the chart) and the one off the way (a piece for
+    // the wardrobe, as an island's); `mark` is where each is kept in the site's record (dive-rules.js)
+    chests: [{ ...L.chest, mark: 'chest', gold: DIVE.chest }, ...L.chests.map((c) => ({ ...c, mark: 'piece' }))],
     summit: { x: L.chest.x, y: L.chest.y, z: L.chest.z },
     chest: L.chest,
     vault: L.vault,

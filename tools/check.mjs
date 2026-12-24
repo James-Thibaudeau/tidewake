@@ -7280,7 +7280,7 @@ const checks = {
   },
   async dive(count = 150) {
     // Under the keel (23.1): the rules on paper; 23.2's test tank. The jellyfish's and the moray's bumps are 23.5's to hold to
-    // clearGround, the drowned court and the lip of the Deep 23.7's, saves and words 23.6's.
+    // clearGround, the drowned court and the lip of the Deep 23.7's; the save, the gear, the names and the jobs are `divesites`.
     const errors = [];
     const { DIVE, ASHORE } = await load('config.js');
     const { KINDS, LAID, ROUGH_ZONES, gearFor, tierFor, siteDepth, mayDive, surface, whyNot, placeSites, seedOf } = await load('dive-rules.js');
@@ -7465,6 +7465,139 @@ const checks = {
     const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
     return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
   },
+  // The dive sites at sea and the diving gear (Phase 23.6: dive-rules.js, dive-jobs.js, dive.js, sea-dive.js, ui/dive.js):
+  // the gear sold in order and only with the Copper-Clad Hull; what a site is called; its chest a walk from the line; the
+  // board's jobs; the save, old ones included; the log's cards from the day you own a helmet; the words, as approved.
+  async divesites() {
+    const errors = [], expect = (ok, msg) => { if (!ok && errors.length < 40) errors.push(msg); };
+    const { DIVE, UPGRADES } = await load('config.js');
+    const R = await load('dive-rules.js'), { diveOffer } = await load('dive-jobs.js');
+    const { GEAR, SITE, DOWN, LIFE, JOB } = await load('dive-text.js');
+    const { layoutSite } = await load('ashore/dive-layout.js'), { TANK, layoutTank } = await load('ashore/dive-tank-layout.js');
+    const { migrate } = await load('save.js'), { NAMES } = await load('eruption-text.js'), { seaAt } = await load('sea-zones.js');
+    const { UNDER, HIDDEN, LOG, logKinds } = await load('sightings.js'), { honourFacts, earned } = await load('honours-rules.js');
+    const { world } = await realWorld();
+    const G = DIVE.gear, sites = R.placeSites(world), top = G.length - 1;
+
+    // ---- the gear: none on sale before the Copper-Clad Hull, then one tier after another, and yours whatever happens to the hull
+    const hull = UPGRADES.find((u) => u.key === DIVE.needs.key);
+    expect(hull?.tiers[DIVE.needs.lvl]?.label === 'Copper-Clad Hull', `the gear waits for ${hull?.tiers[DIVE.needs.lvl]?.label}, not the Copper-Clad Hull`);
+    for (let lvl = 0; lvl < hull.tiers.length; lvl++) {
+      const N = R.nextGear(R.blankDive(), { hull: lvl });
+      expect(lvl < DIVE.needs.lvl ? N === null && !R.gearShown(R.blankDive(), { hull: lvl }) : N?.tier === 1 && N.cost === G[1].cost, `with hull ${lvl} the shipwright sells ${JSON.stringify(N)}`);
+    }
+    for (let t = 1; t <= top; t++) {
+      const N = R.nextGear({ tier: t }, { hull: 0 });
+      expect(t === top ? N === null : N?.tier === t + 1 && N.cost === G[t + 1].cost, `owning tier ${t} the shipwright sells ${JSON.stringify(N)}`);
+      expect(R.gearShown({ tier: t }, {}), `owning tier ${t} the gear has no card`);
+      const line = GEAR.tiers[t] || '';
+      expect(line.includes(`${G[t].depth} m`) && line.split(': ').length === 2, `GEAR.tiers[${t}] should say its name and ${G[t].depth} m: "${line}"`);
+    }
+
+    // ---- when you may go over the side, on every site in the world with every tier: the hose first, then what the sea and sky say
+    for (const s of sites) for (let t = 0; t <= top; t++) {
+      const calm = { tier: t, speed: 0, rough: 0, storm: false, dark: 0 }, ok = R.mayDive(s, calm);
+      expect(ok.ok === t >= s.tier && (ok.ok || ok.why === 'gear'), `${s.id} (tier ${s.tier}) with tier ${t}: ${JSON.stringify(ok)}`);
+      if (!ok.ok) continue;
+      expect(R.mayDive(s, { ...calm, speed: DIVE.dive.speed + 1 }).why === 'speed' && R.mayDive(s, { ...calm, storm: true }).why === 'rough', `${s.id}: you may dive at speed or in a storm`);
+      expect(R.mayDive(s, { ...calm, rough: seaAt(s.x, s.z).rough }).ok, `${s.id}: too rough to dive at in fair weather, whatever your gear`);
+      expect(R.mayDive(s, { ...calm, dark: 1 }).ok === !!G[t].lamp, `${s.id}: at night with tier ${t}`);
+    }
+    for (const why of ['slow', 'rough', 'dark', 'gear', 'noGear', 'charted', 'prompt']) expect(SITE[why], `SITE.${why} has no words`);
+    expect(/rough: seaAt\(s\.x, s\.z\)\.rough/.test(source[join(SRC, 'dive.js')]), 'dive.js should judge rough water at the site, not under the boat');
+    expect(DIVE.sites.over < DIVE.sites.sight && DIVE.sites.sight < DIVE.sites.gap / 2, 'you should see a site before you are over it, and never two at once');
+
+    // ---- the chest is a walk from the anchor line: every site in the world, and made-up ones of each kind; the tank is short on purpose
+    let least = Infinity, share = 1, n = 0;
+    const out = (L) => Math.hypot(L.chest.x - L.line.x, L.chest.z - L.line.z);
+    const far = (L, id) => {
+      const d = out(L); n++;
+      expect(d >= L.hose.reach * DIVE.design.chestOut, `${id}: its chest is ${d.toFixed(1)} m from the line (${(L.hose.reach * DIVE.design.chestOut).toFixed(1)} at least)`);
+      return d / L.hose.reach;
+    };
+    for (const s of sites) { const L = layoutSite(s); expect(L.validation?.ok, `${s.id} does not lay out`); if (L.validation?.ok) { least = Math.min(least, out(L)); far(L, s.id); } }
+    for (const kind of R.LAID) for (let i = 0; i < 40; i++) {
+      const id = `far-${kind}-${i}`, dist = [800, 2000, 3500, 6000][i % 4], x = Math.cos(i * 1.7) * dist, z = Math.sin(i * 1.7) * dist, L = layoutSite({ id, kind, x, z, ...R.siteDepth(kind, x, z), seed: R.seedOf(id) });
+      if (L.validation?.ok) share = Math.min(share, far(L, id));
+    }
+    expect(TANK.way && layoutTank().validation?.ok, 'the test tank should still lay out, its chest near');
+    const built = source[join(SRC, 'ashore/dive.js')];
+    expect(/mark: 'chest', gold: DIVE\.chest/.test(built) && /mark: 'piece'/.test(built), 'dive.js: each of a site\'s two chests needs its own mark in the record');
+
+    // ---- the names: the kind and the nearest island, no two alike, before the mountain wakes and after
+    const tidy = (names, when) => {
+      const all = Object.values(names);
+      expect(all.length === sites.length && new Set(all).size === all.length, `${when}: two sites are called the same: ${all.filter((x, i) => all.indexOf(x) !== i).join(', ')}`);
+      for (const s of sites) expect(new RegExp(`^the ${SITE.kinds[s.kind]} (off|(north|south)?(east|west)? of|north of|south of) .+`).test(names[s.id]) && !/undefined|null/.test(names[s.id]), `${when}: ${s.id} is called "${names[s.id]}"`);
+    };
+    const names = R.siteNames(world, sites), isles = Object.fromEntries(sites.map((s) => [s.id, R.nearestIsland(world, s).id]));
+    tidy(names, 'before the eruption');
+    try {
+      world.applyEruption(true, NAMES);
+      tidy(R.siteNames(world, sites, Object.fromEntries(Object.entries(isles).map(([id, i]) => [id, world.islands[i]]))), 'after the eruption');
+      for (const s of sites) for (const P of world.ports) expect(Math.hypot(P.dock.x - s.x, P.dock.z - s.z) >= DIVE.sites.dock, `after the eruption ${s.id} lies by ${P.name}'s pier`);
+    } finally { world.applyEruption(false); }
+
+    // ---- the board's jobs: none without gear, only where it reaches, never two at one site, a real place to go
+    const jobs = {}, seen = new Set();
+    for (const tier of [0, 1, 2, 3]) {
+      let got = 0, asked = 0;
+      for (const port of world.ports) for (let day = 1; day <= 40; day++) for (const [k, band] of [[500, 1800], [1500, 3200], [2600, 5200]].entries()) {
+        asked++;
+        const ask = (taken) => diveOffer({ sites, dive: { tier, sites: {} }, names, taken, port: port.name, P: port.dock, band, id: `${port.id}.${day}.${k}` });
+        const J = ask(new Set());
+        if (!J) continue;
+        got++;
+        const o = J.offer, s = sites.find((q) => q.id === o.dive);
+        seen.add(o.dive);
+        expect(s && s.tier <= tier, `with tier ${tier} the board names ${o.dive} (tier ${s?.tier})`);
+        expect(o.type === 'retrieve' && o.target === `dive-${o.dive}` && o.item && o.title && o.text.includes(names[o.dive]) && !/[{}]|undefined/.test(o.text + o.title), `a job at ${o.dive}: ${JSON.stringify(o)}`);
+        expect(Math.hypot(o.hint.x - s.x, o.hint.z - s.z) < o.hint.r, `a job at ${o.dive}: its search circle misses it`);
+        expect(o.reward.gold > 70 && o.reward.gold < 700, `a job at ${o.dive} pays ${o.reward.gold}`);
+        expect(JSON.stringify(ask(new Set())?.offer) === JSON.stringify(o), 'the same offer asked twice is two jobs');
+        expect(ask(new Set([o.dive]))?.offer.dive !== o.dive, `two jobs at ${o.dive}`);
+      }
+      jobs[tier] = Math.round((100 * got) / asked);
+      expect(tier ? got > 0 : got === 0, `with tier ${tier} the boards had ${got} dive jobs`);
+    }
+    expect(seen.size === sites.length, `no board ever names ${sites.filter((s) => !seen.has(s.id)).map((s) => s.id).join(', ')}`);
+
+    // ---- the save: an old one has no gear and nothing seen, a full one comes back as it was, nonsense is made good, and no island's record is made
+    const old = migrate({ v: 3, ashore: { 5: { visited: true, coins: ['a'], caches: [], chest: true } } });
+    expect(JSON.stringify(old.dive) === JSON.stringify(R.blankDive()), `an old save's diving: ${JSON.stringify(old.dive)}`);
+    const full = { tier: 2, told: { card: true, tip: true }, sites: { [sites[0].id]: { seen: true, visited: true, chest: true, piece: false, coins: ['c1', 'c2'] }, [sites[1].id]: { ...R.blankSite(), seen: true } } };
+    const back = migrate(JSON.parse(JSON.stringify({ ...old, dive: full })));
+    expect(JSON.stringify(back.dive) === JSON.stringify(full), `a save's diving comes back as ${JSON.stringify(back.dive)}`);
+    expect(Object.keys(back.ashore).join() === '5' && back.ashore[5].chest, 'a dive is in the islands\' records');
+    for (const bad of [null, 7, 'x', [], { tier: 'two', sites: [] }, { tier: 99, told: 3, sites: { a: null, b: 5, c: { coins: 'x' } } }, { tier: -4 }, { tier: NaN }]) {
+      const d = R.normalizeDive(bad);
+      expect(Number.isInteger(d.tier) && d.tier >= 0 && d.tier <= top && d.told && Object.values(d.sites).every((r) => Array.isArray(r.coins)), `normalizeDive(${JSON.stringify(bad)}): ${JSON.stringify(d)}`);
+    }
+    const game = source[join(SRC, 'game.js')];
+    for (const [re, what] of [[/dive: blankDive\(\)/, 'freshState'], [/d\.dive = s\.dive/, 'knowledge'], [/s\.dive = d\.dive/, 'continueGame']]) expect(re.test(game), `game.js: ${what}() does not carry state.dive`);
+
+    // ---- a dive counts for no island: "Boots on the sand" is about islands, and the sea's log is the sea's
+    const W = honourFacts(world), won = (d) => JSON.stringify([...earned(d, W)]);
+    const dived = migrate({ v: 3, dive: full, sightings: { seen: Object.fromEntries(UNDER.map((k) => [k, { n: 1, day: 1, near: '' }])) } });
+    const plain = migrate({ v: 3 });
+    expect(won(dived) === won(plain), `diving earns ${won(dived)}`);
+
+    // ---- the log: nothing from under water before the gear, all of it but the eye with it
+    expect(!logKinds({}, {}, 0).some((k) => UNDER.includes(k)), 'the log shows cards from under water before the gear');
+    expect(UNDER.every((k) => logKinds({}, {}, 1).includes(k) === !HIDDEN.includes(k)) && logKinds({}, { eye: { n: 1 } }, 1).includes('eye'), 'with the gear the log should show every card from under water but the hidden one');
+    expect(logKinds({}, {}, 1).length === logKinds({}, {}, 0).length + UNDER.length - HIDDEN.length && LOG.every((k) => !UNDER.includes(k)), 'the log lost a card of the sea\'s');
+
+    // ---- the words: every one used, and those approved as docs/dive-text.md has them
+    const doc = readFileSync(join(ROOT, 'docs', 'dive-text.md'), 'utf8');
+    const flat = (o) => (typeof o === 'string' ? [o] : Object.values(o || {}).flatMap(flat));
+    for (const line of [...flat({ ...GEAR }), ...['charted', 'prompt', 'slow', 'rough', 'dark', 'gear', 'noGear'].map((k) => SITE[k]), ...['tip', 'air', 'bell', 'low', 'hose', 'up', 'out', 'hauled', 'surfaced', 'reload'].map((k) => DOWN[k]), JOB.wreck.title, ...R.LAID.map((k) => JOB[k].text)]) expect(doc.includes(line), `not as approved in docs/dive-text.md: "${line}"`);
+    const users = files.filter((f) => !f.endsWith('dive-text.js')).map((f) => source[f]).join('\n');
+    for (const [name, set] of Object.entries({ GEAR, SITE, DOWN, LIFE })) for (const k of Object.keys(set)) expect(new RegExp(`${name}\\.${k}\\b`).test(users) || (name === 'LIFE' && ['jelly', 'moray'].includes(k)) || (name === 'SITE' && ['slow', 'rough', 'dark', 'gear'].includes(k)) || (name === 'DOWN' && k === 'air'), `dive-text.js: ${name}.${k} is said nowhere`);
+    expect(/  diver: S\(/.test(source[join(SRC, 'ui', 'icons.js')]) && /drawHelmet/.test(source[join(SRC, 'ui', 'dive.js')]), 'the gear and the chart need a helmet to show');
+    expect(R.LAID.every((k) => new RegExp(`\\b${k}: \\d`).test(source[join(SRC, 'sea-dive.js')])), 'sea-dive.js draws every kind of site');
+
+    return { errors, note: `${G.length - 1} tiers of gear with the ${hull.tiers[DIVE.needs.lvl].label}; ${sites.length} sites, their chests ${least.toFixed(0)} m from the line at least, ${n - sites.length} made-up ones ${Math.round(share * 100)}% of the hose; called ${Object.values(names).slice(0, 3).join(', ')}…; a dive job in ${[1, 2, 3].map((t) => `${jobs[t]}%`).join(', ')} of the salvage jobs by gear; old saves with none; no honour of an island's or the sea's for a dive` };
+  },
   // What lives at a dive site (Phase 23.5: ashore/dive-life.js, dive-creatures.js, dive-life-art.js): every creature has
   // a card, a picture and words, and the log shows none before one is seen (the eye only once seen); each is placed
   // only at a kind of site it may live at, on every site in the world and on made-up ones, the same twice; the test
@@ -7500,7 +7633,6 @@ const checks = {
       expect(F.near[k] > 0, `DIVE.life.near has no distance for ${k}`);
     }
     expect(HIDDEN.join() === CARDS.filter((k) => CREATURES[k].hidden).join() && HIDDEN.join() === 'eye', 'only the eye is hidden until seen');
-    expect(!logKinds({}, {}).some((k) => UNDER.includes(k)), 'the log shows cards from under water before anything there has been seen');
     const some = logKinds({}, { shoal: { n: 1 } }), all = logKinds({}, { shoal: { n: 1 }, eye: { n: 1 } });
     expect(UNDER.every((k) => some.includes(k) === (k !== 'eye')), 'once one is seen the log should show every card from under water but the eye');
     expect(all.includes('eye') && all.indexOf('shoal') > all.indexOf(LOG[0]), 'the eye is in the log once seen, after the sea\'s cards');

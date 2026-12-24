@@ -32,7 +32,9 @@
 // from the pier beside your ship: its places open the port screen's panes (town-play.js), it keeps no
 // island record, and leaving it is going aboard, back to the port screen, docked.
 // A dive (level.dive: dive.js) is walked under water with DIVE's
-// numbers in place of ASHORE's; its air, bells and hose are dive-play.js.
+// numbers in place of ASHORE's; its air, bells and hose are dive-play.js. The "island" it is handed
+// (dive.js) brings its record with it (`record`: state.dive.sites, never state.ashore), its two chests
+// are each kept there under their own `mark`, and what is said back on deck is dive.js's.
 // A generated island's crabs and gulls (level.critters) are critters.js: they
 // bump you back and no more. Dust at the feet, the landing squash and a buzz
 // on a phone are feel.js.
@@ -45,6 +47,7 @@ import { STYLES, owns } from '../cosmetics.js';
 import { siteBeam, MAP_FRAGMENT } from '../quests.js';
 import { LINES } from '../story-text.js';
 import { TOWN_TEXT } from '../town-text.js';
+import { DOWN } from '../dive-text.js';
 import { NAMES } from '../eruption-text.js';
 import { recordKey } from '../far-rules.js';
 import { generateLevel } from './levelgen.js';
@@ -203,6 +206,7 @@ export class Ashore {
 
   /** The island's saved record, made or brought to the level it has now (plans.js: a new level keeps visited and the chest). */
   progress(I) {
+    if (I.record) return I.record; // (a dive site's: dive.js)
     if (I.port) return { visited: true, coins: [], caches: [], chest: false }; // (a port's town keeps none: towns.js)
     const A = this.game.state.ashore || (this.game.state.ashore = {});
     const k = this.keyOf(I);
@@ -329,7 +333,7 @@ export class Ashore {
   async leave() {
     const g = this.game;
     if (!this.active) return;
-    const town = !!this.level.port;
+    const town = !!this.level.port, dive = !!this.level.dive, hauled = !!this.diving.haul;
     this.active = false;
     this.prompt = null;
     g.ui.setPrompt(null);
@@ -375,7 +379,8 @@ export class Ashore {
     g.dockCooldown = 3;
     g.cam.yaw = g.boat.heading; g.cam.lastLook = -10;
     g.saveVoyage();
-    if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.nameOf(this.island)}. Bank it at a port!`, 'gold');
+    if (dive) g.dive.surfaced(this.trip, hauled);
+    else if (this.trip > 0) g.ui.toast(`${this.trip} gold aboard from ${this.nameOf(this.island)}. Bank it at a port!`, 'gold');
     await g.ui.fade(0, 0.6);
   }
 
@@ -418,7 +423,7 @@ export class Ashore {
       return { ...c, mesh: m };
     });
     // a chest with its own cosmetic stays until you have that piece (it was an ordinary chest once)
-    this.chests = L.chests.filter((c) => !P.chest || (c.cosmetic && !g.state.wardrobe.includes(c.cosmetic))).map((c) => {
+    this.chests = L.chests.filter((c) => !P[c.mark || 'chest'] || (c.cosmetic && !g.state.wardrobe.includes(c.cosmetic))).map((c) => {
       const m = propMesh('chest');
       m.position.set(c.x, c.y, c.z); m.rotation.y = c.yaw || 0; m.scale.setScalar(0.55);
       this.scene.add(m);
@@ -616,7 +621,7 @@ export class Ashore {
     this.vineArt?.update(dt, t, this.vines, ctl.vine);
     L.update?.(dt, t, { pos: ctl.pos, eye: g.camera.position, night: g.env.night, play: (name, opts) => g.audio.play(name, opts), hazards: this.hazards, critters: this.critters, life: this.diving.life, chase: this.running.run?.state || null, sun: g.env.lightDir, weather: g.weather.p });
     this.yeti.update(dt); // (the Yeti's fight and his freeing: what happened this frame, said and played: yeti-play.js)
-    if (this.active && !L.port) this.drag.update(dt); // (tied up at a pier, she drags no anchor)
+    if (this.active && !L.port && !L.dive) this.drag.update(dt); // (tied up at a pier, she drags no anchor; nor over a dive, which costs no hull)
     this.picking.update(dt, t, g.env.night);
     this.town.update(dt, ctl.pos);
 
@@ -850,13 +855,13 @@ export class Ashore {
     if (acts.action && action) { this.prompt = null; g.ui.setPrompt(null); action(); }
   }
 
-  /** One per island: a tailor piece you don't own yet, or gold if you have them all. */
+  /** One per island: a tailor piece you don't own yet, or gold if you have them all. (A dive site has two: the one at its way's end is always gold.) */
   async openChest(c) {
     const g = this.game, P = this.progress(this.island);
-    c.opened = true; P.chest = true;
+    c.opened = true; P[c.mark || 'chest'] = true;
     c.mesh.rotation.x = -0.15;
     g.audio.play('fanfare');
-    g.events.emit('chest', this.island); // (honours.js notes one opened after dark)
+    if (!this.level.dive) g.events.emit('chest', this.island); // (honours.js notes an island's opened after dark)
     const pool = STYLES.filter((s) => s.source === 'tailor' && !owns(g.state.wardrobe, s.slot, s.style));
     const own = STYLES.find((s) => s.id === c.cosmetic && !g.state.wardrobe.includes(s.id));
     let item;
@@ -864,6 +869,9 @@ export class Ashore {
       // this chest's own piece, found nowhere else
       g.unlockCosmetic(own.id, 'chest');
       item = { icon: 'needle', name: own.name, text: c.text || LINES.flowerCrown };
+    } else if (c.gold) {
+      g.state.cargo += c.gold; this.trip += c.gold;
+      item = { icon: 'coin', name: `${c.gold} gold`, text: DOWN.chest };
     } else if (pool.length) {
       const s = pool[(this.island.seed >>> 0) % pool.length];
       g.unlockCosmetic(s.id, 'chest');
