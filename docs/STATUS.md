@@ -5600,7 +5600,7 @@ picked up any time.
     12,792, 17,240 and 12,099 on Low (vermilion, snow, red tile), 13 draws
     of 18 and 10 of 14. The nine home towns' levels and near kits are as
     they were, by hash.
-  - [x] 24.5 ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)) his last cairn and its page. Far Enough, the island
+  - [x] 24.5 ([#214](https://github.com/James-Thibaudeau/tidewake/pull/214)) his last cairn and its page. Far Enough, the island
     nearest the way in, has six flat stones and his red pennant on a
     driftwood pole on its beach, seen as you sail in (three times its size
     at sea, on the shore that faces the way in) and a few steps from
