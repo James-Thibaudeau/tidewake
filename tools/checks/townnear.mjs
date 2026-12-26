@@ -2,11 +2,11 @@
 // Every piece is drawn (every colour it names is in the kit or the palette), within the budget on foot
 // on High and Low, out of the places, the way up's foot and the pier, on the ground and not over an
 // edge; washing high enough to walk under; the town still walked by the real controller with the
-// furniture in it; and every town that can be walked has one. The far sea's three towns, which can't be walked
-// yet, are held to all of it too, and to having no writing anywhere.
-import { join } from 'node:path';
-import { SRC, load, source } from './lib/source.mjs';
+// furniture in it; and every town that can be walked has one. The far sea's three towns (only Rowanmouth can be
+// walked yet) are held to all of it too, and to having no writing anywhere.
+import { load } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
+import { farSea, walkableNames } from './lib/towns.mjs';
 
 export default async function townnear() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -16,9 +16,9 @@ export default async function townnear() {
   const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
   const notes = [], spare = [];
   let kits = 0;
-  const names = [...(source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  const names = walkableNames() || [];
   // every port with a town; and the far sea's: the harbour (Phase 24.6b), its house all paid for, and the two villages (24.7)
-  const { World } = await realWorld(), { FAR } = await load('config.js'), farPorts = new World(FAR.seed, 'far').ports;
+  const farPorts = (await farSea()).ports;
   const towns = [...world.ports.filter((I) => S.PORTS[I.name]?.ready && S.townSpec(I.name)).map((I) => ({ name: I.name, E: S.PORTS[I.name], lay: () => buildTownLevel(I) })),
     ...farPorts.map((I) => ({ name: I.name, E: S.PORTS[I.name], far: I.name, lay: () => buildTownLevel({ ...I, house: 3 }) }))];
   for (const { name, E, far, lay } of towns) {

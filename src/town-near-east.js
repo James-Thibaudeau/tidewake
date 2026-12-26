@@ -129,7 +129,7 @@ export const EAST_NEAR = {
     ['box', '#9c784f', 1.6, 1.0, 0.08, 0, 0.85, 0], ['gable', 'roof', 2.15, 0.36, 0.68, 0, 2.1, 0, 'x', 'timber', 0.06],
     ['quad', '#f4ecd8', 0.36, 0.5, 'f', -0.52, 1.18, 0.045], ['quad', '#ead9b4', 0.44, 0.36, 'f', 0.02, 1.3, 0.045], ['quad', '#f4ecd8', 0.34, 0.46, 'f', 0.52, 1.12, 0.045],
   ],
-  goods: { shipwright: ['planks', 'oars', 'rope', 'barrel'], paint: ['vat', 'pots', 'barrel', 'pots'], chandler: ['rockets', 'sack', 'barrel'], tailor: ['parasol', 'cloths', 'hats'] },
+  goods: { shipwright: ['planks', 'oars', 'rope', 'barrel'], paint: ['vat', 'pots', 'barrel', 'pots'], chandler: ['rockets', 'sack', 'barrel'], tailor: ['cloths', 'parasol', 'hats'] },
   instead: { pump: 'maple', lobsterPots: 'octopusPots' },
   reach: { maple: 1.1, basin: 0.95, octopusPots: 0.8, crate: 0.75, sack: 0.7, vat: 0.7, hats: 0.35, cloths: 0.6, parasol: 0.35, jars: 0.8, fruit: 0.7, firewood: 0.85 },
   things: THINGS_NEAR,

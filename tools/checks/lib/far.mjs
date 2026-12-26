@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { readFileSync } from '../../check-runner.mjs';
 import { generatedRoute } from './climber.mjs';
 import { SRC, load, source, ROOT } from './source.mjs';
+import { walkableNames } from './towns.mjs';
 import { worldLayout } from './world.mjs';
 
 /**
@@ -75,8 +76,20 @@ export async function farHarbour(far, home, errors) {
   expect(!/emit\('(dock|setSail|respawn)'/.test(port + sable), "the far harbour should not say the home sea's 'dock', 'setSail' or 'respawn'");
   const board = src('ui/port.js').match(/^  refreshQuests\([\s\S]*?^  \}/m)?.[0] || '';
   expect(board.indexOf('far?.port.here === port') > 0 && board.indexOf('far?.port.here === port') < board.indexOf('.board('), "the far harbour's board should come before the home sea's jobs, which go by a port's number (ui/port.js)");
-  const walk = src('towns.js').match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '';
-  expect(walk && !walk.includes(I.name), `${I.name} can be walked: that is the second half of 24.6b (then drop this line)`);
+  // ---- walked (24.6b on foot): what is kept of it is the far island's, never Port Haven's; nothing on foot goes by a port's bare name or number
+  const { townKey, normalizeTowns, blankTown } = await load('town-record.js'), { takeTop, hasTop } = await load('town-tops.js');
+  expect(walkableNames()?.includes(I.name), `${I.name} can't be walked (WALKABLE in towns.js)`);
+  expect(townKey(I) === 'far:0' && townKey(home.home) === 'Port Haven' && new Set([...far.ports, ...home.ports].map(townKey)).size === far.ports.length + home.ports.length, `what is kept of a walk at ${I.name} goes under ${townKey(I)}`);
+  const kept0 = { towns: { 'Port Haven': { walked: 4, top: false, met: ['salt'] } } }, haven = JSON.stringify(kept0.towns['Port Haven']);
+  expect(takeTop(kept0, townKey(I)) && !takeTop(kept0, townKey(I)) && hasTop(kept0, 'far:0') && !hasTop(kept0, 'Port Haven') && JSON.stringify(kept0.towns['Port Haven']) === haven, `sitting at the top of ${I.name} should be kept once, and leave Port Haven's record alone`);
+  expect(JSON.stringify(normalizeTowns(JSON.parse(JSON.stringify(kept0.towns)))) === JSON.stringify(kept0.towns) && blankTown().walked === 0, "the far harbour's walk doesn't come through a save");
+  for (const f of ['towns.js', 'ashore/town.js', 'ashore/town-play.js', 'ashore/town-people-play.js', 'ashore/town-bench.js']) expect(!/state\.towns\?*\.?\[(?!key\])|(?:townRecord|hasTop|takeTop)\([^)]*\.name\)/.test(src(f)), `${f}: a town's record is asked for by its name: ask townKey(I)`);
+  // a save tied up there, from before it could be walked: docked there still, with nothing walked
+  const tied = migrate({ v: 2, banked: 5, savePort: 0, discovered: [0], towns: { 'Port Haven': { walked: 2, top: true, met: ['salt'] } }, far: { open: true, trips: 1, stores: 3, names: named, seen: ['far:0'], harbour: true, last: 'far:0' }, sea: 'far', voyage: null });
+  expect(tied.sea === 'far' && tied.far.last === 'far:0' && !tied.towns['far:0'] && tied.towns['Port Haven'].walked === 2, 'a save docked at the far harbour from before it could be walked should load as it was');
+  // its words on foot are drafts till they are read: each as docs/far-sea-text.md has it
+  const X = await load('town-text.js'), doc = readFileSync(join(ROOT, 'docs', 'far-sea-text.md'), 'utf8').replace(/\*\*/g, '').replace(/\s+/g, ' ');
+  for (const w of [X.FIRST_WORD[I.name], X.KEEPSAKES[I.name]?.line, ...Object.values(X.KEEPERS[I.name] || {}).flat(), ...Object.values(X.FOLK[I.name] || {}).map((F) => F.line)]) expect(w && doc.includes(w), `${I.name} on foot: "${w}" is not in docs/far-sea-text.md`);
 
   // ---- the save: what the harbour keeps comes through a save and a reload; nonsense is made good; an old save has none
   const kept = { harbour: true, last: 'far:0', raced: 'won', quay: true, greet: 14, house: 2, lamp: false }, thro = R.normalizeFar(JSON.parse(JSON.stringify({ ...R.normalizeFar(undefined), ...kept })));
@@ -140,7 +153,7 @@ export async function farVillages(far, home, route, spare, errors) {
   const port = src('far-port.js');
   expect(/houseCard\(\) \{\s*const n = this\.atHarbour \?/.test(port) && /if \(!this\.atHarbour \|\|/.test(port) && /\|\| this\.scene \|\| !this\.atHarbour\) return;/.test(port), "the house, Sable's line and the quay's cards should be the harbour's alone (far-port.js atHarbour)");
   expect(/for \(const I of this\.far\.world\.ports\)/.test(port) && /R\.ports\.push\(key\)/.test(port), 'every far port should be docked at, and a village found by its key (far-port.js)');
-  const walk = src('towns.js').match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '';
+  const walk = walkableNames();
   expect(walk && both.every(([, I]) => !walk.includes(I.name)), 'a village can be walked: that is the second half of 24.7 (then drop this line)');
   return notes.join('; ');
 }

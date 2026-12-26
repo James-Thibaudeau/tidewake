@@ -202,7 +202,9 @@ export default async function ridge() {
   const hat = STYLES.find((x) => x.id === 'hat:barrete');
   expect(hat?.secret && hat.source === 'found:ridge', 'the barrete should be a secret style, found on the ridge');
   if (hat) expect(!listed([], hat) && !owns([], 'hat', 'barrete') && listed(['hat:barrete'], hat), 'the barrete should be listed only once you own it');
-  expect(STYLES.filter((x) => x.secret).every((x) => x.source.startsWith('found:')), 'only a found style can be a secret');
+  // (a far town's keepsake is one too: a locked one would name a harbour nobody has told you of)
+  const { TOPS } = await load('town-tops.js'), { PORTS } = await load('town-styles.js'), farTop = (x) => Object.entries(TOPS).some(([port, T]) => T.piece === x.id && PORTS[port].sea);
+  expect(STYLES.filter((x) => x.secret).every((x) => x.source.startsWith('found:') || farTop(x)) && STYLES.filter(farTop).every((x) => x.secret), "only a found style, or a far town's keepsake, can be a secret, and every far town's should be");
   const none = logKinds({}), told = logKinds({ ridge: { state: 'done' } });
   expect(!none.includes('ridge') && !logKinds({ ridge: { state: 'active' } }).includes('ridge') && told.includes('ridge') && told.length === LOG.length, 'the log should show the ridge only once its report is handed in');
   expect(!revealed({}, 'ridge') && revealed({ ridge: { state: 'done' } }, 'ridge') && revealed({}, 'whale'), "the chart and the dome ask `revealed`: it should hold the ridge back until it's told, and nothing else");

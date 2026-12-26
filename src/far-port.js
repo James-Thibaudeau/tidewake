@@ -11,6 +11,10 @@
 // port at home. Docked here, the save is in the far sea with no voyage (state.sea 'far', voyage null), and loads at
 // the far port last docked at (state.far.last).
 //
+// Walking the harbour's town (towns.js) is being in port, so all of this holds on foot too, with two differences: a share of the
+// house is mended under a dark screen, the town laid again round you (towns.relay: what the sea has built is lent to the walk),
+// and Sable says the day's line themself, on the third pier (greeted).
+//
 // The rules are far-rules.js (harborTalk, villageTalk, pierLine, nextShare, payShare), the words T.harbor, T.villages and T.house in far-text.js,
 // the places far-harbour.js, the house's look town-east-hill.js.
 import { FAR } from './config.js';
@@ -92,7 +96,7 @@ export class FarPort {
   talk() {
     const V = villageOf(this.here), said = V && T.villages[V].talk, day = this.game.state.day || 1;
     const L = said ? said[villageTalk(said.length, day)] : T.harbor.talk[harborTalk(this.R, this.sableDone, day)];
-    return [{ eyebrow: T.harbor.talkEyebrow, title: L.title, text: L.text }];
+    return [{ eyebrow: T.harbor.talkEyebrow, title: L.title, text: L.text, said: `${L.title}. ${L.text}` }];   // (`said`: in the street, where no title stands over it to say who "them" is)
   }
 
   /** Sable's line by the third pier today, or null anywhere else, or while they aren't there (the race in comes first: far-sable.js). */
@@ -128,6 +132,14 @@ export class FarPort {
     g.rival.say(T.sable.card, [line]);
   }
 
+  /** Sable has said the day's line to your face, on the pier (town-people-play.js): it is in the log, and not called across again as you cast off. */
+  greeted() {
+    const line = this.sableLine();
+    if (!line) return;
+    this.R.greet = this.game.state.day || 1;
+    this.game.rival.remember(T.sable.card, [line]);
+  }
+
   // ------------------------------------------------------------ the house on the hill
 
   /** The house's card on the board, or null: { title, text, shares: [{ name, paid, next }], pay, can }. */
@@ -141,7 +153,7 @@ export class FarPort {
     };
   }
 
-  /** Pay the next share: the house is mended that far, at once; and with the last, the lamp in its window at dusk. */
+  /** Pay the next share: the house is mended that far, at once (on foot, while the picture is dark, and it is shown to you over the roofs); and with the last, the lamp in its window at dusk. */
   async pay() {
     const g = this.game, st = g.state;
     if (this.scene || !this.houseCard()) return null;
@@ -150,13 +162,16 @@ export class FarPort {
     this.R.house = r.far.house;
     st.banked = r.gold;
     g.audio.play('upgrade');
-    g.ui.toast(T.house.paid[r.paid - 1], 'gold');
-    this.sync();
     g.savePortState();
+    if (g.towns.walking) { g.ui.closePort(); await g.towns.relay(() => this.sync(), this.hill); } else this.sync();
+    g.ui.toast(T.house.paid[r.paid - 1], 'gold');
     g.ui.refreshPort();
     if (this.R.house >= FAR.house.shares) await this.light();
     return r.paid;
   }
+
+  /** The house's front, in the space of the town being walked: { x, y, z }, or null. */
+  get hill() { const H = this.game.ashore.level?.town?.house; return H ? { x: H.x, y: H.floor + 2.5, z: H.z } : null; }
 
   /**
    * The lamp, once the last share is paid: the evening comes in over the harbour (the hour goes on to dusk, unless it is
@@ -167,14 +182,17 @@ export class FarPort {
     if (this.R.lamp || this.R.house < FAR.house.shares || this.scene) return;
     this.scene = true;
     await sleep(2600); // (the third share's own word first)
-    if (g.mode === 'docked' && g.dockedIsland === I) {
+    if (g.inPort && g.dockedIsland === I) {
       g.ui.closePort();
       await g.ui.fade(1, 0.8);
+      if (g.towns.walking) g.towns.show(this.hill, Infinity);
       if (st.dayT > 0.2 && st.dayT < FAR.crossing.dusk) st.dayT = FAR.crossing.dusk;
       await g.ui.fade(0, 1.4);
       await g.rival.scene(this.deck(T.house.light));
+      if (g.towns.walking) g.towns.show(null);
       this.R.lamp = true;
-      if (g.mode === 'docked') { g.savePortState(); g.ui.openPort(I, 'quests'); }
+      if (g.inPort) g.savePortState();
+      if (g.mode === 'docked') g.ui.openPort(I, 'quests');
     }
     this.scene = false;
   }

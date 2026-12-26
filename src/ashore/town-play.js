@@ -109,7 +109,7 @@ export class TownPlay {
     const g = this.game, I = this.ashore.island, Qs = g.quests;
     for (const Q of this.places) {
       let n = 0;
-      if (Q.id === 'board' && Qs && I) n = Qs.canAccept() ? Qs.board(I).length : 0;
+      if (Q.id === 'board' && Qs && I && !g.far?.out) n = Qs.canAccept() ? Qs.board(I).length : 0;   // (a far port posts no work, and its number is a home port's)
       if (Q.id === 'grandma') n = g.home?.waiting || 0;
       if (n === Q.n) continue;
       Q.n = n;

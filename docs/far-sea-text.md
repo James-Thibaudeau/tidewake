@@ -10,6 +10,8 @@ made in the code and here together; the `far` check holds the cairn's.
 The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
 and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
 drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
+**Waiting to be read:** lines 134 to 144, what Rowanmouth says on foot (24.6b), at
+the end of section 8, and the two short labels marked *new* there.
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,
@@ -236,6 +238,32 @@ rematch card stays as it is in the home sea's ports):
 | 72 | Grandmother learned to sail in this harbor. So did I. I hit that post there. Don't look at it. |
 | 73 | How do I cross with no crew? Same as her. A lot of biscuits, and not much sleep. |
 | 74 | I named nothing on the way over, you know. Not one island. Grandmother thought naming things was showing off. I think she was jealous. |
+
+**On foot (24.6b): drafts, waiting to be read.** Lines 134 to 144 were
+written as the harbor's town was built and nobody has approved them yet.
+The way up is the path from the square; the bench stands beside it, just
+below the house. Sable is on the third pier, and says 71 to 74.
+
+| # | Who | Line |
+|---|---|---|
+| 134 | The old salt, first word (`FIRST_WORD`) | Follow the path up from the square. There's a bench just below the house on the hill, and you can count every mast from it. |
+| 135 | The shipwright | "Cedar and copper, same as on your side. It's the varnish that's different." / "You came over the edge in that? Let me see her seams." |
+| 136 | The painter | "Vermilion. One colour, and forty words for it. That gate takes eleven pots." / "Not vermilion for a hull. Everybody would think you were a gate." |
+| 137 | The chandler | "Rice, pickles, lamp oil. Fill the lockers. It's a long way back." / "Rockets? We let ours off when a ship comes home. You'll do." |
+| 138 | The old salt | "Every boat that comes in goes through the gate. Go round it, and you buy the whole quay supper." / "I've never been over the edge myself. Somebody has to be here when they come back." |
+| 139 | The Tailor | "Indigo for work, red for feast days. It's nearly always a feast day." / "Hold your arms out. Wide sleeves, see? You could carry a cat in there." |
+| 140 | A child with a net | "I'm not catching anything. I just like it when the big ships come through the gate." |
+| 141 | Somebody with paint on their nose | "The gate wants painting again. By the time I reach the far post, the near one's faded." |
+| 142 | A girl with a basket of berries | "Rowan berries. Too sour to eat. We eat them anyway, with honey." |
+| 143 | Somebody raking leaves | "I rake the leaves down the hill, and the wind brings them up again. We've an understanding." |
+
+**The bench below the house**, and what waits there (`KEEPSAKES`; a hat,
+*Racing headband*, not listed in the wardrobe until you have it, so it
+gives nothing away):
+
+| # | Where | Line |
+|---|---|---|
+| 144 | `KEEPSAKES.Rowanmouth` | Red cotton, twisted and tied at the front, the way the crews in Rowanmouth wear it to race. Find it in the Tailor's wardrobe. |
 
 ## 9. The house on the hill
 

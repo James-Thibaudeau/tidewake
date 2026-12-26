@@ -70,7 +70,7 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `ship=<tier>`.
   `port=Rowanmouth|Warmwell|Lionhead` is the eastern kit in its three palettes; `low=1`.
 - `near`: a style's near kit side by side on a plain floor: `show=near&port=<port>&set=signs|goods|street&view=spot`, `low=1`.
-  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|Warmwell|Lionhead` walks the eastern towns (the game doesn't yet): sheets `east-streets`, `east-doors`, `east-streets-low`.
+  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|Warmwell|Lionhead` walks the eastern towns (the game walks Rowanmouth so far; its people are out here too): sheets `east-streets`, `east-doors`, `east-streets-low`.
 - Rowanmouth, the far sea's harbour (24.6b), is a `town` as any port: `show=town&port=Rowanmouth&view=spot&at=town|feature|mouth|piers|quay|hill|house|garden`
   (`feature` is the great gate), `house=0-3` the shares of the house on the hill that are paid, `low=1`, `lod=mid|far`.
   Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`.

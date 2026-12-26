@@ -240,6 +240,29 @@ export const PEOPLE = {
       { id: 'square', at: [8.5, 55], face: [0, 50], says: 'talk', look: { skin: '#f3d3b8', hair: 'short', hairCol: '#d8d2c8', hat: 'cap', hatCol: '#6f6a66', coat: '#3f5a4a', legs: '#33343f', beard: true, shawl: '#7a5a42', size: 0.98, stoop: 0.08, hold: 'stick' } },
     ],
   },
+  // (the far sea's harbour, 24.6b: Sable stands by the Redwing, on the third pier)
+  Rowanmouth: {
+    keepers: {
+      shipwright: { skin: '#c98e64', hair: 'bun', hairCol: '#1d1d24', hat: 'none', coat: '#35507a', legs: '#3d3a46', apron: '#7a5a3a', size: 1.04, hold: 'hammer' },
+      paint: { skin: '#d9a47a', hair: 'short', hairCol: '#1f1a1e', hat: 'scarf', hatCol: '#f4ecd8', coat: '#c9452f', legs: '#4a4640', apron: '#efe6d2', splashes: true, size: 0.99, hold: 'brush' },
+      chandler: { skin: '#8d5a3a', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#5f7a4a', legs: '#454545', dress: true, apron: '#e6dcc4', size: 1.0, hold: 'rope' },
+      board: { skin: '#d9a47a', hair: 'short', hairCol: '#e6e2da', hat: 'straw', hatCol: '#d8c48a', coat: '#5a4a5e', legs: '#4a4640', beard: true, size: 0.94, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#f0c9a4', hair: 'long', hairCol: '#1d1d24', hat: 'none', coat: '#2f3f6e', legs: '#2f2a3a', dress: true, neck: '#d2452f', size: 1.01, hold: 'tape' },
+    },
+    folk: [
+      { id: 'net', at: [10, 3], face: 'sea', says: 'net', look: { skin: '#d9a47a', hair: 'short', hairCol: '#1d1d24', hat: 'none', coat: '#e0a63a', legs: '#35507a', size: 0.66, hold: 'net' } },
+      { id: 'gate', at: [-24, 8], face: 'sea', says: 'gate', look: { skin: '#b97f55', hair: 'tail', hairCol: '#2a1d16', hat: 'none', coat: '#f1e6cc', legs: '#5a4636', apron: '#d2452f', splashes: true, size: 1.02, hold: 'brush' } },
+      { id: 'berries', at: [-6, 46.5], face: [0, 40], says: 'berries', look: { skin: '#f0c9a4', hair: 'tail', hairCol: '#3f2416', hat: 'none', coat: '#b5483c', legs: '#454545', dress: true, apron: '#f4ecd8', size: 0.82, hold: 'basket' } },
+      { id: 'leaves', walk: [[0, 53], [0, 60]], pace: 0.7, rest: 8, says: 'leaves', look: { skin: '#c98e64', hair: 'short', hairCol: '#a9adb8', hat: 'straw', hatCol: '#d8c48a', coat: '#6f7f5a', legs: '#4a4640', size: 0.98, stoop: 0.05, hold: 'rake' } },
+      { id: 'gossip', at: [13, 8.4], face: [14.2, 7.6], night: true, says: 'talk', look: { skin: '#8d5a3a', hair: 'bun', hairCol: '#1f1a1e', hat: 'none', coat: '#4f6f9a', legs: '#454545', dress: true, shawl: '#e6dcc4', size: 0.98 } },
+      { id: 'friend', at: [14.2, 7.6], face: [13, 8.4], look: { skin: '#f3d3b8', hair: 'short', hairCol: '#5a3a22', hat: 'cap', hatCol: '#35507a', coat: '#c47a3a', legs: '#3d3a46', beard: true, size: 1.04 } },
+      { id: 'evening', at: [9, 39.5], face: [2, 42], night: true, says: 'talk', look: { skin: '#b97f55', hair: 'bun', hairCol: '#d8d2c8', hat: 'none', coat: '#7a3f4a', legs: '#454545', dress: true, shawl: '#c9b48a', size: 0.94, stoop: 0.08 } },
+      { id: 'watch', walk: [[-15, 5.5], [24, 5.5]], pace: 1.1, rest: 5, night: true, look: { skin: '#d9a47a', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a8322a', coat: '#2f3f5e', legs: '#33343f', size: 1.05 } },
+      { id: 'porter', walk: [[4, 7], [0, 14], [0, 36], [-20, 36.3]], pace: 1.15, rest: 4, look: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'none', coat: '#d8cbb0', legs: '#35507a', pack: true, size: 1.05 } },
+      { id: 'lane', walk: [[2, 23.6], [28, 23.6]], pace: 0.95, rest: 7, night: true, look: { skin: '#f0c9a4', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#8a5a7a', legs: '#454545', dress: true, neck: '#e8c25a', size: 0.98, hold: 'basket' } },
+      { id: 'hoop', walk: [[-10, 41], [4, 40]], pace: 1.8, rest: 3, look: { skin: '#c98e64', hair: 'curls', hairCol: '#2a1d16', hat: 'none', coat: '#d2452f', legs: '#5a4636', size: 0.63 } },
+    ],
+  },
 };
 
 // ------------------------------------------------------------------ looks from the wardrobe
@@ -439,6 +462,8 @@ export function placePeople(L, port, guests = []) {
       // (on her step beside the door by day; after dark behind the front window that is always lit: town-styles.js's cottage)
       const side = C.mirror ? -1 : 1, [x, z] = lotPoint(C, side * PORCH.x, C.hd + PORCH.z), [wx, wz] = lotPoint(C, side * PORCH.window, C.hd - 0.1);
       add({ ...G, place: 'grandma', x, z, y: surfaceAt(L, x, z, C.floor + 0.3), yaw: C.yaw, window: { x: wx, z: wz, y: C.floor + 0.1, yaw: C.yaw } });
+    } else if (G.kind === 'sable' && L.sable) {
+      add({ ...G, ...L.sable, y: surfaceAt(L, L.sable.x, L.sable.z, L.spawn.y + 0.3) });   // (by the Redwing, at a pier of her own: town-level.js)
     } else if (G.kind === 'sable') {
       // on the pier, on the side the Redwing lies (rival.js mooring), a few steps toward the town from your ship
       const A = L.aboard, S = L.spawn, up = [Math.sin(S.yaw), Math.cos(S.yaw)], across = Math.hypot(A.x - S.x, A.z - S.z) || 1, over = [(S.x - A.x) / across, (S.z - A.z) / across];

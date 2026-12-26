@@ -4,7 +4,8 @@
 //                  keeper's two lines go in turn, visit by visit, and never after you have opened their pane.
 //                  The old salt's first word and a castaway's thanks are said once and kept (town-record.js)
 //   the prompt     "Talk" beside a townsperson says it again (or the next thing the harbor is saying); beside
-//                  Sable, and one of his crew, it opens the board, where their card is
+//                  Sable, and one of his crew, it opens the board, where their card is. (In the far harbour Sable has
+//                  no race to offer, and a line a day: they say it themself, far-port.js)
 //   harbor talk    the board's own notes (towns.harborTalk), said aloud by whoever `says: 'talk'`
 // Nobody is made to listen: nothing stops you, and a line goes as you walk on.
 import { PEOPLE, guestsAt, castawaysHome, placePeople } from '../town-people.js';
@@ -12,7 +13,7 @@ import { Crowd } from './town-crowd.js';
 import { TownFolk } from './town-folk-art.js';
 import { TOWN_TEXT } from '../town-text.js';
 import { lineOf } from '../town-lines.js';
-import { townRecord, hasMet, meet } from '../town-record.js';
+import { townKey, townRecord, hasMet, meet } from '../town-record.js';
 
 // between one person's line and the next's; how long a line is stood still for
 const GAP = 1.2, HOLD = 3.6;
@@ -32,17 +33,18 @@ export class TownPeople {
     const I = L.port;
     if (!I || !PEOPLE[I.name]) return;
     this.island = I; this.level = L; this.port = I.name;
-    this.R = townRecord(this.game.state, I.name);
-    this.R.walked++;
-    this.spoke = new Map();   // who has spoken this visit, and how often
-    this.heard = 0;          // …and how many times the harbor's talk has been said
+    this.R = townRecord(this.game.state, townKey(I));
+    const V = this.game.towns.visit;   // (the town has been laid again under you: the same visit, towns.js relay)
+    if (!V) this.R.walked++;
+    this.spoke = V?.spoke || new Map();   // who has spoken this visit, and how often
+    this.heard = V?.heard || 0;          // …and how many times the harbor's talk has been said
     this.quiet = 0; this.t = 0;
     this.stand();
   }
 
   stand() {
     const g = this.game, I = this.island, L = this.level;
-    this.sable = !!g.rival?.moorFriend(I);
+    this.sable = g.towns.sableIn(I);
     const guests = guestsAt({
       grandma: I === g.world.home, scarf: !!g.home?.H?.gifts?.includes('neck:shawl'), sable: this.sable,
       crew: g.crew?.at(I) || [], castaways: castawaysHome(I.name, g.state.sightings?.rescue),
@@ -101,7 +103,10 @@ export class TownPeople {
    * pair speaks for both. The harbor's talk is said once each: two people don't tell you the same thing) */
   repeats(P) { return P.kind === 'castaway' ? !!P.with || hasMet(this.R, P.id) : P.says === 'talk' && this.heard >= this.talk.length; }
 
-  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard, freed: !!this.game.yeti?.free }); }
+  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard, freed: !!this.game.yeti?.free, sable: P.kind === 'sable' ? this.sableLine : null }); }
+
+  /** What Sable has to say on the pier today: only in the far harbour (at home it is on the board, with the rematch). */
+  get sableLine() { return this.game.far?.out ? this.game.far.port.sableLine() : null; }
 
   speak(P) {
     const g = this.game, S = this.lineFor(P);
@@ -109,6 +114,7 @@ export class TownPeople {
     const name = g.state.profile?.name || 'Captain', lines = S.lines.map((l) => l.replace(/\{captain\}/g, name));
     this.spoke.set(P.id, (this.spoke.get(P.id) || 0) + 1);
     if (P.says === 'talk') this.heard++;
+    if (P.kind === 'sable') g.far.port.greeted();
     if (S.once && meet(this.R, S.once)) g.savePortState();
     this.crowd.hold(P, HOLD);
     this.quiet = GAP + g.ui.hailTime(lines);
@@ -123,11 +129,14 @@ export class TownPeople {
     this.game.ui.hush();
   }
 
-  /** The prompt beside whoever you could talk to: { prompt, action }, or null. (Sable's only while there is a rematch to take: past midnight there may not be.) */
+  /** Is there anything Sable has for you: a line of their own out there, or at home a rematch on the board (past midnight there may not be)? */
+  get sableHas() { const g = this.game; return g.far?.out ? !!this.sableLine : !!g.rival.portNotes(this.island).friend; }
+
+  /** The prompt beside whoever you could talk to: { prompt, action }, or null. */
   prompt(pos) {
-    const P = this.crowd?.beside(pos, (Q) => (Q.kind === 'sable' && !!this.game.rival.portNotes(this.island).friend) || Q.kind === 'crew' || (Q.kind === 'castaway' && !Q.with) || (Q.kind === 'folk' && Q.says && this.lineFor(Q)));
+    const P = this.crowd?.beside(pos, (Q) => (Q.kind === 'sable' && this.sableHas) || Q.kind === 'crew' || (Q.kind === 'castaway' && !Q.with) || (Q.kind === 'folk' && Q.says && this.lineFor(Q)));
     if (!P) return null;
-    const board = P.kind === 'sable' || P.kind === 'crew';
+    const board = P.kind === 'crew' || (P.kind === 'sable' && !this.sableLine);
     return { prompt: TOWN_TEXT.talk, action: () => { if (board) this.game.towns.openPlace({ id: P.id, tab: 'quests' }); else this.speak(P); } };
   }
 }

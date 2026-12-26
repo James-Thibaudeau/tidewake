@@ -181,6 +181,12 @@ said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 - **The port screen fades in** by CSS, which a hidden tab holds still: read
   `towns.held` and `ui.portTab` rather than a screenshot.
 
+- **Rowanmouth** (24.6b): `far('dock')` first, then `town()` with no port (or `'Rowanmouth'`) walks it; its record is `state.towns['far:0']`,
+  and `towns['Port Haven']` must not change. `'sable'` is on the third pier once the race in has been sailed (`state.rival.chapter = 8`,
+  `state.far.raced = 'won'`, `state.far.quay = true`). A share of the house: `far('house', 2)` docked, then `town(null, 'board')`, press the prompt, click
+  *Pay for the…*, and `await` about 3 s (real fades): the camera looks at the house over the roofs, and with the third the evening and its two
+  cards follow. `far('house', n)` and `far('dock')` refuse while you walk. After a reload the dock's prompt takes 4 s to come back.
+
 ## Under water (Phase 23.2)
 
 The test tank is reached only by `await tidewake.debug.dive()`; the sites at sea are below. What to check, each

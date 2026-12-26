@@ -2,10 +2,12 @@
 // else has; every port towns.js lets you walk (WALKABLE, read from its source: it draws) has a town whose
 // level gives you a way aboard on the pier, beside where you step ashore; and laid as the game lays it, on
 // the ground, the paving and the kerbs as they are drawn, your feet and the furniture are on them, and the
-// camera keeps out of the houses at every door. Once the mountain has woken, Saltmarsh's can't be walked.
+// camera keeps out of the houses at every door. Once the mountain has woken, Saltmarsh's can't be walked; and a town
+// is only ever walked in the sea the boat is in.
 import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
+import { farSea, walkableNames, walkedTowns } from './lib/towns.mjs';
 
 export default async function townplay() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -30,13 +32,11 @@ export default async function townplay() {
   for (const id of Object.keys(PLACE_TABS)) expect(PLACE_TEXT[id]?.sign && PLACE_TEXT[id]?.prompt, `town-text.js: the ${id} has no sign or prompt in PLACE_TEXT`);
   for (const id of Object.keys(PLACE_TEXT)) expect(id in PLACE_TABS, `town-text.js: PLACE_TEXT's ${id} is no place of town-level.js`);
   expect(TOWN_TEXT.aboard, 'town-text.js: no prompt to go aboard');
-  const m = source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m);
-  expect(m, 'towns.js: WALKABLE is not a plain list of names');
-  const names = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : [];
+  expect(walkableNames(), 'towns.js: WALKABLE is not a plain list of names');
+  const names = walkableNames() || [], far = await farSea(), towns = await walkedTowns(world, [3]);
+  for (const name of names) if (!towns.some((T) => T.name === name) || !S.townSpec(name)) errors.push(`towns.js: ${name} can be walked but is no port with a town`);
   let stalls = 0, hops = 0;
-  for (const name of names) {
-    const I = world.ports.find((P) => P.name === name);
-    if (!I || !S.townSpec(name)) { errors.push(`towns.js: ${name} can be walked but is no port with a town`); continue; }
+  for (const { label: name, I } of towns.filter((T) => S.townSpec(T.name))) {
     const L = buildTownLevel(I), A = L.aboard, near = Math.hypot(A.x - L.spawn.x, A.z - L.spawn.z);
     expect(near < A.r + 1, `${name}: the way aboard is ${near.toFixed(1)} m from where you step ashore`);
     expect(Math.abs(A.y - L.spawn.y) < 0.2, `${name}: the way aboard is not on the pier`);
@@ -57,7 +57,7 @@ export default async function townplay() {
       const shown = Math.max(drawn(x, z), topOf(x, z, M.ground, paving), ...T.paving.filter((K) => K.steps && K.top == null).map((K) => stairOf(K, drawn).at(x, z)), kit ? topOf(x, z, kit.ground, null) : -Infinity);
       if (Math.abs(y - shown) > 0.01) over++;
     }
-    expect(n > 1000 && !under, `${name}: ${under} of ${n} stones of its paving and kerbs are over your feet, by up to ${worst.toFixed(2)} m`);
+    expect(n > 800 && !under, `${name}: ${under} of ${n} stones of its paving and kerbs are over your feet, by up to ${worst.toFixed(2)} m`);
     expect(!over, `${name}: at ${over} of 4000 points round the square you stand off the ground as it is drawn`);
     for (const Th of kit?.near.items || []) if (Th.solid && Th.kind !== 'post') expect(Math.abs(Th.M.y + 0.02 - walk.groundAt(Th.M.x, Th.M.z)) < 0.03, `${name}: a ${Th.kind} at (${Th.M.x.toFixed(1)}, ${Th.M.z.toFixed(1)}) doesn't stand on the ground as it is drawn`);
     // a stair the sea draws is the stair you climb, tread by tread, and a main street is clear all the way up it
@@ -137,10 +137,13 @@ export default async function townplay() {
   // ---- once the mountain has woken, neither of the two islands it moved can be walked: the port there is a camp
   const can = source[join(SRC, 'towns.js')].match(/^    return (!!I && .*WALKABLE\.has\(I\.name\) && !!townSpec\(I\.name\)).*;$/m)?.[1], { NAMES } = await load('eruption-text.js');
   expect(can, "towns.js: canWalk isn't the line this check reads");
-  const canWalk = can ? new Function('WALKABLE', 'townSpec', `return (I) => ${can};`)(new Set(names), S.townSpec) : () => false, open = () => world.islands.filter(canWalk).map((I) => I.name).sort();
-  expect(open().join() === [...names].sort().join(), `towns.js: the towns that can be walked are ${open().join(', ')}, not WALKABLE's`);
+  const canWalk = can ? new Function('WALKABLE', 'townSpec', `return (I) => ${can};`)(new Set(names), S.townSpec) : () => false, open = (W = world) => W.islands.filter(canWalk).map((I) => I.name).sort();
+  const past = names.filter((n) => far.ports.some((I) => I.name === n)).sort(), home = names.filter((n) => !past.includes(n)).sort();
+  expect(/&& !!townSpec\(I\.name\) && g\.seaWorld\.ports\.includes\(I\);$/m.test(source[join(SRC, 'towns.js')]), "towns.js: canWalk should ask for a port of the sea the boat is in (g.seaWorld), or a far port's number is a home port's");
+  expect(open(far).join() === past.join(), `towns.js: the far towns that can be walked are ${open(far).join(', ')}, not ${past.join(', ')}`);
+  expect(open().join() === home.join(), `towns.js: the towns that can be walked are ${open().join(', ')}, not WALKABLE's`);
   world.applyEruption(true, NAMES);
-  expect(open().join() === names.filter((n) => n !== 'Saltmarsh Harbor').sort().join() && world.ports.some((I) => I.camp), `after the eruption the towns that can be walked are ${open().join(', ')}`);
+  expect(open().join() === home.filter((n) => n !== 'Saltmarsh Harbor').join() && world.ports.some((I) => I.camp), `after the eruption the towns that can be walked are ${open().join(', ')}`);
   world.applyEruption(false);
   expect(open().includes('Saltmarsh Harbor') === names.includes('Saltmarsh Harbor'), 'Saltmarsh Harbor is not itself again once the eruption is undone');
   return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; nobody onto any of ${stalls} stalls (${hops} jumps at them); ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };

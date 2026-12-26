@@ -857,7 +857,7 @@ it together.
 | 24.5 | `claude/far-cairn-faea3c` | **Built, waiting to be played** ([#214](https://github.com/James-Thibaudeau/tidewake/pull/214)). His last cairn and its page; the approved words for all that has shipped | 24.2; the text approved | Fable 5.2, medium |
 | 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
 | 24.6b, sailing | `claude/far-harbour-ea8bc9` | **Built, waiting to be played** ([#217](https://github.com/James-Thibaudeau/tidewake/pull/217)). Rowanmouth as a port you sail to: its town in the vermilion palette, the great gate, three piers, docking, the Stores, a wreck coming to it, Sable's race in, the house and its three shares, the save, the checks | 24.6a; the text approved | Opus 5.6 |
-| 24.6b, on foot | `feature/far-harbour-walk` | *Step ashore* at Rowanmouth: its people and their lines, the way up to the house, the bench and its keepsake (its near kit is built) | the sailing half | Fable 5.2, high |
+| 24.6b, on foot | `claude/far-harbour-walk-c8b067` | **Built, waiting to be played** ([#223](https://github.com/James-Thibaudeau/tidewake/pull/223)). *Step ashore* at Rowanmouth: its people and their lines (drafts, to be read), the way up to a bench below the house, its keepsake, a share of the house paid on foot | the sailing half | Fable 5.2, high |
 | 24.7, sailing | `claude/far-villages-dbb277` | **Built, waiting to be played** ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)). Warmwell and Lionhead as ports you sail to: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, docking, provisions, a wreck coming to the last far port, 26 islands to name, the far baseline | 24.6b, sailing | Opus 5.6 |
 | 24.7, on foot | `feature/far-villages-walk` | *Step ashore* at both: their people and lines, the path past the springs and the pagoda's stair, the benches, the two keepsakes, the springs' toast | 24.6b on foot | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
@@ -874,40 +874,26 @@ About 110 lines.
   `ui/book.js`; 24.5 has one spot on one island; 24.6b has
   `sea-far-harbour.js` and `town-styles.js`. `far.js` is
   24.2's. 24.7 uses 24.6's kit, so it waits for it.
-- **What the on-foot half of 24.6b picks up:** Rowanmouth is in `PORTS`
-  with `sea: 'far'` and lays out as a walked level already: the `townnear`
-  check and the gallery (`show=street&port=Rowanmouth`) walk it, the game
-  doesn't. To do: `WALKABLE` in `towns.js`, and *Step ashore* out there
-  (`towns.js` and `ashore/town.js` take the island from `game.world`; the
-  harbour is number 0 in the far sea, Port Haven's number, so the record
-  must go by `recordKey`, not the bare id); its places' words; its people
-  and their lines (the harbour's talk is `harborTalk` in `far-rules.js`);
-  Sable by the Redwing, whose lines are `far.port.sableLine()`; its line in
-  `TOPS` and `KEEPSAKES`, and the honours that count towns. The way up is
-  `pathWay` in `ashore/town-ways.js`: the bench stands beside the path just
-  short of the house's terrace, and can go into the garden if it may only
-  be sat on once the third share is paid. On this island one side of the
-  quay has only one lot for a keeper, so the paint yard is on the other
-  side. **The budget is nearly spent on Low:** on foot the town with its
-  gate and its finished house leaves 32,691 triangles on High and 12,035 on
-  Low for people, and nineteen, a home port's number, cost 17,394 and
-  10,834, so about 15,300 and 1,200 are left. From the sea it is 26,253 of
-  30,000 on High and 23,439 of 24,000 on Low.
 - **What the on-foot half of 24.7 picks up:** both villages lay out as
   walked levels already (`townnear`, and `show=street&port=Warmwell` or
-  `Lionhead` in the gallery); the game doesn't walk them. To do, once
-  Rowanmouth can be walked: `WALKABLE`; their people and their lines (103
-  to 112 and 121 to 130 in `far-sea-text.md`; the talk is `villageTalk`);
-  the real ways up. Until then `ashore/town-ways.js` gives any far town
-  `pathWay`, a bench at the end of its path, and Lionhead's looks into a
-  roof. Warmwell's should go past the springs to a bench above them,
-  Lionhead's up the pagoda to its top gallery: the pagoda is solid boxes
-  now, with no stair and no floors. Then `TOPS` and `KEEPSAKES` (the quilted
-  jacket, the lion-dog figurehead) and the springs' toast (113). Their
-  records go by `recordKey` (`far:7`, `far:21`): some home islands have
-  those numbers too. Left for people on foot, High and Low: Warmwell 34,803
-  and 12,850 triangles, Lionhead 34,713 and 13,367; nineteen people cost
-  17,394 and 10,834, so a pagoda with a stair must be cheap on Low.
+  `Lionhead` in the gallery); the game doesn't walk them. **Ready since
+  24.6b on foot:** *Step ashore* in either sea, a record of its own for any
+  far port (`townKey`: `far:7`, `far:21`; some home islands have those
+  numbers too), honours that count home towns only, the harbour's talk in
+  the street, the provisions shelf on foot, and checks that take a town up
+  as soon as it is in `WALKABLE` (`tools/checks/lib/towns.mjs`). To do:
+  `WALKABLE`; their `PEOPLE` and their words (`FIRST_WORD`, `KEEPERS`,
+  `FOLK`: 103 to 112 and 121 to 130 in `far-sea-text.md`; the talk is
+  `villageTalk`); the real ways up. Until then `ashore/town-ways.js` gives
+  any far town `pathWay`, a bench at the end of its path, and Lionhead's
+  looks into a roof. Warmwell's should go past the springs to a bench above
+  them, Lionhead's up the pagoda to its top gallery: the pagoda is solid
+  boxes now, with no stair and no floors. Then `TOPS` and `KEEPSAKES` (the
+  quilted jacket, the lion-dog figurehead; a far town's keepsake is `secret`
+  too) and the springs' toast (113). Left for people on foot, High and Low:
+  Warmwell 34,803 and 12,850 triangles, Lionhead 34,713 and 13,367;
+  nineteen people cost 17,394 and 10,834, so a pagoda with a stair must be
+  cheap on Low.
 - **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far
@@ -989,7 +975,7 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P23 | 23.8 (23.1 to 23.7 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
-| P24 | 24.6b and 24.7 on foot, and 24.8 (24.1 to 24.5, 24.6a and the sailing halves of 24.6b and 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.7 on foot, and 24.8 (24.1 to 24.5, 24.6a, 24.6b and the sailing half of 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 Phases 23 and 24 don't depend on each other, and the words of both are
 approved (`docs/dive-text.md`, `docs/far-sea-text.md`). Built in this order, each has something
