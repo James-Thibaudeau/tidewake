@@ -21,7 +21,7 @@ export class HonoursUI {
   honourWorld() {
     const g = this.game;
     if (g.honours?.W) return g.honours.W;
-    if (this.honourW?.world !== g.world) this.honourW = { world: g.world, W: honourFacts(g.world) };
+    if (this.honourW?.world !== g.world) this.honourW = { world: g.world, W: honourFacts(g.world, g.dive.sites) };
     return this.honourW.W;
   }
 

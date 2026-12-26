@@ -60,6 +60,12 @@ export const dealt = (crew) => Object.keys(crew || {}).length > 0;
 export const found = (crew) => CREW.filter((C) => crew?.[C.id] === 'done');
 
 /**
+ * What their card says once you've helped: `L` their words (CREW_LINES), `dive` state.dive. Chips has
+ * something to say about helmets, from the day you own one.
+ */
+export const afterText = (L, dive) => (L.dive && (dive?.tier | 0) > 0 ? `${L.after} "${L.dive}"` : L.after);
+
+/**
  * A save's crew record checked against its quests: anyone 'asked' whose favour is no longer
  * among the active quests (a save that lost it) is a lead again, so they ask once more.
  * `crew` is changed in place; `active` is state.quests.active.

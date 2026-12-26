@@ -23,6 +23,7 @@
 // either, so her shawl never waits on sixty-one pages.
 
 import { CREW_IDS, normalizeCrew } from './crew-rules.js';
+import { dived } from './dive-rules.js';
 import { BOOK_REWARDS, normalizeFlowers } from './ashore/flowers.js';
 
 export const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
@@ -52,6 +53,7 @@ export const NEWS = [
   { key: 'walk:arch', when: walk('hat:souwester') },
   { key: 'flowers:10', when: pages('flowers:10'), book: true },
   { key: 'sable:house', when: rival(4) },           // after the fog run (rival-text.js ENCOUNTERS[3])
+  { key: 'dive:first', when: dived },               // under the keel (dive-rules.js): a first dive
   { key: 'journal:V', when: journal('V') },
   { key: 'walk:temple', when: walk('hat:circlet') },
   { key: 'eruption:done', when: (d) => d.eruption?.stage === 'done' },
@@ -68,6 +70,7 @@ export const NEWS = [
   { key: 'seen:ghostShip', when: seen('ghostShip') },
   { key: 'sable:letter', when: rival(7) },
   { key: 'sable:kraken', when: rival(8) },
+  { key: 'dive:deep', when: seen('eye') },          // …and what looked back at the lip of the Deep, open once that chapter is done
   { key: 'first:hull5', when: (d) => (d.upgrades?.hull || 0) >= 5 },
   // grandfather's ship (restore-rules.js): off the rock, and his cabin put back
   { key: 'ship:raised', when: (d) => (d.restore?.stage || 0) >= 1 },

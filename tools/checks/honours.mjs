@@ -31,7 +31,10 @@ export default async function honours() {
   const { flowerOf } = await load('ashore/flowers.js');
   const { NAMES } = await load('eruption-text.js');
   const { world } = await realWorld();
-  const W = honourFacts(world);
+  const { placeSites, blankSite } = await load('dive-rules.js');
+  const { UNDER, HIDDEN } = await load('sightings.js');
+  const { DIVE } = await load('config.js');
+  const sites = placeSites(world), W = honourFacts(world, sites);
   const live = new Set(LIVE.map((h) => h.id));
 
   // ---- the list and its words
@@ -70,7 +73,7 @@ export default async function honours() {
   expect(W.tumbledown === world.islands.find((I) => I.name === SECRET_ISLANDS.tumbledown)?.id, "honourFacts: Tumbledown Key isn't Tumbledown Key");
   expect(!W.chests.includes(world.islands.find((I) => I.name === SECRET_ISLANDS.ridge)?.id), 'the ridge walk\'s chest is counted: nothing may point to it');
   world.applyEruption(true, NAMES);
-  expect(JSON.stringify(honourFacts(world)) === JSON.stringify(W), "honourFacts changes when the mountain wakes: the ports and chests should be the world's as first laid out");
+  expect(JSON.stringify(honourFacts(world, sites)) === JSON.stringify(W), "honourFacts changes when the mountain wakes: the ports and chests should be the world's as first laid out");
   world.applyEruption(false);
   // every chest counted is a chest on that island's level, and no other island but Saffron Reach and the ridge walk has one
   const layouts = { grove: 'buildGroveLayout', arch: 'buildArchwayLayout', ruins: 'buildTempleLayout', volcano: 'buildCinderhornLayout', frost: 'buildFrostspireLayout' };
@@ -126,7 +129,8 @@ export default async function honours() {
       [W.tumbledown, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }],
       [W.frost, { visited: true, coins: [], caches: [], chest: true, lv: 0, run: { done: true, best: 0, all: true } }]]),
     quests: { reports: Object.fromEntries(reportKinds.map((k) => [k, { state: 'done', port: 0, day: 1 }])) },
-    sightings: { seen: Object.fromEntries(logKinds.map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
+    dive: { tier: 3, told: {}, sites: Object.fromEntries(sites.map((s) => [s.id, { ...blankSite(), seen: true, visited: true, chest: !DIVE.kinds[s.kind].bare }])) },
+    sightings: { seen: Object.fromEntries([...logKinds, ...UNDER].map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
     fireworks: { cheered: nowPorts },
     // (the mountain woke before Saltmarsh was walked: landing on what is left of it, and what lies in its ash, stand for it)
     towns: Object.fromEntries(W.ports.map((id) => [W.towns[id], { walked: id === W.moved.from ? 0 : 1, top: true, met: [] }])),
@@ -155,6 +159,21 @@ export default async function honours() {
   }
   expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { [W.towns[W.home]]: { walked: 0, top: false, met: ['salt'] } }, ashore: { [W.moved.from]: { visited: true } } }, W)), 'a town honour is earned with no town walked');
   expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { 'far:0': { walked: 9, top: true, met: ['salt'] } }, ashore: {} }, W)), "a home town's honour is earned by walking the far harbour, whose island has Port Haven's number");
+
+  // ---- under the keel (23.8): every site's chest but the lip's, which has none; the seven that aren't hidden; the eye alone; all from state.dive and the log, never an island's record
+  const lip = sites.filter((s) => DIVE.kinds[s.kind].bare).map((s) => s.id);
+  expect(lip.length === 1 && !W.dives.includes(lip[0]) && W.dives.length === sites.length - 1, `the dive sites with a chest: ${W.dives.length} of ${sites.length}, without ${lip.join(', ')}`);
+  const dives = (o) => earned(migrate(o), W).filter((id) => id.startsWith('dive:')).join();
+  const at = (ids, r) => ({ dive: { tier: 3, told: {}, sites: Object.fromEntries(ids.map((id) => [id, { ...blankSite(), seen: true, ...r }])) } });
+  const met = (kinds) => ({ sightings: { seen: Object.fromEntries(kinds.map((k) => [k, { n: 1, day: 1, near: '' }])) } });
+  const seven = UNDER.filter((k) => !HIDDEN.includes(k));
+  expect(dives(at(W.dives, {})) === '', 'a diving honour is earned by sighting the sites from the deck');
+  expect(dives(at([W.dives[0]], { visited: true })) === 'dive:first', `one dive earns ${dives(at([W.dives[0]], { visited: true }))}`);
+  for (const id of W.dives) expect(dives(at(W.dives.filter((k) => k !== id), { visited: true, chest: true })) === 'dive:first', `every fathom is earned without ${id}'s chest`);
+  expect(dives(at(W.dives, { visited: true, chest: true })) === 'dive:first,dive:all', "every fathom isn't earned by every chest there is");
+  expect(seven.length === 7 && dives(met(seven)) === 'dive:life', `the seven earn ${dives(met(seven))}`);
+  for (const k of seven) expect(dives(met(UNDER.filter((q) => q !== k))) === 'dive:eye', `good company is earned without the ${k}`);
+  expect(dives({ ashore: Object.fromEntries(sites.map((s) => [`dive-${s.id}`, { visited: true, coins: [], caches: [], chest: true, lv: 0 }])) }) === '', 'a diving honour reads state.ashore');
 
   // ---- a bar never runs past its total; an earned one stays earned when its rule stops holding
   const over = structuredClone(all);

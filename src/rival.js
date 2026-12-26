@@ -29,7 +29,8 @@ import { layCourse, openWater, trenchOf, rematchStart } from './race-course.js';
 import { TowLine } from './tow.js';
 import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
-import { SPEAKER, SABLE_PROFILE, SABLE_LIVERY, ENCOUNTERS, LETTER, DEEP, CARDS, REWARDS, TITLE, FRIEND, LINES, AFTERMATH } from './rival-text.js';
+import { SPEAKER, SABLE_PROFILE, SABLE_LIVERY, ENCOUNTERS, LETTER, DEEP, CARDS, REWARDS, TITLE, FRIEND, LINES, AFTERMATH, friendGreeting } from './rival-text.js';
+import { dived } from './dive-rules.js';
 
 export const FINAL_CHAPTER = 8;
 const SEE = 950;          // the Redwing appears when you're this close to where it waits
@@ -878,12 +879,10 @@ export class Rival {
     // a friend in port
     if (R.chapter === FINAL_CHAPTER && this.friendPort()?.id === port.id && R.flags.greetDay !== g.state.day) {
       R.flags.greetDay = g.state.day;
-      const n = (g.state.day || 1) % (FRIEND.lines.length - 1);
-      // (the mountain, remembered: one line a day until they are said, then the usual greetings)
-      const ash = this.sawEruption ? AFTERMATH.friend[R.flags.ash || 0] : null;
-      if (ash) R.flags.ash = (R.flags.ash || 0) + 1;
+      // (the mountain and your diving first, until they are said, then the usual greetings)
+      const line = friendGreeting(R.flags, g.state.day || 1, { saw: this.sawEruption, dived: dived(g.state) });
       await this.afterDockDialogs();
-      this.say(FRIEND.card.title, [ash || FRIEND.lines[n]]);
+      this.say(FRIEND.card.title, [line]);
     }
   }
 

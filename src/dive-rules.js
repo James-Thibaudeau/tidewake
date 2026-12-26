@@ -82,6 +82,8 @@ export const gearSold = (dive, upgrades) => (dive?.tier | 0) > 0 || (upgrades?.[
 export const blankDive = () => ({ tier: 0, told: {}, sites: {} });
 /** A site's record: seen (charted), visited, its chest open, the chest off the way open (`piece`), the coins taken. */
 export const blankSite = () => ({ seen: false, visited: false, chest: false, piece: false, coins: [] });
+/** Has this save been over the side? (Grandma, Sable and the honours ask: `d` is a save, or game.state.) */
+export const dived = (d) => Object.values(d.dive?.sites || {}).some((r) => !!r?.visited);
 /** The lines said once: the shipwright's, the one for a captain with no gear, the first dive's. */
 export const TOLD = ['card', 'noGear', 'tip'];
 
