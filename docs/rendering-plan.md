@@ -1,7 +1,8 @@
 # Phase 25: The light on the water (a plan for the renderer)
 
-**Status: 25.1 (measuring) is built; nothing looks different yet.** Written
-2026-12-25 against `a48168b`, and the costs measured again with 25.1.
+**Status: 25.1 (measuring) and 25.2 (the bones) are built.** The game looks as it
+did, with steadier edges, and a frame costs 40% less at sea. Written 2026-12-25
+against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
 The game should still look drawn: flat bands, ink lines, a few clear
 colours. What changes is the light that fills the bands. Brass should catch
@@ -328,7 +329,7 @@ and compared.
 | PR | What it adds | Depends on |
 | --- | --- | --- |
 | 25.1 | **Measure. Built.** `debug.passes()` and `debug.views()`, the four settings, the gallery sheet `render`, the `render` check. No change in looks (see *As built* below) | — |
-| 25.2 | **Bones.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same | 25.1 |
+| 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
 | 25.3 | **Finish.** Exposure, tone curve, grade, bloom, dither | 25.1 |
 | 25.4 | **Air.** The new fog chunk; every weather's range held | 25.1 |
 | 25.5 | **Sky light and one slice.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** | 25.2, 25.3 |
@@ -367,11 +368,67 @@ and compared.
 - **Before pictures** aren't kept as files. The sheet `render` draws the same
   35 cells every time, so *before* is that sheet on `main`.
 
+### As built: 25.2
+
+Milliseconds a frame at 2048×1536 on the development Mac, before and after,
+measured one after the other on 2026-12-26 (`debug.views()`):
+
+| View | Before | High | Medium | Ultra |
+| --- | --- | --- | --- | --- |
+| Port Haven from the sea, day | 5.4 | 3.0 | 2.5 | 4.1 |
+| Lanternfall from the sea, night | 5.0 | 3.0 | 2.4 | 4.0 |
+| Off Frostspire, day | 4.7 | 2.8 | 2.2 | 3.8 |
+| Off Frostspire, storm | 5.3 | 3.0 | 2.5 | 4.2 |
+| Open sea, sunset | 5.6 | 3.2 | 2.6 | 4.4 |
+| The Elder Grove on foot, day | 2.1 | 2.0 | 1.4 | 2.3 |
+| Sunken Temple Isle on foot, night | 3.0 | 2.2 | 1.6 | 2.8 |
+| The ridge walk, day | 4.2 | 2.6 | 2.0 | 3.6 |
+| Under water, a reef | 2.8 | 2.3 | 1.7 | 3.1 |
+| Port Haven on foot, day | 2.4 | 2.1 | 1.5 | 2.5 |
+
+So High has **2.5 ms to spare** under its limit of 5.7 for what comes next. TAA is
+0.5 of it and the motion buffer up to 0.1 when a hundred things move: a hair over
+the 0.5 set for the two together.
+
+- **The frame** is `render/pipeline.js`: the scene, what moved, ink, TAA, then the
+  finish. `fx.js` is the door. Medium and Ultra are on the pause menu now, since
+  each looks different.
+- **The cheaper sea** reads its noise from a small table (`sea-noise.js`) in place
+  of a hash worked out at every step: the same numbers, so the same waves and
+  foam. The `foam` check holds the table to the hash. Low keeps the hash.
+- **What moved** is found, not listed: whatever three.js has just drawn as solid is
+  compared with where it was a frame ago (`render/motion.js`): things, people by
+  their bones, crowds by their parts, and shapes the page bends itself (sails,
+  flags). A new mover needs nothing.
+- **What TAA must not blend** says so. Alpha in the scene's picture is how far to
+  trust the new frame; `quick(object)` (`render/drawing.js`) opens it for something
+  gone or elsewhere by the next frame: rain, sparks, lightning, spray. The sea says it
+  for glitter and for foam finer than a pixel. A mesh with `colorWrite: false` must be
+  wrapped in `unseen()`, or it opens alpha for whatever comes after it; the `render`
+  check asks.
+- **Ink softened, and it could be fixed** (the risk below). What it took: colours are
+  blended, and the past is *kept*, squashed and as the eye sees light, or dark lines thin
+  out a little every frame that something moves; the ink hulls are never narrower
+  than 1.2 pixels, up to three times their own width; the motion buffer draws them as
+  wide as the scene did; and two frames' motions are compared, so what was behind a
+  rope a moment ago has no past.
+- **The copy before the sea** (`?fx=…,copy`) is taken in the middle of the one draw, just
+  before the sea, colour and depth. It works in Chrome's engine and in WebKit, which is
+  Safari's (tried off screen, not in Safari itself). No setting has it on: 25.8 is the first to read it.
+- **A single picture has to settle**: `fx.settle` draws 16 frames. `debug.frame()` and
+  the gallery do; `debug.draw()` draws one, for the clock.
+- **What looks different on High and Ultra:** far off, the finest foam and glints are
+  fainter, because they no longer flicker, and a far town's ink is a touch firmer.
+  Medium's ropes are softer: SMAA can't bring back what a 75% frame leaves out.
+- **Not done here:** lowering the drawn size when High runs slow (25.10). Nobody has
+  tried it on an M1, a phone or a 1× screen.
+
 ### Files
 
-New, in `src/render/`: `tiers.js` (built), `surfaces.js` (both pure), `pipeline.js`,
+In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
+`taa.js`, `finish.js`, `cel-shadows.js`, `quad.js`. To come: `surfaces.js` (pure),
 `sky-light.js`, `surface-maps.js`, `toon-light.js`, `air.js`, `contact.js`,
-`motion.js`, `taa.js`, `sea-mirror.js`, `finish.js`. `fx.js` stays as the
+`sea-mirror.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

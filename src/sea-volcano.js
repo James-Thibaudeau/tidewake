@@ -24,6 +24,7 @@ import { part, merge, propMaterial, jitter } from './props.js';
 import { toonGradient, toonMaterial, outlineMaterial, glowBoost } from './toon.js';
 import { lavaTexture } from './ashore/volcanic-life.js';
 import { mulberry32, noise2, hash2, smoothstep, lerp, clamp, TAU } from './util.js';
+import { quick } from './render/drawing.js';
 
 /** The shape the world's placement, the gallery and the chart agree on. */
 export const VOLCANO_SEA = {
@@ -317,7 +318,7 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null, horn = tru
   const sparkPos = new Float32Array(ROCKS * 3), sparkGeo = new THREE.BufferGeometry();
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
   const sparkMat = new THREE.PointsMaterial({ size: 34, map: glowMap, color: 0xff9a40, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, fog: false });
-  const sparks = new THREE.Points(sparkGeo, sparkMat);
+  const sparks = quick(new THREE.Points(sparkGeo, sparkMat));
   sparks.frustumCulled = false;
   group.add(bombs, sparks);
   own.push(rockMat, bombGeo, sparkGeo, sparkMat);

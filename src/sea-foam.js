@@ -211,9 +211,10 @@ float fbmF(vec2 x) {
   for (int i = 0; i < FOAM_OCT; i++) { s += a * vnoise(x); norm += a; x = x * 2.03 + 17.1; a *= 0.5; }
   return s / norm;
 }
+uniform float uFine; // how big a pixel is, against the frame's own (render/drawing.js)
 // Crisp, anti-aliased threshold of a scalar field (cel-style edge).
 float cel(float field, float thr) {
-  float w = fwidth(field) * 1.6 + 0.004; // crisp, just anti-aliased
+  float w = fwidth(field) * uFine * 1.6 + 0.004; // crisp, just anti-aliased
   return smoothstep(thr - w, thr + w, field);
 }
 // One layer of whitecaps. The sea is cut into cells ${CAP.along} m long the way one wave runs (wv: its
@@ -228,7 +229,7 @@ vec2 capLayer(vec2 pw, vec4 wv, float ph, float turn, float seed, float cover, f
   vec2 dir = wv.xy, across = vec2(-wv.y, wv.x);
   float slipA = dot(uFoamSlip, dir), slipB = dot(uFoamSlip, across);
   vec2 m = vec2(dot(pw, dir) - slipA, dot(pw, across) - slipB); // metres along and across, in the drifting water
-  vec2 wpx = fwidth(m);
+  vec2 wpx = fwidth(m) * uFine;
   float row = floor(m.y / ${f(CAP.across)});
   float shift = hash12(vec2(row, seed)) * ${f(CAP.along)}; // rows are staggered, so the cells are no grid
   float col = floor((m.x + shift) / ${f(CAP.along)});

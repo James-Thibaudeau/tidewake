@@ -3,6 +3,7 @@
 // that push each corner out one way, so the ink stays closed at hard edges.
 import * as THREE from 'three';
 import CustomShaderMaterial from 'three-custom-shader-material/vanilla';
+import { drawing, INK_WIDTH_GLSL, INK_TO_EYE } from './render/drawing.js';
 
 let gradient = null;
 export function toonGradient() {
@@ -84,15 +85,17 @@ export function outlineMaterial(width = 0.06, color = 0x1b2233) {
   const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uOutline = { value: width };
-    shader.vertexShader = 'uniform float uOutline;\nattribute vec3 outlineNormal;\n' + shader.vertexShader.replace(
+    shader.uniforms.uInkPixel = drawing.ink;
+    shader.vertexShader = INK_WIDTH_GLSL + 'uniform float uOutline;\nattribute vec3 outlineNormal;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>',
       // (before its first draw a shape has no outline normals yet: then it uses its own)
       'vec3 inkDir = dot(outlineNormal, outlineNormal) > 1e-8 ? outlineNormal : normalize(normal);\n' +
-      'vec3 transformed = position + inkDir * uOutline;'
+      INK_TO_EYE + 'vec3 transformed = position + inkDir * inkWidth(uOutline, inkToEye, position);'
     );
   };
-  m.customProgramCacheKey = () => 'outline2' + width;
+  m.customProgramCacheKey = () => 'outline3' + width;
   m.userData.outline = true;
+  m.userData.width = width; // (render/motion.js draws it again where it was)
   m.onBeforeRender = (renderer, scene, camera, geo, object) => { object.geometry = outlineGeometry(geo); };
   return m;
 }

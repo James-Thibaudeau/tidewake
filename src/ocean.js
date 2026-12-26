@@ -16,6 +16,8 @@ import { ROGUE } from './config.js';
 import { clamp, smoothstep } from './util.js';
 import { CALM, CALM_GLSL } from './ashore/still-water.js';
 import { SEA_CAST, CAST_GLSL, takeCast } from './sea-shadow.js';
+import { drawing, quick, TRUST_ALL } from './render/drawing.js';
+import { NOISE, NOISE_TABLE_GLSL, noiseTable } from './sea-noise.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
@@ -197,6 +199,7 @@ uniform vec2 uShoreAt;
 uniform vec3 uBig;
 uniform vec4 uShoal;
 uniform vec4 uCloud;
+uniform float uTrust; // 1: alpha says how far TAA should trust the new frame (render/drawing.js)
 varying vec3 vWorld;
 varying float vH;
 varying float vCloud;
@@ -204,7 +207,11 @@ varying vec3 vSeaK;
 varying vec3 vSea;
 ${WAVE_GLSL}
 ${WAVE_LOD_GLSL}
+#ifdef LOW_Q
 ${NOISE_GLSL}
+#else
+${NOISE_TABLE_GLSL}
+#endif
 #include <fog_pars_fragment>
 ${WAVE_AGO_GLSL}
 ${FOAM_RULES_GLSL}
@@ -222,7 +229,7 @@ void main() {
   float calm = calmK(p);
   float dist = length(cameraPosition - vWorld);
   // Far water: waves too small for a pixel drop out, and the rest lose contrast with distance.
-  float px = max(length(dFdx(p)), length(dFdy(p))); // metres of sea under this pixel
+  float px = max(length(dFdx(p)), length(dFdy(p))) * uFine; // metres of sea under this pixel
   setWaveLod(px, dist);
   // The waves are a few fixed sines, so on their own they tile into a grid. Away from the
   // boat, bend where the colouring samples them so the grid never lines up across the view...
@@ -372,7 +379,10 @@ void main() {
     lit += vec3(0.07, 0.5, 0.3) * uAurora * (0.02 + an * patchy * 0.2 + smoothstep(0.3, 0.9, hn) * 0.04) * (1.0 - foam * 0.8);
   }
 
-  gl_FragColor = vec4(lit, 1.0);
+  // the sea is never still, and a glint or a raindrop's ring is gone by the next frame
+  // (glitter, rain and foam finer than a pixel are taken from the new frame: averaged, they would fade away)
+  float fine = max(max(glit * noFoam * 2.5, rd), min(foam * 5.0, 1.0) * smoothstep(0.2, 0.6, px));
+  gl_FragColor = vec4(lit, mix(1.0, (0.03 + 0.97 * min(1.0, fine)) * ${TRUST_ALL}, uTrust));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -382,6 +392,14 @@ export const SEA_FEATURES = ['shallows', 'gusts', 'shade'];
 // A shore map of nothing but open water, until the world's own is set.
 const OPEN_SEA = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat);
 OPEN_SEA.needsUpdate = true;
+// The noise the water is drawn with, ready worked out (sea-noise.js); Low works it out as it goes.
+let noise = null;
+function noiseTexture() {
+  if (noise) return noise;
+  noise = new THREE.DataTexture(noiseTable(), NOISE.cells, NOISE.cells, THREE.RGBAFormat);
+  noise.needsUpdate = true; // (read texel by texel: no filter, no wrap)
+  return noise;
+}
 
 export class Ocean {
   constructor(scene, quality) {
@@ -418,7 +436,10 @@ export class Ocean {
       uShoal: { value: new THREE.Vector4(0, 0, 0, 1) },    // ashore: (x, z, radius, falloff) of the island's own shallows; radius 0 = use the map
       uCloud: { value: new THREE.Vector4(0, 0, 0.3, 0) },  // (drift x, drift z, sky cover, how dark a shadow is)
       uCloudDir: { value: new THREE.Vector2(1, 0) },
+      uTrust: drawing.trust,
+      uFine: drawing.fine,
     };
+    if (quality !== 'low') this.uniforms.uNoise = { value: noiseTexture() };
     this.material = followSea(takeCast(new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader, fragmentShader, fog: true,
       defines: quality === 'low' ? { LOW_Q: 1 } : {},
@@ -429,7 +450,10 @@ export class Ocean {
     // Drawn after everything else that is solid: its shader is the dearest thing on screen,
     // and this way it only runs for water you can see, not for the sea under an island or
     // behind the hull. (The sea's see-through layers, wake and shore foam, still come later.)
-    this.mesh.renderOrder = 1;
+    this.mesh.renderOrder = 20;
+    quick(this.mesh); // (it says for itself how far: the shader's alpha)
+    const { onBeforeRender } = this.mesh;
+    this.mesh.onBeforeRender = function (...args) { drawing.beforeSea?.(); onBeforeRender.apply(this, args); };
     scene.add(this.mesh);
     this.foam = freshFoam(); // where the foam has drifted to (sea-foam.js)
   }

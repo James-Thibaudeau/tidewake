@@ -16,6 +16,7 @@ import { ASHORE } from '../config.js';
 import { gustNow } from './hazards.js';
 import { toWorld } from './stairs.js';
 import { poleParts, cairnParts } from './cold-art.js';
+import { quick } from '../render/drawing.js';
 
 const TILE = 6;                 // metres of ice one repeat of its texture covers
 const POLE = 2.7, FLAG = 0.95;  // a pennant's pole and its length (m)
@@ -209,7 +210,7 @@ export function buildColdLife(L, quality) {
   const flakeGeo = new THREE.BufferGeometry();
   flakeGeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(nFlakes * 3), 3));
   const flakeMat = new THREE.PointsMaterial({ color: '#ffffff', size: 0.09, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false });
-  const snow = new THREE.Points(flakeGeo, flakeMat);
+  const snow = quick(new THREE.Points(flakeGeo, flakeMat));
   snow.frustumCulled = false;
   snow.name = 'snowfall';
   group.add(snow);

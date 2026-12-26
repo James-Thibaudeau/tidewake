@@ -10,6 +10,7 @@ import { mulberry32, TAU } from '../util.js';
 import { CINDER } from './cinderhorn-layout.js';
 import { pieceArt } from './cinderhorn-art.js';
 import { lavaTexture, ventSteam, crumblingPieces } from './volcanic-life.js';
+import { quick } from '../render/drawing.js';
 
 const TILE = 7;   // metres of lava one repeat of its texture covers, as on generated islands
 
@@ -85,7 +86,7 @@ export function buildCinderhornLife(L, { quality } = {}) {
   sparkGeo.setAttribute('color', new THREE.BufferAttribute(sCol, 3));
   const dot = dotTexture();
   const sparkMat = new THREE.PointsMaterial({ size: 0.34, map: dot, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
-  const sparks = new THREE.Points(sparkGeo, sparkMat);
+  const sparks = quick(new THREE.Points(sparkGeo, sparkMat));
   sparks.frustumCulled = false;
   const sp = Array.from({ length: nS }, () => ({ a: rng() * TAU, r: 2 + rng() * (C.lakeR - 3), k: rng(), w: 0.07 + rng() * 0.08, sway: rng() * TAU }));
   group.add(sparks);

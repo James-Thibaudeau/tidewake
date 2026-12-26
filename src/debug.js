@@ -44,7 +44,8 @@ const HELP = `tidewake.debug
   state()                  one-line summary of where the game is
   start(profile?)          new voyage from the title, prologue skipped (backs up the save first)
   step(seconds, dt?)       advance the simulation without waiting for frames; returns state()
-  frame()                  render one frame (do this before a screenshot when the tab is hidden)
+  frame()                  render a finished picture (do this before a screenshot when the tab is hidden)
+  draw()                   render one frame as in play (on High a picture settles over several: frame() draws 16)
   teleport(where, off?)    where: island id, island name, or { x, z }; puts the boat in open water nearby.
                            A rough zone's id (reach | rip | swell) puts it in the worst of that zone, bow to the island
   zone()                   the sea where the boat is: band (home | coastal | open), zone, what it does to the waves,
@@ -236,7 +237,12 @@ export function installDebug(game) {
       return api.state();
     },
 
+    /** Draw the view as it stands, for a picture: with TAA, as it looks once it has come to rest (a frame alone is `draw`, for timing). */
     frame() {
+      g.fx.update(g, g.view);
+      g.fx.settle(g.view, 1 / 60);
+    },
+    draw() {
       g.fx.update(g, g.view);
       g.fx.render(g.view, 1 / 60);
     },
@@ -744,9 +750,9 @@ export function installDebug(game) {
     bench(frames = 40) {
       const gl = g.renderer.getContext(), px = new Uint8Array(4);
       const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      api.frame(); wait(); // shaders compiled and buffers sent before the clock starts
+      api.draw(); wait(); // shaders compiled and buffers sent before the clock starts
       const t0 = performance.now();
-      for (let i = 0; i < frames; i++) api.frame();
+      for (let i = 0; i < frames; i++) api.draw();
       wait();
       const c = g.renderer.domElement;
       return { ms: round((performance.now() - t0) / frames, 3), frames, size: `${c.width}×${c.height}`, quality: g.settings.quality, effects: g.fx.enabled !== false };
@@ -769,7 +775,7 @@ export function installDebug(game) {
       if (g.fx.csm) g.fx.scan(g.view.scene); // new meshes cast shadows from here on (fx.js looks every 20 frames)
       info.autoReset = false;
       info.reset();
-      api.frame();
+      api.draw();
       const out = { view: g.view.scene === g.scene ? 'sea' : 'ashore', calls: info.render.calls, triangles: info.render.triangles,
         geometries: info.memory.geometries, textures: info.memory.textures, programs: info.programs.length, lights: 0, kinds: {} };
       info.autoReset = auto;

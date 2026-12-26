@@ -181,5 +181,13 @@ export default async function foam() {
   WAVES.forEach((W, i) => { if (!F.WAVE_AGO_GLSL.includes(`vec2(${f6(W.dx * W.k)}, ${f6(W.dz * W.k)})) + uWavePhase[${i}] + ${f6(W.omega)} * ago`)) errors.push(`WAVE_AGO_GLSL: wave ${i} is not waves.js's`); });
   for (const i of F.CAP_WAVES) if (!F.FOAM_GLSL.includes(`vec4(${f6(WAVES[i].dx)}, ${f6(WAVES[i].dz)}, ${f6(WAVES[i].k)}, ${f6(TAU / WAVES[i].omega)}), uWavePhase[${i}], uWaveTurn[${i}]`)) errors.push(`FOAM_GLSL: the caps don't keep time by wave ${i} as waves.js has it`);
   if (!F.FOAM_GLSL.includes(`uFoamWind.xy * (${f6(C.drift)} * uFoamWind.z * age)`)) errors.push("FOAM_GLSL: a cap's cell should drift at SEA_FOAM.drift");
+  // ---- the noise the sea looks up (sea-noise.js) is the one waves.js works out: the same hash, and each texel its cell's four corners
+  const N = await load('sea-noise.js'), T = N.noiseTable(), n = N.NOISE.cells, texel = (i, j) => { const k = ((j & (n - 1)) * n + (i & (n - 1))) * 4; return [T[k], T[k + 1], T[k + 2], T[k + 3]]; };
+  const hashOf = (text) => text.match(/float hash12\(vec2 p\) \{([\s\S]*?)\}/)?.[1].replace(/\s/g, '');
+  if (!hashOf(N.NOISE_TABLE_GLSL) || hashOf(N.NOISE_TABLE_GLSL) !== hashOf((await load('waves.js')).NOISE_GLSL)) errors.push("sea-noise.js: its hash12 isn't waves.js's");
+  for (const [i, j] of [[0, 0], [7, 3], [-1, -1], [-60, 41], [n / 2 - 2, -n / 2]]) {
+    const want = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].map(([x, y]) => Math.round(N.hash12(x, y) * 255));
+    if (texel(i, j).join() !== want.join()) { errors.push(`sea-noise.js: the table's cell ${i}, ${j} holds ${texel(i, j)}, not its corners ${want}`); break; }
+  }
   return { errors, note: `${places.length * 2 + 2} seas with the wind turning, ${WAVES.length} waves` };
 }

@@ -20,6 +20,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glowBoost } from './toon.js';
 import { glowTexture } from './world.js';
 import { lerp, smoothstep, TAU } from './util.js';
+import { unseen } from './render/drawing.js';
 
 const PI = Math.PI;
 const C = { hull: '#9fdcc8', wale: '#72b9a3', deck: '#c9f2e2', sail: '#e4fff3', spar: '#b6ead8', rope: '#a4dccb', iron: '#84c7b2', lamp: '#8dffb9', glass: '#c9ffe2' };
@@ -335,7 +336,7 @@ export function buildGhostShip() {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', SWAY_PARS).replace('#include <begin_vertex>', SWAY);
   };
   veilMat.customProgramCacheKey = () => 'ghostVeil';
-  const veil = new THREE.Mesh(geo, veilMat);
+  const veil = unseen(new THREE.Mesh(geo, veilMat));
   veil.renderOrder = 6;
   // pass two: her colour where that depth is nearest; brighter on edges turned away from you
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });

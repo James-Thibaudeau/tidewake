@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { clamp, TAU, noise2 } from './util.js';
 import { BANDS, pickByBand } from './sea-zones.js';
+import { quick } from './render/drawing.js';
 
 // cloud: sky cover (≥ ~0.9 reads as a full overcast deck); dark: how much the
 // weather greys and dims the world on top of that.
@@ -135,6 +136,7 @@ export class Weather {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     this.rain = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xcfe0f5, transparent: true, opacity: 0.55, fog: false }));
     this.rain.frustumCulled = false;
+    quick(this.rain);
     this.scene.add(this.rain);
   }
 
@@ -163,6 +165,7 @@ export class Weather {
     }));
     this.streaks.frustumCulled = false;
     this.streaks.renderOrder = 4;
+    quick(this.streaks);
     this.scene.add(this.streaks);
   }
 
@@ -171,6 +174,7 @@ export class Weather {
     this.bolt = new THREE.Mesh(new THREE.BufferGeometry(), this.boltMat);
     this.bolt.visible = false;
     this.bolt.frustumCulled = false;
+    quick(this.bolt);
     this.scene.add(this.bolt);
   }
 

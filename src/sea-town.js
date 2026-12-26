@@ -25,6 +25,7 @@ import { MOORED } from './config.js';
 import { meshTown, townCost, ballArrays, BOAT_TRIANGLES } from './town-shapes.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { smoothstep, clamp, lerp, TAU } from './util.js';
+import { sizePoints } from './render/drawing.js';
 
 // ---- what every town shares: one material a batch, and the hour they all keep
 const lights = { uNight: { value: 0 }, uLate: { value: 0 }, uBoost: { value: 1 }, uDim: { value: 1 } };
@@ -61,6 +62,7 @@ function materials(glowMap) {
   // the lamps' glow: one dot each, its own size, never smaller than a couple of pixels however far off
   const lamps = new THREE.PointsMaterial({ map: glowMap, vertexColors: true, size: 1, sizeAttenuation: true, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
   lamps.onBeforeCompile = (sh) => {
+    sizePoints(sh);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aSize;')
       .replace('gl_PointSize = size;', 'gl_PointSize = size * aSize;')

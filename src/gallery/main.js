@@ -44,22 +44,23 @@ zone=<${Object.keys(SEA_PLACES).join('|')}> is where on the map the sea is (shal
 rough: the worst of rough water, offing: just outside it looking in, with severity=<${Object.keys(ROUGH_PLACES).join('|')}> for which zone),
 rogue=<seconds> is a rogue wave that many seconds before it reaches the subject (${ROGUE.warn} = just called, 0 = on it; -1 = a second
 past), coming from from=<degrees> off the bow (50, to starboard, unless said; negative = port); its size follows severity,
-fx=0 (or fx=edges,bloom) as in the game, day=<0-1> is the hour (0.5 = noon) in place of the light's own.`;
+fx=0 (or fx=edges,bloom), draw=0.6 as in the game, quality=medium | high | ultra (open the page with it), day=<0-1> is the hour (0.5 = noon) in place of the light's own.`;
 
 const $ = (id) => document.getElementById(id);
 const rad = (deg) => ((parseFloat(deg) || 0) * Math.PI) / 180;
 // Parameters that change how a subject is seen, not what is built.
-const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx']);
+const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx', 'draw', 'quality']);
 const size = () => [Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)]; // a hidden tab can report 0
 
 function boot() {
   const canvas = $('view');
-  const flags = fxFlags('high');
+  const Q = new URLSearchParams(location.search).get('quality'), quality = ['medium', 'ultra'].includes(Q) ? Q : 'high';
+  const flags = fxFlags(quality);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !flags.post, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FIT_FOV, 1, 0.3, 6000);
-  const fx = new FX(renderer, scene, camera, 'high');
+  const fx = new FX(renderer, scene, camera, quality);
   const env = new Environment(scene, 'high');
   const ocean = new Ocean(scene, 'high');
   const floor = new THREE.Mesh(new THREE.CircleGeometry(4000, 96).rotateX(-Math.PI / 2), toon('#b9b3a5'));
@@ -126,9 +127,10 @@ function boot() {
     ocean.update(camera);
   }
 
-  function render() {
+  /** `live`: one frame of many (the page playing). Otherwise it is a picture, drawn as it looks once it has come to rest. */
+  function render(live = false) {
     fx.update(stub, view);
-    fx.render(view, 1 / 60);
+    if (live) fx.render(view, 1 / 60); else fx.settle(view, 1 / 60);
   }
   function frame() { fitWindow(); placeCamera(); tick(0); render(); return state(); }
   function step(seconds = 1) {
@@ -425,7 +427,7 @@ function boot() {
     fitWindow();
     placeCamera();
     tick(playing ? Math.min(timer.getDelta(), 0.05) : 0);
-    render();
+    render(true);
   });
 
   window.gallery = {

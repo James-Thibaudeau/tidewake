@@ -20,6 +20,7 @@ import { waveHeight, waveUniforms, WAVE_GLSL } from './waves.js';
 import { part, merge, propMaterial, propOutline } from './props.js';
 import { clamp, lerp, smoothstep, damp, TAU } from './util.js';
 import { TowLine } from './tow.js';
+import { quick } from './render/drawing.js';
 
 // ---------------------------------------------------------------- tuning
 const N_TENT = 7;            // tentacles that strike (one more slot is the coil round the Redwing)
@@ -219,6 +220,7 @@ export class Kraken {
     this.flashMat = new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
     this.flash = new THREE.Mesh(this.flashGeo, this.flashMat);
     this.flash.visible = false; this.flash.frustumCulled = false; this.flash.renderOrder = 7;
+    quick(this.flash);
     this.flashT = -1;
     this.root.add(this.flash);
     this.own.push(this.flashGeo, this.flashMat);
