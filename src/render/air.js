@@ -48,9 +48,11 @@ export function setAir(fog, on = true, screen = false) {
   numbers.fill(0);
   if (!(k > 0)) return;
   numbers[0] = air.sun.x; numbers[1] = air.sun.y;
-  numbers[2] = 1 / (2 * AIR.haze); numbers[3] = clears(fog.far) * k;
+  const thin = clears(fog.far); // (in thick weather there is only the haze itself: no height, and no colour before it is thick)
+  numbers[2] = 1 / (2 * AIR.haze); numbers[3] = thin * k;
   [air.away, air.toward, air.tint].forEach((c, i) => {
     let { x, y, z } = c;
+    if (c === air.tint) { x *= thin; y *= thin; z *= thin; }
     if (screen) {
       _f.copy(fog.color); _c.setRGB(Math.max(_f.r + x, 0), Math.max(_f.g + y, 0), Math.max(_f.b + z, 0)).convertLinearToSRGB(); _f.convertLinearToSRGB();
       x = _c.r - _f.r; y = _c.g - _f.g; z = _c.b - _f.b;

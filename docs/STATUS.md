@@ -5506,6 +5506,18 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
+  - [x] 25.4 the air. On Medium, High and Ultra the haze lies on the water: by day a
+    peak stands clear of it and an island's foot fades, and what is far off turns a
+    little warm towards the sun and cool away from it. **How far you can see is as it
+    was**: from 90% thick on the air is the old fog to the last digit, and a fog bank,
+    ashfall and the crossing's haze are the old fog all the way up (check `air`). Low is
+    as it was, pixel for pixel, in 15 views of the running game. The port windows, the
+    wake and the ridge's cloud stand in the same air now; the beams, lights, fireworks
+    and rain were left out of it, each with its reason in `tools/render-kinds.json`. What
+    was built and what looks different: *As built: 25.4* in [rendering-plan.md](rendering-plan.md).
+    Tried from the console in every weather, at sea and ashore. **Nobody has played it by
+    hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
+    without it, to compare.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

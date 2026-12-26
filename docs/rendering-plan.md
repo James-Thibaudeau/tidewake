@@ -1,6 +1,6 @@
 # Phase 25: The light on the water (a plan for the renderer)
 
-**Status: 25.1 (measuring) and 25.2 (the bones) are built.** The game looks as it
+**Status: 25.1 (measuring), 25.2 (the bones) and 25.4 (the air) are built.** The game looks as it
 did, with steadier edges, and a frame costs 40% less at sea. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -331,7 +331,7 @@ and compared.
 | 25.1 | **Measure. Built.** `debug.passes()` and `debug.views()`, the four settings, the gallery sheet `render`, the `render` check. No change in looks (see *As built* below) | — |
 | 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
 | 25.3 | **Finish.** Exposure, tone curve, grade, bloom, dither | 25.1 |
-| 25.4 | **Air.** The new fog chunk; every weather's range held | 25.1 |
+| 25.4 | **Air. Built.** The new fog chunk; every weather's range held (see *As built: 25.4*) | 25.1 |
 | 25.5 | **Sky light and one slice.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
@@ -423,11 +423,67 @@ the 0.5 set for the two together.
 - **Not done here:** lowering the drawn size when High runs slow (25.10). Nobody has
   tried it on an M1, a phone or a 1× screen.
 
+### As built: 25.4
+
+- **The rule** (`render/air-rules.js`, pure, written for the CPU and in GLSL): the air
+  starts from the fog the game already sets and takes some away by height. Haze falls
+  off with height, a third as much at 45 m. **From 90% thick on it is the old fog
+  exactly**, however high a thing stands, so nothing shows from further off than it did.
+- **Thick weather is thick all the way up.** Height clears nothing when you can see
+  under 500 m and all it can from 1,700 m. So a fog bank, ashfall and the crossing's haze
+  are the old fog at every height, and in a storm a volcano is still hidden.
+- **Colour:** at golden hour what is far off fades to gold towards the sun and to pink away
+  from it; on a fair day it is a little warmer and a little cooler. It goes with
+  overcast, ash and night. The first try drew a mustard band along the horizon at sunset:
+  the sky behind has to match, so it is much fainter than it could be.
+- **In the shader** (`render/air.js`): five text edits to three.js's four fog chunks, all
+  looked for before any is made. Height and direction are worked out at each corner and
+  the thickness at each pixel. The frame's sky is four vectors that every
+  material shares: no new versions of a shader. A shader of ours that takes three's fog
+  spreads `fogUniforms()` into its uniforms.
+- **The check `air`** takes every weather's fog, plain and through the spyglass, the
+  eruption's trips and the crossing, and holds: the same from 90% on, never thicker than
+  before, thick weather unchanged, what lies on the water within 0.03 of the old from a
+  deck, and the GLSL to the CPU.
+- **Brought into the air:** the port windows (they still shine through more than half of
+  it, as they did), the wake (it had no fog at all; the Redwing's now fades with its
+  hull) and the ridge's cloud from outside.
+- **Left out, on purpose** (`outOfAir` in `tools/render-kinds.json`, a reason for each of
+  28 files; the `air` check asks for one):
+  - the glow of lamps, lava, lighthouses and flashes is light added to the picture:
+    haze would add a pale square, and how far a lamp carries is part of finding a port;
+  - the beams over a quest, a race and Sable's flare are there to steer by;
+  - fireworks are light, and their smoke is gone in seconds;
+  - rain, wind and lightning are weather, and the sky is what the air fades into;
+  - people's soft shadows and the Yeti's snow are only ever near;
+  - under water has its own fog, and inside the ridge's cloud the fog is the game's. Both
+    are as they were: six dives compared, no pixel different.
+- **Low** has none of it compiled: 15 views of the running game, before and after, not one
+  value different.
+- **Cost:** about 0.1 ms a frame at most. High at 2048×1536 on the development Mac, the mean of
+  two runs each way, in turn, on 2026-12-26 (`debug.views()`):
+
+  | View | Before | With the air |
+  | --- | --- | --- |
+  | Port Haven from the sea, day | 3.28 | 3.36 |
+  | Lanternfall from the sea, night | 3.24 | 3.32 |
+  | Off Frostspire, day | 3.01 | 3.12 |
+  | Off Frostspire, storm | 3.27 | 3.34 |
+  | Open sea, sunset | 3.43 | 3.47 |
+  | The Elder Grove on foot, day | 2.20 | 2.21 |
+  | Sunken Temple Isle on foot, night | 2.37 | 2.39 |
+  | The ridge walk, day | 2.79 | 2.89 |
+  | Under water, a reef | 2.44 | 2.48 |
+  | Port Haven on foot, day | 2.29 | 2.30 |
+
+- **Not done here:** light shafts (25.9) and light from the sky (25.5). Nobody has tried it on a
+  phone or an M1.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
-`taa.js`, `finish.js`, `cel-shadows.js`, `quad.js`. To come: `surfaces.js` (pure),
-`sky-light.js`, `surface-maps.js`, `toon-light.js`, `air.js`, `contact.js`,
+`taa.js`, `finish.js`, `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure). To come: `surfaces.js` (pure),
+`sky-light.js`, `surface-maps.js`, `toon-light.js`, `contact.js`,
 `sea-mirror.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
