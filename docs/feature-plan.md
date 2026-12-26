@@ -331,7 +331,7 @@ tank; the two built by hand follow the look; the last puts it together.
 | 23.5 (built) | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
 | 23.6 (built) | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
 | 23.7 (built) | `claude/dive-places-9ca3a4` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
-| 23.8 (built) | `claude/dive-together-9dcff2` | Together ([PRLINK]): Chips's, Sable's and Grandma's lines, four honours, a phone's screen, prices against income, the docs | all of them | Opus 5.6 |
+| 23.8 (built) | `claude/dive-together-9dcff2` | Together ([#227](https://github.com/James-Thibaudeau/tidewake/pull/227)): Chips's, Sable's and Grandma's lines, four honours, a phone's screen, prices against income, the docs | all of them | Opus 5.6 |
 
 - 23.2, 23.3 and 23.4 touch different files, except `tools/check.mjs`
   (each adds to its own lines) and `config.js` (`DIVE`: 23.1 owns it).

@@ -5481,7 +5481,7 @@ picked up any time.
     Tried in the running game from the console, on a desktop and at phone size.
     **Nobody has played it by hand**, nor listened: the lip has no sound of its own
     but the card's. The court's gold was a plain site's 120 (160 since 23.8).
-  - [x] 23.8 ([PRLINK]) together. **Said about it at home:** Chips, at his hull once
+  - [x] 23.8 ([#227](https://github.com/James-Thibaudeau/tidewake/pull/227)) together. **Said about it at home:** Chips, at his hull once
     his favour is done, while you own a helmet; Sable, once, the first time you meet them in
     port after a dive (`FRIEND.dived`); Grandma, that you walked on the sea floor and, later,
     that something looked back (`dive:first`, `dive:deep`). Both are part of "everything",
