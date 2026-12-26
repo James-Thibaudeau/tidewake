@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { waveHeight, NOISE_GLSL } from './waves.js';
 import { CAST_GLSL, takeCast } from './sea-shadow.js';
+import { fogUniforms, hasAir } from './render/air.js';
 
 const MAXP = 72;          // history points per strip
 const STRIPS = 3;         // 0 = stern trail, 1/2 = port/starboard arms
@@ -17,12 +18,14 @@ varying vec2 vUv;
 varying float vAge;
 varying float vInt;
 varying vec3 vWorld;
+#include <fog_pars_vertex>
 void main() {
   vUv = uv; vAge = aAge; vInt = aInt;
   vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  mv.z += 0.4; // sit just above the water so crests don't slice it
-  gl_Position = projectionMatrix * mv;
+  vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+  mvPosition.z += 0.4; // sit just above the water so crests don't slice it
+  gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
 }`;
 
 const frag = /* glsl */ `
@@ -33,6 +36,7 @@ varying float vInt;
 varying vec3 vWorld;
 ${NOISE_GLSL}
 ${CAST_GLSL}
+#include <fog_pars_fragment>
 void main() {
   vec3 sun = castTint(vWorld); // (asked before any pixel is dropped: it looks at its neighbours)
   if (vAge >= 0.999 || vInt < 0.01) discard;
@@ -54,6 +58,7 @@ void main() {
   if (a < 0.01) discard;
   gl_FragColor = vec4(vec3(0.86, 0.92, 0.95) * min(uLight, vec3(1.05)) * sun, a);
   #include <colorspace_fragment>
+  #include <fog_fragment>
 }`;
 
 export class Wake {
@@ -80,9 +85,9 @@ export class Wake {
     g.setAttribute('aInt', new THREE.BufferAttribute(this.ints, 1));
     g.setIndex(idx);
     this.material = takeCast(new THREE.ShaderMaterial({
-      uniforms: { uLight: { value: new THREE.Color(1, 1, 1) }, uScale: { value: 1 } },
+      uniforms: { ...fogUniforms(), uLight: { value: new THREE.Color(1, 1, 1) }, uScale: { value: 1 } },
       vertexShader: vert, fragmentShader: frag,
-      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: hasAir(), // (in the air the sea it lies on is in; on Low, as ever, in none)
     }));
     this.mesh = new THREE.Mesh(g, this.material);
     this.mesh.frustumCulled = false;

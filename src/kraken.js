@@ -21,6 +21,7 @@ import { part, merge, propMaterial, propOutline } from './props.js';
 import { clamp, lerp, smoothstep, damp, TAU } from './util.js';
 import { TowLine } from './tow.js';
 import { quick } from './render/drawing.js';
+import { fogUniforms } from './render/air.js';
 
 // ---------------------------------------------------------------- tuning
 const N_TENT = 7;            // tentacles that strike (one more slot is the coil round the Redwing)
@@ -114,7 +115,7 @@ void main() {
 function decalMaterial(color, { soft = 0.35, lift = 0.12 } = {}) {
   return new THREE.ShaderMaterial({
     uniforms: {
-      ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms,
+      ...fogUniforms(), ...waveUniforms,
       uColor: { value: new THREE.Color(color) }, uAlpha: { value: 0 }, uRim: { value: 0 },
       uSoft: { value: soft }, uLift: { value: lift },
     },

@@ -14,8 +14,8 @@
 // No three.js here: tools/check.mjs reads it in Node (the `render` check).
 
 /** Every effect there is (fx.js), in the order they are listed in `?fx=`. `copy` is for the sea's reflections (25.8): no setting has it yet. */
-export const EFFECTS = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'shadows', 'rim'];
-const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim'];
+export const EFFECTS = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'shadows', 'rim', 'air'];
+const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim', 'air'];
 
 export const TIERS = {
   low: { name: 'Low', offered: true, effects: [], pixels: { desktop: 1, touch: 1 }, draw: 1 },
