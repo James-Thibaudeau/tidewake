@@ -9,6 +9,7 @@
 //   going aboard    walking to your ship ("Go aboard") or the pause menu's "Return to ship" is ashore.leave(),
 //                   which for a town opens the port screen again, as if you had just docked
 //   relay(change)   something built in the town changes while you walk it: under a dark screen it is laid again, you where you stood
+//   show(look)      the camera lifted over the roofs for a moment, to look at something (what was built)
 //   lend(I)         what the sea has built (every island in range, Port Haven's town, pier and slipway among
 //                   them, and your ship) lent to the town's scene while you walk, and given back after: the
 //                   town is the one you sailed up to, and nothing is built a second time
@@ -27,10 +28,14 @@ import { headingOf } from './util.js';
 /** The towns that can be walked so far, by name. */
 export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor', 'Rowanmouth']);
 
+/** How the camera shows you something over the roofs: how far over your feet and behind you it is (m), and for how long (s). */
+const SHOW = { up: 8, back: 3, hold: 4.5 };
+
 export class Towns {
   constructor(game) {
     this.game = game;
     this.visit = null;   // (while the town is laid again under you: who has spoken so far, town-people-play.js)
+    this.shown = 0;      // s the camera still looks over the roofs at something (show)
   }
 
   /** Can island I's town be walked: a port of the sea the boat is in, with a town that is ready for it? */
@@ -63,13 +68,13 @@ export class Towns {
   /**
    * Something built in the town changes while you walk it (a share of the house on the far harbour's hill: far-port.js).
    * What the sea has built is lent to the walk, so it can't be built again under your feet: the picture goes dark, all of
-   * it is given back, `change()` is made, and the town is laid as it is now with you where you stood, turned to `look`
-   * ({ x, z }, the level's space). It is the same visit: nobody starts again on what they have said.
+   * it is given back, `change()` is made, and the town is laid as it is now with you where you stood, and shows you `look`
+   * (as show()). It is the same visit: nobody starts again on what they have said.
    */
   async relay(change, look = null) {
     const g = this.game, A = g.ashore, I = A.island;
     if (!this.walking || !A.active) return change();
-    const p = A.ctl.pos, at = { x: p.x, y: p.y, z: p.z, yaw: look ? headingOf(look.x - p.x, look.z - p.z) : A.ctl.yaw }, K = A.town.people;
+    const p = A.ctl.pos, at = { x: p.x, y: p.y, z: p.z, yaw: A.ctl.yaw, look }, K = A.town.people;
     this.visit = { spoke: K.spoke, heard: K.heard };
     await A.leave({ again: true });
     change();
@@ -77,12 +82,21 @@ export class Towns {
     this.visit = null;
   }
 
-  /** Turn you, and the camera behind you, to face `look` ({ x, z }, the level's space). */
-  turnTo(look) {
+  /**
+   * While the picture is dark: turn you to `look` ({ x, y, z }, the level's space) and lift the camera over the roofs to look at
+   * it too, for `hold` s or until you walk off; then it comes back down behind you. show(null) brings it down now.
+   */
+  show(look, hold = SHOW.hold) {
     const A = this.game.ashore, p = A.ctl?.pos;
-    if (!p || !look) return;
-    A.ctl.yaw = headingOf(look.x - p.x, look.z - p.z);
-    A.cam.snap(A.ctl, A.ctl.yaw);
+    if (!p) return;
+    this.shown = 0;
+    if (!look) { A.cam.sit(null); return; }
+    const yaw = headingOf(look.x - p.x, look.z - p.z), s = Math.sin(yaw), c = Math.cos(yaw), y = p.y + SHOW.up, far = Math.hypot(look.x - p.x, look.z - p.z) + SHOW.back;
+    A.ctl.yaw = yaw;
+    A.cam.snap(A.ctl, yaw);
+    A.cam.sit({ x: p.x - s * SHOW.back, y, z: p.z - c * SHOW.back, yaw, pitch: Math.atan2(y - look.y, far) });
+    A.cam.seenK = 1;
+    this.shown = hold;
   }
 
   /** Is Sable in port I today, the Redwing tied up there (moored now, if she wasn't yet)? At home by their own rules, at a far port by its. */
@@ -168,6 +182,7 @@ export class Towns {
     g.rival?.ride(dt, g.elapsed, { angle: w.windAngle, strength: w.windStrength });
     g.streamer.animate(g.elapsed, g.env.night, b.pos, g.isleEnv());
     if (p) g.streamer.lod(I.x + p.x, I.z + p.z);
+    if (this.shown > 0 && ((this.shown -= dt) <= 0 || Math.hypot(A.ctl.vel.x, A.ctl.vel.z) > 0.5)) this.show(null);
   }
 }
 

@@ -121,6 +121,7 @@ export function farDebug(g, at, n) {
   }
   if (at === 'dock' || at === 'house') {
     const W = F.farWorld(), H = (at === 'dock' && W.villages[n]) || W.harbour;
+    if (g.ashore.active) throw new Error('On foot: await tidewake.ashore.leave() first (what the sea has built is lent to the walk).');
     if (!F.out || g.dockedIsland !== H) {
       if (!F.out) farDebug(g, 'harbour');
       atHelm(g);

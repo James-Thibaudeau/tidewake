@@ -29,7 +29,7 @@ export const TOPS = {
   Lanternfall: { paint: 'masthead:paperLantern', wrap: '#e8743a', view: { right: 1.3, up: 2.1, back: 1.5 } },
   Brightwater: { piece: 'extra:redSash', wrap: '#c9372f', view: { up: 4.2, back: 2.8 } },
   Windrest: { piece: 'hat:millerCap', wrap: '#efe6d2', view: { right: 1.6, up: 5.4, back: -3.4, turn: -0.12 } },
-  Rowanmouth: { piece: 'hat:headband', wrap: '#3f5488', view: { up: 5.6, back: 2.6 } },
+  Rowanmouth: { piece: 'hat:headband', wrap: '#3f5488', view: { right: -5, up: 8, back: -5, tip: 0.15 } },
 };
 
 export const topOf = (port) => ({ wrap: null, ...TOPS[port], view: { ...PLAIN, ...TOPS[port]?.view } });

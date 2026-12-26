@@ -21,7 +21,7 @@ export function lineOf(P, { port, R, talk = [], night = false, k = 0, freed = fa
     return W?.home ? { who: who.replace(/^./, (c) => c.toUpperCase()), lines: W.home, once: P.with || P.id } : null;
   }
   if (P.kind === 'sable') return sable ? { who: SPEAKER, lines: [sable] } : null;
-  if (P.says === 'talk') return talk.length ? { who: talk[k % talk.length].eyebrow, lines: [talk[k % talk.length].text] } : null;
+  if (P.says === 'talk') return talk.length ? { who: talk[k % talk.length].eyebrow, lines: [talk[k % talk.length].said || talk[k % talk.length].text] } : null;
   const F = P.says && FOLK[port]?.[P.says];
   return F ? { who: F.who, lines: [(freed && F.freed) || F.line] } : null;
 }

@@ -293,13 +293,13 @@ src/
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   town-near-north.js the northern towns' near kit, as its differences from the home one: stone, coral and snow (pure)
   town-near-south.js  the southern near kit (Lanternfall, Brightwater, Windrest): what differs from the home one, and each palette's look (pure)
-  town-near-east.js  the eastern near kit (the far sea's: Rowanmouth's, once it can be walked): signs that are the things themselves, tubs, bales, jars, a tree or a basin on the square, each palette's look (pure)
+  town-near-east.js  the eastern near kit (the far sea's): signs that are the things themselves, tubs, bales, jars, a tree or a basin on the square, each palette's look (pure)
   sea-town.js     a port's town as seen from the sea: its batches, windows that light one at a time after dusk, lamps, boats, smoke, levels of detail
-  towns.js        walking a port's town (game.towns): Step ashore, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane
+  towns.js        walking a port's town (game.towns): Step ashore in either sea, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane, a town laid again as something is built in it
   town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)
   town-people.js  who is in a town on foot and where: the keepers, the townsfolk and their walks, whoever has come home; what they cost to draw (pure)
   town-lines.js   which line each of them says as you walk up (pure)
-  town-record.js  what the save keeps of the towns you have walked (pure)
+  town-record.js  what the save keeps of the towns you have walked, and under what name (pure)
   town-tops.js    the bench at the top of each town: how its view is framed, the keepsake beside it, how near the top you are (pure)
   town-near-way.js  the way up drawn in the near kit: stairs, galleries, rails, the bench, the keepsake's parcel (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay

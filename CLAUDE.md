@@ -108,7 +108,7 @@ twice any other, houses on piles at the water's edge, a stair from the quay to t
 five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
 triangles counted against the budget; the eastern kit in its three palettes: Rowanmouth at each share of its house, and the two fishing villages on their own islands, `towns`) and walking the ports (each port's town as a level: every place and the way up to
 its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to,
-no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, upright phone or not, looking past your shoulder where a wall is close and never hunting, `townplay`; its people: everybody on the ground as it is drawn with room round them, a day and a night of their walks at 30, 60 and 144 frames a second with you in the way, every line somebody's and said, whoever has come home at every port, the budget on foot with them in it, old saves, `townfolk`; the benches at the top: each view shows your ship with nothing in its way on both shapes of screen, the camera's way up and back never in a wall, a keepsake each that is real, hinted at and given once, Saltmarsh's findable after its mountain wakes, old saves, a town with no line of its own, `benches`) and the ridge walk (its baked data: one
+no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, upright phone or not, looking past your shoulder where a wall is close and never hunting, `townplay`; its people: everybody on the ground as it is drawn with room round them, a day and a night of their walks at 30, 60 and 144 frames a second with you in the way, every line somebody's and said, whoever has come home at every port, the budget on foot with them in it, old saves, `townfolk`; the benches at the top: each view shows your ship with nothing in its way on both shapes of screen, the camera's way up and back never in a wall, a keepsake each that is real, hinted at and given once, Saltmarsh's findable after its mountain wakes, old saves, a town with no line of its own, `benches`; Rowanmouth held to all four as the home ports are, at every share of its house, its two side piers and Sable's place on the third walked out and back) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
 and hops within the plan's limits, the cloud (what stands above it, how much of the path goes under, who is
@@ -119,7 +119,7 @@ no stat differing between the two ships, the launch's words, old saves keeping t
 the way down the ways, open water round the rock, her berth clear of every pier, `launch`) and the far sea on paper (the home sea unmoved with it built, the far sea against `tools/far-baseline.json`, the cairn's
 island and the water to the harbour's quay, its zones on the CPU and in its shader, every far island laid out, climbed and to its flower, provisions'
 sums, who may cross, how a voyage ends, names (kept by id, never one in use, changed only in port, shown escaped), his last cairn (on one island, on sand by every landing, walked to by the climber, its page kept, its words as approved), the far page inked and kept, the map
-finished once every island you name is named, the save's record and the house's shares; Rowanmouth: its gate wide enough and clear water through it to three piers, Sable's race in over open water, every line of its board and theirs said and only when it should be, docking there leaving the home sea's records alone, saves from before it; the two villages: the islands the rule gives, the way to each by water, their words, a wreck coming to one, an old save's name let go, `far`). One group at a time:
+finished once every island you name is named, the save's record and the house's shares; Rowanmouth: its gate wide enough and clear water through it to three piers, Sable's race in over open water, every line of its board and theirs said and only when it should be, docking and walking there leaving the home sea's records alone, saves from before it; the two villages: the islands the rule gives, the way to each by water, their words, a wreck coming to one, an old save's name let go, `far`). One group at a time:
 `node tools/check.mjs imports`.
 
 Each group runs in a process of its own, several at a time (half the cores,
@@ -253,13 +253,14 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   A port has a town when `PORTS[name].ready`; the rest keep `buildPort`'s huts.
   Laying out a town must draw nothing from the world's `rng()`. Things that live on islands get
   `update(time, night, boat, env)`: `env` is the hour, the wind and how far weather dims a lamp.
-  Up close (22.3): `town-near.js` (pure) is each style's near kit (`NEAR_KITS`: `home`, `northern` in `town-near-north.js`, `southern` in `town-near-south.js` and `eastern` in `town-near-east.js` (Rowanmouth's, once it can be walked; no writing on it either: a sign is the thing itself), each told as its differences by `over`, with `looks` by palette) laid on a
+  Up close (22.3): `town-near.js` (pure) is each style's near kit (`NEAR_KITS`: `home`, `northern` in `town-near-north.js`, `southern` in `town-near-south.js` and `eastern` in `town-near-east.js` (the far sea's; no writing on it either: a sign is the thing itself), each told as its differences by `over`, with `looks` by palette) laid on a
   town level (`nearTown(level)`: door frames, sills, signs, goods, benches, kerbs, washing), its triangles
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
   (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
-  Rowanmouth, Warmwell and Lionhead are walked in the gallery (`show=street&port=Rowanmouth`) and by the `townnear` check, not yet in the game: with no feature to climb, the way up is a bench at the end of the town's own path (short of the house, where there is one) (`pathWay` in `ashore/town-ways.js`).
-- **Walking a town** (Phase 22: all nine towns; Saltmarsh Harbor until its mountain wakes): *Step ashore* on the port screen
+  In a far town, with no feature to climb, the way up is a bench beside the town's own path (at Rowanmouth short of the house's terrace, whatever has been paid for it) (`pathWay` in `ashore/town-ways.js`).
+  Rowanmouth is walked in the game; Warmwell and Lionhead so far only in the gallery (`show=street&port=Warmwell`) and by the `townnear` check.
+- **Walking a town** (Phase 22: all nine towns at home, Saltmarsh Harbor until its mountain wakes; 24.6b: Rowanmouth): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
   builds `buildTownLevel(I, { ground, paved, layout })` (`ashore/town-level.js`) on the ground as the sea draws it (`drawnHeight` in `island-forms.js`,
   `laidTop` in `town-shapes.js`), draws the way up and the near kit, and lends the level the sea's
@@ -267,22 +268,24 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `ashore/town-play.js` (`ashore.town`) is the places' rings, signs and prompts; a place opens its pane of the
   port screen (`towns.openPlace`, `#portScreen.town`), and the way aboard at the pier is the level's `exit`
   (`ashore.aboard()`: docked again). While walking, `game.inPort` is true (save as docked, music as docked),
-  and the town keeps still while a pane is open (`towns.held`). `level.streets` has the camera keep out of the houses (`STREET` in
+  and the town keeps still while a pane is open (`towns.held`). The town is one of the sea the boat is in (`game.seaWorld`), and **nothing about walking it goes by a port's bare name or
+  number**: its record is `state.towns[townKey(I)]` (`town-record.js`: a home port's name, a far port's `far:<id>`), and whether Sable is there `towns.sableIn(I)`. Something built in the town while you
+  walk it goes through `towns.relay(change, look)` (what the sea has built is lent to the walk: the town is given back and laid again under a dark screen, you where you stood) and `towns.show(look)` looks at it over the roofs. `level.streets` has the camera keep out of the houses (`STREET` in
   `ashore/camera.js`; `level.screens` is what juts out over your head, in its way but not in yours). The words are `town-text.js`; the debug is
   `debug-town.js` (`tidewake.debug.town(port?, at?)`).
   Its people (22.4): `town-people.js` (pure) is who and where (`PEOPLE` by town: keepers' looks, townsfolk with a place or a
   walk in the town's own `[s, d]`; `guestsAt` for Grandma, Sable, his crew and the castaways, by where they live, at the town's `spots` for them where it has any;
   `placePeople(level, port, guests)` on the level as walked, `validatePeople`, `FIGURE` and `peopleCost`), `ashore/town-crowd.js` (pure)
   how they move (`Crowd`: each person's `now`; no colliders, they go round you), `town-lines.js` (pure) which line
-  (`lineOf`), `town-record.js` (pure) the save's `state.towns`, `ashore/town-folk-art.js` the look (one skinned mesh, its ink
+  (`lineOf`), `town-record.js` (pure) the save's `state.towns` and its keys (`townKey`), `ashore/town-folk-art.js` the look (one skinned mesh, its ink
   and the soft quads: 3 draws however many; the shapes are `pieces(q)` in `eruption-folk-art.js`, where `q = 1` is the eruption's and must stay as it is)
   and `ashore/town-people-play.js` (`ashore.town.people`) the game's side. Lines go on the hail banner (`ui.hail(…, { town: true })`).
-  What the harbor is saying comes from `towns.harborTalk(I)`, for the board and the townsfolk alike: new harbor talk goes there.
+  What the harbor is saying comes from `towns.harborTalk(I)`, for the board and the townsfolk alike: new harbor talk goes there (`said`, where the street needs the title too).
   The bench at the top (22.6) is data a town: `TOPS` in `town-tops.js` (pure: how the view is framed, the keepsake as a wardrobe `piece` or a `paint`, its
   cloth) and its card in `KEEPSAKES` (`town-text.js`); a town with neither has a plain view and no keepsake. `sitOut` says what is wrong with a view.
-  `ashore/town-bench.js` (`ashore.town.bench`) is the game's side (*Sit*, the record `state.towns[port].top`, the card; Old Saltmarsh's
+  `ashore/town-bench.js` (`ashore.town.bench`) is the game's side (*Sit*, the record `state.towns[townKey(I)].top`, the card; Old Saltmarsh's
   `level.leftBehind`), `explorer-sit.js` the pose (`ctx.sit`), `camera.js` `sit()` the lift to the view. The pieces are `outfit-town.js` (source `'town'` in
-  `cosmetics.js`), and Lanternfall's lantern is a part of the ship, `masthead` (`boat/mast-lantern.js`). The way up is drawn by `town-near-way.js` in the near kit's
+  `cosmetics.js`; a far town's is `secret` as well, so that a locked one doesn't name the port), and Lanternfall's lantern is a part of the ship, `masthead` (`boat/mast-lantern.js`). The way up is drawn by `town-near-way.js` in the near kit's
   batch, so `NEAR_BUDGET` counts it: the budget is spent, and anything new in a street needs a trim. With a wall close behind you the camera looks past your shoulder
   (`pastShoulder` in `camera.js`), or over your head on an upright phone. On foot the cues are `haven-walk` and `harbour-walk`, a layer more near the top (`climbOf`).
 - **Fireworks**: `fireworks/shells.js` says what a shell is (points, as numbers), `fireworks/sky.js`
@@ -468,7 +471,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   (`ashore/court-art.js`, `ashore/deep-art.js`). The lip is `bare` (no chest, no coins: guard `L.chest`) and has `after`: ask `game.dive.open`,
   not `sites`, for what is there to be found (`siteOpen`, by `state.rival.chapter`). Its eye is laid by the site (`L.eye`), seen from `watch`, once a dive;
   the camera looks down at it through `level.arena` (`pitch`, `lean`). The trench is `trenchOf(world)` in `race-course.js`, for `rival.js` and the lip alike.
-- **Past the edge of the chart** (Phase 24; 24.1 to 24.5 and the sailing halves of 24.6b and 24.7 so far: the far sea can be sailed, charted as you go, its islands landed on and named, his last cairn found, and Rowanmouth docked at): `new World(FAR.seed, 'far')`
+- **Past the edge of the chart** (Phase 24; 24.1 to 24.5 and 24.6b, and the sailing half of 24.7 so far: the far sea can be sailed, charted as you go, its islands landed on and named, his last cairn found, and Rowanmouth docked at and walked): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
   `far-rules.js` (pure) is the rest: the islands' looks (russet is temperate with `I.russet`), the cairn's island, who may cross,
@@ -495,11 +498,13 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `setSail` and `respawn`, `savePort` stays the port at home, and what is kept is `state.far`'s (`last`, by `recordKey`: where a wreck out there comes to and a
   docked save loads; `harbour`, `raced`, `quay`, `greet`, `house`, `lamp`). `far-harbour.js` (pure) says where its piers, gate, Redwing's berth and race are;
   `far-port.js` (`far.port`) is the port (its board has no jobs: `towns.harborTalk` and `ui/port.js` ask `far.port.here`; the house's shares, `world.mendHouse`);
-  `far-sable.js` (`far.sable`) is Sable out there, driving `rival.act` with its own helm while `rival.update` keeps still. It can't be walked yet (not in `WALKABLE`).
+  `far-sable.js` (`far.sable`) is Sable out there, driving `rival.act` with its own helm while `rival.update` keeps still.
+  On foot (24.6b) it is a town as any (*Walking a town*): Sable stands at `level.sable` on the third pier (`sableStand` in `far-harbour.js`) and says the day's line there instead of as you cast off (`far.sable.inPort`,
+  `far.port.greeted`), all three piers are ground (`town-level.js`), and a share of the house paid at the board shows at once (`far-port.js` `pay`, `light`). A walk there counts for no honour of the home towns'.
   The fishing villages (24.7), Warmwell and Lionhead, are ports too: `world.ports` is all three out there, `world.villages` is `{ north, south }` (`I.village`; ask `villageOf(I)`).
   `farPorts` (far-rules.js) picks their islands and `world.placeVillages` makes them ports **after everything else is laid out**, so nothing else moves; their numbers are
   `FAR.villages.ids`, which the save's keys (`VILLAGE_KEYS`) go by. `far-port.js` serves all three (`tied`, `woke`, `talk`; `atHarbour` for what is Rowanmouth's alone), the words are
-  `wordsOf(I)`, found ones are `state.far.ports`. They have talk on the board and no work, and can't be walked yet either.
+  `wordsOf(I)`, found ones are `state.far.ports`. They have talk on the board and no work, and can't be walked yet: that takes a name in `WALKABLE`, `PEOPLE`, words, `TOPS` and a way up; the checks take a town up from `WALKABLE` by themselves (`tools/checks/lib/towns.mjs`).
   His last cairn (24.5) is on one island (`I.hisCairn`; `L.cairn` is a cold island's own, another thing): `ashore/far-cairn.js` (pure) says how
   big it is and where it stands, ashore (`placeCairn`, last in `layoutLevel`, by `placeKit` as the set pieces) and at sea (`cairnAtSea`),
   `ashore/far-cairn-art.js` is the look and `ashore/cairn-play.js` (`ashore.cairn`) the stone and the page (`state.far.cairn`). That island has his

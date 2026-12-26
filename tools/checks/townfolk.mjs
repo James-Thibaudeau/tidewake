@@ -52,6 +52,7 @@ export default async function townfolk() {
     }
     const T1 = { eyebrow: 'Harbor talk', title: '', text: 'one' };
     expect(!lineOf({ kind: 'folk', says: 'talk' }, { port: name, R: rec }) && lineOf({ kind: 'folk', says: 'talk' }, { port: name, R: rec, talk: [T1], k: 3 }).lines[0] === 'one', `${name}: the harbor's talk isn't the board's`);
+    expect(lineOf({ kind: 'folk', says: 'talk' }, { port: name, R: rec, talk: [{ ...T1, said: 'The sails. one' }] }).lines[0] === 'The sails. one', `${name}: the harbor's talk leaves out what it is about, where the board has a title for it`);
 
     // ---- the level as the game lays it, and everybody stood up in it, whoever has come home
     const drawn = drawnHeight(I), T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G), L = kit ? N.walkNear(G, kit) : G;

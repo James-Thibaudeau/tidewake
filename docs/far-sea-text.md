@@ -10,6 +10,8 @@ made in the code and here together; the `far` check holds the cairn's.
 The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
 and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
 drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
+**Waiting to be read:** lines 134 to 144, what Rowanmouth says on foot (24.6b), at
+the end of section 8, and the two short labels marked *new* there.
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,

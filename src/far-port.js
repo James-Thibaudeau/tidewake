@@ -96,7 +96,7 @@ export class FarPort {
   talk() {
     const V = villageOf(this.here), said = V && T.villages[V].talk, day = this.game.state.day || 1;
     const L = said ? said[villageTalk(said.length, day)] : T.harbor.talk[harborTalk(this.R, this.sableDone, day)];
-    return [{ eyebrow: T.harbor.talkEyebrow, title: L.title, text: L.text }];
+    return [{ eyebrow: T.harbor.talkEyebrow, title: L.title, text: L.text, said: `${L.title}. ${L.text}` }];   // (`said`: in the street, where no title stands over it to say who "them" is)
   }
 
   /** Sable's line by the third pier today, or null anywhere else, or while they aren't there (the race in comes first: far-sable.js). */
@@ -153,7 +153,7 @@ export class FarPort {
     };
   }
 
-  /** Pay the next share: the house is mended that far, at once (on foot, while the picture is dark, and you are turned to look at it); and with the last, the lamp in its window at dusk. */
+  /** Pay the next share: the house is mended that far, at once (on foot, while the picture is dark, and it is shown to you over the roofs); and with the last, the lamp in its window at dusk. */
   async pay() {
     const g = this.game, st = g.state;
     if (this.scene || !this.houseCard()) return null;
@@ -170,8 +170,8 @@ export class FarPort {
     return r.paid;
   }
 
-  /** Where the house stands, in the space of the town being walked, or null. */
-  get hill() { return this.game.ashore.level?.town?.house || null; }
+  /** The house's front, in the space of the town being walked: { x, y, z }, or null. */
+  get hill() { const H = this.game.ashore.level?.town?.house; return H ? { x: H.x, y: H.floor + 2.5, z: H.z } : null; }
 
   /**
    * The lamp, once the last share is paid: the evening comes in over the harbour (the hour goes on to dusk, unless it is
@@ -185,10 +185,11 @@ export class FarPort {
     if (g.inPort && g.dockedIsland === I) {
       g.ui.closePort();
       await g.ui.fade(1, 0.8);
-      if (g.towns.walking) g.towns.turnTo(this.hill);
+      if (g.towns.walking) g.towns.show(this.hill, Infinity);
       if (st.dayT > 0.2 && st.dayT < FAR.crossing.dusk) st.dayT = FAR.crossing.dusk;
       await g.ui.fade(0, 1.4);
       await g.rival.scene(this.deck(T.house.light));
+      if (g.towns.walking) g.towns.show(null);
       this.R.lamp = true;
       if (g.inPort) g.savePortState();
       if (g.mode === 'docked') g.ui.openPort(I, 'quests');

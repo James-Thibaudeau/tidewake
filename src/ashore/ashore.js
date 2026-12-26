@@ -222,7 +222,7 @@ export class Ashore {
   /**
    * opts.build: a level builder to use in place of the island's own (the test level: debug.js).
    * opts.town: a port's town, stepped into from the port screen, docked (towns.js): no anchor, no rowboat.
-   * opts.at: where in it to start ({ x, y, z, yaw }) in place of its spawn (a town laid again while you walk it).
+   * opts.at: where in it to start ({ x, y, z, yaw, look }) in place of its spawn, and what to be shown (a town laid again while you walk it: towns.js relay).
    */
   async enter(I, opts = {}) {
     const g = this.game, town = !!opts.town;
@@ -301,7 +301,7 @@ export class Ashore {
     this.splashT = 0;
     this.lastGroundY = L.spawn.y;
 
-    if (opts.at) { const S = opts.at; this.ctl.teleport(S.x, S.y + 0.05, S.z, S.yaw); this.cam.snap(this.ctl, S.yaw); this.lastGroundY = S.y; }
+    if (opts.at) { const S = opts.at; this.ctl.teleport(S.x, S.y + 0.05, S.z, S.yaw); this.cam.snap(this.ctl, S.yaw); this.lastGroundY = S.y; if (S.look) g.towns.show(S.look); }
 
     this.addHandLantern(ex);
     const P = this.progress(I);
