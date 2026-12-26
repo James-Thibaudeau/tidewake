@@ -53,10 +53,10 @@ export async function testIslands(count = 120) {
   return out;
 }
 
-/** { key: fingerprint } for every test island laid out by `layout(I, opts)`. */
-export async function prints(layout, count) {
+/** { key: fingerprint } for every test island laid out by `layout(I, opts)` (or those `mine(i)` says yes to). */
+export async function prints(layout, count, mine = () => true) {
   const out = {};
-  for (const { key, I, landingAngle } of await testIslands(count)) out[key] = fingerprint(layout(I, { landingAngle, plan: 'climb' }));
+  for (const [i, { key, I, landingAngle }] of (await testIslands(count)).entries()) if (mine(i)) out[key] = fingerprint(layout(I, { landingAngle, plan: 'climb' }));
   return out;
 }
 

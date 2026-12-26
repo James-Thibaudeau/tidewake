@@ -52,7 +52,7 @@ Keep it short:
 - **What can run at the same time**, as a short list. Two pieces can run in
   parallel only if neither needs the other's result and they don't edit the same
   files (watch the shared ones: `world.js`, `game.js`, `save.js`, `config.js`,
-  `tools/check.mjs`, `docs/STATUS.md`; STATUS conflicts are easy to fix, the code
+  `docs/STATUS.md`; STATUS conflicts are easy to fix, the code
   ones aren't).
 - **A model and effort for each**, from what the work is:
   - Fable 5.2, high: new levels, art and look-dev, music, hard game feel.
