@@ -126,7 +126,9 @@ function lotColliders(T, out) {
     const M = { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror };
     if (L.footing === 'stilts') out.push(obox(L.x, L.floor - 0.175, L.z, L.hw + 0.15, 0.175, L.hd + 0.15, L.yaw, 'wood'));
     else { const y0 = L.base - 0.7; out.push(obox(L.x, (y0 + L.floor) / 2, L.z, L.hw + 0.15, (L.floor - y0) / 2, L.hd + 0.15, L.yaw, 'stone')); }
-    partColliders(M, tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
+    // (a hollow one, that you go up inside: its walls, and the rest of it but the solid blocks they stand for)
+    if (tpl.shell) partColliders(M, tpl.shell, out, 'shell');
+    partColliders(M, tpl.shell ? tpl.parts.filter((p) => p[1] !== 'hall') : tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
     // the steps down from its door, built up from the ground
     for (const p of K.things.steps.slice(0, L.steps)) {
       const [, , w, h, d, x, y, z] = p, lx = (L.mirror ? -1 : 1) * (x + (tpl.door || 0)), lz = z + L.hd, y0 = L.base - 0.7, y1 = L.floor + y + h;
@@ -240,6 +242,7 @@ export function placesFor(T, out0 = null) {
  *   aboard      { x, y, z, r }: walk into this on the pier to go back aboard
  *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
+ *   inside      a way up inside a building, where it has one: which storey you are in, at(x, y, z), and what is laid there (ashore/town-inside.js)
  *   pier        the pier as an oriented box (layoutTown's)
  *   sable       { x, y, z, yaw }: where Sable stands when they are in, where it isn't on your own pier (the far harbour's third)
  *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair' | 'ice' (a pond)
@@ -329,7 +332,22 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
     spawn, exit: { x: ax, y: W.pier.top, z: az, r: 1.4 }, aboard: { x: ax, y: W.pier.top, z: az, r: 1.4 }, fallBack: spawn,
     checkpoints: [], coins: [], caches: [], chests: [], vault: null, streets: true,
     summit: { x: way.bench.x, y: way.bench.y, z: way.bench.z },
-    places, way, ...(harbour ? { sable: { ...sableStand(I), y: W.pier.top } } : {}),
+    places, way, ...(way.faces ? { faces: way.faces } : {}), ...(way.inside ? { inside: insideOf(way.inside) } : {}), ...(harbour ? { sable: { ...sableStand(I), y: W.pier.top } } : {}),
+  };
+}
+
+/** A way up inside a building (the pagoda: town-ways.js), to be asked where you are in it: `at(x, y, z)`, which storey (or its gallery's), -1 outside. */
+function insideOf(W) {
+  const { frame: F, storeys, gallery: G } = W, c = Math.cos(F.yaw), s = Math.sin(F.yaw), last = storeys.length - 1;
+  return {
+    ...W,
+    at(x, y, z) {
+      const dx = x - F.x, dz = z - F.z, lx = dx * c - dz * s, lz = dx * s + dz * c, ly = y - F.floor;
+      if (ly < storeys[0].y - 0.3 || ly > storeys[last].eave) return -1;
+      const i = Math.max(0, storeys.findLastIndex((S) => ly > S.y - 0.12)), half = storeys[i].w / 2 + 0.25;
+      if (Math.abs(lx) < half && Math.abs(lz) < half) return i;
+      return i === last && lx > 0 && lx < G.x1 + 0.4 && lz > G.z0 - 0.4 && lz < G.z1 + 0.4 ? i : -1;
+    },
   };
 }
 

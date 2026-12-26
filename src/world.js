@@ -1252,6 +1252,9 @@ export class IslandStreamer {
       beam.position.set(lamp.x, lamp.y, lamp.z);
       const b1 = new THREE.Mesh(beamGeo, beamMat); const b2 = new THREE.Mesh(beamGeo, beamMat); b2.rotation.y = Math.PI;
       beam.add(b1, b2);
+      // (out in the far sea the way up goes right by it: from inside its glow you would see nothing else, so it fades as you come up to it)
+      if (this.world.sea === 'far') glow.onBeforeRender = (_r, _s, cam) => { glow.material.opacity = (0.25 + glow.userData.night * 0.75) * smoothstep(12, 34, Math.hypot(cam.matrixWorld.elements[12] - glow.matrixWorld.elements[12], cam.matrixWorld.elements[13] - glow.matrixWorld.elements[13], cam.matrixWorld.elements[14] - glow.matrixWorld.elements[14])); };
+      glow.name = beam.name = 'lamp';   // (put out while you stand up there with it: ashore/town-inside.js)
       group.add(glow, beam);
       this.lamps.push({ owner: I, glow, beam });
     }
@@ -1586,6 +1589,7 @@ export class IslandStreamer {
     beamMat.uniforms.uIntensity.value = smoothstep(0.2, 0.65, night);
     for (const L of this.lamps) {
       L.glow.material.opacity = 0.25 + night * 0.75;
+      L.glow.userData.night = night;
       L.glow.scale.setScalar(10 + night * 14);
       L.beam.visible = night > 0.2;
       L.beam.rotation.y = time * 0.6;

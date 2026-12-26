@@ -29,6 +29,8 @@ export const TOPS = {
   Lanternfall: { paint: 'masthead:paperLantern', wrap: '#e8743a', view: { right: 1.3, up: 2.1, back: 1.5 } },
   Brightwater: { piece: 'extra:redSash', wrap: '#c9372f', view: { up: 4.2, back: 2.8 } },
   Windrest: { piece: 'hat:millerCap', wrap: '#efe6d2', view: { right: 1.6, up: 5.4, back: -3.4, turn: -0.12 } },
+  Warmwell: { piece: 'top:quilted', wrap: '#5a7fa8', carry: 28, view: { right: 4, up: 7, back: -5, turn: -0.3, tip: 0.28 } },
+  Lionhead: { paint: 'figurehead:lionDog', wrap: '#d2552f', view: { right: 0.4, up: 2, back: -0.2 } },
   Rowanmouth: { piece: 'hat:headband', wrap: '#3f5488', view: { right: -5, up: 8, back: -5, tip: 0.15 } },
 };
 
@@ -74,8 +76,8 @@ export function sitOut(L, port, { ship, tall = false }) {
   return out;
 }
 
-/** How near the top of its way up you are in a town (0-1, for the score): as high as the bench, from the pier up, and by it: within `by` m whole, past `off` not at all (a town's own houses may stand higher). */
-export function climbOf(L, pos, y = pos.y, { by = 12, off = 40 } = {}) {
+/** How near the top of its way up you are in a town (0-1, for the score): as high as the bench, from the pier up, and by it: within `by` m whole, past `off` not at all (a town's own houses may stand higher; `carry` in TOPS is nearer, where the bench is close over the square). */
+export function climbOf(L, pos, y = pos.y, { by = 12, off = TOPS[L?.town?.port]?.carry ?? 40 } = {}) {
   const B = L?.way?.bench, unit = (v) => Math.max(0, Math.min(1, v)) || 0;
   return B ? unit((y - L.spawn.y) / Math.max(1, B.y - L.spawn.y)) * unit((off - Math.hypot(pos.x - B.x, pos.z - B.z)) / (off - by)) : 0;
 }

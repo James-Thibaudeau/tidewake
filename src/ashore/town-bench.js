@@ -144,6 +144,6 @@ export class TownBench {
     this.level?.near?.takeParcel?.();
     g.audio.play('fanfare');
     if (!ash) g.ui.toast(TOWN_TEXT.found, 'info');
-    g.ui.showFound({ eyebrow: ash ? this.ashore.nameOf(this.ashore.island) : port, title: item.name, items: [{ icon: item.kind ? 'lantern' : 'needle', name: item.name, text: ash ? text.ash : text.line }], main: 'Wonderful!' });
+    g.ui.showFound({ eyebrow: ash ? this.ashore.nameOf(this.ashore.island) : port, title: item.name, items: [{ icon: !item.kind ? 'needle' : item.kind === 'masthead' ? 'lantern' : 'hull', name: item.name, text: ash ? text.ash : text.line }], main: 'Wonderful!' });
   }
 }

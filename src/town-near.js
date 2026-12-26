@@ -429,8 +429,15 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   const paintFor = (s) => nearPaint(K, colors, s, seed);
   const B = batch(), G = batch(false, true);
   const seen = (p) => !low || seenOnLow(p);
-  for (const I of N.items) emit(B, I.M, (I.solid ? I.parts.map(stood) : I.parts).filter(seen), paintFor(I.seed));
-  for (const I of wayItems(level, K, { low })) emit(B, I.M, I.parts, paintFor(I.seed));
+  // (what is on a building you go up inside waits till after the rest, a storey at a time, so it can be left off with the walls it is on:
+  // its sills and door frames, its open doorways, and at the top its gallery. Nobody sees the top storey's sills: they are left out)
+  const up = level.inside, storeys = up ? up.storeys.map(() => []) : [], storeyOf = (y) => up.storeys.findLastIndex((S) => y > S.y - 0.35);
+  const put = (I, parts) => {
+    if (!up || (I.kind !== 'way' && I.kind !== 'facade') || Math.hypot(I.M.x - up.frame.x, I.M.z - up.frame.z) > up.storeys[0].w) { emit(B, I.M, parts, paintFor(I.seed)); return; }
+    for (const p of parts) { const k = storeyOf(I.M.y - up.frame.floor + (typeof p[6] === 'number' ? p[6] : 0)); if (k < 0) emit(B, I.M, [p], paintFor(I.seed)); else if (I.kind === 'way' || k < storeys.length - 1) storeys[k].push([I, p]); }
+  };
+  for (const I of N.items) put(I, (I.solid ? I.parts.map(stood) : I.parts).filter(seen));
+  for (const I of wayItems(level, K, { low })) put(I, I.parts);
   // the washing: a cord sagging between its two walls, and what hangs from it (both faces, so it shows from either side)
   const rope = hexColor(ROPE);
   for (const C of N.cords) {
@@ -468,10 +475,11 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
       face(G, foot(p), foot(n), inner(n), inner(p), [-p.px, 0, -p.pz], side);
     }
   }
+  const cuts = up ? storeys.map((S) => { const from = B.triangles * 3; for (const [I, p] of S) emit(B, I.M, [p], paintFor(I.seed)); return from; }) : null;
   // (last in the batch, so it can be left off the end once it's yours: ashore/town-art.js)
   const before = B.triangles;
   if (parcel) { const I = parcelItem(level, parcel); emit(B, I.M, I.parts, paintFor(0)); }
-  return { things: B.done(), ground: G.done(), near: N, solids: N.solids, before };
+  return { things: B.done(), ground: G.done(), near: N, solids: N.solids, before, cuts };
 }
 
 // four corners into a batch, turned to face `n`
@@ -516,7 +524,7 @@ export function walkNear(level, N) {
  * textured in the same draw) and the near kit: its things and, not on Low, their ink; its kerbs
  * are in the ground's draw. (On Low the mills' sails go without their ink on foot: ashore/town-art.js.) `sea`: meshTown's arrays, `near`: meshNear's.
  */
-export function nearCost(near, sea, { low = sea.low } = {}) {
+export function nearCost(near, sea, { low = sea.low, inside = 0 } = {}) {
   const C = townCost(sea, { low }).near, sails = low && sea.sails ? { calls: 1, triangles: sea.mills.length * sea.sails.triangles } : { calls: 0, triangles: 0 };
-  return { calls: C.calls + (low ? 1 : 2) - sails.calls, triangles: C.triangles - sails.triangles + near.things.triangles * (low ? 1 : 2) + near.ground.triangles };
+  return { calls: C.calls + (low ? 1 : 2) + (inside ? 1 : 0) - sails.calls, triangles: C.triangles - sails.triangles + inside + near.things.triangles * (low ? 1 : 2) + near.ground.triangles };
 }

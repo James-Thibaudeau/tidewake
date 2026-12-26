@@ -54,6 +54,7 @@
     "ashore/saltmarsh-art.js",
     "ashore/temple.js",
     "ashore/town-art.js",
+    "ashore/town-inside.js",
     "ashore/tumbledown-art.js",
     "ashore/volcanic-life.js",
     "ashore/wreck.js",

@@ -3,9 +3,12 @@
 // and the place's name over it, with the port screen's badge beside it (a job on the board you can take,
 // Grandma's news). Standing on one shows its prompt; pressing it opens the port screen's own pane over the
 // town (towns.js). Run by ashore.js on a level with `places`; nothing on any other.
-// Its people (22.4) are ashore/town-people-play.js's, and the bench at the top with its keepsake (22.6) ashore/town-bench.js's, both run from here.
+// Its people (22.4) are ashore/town-people-play.js's, and the bench at the top with its keepsake (22.6) ashore/town-bench.js's, both run from here;
+// so are the hot springs (24.7: the toast the first time you wade into one) and the inside of the pagoda (ashore/town-inside.js).
 import * as THREE from 'three';
-import { PLACE_TEXT } from '../town-text.js';
+import { PLACE_TEXT, SPRINGS } from '../town-text.js';
+import { townKey, townRecord, meet } from '../town-record.js';
+import { inPool } from './town-ways.js';
 import { climbOf } from '../town-tops.js';
 import { TownPeople } from './town-people-play.js';
 import { TownBench } from './town-bench.js';
@@ -86,6 +89,8 @@ export class TownPlay {
     });
     this.ashore.scene.add(this.group);
     this.people.enter(L);
+    this.pools = L.way?.pools || null;   // (hot ones you can wade into: ashore/town-ways.js)
+    this.wet = false;
     L.company = () => this.people.standing;   // (the camera, close to a wall, looks past your shoulder on the side with nobody in the way: camera.js)
     this.refresh();
   }
@@ -121,6 +126,8 @@ export class TownPlay {
   /** Each frame: the spot you stand on glows; signs show when near enough to read and fade further off; the people go about their day. */
   update(dt, pos) {
     this.people.update(dt, pos);
+    if (this.pools) this.wade(pos);
+    this.ashore.level.near?.inside?.update(pos, this.ashore.ctl.grounded, this.game.env.night);
     const away = this.bench.view, eye = this.game.camera.position;   // (from the bench, the view is only the town)
     if (this.group) this.group.visible = away < 0.5;
     for (const Q of this.places) {
@@ -130,6 +137,17 @@ export class TownPlay {
       Q.sign.material.opacity = Math.max(0, Math.min(1, (NEAR.sign - d) / 6, (Q.sign.position.distanceTo(eye) - NEAR.under) / 2));
       Q.sign.visible = Q.sign.material.opacity > 0.01;
     }
+  }
+
+  /** In and out of a hot spring: a splash, and the first time ever a word on it, kept as what is said once is. */
+  wade(pos) {
+    const g = this.game, was = this.wet;
+    this.wet = this.pools.some((Q) => Math.abs(pos.y - Q.y) < 0.6 && inPool(Q, pos.x, pos.z));
+    if (!this.wet || was) return;
+    g.audio.play('splash', { volume: 0.35 });
+    if (!meet(townRecord(g.state, townKey(this.ashore.level.port)), 'springs')) return;
+    g.savePortState();
+    g.ui.toast(SPRINGS.in, 'info');
   }
 
   /** For the score (music-cues.js): how near the top of the way up you are, by the ground you last stood on. */

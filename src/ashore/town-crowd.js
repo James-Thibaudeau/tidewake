@@ -14,11 +14,11 @@ import { damp, dampAngle, headingOf, wrapAngle, clamp, smoothstep } from '../uti
 import { BODY, roomAt } from '../town-people.js';
 
 /**
- * How near you they notice (`look`), how near you may speak to them (`talk`), how far a walker goes round you
+ * How near you they notice (`look`), how near you may speak to them (`talk`; `hail`: to somebody in a pool or up on a roof), how far a walker goes round you
  * (`round`, from `ahead` before to past), how near is too near (`touch`), how far off you must be for anyone to come out or
  * go in (`change`; `far`: even while you look), the hour they do (`dusk`: how dark, on and off), and how fast a lamp comes up.
  */
-export const CROWD = { look: 5, talk: 2.3, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
+export const CROWD = { look: 5, talk: 2.3, hail: 3.6, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
 const SHOULDER = 0.46; // a walker keeps this far from you, whatever happens
 const STRIDE = 7.2;   // the walk's phase a metre (a child's shorter legs go by their size)
 
@@ -157,10 +157,10 @@ export class Crowd {
 
   /** The nearest of them you could speak to where you stand: out, near enough and on your level. `ok(P)`: who counts. */
   beside(me, ok = null) {
-    let best = null, bd = CROWD.talk;
+    let best = null, bd = Infinity;
     for (const P of this.list) {
       const N = P.now, d = Math.hypot(N.x - me.x, N.z - me.z);
-      if (N.out && d < bd && Math.abs(N.y - me.y) < 1.8 && (!ok || ok(P))) { best = P; bd = d; }
+      if (N.out && d < bd && d < (P.fixed ? CROWD.hail : CROWD.talk) && Math.abs(N.y - me.y) < (P.fixed ? 5 : 1.8) && (!ok || ok(P))) { best = P; bd = d; }
     }
     return best;
   }

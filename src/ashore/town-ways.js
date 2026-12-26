@@ -12,11 +12,14 @@
 //   Driftwood Landing       a stair up her ribs, along her side, to a lookout on her keel
 //   Frostharbor             the path up the hill to the longhall's door
 //   Windrest                a path along the ridge in front of all five mills
-//   a town with no feature  its own path up the hill, to a bench at the end of it
+//   Rowanmouth              its own path up the hill, to a bench beside it, short of the house
+//   Warmwell                a path from behind the drying racks past the hot springs (and a spur down to the water), to a bench above them
+//   Lionhead                a causeway to the pagoda's door, and up inside it, two flights a storey, to a gallery round the side of the top one
 // Pure: no three.js, no DOM.
 import { lotPoint } from '../town-layout.js';
 import { stairOf } from '../town-stair.js';
 import { hullHalf, hullTop } from '../town-bits.js';
+import { STOREY, DOORWAY } from '../town-east-villages.js';
 import { obox } from './shapes.js';
 
 /**
@@ -45,13 +48,19 @@ export function inPlan(c, x, z, grow = 0) {
   return Math.abs(rx * cs - rz * sn) <= c.h[0] + grow && Math.abs(rx * sn + rz * cs) <= c.h[2] + grow;
 }
 
+/** Is (x, z) in the water of pool Q (a way's `pools`)? */
+export function inPool(Q, x, z) {
+  const c = Math.cos(Q.yaw), s = Math.sin(Q.yaw), dx = x - Q.x, dz = z - Q.z;
+  return Math.hypot((dx * c - dz * s) / Q.rx, (dx * s + dz * c) / Q.rz) < 1;
+}
+
 /** A collider's bottom and top. */
 export const spanOf = (c) => (c.type === 'box' ? [c.min[1], c.max[1]] : c.type === 'cyl' ? [c.y0, c.y1] : [c.c[1] - c.h[1], c.c[1] + c.h[1]]);
 
 /**
  * A piece of something walked on, in frame F's space: its middle, the way along it (ax, az), half its
  * length and width, its top over F's floor. `rail`: which sides may take a rail ('sides', the two
- * along it; 'all'; or none); `slab`: its thickness where there is room under it; `laid: false` for
+ * along it; 'all'; a list of them, [u, v] each: [0, 1] is the one along it on its right; or none); `slab`: its thickness where there is room under it; `laid: false` for
  * one that stands on something already there (a wall's top) and only wants its rails; `solid`: built up from
  * the ground however much room there is.
  */
@@ -108,7 +117,7 @@ export function railed(F, pieces, ground, colliders) {
   const W = TOWN_WALK, out = [];
   for (const P of pieces) {
     if (!P.rail) continue;
-    const sides = [[0, 1], [0, -1]];
+    const sides = Array.isArray(P.rail) ? P.rail : [[0, 1], [0, -1]];
     if (P.rail === 'all') sides.push([1, 0], [-1, 0]);
     const top = F.floor + P.top;
     for (const [su, sv] of sides) {
@@ -299,6 +308,82 @@ function ridgeWay(T) {
   return { pieces: [], paving: [{ kind: 'path', w: 1.7, pts }], frame: F, bench: [0, 0, null, 0], keepsake: [1.4, -0.4, null], foot: null };
 }
 
+/** Points along `route` ([x, z] each, in frame F's space) as a ribbon of paving, its corners rounded off. */
+function trail(F, route, w) {
+  const P = route.map(([x, z]) => lotPoint(F, x, z)), at = (i) => P[Math.max(0, Math.min(P.length - 1, i))], pts = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 1.4));
+    for (let j = i ? 1 : 0; j <= n; j++) {
+      const t = j / n, u = [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t));
+      pts.push({ x: u[0], z: u[1] });
+    }
+  }
+  pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; p.px = (b.z - a.z) / l; p.pz = -(b.x - a.x) / l; });
+  return { kind: 'path', w, pts };
+}
+
+/** Warmwell: from the end of the lane, behind the drying racks, past the hot springs and on up the hill to a bench above them; and a spur down to the water. */
+function springsWay(T) {
+  const L = T.feature, { walk, spur, waters } = T.spec.kit.templates[L.kind], main = trail(L, walk, 1.7), end = main.pts[main.pts.length - 1];
+  // (looking down over the springs' steam to the pier)
+  const F = { x: end.x, z: end.z, yaw: L.yaw + SPRINGS_LOOK, floor: 0 };
+  const pools = waters.map(([x, z, rx, rz]) => { const [px, pz] = lotPoint(L, x, z); return { x: px, z: pz, rx, rz, yaw: L.yaw, y: L.floor }; });
+  return { pieces: [], paving: [main, trail(L, spur, 1.4)], frame: F, bench: [0, -1.3, null, 0], keepsake: [1.5, -1.1, null], foot: null, pools };
+}
+const SPRINGS_LOOK = 0.72; // (rad) which way that bench is turned from the way the springs face: at the pier
+
+/**
+ * Lionhead's pagoda, up the inside: two flights a storey, the one along its back up from the right to a landing on the
+ * left, the one along its front on up to the right, to the floor of the next. Nothing of it stands clear of the walls, so
+ * there is nowhere to fall, and one rail between the two flights does for both. At the top a door on the right leads out
+ * onto a gallery that lies on the roof below. Its front door stands over the sea: a causeway comes round to it from the quay's end.
+ */
+function pagodaWay(T) {
+  const W = TOWN_WALK, L = T.feature, P = [], rails = [], n5 = STOREY.length - 1, slab = 0.2, flights = [];
+  const put = (x0, x1, z0, z1, top, o = {}) => P.push(piece((x0 + x1) / 2, (z0 + z1) / 2, 1, 0, (x1 - x0) / 2, (z1 - z0) / 2, top, { rail: false, slab, tag: 'inside', ...o }));
+  const rail = (x0, x1, z0, z1, y0, y1) => rails.push([x0, x1, z0, z1, y0, y1]);
+  for (let i = 0; i < n5; i++) {
+    const S = STOREY[i], U = STOREY[i + 1], n = Math.ceil((U.y - S.y) / 2 / W.rise), dy = (U.y - S.y) / 2 / n, tl = Math.min(W.tread, (2 * (U.in - 0.95)) / (n - 1), 2.7 / (n - 1)), a = (tl * (n - 1)) / 2;
+    // (on the ground the front flight keeps back from the door, and has a rail on that side too)
+    const front = i ? S.in : S.in / 2, mid = S.y + (U.y - S.y) / 2;
+    for (let j = 1; j < n; j++) put(a - tl * j, a - tl * (j - 1), -S.in, 0, S.y + dy * j);
+    put(-S.in, -a, -S.in, front, mid);
+    for (let j = 1; j < n; j++) put(-a + tl * (j - 1), -a + tl * j, 0, front, mid + dy * j);
+    put(a, U.in, -U.in, U.in, U.y);
+    rail(-a + tl, a - tl, -0.03, 0.03, S.y, U.y + 1.6);
+    if (!i) { rail(-S.in, a, front, front + 0.06, mid - slab, U.y + 1.2); rail(a - 0.06, a, front, U.in, U.y, U.y + 2.2); }
+    flights.push({ a, tl, n, dy, front, mid });
+  }
+  // the top floor: a little way out over the back flight, as far as leaves room for your head on it
+  const S = STOREY[n5], { a, tl } = flights[n5 - 1], out = S.w / 2;
+  const back = a - tl * 1.4;
+  put(back, a, -S.in, 0, S.y);
+  rail(back, a - tl, -0.06, 0, S.y, S.eave); rail(back, back + 0.06, -S.in, 0, S.y, S.eave);
+  // the gallery, and out to it through the wall
+  const x1 = out + 1.65;
+  put(S.in, out, -DOORWAY.side[0], DOORWAY.side[0], S.y);
+  P.push(piece((out + x1) / 2, GALLERY.z, 1, 0, (x1 - out) / 2, GALLERY.half, S.y, { rail: 'all', slab, tag: 'wood' }));
+  // the way in: along the front from the quay's end, up three steps, to a landing before the door
+  const z0 = L.hd + 0.12, z1 = z0 + W.stair + 0.2, zc = (z0 + z1) / 2, hw = (z1 - z0) / 2, sx = 1.15, up = 4, st = 0.4, door = STOREY[0], sea = [[0, 1], [0, -1]];
+  const land = piece(0, (door.w / 2 + z1) / 2, 1, 0, sx, (z1 - door.w / 2) / 2, door.y, { rail: [[0, 1], [0, -1], [-1, 0]], solid: true }), way = [];
+  for (let j = 1; j < up; j++) way.push(piece(sx + st * (j - 0.5), zc, 1, 0, st / 2, hw, door.y * (1 - j / up), { rail: sea, solid: true }));
+  const x2 = sx + st * (up - 1), end = causewayEnd(T, zc);
+  way.push(piece((x2 + end) / 2, zc, 1, 0, (end - x2) / 2, hw, 0, { rail: sea, solid: true }));
+  const inside = { storeys: STOREY, flights, top: { x0: back, x1: a }, gallery: { x0: out, x1, z0: GALLERY.z - GALLERY.half, z1: GALLERY.z + GALLERY.half } };
+  // (the view straight in at its front, all the way up, so left and right on the stick run along the flights)
+  const face = (w, base, top) => ({ path: [[-w, 0], [w, 0]].map(([x, z]) => lotPoint(L, x, z)), base: L.floor + base, top: L.floor + top, reach: door.w / 2 + 0.1, pitch: 0.24, extra: 1.2 });
+  return { pieces: [...way.reverse(), land, ...P], rails, inside, faces: [face(1.6, door.y - 0.2, S.eave)], bench: [out + W.bench.hd + 0.03, -1.55, S.y, Math.PI / 2], keepsake: [out + 0.8, 1.35, S.y], foot: [end - 0.6, zc] };
+}
+const GALLERY = { z: -0.35, half: 2.35 }; // the pagoda's: its middle along the wall and half how long it is
+
+/** How far along from the pagoda the quay's end is, by its paving, on the line `z` in front of it. */
+function causewayEnd(T, z) {
+  const L = T.feature, quay = T.paving.find((P) => P.kind === 'quay'), c = Math.cos(L.yaw), s = Math.sin(L.yaw);
+  const ends = [quay.pts[0], quay.pts[quay.pts.length - 1]].map((p) => [-1, 1].map((e) => { const dx = p.x + (p.px * e * quay.w) / 2 - L.x, dz = p.z + (p.pz * e * quay.w) / 2 - L.z; return [dx * c - dz * s, dx * s + dz * c]; }));
+  const [[ax, az], [bx, bz]] = ends.sort((p, q) => Math.hypot(...p[0]) - Math.hypot(...q[0]))[0];
+  return ax + ((bx - ax) * (z - az)) / (bz - az) + 0.5;
+}
+
 const BESIDE = 2.6; // how far from the middle of the path that bench is
 
 /** A town with no feature to climb (the far sea's, Phase 24.6: the harbour's stands in the water): the path it has up the hill (layoutTown's), and a bench at the end of it, looking back down to the sea. */
@@ -310,15 +395,16 @@ function pathWay(T) {
   return { pieces: [], frame: { x: end.x, z: end.z, yaw: Math.atan2(from.x - end.x, from.z - end.z), floor: 0 }, bench: [0, -1.1, null, 0], keepsake: [1.4, -1.0, null], foot: null };
 }
 
-const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: gateWay, bullRing: ringWay, upturnedHull: hullWay, lanternStair: stairWay, longhall: hallWay, windmills: ridgeWay };
+const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: gateWay, bullRing: ringWay, upturnedHull: hullWay, lanternStair: stairWay, longhall: hallWay, windmills: ridgeWay, greatGate: pathWay, hotSprings: springsWay, pagoda: pagodaWay };
 
 /**
  * Town T's way up, laid: its pieces as colliders (pushed into `colliders`, which it reads for what is
- * beside them), its rails, its bench. Returns { feature, pieces, colliders, paving, foot, bench, seat, keepsake }
+ * beside them), its rails, its bench. Returns { feature, pieces, colliders, paving, foot, bench, seat, keepsake, and where it has them
+ * `inside` (a way up inside a building: its storeys, flights and frame), `faces` (camera.js's) and `pools` (water to wade into) }
  * (`bench`: where you stand to sit; `seat`: the bench's own collider; foot, bench and keepsake in the island's space, y filled in by the level).
  */
 export function wayFor(T, ground, colliders) {
-  const kind = T.spec.feature, make = T.spec.sea === 'far' ? pathWay : WAYS[kind];   // (the villages' own ways come with walking them)
+  const kind = T.spec.feature, make = WAYS[kind];
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
   const L = T.feature, F = L ? { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor } : ISLAND, W = make(T, ground);
   const B = W.frame || F, out = [];
@@ -330,6 +416,7 @@ export function wayFor(T, ground, colliders) {
   const all = [...colliders, ...out];
   const rails = [];
   for (const P of [...W.pieces, ...(W.extra || [])]) rails.push(...railed(P.frame || F, [P], ground, all));
+  for (const [x0, x1, z0, z1, y0, y1] of W.rails || []) { const [x, z] = lotPoint(F, (x0 + x1) / 2, (z0 + z1) / 2); rails.push(obox(x, F.floor + (y0 + y1) / 2, z, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, F.yaw, 'inside')); }
   out.push(...rails);
   const at = (p, y) => { if (!p) return null; const [x, z] = lotPoint(B, p[0], p[1]); return { x, z, y: y ?? (p[2] != null ? B.floor + p[2] : undefined) }; };
   const footAt = W.footAt || (W.foot ? (() => { const [x, z] = lotPoint(F, W.foot[0], W.foot[1]); return { x, z }; })() : null);
@@ -337,5 +424,6 @@ export function wayFor(T, ground, colliders) {
     feature: kind, pieces: W.pieces.length, colliders: out, rails: rails.length, paving: W.paving || [],
     treads: W.pieces.map((P) => { const G = P.frame || F, [x, z] = lotPoint(G, P.cx, P.cz); return { x, z, y: G.floor + P.top }; }),
     foot: footAt, bench: b.sit, seat: b.collider, keepsake: at(W.keepsake), door: W.door ?? null,
+    ...(W.inside ? { inside: { ...W.inside, frame: F, rails: W.rails } } : {}), ...(W.faces ? { faces: W.faces } : {}), ...(W.pools ? { pools: W.pools } : {}),
   };
 }

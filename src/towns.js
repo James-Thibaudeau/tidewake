@@ -26,7 +26,7 @@ import { townKey } from './town-record.js';
 import { headingOf } from './util.js';
 
 /** The towns that can be walked so far, by name. */
-export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor', 'Rowanmouth']);
+export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor', 'Rowanmouth', 'Warmwell', 'Lionhead']);
 
 /** How the camera shows you something over the roofs: how far over your feet and behind you it is (m), and for how long (s). */
 const SHOW = { up: 8, back: 3, hold: 4.5 };
