@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-25.
+Updated 2026-12-26.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -5082,12 +5082,11 @@ What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
 [far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together) and
-the halves of 24.6b and 24.7 on foot (walking Rowanmouth, then the two villages)
-can go ahead; the last two both change the towns' code, so one at a time. 23.7,
+the half of 24.7 on foot (walking the two villages) can go ahead. 23.7,
 the drowned court and the lip of the Deep, is built and waits to be played.
-24.5, his last cairn, the half of 24.6b you sail (Rowanmouth, the race in, the
-house on the hill) and the half of 24.7 you sail (Warmwell and Lionhead) are
-built and wait to be played. 24.6a, the
+24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
+and the town on foot, whose new lines, 134 to 144, wait to be read) and the
+half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
 sea and the diving gear, is built and waits to be played: whether the slow walk
@@ -5738,9 +5737,49 @@ picked up any time.
       wrecked in, the three shares and the lamp, before the Deep, the way
       home, an old save, a phone's board. Nobody has played it by hand, and
       the frame rate there has not been measured on a phone.
-  - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
-    way up and the bench. What it picks up is in the plan, under *Phase 24
-    in smaller PRs*.
+  - [x] 24.6b, the half on foot ([#223](https://github.com/James-Thibaudeau/tidewake/pull/223)): **Rowanmouth can be
+    walked.** *Step ashore* works there as at a home port: the five keepers at
+    their places, each opening its pane; eleven townsfolk; the harbor's talk
+    in the street; the provisions shelf at the chandler's. All three piers can
+    be walked out on, and Sable is on the third, by the Redwing, once the race
+    in has been sailed: they say the day's line there, and don't say it
+    again as you cast off.
+    - **The way up** is the path from the square, between its stone lanterns, to a
+      bench just short of the house's terrace. From it you see the whole
+      harbor, your ship and the great gate. It is there whatever has been paid
+      for the house: the plan left open whether it should move into the garden
+      with the third share, and it doesn't (the garden keeps a bench of its
+      own to look at). Beside it the first time is the keepsake, a red
+      *racing headband*. It isn't listed in the wardrobe until you have it, so
+      it gives nothing away.
+    - **A share of the house paid on foot** shows at once: the picture goes
+      dark, the town is laid again with you where you stood, and the camera
+      looks over the roofs at what you paid for. With the third the evening
+      comes in and the two cards tell it, and you are still on foot after.
+    - **Its record is its own** (`far:0`, `townKey` in `town-record.js`):
+      Port Haven's, which has the same island number, doesn't change, and
+      the two honours for walking the home towns count home towns only. A save docked at
+      Rowanmouth from before this loads, and steps ashore.
+    - The code asks for the boat's sea and a town's key, not for Rowanmouth, so the
+      villages need their people, words, tops and ways up and nothing under them.
+    - Budget, with everybody out, Sable, and the finished house: 56,143 triangles of 72,000
+      and 16 draws of 18 on High; 38,205 of 40,000 and 13 of 14 on Low. Nothing was
+      trimmed.
+    - Checks: `townwalk`, `townnear`, `townplay`, `townfolk` and `benches`
+      hold it to what they hold the home ports to, the walk and the bench at every
+      share of the house; `far`, `honours` and `ridge` hold the record, the
+      honours and the secret keepsake.
+    - **Eleven new lines (134 to 144) are drafts nobody has read**: section 8 of
+      [far-sea-text.md](far-sea-text.md).
+    - Looked at in the gallery on High and Low, by day, sunset and night, the
+      bench's view as a wide screen and an upright phone frame it, and the headband on
+      every hair. Tested in the browser by script: every place and its
+      pane, buying provisions, the talk, Sable before and after the race, the bench and
+      its card once, the three shares and the lamp, going aboard, casting
+      off, falling in, a reload on foot, an old save, the
+      way home and Port Haven walked after, on Low at a phone's size. Nobody
+      has played it by hand or heard its score on foot, and
+      the frame rate has not been measured on a phone.
   - [x] 24.7, the sailing half ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)): **Warmwell and Lionhead, the
     far sea's two fishing villages.** Warmwell in the north has twenty
     buildings under thatch and snow, and hot springs steaming between the
@@ -5772,7 +5811,7 @@ picked up any time.
       its dock, a wreck coming to each, an old save with names on both
       islands, a phone's board, the far page, the way home. Nobody has played
       it by hand, and the frame rate has not been measured on a phone.
-  - [ ] 24.7, the half on foot, after 24.6b's: *Step ashore* at both, their
+  - [ ] 24.7, the half on foot: *Step ashore* at both, their
     people, the ways up, the benches and keepsakes, the springs' toast. What
     it picks up is in the plan. The words are approved (section 12 of
     [far-sea-text.md](far-sea-text.md)).
