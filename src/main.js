@@ -37,6 +37,7 @@ import { Towns } from './towns.js';
 import { Dive } from './dive.js';
 import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
+import { tierOf } from './render/tiers.js';
 import { installDebug } from './debug.js';
 
 // Yield so the loading text can paint (setTimeout keeps working in background tabs).
@@ -56,7 +57,7 @@ async function boot() {
     loadingText('Sorry, your browser does not support WebGL.');
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, low ? 1 : isTouch ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, tierOf(settings.quality).pixels[isTouch ? 'touch' : 'desktop']));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();

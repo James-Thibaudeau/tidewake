@@ -34,6 +34,7 @@ import { honoursTable } from './debug-honours.js';
 import { dive, diveSites } from './debug-dive.js';
 import { town } from './debug-town.js';
 import { farDebug, FAR_HELP } from './debug-far.js';
+import { passes, views } from './debug-render.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -155,6 +156,10 @@ ${FAR_HELP}
   time(t)                  time of day, 0-1 (0.25 dawn, 0.5 noon, 0.75 dusk)
   profile()                draw one frame and count it: draw calls, triangles, lights, and what is in view by kind
   bench(frames?)           time drawing the current view: ms a frame, with the graphics card's work included
+  passes(opts?)            what each part of the current view costs, in ms a frame, by drawing it with and without: shadow
+                           maps, ink hulls, see-through things, the sea, each pass of the effects; and what 75% size saves
+  views(opts?)             ten fixed views timed one after another at 2048×1536 (async, a minute, starts a test voyage of its
+                           own): the renderer's budget (docs/rendering-plan.md). { only: ['port, day'], size: [w, h], parts: false }
   backupSave()             copy the real save aside (start() does this for you)
   restoreSave()            put it back and reload to the title; always finish with this`;
 
@@ -744,8 +749,12 @@ export function installDebug(game) {
       for (let i = 0; i < frames; i++) api.frame();
       wait();
       const c = g.renderer.domElement;
-      return { ms: round((performance.now() - t0) / frames, 2), frames, size: `${c.width}×${c.height}`, quality: g.settings.quality, effects: g.fx.enabled !== false };
+      return { ms: round((performance.now() - t0) / frames, 3), frames, size: `${c.width}×${c.height}`, quality: g.settings.quality, effects: g.fx.enabled !== false };
     },
+
+    /** What each part of a frame costs, and ten fixed views to hold a change to (debug-render.js; views is async). */
+    passes(opts) { return passes(g, api, opts); },
+    views(opts) { return views(g, api, opts); },
 
     /**
      * Where a frame goes. Draws one frame of the current view (the sea, or the

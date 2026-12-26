@@ -5,7 +5,7 @@
 //             2-tone cel band so a cast shadow matches a self-shadowed side
 //   rim     - the toon rim light in toon.js (three-custom-shader-material)
 //
-// Everything is optional. Low quality turns it all off; for A/B comparisons
+// Everything is optional. Which quality setting runs what is render/tiers.js (Low: nothing); for A/B comparisons
 // `?fx=0` disables every effect and `?fx=bloom,shadows` picks a subset
 // (names: edges, bloom, grade, smaa, shadows, rim).
 import * as THREE from 'three';
@@ -17,9 +17,9 @@ import { CSM } from 'three/addons/csm/CSM.js';
 import { rimUniforms, glowBoost } from './toon.js';
 import { castFrom, stepCast } from './sea-shadow.js';
 import { isTouch } from './config.js';
+import { EFFECTS, tierOf } from './render/tiers.js';
 import { clamp, lerp } from './util.js';
 
-const ALL = ['edges', 'bloom', 'grade', 'smaa', 'shadows', 'rim'];
 const POST = ['edges', 'bloom', 'grade', 'smaa'];
 
 /** Which effects to run for this quality setting (and ?fx= override). */
@@ -28,8 +28,8 @@ export function fxFlags(quality) {
   let on;
   if (q === '0' || q === 'off') on = [];
   else if (q && q !== '1' && q !== 'on') on = q.split(',').map((s) => s.trim());
-  else on = quality === 'low' ? [] : ALL;
-  const f = Object.fromEntries(ALL.map((k) => [k, on.includes(k)]));
+  else on = tierOf(quality).effects;
+  const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
   return f;
 }

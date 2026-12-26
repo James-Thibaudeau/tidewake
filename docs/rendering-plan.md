@@ -1,0 +1,414 @@
+# Phase 25: The light on the water (a plan for the renderer)
+
+**Status: 25.1 (measuring) is built; nothing looks different yet.** Written
+2026-12-25 against `a48168b`, and the costs measured again with 25.1.
+
+The game should still look drawn: flat bands, ink lines, a few clear
+colours. What changes is the light that fills the bands. Brass should catch
+the sky, wet planks should shine, a barrel should sit on the deck and not
+float over it, and an island ten minutes off should look ten minutes off.
+
+**The rule for every piece: physical in, drawn out.** Light, reflection and
+distance are worked out properly, then cut into the same hard-edged bands
+the game has now. Anything that turns a flat colour into a smooth gradient
+is a bug, however real it looks.
+
+---
+
+## Where we are
+
+Read from the code.
+
+| Asked for | Today | So the work is |
+| --- | --- | --- |
+| Image lighting (HDRI) | None. One hemisphere light and the sun | New |
+| Physical materials, normal and roughness maps | None. Toon material, vertex colours, no image textures, mostly no UVs | New, and the largest piece |
+| Contact shadows | Sun shadow maps with hard cel edges (3 cascades on desktop, 2 on touch); nothing where things touch | New |
+| Atmospheric depth | Linear fog to the horizon's colour | Replace |
+| Reflections | The sea mixes in one flat sky colour, at about a quarter strength | New |
+| Tone mapping | Khronos Neutral, after a tint and saturation grade | Tune |
+| Bloom | HDR, threshold 1.0, intensity 1.3 | Turn down |
+| Temporal anti-aliasing | SMAA | Replace on High |
+| Motion blur | None, and nothing records motion | New |
+
+What helps:
+
+- **One material factory.** Nearly everything lit goes through
+  `toonMaterial()` in `src/toon.js`, and `fx.js` already patches three.js's
+  own toon shader once for all of them. New lighting goes in the same way.
+- **One fog chunk.** Every built-in material (toon, ink, plain, sprites)
+  uses three.js's fog, and so do the sea and a few of our own shaders, so
+  changing that chunk changes the air on nearly all of it at once.
+- **The sea is drawn last of the solid things** (`renderOrder` 1). The
+  picture of everything else exists by then, ready to be reflected.
+- **The gallery** has fixed cameras and fixed light, for before and after.
+
+What makes it hard:
+
+- **37 source files colour geometry by hand** (two are the gallery's), and
+  nothing says what a colour is made of.
+- **There is little time to spare, and the sea takes most of it.** See the
+  next section.
+
+### What a frame costs
+
+Milliseconds a frame on High at 2048×1536 on the development Mac (Apple M6),
+from `await tidewake.debug.views()` (25.1): ten fixed views, each part's cost
+being the frame with it less the frame without it. Two runs agreed within
+0.1 ms on whole frames, and 0.3 on the ridge walk.
+
+| View | Frame | The sea | Effects | Shadow maps | Drawing at 75% saves |
+| --- | --- | --- | --- | --- | --- |
+| Port Haven from the sea, day | 5.6 | 3.6 | 0.9 | 0.4 | 2.1 |
+| Lanternfall from the sea, night | 5.1 | 3.1 | 0.9 | 0.3 | 1.9 |
+| Off Frostspire, day | 4.9 | 3.1 | 0.6 | 0.3 | 1.8 |
+| Off Frostspire, storm | 5.3 | 3.5 | 0.9 | 0.3 | 2.0 |
+| Open sea, sunset | 5.7 | 3.8 | 0.8 | 0.4 | 2.3 |
+| The Elder Grove on foot, day | 2.2 | 0.1 | 0.8 | 0.3 | 0.7 |
+| Sunken Temple Isle on foot, night | 3.1 | 1.3 | 0.7 | 0.2 | 1.1 |
+| The ridge walk, day | 4.2 | 2.3 | 0.8 | 0.2 | 1.6 |
+| Under water, a reef | 2.8 | none | 0.8 | 0.2 | 1.0 |
+| Port Haven on foot, day | 2.4 | 0.0 | 1.1 | 0.4 | 0.6 |
+
+- **The sea is 60 to 67% of every view from the deck.** Its shader is the
+  one place worth making cheaper. All the effects together are about 1 ms.
+- **Drawing at 75% saves 1.8 to 2.3 ms at sea**, more than the 1.6 this plan
+  first counted on, but only 0.6 to 1.1 in most places on foot, where frames
+  are quick already.
+- Draw calls and triangles hardly matter here: the page's own work is 0.3 to
+  0.9 ms, and ink hulls cost 0.2 at most.
+- STATUS.md records **15 to 17 ms** on High at 3000×2000 for an earlier
+  change. These numbers don't scale to that; the difference isn't explained.
+- An M6 is a fast machine, and nobody has measured the M1 this has to hold 60
+  on. `views()` runs in any browser, so it is one line in the console there.
+- So this can't be a pile of new passes on top. **It has to pay for itself**,
+  by drawing fewer pixels, letting TAA rebuild the rest, and a cheaper sea.
+
+---
+
+## Decisions
+
+Each is my recommendation, with what I turned down.
+
+1. **Stay on WebGL 2 and the `postprocessing` library.** Moving to
+   three.js's WebGPU renderer would bring ready-made TAA and motion blur,
+   but every custom shader here is written for WebGL, as are the shadow
+   cascades and the library. That is a rewrite before the first new pixel.
+2. **The HDRI is the game's own sky.** A photographed `.hdr` is right for
+   one hour and one weather. This game has a twelve-minute day, storms,
+   ashfall and northern lights. So the live sky is drawn into a small HDR
+   cube, and everything is lit from that: the same technique, from a
+   picture that is always the right one.
+3. **Keep the toon material and give it physical inputs.** Swapping in
+   `MeshStandardMaterial` would lose the bands, the rim light and the
+   shadow patch, and then need them all put back.
+4. **Surface maps are painted by code as the game loads.** No image files
+   and no build step, as now. They are laid on by position in space
+   (triplanar), since the models have no UVs.
+5. **No new dependencies.** The library has no TAA, motion blur or
+   screen-space reflections, and three.js's own TAA is for WebGPU. Those
+   passes are ours to write.
+6. **Low stays exactly as it is.** It is what phones run, and the fallback
+   if anything here goes wrong.
+
+**Turned down:** film grain, chromatic aberration and lens dirt (they fight
+flat colour); automatic exposure (it pumps, and the gallery would never give
+the same picture twice); a second drawing of the world for planar
+reflections (up to 734,000 more triangles); a depth pre-pass (the same).
+
+---
+
+## The pieces
+
+### Light from the sky
+
+- `render/sky-light.js` draws the sky dome into a 64-pixel HDR cube, one
+  face a frame. The sun moves half a degree a second, so six frames is
+  never stale. The sun's disc is left out: the sun is already a light.
+- **Why not three.js's own filter (PMREM):** I timed it at 1.8 to 2.4 ms a
+  go on the M6. That is a visible hitch on anything slower. Mip levels of
+  the small cube are rough enough for banded reflections. PMREM stays in the
+  gallery as the reference to compare with.
+- **Ambient:** nine numbers (spherical harmonics) from the cube take over
+  from the hemisphere light, eased over a second or so. The shaded band then
+  takes the colour of the sky it faces. Brightness is matched to today's, so
+  nights stay readable.
+- Below the horizon the cube holds the sea's colour, or the ground's ashore.
+- Under water, the creator and the paint yard's preview have fixed light of
+  their own. Each gets a fixed cube.
+
+### What things are made of
+
+- `render/surfaces.js` (pure data): about 20 surfaces, each with roughness,
+  metalness, bump strength and grain size. Wood, planed wood, sailcloth,
+  rope, stone, masonry, sand, earth, grass, leaf, snow, ice, plaster, tile,
+  brass, iron, skin, cloth, and `plain`.
+- `render/surface-maps.js` paints them into one texture array at load:
+  bump direction, roughness and crevice shade. One texture slot. The busiest
+  shader I saw uses 5 of the 16 available.
+- Each vertex carries its surface's number (`aSurf`). `part()` in `props.js`
+  and in `outfit-kit.js` cover much of it; the files that colour geometry
+  themselves are done area by area. Geometry with no number should read as
+  0, `plain`, and look as it does today, so the sweep can land in pieces.
+  **Merging needs care:** three.js won't merge shapes when only some have
+  the attribute, so the merge helpers fill it in.
+- The four hand-painted grounds (the ridge walk, the towns, Tumbledown's
+  ground and stone) keep their drawing and gain roughness.
+
+**Keeping it drawn.** This is where the style is won or lost:
+
+- **The light-and-shade band ignores the bump maps.** It uses the plain
+  shape. Bumps there would break the clean edge between the two bands into
+  specks.
+- **Highlights are one hard shape**, sized by roughness, broken up by the
+  bumps. Rough things have none.
+- **Reflections come in three steps**, and only on what is smooth: brass,
+  ice, glass, wet wood.
+- **Detail fades out** between about 15 and 55 m, as Tumbledown's does.
+- **Rain wets things:** roughness drops and colour deepens on what faces up.
+
+### Where things touch
+
+- **Ambient occlusion** at half size from the depth buffer, then
+  **contact shadows**: a short march (about half a metre) towards the sun.
+  Together they give the dark line under a barrel, a boot or an eave.
+- Both are cut to **two tones** of the shade colour, never a grey smudge.
+  They are laid on before the ink, not on the sky, the sea or anything that
+  glows, and not twice where the sun's shadow already lies.
+- The sun's shadow maps stay. Their edges are ragged close up (long tree
+  shadows on a beach show it), so the near cascade is tightened round you
+  on foot.
+
+### Air
+
+- The fog chunk becomes **air that thins with height**: haze pools on the
+  water, peaks stand clear. It turns warm towards the sun, cool away from it.
+- **How far you can see must not change.** Storms, fog banks and ashfall
+  hide things on purpose. At each weather's range the new air is as thick as
+  the old, and the check holds it to that.
+- **The rest one by one:** port windows have a fog of their own (`SOFT_FOG`
+  in `sea-town.js`), some things are drawn with `fog: false`, and 11 of the
+  17 files with shaders of their own never use the shared chunk (the wake,
+  the beams, the ridge's cloud, fireworks).
+- **Light shafts** through cloud and rigging when the sun is low, on Ultra.
+
+### Reflections on the sea
+
+- **Three layers:** the sky from the cube, then what is on screen (hull,
+  cliffs, a port's lights) by marching through a copy of the solid scene,
+  with the cube wherever that finds nothing.
+- Strength by Fresnel's law, which the shader works out already and then
+  scales down to a quarter. Rough seas blur and break it up.
+- **Drawn, not mirrored:** wave slopes tear reflections into horizontal
+  strokes, in the same bands. Still water ashore comes nearest a mirror.
+- Foam, shallows and shadows on the sea keep their rules and their checks.
+- **Limit:** what is off screen can't be reflected. It fades to sky at the
+  screen's edges.
+
+### Steady edges (TAA)
+
+- `render/taa.js`: each frame is drawn a fraction of a pixel off, and blended
+  with the last ones. It replaces SMAA on High and Ultra.
+- **Motion:** still things come from depth and the camera's move. Movers
+  (ships, people, Sable, the kraken, boulders) are drawn again into a small
+  motion buffer, by a short list. No need to touch every shader.
+- **Ink is found before TAA**, on the same shifted frame, so lines settle
+  instead of crawling.
+- **It draws at 75% size and rebuilds to full.** That is 56% of the pixels,
+  and where the time for the rest comes from.
+- Things with no depth of their own (rain, sparks, spray, glitter) would
+  smear, so they are marked to trust the new frame.
+- **History is dropped at every cut:** stepping ashore, the port screen, the
+  creator, a respawn, a teleport, a resize.
+- The gallery and `debug.frame()` draw single frames, so they need a
+  *settle* call that draws 16 before a picture is taken.
+
+### Motion blur
+
+- Along the motion buffer, a quarter-frame shutter, 12 pixels at most. You
+  feel it in a hard turn, a slide or a boulder run, and not in a walk.
+- You and your ship stay sharp.
+- A switch of its own in Settings, and off for anyone whose system asks for
+  reduced motion.
+
+### The finish
+
+In this order: **ink → motion blur → bloom → exposure → tone curve → grade →
+dither**.
+
+- **Exposure** is a table by hour and weather, eased. A storm breaking feels
+  like coming out of a cabin.
+- **Tone curve:** compare Neutral (now), AgX and a filmic curve on the same
+  gallery sheet. I expect a filmic curve bent to keep the palette. Hull
+  paints must still match their swatches in the paint yard.
+- **Grade:** a small colour table per mood (noon, gold, night, storm, ash,
+  under water) in place of one tint.
+- **Bloom:** about half today's strength. Sun, lamps, lava and the northern
+  lights only.
+- **Dither** by half a step, which ends the banding in the night sky.
+- **Soft background** in the creator and at a town's bench. Never in play.
+
+---
+
+## What every kind of thing gets
+
+"Everywhere" is the part that is easy to miss. The code makes materials of
+these kinds, and each has an answer:
+
+| Kind | Sky light, surface | Contact shade | Air | TAA |
+| --- | --- | --- | --- | --- |
+| Toon: islands, towns, ships, people, props, creatures | Yes | Yes | Yes | Motion if it moves |
+| Ink hulls | No: ink is ink | No | Yes | Moves with its owner |
+| The sea and Tumbledown's falls | Reflection only | No | Yes | Depth and camera |
+| Sky, clouds | They are the light | No | No | Camera's turn only |
+| Plain colour, solid: lamps, panes, lava | No: they glow | No | Yes | As toon |
+| See-through: smoke, foam, wake, beams, sprites | Tinted by ambient | No | Yes | Trust the new frame |
+| Points and lines: rain, sparks, stars | No | No | As now | Trust the new frame |
+| Under water | A fixed cube | Yes | Its own water fog | As toon |
+| Creator, paint yard preview | A fixed cube | Creator only | No | Creator only |
+
+A new check, `render`, holds the code to this table. Every material made in
+`src/` must be of a kind it knows, and every painted shape must have a
+surface or be on the list of those still to do.
+
+---
+
+## Quality and budget
+
+Four settings in place of two. Old saves keep what they have: `low` and
+`high` keep their names.
+
+| | Low | Medium | High | Ultra |
+| --- | --- | --- | --- | --- |
+| For | Phones, as now | Good phones, old laptops | Default on desktop | Strong graphics cards |
+| Drawn at | 100% of a 1× screen | 75% | 75%, down to 60% if slow | 100% |
+| Edges | None, as now | SMAA | TAA | TAA |
+| Sky light, surfaces | No | Yes, no bumps | Yes | Yes |
+| Contact shade | No | Occlusion only | Both | Both, finer |
+| Sea reflects | Flat colour | Sky | Sky and screen | Finer |
+| Motion blur | No | No | Yes | Yes |
+| Shafts, soft background | No | No | Creator only | Yes |
+
+If High runs slow, drawn size drops a step at a time, and comes back slowly
+so it doesn't hunt.
+
+**Targets at 2048×1536 on the development Mac.** These are limits I am
+setting, not measurements:
+
+| | Limit, ms |
+| --- | --- |
+| Sky cube and ambient | 0.1 |
+| Surfaces (in the main draw) | 0.6 |
+| Occlusion and contact shadows | 0.5 |
+| Sea reflections, on top of a cheaper sea | 0.5 |
+| TAA and motion buffer | 0.5 |
+| Motion blur | 0.2 |
+| Finish, against today's | 0 |
+| **Added** | **2.4** |
+| **Saved by drawing at 75%** (measured, at sea) | **1.8 to 2.3** |
+| **Saved in the sea's shader** (25.2) | **at least 0.5** |
+| **High, worst view** | **5.7 at most (5.7 now)** |
+| **Medium, worst view** | **5.0 at most** |
+
+High must end up no dearer than it is today. On foot the 75% saves less, but
+no view on foot is over 4.2 ms, so there is room. If the sea can't be made
+cheaper, later pieces get cut to fit. The order to cut: shafts, contact
+shadows, screen reflections.
+
+---
+
+## In smaller PRs
+
+Each leaves the game playable, with a `?fx=` name so it can be turned off
+and compared.
+
+| PR | What it adds | Depends on |
+| --- | --- | --- |
+| 25.1 | **Measure. Built.** `debug.passes()` and `debug.views()`, the four settings, the gallery sheet `render`, the `render` check. No change in looks (see *As built* below) | — |
+| 25.2 | **Bones.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same | 25.1 |
+| 25.3 | **Finish.** Exposure, tone curve, grade, bloom, dither | 25.1 |
+| 25.4 | **Air.** The new fog chunk; every weather's range held | 25.1 |
+| 25.5 | **Sky light and one slice.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** | 25.2, 25.3 |
+| — | **You look at it and say yes, or what to change** | 25.5 |
+| 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
+| 25.7 | **Where things touch:** occlusion, contact shadows, the near cascade | 25.2, 25.5 |
+| 25.8 | **The sea reflects** | 25.2, 25.5 |
+| 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
+| 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
+
+- **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
+  chunk and the frame's bones are different code. All three touch `fx.js`,
+  so 25.2 should land its split first.
+- **25.6's four parts can run at once.** They touch different files.
+- **The slice comes before the sweep on purpose.** Whether it still looks
+  like Tidewake can only be judged by looking, and it is cheap to change on
+  one ship and dear across 37 files.
+- **If you want the most for the least:** 25.1, 25.3, 25.4 and 25.7's
+  occlusion would change the picture most for the least risk. 25.7 can go
+  without TAA, a little noisier.
+
+### As built: 25.1
+
+- **Settings:** `render/tiers.js` (pure). Medium and Ultra exist and work, but
+  draw what High draws, so **they aren't on the pause menu yet** (`offered`):
+  a button that changes nothing would only confuse. Each goes on the menu
+  with the first PR that makes it look different.
+- **No timers on the graphics card.** They were tried first
+  (`EXT_disjoint_timer_query_webgl2`) and gave nonsense on the Mac: a pass that
+  does next to nothing read 4 ms. Parts are timed by leaving them out instead,
+  which works in any browser. So the governor that lowers the drawn size
+  when High runs slow must go by the time between frames.
+- **The check** keeps `tools/render-kinds.json`: every kind of material, the 17
+  files with shaders of their own, and the 35 that colour shapes by hand and
+  haven't said what they are made of. A new one fails until it is listed.
+- **Before pictures** aren't kept as files. The sheet `render` draws the same
+  35 cells every time, so *before* is that sheet on `main`.
+
+### Files
+
+New, in `src/render/`: `tiers.js` (built), `surfaces.js` (both pure), `pipeline.js`,
+`sky-light.js`, `surface-maps.js`, `toon-light.js`, `air.js`, `contact.js`,
+`motion.js`, `taa.js`, `sea-mirror.js`, `finish.js`. `fx.js` stays as the
+door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
+`main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
+
+---
+
+## Checking it
+
+- `node tools/check.mjs` as always. `foam`, `seashadow`, `still` and `rogue`
+  read the sea's shaders and must pass untouched.
+- **Gameplay is unchanged** if `game.update()` and every rules file are
+  untouched. No PR here should need to edit one.
+- **Looks:** before and after sheets of ships, islands, towns, people and the
+  sea at noon, sunset, night, storm and under water. Every cell read.
+- **Style tests on the slice**, by counting colours: a sunlit plank has no
+  more tones than the bands allow, and the edge of the shade is one line.
+- **TAA:** a mast turning against the sky, rain, fireworks, the sea's glitter,
+  someone walking past a fence. Then every cut listed above.
+- **Shader patches:** they are text edits to three.js r187. Each looks for its
+  text first and falls back with a warning, as `patchToonShadows` does.
+- **Stutter:** shaders are warmed up behind the loading and landing fades. One
+  short session went from 50 shader programs to 124, so new options are
+  numbers passed in, not new versions of a shader.
+
+## Risks
+
+- **It stops looking like Tidewake.** The biggest one. Hence the rule at the
+  top, and the slice.
+- **TAA smears hard edges.** Cel shading is all hard edges. If ink softens or
+  ghosts and can't be fixed in 25.2, keep SMAA at full size and cut the plan
+  to fit the time that leaves.
+- **Copying depth before the sea is drawn** inside one render pass may not
+  work cleanly on every browser. 25.2 tries it first, in Safari too.
+- **Other work in flight.** 24.6b and 24.7 add towns, and 23.7 adds dive
+  sites. After 25.5, new shapes should name their surface from the start.
+- **Nobody has tried High on a phone or an older laptop.**
+
+## Decided (2026-12-25)
+
+1. **An M1 laptop must hold 60 frames a second on High**, at 75% size.
+   Nobody has measured one yet: 25.10 does, or sooner if one turns up.
+2. **The HDRI is the live sky**, not a photographed file (decision 2 above).
+3. **Motion blur starts on, faint, on High and Ultra**, with a switch of its
+   own, and off for anyone whose system asks for reduced motion.

@@ -83,6 +83,9 @@ function paired(named, keys, cols, fixed) {
     cells: Object.entries(named).flatMap(([name, r]) => cols.map((c) => ({ label: `${name} · ${c}`, q: { ...carry(base, fixed), ...r, ...Object.fromEntries(keys.map((k) => [k, c])) } }))),
   });
 }
+// What the renderer's sheet shows: one of each thing it lights. (On foot the sea is calmed, as the game calms it: a storm's swell would come up through low ground.)
+const RENDER_ROWS = { ship: { show: 'ship', tier: '3', view: 'sail' }, coast: { show: 'island', form: 'round', at: 'deck', view: 'spot' }, town: { show: 'town', port: 'Port Haven', at: 'quay', view: 'spot' },
+  street: { show: 'street', port: 'Port Haven', at: 'main', view: 'spot', waves: '0.2' }, 'on foot': { show: 'level', biome: 'tropical', at: 'mesa', view: 'spot', waves: '0.2' }, person: { show: 'outfit', view: 'quarter' } };
 const HIS_ROWS = { 'his ship': { hull: 'his' }, 'hull 5': { hull: null } };
 const TIER_ROWS = (tiers) => Object.fromEntries(tiers.map((t) => [`tier ${t}`, { tier: t }]));
 /** One value after another, `cols` to a row. */
@@ -91,6 +94,10 @@ function strip(key, values, fixed, cols = values.length) {
 }
 
 export const SHEETS = {
+  // ---- the renderer (docs/rendering-plan.md): one of everything in every light, to hold a change to
+  'render': { about: 'One of everything the renderer lights (a ship, a coast, a town, a street, an island on foot, a person) at noon, sunset, night, in a storm and in fog; then under water', tile: LANDSCAPE, make: (base) => ({ cols: 5,
+    cells: [...Object.entries(RENDER_ROWS).flatMap(([name, r]) => [['noon'], ['sunset'], ['night'], ['noon', 'storm'], ['noon', 'fog']].map(([light, weather]) => ({ label: `${name} · ${weather || light}`, q: { ...(base.fx ? { fx: base.fx } : {}), ...r, light, ...(weather ? { weather } : {}) } }))),
+      ...['tank', 'reef', 'kelp', 'wreck', 'ice'].map((kind) => ({ label: `under water · ${kind}`, q: { ...(base.fx ? { fx: base.fx } : {}), show: 'dive', kind, view: 'spot' } }))] }) },
   // ---- outfits: where clothes meet
   'tops-back': { about: 'Every top with every bag, from behind', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'back' }) },
   'tops-side': { about: 'Every top with every bag, from the side', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'side' }) },

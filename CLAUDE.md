@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 6,100 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`.
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; only 25.1 is built).
 
 ## Check your work
 
@@ -32,7 +32,7 @@ none on a fresh save, each one's proof earns it, and a save with everything done
 chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
 secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
 nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
-wreck; the CPU and the shaders agree, `seazones`), the sea's foam (nothing races when the wind turns, anywhere
+wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of, `render`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, `foam`), the shadows on the sea (whole by day, none by dusk, at night or under cloud, gone before the shadow maps end, nothing compiled in on Low, `seashadow`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
@@ -186,6 +186,10 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
   frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
   the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
+- **The renderer** (Phase 25; 25.1 so far): `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, whether the
+  pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
+  `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
+  `tools/render-kinds.json`: a new kind of material, file with shaders of its own or file that colours shapes by hand goes in it.
 - **Shadows on the sea**: `sea-shadow.js` (pure) reads the sun's shadow maps that `fx.js` draws for the land
   (`castFrom`, `stepCast`), and hands the water one hard-edged band: `castShade(world)` in `ocean.js`, joined to the
   clouds' shadows by `max`, so nothing is darkened twice, and `castTint(world)` for what lies on the water in a layer of

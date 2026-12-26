@@ -11,6 +11,10 @@ Designs for work that **hasn't shipped yet**:
   Japanese style, the far sea's look). 24.1 to 24.5 have shipped: the far
   sea can be sailed, charted, named and landed on, and his last cairn is
   there; left are the harbour, the house and the villages;
+- Phase 25: the light on the water (the renderer: light from the sky,
+  surfaces, contact shade, air, reflections, TAA, still cel-shaded). Its
+  design is a file of its own, [rendering-plan.md](rendering-plan.md).
+  25.1, the measuring, is built; nothing looks different yet;
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - an idea not decided: weather with a place;
