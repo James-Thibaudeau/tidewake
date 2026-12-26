@@ -1,18 +1,35 @@
-// How tools/check.mjs runs its groups: each in a process of its own, several at
+// How tools/check.mjs runs its groups (tools/checks/*.mjs): each in a process of its own, several at
 // a time, and not at all when nothing it read has changed since it last passed.
 //
-// A group runs in a child (`node tools/check.mjs --child <group>`), which keeps
-// a list of everything it read: every module it imported (a module hook), every
+// A group runs in a child (`node tools/check-runner.mjs --child <group>`), which keeps
+// a list of everything it read: every module it imported (a module hook; its own file and
+// what it shares in tools/checks/lib/ among them), every
 // file it read through this module's readFileSync / existsSync / readdirSync, and
-// every source file it looked at through check.mjs's `source`; looking through all
+// every source file it looked at through lib/source.mjs's `source`; looking through all
 // of `files` or `source` counts as reading the whole of src/. When it passes, that
 // list is kept with a hash of each file, in the cache (in the repository's
 // shared git folder, so every worktree shares it). Next time, if every file on
-// the list hashes the same, and check.mjs and this file are as they were, the
+// the list hashes the same, and this file is as it was, the
 // group passed before on exactly these inputs, and every check is seeded, so
 // it isn't run again. A failure is never kept.
 //
-//   TIDEWAKE_CHECK_JOBS=2 node tools/check.mjs   at most 2 groups at a time (default: half the cores, up to 6)
+// A slow group is split into parts, each a job of its own (its own process, its own place in the cache):
+//
+//   export const parts = 4;
+//   export default async function layout(count = 150, part) { … return { errors, tally }; }
+//   export function finish(tally) { … return { errors, note }; }
+//
+// Every part goes through the same loops and does the layouts that are its own: `part.mine(i)` for the i-th, or
+// `part.mine()` for one in turn; `part.first` is true in one of them, for what is done once. Dice are rolled
+// whether or not the layout is its own, so the islands are the same however many parts there are. The parts'
+// tallies are added together (numbers summed, lists joined, objects key by key: a largest or a smallest goes in a
+// list) and `finish` judges the whole: a limit on a total belongs there, not in a part.
+//
+// Two groups that need the same layouts share them: the one that lays them out looks them over for the other too and
+// returns `lent: { still: { errors, tally } }`, and the other says `export const borrows = 'plans';`. Its `finish` gets
+// both its own parts' tallies and the lent ones, added together.
+//
+//   TIDEWAKE_CHECK_JOBS=2 node tools/check.mjs   at most 2 at a time (default: half the cores, up to 6)
 //   node tools/check.mjs --fresh                 run every group, cached or not
 import { fork, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -20,18 +37,19 @@ import * as fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
-const CHECK = join(ROOT, 'tools', 'check.mjs');
-const KEEP = 24; // entries kept per group: one for each branch in flight, and some
+const SELF = fileURLToPath(import.meta.url);
+const CHECKS = join(ROOT, 'tools', 'checks');
+const KEEP = 24; // entries kept per job: one for each branch in flight, and some
 const MARK = 'tidewake-check-result';
 
 // ------------------------------------------------------------------- hashing
 const sha = (data) => createHash('sha1').update(data).digest('hex');
 const MISSING = '-';
-/** All of src/ as check.mjs reads it (its .js files), from each file's path and hash. */
+/** All of src/ as lib/source.mjs reads it (its .js files), from each file's path and hash. */
 const srcHash = (pairs) => sha(pairs.map(([f, h]) => `${f} ${h}`).sort().join('\n'));
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.js') ? [join(dir, e.name)] : []));
@@ -55,8 +73,29 @@ function fingerprint(key) {
   memo.set(key, v);
   return v;
 }
-/** check.mjs, this file and node: a cached pass holds only while these are as they were. */
-const toolsKey = () => sha([fingerprint('f:tools/check.mjs'), fingerprint('f:tools/check-runner.mjs'), process.version].join(' '));
+/** This file and node: a cached pass holds only while these are as they were. (A group's own file is on its list.) */
+const toolsKey = () => sha([fingerprint('f:tools/check-runner.mjs'), process.version].join(' '));
+
+// -------------------------------------------------------------------- groups
+/** Every group: a file in tools/checks/. */
+export const groupNames = () => fs.readdirSync(CHECKS).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4)).sort();
+const groupModule = (name) => import(pathToFileURL(join(CHECKS, name + '.mjs')).href);
+/** The jobs a group is run in: itself, or its parts. */
+const jobsOf = (group, M) => (M.parts ? Array.from({ length: M.parts }, (_, index) => ({ id: `${group}.${index + 1}`, group, index })) : [{ id: group, group, index: 0 }]);
+/** Which of the layouts are part `index` of `of`'s. */
+function partOf(index, of) {
+  let turn = 0;
+  return { index, of, first: index === 0, mine: (i = turn++) => i % of === index };
+}
+/** Two parts' tallies added together. */
+function add(a, b) {
+  if (a == null || b == null) return a ?? b;
+  if (typeof a === 'number' && typeof b === 'number') return a + b;
+  if (Array.isArray(a) && Array.isArray(b)) return [...a, ...b];
+  if (typeof a === 'object' && typeof b === 'object') { const out = { ...a }; for (const [k, v] of Object.entries(b)) out[k] = add(out[k], v); return out; }
+  if (a !== b) throw new Error(`the parts' tallies don't add up: ${JSON.stringify(a)} and ${JSON.stringify(b)}`);
+  return a;
+}
 
 // ------------------------------------------------------------- what a group read
 // While a group runs in a child: 'f:<path from the root>' (a file), 'd:<path>' (a folder's
@@ -83,7 +122,7 @@ export function readdirSync(p, ...rest) {
 }
 
 /**
- * check.mjs's `files` and `source` (read before any group runs), as views that
+ * lib/source.mjs's `files` and `source` (read before a group looks at them), as views that
  * note what a group looks at: one file by name, or all of src/.
  */
 export function watchSources(files, source) {
@@ -113,7 +152,7 @@ const writeJson = (p, v) => { // (whole or not at all: other runs read these at 
   fs.renameSync(tmp, p);
 };
 
-/** The pass this group's inputs had before, or null. */
+/** The pass this job's inputs had before, or null. */
 function cached(dir, name, tools) {
   const at = join(dir, name);
   let names;
@@ -125,10 +164,10 @@ function cached(dir, name, tools) {
   return null;
 }
 
-/** Keep a pass: the group's inputs (`deps`: what it read, and the hash of what it was given), its note and time. */
-function keep(dir, name, tools, deps, note, ms) {
+/** Keep a pass: the job's inputs (`deps`: what it read, and the hash of what it was given), what it said and its time. */
+function keep(dir, name, tools, { deps, note, tally, lent, ms }) {
   const at = join(dir, name);
-  writeJson(join(at, sha(tools + JSON.stringify(deps)) + '.json'), { tools, deps, note, ms, at: Date.now() });
+  writeJson(join(at, sha(tools + JSON.stringify(deps)) + '.json'), { tools, deps, note, tally, lent, ms, at: Date.now() });
   try { // (the newest KEEP)
     const old = fs.readdirSync(at).filter((f) => f.endsWith('.json')).map((f) => [f, fs.statSync(join(at, f)).mtimeMs]).sort((a, b) => b[1] - a[1]).slice(KEEP);
     for (const [f] of old) fs.rmSync(join(at, f), { force: true });
@@ -138,8 +177,8 @@ function keep(dir, name, tools, deps, note, ms) {
 const ago = (ms) => (ms < 90e3 ? `${Math.round(ms / 1e3)} s` : ms < 90 * 60e3 ? `${Math.round(ms / 60e3)} min` : ms < 36 * 3600e3 ? `${Math.round(ms / 3600e3)} h` : `${Math.round(ms / 86400e3)} days`);
 
 // ------------------------------------------------------------------ the child
-/** In a child: run one group, noting what it reads, and hand the result to the parent. */
-export async function runChild(name, arg, check) {
+/** In a child: run one job, noting what it reads, and hand the result to the parent. */
+async function runChild(group, index, arg) {
   reads = new Map();
   registerHooks({
     load(url, context, nextLoad) {
@@ -150,66 +189,112 @@ export async function runChild(name, arg, check) {
   });
   const t0 = performance.now();
   let result;
-  try { result = await check(arg); }
-  catch (e) { result = { errors: [e.stack || String(e)], note: 'crashed' }; }
+  try {
+    const M = await groupModule(group);
+    result = await M.default(arg, M.parts ? partOf(index, M.parts) : undefined);
+  } catch (e) { result = { errors: [e.stack || String(e)], crashed: true }; }
   const ms = Math.round(performance.now() - t0);
   // (all of src/ covers each of its .js files)
   const deps = Object.fromEntries([...reads].filter(([k]) => !(reads.has('src') && k.startsWith('f:src/') && k.endsWith('.js'))).sort());
   reads = null;
-  process.send({ [MARK]: true, errors: result.errors, note: result.note, ms, deps }, () => process.exit(0));
+  process.send({ [MARK]: true, ...result, ms, deps }, () => process.exit(0));
 }
 
 // ----------------------------------------------------------------- the parent
+/** Run one job in a child of its own: its result, or a crashed one. */
+const runJob = (job, arg) => new Promise((done) => {
+  const kid = fork(SELF, ['--child', job.group, String(job.index), ...(arg === undefined ? [] : [String(arg)])], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
+  let out = '', result = null;
+  kid.stdout.on('data', (d) => { out += d; });
+  kid.stderr.on('data', (d) => { out += d; });
+  kid.on('message', (m) => { if (m?.[MARK]) result = m; });
+  kid.on('exit', (code, signal) => {
+    if (out.trim()) console.log(`---- ${job.id} printed:\n${out.trimEnd()}`);
+    done(result || { errors: [`the process of ${job.id} ended (${signal || `code ${code}`}) without a result`], crashed: true, ms: 0, deps: {} });
+  });
+});
+
+/** A group's result from its jobs' (`results`, in order): its own, and what another group's jobs lent it. */
+async function together(G, results) {
+  const errors = [];
+  let tally, crashed = false;
+  for (const [i, r] of results.entries()) {
+    const own = G.jobs[i].group === G.name, given = own || r.crashed ? r : r.lent?.[G.name];
+    if (!given) { errors.push(`${G.jobs[i].id} lent ${G.name} nothing`); crashed = true; continue; }
+    if (r.crashed) crashed = true;
+    errors.push(...given.errors.map((e) => (own ? e : r.crashed ? `${G.jobs[i].id}, which this group shares, crashed: ${e}` : e)));
+    if (!r.crashed) tally = add(tally, given.tally);
+  }
+  if (crashed) return { errors, note: 'crashed' };
+  if (!G.M.finish) return { errors, note: results[0].note };
+  try { const end = await G.M.finish(tally); return { errors: [...errors, ...end.errors], note: end.note }; }
+  catch (e) { return { errors: [...errors, e.stack || String(e)], note: 'crashed' }; }
+}
+
 /**
- * Run `names` (all of check.mjs's groups, or one), the cached ones not at all,
- * the rest `jobs` at a time, longest first. Prints each as it ends. Returns how
+ * Run `names` (all of the groups, or one), the cached jobs not at all,
+ * the rest `limit` at a time, longest first. Prints each group as its last job ends. Returns how
  * many failed.
  */
 export async function runGroups(names, arg, { fresh = false } = {}) {
-  const jobs = Math.max(1, Number(process.env.TIDEWAKE_CHECK_JOBS) || Math.min(6, Math.floor(availableParallelism() / 2)));
+  const limit = Math.max(1, Number(process.env.TIDEWAKE_CHECK_JOBS) || Math.min(6, Math.floor(availableParallelism() / 2)));
   const dir = cacheDir(), tools = toolsKey(), t0 = performance.now();
-  const timings = readJson(join(dir, 'timings.json')) || {};
-  const useCache = arg === undefined && !fresh; // (`layout 500`, `far write`: always run)
+  const timings = readJson(join(dir, 'timings.json')) || {}, took = {};
   let failed = 0, skipped = 0;
-  const print = (name, r, extra) => {
+  const print = (name, r, how) => {
     if (r.errors.length) {
       failed++;
-      console.log(`FAIL ${name} (${r.note}, ${r.ms} ms)`);
+      console.log(`FAIL ${name} (${r.note}, ${how})`);
       for (const e of r.errors.slice(0, 25)) console.log('  ' + e.replace(/\n/g, '\n  '));
       if (r.errors.length > 25) console.log(`  …and ${r.errors.length - 25} more`);
-    } else console.log(`ok   ${name} (${r.note}, ${extra || `${r.ms} ms`})`);
+    } else console.log(`ok   ${name} (${r.note}, ${how})`);
   };
-  const todo = [];
+  // the groups and their jobs (one job may be two groups')
+  const groups = [], jobs = new Map(), results = new Map();
   for (const name of names) {
-    const hit = useCache && cached(dir, name, tools);
-    if (hit) { skipped++; print(name, { errors: [], note: hit.note }, `unchanged since it passed ${ago(Date.now() - hit.at)} ago`); }
-    else todo.push(name);
+    try {
+      const M = await groupModule(name), list = [...jobsOf(name, M), ...(M.borrows ? jobsOf(M.borrows, await groupModule(M.borrows)) : [])];
+      for (const j of list) if (!jobs.has(j.id)) jobs.set(j.id, j);
+      groups.push({ name, M, jobs: list });
+    } catch (e) { print(name, { errors: [e.stack || String(e)], note: 'its file does not load' }, '0 ms'); }
   }
-  todo.sort((a, b) => (timings[b] ?? 1e9) - (timings[a] ?? 1e9));
-  const one = (name) => new Promise((done) => {
-    const kid = fork(CHECK, ['--child', name, ...(arg === undefined ? [] : [String(arg)])], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe', 'ipc'] });
-    let out = '', result = null;
-    kid.stdout.on('data', (d) => { out += d; });
-    kid.stderr.on('data', (d) => { out += d; });
-    kid.on('message', (m) => { if (m?.[MARK]) result = m; });
-    kid.on('exit', (code, signal) => {
-      if (out.trim()) console.log(`---- ${name} printed:\n${out.trimEnd()}`);
-      done(result || { errors: [`the group's process ended (${signal || `code ${code}`}) without a result`], note: 'crashed', ms: 0, deps: {} });
-    });
-  });
+  const argOf = (job) => (names.length === 1 && job.group === names[0] ? arg : undefined);
+  const todo = [];
+  for (const job of jobs.values()) {
+    const hit = !fresh && argOf(job) === undefined && cached(dir, job.id, tools); // (`layout 500`, `far write`: always run)
+    if (hit) results.set(job.id, { errors: [], ...hit, cached: true });
+    else todo.push(job);
+  }
+  const settle = async (G) => {
+    if (G.told || !G.jobs.every((j) => results.has(j.id))) return;
+    G.told = true;
+    const all = G.jobs.map((j) => results.get(j.id)), ran = all.filter((r) => !r.cached), r = await together(G, all);
+    if (!ran.length) skipped++;
+    const inParts = all.length > 1 ? ` in ${all.length} parts${ran.length < all.length ? `, ${all.length - ran.length} of them unchanged since they passed` : ''}` : '';
+    print(G.name, r, ran.length ? `${ran.reduce((s, x) => s + x.ms, 0)} ms${inParts}` : `unchanged since it passed ${ago(Date.now() - Math.max(...all.map((x) => x.at)))} ago`);
+  };
+  for (const G of groups) await settle(G);
+  todo.sort((a, b) => (timings[b.id] ?? 1e9) - (timings[a.id] ?? 1e9));
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(jobs, todo.length) }, async () => {
-    for (let name; (name = todo[next++]) !== undefined;) {
-      const r = await one(name);
-      print(name, r);
-      if (!r.errors.length) {
-        timings[name] = r.ms;
-        if (arg === undefined) keep(dir, name, tools, r.deps, r.note, r.ms);
+  await Promise.all(Array.from({ length: Math.min(limit, todo.length) }, async () => {
+    for (let job; (job = todo[next++]) !== undefined;) {
+      const r = await runJob(job, argOf(job));
+      results.set(job.id, r);
+      if (!r.errors.length && !Object.values(r.lent || {}).some((l) => l.errors.length) && argOf(job) === undefined) {
+        took[job.id] = r.ms;
+        keep(dir, job.id, tools, r);
       }
+      for (const G of groups) await settle(G);
     }
   }));
-  try { writeJson(join(dir, 'timings.json'), { ...readJson(join(dir, 'timings.json')), ...timings }); } catch { /* only for the order next time */ }
+  try { writeJson(join(dir, 'timings.json'), { ...readJson(join(dir, 'timings.json')), ...took }); } catch { /* only for the order next time */ }
   const ran = names.length - skipped, s = ((performance.now() - t0) / 1e3).toFixed(0);
-  console.log(`${failed ? `${failed} of ${names.length} groups FAILED` : `all ${names.length} groups ok`}: ${ran} run${ran ? ` (${Math.min(jobs, ran)} at a time)` : ''}, ${skipped} unchanged since they passed (--fresh runs them too); ${s} s`);
+  console.log(`${failed ? `${failed} of ${names.length} groups FAILED` : `all ${names.length} groups ok`}: ${ran} run${ran ? ` (${todo.length} jobs, ${Math.min(limit, todo.length)} at a time)` : ''}, ${skipped} unchanged since they passed (--fresh runs them too); ${s} s`);
   return failed;
+}
+
+// (not awaited: the group's file imports this one, which has to have finished loading by then)
+if (process.argv[1] === SELF && process.argv[2] === '--child') {
+  const [group, index, given] = process.argv.slice(3);
+  runChild(group, Number(index), given === undefined || Number.isNaN(Number(given)) ? given : Number(given));
 }

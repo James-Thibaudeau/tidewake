@@ -126,11 +126,19 @@ Each group runs in a process of its own, several at a time (half the cores,
 up to 6; `TIDEWAKE_CHECK_JOBS=2` for fewer when other sessions are checking
 too). A group whose inputs haven't changed since it last passed, in any
 worktree, isn't run again: its line says *unchanged since it passed*. So a
-run after a small change takes seconds to a minute, and a cold run about two
+run after a small change takes seconds to a minute, and a cold run two to three
 minutes (`--fresh` runs every group). The cache keeps what each group read
 (`tools/check-runner.mjs`, in the git folder); a group can only read files
 through `readFileSync`, `existsSync` and `readdirSync` from that module, or
-`source` and `files` in `check.mjs`, or the cache won't see them.
+`source` and `files` in `tools/checks/lib/source.mjs`, or the cache won't see them.
+
+A group is a file, `tools/checks/<group>.mjs`, and adding the file adds the group.
+Keep what only it needs in it: a change there runs that group alone, a change in
+`tools/checks/lib/` every group that imports it, and a change to `check-runner.mjs`
+all of them. The slowest (`layout`, `plans`, `climb`, `still`, `pieces`, `critters`,
+`flowers`) are split into parts that run side by side: `part.mine()` says which
+layouts are a part's own, and limits on a total go in `finish` (the head of
+`check-runner.mjs`). `plans` lays out the world's islands from four sides for `still` too.
 
 It can't see rendering or behaviour. For those, use the browser: the game
 for behaviour, the gallery for looks, the jukebox for the score.
