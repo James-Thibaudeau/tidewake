@@ -25,6 +25,7 @@ import { clamp, TAU } from '../util.js';
 import { DIVE } from '../config.js';
 
 const BAND = 1.2;   // a bumper leaves alone whoever is this far above or below its sand
+const TURN = 3.2;   // seconds what is under the lip of the Deep takes to turn over
 const PASS = 16;    // seconds one of the living sea's takes to pass overhead
 
 /** Where along its line (0-1) a jellyfish is after `ahead` more seconds. */
@@ -133,7 +134,8 @@ export class DiveLife {
   stepCard(c, dt, p) {
     const F = this.P.life, N = F.near[c.kind];
     const d = p ? Math.hypot(p.x - c.x, p.z - c.z) : Infinity, level = !!p && Math.abs(p.y - c.gy) < F.tall;
-    const near = (c.near = level && d < N);
+    // (`watch`: seen only from one spot, however far off it is itself: the eye at the lip of the Deep)
+    const near = (c.near = level && (c.watch ? Math.hypot(p.x - c.watch.x, p.z - c.watch.z) < c.watch.r : d < N));
     const see = () => { if (!c.seen) { c.seen = true; this.ev.seen.push(c.kind); } };
     c.cool = Math.max(0, c.cool - dt);
     switch (c.kind) {
@@ -176,11 +178,15 @@ export class DiveLife {
       case 'seal': this.stepSeal(c, dt, p, d); break;
       case 'eye':
         // down the dark it opens, rising to just under the lip, looks, and sinks shut again
-        if (c.state === 'rest' && near && c.cool <= 0) c.state = 'open';
+        // (at the lip of the Deep it is a long way down and stays there: something enormous turns over (u, 0-1), one eye
+        // opens, looks, and closes, once: then it is gone)
+        if (c.state === 'rest' && near && c.cool <= 0) c.state = c.deep ? 'turn' : 'open';
+        if (c.state === 'turn') { c.u = Math.min(1, c.u + dt / TURN); if (c.u >= 1) c.state = 'open'; }
         if (c.state === 'open') { c.k = Math.min(1, c.k + dt / 1.5); if (c.k >= 1) { see(); c.state = 'look'; c.t = 2.2; } }
         else if (c.state === 'look') { if ((c.t -= dt) <= 0) c.state = 'close'; }
-        else if (c.state === 'close') { c.k = Math.max(0, c.k - dt / 0.8); if (c.k <= 0) { c.state = 'rest'; c.cool = 25; } }
-        c.py = c.y + (c.gy - 0.7 - c.y) * c.k * (2 - c.k);
+        else if (c.state === 'close') { c.k = Math.max(0, c.k - dt / 0.8); if (c.k <= 0) { c.state = c.once ? 'gone' : 'rest'; c.cool = 25; } }
+        else if (c.state === 'gone') c.t += dt;
+        c.py = c.deep ? c.y : c.y + (c.gy - 0.7 - c.y) * c.k * (2 - c.k);
         break;
       default: break;
     }

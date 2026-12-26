@@ -9,7 +9,7 @@
 //                 with the net of light the waves throw down moving over it;
 //                 nothing is drawn in a crack (sandMaterial)
 //   what stands   the props' toon look with detail by `aKind` (planks, coral,
-//                 rock, ice, dead coral) and the same net of light on what
+//                 rock, ice, dead coral, iron, masonry, old carving) and the same net of light on what
 //                 faces up (solidMaterial); weed and soft coral sway by `aSway`
 //                 (softMaterial)
 //   the surface   the sea's top from below: the bright window overhead where the
@@ -28,10 +28,13 @@ const WATER = {
   kelp: { shallow: '#52b89a', deep: '#16604f', see: 36, net: '#d8ffd9' },
   wreck: { shallow: '#52a5c9', deep: '#12406a', see: 42, net: '#d4f1ff' },
   ice: { shallow: '#8ac8dc', deep: '#1d5480', see: 50, net: '#e8fbff' },
+  court: { shallow: '#62c0b4', deep: '#175a68', see: 50, net: '#e6ffdf' },
+  // (`dim`: how much of the day gets down there; `dusk`: what is left of the light on all that lies there)
+  deep: { shallow: '#2b7396', deep: '#04142a', see: 44, net: '#bfe4ff', dim: 0.5, dusk: '#8a9db0' },
 };
 const NIGHT = new THREE.Color('#04101c');
 /** Solid kinds, as `aKind` numbers them. */
-export const KIND = { plain: 0, wood: 1, coral: 2, rock: 3, ice: 4, dead: 5, metal: 6 };
+export const KIND = { plain: 0, wood: 1, coral: 2, rock: 3, ice: 4, dead: 5, metal: 6, block: 7, weedy: 8 };
 const MAX_CRACKS = 4;
 
 const NOISE = /* glsl */ `
@@ -39,6 +42,7 @@ uniform float uDvTime;
 uniform float uDvNet;
 uniform float uDvFill;
 uniform float uDvNight;
+uniform vec3 uDvDusk;
 uniform vec3 uDvNetCol;
 float dvHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 float dvNoise(vec2 p) {
@@ -103,7 +107,19 @@ vec3 dvSolid(vec3 c, vec3 wp, vec3 n, float kind, float turn, float dist) {
   float near = 1.0 - smoothstep(9.0, 28.0, dist), top = step(0.6, n.y);
   vec2 p = wp.xz;
   vec3 col = c;
-  if (kind > 5.5) {
+  if (kind > 7.5) {
+    // old carving: worn pale where it stands out, weed creeping up it from the sand
+    col *= 0.9 + 0.18 * step(0.5, dvNoise(vec2(p.x + p.y, wp.y * 1.4) * 1.1));
+    col = mix(col, vec3(0.27, 0.42, 0.27), step(0.6, dvNoise(vec2(p.x - p.y, wp.y * 0.8) * 1.3 + 6.0)) * 0.42);
+  } else if (kind > 6.5) {
+    // masonry: courses of blocks, each a shade of its own, dark joints, weed in patches
+    vec2 q = top > 0.5 ? p : vec2(abs(n.x) > abs(n.z) ? p.y : p.x, wp.y);
+    float row = floor(q.y / 0.62), f = fract(q.y / 0.62), u = q.x / 1.25 + mod(row, 2.0) * 0.5, e = fract(u);
+    float joint = max(1.0 - smoothstep(0.03, 0.07, min(f, 1.0 - f)), 1.0 - smoothstep(0.012, 0.035, min(e, 1.0 - e)));
+    col *= 0.88 + 0.2 * dvHash(vec2(row, floor(u)) + 0.5);
+    col *= 1.0 - joint * 0.38 * (0.35 + 0.65 * near);
+    col = mix(col, vec3(0.25, 0.41, 0.28), step(0.57, dvNoise(q * vec2(0.55, 0.8) + 2.0)) * 0.45);
+  } else if (kind > 5.5) {
     // old iron: rust in patches
     col = mix(c, vec3(0.5, 0.27, 0.16), step(0.55, dvNoise(p * 1.4 + wp.y * 1.4)) * 0.5);
   } else if (kind > 4.5) {
@@ -147,7 +163,7 @@ vec3 dvSolid(vec3 c, vec3 wp, vec3 n, float kind, float turn, float dist) {
 function makeUniforms(look, cracks = []) {
   const list = cracks.slice(0, MAX_CRACKS);
   return {
-    uDvTime: { value: 0 }, uDvNet: { value: 1 }, uDvFill: { value: 0.3 }, uDvNight: { value: 0 }, uDvNetCol: { value: new THREE.Color(look.net) }, uDvPale: { value: 0 },
+    uDvTime: { value: 0 }, uDvNet: { value: 1 }, uDvFill: { value: 0.3 }, uDvNight: { value: 0 }, uDvDusk: { value: new THREE.Color(look.dusk || '#ffffff') }, uDvNetCol: { value: new THREE.Color(look.net) }, uDvPale: { value: 0 },
     uDvCrack: { value: Array.from({ length: MAX_CRACKS }, (_, i) => (list[i] ? new THREE.Vector4(list[i].x, list[i].z, list[i].dx, list[i].dz) : new THREE.Vector4())) },
     uDvCrackSize: { value: Array.from({ length: MAX_CRACKS }, (_, i) => (list[i] ? new THREE.Vector2(list[i].half, list[i].len) : new THREE.Vector2())) },
   };
@@ -167,7 +183,7 @@ function patched(U, key, params, pars, call, sway = false) {
       .replace('#include <common>', '#include <common>\nvarying vec2 vDvKind;\nvarying vec3 vDvPos;\nvarying vec3 vDvNrm;\n' + NOISE + pars)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + call)
       // (under water the light comes from all round: what the sun doesn't reach is filled, not black)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.5, 0.7, 1.0), uDvNight);\ntotalEmissiveRadiance += diffuseColor.rgb * uDvFill;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.5, 0.7, 1.0), uDvNight) * uDvDusk;\ntotalEmissiveRadiance += diffuseColor.rgb * uDvFill;');
   } });
 }
 
@@ -178,6 +194,7 @@ function patched(U, key, params, pars, call, sway = false) {
 export function diveWater(L) {
   const look = WATER[L.kind] || WATER.reef, U = makeUniforms(look, L.cracks), made = [];
   U.uDvPale.value = L.kind === 'ice' ? 1 : 0;
+  const depths = look.dim ?? 1;
   const shallow = new THREE.Color(look.shallow), deep = new THREE.Color(look.deep);
   // (the fog starts behind the eye: a wash of the water's colour over everything near, more the deeper the site)
   const far = look.see - clamp(L.depth - 8, 0, 20) * 0.35, wash = 0.03 + clamp(L.depth / 35, 0, 1) * 0.15;
@@ -190,7 +207,7 @@ export function diveWater(L) {
     soft: () => keep(patched(U, 'tidewake-dive-soft', { side: THREE.DoubleSide }, '', '', true)),
     /** The colour from where the eye is (y), by the hour (night 0-1) and the weather (dim: 1 clear, 0.5 at its worst). Returns the daylight left (0-1). */
     tint(eyeY, night = 0, dim = 1) {
-      const n = clamp(night, 0, 1), day = (1 - n * 0.92) * clamp(dim * 1.5 - 0.5, 0.25, 1);
+      const n = clamp(night, 0, 1), day = (1 - n * 0.92) * clamp(dim * 1.5 - 0.5, 0.25, 1) * depths;
       fog.color.copy(shallow).lerp(deep, clamp(-eyeY / 40, 0, 1)).multiplyScalar(0.35 + 0.65 * clamp(dim * 1.5 - 0.5, 0.25, 1)).lerp(NIGHT, n * 0.88);
       background.copy(fog.color);
       U.uDvNet.value = day * clamp(1.25 - L.depth / 40, 0.35, 1);

@@ -29,6 +29,7 @@ import { diveWater, buildSurface, buildShafts, buildMotes, KIND } from './dive-w
 import { buildDiveArt } from './dive-art.js';
 import { solid, anchorParts } from './dive-kit.js';
 import { buildDiveLife } from './dive-life-art.js';
+import { buildAbyss } from './deep-art.js';
 
 const PER_VENT = 28, PER_BELL = 5, STREAKS = 26;
 
@@ -101,6 +102,10 @@ export function buildDiveLevel(I, opts = {}) {
   });
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sv = new THREE.Vector3(), pv = new THREE.Vector3(), e = new THREE.Euler();
 
+  // past the lip of the Deep's edge: the dark, and the cliff going down into it
+  const abyss = L.deep ? buildAbyss(L, water) : null;
+  if (abyss) group.add(abyss.group);
+
   // what is drawn, counted once (the ship and the diver are the game's own)
   const counts = { tris: 0, draws: 0 };
   group.traverse((o) => {
@@ -109,8 +114,16 @@ export function buildDiveLevel(I, opts = {}) {
     counts.tris += Math.round(n * (o.isInstancedMesh ? o.count : 1)); counts.draws++;
   });
 
+  const top = L.chest || L.route[L.route.length - 1];
+  // at the end of the lip's tongue the camera looks down with you, until what is down there has gone (camera.js: a second subject)
+  let gone = false;
+  const eye = L.eye, arena = eye ? { at: (p) => (!gone && Math.hypot(p.x - eye.watch.x, p.z - eye.watch.z) < eye.watch.r + 1 ? eyeAt : null) } : null;
+  const eyeAt = eye && { x: eye.x, y: eye.y, z: eye.z, tall: false, pitch: 0.84, lean: 0.22 };
+
   return {
     group,
+    lipAt: L.deep?.lipAt || null,
+    arena,
     dive: { fog: water.fog, background: water.background },
     site: L.site,
     kind: L.kind,
@@ -140,8 +153,10 @@ export function buildDiveLevel(I, opts = {}) {
     caches: [],
     // the chest at the way's end (gold, and the tick on the chart) and the one off the way (a piece for
     // the wardrobe, as an island's); `mark` is where each is kept in the site's record (dive-rules.js)
-    chests: [{ ...L.chest, mark: 'chest', gold: DIVE.chest }, ...L.chests.map((c) => ({ ...c, mark: 'piece' }))],
-    summit: { x: L.chest.x, y: L.chest.y, z: L.chest.z },
+    // (the lip of the Deep has neither, nor anything else to take: `bare`)
+    chests: L.bare ? [] : [{ ...L.chest, mark: 'chest', gold: DIVE.chest }, ...L.chests.map((c) => ({ ...c, mark: 'piece' }))],
+    bare: !!L.bare,
+    summit: { x: top.x, y: top.y, z: top.z },
     chest: L.chest,
     vault: L.vault,
     // (a kelp stalk and an anchor chain are the level's to draw: dive-kit.js)
@@ -170,7 +185,9 @@ export function buildDiveLevel(I, opts = {}) {
       shafts.update(day, surface.under);
       motes.update(day, ctx.height);
       berth();
+      abyss?.update(ctx.eye, ctx.pos);
       creatures.update(dt, t, ctx.life || null, ctx);
+      if (eye) gone = ctx.life?.card('eye')?.state === 'gone';
       // what crumbles: shakes, then drops away, then is back
       const H = ctx.hazards;
       for (const c of art.crumbles) {
@@ -222,7 +239,7 @@ export function buildDiveLevel(I, opts = {}) {
     dispose() {
       unmoor();
       group.removeFromParent();
-      creatures.dispose(); art.dispose(); surface.dispose(); shafts.dispose(); motes.dispose(); water.dispose();
+      creatures.dispose(); abyss?.dispose(); art.dispose(); surface.dispose(); shafts.dispose(); motes.dispose(); water.dispose();
       for (const g of own) g.dispose();
       for (const m of [bubbleMat, ...mats]) m.dispose();
       bubbles.dispose();

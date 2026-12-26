@@ -232,11 +232,13 @@ src/
                   town-bench.js (the bench at the top: sitting down, the view, the keepsake beside it),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
-                  DIVE.design) + dive-air.js (the dial, air bells, the hose's reach) +
+                  DIVE.design) + dive-bits.js (what the layouts share) + court-layout.js (the drowned
+                  court) + deep-layout.js (the lip of the Deep; both by hand) + dive-air.js (the dial, air bells, the hose's reach) +
                   dive-pilot.js (the test diver; all pure) + dive-tank-layout.js (the test tank:
                   one of everything, pure) + dive.js (a dive's level built: the art, the water, your ship
                   moored overhead, bubbles) + dive-art.js (a site's layout drawn by its kind) + dive-kit.js
-                  (the parts: coral, rock, wreck, ice, bells, weed) + dive-water.js (the water's colour, the
+                  (the parts: coral, rock, wreck, ice, bells, weed) + court-art.js (the court's walls, columns,
+                  statues and carved fish) + deep-art.js (the edge, the cliff, and what is below) + dive-water.js (the water's colour, the
                   net of light, the sea's top from below, shafts, motes) + dive-play.js (a dive's game side: the
                   dial, bells, the hose, hauled up out of air, the cards made) + dive-life.js (what lives at a site:
                   who lives where and where each is put, pure) + dive-creatures.js (what they do: the eight that

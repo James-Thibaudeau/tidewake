@@ -20,6 +20,7 @@ import { TAU, clamp, mulberry32 } from '../util.js';
 import { KIND } from './dive-water.js';
 import { solid, soft, kelpParts } from './dive-kit.js';
 import { DiveLife } from './dive-creatures.js';
+import { buildWatcher } from './deep-art.js';
 
 const lump = (r, seed, d = 1) => jitter(new THREE.IcosahedronGeometry(r, d), r * 0.16, seed);
 const ball = (r, w = 8, h = 6) => new THREE.SphereGeometry(r, w, h);
@@ -141,6 +142,10 @@ export function buildDiveLife(L, water, opts = {}) {
       ]));
       K.tail = put(inked([solid(ball(0.2, 6, 4), dark, { x: 0.12, z: -0.22, sy: 0.2, sz: 1.6, ry: 0.35 }), solid(ball(0.2, 6, 4), dark, { x: -0.12, z: -0.22, sy: 0.2, sz: 1.6, ry: -0.35 })]), K.root);
       K.tail.position.set(0, 0, -0.74);
+    } else if (c.kind === 'eye' && c.deep) {
+      // far below the lip of the Deep: the whole of it (deep-art.js)
+      K.watcher = buildWatcher(c);
+      group.add(K.watcher.root);
     } else if (c.kind === 'eye') {
       // down the dark: it glows by itself (no light reaches it), long along the crack
       K.root = put(new THREE.Group());
@@ -277,6 +282,8 @@ export function buildDiveLife(L, water, opts = {}) {
           K.root.rotateZ(c.roll || 0);
           K.root.rotateX(c.state === 'look' ? -0.15 + Math.sin(t * 2) * 0.06 : 0);
           K.tail.rotation.y = Math.sin(t * (c.state === 'look' ? 2 : 7)) * (c.state === 'look' ? 0.15 : 0.4);
+        } else if (c.kind === 'eye' && c.deep) {
+          K.watcher.update(c, p, t);
         } else if (c.kind === 'eye') {
           // the lids: the eye's width across the crack is how far it has opened; the slit turns after you
           K.root.position.y = c.py;
@@ -319,7 +326,7 @@ export function buildDiveLife(L, water, opts = {}) {
       group.removeFromParent();
       for (const g of own) g.dispose();
       for (const m of mats) m.dispose();
-      for (const K of Object.values(cards)) K.mesh?.dispose();
+      for (const K of Object.values(cards)) { K.mesh?.dispose(); K.watcher?.dispose(); }
     },
   };
 }

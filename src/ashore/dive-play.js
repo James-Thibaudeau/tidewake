@@ -20,14 +20,20 @@
 // a sighting (the `sighting` event: the log's card, and a banner here); a jellyfish's bump and
 // the moray's snap are a sound and, the first time on a dive, a line. One of the living sea's
 // that was near the ship as you went over passes overhead (overheadFor).
+//
+// The two sites made by hand (23.7) say what they are at the foot of the anchor line (PLACES);
+// at the lip of the Deep the edge has a line, and what looks up another.
 import { DIVE } from '../config.js';
 import { DiveAir, dial } from './dive-air.js';
 import { diveGear } from '../explorer-dive.js';
-import { DOWN, LIFE } from '../dive-text.js';
+import { DOWN, LIFE, COURT, LIP } from '../dive-text.js';
 import { diveLevel } from '../music-cues.js';
 import { DiveLife } from './dive-creatures.js';
 import { overheadFor } from './dive-life.js';
 import { SIGHTINGS } from '../story-text.js';
+
+const PLACES = { court: COURT.banner, deep: LIP.banner };
+const EDGE = 4;       // m from the lip of the Deep's edge at which its line is said
 
 export class Diving {
   constructor(ashore) {
@@ -55,6 +61,7 @@ export class Diving {
     const sea = g.seaEvents?.live, b = g.boat.pos;
     this.overhead = overheadFor(sea?.actor?.pos ? { kind: sea.kind, x: sea.actor.pos.x, z: sea.actor.pos.z } : null, b);
     this.told = {};
+    this.place = PLACES[level.kind] || null;
     level.moor?.(g.boat); // (your own hull overhead: dive.js)
     this.haul = null; this.inBell = false; this.wasLow = false; this.taut = false; this.shown = -1; this.toldBell = false; this.deep = 0; this.hoseAt = -9;
     g.ui.setAir(1, false);
@@ -115,6 +122,8 @@ export class Diving {
   tether(dt, t, ctl) {
     if (!this.air) return;
     const A = this.ashore, g = A.game, air = this.air;
+    if (this.place && !this.told.place) { this.told.place = true; g.ui.banner(...this.place); }
+    if (A.level.lipAt && !this.told.edge && ctl.grounded && A.level.lipAt(ctl.pos.x) - ctl.pos.z < EDGE) { this.told.edge = true; g.ui.toast(LIP.edge, 'info'); }
     this.creatures(dt, ctl);
     if (!this.haul) {
       const ev = air.tether(ctl);
@@ -152,6 +161,7 @@ export class Diving {
       const n = g.state.sightings?.seen?.[kind]?.n || 1;
       g.ui.banner(T.name, n === 1 ? SIGHTINGS.first : SIGHTINGS.again.replace('{n}', n));
       g.audio.play('dive-sight');
+      if (kind === 'eye' && this.ashore.level.lipAt) g.ui.toast(LIP.eye, 'info');
     }
     const tell = (key) => { if (!this.told[key]) { this.told[key] = true; g.ui.toast(LIFE[key], 'info'); } };
     if (ev.bumped) { g.audio.play('dive-sting'); tell('jelly'); }

@@ -654,7 +654,7 @@ function buildArms(B, p, c) {
 
 // ------------------------------------------------------------------- neck
 /** Neckwear that hangs from a cord, and leaves the collar showing. */
-const HANGS = new Set(['shells', 'whaleTail', 'idol', 'whistle']);
+const HANGS = new Set(['shells', 'whaleTail', 'idol', 'carvedfish', 'whistle']);
 /** How low on the chest a pendant hangs. */
 const PENDANT_Y = 0.488;
 
@@ -781,6 +781,19 @@ function buildNeck(B, p, c, tail, R) {
     for (const s of [-1, 1]) idol.push(part(sph(0.008, 6, 4), GOLD, { x: s * 0.014, y: -0.042, z: 0.017, sz: 0.5 }));
     idol.push(part(box(0.026, 0.006, 0.006), JADE2, { y: -0.058, z: 0.017 }));        // a straight mouth
     T.push(group(idol, { ...onBody(R, 0, PENDANT_Y, 0.018), s: 1.25 }));
+  } else if (st === 'carvedfish') {
+    // the drowned court's little stone fish, hung by its back: brows down, mouth down, not angry
+    const CORD = '#4a5a52', STONE = '#dccca4', SHADE = '#bca77c', INK = '#2b2430';
+    T.push(cord(CORD, R, PENDANT_Y, 0.007));
+    T.push(group([
+      part(sph(0.011, 6, 4), CORD, { y: -0.004 }),
+      part(sph(0.036, 10, 7), STONE, { y: -0.038, sx: 1.15, sy: 0.74, sz: 0.42 }),
+      part(cone(0.026, 0.034, 4), SHADE, { x: -0.052, y: -0.038, rz: -PI / 2, sz: 0.4 }),   // its tail
+      part(cone(0.013, 0.02, 4), SHADE, { x: -0.004, y: -0.012, sz: 0.4 }),                 // the fin the cord goes through
+      flat(part(sph(0.0065, 6, 4), INK, { x: 0.02, y: -0.034, z: 0.0135, sz: 0.5 })),
+      flat(part(box(0.018, 0.0045, 0.005), SHADE, { x: 0.02, y: -0.024, z: 0.014, rz: 0.35 })),   // a brow turned down at its outer end
+      flat(part(box(0.014, 0.004, 0.005), INK, { x: 0.031, y: -0.05, z: 0.011, rz: -0.45 })),     // and the mouth
+    ], { ...onBody(R, 0, PENDANT_Y, 0.02), s: 1.75 }));
   }
 }
 
