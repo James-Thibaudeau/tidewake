@@ -4170,7 +4170,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     every worktree, with the hash of everything it read: the modules it
     imported, the files it read and the source it looked at. While none of
     that changes, it isn't run again (*unchanged since it passed*).
-- [x] **Checks that rerun only what changed**: any edit to `check.mjs` ran
+- [x] **Checks that rerun only what changed** ([#222](https://github.com/James-Thibaudeau/tidewake/pull/222)): any edit to `check.mjs` ran
   every group again, and three merges in four edited it.
   - Each group is a file of its own in `tools/checks/`, what they share in
     `tools/checks/lib/`. A change to one runs that group alone.
