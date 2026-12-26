@@ -13,8 +13,12 @@ const SIZE = [2048, 1536];
 const round = (n, p = 2) => Math.round(n * 10 ** p) / 10 ** p;
 const NOON = 0.42, SUNSET = 0.735, NIGHT = 0; // (hours as time() takes them)
 
-/** Off an island, at an hour and in a weather, the camera settled. */
-const atSea = (where, off, t, weather) => async (api) => { api.weather(weather); api.time(t); api.teleport(where, off); api.step(4); api.weather(weather); api.time(t); };
+/** Off an island and facing it, at an hour and in a weather. The camera is put behind the boat: left alone it comes round so slowly that a view would hang on the one before it. */
+const atSea = (where, off, t, weather) => async (api, g) => {
+  api.weather(weather); api.time(t); api.teleport(where, off);
+  Object.assign(g.cam, { yaw: g.boat.heading, pitch: 0.3, dist: 30, lastLook: -10 });
+  api.step(4); api.weather(weather); api.time(t);
+};
 /** On foot somewhere, by the debug helper that goes there. */
 const onFoot = (go, t) => async (api) => { api.weather('clear'); api.time(t); await go(api); api.step(1); api.time(t); };
 
@@ -97,10 +101,21 @@ function drawAt(g, [w, h]) {
   return { on: () => set(1, w, h), off: () => set(ratio, ...was) };
 }
 
+/** Close whatever card or page is open: the game stands still under one, and a view would be drawn as the last one left it. */
+function clearCards(g) {
+  const ui = g.ui;
+  if (ui.isStoryOpen) ui.storyStep(Infinity);
+  if (ui.isFoundOpen) ui.closeFound('later');
+  if (ui.isNameOpen) ui.closeNameCard(null);
+  if (ui.isJournalOpen) ui.closeJournal();
+  if (ui.isMapOpen) ui.closeMap();
+}
+
 /** Back to the helm from wherever the last view left you. */
 async function toSea(g) {
   if (g.ashore.active) await g.ashore.leave();
   if (g.mode === 'docked') g.setSail();
+  clearCards(g);
 }
 
 /**
@@ -119,10 +134,13 @@ export async function views(g, api, { only = VIEW_NAMES, size = SIZE, frames = 4
   try {
     for (const name of only) {
       await toSea(g);
-      try { await VIEWS[name](api); } catch (e) { out[name] = { error: e.message }; continue; }
+      try { await VIEWS[name](api, g); } catch (e) { out[name] = { error: e.message }; continue; }
       at.on(); // (after arriving: a level has a camera of its own)
       try {
+        clearCards(g); // (arriving somewhere may have opened one)
+        const was = g.elapsed;
         api.step(0.1);
+        if (g.elapsed === was) { out[name] = { error: 'the game is standing still: something is open over it' }; continue; }
         const P = api.profile(), ms = middle([0, 1, 2].map(() => api.bench(frames).ms)), t0 = performance.now();
         for (let i = 0; i < frames; i++) api.frame();
         const js = (performance.now() - t0) / frames;

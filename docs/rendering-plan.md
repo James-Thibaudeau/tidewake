@@ -45,7 +45,7 @@ What helps:
 
 What makes it hard:
 
-- **37 source files colour geometry by hand** (two are the gallery's), and
+- **38 source files colour geometry by hand** (two are the gallery's), and
   nothing says what a colour is made of.
 - **There is little time to spare, and the sea takes most of it.** See the
   next section.
@@ -54,8 +54,11 @@ What makes it hard:
 
 Milliseconds a frame on High at 2048×1536 on the development Mac (Apple M6),
 from `await tidewake.debug.views()` (25.1): ten fixed views, each part's cost
-being the frame with it less the frame without it. Two runs agreed within
-0.1 ms on whole frames, and 0.3 on the ridge walk.
+being the frame with it less the frame without it. Measured again after
+merging 23.7 and 24.6b, forwards and then backwards, undisturbed readings
+came within about 0.5 ms of these. A busy Mac spoils a reading (one frame
+read 17 ms, 15 of it the page's own work), so if `js` is well over 1, measure
+that view again.
 
 | View | Frame | The sea | Effects | Shadow maps | Drawing at 75% saves |
 | --- | --- | --- | --- | --- | --- |
@@ -187,8 +190,8 @@ reflections (up to 734,000 more triangles); a depth pre-pass (the same).
   hide things on purpose. At each weather's range the new air is as thick as
   the old, and the check holds it to that.
 - **The rest one by one:** port windows have a fog of their own (`SOFT_FOG`
-  in `sea-town.js`), some things are drawn with `fog: false`, and 11 of the
-  17 files with shaders of their own never use the shared chunk (the wake,
+  in `sea-town.js`), some things are drawn with `fog: false`, and 12 of the
+  18 files with shaders of their own never use the shared chunk (the wake,
   the beams, the ridge's cloud, fireworks).
 - **Light shafts** through cloud and rigging when the sun is low, on Ultra.
 
@@ -342,7 +345,7 @@ and compared.
 - **25.6's four parts can run at once.** They touch different files.
 - **The slice comes before the sweep on purpose.** Whether it still looks
   like Tidewake can only be judged by looking, and it is cheap to change on
-  one ship and dear across 37 files.
+  one ship and dear across 38 files.
 - **If you want the most for the least:** 25.1, 25.3, 25.4 and 25.7's
   occlusion would change the picture most for the least risk. 25.7 can go
   without TAA, a little noisier.
@@ -358,8 +361,8 @@ and compared.
   does next to nothing read 4 ms. Parts are timed by leaving them out instead,
   which works in any browser. So the governor that lowers the drawn size
   when High runs slow must go by the time between frames.
-- **The check** keeps `tools/render-kinds.json`: every kind of material, the 17
-  files with shaders of their own, and the 35 that colour shapes by hand and
+- **The check** keeps `tools/render-kinds.json`: every kind of material, the 18
+  files with shaders of their own, and the 36 that colour shapes by hand and
   haven't said what they are made of. A new one fails until it is listed.
 - **Before pictures** aren't kept as files. The sheet `render` draws the same
   35 cells every time, so *before* is that sheet on `main`.

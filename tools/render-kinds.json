@@ -10,6 +10,7 @@
     "ShaderMaterial": "its own: listed under shaders"
   },
   "shaders": {
+    "ashore/deep-art.js": {"makes": 3, "sharedAir": false},
     "ashore/dive-water.js": {"makes": 3, "sharedAir": false},
     "ashore/pacer.js": {"makes": 1, "sharedAir": false},
     "ashore/ridge-cloud.js": {"makes": 2, "sharedAir": false},
@@ -35,6 +36,7 @@
     "ashore/cinderhorn-life.js",
     "ashore/cinderhorn.js",
     "ashore/coast-art.js",
+    "ashore/deep-art.js",
     "ashore/dive-art.js",
     "ashore/frostspire-art.js",
     "ashore/frostspire.js",
