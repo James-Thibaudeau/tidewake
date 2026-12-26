@@ -5444,7 +5444,7 @@ picked up any time.
     charted, down and up by the line, out of air, a reload mid-dive, a job handed
     in, one lost in a wreck, nothing in the far sea. **Nobody has played it by hand.**
     Working lines to read: section 8 of [dive-text.md](dive-text.md).
-  - [x] 23.7 (PRLINK) the two sites made by hand, the same for everybody
+  - [x] 23.7 ([#218](https://github.com/James-Thibaudeau/tidewake/pull/218)) the two sites made by hand, the same for everybody
     (`hand` in `DIVE.kinds`), placed after the other fourteen, which have not moved.
     **The drowned court** (19 m, the long hose), 30 m out from the end of the Sunken
     Temple's colonnade: an avenue of bearded statues, a walled court, a chapel, the
