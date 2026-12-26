@@ -8,6 +8,7 @@
 import { TAU } from './shared.js';
 import { blobs, water, INK } from './landmarks.js';
 import { PORTS } from '../town-styles.js';
+import { portFound } from '../far-rules.js';
 
 /**
  * One picture per feature in town-styles.js's `PORTS`, and `camp` for New Saltmarsh.
@@ -23,6 +24,34 @@ export const PORT_PICTURES = {
     g.beginPath(); g.rect(-0.78, -0.36, 1.56, 0.15); g.fillStyle = red; g.fill(); g.stroke();
     g.beginPath(); g.moveTo(-1, -0.94); g.quadraticCurveTo(0, -0.68, 1, -0.94); g.lineTo(0.92, -0.66); g.quadraticCurveTo(0, -0.46, -0.92, -0.66); g.closePath(); g.fillStyle = red; g.fill(); g.stroke();
     water(g, -0.95, 0.95, 0.66, 0.95);
+  },
+
+  /** Warmwell, in the far sea's north: a steaming pool in a ring of rocks, a thatched house under snow behind it. */
+  hotSprings(g, lw) {
+    g.beginPath(); g.moveTo(-1, 0.5); g.quadraticCurveTo(-0.1, -0.35, 1, 0.42); g.lineTo(1, 0.95); g.lineTo(-1, 0.95); g.closePath(); g.fillStyle = '#eef4f8'; g.fill(); g.stroke();
+    g.beginPath(); g.rect(0.2, -0.12, 0.6, 0.44); g.fillStyle = '#5a4334'; g.fill(); g.stroke();
+    g.beginPath(); g.rect(0.34, 0, 0.2, 0.2); g.fillStyle = '#f4e2b0'; g.fill();
+    g.beginPath(); g.moveTo(0.06, -0.06); g.lineTo(0.5, -0.66); g.lineTo(0.94, -0.06); g.closePath(); g.fillStyle = '#a58a5c'; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(0.27, -0.35); g.lineTo(0.5, -0.66); g.lineTo(0.73, -0.35); g.quadraticCurveTo(0.5, -0.27, 0.27, -0.35); g.closePath(); g.fillStyle = '#fbfdff'; g.fill(); g.stroke();
+    // the pool, its rocks, and the steam off it
+    g.beginPath(); g.ellipse(-0.3, 0.62, 0.52, 0.22, 0, 0, TAU); g.fillStyle = '#7cc6c4'; g.fill(); g.stroke();
+    for (const [x, y, r] of [[-0.84, 0.62, 0.13], [-0.6, 0.82, 0.12], [-0.2, 0.88, 0.13], [0.16, 0.76, 0.12]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = '#9aa0a4'; g.fill(); g.stroke(); }
+    g.save();
+    const wisps = () => { for (const x of [-0.58, -0.3, -0.02]) { g.beginPath(); g.moveTo(x, 0.46); g.bezierCurveTo(x - 0.2, 0.14, x + 0.2, -0.14, x, -0.52); g.stroke(); } };
+    g.lineWidth = lw * 4.2; g.strokeStyle = INK; wisps(); g.lineWidth = lw * 2.4; g.strokeStyle = '#ffffff'; wisps();
+    g.restore();
+  },
+
+  /** Lionhead, in the far sea's south: a red pagoda of five roofs, a lamp under each, on a headland. */
+  pagoda(g, lw) {
+    g.beginPath(); g.moveTo(-1, 0.95); g.quadraticCurveTo(-0.6, 0.6, 0, 0.62); g.quadraticCurveTo(0.6, 0.6, 1, 0.95); g.closePath(); g.fillStyle = '#7fcf5c'; g.fill(); g.stroke();
+    for (let i = 0; i < 5; i++) {
+      const y = 0.68 - i * 0.29, w = 0.36 - i * 0.045, e = w + 0.24;
+      g.beginPath(); g.rect(-w, y - 0.2, w * 2, 0.2); g.fillStyle = '#efe4cd'; g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(-e, y - 0.2); g.quadraticCurveTo(-w, y - 0.2, -w * 0.8, y - 0.33); g.lineTo(w * 0.8, y - 0.33); g.quadraticCurveTo(w, y - 0.2, e, y - 0.2); g.closePath(); g.fillStyle = '#c4563a'; g.fill(); g.stroke();
+      g.beginPath(); g.arc(0, y - 0.09, 0.065, 0, TAU); g.fillStyle = '#ffd25e'; g.fill();
+    }
+    g.beginPath(); g.moveTo(0, -0.81); g.lineTo(0, -1); g.stroke();
   },
 
   /** Port Haven: a cream clock tower with a red roof and a white face, a cottage either side. */
@@ -309,7 +338,7 @@ export class PortPicturesUI {
   /** Does this port show its picture on the chart yet? Once it is discovered; a far one (its id is some home island's too) once docked at. */
   portPictureShown(I) {
     const st = this.game.state;
-    return !!portPictureKey(I) && (this.game.far?.world?.ports.includes(I) ? !!st?.far?.harbour : !!st?.discovered?.has(I.id));
+    return !!portPictureKey(I) && (this.game.far?.world?.ports.includes(I) ? portFound(st?.far, I) : !!st?.discovered?.has(I.id));
   }
 
   /** Half the size of a port's picture on the chart, in canvas pixels: a little smaller than a landmark's. */

@@ -10,8 +10,8 @@ import { recordKey, nameable, nameOf, suggestNames, namedCount, inkedCells } fro
 
 export const FAR_HELP = `  far(at?)                 past the edge of the chart (far.js): his ship (launched and sailed with Grandma if she wasn't)
                            with full lockers, in the far sea: at 'edge' (the way in), 'cairn' (off his last cairn's island),
-                           'harbour' (off Sable's harbour), 'last' (off the last island before it, the Deep behind you: Sable
-                           comes up to race you in), 'dock' (docked at the harbour) or an island's number; far('house', 0-3) =
+                           'harbour' (off Sable's harbour), 'north' or 'south' (off the fishing village there), 'last' (off the last island before it, the Deep behind you: Sable
+                           comes up to race you in), 'dock' (docked at the harbour; far('dock', 'north' | 'south') at a village) or an island's number; far('house', 0-3) =
                            that many shares of the house on the hill paid, the Deep behind you and the harbour found; 'cross' = the crossing's scene, from the home
                            sea's east edge (step(65) to watch it through); 'home' = the crossing home (step(65)); 'low' = a few
                            seconds of provisions left, out there; 'names' = every far island seen and named (its first
@@ -42,7 +42,7 @@ function standing(g) {
   const F = g.far, R = g.state.far, b = g.boat.pos;
   return {
     sea: g.state.sea, live: F.live, mode: g.mode, crossing: F.crossing ? { to: F.crossing.to, why: F.crossing.why, t: round(F.crossing.t), at: F.crossing.at } : null,
-    stores: round(R.stores, 3), storesSeconds: Math.round(R.stores * DAY_LENGTH), open: R.open, trips: R.trips, harbour: R.harbour, last: R.last, raced: R.raced, quay: R.quay, house: R.house, lamp: R.lamp, sable: g.rival?.act?.type ?? null, seen: R.seen.length, told: R.told,
+    stores: round(R.stores, 3), storesSeconds: Math.round(R.stores * DAY_LENGTH), open: R.open, trips: R.trips, harbour: R.harbour, ports: R.ports, last: R.last, dockedAt: F.port.here?.name ?? null, raced: R.raced, quay: R.quay, house: R.house, lamp: R.lamp, sable: g.rival?.act?.type ?? null, seen: R.seen.length, told: R.told,
     named: F.world ? namedCount(R, F.world).named : Object.keys(R.names).length, inked: inkedCells(F.mapBits()), finished: R.finished,
     ship: g.state.restore.ship, x: round(b.x), z: round(b.z), atEdge: !!g.boat.atEdge, half: g.seaWorld.half,
     day: g.state.day, dayT: round(g.state.dayT, 3),
@@ -57,7 +57,7 @@ function standing(g) {
 async function farAshore(g, n = 'cairn') {
   const W = g.far.farWorld();
   const I = n === 'cairn' ? W.cairn : n === 'russet' ? W.islands.find((J) => J.russet && !J.port) : W.islands[n];
-  if (!I || !g.ashore.canLand(I)) throw new Error(`far('ashore', ${JSON.stringify(n)})? An island you can land on: 'cairn', 'russet' or a number 0-${W.islands.length - 1} that isn't the harbour.`);
+  if (!I || !g.ashore.canLand(I)) throw new Error(`far('ashore', ${JSON.stringify(n)})? An island you can land on: 'cairn', 'russet' or a number 0-${W.islands.length - 1} that isn't a port.`);
   if (g.mode === 'ashore') await g.ashore.leave();
   farDebug(g, I.id);
   g.story.S.flags.anchor = 'fitted';
@@ -85,8 +85,8 @@ async function farAshore(g, n = 'cairn') {
 function spot(g, at) {
   const W = g.far.farWorld(), In = FAR.wayIn;
   if (at === 'edge' || at == null) return { x: In.x, z: In.z, heading: In.heading };
-  const I = at === 'cairn' ? W.cairn : at === 'harbour' ? W.harbour : W.islands[at];
-  if (!I) throw new Error(`far(${JSON.stringify(at)})? Try 'edge', 'cairn', 'harbour', 'cross', 'home', 'low' or an island's number 0-${W.islands.length - 1}.`);
+  const I = at === 'cairn' ? W.cairn : at === 'harbour' ? W.harbour : W.villages[at] || W.islands[at];
+  if (!I) throw new Error(`far(${JSON.stringify(at)})? Try 'edge', 'cairn', 'harbour', 'north', 'south', 'cross', 'home', 'low' or an island's number 0-${W.islands.length - 1}.`);
   // off its shore on the side facing the way in, bow to it
   for (let k = 0; k < 32; k++) {
     const a = Math.atan2(In.z - I.z, In.x - I.x) + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.2, d = I.bound + 120;
@@ -120,10 +120,10 @@ export function farDebug(g, at, n) {
     return standing(g);
   }
   if (at === 'dock' || at === 'house') {
-    if (!F.out || g.dockedIsland !== F.world?.harbour) {
+    const W = F.farWorld(), H = (at === 'dock' && W.villages[n]) || W.harbour;
+    if (!F.out || g.dockedIsland !== H) {
       if (!F.out) farDebug(g, 'harbour');
       atHelm(g);
-      const H = F.world.harbour;
       g.placeAtDock(H);
       g.arriveAtPort(H);
     }

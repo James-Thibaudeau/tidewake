@@ -1,10 +1,10 @@
 // The gallery's `near` subject (Phase 24.6b): what a town's near kit has that stands about, side by side on a
 // plain floor, close enough to look at: `set=signs` the keepers' signs on a wall and the notice board,
 // `set=goods` what each keeper has out along their front, `set=street` what stands on the quay, on the square
-// and by the doors. `port` is a port, or a palette no port has yet (town-styles.js's TRIALS); `low=1` is Low.
+// and by the doors. `port` is a port; `low=1` is Low.
 import * as THREE from 'three';
 import { propMaterial, thinOutline, initProps } from '../props.js';
-import { TRIALS, specOf, townSpec } from '../town-styles.js';
+import { townSpec } from '../town-styles.js';
 import { batch, emit, stood } from '../town-shapes.js';
 import { nearKit, nearPaint, seenOnLow } from '../town-near.js';
 import { KIT_PORTS } from './town-kit.js';
@@ -19,7 +19,7 @@ export function nearView(q, stage) {
   let name = KIT_PORTS.find((k) => k.toLowerCase() === (q.port || 'Port Haven').toLowerCase()), set = q.set || 'signs';
   if (!name) { warnings.push(`port=${q.port} has no near kit (${KIT_PORTS.join(', ')})`); name = 'Port Haven'; }
   if (!SETS.includes(set)) { warnings.push(`set=${set} is not one of ${SETS.join(', ')}`); set = 'signs'; }
-  const spec = townSpec(name) || specOf(name, TRIALS[name]), K = nearKit({ style: spec.style, spec }), B = batch();
+  const spec = townSpec(name), K = nearKit({ style: spec.style, spec }), B = batch();
   const put = (parts, x, z = 0, yaw = 0) => emit(B, { x, y: 0, z, yaw }, parts.map(stood).filter((p) => !low || seenOnLow(p)), nearPaint(K, spec.colors, 7));
   let width;
   if (set === 'signs') {

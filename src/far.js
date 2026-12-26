@@ -13,17 +13,17 @@
 //
 // His last cairn's island (24.5) is the one far island with a name before you came: T.cairn.name (called, sight).
 //
-// The far harbour as a port is far-port.js (far.port), Sable out there far-sable.js (far.sable).
+// The far harbour and the two fishing villages as ports are far-port.js (far.port), Sable out there far-sable.js (far.sable).
 //
 // The rules are far-rules.js (pure), the words far-text.js, the numbers FAR in config.js.
 import { FAR, SECRET_ISLANDS } from './config.js';
 import { World, IslandStreamer } from './world.js';
 import { shoreMap } from './ocean.js';
 import { setWaveSea } from './waves.js';
-import { mayCross, buyStores, useStores, storesOut, afterCrossing, voyageEnds, edgeLeadsTo, voyageAt, recordKey, daysLeft, nameable, nameOf, giveName, mayRename, finishMap, namesInUse, suggestNames, inkAround, packMap, unpackMap } from './far-rules.js';
+import { mayCross, buyStores, useStores, storesOut, afterCrossing, voyageEnds, edgeLeadsTo, voyageAt, recordKey, portFound, daysLeft, nameable, nameOf, giveName, mayRename, finishMap, namesInUse, suggestNames, inkAround, packMap, unpackMap } from './far-rules.js';
 import { NAMES } from './eruption-text.js';
 import { canSwitch } from './restore-rules.js';
-import { FAR_TEXT, fillFar } from './far-text.js';
+import { FAR_TEXT, fillFar, wordsOf } from './far-text.js';
 import { Crossing } from './far-crossing.js';
 import { FarPort } from './far-port.js';
 import { FarSable } from './far-sable.js';
@@ -44,7 +44,7 @@ export class Far {
     this.bits = null;                 // the far page's grid, unpacked from state.far.map when first asked for (mapBits)
     this.inkT = 0;                    // till the page is next inked round the boat
     this.naming = false;              // the naming card is up
-    this.port = new FarPort(this);    // the far harbour: docking, its board, the house on the hill
+    this.port = new FarPort(this);    // the far ports: docking, their boards, the house on the harbour's hill
     this.sable = new FarSable(this);  // the race in, and the Redwing at the third pier
     game.events.on('dock', (I) => this.docked(I));
     game.events.on('farDock', (I) => { this.sable.docked(); this.port.docked(I); });
@@ -69,6 +69,9 @@ export class Far {
       this.shore = shoreMap(this.world.shores(), this.world.half);
     }
     this.port.sync(); // (the house on the hill, as far as this save has paid for it)
+    // (a save from before the villages had two islands more to name: with the rest named already, its map is finished as it is)
+    const fin = finishMap(this.R, this.world, this.game.state.day);
+    if (fin.now) this.R.finished = fin.far.finished;
     return this.world;
   }
 
@@ -238,7 +241,7 @@ export class Far {
   markSeen(I) { if (!this.seen(I)) { this.R.seen.push(recordKey('far', I)); this.game.ui.map.dirty = true; } }
 
   /** Has far port I been docked at (so the chart has it as a port)? And is it the last that was? */
-  found(I) { return !!I?.port && this.R.harbour; }
+  found(I) { return portFound(this.R, I); }
   lastAt(I) { return this.R.last === recordKey('far', I); }
 
   /** Has far island I been seen? */
@@ -253,7 +256,7 @@ export class Far {
     if (!this.out || I.isReef || this.seen(I)) return;
     this.R.seen.push(recordKey('far', I));
     if (I.port) this.port.sighted();
-    this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || (I.port && T.harbor.banner) || how || '');
+    this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || (I.port && wordsOf(I).banner) || how || '');
     this.game.audio.play('discover');
     this.game.saveVoyage();
   }
@@ -311,10 +314,10 @@ export class Far {
     return m ? this.farWorld().islands[+m[1]] || null : null;
   }
 
-  /** Every name in use, in either sea (far-rules.js namesInUse), his island's and the far harbor's too: no suggestion is one, and none may be typed. */
+  /** Every name in use, in either sea (far-rules.js namesInUse), his island's and the far ports' too: no suggestion is one, and none may be typed. */
   usedNames() {
     const w = this.game.world;
-    return namesInUse(w.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, w.wreck?.name, T.cairn.name, T.harbor.name], this.R.names);
+    return namesInUse(w.islands.map((I) => I.name), Object.values(SECRET_ISLANDS), [NAMES.old, NAMES.new, w.wreck?.name, T.cairn.name, T.harbor.name, T.villages.north.name, T.villages.south.name], this.R.names);
   }
 
   /**

@@ -234,7 +234,7 @@ const SOLIDS = {
 const SHARED = {
   timber: '#3b2c25', board: ['#6a4f3a', '#5c4534'], door: ['#4a3529', '#57402f', '#3f3029'], shutter: ['#4a3529'], eave: '#4a382e',
   paper: ['#f4e6c6'], paper2: ['#d8412f'], glass: '#eadfc4', cask: '#d2ae74', rope: '#a88a55', reed: '#b7a468', bark: '#5d4634',
-  hull: '#a9835a', hull2: '#9b7650', keel: '#7a5b40', awning: ['#3f5f86', '#c8402c', '#e6dcc4'], white: '#f6f1e6', clock: '#3f6f82', spire: '#5f7f86', clay: '#d08a52', snow: '#f1f5f9',
+  hull: '#a9835a', hull2: '#9b7650', keel: '#7a5b40', awning: ['#3f5f86', '#c8402c', '#e6dcc4'], white: '#f6f1e6', clock: '#3f6f82', spire: '#5f7f86', clay: '#d08a52', snow: '#f1f5f9', spring: '#7fd6d2', springFall: '#d6f3f2',
 };
 
 /** The eastern kit. Its templates are the harbour's; the villages' looks are in `templatesFor`. */

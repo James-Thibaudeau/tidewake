@@ -14,6 +14,7 @@ export const GEAR = {
     'Deep lamp: down to 35 m, and a light for night and the dark below. Two and a half minutes of air.'],
   buy: 'Buy: {gold} gold',
   owned: 'Fitted',
+  needs: 'Needs the {hull}',
   shipwright: '"Copper and canvas, same as the salvage crews wear. Walk slow, breathe easy, and if you lose your footing, don\'t panic. You\'ll float."',
 };
 

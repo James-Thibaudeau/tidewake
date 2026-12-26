@@ -1,6 +1,6 @@
 // UI part: the Stores, a tab of its own at port (fireworks: a box of rockets, a
 // festival crate, a grand finale; and at Port Haven, once his ship has sailed with Grandma,
-// provisions for the far sea by the day, and at the far harbour too: far.js), and the firework button on the sailing HUD:
+// provisions for the far sea by the day, and at the far ports too: far.js), and the firework button on the sailing HUD:
 // press it (or F) to set off what is loaded, and its label (or G) to change that.
 // Methods are mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { FIREWORKS } from '../config.js';

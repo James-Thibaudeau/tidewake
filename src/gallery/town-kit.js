@@ -2,19 +2,18 @@
 // port's colours, stood side by side on flat ground with a small ship and a big one in
 // front for scale. Drawn by the game's own sea-town.js from a made-up layout, so the
 // buildings are the ones the towns use. `port` picks the kit and the palette; `ship`
-// the bigger ship's tier (the smaller is always tier 1). `port` also takes a palette no
-// port has yet (town-styles.js's TRIALS: snow, redTile), and `low=1` is Low.
+// the bigger ship's tier (the smaller is always tier 1), and `low=1` is Low.
 import * as THREE from 'three';
 import { Boat } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { UPGRADES, upgradeValue } from '../config.js';
 import { initProps } from '../props.js';
 import { buildSeaTown } from '../sea-town.js';
-import { PORTS, TRIALS, specOf, townSpec } from '../town-styles.js';
+import { PORTS, townSpec } from '../town-styles.js';
 import { glowTexture } from '../world.js';
 
-/** Whose kit `port` can ask for: every port with a town, and every palette on trial. */
-export const KIT_PORTS = [...Object.keys(PORTS).filter((k) => townSpec(k)), ...Object.keys(TRIALS)];
+/** Whose kit `port` can ask for: every port with a town. */
+export const KIT_PORTS = Object.keys(PORTS).filter((k) => townSpec(k));
 const ROW = 64, GAP = 3.5;   // how wide a row of buildings may be, and the space between two
 
 /** Every template of the kit in rows, smallest at the front: lots as layoutTown would make them, on flat ground. */
@@ -60,7 +59,7 @@ export function kit(q, stage) {
   if (!name) { warnings.push(`port=${q.port} has no town built (${built.join(', ')})`); name = 'Port Haven'; }
   let tier = q.ship == null ? 5 : Number.parseInt(q.ship, 10);
   if (!(tier >= 0 && tier <= MAX_TIER)) { warnings.push(`ship=${q.ship} is not a tier (0-${MAX_TIER})`); tier = 5; }
-  const spec = townSpec(name) || specOf(name, TRIALS[name]), layout = kitLayout(spec), root = new THREE.Group();
+  const spec = townSpec(name), layout = kitLayout(spec), root = new THREE.Group();
   stage.add(root);
   const town = buildSeaTown({ layout, ground: () => 0, low: q.low === '1', glowMap: glowTexture() });
   root.add(town.group);

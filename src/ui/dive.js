@@ -40,7 +40,7 @@ export class DiveUI {
     }
   }
 
-  /** The diving gear at the shipwright, once the Copper-Clad Hull is fitted. */
+  /** The diving gear at the shipwright: locked until the Copper-Clad Hull is fitted. */
   gearCard() {
     const c = this.game.dive?.card();
     if (!c) return '';

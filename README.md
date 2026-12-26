@@ -284,6 +284,7 @@ src/
   town-east.js    the eastern kit, the far sea's ports': its templates in three looks (tile, thatch, red tile), small things and palettes (pure)
   town-east-parts.js  how the eastern kit's roofs, walls and screens are put together, shared with the hill's (pure)
   town-east-hill.js   Rowanmouth's two pieces of its own: the great gate in the water, and the house on the hill at each of its shares (pure)
+  town-east-villages.js  the fishing villages' pieces of their own: Warmwell's hot springs and pools, and Lionhead's pagoda (pure)
   town-features.js  the features that aren't on the square: the bell tower, the upturned hull, the fort and its great light, the gate, the longhall, the lantern stair's chapel, the bull ring, the windmills and their sails (pure)
   town-bits.js    what every kit shares: fixed colours, a door's lantern, the small things, the upturned hull's shape (pure)
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
@@ -348,7 +349,7 @@ src/
   far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   far-harbour.js  where things are at the far sea's harbour, from its island: the three piers, the great gate, the Redwing's berth, the last island before it and Sable's race in (pure)
-  far-port.js     the far harbour as a port (game.far.port): found and docked at, coming to there, its board, the house on the hill and its shares
+  far-port.js     the far sea's ports as you sail to them (game.far.port): the harbour and the two villages found and docked at, coming to there, their boards; the harbour's own: the house on the hill and its shares
   far-sable.js    Sable past the edge (game.far.sable): waiting off the last island, the race in, the Redwing at the third pier
   rogue.js        rough water's hazards as rules: when a rogue wave comes, where from and what it costs; where the Reach's ice growlers lie (pure)
   rough-water.js  those hazards in the game: the wave's clock, warning and strike, and the growlers you can run into
@@ -407,10 +408,10 @@ src/
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
-                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), trial-view.js (a small town of the eastern kit in each palette no port has yet), ports.js (every port of both seas, for the subjects that show one), near-view.js (a style's near kit side by side),
+                  ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), east-places.js (the places an eastern town shows close by), ports.js (every port of both seas, for the subjects that show one), near-view.js (a style's near kit side by side),
                   aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
-                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the eastern trial towns too; its bench and the view from it)
+                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it)
 tools/
   serve.py        static dev server, caching off
   check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed
