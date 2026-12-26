@@ -1,7 +1,7 @@
 // Rowanmouth, Sable's harbor in the far sea (Phase 24.6b), as places on its island and in its
 // water: its three piers (the dock's own, and one either side of it), the great gate off them
 // and what of it is solid, where the Redwing lies at the third pier, the last island before the
-// harbor on the way in, and the race in from it. The town itself is town-layout.js's as any port's
+// harbor on the way in, and the race in from it; and where Sable stands by her when you walk the town. The town itself is town-layout.js's as any port's
 // (its entry in town-styles.js, PORTS); the gate's look and the house's are town-east-hill.js.
 //
 // Pure: no three.js and no DOM (world.js lays the far sea with it, tools/check.mjs runs it in Node).
@@ -48,6 +48,12 @@ export const gateRocks = (I) => gateOf(I).posts.map((P) => ({ x: I.x + P.x, z: I
 export function redwingBerth(I) {
   const P = piersOf(I)[2], at = place(I, P.endR - 6, P.o + 6.5), { out } = axes(I);
   return { x: I.x + at.x, z: I.z + at.z, heading: headingOf(out[0], out[1]) };
+}
+
+/** Where Sable stands when you walk the town, on the third pier abreast of the Redwing's bow, looking back along it at whoever comes ({ x, z, yaw }, in the island's space). */
+export function sableStand(I) {
+  const P = piersOf(I)[2], at = place(I, P.endR - 9, P.o + 1.1), { out, across } = axes(I);
+  return { ...at, yaw: headingOf(-out[0] - across[0] * 0.45, -out[1] - across[1] * 0.45) };
 }
 
 /** The last island before the harbor for a ship from the way in: the nearest to the harbor of those that lie on the way (an island the far sea's dice may move, so found by this rule). */

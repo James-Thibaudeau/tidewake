@@ -222,6 +222,7 @@ export class Ashore {
   /**
    * opts.build: a level builder to use in place of the island's own (the test level: debug.js).
    * opts.town: a port's town, stepped into from the port screen, docked (towns.js): no anchor, no rowboat.
+   * opts.at: where in it to start ({ x, y, z, yaw }) in place of its spawn (a town laid again while you walk it).
    */
   async enter(I, opts = {}) {
     const g = this.game, town = !!opts.town;
@@ -300,6 +301,8 @@ export class Ashore {
     this.splashT = 0;
     this.lastGroundY = L.spawn.y;
 
+    if (opts.at) { const S = opts.at; this.ctl.teleport(S.x, S.y + 0.05, S.z, S.yaw); this.cam.snap(this.ctl, S.yaw); this.lastGroundY = S.y; }
+
     this.addHandLantern(ex);
     const P = this.progress(I);
     const first = !P.visited;
@@ -336,7 +339,8 @@ export class Ashore {
   }
 
   // ---------------------------------------------------------------- leave
-  async leave() {
+  /** `again`: a town about to be laid again and stepped back into (towns.js relay): docked, behind the dark screen, and nothing opened. */
+  async leave({ again = false } = {}) {
     const g = this.game;
     if (!this.active) return;
     const town = !!this.level.port, dive = !!this.level.dive, hauled = !!this.diving.haul;
@@ -380,6 +384,7 @@ export class Ashore {
     g.ui.setAshore(null);
     g.input.setScheme('sea');
     g.setView(null);
+    if (town && again) { g.mode = 'docked'; return; }
     if (town) return this.aboard();
     g.mode = 'sailing';
     g.applyUpgrades(); // explorer back at the helm, anchor stowed

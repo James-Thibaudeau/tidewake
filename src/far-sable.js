@@ -84,6 +84,13 @@ export class FarSable {
     V.act = { type: 'waiting', x: m.x, z: m.z, port: 'far' };
   }
 
+  /** Are they on the third pier of port I today (a line a day: far-port.js)? Then the Redwing lies there, moored now if she wasn't yet (stepping ashore: towns.js). */
+  inPort(I) {
+    if (I !== this.world.harbour || !this.far.port.sableLine()) return false;
+    if (this.rival.act?.type !== 'waiting') this.moor();
+    return true;
+  }
+
   /** The race's prompt, while they keep station off your beam (game.js: it gives way to any spot you are at, as at home). */
   interaction(x, z) {
     const V = this.rival, act = V?.act;

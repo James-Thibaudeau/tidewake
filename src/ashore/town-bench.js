@@ -2,7 +2,7 @@
 // (which bench looks where, and what waits there). Run by ashore/town-play.js.
 //   sitting        "Sit" before the bench: you turn and sit (explorer-sit.js), and the camera lifts to the view (camera.js sit());
 //                  a drag looks round a little; the stick, a jump or the action button gets you up again
-//   the first time the town's record says so (state.towns[port].top), and what was left by the bench is yours, with a card:
+//   the first time the town's record says so (state.towns[key].top), and what was left by the bench is yours, with a card:
 //                  a wardrobe piece, or a thing at the paint yard
 //   Old Saltmarsh  if the mountain woke before you had climbed Saltmarsh's bell tower, what waited there lies in the ash instead
 //                  (level.leftBehind: saltmarsh-layout.js): walk up to it and it is yours, and that town's record with it
@@ -12,6 +12,7 @@ import { propMaterial, thinOutline } from '../props.js';
 import { STYLES } from '../cosmetics.js';
 import { paintInfo } from '../paints.js';
 import { TOWN_TEXT, KEEPSAKES } from '../town-text.js';
+import { townKey } from '../town-record.js';
 import { batch, emit, hexColor } from '../town-shapes.js';
 import { parcelParts } from '../town-near-way.js';
 import { topOf, viewOf, benchOf, takeTop, hasTop } from '../town-tops.js';
@@ -42,7 +43,7 @@ export class TownBench {
 
   enter(L) {
     this.leave();
-    if (L.port && L.way?.bench) { this.level = L; this.port = L.port.name; this.told = false; }
+    if (L.port && L.way?.bench) { this.level = L; this.port = L.port.name; this.key = townKey(L.port); this.told = false; }
     else if (L.leftBehind && !hasTop(this.game.state, L.leftBehind.port)) this.layLeft(L.leftBehind);
   }
 
@@ -104,7 +105,7 @@ export class TownBench {
   /** Each frame ashore, before the controller has moved: `acts`: the buttons pressed. */
   update(dt, acts, move) {
     const A = this.ashore, ctl = A.ctl;
-    if (this.left && ctl && Math.hypot(this.left.x - ctl.pos.x, this.left.z - ctl.pos.z) < 1.2 && Math.abs(this.left.y - ctl.pos.y) < 1.5) this.found(this.left.port, true);
+    if (this.left && ctl && Math.hypot(this.left.x - ctl.pos.x, this.left.z - ctl.pos.z) < 1.2 && Math.abs(this.left.y - ctl.pos.y) < 1.5) this.found(this.left.port, this.left.port, true);
     if (this.gift && (this.gift.t -= dt) <= 0) this.give();
     if (!this.busy || !ctl) return;
     this.t += dt;
@@ -115,16 +116,16 @@ export class TownBench {
       ctl.pos.x = this.from.x + (B.x - this.from.x) * u; ctl.pos.z = this.from.z + (B.z - this.from.z) * u;
       ctl.yaw += wrapAngle(B.yaw - ctl.yaw) * (1 - Math.exp(-10 * dt));
       if (this.tall !== this.game.camera.aspect < 1) this.look();   // (the phone has been turned)
-      if (this.t > SHOWN && !this.told) { this.told = true; this.found(this.port); }
+      if (this.t > SHOWN && !this.told) { this.told = true; this.found(this.port, this.key); }
       if (this.t > SETTLE + DOWN && !this.gift && (acts.jump > 0 || acts.action > 0 || Math.hypot(move.x, move.y) > 0.35)) this.stand();
     }
   }
 
-  /** The view is up: say whose it is, and the first time what was left there is yours (`ash`: found in Old Saltmarsh instead). */
-  found(port, ash = false) {
+  /** The view is up: say whose it is, and the first time what was left there is yours (`port`: the town's name, `key`: its record's; `ash`: found in Old Saltmarsh instead). */
+  found(port, key, ash = false) {
     const g = this.game;
     if (!ash) g.ui.banner(fillVars(TOWN_TEXT.view[0], { port }), TOWN_TEXT.view[1]);
-    if (!takeTop(g.state, port)) return;
+    if (!takeTop(g.state, key)) return;
     const T = topOf(port), style = STYLES.find((s) => s.id === T.piece), paint = T.paint && paintInfo(...T.paint.split(':'));
     // (kept at once, whatever happens to the card; at the paint yard it is there from now on, and not told of twice)
     const fresh = style ? g.unlockCosmetic(style.id, 'town') : !!paint && !g.state.paints.includes(T.paint);

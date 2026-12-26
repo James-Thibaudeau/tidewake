@@ -192,8 +192,8 @@ const PORT = [
   { id: 'port:cheerAll', when: (d, W) => cheeredBy(d, W).length === W.ports.length, count: (d, W) => between(cheeredBy(d, W).length, W.ports.length),
     proof: (d, W) => { const F = obj(d, 'fireworks'); F.cheered = [...new Set([...ids(F.cheered), ...W.ports])]; } },
   { id: 'port:finale', when: noted('first:finale'), proof: (d) => { obj(d, 'home', 'noted')['first:finale'] = 1; } },
-  // the towns on foot (Phase 22.6)
-  { id: 'port:shore', when: (d) => Object.values(d.towns || {}).some((T) => n0(T?.walked) > 0), proof: (d, W) => { obj(d, 'towns', W.towns[W.home]).walked = 1; } },
+  // the towns on foot (Phase 22.6): the home sea's (a far port's walk is in the same record, under a key of its own)
+  { id: 'port:shore', when: (d, W) => Object.values(W.towns).some((name) => n0(d.towns?.[name]?.walked) > 0), proof: (d, W) => { obj(d, 'towns', W.towns[W.home]).walked = 1; } },
   { id: 'port:streets', when: (d, W) => townsWalked(d, W).length === W.ports.length, count: (d, W) => between(townsWalked(d, W).length, W.ports.length),
     proof: (d, W) => { for (const id of W.ports) atLeast(obj(d, 'towns', W.towns[id]), 'walked', 1); } },
   { id: 'port:seats', when: (d, W) => benchesSat(d, W).length === W.ports.length, count: (d, W) => between(benchesSat(d, W).length, W.ports.length),

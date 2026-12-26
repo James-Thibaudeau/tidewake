@@ -439,6 +439,8 @@ export function placePeople(L, port, guests = []) {
       // (on her step beside the door by day; after dark behind the front window that is always lit: town-styles.js's cottage)
       const side = C.mirror ? -1 : 1, [x, z] = lotPoint(C, side * PORCH.x, C.hd + PORCH.z), [wx, wz] = lotPoint(C, side * PORCH.window, C.hd - 0.1);
       add({ ...G, place: 'grandma', x, z, y: surfaceAt(L, x, z, C.floor + 0.3), yaw: C.yaw, window: { x: wx, z: wz, y: C.floor + 0.1, yaw: C.yaw } });
+    } else if (G.kind === 'sable' && L.sable) {
+      add({ ...G, ...L.sable, y: surfaceAt(L, L.sable.x, L.sable.z, L.spawn.y + 0.3) });   // (by the Redwing, at a pier of her own: town-level.js)
     } else if (G.kind === 'sable') {
       // on the pier, on the side the Redwing lies (rival.js mooring), a few steps toward the town from your ship
       const A = L.aboard, S = L.spawn, up = [Math.sin(S.yaw), Math.cos(S.yaw)], across = Math.hypot(A.x - S.x, A.z - S.z) || 1, over = [(S.x - A.x) / across, (S.z - A.z) / across];

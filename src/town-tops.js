@@ -4,7 +4,7 @@
 //   topOf(port)       a town's, or a plain one for a town that has none written yet (no keepsake and no parcel, the plain view):
 //                     so a tenth town needs only its line here
 //   viewOf(level, port, { ship, tall })   where the camera stands while you sit, and which way it looks
-//   takeTop(state, port)   sit down there: true the first time, when the keepsake is yours (kept in town-record.js)
+//   takeTop(state, key)   sit down there: true the first time, when the keepsake is yours (kept in town-record.js, whose townKey the `key` is)
 //   sitOut(level, port, o)  what is wrong with a view: something in its way, the ship not seen (for tools/check.mjs)
 //   climbOf(level, pos, y)  how near the top of the way up you are, 0-1 (for the score)
 // A view is told from the bench: its eye `right`, `up` and `back` of the bench's middle (m), and it looks `turn`
@@ -46,15 +46,15 @@ export function viewOf(L, port, { ship, tall = false }) {
   return { x, y, z, yaw: Math.atan2(ship.x - x, ship.z - z) + (tall ? 0 : V.turn), pitch: V.tip + (tall ? V.tallTip ?? 0.05 : 0) };
 }
 
-/** Sit at the top of `port`'s way up: true the first time, and its record says so from then on. */
-export function takeTop(state, port) {
-  const R = townRecord(state, port);
+/** Sit at the top of a town's way up (`key`: town-record.js townKey): true the first time, and its record says so from then on. */
+export function takeTop(state, key) {
+  const R = townRecord(state, key);
   if (R.top) return false;
   return (R.top = true);
 }
 
-/** Has the way up `port`'s keepsake been found? (Saltmarsh's may be found after its mountain woke: ashore/saltmarsh-layout.js.) */
-export const hasTop = (state, port) => !!state.towns?.[port]?.top;
+/** Has the keepsake at the top of a town been found (`key`: townKey)? (Saltmarsh's may be found after its mountain woke: ashore/saltmarsh-layout.js.) */
+export const hasTop = (state, key) => !!state.towns?.[key]?.top;
 
 /** What is wrong with the view from `port`'s bench: [] when it is clear of everything and shows your ship and the open sea. */
 export function sitOut(L, port, { ship, tall = false }) {

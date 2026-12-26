@@ -16,6 +16,7 @@ import { ASHORE } from '../config.js';
 import { islandHeight } from '../island-forms.js';
 import { layoutTown, lotPoint, lotsOverlap, pondTop, thingParts, QUAY, STILTS } from '../town-layout.js';
 import { stairOf } from '../town-stair.js';
+import { piersOf, sableStand } from '../far-harbour.js';
 import { FEATURE_SITES } from '../town-styles.js';
 import { hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
@@ -240,6 +241,7 @@ export function placesFor(T, out0 = null) {
  *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
  *   pier        the pier as an oriented box (layoutTown's)
+ *   sable       { x, z, yaw }: where Sable stands when they are in, where it isn't on your own pier (the far harbour's third)
  *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair' | 'ice' (a pond)
  */
 export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, I.z + z), paved = null, layout = layoutTown(I) } = {}) {
@@ -252,12 +254,16 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   faceColliders(T, ground, colliders);
 
   // the pier, as world.js builds it: planks on piles from just inside the coast out to deep water, a wider deck at its end
-  const start = D.coastR * 0.9, len = D.endR - start, yaw = Math.atan2(dir[0], dir[1]);
-  const along = (r, u = 0) => [dir[0] * r + perp[0] * u, dir[1] * r + perp[1] * u];
-  { const [x, z] = along(start + len / 2); colliders.push(obox(x, W.pier.top - 0.125, z, W.pier.half, 0.125, len / 2, yaw, 'wood')); }
-  { const [x, z] = along(start + len - 1.5), E = W.pier.end; colliders.push(obox(x, E.top - 0.15, z, E.hw, 0.15, E.hd, yaw, 'wood')); }
-  { const [x, z] = along(start + len - 2, -1.4); colliders.push(cyl(x, z, 0.45, W.pier.top, W.pier.top + 1.0, 'wood')); }
-  { const [x, z] = along(start + len - 2, 1.2); colliders.push(obox(x, W.pier.top + 0.45, z, 0.5, 0.45, 0.5, yaw + 0.4, 'wood')); }
+  // (the far harbour has two more, either side of it: far-harbour.js)
+  const yaw = Math.atan2(dir[0], dir[1]), along = (r, u = 0) => [dir[0] * r + perp[0] * u, dir[1] * r + perp[1] * u];
+  const harbour = T.spec.feature === 'greatGate', piers = harbour ? piersOf(I) : [{ o: 0, coastR: D.coastR, endR: D.endR }];
+  for (const P of piers) {
+    const start = P.coastR * 0.9, len = P.endR - start;
+    { const [x, z] = along(start + len / 2, P.o); colliders.push(obox(x, W.pier.top - 0.125, z, W.pier.half, 0.125, len / 2, yaw, 'wood')); }
+    { const [x, z] = along(start + len - 1.5, P.o), E = W.pier.end; colliders.push(obox(x, E.top - 0.15, z, E.hw, 0.15, E.hd, yaw, 'wood')); }
+    { const [x, z] = along(start + len - 2, P.o - 1.4); colliders.push(cyl(x, z, 0.45, W.pier.top, W.pier.top + 1.0, 'wood')); }
+    { const [x, z] = along(start + len - 2, P.o + 1.2); colliders.push(obox(x, W.pier.top + 0.45, z, 0.5, 0.45, 0.5, yaw + 0.4, 'wood')); }
+  }
   // world.js's own lighthouse, where the town doesn't draw one; ground held back (the slipway: its works, fenced off)
   if (T.lighthouse && !T.light) { const g = ground(T.lighthouse.x, T.lighthouse.z); colliders.push(cyl(T.lighthouse.x, T.lighthouse.z, 2.2, g - 1, g + 12, 'stone')); }
   for (const R of T.reserved) colliders.push(obox(R.x, 0.5, R.z, R.hw, 3.5, R.hd, R.yaw, 'wood'));
@@ -316,14 +322,14 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   way.bench.y = settle(way.bench.x, way.bench.z, way.bench.y ?? Infinity);
 
   // the town's edge: round the middle of it, past the farthest of it (the pier's end, every lot, the way up)
-  const pts = [[sx, sz], ...T.lots.flatMap((L) => [[L.x, L.z, Math.hypot(L.hw, L.hd)]]), ...T.paving.flatMap((P) => P.pts.map((p) => [p.x, p.z, P.w / 2])), ...way.colliders.map((c) => (c.type === 'obox' ? [c.c[0], c.c[2]] : [c.x ?? c.min[0], c.z ?? c.min[2]]))];
+  const pts = [[sx, sz], ...piers.map((P) => along(P.endR, P.o)), ...T.lots.flatMap((L) => [[L.x, L.z, Math.hypot(L.hw, L.hd)]]), ...T.paving.flatMap((P) => P.pts.map((p) => [p.x, p.z, P.w / 2])), ...way.colliders.map((c) => (c.type === 'obox' ? [c.c[0], c.c[2]] : [c.x ?? c.min[0], c.z ?? c.min[2]]))];
   const cx = T.centre.x, cz = T.centre.z, r = Math.max(...pts.map(([x, z, e = 0]) => Math.hypot(x - cx, z - cz) + e)) + W.fence;
   return {
     ...level, bounds: { r: I.r * 1.3 }, edge: { x: cx, z: cz, r },
     spawn, exit: { x: ax, y: W.pier.top, z: az, r: 1.4 }, aboard: { x: ax, y: W.pier.top, z: az, r: 1.4 }, fallBack: spawn,
     checkpoints: [], coins: [], caches: [], chests: [], vault: null, streets: true,
     summit: { x: way.bench.x, y: way.bench.y, z: way.bench.z },
-    places, way,
+    places, way, ...(harbour ? { sable: sableStand(I) } : {}),
   };
 }
 
