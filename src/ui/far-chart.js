@@ -163,7 +163,7 @@ export class FarChartUI {
       if (!seen && !name && !visited) continue;
       const sx = X(I.x), sy = Y(I.z), rr = I.r * 1.3 * z;
       if (sx + rr < -200 || sy + rr < -200 || sx - rr > W + 200 || sy - rr > H + 200) continue;
-      const inked = !!name || visited;
+      const inked = !!name || visited || F.found(I); // (a port, once docked at)
       if (inked) {
         this.islandPath(g, I, X, Y, 1.12);
         g.fillStyle = 'rgba(176,208,214,0.55)'; g.fill();
@@ -190,7 +190,12 @@ export class FarChartUI {
     for (const { I, name, sx, sy } of shown) {
       const ty = sy - I.r * 0.95 * z - 3 * dpr;
       if (I.hisCairn) { this.drawHisName(g, I, sx, ty, fs, dpr); continue; }
-      if (!name && !nameable(I, Wd)) continue; // (the harbor is lettered by 24.6b)
+      if (I.port && F.found(I)) { this.drawFarPort(g, I, X, Y, z, dpr, fs); continue; }
+      if (!name && !nameable(I, Wd)) { // (a port only sighted: its name in pencil)
+        g.font = `500 ${fs}px ${HAND}`; g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)';
+        g.strokeText(F.label(I), sx, ty); g.fillStyle = PENCIL; g.fillText(F.label(I), sx, ty);
+        continue;
+      }
       g.font = name ? `700 ${Math.round(fs * 1.25)}px ${HAND}` : `500 ${fs}px ${HAND}`;
       g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)';
       g.strokeText(name || T.chart.unnamed, sx, ty);
@@ -208,7 +213,8 @@ export class FarChartUI {
       g.fillStyle = PENCIL; g.fillText(T.chart.blank, X(0), Y(0));
     }
 
-    // the ship, if she is out here
+    // Sable, and a race's marks (rival.js markers), and the ship, if she is out here
+    this.drawRivalMarkers(g, X, Y, z, 9 * dpr, true, true);
     const b = game.boat;
     if (b && F.out) {
       const pulse = 0.6 + 0.4 * Math.sin(now / 260);
@@ -225,6 +231,18 @@ export class FarChartUI {
 
     this.drawCompassRose(g, W, H, dpr);
     if (R.finished) this.drawTitleBlock(g, W, H, dpr, R.finished);
+  }
+
+  /** A far port docked at: its anchor (gold where a wreck out there comes to), its picture, and its name in your hand. */
+  drawFarPort(g, I, X, Y, z, dpr, fs) {
+    const a = 9 * dpr, F = this.game.far;
+    this.drawAnchor(g, X(I.dock.x), Y(I.dock.z), a, F.lastAt(I));
+    this.drawPortPictures(g, X, Y, z, dpr, a, [I]);
+    const x = X(I.x), y = Math.min(this.portPictureTop(I, X, Y, z, dpr, a), Y(I.z) - I.r * 0.95 * z) - 4 * dpr;
+    g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.font = `700 ${Math.round(fs * 1.25)}px ${HAND}`;
+    g.lineWidth = 4 * dpr; g.strokeStyle = 'rgba(239,228,196,0.9)'; g.strokeText(F.label(I), x, y);
+    g.fillStyle = INK; g.fillText(F.label(I), x, y);
   }
 
   /** The one far island he named (24.5), lettered in his hand: browner than yours, and crooked, as his always was. */

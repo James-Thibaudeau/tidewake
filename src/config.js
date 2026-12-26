@@ -726,7 +726,7 @@ export const DIVE = {
     wreck: { depth: [12, 20], tier: [2, 2] },
     ice: { depth: [12, 24], tier: [2, 3], apart: 800 },
     court: { depth: [14, 20], tier: [2, 2], hand: true },
-    deep: { depth: [30, 35], tier: [3, 3], hand: true },
+    deep: { depth: [30, 35], tier: [3, 3], hand: true, bare: true, after: 8 }, // (nothing to take: no chest, no coins; `after`: closed until Sable's story is at this chapter, rival.js's FINAL_CHAPTER)
   },
   sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500, sight: 180, over: 18 },
   // What lives at a site (ashore/dive-life.js). A bump (a jellyfish's, the moray's) knocks you
@@ -892,6 +892,11 @@ export const FAR = {
   seed: 2417, half: 5000, islands: 30, reefs: 14,
   wayIn: { x: -4200, z: 0, heading: Math.PI / 2, clear: 700 },
   harbour: { x: 3700, z: 300, r: 165, dock: Math.PI },
+  // the harbour's water: its three piers (how far each lies across from the dock's own line, + to port as you sail in;
+  // `out`: how far the two beside the dock's run from the shore), and the gate: how far past the dock's end it stands, half the
+  // way between its posts at the water, how thick a post is, and how high its beam is over the water (over any mast), and where the race in
+  // ends: how far off the third pier's head, and how near counts
+  roads: { piers: [-21, 0, 20], out: 24, gate: { past: 38, half: 13, post: 1.05, clear: 21 }, finish: { off: 24, r: 15 } },
   open: 2200,
   away: 1500,
   stores: { lockers: 8, day: 120, crossing: 2, spare: 1 },

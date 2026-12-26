@@ -5071,11 +5071,13 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.7 (the drowned court and
-the lip of the Deep) and 24.6b (the far harbour, Rowanmouth) can go ahead.
-24.5, his last cairn, is built and waits to be played. 24.6a, the eastern town
-kit, is built and waits to be looked at in the gallery, and so does its near
-kit, for walking such a town (a first piece of 24.6b). 23.6, the dive sites at
+[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together), the half
+of 24.6b on foot (walking Rowanmouth) and 24.7 (the two villages) can go ahead; the
+last two both change the towns' code, so one at a time. 23.7, the drowned court and
+the lip of the Deep, is built and waits to be played. 24.5, his last cairn, and the half of 24.6b you sail (Rowanmouth,
+the race in, the house on the hill) are built and wait to be played. 24.6a, the
+eastern town kit, and its near kit are built and wait to be looked at in the
+gallery. 23.6, the dive sites at
 sea and the diving gear, is built and waits to be played: whether the slow walk
 under water is fun is still the user's call, and nobody has done it by hand.
 Left over from shipped phases (some of the plans' own moves) can be
@@ -5442,7 +5444,29 @@ picked up any time.
     charted, down and up by the line, out of air, a reload mid-dive, a job handed
     in, one lost in a wreck, nothing in the far sea. **Nobody has played it by hand.**
     Working lines to read: section 8 of [dive-text.md](dive-text.md).
-  - [ ] 23.7 the drowned court and the lip of the Deep.
+  - [x] 23.7 ([#218](https://github.com/James-Thibaudeau/tidewake/pull/218)) the two sites made by hand, the same for everybody
+    (`hand` in `DIVE.kinds`), placed after the other fourteen, which have not moved.
+    **The drowned court** (19 m, the long hose), 30 m out from the end of the Sunken
+    Temple's colonnade: an avenue of bearded statues, a walled court, a chapel, the
+    hall of carved fish, a bubble column up onto a wall and three capitals to cross
+    in a current, to a terrace with the great seated statue and the chest, 35 m out.
+    32 coins, three air bells; the chapel's chest holds the **carved fish**, a pendant
+    found nowhere else. **The lip of the Deep** (35 m, the deep lamp), at the edge of
+    Sable's trench: tall rocks, two cracks, a tongue of rock and then nothing.
+    Nothing to take there (`bare`), and no board sends you. At the end the camera
+    looks down with you: something turns over far below, one eye opens, looks, closes,
+    and it is gone until the next dive. The site is not there at all (no pale water,
+    no prompt, nothing on the chart) until Sable's last chapter is done (`siteOpen`,
+    `after`); its helmet on the chart is ticked once the eye has been seen.
+    Stepping off the edge sets you back at the bell, as a crack does.
+    Found and put right on the way: every dive with a current told you about a *gust
+    of wind* and a pennant; it has a line of its own (`DOWN.current`).
+    The `dive`, `divesites` and `divelife` checks hold both to all the others are held
+    to, and walk out to the hose's edge all round and off the cliff every way. In the
+    gallery: `show=dive&kind=court|deep`, sheets `dive-court`, `dive-lip`, `dive-hand-low`.
+    Tried in the running game from the console, on a desktop and at phone size.
+    **Nobody has played it by hand**, nor listened: the lip has no sound of its own
+    but the card's. The court's gold is a plain site's 120, for 23.8 to tune.
   - [ ] 23.8 together, and dived by a person on a phone.
 - [ ] **Phase 25, the light on the water:** the renderer (light from the live
   sky, surfaces, contact shade, air, reflections, TAA, motion blur), still
@@ -5660,10 +5684,50 @@ picked up any time.
     script: the first crossing, sailing up, landing, the page read twice, a
     reload, the far page, the flower picked and pressed, the Stores, the
     edge, a phone's card. Nobody has played it by hand.
-  - [ ] 24.6b the far harbour in that kit (its entry in
-    `PORTS`, the gate, the race in, walking it) and the
-    house. 24.7 the two fishing villages, after 24.6b. What each picks up is
-    in the plan, under *Phase 24 in smaller PRs*.
+  - [x] 24.6b, the sailing half ([#217](https://github.com/James-Thibaudeau/tidewake/pull/217)): **Rowanmouth, the far sea's
+    port.** Twenty-two buildings in the vermilion kit, three piers, and a
+    great red gate standing in the water off them that you sail through
+    (23 m between its posts, its beam 21 m up; the posts are solid). The
+    calm water round it says its name, *Rowanmouth Roads*. Docking there
+    banks, mends, saves and sells provisions; there are no jobs on its
+    board, only what the harbor is saying, a thing a day. A wreck out there
+    comes to at the last far port you docked at, and a save made there loads
+    at its dock. It is on the far page and the minimap once docked at.
+    **Its island is number 0, as Port Haven's is**, so docking there is
+    `farDock` and not `dock`, and none of the home sea's records hear of it.
+    - **Sable**, once their story is done: waiting off the last island
+      before the harbor, they race you in, 1.4 km, through the gate to the
+      third pier. A foul wind comes round before *Go*. Won or lost, the town
+      is on the quay when you dock (three cards; no crowd is drawn), and
+      from then on the Redwing lies at the third pier and Sable says a line
+      a day as you cast off, which is on the board too. Declined, sailed
+      off from or wrecked in, the race is offered again.
+    - **The house on the hill**: for sale on the board after the Deep, in
+      three shares of 4,000. Each shows at once (the roof's slates; crimson
+      shutters; the garden with a maple, a bench and a lantern), and with
+      the last the evening comes in, the lamp is lit in its window, every
+      night from then on, and two cards tell it. Before the Deep it is
+      shut, and the board says nobody will say whose it was.
+    - Drawn for it: `town-east-hill.js` (the gate, the house at its four
+      states), 26,253 triangles from the sea on High and 23,439 on Low at
+      the most (30,000 and 24,000 allowed). `TRIALS` has only the two looks
+      no port has yet.
+    - Checks: `towns` lays it out at every state of the house, `townnear`
+      walks it, and `far` holds the gate, the piers, the race's water, the
+      words, the save and that nothing there goes by its number.
+    - Two short labels are new and not yet read (section 8 of
+      [far-sea-text.md](far-sea-text.md)): *To the third pier* and *By the
+      third pier*.
+    - Looked at in the gallery on High and Low (`harbour`, `harbour-far`,
+      `harbour-house`, `harbour-house-low`). Tested in the browser by
+      script: sailing in, docking, repairs and provisions, a reload at the
+      dock, a wreck before and after finding it, the race won, lost and
+      wrecked in, the three shares and the lamp, before the Deep, the way
+      home, an old save, a phone's board. Nobody has played it by hand, and
+      the frame rate there has not been measured on a phone.
+  - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
+    way up and the bench. 24.7 the two fishing villages. What each picks
+    up is in the plan, under *Phase 24 in smaller PRs*.
     24.7's words (the villages' names, people, keepsakes and Grandma's news)
     are in section 12 of [far-sea-text.md](far-sea-text.md), approved
     2026-12-25: Warmwell in the north, Lionhead in the south.

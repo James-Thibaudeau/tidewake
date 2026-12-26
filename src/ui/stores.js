@@ -1,6 +1,6 @@
 // UI part: the Stores, a tab of its own at port (fireworks: a box of rockets, a
 // festival crate, a grand finale; and at Port Haven, once his ship has sailed with Grandma,
-// provisions for the far sea by the day: far.js), and the firework button on the sailing HUD:
+// provisions for the far sea by the day, and at the far harbour too: far.js), and the firework button on the sailing HUD:
 // press it (or F) to set off what is loaded, and its label (or G) to change that.
 // Methods are mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { FIREWORKS } from '../config.js';
@@ -61,7 +61,7 @@ export class StoresUI {
     if (this.el.storesHold) this.el.storesHold.innerHTML = lines.map((l) => `<p>${esc(l)}</p>`).join('');
   }
 
-  /** The provisions shelf (far.js): at Port Haven once his ship has sailed with Grandma; bought only for his ship. */
+  /** The provisions shelf (far.js): at Port Haven once his ship has sailed with Grandma, and at a far port; bought only for his ship. */
   provisionsCard() {
     const g = this.game, st = g.state, F = g.far, S = FAR_TEXT.stores;
     if (!F?.shelfAt(g.dockedIsland)) return '';

@@ -170,9 +170,11 @@ const BAND_AHEAD = 0.93, BAND_BEHIND = 1.06;
 /**
  * One race between the player's boat and the rival's redwing round a course
  * from planCourse (race-course.js).
- * opts: { title, goal (HUD wording for a one-buoy sprint), fog (no beams, no
+ * opts: { title, goal (HUD wording in place of the buoys' count, for a sprint), fog (no beams, no
  *   map markers: buoys by compass bearing), pace (the Redwing's sail value as a
- *   fraction of the player's, default 0.94), onFinish({ won, time }) }
+ *   fraction of the player's, default 0.94), water (what the Redwing's helm
+ *   steers round, if not all of the live sea's), onFinish({ won, time }) }
+ * A gate with `bare: true` has no buoy, only the light over it: something else stands there to steer for.
  * phase: 'ready' (built, not started) → 'countdown' → 'racing' → 'done'
  */
 export class SeaRace {
@@ -198,7 +200,7 @@ export class SeaRace {
     this.line = null;
     this.bearingT = 0;
     this.bearing = '';
-    this.helm = new AutoHelm(redwing, game.world);
+    this.helm = new AutoHelm(redwing, opts.water || game.seaWorld); // (the sea the race is in: past the edge too, far-sable.js)
     // leg lengths, and the distance still to sail after each gate
     const G = course.gates, S = course.start;
     this.after = new Array(G.length).fill(0);
@@ -224,6 +226,7 @@ export class SeaRace {
       lamp.position.y = LAMP_Y;
       buoy.add(new THREE.Mesh(geo, propMaterial), new THREE.Mesh(geo, thinOutline), lamp);
       buoy.rotation.y = i * 1.9;
+      buoy.visible = !gate.bare;
       group.add(buoy);
       let beam = null;
       if (!this.fog) {
@@ -279,7 +282,7 @@ export class SeaRace {
       B.buoy.rotation.z = Math.cos(t * 0.9 + B.phase) * 0.06;
       // its bell tolls each time the swell rocks it over, for a boat near enough to hear
       const roll = Math.sin(t * 1.1 + B.phase), near = 1 - Math.hypot(p.x - g.boat.pos.x, p.z - g.boat.pos.z) / BELL_RANGE;
-      if (roll * (B.roll ?? roll) < 0 && near > 0) g.audio?.play('buoy', { volume: 0.25 + 0.75 * near * near });
+      if (roll * (B.roll ?? roll) < 0 && near > 0 && B.buoy.visible) g.audio?.play('buoy', { volume: 0.25 + 0.75 * near * near });
       B.roll = roll;
     }
     if (this.phase === 'ready' || this.phase === 'done') {
@@ -323,7 +326,7 @@ export class SeaRace {
 
     const sgate = G[this.sg];
     const ctl = this.helm.update(dt, sgate.x, sgate.z, wind);
-    redwing.simulate(dt, ctl, wind, g.world, up); // a rival's knocks don't count
+    redwing.simulate(dt, ctl, wind, g.seaWorld, up); // a rival's knocks don't count
 
     // ---- gates, in order; the first boat through the last one ends it
     const pgate = G[this.pg];
@@ -355,7 +358,7 @@ export class SeaRace {
     const g = this.game, G = this.course.gates, n = G.length;
     // a little hysteresis so "Ahead"/"Behind" doesn't flicker when neck and neck
     if (lead > 8) this.ahead = false; else if (lead < -8) this.ahead = true;
-    const where = n === 1 ? (this.opts.goal || 'To the point') : `Buoy ${Math.min(this.pg + 1, n)} of ${n}`;
+    const where = this.opts.goal || (n === 1 ? 'To the point' : `Buoy ${Math.min(this.pg + 1, n)} of ${n}`);
     let tail = this.phase === 'countdown' ? 'Get ready' : this.ahead ? 'Ahead' : 'Behind';
     if (this.fog) {
       // no beams in fog: sail by the compass

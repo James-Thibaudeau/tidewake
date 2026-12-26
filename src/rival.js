@@ -25,7 +25,7 @@ import { sheltered, formSdf } from './island-forms.js';
 import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
 import { AutoHelm, SeaRace } from './race.js';
-import { layCourse, openWater, raceWater, rematchStart } from './race-course.js';
+import { layCourse, openWater, trenchOf, rematchStart } from './race-course.js';
 import { TowLine } from './tow.js';
 import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
@@ -210,17 +210,7 @@ export class Rival {
       if (s) P.mast = s;
     }
     // the Deep: the emptiest water on the chart
-    let best = null;
-    for (let x = -WORLD_HALF + 1100; x <= WORLD_HALF - 1100; x += 300) for (let z = -WORLD_HALF + 1100; z <= WORLD_HALF - 1100; z += 300) {
-      let room = Infinity;
-      for (const I of W.islands) room = Math.min(room, Math.hypot(I.x - x, I.z - z) - I.bound);
-      for (const F of W.reefs) room = Math.min(room, Math.hypot(F.x - x, F.z - z) - F.bound);
-      if (W.wreck) room = Math.min(room, Math.hypot(W.wreck.x - x, W.wreck.z - z) - W.wreck.bound);
-      // …that is neither rough water nor home waters, anywhere in the trench (300 m: the most its r can be)
-      if ([[0, 0], [300, 0], [-300, 0], [0, 300], [0, -300]].some(([ox, oz]) => !raceWater(x + ox, z + oz))) continue;
-      if (!best || room > best.room) best = { x, z, room };
-    }
-    P.deep = { x: best.x, z: best.z, r: clamp(best.room - 120, 220, 300) };
+    P.deep = trenchOf(W);
     for (const k of ['open', 'fog', 'mast']) {
       if (!P[k]) continue;
       // the chart's search circle contains the spot but isn't centred on it
@@ -536,7 +526,7 @@ export class Rival {
       const gap = Math.hypot(tx - s.pos.x, tz - s.pos.z);
       opts = { sail: gap > 40 ? 2 : 1, drive: clamp(gap / 30, 0.15, 1), arrive: 10 };
     }
-    s.simulate(dt, this.helm.update(dt, tx, tz, wind, opts), wind, this.world, s.up);
+    s.simulate(dt, (act.helm || this.helm).update(dt, tx, tz, wind, opts), wind, this.game.seaWorld, s.up); // (an act's own helm: far-sable.js, past the edge)
     if (d > 1300) { this.clearAct(); this.cool = 90; }
   }
 
@@ -1033,12 +1023,13 @@ export class Rival {
     return { x: at.x, z: at.z, label: 'Look for crimson sails' };
   }
 
-  /** Extra marks for the minimap and chart: [{ x, z, kind: 'sable' | 'gate' | 'deep', next?, name? }]. */
-  markers() {
-    const out = [], R = this.R;
-    if (this.racing) for (const gt of this.act.race.gates) if (!gt.passed) out.push({ x: gt.x, z: gt.z, kind: 'gate', next: !!gt.next });
-    if (this.redwing?.group.visible) out.push({ x: this.redwing.pos.x, z: this.redwing.pos.z, kind: 'sable', heading: this.redwing.heading });
-    if (R.chapter >= 7 && (R.flags.flare || R.chapter === FINAL_CHAPTER)) out.push({ ...this.places.deep, kind: 'deep', name: DEEP.name });
+  /** Extra marks for the minimap and chart: [{ x, z, kind: 'sable' | 'gate' | 'deep', next?, name? }]. `far`: of the far sea (its page, and the
+   *  minimap out there): what is live is in the sea the boat is in, and the Deep is the home sea's. */
+  markers(far = false) {
+    const out = [], R = this.R, live = !!this.game.far?.out === far;
+    if (live && this.racing) for (const gt of this.act.race.gates) if (!gt.passed) out.push({ x: gt.x, z: gt.z, kind: 'gate', next: !!gt.next });
+    if (live && this.redwing?.group.visible) out.push({ x: this.redwing.pos.x, z: this.redwing.pos.z, kind: 'sable', heading: this.redwing.heading });
+    if (!far && R.chapter >= 7 && (R.flags.flare || R.chapter === FINAL_CHAPTER)) out.push({ ...this.places.deep, kind: 'deep', name: DEEP.name });
     return out;
   }
 

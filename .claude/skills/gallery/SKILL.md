@@ -68,12 +68,15 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `gallery.show({ show: 'street', port: 'Coralgate' })` first.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
-  `port=vermilion|snow|redTile` is the eastern kit (24.6a), which no port has yet; `low=1`.
+  `port=Rowanmouth|snow|redTile` is the eastern kit (the harbour's, and the two no port has yet); `low=1`.
 - `near`: a style's near kit side by side on a plain floor: `show=near&port=<port, or an eastern palette>&set=signs|goods|street&view=spot`, `low=1`.
-  Sheet `east-near`. On foot, `show=street&port=vermilion|snow|redTile` walks the eastern trial towns: sheets `east-streets`, `east-doors`, `east-streets-low`.
-- `trial`: a small town of the eastern kit on the far harbour's island:
-  `show=trial&palette=vermilion|snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
-  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `east-kits`, `east-towns`, `east-places`, `east-close`.
+  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|snow|redTile` walks the eastern towns (the game doesn't yet): sheets `east-streets`, `east-doors`, `east-streets-low`.
+- Rowanmouth, the far sea's harbour (24.6b), is a `town` as any port: `show=town&port=Rowanmouth&view=spot&at=town|feature|mouth|piers|quay|hill|house|garden`
+  (`feature` is the great gate), `house=0-3` the shares of the house on the hill that are paid, `low=1`, `lod=mid|far`.
+  Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`.
+- `trial`: a small town of the eastern kit on the far harbour's island, in a palette no port has yet:
+  `show=trial&palette=snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
+  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`, `east-kits`, `east-towns`, `east-places`, `east-close`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
   `at=mountain|summit|town|dock|reach|jetty|channel`. With `after=1`, New Saltmarsh
   at `grown=0-3` (its four looks, by refugees' quests done):
@@ -105,12 +108,13 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   the rim, and letting go); the explorer takes the outfit subject's dress (`top=parka&hat=furHood`).
   Sheets `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide` (the parka in every pose,
   hood on and off).
-- `dive`: a dive (Phase 23.3), your ship moored overhead: `show=dive&kind=tank|reef|kelp|wreck|ice&view=spot`
+- `dive`: a dive (Phase 23.3), your ship moored overhead: `show=dive&kind=tank|reef|kelp|wreck|ice|court|deep&view=spot`
   with `at=line|up|hull|wide|bell|column|stalk|chain|current|crack|chest|edge|heads|shelf|wreck|deck|stern|berg|floes|weed`
   or a pose `at=diver|helmet|back|walk|float|duck|haul`, or what lives there (23.5), each held at one moment:
   `at=shoal|ray|ray-fly|octopus|octopus-red|octopus-jet|seahorses|clam|clam-shut|turtleAsleep|seal|eye|jelly|jelly-bump|moray|moray-rear|moray-snap|whale|dolphins|turtles`; `tier=1-3` the gear, `band=easy|medium|hard`, `ship=<tier>`,
-  `low=1`, `who=0`. The note gives triangles and draws. Sheets `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`.
-- `site`: a dive site from the deck (23.6): `show=site&kind=reef|kelp|wreck|ice&at=helm|off|above|buoy|over&view=spot`, `seen=0` before it is
+  `low=1`, `who=0`. The two made by hand (23.7) have places of their own: `kind=court&at=avenue|gate|court|fish|chapel|hall|capitals|throne|plan`,
+  `kind=deep&at=rocks|lip|down|cliff|turn|eye|gone`. The note gives triangles and draws. Sheets `dive-court`, `dive-lip`, `dive-hand-low`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`.
+- `site`: a dive site from the deck (23.6): `show=site&kind=reef|kelp|wreck|ice|court|deep&at=helm|off|above|buoy|over&view=spot`, `seen=0` before it is
   charted (no buoy), `ship=0`. Sheets `dive-sites`, `dive-sites-lights`.
 - `yeti`: the Yeti's plateau (Phase 20), the snow played by the game's own fight up to one moment and held:
   `show=yeti&at=sit|scoop|throw|roll|roar|stand|wave|lope|freed|ropes|knot|whip|slack|ball|fan|splash|splat|forming|roller|burst|screen|kneel|hit|dazed|bonk|overview&view=spot`.

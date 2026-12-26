@@ -84,9 +84,9 @@ gentler go; the island in the game's own world and its coast, the climber from t
 the cliffs but the way laid, old saves' records, `yeti`), dive sites (how many of each kind in the game's own world, each where its kind may be,
 placed with no dice and nothing else moved; 150 of each kind laid out within their limits; the test diver on every site in
 the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
-with the coins kept; stopped at the hose's edge and never stuck there, `dive`), the sites at sea and the gear (the three tiers in order and only with the Copper-Clad Hull,
+with the coins kept; stopped at the hose's edge and never stuck there; the two made by hand, the drowned court and the lip of the Deep, one of each after the rest, off the lip's cliff every way and set back on your feet, `dive`), the sites at sea and the gear (the three tiers in order and only with the Copper-Clad Hull,
 when you may dive at every site, its chest a walk from the anchor line, what each is called before the eruption and after, the board's jobs only where your gear reaches,
-old saves, no honour of an island's for a dive, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
+the lip shut until Sable's last chapter, with nothing to take and on no board, old saves, no honour of an island's for a dive, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
 before one is seen; each only at a kind of site it may live at, on every site in the world and 60 made-up ones of each kind; every
 jellyfish and moray bumped into at 30, 60 and 144 frames a second, leaving you on your feet on level sand within the hose; a diver who
 keeps walking never caught by a moray; each card made by standing at its spot, `divelife`) and the mountain behind Saltmarsh
@@ -106,7 +106,7 @@ town that is built on ground that takes it, clear of the pier and the slipway, i
 feature seen from the way in and on its own site (a gate astride the pier, a great light
 twice any other, houses on piles at the water's edge, a stair from the quay to the chapel strung with lanterns all the way, on the ground from its foot to the terrace, with nothing on it,
 five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
-triangles counted against the budget; the eastern kit in its three palettes, each as a trial town on the far harbour's island, `towns`) and walking the ports (each port's town as a level: every place and the way up to
+triangles counted against the budget; the eastern kit in its three palettes: Rowanmouth at each share of its house, and a trial town of the other two on its island, `towns`) and walking the ports (each port's town as a level: every place and the way up to
 its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to,
 no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, upright phone or not, looking past your shoulder where a wall is close and never hunting, `townplay`; its people: everybody on the ground as it is drawn with room round them, a day and a night of their walks at 30, 60 and 144 frames a second with you in the way, every line somebody's and said, whoever has come home at every port, the budget on foot with them in it, old saves, `townfolk`; the benches at the top: each view shows your ship with nothing in its way on both shapes of screen, the camera's way up and back never in a wall, a keepsake each that is real, hinted at and given once, Saltmarsh's findable after its mountain wakes, old saves, a town with no line of its own, `benches`) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
@@ -119,7 +119,7 @@ no stat differing between the two ships, the launch's words, old saves keeping t
 the way down the ways, open water round the rock, her berth clear of every pier, `launch`) and the far sea on paper (the home sea unmoved with it built, the far sea against `tools/far-baseline.json`, the cairn's
 island and the water to the harbour's quay, its zones on the CPU and in its shader, every far island laid out, climbed and to its flower, provisions'
 sums, who may cross, how a voyage ends, names (kept by id, never one in use, changed only in port, shown escaped), his last cairn (on one island, on sand by every landing, walked to by the climber, its page kept, its words as approved), the far page inked and kept, the map
-finished once every island you name is named, the save's record and the house's shares, `far`). One group at a time:
+finished once every island you name is named, the save's record and the house's shares; Rowanmouth: its gate wide enough and clear water through it to three piers, Sable's race in over open water, every line of its board and theirs said and only when it should be, docking there leaving the home sea's records alone, saves from before it, `far`). One group at a time:
 `node tools/check.mjs imports`.
 
 Each group runs in a process of its own, several at a time (half the cores,
@@ -162,7 +162,7 @@ game.seaWorld  the world of the sea the boat is in (game.world, the home sea, is
 game.state     everything that is saved (see below)
 game.mode      title | sailing | crossing | docking | docked | landing | ashore | wrecking | wrecked
 game.view      { scene, camera } being drawn: the sea, or the ashore level
-game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest, name, yeti
+game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, upgrade, cosmetic, paint, outfit, pickup, sighting, rogue, finale, restore, flower, chest, name, yeti
 ```
 
 - **Systems react to events** (`src/events.js`) instead of patching game
@@ -236,20 +236,21 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   `exclusions` the island's trees keep out of); `town-shapes.js` turns that into a few batches of
   triangles and counts them; `sea-town.js` draws them, lights the panes one at a time after dusk and
   runs what moves. The home kit is in `town-styles.js`, the northern in `town-north.js`, the southern in `town-south.js`, the eastern (the far sea's, 24.6a: three looks of the same buildings,
-  one a palette, by `templatesFor`; paper screens for windows; no writing anywhere) in `town-east.js`, which no port has yet: `TRIALS` in `town-styles.js` stands it as a small town for the gallery (`show=trial`) and the check,
+  one a palette, by `templatesFor`; paper screens for windows; no writing anywhere) in `town-east.js`: Rowanmouth's (vermilion; its gate and house are `town-east-hill.js`), and `TRIALS` in `town-styles.js` stands the two looks no port has yet as a small town for the gallery (`show=trial`) and the check,
   the features off the square in `town-features.js`, what kits share in `town-bits.js`. A feature stands on the site
   `FEATURE_SITES` gives it (the `line` makes the main street a stair hung with lanterns; the `ridge` stands five mills along one contour); that stair is laid step by step by `town-stair.js` (`stairOf(P, ground)`: what is drawn, what you walk on and where its
   lanterns' posts stand all ask it; the street's flight lies on the hill and is walked as paving, the one with a `top` is built up and solid); a lot's `footing` says whether it stands on the ground, at the water's edge or
   on piles. A kit that draws its own lighthouse hands its lamp to `buildPort` (`T.light`).
+  A port with `sea: 'far'` is the far sea's: `portsOf(sea)` gives a sea's own, and anything that means the nine at home asks it or `world.ports`, never `PORTS` whole.
   A port has a town when `PORTS[name].ready`; the rest keep `buildPort`'s huts.
   Laying out a town must draw nothing from the world's `rng()`. Things that live on islands get
   `update(time, night, boat, env)`: `env` is the hour, the wind and how far weather dims a lamp.
-  Up close (22.3): `town-near.js` (pure) is each style's near kit (`NEAR_KITS`: `home`, `northern` in `town-near-north.js`, `southern` in `town-near-south.js` and `eastern` in `town-near-east.js` (no port has it yet; no writing on it either: a sign is the thing itself), each told as its differences by `over`, with `looks` by palette) laid on a
+  Up close (22.3): `town-near.js` (pure) is each style's near kit (`NEAR_KITS`: `home`, `northern` in `town-near-north.js`, `southern` in `town-near-south.js` and `eastern` in `town-near-east.js` (Rowanmouth's, once it can be walked; no writing on it either: a sign is the thing itself), each told as its differences by `over`, with `looks` by palette) laid on a
   town level (`nearTown(level)`: door frames, sills, signs, goods, benches, kerbs, washing), its triangles
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
   (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
-  A trial town is walked in the gallery (`show=street&port=vermilion`) and by the `townnear` check, never in the game: having no feature, its way up is a bench at the end of its own path (`pathWay` in `ashore/town-ways.js`).
+  Rowanmouth and the trial towns are walked in the gallery (`show=street&port=Rowanmouth`) and by the `townnear` check, not yet in the game: with no feature to climb, the way up is a bench at the end of the town's own path (short of the house, where there is one) (`pathWay` in `ashore/town-ways.js`).
 - **Walking a town** (Phase 22: all nine towns; Saltmarsh Harbor until its mountain wakes): *Step ashore* on the port screen
   (`towns.js`, `game.towns`; `WALKABLE` says which ports) walks the town as an ashore level: `ashore/town.js`
   builds `buildTownLevel(I, { ground, paved, layout })` (`ashore/town-level.js`) on the ground as the sea draws it (`drawnHeight` in `island-forms.js`,
@@ -415,7 +416,7 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
   saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
   are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
-- **Under the keel** (Phase 23; 23.1 to 23.6 so far): `dive-rules.js` (pure)
+- **Under the keel** (Phase 23; 23.1 to 23.7 so far): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
   (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
@@ -451,9 +452,15 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   the controller, as the crabs: `seen`, `bumped`, `reared`, `snapped`; a bump is `ctl.knock()` and nothing more);
   `ashore/dive-life-art.js` draws them from that state. `dive-play.js` makes the cards (the `sighting` event; `UNDER` and
   `HIDDEN` in `sightings.js`: shown in the log from the day you own the gear) and asks `overheadFor` which of the living sea's passes
-  over. The eye lives only at a site of kind `deep` (23.7); the tank has one. A new creature is an entry in `CREATURES`, a
+  over. The eye lives only at a site of kind `deep`; the tank has one. A new creature is an entry in `CREATURES`, a
   place in `placeLife`, a case in `DiveLife.stepCard`, a branch in the art, its words and picture; the numbers are `DIVE.life`.
-- **Past the edge of the chart** (Phase 24; 24.1 to 24.5 so far: the far sea can be sailed, charted as you go, its islands landed on and named, and his last cairn found): `new World(FAR.seed, 'far')`
+  The two sites made by hand (23.7; `hand` in `DIVE.kinds`, so not in `LAID`, which is the kinds laid out by rule; `KINDS` is all): `placeByHand`
+  puts them after the rest, ids `court` and `deep`; `ashore/court-layout.js` and `ashore/deep-layout.js` lay them (what every layout shares is
+  `ashore/dive-bits.js`), and what only their own art draws is `L.court` and `L.deep`, their colliders marked `made`
+  (`ashore/court-art.js`, `ashore/deep-art.js`). The lip is `bare` (no chest, no coins: guard `L.chest`) and has `after`: ask `game.dive.open`,
+  not `sites`, for what is there to be found (`siteOpen`, by `state.rival.chapter`). Its eye is laid by the site (`L.eye`), seen from `watch`, once a dive;
+  the camera looks down at it through `level.arena` (`pitch`, `lean`). The trench is `trenchOf(world)` in `race-course.js`, for `rival.js` and the lip alike.
+- **Past the edge of the chart** (Phase 24; 24.1 to 24.5 and the first half of 24.6b so far: the far sea can be sailed, charted as you go, its islands landed on and named, his last cairn found, and Rowanmouth docked at): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
   `far-rules.js` (pure) is the rest: the islands' looks (russet is temperate with `I.russet`), the cairn's island, who may cross,
@@ -475,6 +482,12 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   islands keep still and its spots (ports, Sable, salvage) are not offered; anything new that runs at sea and reads
   `game.world`'s islands by place must do the same or ask `game.seaWorld`. A material that draws the waves follows the sea with
   `followSea(material)`. Its words are `far-text.js`, as `docs/far-sea-text.md` (approved) has them: a line is changed in both.
+  Rowanmouth (24.6b) is the far sea's port, `far.world.harbour`, and **its island is number 0, as Port Haven's is**: nothing there may go by a
+  port's or an island's bare id. So docking there says `farDock` (and leaving, or coming to there, says nothing) in place of `dock`,
+  `setSail` and `respawn`, `savePort` stays the port at home, and what is kept is `state.far`'s (`last`, by `recordKey`: where a wreck out there comes to and a
+  docked save loads; `harbour`, `raced`, `quay`, `greet`, `house`, `lamp`). `far-harbour.js` (pure) says where its piers, gate, Redwing's berth and race are;
+  `far-port.js` (`far.port`) is the port (its board has no jobs: `towns.harborTalk` and `ui/port.js` ask `far.port.here`; the house's shares, `world.mendHouse`);
+  `far-sable.js` (`far.sable`) is Sable out there, driving `rival.act` with its own helm while `rival.update` keeps still. It can't be walked yet (not in `WALKABLE`).
   His last cairn (24.5) is on one island (`I.hisCairn`; `L.cairn` is a cold island's own, another thing): `ashore/far-cairn.js` (pure) says how
   big it is and where it stands, ashore (`placeCairn`, last in `layoutLevel`, by `placeKit` as the set pieces) and at sea (`cairnAtSea`),
   `ashore/far-cairn-art.js` is the look and `ashore/cairn-play.js` (`ashore.cairn`) the stone and the page (`state.far.cairn`). That island has his
@@ -525,8 +538,8 @@ game.events    emitter: dock, setSail, discover, haul, wreck, respawn, upgrade, 
   A new kit is an entry in `SET_PIECES`, a function in `MORE_KITS` and a name in `PIECE_TEXT`. It reshuffles which island has
   which: `I.piece` is worked out as the world is built and may be saved nowhere.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
-- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-jobs.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+- **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-bits.js`, `ashore/court-layout.js`, `ashore/deep-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-jobs.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `far-harbour.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-east-parts.js`, `town-east-hill.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

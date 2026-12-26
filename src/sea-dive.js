@@ -1,7 +1,8 @@
 // A dive site seen from the deck (Phase 23.6; dive.js says where and when): a
 // patch of pale water with something dark in it, by the site's kind (a wreck's
 // hull in two halves, a reef garden's coral heads, a kelp forest's stalks, an
-// iceberg's foot), and once the site is charted a small marker buoy with a red
+// iceberg's foot, the drowned court's walls and columns, the edge where the lip
+// of the Deep drops away), and once the site is charted a small marker buoy with a red
 // flag riding beside it.
 //
 // The patch is one disc lying on the waves (as an island's shallows do), drawn
@@ -18,7 +19,7 @@ import { TAU } from './util.js';
 const VIEW = 1100;      // m: further off than this a site isn't drawn
 export const PATCH = 26; // m: how far out the pale water runs (its edge wanders a little)
 const BUOY = 9;         // m from the middle: clear of the dark shape, and of the ship lying over it
-const KIND = { reef: 0, kelp: 1, wreck: 2, ice: 3 };
+const KIND = { reef: 0, kelp: 1, wreck: 2, ice: 3, court: 4, deep: 5 };
 
 const vert = /* glsl */ `
 ${WAVE_GLSL}
@@ -70,11 +71,26 @@ void main() {
     s = vec2(s.x * 0.94 - s.y * 0.34, s.x * 0.34 + s.y * 0.94);
     dark = max(half_hull(b, 14.0, 3.9), half_hull(vec2(-s.x, s.y), 10.0, 4.1));
     dark = max(dark, step(abs(p.y - 5.4 - p.x * 0.2), 0.45) * step(abs(p.x - 2.0), 5.0)); // (her mast, beside her)
+  } else if (uKind > 4.5) {
+    // the sea floor stops: pale on one side of a ragged line, and on the other nothing at all
+    dark = step(1.5 + (vnoise(vec2(p.x * 0.28, 3.0)) - 0.5) * 9.0, p.y);
+    shade = mix(vec3(0.02, 0.10, 0.20), vec3(0.01, 0.05, 0.12), step(9.0, p.y + lump * 6.0));
+  } else if (uKind > 3.5) {
+    // walls round a square, a gap for its gate, and what is left of its columns
+    vec2 q = abs(p - vec2(0.0, 1.0));
+    float ring = step(max(q.x, q.y), 11.0) * step(9.4, max(q.x, q.y));
+    ring *= 1.0 - step(abs(p.x), 2.2) * step(p.y, 0.0);
+    ring *= step(0.3, vnoise(p * 0.45 + 3.0));
+    vec2 c = fract((p + 6.0) / 4.6) - 0.5;
+    float cols = step(length(c) * 4.6, 0.95) * step(max(q.x, q.y), 8.0) * step(1.4, abs(p.x));
+    float hall = step(11.0, p.x) * step(p.x, 19.0) * step(abs(abs(p.y - 1.0) - 3.2), 0.7);
+    dark = max(max(ring, cols), hall);
+    shade = vec3(0.12, 0.36, 0.36);
   } else {
     dark = step(r, 12.0 + 9.0 * (vnoise(vec2(atan(p.y, p.x) * 1.6 + 7.0, 1.0)) - 0.5));
     shade = mix(vec3(0.07, 0.30, 0.44), vec3(0.72, 0.92, 0.96), step(r, 5.0 + lump * 5.0));
   }
-  vec3 pale = uKind > 2.5 ? vec3(0.62, 0.90, 0.94) : vec3(0.37, 0.88, 0.82);
+  vec3 pale = uKind > 4.5 ? vec3(0.22, 0.62, 0.72) : (uKind > 3.5 ? vec3(0.44, 0.88, 0.78) : (uKind > 2.5 ? vec3(0.62, 0.90, 0.94) : vec3(0.37, 0.88, 0.82)));
   gl_FragColor = vec4(mix(pale, shade, dark) * uLight * sun, mix(0.36 + inner * 0.2, 0.74, dark));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

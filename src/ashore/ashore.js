@@ -493,7 +493,7 @@ export class Ashore {
   }
 
   remaining() {
-    return { coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).length > 0, flower: this.picking.left };
+    return { none: !!this.level?.bare, coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).length > 0, flower: this.picking.left };
   }
 
   /**
@@ -586,7 +586,7 @@ export class Ashore {
     // the first time: what ice does, and what the pennant is for
     const tips = g.state.story.flags;
     if (ctl.onIce && !tips.iceTip) { tips.iceTip = true; g.ui.toast(LINES.ice, 'info'); }
-    if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(LINES.gust, 'info'); }
+    if (hz.gust && hz.gust.far < 14 && !tips.gustTip && !riding) { tips.gustTip = true; g.ui.toast(L.dive ? DOWN.current : LINES.gust, 'info'); }
     // crabs and gulls: a bump back, and the first time, what to do about them (not while a race is run)
     const cr = this.critters?.update(dt, ctl, { night: g.env.night, quiet: riding || !!ctl.ladder || !!ctl.vine || !!ctl.run || this.race?.state === 'countdown' || this.race?.state === 'racing' });
     if (cr?.bumped) { g.audio.play('pinch'); if (!tips.crabTip) { tips.crabTip = true; g.ui.toast(LINES.crab, 'info'); } }

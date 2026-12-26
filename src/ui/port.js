@@ -13,6 +13,7 @@ import { CREW_TEXT } from '../crew-text.js';
 import { FLOWER_TEXT } from '../home-text.js';
 import { REFUGEES } from '../eruption-text.js';
 import { HONOUR_PAGE } from '../honours-text.js';
+import { FAR_TEXT, fillFar } from '../far-text.js';
 
 // First-visit tips for the port tabs, shown as a note in the tab (flags saved in story.flags)
 const PORT_TAB_HINTS = {
@@ -63,7 +64,7 @@ export class PortUI {
   /** A one-time tip the first time the quest board or the Tailor is opened. */
   portTabHint(tab) {
     const hint = PORT_TAB_HINTS[tab], g = this.game, flags = g.state?.story?.flags;
-    if (!hint || !flags || flags[hint.flag]) return;
+    if (!hint || !flags || flags[hint.flag] || (tab === 'quests' && g.far?.port.here)) return; // (a far port posts no work)
     flags[hint.flag] = true;
     if (g.inPort) g.savePortState();
     // a note at the top of the tab: toasts sit under the port sheet
@@ -130,6 +131,13 @@ export class PortUI {
   refreshQuests() {
     const g = this.game, Qs = g.quests, port = this.portIsland;
     if (!Qs || !port || !this.el.questOffers) return;
+    // (a far port posts no work: its board is what the harbour says, above, and the house on the hill)
+    if (this.game.far?.port.here === port) {
+      this.el.questCount.innerHTML = '';
+      this.el.questOffers.innerHTML = this.hillHouseHTML();
+      this.el.questBadge?.classList.add('hidden');
+      return;
+    }
     const offers = Qs.board(port);
     const n = Qs.side.length;   // (his old crew's favours take no slot)
     this.el.questCount.innerHTML = `Active quests: <b>${n}/${MAX_ACTIVE}</b>${n ? ' · open the journal (<kbd>J</kbd>) to track or abandon them' : ''}. Rewards are paid when you dock.`;
@@ -141,6 +149,18 @@ export class PortUI {
       : '<div class="qEmpty">No work posted today. Check back tomorrow.</div>');
     const badge = this.el.questBadge;
     if (badge) { badge.textContent = offers.length; badge.classList.toggle('hidden', !offers.length || !Qs.canAccept()); }
+  }
+
+  /** The house on the far harbour's hill, for sale in three shares (far-port.js houseCard): what is paid, and the next one's button. */
+  hillHouseHTML() {
+    const C = this.game.far.port.houseCard();
+    if (!C) return '';
+    const coin = ICONS.coin.replace('<svg', '<svg class="ico" style="width:13px;height:13px;vertical-align:-2px"');
+    const pips = C.shares.map((s) => `<span class="pip${s.paid ? ' on' : ''}"></span>`).join('');
+    return `<div class="card qCard storyQ" style="grid-column:1/-1"><div class="cardHead"><div class="cardIcon">${ICONS.lantern}</div><div><div class="cardName">${esc(C.title)}</div></div><div class="pips">${pips}</div></div>
+      <div class="qText">${esc(C.text)}</div>
+      <div class="qMeta">${C.shares.map((s) => `<span${s.paid ? ' class="cos"' : ''}>${esc(s.name)}${s.paid ? ` ${ICONS.check.replace('<svg', '<svg class="ico" style="width:13px;height:13px;vertical-align:-2px"')}` : ` ${coin} ${fmt(s.gold)}`}</span>`).join('')}</div>
+      <div class="row2"><button class="btn${C.can ? ' primary' : ''}" data-house="pay" ${C.can ? '' : 'disabled'}>${esc(fillFar(FAR_TEXT.house.pay, { share: C.share, gold: fmt(C.gold) }))}</button></div></div>`;
   }
 
   /** The old salt's rumour on Frostharbor's board (yeti.js): a card to take, once the ice spikes are fitted. It takes no slot. */
@@ -282,7 +302,8 @@ export class PortUI {
   refreshRivalNotes() {
     const box = this.el.rivalNotes, rv = this.game.rival, port = this.portIsland;
     if (!box) return;
-    const n = rv && port ? rv.portNotes(port) : null;
+    const F = this.game.far?.port, out = !!port && F?.here === port; // (a far port: Sable is by the third pier, a line a day, and has no rematch there)
+    const n = rv && port && !out ? rv.portNotes(port) : null, line = out ? F.sableLine() : null;
     let html = '';
     // (towns.js gathers it: in a town on foot its people say the same)
     // what the harbor is saying about its mountain (eruption.js): at Saltmarsh before it wakes, the call
@@ -300,6 +321,8 @@ export class PortUI {
         <div class="qMeta"><span class="gold">${f.gold ? `${fmt(f.gold)} gold for a win` : 'Just for fun until tomorrow'}</span></div>
         <div class="row2">${f.races.map((r) => `<button class="btn" data-rematch="${r.id}">${esc(r.title)}</button>`).join('')}</div></div>`;
     }
+    if (line) html += `<div class="card qCard rivalNote"><div class="giver"><span class="avatar" style="background:#e8413a">S</span><span><b>Captain Sable</b> · a friend</span></div>
+        <div class="qTitle">${esc(FAR_TEXT.sable.card)}</div><div class="qText">${esc(line)}</div></div>`;
     box.innerHTML = html;
   }
 

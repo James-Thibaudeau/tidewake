@@ -60,10 +60,12 @@ export class Towns {
 
   /**
    * What the harbor is saying at port I, as its Quest Board has it: [{ eyebrow, title, text, button? }]: its mountain
-   * (eruption.js), the Yeti at Frostharbor (yeti.js), and where the crimson sails were last seen (rival.js).
+   * (eruption.js), the Yeti at Frostharbor (yeti.js), and where the crimson sails were last seen (rival.js). A far
+   * port has talk of its own (far-port.js).
    */
   harborTalk(I) {
     const g = this.game;
+    if (I && g.far?.port.here === I) return g.far.port.talk();
     return I ? [g.eruption?.portNote(I), g.yeti?.portNote(I), g.rival?.portNotes(I).rumour].filter(Boolean) : [];
   }
 

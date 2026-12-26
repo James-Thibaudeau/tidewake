@@ -31,14 +31,20 @@
 // last bell is past the last drop you can't hop back up, so the way back to it
 // is always there. Nothing a site needs lies past its tier's hose (DIVE.gear).
 // What lives there (level.life) is put on the finished site by dive-life.js.
+// The two sites made by hand (`hand` in DIVE.kinds) are laid out by files of their
+// own, always the same, and come through layoutSite like any other: the drowned
+// court (court-layout.js) and the lip of the Deep (deep-layout.js). What every
+// layout shares is dive-bits.js.
 // Pure data (no three.js), so tools/check.mjs lays out and walks sites in Node.
-import { mulberry32, noise2, clamp, TAU } from '../util.js';
+import { mulberry32, clamp, TAU } from '../util.js';
 import { DIVE } from '../config.js';
 import { obox } from './shapes.js';
 import { discPiece, rectPiece, resetPieceIds, gustOver, VENT, rr } from './stairs.js';
-import { startLayout, insidePoly, colliderPlan, nearPlan } from './kit.js';
+import { insidePoly, colliderPlan, nearPlan } from './kit.js';
 import { NoRoom } from './plans/coast.js';
-import { stretchTime } from './dive-air.js';
+import { startSite, seaFloor, gearOf, toFloor, placeBells, vaultBy } from './dive-bits.js';
+import { layoutCourt } from './court-layout.js';
+import { layoutDeep } from './deep-layout.js';
 import { validateSite } from './dive-validate.js';
 import { placeLife } from './dive-life.js';
 
@@ -59,9 +65,8 @@ const WAYS = {
 // The piece a kind's hops and its side branch are made of.
 const HOP_KIND = { reef: 'coral', kelp: 'rock', wreck: 'crate', ice: 'ice' };
 const SALT = 0x5ea0d1;
-
-/** The gear a site of `tier` is laid out for: { depth, reach, air }. */
-const gearOf = (tier) => DIVE.gear[clamp(tier | 0, 1, DIVE.gear.length - 1)];
+// The two made by hand.
+const HAND = { court: layoutCourt, deep: layoutDeep };
 
 /**
  * Lay out site `s` ({ id, kind, depth, tier, band, seed }: dive-rules.js), or a
@@ -70,6 +75,13 @@ const gearOf = (tier) => DIVE.gear[clamp(tier | 0, 1, DIVE.gear.length - 1)];
  */
 export function layoutSite(s, opts = {}) {
   let L = null;
+  if (HAND[s.kind]) {
+    L = HAND[s.kind](s);
+    L.validation = validateSite(L);
+    L.attempt = 0;
+    if (L.validation.ok) L.life = placeLife(L);
+    return L;
+  }
   for (let attempt = opts.attempt || 0; attempt < (opts.attempt || 0) + 40; attempt++) {
     L = buildSite(s, attempt);
     L.validation = validateSite(L);
@@ -81,25 +93,7 @@ export function layoutSite(s, opts = {}) {
   return L;
 }
 
-// ------------------------------------------------------------------ the floor
-/** The sea floor: gentle sand a little above -depth (never deeper: that is the hose's), with no ground in a crack. */
-function seaFloor(s) {
-  const y0 = -s.depth, seed = s.seed % 65521, cracks = [];
-  const inCrack = (x, z) => cracks.some((c) => {
-    const px = x - c.x, pz = z - c.z;
-    return Math.abs(px * c.dx + pz * c.dz) < c.half && Math.abs(-px * c.dz + pz * c.dx) < c.len;
-  });
-  const groundAt = (x, z) => (inCrack(x, z) ? -Infinity : y0 + (noise2(x * 0.08, z * 0.08, seed) + 1) * 0.15);
-  const groundTag = () => 'sand';
-  return { groundAt, heightAt: groundAt, groundTag, cracks, y0, inCrack };
-}
-
-/** Is collider c one of piece p's (it stands at p's middle)? */
-function colliderNear(c, p) {
-  const x = c.type === 'cyl' ? c.x : c.type === 'obox' ? c.c[0] : (c.min[0] + c.max[0]) / 2, z = c.type === 'cyl' ? c.z : c.type === 'obox' ? c.c[2] : (c.min[2] + c.max[2]) / 2;
-  return Math.hypot(x - p.cx, z - p.cz) < 0.6;
-}
-
+// ------------------------------------------------------------------- the way, in plan
 /** How far apart two legs `w` and `v` m either side of their lines must keep: the wider, and a little. */
 const apart = (w, v) => Math.max(w, v) + 0.6;
 
@@ -120,10 +114,7 @@ function buildSite(s, attempt) {
   resetPieceIds();
   const rng = mulberry32(((s.seed >>> 0) ^ SALT ^ Math.imul(attempt + 1, 0x9e3779b1)) >>> 0);
   const G = gearOf(s.tier), T = seaFloor(s), band = s.band || 'easy', hop = HOPS[band] || HOPS.easy;
-  const B = startLayout(T);
-  // (every piece's colliders carry its id, so the validator can tell what stands in a piece from what it is made of)
-  const add = B.addPieces;
-  B.addPieces = (list) => { const k = B.colliders.length; add(list); for (const c of B.colliders.slice(k)) c.piece ??= list.find((p) => p.foot && colliderNear(c, p))?.id; };
+  const B = startSite(T);
   const C = {
     s, rng, T, B, G, hop, band, x: 0, z: 0, a: rng() * TAU, segs: [], ladders: [], vents: [], gusts: [], floes: [], hull: [], berg: null,
     kind: HOP_KIND[s.kind], room: G.reach - DIVE.hose.edge,
@@ -173,15 +164,6 @@ function aim(C, len, w) {
     return { dx: Math.cos(a), dz: Math.sin(a) };
   }
   throw new NoRoom(`no room for a leg of ${len.toFixed(1)} m`);
-}
-
-/** A spot on the floor at (x, z), as a route node, and a step of the way to it. */
-function toFloor(C, x, z, edge = 'walk', extra = {}) {
-  const n = C.B.groundNode(x, z, edge, extra);
-  if (!Number.isFinite(n.y)) throw new NoRoom('the way runs into a crack');
-  C.B.route.push(n);
-  C.x = x; C.z = z;
-  return n;
 }
 
 const LEGS = {
@@ -450,50 +432,6 @@ function sideChest(C) {
   throw new NoRoom('no room for the cosmetic chest off the way');
 }
 
-/** Where a bell may hang: a spot on the floor, or a broad flat piece, clear of a crack. */
-function bellSpot(C, n) {
-  if (n.type === 'ground') return !n.crack && !C.T.inCrack(n.x, n.z) && [0, 1, 2, 3].every((k) => Number.isFinite(C.T.groundAt(n.x + Math.cos(k * 1.57) * 1.4, n.z + Math.sin(k * 1.57) * 1.4)));
-  return ['shelf', 'block', 'plank'].includes(n.piece.kind) && n.piece.minWidth >= 2 && !n.piece.crumble;
-}
-
-/**
- * Air bells along the way, by the clock: a bell wherever the stretch from the
- * last air (the line, or a bell) would take more than a fill would give, less
- * the reserve; one past the last drop you can't hop back up; and the last near
- * enough the chest that there and back is a fill. At least one.
- */
-function placeBells(C) {
-  const R = C.B.route, air = C.G.air * (1 - DIVE.air.reserve), bellsAt = new Set();
-  const time = (i, j) => stretchTime(R.slice(i, j + 1), DIVE);
-  const ok = (i) => i > 0 && i < R.length - 1 && bellSpot(C, R[i]);
-  let last = 0;
-  for (let i = 1; i < R.length; i++) {
-    if (time(last, i) <= air) continue;
-    let j = i - 1;
-    while (j > last && !ok(j)) j--;
-    if (j <= last) throw new NoRoom(`no place for a bell between ${last} and ${i}`);
-    bellsAt.add(j); last = j; i = j;
-  }
-  // past the last drop you can't hop back up (or a bell somewhere it says so)
-  let oneWay = 0;
-  for (let i = 1; i < R.length; i++) if ((R[i].edge === 'drop' && R[i - 1].y - R[i].y > D.jumpUp) || R[i].bellHere) oneWay = i;
-  const lastBell = () => Math.max(0, ...bellsAt);
-  if (lastBell() < oneWay) { let j = oneWay; while (j < R.length - 1 && !ok(j)) j++; if (!ok(j)) throw new NoRoom('no place for a bell past the last drop'); bellsAt.add(j); }
-  // the last stretch: there and back on a fill
-  while (2 * time(lastBell(), R.length - 1) > air) {
-    let j = R.length - 2;
-    while (j > lastBell() && !ok(j)) j--;
-    if (j <= lastBell() || 2 * time(j, R.length - 1) > air) throw new NoRoom('the chest is too far from the last bell');
-    bellsAt.add(j);
-  }
-  if (!bellsAt.size) { let j = Math.floor(R.length / 2); while (j < R.length - 1 && !ok(j)) j++; if (!ok(j)) throw new NoRoom('no place for a bell'); bellsAt.add(j); }
-  C.bells = [...bellsAt].sort((a, b) => a - b).map((i, k) => {
-    R[i] = { ...R[i], bell: 'bell' + k };
-    C.B.keepOut.push([R[i].x, R[i].z, 1.5]);
-    return { id: 'bell' + k, x: R[i].x, y: R[i].y, z: R[i].z, r: DIVE.bell.r, at: i };
-  });
-}
-
 /**
  * Bring the coins to 20..40: drop some at random while there are too many, add
  * single coins on the floor beside the way while there are too few, clear of
@@ -510,24 +448,4 @@ function fitCoins(C) {
     B.coinAt(x, g, z, 1);
   }
   coins.forEach((c, i) => { c.id = 'c' + i; });
-}
-
-/** Where a quest's item waits: beside the chest, on what it stands on. */
-function vaultBy(C) {
-  const c = C.B.chestAt, n = C.B.route[C.B.route.length - 1];
-  for (const [ox, oz] of [[1.1, 0], [-1.1, 0], [0, 1.1], [0, -1.1]]) {
-    const x = c.x + ox, z = c.z + oz;
-    if (n.piece ? n.piece.foot && insideFoot(n.piece.foot, x, z, 0.4) : Number.isFinite(C.T.groundAt(x, z))) return { x, y: c.y, z };
-  }
-  return { x: c.x, y: c.y, z: c.z };
-}
-
-/** Is (x, z) inside a footprint, at least `pad` m in from its edges? */
-function insideFoot(foot, x, z, pad) {
-  if (!insidePoly(foot, x, z)) return false;
-  for (let i = 0, j = foot.length - 1; i < foot.length; j = i++) {
-    const [x0, z0] = foot[j], [x1, z1] = foot[i], ux = x1 - x0, uz = z1 - z0, l2 = ux * ux + uz * uz || 1, t = clamp(((x - x0) * ux + (z - z0) * uz) / l2, 0, 1);
-    if (Math.hypot(x - x0 - ux * t, z - z0 - uz * t) < pad) return false;
-  }
-  return true;
 }

@@ -24,7 +24,7 @@ import { millSails } from './town-features.js';
 /** What a moored boat costs (sea-saltmarsh.js's fishing boat; sea-town.js says so if this stops being true). */
 export const BOAT_TRIANGLES = 360;
 // a fire basket's flame; the piles under a stilt house or a boardwalk, and the boardwalk's planks
-const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a', ICE = '#a9d2e4', BANK = '#eef3f8';
+const FIRE = '#ff8a30', PILE = '#4a4038', PLANK = '#8f877a', ICE = '#a9d2e4', BANK = '#eef3f8', HILL_LAMP = '#ffc06a';
 const PUFF_TRIANGLES = 20, PUFFS = 3, HAND_TRIANGLES = 12;
 /** What a triangle of the ground batch is (its `tag`): paving by its ribbon's kind, a stair, a lot's plinth or deck, a pile, the quay's wall, a frozen pond and the snow banked round it. */
 export const GROUND_TAGS = ['quay', 'main', 'square', 'lane', 'path', 'boardwalk', 'stair', 'plinth', 'deck', 'pile', 'wall', 'ice', 'bank'];
@@ -308,7 +308,7 @@ export function meshTown(T, { ground, low = false } = {}) {
       const cs = face === 'f' ? panel('f', x, y, z + o, w, h) : face === 'b' ? panel('b', x, y, z - o, w, h) : face === 'r' ? panel('r', x + o, y, z, d, h) : panel('l', x - o, y, z, d, h);
       pane(L.M, cs, L.fire ? fireCol : L.paper || off, col, on, 9);
     }
-    lamps.push({ x: L.at[0], y: L.at[1], z: L.at[2], color: col, size: K.lamp.size * (L.fire ? 2.4 : quayLamp ? 1.5 : L.paper ? 0.7 : 1), on, dim: low && n % 2 === 1 && !L.fire });
+    lamps.push({ x: L.at[0], y: L.at[1], z: L.at[2], color: col, size: K.lamp.size * (L.fire ? 2.4 : quayLamp ? 1.5 : L.paper ? 0.7 * Math.max(1, w / 0.7) : 1), on, dim: low && n % 2 === 1 && !L.fire });
     if (L.paper) tally.paper++;
   };
 
@@ -322,9 +322,10 @@ export function meshTown(T, { ground, low = false } = {}) {
     for (const Q of lanterns) lantern(Q, nLantern++);
     tpl.panes.forEach((p, pi) => {
       const how = p[6], when = p[7] || how, paper = how === 'paper', h1 = hash2(li, pi * 3 + 1, seed), h2 = hash2(li, pi * 3 + 2, seed), h3 = hash2(li * 5 + 1, pi + 9, seed);
-      const always = how === 'always' || (L.role === 'cottage' && pi === 0);   // Grandma's window is lit every night, whatever the hour
+      const always = how === 'always' || when === 'always' || (L.role === 'cottage' && pi === 0);   // Grandma's window is lit every night, whatever the hour
       let on = 9, offAt = 9, lit = hexColor(W.warm[Math.floor(h3 * W.warm.length)]);
       if (always) on = N.from - 0.04;
+      else if (when === 'never') on = 9;
       else if (when === 'early') on = N.from;
       else if (how === 'church') { if (h1 < 0.85) on = N.from + 0.1 + h2 * 0.1; lit = hexColor(W.church[pi % W.church.length]); }
       else if (how !== 'dark' && h1 < N.lit) { on = N.from + h2 * (N.to - N.from); if (hash2(li * 13 + pi, 41, seed + 5) < N.bed) offAt = 0.1 + 0.85 * hash2(li, pi + 77, seed); }
@@ -353,6 +354,8 @@ export function meshTown(T, { ground, low = false } = {}) {
       const [face, along, y, , h, off] = tpl.panes[0], o = off + 0.3, cy = y + h / 2;
       cottageLamp = face === 'f' ? pointOf(M, along, cy, o) : face === 'b' ? pointOf(M, along, cy, -o) : face === 'r' ? pointOf(M, o, cy, along) : pointOf(M, -o, cy, along);
     }
+    // the lamp in the front window of the house on the hill, once it has one: seen from the water every night, as hers is
+    if (tpl.lamp) { const [, along, y, , h, off] = tpl.panes[0], p = pointOf(M, along, y + h / 2, off + 0.3); lamps.push({ x: p[0], y: p[1], z: p[2], color: hexColor(HILL_LAMP), size: tpl.lamp, on: N.from - 0.04 }); }
     if (tpl.clock) {
       // the feature's clock: a lit face on each side (the hands are sea-town.js's)
       const { y, r, off: out } = tpl.clock, face = hexColor(W.face);
@@ -395,6 +398,7 @@ export function meshTown(T, { ground, low = false } = {}) {
   T.things.forEach((Th, i) => {
     const y = Th.y ?? ground(Th.x, Th.z) - 0.05, M = { x: Th.x, y, z: Th.z, yaw: Th.yaw, k: Th.k }, lanterns = [];
     emit(Th.keep ? Bd : Sm, M, thingParts(K, Th).map(stood), paintFor(1000 + i), lanterns);
+    if (Th.far) emit(Bl, M, K.blocks[Th.kind], paintFor(1000 + i));
     for (const Q of lanterns) lantern(Q, nLantern++, Th.kind === 'lampPost');
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });

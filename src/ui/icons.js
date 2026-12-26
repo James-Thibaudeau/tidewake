@@ -134,6 +134,20 @@ export const STORY_ART = {
     <path d="M56 80 l15 -12 15 12 M97 74 l12 -10 12 10" fill="#c2573f" ${INK}/>
     <path d="M150 112 H300 V118 H150 Z" fill="#9b7650" ${INK}/><path d="M170 118v14 M210 118v14 M250 118v14 M290 118v14" ${INK}/>
     ${smallBoat(255, 112, 0.8)}<path d="M150 40 q6 -5 12 0 q6 -5 12 0 M190 26 q5 -4 10 0 q5 -4 10 0" stroke="#2a1d12" stroke-width="2" fill="none"/>`,
+  // the far harbor (24.6b): its gate in the water, the town behind it and a pier; and the house on its hill with the lamp lit
+  farHarbor: () => sky('#ffe0b0', '#a9d4ea') + `<path d="M0 112 Q60 58 170 52 T320 96 V112 Z" fill="#c9a24e" ${INK}/>
+    ${[[34, 88], [70, 80], [236, 74], [276, 88], [212, 62]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="9" fill="${i % 2 ? '#e0a02e' : '#cf4a26'}" ${INK}/>`).join('')}
+    ${[[112, 96], [146, 88], [180, 97]].map(([x, y]) => `<path d="M${x - 13} ${y} h26 v15 h-26z" fill="#f7f0de" ${INK}/><path d="M${x - 20} ${y + 1} Q${x - 10} ${y - 3} ${x - 8} ${y - 12} H${x + 8} Q${x + 10} ${y - 3} ${x + 20} ${y + 1} Z" fill="#55616e" ${INK}/>`).join('')}
+    <path d="M206 112 H300 V118 H206 Z" fill="#9b7650" ${INK}/><path d="M222 118v12 M252 118v12 M284 118v12" ${INK}/>
+    <path d="M92 142 L98 44 h9 L104 142 Z M222 142 L216 44 h-9 L210 142 Z" fill="#c8371f" ${INK}/><path d="M86 62 h142 v9 h-142z" fill="#c8371f" ${INK}/>
+    <path d="M70 30 Q157 46 244 30 L240 44 Q157 56 74 44 Z" fill="#c8371f" ${INK}/><path d="M68 28 Q157 43 246 28 L245 34 Q157 48 69 34 Z" fill="#34404c" ${INK}/>`,
+  hillLamp: () => sky('#2f2c58', '#c26a5a', '#33406f', '#27315a', 'skHill') + `<path d="M0 112 Q90 44 180 52 T320 104 V112 Z" fill="#54502f" ${INK}/>
+    ${[[60, 82], [92, 64], [262, 76]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#8f3322" ${INK}/>`).join('')}
+    <circle cx="176" cy="42" r="34" fill="#ffcf6a" opacity=".28"/>
+    <path d="M146 58 h60 v-14 h-60z M156 40 h40 v-14 h-40z" fill="#cfc4ae" ${INK}/>
+    <path d="M136 46 Q150 42 153 34 H199 Q202 42 216 46 Z M146 27 Q156 23 160 13 H192 Q196 23 206 27 Z" fill="#2f3a4c" ${INK}/>
+    <rect x="165" y="28" width="22" height="10" fill="#ffd97a" ${INK}/>
+    ${[[70, 106], [116, 100], [232, 102], [282, 108]].map(([x, y]) => `<rect x="${x}" y="${y}" width="7" height="5" fill="#ffb648"/>`).join('')}`,
   boat: () => sky('#bfe4ff', '#e8f6ff') + `<circle cx="60" cy="38" r="14" fill="#ffe27a" ${INK}/>${smallBoat(165, 116, 1.4)}
     <path d="M110 30 q16 -10 32 0 q12 -8 24 0 q-28 6 -56 0" fill="#fff" stroke="#2a1d12" stroke-width="2"/>`,
   wreck: () => sky('#d9e8f2', '#a9c9dd', '#4a7fae', '#3a6b96') + rocks(190) + `

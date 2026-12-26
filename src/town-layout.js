@@ -16,6 +16,7 @@ import { islandHeight, edgeFactor } from './island-forms.js';
 import { clamp, hash2, headingOf, wrapAngle } from './util.js';
 import { townSpec, TOWN_ARC, FEATURE_SITES } from './town-styles.js';
 import { stairOf } from './town-stair.js';
+import { gateOf } from './far-harbour.js';
 
 /** What ground a building can stand on: `minGround` high at least, and no more than `maxStep` of fall under it. */
 export const LOT = { minGround: 1.5, maxStep: 3.4, sink: 1.6, sill: 0.25, apart: 0.6, nose: 1.2 };
@@ -176,7 +177,7 @@ const pick = (mix, roll) => {
  *              height and the lowest ground under it (its plinth goes down to that)
  *   feature    the lot that is the port's feature (also in lots), with its `top`; null where the port
  *              has none among its lots (the far harbour's stands out in the water)
- *   church, cottage   those lots, where the town has them
+ *   church, cottage, house   those lots, where the town has them (house: the one on the far harbour's hill)
  *   paving     [{ kind: 'quay' | 'main' | 'square' | 'lane' | 'path' | 'boardwalk', w, pts: [{ x, z, px, pz }] }]
  *              a ribbon each: the points down its middle, and the way across it at each
  *              (the quay's is the way to the sea: its wall stands on that edge)
@@ -292,7 +293,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   // quay (a headland), astride the foot of the pier, the hilltop above the town, or the shallows
   const FEAT = { role: 'feature', seed: 1 };
   let feature = null;
-  if (!fk) feature = null;
+  if (!fk || site === 'water') feature = null;   // (a gate in the water is no lot: it is put with the small things, below)
   else if (site === 'square') feature = stand(lotOn(fk, 0, square.hd - 1.4, FEAT), 'square');
   else if (site === 'pierFoot') {
     // at the back of the quay's edge, or a little further up where the water before it is too deep
@@ -328,7 +329,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       break;
     }
   } else throw new Error(`town-layout.js: no site "${site}" yet (${fk})`);
-  if (fk && !feature) throw new Error(`town-layout.js: ${I.name} has no ground for its ${fk}`);
+  if (fk && !feature && site !== 'water') throw new Error(`town-layout.js: ${I.name} has no ground for its ${fk}`);
   if (feature) feature.top = feature.floor + T[fk].size[2];
   if (T[fk]?.light) { light = lamp(feature); lighthouse = { x: light.x, z: light.z }; }
 
@@ -402,6 +403,17 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     }
     if (cottage) cottage.garden = true;
   }
+  // ---- the far harbour's house on the hill: alone above the town, looking down the pier's line at the gate, as far as it is mended
+  let house = null;
+  if (spec.hill) {
+    const kind = `hill${clamp(I.house | 0, 0, 3)}`;
+    search: for (const dd of [22, 26, 18, 30, 34]) for (const ss of [-12, -8, -16, -4, 0, 8, 12]) {
+      const P = at(ss, rows[rows.length - 1].d + dd);
+      if ((house = stand(lot(kind, P.x, P.z, ahead, { role: 'hill', seed: 3, s: ss, d: rows[rows.length - 1].d + dd })))) break search;
+    }
+    if (!house) throw new Error(`town-layout.js: ${I.name} has no ground for the house on the hill`);
+  }
+  const alone = cottage || house;
 
   // ---- what is paved: the quay, the main street to the square, a lane before each row, the path up the hill
   // (nothing is paved on ground that is held back: a ribbon stops short of it)
@@ -459,11 +471,11 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     }
   }
   const up = site === 'line' ? [] : [onAxis(sq.d[1] - 0.5), onAxis(site === 'hilltop' || site === 'ridge' ? feature.d - feature.hd - 0.8 : last + 2.5)];
-  if (cottage) { const P = at(cottage.s * 0.4, (last + cottage.d) / 2); up.push([P.x, P.z], lotPoint(cottage, 0, cottage.hd + 3.4)); }
+  if (alone) { const P = at(alone.s * 0.4, (last + alone.d) / 2); up.push([P.x, P.z], lotPoint(alone, 0, alone.hd + (house ? 1.2 : 3.4))); }
   if (up.length) ribbon('path', 1.7, through(up));
 
   // ---- the small things
-  const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y, legs: o.legs });
+  const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y, legs: o.legs, far: !!o.far });
   const thing = (kind, s, d, o) => { const P = at(s, d); put(kind, P.x, P.z, headingOf(P.nx, P.nz), o); };
   const near = (L, kind, lx, lz, o) => put(kind, ...lotPoint(L, lx, lz), L.yaw, o);
   const free = (x, z, r) => !lots.some((L) => Math.hypot(L.x - x, L.z - z) < Math.max(L.hw, L.hd) + r);
@@ -552,6 +564,14 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       put('pineWall', wx, wz, L.yaw, { keep: true });
     }
   }
+  // the far harbour's gate, standing in the water off its piers, drawn from any distance; and by the house on the hill, once
+  // its garden is planted, a maple, a stone lantern and a bench that looks down on it all
+  if (site === 'water') { const G = gateOf(I); put(fk, G.x, G.z, G.yaw, { y: 0, keep: true, far: true }); }
+  if (house?.kind === 'hill3') {
+    put('fruitTree', ...lotPoint(house, 6.0, 4.0), 0.6, { k: 1.35, keep: true, y: house.floor });
+    put('stoneLantern', ...lotPoint(house, -6.1, 4.3), house.yaw, { keep: true, y: house.floor });
+    put('bench', ...lotPoint(house, 0.2, 2.4), house.yaw, { y: house.floor });
+  }
   // a crane on the quay before the first two warehouses, where the kit has one
   if (K.things.crane) lots.filter((L) => L.kind === 'warehouse' && L.row === 0).slice(0, 2).forEach((L) => near(L, 'crane', 0, L.hd + 4.6, { y: QUAY.top, keep: true }));
   // salt pans on the beach flats past either end of the quay, two deep, where the flats are level
@@ -574,14 +594,15 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     for (const [ds, d, turn] of [[-4.5, 3.2, 0.3], [-15.5, 3.4, -0.4]]) { const P = at(s0 + ds, d); berths.push({ x: P.x, z: P.z, yaw: headingOf(P.nx, P.nz) + turn, ashore: true }); }
   }
   // boats along the quay wall, clear of the pier and of the berth at its end
-  for (const s of [q[0] + 6, 14, 27, q[1] - 9]) {
+  // (the far harbour's one lies between its first two piers, clear of where you do)
+  for (const s of site === 'water' ? [-12] : [q[0] + 6, 14, 27, q[1] - 9]) {
     if (Math.abs(s) < 8) continue;
     const P = at(s, -8);   // (out past the surf)
     if (H(P.x, P.z) < -0.6) berths.push({ x: P.x, z: P.z, yaw: headingOf(P.tx, P.tz) + (hash2(s | 0, 3, seed) < 0.5 ? Math.PI : 0), ashore: false });
   }
 
   // (nothing small stands on ground that is held back, or in a building: a gate on the quay, say)
-  for (let i = things.length - 1; i >= 0; i--) if (reserved.some((R) => inside(R, things[i].x, things[i].z, 0.6)) || lots.some((L) => inside(L, things[i].x, things[i].z, 0.3))) things.splice(i, 1);
+  for (let i = things.length - 1; i >= 0; i--) if (reserved.some((R) => inside(R, things[i].x, things[i].z, 0.6)) || lots.some((L) => (L !== house || things[i].y == null) && inside(L, things[i].x, things[i].z, 0.3))) things.splice(i, 1);
 
   // ---- where the island's own trees keep out: every lot, everything paved, the slipway, the gardens
   const exclusions = [];
@@ -605,7 +626,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   const mid = onAxis(sq.d[0]), far = Math.max(...lots.map((L) => Math.hypot(L.x - mid[0], L.z - mid[1])));
   return {
     port: I.name, style: spec.style, spec, at, ahead, dock: { x: P0.x, z: P0.z, nx: dir[0], nz: dir[1] },
-    lots, feature, church, cottage, paving, pond, things, berths, reserved, lighthouse, light, square, pier, exclusions,
+    lots, feature, church, cottage, house, paving, pond, things, berths, reserved, lighthouse, light, square, pier, exclusions,
     centre: { x: mid[0], y: H(mid[0], mid[1]) + 6, z: mid[1], r: far },
   };
 }

@@ -33,7 +33,7 @@ tidewake.debug.income()                   // a test captain works the real quest
 tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.refugees(3)                // after `await eruption('done')`: 0-5 of the refugees' quests done (New Saltmarsh drawn at that look, the next quest on its board today); 'crate' = the boat beside the nearest crate afloat; refugees() says where it stands
 tidewake.debug.ship('launch')             // grandfather's ship: 0-6 = that many stages paid for; 'launch' = just launched, Grandma aboard for the sail round the point; 'his' / 'own' = launched and sailed, aboard that ship; ship() says where it stands
-tidewake.debug.far('edge')                // the far sea (Phase 24): his ship (launched and sailed if she wasn't), full lockers, at the way in; 'cairn' | 'harbour' | an island's number = off it; 'cross' = the crossing's scene from the home sea's east edge; 'home' = the crossing home; 'low' = seconds of provisions left; 'names' = every far island seen and named (the page finished); 'blank' = the far page bare again; far() says how it stands
+tidewake.debug.far('edge')                // the far sea (Phase 24): his ship (launched and sailed if she wasn't), full lockers, at the way in; 'cairn' | 'harbour' | an island's number = off it; 'dock' = docked at the harbour; 'last' = the Deep behind you, off the last island before it, Sable coming to race you in; ('house', 0-3) = that many shares of the house on the hill paid; 'cross' = the crossing's scene from the home sea's east edge; 'home' = the crossing home; 'low' = seconds of provisions left; 'names' = every far island seen and named (the page finished); 'blank' = the far page bare again; far() says how it stands
 tidewake.debug.fireworks('heart')         // set one off now, free: a kind, a special, 'finale' or 'answer' (Sable's); fireworks() says what's aboard and in the air
 tidewake.debug.honours()                  // the honours: earned and when, how far along, what each reads; honour('sea:rogue') earns one by its proof, banner and all; honours('reset') empties the record (the next look is an old save's)
 tidewake.debug.music()                    // the score: cue, intensity, layers, key, bar, and what the game wants; music('storm', 3) forces a cue, music('?') lists them, music('game') hands it back
@@ -210,6 +210,11 @@ dive. `dive('jelly')` stands you short of a jellyfish's line: teleport onto one 
 the bump (`dive-sting`, about 1.4 m back, a line the first time). `dive('moray')` stands you on its doorstep: stand
 3 s for `dive-rear` then `dive-snap`; walk and it never looks. `dive('line', { overhead: 'whale' })` has one pass
 over now; or `sea('whale')` before diving. `dive()` lists them under `life`. A long test runs the dial down: `{ air: 80 }`.
+
+**The two made by hand (23.7).** `divesites('court', { gear: 2 })` and `divesites('deep', { gear: 3 })` put the boat there; the lip is not there
+(no prompt, `closed` in `divesites()`) until `state.rival.chapter = 8`. `dive('court')` and `dive('deep')` go down whatever the story says;
+`dive('eye')` stands you at the end of the lip: step 4 s for the eye (`turn`, `open`, `look`, `close`, `gone`, once a dive), its card and its line.
+On foot the prompt is `ashore.prompt`, not `tidewake.prompt`; a new page's first shot under water may show the fade clearing (pale): wait, then `frame()`.
 
 **At sea (23.6).** `divesites('reef', { off: 150 })` and step 1: charted, with a toast. `give({ upgrades: { hull: 2 } })`, dock,
 and the shipwright's grid has `button[data-gear]` (`state.dive.tier`). `divesites('reef')`, `step(.2)`: `tidewake.prompt` is

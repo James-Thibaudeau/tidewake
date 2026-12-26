@@ -4,14 +4,14 @@
 // them out in Node.
 //
 // Eight have a card in the Sightings log, made by walking close (CREATURES):
-//   shoal         silver fish over the way, that part round you   reef, kelp
+//   shoal         silver fish over the way, that part round you   reef, kelp, the court
 //   ray           on the sand; it lifts off, flies a round and settles   reef, a wreck in warm water
-//   octopus       on a rock, the rock's colour; then red, then gone   kelp, wreck
+//   octopus       on a rock, the rock's colour; then red, then gone   kelp, wreck, the court
 //   seahorses     in a clump of weed                               reef
 //   clam          a giant clam, which shuts                        reef
 //   turtleAsleep  a turtle asleep under a ledge                    reef
 //   seal          comes to look at you                             under the ice
-//   eye           down the dark, at the lip of the Deep (23.7): hidden until seen
+//   eye           down the dark, at the lip of the Deep: hidden until seen
 // Two get in the way, by the crabs' and gulls' rules (critters.js: a bump is
 // ctl.knock() and nothing more):
 //   jelly   jellyfish drifting up and down a line across the way: wait for the
@@ -44,9 +44,9 @@ import { warmWater } from '../dive-rules.js';
 // at; `warm`: only in warm water (a reef garden's always is); `off`: how far from the way it is put (m); `solid`:
 // the radius of what it sits in or under, if you can't walk through it; `keep`: how far others keep from it.
 export const CREATURES = {
-  shoal: { kinds: ['reef', 'kelp'], off: [0.4, 1.8], keep: 2.5 },
+  shoal: { kinds: ['reef', 'kelp', 'court'], off: [0.4, 1.8], keep: 2.5 },
   ray: { kinds: ['reef', 'wreck'], warm: true, off: [2.2, 3.4], keep: 3 },
-  octopus: { kinds: ['kelp', 'wreck'], off: [2.5, 3.6], solid: 0.55, keep: 2.5 },
+  octopus: { kinds: ['kelp', 'wreck', 'court'], off: [2.5, 3.6], solid: 0.55, keep: 2.5 },
   seahorses: { kinds: ['reef'], warm: true, off: [1.9, 2.8], keep: 2 },
   clam: { kinds: ['reef'], warm: true, off: [2.6, 3.6], solid: 0.7, keep: 2.5 },
   turtleAsleep: { kinds: ['reef'], warm: true, off: [2.9, 4], solid: 0.9, keep: 2.5 },
@@ -55,7 +55,7 @@ export const CREATURES = {
 };
 export const CARDS = Object.keys(CREATURES);
 // The two that get in the way.
-export const BUMPERS = { jelly: { kinds: ['reef', 'kelp', 'wreck', 'ice'] }, moray: { kinds: ['reef', 'kelp', 'wreck'], solid: 0.5 } };
+export const BUMPERS = { jelly: { kinds: ['reef', 'kelp', 'wreck', 'ice', 'court'] }, moray: { kinds: ['reef', 'kelp', 'wreck', 'court'], solid: 0.5 } };
 // The living sea's kinds that may pass overhead (sightings.js EVENTS).
 export const OVERHEAD = ['whale', 'dolphins', 'turtles'];
 const MORAY_OFF = 1.55;   // the moray's hole is this far from the middle of the way
@@ -263,8 +263,9 @@ export function placeLife(L, P = DIVE) {
       }
       return false;
     }),
-    // (the eye is down the dark: a site's first crack, seen from its edge. The lip of the Deep lays its own: 23.7)
+    // (the eye is down the dark: the lip of the Deep lays its own (L.eye); the test tank's is down its first crack, seen from the edge)
     eye: () => {
+      if (L.eye) return { ...L.eye };
       const k = (L.cracks || [])[0], i = R.findIndex((n) => n.crack);
       if (!k || i < 1) return null;
       const A = R[i - 1];

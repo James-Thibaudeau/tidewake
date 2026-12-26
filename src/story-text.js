@@ -239,6 +239,7 @@ export const LINES = {
 // while you are in rough water.
 export const SEAS = {
   home: 'Home waters',
+  pocket: 'Rowanmouth Roads', // (the calm water round the far harbor: far-port.js)
   reach: 'The Frostspire Reach',
   rip: 'The Cinder Rip',
   swell: 'The Outer Swell',

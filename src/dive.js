@@ -3,7 +3,9 @@
 // sight of it, the prompt by its buoy (why not, or "Dive"), over the side and
 // back up to the helm, and the diving gear at any shipwright. A site from the
 // deck is sea-dive.js, its level ashore/dive.js, the walk ashore/dive-play.js,
-// its mark on the chart ui/dive.js; a board's job at one is quests.js.
+// its mark on the chart ui/dive.js; a board's job at one is quests.js. The lip
+// of the Deep is closed until Sable's last chapter is done (`open`): nothing on
+// the sea, nothing to chart, no prompt.
 //
 // state.dive = { tier, told, sites: { [id]: { seen, visited, chest, piece, coins } } }
 // (dive-rules.js). A site's record is apart from state.ashore, so no island's
@@ -13,7 +15,7 @@
 // voyage loaded during one is at the helm by the buoy (`voyage.dive`).
 import { DIVE } from './config.js';
 import { seaAt } from './sea-zones.js';
-import { placeSites, mayDive, nextGear, gearShown, blankSite, nearestIsland, siteNames } from './dive-rules.js';
+import { placeSites, siteOpen, mayDive, nextGear, gearShown, blankSite, nearestIsland, siteNames } from './dive-rules.js';
 import { buildDiveLevel } from './ashore/dive.js';
 import { SeaDive } from './sea-dive.js';
 import { GEAR, SITE, DOWN } from './dive-text.js';
@@ -48,17 +50,23 @@ export class Dive {
     return siteNames(this.game.world, this.sites, Object.fromEntries(Object.entries(this.isles).map(([id, i]) => [id, isles[i]])));
   }
 
-  /** The sites charted so far: [{ site, done }] (done: its chest is open), for the chart. */
-  get charted() { return this.sites.filter((s) => this.D.sites[s.id]?.seen).map((site) => ({ site, done: this.D.sites[site.id].chest })); }
+  /** The sites that are there to be found yet: all but the lip of the Deep, until Sable's last chapter is done. */
+  get open() { const chapter = this.game.state.rival?.chapter; return this.sites.filter((s) => siteOpen(s, chapter)); }
+
+  /** The sites charted so far: [{ site, done }] (done: its chest is open; at the lip, which has none, you were looked at), for the chart. */
+  get charted() {
+    const eye = !!this.game.state.sightings?.seen?.eye;
+    return this.open.filter((s) => this.D.sites[s.id]?.seen).map((site) => ({ site, done: DIVE.kinds[site.kind].bare ? eye : this.D.sites[site.id].chest }));
+  }
 
   // ------------------------------------------------------------- at sea
   /** Each frame at sea. `home`: in the home sea, not on the title (nothing of this shows anywhere else). */
   update(dt, t, home = true) {
     const g = this.game, b = g.boat.pos;
-    this.art.update(this.sites, this.D.sites, b, t, home);
+    this.art.update(this.open, this.D.sites, b, t, home);
     if (!home || g.mode !== 'sailing' || (this.lookT -= dt) > 0) return;
     this.lookT = LOOK;
-    const s = this.sites.find((q) => !this.D.sites[q.id]?.seen && Math.hypot(q.x - b.x, q.z - b.z) < DIVE.sites.sight);
+    const s = this.open.find((q) => !this.D.sites[q.id]?.seen && Math.hypot(q.x - b.x, q.z - b.z) < DIVE.sites.sight);
     if (s) this.chart(s);
   }
 
@@ -77,7 +85,7 @@ export class Dive {
 
   /** The sailing prompt by a site: "Dive", or why not. */
   interaction(x, z, speed) {
-    const g = this.game, s = this.sites.find((q) => Math.hypot(q.x - x, q.z - z) < DIVE.sites.over);
+    const g = this.game, s = this.open.find((q) => Math.hypot(q.x - x, q.z - z) < DIVE.sites.over);
     if (!s) return null;
     const fast = Math.abs(speed) >= DIVE.dive.speed;
     if (!this.tier) {

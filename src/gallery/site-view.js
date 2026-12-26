@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Boat } from '../boat.js';
 import { buildSiteAtSea } from '../sea-dive.js';
 import { ringUniforms } from '../world.js';
-import { LAID } from '../dive-rules.js';
+import { KINDS } from '../dive-rules.js';
 import { UPGRADES, upgradeValue } from '../config.js';
 
 // (yaw 0 stands to the south, looking north; the ship is given as [x, z], her bow to the north)
@@ -21,12 +21,12 @@ const PLACES = {
   over: { ship: [0, 0], x: 0, y: 3, z: 0, span: 40, yaw: 0.6, pitch: 0.5, fov: 40 },
 };
 export const SITE_PARAMS = ['kind', 'at', 'seen', 'ship'];
-export const siteControls = () => [['kind', LAID], ['at', Object.keys(PLACES)], ['seen', ['0']], ['ship', ['0']]];
+export const siteControls = () => [['kind', KINDS], ['at', Object.keys(PLACES)], ['seen', ['0']], ['ship', ['0']]];
 
 export function siteView(q, stage) {
   const warnings = [], group = new THREE.Group();
   let kind = q.kind || 'wreck', at = q.at || 'helm';
-  if (!LAID.includes(kind)) { warnings.push(`kind=${kind} is not a dive site (${LAID.join(', ')})`); kind = 'wreck'; }
+  if (!KINDS.includes(kind)) { warnings.push(`kind=${kind} is not a dive site (${KINDS.join(', ')})`); kind = 'wreck'; }
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place (${Object.keys(PLACES).join(', ')})`); at = 'helm'; }
   stage.add(group);
   const S = buildSiteAtSea({ id: `gallery-${kind}`, kind, seed: 210 }), P = PLACES[at], spot = { ...P };
