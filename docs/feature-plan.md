@@ -851,7 +851,8 @@ it together.
 | 24.4 | `feature/far-islands` | **Shipped** ([#187](https://github.com/James-Thibaudeau/tidewake/pull/187)). Far islands ashore: their records, the russet palette and its flower, the book's far page | 24.2 | Fable 5.2, high |
 | 24.5 | `claude/far-cairn-faea3c` | **Built, waiting to be played** ([#214](https://github.com/James-Thibaudeau/tidewake/pull/214)). His last cairn and its page; the approved words for all that has shipped | 24.2; the text approved | Fable 5.2, medium |
 | 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
-| 24.6b | `feature/far-harbour` | The tenth port: its town in the vermilion palette, the gate in the water, the race in, the house and its three shares, walking it (its near kit is built) | 24.6a; the text approved | Fable 5.2, high |
+| 24.6b, sailing | `claude/far-harbour-ea8bc9` | **Built, waiting to be played** (PRLINK). Rowanmouth as a port you sail to: its town in the vermilion palette, the great gate, three piers, docking, the Stores, a wreck coming to it, Sable's race in, the house and its three shares, the save, the checks | 24.6a; the text approved | Opus 5.6 |
+| 24.6b, on foot | `feature/far-harbour-walk` | *Step ashore* at Rowanmouth: its people and their lines, the way up to the house, the bench and its keepsake (its near kit is built) | the sailing half | Fable 5.2, high |
 | 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6b | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
@@ -867,25 +868,25 @@ About 110 lines.
   `ui/book.js`; 24.5 has one spot on one island; 24.6b has
   `sea-far-harbour.js` and `town-styles.js`. `far.js` is
   24.2's. 24.7 uses 24.6's kit, so it waits for it.
-- **What 24.6b picks up from 24.6a:** an entry in `PORTS` for the harbour
-  once it has a name, written as `TRIALS.vermilion` in `town-styles.js`
-  is, and then that trial can go (`TRIALS` is only for the gallery and the
-  check). A town may have `feature: null`; the harbour's feature is the
-  gate, which stands in the water and is not the kit's. The trial town
-  costs 25,694 triangles on High and 22,922 on Low, of 30,000 and 24,000,
-  so the gate and the house have about 1,000 to share on Low, unless a few
-  houses go. The house on the hill is a template still to draw: it is to be
-  the kit's largest. The style's near kit is built (`town-near-east.js`,
-  a piece of 24.6b done ahead of it), and all three trial towns are walked
-  by the `townnear` check and in the gallery. On foot the vermilion town
-  leaves 33,636 triangles on High and 12,792 on Low for its people, gate
-  and house. Nineteen people, a home port's number, cost 17,394 and
-  10,834, so about 16,200 and 1,950 are left for the gate and the house.
-  Still to do for walking it: its places' words and people, its way up
-  (a town with no feature gets a bench at the end of its path, `pathWay`
-  in `ashore/town-ways.js`; the harbour's is to go to the house), and its
-  line in `TOPS` and `KEEPSAKES`. On this island one side of the quay has
-  only one lot for a keeper, so the paint yard is on the other side.
+- **What the on-foot half of 24.6b picks up:** Rowanmouth is in `PORTS`
+  with `sea: 'far'` and lays out as a walked level already: the `townnear`
+  check and the gallery (`show=street&port=Rowanmouth`) walk it, the game
+  doesn't. To do: `WALKABLE` in `towns.js`, and *Step ashore* out there
+  (`towns.js` and `ashore/town.js` take the island from `game.world`; the
+  harbour is number 0 in the far sea, Port Haven's number, so the record
+  must go by `recordKey`, not the bare id); its places' words; its people
+  and their lines (the harbour's talk is `harborTalk` in `far-rules.js`);
+  Sable by the Redwing, whose lines are `far.port.sableLine()`; its line in
+  `TOPS` and `KEEPSAKES`, and the honours that count towns. The way up is
+  `pathWay` in `ashore/town-ways.js`: the bench stands beside the path just
+  short of the house's terrace, and can go into the garden if it may only
+  be sat on once the third share is paid. On this island one side of the
+  quay has only one lot for a keeper, so the paint yard is on the other
+  side. **The budget is nearly spent on Low:** on foot the town with its
+  gate and its finished house leaves 32,691 triangles on High and 12,035 on
+  Low for people, and nineteen, a home port's number, cost 17,394 and
+  10,834, so about 15,300 and 1,200 are left. From the sea it is 26,253 of
+  30,000 on High and 23,439 of 24,000 on Low.
 - **… and 24.7:** the snow village wants `snowed` in its entry, as
   Frostharbor has, or its houses stand in snow on green ground. The red
   tile town is the dearest (23,534 on Low), so its pagoda needs room made
@@ -972,7 +973,7 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P23 | 23.7 and 23.8 (23.1 to 23.6 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
-| P24 | 24.6b to 24.8 (24.1 to 24.5 and 24.6a built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.6b on foot, 24.7 and 24.8 (24.1 to 24.5, 24.6a and 24.6b's sailing half built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 Phases 23 and 24 don't depend on each other, and the words of both are
 approved (`docs/dive-text.md`, `docs/far-sea-text.md`). Built in this order, each has something

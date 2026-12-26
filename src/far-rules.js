@@ -161,12 +161,12 @@ export function lockersReach(metres, speed) {
  *   'turn'    you turned for home (at the near edge, or from the pause screen)
  *   'stores'  the provisions ran out: the crew turn her for home themselves
  *   'wreck'   a wreck out there, as a wreck anywhere: the gold in the hold is lost, and you come
- *             to at the far harbour once it has been found, at Port Haven before
+ *             to at the last far port you docked at, or at Port Haven if you have docked at none
  * The chart, the names, what was seen and every island's record are kept in every case: they
- * are written the moment they change. Returns { port: 'home' | 'harbour', gold: 'kept' | 'lost' }.
+ * are written the moment they change. Returns { port: 'home' or a far port's key (recordKey), gold: 'kept' | 'lost' }.
  */
 export function voyageEnds(why, far) {
-  if (why === 'wreck') return { port: far?.harbour ? 'harbour' : 'home', gold: 'lost' };
+  if (why === 'wreck') return { port: far?.last || 'home', gold: 'lost' };
   return { port: 'home', gold: 'kept' };
 }
 
@@ -347,8 +347,16 @@ export function normalizeFar(raw) {
     // the day every island you name had a name (the far page's title block: finishMap), or null
     finished: Number.isFinite(R.finished) && R.finished >= 1 ? Math.floor(R.finished) : null,
     cairn: R.cairn === true,
+    // the far harbour found (docked at once), and the last far port docked at (its key): a wreck out there comes to it
     harbour: R.harbour === true,
+    last: typeof R.last === 'string' && /^far:\d+$/.test(R.last) ? R.last : null,
+    // Sable's race in, the once ('won' | 'lost'), the town on the quay after it told (its cards), and the day of their last word on the pier
+    raced: R.raced === 'won' || R.raced === 'lost' ? R.raced : null,
+    quay: R.quay === true,
+    greet: count(R.greet),
+    // the shares of the house on the hill paid for, and whether its lamp has been told of (the cards after the third)
     house: count(R.house, FAR.house.shares),
+    lamp: R.lamp === true,
     // why the edge's current turned a ship, as the shipwright at Port Haven has said ('own', 'stores'): once each
     told: Array.isArray(R.told) ? [...new Set(R.told.filter((k) => k === 'own' || k === 'stores'))] : [],
   };
@@ -377,3 +385,19 @@ export function payShare(far, gold, sableDone) {
   if (!n || gold < FAR.house.share) return { far, gold, paid: null };
   return { far: { ...far, house: n }, gold: gold - FAR.house.share, paid: n };
 }
+
+// ---- the harbour's talk, and Sable's by the third pier
+
+/**
+ * What the harbour is saying on `day`, one thing a day: a key of FAR_TEXT.harbor.talk. The crimson sails; the house on
+ * the hill, by how it stands (`shut`: before the Deep, the only word on it; `sold`; `lit` once all of it is paid);
+ * and, once you have named three islands (it says three), the copy of your chart.
+ */
+export function harborTalk(far, sableDone, day) {
+  const house = !sableDone ? 'shut' : far.house >= FAR.house.shares ? 'lit' : 'sold';
+  const talk = ['sails', house, ...(Object.keys(far.names || {}).length >= 3 ? ['chart'] : [])];
+  return talk[Math.max(0, Math.floor(day) - 1) % talk.length];
+}
+
+/** Which of Sable's `n` lines by the pier it is on `day` (one more, the last, once the house is all paid for). */
+export const pierLine = (far, n, day) => Math.max(0, Math.floor(day) - 1) % (n + (far.house >= FAR.house.shares ? 1 : 0));

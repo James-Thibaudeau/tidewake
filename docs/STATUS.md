@@ -5648,10 +5648,51 @@ picked up any time.
     script: the first crossing, sailing up, landing, the page read twice, a
     reload, the far page, the flower picked and pressed, the Stores, the
     edge, a phone's card. Nobody has played it by hand.
-  - [ ] 24.6b the far harbour in that kit (its entry in
-    `PORTS`, the gate, the race in, walking it) and the
-    house. 24.7 the two fishing villages, after 24.6b. What each picks up is
-    in the plan, under *Phase 24 in smaller PRs*.
+  - [x] 24.6b, the sailing half (PRLINK): **Rowanmouth, the far sea's
+    port.** Twenty-two buildings in the vermilion kit, three piers, and a
+    great red gate standing in the water off them that you sail through
+    (23 m between its posts, its beam 21 m up; the posts are solid). The
+    calm water round it says its name, *Rowanmouth Roads*. Docking there
+    banks, mends, saves and sells provisions; there are no jobs on its
+    board, only what the harbor is saying, a thing a day. A wreck out there
+    comes to at the last far port you docked at, and a save made there loads
+    at its dock. It is on the far page and the minimap once docked at.
+    **Its island is number 0, as Port Haven's is**, so docking there is
+    `farDock` and not `dock`, and none of the home sea's records hear of it.
+    - **Sable**, once their story is done: waiting off the last island
+      before the harbor, they race you in, 1.4 km, through the gate to the
+      third pier. A foul wind comes round before *Go*. Won or lost, the town
+      is on the quay when you dock (three cards; no crowd is drawn), and
+      from then on the Redwing lies at the third pier and Sable says a line
+      a day as you cast off, which is on the board too. Declined, sailed
+      off from or wrecked in, the race is offered again.
+    - **The house on the hill**: for sale on the board after the Deep, in
+      three shares of 4,000. Each shows at once (the roof's slates; crimson
+      shutters; the garden with a maple, a bench and a lantern), and with
+      the last the evening comes in, the lamp is lit in its window, every
+      night from then on, and two cards tell it. Before the Deep it is
+      shut, and the board says nobody will say whose it was.
+    - Drawn for it: `town-east-hill.js` (the gate, the house at its four
+      states), 26,253 triangles from the sea on High and 23,439 on Low at
+      the most (30,000 and 24,000 allowed). `TRIALS` has only the two looks
+      no port has yet.
+    - Checks: `towns` lays it out at every state of the house, `townnear`
+      walks it, and `far` holds the gate, the piers, the race's water, the
+      words, the save and that nothing there goes by its number.
+    - Two short labels are new and not yet read (section 8 of
+      [far-sea-text.md](far-sea-text.md)): *To the third pier* and *By the
+      third pier*.
+    - Looked at in the gallery on High and Low (`harbour`, `harbour-far`,
+      `harbour-house`, `harbour-house-low`). Tested in the browser by
+      script: sailing in, docking, repairs and provisions, a reload at the
+      dock, a wreck before and after finding it, the race won, lost and
+      wrecked in, the three shares and the lamp, before the Deep, the way
+      home, an old save, a phone's board. Nobody has played it by hand, and
+      the frame rate there has not been measured on a phone.
+  - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
+    way up and the bench. 24.7 the two fishing villages (their words are
+    approved). What each picks up is in the plan, under *Phase 24 in smaller
+    PRs*.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

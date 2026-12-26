@@ -10,6 +10,8 @@ import { PREFIX, suffixesFor } from './island-names.js';
 import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.js';
 import { assignPieces, seaSpot, SEA_SCALE, SET_PIECES } from './ashore/set-pieces.js';
 import { farLook, cairnIsland } from './far-rules.js';
+import { gateRocks, piersOf } from './far-harbour.js';
+import { FAR_TEXT } from './far-text.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
@@ -251,7 +253,7 @@ export class World {
   /**
    * The far sea (Phase 24): FAR.islands islands in a sea FAR.half each way, laid by the home
    * sea's rules (heights, forms, coasts, treasure, stacks, moves) with dice of its own. No names
-   * (the player gives them), no landmarks, no wreck. Island 0 is Sable's harbour, a port on the
+   * (the player gives them) but the harbour's, no landmarks, no wreck. Island 0 is Sable's harbour, a port on the
    * far side with its quay facing the way in; the rest are ordinary islands with levels by
    * their plans, none in the way in's water. About a third are russet: temperate islands in
    * autumn (`russet`: a look, not a biome, so every rule kept by biome takes them as temperate).
@@ -268,7 +270,7 @@ export class World {
       this.islands.push(I);
       return I;
     };
-    add({ ...FAR.harbour, port: true, peak: 30, exp: 1.5, dockAngle: FAR.harbour.dock }, 'russet');
+    add({ ...FAR.harbour, name: FAR_TEXT.harbor.name, port: true, peak: 30, exp: 1.5, dockAngle: FAR.harbour.dock }, 'russet');
     for (let tries = 0; this.islands.length < FAR.islands && tries < 8000; tries++) {
       const r = 45 + Math.pow(rng(), 1.8) * 210;
       const lim = half - 450 - r;
@@ -297,9 +299,10 @@ export class World {
       i++;
     }
     this.wreck = null;
+    this.harbour = this.islands[0];
+    this.harbour.rocks.push(...gateRocks(this.harbour)); // (the gate off its piers: a post is as hard as a rock)
     this.index();
     this.home = null;
-    this.harbour = this.islands[0];
     this.ports = [this.harbour];
     this.cairn = cairnIsland(this.islands, W);
     if (this.cairn) this.cairn.hisCairn = true; // (its beach has the cairn, ashore and at sea: ashore/far-cairn.js)
@@ -602,6 +605,14 @@ export class World {
     const B = this.islands[ERUPTION.to];
     if (!B || (B.grown | 0) === (stage | 0)) return false;
     B.grown = stage | 0;
+    return true;
+  }
+
+  /** The house on the far harbour's hill as far as `shares` of it are paid (town-east-hill.js). True if that changed it: streamer.rebuild shows it. */
+  mendHouse(shares = 0) {
+    const H = this.harbour;
+    if (!H || (H.house | 0) === (shares | 0)) return false;
+    H.house = shares | 0;
     return true;
   }
 
@@ -1139,11 +1150,11 @@ export class IslandStreamer {
     this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
   }
 
-  /** A pier out along an island's dock, with its cargo. Returns the way it runs. */
-  buildPier(I, group, exclusions) {
-    const D = I.dock;
+  /** A pier out along an island's dock, with its cargo (`D`: another beside it, `o` across from the dock's line: far-harbour.js). Returns the way it runs. */
+  buildPier(I, group, exclusions, D = I.dock) {
     const a = D.angle;
     const dir = new THREE.Vector2(Math.cos(a), Math.sin(a));
+    const ox = -dir.y * (D.o || 0), oz = dir.x * (D.o || 0);
     // pier
     const start = D.coastR * 0.9, len = D.endR - start;
     const parts = [];
@@ -1157,17 +1168,17 @@ export class IslandStreamer {
     parts.push(part(new THREE.BoxGeometry(5, 0.3, 4), '#a87a48', { z: len - 1.5, y: 1.55 }));
     const pier = new THREE.Mesh(merge(parts), propMaterial);
     pier.userData.own = true;
-    pier.position.set(dir.x * start, 0, dir.y * start);
+    pier.position.set(ox + dir.x * start, 0, oz + dir.y * start);
     pier.rotation.y = pierYaw;
     group.add(pier);
     const pierOutline = new THREE.Mesh(pier.geometry, thinOutline);
     pierOutline.position.copy(pier.position); pierOutline.rotation.copy(pier.rotation);
     group.add(pierOutline);
     // cargo on the pier
-    const endX = dir.x * (start + len - 2), endZ = dir.y * (start + len - 2);
+    const endX = ox + dir.x * (start + len - 2), endZ = oz + dir.y * (start + len - 2);
     const barrel = propMesh('barrel'); barrel.position.set(endX + dir.y * 1.4, 2.3, endZ - dir.x * 1.4); group.add(barrel);
     const crate = propMesh('crate'); crate.position.set(endX - dir.y * 1.2, 2.4, endZ + dir.x * 1.2); crate.rotation.y = 0.4; group.add(crate);
-    exclusions.push([dir.x * D.coastR * 0.85, dir.y * D.coastR * 0.85, 30]);
+    exclusions.push([ox + dir.x * D.coastR * 0.85, oz + dir.y * D.coastR * 0.85, D.o ? 8 : 30]);
     return dir;
   }
 
@@ -1195,6 +1206,8 @@ export class IslandStreamer {
     if (I.camp) return this.buildCamp(I, group, exclusions);
     const a = I.dock.angle;
     this.buildPier(I, group, exclusions);
+    // (the far harbour has two more, either side of it)
+    if (this.world.harbour === I) for (const P of piersOf(I)) if (!P.main) this.buildPier(I, group, exclusions, P);
     // a town, where the port has one (town-styles.js says which are built)
     const T = layoutTown(I);
 

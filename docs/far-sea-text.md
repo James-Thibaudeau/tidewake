@@ -196,6 +196,8 @@ Sable meets you off the last island and races you to the third pier, for fun.
 | 61 | `FAR.prompt` | Race Sable to the third pier |
 | 62 | Sable, you win (`FAR.win`) | You beat me into my own harbor. They'll never let me forget this. |
 | 63 | Sable, you lose (`FAR.lose`) | Mine! I know every rock in this water. That's not cheating, it's growing up here. |
+| new | The race's panel, while it is on (added in 24.6b, not yet read) | To the third pier |
+| new | The title over 71 to 74 on the board (added in 24.6b, not yet read) | By the third pier |
 
 **The town turns out**: a story card, then Sable's.
 

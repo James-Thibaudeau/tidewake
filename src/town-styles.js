@@ -23,7 +23,7 @@
 //   [face, along, y, w, h, off, how, when]   `along` the wall and `off` out from the middle;
 //                                       how: 's' shutters, 'early' lit first and all night,
 //                                       'always' lit every night whatever the hour, 'dark'
-//                                       never lit, 'church' coloured glass, 'paper' a paper screen,
+//                                       never lit (nor is a `when` of 'never'), 'church' coloured glass, 'paper' a paper screen,
 //                                       lit softly through the whole sheet (`when`: 'early', as above)
 // `block` is what is left of the building from far off and `smoke` the tops of
 // chimneys that smoke. A box of 'glass' is a lantern: it lights at dusk with a glow round it
@@ -31,12 +31,14 @@
 // A feature may also say where its lamp is if it is the port's lighthouse (`light`), and
 // that it stands on the quay or on piles over the shallows (`footing`): town-features.js.
 // The shared pieces (lantern, the small things) are in town-bits.js, the northern kit
-// in town-north.js, the southern in town-south.js, the eastern (the far sea's) in town-east.js.
+// in town-north.js, the southern in town-south.js, the eastern (the far sea's) in town-east.js
+// (its house on the hill and its gate in town-east-hill.js).
 import { WOOD, DARKWOOD, IRON, BRASS, lantern, THINGS } from './town-bits.js';
 import { bellTower, upturnedHull } from './town-features.js';
 import { NORTH } from './town-north.js';
 import { SOUTH } from './town-south.js';
 import { EAST } from './town-east.js';
+import { HILL_HOUSE, GREAT_GATE, GREAT_GATE_BLOCK } from './town-east-hill.js';
 
 /** A town's cost at full detail, by count: what tools/check.mjs holds every town to.
  * Set from today's Port Haven on Low (2026-11-30, 1280×720): a frame there is about
@@ -58,14 +60,14 @@ export function lampDim(p) { return Math.min(1, Math.max(0.5, 0.55 + 0.45 * p.fo
 export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southern' : 'home'; }
 
 /**
- * The nine ports: style, palette and the one feature nobody else has. `ready` marks
+ * The home sea's nine ports and the far sea's (`sea: 'far'`): style, palette and the one feature nobody else has. `ready` marks
  * the towns that are built; the others keep today's huts until their kit and feature
  * are. `quay` is its length (from the pier's line, + the side the boat lies),
  * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
  * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
  * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
  * much steeper, for the snow), `smoke` (how many chimneys smoke, over the kit's), `snowed` (snow lies over the grass from this height up), `pathLamps` (a lamp
- * every so many points of the path up the hill), `pond` (a frozen one: its middle in s and d, its half-sizes).
+ * every so many points of the path up the hill), `hill` (the house on the hill, as far as `I.house` of its shares are paid), `pond` (a frozen one: its middle in s and d, its half-sizes).
  */
 export const PORTS = {
   'Port Haven': { style: 'home', palette: 'haven', feature: 'clockTower', quay: [-12.5, 52], rows: 6, cottage: true, slipway: true, ready: true },
@@ -77,12 +79,18 @@ export const PORTS = {
   Lanternfall: { style: 'southern', palette: 'lanterns', feature: 'lanternStair', quay: [-34, 34], rows: 5, ready: true },
   Brightwater: { style: 'southern', palette: 'ochre', feature: 'bullRing', quay: [-34, 34], rows: 5, ready: true },
   Windrest: { style: 'southern', palette: 'whitewash', feature: 'windmills', quay: [-34, 34], rows: 5, ready: true },
+  // the far sea's (Phase 24.6b): Sable's harbour, a small town, its feature out in the water and the house on the hill above it
+  Rowanmouth: { style: 'eastern', palette: 'vermilion', feature: 'greatGate', quay: [-26, 26], rows: 4, pathLamps: 3, hill: true, sea: 'far', ready: true },
 };
+
+/** The ports of one sea ('home' or 'far'), by name: the home sea's nine, unless asked. */
+export const portsOf = (sea = 'home') => Object.keys(PORTS).filter((k) => (PORTS[k].sea || 'home') === sea);
 
 /** Where each kind of feature stands (town-layout.js knows how to find each site). */
 export const FEATURE_SITES = {
   clockTower: 'square', bellTower: 'square', upturnedHull: 'shallows', fort: 'headland', gate: 'pierFoot',
   longhall: 'hilltop', lanternStair: 'line', bullRing: 'hilltop', windmills: 'ridge',
+  greatGate: 'water',   // (off the piers: no lot of the town's, but a thing of its own, far-harbour.js)
 };
 
 // ------------------------------------------------------------------ the home kit
@@ -360,12 +368,15 @@ export function specOf(name, P) {
   if (P.steep) { if (!steeper.has(name)) steeper.set(name, steepen(K, P.steep, P.feature)); K = steeper.get(name); }
   // (… or small things of its own: Frostharbor's firs and firewood)
   if (K.thingsFor?.[P.palette] || P.smoke) K = { ...K, things: { ...K.things, ...K.thingsFor?.[P.palette] }, smoke: P.smoke ?? K.smoke };
+  // (… and what the far harbour alone has: its gate, the house on its hill)
+  if (P.hill) K = { ...K, templates: { ...K.templates, ...HILL_HOUSE } };
+  if (P.feature === 'greatGate') K = { ...K, things: { ...K.things, greatGate: GREAT_GATE }, blocks: { greatGate: GREAT_GATE_BLOCK } };
   return { name, ...P, kit: K, colors: K.palettes[P.palette] };
 }
 
 /**
  * Towns to try a kit out on, for the gallery and tools/check.mjs: no port has them, and the
- * game never builds one. The far sea's three ports (Phase 24.6 and 24.7) get entries in PORTS
- * once they have names; until then each palette of the eastern kit stands as a small town here.
+ * game never builds one. The far sea's two villages (Phase 24.7) get entries in PORTS once they
+ * have names; until then each palette of the eastern kit no port has stands as a small town here.
  */
-export const TRIALS = Object.fromEntries(Object.keys(EAST.palettes).map((palette) => [palette, { style: 'eastern', palette, feature: null, quay: [-20, 26], rows: 4, pathLamps: 3 }]));
+export const TRIALS = Object.fromEntries(Object.keys(EAST.palettes).filter((k) => !Object.values(PORTS).some((P) => P.style === 'eastern' && P.palette === k)).map((palette) => [palette, { style: 'eastern', palette, feature: null, quay: [-20, 26], rows: 4, pathLamps: 3 }]));

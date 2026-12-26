@@ -3,7 +3,7 @@
 // front for scale. Drawn by the game's own sea-town.js from a made-up layout, so the
 // buildings are the ones the towns use. `port` picks the kit and the palette; `ship`
 // the bigger ship's tier (the smaller is always tier 1). `port` also takes a palette no
-// port has yet (town-styles.js's TRIALS: vermilion, snow, redTile), and `low=1` is Low.
+// port has yet (town-styles.js's TRIALS: snow, redTile), and `low=1` is Low.
 import * as THREE from 'three';
 import { Boat } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';

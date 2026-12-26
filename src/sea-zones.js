@@ -74,7 +74,7 @@ export const BANDS = {
 // The far sea (Phase 24): no home waters. A calm pocket round Sable's harbour, as home waters
 // are round Port Haven, and the Outer Swell along every edge, the one you come in by and the
 // far one included. It has no landmarks, so nothing here is moved once its world is built.
-// (`harbour` has no name in SEAS yet: the far sea's words come first, docs/far-sea-text.md.)
+// (`harbour` is SEAS.pocket, told on sailing in: far-port.js.)
 export const FAR_ZONES = [
   { id: 'harbour', x: FAR.harbour.x, z: FAR.harbour.z, inner: 0, outer: 900, fade: 400, wave: 0.5, swell: 0.5, shallow: 1, severity: 0 },
   { id: 'swell', edge: true, x: 0, z: 0, inner: FAR.half - 550, fadeIn: 200, outer: FAR.half + 200, fade: 200, wave: 1, swell: 1, severity: 1 },

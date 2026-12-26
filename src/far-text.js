@@ -1,12 +1,13 @@
 // Every line the far sea shows a player (Phase 24: far.js, far-crossing.js, ui/stores.js, ui/far-chart.js,
 // ui/book.js, ashore/cairn-play.js): provisions at the Stores, the edge's card, the shipwright on why the current
 // turned you, the crossing out and home, provisions at sea and running out, the chart's far page, naming and the
-// title block, his last cairn and its page, and the pressed-flower book's far page.
+// title block, his last cairn and its page, the far harbor (far-port.js), Sable there (far-sable.js), the house on
+// the hill, and the pressed-flower book's far page.
 //
 // The words are docs/far-sea-text.md, approved 2026-12-23: a line changed here is changed there too. What that
 // file has no line for is a plain label (the chart's buttons and counts, the days left at sea, the far edges'
-// warning), and says nothing in anybody's voice. The far harbor, the house, Sable, Grandma's news, the crew's
-// lines and the rest of Wren's calls are in that file, and come in as they are built (24.6b to 24.8).
+// warning, the race's title and goal), and says nothing in anybody's voice. Grandma's news, the crew's lines and the rest
+// of Wren's calls are in that file, and come in as they are built (24.7, 24.8).
 //
 // Pure: no three.js and no DOM.
 
@@ -100,8 +101,61 @@ export const FAR_TEXT = {
     main: 'Onward',
     after: 'Everything past here is yours to name.',
   },
-  // the far harbor (24.6b builds it): its name, kept from any island you name until then
-  harbor: { name: 'Rowanmouth' },
+  // the far harbor (24.6b: far-port.js): first sight of it (a banner), the first time you dock (a toast), and coming to there after a wreck
+  harbor: {
+    name: 'Rowanmouth',
+    banner: 'Three piers, and a house on the hill',
+    found: '{harbor} is on your chart. You can bank, save and mend here, and buy provisions.',
+    wake: 'You come to on the quay at {harbor}, with a blanket round you and a crowd asking questions.',
+    // what the harbor is saying, one a day (far-rules.js harborTalk says which)
+    talkEyebrow: 'Harbor talk',
+    talk: {
+      sails: { title: 'The crimson sails', text: "Everyone here remembers them. Every spring they'd sail off the edge of the world, and every autumn they'd come back with a story about a slow boat." },
+      shut: { title: 'The house on the hill', text: 'Its shutters have been closed for years. Nobody says whose it was.' },
+      sold: { title: 'The house on the hill', text: "It was the captain's. The crimson sails, that is. Sold, to buy a faster ship. People here think that was exactly like her." },
+      lit: { title: 'The house on the hill', text: "The lamp's lit every night now. Nobody asks who paid. Everybody knows." },
+      chart: { title: 'The new chart', text: 'A copy of your far page is pinned up in the harbor office. The harbormaster has corrected your spelling of three islands, in pencil.' },
+    },
+  },
+  // Sable out there, once their story is done (far-sable.js): the race in off the last island, the town on the quay after it
+  // (story cards), and by the Redwing at the third pier from then on, a line a day (`up`: once they sleep at the house)
+  sable: {
+    title: 'The race in',
+    goal: 'To the third pier',
+    hail: ['{captain}! You came! Past the edge and everything.', "See the third pier? That's ours. Race you to it. Just for fun. Mostly."],
+    prompt: 'Race Sable to the third pier',
+    win: "You beat me into my own harbor. They'll never let me forget this.",
+    lose: "Mine! I know every rock in this water. That's not cheating, it's growing up here.",
+    quay: [
+      { art: 'farHarbor', title: 'The quay', text: 'The whole town is on the quay. Someone rings a bell, and children are running along the piers shouting "Crimson sails!" Then they see your ship coming in behind, and go quiet, and look at each other.' },
+      { art: 'boat', title: 'The slow boat', text: 'An old woman with a stick walks right to the edge of the quay and looks at your ship for a long time. "The slow boat," she says at last. "Well, I never. The captain used to talk about that ship every winter. Welcome to {harbor}, grandchild."' },
+      { art: 'redwing', title: 'Sable', text: 'Sable is red to the ears. "I told them about you. I may have made you sound taller." They shove their hands in their pockets. "Come on. I\'ll show you where we keep the good biscuits."' },
+    ],
+    card: 'By the third pier',
+    pier: [
+      "Third pier. I told you I'd get it wrong. I got it right first time.",
+      "Grandmother learned to sail in this harbor. So did I. I hit that post there. Don't look at it.",
+      'How do I cross with no crew? Same as her. A lot of biscuits, and not much sleep.',
+      'I named nothing on the way over, you know. Not one island. Grandmother thought naming things was showing off. I think she was jealous.',
+    ],
+    up: "I sleep up at the house now. The Redwing sulks. She'll get over it.",
+  },
+  // the house on the hill: the board's card, only after the Deep, and what each share does; then the lamp (story cards)
+  house: {
+    title: 'The house on the hill',
+    text: 'For sale again. The roof leaks, the shutters hang, and the garden has gone wild. Sable sold it to buy the Redwing, and has never once walked up to look at it.',
+    shares: ['The roof', 'The shutters', 'The garden'],
+    pay: 'Pay for the {share}: {gold} gold',
+    paid: [
+      'New slates on the roof. Down in the town, people are asking who bought it. Nobody knows.',
+      'The shutters are mended and painted crimson. Of course they are.',
+      'The garden is dug and planted, with a bench where you can see the whole harbor.',
+    ],
+    light: [
+      { art: 'hillLamp', title: 'A light on the hill', text: 'At dusk the whole of {harbor} looks up. In the house on the hill, a lamp is lit in the front window, the way one is above Port Haven every night.' },
+      { art: 'redwing', title: 'Sable', text: 'Sable is on the quay, staring up at the hill. "Somebody\'s lit Grandmother\'s window." They don\'t look at you. "Somebody impossible." A long breath. "Come up for supper, {captain}. I\'ll cook. Her recipe. It was always terrible."' },
+    ],
+  },
   // the pressed-flower book's far page (24.4: ui/book.js)
   book: {
     title: 'Past the Edge',

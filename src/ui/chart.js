@@ -88,7 +88,7 @@ export class ChartUI {
     const Wk = away ? null : game.world.wreck;
     if (Wk && Math.abs(Wk.x - bx) < MINI_RANGE + 50 && Math.abs(Wk.z - bz) < MINI_RANGE + 50) this.drawWreck(g, X(Wk.x), Y(Wk.z), Math.max(5, Sz / 22));
     if (!away) this.drawMiniLandmarks(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // the ones you have found (landmarks.js)
-    if (!away) this.drawMiniPortPictures(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE); // and the ports' features (port-pictures.js)
+    if (!away || game.far.out) this.drawMiniPortPictures(g, X, Y, Math.max(5, Sz / 22), bx, bz, MINI_RANGE, W.islands); // and the ports' features (port-pictures.js)
     if (!away) this.drawMiniDiveMarks(g, X, Y, Math.max(4.5, Sz / 28), bx, bz, MINI_RANGE); // a helmet for each dive site (ui/dive.js)
     // treasure glints & ports
     const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 250);
@@ -105,8 +105,10 @@ export class ChartUI {
         this.drawAnchor(g, X(px), Y(pz), Math.max(5, Sz / 22), I.id === game.state.savePort);
       }
     }
+    // (a far port, once docked at: gold where a wreck out there comes to)
+    if (away && game.far.out) for (const I of W.ports) if (game.far.found(I) && Math.hypot(I.dock.x - bx, I.dock.z - bz) < MINI_RANGE + 300) this.drawAnchor(g, X(I.dock.x), Y(I.dock.z), Math.max(5, Sz / 22), game.far.lastAt(I));
     if (!away) this.drawQuestMarkers(g, X, Y, k, Math.max(6, Sz / 16), R, R, R);
-    if (!away) this.drawRivalMarkers(g, X, Y, k, Math.max(5, Sz / 22), false);
+    if (!away || game.far.out) this.drawRivalMarkers(g, X, Y, k, Math.max(5, Sz / 22), false, away); // (Sable, and a race's marks: past the edge too)
     // boat arrow
     g.translate(R, R);
     g.rotate((bearingDeg(b.heading) * Math.PI) / 180);
@@ -557,8 +559,8 @@ export class ChartUI {
   }
 
   /** Sable on the maps: the Redwing, race buoys and the Deep. */
-  drawRivalMarkers(g, X, Y, scale, s, labels) {
-    const marks = this.game.rival?.markers() || [];
+  drawRivalMarkers(g, X, Y, scale, s, labels, far = false) {
+    const marks = this.game.rival?.markers(far) || [];
     const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 220);
     for (const m of marks) {
       const x = X(m.x), y = Y(m.z);

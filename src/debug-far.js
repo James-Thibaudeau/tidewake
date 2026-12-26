@@ -4,11 +4,15 @@
 // Installed by debug.js; nothing here runs unless it is called.
 import { FAR, WORLD_HALF, DAY_LENGTH } from './config.js';
 import { LAUNCHED, SAIL, canSwitch } from './restore-rules.js';
+import { FINAL_CHAPTER } from './rival.js';
+import { meetingPlace } from './far-harbour.js';
 import { recordKey, nameable, nameOf, suggestNames, namedCount, inkedCells } from './far-rules.js';
 
 export const FAR_HELP = `  far(at?)                 past the edge of the chart (far.js): his ship (launched and sailed with Grandma if she wasn't)
                            with full lockers, in the far sea: at 'edge' (the way in), 'cairn' (off his last cairn's island),
-                           'harbour' (off Sable's harbour) or an island's number; 'cross' = the crossing's scene, from the home
+                           'harbour' (off Sable's harbour), 'last' (off the last island before it, the Deep behind you: Sable
+                           comes up to race you in), 'dock' (docked at the harbour) or an island's number; far('house', 0-3) =
+                           that many shares of the house on the hill paid, the Deep behind you and the harbour found; 'cross' = the crossing's scene, from the home
                            sea's east edge (step(65) to watch it through); 'home' = the crossing home (step(65)); 'low' = a few
                            seconds of provisions left, out there; 'names' = every far island seen and named (its first
                            suggestion), the far page finished; 'blank' = the far page bare again (nothing seen, named
@@ -38,7 +42,7 @@ function standing(g) {
   const F = g.far, R = g.state.far, b = g.boat.pos;
   return {
     sea: g.state.sea, live: F.live, mode: g.mode, crossing: F.crossing ? { to: F.crossing.to, why: F.crossing.why, t: round(F.crossing.t), at: F.crossing.at } : null,
-    stores: round(R.stores, 3), storesSeconds: Math.round(R.stores * DAY_LENGTH), open: R.open, trips: R.trips, seen: R.seen.length, told: R.told,
+    stores: round(R.stores, 3), storesSeconds: Math.round(R.stores * DAY_LENGTH), open: R.open, trips: R.trips, harbour: R.harbour, last: R.last, raced: R.raced, quay: R.quay, house: R.house, lamp: R.lamp, sable: g.rival?.act?.type ?? null, seen: R.seen.length, told: R.told,
     named: F.world ? namedCount(R, F.world).named : Object.keys(R.names).length, inked: inkedCells(F.mapBits()), finished: R.finished,
     ship: g.state.restore.ship, x: round(b.x), z: round(b.z), atEdge: !!g.boat.atEdge, half: g.seaWorld.half,
     day: g.state.day, dayT: round(g.state.dayT, 3),
@@ -93,9 +97,45 @@ function spot(g, at) {
   throw new Error(`No open water off far island ${I.id}.`);
 }
 
+/** Sable's story done (the Deep), as far as the far sea asks. */
+function deepDone(g) {
+  const V = g.state.rival;
+  if (V.chapter < FINAL_CHAPTER) { V.chapter = FINAL_CHAPTER; V.flags.met = true; }
+}
+
 export function farDebug(g, at, n) {
   const F = g.far;
   if (at === undefined) return standing(g);
+  if (at === 'last') {
+    const M = meetingPlace(F.farWorld()), h = M.heading;
+    farDebug(g, 'edge');
+    deepDone(g);
+    Object.assign(g.state.far, { raced: null, quay: false });
+    F.sable.reset();
+    g.boat.place(M.x - Math.sin(h) * 420 + Math.cos(h) * 260, M.z - Math.cos(h) * 420 - Math.sin(h) * 260, h);
+    const P = F.world.nearestWater(g.boat.pos.x, g.boat.pos.z, -6);
+    g.boat.place(P.x, P.z, h);
+    g.streamer.buildAll(P.x, P.z);
+    g.cam.yaw = h;
+    return standing(g);
+  }
+  if (at === 'dock' || at === 'house') {
+    if (!F.out || g.dockedIsland !== F.world?.harbour) {
+      if (!F.out) farDebug(g, 'harbour');
+      atHelm(g);
+      const H = F.world.harbour;
+      g.placeAtDock(H);
+      g.arriveAtPort(H);
+    }
+    if (at === 'house') {
+      deepDone(g);
+      Object.assign(g.state.far, { harbour: true, house: Math.max(0, Math.min(FAR.house.shares, n | 0)), lamp: (n | 0) >= FAR.house.shares });
+      F.port.sync();
+      g.savePortState();
+      g.ui.refreshPort();
+    }
+    return standing(g);
+  }
   if (at === 'ashore') return farAshore(g, n);
   if (at === 'home') {
     if (!F.out) throw new Error("Not in the far sea: far('edge') first.");

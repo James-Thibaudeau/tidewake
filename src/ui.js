@@ -193,6 +193,7 @@ export class UI {
       if (pal) { this.click(); g.penPal?.write(pal.dataset.penpal); this.refreshPort(); return; }
       const town = e.target.closest('button[data-refugee]');
       if (town) { this.click(); g.eruption?.refugees.accept(); this.refreshPort(); return; }
+      if (e.target.closest('button[data-house]')) { this.click(); g.far?.port.pay(); return; }
       if (e.target.closest('button[data-yeti]')) { this.click(); g.yeti?.take(); this.refreshPort(); return; }
       const b = e.target.closest('button[data-accept]');
       if (!b || b.disabled) return;

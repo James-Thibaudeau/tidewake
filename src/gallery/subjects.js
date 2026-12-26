@@ -40,6 +40,7 @@ import { campFrame } from '../camp-layout.js';
 import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit, KIT_PORTS } from './town-kit.js';
+import { findPort, portNames } from './ports.js';
 import { trialView, trialControls, TRIAL_PARAMS } from './trial-view.js';
 import { nearView, nearControls, NEAR_PARAMS } from './near-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
@@ -943,14 +944,17 @@ function island(q, stage) {
 // `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
 // `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
 // and `ship=<tier>` lies a ship of that tier at the pier, for scale.
-const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'ship', 'stern', 'beach', 'pans', 'stilts', 'stair', 'mills'];
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'ship', 'stern', 'beach', 'pans', 'stilts', 'stair', 'mills', 'mouth', 'piers', 'house', 'garden', 'hill'];
 function town(q, stage) {
   initProps();
   const warnings = [];
   galleryWorld ||= new World(WORLD_SEED);
-  const W = galleryWorld, name = q.port || 'Port Haven';
-  let I = W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
-  if (!I) { warnings.push(`port=${name} is not a port (${W.ports.map((K) => K.name).join(', ')})`); I = W.home; }
+  const name = q.port || 'Port Haven', found = findPort(name, galleryWorld), W = found?.W || galleryWorld;
+  let I = found?.I;
+  if (!I) { warnings.push(`port=${name} is not a port (${portNames(galleryWorld).join(', ')})`); I = W.home; }
+  // the house on the far harbour's hill: `house=0-3` of its shares paid (town-east-hill.js)
+  if (q.house != null && !PORTS[I.name]?.hill) warnings.push(`${I.name} has no house on its hill: house=${q.house} shows nothing`);
+  if (PORTS[I.name]?.hill) I.house = clamp(int(q.house, 0), 0, 3);
   if (!townSpec(I.name)) warnings.push(`${I.name} has no town yet: it keeps its huts (built: ${Object.keys(PORTS).filter((k) => PORTS[k].ready).join(', ')})`);
   const root = new THREE.Group(), holder = new THREE.Group();
   holder.position.set(-I.x, 0, -I.z);
@@ -997,11 +1001,18 @@ function town(q, stage) {
       quay: { ...at(14, 6, 3), span: 74, yaw: ahead + 0.55, pitch: 0.16 },
       street: { ...at(0, 30, 5), span: 62, yaw: ahead + 0.06, pitch: 0.2 },
       square: { x: T.square.x, y: H(T.square.x, T.square.z) + 5, z: T.square.z, span: 58, yaw: ahead - 0.5, pitch: 0.5 },
-      feature: { ...of(T.feature, T.feature.h * 0.55), span: Math.max(T.feature.h * 1.5, T.feature.hw * 2.6), yaw: ahead + 0.4, pitch: 0.1 },
+      ...(T.feature ? { feature: { ...of(T.feature, T.feature.h * 0.55), span: Math.max(T.feature.h * 1.5, T.feature.hw * 2.6), yaw: ahead + 0.4, pitch: 0.1 } } : {}),
       slipway: { ...at(-24, 6, 4), span: 70, yaw: ahead - 0.3, pitch: 0.3 },
       ...(slip ? { ship: { ...slip.frame.ship(0, 5, 2), span: 30, yaw: slip.frame.yaw + Math.PI / 2 - 0.35, pitch: 0.3 }, stern: { ...slip.frame.ship(0, 4, -6), span: 28, yaw: slip.frame.yaw + Math.PI - 0.5, pitch: 0.2 } } : {}),
       beach: { ...at(-42, 7, 3), span: 52, yaw: ahead - 0.2, pitch: 0.25 },
     });
+    // the far harbour's gate in the water (from the way in, and `mouth` close by, looking through it to the piers) and the house on its hill
+    const G = T.things.find((Th) => Th.kind === 'greatGate');
+    if (G) Object.assign(PLACES, {
+      feature: { x: G.x, y: 13, z: G.z, span: 50, yaw: ahead + 0.45, pitch: 0.06 }, mouth: { x: G.x, y: 9, z: G.z, span: 34, yaw: ahead + 0.08, pitch: 0.02 },
+      piers: { x: (G.x + foot.x) / 2, y: 3, z: G.z, span: 78, yaw: ahead + 0.7, pitch: 0.38 },
+    });
+    if (T.house) Object.assign(PLACES, { house: { ...of(T.house, 3.4), span: 24, yaw: ahead + 0.35, pitch: 0.16 }, garden: { ...of(T.house, 1.5), span: 19, yaw: ahead - 0.35, pitch: 0.42 }, hill: { ...of(T.house, 1), span: 70, yaw: ahead + 0.12, pitch: 0.08 } });
     if (T.cottage) PLACES.cottage = { ...of(T.cottage, 2), span: 34, yaw: ahead + 0.35, pitch: 0.22 };
     if (T.lighthouse) PLACES.light = T.light ? { x: T.light.x, y: T.light.y * 0.55 + H(T.light.x, T.light.z) * 0.45, z: T.light.z, span: Math.max(44, T.light.y * 1.6), yaw: ahead + 0.5, pitch: 0.12 } : { x: T.lighthouse.x, y: H(T.lighthouse.x, T.lighthouse.z) + 7, z: T.lighthouse.z, span: 44, yaw: ahead + 0.5, pitch: 0.12 };
     // Saltmarsh's salt pans, and Driftwood Landing's houses on piles and their boardwalk
@@ -1010,7 +1021,7 @@ function town(q, stage) {
     const piles = T.lots.filter((K) => K.role === 'stilts');
     if (piles.length) { const K = piles[Math.floor(piles.length / 2)]; PLACES.stilts = { ...of(K, 1), span: 52, yaw: ahead + 0.45, pitch: 0.16 }; }
     // Lanternfall's stair from beside its foot, looking up it to the chapel; Windrest's five mills along their ridge
-    if (T.feature.kind === 'lanternStair') { const d = (QUAY.d[1] + T.feature.d) / 2; PLACES.stair = { ...at(0, d, 4), span: T.feature.d * 1.05, yaw: ahead + 0.35, pitch: 0.2 }; }
+    if (T.feature?.kind === 'lanternStair') { const d = (QUAY.d[1] + T.feature.d) / 2; PLACES.stair = { ...at(0, d, 4), span: T.feature.d * 1.05, yaw: ahead + 0.35, pitch: 0.2 }; }
     const mills = T.lots.filter((K) => K.kind === 'windmills');
     if (mills.length) { const K = mills[Math.floor(mills.length / 2)]; PLACES.mills = { ...of(K, 6), span: 92, yaw: ahead + 0.3, pitch: 0.12 }; }
   }
@@ -1429,7 +1440,7 @@ const PARAMS = {
   spire: ['at'],
   eruption: ['at', 'trip', 'after', 'grown'],
   island: ['name', 'form', 'pick', 'piece', 'at', 'reported', 'tumbled'],
-  town: ['port', 'at', 'low', 'lod', 'ship', 'restore'],
+  town: ['port', 'at', 'low', 'lod', 'ship', 'restore', 'house'],
   kit: ['port', 'ship', 'low'],
   archway: ['kind', 'n', 'at', 'journal'],
   ruins: ['kind', 'n', 'at', 'journal'],
@@ -1480,7 +1491,7 @@ export function controlsFor(show, q = {}) {
     case 'spire': return [['at', SPIRE_SEA_PLACES]];
     case 'eruption': return [['at', ERUPTION_PLACES], ['trip', ['0', '1', '2', '3']], ['after', ['1']], ['grown', ['0', '1', '2', '3']]];
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['piece', SET_KINDS], ['at', ISLAND_PLACES]];
-    case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']]];
+    case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']], ['house', ['0', '1', '2', '3']]];
     case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
     case 'trial': return trialControls();
     case 'cairn': return [['at', CAIRN_PLACES], ['lift', ['0.5', '1']], ['explorer', ['1']]];

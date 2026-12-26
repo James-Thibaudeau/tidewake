@@ -13,6 +13,8 @@
 //
 // His last cairn's island (24.5) is the one far island with a name before you came: T.cairn.name (called, sight).
 //
+// The far harbour as a port is far-port.js (far.port), Sable out there far-sable.js (far.sable).
+//
 // The rules are far-rules.js (pure), the words far-text.js, the numbers FAR in config.js.
 import { FAR, SECRET_ISLANDS } from './config.js';
 import { World, IslandStreamer } from './world.js';
@@ -23,6 +25,8 @@ import { NAMES } from './eruption-text.js';
 import { canSwitch } from './restore-rules.js';
 import { FAR_TEXT, fillFar } from './far-text.js';
 import { Crossing } from './far-crossing.js';
+import { FarPort } from './far-port.js';
+import { FarSable } from './far-sable.js';
 import { esc } from './ui/shared.js';
 
 const T = FAR_TEXT;
@@ -40,7 +44,10 @@ export class Far {
     this.bits = null;                 // the far page's grid, unpacked from state.far.map when first asked for (mapBits)
     this.inkT = 0;                    // till the page is next inked round the boat
     this.naming = false;              // the naming card is up
+    this.port = new FarPort(this);    // the far harbour: docking, its board, the house on the hill
+    this.sable = new FarSable(this);  // the race in, and the Redwing at the third pier
     game.events.on('dock', (I) => this.docked(I));
+    game.events.on('farDock', (I) => { this.sable.docked(); this.port.docked(I); });
   }
 
   /** The save's record of the far sea (state.far: far-rules.js, normalizeFar). */
@@ -61,6 +68,7 @@ export class Far {
       this.streamer = new IslandStreamer(g.scene, this.world, this.homeStreamer.quality);
       this.shore = shoreMap(this.world.shores(), this.world.half);
     }
+    this.port.sync(); // (the house on the hill, as far as this save has paid for it)
     return this.world;
   }
 
@@ -83,12 +91,13 @@ export class Far {
   /** A new voyage: the home sea, nothing under way. */
   reset() {
     this.crossing = null; this.offered = false; this.turned = null; this.bits = null; this.inkT = 0;
+    this.port.reset(); this.sable.reset();
     this.useSea('home');
   }
 
   /**
    * A save loaded (game.continueGame, `v` its voyage): if it is in the far sea, the far sea is made live
-   * and the boat put where the voyage left it (or at the way in), and true is returned. A save from
+   * and the boat put where the voyage left it (or, saved in port, at the far port last docked at), and true is returned. A save from
    * mid-crossing says the sea it left and the edge it left from (far-rules.js voyageAt), so it loads there.
    */
   load(v) {
@@ -97,8 +106,9 @@ export class Far {
     if (g.state.sea !== 'far') return false;
     this.useSea('far');
     const W = this.world, In = FAR.wayIn;
-    const at = v ? W.nearestWater(v.x, v.z, -4) : { x: In.x, z: In.z };
-    g.boat.place(at.x, at.z, v ? v.heading : In.heading);
+    const D = v ? null : this.islandOf(this.R.last)?.dock;
+    const at = v ? W.nearestWater(v.x, v.z, -4) : D || In;
+    g.boat.place(at.x, at.z, v ? v.heading : at.heading);
     g.streamer.buildAll(at.x, at.z);
     return true;
   }
@@ -208,6 +218,7 @@ export class Far {
     R.stores = useStores(R.stores, dt);
     const now = daysLeft(R.stores);
     this.inkWake(dt);
+    this.port.update();
     if (storesOut(R.stores)) {
       g.ui.toast(T.sea.out, 'warn');
       this.cross('home', 'stores');
@@ -223,6 +234,13 @@ export class Far {
     return null;
   }
 
+  /** Far island I pencilled in with nothing said (landed on, docked at, come to at). */
+  markSeen(I) { if (!this.seen(I)) { this.R.seen.push(recordKey('far', I)); this.game.ui.map.dirty = true; } }
+
+  /** Has far port I been docked at (so the chart has it as a port)? And is it the last that was? */
+  found(I) { return !!I?.port && this.R.harbour; }
+  lastAt(I) { return this.R.last === recordKey('far', I); }
+
   /** Has far island I been seen? */
   seen(I) { return this.R.seen.includes(recordKey('far', I)); }
 
@@ -234,7 +252,8 @@ export class Far {
   sight(I, how) {
     if (!this.out || I.isReef || this.seen(I)) return;
     this.R.seen.push(recordKey('far', I));
-    this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || how || '');
+    if (I.port) this.port.sighted();
+    this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || (I.port && T.harbor.banner) || how || '');
     this.game.audio.play('discover');
     this.game.saveVoyage();
   }
@@ -248,19 +267,18 @@ export class Far {
   }
 
   /**
-   * A wreck out there (game.wreck, before it saves): you come to at Port Haven until the far harbour is
-   * found (far-rules.js voyageEnds), with the chart, the names and what was seen kept. Returns the port.
+   * A wreck out there (game.wreck, before it saves): you come to at the last far port you docked at, or at Port Haven
+   * if there is none (far-rules.js voyageEnds), with the chart, the names and what was seen kept. Returns the port.
    */
   wrecked() {
     const g = this.game, end = voyageEnds('wreck', this.R);
     const port = this.endsAt(end);
-    g.state.sea = 'home';
-    g.state.savePort = port.id;
+    if (end.port === 'home') { g.state.sea = 'home'; g.state.savePort = port.id; }
     return port;
   }
 
-  /** The port a voyage's end comes to (far-rules.js voyageEnds): Port Haven. (The far harbour, once it can be found, is 24.6's.) */
-  endsAt(end) { return end.port === 'harbour' && this.harbourPort ? this.harbourPort : this.game.world.home; }
+  /** The port a voyage's end comes to (far-rules.js voyageEnds): Port Haven, or a far one. */
+  endsAt(end) { return (end.port !== 'home' && this.islandOf(end.port)) || this.game.world.home; }
 
   // ------------------------------------------------------------ the far page, drawn as you go
 
@@ -281,8 +299,8 @@ export class Far {
 
   // ------------------------------------------------------------ names
 
-  /** The name far island I has: the one you gave it, or his for the one he named (24.5), or null until it has one. */
-  called(I) { return nameOf(this.R, I) || (I?.hisCairn ? T.cairn.name : null); }
+  /** The name far island I has: the one you gave it, his for the one he named (24.5), a port's own, or null until it has one. */
+  called(I) { return nameOf(this.R, I) || (I?.hisCairn ? T.cairn.name : I?.port ? I.name : null); }
 
   /** What far island I is called wherever a name is shown (the banner, ashore, the book): its name, or "Unnamed island". */
   label(I) { return this.called(I) || T.chart.unnamed; }
@@ -305,7 +323,7 @@ export class Far {
    * Resolves the name given, or null.
    */
   landed(I) {
-    if (!this.seen(I)) { this.R.seen.push(recordKey('far', I)); this.game.ui.map.dirty = true; }
+    this.markSeen(I);
     return this.offerName(I);
   }
 
@@ -359,8 +377,8 @@ export class Far {
 
   // ------------------------------------------------------------ fitting out
 
-  /** Is the provisions shelf at the Stores here? At Port Haven, once his ship has sailed with Grandma. */
-  shelfAt(I) { return !!I && I === this.game.world.home && canSwitch(this.game.state.restore); }
+  /** Is the provisions shelf at the Stores here? At Port Haven, once his ship has sailed with Grandma, and at every far port. */
+  shelfAt(I) { return !!I && (I === this.game.world.home && canSwitch(this.game.state.restore) || !!this.world?.ports.includes(I)); }
 
   /** What is in her lockers, in words: "Aboard: 3.5 days" (the Stores). */
   get aboard() {
@@ -381,7 +399,7 @@ export class Far {
     return r.bought;
   }
 
-  /** Docked: at Port Haven, the shipwright says why the edge turned you, the first time for each reason. */
+  /** Docked at home: at Port Haven, the shipwright says why the edge turned you, the first time for each reason. */
   docked(I) {
     const g = this.game, why = this.turned;
     if (!why || I !== g.world.home) return;
