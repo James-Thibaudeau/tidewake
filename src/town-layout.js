@@ -301,10 +301,10 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       const d = QUAY.d[0] + up + T[fk].size[1] / 2, [x, z] = onAxis(d);
       if ((feature = stand(lot(fk, x, z, ahead, { ...FEAT, d }), 'pierFoot'))) break;
     }
-  } else if (site === 'headland' || site === 'shallows') {
+  } else if (site === 'headland' || site === 'shallows' || site === 'shore') {
     // along the shore past either end of the quay, the nearest first
-    const w = T[fk].size[0] / 2, reach = site === 'headland' ? [6, 10, 14, 18, 24, 30, 36] : [0, 6, -6, 12, 18, 24];
-    const fronts = site === 'headland' ? [2.5, 5, 8] : [STILTS.front, STILTS.front + 0.6, STILTS.front + 1.2];
+    const w = T[fk].size[0] / 2, reach = site !== 'shallows' ? [6, 10, 14, 18, 24, 30, 36] : [0, 6, -6, 12, 18, 24];
+    const fronts = site !== 'shallows' ? [2.5, 5, 8] : [STILTS.front, STILTS.front + 0.6, STILTS.front + 1.2];
     search: for (const r of reach) for (const side of [1, -1]) for (const df of fronts) {
       if ((feature = stand(lotAt(fk, side > 0 ? spec.quay[1] + r + w : spec.quay[0] - r - w, df, FEAT), site))) break search;
     }
@@ -354,7 +354,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   rows.forEach((R, k) => {
     const dFront = R.d - 2.4, bySquare = dFront < sq.d[1] + 1 && R.d + 3 > sq.d[0] - 1;
     for (const side of [1, -1]) {
-      const end = R.half[side > 0 ? 1 : 0];
+      const end = Math.min(R.half[side > 0 ? 1 : 0], spec.wide ?? Infinity);
       // (where the main street is a stair hung with lanterns, its posts stand either side of it: the rows keep back)
       let s = bySquare ? sq.half + 1.4 : Math.max(K.street / 2 + (site === 'line' ? 1.8 : 0.9), 3.4), first = side > 0 ? R.first : null;
       for (let n = 0, tries = 0; s < end && tries < 90; tries++) {
@@ -564,6 +564,12 @@ export function layoutTown(I, spec = townSpec(I.name)) {
       put('pineWall', wx, wz, L.yaw, { keep: true });
     }
   }
+  // the hot springs' small pools, along the beach past either end of the quay, where it is level enough to hold one
+  if (K.things.hotPool) for (const side of [1, -1]) for (const [r, d, k] of [[3.2, 7.2, 0.9], [15.8, 6.6, 1.15], [24, 7.4, 1], [28.5, 6.0, 0.8], [33, 7.6, 1.1]]) {
+    const s = (side > 0 ? q[1] : q[0]) + side * r, P = at(s, d), g = [[0, 0], [1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]].map(([a, b]) => H(P.x + a * k, P.z + b * k)), lo = Math.min(...g), hi = Math.max(...g);
+    if (lo < 0.6 || hi > 4 || hi - lo > 1.1 || !free(P.x, P.z, 1.6) || things.some((B) => Math.hypot(B.x - P.x, B.z - P.z) < 3.4) || (lighthouse && Math.hypot(P.x - lighthouse.x, P.z - lighthouse.z) < 6)) continue;
+    thing('hotPool', s, d, { k, y: hi - 0.22, keep: true, turn: side * 0.3 });
+  }
   // the far harbour's gate, standing in the water off its piers, drawn from any distance; and by the house on the hill, once
   // its garden is planted, a maple, a stone lantern and a bench that looks down on it all
   if (site === 'water') { const G = gateOf(I); put(fk, G.x, G.z, G.yaw, { y: 0, keep: true, far: true }); }
@@ -613,7 +619,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     P.pts.forEach((p, i) => { if (i % every === 0 || i === P.pts.length - 1) exclusions.push([p.x, p.z, r]); });
   }
   for (const R of reserved) for (let j = -2; j <= 2; j++) exclusions.push([...lotPoint(R, 0, j * R.hd / 2.5), R.hw + 1.5]);
-  for (const B of things) if (B.kind === 'netRack' || B.kind === 'fishRack' || B.kind === 'stall' || B.kind === 'saltPan') exclusions.push([B.x, B.z, B.kind === 'saltPan' ? 4.4 : 3.2]);
+  for (const B of things) if (B.kind === 'netRack' || B.kind === 'fishRack' || B.kind === 'stall' || B.kind === 'saltPan' || B.kind === 'hotPool') exclusions.push([B.x, B.z, B.kind === 'saltPan' ? 4.4 : 3.2]);
 
   // ---- Frostharbor's frozen pond, on the level ground by the end of a lane, and no tree in it
   let pond = null;

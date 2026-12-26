@@ -1,6 +1,6 @@
 // The far sea's rules (Phase 24: docs/feature-plan.md, "Past the edge of the chart"): what the
-// far sea's islands look like by where they lie, which one has his last cairn, when the edge
-// opens and to which ship, provisions and their sums, how a voyage ends, what a far island's
+// far sea's islands look like by where they lie, which one has his last cairn and which two the
+// fishing villages, when the edge opens and to which ship, provisions and their sums, how a voyage ends, what a far island's
 // name may be, the names suggested for it and which islands you name, the chart's far page (its
 // grid, inked as you sail, and when it is finished), the save's record and the house's shares.
 // The numbers are FAR in config.js; the far sea's zones and bands are FAR_SEA in sea-zones.js;
@@ -55,6 +55,28 @@ export function cairnIsland(islands, at = FAR.wayIn) {
   }
   return best;
 }
+
+/**
+ * The two fishing villages' islands (24.7), { north, south } (null where there is none): in the north's and the
+ * south's rows of FAR_LOOKS by where they lie, the one nearest the middle of the sea's width that is big enough
+ * for a town, with no other island's shore within FAR.villages.apart of its own, and not by the way in. No dice.
+ * Asked once everything else in the far sea is laid out (world.js), so making ports of them moves nothing else.
+ */
+export function farPorts(islands, at = FAR.wayIn) {
+  const V = FAR.villages, out = { north: null, south: null };
+  for (const I of islands) {
+    const row = I.z < -V.row * FAR.half ? 'north' : I.z > V.row * FAR.half ? 'south' : null;
+    if (!row || I.id === 0 || I.isReef || I.r < V.r || Math.hypot(I.x - at.x, I.z - at.z) - I.r < V.wayIn) continue;
+    if (islands.some((J) => J !== I && Math.hypot(I.x - J.x, I.z - J.z) - I.r - J.r < V.apart)) continue;
+    if (!out[row] || Math.abs(I.x) < Math.abs(out[row].x)) out[row] = I;
+  }
+  return out;
+}
+
+/** Which village island I is ('north' or 'south'), or null. */
+export const villageOf = (I) => (I?.port && I.village) || null;
+/** The villages' keys in the save (as recordKey gives them): { north, south }. */
+export const VILLAGE_KEYS = { north: `far:${FAR.villages.ids.north}`, south: `far:${FAR.villages.ids.south}` };
 
 /**
  * The key an island's record is kept under in state.ashore: its id at home (as it always was),
@@ -210,8 +232,9 @@ export function suggestNames(I, used, n = 3) {
 }
 
 /**
- * May the player name far island I (in the far World W)? Every island out there but two: the harbour, a port
- * whose name is its town's (24.6), and his cairn's, the one island he named (24.5). Reefs and rocks aren't named.
+ * May the player name far island I (in the far World W)? Every island out there but four: the harbour and the two
+ * fishing villages, ports whose names are their towns' (24.6, 24.7), and his cairn's, the one island he named (24.5).
+ * Reefs and rocks aren't named.
  */
 export const nameable = (I, W) => !!I && !I.isReef && !I.port && I.id !== W?.cairn?.id;
 
@@ -233,7 +256,7 @@ export function giveName(far, I, text, used, W) {
 }
 
 /**
- * Where a name may be changed: in port (the far harbour's chart, or Port Haven's), never at sea (`mode`,
+ * Where a name may be changed: in port (a far port's chart, or Port Haven's), never at sea (`mode`,
  * game.mode). The first name is given on the beach.
  */
 export const mayRename = (mode) => mode === 'docked';
@@ -332,23 +355,28 @@ export function unpackMap(str) {
 export function normalizeFar(raw) {
   const R = raw && typeof raw === 'object' ? raw : {};
   const count = (v, most = Infinity) => Math.max(0, Math.min(most, Number.isFinite(v) ? Math.floor(v) : 0));
-  const names = {};
+  const names = {}, villages = Object.values(VILLAGE_KEYS);
   for (const [k, v] of Object.entries(R.names && typeof R.names === 'object' ? R.names : {})) {
     const name = cleanName(v);
-    if (/^far:\d+$/.test(k) && name) names[k] = name;
+    // (a village has a name of its own: one given its island before there was a village on it is let go, 24.7)
+    if (/^far:\d+$/.test(k) && name && !villages.includes(k)) names[k] = name;
   }
+  // (and a save from before the villages has not seen them, only the bare islands they stand on)
+  const old = !Array.isArray(R.ports);
   return {
     open: R.open === true,
     trips: count(R.trips),
     stores: Math.max(0, Math.min(FAR.stores.lockers, Number.isFinite(R.stores) ? R.stores : 0)),
     names,
-    seen: Array.isArray(R.seen) ? [...new Set(R.seen.filter((k) => /^far:\d+$/.test(k)))] : [],
+    seen: Array.isArray(R.seen) ? [...new Set(R.seen.filter((k) => /^far:\d+$/.test(k) && !(old && villages.includes(k))))] : [],
     map: typeof R.map === 'string' && R.map ? R.map : null,
     // the day every island you name had a name (the far page's title block: finishMap), or null
     finished: Number.isFinite(R.finished) && R.finished >= 1 ? Math.floor(R.finished) : null,
     cairn: R.cairn === true,
     // the far harbour found (docked at once), and the last far port docked at (its key): a wreck out there comes to it
     harbour: R.harbour === true,
+    // (and the fishing villages found, by their keys: 24.7)
+    ports: old ? [] : villages.filter((k) => R.ports.includes(k)),
     last: typeof R.last === 'string' && /^far:\d+$/.test(R.last) ? R.last : null,
     // Sable's race in, the once ('won' | 'lost'), the town on the quay after it told (its cards), and the day of their last word on the pier
     raced: R.raced === 'won' || R.raced === 'lost' ? R.raced : null,
@@ -398,6 +426,12 @@ export function harborTalk(far, sableDone, day) {
   const talk = ['sails', house, ...(Object.keys(far.names || {}).length >= 3 ? ['chart'] : [])];
   return talk[Math.max(0, Math.floor(day) - 1) % talk.length];
 }
+
+/** Which of the `n` things a fishing village has to say it is saying on `day`: one a day, in order, and round again. */
+export const villageTalk = (n, day) => Math.max(0, Math.floor(day) - 1) % n;
+
+/** Has far port I (the harbour or a village) been docked at? */
+export const portFound = (far, I) => !!I?.port && (villageOf(I) ? !!far?.ports?.includes(recordKey('far', I)) : !!far?.harbour);
 
 /** Which of Sable's `n` lines by the pier it is on `day` (one more, the last, once the house is all paid for). */
 export const pierLine = (far, n, day) => Math.max(0, Math.floor(day) - 1) % (n + (far.house >= FAR.house.shares ? 1 : 0));

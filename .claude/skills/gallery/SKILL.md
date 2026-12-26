@@ -68,15 +68,15 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `gallery.show({ show: 'street', port: 'Coralgate' })` first.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
-  `port=Rowanmouth|snow|redTile` is the eastern kit (the harbour's, and the two no port has yet); `low=1`.
-- `near`: a style's near kit side by side on a plain floor: `show=near&port=<port, or an eastern palette>&set=signs|goods|street&view=spot`, `low=1`.
-  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|snow|redTile` walks the eastern towns (the game doesn't yet): sheets `east-streets`, `east-doors`, `east-streets-low`.
+  `port=Rowanmouth|Warmwell|Lionhead` is the eastern kit in its three palettes; `low=1`.
+- `near`: a style's near kit side by side on a plain floor: `show=near&port=<port>&set=signs|goods|street&view=spot`, `low=1`.
+  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|Warmwell|Lionhead` walks the eastern towns (the game doesn't yet): sheets `east-streets`, `east-doors`, `east-streets-low`.
 - Rowanmouth, the far sea's harbour (24.6b), is a `town` as any port: `show=town&port=Rowanmouth&view=spot&at=town|feature|mouth|piers|quay|hill|house|garden`
   (`feature` is the great gate), `house=0-3` the shares of the house on the hill that are paid, `low=1`, `lod=mid|far`.
   Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`.
-- `trial`: a small town of the eastern kit on the far harbour's island, in a palette no port has yet:
-  `show=trial&palette=snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
-  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`, `east-kits`, `east-towns`, `east-places`, `east-close`.
+- The fishing villages, Warmwell and Lionhead (24.7), are `town`s too: `at=feature` is the hot springs or the pagoda, `at=pool` a pool on Warmwell's beach.
+  Any eastern town also takes `at=hall|inn|houses|homes|store|shore|wall|skiff|lantern|screen|eaves|ridge&view=spot`.
+  Sheets `villages`, `village-features`, `village-far`, and all three towns: `east-kits`, `east-places`, `east-close`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
   `at=mountain|summit|town|dock|reach|jetty|channel`. With `after=1`, New Saltmarsh
   at `grown=0-3` (its four looks, by refugees' quests done):
@@ -140,7 +140,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore`, `pieces-sea`, `cairn`, `cairn-places`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
-`town-kits`, `towns-low`, `east-kits`, `east-towns`, `east-places`, `east-close`, `east-streets`, `east-doors`, `east-near`, `east-streets-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
+`town-kits`, `towns-low`, `villages`, `village-features`, `village-far`, `east-kits`, `east-places`, `east-close`, `east-streets`, `east-doors`, `east-near`, `east-streets-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`… (`gallery.list()` has
