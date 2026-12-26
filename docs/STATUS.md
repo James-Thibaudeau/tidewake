@@ -5072,10 +5072,12 @@ What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
 [far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.7 (the drowned court and
-the lip of the Deep) and 24.6b (the far harbour, Rowanmouth) can go ahead.
-24.5, his last cairn, is built and waits to be played. 24.6a, the eastern town
-kit, is built and waits to be looked at in the gallery, and so does its near
-kit, for walking such a town (a first piece of 24.6b). 23.6, the dive sites at
+the lip of the Deep), the half of 24.6b on foot (walking Rowanmouth) and 24.7
+(the two villages) can go ahead; the last two both change the towns' code, so
+one at a time. 24.5, his last cairn, and the half of 24.6b you sail (Rowanmouth,
+the race in, the house on the hill) are built and wait to be played. 24.6a, the
+eastern town kit, and its near kit are built and wait to be looked at in the
+gallery. 23.6, the dive sites at
 sea and the diving gear, is built and waits to be played: whether the slow walk
 under water is fun is still the user's call, and nobody has done it by hand.
 Left over from shipped phases (some of the plans' own moves) can be
@@ -5690,9 +5692,11 @@ picked up any time.
       home, an old save, a phone's board. Nobody has played it by hand, and
       the frame rate there has not been measured on a phone.
   - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
-    way up and the bench. 24.7 the two fishing villages (their words are
-    approved). What each picks up is in the plan, under *Phase 24 in smaller
-    PRs*.
+    way up and the bench. 24.7 the two fishing villages. What each picks
+    up is in the plan, under *Phase 24 in smaller PRs*.
+    24.7's words (the villages' names, people, keepsakes and Grandma's news)
+    are in section 12 of [far-sea-text.md](far-sea-text.md), approved
+    2026-12-25: Warmwell in the north, Lionhead in the south.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

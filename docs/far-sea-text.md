@@ -7,12 +7,15 @@ naming, the cairn and the book's far page, in `src/far-text.js`. The rest
 (Wren's calls beyond the first, the crew's lines, the far harbor, the house,
 Sable's and Grandma's news) is built in 24.6b to 24.8. A change to a line is
 made in the code and here together; the `far` check holds the cairn's.
+The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
+and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
+drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,
 the far harbor, the house), except what Sable says, which goes in
 `src/rival-text.js` (`FAR`, beside `FRIEND`), and Grandma's lines, in
-`src/home-text.js` (and as lines 57 to 65 of [grandma-text.md](grandma-text.md)).
+`src/home-text.js` (and as lines 57 to 67 of [grandma-text.md](grandma-text.md)).
 Each line has a number to mark changes against, and the key it will live
 under. The keys are a first guess for 24.2 to 24.7 to keep or rename.
 
@@ -269,7 +272,7 @@ told.
 ## 10. Grandma
 
 News told on the porch, oldest first, three a visit (`home-news.js`). Lines
-57 to 65 of [grandma-text.md](grandma-text.md) (52 to 56 are drafted for
+57 to 67 of [grandma-text.md](grandma-text.md) (52 to 56 are drafted for
 Phases 22 and 23).
 
 | # | Key | What you did | Her answer |
@@ -283,6 +286,8 @@ Phases 22 and 23).
 | 92 | `far:russet` | You give her a sprig of {flower} from the russet isles, for the book. | "Red leaves in my book. It'll be the best page we have. Don't tell the moonflower." |
 | 93 | `far:house` | You tell her you bought back the house on the hill for Sable. | "With your own gold? Come here. No, closer. That's the best thing anyone in this family ever spent money on, and he once bought me a piano." |
 | 94 | `far:map` | You show her the far page, with every island named in your hand. | "Every one. Your writing's neater than his. Pin it up by his, and don't tell him I said so." |
+| 132 | `far:north` | You tell her about Warmwell, and the springs in the snow. | "Hot water out of the ground, and nobody charging for it? He'd have moved there, and I'd have had to go and fetch him." |
+| 133 | `far:south` | You tell her about Lionhead, and the light five roofs high. | "Five flights to light a lamp. I light mine from the armchair. Did the cat like you? Cats always know." |
 
 ## 11. The book's far page
 
@@ -290,3 +295,141 @@ Phases 22 and 23).
 |---|---|---|
 | 95 | `BOOK.far` (the page's title and line, 24.4) | Past the Edge / A flower from every island you named, as he brought her one from every island he named. |
 | 96 | `FLOWERS.russet` (the flower's name and its card, decision 5) | Rowan blossom / It grows only on the russet isles, and turns redder as the year goes on. |
+
+---
+
+## 12. The two fishing villages (24.7)
+
+**Approved by the user, 2026-12-25**, as drafted, with the choices below.
+Built in 24.7. Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
+is in section 10); sections 1 to 11 are as approved and their numbers
+don't move. The villages are the eleventh and twelfth ports, both in the
+eastern style (*The eastern ports* in [feature-plan.md](feature-plan.md)):
+small, a short quay, one pier, three or four rows up the hill. A village is
+a port like any other once found (bank, save, mend, provisions), and a
+wreck out there comes to whichever far port you docked at last.
+
+What a village says on foot is the shape of a Phase 22 town
+([town-text.md](town-text.md)): the old salt's first word, two lines for
+each keeper, four townsfolk with a line of their own (the rest say harbor
+talk), and the keepsake by the bench. The bench's banner is the one every
+town has (*"The best seat in {port}"*). If a village ends up with fewer
+places than five, its lines for the missing ones are dropped.
+
+The voice is the file's: these are working places, cold or hot, where
+people fish and are pleased to see you. Nothing in either town is written
+on, so no line mentions a sign or lettering.
+
+### The names
+
+Neither name clashes with a port, a landmark or a part of an island's name
+(`island-names.js`); neither may be given to a far island (as Rowanmouth
+and Far Enough can't).
+
+**The northern village** (snow, thatch, the hot springs at the shore).
+
+- **Warmwell** *(recommended)*. A warm well in the snow: says what it has, and
+  sounds like a place people have lived for a long time.
+- *Kettle Cove*. The whole shore steams like a kettle. It echoes his page at
+  the cairn (*"I thought about the kettle"*), which may be one echo too many;
+  *Kettle Island* was a name not taken for the cairn.
+- *Snowsteam*. Plain, but reads more as weather than a place.
+
+**The southern village** (red tile, coral stone, the pagoda on the headland
+that is its light).
+
+- **Lionhead** *(recommended)*. The headland the pagoda stands on, and the clay
+  lion-dogs on every ridge.
+- *Fiveroofs*. The pagoda, five roofs high, seen from the sea. Plainer.
+- *Redtile Point*. Says the look, but sounds like any red-roofed town.
+
+### Warmwell, the northern village
+
+| # | Where | Line |
+|---|---|---|
+| 97 | `VILLAGE.north.banner` (first sight) | **Warmwell** / Snow on the roofs, and steam all along the shore |
+| 98 | `VILLAGE.north.found` (toast, first dock) | Warmwell is on your chart. You can bank, save and mend here, and buy provisions. |
+| 99 | `VILLAGE.north.wake` (coming to here after a wreck) | You come to in Warmwell, up to your chin in a hot spring, with somebody's grandad keeping an eye on you. |
+
+The calm water: the far sea's only calm pocket is round the harbor
+(Rowanmouth Roads, line 59), so the villages' water needs no name.
+
+**Harbor talk**, one a day (the board, and in the townsfolk's mouths):
+
+| # | Line |
+|---|---|
+| 100 | **The springs.** Nobody in Warmwell stays cold for long. Fish all morning in the snow, sit in the springs all afternoon. |
+| 101 | **Lunch.** Lower a basket of eggs into the hottest pool and count to three hundred. That's lunch. Count to four hundred and it's an argument. |
+| 102 | **The crimson sails.** They used to put in here every spring on the way north, for a soak. The captain always took the hottest pool and said it was lukewarm. |
+
+**On foot.** The way up climbs past the springs to a bench on the rocks
+above them.
+
+| # | Who | Line |
+|---|---|---|
+| 103 | The old salt, first word (`FIRST_WORD`) | Boots off at the springs, and nowhere else. The path up starts behind the drying racks. There's a bench at the top where the steam can't find you. |
+| 104 | The shipwright | "Ice is hard on a hull. Cedar's harder. Let me see her." / "I steam the planks in the springs to bend them. Saves the firewood." |
+| 105 | The painter | "Dark cedar, white snow. Any colour looks loud up here." / "Paint dries slow in the cold. Go and sit in the springs while you wait." |
+| 106 | The chandler | "Provisions for the crossing? Dried fish. It's always dried fish." / "Lamp oil, rope, and a towel. You'll want the towel." |
+| 107 | The old salt | "Thick steam tonight. That means it's cold out, not warm in." / "Every boat here has come in iced to the rail at least once. Then it's straight in the springs, crew and all." |
+| 108 | The Tailor | "Quilted, two layers, wool between. Nobody fishes here in less." / "Your sleeves are wet. Everybody's sleeves are wet in Warmwell." |
+| 109 | A fisher back from the nets | "Out at dawn, back by noon, in the springs by one. Best job there is." |
+| 110 | A boy with a basket of eggs | "Three hundred and they're perfect. I lost count at a hundred and twelve. These might be soup." |
+| 111 | An old woman in the springs | "Come in, the water's lovely. No, leave your boots. Not on my head." |
+| 112 | Somebody clearing snow off the thatch | "Too much snow and the roof comes in. Too little and the house is cold. I live up here, mostly." |
+| 113 | `SPRINGS.in` (toast, the first time you wade into a pool) | Warm right through. Your boots will take a week to dry. |
+
+**The bench above the springs**, and what waits there (`KEEPSAKES`; a
+wardrobe piece, as most towns' are):
+
+| # | Where | Line |
+|---|---|---|
+| 114 | `KEEPSAKES.Warmwell` | Quilted, the way the fishers wear them out to the nets. Still warm from the steam. Find it in the Tailor's wardrobe. |
+
+### Lionhead, the southern village
+
+| # | Where | Line |
+|---|---|---|
+| 115 | `VILLAGE.south.banner` (first sight) | **Lionhead** / Red roofs, and a light five roofs high |
+| 116 | `VILLAGE.south.found` (toast, first dock) | Lionhead is on your chart. You can bank, save and mend here, and buy provisions. |
+| 117 | `VILLAGE.south.wake` (coming to here after a wreck) | You come to on the floor of the light at Lionhead, under a dry blanket, with the lamp-keeper's cat asleep on your feet. |
+
+**Harbor talk**, one a day:
+
+| # | Line |
+|---|---|
+| 118 | **The light.** Five roofs, five lamps. The lamp-keeper lights them all at dusk and comes down when the last boat is in. Some nights that's morning. |
+| 119 | **The lion-dogs.** There's a clay one on every ridge, to keep the weather off the house. The one on the bakery faces the wrong way. The bakery has never once been rained on, so nobody will turn it round. |
+| 120 | **The crimson sails.** They came south once a year for the fishing. The captain swam out to the reef every morning, and beat everyone back. |
+
+**On foot.** The way up is the pagoda's own stair, a flight to each roof,
+to the top gallery under the last lamp.
+
+| # | Who | Line |
+|---|---|---|
+| 121 | The old salt, first word (`FIRST_WORD`) | The light's open to anybody. Five flights, a lamp on every one. Mind your head on the fourth. Everybody hits it. |
+| 122 | The shipwright | "Coral stone for the quay, cedar for the boats. Mix them up and you sink." / "The reef's sharp out there. Let me look at her keel." |
+| 123 | The painter | "Red for the roofs, white for the mortar. The rest is up to you." / "There's coral dust in this. Dries as hard as a shell." |
+| 124 | The chandler | "Salt fish, oranges, and pickles. Nobody here can stop making pickles." / "Lamp oil by the jar. The light drinks more than the whole village." |
+| 125 | The old salt | "All five lamps lit means every boat's out. Top one dark means the keeper's asleep." / "Tide's out by noon. You can walk to the reef and back, if you're quick." |
+| 126 | The Tailor | "Light cotton, and loose. The sun here doesn't take no for an answer." / "A wide hat, and something red. The lion-dogs like red." |
+| 127 | The lamp-keeper | "Five lamps, five flights, twice a day. My knees have opinions." |
+| 128 | A roofer with a clay lion-dog | "Every new roof gets one. This one's for my sister's. It looks like her." |
+| 129 | A girl back from the reef | "I found a shell as big as my head. I left it. Somebody was living in it." |
+| 130 | Somebody laying fish out on the wall | "Sun on one side, wind on the other. By tomorrow it'll keep a year." |
+
+**The top gallery**, and what waits there (`KEEPSAKES`; a figurehead at
+the paint yard, as Lanternfall's lantern is a part of the ship):
+
+| # | Where | Line |
+|---|---|---|
+| 131 | `KEEPSAKES.Lionhead` | A lion-dog carved for your bow, like the clay ones on every ridge, to keep the weather off. The lamp-keeper left it. Ask for it at the paint yard. |
+
+### Decided by the user, 2026-12-25
+
+1. **The northern village is Warmwell.** (Not taken: *Kettle Cove*, *Snowsteam*.)
+2. **The southern village is Lionhead.** (Not taken: *Fiveroofs*, *Redtile Point*.)
+3. **Warmwell's keepsake** (line 114) is a quilted fisher's jacket, in the
+   Tailor's wardrobe.
+4. **Lionhead's keepsake** (line 131) is a lion-dog figurehead, at the paint yard.
+5. **The springs keep their toast** (line 113).
