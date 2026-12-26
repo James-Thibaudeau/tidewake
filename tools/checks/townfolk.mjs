@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
+import { walkableNames, walkedTowns } from './lib/towns.mjs';
 
 export default async function townfolk() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -9,7 +10,7 @@ export default async function townfolk() {
   const { buildTownLevel, PLACE_TABS } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js');
   const N = await load('town-near.js'), P = await load('town-people.js'), { Crowd, CROWD } = await load('ashore/town-crowd.js'), { lineOf } = await load('town-lines.js'), R = await load('town-record.js');
   const X = await load('town-text.js'), { PORCH } = await load('home-text.js'), { CASTAWAY_TEXT } = await load('castaway-text.js'), { ROSTER, whoAt } = await load('castaways.js'), { CREW, homePort } = await load('crew-rules.js'), { migrate } = await load('save.js');
-  const m = source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m), names = [...(m?.[1] || '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  const names = walkableNames() || [];
   const blank = () => R.blankTown(), notes = [];
   for (const D of ['PEOPLE', 'KEEPERS', 'FOLK', 'FIRST_WORD']) for (const n of Object.keys(P[D] || X[D])) expect(names.includes(n), `${D}: ${n} has people or words but can't be walked`);
 
@@ -28,8 +29,8 @@ export default async function townfolk() {
   for (const W of ROSTER) expect(CASTAWAY_TEXT.who[W.id].home?.length, `castaway-text.js: ${W.id} has no line at home`);
   expect(whoAt(0) && !P.castawaysHome(whoAt(0).home, { next: 1, aboard: whoAt(0).id }).length, 'a castaway still aboard is already at home');
 
-  for (const name of names) {
-    const I = world.ports.find((Q) => Q.name === name), D = P.PEOPLE[name];
+  for (const { name, I, far } of await walkedTowns(world, [3])) {
+    const D = P.PEOPLE[name];
     if (!D) { errors.push(`town-people.js: ${name} can be walked but nobody is in it`); continue; }
     // ---- the words: a look and two lines for every keeper; every line somebody's, everybody's line there
     for (const id of Object.keys(PLACE_TABS)) if (id !== 'grandma') expect(D.keepers[id] && X.KEEPERS[name]?.[id]?.length === 2 && X.KEEPER_NAMES[id], `${name}: the ${id} has no keeper, name or two lines`);
@@ -63,6 +64,10 @@ export default async function townfolk() {
       expect(got.people.length <= P.FIGURE.most, `${name}: ${got.people.length} people (${what}), over ${P.FIGURE.most}`);
       if (what === 'with Sable in port') people = got.people;
     }
+    // (out there Sable stands at the third pier, by the Redwing, and says the far harbour's line for the day, not a home port's)
+    const sable = people.find((Q) => Q.kind === 'sable');
+    if (far) expect(sable && G.sable && Math.hypot(sable.x - G.sable.x, sable.z - G.sable.z) < 0.01 && Math.abs(sable.y - G.spawn.y) < 0.1 && lineOf(sable, { port: name, R: blank(), sable: 'x' })?.lines[0] === 'x', `${name}: Sable isn't on the third pier, or doesn't say the line they are given`);
+    expect(!lineOf(sable, { port: name, R: blank() }), `${name}: Sable has a line in the street with none given`);
     expect(people.filter((Q) => Q.kind === 'folk').length === D.folk.length, `${name}: not all of its townsfolk are out by day`);
     const lit = people.filter((Q) => Q.night && Q.kind === 'folk').length;
     expect(lit >= 2 && lit < D.folk.length / 2, `${name}: ${lit} of ${D.folk.length} townsfolk out after dark`);

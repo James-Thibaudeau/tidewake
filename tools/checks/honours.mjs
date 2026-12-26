@@ -154,6 +154,7 @@ export default async function honours() {
     expect(honour(id).when(short, W), `${id}: not earned by all of the towns, Saltmarsh walked before its mountain woke`);
   }
   expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { [W.towns[W.home]]: { walked: 0, top: false, met: ['salt'] } }, ashore: { [W.moved.from]: { visited: true } } }, W)), 'a town honour is earned with no town walked');
+  expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { 'far:0': { walked: 9, top: true, met: ['salt'] } }, ashore: {} }, W)), "a home town's honour is earned by walking the far harbour, whose island has Port Haven's number");
 
   // ---- a bar never runs past its total; an earned one stays earned when its rule stops holding
   const over = structuredClone(all);

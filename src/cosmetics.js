@@ -139,6 +139,7 @@ export const STYLES = [
   S('hat', 'pencil', "Carpenter's pencil", 'crew', { hint: 'An old carpenter at Driftwood Landing' }),
   S('hat', 'saltPanner', "Salt-panner's hat", 'town', { hint: 'At the top of Saltmarsh Harbor, on foot' }),
   S('hat', 'millerCap', "Miller's cap", 'town', { hint: 'At the top of Windrest, on foot' }),
+  S('hat', 'headband', 'Racing headband', 'town', { secret: true, hint: 'At the top of Rowanmouth, on foot' }),   // (secret: a locked one would name the far harbour)
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -195,7 +196,7 @@ export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
   'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'neck:carvedfish', 'top:parka', 'extra:none', 'extra:crabPin',
-  'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash']);
+  'hat:pencil', 'hat:headband', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

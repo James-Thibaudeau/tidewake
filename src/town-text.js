@@ -1,7 +1,8 @@
 // The words of a town on foot (Phase 22, docs/shipped-plans.md, "Phase 22: A walk round the harbour").
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
-// is made there and here together. A town's come in with its people (town-people.js).
+// is made there and here together. A town's come in with its people (town-people.js). The far sea's towns' lines are
+// docs/far-sea-text.md's instead (Rowanmouth's, 134 to 144, are drafts still to be read).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.
@@ -38,6 +39,7 @@ export const KEEPSAKES = {
   Lanternfall: { line: 'A paper lantern for your mast, lit at dusk like the ones on the stair. Ask for it at the paint yard.' },
   Brightwater: { line: "Everybody in Brightwater has one. Now you do. Find it in the Tailor's wardrobe." },
   Windrest: { line: "Flat, so the wind can't take it. Dusted with flour, which won't come out. Find it in the Tailor's wardrobe." },
+  Rowanmouth: { line: "Red cotton, twisted and tied at the front, the way the crews in Rowanmouth wear it to race. Find it in the Tailor's wardrobe." },
 };
 
 /** The old salt's first word in each town, said once, the first time you walk up to the board. */
@@ -51,6 +53,7 @@ export const FIRST_WORD = {
   Northwatch: "The fort's open to anybody with legs. Up the back, through the gap, and you can see all the way to the ice.",
   Coralgate: "Through the gate and you're in. Over it, and you're on top of the world. There's a flight round the back.",
   Frostharbor: "Stamp your feet, you'll keep them. The path up to the longhall is cut in the snow. Follow the lamps.",
+  Rowanmouth: "Follow the path up from the square. There's a bench just below the house on the hill, and you can count every mast from it.",
 };
 
 /** Who each keeper is, over what they say. */
@@ -121,6 +124,13 @@ export const KEEPERS = {
     board: ['In out of the cold, or stand in it. Your choice.', "The longhall fire's never been let out. Not once. Ingrid sees to it."],
     tailor: ["Fur-lined, double-stitched. Nobody's ears fall off on my watch.", "Your nose is blue. That's not a colour I sell."],
   },
+  Rowanmouth: {
+    shipwright: ["Cedar and copper, same as on your side. It's the varnish that's different.", 'You came over the edge in that? Let me see her seams.'],
+    paint: ['Vermilion. One colour, and forty words for it. That gate takes eleven pots.', 'Not vermilion for a hull. Everybody would think you were a gate.'],
+    chandler: ["Rice, pickles, lamp oil. Fill the lockers. It's a long way back.", "Rockets? We let ours off when a ship comes home. You'll do."],
+    board: ['Every boat that comes in goes through the gate. Go round it, and you buy the whole quay supper.', "I've never been over the edge myself. Somebody has to be here when they come back."],
+    tailor: ["Indigo for work, red for feast days. It's nearly always a feast day.", 'Hold your arms out. Wide sleeves, see? You could carry a cat in there.'],
+  },
 };
 
 /** The four in each town with a line of their own: who they are, and what they say as you walk up (`freed`: once the Yeti is). */
@@ -178,5 +188,11 @@ export const FOLK = {
     shovel: { who: 'Someone shovelling snow', line: "Clear the path, it snows again. Clear the path. It's a living." },
     scarves: { who: 'A child in too many scarves', line: "I can't feel my nose. Is it still there?" },
     skater: { who: 'A skater on the frozen pond', line: "Watch this! No, don't watch this." },
+  },
+  Rowanmouth: {
+    net: { who: 'A child with a net', line: "I'm not catching anything. I just like it when the big ships come through the gate." },
+    gate: { who: 'Somebody with paint on their nose', line: "The gate wants painting again. By the time I reach the far post, the near one's faded." },
+    berries: { who: 'A girl with a basket of berries', line: 'Rowan berries. Too sour to eat. We eat them anyway, with honey.' },
+    leaves: { who: 'Somebody raking leaves', line: "I rake the leaves down the hill, and the wind brings them up again. We've an understanding." },
   },
 };

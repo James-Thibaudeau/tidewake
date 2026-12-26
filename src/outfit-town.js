@@ -1,7 +1,7 @@
 // What waits by the benches at the top of the towns' ways up (Phase 22.6, town-tops.js), as wardrobe geometry:
 // Port Haven's harbor scarf, Saltmarsh's salt-panner's hat, Driftwood Landing's net-mender's smock, Northwatch's
-// watchman's cloak, Coralgate's coral brooch, Frostharbor's fur collar, Brightwater's red sash and Windrest's
-// miller's cap. (Lanternfall's is a paper lantern for the mast: boat/mast-lantern.js.) As outfit-crew.js: outfits.js
+// watchman's cloak, Coralgate's coral brooch, Frostharbor's fur collar, Brightwater's red sash, Windrest's
+// miller's cap and Rowanmouth's racing headband. (Lanternfall's is a paper lantern for the mast: boat/mast-lantern.js.) As outfit-crew.js: outfits.js
 // and outfit-hats.js call in here and hand over their own helpers (`K`), so these are built as every other piece is.
 import { part, flat, inward, cyl, sph, box, tor, mix, PI, TAU } from './outfit-kit.js';
 
@@ -38,6 +38,17 @@ export const TOWN_HATS = {
     for (const [a, t, s] of [[0.5, 0.95, 1.5], [-0.35, 0.75, 1.1], [1.6, 0.85, 1.2], [2.6, 0.7, 1.6], [3.7, 0.95, 1.2], [4.6, 0.6, 1.3], [5.2, 1.05, 0.9]]) {
       parts.push(flat(part(sph(0.05, 8, 5), mix(h.base, flour, 0.72), { x: Math.sin(a) * Math.sin(t) * 0.42, y: 0.215 + Math.cos(t) * 0.186, z: 0.015 + Math.cos(a) * Math.sin(t) * 0.445, sx: s, sy: 0.18, sz: s * 0.8, rx: Math.cos(a) * t * 0.5, rz: -Math.sin(a) * t * 0.5 })));
     }
+    return parts;
+  },
+  /** Rowanmouth's racing headband: red cotton twisted into a rope round the head, knotted at the front, its two ends sticking up. */
+  headband() {
+    const RED = '#cf3a2f', DARK = '#a32a24', r = 0.348, n = 26, parts = [part(tor(r, 0.024, 5, 28), DARK, { rx: PI / 2 })];
+    for (let i = 0; i < n; i++) {
+      const a = ((i + 0.5) / n) * TAU;
+      parts.push(part(sph(0.036, 7, 5), i % 2 ? RED : '#dc4f42', { x: Math.sin(a) * r, z: Math.cos(a) * r, ry: a, rz: 0.62, sx: 1.55, sy: 0.72, sz: 0.82, order: 'YXZ' }));
+    }
+    parts.push(part(sph(0.052, 10, 7), RED, { z: r + 0.028, sx: 1.1, sz: 0.85 }));
+    for (const s of [-1, 1]) parts.push(part(box(0.044, 0.125, 0.02), s > 0 ? RED : DARK, { x: s * 0.052, y: 0.062, z: r + 0.03, rz: s * -0.62, rx: -0.12 }));
     return parts;
   },
 };

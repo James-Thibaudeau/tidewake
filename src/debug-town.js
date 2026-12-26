@@ -3,21 +3,24 @@
 // port screen's own "Step ashore", and can stand you at the pier, before a place's door, on the bench, or
 // beside one of its people (22.4: 'fish', 'gossip', 'sable'…; Grandma and the keepers are at their places).
 import { WALKABLE } from './towns.js';
+import { townKey } from './town-record.js';
+import { hasTop } from './town-tops.js';
 
 const round = (n, p = 1) => Math.round(n * 10 ** p) / 10 ** p;
 /** Where town(port, at) can stand you besides the places' ids. */
 const TOWN_SPOTS = ['pier', 'top', 'sit'];
 
 /**
- * On foot in a town. port: its name or id (default Port Haven); at: 'pier' | 'top' (on the bench's spot) | 'sit' (sat on it: step
+ * On foot in a town. port: its name, or its id in the sea you are in (default Port Haven; out past the edge Rowanmouth, once docked there: far('dock')); at: 'pier' | 'top' (on the bench's spot) | 'sit' (sat on it: step
  * two or three seconds on for the view, the banner and, the first time, what was left there) |
  * a place's id (shipwright | paint | chandler | board | tailor | grandma) | one of its people's ids (town-people.js:
  * fish | child | basket | clock | gossip | square | sable | chips | goat …), a step and a half in front of them. Already walking it, town() says
  * how it stands. Async.
  */
 export async function town(g, port, at) {
-  const W = g.world, I = port == null ? W.home : typeof port === 'number' ? W.islands[port] : W.islands.find((J) => J.name === port);
+  const W = g.world, far = g.far?.world, I = port == null ? (g.far?.out ? far.harbour : W.home) : typeof port === 'number' ? g.seaWorld.islands[port] : [...W.islands, ...(far?.ports || [])].find((J) => J.name === port);
   if (!I?.port) throw new Error(`town(${JSON.stringify(port)}): try a port that can be walked: ${[...WALKABLE].join(', ')}.`);
+  if (!g.seaWorld.ports.includes(I)) return `${I.name} is in the other sea: ${far?.ports.includes(I) ? "go there first, await tidewake.debug.far('dock')" : 'come home first'}.`;
   if (!g.towns.canWalk(I)) return `${I.name}'s town can't be walked yet: ${[...WALKABLE].join(', ')} can.`;
   if (g.mode === 'title') throw new Error('Start a voyage first: await tidewake.debug.start().');
   const A = g.ashore;
@@ -61,7 +64,7 @@ function standing(g) {
     places: Object.fromEntries(L.places.map((Q) => [Q.id, { tab: Q.tab, far: round(Math.hypot(Q.x - p.x, Q.z - p.z)) }])),
     people: Object.fromEntries((A.town.people.crowd?.list || []).map((P) => [P.id, P.now.out ? round(Math.hypot(P.now.x - p.x, P.now.z - p.z)) : 'in'])),
     said: document.getElementById('hail')?.classList.contains('show') ? `${document.getElementById('hailName').textContent}: ${document.getElementById('hailText').textContent}` : null,
-    sat: A.town.bench.busy, top: !!g.state.towns?.[A.island.name]?.top,
+    sat: A.town.bench.busy, top: hasTop(g.state, townKey(A.island)), record: townKey(A.island),
     bench: round(Math.hypot(L.way.bench.x - p.x, L.way.bench.z - p.z)), pier: round(Math.hypot(L.spawn.x - p.x, L.spawn.z - p.z)),
   };
 }

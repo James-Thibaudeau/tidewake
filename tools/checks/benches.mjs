@@ -5,6 +5,7 @@
 // nothing written for it (a tenth) has a plain view and no keepsake.
 import { load } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
+import { walkedTowns } from './lib/towns.mjs';
 
 export default async function benches() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
@@ -12,8 +13,8 @@ export default async function benches() {
   const { STYLES } = await load('cosmetics.js'), { PAINTS, keyOf, isEarned } = await load('paints.js'), { KEEPSAKES, TOWN_TEXT } = await load('town-text.js');
   const { buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js'), N = await load('town-near.js');
   const { spanOf, inPlan, TOWN_WALK } = await load('ashore/town-ways.js'), { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js');
-  const names = Object.keys(PORTS).filter((n) => PORTS[n].ready && !PORTS[n].sea), same = (a, b) => [...a].sort().join() === [...b].sort().join();
-  expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home, by the name in PORTS");
+  const towns = await walkedTowns(world, [0, 1, 2, 3]), names = [...new Set([...Object.keys(PORTS).filter((n) => PORTS[n].ready && !PORTS[n].sea), ...towns.map((X) => X.name)])], same = (a, b) => [...a].sort().join() === [...b].sort().join();
+  expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home and each far one that can be walked, by the name in PORTS");
   expect(TOWN_TEXT.sit && TOWN_TEXT.found && TOWN_TEXT.view?.length === 2 && TOWN_TEXT.view[0].includes('{port}'), 'town-text.js: the bench has no prompt, banner or line for what was left there');
   // ---- the keepsakes: a wardrobe piece or a thing at the paint yard, each somebody's, and none without a town
   const given = new Set();
@@ -40,8 +41,9 @@ export default async function benches() {
   expect(!plain.piece && !plain.paint && plain.wrap === null && Object.values(plain.view).every(Number.isFinite), 'a town with no line in TOPS should have a plain view, no keepsake and no parcel nobody can open');
 
   const eye = () => ({ set(x, y, z) { Object.assign(this, { x, y, z }); } }), notes = [];
-  for (const name of names) {
-    const I = world.ports.find((P) => P.name === name), drawn = drawnHeight(I), Y = layoutTown(I), M = meshTown(Y, { ground: drawn });
+  // (the far harbour's stands beside the path, short of the house, whatever is paid of it)
+  for (const { name, I, label } of towns) {
+    const drawn = drawnHeight(I), Y = layoutTown(I), M = meshTown(Y, { ground: drawn });
     const G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: Y }), kit = N.meshNear(G), L = N.walkNear(G, kit), ship = { x: I.dock.x - I.x, z: I.dock.z - I.z }, B = L.way.bench;
     for (const tall of [false, true]) errors.push(...T.sitOut(L, name, { ship, tall }));
     // (a town with no line of its own still has something to look at from its bench: never the inside of a wall)
@@ -77,7 +79,7 @@ export default async function benches() {
     // ---- the score: everything plays by the bench, and in no street, at no door
     expect(T.climbOf(L, B) === 1 && T.climbOf(L, L.spawn) === 0, `${name}: the top of the way up isn't the bench, or the pier isn't its foot`);
     for (const Q of L.places) expect(T.climbOf(L, Q) < MUSIC.townTop - 0.05, `${name}: at the ${Q.id} the score plays as at the top (${T.climbOf(L, Q).toFixed(2)})`);
-    notes.push(name);
+    notes.push(label);
   }
   expect(T.climbOf(null, { x: 0, y: 0, z: 0 }) === 0 && T.climbOf({ way: null }, { x: 0, y: 0, z: 0 }) === 0, 'climbOf: a level with no way up should be 0');
   return { errors, note: `${notes.length} benches, ${given.size} keepsakes` };

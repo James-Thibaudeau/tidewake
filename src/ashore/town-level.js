@@ -241,7 +241,7 @@ export function placesFor(T, out0 = null) {
  *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
  *   pier        the pier as an oriented box (layoutTown's)
- *   sable       { x, z, yaw }: where Sable stands when they are in, where it isn't on your own pier (the far harbour's third)
+ *   sable       { x, y, z, yaw }: where Sable stands when they are in, where it isn't on your own pier (the far harbour's third)
  *   paveAt(x, z)   which paving is under (x, z): '' | 'quay' | 'main' | 'square' | 'lane' | 'path' | 'stair' | 'ice' (a pond)
  */
 export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, I.z + z), paved = null, layout = layoutTown(I) } = {}) {
@@ -329,7 +329,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
     spawn, exit: { x: ax, y: W.pier.top, z: az, r: 1.4 }, aboard: { x: ax, y: W.pier.top, z: az, r: 1.4 }, fallBack: spawn,
     checkpoints: [], coins: [], caches: [], chests: [], vault: null, streets: true,
     summit: { x: way.bench.x, y: way.bench.y, z: way.bench.z },
-    places, way, ...(harbour ? { sable: sableStand(I) } : {}),
+    places, way, ...(harbour ? { sable: { ...sableStand(I), y: W.pier.top } } : {}),
   };
 }
 

@@ -18,6 +18,7 @@ const SEAT = {
   lookout: { y: -0.02, z: -0.02, rx: -0.26 }, bandana: { y: 0.012, z: -0.012, rx: -0.38 }, barrete: { z: -0.012, rx: -0.14 }, furHood: { y: 0.02 },
   saltPanner: { z: -0.02, rx: -0.2 }, millerCap: { z: -0.02, rx: -0.16 },
   circlet: { y: 0.14, z: -0.02, rx: 0.15 }, flowerCrown: { y: 0.19, z: -0.03, rx: -0.3 }, goggles: { y: 0.15, z: -0.02, rx: -0.2 },
+  headband: { y: 0.15, z: -0.02, rx: -0.16 },
 };
 const INK = 0.034;   // the hair's ink line, and a little air, between it and the hat
 
@@ -36,7 +37,7 @@ const FITS = {
   bandana: dome(0.07, 0.372, 0, 0.372, 1.02), barrete: { ...dome(-0.03, 0.37, 0.1, 0.4), flaps: 0.318 },
   furHood: { hood: true, rim: -9, sz: 1, at: (y) => Math.sqrt(Math.max(0, 0.38 ** 2 - y * y)) },
   saltPanner: dome(0.13, 0.35, 0.15, 0.27), millerCap: dome(0.09, 0.36, 0.17, 0.215, 1.03),
-  circlet: ring(0.325, 0.03), flowerCrown: ring(0.3, 0.03), goggles: ring(0.322, 0.035),
+  circlet: ring(0.325, 0.03), flowerCrown: ring(0.3, 0.03), goggles: ring(0.322, 0.035), headband: ring(0.322, 0.035),
 };
 const SEAT_OF = { grandPith: 'pith', rivalTricorn: 'tricorn' };
 
@@ -431,4 +432,5 @@ export const HATS = {
   // the towns' (outfit-town.js)
   saltPanner: () => seat(TOWN_HATS.saltPanner(), 'saltPanner'),
   millerCap: (c) => seat(TOWN_HATS.millerCap(c), 'millerCap'),
+  headband: () => seat(TOWN_HATS.headband(), 'headband'),
 };
