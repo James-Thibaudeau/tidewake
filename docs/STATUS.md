@@ -5824,7 +5824,7 @@ picked up any time.
       its dock, a wreck coming to each, an old save with names on both
       islands, a phone's board, the far page, the way home. Nobody has played
       it by hand, and the frame rate has not been measured on a phone.
-  - [x] 24.7, the half on foot (PRLINK): **Warmwell and Lionhead
+  - [x] 24.7, the half on foot ([#228](https://github.com/James-Thibaudeau/tidewake/pull/228)): **Warmwell and Lionhead
     walked.** *Step ashore* at both, fifteen people of their own in each, with
     the approved words (section 12 of [far-sea-text.md](far-sea-text.md)).
     - **Warmwell:** the way up goes past the hot springs to a bench above
@@ -5849,7 +5849,7 @@ picked up any time.
       (`east-streets`, `village-ways`, `town-keepsakes`). Tested in the
       browser by script: both walked from the pier to the bench and aboard
       again, the keepsakes, the springs, everybody at Warmwell who has a line
-      of their own, a reload at each, Lionhead at a phone's size.
+      of their own, a reload after each, both at an emulated phone size.
     - **Nobody has played it by hand**, held the stick on the pagoda's stairs,
       or measured the frame rate on a phone.
   - [ ] 24.8 together, and a voyage made by a person.
