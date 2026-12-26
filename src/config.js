@@ -726,7 +726,7 @@ export const DIVE = {
     wreck: { depth: [12, 20], tier: [2, 2] },
     ice: { depth: [12, 24], tier: [2, 3], apart: 800 },
     court: { depth: [14, 20], tier: [2, 2], hand: true },
-    deep: { depth: [30, 35], tier: [3, 3], hand: true },
+    deep: { depth: [30, 35], tier: [3, 3], hand: true, bare: true, after: 8 }, // (nothing to take: no chest, no coins; `after`: closed until Sable's story is at this chapter, rival.js's FINAL_CHAPTER)
   },
   sites: { count: { reef: 4, kelp: 3, wreck: 5, ice: 2 }, apart: 1500, gap: 500, shore: 90, dock: 250, treasure: 80, rocks: 90, coast: 320, warm: 2500, sight: 180, over: 18 },
   // What lives at a site (ashore/dive-life.js). A bump (a jellyfish's, the moray's) knocks you

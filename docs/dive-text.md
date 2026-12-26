@@ -2,7 +2,7 @@
 
 Every line Phase 23 (diving) needs, in the order a player meets them.
 **Approved** by the user on 2026-12-23, with the three choices below settled.
-Sections 1 to 4 and 6 are in the game (23.6); 5 comes with 23.7 and 7 with
+Sections 1 to 4 and 6 are in the game (23.6), and 5 (23.7); 7 comes with
 23.8. A change to a line is made in the code and here together. The lines
 the game needed that were not in the draft are in section 8, still to be read.
 
@@ -159,3 +159,8 @@ Lines the game needed that were not in the draft. They are in
 | 48 | `JOB.kelp.title`, `.item` / `JOB.reef.title`, `.item` | Salvage the old knife, Old knife / Salvage the buoy's bell, Buoy's bell |
 | 49 | `JOB.dive` / `JOB.search` (the tracker) | Dive at {site} / Search for {site} |
 | 50 | quests.js (a wreck with a job's item aboard) | The {item} sank back to the bottom. |
+| 51 | `SITE.names` (in `{site}`, for the two made by hand) | the drowned court / the lip of the Deep |
+| 52 | `JOB.court.title`, `.item` (the board, long hose) | Salvage the bronze lamp, Bronze lamp |
+| 53 | `JOB.court.text` | A scholar was drawing the carvings at {site} and dropped her lamp over the side. "Do mind the fish. They look put out enough already." |
+| 54 | the carved fish's hint in the wardrobe (`cosmetics.js`) | In the drowned court, off Sunken Temple Isle |
+| 55 | `DOWN.current` (toast, the first current that stirs near you; it said a cold island's line about wind and pennants) | A current is stirring! Wait for it to go slack, then hop across. |

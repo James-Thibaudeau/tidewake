@@ -20,13 +20,16 @@
 //   near   what it lies by: a reef's id, an island's id, or a rough zone's id
 //   zone   the rough zone it lies by (a wreck there), or null
 // Ids are made from what a site lies by, so a save's record of one keeps its
-// key if the list grows. The two built by hand (the drowned court, the lip of
-// the Deep: `hand` in DIVE.kinds) are placed with their levels (23.7).
+// key if the list grows. The two built by hand (`hand` in DIVE.kinds) are placed
+// after the rest (placeByHand), so none of those moves: the drowned court off the
+// Sunken Temple's stair, the lip of the Deep at the edge of Sable's trench. The
+// lip is closed, not there at all, until Sable's last chapter is done (siteOpen).
 // Pure: no three.js and no DOM, so tools/check.mjs runs it in Node.
 import { DIVE, WORLD_HALF } from './config.js';
 import { TAU, lerp, clamp, bearingDeg, headingOf } from './util.js';
 import { formSdf, coastPoint } from './island-forms.js';
 import { seaAt, bandAt, SEA_ZONES } from './sea-zones.js';
+import { trenchOf } from './race-course.js';
 import { difficultyFor } from './ashore/kit.js';
 import { SITE } from './dive-text.js';
 
@@ -107,14 +110,15 @@ export function nearestIsland(world, site) {
   return best;
 }
 /**
- * What each site is called, by id: its kind and the nearest island ("the wreck
- * off Gull Rock"). Two of a kind off the same island go by which side of it
+ * What each site is called, by id: the two built by hand by their own names, the
+ * rest by their kind and the nearest island ("the wreck off Gull Rock"). Two of a kind off the same island go by which side of it
  * they lie ("the ice north of Frostspire"). `isles`: the nearest islands by
  * site id, if they are known already (their names may change: the eruption).
  */
 export function siteNames(world, sites, isles = null) {
   const at = sites.map((s) => ({ s, I: isles?.[s.id] || nearestIsland(world, s) })), out = {};
   for (const { s, I } of at) {
+    if (SITE.names[s.kind]) { out[s.id] = SITE.names[s.kind]; continue; }
     const twin = at.some((o) => o.s !== s && o.s.kind === s.kind && o.I === I);
     const where = twin ? `${POINTS[Math.round(bearingDeg(headingOf(s.x - I.x, s.z - I.z)) / 45) % 8]} of` : 'off';
     out[s.id] = `the ${SITE.kinds[s.kind]} ${where} ${I.name}`;
@@ -122,10 +126,13 @@ export function siteNames(world, sites, isles = null) {
   return out;
 }
 
-/** The sites a board may name a job at: those the gear owned reaches, with no job there already (`taken`: ids). */
-export const jobSites = (sites, dive, taken = new Set()) => sites.filter((s) => s.tier <= (dive?.tier | 0) && !taken.has(s.id));
+/** The sites a board may name a job at: those the gear owned reaches, with a chest there and no job already (`taken`: ids). */
+export const jobSites = (sites, dive, taken = new Set()) => sites.filter((s) => !K[s.kind].bare && s.tier <= (dive?.tier | 0) && !taken.has(s.id));
 
 // ------------------------------------------------------- when you may dive
+/** Is a site there to be found yet? The lip of the Deep only once Sable's story (`chapter`) is at its last. Until then nothing shows. */
+export const siteOpen = (site, chapter) => !(K[site.kind].after > (chapter | 0));
+
 /**
  * May you go over the side here and now? `now`: { tier (the gear owned), speed
  * (the boat's, m/s), rough (seaAt's, 0-1), storm (true in a storm), dark (0 day,
@@ -196,11 +203,12 @@ export function inReach(x, z) {
  * that is too shallow for its floor, and rough water at its worst. Then each
  * kind's own place: a reef garden on a reef in warm water; a kelp forest off a
  * rocky or cold coast outside the Reach; a wreck off a coast or by a rough
- * zone; under the ice in the Frostspire Reach. `near` is what it lies by
- * (a reef or an island), `depth` how deep its floor is.
+ * zone; under the ice in the Frostspire Reach; the drowned court off the Sunken
+ * Temple; the lip of the Deep at the edge of the trench. `near` is what it lies
+ * by (a reef, an island, or 'trench'), `depth` how deep its floor is.
  */
 export function whyNot(world, kind, x, z, depth, near = null) {
-  if (!LAID.includes(kind)) return `no kind of site called "${kind}" is laid out by rule`;
+  if (!KINDS.includes(kind)) return `no kind of site called "${kind}"`;
   if (Math.max(Math.abs(x), Math.abs(z)) > WORLD_HALF - 300) return 'too near the edge of the world';
   const shore = shoreDistance(world, x, z);
   if (shore < S.shore) return `${Math.round(shore)} m off a coast (at least ${S.shore})`;
@@ -229,6 +237,12 @@ export function whyNot(world, kind, x, z, depth, near = null) {
     else if (formSdf(near, x, z) > S.coast) return `${Math.round(formSdf(near, x, z))} m off ${near.name}'s coast (at most ${S.coast})`;
   } else if (kind === 'ice') {
     if (!inReach(x, z)) return 'not in the Frostspire Reach';
+  } else if (kind === 'court') {
+    if (!near?.temple) return 'not off the Sunken Temple';
+    if (formSdf(near, x, z) > S.coast) return `${Math.round(formSdf(near, x, z))} m off ${near.name}'s coast (at most ${S.coast})`;
+  } else if (kind === 'deep') {
+    const D = trenchOf(world);
+    if (near !== 'trench' || !D || Math.abs(Math.hypot(D.x - x, D.z - z) - D.r) > 5) return "not at the edge of Sable's trench";
   }
   return null;
 }
@@ -294,14 +308,27 @@ function byZone(world, Z) {
   return out;
 }
 
+/**
+ * Where to try for the two built by hand, the best first (whyNot has the last word): the court straight out
+ * from the Sunken Temple's stair, past the end of its colonnade; the lip at the
+ * edge of the trench, on the side towards Port Haven.
+ */
+function placeByHand(world) {
+  const out = { court: [], deep: [] }, I = world.islands.find((q) => q.temple), D = trenchOf(world);
+  const add = (kind, x, z, near) => { out[kind].push({ c: { id: kind, kind, x, z, near: near.id ?? near }, near }); };
+  if (I) for (let d = 150; d <= 500; d += 10) { const [x, z] = I.temple.toWorld(0, -d); add('court', x, z, I); }
+  if (D) for (let k = 0; k < 24; k++) { const a = Math.atan2(-D.z, -D.x) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (TAU / 24); add('deep', D.x + Math.cos(a) * D.r, D.z + Math.sin(a) * D.r, 'trench'); }
+  return out;
+}
+
 // ------------------------------------------------------------------ placing
 /**
- * The sites laid out by rule (LAID), placed in the world as it is, with no
- * dice: DIVE.sites.count of each kind. The first is the reef garden nearest
+ * The sites, placed in the world as it is, with no
+ * dice. Those laid out by rule (LAID) first: DIVE.sites.count of each kind. The first is the reef garden nearest
  * Port Haven, in home waters; then the ice, a wreck by every rough zone, the
  * kelp forest nearest home, and the rest each where it is furthest from every
  * site already placed (no two of a kind within `apart`, or the kind's own, none
- * within `gap`).
+ * within `gap`). Last, the two built by hand, which keep the same distances.
  * Hands back a new list each time; the world is not changed.
  */
 export function placeSites(world) {
@@ -338,6 +365,10 @@ export function placeSites(world) {
       const c = far(k === 'wreck' ? pool.wreck.filter((w) => !seaAt(w.x, w.z).roughZone) : pool[k]);
       if (c) { put(c); more = true; }
     }
+  }
+  for (const list of Object.values(placeByHand(world))) {
+    const at = list.find(({ c, near }) => fits(c) && !whyNot(world, c.kind, c.x, c.z, siteDepth(c.kind, c.x, c.z).depth, near));
+    if (at) put(at.c);
   }
   return placed;
 }

@@ -172,6 +172,7 @@ export const STYLES = [
   S('neck', 'ashKerchief', 'Ash-grey neckerchief', 'story', { hint: 'The thanks of a town' }), // the mountain behind Saltmarsh (eruption.js)
   S('neck', 'shawl', "Grandma's shawl", 'grandma', { hint: 'For telling Grandma everything' }),
   S('neck', 'idol', 'Stone idol', 'found:tumbledown', { hint: 'Carried out of the ruin on Tumbledown Key' }), // (ashore/run-play.js)
+  S('neck', 'carvedfish', 'Carved fish', 'found:court', { hint: 'In the drowned court, off Sunken Temple Isle' }), // (a dive: ashore/court-layout.js)
   S('neck', 'whistle', "Bosun's whistle", 'crew', { hint: 'An old bosun at Northwatch' }),
   S('neck', 'spotted', 'Spotted neckerchief', 'crew', { hint: 'An old cabin hand at Coralgate' }),
   S('neck', 'harborScarf', 'Harbor scarf', 'town', { hint: 'At the top of Port Haven, on foot' }),
@@ -193,7 +194,7 @@ export const STYLES = [
 export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
-  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'top:parka', 'extra:none', 'extra:crabPin',
+  'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'neck:carvedfish', 'top:parka', 'extra:none', 'extra:crabPin',
   'hat:pencil', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }

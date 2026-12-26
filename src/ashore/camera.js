@@ -44,6 +44,7 @@
 // wind-up is always in view, and stands further back (further still on a phone
 // held upright). It comes in over a second as you step up, with no cut, and the
 // stick moves you as it does everywhere: it is a second subject, not a lock-on.
+// (One with a `pitch`, and a `lean` of its own, is looked down at: what is under the lip of the Deep, ashore/dive.js.)
 //
 // Among houses (level.streets: a town, ashore/town-level.js) a wall close behind
 // you doesn't bring it in on top of you: it rises until it sees you over the
@@ -316,7 +317,7 @@ export class FollowCamera {
       const tall = this.camera.aspect < 1;
       const fx = A.x - p.x, fz = A.z - p.z, d = Math.hypot(fx, fz), w = this.arenaK * smooth((d - 1.5) / 3);
       if (idle > 0.6 && w > 0) this.yaw += wrap(Math.atan2(fx, fz) - this.yaw) * (1 - Math.exp(-(tall ? 7 : 3) * w * dt));
-      pitchT += ((tall ? 0.62 : 0.42) - pitchT) * this.arenaK;
+      pitchT += ((A.pitch ?? (tall ? 0.62 : 0.42)) - pitchT) * this.arenaK;
       extraT += this.arenaK * (2.2 + (tall ? 2.6 : 0) + (A.tall ? 1.4 : 0));
     }
     if (run) {
@@ -411,7 +412,7 @@ export class FollowCamera {
     const t = this.target, at = ctrl.drawn();
     // (in an arena, a little of the way towards its second subject, so you sit low and he is in the middle;
     // further on a phone held upright, which looks down from higher up, or he'd be under the cards at the top)
-    const lean = A ? (this.camera.aspect < 1 ? 0.36 : 0.22) * this.arenaK : 0;
+    const lean = A ? (A.lean ?? (this.camera.aspect < 1 ? 0.36 : 0.22)) * this.arenaK : 0;
     const ox = A ? (A.x - at.x) * lean : 0, oz = A ? (A.z - at.z) * lean : 0;
     t.x = damp(t.x, at.x + this.ahead.x + ox + (held ? (vine.x - at.x) * held : 0), held ? 5 : 14, dt);
     t.z = damp(t.z, at.z + this.ahead.z + oz + (held ? (vine.z - at.z) * held : 0), held ? 5 : 14, dt);
