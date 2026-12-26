@@ -18,6 +18,7 @@ import { CALM, CALM_GLSL } from './ashore/still-water.js';
 import { SEA_CAST, CAST_GLSL, takeCast } from './sea-shadow.js';
 import { drawing, quick, TRUST_ALL } from './render/drawing.js';
 import { NOISE, NOISE_TABLE_GLSL, noiseTable } from './sea-noise.js';
+import { fogUniforms } from './render/air.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
@@ -405,7 +406,7 @@ export class Ocean {
   constructor(scene, quality) {
     const segs = quality === 'low' ? 140 : 220;
     this.uniforms = {
-      ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
+      ...fogUniforms(),
       ...waveUniforms,
       ...seaFlash,
       ...foamUniforms,

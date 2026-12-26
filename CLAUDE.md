@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 6,100 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 and 25.2 are built).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1, 25.2 and 25.4 are built).
 
 ## Check your work
 
@@ -32,7 +32,7 @@ none on a fresh save, each one's proof earns it, and a save with everything done
 chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
 secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
 nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
-wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of, `render`), the sea's foam (nothing races when the wind turns, anywhere
+wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of, `render`), the air (every weather hides what it hid, thick weather all the way up; the shaders' rules are the CPU's; whatever stands out of it has a reason, `air`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, and the table their noise is looked up in is the CPU's hash, `foam`), the shadows on the sea (whole by day, none by dusk, at night or under cloud, gone before the shadow maps end, nothing compiled in on Low, `seashadow`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
@@ -194,13 +194,17 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
   frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
   the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
-- **The renderer** (Phase 25; 25.1 and 25.2 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
+- **The renderer** (Phase 25; 25.1, 25.2 and 25.4 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
   `render/pipeline.js` the frame: the scene at the setting's share of the canvas (`draw`), what moved (`motion.js`, found from what was drawn: a new
   mover needs nothing), ink (`ink.js`), TAA (`taa.js`: High and Ultra), then bloom, grade and tone (`finish.js`); `cel-shadows.js` is the sun's shadow maps.
   What a thing in the scene has to know of the frame is `drawing` in `render/drawing.js`. **Something gone or elsewhere by the next frame** (a spark, rain, a
   flash) is wrapped in `quick(object)`, or TAA smears it; a mesh with `colorWrite: false` in `unseen(object)`; a shader that sets `gl_PointSize` by the
   canvas multiplies by `drawing.drawn`; what fades as it gets finer than a pixel goes by `drawing.fine`. The scene's alpha is TAA's: nothing else may use it.
   Points the page moves itself (`position.needsUpdate`) are followed; a vertex shader's own moving is not.
+  **The air** (25.4): `render/air-rules.js` (pure) is how thick the haze is by distance and height and what colour, `render/air.js` puts it in three's fog
+  chunk (not on Low: `hasAir()`). A shader that includes three's fog chunks spreads `fogUniforms()` into its uniforms. `sky.js` gives its fog the hour's colours (`fog.air`); a fog
+  without them (a dive's) is plain fog, and `fog.airK` takes it away by degrees. How far you can see is `near` and `far`, as ever. What the
+  air doesn't reach (`fog: false`, a shader without the chunks) says why in `outOfAir` in `tools/render-kinds.json`.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
@@ -563,7 +567,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   which: `I.piece` is worked out as the world is built and may be saved nowhere.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-bits.js`, `ashore/court-layout.js`, `ashore/deep-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-jobs.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `far-harbour.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-east-parts.js`, `town-east-hill.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `sea-noise.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-east-parts.js`, `town-east-hill.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `sea-noise.js`, `render/air-rules.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

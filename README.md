@@ -375,6 +375,8 @@ src/
   render/finish.js bloom, the colour grade and tone, SMAA
   render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge
   render/quad.js  a pass over the whole picture
+  render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
+  render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
   render/tiers.js the four quality settings as data: effects, pixels, whether the pause menu offers them (pure; docs/rendering-plan.md)
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),

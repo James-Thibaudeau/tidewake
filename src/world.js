@@ -37,6 +37,7 @@ import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { townSpec } from './town-styles.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
+import { fogUniforms } from './render/air.js';
 
 export const BIOMES = {
   temperate: { sand: '#ecd9a0', grass: '#6cc24a', grass2: '#58b043', rock: '#8f877d', wet: '#c9b27a',
@@ -835,7 +836,7 @@ void main() {
 
 function ringMaterial(frag, extra = {}) {
   const m = new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms, ...foamUniforms, ...ringUniforms, ...extra },
+    uniforms: { ...fogUniforms(), ...waveUniforms, ...foamUniforms, ...ringUniforms, ...extra },
     vertexShader: ringVert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });

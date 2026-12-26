@@ -15,6 +15,7 @@
 // The detail fades with distance before it can shimmer.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
+import { fogUniforms } from '../render/air.js';
 
 const NOISE = /* glsl */ `
 float tdHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -211,7 +212,7 @@ void main() {
 
 /** The fall's material: { material, uniforms } (set uniforms.uTime each frame). Geometry: `uv`, and `aFoam` (0 at the lip to 1 at the foot; -1 for the pool). */
 export function tumbleWaterMaterial() {
-  const uniforms = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]);
+  const uniforms = { ...fogUniforms(), uTime: { value: 0 } };
   const material = new THREE.ShaderMaterial({ vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, uniforms, fog: true, side: THREE.DoubleSide });
   return { material, uniforms };
 }
