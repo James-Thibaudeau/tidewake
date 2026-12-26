@@ -66,6 +66,7 @@ Blanks the game fills in: `{captain}` your name.
 | 22 | `journal:IV` | You tell her about the squall past the arch. | "He always came home from a bad blow very quiet, and very helpful with the washing up. I never asked him why. I think I knew." |
 | 23 | `walk:arch` | You tell her you climbed the sea stack off Archway Isle. | "He made me promise to write it down somewhere official that he'd sailed through that arch. You went over it. I'll write that down too." |
 | 24 | `sable:house` | You tell her Sable sold their grandmother's house to buy the Redwing. | "The house on the hill? Her grandmother would have done the same for a faster ship, and then sulked about it for years. Bring Sable round for tea. I won't mention it." |
+| 55 | `dive:first` | You tell her you walked on the sea floor in a copper helmet. | "On the bottom? He wanted to, you know. He tried the helmet on once, got stuck in it, and had to be sawn out. He never wore a hat again." |
 | 25 | `journal:V` | You tell her about the drowned temple and its gold. | "All that gold, and he came home with a carved fish for the mantelpiece. It's still there. It looks disappointed in me." |
 | 26 | `walk:temple` | You tell her you climbed the Sunken Temple's broken gable. | "He'd have sat up there making speeches to the fish. They never listened to him either." |
 | 27 | `eruption:done` | You tell her about the night the mountain went up, and the boats across to Saffron Reach. | "Three trips. Through that. I'm so proud of you I could burst, and so cross I could spit. Sit still and let me look at you." |
@@ -80,6 +81,7 @@ Blanks the game fills in: `{captain}` your name.
 | 36 | `seen:ghostShip` | You tell her about the ghost ship. | "Oh, her. He swore she followed him home one winter. I told him to stop leaving a lantern lit for strangers." |
 | 37 | `sable:letter` | You tell her you gave Sable the letter he wrote to Sable's grandmother. | "He wrote to her? Of course he did. Forty years of trying to have the last word." |
 | 38 | `sable:kraken` | You tell her about the thing in the Deep, and how you and Sable saw it off together. | "Together! Her grandmother and yours never managed that in forty years. Bring that child here for supper. I mean it this time." |
+| 56 | `dive:deep` | You tell her you stood at the lip of the Deep, and something looked back. | "It looked at you? Well, of course it did. You're worth a look. Have a biscuit, you've gone pale." |
 | 39 | `first:hull5` | You tell her the shipwright has nothing finer left to sell you. | "The finest hull in the yard. He'd have been jealous for a week, and then he'd have asked to borrow it." |
 | 49 | `ship:raised` | You tell her his ship is off the rock and up on the slipway. | "I watched them tow her past the porch. I had to sit down. Go on, tell me everything the shipwright said, and don't leave out the rude bits." |
 | 50 | `ship:cabin` | You tell her his cabin is finished, lamp and all. | "His lamp lit in the harbor again. I can see it from my kitchen window, you know. I've been doing the washing up very slowly." |

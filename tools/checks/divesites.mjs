@@ -32,6 +32,12 @@ export default async function divesites() {
     expect(line.includes(`${G[t].depth} m`) && line.split(': ').length === 2, `GEAR.tiers[${t}] should say its name and ${G[t].depth} m: "${line}"`);
   }
 
+  // ...and the money climbs with it (23.8, tuned by debug.income()): the prices, a site's chest, what a job pays over a haul; the helmet's own sites give back most of its price
+  const climbs = (list) => list[0] === 0 && list.length === G.length && list.every((v, i) => !i || v > list[i - 1]);
+  expect(climbs(G.map((g) => g.cost)) && climbs(DIVE.chest) && climbs(DIVE.job), `the gear costs ${G.map((g) => g.cost)}, a chest holds ${DIVE.chest}, a job pays ${DIVE.job} more: each should climb by tier`);
+  const firstSites = sites.filter((s) => s.tier === 1 && !bare(s)).length * DIVE.chest[1];
+  expect(firstSites >= G[1].cost * 0.5 && firstSites < G[1].cost, `the helmet's own sites hold ${firstSites} gold, its price is ${G[1].cost}`);
+
   // ---- when you may go over the side, on every site in the world with every tier: the hose first, then what the sea and sky say
   for (const s of sites) for (let t = 0; t <= top; t++) {
     const calm = { tier: t, speed: 0, rough: 0, storm: false, dark: 0 }, ok = R.mayDive(s, calm);
@@ -68,7 +74,7 @@ export default async function divesites() {
   }
   expect(TANK.way && layoutTank().validation?.ok, 'the test tank should still lay out, its chest near');
   const built = source[join(SRC, 'ashore/dive.js')];
-  expect(/mark: 'chest', gold: DIVE\.chest/.test(built) && /mark: 'piece'/.test(built), 'dive.js: each of a site\'s two chests needs its own mark in the record');
+  expect(/mark: 'chest', gold: DIVE\.chest\[L\.tier\]/.test(built) && /mark: 'piece'/.test(built), 'dive.js: each of a site\'s two chests needs its own mark in the record');
 
   const { ALL_ITEMS } = { ALL_ITEMS: source[join(SRC, 'cosmetics.js')] }, prize = layoutSite(sites.find((s) => s.kind === 'court')).chests[0];
   expect(prize?.cosmetic === 'neck:carvedfish' && prize.text === COURT.chest && /S\('neck', 'carvedfish', 'Carved fish'/.test(ALL_ITEMS), 'the drowned court keeps the carved fish');
@@ -126,11 +132,33 @@ export default async function divesites() {
   const game = source[join(SRC, 'game.js')];
   for (const [re, what] of [[/dive: blankDive\(\)/, 'freshState'], [/d\.dive = s\.dive/, 'knowledge'], [/s\.dive = d\.dive/, 'continueGame']]) expect(re.test(game), `game.js: ${what}() does not carry state.dive`);
 
-  // ---- a dive counts for no island: "Boots on the sand" is about islands, and the sea's log is the sea's
-  const W = honourFacts(world), won = (d) => JSON.stringify([...earned(d, W)]);
+  // ---- a dive counts for no island: "Boots on the sand" is about islands, and the sea's log is the sea's. It earns the diving honours and nothing else
+  const W = honourFacts(world, sites), won = (d) => earned(d, W).join();
   const dived = migrate({ v: 3, dive: full, sightings: { seen: Object.fromEntries(UNDER.map((k) => [k, { n: 1, day: 1, near: '' }])) } });
   const plain = migrate({ v: 3 });
-  expect(won(dived) === won(plain), `diving earns ${won(dived)}`);
+  expect(won(plain) === '' && won(dived) === 'dive:first,dive:life,dive:eye', `diving earns ${won(dived)}`);
+
+  // ---- what is said about it (23.8), and not before: Grandma's two, Sable's once, Chips's from the day you own a helmet
+  const { NEWS_LINES } = await load('home-text.js'), { happened, toTell } = await load('home-news.js');
+  const { FRIEND, AFTERMATH, friendGreeting } = await load('rival-text.js'), { CREW_LINES } = await load('crew-text.js'), { CREW_IDS, afterText } = await load('crew-rules.js');
+  const news = (d) => happened(d).filter((k) => k.startsWith('dive:')).join();
+  const charted = migrate({ v: 3, dive: { tier: 3, told: {}, sites: { deep: { ...R.blankSite(), seen: true } } } });
+  expect(!R.dived(plain) && !R.dived(charted) && news(charted) === '', 'a site seen from the deck is news of a dive');
+  const once = migrate({ v: 3, dive: { tier: 1, told: {}, sites: { [sites[0].id]: { ...R.blankSite(), seen: true, visited: true } } } });
+  expect(R.dived(once) && news(once) === 'dive:first', `a first dive is news of ${news(once)}`);
+  expect(news(migrate({ v: 3, sightings: { seen: { eye: { n: 1, day: 1, near: '' } } } })) === 'dive:deep' && news(dived) === 'dive:first,dive:deep', 'what looked back is news once it has');
+  expect(toTell(migrate({ ...once, home: { lastDay: 3, told: ['dive:first'], gifts: [], noted: {} } })).length === 0, 'she is told of the first dive twice');
+  const flags = {}, usual = FRIEND.lines.slice(0, -1);
+  for (let day = 1; day <= 4; day++) expect(usual.includes(friendGreeting(flags, day, {})), 'Sable greets you with something else before you have dived');
+  expect(!Object.keys(flags).length, 'an ordinary greeting is marked as said');
+  const greeted = [5, 6, 7, 8, 9].map((day) => friendGreeting(flags, day, { saw: true, dived: true }));
+  expect(greeted.slice(0, AFTERMATH.friend.length).join() === AFTERMATH.friend.join() && greeted[AFTERMATH.friend.length] === FRIEND.dived && greeted.filter((l) => l === FRIEND.dived).length === 1 && usual.includes(greeted[4]), `Sable, once you have dived and the mountain has woken: ${greeted.join(' / ')}`);
+  expect(/friendGreeting\(R\.flags,[^\n]*dived: dived\(g\.state\)/.test(source[join(SRC, 'rival.js')]), 'rival.js should greet you by friendGreeting(), told whether you have dived');
+  for (const id of CREW_IDS) for (let tier = 0; tier <= top; tier++) {
+    const L = CREW_LINES[id], said = afterText(L, { tier });
+    expect(said === (id === 'chips' && tier ? `${L.after} "${L.dive}"` : L.after), `${id}, with gear ${tier}: ${said}`);
+  }
+  expect(afterText(CREW_LINES.chips, undefined) === CREW_LINES.chips.after && /afterText\(L, this\.game\.state\.dive\)/.test(source[join(SRC, 'crew.js')]), 'crew.js should ask afterText() for the line on a card once you have helped');
 
   // ---- the log: nothing from under water before the gear, all of it but the eye with it
   expect(!logKinds({}, {}, 0).some((k) => UNDER.includes(k)), 'the log shows cards from under water before the gear');
@@ -140,11 +168,11 @@ export default async function divesites() {
   // ---- the words: every one used, and those approved as docs/dive-text.md has them
   const doc = readFileSync(join(ROOT, 'docs', 'dive-text.md'), 'utf8');
   const flat = (o) => (typeof o === 'string' ? [o] : Object.values(o || {}).flatMap(flat));
-  for (const line of [...flat({ ...GEAR }), ...['charted', 'prompt', 'slow', 'rough', 'dark', 'gear', 'noGear'].map((k) => SITE[k]), ...['tip', 'air', 'bell', 'low', 'hose', 'up', 'out', 'hauled', 'surfaced', 'reload'].map((k) => DOWN[k]), JOB.wreck.title, ...R.LAID.map((k) => JOB[k].text), ...flat(COURT), ...flat(LIP), ...flat(JOB.court)]) expect(doc.includes(line), `not as approved in docs/dive-text.md: "${line}"`);
+  for (const line of [...flat({ ...GEAR }), ...['charted', 'prompt', 'slow', 'rough', 'dark', 'gear', 'noGear'].map((k) => SITE[k]), ...['tip', 'air', 'bell', 'low', 'hose', 'up', 'out', 'hauled', 'surfaced', 'reload'].map((k) => DOWN[k]), JOB.wreck.title, ...R.LAID.map((k) => JOB[k].text), ...flat(COURT), ...flat(LIP), ...flat(JOB.court), CREW_LINES.chips.dive, FRIEND.dived, ...flat(NEWS_LINES['dive:first']), ...flat(NEWS_LINES['dive:deep'])]) expect(doc.includes(line), `not as approved in docs/dive-text.md: "${line}"`);
   const users = files.filter((f) => !f.endsWith('dive-text.js')).map((f) => source[f]).join('\n');
   for (const [name, set] of Object.entries({ GEAR, SITE, DOWN, LIFE, COURT, LIP })) for (const k of Object.keys(set)) expect(new RegExp(`${name}\\.${k}\\b`).test(users) || (name === 'LIFE' && ['jelly', 'moray'].includes(k)) || (name === 'SITE' && ['slow', 'rough', 'dark', 'gear'].includes(k)) || (name === 'DOWN' && k === 'air'), `dive-text.js: ${name}.${k} is said nowhere`);
   expect(/  diver: S\(/.test(source[join(SRC, 'ui', 'icons.js')]) && /drawHelmet/.test(source[join(SRC, 'ui', 'dive.js')]), 'the gear and the chart need a helmet to show');
   expect(R.KINDS.every((k) => new RegExp(`\\b${k}: \\d`).test(source[join(SRC, 'sea-dive.js')])), 'sea-dive.js draws every kind of site');
 
-  return { errors, note: `${G.length - 1} tiers of gear with the ${hull.tiers[DIVE.needs.lvl].label}; ${sites.length} sites, their chests ${least.toFixed(0)} m from the line at least, ${n - sites.length} made-up ones ${Math.round(share * 100)}% of the hose; called ${Object.values(names).slice(0, 3).join(', ')}…; a dive job in ${[1, 2, 3].map((t) => `${jobs[t]}%`).join(', ')} of the salvage jobs by gear; old saves with none; no honour of an island's or the sea's for a dive` };
+  return { errors, note: `${G.length - 1} tiers of gear with the ${hull.tiers[DIVE.needs.lvl].label}; ${sites.length} sites, their chests ${least.toFixed(0)} m from the line at least, ${n - sites.length} made-up ones ${Math.round(share * 100)}% of the hose; called ${Object.values(names).slice(0, 3).join(', ')}…; a dive job in ${[1, 2, 3].map((t) => `${jobs[t]}%`).join(', ')} of the salvage jobs by gear; old saves with none; no honour of an island's or the sea's for a dive; Chips, Sable and Grandma say theirs once there is something to say` };
 }

@@ -32,8 +32,9 @@ export default async function home() {
   const middle = { story: { chapter: 4, journals: ['I', 'II', 'III'] }, rival: { chapter: 2, flags: { met: true } }, sightings: { seen: { whale: { n: 2 }, dolphins: { n: 1 } } },
     stats: { wrecks: 3 }, upgrades: { hull: 2 }, wardrobe: ['hat:flowerCrown'], eruption: { stage: 'none' } };
   const all = { story: { chapter: 10, journals: ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] }, rival: { chapter: 8, flags: { met: true } },
-    sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs'].map((k) => [k, { n: 1 }])), rescue: { saved: 1 }, penpal: { read: true, stage: 7 } },
+    sightings: { seen: Object.fromEntries(['whale', 'dolphins', 'turtles', 'bottle', 'castaway', 'bloom', 'iceberg', 'aurora', 'waterspout', 'ghostShip', 'archCrabs', 'eye'].map((k) => [k, { n: 1 }])), rescue: { saved: 1 }, penpal: { read: true, stage: 7 } },
     stats: { wrecks: 9 }, upgrades: { hull: 5 }, wardrobe: ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'], eruption: { stage: 'done' }, yeti: { stage: 'told', best: 0 },
+    dive: { tier: 3, told: {}, sites: { deep: { seen: true, visited: true, chest: false, piece: false, coins: [] } } },
     home: { noted: { 'first:rogue': 4, 'first:finale': 9 }, crew: { hattie: 'done', bram: 'done', wren: 'done', chips: 'done', ingrid: 'done', pip: 'done' } } };
   all.restore = { stage: 7 }; // (grandfather's ship, launched: restore-rules.js; his old crew all found, crew-rules.js)
   if (happened(fresh).length) errors.push(`a fresh save has news already: ${happened(fresh).join(', ')}`);

@@ -22,9 +22,10 @@
 // }
 // Once earned, kept: nothing here takes an honour back. Ids are for good (tools/honours-ids.json).
 
-import { HONOURS, UPGRADES, REFITS, ERUPTION, ASHORE_BIOMES, SECRET_ISLANDS } from './config.js';
+import { HONOURS, UPGRADES, REFITS, ERUPTION, ASHORE_BIOMES, SECRET_ISLANDS, DIVE } from './config.js';
 import { seen, journal, walk, noted } from './home-news.js';
-import { LOG, SECRETS } from './sightings.js';
+import { LOG, SECRETS, UNDER, HIDDEN } from './sightings.js';
+import { dived, blankSite } from './dive-rules.js';
 import { CREW_IDS } from './crew-rules.js';
 import { REFUGEE_QUESTS } from './eruption-rules.js';
 import { LAUNCHED } from './restore-rules.js';
@@ -33,9 +34,9 @@ import { paintInfo, PAINTS, keyOf } from './paints.js';
 import { STYLES } from './cosmetics.js';
 import { JOURNALS, REPORTS } from './story-text.js';
 
-export const GROUPS = ['sea', 'story', 'sable', 'ashore', 'life', 'port'];
+export const GROUPS = ['sea', 'story', 'sable', 'ashore', 'dive', 'life', 'port'];
 // one stamp for each group, not one for each honour (drawn by ui/icons.js HONOUR_ART, 21.3)
-export const STAMPS = { sea: 'anchor', story: 'book', sable: 'sail', ashore: 'boot', life: 'tail', port: 'lantern' };
+export const STAMPS = { sea: 'anchor', story: 'book', sable: 'sail', ashore: 'boot', dive: 'helmet', life: 'tail', port: 'lantern' };
 // the five landmarks' walks: the chest at the top of each, and what was in it
 export const SUMMIT_HATS = ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'];
 
@@ -165,6 +166,20 @@ const ASHORE = [
   { id: 'ridge', secret: true, when: (d) => d.quests?.reports?.ridge?.state === 'done', proof: (d) => { obj(d, 'quests', 'reports').ridge = { state: 'done', port: 0, day: 1 }; } },
 ];
 
+// under the keel (Phase 23): read from state.dive and the log's cards, never state.ashore
+const COMPANY = UNDER.filter((k) => !HIDDEN.includes(k));
+const company = (d) => COMPANY.filter((k) => seen(k)(d)).length;
+const divesOpened = (d, W) => W.dives.filter((id) => !!d.dive?.sites?.[id]?.chest).length;
+const diveSite = (d, id, r) => { const S = obj(d, 'dive', 'sites'); S[id] = { ...blankSite(), ...S[id], seen: true, visited: true, ...r }; };
+const DIVES = [
+  { id: 'dive:first', when: dived, proof: (d, W) => diveSite(d, W.dives[0]) },
+  { id: 'dive:all', when: (d, W) => divesOpened(d, W) === W.dives.length, count: (d, W) => between(divesOpened(d, W), W.dives.length),
+    proof: (d, W) => { for (const id of W.dives) diveSite(d, id, { chest: true }); } },
+  { id: 'dive:life', when: (d) => company(d) === COMPANY.length, count: (d) => between(company(d), COMPANY.length), proof: (d) => { for (const k of COMPANY) sight(d, k); } },
+  // what looks up at the lip of the Deep: there is no lip until Sable's last chapter is done, so not a word of it before
+  { id: 'dive:eye', hidden: true, when: seen('eye'), proof: (d) => sight(d, 'eye') },
+];
+
 const LIFE = [
   { id: 'life:first', when: (d) => LOG_KINDS.some((k) => seen(k)(d)), proof: (d) => sight(d, LOG_KINDS[0]) },
   { id: 'life:log', when: (d) => LOG_KINDS.every((k) => seen(k)(d)), count: (d) => between(LOG_KINDS.filter((k) => seen(k)(d)).length, LOG_KINDS.length),
@@ -211,6 +226,7 @@ const WAITING = [
 const grouped = (group, list) => list.map((h) => ({ group, ...h }));
 export const HONOUR_LIST = [
   ...grouped('sea', SEA), ...grouped('story', STORY), ...grouped('sable', SABLE), ...grouped('ashore', ASHORE),
+  ...grouped('dive', DIVES),
   ...grouped('life', LIFE), ...grouped('port', PORT), ...WAITING,
 ];
 export const HONOUR_IDS = HONOUR_LIST.map((h) => h.id);
@@ -224,7 +240,8 @@ export const TOTAL = COUNTED.length;
 
 // ------------------------------------------------------------------ the world's facts
 /**
- * The few facts about the world an honour needs, made once by the game (and by the check from realWorld()):
+ * The few facts about the world an honour needs, made once by the game (and by the check from realWorld()).
+ * `sites`: the dive sites (placeSites in dive-rules.js; the game's are game.dive.sites, placed before the mountain moves anything).
  *   home       Port Haven's id
  *   islands    every island's id (charting the whole sea)
  *   ports      the ports as first laid out (world.firstPorts): Saltmarsh counts, wherever its port is now
@@ -237,10 +254,11 @@ export const TOTAL = COUNTED.length;
  *              (nothing may point to it)
  *   biome      { [id]: biome } for every island, Old Saltmarsh as the volcanic island it becomes
  *   kinds      the biomes the chests are on
+ *   dives      every dive site with a chest (the lip of the Deep has none)
  *   tumbledown, frost   the ids of Tumbledown Key and Frostspire (their runs)
  * Works the same on a world before or after applyEruption.
  */
-export function honourFacts(world) {
+export function honourFacts(world, sites) {
   const first = new Set((world.firstPorts || world.ports).map((I) => I.id));
   const biome = {};
   for (const I of world.islands) biome[I.id] = I.id === ERUPTION.from ? 'volcanic' : I.biome;
@@ -255,6 +273,7 @@ export function honourFacts(world) {
     moved: { from: ERUPTION.from, to: ERUPTION.to },
     treasures: world.islands.filter((I) => I.treasure).map((I) => I.id),
     chests, biome,
+    dives: sites.filter((s) => !DIVE.kinds[s.kind].bare).map((s) => s.id),
     kinds: [...ASHORE_BIOMES].filter((k) => chests.some((id) => biome[id] === k)),
     tumbledown: world.tumbledown?.id ?? null,
     frost: world.islands.find((I) => I.landmark === 'frost')?.id ?? null,

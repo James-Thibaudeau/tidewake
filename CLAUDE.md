@@ -86,7 +86,7 @@ placed with no dice and nothing else moved; 150 of each kind laid out within the
 the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
 with the coins kept; stopped at the hose's edge and never stuck there; the two made by hand, the drowned court and the lip of the Deep, one of each after the rest, off the lip's cliff every way and set back on your feet, `dive`), the sites at sea and the gear (the three tiers in order and only with the Copper-Clad Hull,
 when you may dive at every site, its chest a walk from the anchor line, what each is called before the eruption and after, the board's jobs only where your gear reaches,
-the lip shut until Sable's last chapter, with nothing to take and on no board, old saves, no honour of an island's for a dive, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
+the lip shut until Sable's last chapter, with nothing to take and on no board, old saves, no honour of an island's for a dive and its own four earned by diving, what the gear costs, pays and a chest holds climbing by tier, what Chips, Sable and Grandma say of it and when, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
 before one is seen; each only at a kind of site it may live at, on every site in the world and 60 made-up ones of each kind; every
 jellyfish and moray bumped into at 30, 60 and 144 frames a second, leaving you on your feet on level sand within the hose; a diver who
 keeps walking never caught by a moray; each card made by standing at its spot, `divelife`) and the mountain behind Saltmarsh
@@ -300,13 +300,13 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
   `game.fireworks.finale({ free: true, from })` runs one from code without spending the player's.
 - **Honours** (Phase 21): `honours-rules.js` (pure) is the list, each honour a rule over the save
-  (`{ id, group, when(d, W), count?, hidden?, secret?, waits?, proof }`; `W` is `honourFacts(world)`), what is
+  (`{ id, group, when(d, W), count?, hidden?, secret?, waits?, proof }`; `W` is `honourFacts(world, sites)`, `sites` being `game.dive.sites`), what is
   earned (`look`), the page's rows (`listed`), the rewards and when a banner may show (`canShow`); the words are
   `honours-text.js`. `honours.js` is the game's side (`game.honours`, its facts `game.honours.facts`): it only
   listens to events and looks the save over, never the other way round, and the record (`state.honours`: `got`,
   `noted`, `fresh` for the journal's dot, `caught` for an old save's count) is read by no other system. The page
   is `ui/honours.js`. **A feature brings its honours**: a new honour is an entry in its group's list in `honours-rules.js`
-  (`SEA`, `STORY`, … `PORT`) with a `proof`, its name and line in `HONOUR_TEXT`, and its id added to `tools/honours-ids.json` for good (ids never change or go). One that
+  (`SEA`, `STORY`, … `DIVES`, `PORT`) with a `proof`, its name and line in `HONOUR_TEXT`, and its id added to `tools/honours-ids.json` for good (ids never change or go). One that
   waits for a phase not built yet has `waits`; the phase that builds it drops it. A save that loads with one it
   has already earned gets it quietly, counted in the one banner.
 - **Grandfather's ship** (Phase 10): `restore.js` is the six stages at the slipway, `launch.js` what comes
@@ -459,7 +459,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   At sea (23.6): `dive.js` (`game.dive`) places the sites as the game starts, charts one on first sight, gives the prompt by its
   buoy (`interaction`: *"Dive"* or why not; the sea is judged at the site, not under the boat), takes you over (`over`: `ashore.enter` with an island of
   its own whose `record` is the save's, so `state.ashore` never sees a dive) and sells the gear (`card`, `buy`). The save is `state.dive`
-  (`tier`, `told`, `sites[id]` = `{ seen, visited, chest, piece, coins }`: `normalizeDive`); a dive counts for no honour until 23.8's. `sea-dive.js` is a site from the
+  (`tier`, `told`, `sites[id]` = `{ seen, visited, chest, piece, coins }`: `normalizeDive`); a dive counts for no island's honour, only for its own four (`DIVES` in `honours-rules.js`: 23.8). `sea-dive.js` is a site from the
   deck, `ui/dive.js` the gear's card and the chart's helmets, `dive-jobs.js` (pure) the board's jobs (`q.dive`: a retrieve quest whose item is at the site's
   chest, in a salvage job's place, with dice of its own). A site is called by its kind and nearest island (`siteNames`). They are the home sea's only.
   The debug is `divesites()`, the gallery's subject `gallery/site-view.js` (`show=site`).
@@ -478,6 +478,10 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   (`ashore/court-art.js`, `ashore/deep-art.js`). The lip is `bare` (no chest, no coins: guard `L.chest`) and has `after`: ask `game.dive.open`,
   not `sites`, for what is there to be found (`siteOpen`, by `state.rival.chapter`). Its eye is laid by the site (`L.eye`), seen from `watch`, once a dive;
   the camera looks down at it through `level.arena` (`pitch`, `lean`). The trench is `trenchOf(world)` in `race-course.js`, for `rival.js` and the lip alike.
+  Together (23.8): `dived(d)` in `dive-rules.js` says whether a save has been over the side. Asked by Grandma's `dive:first`, the honours and Sable's one line about it
+  (`FRIEND.dived`, by `friendGreeting` in `rival-text.js`: the mountain's lines, then this once, then the usual ones); Chips says his by `afterText` in `crew-rules.js`.
+  The money is `DIVE.gear`'s costs, `DIVE.chest` and `DIVE.job` (each by the gear a site needs): measure a change with `debug.income({ gear: 0-3 })`, whose captain takes dive jobs.
+  Under water a phone's banner and toasts have places of their own (`body.diving` in `style.css`).
 - **Past the edge of the chart** (Phase 24; 24.1 to 24.5 and 24.6b, and the sailing half of 24.7 so far: the far sea can be sailed, charted as you go, its islands landed on and named, his last cairn found, and Rowanmouth docked at and walked): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.

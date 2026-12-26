@@ -439,8 +439,8 @@ export const SIGHTING_ART = {
 
 // ---------------------------------------------------------- honours' stamps
 // The stamps on the journal's Honours page (ui/honours.js) and on an honour's banner, one for each group,
-// keyed by its stamp in honours-rules.js STAMPS: an anchor, a book, a red sail, a boot, a whale's tail and
-// a lantern, in the chart's style. Each is pressed a little crooked in the group's ink, the ring unevenly
+// keyed by its stamp in honours-rules.js STAMPS: an anchor, a book, a red sail, a boot, a
+// diver's helmet, a whale's tail and a lantern, in the chart's style. Each is pressed a little crooked in the group's ink, the ring unevenly
 // inked (gaps where the ink ran thin, a faint second print just off the first); on cream for one earned,
 // pale grey with no paper for one not yet. Drawn in a 48 box and bold enough to read at a row's 42 px.
 // HONOUR_BLANK is a hidden honour's: an empty dashed ring.
@@ -459,6 +459,10 @@ const MOTIFS = {
   boot: (c, f) => `<path d="M17.5 12.5h9.5v13.4l6.6 2.6c1.8.7 2.9 2 2.9 3.8v2.4H17.5z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>
     <path d="M16.5 36.6h20.4" fill="none" stroke="${c}" stroke-width="2.6" ${STAMP_LW}/>
     <path d="M27 17.5h-3M27 21h-3M27 24.5h-3M17.5 15.4h9.5" fill="none" stroke="${f > 0.5 ? '#fff8e7' : c}" stroke-width="1.5" ${STAMP_LW}/>`,
+  helmet: (c, f) => `<path d="M13.4 35.6l2.6-5h16l2.6 5z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <circle cx="24" cy="21.6" r="9.6" fill="none" stroke="${c}" stroke-width="2.6"/>
+    <circle cx="24" cy="21.6" r="4.8" fill="${c}" fill-opacity="${f * 0.35}" stroke="${c}" stroke-width="2"/>
+    <path d="M24 16.8v9.6M19.2 21.6h9.6M24 12v-1.6" fill="none" stroke="${c}" stroke-width="1.6" ${STAMP_LW}/>`,
   tail: (c, f) => `<path d="M22 34.5c.9-4 1-7.6.5-10.8-4.2.2-8.8-2-10.6-7.4 3.6 2 7.8 2.4 12.1 4.4 4.3-2 8.5-2.4 12.1-4.4-1.8 5.4-6.4 7.6-10.6 7.4-.5 3.2-.4 6.8.5 10.8z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
     <path d="M11.5 35.6q3-2.2 6 0t6 0 6 0 6 0" fill="none" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>`,
   lantern: (c, f) => `<path d="M20.5 15.6c0-4.4 7-4.4 7 0" fill="none" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
@@ -483,6 +487,7 @@ export const HONOUR_ART = {
   book: stamp('book', '#7a4a1e', 5, 40),
   sail: stamp('sail', '#c0392b', -4, 77),
   boot: stamp('boot', '#3f7a3a', 6, 21),
+  helmet: stamp('helmet', '#a8551f', -5, 33),
   tail: stamp('tail', '#1f7f86', -6, 58),
   lantern: stamp('lantern', '#b07a12', 4, 95),
 };

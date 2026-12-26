@@ -203,6 +203,15 @@ export const NEWS_LINES = {
     did: 'You tell her about the Yeti on Whaler\'s Fell, and the knots, and the snowball he dropped on your head.',
     says: 'A Yeti! He swore something up north threw snowballs at him, and I said it was the cold getting to him. I\'ll have to tell him he was right. He\'ll be unbearable.',
   },
+  // under the keel (docs/dive-text.md, lines 40 and 41; approved 2026-12-23)
+  'dive:first': {
+    did: 'You tell her you walked on the sea floor in a copper helmet.',
+    says: 'On the bottom? He wanted to, you know. He tried the helmet on once, got stuck in it, and had to be sawn out. He never wore a hat again.',
+  },
+  'dive:deep': {
+    did: 'You tell her you stood at the lip of the Deep, and something looked back.',
+    says: "It looked at you? Well, of course it did. You're worth a look. Have a biscuit, you've gone pale.",
+  },
   'eruption:done': {
     did: 'You tell her about the night the mountain went up, and the boats across to Saffron Reach.',
     says: "Three trips. Through that. I'm so proud of you I could burst, and so cross I could spit. Sit still and let me look at you.",

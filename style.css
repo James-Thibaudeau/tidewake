@@ -527,6 +527,8 @@ body.diveLow #diveShade { opacity: 1; }
   #bannerSub { font-size: 14px; }
   /* (clear of the round chart and the buttons under it, a stamp and two lines of words and all) */
   #banner { top: min(calc(var(--sat) + 304px), 40vh); }
+  /* (under water a first dive has its tip and a banner at once: the banner goes below the toasts) */
+  body.diving #banner { top: 58vh; }
   #toasts { max-width: 200px; }
   .toast { font-size: 12px; }
   .sheet { padding: 14px; }
@@ -538,7 +540,10 @@ body.diveLow #diveShade { opacity: 1; }
 @media (max-height: 460px) {
   #minimapWrap { width: 96px; height: 96px; }
   body.touch #hudBottom { bottom: calc(var(--sab) + 14px); }
-  #banner { top: 32%; }
+  #banner, body.diving #banner { top: 32%; }
+  /* (under water the stick would lie over the dial of air, and over what is said about it: a shorter card, and the toasts beside it) */
+  body.touch.diving #ashorePanel .apLeft { display: none; }
+  body.touch.diving #toasts { position: fixed; left: calc(var(--sal) + 192px); top: 184px; max-width: 170px; }
   #bannerArt { width: 56px; height: 56px; margin-bottom: 2px; }
   #bannerTitle { font-size: 34px; }
   .titleInner { padding: 2vh 0 1vh; }

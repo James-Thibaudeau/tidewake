@@ -7,6 +7,7 @@ export const GROUP_NAMES = {
   story: 'The story',
   sable: 'Captain Sable',
   ashore: 'Ashore',
+  dive: 'Under the keel',
   life: 'The living sea',
   port: 'In port',
 };
@@ -56,6 +57,11 @@ export const HONOUR_TEXT = {
   'ashore:idol': { name: "Tumbledown's idol", line: 'Out of the gate ahead of the stone' },
   'ashore:idolAll': { name: 'And every coin', line: 'The idol and every coin in one run' },
   'ridge': { name: 'Above the clouds', line: 'Tell of the walk' },
+  // under the keel (the lines are working ones: docs/dive-text.md, section 8)
+  'dive:first': { name: 'Over the side', line: 'Walk on the sea floor' },
+  'dive:all': { name: 'Every fathom', line: 'Open the chest at every dive site' },
+  'dive:life': { name: 'Good company', line: 'Meet all seven that live down there' },
+  'dive:eye': { name: 'It looked back', line: 'Stand at the lip of the Deep' },
   // the living sea
   'life:first': { name: 'Something out there', line: 'Your first sighting' },
   'life:log': { name: 'The full log', line: 'See every kind in the log' },

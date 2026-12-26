@@ -204,6 +204,8 @@ export const FRIEND = {
     "I've taken on a ship's cat. It counts as crew. Don't laugh.",
     'Fancy a race? No stakes. All right, small stakes.',
   ],
+  // said once, the first time you find Sable in port after a dive (docs/dive-text.md, line 39; approved 2026-12-23)
+  dived: "You walk about on the bottom of the sea now? On purpose? After what we saw down there? You're madder than me.",
   card: { title: 'Captain Sable is in port', text: 'The Redwing is tied up along the pier. Sable is up for a rematch of any of your old races, for a small purse.' },
   out: 'Sable leads the way out past home waters, where there is room to race.',
   rematchGold: 80,
@@ -275,6 +277,18 @@ export const AFTERMATH = {
     'New Saltmarsh will have its bell tower before it has a roof on every house. I like a town that knows what it wants.',
   ],
 };
+
+/**
+ * Sable's greeting for the day, tied up in port as a friend. What hasn't been said yet comes first, one a day
+ * (the mountain, `saw`; then that you dive, `dived`), and is marked in `flags` (state.rival.flags); after that
+ * the usual ones, by the day. (The last of FRIEND.lines is for a rematch.)
+ */
+export function friendGreeting(flags, day, { saw = false, dived = false } = {}) {
+  const ash = saw ? AFTERMATH.friend[flags.ash || 0] : null;
+  if (ash) { flags.ash = (flags.ash || 0) + 1; return ash; }
+  if (dived && !flags.dived) { flags.dived = true; return FRIEND.dived; }
+  return FRIEND.lines[day % (FRIEND.lines.length - 1)];
+}
 
 export const LINES = {
   questRole: 'The rival captain',

@@ -14,7 +14,7 @@
 import { Explorer } from './explorer.js';
 import { headingOf } from './util.js';
 import { dirWord } from './quests.js';
-import { CREW, crewById, crewOpen, dealt, found, mendCrew, homePort, favourPlace, handIn, QUEST, DECK_Y } from './crew-rules.js';
+import { CREW, crewById, crewOpen, dealt, found, mendCrew, homePort, favourPlace, handIn, afterText, QUEST, DECK_Y } from './crew-rules.js';
 import { CREW_TEXT, CREW_LINES, CREW_PROFILES } from './crew-text.js';
 import { SHIP } from './restore-rules.js';
 import { STYLES } from './cosmetics.js';
@@ -69,7 +69,7 @@ export class Crew {
     const vars = q ? this.vars(q) : this.vars(this.draft(M) || {});
     if (st === 'lead') return { M, state: st, title: `${L.name}, ${L.role}`, text: fill(L.meet, vars), button: CREW_TEXT.board.ask };
     if (st === 'asked') return { M, state: st, title: q?.title || L.title, text: fill(q?.known ? L.textKnown : L.text, vars), status: q ? this.game.quests.status(q) : '' };
-    return { M, state: st, title: `${L.name}, ${L.role}`, text: L.after };
+    return { M, state: st, title: `${L.name}, ${L.role}`, text: afterText(L, this.game.state.dive) };
   }
 
   /** The words' blanks for a favour: the island's name and which way it lies from their port. */
