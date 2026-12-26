@@ -7,14 +7,15 @@ naming, the cairn and the book's far page, in `src/far-text.js`. The rest
 (Wren's calls beyond the first, the crew's lines, the far harbor, the house,
 Sable's and Grandma's news) is built in 24.6b to 24.8. A change to a line is
 made in the code and here together; the `far` check holds the cairn's.
-**Not yet approved:** the two fishing villages (24.7), in
-[section 12](#12-the-two-fishing-villages-247-a-draft-not-approved).
+The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
+and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
+drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,
 the far harbor, the house), except what Sable says, which goes in
 `src/rival-text.js` (`FAR`, beside `FRIEND`), and Grandma's lines, in
-`src/home-text.js` (and as lines 57 to 65 of [grandma-text.md](grandma-text.md)).
+`src/home-text.js` (and as lines 57 to 67 of [grandma-text.md](grandma-text.md)).
 Each line has a number to mark changes against, and the key it will live
 under. The keys are a first guess for 24.2 to 24.7 to keep or rename.
 
@@ -269,7 +270,7 @@ told.
 ## 10. Grandma
 
 News told on the porch, oldest first, three a visit (`home-news.js`). Lines
-57 to 65 of [grandma-text.md](grandma-text.md) (52 to 56 are drafted for
+57 to 67 of [grandma-text.md](grandma-text.md) (52 to 56 are drafted for
 Phases 22 and 23).
 
 | # | Key | What you did | Her answer |
@@ -283,6 +284,8 @@ Phases 22 and 23).
 | 92 | `far:russet` | You give her a sprig of {flower} from the russet isles, for the book. | "Red leaves in my book. It'll be the best page we have. Don't tell the moonflower." |
 | 93 | `far:house` | You tell her you bought back the house on the hill for Sable. | "With your own gold? Come here. No, closer. That's the best thing anyone in this family ever spent money on, and he once bought me a piano." |
 | 94 | `far:map` | You show her the far page, with every island named in your hand. | "Every one. Your writing's neater than his. Pin it up by his, and don't tell him I said so." |
+| 132 | `far:north` | You tell her about Warmwell, and the springs in the snow. | "Hot water out of the ground, and nobody charging for it? He'd have moved there, and I'd have had to go and fetch him." |
+| 133 | `far:south` | You tell her about Lionhead, and the light five roofs high. | "Five flights to light a lamp. I light mine from the armchair. Did the cat like you? Cats always know." |
 
 ## 11. The book's far page
 
@@ -293,10 +296,11 @@ Phases 22 and 23).
 
 ---
 
-## 12. The two fishing villages (24.7): a draft, not approved
+## 12. The two fishing villages (24.7)
 
-**Drafted 2026-12-25, waiting for the user's approval.** Nothing here is in
-the code. Lines 97 on; sections 1 to 11 are as approved and their numbers
+**Approved by the user, 2026-12-25**, as drafted, with the choices below.
+Built in 24.7. Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
+is in section 10); sections 1 to 11 are as approved and their numbers
 don't move. The villages are the eleventh and twelfth ports, both in the
 eastern style (*The eastern ports* in [feature-plan.md](feature-plan.md)):
 small, a short quay, one pier, three or four rows up the hill. A village is
@@ -336,8 +340,6 @@ that is its light).
   lion-dogs on every ridge.
 - *Fiveroofs*. The pagoda, five roofs high, seen from the sea. Plainer.
 - *Redtile Point*. Says the look, but sounds like any red-roofed town.
-
-Below, *Warmwell* and *Lionhead* stand for whichever names are chosen.
 
 ### Warmwell, the northern village
 
@@ -421,27 +423,11 @@ the paint yard, as Lanternfall's lantern is a part of the ship):
 |---|---|---|
 | 131 | `KEEPSAKES.Lionhead` | A lion-dog carved for your bow, like the clay ones on every ridge, to keep the weather off. The lamp-keeper left it. Ask for it at the paint yard. |
 
-### Grandma's news of the villages
+### Decided by the user, 2026-12-25
 
-These belong in section 10, after line 94, and in
-[grandma-text.md](grandma-text.md) after its far-sea lines (57 to 65), as
-66 and 67. They are numbered here so section 10 isn't renumbered; on
-approval they move there with these numbers.
-
-| # | Key | What you did | Her answer |
-|---|---|---|---|
-| 132 | `far:north` | You tell her about Warmwell, and the springs in the snow. | "Hot water out of the ground, and nobody charging for it? He'd have moved there, and I'd have had to go and fetch him." |
-| 133 | `far:south` | You tell her about Lionhead, and the light five roofs high. | "Five flights to light a lamp. I light mine from the armchair. Did the cat like you? Cats always know." |
-
-### For the user to decide
-
-1. **The northern village's name**: *Warmwell* (recommended), *Kettle Cove* or
-   *Snowsteam*.
-2. **The southern village's name**: *Lionhead* (recommended), *Fiveroofs* or
-   *Redtile Point*.
-3. **Warmwell's keepsake** (line 114): a quilted fisher's jacket (recommended),
-   or something smaller for the neck.
-4. **Lionhead's keepsake** (line 131): a lion-dog figurehead at the paint yard
-   (recommended), or a wardrobe piece (a wide sun hat) instead.
-5. **The springs' toast** (line 113): keep it, or leave the pools without a
-   word of their own.
+1. **The northern village is Warmwell.** (Not taken: *Kettle Cove*, *Snowsteam*.)
+2. **The southern village is Lionhead.** (Not taken: *Fiveroofs*, *Redtile Point*.)
+3. **Warmwell's keepsake** (line 114) is a quilted fisher's jacket, in the
+   Tailor's wardrobe.
+4. **Lionhead's keepsake** (line 131) is a lion-dog figurehead, at the paint yard.
+5. **The springs keep their toast** (line 113).

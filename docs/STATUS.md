@@ -5653,8 +5653,8 @@ picked up any time.
     house. 24.7 the two fishing villages, after 24.6b. What each picks up is
     in the plan, under *Phase 24 in smaller PRs*.
     24.7's words (the villages' names, people, keepsakes and Grandma's news)
-    are drafted in section 12 of [far-sea-text.md](far-sea-text.md), waiting
-    for approval.
+    are in section 12 of [far-sea-text.md](far-sea-text.md), approved
+    2026-12-25: Warmwell in the north, Lionhead in the south.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
