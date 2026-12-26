@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-25.
+Updated 2026-12-26.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -5494,6 +5494,19 @@ picked up any time.
     what High does, so the pause menu doesn't offer them yet. Gallery sheet
     `render`; check `render`. The gallery's `waves=` calms the swell too.
     Not measured on an M1, which High has to hold 60 on.
+  - [x] 25.2 the bones. The game looks as it did, with steadier edges, and High's
+    dearest view went from 5.6 to 3.2 ms a frame on the development Mac. `fx.js` is
+    split into `src/render/`; High and Ultra smooth edges over several frames (TAA) in
+    place of SMAA; Medium and High draw at 75% and High rebuilds the rest; the sea reads
+    its noise from a table. **Medium and Ultra are on the pause menu now.** Low is as it
+    was (the same pictures, pixel for pixel, in three of four moments compared; the
+    fourth, a storm, differs less than two runs of the old code do). What was built, what
+    it took to keep the ink black, and what looks a little different:
+    *As built: 25.2* in [rendering-plan.md](rendering-plan.md).
+    Tried from the console at sea in every weather, turning at speed, in town, under
+    water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
+    has played it by hand**, nor on a phone, a 1× screen or an older laptop.
+    `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

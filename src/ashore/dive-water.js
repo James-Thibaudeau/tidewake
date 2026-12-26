@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { clamp } from '../util.js';
+import { drawing, quick } from '../render/drawing.js';
 
 // the water by kind: near the surface, far down, how far you see (m), and the light's net on the sand
 const WATER = {
@@ -377,6 +378,7 @@ const MOTE_VERT = /* glsl */ `
 uniform float uDvTime;
 uniform vec3 uBox;
 uniform float uSize;
+uniform float uDrawn; // (render/drawing.js)
 varying float vFade;
 void main() {
   // adrift, sinking a little; the cloud of them goes with the eye, each wrapping round as it leaves the box
@@ -386,7 +388,7 @@ void main() {
   vFade = smoothstep(0.6, 2.5, -mv.z) * (1.0 - smoothstep(uBox.x * 0.3, uBox.x * 0.5, length(p)));
   // (none above the sea's top)
   vFade *= step(cameraPosition.y + p.y, -0.3);
-  gl_PointSize = uSize * (0.6 + fract(position.x * 91.0) * 0.9) / max(0.5, -mv.z);
+  gl_PointSize = uDrawn * uSize * (0.6 + fract(position.x * 91.0) * 0.9) / max(0.5, -mv.z);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -407,10 +409,11 @@ export function buildMotes(water, n = 260, rng = Math.random) {
   for (let i = 0; i < pos.length; i++) pos[i] = rng();
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const uniforms = { uDvTime: water.uniforms.uDvTime, uBox: { value: new THREE.Vector3(26, 14, 26) }, uSize: { value: 40 }, uCol: { value: new THREE.Color('#eafcff') }, uGlow: { value: 0.5 } };
+  const uniforms = { uDvTime: water.uniforms.uDvTime, uBox: { value: new THREE.Vector3(26, 14, 26) }, uSize: { value: 40 }, uCol: { value: new THREE.Color('#eafcff') }, uGlow: { value: 0.5 }, uDrawn: drawing.drawn };
   const mat = new THREE.ShaderMaterial({ vertexShader: MOTE_VERT, fragmentShader: MOTE_FRAG, uniforms, transparent: true, depthWrite: false, fog: false });
   const points = new THREE.Points(geo, mat);
   points.name = 'dive:motes';
+  quick(points);
   points.frustumCulled = false;
   points.renderOrder = 2;
   return {

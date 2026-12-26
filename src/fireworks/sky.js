@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { glowBoost } from '../toon.js';
 import { seaFlash } from '../ocean.js';
 import { STRIDE, RING } from './shells.js';
+import { drawing, quick, TRUST_ALL } from '../render/drawing.js';
 
 const vert = /* glsl */ `
 attribute vec3 aVel;
@@ -76,6 +77,7 @@ void main() {
 }`;
 
 const frag = /* glsl */ `
+uniform float uTrust; // (render/drawing.js)
 varying vec4 vCol;
 varying float vSoft;
 void main() {
@@ -84,6 +86,8 @@ void main() {
   // a spark is a hot centre in a faint halo; smoke is soft all through
   float shape = mix(s * (0.25 + 1.5 * s * s), smoothstep(0.0, 0.75, s), vSoft);
   gl_FragColor = vec4(vCol.rgb * shape, vCol.a * min(shape, 1.0));
+  // (a spark covers nothing, but it is gone by the next frame: a touch of cover says so)
+  gl_FragColor.a = max(gl_FragColor.a, uTrust * ${TRUST_ALL} * min(1.0, 2.0 * shape * max(vCol.r, max(vCol.g, vCol.b))));
   #include <colorspace_fragment>
 }`;
 
@@ -109,7 +113,7 @@ export class FireworkSky {
     }
     this.uniforms = {
       uTime: { value: 0 }, uWind: { value: new THREE.Vector3() }, uDay: { value: 0 }, uBoost: { value: 1 },
-      uViewH: { value: 800 }, uSmoke: { value: new THREE.Color(1, 1, 1) },
+      uViewH: { value: 800 }, uSmoke: { value: new THREE.Color(1, 1, 1) }, uTrust: drawing.trust,
     };
     this.material = new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader: vert, fragmentShader: frag,
@@ -128,6 +132,7 @@ export class FireworkSky {
       const target = renderer.getRenderTarget();
       this.uniforms.uViewH.value = target ? target.height : renderer.getDrawingBufferSize(_size).y;
     };
+    quick(this.points);
     scene.add(this.points);
   }
 

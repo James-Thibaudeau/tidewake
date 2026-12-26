@@ -71,7 +71,7 @@ The groups run several at a time, and one whose inputs haven't changed since it 
 
 In the browser console, `tidewake.debug.help()` lists helpers for jumping around the game while testing, and for measuring it: `tidewake.debug.profile()` counts what a frame draws, `tidewake.debug.bench()` times it.
 
-Visual effects run on the High quality setting. To compare, add `?fx=0` to the URL to turn them all off, or pick some with `?fx=edges,bloom,grade,smaa,shadows,rim`. In the console, `tidewake.fx.setEnabled(false)` flips them at runtime. The sea's large features work the same way: `?sea=0` turns off the shallows, gusts and cloud shadows, `?sea=gusts,shade` picks some.
+The pause menu has four quality settings: Low (no effects), Medium, High and Ultra. To compare, add `?fx=0` to the URL to turn the effects off, or pick some with `?fx=edges,bloom,grade,taa,shadows,rim` (`smaa` in place of `taa` is Medium's way of smoothing edges), and `?draw=1` to draw the scene at full size. In the console, `tidewake.fx.setEnabled(false)` flips them at runtime. The sea's large features work the same way: `?sea=0` turns off the shallows, gusts and cloud shadows, `?sea=gusts,shade` picks some.
 
 ## Look at the art
 
@@ -329,7 +329,7 @@ src/
   outfit-hair.js  the hair styles, in locks from a scalp with a hairline
   outfit-hats.js  the hats, and pressing the hair to fit inside each
   ocean.js        toon water shader; the shallows, gusts and cloud shadows; the clear shallows of home waters; a rogue wave's dark wall; the map of the world's shores; the foam's drift, moved each frame
-  sea-shadow.js   the shadows the boat, the cliffs and the towns throw on the sea, read from the sun's shadow maps (fx.js): when there are any, how far off they go, and the GLSL for the sea, the surf and the wake (pure)
+  sea-shadow.js   the shadows the boat, the cliffs and the towns throw on the sea, read from the sun's shadow maps (render/cel-shadows.js): when there are any, how far off they go, and the GLSL for the sea, the surf and the wake (pure)
   sea-foam.js     the sea's foam: how much by distance from a shore and by the wind, whitecaps on the crests, the drift and the frame that follow the wind; the rules and the same rules as GLSL (pure)
   sky.js          sky dome, sun/moon/stars, clouds, the northern lights, lighting
   weather.js      weather states, wind, rain, lightning, wind streaks
@@ -365,7 +365,16 @@ src/
   debug-eruption.js  tidewake.debug.eruption(), the test pilot debug.evacuate(), and debug.refugees() for the quests done
   eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach, afterwards, and the refugees' quests (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
-  fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
+  sea-noise.js    the small table the sea's noise is looked up in, and the hash it holds (pure)
+  fx.js           the door to the renderer: which effects are on (?fx=, ?draw=), drawing a frame, settling a single picture
+  render/pipeline.js the frame: the scene, what moved, ink, steady edges, the finish; when the picture starts afresh
+  render/drawing.js what the frame asks of the things in it: sizes in pixels, ink's least width, what TAA must take as it is
+  render/motion.js what has moved since the last frame, and by how much, drawn over the scene
+  render/ink.js   ink on silhouettes and creases, found from depth
+  render/taa.js   steady edges, and the full size from a smaller frame: this frame blended with the ones before (TAA)
+  render/finish.js bloom, the colour grade and tone, SMAA
+  render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge
+  render/quad.js  a pass over the whole picture
   render/tiers.js the four quality settings as data: effects, pixels, whether the pause menu offers them (pure; docs/rendering-plan.md)
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),

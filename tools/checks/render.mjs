@@ -18,8 +18,13 @@ export default async function render() {
   for (let q = 'low', k = 0; k < offered.length; k++) round.push(q = nextQuality(q));
   if (!low.offered || !high.offered || [...round].sort().join() !== [...offered].sort().join()) errors.push(`render/tiers.js: the pause menu goes round ${round.join(', ')}, and ${offered.join(', ')} are offered`);
   for (const q of names) if (!TIERS[nextQuality(q)].offered) errors.push(`render/tiers.js: from ${q} the menu goes to ${nextQuality(q)}, which isn't offered`);
-  const fx = source[join(SRC, 'fx.js')];
-  for (const e of EFFECTS) if (!new RegExp(`\\bf\\.${e}\\b`).test(fx)) errors.push(`fx.js: nothing asks for the effect "${e}"`);
+  if (low.draw !== 1) errors.push('render/tiers.js: Low draws at the size of the canvas');
+  for (const [q, T] of Object.entries(TIERS)) {
+    if (!(T.draw >= 0.5 && T.draw <= 1)) errors.push(`render/tiers.js: ${q} draws at ${T.draw} of the canvas (0.5 to 1)`);
+    if (T.effects.includes('taa') && T.effects.includes('smaa')) errors.push(`render/tiers.js: ${q} has both TAA and SMAA: the one replaces the other`);
+  }
+  const fx = source[join(SRC, 'fx.js')] + source[join(SRC, 'render', 'pipeline.js')] + source[join(SRC, 'render', 'finish.js')];
+  for (const e of EFFECTS) if (!new RegExp(`\\bf\\.${e}\\b|\\{[^}]*\\b${e}\\b[^}]*\\}\\) \\{`).test(fx)) errors.push(`fx.js, render/pipeline.js: nothing asks for the effect "${e}"`);
 
   const file = 'tools/render-kinds.json', K = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
   const made = new Set(), shaders = {}, painted = [];
@@ -28,6 +33,7 @@ export default async function render() {
     const text = source[f], name = relative(SRC, f).split(sep).join('/');
     for (const m of text.matchAll(/new THREE\.(\w+Material)\b/g)) { made.add(m[1]); if (!K.materials[m[1]]) errors.push(`${rel(f)}:${lineOf(text, m.index)}: a ${m[1]}, a kind the renderer has no answer for: use another, or say in docs/rendering-plan.md what light, air and TAA do with it and add it to ${file}`); }
     for (const m of text.matchAll(/quality\s*[!=]==\s*'(\w+)'/g)) if (m[1] !== 'low') errors.push(`${rel(f)}:${lineOf(text, m.index)}: asks whether quality is "${m[1]}": ask render/tiers.js, or whether it is 'low'`);
+    if (/colorWrite: false/.test(text) && !/\bunseen\(/.test(text)) errors.push(`${rel(f)}: a material with colorWrite: false opens alpha for what is drawn after it, and TAA reads alpha: wrap its mesh in unseen() (render/drawing.js)`);
     const own = (text.match(/new THREE\.ShaderMaterial\b/g) || []).length;
     if (own) shaders[name] = { makes: own, sharedAir: text.includes('#include <fog_fragment>') };
     if (text.includes("setAttribute('color'")) painted.push(name);

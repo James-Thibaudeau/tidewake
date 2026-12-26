@@ -6,12 +6,12 @@ import { SRC, load, source } from './lib/source.mjs';
 export default async function seashadow() {
   const errors = [];
   const S = await load('sea-shadow.js');
-  const fx = source[join(SRC, 'fx.js')];
+  const cel = source[join(SRC, 'render', 'cel-shadows.js')];
   if (S.castStrength(0.9, 0, 0) !== S.SEA_CAST.most) errors.push('no whole shadow under a high sun in a clear sky');
   for (const [what, ...a] of [['at night', 0.9, 1, 0], ['under an overcast sky', 0.9, 0, 1], ['with the sun on the horizon', 0.05, 0, 0]]) if (S.castStrength(...a) !== 0) errors.push(`there is a shadow on the sea ${what}`);
   for (let y = 0.02; y <= 1; y += 0.02) if (S.castStrength(y, 0, 0) < S.castStrength(y - 0.02, 0, 0)) { errors.push(`a shadow gets fainter as the sun climbs past ${y.toFixed(2)}`); break; }
-  const splits = fx.match(/const SHADOW_SPLITS = \{ desktop: \[(.*?)\], touch: \[(.*?)\] \};/);
-  if (!splits) errors.push('fx.js: SHADOW_SPLITS has gone (update this check)');
+  const splits = cel.match(/const SHADOW_SPLITS = \{ desktop: \[(.*?)\], touch: \[(.*?)\] \};/);
+  if (!splits) errors.push('render/cel-shadows.js: SHADOW_SPLITS has gone (update this check)');
   for (const list of splits?.slice(1) || []) { const reach = Number(list.split(',').at(-1)), [from, to] = S.castEnds(reach); if (!(from > 0 && from < to && to < reach)) errors.push(`shadows on the sea end at ${to} m, not short of where the maps do (${reach} m)`); }
   // Low: nothing compiled in. Then the maps come (fx.js), to a material made before them and one made after
   const mat = () => ({ uniforms: {}, defines: { LOW_Q: 1 } }), early = S.takeCast(mat());

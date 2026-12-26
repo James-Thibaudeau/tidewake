@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { ERUPTION } from './config.js';
 import { glowTexture } from './world.js';
 import { glowBoost, toonMaterial, toonGradient } from './toon.js';
+import { quick } from './render/drawing.js';
 import { waveHeight } from './waves.js';
 import { Puffs } from './sea-life.js';
 import { lerp, clamp, smoothstep } from './util.js';
@@ -85,6 +86,7 @@ export class Fireballs {
         s.scale.setScalar(14 * (1 - i / (TRAIL + 1)));
         return s;
       });
+      for (const o of [halo, ...trail]) quick(o);
       for (const o of [ring, disc, ball, halo, ...trail]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
       return { ring, disc, ball, halo, trail, busy: false };
     });
@@ -106,6 +108,7 @@ export class Fireballs {
       const ring = new THREE.Mesh(foamGeo, new THREE.MeshBasicMaterial({ color: 0xf2f7fa, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
       const flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: 0xffa050, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       const spout = new THREE.Mesh(spoutGeo, wet()), sheet = new THREE.Mesh(sheetGeo, wet());
+      quick(flash);
       for (const o of [ring, flash, spout, sheet]) { o.visible = false; o.frustumCulled = false; o.renderOrder = 3; scene.add(o); }
       return { ring, flash, spout, sheet, busy: false };
     });

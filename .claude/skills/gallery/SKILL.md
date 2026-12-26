@@ -27,6 +27,10 @@ gallery.frame()                            // draw before a screenshot when the 
 
 The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`.
 
+Two work only in the URL, as the page loads: `quality=medium|ultra` for those settings
+(High otherwise) and `draw=0.5-1` for the share of the canvas the scene is drawn at.
+Pictures settle before they are shown (16 frames, for TAA); with `play=1` they run as in the game.
+
 ## Subjects
 
 - The ship wears the paint yard's choices: `hullPaint`, `trim`, `deck`, `cloth`,

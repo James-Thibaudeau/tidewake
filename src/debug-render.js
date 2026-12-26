@@ -52,18 +52,7 @@ function partsOf(g) {
   out['ink hulls'] = () => hide(scene, (m) => m.userData.outline);
   out['see-through'] = () => hide(scene, (m) => m.transparent);
   if (g.ocean.mesh.visible && g.ocean.mesh.parent === scene) out.sea = () => { g.ocean.mesh.visible = false; return () => { g.ocean.mesh.visible = true; }; };
-  const passes = fx.composer && fx.enabled ? fx.composer.passes : [];
-  for (const P of passes) {
-    if (P === fx.renderPass) continue;
-    const name = (P.effects || []).map((e) => e.name.replace('Effect', '').toLowerCase()).join(' + ') || P.name;
-    out[name] = () => {
-      // (the last pass draws to the screen: without it, the one before does)
-      const last = P.renderToScreen, before = passes[passes.indexOf(P) - 1];
-      P.enabled = false;
-      if (last) before.renderToScreen = true;
-      return () => { P.enabled = true; if (last) before.renderToScreen = false; };
-    };
-  }
+  if (fx.pipeline && fx.enabled) Object.assign(out, fx.pipeline.parts());
   return out;
 }
 
@@ -71,14 +60,12 @@ const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 /**
  * What each part of the view you are in costs, in ms a frame: the frame with it less the frame without it
- * (the middle of `rounds` goes, each way in turn, `frames` frames at a time). `at 75% size` is what drawing at
- * three quarters of the width and height saves. The parts needn't add up to the frame: what nothing hides is drawn
+ * (the middle of `rounds` goes, each way in turn, `frames` frames at a time). The parts needn't add up to the frame: what nothing hides is drawn
  * instead of what is left out, and the solid things aren't listed. Differences under about 0.1 are noise.
  */
 export function passes(g, api, { frames = 10, rounds = 5 } = {}) {
   if (g.fx.csm) g.fx.scan(g.view.scene);
   const parts = partsOf(g), canvas = g.renderer.domElement, size = [canvas.width, canvas.height], out = {}, all = [];
-  parts['at 75% size'] = () => { const S = drawAt(g, size.map((n) => Math.round(n * 0.75))); S.on(); return () => { S.off(); }; };
   for (const [name, leaveOut] of Object.entries(parts)) {
     const diffs = [];
     for (let k = 0; k < rounds; k++) {
@@ -142,7 +129,7 @@ export async function views(g, api, { only = VIEW_NAMES, size = SIZE, frames = 4
         api.step(0.1);
         if (g.elapsed === was) { out[name] = { error: 'the game is standing still: something is open over it' }; continue; }
         const P = api.profile(), ms = middle([0, 1, 2].map(() => api.bench(frames).ms)), t0 = performance.now();
-        for (let i = 0; i < frames; i++) api.frame();
+        for (let i = 0; i < frames; i++) api.draw();
         const js = (performance.now() - t0) / frames;
         out[name] = { ms: round(ms), js: round(js), ...(parts ? { parts: passes(g, api).parts } : {}), calls: P.calls, triangles: P.triangles };
       } finally { at.off(); }

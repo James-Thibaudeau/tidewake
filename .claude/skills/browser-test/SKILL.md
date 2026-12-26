@@ -61,7 +61,10 @@ tidewake.debug.restoreSave()              // when you're done: real save back, r
   that for going ashore.
 - A storm while you're ashore drags the anchor below refit 3:
   `debug.weather('storm')` then `debug.step(…)` runs its countdown.
-- Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some.
+- Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some, and
+  `?draw=1` draws the scene at full size (0.75 on Medium and High).
+- On High a picture settles over several frames. `frame()` draws 16 and is what a
+  screenshot wants; `draw()` draws one, for timing or to see a frame in motion.
   The sea's large features likewise: `?sea=0`, or `?sea=shallows,gusts,shade`.
 - For how something *looks*, use the `gallery` skill instead: fixed cameras and
   light, and it never touches the save.
