@@ -190,6 +190,12 @@ said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
   *Pay for the…*, and `await` about 3 s (real fades): the camera looks at the house over the roofs, and with the third the evening and its two
   cards follow. `far('house', n)` and `far('dock')` refuse while you walk. After a reload the dock's prompt takes 4 s to come back.
 
+- **The villages** (24.7): `await far('dock', 'north' | 'south')`, `step(1)`, then `town()` with no port walks wherever you are docked. Records:
+  `state.towns['far:7']` (Warmwell) and `['far:21']` (Lionhead). Warmwell: stand in `ashore.level.way.pools[0]` and step for the toast, once ever
+  (`met` has `springs`). Lionhead: `ashore.level.near.inside.storey` is the floor the pagoda is cut open at (-1 outside); `'sit'` gives `figurehead:lionDog`.
+  To walk for real, define `input.move` as a getter that steers along `walks(walkMap(level), …).path(…)` (`ashore/town-walk.js`), from the pier up and
+  the same path back: the shortest way back hugs the pier's edge and falls in.
+
 ## Under water (Phase 23.2)
 
 The test tank is reached only by `await tidewake.debug.dive()`; the sites at sea are below. What to check, each

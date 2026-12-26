@@ -8,7 +8,7 @@
 //                     (walking, dropping, jumping as high as you can) a way back to the pier with nothing
 //                     harder than ASHORE.design's jump; no drop onto anything but water higher than
 //                     design.safeDrop; and the test walker over all of it with the real controller
-//   walkPath(L, path) the test walker: the real controller, steered along a path, never jumping
+//   walkPath(L, path) the test walker: the real controller, steered along a path, never jumping (`each(ctl, dt)` after every step)
 // Pure (no three.js, no DOM), so tools/check.mjs runs it in Node.
 import { ASHORE } from '../config.js';
 import { query, overlaps, terrainNormal } from './collide.js';
@@ -205,7 +205,7 @@ function reachBack(M, to, up) {
  * The test walker: the real controller from the first point of `path` to its last, steering at the next
  * point (the farthest within reach), walking, never jumping. Returns { ok, time, at, why }.
  */
-export function walkPath(L, path, P = ASHORE, { dt = 1 / 60, run = false } = {}) {
+export function walkPath(L, path, P = ASHORE, { dt = 1 / 60, run = false, each = null } = {}) {
   const ctl = new CharacterController(L, P), A = path[0];
   ctl.teleport(A.x, A.y + 0.05, A.z, 0);
   // `got`: the last point reached; `still`: how long since the walker got any closer. Held up a moment, it
@@ -227,6 +227,7 @@ export function walkPath(L, path, P = ASHORE, { dt = 1 / 60, run = false } = {})
     if (still > 1) { const side = Math.floor(still / 0.3) % 2 ? 1 : -1; [wx, wz] = [wx * 0.5 - wz * side, wz * 0.5 + wx * side]; }
     const ev = ctl.update(dt, { wishX: wx, wishZ: wz, run });
     t += dt;
+    each?.(ctl, dt);
     if (ev.splashed) return { ok: false, time: t, at: { ...p }, why: 'fell in the water' };
     if (ev.jumped) return { ok: false, time: t, at: { ...p }, why: 'jumped' };
     if (t > 600) return { ok: false, time: t, at: { ...p }, why: 'out of time' };

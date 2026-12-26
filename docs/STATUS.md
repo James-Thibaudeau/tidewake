@@ -5081,12 +5081,12 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together) and
-the half of 24.7 on foot (walking the two villages) can go ahead. 23.7,
+[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together)
+can go ahead, and 24.8 once 24.7 is played. 23.7,
 the drowned court and the lip of the Deep, is built and waits to be played.
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
 and the town on foot) and the
-half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be played. 24.6a, the
+whole of 24.7 (Warmwell and Lionhead, sailed to and walked) are built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
 sea and the diving gear, is built and waits to be played: whether the slow walk
@@ -5824,10 +5824,34 @@ picked up any time.
       its dock, a wreck coming to each, an old save with names on both
       islands, a phone's board, the far page, the way home. Nobody has played
       it by hand, and the frame rate has not been measured on a phone.
-  - [ ] 24.7, the half on foot: *Step ashore* at both, their
-    people, the ways up, the benches and keepsakes, the springs' toast. What
-    it picks up is in the plan. The words are approved (section 12 of
-    [far-sea-text.md](far-sea-text.md)).
+  - [x] 24.7, the half on foot (PRLINK): **Warmwell and Lionhead
+    walked.** *Step ashore* at both, fifteen people of their own in each, with
+    the approved words (section 12 of [far-sea-text.md](far-sea-text.md)).
+    - **Warmwell:** the way up goes past the hot springs to a bench above
+      them, looking over the bath house to your ship. You can wade into two
+      of the pools (the toast, once), somebody is already in one up to their
+      neck, and somebody is clearing snow off the bath house's roof. By the
+      bench: the quilted jacket.
+    - **Lionhead:** the way up is inside the pagoda, five storeys of stairs to
+      a gallery under the top roof. While you are inside, the front of it is
+      cut away at your storey, so the view looks straight in; come out and it
+      is whole. By the bench: the lion-dog figurehead, at the paint yard.
+    - Neither sea's layout moved, no budget was raised, and neither town has
+      any writing in it. The locked keepsakes name no port.
+    - A far port's lighthouse glow now fades as the view comes right up to
+      it: from Warmwell's bench at night it hid everything else.
+    - Checks: `townwalk`, `townplay`, `townfolk`, `townnear`, `benches` and
+      `far` hold both. New: the game's camera all the way up and down the
+      pagoda with no lurch (it found one of 7.6 m, from the window sills), its
+      storeys cut with nothing left overhead, and people stood in water or on
+      a roof.
+    - Looked at in the gallery on High and Low, by day, dusk and night
+      (`east-streets`, `village-ways`, `town-keepsakes`). Tested in the
+      browser by script: both walked from the pier to the bench and aboard
+      again, the keepsakes, the springs, everybody at Warmwell who has a line
+      of their own, a reload at each, Lionhead at a phone's size.
+    - **Nobody has played it by hand**, held the stick on the pagoda's stairs,
+      or measured the frame rate on a phone.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

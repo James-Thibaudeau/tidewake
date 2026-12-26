@@ -128,7 +128,10 @@ function lotColliders(T, out) {
     else { const y0 = L.base - 0.7; out.push(obox(L.x, (y0 + L.floor) / 2, L.z, L.hw + 0.15, (L.floor - y0) / 2, L.hd + 0.15, L.yaw, 'stone')); }
     // (a hollow one, that you go up inside: its walls, and the rest of it but the solid blocks they stand for)
     if (tpl.shell) partColliders(M, tpl.shell, out, 'shell');
-    partColliders(M, tpl.shell ? tpl.parts.filter((p) => p[1] !== 'hall') : tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
+    // (what hangs on a hollow one over your head, its lanterns, goes with its walls when it is cut open: camera.js)
+    const hung = (p) => !!tpl.shell && p[6] > tpl.cuts.at[0] + 1.6;
+    if (tpl.shell) partColliders(M, tpl.parts.filter((p) => p[1] !== 'hall' && hung(p)), out, 'shell');
+    partColliders(M, tpl.shell ? tpl.parts.filter((p) => p[1] !== 'hall' && !hung(p)) : tpl.parts, out, L.role === 'feature' || L.role === 'mill' ? 'stone' : 'wood');
     // the steps down from its door, built up from the ground
     for (const p of K.things.steps.slice(0, L.steps)) {
       const [, , w, h, d, x, y, z] = p, lx = (L.mirror ? -1 : 1) * (x + (tpl.door || 0)), lz = z + L.hd, y0 = L.base - 0.7, y1 = L.floor + y + h;

@@ -142,7 +142,7 @@ export class FollowCamera {
       // (a town's cornice is thin, and as wide as its tower: you would look down from inside it)
       return Math.max(c.h[0], c.h[2]) < 0.45 || (c.h[1] < 0.18 && !(L.streets && Math.min(c.h[0], c.h[2]) > 2));
     };
-    this.solid = { n: L.colliders.length, open, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || [])], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
+    this.solid = { n: L.colliders.length, open, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || []).filter((c) => !(open && c.tag === 'shell'))], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
     return this.solid;
   }
 

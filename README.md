@@ -229,6 +229,7 @@ src/
                   places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
                   walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
                   draws in all) + town-people-play.js (the game's side: who says what as you walk up) +
+                  town-inside.js (going up inside Lionhead's pagoda: cut open at the storey you are on) +
                   town-bench.js (the bench at the top: sitting down, the view, the keepsake beside it),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
@@ -302,6 +303,7 @@ src/
   town-record.js  what the save keeps of the towns you have walked, and under what name (pure)
   town-tops.js    the bench at the top of each town: how its view is framed, the keepsake beside it, how near the top you are (pure)
   town-near-way.js  the way up drawn in the near kit: stairs, galleries, rails, the bench, the keepsake's parcel (pure)
+  town-near-inside.js  the inside of a building you go up (Lionhead's pagoda), a storey at a time (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,

@@ -16,7 +16,7 @@
 //   update(dt)      while you walk: your ship riding the swell at the pier, the town's lamps, clock and boats
 // While you walk you are still in port (game.inPort): what you buy is banked, the save is a port's, and a
 // reload puts you at the pier docked. WALKABLE says which towns can be walked: all nine at home (Saltmarsh's until the mountain
-// wakes: `I.camp`), and Rowanmouth in the far sea. The town is always one of the sea the boat is in (game.seaWorld), and nothing
+// wakes: `I.camp`), and all three in the far sea (Rowanmouth, Warmwell and Lionhead). The town is always one of the sea the boat is in (game.seaWorld), and nothing
 // here goes by a port's bare number: a far port's is some home port's too (its record: town-record.js townKey; Sable: sableIn).
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';

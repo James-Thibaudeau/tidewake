@@ -509,10 +509,11 @@ function tube(B, a, b, r, col) {
  */
 export function walkNear(level, N) {
   const kerb = laidTop(N.ground, { all: true });
-  const screens = [];
+  // (on the walls of a building you go up inside, they go when those are cut open: camera.js)
+  const screens = [], F = level.inside?.frame, on = (M) => !!F && Math.hypot(M.x - F.x, M.z - F.z) < 0.5;
   for (const { kind, parts, M } of N.near.items) {
     if (kind === 'sign') screens.push(partBox(['box', '', 0.24, 0.9, 1.1, 0, 1.93, 0.53], M));
-    if (kind === 'facade') for (const p of parts) if (p[0] === 'box' && p[6] > 2 && Math.max(p[2], p[4]) > 0.5) screens.push(partBox(p, M));
+    if (kind === 'facade') for (const p of parts) if (p[0] === 'box' && p[6] > 2 && Math.max(p[2], p[4]) > 0.5) screens.push(on(M) ? { ...partBox(p, M), tag: 'shell' } : partBox(p, M));
   }
   // (a door you stand at on a kerb is that much higher)
   const places = level.places.map((Q) => ({ ...Q, y: Math.max(Q.y, kerb(Q.x, Q.z)) }));
