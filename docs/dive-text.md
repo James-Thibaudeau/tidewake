@@ -46,8 +46,8 @@ Blanks the game fills in: `{gold}` a price, `{depth}` metres, `{n}` a count,
 
 ## 1. The gear
 
-A card at any shipwright once the Copper-Clad Hull is fitted, beside the
-anchor's. Each tier says how deep, how far and how long.
+A card at any shipwright, beside the anchor's, locked until the
+Copper-Clad Hull is fitted (line 56). Each tier says how deep, how far and how long.
 
 | # | Where | Line |
 |---|---|---|
@@ -164,3 +164,4 @@ Lines the game needed that were not in the draft. They are in
 | 53 | `JOB.court.text` | A scholar was drawing the carvings at {site} and dropped her lamp over the side. "Do mind the fish. They look put out enough already." |
 | 54 | the carved fish's hint in the wardrobe (`cosmetics.js`) | In the drowned court, off Sunken Temple Isle |
 | 55 | `DOWN.current` (toast, the first current that stirs near you; it said a cold island's line about wind and pennants) | A current is stirring! Wait for it to go slack, then hop across. |
+| 56 | `GEAR.needs` (the gear's button before the hull is fitted; `{hull}` is its name) | Needs the {hull} |

@@ -82,8 +82,8 @@ Decisions (open to change):
 
 ### The gear
 
-Offered at any shipwright once the Copper-Clad Hull is fitted, as a card
-in the grid beside the anchor's:
+A card in any shipwright's grid beside the anchor's, locked until the
+Copper-Clad Hull is fitted:
 
 | Tier | Name (working) | Reaches | Air | Cost (a starting point) |
 | --- | --- | --- | --- | --- |

@@ -5430,7 +5430,9 @@ picked up any time.
     open: `ui/dive.js`). Slow down by the buoy and E is *"Dive"*, or the prompt
     says why not. `dive.js` (`game.dive`) runs it. The gear is a card at any
     shipwright once the Copper-Clad Hull is fitted (1,500, 3,000 and 5,000
-    gold, still to be tuned in 23.8). Saved in `state.dive` (`tier`, `told`, `sites`), so no
+    gold, still to be tuned in 23.8); before that the card is there but locked, its
+    button *"Needs the Copper-Clad Hull"*, since a dive site sends a captain with no
+    gear to the shipwright whatever their hull. Saved in `state.dive` (`tier`, `told`, `sites`), so no
     island's record moves; a reload during a dive is at the helm by the buoy.
     Half the salvage jobs with a site in range name one your gear reaches
     (`dive-jobs.js`): an ordinary retrieve quest whose item waits by the site's
