@@ -7542,12 +7542,12 @@ const checks = {
     expect(hull?.tiers[DIVE.needs.lvl]?.label === 'Copper-Clad Hull', `the gear waits for ${hull?.tiers[DIVE.needs.lvl]?.label}, not the Copper-Clad Hull`);
     for (let lvl = 0; lvl < hull.tiers.length; lvl++) {
       const N = R.nextGear(R.blankDive(), { hull: lvl });
-      expect(lvl < DIVE.needs.lvl ? N === null && !R.gearShown(R.blankDive(), { hull: lvl }) : N?.tier === 1 && N.cost === G[1].cost, `with hull ${lvl} the shipwright sells ${JSON.stringify(N)}`);
+      expect(lvl < DIVE.needs.lvl ? N === null && !R.gearSold(R.blankDive(), { hull: lvl }) : N?.tier === 1 && N.cost === G[1].cost, `with hull ${lvl} the shipwright sells ${JSON.stringify(N)}`);
     }
     for (let t = 1; t <= top; t++) {
       const N = R.nextGear({ tier: t }, { hull: 0 });
       expect(t === top ? N === null : N?.tier === t + 1 && N.cost === G[t + 1].cost, `owning tier ${t} the shipwright sells ${JSON.stringify(N)}`);
-      expect(R.gearShown({ tier: t }, {}), `owning tier ${t} the gear has no card`);
+      expect(R.gearSold({ tier: t }, {}), `owning tier ${t} the gear is no longer sold`);
       const line = GEAR.tiers[t] || '';
       expect(line.includes(`${G[t].depth} m`) && line.split(': ').length === 2, `GEAR.tiers[${t}] should say its name and ${G[t].depth} m: "${line}"`);
     }

@@ -13,9 +13,9 @@
 // dive: ashore.js keeps it through the island it is handed (`record`).
 // A dive isn't saved part way: what you pick up is kept as you find it, and a
 // voyage loaded during one is at the helm by the buoy (`voyage.dive`).
-import { DIVE } from './config.js';
+import { DIVE, UPGRADES } from './config.js';
 import { seaAt } from './sea-zones.js';
-import { placeSites, siteOpen, mayDive, nextGear, gearShown, blankSite, nearestIsland, siteNames } from './dive-rules.js';
+import { placeSites, siteOpen, mayDive, nextGear, gearSold, blankSite, nearestIsland, siteNames } from './dive-rules.js';
 import { buildDiveLevel } from './ashore/dive.js';
 import { SeaDive } from './sea-dive.js';
 import { GEAR, SITE, DOWN } from './dive-text.js';
@@ -121,21 +121,23 @@ export class Dive {
 
   // -------------------------------------------------------- the shipwright
   /**
-   * The gear's card in the shipwright's grid: { tier, tiers, name, cur, next, more, quote, button } or
-   * null before the Copper-Clad Hull. The first call at port that has it, the shipwright says a word.
+   * The gear's card in the shipwright's grid: { tier, tiers, name, cur, next, more, quote, button }.
+   * Before the Copper-Clad Hull it is locked: the first tier, and a dead button that says which hull it
+   * needs. The first call at port that sells it, the shipwright says a word.
    */
   card() {
     const g = this.game, s = g.state, D = this.D;
-    if (!gearShown(D, s.upgrades)) return null;
-    if (!D.told.card) { D.told.card = true; this.intro = true; }
-    const N = nextGear(D, s.upgrades), words = (t) => { const [name, ...more] = GEAR.tiers[t].split(': '); return { name, more: cap(more.join(': ')) }; };
+    const sold = gearSold(D, s.upgrades);
+    if (sold && !D.told.card) { D.told.card = true; this.intro = true; }
+    const N = sold ? nextGear(D, s.upgrades) : { tier: 1 }, words = (t) => { const [name, ...more] = GEAR.tiers[t].split(': '); return { name, more: cap(more.join(': ')) }; };
     const next = N && words(N.tier);
     return {
       tier: D.tier, tiers: DIVE.gear.length - 1, name: GEAR.title,
       cur: D.tier ? words(D.tier).name : GEAR.text,
       next: next?.name || null, more: next ? next.more : words(D.tier).more,
       quote: this.intro ? GEAR.shipwright : null,
-      button: N ? { label: fill(GEAR.buy, { gold: N.cost.toLocaleString('en-US') }), enabled: s.banked >= N.cost } : { label: GEAR.owned, enabled: false },
+      button: !sold ? { label: fill(GEAR.needs, { hull: UPGRADES.find((u) => u.key === DIVE.needs.key).tiers[DIVE.needs.lvl].label }), enabled: false }
+        : N ? { label: fill(GEAR.buy, { gold: N.cost.toLocaleString('en-US') }), enabled: s.banked >= N.cost } : { label: GEAR.owned, enabled: false },
     };
   }
 

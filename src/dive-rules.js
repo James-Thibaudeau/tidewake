@@ -71,11 +71,11 @@ export function siteDepth(kind, x, z) {
  */
 export function nextGear(dive, upgrades) {
   const tier = (dive?.tier | 0) + 1;
-  if (tier >= DIVE.gear.length || !gearShown(dive, upgrades)) return null;
+  if (tier >= DIVE.gear.length || !gearSold(dive, upgrades)) return null;
   return { tier, cost: DIVE.gear[tier].cost };
 }
-/** Does the shipwright's grid have the diving gear's card? */
-export const gearShown = (dive, upgrades) => (dive?.tier | 0) > 0 || (upgrades?.[DIVE.needs.key] | 0) >= DIVE.needs.lvl;
+/** Does the shipwright sell the diving gear yet? (Until then its card is locked: Dive.card in dive.js.) */
+export const gearSold = (dive, upgrades) => (dive?.tier | 0) > 0 || (upgrades?.[DIVE.needs.key] | 0) >= DIVE.needs.lvl;
 
 // ----------------------------------------------------------- what is saved
 /** state.dive before anything: no gear, nothing said, no site seen. */
