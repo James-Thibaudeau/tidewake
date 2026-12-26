@@ -67,7 +67,7 @@ After a change, run the checks. They need Node and nothing else:
 node tools/check.mjs
 ```
 
-The groups run several at a time, and one whose inputs haven't changed since it last passed is skipped, so after a small change this takes seconds to a minute; from cold, about two minutes. `--fresh` runs them all; `TIDEWAKE_CHECK_JOBS=2` runs fewer at once.
+The groups run several at a time, and one whose inputs haven't changed since it last passed is skipped, so after a small change this takes seconds to a minute; from cold, two to three minutes. `--fresh` runs them all; `TIDEWAKE_CHECK_JOBS=2` runs fewer at once.
 
 In the browser console, `tidewake.debug.help()` lists helpers for jumping around the game while testing, and for measuring it: `tidewake.debug.profile()` counts what a frame draws, `tidewake.debug.bench()` times it.
 
@@ -414,8 +414,9 @@ src/
                   by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it)
 tools/
   serve.py        static dev server, caching off
-  check-runner.mjs  how check.mjs runs its groups: in processes of their own, several at a time, skipping any whose inputs haven't changed since it passed
-  check.mjs       checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
+  check-runner.mjs  how check.mjs runs its groups: in processes of their own (the slowest in several parts), several at a time, skipping any whose inputs haven't changed since it passed
+  checks/         the groups, a file each, and in lib/ what they share (the source as text, the game's own world, the test climber)
+  check.mjs       runs the checks in Node: syntax, imports, text keys, element ids, the gallery, saves, the paint yard's catalogue, fireworks, how the boat rides the waves, ashore layouts, the grove and Archway climbs, the ridge walk's baked data
   bake-ridge.mjs  run by hand: fetches a real hiking route (OpenStreetMap) and the heights round it (Terrain Tiles)
                   and writes src/ashore/ridge-data.js; its downloads stay in tools/ridge-raw/ (not committed)
 .claude/

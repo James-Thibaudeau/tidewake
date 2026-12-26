@@ -4170,6 +4170,16 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     every worktree, with the hash of everything it read: the modules it
     imported, the files it read and the source it looked at. While none of
     that changes, it isn't run again (*unchanged since it passed*).
+- [x] **Checks that rerun only what changed** ([#222](https://github.com/James-Thibaudeau/tidewake/pull/222)): any edit to `check.mjs` ran
+  every group again, and three merges in four edited it.
+  - Each group is a file of its own in `tools/checks/`, what they share in
+    `tools/checks/lib/`. A change to one runs that group alone.
+  - `still` and `plans` laid out the same islands from the same four sides:
+    `plans` does it for both now.
+  - The seven slowest groups are split into parts that run side by side. The
+    longest single job went from about 3 minutes to under one.
+  - Nothing is checked less: every group reports the numbers it did before,
+    and faults planted in seven of them gave the same errors as the old script.
     Nothing changed: 2 s. A change to one UI file: 10 groups in 11 s.
     `--fresh` runs every group. A failure is never kept.
   - Most of the time went to `reaches` (`boulders.js`), which proves with
