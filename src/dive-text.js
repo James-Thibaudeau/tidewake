@@ -2,7 +2,8 @@
 // (change a line there and here together): the gear at the shipwright (GEAR), a
 // site at sea (SITE), under water (DOWN) and the board's jobs (JOB). The eight
 // Sightings cards are with the others in story-text.js. LIFE, and the lines
-// marked "working" below, came after the draft and wait to be read.
+// marked "working" below, came after the draft and wait to be read. The two
+// sites made by hand have words of their own: COURT and LIP.
 // Pure: no three.js, no DOM.
 export const GEAR = {
   title: 'Diving gear',
@@ -26,6 +27,8 @@ export const SITE = {
   noGear: 'A dive site. The shipwright sells diving gear.',
   // what a site is called ("the wreck off Gull Rock"): the kinds are working words but the wreck's
   kinds: { reef: 'reef garden', kelp: 'kelp forest', wreck: 'wreck', ice: 'ice' },
+  // …and the two made by hand, by their own names (as their banners have them)
+  names: { court: 'the drowned court', deep: 'the lip of the Deep' },
 };
 
 export const DOWN = {
@@ -41,6 +44,8 @@ export const DOWN = {
   reload: "You're back at the helm, by the buoy.",
   // working: what the chest at the way's end held
   chest: 'Old gold, a little green at the edges. It goes in the hold.',
+  // working: the first current that stirs near you
+  current: 'A current is stirring! Wait for it to go slack, then hop across.',
   // working: down a crack too deep for the hose
   setBack: 'Too deep for the hose: back at the last air bell.',
   setBackLine: 'Too deep for the hose: back at the anchor line.',
@@ -53,6 +58,19 @@ export const LIFE = {
   overhead: { whale: 'A great shadow passes overhead: the whale.', dolphins: 'Dolphins pass overhead.', turtles: 'Turtles paddle by overhead.' },
 };
 
+// The drowned court (23.7): its banner at the foot of the anchor line [title, line], and its keepsake
+export const COURT = {
+  banner: ['The drowned court', 'Every room, every carving, every coin'],
+  chest: 'A little stone fish on a cord, looking slightly disappointed in you. It has a twin on Grandma\'s mantelpiece. Find it in the Tailor\'s wardrobe.',
+};
+
+// The lip of the Deep (23.7): its banner, the edge, and what looks up
+export const LIP = {
+  banner: ['The lip of the Deep', 'The sea floor stops here'],
+  edge: 'Your lamp finds the cliff going down, and down, and no bottom.',
+  eye: 'Far below, something enormous turns over. One great eye opens and looks at you. Then it closes, and is gone.',
+};
+
 // The board's jobs, by the kind of site: { title, text, item }. The strongbox's
 // title and all the texts are approved; the items, the other two titles and the
 // tracker's lines are working ones.
@@ -62,6 +80,8 @@ export const JOB = {
   ice: STRONGBOX,
   kelp: { title: 'Salvage the old knife', text: 'A fisherman dropped his grandfather\'s knife at {site}. "It\'s down there somewhere. Bring it up?"', item: 'Old knife' },
   reef: { title: 'Salvage the buoy\'s bell', text: "The harbor's bell buoy lost its bell at {site}. It's somewhere on the bottom.", item: "Buoy's bell" },
+  // working: the drowned court's
+  court: { title: 'Salvage the bronze lamp', text: 'A scholar was drawing the carvings at {site} and dropped her lamp over the side. "Do mind the fish. They look put out enough already."', item: 'Bronze lamp' },
   dive: 'Dive at {site}',
   search: 'Search for {site}',
 };

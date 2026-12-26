@@ -10,7 +10,9 @@
 //                   forest's stalks, up towards the light; a wreck's prow, ribs
 //                   at the break, rails, rudder, stern lights and fallen mast,
 //                   with weed hanging from her; under the ice, the berg's foot
-//                   and floes overhead with teeth of ice under them
+//                   and floes overhead with teeth of ice under them; the drowned
+//                   court's walls, columns and statues (court-art.js); the lip of
+//                   the Deep's edge, cliff and tall rocks (deep-art.js)
 //   to climb        kelp stalks and the wreck's anchor chain, where the level's
 //                   ladders are (the rungs are the ladders' own: ladders.js)
 //   air bells       a bronze bell on a chain over each spot, the air's silver
@@ -24,8 +26,10 @@ import { mulberry32, TAU } from '../util.js';
 import { DIVE } from '../config.js';
 import { solid, placed, styleOf, headParts, slabParts, boxOf, bergParts, floeParts, crackParts, bellParts, climbParts, kelpParts, grassParts, fanParts, coralBits, anemoneParts, stoneParts, CORALS } from './dive-kit.js';
 import { KIND } from './dive-water.js';
+import { courtParts } from './court-art.js';
+import { lipFloor, stackParts } from './deep-art.js';
 
-const SAND = { reef: '#f3e3b0', kelp: '#cfc391', wreck: '#dccd9c', ice: '#dfe7ea' };
+const SAND = { reef: '#f3e3b0', kelp: '#cfc391', wreck: '#dccd9c', ice: '#dfe7ea', court: '#e3d6a4', deep: '#8f9aa0' };
 const FLOOR = { half: 126, step: 3 };
 // how much dressing: [high, low]
 const DRESS = {
@@ -33,6 +37,8 @@ const DRESS = {
   kelp: { kelp: [76, 34], grass: [30, 12], stone: [26, 10], fan: [6, 3] },
   wreck: { grass: [22, 9], stone: [16, 7], coral: [8, 4], plank: [7, 4] },
   ice: { ice: [24, 10], floe: [26, 13], grass: [6, 3] },
+  court: { grass: [34, 13], stone: [18, 7], coral: [14, 5], fan: [12, 5], anemone: [6, 3] },
+  deep: { stone: [40, 16], fan: [7, 3] },
 };
 
 /** The sand: a grid over the floor at the ground's height (in a crack, the height beside it). */
@@ -44,6 +50,7 @@ function floorGeometry(L, color) {
     for (const k of L.cracks) for (const s of [-1, 1]) { const d = (x - k.x) * k.dx + (z - k.z) * k.dz, q = L.groundAt(x + k.dx * (s * (k.half + 0.05) - d), z + k.dz * (s * (k.half + 0.05) - d)); if (Number.isFinite(q)) y = Number.isFinite(y) ? (y + q) / 2 : q; }
     return Number.isFinite(y) ? y : L.T.y0 + 0.15;
   };
+  if (L.deep) return lipFloor(L, color, ground);
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
     const x = -half + i * step, z = -half + j * step;
     pos.push(x, ground(x, z), z);
@@ -155,6 +162,7 @@ export function buildDiveArt(L, water, opts = {}) {
   for (const c of L.colliders) {
     if (c === L.berg) { hard.push(...bergParts(c, rng)); continue; }
     const piece = byId[c.piece] || (c.crumble && byId[c.crumble]), style = styleOf(c, piece);
+    if (c.made || style === 'column' || style === 'capital') continue; // (drawn by its place's own art, below)
     const list = c.type === 'cyl' ? headParts(c, style, rng, groundBy(c.x, c.z)) : slabParts(c, style, rng, piece?.kind === 'shelf' ? groundBy(boxOf(c).cx, boxOf(c).cz) : -Infinity);
     if (c.crumble) (crumbly[c.crumble] ||= []).push(...list); else hard.push(...list);
   }
@@ -162,6 +170,9 @@ export function buildDiveArt(L, water, opts = {}) {
   for (const b of L.bells) hard.push(...bellParts(b, -0.4));
   for (const l of L.ladders) { const C = climbParts(l, rng); hard.push(...placed(C.solid, l.x, l.y0, l.z, l.rot)); sway.push(...placed(C.soft, l.x, l.y0, l.z, l.rot)); }
   if (L.kind === 'wreck' || L.hull?.length) { const W = wreckDress(L, rng); hard.push(...W.solid); sway.push(...W.soft); }
+
+  if (L.court) { const K = courtParts(L, rng, low); hard.push(...K.solid); sway.push(...K.soft); }
+  if (L.deep) for (const k of L.deep.stacks) hard.push(...stackParts(k, rng));
 
   // ---- dressing, clear of the way and of what is solid
   let mx = 0, mz = 0, far = 0;

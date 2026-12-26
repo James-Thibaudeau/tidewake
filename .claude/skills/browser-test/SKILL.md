@@ -209,6 +209,11 @@ the bump (`dive-sting`, about 1.4 m back, a line the first time). `dive('moray')
 3 s for `dive-rear` then `dive-snap`; walk and it never looks. `dive('line', { overhead: 'whale' })` has one pass
 over now; or `sea('whale')` before diving. `dive()` lists them under `life`. A long test runs the dial down: `{ air: 80 }`.
 
+**The two made by hand (23.7).** `divesites('court', { gear: 2 })` and `divesites('deep', { gear: 3 })` put the boat there; the lip is not there
+(no prompt, `closed` in `divesites()`) until `state.rival.chapter = 8`. `dive('court')` and `dive('deep')` go down whatever the story says;
+`dive('eye')` stands you at the end of the lip: step 4 s for the eye (`turn`, `open`, `look`, `close`, `gone`, once a dive), its card and its line.
+On foot the prompt is `ashore.prompt`, not `tidewake.prompt`; a new page's first shot under water may show the fade clearing (pale): wait, then `frame()`.
+
 **At sea (23.6).** `divesites('reef', { off: 150 })` and step 1: charted, with a toast. `give({ upgrades: { hull: 2 } })`, dock,
 and the shipwright's grid has `button[data-gear]` (`state.dive.tier`). `divesites('reef')`, `step(.2)`: `tidewake.prompt` is
 *"Dive"*, or why not (`boat.speed = 8`; `weather('storm')` and step 12; `state.dayT = 0`). KeyE, then step with real `await`s until

@@ -25,7 +25,7 @@ import { sheltered, formSdf } from './island-forms.js';
 import { glowBoost } from './toon.js';
 import { Boat } from './boat.js';
 import { AutoHelm, SeaRace } from './race.js';
-import { layCourse, openWater, raceWater, rematchStart } from './race-course.js';
+import { layCourse, openWater, trenchOf, rematchStart } from './race-course.js';
 import { TowLine } from './tow.js';
 import { dismastedCanOpen } from './eruption-rules.js';
 import { Kraken } from './kraken.js';
@@ -210,17 +210,7 @@ export class Rival {
       if (s) P.mast = s;
     }
     // the Deep: the emptiest water on the chart
-    let best = null;
-    for (let x = -WORLD_HALF + 1100; x <= WORLD_HALF - 1100; x += 300) for (let z = -WORLD_HALF + 1100; z <= WORLD_HALF - 1100; z += 300) {
-      let room = Infinity;
-      for (const I of W.islands) room = Math.min(room, Math.hypot(I.x - x, I.z - z) - I.bound);
-      for (const F of W.reefs) room = Math.min(room, Math.hypot(F.x - x, F.z - z) - F.bound);
-      if (W.wreck) room = Math.min(room, Math.hypot(W.wreck.x - x, W.wreck.z - z) - W.wreck.bound);
-      // …that is neither rough water nor home waters, anywhere in the trench (300 m: the most its r can be)
-      if ([[0, 0], [300, 0], [-300, 0], [0, 300], [0, -300]].some(([ox, oz]) => !raceWater(x + ox, z + oz))) continue;
-      if (!best || room > best.room) best = { x, z, room };
-    }
-    P.deep = { x: best.x, z: best.z, r: clamp(best.room - 120, 220, 300) };
+    P.deep = trenchOf(W);
     for (const k of ['open', 'fog', 'mast']) {
       if (!P[k]) continue;
       // the chart's search circle contains the spot but isn't centred on it

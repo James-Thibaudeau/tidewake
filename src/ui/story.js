@@ -25,7 +25,8 @@ export class StoryUI {
     this.el.apName.textContent = name;
     this.el.apGold.textContent = fmt(gold);
     const bits = [];
-    bits.push(left.coins ? `${left.coins} coin${left.coins === 1 ? '' : 's'} left` : 'All coins found');
+    // (`none`: a place with nothing to take, the lip of the Deep)
+    if (!left.none) bits.push(left.coins ? `${left.coins} coin${left.coins === 1 ? '' : 's'} left` : 'All coins found');
     if (left.chest) bits.push('a chest is hidden here');
     if (left.flower) bits.push(left.flower);   // (a flower for the book grows here: ashore/flower-play.js)
     this.el.apLeft.textContent = bits.join(' · ');

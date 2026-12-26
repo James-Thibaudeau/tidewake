@@ -6,7 +6,8 @@
 // tier's hose (its reach from the anchor line, its depth), the coins, chests
 // and bells it must have, and every stretch of the way a fill of air by the
 // clock (stretchTime, dive-air.js). The test diver (dive-pilot.js) then walks
-// it for real. Pure data (no three.js), so it runs in Node.
+// it for real. A site with nothing to take (`bare`: the lip of the Deep) must
+// have no chest and no coins, and is held to all the rest. Pure data (no three.js), so it runs in Node.
 import { TAU } from '../util.js';
 import { DIVE } from '../config.js';
 import { polysOverlap } from './stairs.js';
@@ -124,16 +125,21 @@ export function validateSite(L) {
   }
   // the hose: everything a site needs within its reach and above its depth
   const need = [...L.route.map((n) => ['way', n]), ...L.bells.map((b) => [b.id, b]), ...L.coins.map((c) => [c.id, c]), ...L.chests.map((c) => ['cosmetic chest', c]),
-    ['chest', L.chest], ['vault', L.vault], ...L.branches.flatMap((b) => b.nodes.map((n) => [b.name, n]))];
+    ...(L.bare ? [] : [['chest', L.chest], ['vault', L.vault]]), ...L.branches.flatMap((b) => b.nodes.map((n) => [b.name, n]))];
   for (const [what, q] of need) if (!inHose(L, q.x, q.y, q.z)) { errors.push(`${what} at ${q.x.toFixed(1)}, ${q.y.toFixed(1)}, ${q.z.toFixed(1)}: past the hose (${L.hose.reach - DIVE.hose.edge} m out, ${L.hose.depth} m down)`); break; }
   // the chest is a walk away, never a few steps from where you land (the test tank is short on purpose)
   const out = L.chest ? Math.hypot(L.chest.x - L.line.x, L.chest.z - L.line.z) : 0;
   if (L.chest && !L.site?.way && out < L.hose.reach * D.chestOut) errors.push(`the chest is only ${out.toFixed(1)} m from the anchor line (at least ${(L.hose.reach * D.chestOut).toFixed(1)})`);
   if (-L.depth < -L.hose.depth - 1e-6) errors.push(`the floor is ${L.depth} m down, deeper than the hose reaches (${L.hose.depth})`);
   // coins, chests, bells
-  if (L.coins.length < 20 || L.coins.length > 40) errors.push(`${L.coins.length} coins (20 to 40)`);
-  if (L.chests.length !== 1) errors.push(`${L.chests.length} cosmetic chests (one)`);
-  if (!L.chest) errors.push('no chest at the end of the way');
+  if (!!L.bare !== !!DIVE.kinds[L.kind]?.bare) errors.push(`a ${L.kind} laid ${L.bare ? 'with nothing to take' : 'with something to take'}`);
+  if (L.bare) {
+    if (L.coins.length || L.chests.length || L.chest || L.vault) errors.push('something to take at a site with nothing to take');
+  } else {
+    if (L.coins.length < 20 || L.coins.length > 40) errors.push(`${L.coins.length} coins (20 to 40)`);
+    if (L.chests.length !== 1) errors.push(`${L.chests.length} cosmetic chests (one)`);
+    if (!L.chest) errors.push('no chest at the end of the way');
+  }
   if (!L.bells.length) errors.push('no air bell');
   for (const c of L.coins) if (L.cracks.some((k) => Math.hypot(k.x - c.x, k.z - c.z) < k.half + 0.3 && Math.abs((c.x - k.x) * -k.dz + (c.z - k.z) * k.dx) < k.len) && !Number.isFinite(L.groundAt(c.x, c.z)) && c.y <= L.line.y + 0.5) errors.push(`${c.id}: over a crack`);
   // air, by the clock: from the line or a bell to the next, and from the last to the chest and back

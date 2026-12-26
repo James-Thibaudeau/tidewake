@@ -2,7 +2,7 @@
 // (ashore/dive.js), under the water's own fog, with a ship moored overhead and
 // the diver in the gear (explorer-dive.js). `show=dive&view=spot`, with
 //   kind   tank (one of everything) | reef | kelp | wreck | ice, as far out as
-//          band=easy|medium|hard says
+//          band=easy|medium|hard says; or one made by hand (23.7): court | deep
 //   tier   the gear worn, 1-3 (the site's own unless said); ship=<tier> her hull
 //   low=1  the Low setting's dressing; who=0 no diver
 //   at     where, and what the diver is doing:
@@ -12,6 +12,10 @@
 //                                    stood there as debug.dive() stands you
 //          heads | shelf | wreck | deck | stern | berg | floes | weed
 //                                    close on one piece of the set dressing
+//          avenue | gate | court | fish | chapel | hall | capitals | throne | plan
+//                                    the drowned court's places (kind=court)
+//          rocks | lip | down | cliff | turn | gone
+//                                    the lip of the Deep's (kind=deep; at=eye is it looking up)
 //          diver | helmet | back | walk | float | duck | haul   the diver's poses
 //          shoal | ray | ray-fly | octopus | octopus-red | octopus-jet | seahorses |
 //          clam | clam-shut | turtleAsleep | seal | eye | jelly | jelly-bump |
@@ -24,7 +28,7 @@ import { buildDiveLevel } from '../ashore/dive.js';
 import { TANK, madeSite, spotsOf } from '../ashore/dive-tank-layout.js';
 import { diveGear } from '../explorer-dive.js';
 import { hoseFor } from '../ashore/dive-air.js';
-import { LAID } from '../dive-rules.js';
+import { KINDS } from '../dive-rules.js';
 import { DIVE } from '../config.js';
 import { DiveLife } from '../ashore/dive-creatures.js';
 
@@ -33,8 +37,23 @@ const DRESS = ['heads', 'shelf', 'wreck', 'deck', 'stern', 'berg', 'floes', 'wee
 const POSES = ['diver', 'helmet', 'back', 'walk', 'float', 'duck', 'haul'];
 const LIFE = ['shoal', 'ray', 'ray-fly', 'octopus', 'octopus-red', 'octopus-jet', 'seahorses', 'clam', 'clam-shut', 'turtleAsleep', 'seal', 'eye', 'jelly', 'jelly-bump', 'moray', 'moray-rear', 'moray-snap', 'whale', 'dolphins', 'turtles'];
 const PASSING = ['whale', 'dolphins', 'turtles'];
-export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', ...SPOTS, ...DRESS, ...POSES, ...LIFE];
-export const DIVE_KINDS = ['tank', ...LAID];
+// the two made by hand, place by place: where the diver stands (x, z, facing yaw; y the sand's unless given) and the camera's subject, span, yaw, pitch
+const T = Math.PI;
+const HAND = {
+  court: {
+    avenue: { me: [0, 2, 0], look: [0, 2, 9, 17, T, 0.12] }, gate: { me: [0, 14, 0], look: [0, 2.6, 18, 13, T, 0.08] }, court: { me: [0, 22, 0], look: [0, 2, 30, 24, T + 0.3, 0.3] },
+    fish: { me: [18, 30.8, 0], look: [18.4, 2.2, 32.3, 4.6, T + 0.35, 0.04] }, chapel: { me: [-15, 28.5, -T / 2], look: [-18.6, 1.8, 28.5, 9, T / 2, 0.16] }, hall: { me: [15.5, 30, T / 2], look: [21, 2, 30, 12, -T / 2, 0.12] },
+    capitals: { me: [33, 28.2, T, 4.5], look: [33, 4.4, 23, 16, 0.5, 0.25] }, throne: { me: [33, 14.6, T, 3.4], look: [33, 5.6, 11, 11, 0.35, 0.1] }, plan: { me: [0, 0, 0], look: [9, 0, 22, 32, T + 0.35, 0.46, 75] },
+  },
+  deep: {
+    rocks: { me: [-3.5, 14, 0], look: [-1, 2, 22, 20, T, 0.14] }, lip: { me: [0, 42.5, 0], look: [0, 1.4, 44, 9, T + 0.35, 0.3] }, down: { me: 'end', look: [0, -1, 51.5, 13, T, 0.84] },
+    cliff: { me: 'end', look: [0, -2.5, 50, 10, 0.75, 0.1] }, eye: { me: 'end', look: [0, -1, 53, 13, T, 0.84], hold: { state: 'look', u: 1, k: 1 } }, turn: { me: 'end', look: [0, -1, 53, 13, T, 0.84], hold: { state: 'turn', u: 0.55, k: 0 } },
+    gone: { me: 'end', look: [0, -1, 53, 13, T, 0.84], hold: { state: 'gone', u: 1, k: 0, t: 2.5 } },
+  },
+};
+const PLACED = [...new Set(Object.values(HAND).flatMap((o) => Object.keys(o)))].filter((k) => k !== 'eye');
+export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', ...SPOTS, ...DRESS, ...POSES, ...LIFE, ...PLACED];
+export const DIVE_KINDS = ['tank', ...KINDS];
 export const DIVE_BANDS = ['easy', 'medium', 'hard'];
 
 /** `shipFor(stage, tier)` makes the ship overhead: { boat, animate(dt, t, env) } (subjects.js). */
@@ -95,7 +114,18 @@ export function diveView(q, stage, shipFor) {
   }
   // ---- what lives there: a DiveLife of the gallery's own, held at one moment
   let live = null, hold = () => {}, overhead = null, who = null;
-  if (LIFE.includes(at)) {
+  const place = HAND[level.kind]?.[at];
+  if (place) {
+    const F = level.line.y, [x, up, z, span, yaw, pitch, fov] = place.look, m = place.me;
+    if (m === 'end') { const n = R[R.length - 1]; me = { x: n.x, y: n.y, z: n.z, yaw: 0 }; } else me = { x: m[0], y: m[3] ? F + m[3] : level.groundAt(m[0], m[1]), z: m[1], yaw: m[2] };
+    spot = P(x, F + up, z, span, yaw, pitch, fov);
+    if (place.hold) {
+      live = new DiveLife(level, DIVE);
+      const c = live.card('eye');
+      hold = () => Object.assign(c, place.hold);
+    }
+  } else if (PLACED.includes(at)) warnings.push(`kind=${kind} has no ${at} (it has ${Object.keys(HAND[level.kind] || {}).join(', ') || 'none of its own'})`);
+  else if (LIFE.includes(at)) {
     const [name, pose2] = at.split('-');
     live = new DiveLife(level, DIVE);
     const c = live.card(name), j = live.jellies[0], m = live.morays[0];
@@ -162,7 +192,7 @@ export function diveView(q, stage, shipFor) {
     update(dt, t, env) {
       ship.animate(dt, t, env);
       if (live) { live.update(dt, who, { overhead }); hold(); }
-      level.update(dt, t, { eye: env.eye, night: env.night, sun: env.sun, weather: env.weather, height: env.height, life: live, pos: live ? here : null });
+      level.update(dt, t, { eye: env.eye, night: env.night, sun: env.sun, weather: env.weather, height: env.height, life: live, pos: live || level.lipAt ? here : null });
       ex.update(dt, t, { ...pose, turn: 0, windRel: Math.PI, windStrength: 0.2, dive });
       gear.update(here, { line: level.line, top: level.hoseTop, reach: hose.reach, taut: false, out: dive.haul, depth: level.depth }, t, dt);
     },

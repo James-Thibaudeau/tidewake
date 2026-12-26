@@ -5071,10 +5071,10 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.7 (the drowned court and
-the lip of the Deep), the half of 24.6b on foot (walking Rowanmouth) and 24.7
-(the two villages) can go ahead; the last two both change the towns' code, so
-one at a time. 24.5, his last cairn, and the half of 24.6b you sail (Rowanmouth,
+[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together), the half
+of 24.6b on foot (walking Rowanmouth) and 24.7 (the two villages) can go ahead; the
+last two both change the towns' code, so one at a time. 23.7, the drowned court and
+the lip of the Deep, is built and waits to be played. 24.5, his last cairn, and the half of 24.6b you sail (Rowanmouth,
 the race in, the house on the hill) are built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
@@ -5444,7 +5444,29 @@ picked up any time.
     charted, down and up by the line, out of air, a reload mid-dive, a job handed
     in, one lost in a wreck, nothing in the far sea. **Nobody has played it by hand.**
     Working lines to read: section 8 of [dive-text.md](dive-text.md).
-  - [ ] 23.7 the drowned court and the lip of the Deep.
+  - [x] 23.7 (PRLINK) the two sites made by hand, the same for everybody
+    (`hand` in `DIVE.kinds`), placed after the other fourteen, which have not moved.
+    **The drowned court** (19 m, the long hose), 30 m out from the end of the Sunken
+    Temple's colonnade: an avenue of bearded statues, a walled court, a chapel, the
+    hall of carved fish, a bubble column up onto a wall and three capitals to cross
+    in a current, to a terrace with the great seated statue and the chest, 35 m out.
+    32 coins, three air bells; the chapel's chest holds the **carved fish**, a pendant
+    found nowhere else. **The lip of the Deep** (35 m, the deep lamp), at the edge of
+    Sable's trench: tall rocks, two cracks, a tongue of rock and then nothing.
+    Nothing to take there (`bare`), and no board sends you. At the end the camera
+    looks down with you: something turns over far below, one eye opens, looks, closes,
+    and it is gone until the next dive. The site is not there at all (no pale water,
+    no prompt, nothing on the chart) until Sable's last chapter is done (`siteOpen`,
+    `after`); its helmet on the chart is ticked once the eye has been seen.
+    Stepping off the edge sets you back at the bell, as a crack does.
+    Found and put right on the way: every dive with a current told you about a *gust
+    of wind* and a pennant; it has a line of its own (`DOWN.current`).
+    The `dive`, `divesites` and `divelife` checks hold both to all the others are held
+    to, and walk out to the hose's edge all round and off the cliff every way. In the
+    gallery: `show=dive&kind=court|deep`, sheets `dive-court`, `dive-lip`, `dive-hand-low`.
+    Tried in the running game from the console, on a desktop and at phone size.
+    **Nobody has played it by hand**, nor listened: the lip has no sound of its own
+    but the card's. The court's gold is a plain site's 120, for 23.8 to tune.
   - [ ] 23.8 together, and dived by a person on a phone.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands

@@ -116,6 +116,8 @@ const SLABS = {
   rock: { side: '#63707a', top: '#7f918b', kind: KIND.rock, cap: 0.12, lumps: '#5a666c' },
   ice: { side: '#9fcfe6', top: '#f1fbff', kind: KIND.ice, cap: 0.16 },
   stone: { side: '#7d8288', top: '#9aa0a6', kind: KIND.rock, cap: 0.08 },
+  // the drowned court's steps and terraces (its columns are court-art.js's own)
+  temple: { side: '#b7b28f', top: '#c9c3a0', kind: KIND.block, cap: 0.22 },
 };
 
 /** A square collider, drawn: planking, a crate, a terrace of reef, a table of rock, a block of ice. */

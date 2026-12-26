@@ -324,7 +324,7 @@ tank; the two built by hand follow the look; the last puts it together.
 | 23.4 | `feature/dive-sound` | **Shipped** ([#192](https://github.com/James-Thibaudeau/tidewake/pull/192)). The `under` cue (a layer more the deeper you are), the world muffled, bubbles, the hose, the haul up; measured in the jukebox | — | Fable 5.2, high |
 | 23.5 (built) | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
 | 23.6 (built) | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
-| 23.7 | `feature/dive-places` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
+| 23.7 (built) | `claude/dive-places-9ca3a4` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
 | 23.8 | `feature/dive` | Together: Grandma's and Chips's lines, honours, feel on a phone, prices against income, the docs | all of them | Fable 5.2, high |
 
 - 23.2, 23.3 and 23.4 touch different files, except `tools/check.mjs`
@@ -338,15 +338,15 @@ tank; the two built by hand follow the look; the last puts it together.
 - **The words** (`docs/dive-text.md`, about 40 lines) are approved before
   23.6.
 
-**As built so far** (23.1 to 23.6; the detail is in [STATUS.md](STATUS.md)).
+**As built so far** (23.1 to 23.7; the detail is in [STATUS.md](STATUS.md)).
 The sites are at sea and the gear is sold. What the PRs left have to pick up:
 - **Nobody has dived by hand** with a keyboard or a thumb, so
   whether the slow walk is fun is still open, and it is the user's call.
-- 14 sites are placed with no dice (4 reef gardens, 3 kelp, 5 wrecks, 2
-  under the ice); no reef is in sight of Port Haven, and both ice sites
+- 16 sites are placed with no dice (4 reef gardens, 3 kelp, 5 wrecks, 2
+  under the ice, and the two made by hand); no reef is in sight of Port Haven, and both ice sites
   need the third tier.
 - A site's chest is at least half the hose's reach from the line
-  (`DIVE.design.chestOut`; the tank is let off). 23.7's court should hold to it.
+  (`DIVE.design.chestOut`; the tank is let off; the drowned court's is 35 m out, the lip of the Deep has none).
 - A dive counts for no honour: its record is `state.dive`, not `state.ashore`, and
   the eight cards are not in `LOG`. 23.8's honours should read `state.dive`.
 - Prices, a site's chest (120 gold) and what a job pays over a salvage job
@@ -360,7 +360,8 @@ The sites are at sea and the gear is sold. What the PRs left have to pick up:
   lines written since, still to be read.
 - **What lives there (23.5):** the eight cards (`UNDER` in `sightings.js`) show in the
   log from the day the gear is owned. The eye has its card, picture and rule but lives only at a site of
-  kind `deep`: 23.7's lip of the Deep lays its own. Not every site has room
+  kind `deep`, the lip of the Deep, once a dive (*It looked back* can read
+  `state.sightings.seen.eye`). *Every fathom* must leave out the lip, which has no chest. Not every site has room
   for everything (a wreck in three has a moray, a few ice sites no seal);
   the lines for the jellyfish, the moray and what passes overhead are not in
   the draft; the four new sounds have not been heard.
@@ -972,7 +973,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P23 | 23.7 and 23.8 (23.1 to 23.6 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
+| P23 | 23.8 (23.1 to 23.7 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
 | P24 | 24.6b on foot, 24.7 and 24.8 (24.1 to 24.5, 24.6a and 24.6b's sailing half built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 Phases 23 and 24 don't depend on each other, and the words of both are
