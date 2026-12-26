@@ -1,5 +1,5 @@
 // The gallery's ports, of both seas: the far sea's World, built the first time a subject asks for
-// it, and a port by its name in whichever sea it lies (town, street and trial subjects).
+// it, and a port by its name in whichever sea it lies (town and street subjects).
 import { FAR } from '../config.js';
 import { World } from '../world.js';
 

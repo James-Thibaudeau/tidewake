@@ -32,13 +32,15 @@
 // that it stands on the quay or on piles over the shallows (`footing`): town-features.js.
 // The shared pieces (lantern, the small things) are in town-bits.js, the northern kit
 // in town-north.js, the southern in town-south.js, the eastern (the far sea's) in town-east.js
-// (its house on the hill and its gate in town-east-hill.js).
+// (the harbour's house on the hill and gate in town-east-hill.js, the villages' springs and pagoda in
+// town-east-villages.js).
 import { WOOD, DARKWOOD, IRON, BRASS, lantern, THINGS } from './town-bits.js';
 import { bellTower, upturnedHull } from './town-features.js';
 import { NORTH } from './town-north.js';
 import { SOUTH } from './town-south.js';
 import { EAST } from './town-east.js';
 import { HILL_HOUSE, GREAT_GATE, GREAT_GATE_BLOCK } from './town-east-hill.js';
+import { HOT_SPRINGS, HOT_POOL, HOT_POOL_STEAM, PAGODA } from './town-east-villages.js';
 
 /** A town's cost at full detail, by count: what tools/check.mjs holds every town to.
  * Set from today's Port Haven on Low (2026-11-30, 1280×720): a frame there is about
@@ -63,7 +65,7 @@ export function styleFor(z) { return z < -2000 ? 'northern' : z > 2000 ? 'southe
  * The home sea's nine ports and the far sea's (`sea: 'far'`): style, palette and the one feature nobody else has. `ready` marks
  * the towns that are built; the others keep today's huts until their kit and feature
  * are. `quay` is its length (from the pier's line, + the side the boat lies),
- * `rows` how many streets climb the hill. And for one port each: `cottage` (Grandma's),
+ * `rows` how many streets climb the hill, and `wide` how far they may run to either side (a village's; else as the kit has it). And for one port each: `cottage` (Grandma's),
  * `slipway` (Phase 10.3's lot), `pans` (salt pans on the beach flats), `stilts` (a row
  * of net lofts on piles over the shallows, a boardwalk before them), `steep` (roofs that
  * much steeper, for the snow), `smoke` (how many chimneys smoke, over the kit's), `snowed` (snow lies over the grass from this height up), `pathLamps` (a lamp
@@ -81,6 +83,9 @@ export const PORTS = {
   Windrest: { style: 'southern', palette: 'whitewash', feature: 'windmills', quay: [-34, 34], rows: 5, ready: true },
   // the far sea's (Phase 24.6b): Sable's harbour, a small town, its feature out in the water and the house on the hill above it
   Rowanmouth: { style: 'eastern', palette: 'vermilion', feature: 'greatGate', quay: [-26, 26], rows: 4, pathLamps: 3, hill: true, sea: 'far', ready: true },
+  // … and its two fishing villages (Phase 24.7): one in the north's snow, one in the south under red tile
+  Warmwell: { style: 'eastern', palette: 'snow', feature: 'hotSprings', quay: [-20, 24], rows: 4, pathLamps: 3, smoke: 0.7, snowed: 1.5, sea: 'far', ready: true },
+  Lionhead: { style: 'eastern', palette: 'redTile', feature: 'pagoda', quay: [-20, 26], rows: 4, wide: 27.5, pathLamps: 3, sea: 'far', ready: true },
 };
 
 /** The ports of one sea ('home' or 'far'), by name: the home sea's nine, unless asked. */
@@ -90,6 +95,7 @@ export const portsOf = (sea = 'home') => Object.keys(PORTS).filter((k) => (PORTS
 export const FEATURE_SITES = {
   clockTower: 'square', bellTower: 'square', upturnedHull: 'shallows', fort: 'headland', gate: 'pierFoot',
   longhall: 'hilltop', lanternStair: 'line', bullRing: 'hilltop', windmills: 'ridge',
+  hotSprings: 'shore', pagoda: 'headland',
   greatGate: 'water',   // (off the piers: no lot of the town's, but a thing of its own, far-harbour.js)
 };
 
@@ -360,7 +366,7 @@ export function townSpec(name) {
   return P?.ready && KITS[P.style] ? specOf(name, P) : null;
 }
 
-/** … and of any entry written as PORTS' are, whether or not there is such a port (`TRIALS`). */
+/** … and of any entry written as PORTS' are. */
 export function specOf(name, P) {
   let K = KITS[P.style];
   // (a palette may have buildings of its own: the far villages' thatch and red tile)
@@ -371,12 +377,8 @@ export function specOf(name, P) {
   // (… and what the far harbour alone has: its gate, the house on its hill)
   if (P.hill) K = { ...K, templates: { ...K.templates, ...HILL_HOUSE } };
   if (P.feature === 'greatGate') K = { ...K, things: { ...K.things, greatGate: GREAT_GATE }, blocks: { greatGate: GREAT_GATE_BLOCK } };
+  // (… and each village: the springs with their small pools along the beach, the pagoda)
+  if (P.feature === 'hotSprings') K = { ...K, templates: { ...K.templates, hotSprings: HOT_SPRINGS }, things: { ...K.things, hotPool: HOT_POOL }, steam: { hotPool: HOT_POOL_STEAM } };
+  if (P.feature === 'pagoda') K = { ...K, templates: { ...K.templates, pagoda: PAGODA } };
   return { name, ...P, kit: K, colors: K.palettes[P.palette] };
 }
-
-/**
- * Towns to try a kit out on, for the gallery and tools/check.mjs: no port has them, and the
- * game never builds one. The far sea's two villages (Phase 24.7) get entries in PORTS once they
- * have names; until then each palette of the eastern kit no port has stands as a small town here.
- */
-export const TRIALS = Object.fromEntries(Object.keys(EAST.palettes).filter((k) => !Object.values(PORTS).some((P) => P.style === 'eastern' && P.palette === k)).map((palette) => [palette, { style: 'eastern', palette, feature: null, quay: [-20, 26], rows: 4, pathLamps: 3 }]));

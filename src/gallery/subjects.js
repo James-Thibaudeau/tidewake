@@ -41,7 +41,7 @@ import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit, KIT_PORTS } from './town-kit.js';
 import { findPort, portNames } from './ports.js';
-import { trialView, trialControls, TRIAL_PARAMS } from './trial-view.js';
+import { eastPlaces, EAST_PLACES } from './east-places.js';
 import { nearView, nearControls, NEAR_PARAMS } from './near-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
 import { islandHeight, drawnHeight, SHAPED, FORMS } from '../island-forms.js';
@@ -944,7 +944,7 @@ function island(q, stage) {
 // `crow` (from her crow's nest, nearer) and `chart` (straight down) are the town's own.
 // `low=1` is the Low quality town, `lod=mid|far` what is drawn of it from further off,
 // and `ship=<tier>` lies a ship of that tier at the pier, for scale.
-const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'ship', 'stern', 'beach', 'pans', 'stilts', 'stair', 'mills', 'mouth', 'piers', 'house', 'garden', 'hill'];
+const TOWN_PLACES = ['quay', 'street', 'square', 'feature', 'light', 'cottage', 'slipway', 'ship', 'stern', 'beach', 'pans', 'stilts', 'stair', 'mills', 'mouth', 'piers', 'house', 'garden', 'hill', ...EAST_PLACES];
 function town(q, stage) {
   initProps();
   const warnings = [];
@@ -1006,6 +1006,7 @@ function town(q, stage) {
       ...(slip ? { ship: { ...slip.frame.ship(0, 5, 2), span: 30, yaw: slip.frame.yaw + Math.PI / 2 - 0.35, pitch: 0.3 }, stern: { ...slip.frame.ship(0, 4, -6), span: 28, yaw: slip.frame.yaw + Math.PI - 0.5, pitch: 0.2 } } : {}),
       beach: { ...at(-42, 7, 3), span: 52, yaw: ahead - 0.2, pitch: 0.25 },
     });
+    if (T.style === 'eastern') Object.assign(PLACES, eastPlaces(I, T));
     // the far harbour's gate in the water (from the way in, and `mouth` close by, looking through it to the piers) and the house on its hill
     const G = T.things.find((Th) => Th.kind === 'greatGate');
     if (G) Object.assign(PLACES, {
@@ -1416,8 +1417,6 @@ SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
   return { boat, animate(dt, t, env) { boat.relWind = 1.8; boat.efficiency = 0; boat.wakeMat.uniforms.uLight.value.copy(env.light); boat.animate(dt, t, wind, 1, env.night, values); } };
 });
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
-// a small town in a kit no port has yet (trial-view.js: the eastern one, Phase 24.6)
-SUBJECTS.trial = trialView;
 // his last cairn, alone and on the far island that has it (cairn-view.js, Phase 24.5)
 SUBJECTS.cairn = cairnView;
 // a town's near kit side by side (near-view.js, Phase 24.6b)
@@ -1462,7 +1461,6 @@ const PARAMS = {
   dive: ['kind', 'band', 'tier', 'ship', 'at', 'low', 'who'],
 };
 PARAMS.street = STREET_PARAMS;
-PARAMS.trial = TRIAL_PARAMS;
 PARAMS.cairn = CAIRN_PARAMS;
 PARAMS.near = NEAR_PARAMS;
 PARAMS.site = SITE_PARAMS;
@@ -1493,7 +1491,6 @@ export function controlsFor(show, q = {}) {
     case 'island': return [['name', ISLAND_NAMES], ['form', ['round', ...Object.keys(FORMS)]], ['pick', ['0', '1', '2']], ['piece', SET_KINDS], ['at', ISLAND_PLACES]];
     case 'town': return [['port', Object.keys(PORTS)], ['at', TOWN_PLACES], ['lod', ['near', 'mid', 'far']], ['low', ['1']], ['ship', TIERS], ['restore', ['0', '1', '2', '3', '4', '5', '6']], ['house', ['0', '1', '2', '3']]];
     case 'kit': return [['port', KIT_PORTS], ['ship', TIERS], ['low', ['1']]];
-    case 'trial': return trialControls();
     case 'cairn': return [['at', CAIRN_PLACES], ['lift', ['0.5', '1']], ['explorer', ['1']]];
     case 'near': return nearControls();
     case 'site': return siteControls();

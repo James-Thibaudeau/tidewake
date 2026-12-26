@@ -63,6 +63,12 @@ export function flowerOf(I) {
   return BY_BIOME[I.biome] || null;
 }
 
+/**
+ * The flower a page from island I holds: the one that grows there, or on the far sea's fishing villages (24.7) the
+ * one that did, for a book that had a page from there before there was a village.
+ */
+export const flowerFrom = (I) => flowerOf(I) || (I?.bookBiome && BY_BIOME[I.bookBiome]) || null;
+
 // ------------------------------------------------------------------ the book
 export const HIS_BOOK = 60;   // pages in his book: the count yours is held to, and passed
 // What the book's pages earn (home.js gives them as the flowers are pressed; the paint yard's by its own rules, paints.js).

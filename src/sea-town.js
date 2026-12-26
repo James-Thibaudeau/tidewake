@@ -12,7 +12,7 @@
 //   the lamps       a soft glow round every lantern, one batch of dots
 //   Grandma's lamp  a bright glow in her window every night you're away (env.home.lamp: home.js)
 //   and the life    boats on the swell, chimney smoke, the clock's hands, windmills' sails
-//                   turning with the wind, the lamps' streaks on the water (not on Low), a
+//                   turning with the wind, a hot spring's steam, the lamps' streaks on the water (not on Low), a
 //                   glow over the town from far off
 // No light is added to the scene: everything lit is a bright flat colour that the
 // bloom picks up, and is plainly lit without it.
@@ -116,7 +116,7 @@ const geometry = (A, panes = false) => {
 };
 
 const BOAT_PAINT = ['#f1ece0', '#bfe0e6', '#f3c9c2', '#f5dc9a', '#cfe6c4', '#e9e2d0'];
-const SMOKE_DAY = new THREE.Color('#d9d6d0'), SMOKE_NIGHT = new THREE.Color('#5d6274');
+const SMOKE_DAY = new THREE.Color('#d9d6d0'), SMOKE_NIGHT = new THREE.Color('#5d6274'), STEAM_DAY = new THREE.Color('#ffffff'), STEAM_NIGHT = new THREE.Color(1.9, 1.9, 1.9);   // (over white: it catches what light there is)
 
 /**
  * Build a town in its island's own space.
@@ -216,13 +216,14 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     boats.userData.size = SIZE;
   }
 
-  // ---- chimney smoke: three puffs a chimney, rising and leaning with the wind
+  // ---- chimney smoke: three puffs a chimney, rising and leaning with the wind; and a hot spring's steam,
+  // whiter, wider and slower, and thicker after dark (the same puffs, so no draw of its own)
   let smoke = null;
   const PUFFS = 3;
-  if (M.smoke.length) {
+  if (M.smoke.length + M.steam.length) {
     const B = ballArrays(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(B.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(B.normal, 3));
-    smoke = add(new THREE.InstancedMesh(g, mat.smoke, M.smoke.length * PUFFS), outlines);
+    smoke = add(new THREE.InstancedMesh(g, mat.smoke, (M.smoke.length + M.steam.length) * PUFFS), outlines);
     smoke.frustumCulled = false;
     for (let i = 0; i < smoke.count; i++) smoke.setColorAt(i, SMOKE_DAY);
   }
@@ -298,6 +299,16 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
           q.setFromAxisAngle(Y, i + j * 2.1 + time * 0.2);
           smoke.setMatrixAt(i * PUFFS + j, m.compose(v.set(x + wx * k * k * 5 + Math.sin(i * 2.4 + j) * 0.15, y + k * 4.6, z + wz * k * k * 5), q, sc.set(s, s * 0.85, s)));
           smoke.setColorAt(i * PUFFS + j, col);
+        }
+      });
+      const cold = smoothstep(0.2, 0.8, night), first = M.smoke.length * PUFFS;
+      col.copy(STEAM_DAY).lerp(STEAM_NIGHT, cold);
+      M.steam.forEach(([x, y, z, big], i) => {
+        for (let j = 0; j < PUFFS; j++) {
+          const k = (time * 0.07 + j / PUFFS + i * 0.29) % 1, s = big * lerp(0.35, 0.9, k) * lerp(0.8, 1.2, cold) * smoothstep(0, 0.15, k) * (1 - smoothstep(0.5, 1, k));
+          q.setFromAxisAngle(Y, i * 1.3 + j * 2.1 + time * 0.1);
+          smoke.setMatrixAt(first + i * PUFFS + j, m.compose(v.set(x + wx * k * k * 3.5 + Math.sin(i * 2.4 + j * 2) * 0.4, y + k * lerp(3.2, 4.6, cold), z + wz * k * k * 3.5), q, sc.set(s, s * 0.7, s)));
+          smoke.setColorAt(first + i * PUFFS + j, col);
         }
       });
       smoke.instanceMatrix.needsUpdate = true;

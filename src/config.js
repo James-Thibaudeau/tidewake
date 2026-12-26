@@ -902,6 +902,11 @@ export const FAR = {
   stores: { lockers: 8, day: 120, crossing: 2, spare: 1 },
   house: { shares: 3, share: 4000 },
   names: { most: 20 },
+  // the two fishing villages (24.7: farPorts in far-rules.js): which row of FAR_LOOKS an island is in goes by where it lies (`row` of
+  // the way from the middle to the edge); it is at least `r` across from its middle, no other island's shore within `apart`, and its
+  // own not within `wayIn` of where you come in. `ids`: the two islands that rule picks (tools/check.mjs holds them to it), for what
+  // has a save and no world to ask. `peak` and `exp`: a port's hill, as the harbour's
+  villages: { row: 0.45, r: 120, apart: 600, wayIn: 2000, ids: { north: 7, south: 21 }, peak: 30, exp: 1.35 },
   crossing: { seconds: 60, close: 8, lift: 14, speed: 8.5, dusk: 0.74 },
   sight: 220,
   map: { cell: 100, ink: 320, every: 0.5 },
