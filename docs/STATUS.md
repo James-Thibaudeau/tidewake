@@ -6,10 +6,10 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-23.
+Updated 2026-12-25.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
-[Next up](#next-up) (the rest of Phases 22 to 24) ·
+[Next up](#next-up) (the rest of Phases 22 to 25) ·
 [Known issues](#known-issues).
 
 ## Done
@@ -5472,6 +5472,18 @@ picked up any time.
     **Nobody has played it by hand**, nor listened: the lip has no sound of its own
     but the card's. The court's gold is a plain site's 120, for 23.8 to tune.
   - [ ] 23.8 together, and dived by a person on a phone.
+- [ ] **Phase 25, the light on the water:** the renderer (light from the live
+  sky, surfaces, contact shade, air, reflections, TAA, motion blur), still
+  cel-shaded, and no dearer a frame than now. Design, measurements and the ten
+  PRs in [rendering-plan.md](rendering-plan.md).
+  - [x] 25.1 measuring. Nothing looks different. `tidewake.debug.passes()`
+    says what each part of a view costs and `tidewake.debug.views()` times ten
+    fixed ones: on the development Mac the sea's shader is 60 to 67% of every
+    view from the deck, and all the effects about 1 ms. The quality settings
+    are data now (`src/render/tiers.js`); Medium and Ultra exist but draw
+    what High does, so the pause menu doesn't offer them yet. Gallery sheet
+    `render`; check `render`. The gallery's `waves=` calms the swell too.
+    Not measured on an M1, which High has to hold 60 on.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

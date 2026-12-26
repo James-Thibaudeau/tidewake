@@ -106,7 +106,8 @@ function boot() {
   function tick(dt) {
     t += dt;
     const w = stub.weather.p;
-    updateWaves(t, w.wave * clamp(parseFloat(q.waves ?? 1), 0, 1), w.swell);
+    const calmed = clamp(parseFloat(q.waves ?? 1), 0, 1);
+    updateWaves(t, w.wave * calmed, w.swell * calmed);
     subject?.update?.(dt, t, seen);
     env.update(dt, dayT, w, camera, wind, t);
     seen.night = env.night; seen.dayT = dayT; seen.eye = camera.position; seen.wind = wind; seen.dim = lampDim(w); seen.sun = env.lightDir; seen.weather = w; seen.height = lastH;

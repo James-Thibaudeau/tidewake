@@ -340,6 +340,7 @@ src/
   dive-jobs.js    the board's jobs at a dive site (pure)
   dive-text.js    the words of diving: the gear, the prompts, under water, the board's jobs (docs/dive-text.md)
   explorer-dive.js the diver's gear by tier (helmet, hose, deep lamp) and the poses under water
+  debug-render.js tidewake.debug.passes() and views(): what each part of a frame costs, and ten fixed views to hold a change to
   debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial; divesites(): the boat beside a site at sea, the gear owned
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
@@ -365,6 +366,7 @@ src/
   eruption-text.js  its lines: the omens, the call, the run, the rescue, the beach, afterwards, and the refugees' quests (pure)
   toon.js         cel-shading gradient, rim-lit toon material, outline materials
   fx.js           post-processing (ink edges, bloom, grade, SMAA) and cascaded cel shadows
+  render/tiers.js the four quality settings as data: effects, pixels, whether the pause menu offers them (pure; docs/rendering-plan.md)
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
                   far-chart.js (the chart's far page, drawn as you go, the naming card and the finished map's title block),

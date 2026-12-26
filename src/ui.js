@@ -43,6 +43,7 @@ import { HonoursUI } from './ui/honours.js';
 import { DiveUI } from './ui/dive.js';
 import { FAR_TEXT } from './far-text.js';
 import { TOWN_TEXT } from './town-text.js';
+import { tierOf, nextQuality } from './render/tiers.js';
 
 const POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -153,7 +154,7 @@ export class UI {
     this.on('setMusic', () => { g.setSetting?.('music', !g.settings?.music); this.refreshSettings(); });
     this.el.setMusicVol?.addEventListener('input', (e) => g.setSetting?.('musicVol', Number(e.target.value)));
     this.on('setEffects', () => { if (g.settings?.quality === 'low') return; g.setSetting?.('effects', g.settings?.effects === false); this.refreshSettings(); });
-    this.on('setQuality', () => { g.setSetting?.('quality', g.settings?.quality === 'low' ? 'high' : 'low'); this.refreshSettings(); });
+    this.on('setQuality', () => { g.setSetting?.('quality', nextQuality(g.settings?.quality)); this.refreshSettings(); });
     this.on('btnReset', async () => {
       const ok = await this.confirmBox('Erase your save and start a new voyage? This cannot be undone.', 'Erase & restart');
       if (ok) g.resetSave?.();
@@ -580,7 +581,7 @@ export class UI {
     set(this.el.setSound, s.sound !== false, `Sound: ${s.sound !== false ? 'On' : 'Off'}`);
     set(this.el.setMusic, s.music !== false, `Music: ${s.music !== false ? 'On' : 'Off'}`);
     if (this.el.setMusicVol) { this.el.setMusicVol.value = s.musicVol ?? 1; this.el.setMusicVol.disabled = s.music === false; }
-    set(this.el.setQuality, s.quality !== 'low', `Quality: ${s.quality === 'low' ? 'Low' : 'High'}`);
+    set(this.el.setQuality, s.quality !== 'low', `Quality: ${tierOf(s.quality).name}`);
     const fxOn = s.quality !== 'low' && s.effects !== false;
     set(this.el.setEffects, fxOn, `Effects: ${fxOn ? 'On' : 'Off'}`);
     if (this.el.setEffects) this.el.setEffects.disabled = s.quality === 'low';

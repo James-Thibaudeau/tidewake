@@ -41,6 +41,8 @@ tidewake.debug.step(30)                   // 30 s of game time in well under a s
 tidewake.debug.frame()                    // draw a frame before a screenshot
 tidewake.debug.profile()                  // what a frame draws: calls, triangles, lights, by kind
 tidewake.debug.bench()                    // ms a frame, graphics card included (works hidden)
+tidewake.debug.passes()                   // what each part of the view costs (the sea, shadow maps, each effect), by leaving it out; a few seconds
+tidewake.debug.views()                    // ten fixed views timed at 2048×1536, a minute (async; its own test voyage: restoreSave() after). Don't await it in one console call: a tool that gives up after 45 s kills it half way. Start it with .then((r) => { window.out = r; }) and look later; { only: ['port, day'], parts: false } is quicker
 tidewake.debug.restoreSave()              // when you're done: real save back, reload to the title
 ```
 
