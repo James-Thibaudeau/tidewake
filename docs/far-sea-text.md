@@ -301,7 +301,9 @@ Phases 22 and 23).
 ## 12. The two fishing villages (24.7)
 
 **Approved by the user, 2026-12-25**, as drafted, with the choices below.
-Built in 24.7. Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
+Lines 97 to 102 and 115 to 120 are built (24.7's sailing half, as
+`FAR_TEXT.villages`); 103 to 114 and 121 to 131 come with the villages on
+foot. Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
 is in section 10); sections 1 to 11 are as approved and their numbers
 don't move. The villages are the eleventh and twelfth ports, both in the
 eastern style (*The eastern ports* in [feature-plan.md](feature-plan.md)):

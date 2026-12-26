@@ -71,7 +71,7 @@ export function skirt(L, S, hu, hv, tu, tv, rise, { turn = L.turn, flare = L.fla
 }
 
 /** Rows of tiles down both long slopes, from (v0, h0) up to (v1, h1), within `half` of the middle. */
-function ribs(L, S, half, v0, h0, v1, h1) {
+export function ribs(L, S, half, v0, h0, v1, h1) {
   if (!L.ribs) return [];
   const { slot, every, w } = L.ribs, n = Math.max(1, Math.floor((half * 2 - 0.3) / every)), out = [], y0 = h0 + 0.045, y1 = h1 + 0.045;
   for (let i = 0; i <= n; i++) {
@@ -83,7 +83,7 @@ function ribs(L, S, half, v0, h0, v1, h1) {
 
 // a clay lion-dog sitting on a ridge and looking along it: its outline from the side ([along, up]), cut out as thick as a loaf, and its tail
 const DOG = { rump: [-0.4, 0], paw: [0.42, 0], chest: [0.2, 0.5], chin: [0.56, 0.56], nose: [0.6, 0.82], brow: [0.28, 1.14], nape: [-0.1, 0.74], back: [-0.4, 0.3] };
-function lionDog(S, u, h) {
+export function lionDog(S, u, h) {
   const P = (k, v) => V(u + DOG[k][0], h + DOG[k][1], v), T = 0.22, round = Object.keys(DOG), out = [];
   for (const cut of [['rump', 'paw', 'chest', 'back'], ['back', 'chest', 'nape'], ['chest', 'chin', 'brow', 'nape'], ['chin', 'nose', 'brow']]) out.push(S.face('clay', ...cut.map((k) => P(k, T))), S.face('clay', ...cut.map((k) => P(k, -T)).reverse()));
   for (let i = 1; i < round.length; i++) { const a = round[i], b = round[(i + 1) % round.length]; out.push(S.face('clay', P(a, T), P(a, -T), P(b, -T), P(b, T))); }

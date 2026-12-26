@@ -19,7 +19,7 @@ import { toTell, giftDue, porchOpen, normalizeHome, PER_VISIT, AWAY_DAYS, WAVE_D
 import { CLOTH_COLORS } from './cosmetics.js';
 import { paintInfo } from './paints.js';
 import { GRANDMA_PROFILE } from './home-text.js';
-import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerOf, isFarKey } from './ashore/flowers.js';
+import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerFrom, isFarKey } from './ashore/flowers.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const NEAR = 900;          // she comes down to the pier when you're this close to the harbor
@@ -157,7 +157,7 @@ export class Home {
       if (R.cosmetic && pages >= R.at) g.unlockCosmetic(R.cosmetic, 'flowers');
       if (R.at === 'all' && everyKind(st, this.world.islands, this.kinds)) this.note(R.key);
     }
-    return { n: ids.length, first, kind: flowerOf(I), island: (far && I ? g.far.label(I) : I?.name) || '' };
+    return { n: ids.length, first, kind: flowerFrom(I), island: (far && I ? g.far.label(I) : I?.name) || '' };
   }
 
   /** The kinds of flower that grow in this world (every biome and every landmark you can land on). */

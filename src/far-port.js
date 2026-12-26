@@ -1,18 +1,21 @@
-// Rowanmouth as a port you sail to (Phase 24.6b: docs/feature-plan.md, "The far harbour"): game.far.port. What
-// happens at the far sea's harbour that doesn't at a port at home: found and docked at, coming to on its quay after a
-// wreck, its board (what the harbour is saying, the house on the hill and Sable by the third pier: no work is posted
-// there), the three shares of the house, and the calm water's name as you sail in. Sable themself is far-sable.js.
+// The far sea's ports as you sail to them (Phase 24.6b and 24.7: docs/feature-plan.md, "The far harbour" and "The
+// eastern ports"): game.far.port. Rowanmouth, Sable's harbour, and the two fishing villages, Warmwell and Lionhead
+// (`I.village`: far-rules.js). At any of them: found and docked at, coming to there after a wreck, and a board of what
+// it is saying today (no work is posted out here). The rest is the harbour's alone, and asks `atHarbour`: Sable by the
+// third pier, the three shares of the house on the hill, and the calm water's name as you sail in. Sable themself is
+// far-sable.js.
 //
-// Its island is number 0 in the far sea, as Port Haven's is at home, so nothing here goes through the home sea's
-// 'dock', 'setSail' and 'respawn' events (quests, the story, the crew, honours all go by a port's id): game.js says
-// 'farDock' instead, and the save's `savePort` is left at the port at home. Docked here, the save is in the far sea
-// with no voyage (state.sea 'far', voyage null), and loads at the far port last docked at (state.far.last).
+// The harbour's island is number 0 in the far sea, as Port Haven's is at home, and the villages' numbers are home
+// islands' too, so nothing here goes through the home sea's 'dock', 'setSail' and 'respawn' events (quests, the story,
+// the crew, honours all go by a port's id): game.js says 'farDock' instead, and the save's `savePort` is left at the
+// port at home. Docked here, the save is in the far sea with no voyage (state.sea 'far', voyage null), and loads at
+// the far port last docked at (state.far.last).
 //
-// The rules are far-rules.js (harborTalk, pierLine, nextShare, payShare), the words T.harbor and T.house in far-text.js,
+// The rules are far-rules.js (harborTalk, villageTalk, pierLine, nextShare, payShare), the words T.harbor, T.villages and T.house in far-text.js,
 // the places far-harbour.js, the house's look town-east-hill.js.
 import { FAR } from './config.js';
-import { recordKey, harborTalk, pierLine, nextShare, payShare } from './far-rules.js';
-import { FAR_TEXT, fillFar } from './far-text.js';
+import { recordKey, portFound, villageOf, villageTalk, harborTalk, pierLine, nextShare, payShare } from './far-rules.js';
+import { FAR_TEXT, fillFar, wordsOf } from './far-text.js';
 import { SEAS } from './story-text.js';
 import { FINAL_CHAPTER } from './rival.js';
 
@@ -53,7 +56,7 @@ export class FarPort {
     return null;
   }
 
-  /** The harbour's own banner has just been up (far.js sight). */
+  /** A far port's own banner has just been up (far.js sight). */
   sighted() { this.roads.sight = this.game.elapsed; }
 
   /** Every frame at the helm out there: the calm water round the harbour says its name as you come into it. */
@@ -69,28 +72,32 @@ export class FarPort {
 
   /** Tied up at far port I (game.arriveAtPort, before it saves; `wreck`: come to there): found, and the last one docked at. */
   tied(I) {
-    const R = this.R, first = !R.harbour;
-    if (I === this.far.world.harbour) R.harbour = true;
-    R.last = recordKey('far', I);
+    const R = this.R, first = !portFound(R, I), key = recordKey('far', I);
+    if (villageOf(I)) { if (first) R.ports.push(key); } else R.harbour = true;
+    R.last = key;
     this.far.markSeen(I);
-    if (first && R.harbour) this.game.ui.toast(fillFar(T.harbor.found, { harbor: I.name }), 'gold');
+    if (first) this.game.ui.toast(fillFar(wordsOf(I).found, { harbor: I.name }), 'gold');
   }
 
-  /** Come to on the quay after a wreck out there (game.respawn). */
-  woke(I) { this.game.ui.toast(fillFar(T.harbor.wake, { harbor: this.far.label(I) }), 'info'); }
+  /** Come to in port after a wreck out there (game.respawn). */
+  woke(I) { this.game.ui.toast(fillFar(wordsOf(I).wake, { harbor: this.far.label(I) }), 'info'); }
 
   /** The port you are docked at out here, or null. */
   get here() { const g = this.game; return this.far.out && g.inPort && g.dockedIsland?.port ? g.dockedIsland : null; }
 
-  /** What the harbour is saying today: [{ eyebrow, title, text }], as towns.js harborTalk gives a port's at home. */
+  /** Are you docked at the harbour itself (not at a village)? */
+  get atHarbour() { return !!this.here && this.here === this.far.world.harbour; }
+
+  /** What the port you are at is saying today: [{ eyebrow, title, text }], as towns.js harborTalk gives a port's at home. */
   talk() {
-    const L = T.harbor.talk[harborTalk(this.R, this.sableDone, this.game.state.day || 1)];
+    const V = villageOf(this.here), said = V && T.villages[V].talk, day = this.game.state.day || 1;
+    const L = said ? said[villageTalk(said.length, day)] : T.harbor.talk[harborTalk(this.R, this.sableDone, day)];
     return [{ eyebrow: T.harbor.talkEyebrow, title: L.title, text: L.text }];
   }
 
-  /** Sable's line by the third pier today, or null while they aren't there (the race in comes first: far-sable.js). */
+  /** Sable's line by the third pier today, or null anywhere else, or while they aren't there (the race in comes first: far-sable.js). */
   sableLine() {
-    if (!this.R.raced || !this.R.quay || !this.sableDone) return null;
+    if (!this.atHarbour || !this.R.raced || !this.R.quay || !this.sableDone) return null;
     return [...T.sable.pier, T.sable.up][pierLine(this.R, T.sable.pier.length, this.game.state.day || 1)];
   }
 
@@ -101,7 +108,7 @@ export class FarPort {
   async docked(I) {
     const g = this.game, R = this.R;
     await sleep(60);
-    if (g.mode !== 'docked' || g.dockedIsland !== I || this.scene) return;
+    if (g.mode !== 'docked' || g.dockedIsland !== I || this.scene || !this.atHarbour) return;
     if (R.raced && !R.quay) {
       this.scene = true;
       g.ui.closePort();
@@ -125,7 +132,7 @@ export class FarPort {
 
   /** The house's card on the board, or null: { title, text, shares: [{ name, paid, next }], pay, can }. */
   houseCard() {
-    const n = this.here === this.far.world?.harbour ? nextShare(this.R, this.sableDone) : null;
+    const n = this.atHarbour ? nextShare(this.R, this.sableDone) : null;
     if (!n) return null;
     const H = T.house;
     return {

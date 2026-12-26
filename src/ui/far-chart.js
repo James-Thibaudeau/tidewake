@@ -159,7 +159,7 @@ export class FarChartUI {
     const lw = Math.max(1, 1.6 * dpr);
     const shown = [];
     for (const I of Wd.islands) {
-      const name = nameOf(R, I), seen = F.seen(I), visited = !!ashore[`far:${I.id}`]?.visited;
+      const name = nameOf(R, I), seen = F.seen(I), visited = !I.port && !!ashore[`far:${I.id}`]?.visited; // (a village's island may have been landed on before there was a village)
       if (!seen && !name && !visited) continue;
       const sx = X(I.x), sy = Y(I.z), rr = I.r * 1.3 * z;
       if (sx + rr < -200 || sy + rr < -200 || sx - rr > W + 200 || sy - rr > H + 200) continue;

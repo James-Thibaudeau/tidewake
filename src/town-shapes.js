@@ -275,7 +275,7 @@ const paneAt = ([face, along, y, w, h, off], out, dx = 0, ww = w, dy = 0, hh = h
 export function meshTown(T, { ground, low = false } = {}) {
   const K = T.spec.kit, colors = T.spec.colors, seed = T.lots.length * 7919;
   const G = batch(false, true), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
-  const lamps = [], smoke = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
+  const lamps = [], smoke = [], steam = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
   let cottageLamp = null;
   const paintFor = (lotSeed) => (slot) => {
     if (slot[0] === '#') return hexColor(slot);
@@ -349,6 +349,7 @@ export function meshTown(T, { ground, low = false } = {}) {
       }
     });
     for (const [x, y, z] of tpl.smoke || []) if (hash2(L.seed, x * 10 | 0, seed) < K.smoke) smoke.push(pointOf(M, x, y, z));
+    for (const [x, y, z, k] of tpl.steam || []) steam.push([...pointOf(M, x, y, z), k]);   // (a hot spring's: always all of it)
     if (L.role === 'cottage') {
       // the lamp in Grandma's window (her first pane): just outside the glass, where it shows from the sea
       const [face, along, y, , h, off] = tpl.panes[0], o = off + 0.3, cy = y + h / 2;
@@ -400,6 +401,7 @@ export function meshTown(T, { ground, low = false } = {}) {
     emit(Th.keep ? Bd : Sm, M, thingParts(K, Th).map(stood), paintFor(1000 + i), lanterns);
     if (Th.far) emit(Bl, M, K.blocks[Th.kind], paintFor(1000 + i));
     for (const Q of lanterns) lantern(Q, nLantern++, Th.kind === 'lampPost');
+    for (const [px, py, pz, k] of K.steam?.[Th.kind] || []) steam.push([...pointOf(M, px * Th.k, py * Th.k, pz * Th.k), k * Th.k]);
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });
 
@@ -486,7 +488,7 @@ export function meshTown(T, { ground, low = false } = {}) {
 
   return {
     ground: G.done(), buildings: Bd.done(), blocks: Bl.done(), small: Sm.done(), panes: Pn.done(),
-    lamps, smoke, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally, cottageLamp,
+    lamps, smoke, steam, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally, cottageLamp,
   };
 }
 
@@ -515,7 +517,7 @@ const pointOf = (M, lx, ly, lz) => { const [x, z] = lotPoint(M, (M.mirror ? -1 :
  * glow and the streaks on the water aren't drawn at all.
  */
 export function townCost(M, { low = M.low } = {}) {
-  const boats = M.berths.length * BOAT_TRIANGLES, puffs = M.smoke.length * PUFFS * PUFF_TRIANGLES, hands = M.clock.length * 2 * HAND_TRIANGLES;
+  const boats = M.berths.length * BOAT_TRIANGLES, puffs = (M.smoke.length + M.steam.length) * PUFFS * PUFF_TRIANGLES, hands = M.clock.length * 2 * HAND_TRIANGLES;
   const streaks = low ? 0 : M.streaks.length * 4, sails = M.mills.length * (M.sails?.triangles || 0), turning = sails ? 1 : 0;
   const always = { calls: 3, triangles: M.ground.triangles + M.panes.triangles + M.lamps.filter((l) => !l.dim).length };   // the ground, the panes, the lamps' glow
   const mid = { calls: always.calls + 2 + turning, triangles: always.triangles + M.buildings.triangles + puffs + sails };  // + the buildings, their smoke, the mills' sails

@@ -854,7 +854,8 @@ it together.
 | 24.6a | `claude/far-eastern-kit` | **Built, waiting to be looked at** ([#209](https://github.com/James-Thibaudeau/tidewake/pull/209)). The eastern kit: `town-east.js` in its three palettes, the paper pane, a small trial town of each in the gallery and the `towns` check. No port has it and nothing in the game changes | 24.2 | Opus 5.6 |
 | 24.6b, sailing | `claude/far-harbour-ea8bc9` | **Built, waiting to be played** ([#217](https://github.com/James-Thibaudeau/tidewake/pull/217)). Rowanmouth as a port you sail to: its town in the vermilion palette, the great gate, three piers, docking, the Stores, a wreck coming to it, Sable's race in, the house and its three shares, the save, the checks | 24.6a; the text approved | Opus 5.6 |
 | 24.6b, on foot | `feature/far-harbour-walk` | *Step ashore* at Rowanmouth: its people and their lines, the way up to the house, the bench and its keepsake (its near kit is built) | the sailing half | Fable 5.2, high |
-| 24.7 | `feature/far-villages` | The two villages: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, provisions there, a wreck coming to the last far port, the far baseline | 24.6b | Fable 5.2, high |
+| 24.7, sailing | `claude/far-villages-dbb277` | **Built, waiting to be played** ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)). Warmwell and Lionhead as ports you sail to: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, docking, provisions, a wreck coming to the last far port, 26 islands to name, the far baseline | 24.6b, sailing | Opus 5.6 |
+| 24.7, on foot | `feature/far-villages-walk` | *Step ashore* at both: their people and lines, the path past the springs and the pagoda's stair, the benches, the two keepsakes, the springs' toast | 24.6b on foot | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, approved
@@ -888,11 +889,21 @@ About 110 lines.
   Low for people, and nineteen, a home port's number, cost 17,394 and
   10,834, so about 15,300 and 1,200 are left. From the sea it is 26,253 of
   30,000 on High and 23,439 of 24,000 on Low.
-- **… and 24.7:** the snow village wants `snowed` in its entry, as
-  Frostharbor has, or its houses stand in snow on green ground. The red
-  tile town is the dearest (23,534 on Low), so its pagoda needs room made
-  for it. On foot, with nineteen people, it has about 1,250 left on Low and
-  the snow town about 6,400.
+- **What the on-foot half of 24.7 picks up:** both villages lay out as
+  walked levels already (`townnear`, and `show=street&port=Warmwell` or
+  `Lionhead` in the gallery); the game doesn't walk them. To do, once
+  Rowanmouth can be walked: `WALKABLE`; their people and their lines (103
+  to 112 and 121 to 130 in `far-sea-text.md`; the talk is `villageTalk`);
+  the real ways up. Until then `ashore/town-ways.js` gives any far town
+  `pathWay`, a bench at the end of its path, and Lionhead's looks into a
+  roof. Warmwell's should go past the springs to a bench above them,
+  Lionhead's up the pagoda to its top gallery: the pagoda is solid boxes
+  now, with no stair and no floors. Then `TOPS` and `KEEPSAKES` (the quilted
+  jacket, the lion-dog figurehead) and the springs' toast (113). Their
+  records go by `recordKey` (`far:7`, `far:21`): some home islands have
+  those numbers too. Left for people on foot, High and Low: Warmwell 34,803
+  and 12,850 triangles, Lionhead 34,713 and 13,367; nineteen people cost
+  17,394 and 10,834, so a pagoda with a stair must be cheap on Low.
 - **Honours**, switched on in 24.8: *Off the paper* (cross the edge),
   *Names for everything* (name one), *A finished map* (name them all),
   *As far as he got* (the cairn, *hidden*), *The third pier* (the far
@@ -974,7 +985,7 @@ One feature branch and PR per phase, matching how the repo already works
 | PR | Branch | Depends on |
 | --- | --- | --- |
 | P23 | 23.8 (23.1 to 23.7 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
-| P24 | 24.6b on foot, 24.7 and 24.8 (24.1 to 24.5, 24.6a and 24.6b's sailing half built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.6b and 24.7 on foot, and 24.8 (24.1 to 24.5, 24.6a and the sailing halves of 24.6b and 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 Phases 23 and 24 don't depend on each other, and the words of both are
 approved (`docs/dive-text.md`, `docs/far-sea-text.md`). Built in this order, each has something

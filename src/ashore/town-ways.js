@@ -318,7 +318,7 @@ const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: g
  * (`bench`: where you stand to sit; `seat`: the bench's own collider; foot, bench and keepsake in the island's space, y filled in by the level).
  */
 export function wayFor(T, ground, colliders) {
-  const kind = T.spec.feature, make = T.feature ? WAYS[kind] : pathWay;
+  const kind = T.spec.feature, make = T.spec.sea === 'far' ? pathWay : WAYS[kind];   // (the villages' own ways come with walking them)
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
   const L = T.feature, F = L ? { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor } : ISLAND, W = make(T, ground);
   const B = W.frame || F, out = [];

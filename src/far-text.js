@@ -1,13 +1,13 @@
 // Every line the far sea shows a player (Phase 24: far.js, far-crossing.js, ui/stores.js, ui/far-chart.js,
 // ui/book.js, ashore/cairn-play.js): provisions at the Stores, the edge's card, the shipwright on why the current
 // turned you, the crossing out and home, provisions at sea and running out, the chart's far page, naming and the
-// title block, his last cairn and its page, the far harbor (far-port.js), Sable there (far-sable.js), the house on
-// the hill, and the pressed-flower book's far page.
+// title block, his last cairn and its page, the far harbor and the two fishing villages (far-port.js), Sable there
+// (far-sable.js), the house on the hill, and the pressed-flower book's far page.
 //
 // The words are docs/far-sea-text.md, approved 2026-12-23: a line changed here is changed there too. What that
 // file has no line for is a plain label (the chart's buttons and counts, the days left at sea, the far edges'
 // warning, the race's title and goal), and says nothing in anybody's voice. Grandma's news, the crew's lines and the rest
-// of Wren's calls are in that file, and come in as they are built (24.7, 24.8).
+// of Wren's calls are in that file, and come in as they are built (24.8); so are the villages' lines on foot (24.7's other half).
 //
 // Pure: no three.js and no DOM.
 
@@ -117,6 +117,31 @@ export const FAR_TEXT = {
       chart: { title: 'The new chart', text: 'A copy of your far page is pinned up in the harbor office. The harbormaster has corrected your spelling of three islands, in pencil.' },
     },
   },
+  // the two fishing villages (24.7), as `harbor`; what each is saying, one a day, in this order (far-rules.js villageTalk)
+  villages: {
+    north: {
+      name: 'Warmwell',
+      banner: 'Snow on the roofs, and steam all along the shore',
+      found: 'Warmwell is on your chart. You can bank, save and mend here, and buy provisions.',
+      wake: "You come to in Warmwell, up to your chin in a hot spring, with somebody's grandad keeping an eye on you.",
+      talk: [
+        { title: 'The springs', text: 'Nobody in Warmwell stays cold for long. Fish all morning in the snow, sit in the springs all afternoon.' },
+        { title: 'Lunch', text: "Lower a basket of eggs into the hottest pool and count to three hundred. That's lunch. Count to four hundred and it's an argument." },
+        { title: 'The crimson sails', text: 'They used to put in here every spring on the way north, for a soak. The captain always took the hottest pool and said it was lukewarm.' },
+      ],
+    },
+    south: {
+      name: 'Lionhead',
+      banner: 'Red roofs, and a light five roofs high',
+      found: 'Lionhead is on your chart. You can bank, save and mend here, and buy provisions.',
+      wake: "You come to on the floor of the light at Lionhead, under a dry blanket, with the lamp-keeper's cat asleep on your feet.",
+      talk: [
+        { title: 'The light', text: "Five roofs, five lamps. The lamp-keeper lights them all at dusk and comes down when the last boat is in. Some nights that's morning." },
+        { title: 'The lion-dogs', text: "There's a clay one on every ridge, to keep the weather off the house. The one on the bakery faces the wrong way. The bakery has never once been rained on, so nobody will turn it round." },
+        { title: 'The crimson sails', text: 'They came south once a year for the fishing. The captain swam out to the reef every morning, and beat everyone back.' },
+      ],
+    },
+  },
   // Sable out there, once their story is done (far-sable.js): the race in off the last island, the town on the quay after it
   // (story cards), and by the Redwing at the third pier from then on, a line a day (`up`: once they sleep at the house)
   sable: {
@@ -173,3 +198,6 @@ export const FAR_TEXT = {
 
 /** A line with {key}s filled in from `vars`. */
 export const fillFar = (s, vars = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
+
+/** What a far port says: a fishing village's lines, or the harbor's ({ name, banner, found, wake, talk }). */
+export const wordsOf = (I) => FAR_TEXT.villages[I?.village] || FAR_TEXT.harbor;

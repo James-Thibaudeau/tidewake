@@ -9,7 +9,7 @@ import { placeSeaZones, seaAt, seaNamed } from './sea-zones.js';
 import { PREFIX, suffixesFor } from './island-names.js';
 import { assignMoves, ordinaryIsland, spreadPlans } from './ashore/island-moves.js';
 import { assignPieces, seaSpot, SEA_SCALE, SET_PIECES } from './ashore/set-pieces.js';
-import { farLook, cairnIsland } from './far-rules.js';
+import { farLook, cairnIsland, farPorts } from './far-rules.js';
 import { gateRocks, piersOf } from './far-harbour.js';
 import { FAR_TEXT } from './far-text.js';
 import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
@@ -298,14 +298,38 @@ export class World {
       this.reefs.push(reef);
       i++;
     }
+    // the two fishing villages (24.7), once everything else has its place, so nothing else moves
+    this.villages = this.placeVillages();
     this.wreck = null;
     this.harbour = this.islands[0];
     this.harbour.rocks.push(...gateRocks(this.harbour)); // (the gate off its piers: a post is as hard as a rock)
     this.index();
     this.home = null;
-    this.ports = [this.harbour];
+    this.ports = [this.harbour, ...Object.values(this.villages)];
     this.cairn = cairnIsland(this.islands, W);
     if (this.cairn) this.cairn.hisCairn = true; // (its beach has the cairn, ashore and at sea: ashore/far-cairn.js)
+  }
+
+  /**
+   * The far sea's two fishing villages (24.7): { north, south }, the islands farPorts (far-rules.js) picks, made into
+   * round ports as the harbour is: the shape, plan, moves and set piece they were laid out with are taken back, and
+   * their coast, dock (facing the middle of the sea), treasure and stacks found again with dice of their own. Their
+   * ground suits their towns: snow in the north, the tropics in the south. `bookBiome` is what flower grew there
+   * before, for a page already pressed in the book (ashore/flowers.js).
+   */
+  placeVillages() {
+    const picked = farPorts(this.islands), V = FAR.villages, out = {};
+    for (const [k, biome] of [['north', 'cold'], ['south', 'tropical']]) {
+      const I = picked[k];
+      if (!I) throw new Error(`world.js: no island in the far sea's ${k} for its village (farPorts)`);
+      I.bookBiome = I.biome;
+      for (const f of ['form', 'bay', 'coasts', 'coast', 'bands', 'russet', 'plan', 'piece', 'house']) delete I[f];
+      Object.assign(I, { name: FAR_TEXT.villages[k].name, village: k, port: true, biome, crater: false, peak: V.peak, exp: V.exp, rough: 2 + V.peak * 0.12, bound: I.r * 1.32, moves: [], piece: null, rocks: [], dockAngle: k === 'north' ? Math.PI / 2 : -Math.PI / 2 });
+      I.bound2 = I.bound * I.bound;
+      this.finishIsland(I, mulberry32(this.seed * 7 + I.id));
+      out[k] = I;
+    }
+    return out;
   }
 
   /** A rocky outcrop with grandfather's ship run aground beside it. */

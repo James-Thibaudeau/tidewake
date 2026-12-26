@@ -5071,11 +5071,13 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
 waits to be played; phases 23 and 24 are each part built, and the words of both
 are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together), the half
-of 24.6b on foot (walking Rowanmouth) and 24.7 (the two villages) can go ahead; the
-last two both change the towns' code, so one at a time. 23.7, the drowned court and
-the lip of the Deep, is built and waits to be played. 24.5, his last cairn, and the half of 24.6b you sail (Rowanmouth,
-the race in, the house on the hill) are built and wait to be played. 24.6a, the
+[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together) and
+the halves of 24.6b and 24.7 on foot (walking Rowanmouth, then the two villages)
+can go ahead; the last two both change the towns' code, so one at a time. 23.7,
+the drowned court and the lip of the Deep, is built and waits to be played.
+24.5, his last cairn, the half of 24.6b you sail (Rowanmouth, the race in, the
+house on the hill) and the half of 24.7 you sail (Warmwell and Lionhead) are
+built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
 sea and the diving gear, is built and waits to be played: whether the slow walk
@@ -5620,10 +5622,10 @@ picked up any time.
     looked like writing from far off. There is no writing anywhere. Beside
     them: stone lanterns at the square's corners and up the way, paper
     lanterns under the eaves, nets and fish drying, rope-bound barrels, low
-    walls with a pine over them, boats on the shingle. Until the ports have
-    names, `TRIALS` (`town-styles.js`) is a small town of 21 buildings in
-    each palette, which the gallery stands on the far harbour's island
-    (`show=trial`) and the `towns` check lays out and counts: 25,694, 21,398
+    walls with a pine over them, boats on the shingle. Until the ports had
+    names (24.7), `TRIALS` (`town-styles.js`) was a small town of 21 buildings in
+    each palette, which the gallery stood on the far harbour's island
+    (`show=trial`) and the `towns` check laid out and counted: 25,694, 21,398
     and 26,306 triangles up close on High, 22,922, 18,654 and 23,534 on Low
     (24,000 allowed), 11 draws and 9. The nine home towns are as they were:
     the same layouts and triangles, and the same pictures.
@@ -5698,8 +5700,7 @@ picked up any time.
       shut, and the board says nobody will say whose it was.
     - Drawn for it: `town-east-hill.js` (the gate, the house at its four
       states), 26,253 triangles from the sea on High and 23,439 on Low at
-      the most (30,000 and 24,000 allowed). `TRIALS` has only the two looks
-      no port has yet.
+      the most (30,000 and 24,000 allowed).
     - Checks: `towns` lays it out at every state of the house, `townnear`
       walks it, and `far` holds the gate, the piers, the race's water, the
       words, the save and that nothing there goes by its number.
@@ -5714,11 +5715,43 @@ picked up any time.
       home, an old save, a phone's board. Nobody has played it by hand, and
       the frame rate there has not been measured on a phone.
   - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
-    way up and the bench. 24.7 the two fishing villages. What each picks
-    up is in the plan, under *Phase 24 in smaller PRs*.
-    24.7's words (the villages' names, people, keepsakes and Grandma's news)
-    are in section 12 of [far-sea-text.md](far-sea-text.md), approved
-    2026-12-25: Warmwell in the north, Lionhead in the south.
+    way up and the bench. What it picks up is in the plan, under *Phase 24
+    in smaller PRs*.
+  - [x] 24.7, the sailing half ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)): **Warmwell and Lionhead, the
+    far sea's two fishing villages.** Warmwell in the north has twenty
+    buildings under thatch and snow, and hot springs steaming between the
+    boulders at the end of its quay, with a few small pools along the beach.
+    Lionhead in the south has eighteen under red tile, and a pagoda five
+    roofs high with a lantern under each: that is its light. Each has one
+    pier. Docking there banks, mends, saves and sells provisions; the board
+    says what the village is saying, a thing a day, and has no work. A wreck
+    out there comes to whichever far port you docked at last, and each has
+    its own words for it. Both are on the far page and the minimap.
+    - **Which islands:** `farPorts` picks them by rule, with no dice: numbers
+      7 and 21. They are made into ports after everything else in the far sea
+      has its place, so nothing else moved: only those two rows of
+      `tools/far-baseline.json` changed (round, with no plan or moves).
+    - **You name 26 islands now, not 28.** A save that had named one of the
+      two lets that name go as it loads, and sees the village for the first
+      time; a flower pressed there stays in the book.
+    - Drawn for it: `town-east-villages.js` (the springs, the pagoda). From
+      the sea on High and Low, Warmwell is 25,275 and 22,824 triangles and
+      Lionhead 24,741 and 22,103 (30,000 and 24,000 allowed). The two trial
+      towns (`TRIALS`, `show=trial`) are gone: the villages stand in for them.
+    - Checks: `towns` and `townnear` lay out and walk both on their own
+      islands; `far` holds the rule, the way in by water, the words, the save
+      and a wreck coming to each.
+    - Looked at in the gallery on High and Low by day, dusk and night
+      (`villages`, `village-features`, `village-far`, `east-places`,
+      `east-close`, `east-streets`). Tested in the browser by script: sailing
+      in and docking at both, repairs and provisions at Warmwell, a reload at
+      its dock, a wreck coming to each, an old save with names on both
+      islands, a phone's board, the far page, the way home. Nobody has played
+      it by hand, and the frame rate has not been measured on a phone.
+  - [ ] 24.7, the half on foot, after 24.6b's: *Step ashore* at both, their
+    people, the ways up, the benches and keepsakes, the springs' toast. What
+    it picks up is in the plan. The words are approved (section 12 of
+    [far-sea-text.md](far-sea-text.md)).
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

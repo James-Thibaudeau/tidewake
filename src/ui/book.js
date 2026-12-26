@@ -7,7 +7,7 @@
 // island, by its name out there); her card on the porch when she presses what you
 // brought; and a small flower by a pressed island's name on the chart. Methods are
 // mixed into UI (see ../ui.js), so `this` is the UI instance.
-import { FLOWERS, HIS_BOOK, flowerOf, bookPages, carried, farPages, isFarKey } from '../ashore/flowers.js';
+import { FLOWERS, HIS_BOOK, flowerOf, flowerFrom, bookPages, carried, farPages, isFarKey } from '../ashore/flowers.js';
 import { FLOWER_TEXT } from '../home-text.js';
 import { FAR_TEXT } from '../far-text.js';
 import { FLOWER_ART } from './flower-pictures.js';
@@ -33,7 +33,7 @@ export class BookUI {
     }).join('');
     // the far page (24.4): a flower from every far island, called what you named it (far.js)
     const far = farPages(st).map(([id, day]) => {
-      const I = g.far?.islandOf(id), kind = flowerOf(I);
+      const I = g.far?.islandOf(id), kind = flowerFrom(I);
       return kind ? leaf(kind, g.far.label(I), day) : '';
     }).join('');
     const card = farPages(st).some(([id]) => flowerOf(g.far?.islandOf(id)) === 'ember') ? `<p class="crewNote"><b class="flowerName">${esc(FLOWER_TEXT.names.ember)}</b> ${esc(FLOWER_TEXT.cards.ember)}</p>` : '';
