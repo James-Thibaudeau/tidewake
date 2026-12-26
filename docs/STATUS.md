@@ -5650,7 +5650,7 @@ picked up any time.
     script: the first crossing, sailing up, landing, the page read twice, a
     reload, the far page, the flower picked and pressed, the Stores, the
     edge, a phone's card. Nobody has played it by hand.
-  - [x] 24.6b, the sailing half (PRLINK): **Rowanmouth, the far sea's
+  - [x] 24.6b, the sailing half ([#217](https://github.com/James-Thibaudeau/tidewake/pull/217)): **Rowanmouth, the far sea's
     port.** Twenty-two buildings in the vermilion kit, three piers, and a
     great red gate standing in the water off them that you sail through
     (23 m between its posts, its beam 21 m up; the posts are solid). The
