@@ -2,7 +2,7 @@
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
 // is made there and here together. A town's come in with its people (town-people.js). The far sea's towns' lines are
-// docs/far-sea-text.md's instead (Rowanmouth's, 134 to 144, are drafts still to be read).
+// docs/far-sea-text.md's instead (Rowanmouth's are 134 to 144, approved).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.

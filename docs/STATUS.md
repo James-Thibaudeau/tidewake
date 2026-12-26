@@ -5085,7 +5085,7 @@ are approved ([dive-text.md](dive-text.md) and
 the half of 24.7 on foot (walking the two villages) can go ahead. 23.7,
 the drowned court and the lip of the Deep, is built and waits to be played.
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
-and the town on foot, whose new lines, 134 to 144, wait to be read) and the
+and the town on foot) and the
 half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
@@ -5782,8 +5782,8 @@ picked up any time.
       hold it to what they hold the home ports to, the walk and the bench at every
       share of the house; `far`, `honours` and `ridge` hold the record, the
       honours and the secret keepsake.
-    - **Eleven new lines (134 to 144) are drafts nobody has read**: section 8 of
-      [far-sea-text.md](far-sea-text.md).
+    - Its eleven new lines (134 to 144, section 8 of
+      [far-sea-text.md](far-sea-text.md)) were approved as drafted, 2026-12-26.
     - Looked at in the gallery on High and Low, by day, sunset and night, the
       bench's view as a wide screen and an upright phone frame it, and the headband on
       every hair. Tested in the browser by script: every place and its
