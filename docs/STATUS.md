@@ -5506,7 +5506,7 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
-  - [x] 25.4 the air. On Medium, High and Ultra the haze lies on the water: by day a
+  - [x] 25.4 the air ([#226](https://github.com/James-Thibaudeau/tidewake/pull/226)). On Medium, High and Ultra the haze lies on the water: by day a
     peak stands clear of it and an island's foot fades, and what is far off turns a
     little warm towards the sun and cool away from it. **How far you can see is as it
     was**: from 90% thick on the air is the old fog to the last digit, and a fog bank,
