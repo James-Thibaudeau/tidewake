@@ -2,8 +2,8 @@
 // Every piece is drawn (every colour it names is in the kit or the palette), within the budget on foot
 // on High and Low, out of the places, the way up's foot and the pier, on the ground and not over an
 // edge; washing high enough to walk under; the town still walked by the real controller with the
-// furniture in it; and every town that can be walked has one. The far sea's three towns (only Rowanmouth can be
-// walked yet) are held to all of it too, and to having no writing anywhere.
+// furniture in it; and every town that can be walked has one. The far sea's three towns are held to all
+// of it too, and to having no writing anywhere; and a building you go up inside (Lionhead's pagoda) to being cut open at each floor with nothing left over your head.
 import { load } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
 import { farSea, walkableNames } from './lib/towns.mjs';
@@ -13,6 +13,7 @@ export default async function townnear() {
   const { world } = await realWorld();
   const S = await load('town-styles.js'), { layoutTown, lotsOverlap } = await load('town-layout.js'), { meshTown } = await load('town-shapes.js');
   const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
+  const { meshInside } = await load('town-near-inside.js');
   const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
   const notes = [], spare = [];
   let kits = 0;
@@ -24,7 +25,7 @@ export default async function townnear() {
   for (const { name, E, far, lay } of towns) {
     const L = lay();
     if (far) {
-      // (each has its five places, and a bench at the end of its path until its own way up is built)
+      // (each has its five places, and a bench at the top of its way up)
       expect(new Set(L.places.map((Q) => Q.lot || Q.id)).size === 5 && L.way.bench.y > L.spawn.y + 3, `${name}: its places are ${L.places.map((Q) => Q.id).join(', ')}, its bench at ${L.way.bench.y.toFixed(1)} m`);
       // no writing: no board behind a sign, nothing pinned up but bare sheets, and no box anywhere that is a thin dark stroke on a sheet
       const K = N.nearKit(L.town), pale = (c) => c[0] === '#' && [1, 3, 5].every((i) => parseInt(c.slice(i, i + 2), 16) > 0xb0), sheets = K.board.filter((p) => p[0] === 'quad');
@@ -39,10 +40,22 @@ export default async function townnear() {
     // ---- the budget on foot, High and Low
     const cost = [];
     for (const [q, M, B, low] of [['High', hi, N.NEAR_BUDGET, false], ['Low', lo, N.NEAR_BUDGET.low, true]]) {
-      const C = N.nearCost(M, meshTown(L.town, { ground: L.groundAt, low }), { low });
+      const C = N.nearCost(M, meshTown(L.town, { ground: L.groundAt, low }), { low, inside: L.inside ? meshInside(L, { low }).triangles : 0 });
       expect(C.calls <= B.calls && C.triangles <= B.triangles, `${name} on foot on ${q}: ${C.calls} draws and ${Math.round(C.triangles)} triangles, over the budget of ${B.calls} and ${B.triangles}`);
       if (far) spare.push(`${far} ${Math.round(B.triangles - C.triangles)} on ${q}`);
       cost.push(`${C.calls} draws, ${Math.round(C.triangles / 1000)}k triangles on ${q}`);
+    }
+    // ---- a building you go up inside: what is drawn of it on each floor is all of it up to there and nothing over your head, and its stair where you walk
+    if (L.inside) for (const low of [false, true]) {
+      const A = meshInside(L, { low }), M = meshTown(L.town, { ground: L.groundAt, low }), F = L.inside.frame, over = (P, from, to, y) => { let n = 0; for (let k = from * 3; k < to * 3; k += 3) if (P[k + 1] > y && Math.hypot(P[k] - F.x, P[k + 2] - F.z) < L.inside.storeys[0].w / 2) n++; return n; };
+      L.inside.storeys.forEach((K, i) => {
+        const y = F.floor + K.y, next = L.inside.storeys[i + 1], at = `${name}${low ? ' on Low' : ''}, storey ${i + 1}`;
+        expect(A.ends[i] > (A.ends[i - 1] || 0) && A.position.every(Number.isFinite), `${at}: nothing is drawn inside`);
+        expect(!next || !over(A.position, 0, A.ends[i], F.floor + next.y + 1.2), `${at}: something inside is drawn over the next floor's rail and the lamp in its well`);
+        expect(!over(M.buildings.position, 0, M.cuts.buildings[i], y + 0.35) && M.cuts.buildings[i] < M.buildings.position.length / 3, `${at}: ${over(M.buildings.position, 0, M.cuts.buildings[i], y + 0.35)} corners of the building are left over your head`);
+      });
+      const treads = L.colliders.filter((c) => c.tag === 'inside' && c.type === 'obox' && Math.min(c.h[0], c.h[2]) < 0.3).length;
+      expect(treads > 40, `${name}: only ${treads} treads in its stair`);
     }
     // ---- the same town twice is the same kit
     const again = N.nearTown(L);

@@ -7,6 +7,7 @@ export default async function paints() {
   const errors = [];
   const P = await load('paints.js');
   const { PAINTS, LIVERY_PARTS, KINDS, keyOf, ownsPaint, isEarned, newlyEarned, liveryFor, normalizeLivery, blankLivery, paintsOf } = P;
+  const { HONOURS, FAR } = await load('config.js');
   const RANGE = { paint: [200, 600], cloth: [400, 1000], emblem: [500, 1200], flag: [150, 400], figurehead: [1500, 3000], masthead: [200, 2000] };
   const keys = new Set();
   for (const p of PAINTS) {
@@ -28,11 +29,10 @@ export default async function paints() {
   const fresh = { rival: { chapter: 0, flags: {} }, wardrobe: [], paints: [] };
   const earned = PAINTS.filter((p) => p.earn);
   for (const p of earned) if (isEarned(fresh, p, { charted: false, honours: 0 })) errors.push(`${keyOf(p)}: earned on a fresh save`);
-  const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 }, yeti: { stage: 'told', best: 1 }, towns: { Lanternfall: { walked: 1, top: true } } };
+  const done = { rival: { chapter: 8, flags: { dye: true } }, wardrobe: ['hat:flowerCrown'], paints: [], sightings: { seen: { aurora: { n: 3 } }, rescue: { saved: 5 }, penpal: { stage: 7 } }, home: { flowers: { picked: {}, pressed: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [i, 1])) } }, eruption: { stage: 'done', quests: 4 }, yeti: { stage: 'told', best: 1 }, towns: { Lanternfall: { walked: 1, top: true }, [`far:${FAR.villages.ids.south}`]: { walked: 1, top: true } } };
   const full = { charted: true, honours: Infinity };
   for (const p of earned) if (!isEarned(done, p, full)) errors.push(`${keyOf(p)}: not earned when its rule is met`);
   // the honours' three (Phase 21): each at its count and not one short; the count comes in ctx, as charted does
-  const { HONOURS } = await load('config.js');
   for (const { at, key } of HONOURS.rewards) {
     const [kind, id] = key.split(':'), p = P.paintInfo(kind, id);
     if (!p || p.earn?.rule !== 'honours' || isEarned(done, p, { honours: at - 1 }) || !isEarned(fresh, p, { honours: at })) errors.push(`${key}: should be in the catalogue, earned at ${at} honours and not before`);

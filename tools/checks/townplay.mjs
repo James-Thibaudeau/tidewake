@@ -14,7 +14,7 @@ export default async function townplay() {
   const { world } = await realWorld();
   const { PLACE_TABS, buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { stairOf } = await load('town-stair.js'), { PLACE_TEXT, TOWN_TEXT } = await load('town-text.js'), S = await load('town-styles.js');
   const { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop, GROUND_TAGS } = await load('town-shapes.js');
-  const N = await load('town-near.js'), { validateTown, walkPath, walkMap } = await load('ashore/town-walk.js'), { overlaps } = await load('ashore/collide.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
+  const N = await load('town-near.js'), { validateTown, walkPath, walkMap, walks } = await load('ashore/town-walk.js'), { overlaps } = await load('ashore/collide.js'), { spanOf, inPlan } = await load('ashore/town-ways.js');
   const { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js'), { ASHORE } = await load('config.js');
   // (the highest triangle over a point, looked for the slow way: every one of them, not laidTop's cells)
   const topOf = (x, z, B, only) => {
@@ -132,6 +132,25 @@ export default async function townplay() {
       expect(far > 1.5 || (far > 1 && (Math.abs(P.s) > 0.28 || (aspect < 1 && P.y > 0.35))), `${name}: the camera is ${far.toFixed(2)} m from you ${at}, and looks into your back`);
       expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something ${at}`);
       expect(turns < 2, `${name}: the camera won't hold still ${at}: in and out ${turns} times in a second`);
+    }
+    // ---- up inside a building and down again: the view stays out in front of it, cut open, with no lurch (what hangs on its storeys is out of the way with them)
+    if (walk.inside) {
+      const MW = walkMap(walk), B = walk.way.bench, up = walks(MW, MW.spawn).path(MW.node(B.x, B.z, B.y));
+      for (const aspect of [1.5, 0.46]) for (const path of up ? [up, [...up].reverse()] : []) {
+        const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect, fov: 60, position: eye, lookAt() {} }, walk);
+        let was = null, worst = [0, 0], inn = 0;
+        const w = walkPath(walk, path, ASHORE, { each(ctl, dt) {
+          if (!was) cam.snap(ctl, ctl.yaw);
+          cam.update(dt, ctl, { dx: 0, dy: 0, zoom: 0 }, true);
+          const at = walk.inside.at(ctl.pos.x, ctl.pos.y, ctl.pos.z) >= 0;
+          inn = at ? inn + dt : 0;
+          if (was && inn > 1) { const d = Math.hypot(eye.x - was.x, eye.y - was.y, eye.z - was.z); if (d > worst[0]) worst = [d, ctl.pos.y]; }
+          was = { x: eye.x, y: eye.y, z: eye.z };
+        } });
+        expect(w.ok, `${name}: with the camera on, the test walker ${w.why} on the way ${path === up ? 'up' : 'down'}`);
+        expect(worst[0] < 0.6, `${name}${aspect < 1 ? ', on a phone' : ''}: inside, on the way ${path === up ? 'up' : 'down'}, the view lurches ${worst[0].toFixed(1)} m in a sixtieth of a second, at ${worst[1].toFixed(1)} m`);
+      }
+      expect(up, `${name}: no way up to the bench with the furniture in`);
     }
   }
   // ---- once the mountain has woken, neither of the two islands it moved can be walked: the port there is a camp

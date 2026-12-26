@@ -3,7 +3,7 @@
 // anything else is tried on the side view first, with a Buy button.
 // Methods are mixed into UI (see ../ui.js), so `this` is the UI instance.
 import { UPGRADES } from '../config.js';
-import { LIVERY_PARTS, KINDS, paintsOf, paintInfo, kindOf, isEarned } from '../paints.js';
+import { LIVERY_PARTS, KINDS, paintsOf, paintInfo, kindOf, isEarned, onShelf } from '../paints.js';
 import { drawMark, drawCrayonShip, drawFootprint } from '../boat/marks.js';
 import { drawEmblem, BOOM_LEN } from '../boat/parts.js';
 import { $, esc, fmt } from './shared.js';
@@ -134,7 +134,7 @@ export class PaintYardUI {
       return `<div class="yardTile${on ? ' on' : ''}${(p ? p.id : null) === trying ? ' trying' : ''}${have ? '' : ' unowned'}${locked ? ' locked' : ''}" data-try="${id}" role="button" tabindex="0">
         ${pic}<span class="swName">${esc(p ? p.name : 'As built')}</span><span class="swTag">${tag}</span></div>`;
     };
-    const tiles = [tile(null), ...paintsOf(kind).map(tile)].join('');
+    const tiles = [tile(null), ...paintsOf(kind).filter((p) => onShelf(st, p, Y.ctx())).map(tile)].join('');
 
     // the bar under the picture: what's being tried, and the way to keep it
     let bar = '';

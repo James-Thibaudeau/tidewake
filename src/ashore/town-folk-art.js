@@ -76,6 +76,7 @@ function extras(q) {
     shovel: [part(cyl(0.017, 0.017, 1.3, 6), '#a07040', { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), '#8a6a4a', { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
     spyglass: [part(cyl(0.034, 0.03, 0.18, 7), '#c9a44a', { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), '#6b4a32', { y: HAND, z: 0.25, rx: Math.PI / 2 })],
     oilcan: [part(cyl(0.1, 0.13, 0.24, 8), '#b08a3a', { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), '#b08a3a', { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), '#8a6a2a', { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
+    lionDog: [part(ball(0.1, 8, 6), '#c9603a', { y: HAND - 0.02, z: 0.06, sy: 1.1 }), part(ball(0.085, 8, 6), '#c9603a', { y: HAND + 0.13, z: 0.1 }), part(ball(0.05, 6, 4), '#9c4428', { y: HAND + 0.11, z: 0.18, sx: 1.2, sy: 0.7 }), ...(fine ? [part(ball(0.05, 6, 4), '#9c4428', { y: HAND + 0.18, z: 0.03, sx: 1.5 }), part(new THREE.ConeGeometry(0.04, 0.12, 5), '#9c4428', { y: HAND + 0.1, z: -0.06 })] : [])],
     knitting: [part(box(0.2, 0.26, 0.03), '#a8483e', { y: 1.06, z: 0.24, rx: -0.12 }), ...[1, -1].map((s) => part(cyl(0.008, 0.008, 0.3, 4), '#e6d2a4', { x: s * 0.07, y: 1.2, z: 0.26, rz: s * 0.8 }))],
     // the lantern, hung from its ring at 0
     lamp: [part(box(0.13, 0.025, 0.13), '#7a5426', { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), '#7a5426', { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), '#c9a44a', { y: -0.04 })] : [])],
@@ -126,7 +127,7 @@ function piecesOf(L) {
 }
 
 // how the right arm carries each thing (forward, out), and whether it works at it a little
-const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08] };
+const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08], lionDog: [-1.05, -0.14, 0.05] };
 
 // ------------------------------------------------------------------ the soft lot
 const softMaterial = () => new THREE.ShaderMaterial({
@@ -250,7 +251,7 @@ export class TownFolk {
       const N = P.now;
       if (!N.out) return;
       const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma' || !!P.perch;
-      if (!N.window) lay(0, 0.42, (P.look.goat ? 1.25 : 0.95) * s, N.x, N.y + 0.02, N.z, !on);
+      if (!N.window && !P.fixed) lay(0, 0.42, (P.look.goat ? 1.25 : 0.95) * s, N.x, N.y + 0.02, N.z, !on);
       if (N.lamp > 0.02 && !N.window && lamp) {
         const flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.05 + Math.sin(t * 23 + i) * 0.03;
         lay(1, 0.3 * light * N.lamp * flick, 5.2, lamp.x, (on ? N.y : ground(lamp.x, lamp.z)) + 0.025, lamp.z, !on);

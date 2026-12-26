@@ -618,6 +618,9 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     const r = P.w / 2 + 1.6, every = Math.max(1, Math.floor(r / 2.2));
     P.pts.forEach((p, i) => { if (i % every === 0 || i === P.pts.length - 1) exclusions.push([p.x, p.z, r]); });
   }
+  // (and a way up that is only there on foot: Warmwell's, past its springs)
+  const past = feature && T[feature.kind];
+  for (const way of [past?.walk, past?.spur]) if (way) for (const p of through(way.map(([x, z]) => lotPoint(feature, x, z)))) exclusions.push([p.x, p.z, 2.6]);
   for (const R of reserved) for (let j = -2; j <= 2; j++) exclusions.push([...lotPoint(R, 0, j * R.hd / 2.5), R.hw + 1.5]);
   for (const B of things) if (B.kind === 'netRack' || B.kind === 'fishRack' || B.kind === 'stall' || B.kind === 'saltPan' || B.kind === 'hotPool') exclusions.push([B.x, B.z, B.kind === 'saltPan' ? 4.4 : 3.2]);
 

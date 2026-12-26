@@ -2,12 +2,12 @@
 import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
-import { walkableNames, walkedTowns } from './lib/towns.mjs';
+import { farSea, walkableNames, walkedTowns } from './lib/towns.mjs';
 
 export default async function townfolk() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
   const { world } = await realWorld();
-  const { buildTownLevel, PLACE_TABS } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js');
+  const { buildTownLevel, surfaceAt, PLACE_TABS } = await load('ashore/town-level.js'), { overlaps } = await load('ashore/collide.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js');
   const N = await load('town-near.js'), P = await load('town-people.js'), { Crowd, CROWD } = await load('ashore/town-crowd.js'), { lineOf } = await load('town-lines.js'), R = await load('town-record.js');
   const X = await load('town-text.js'), { PORCH } = await load('home-text.js'), { CASTAWAY_TEXT } = await load('castaway-text.js'), { ROSTER, whoAt } = await load('castaways.js'), { CREW, homePort } = await load('crew-rules.js'), { migrate } = await load('save.js');
   const names = walkableNames() || [];
@@ -29,7 +29,8 @@ export default async function townfolk() {
   for (const W of ROSTER) expect(CASTAWAY_TEXT.who[W.id].home?.length, `castaway-text.js: ${W.id} has no line at home`);
   expect(whoAt(0) && !P.castawaysHome(whoAt(0).home, { next: 1, aboard: whoAt(0).id }).length, 'a castaway still aboard is already at home');
 
-  for (const { name, I, far } of await walkedTowns(world, [3])) {
+  const { inPool } = await load('ashore/town-ways.js'), { meshInside } = await load('town-near-inside.js'), { harbour } = await farSea();
+  for (const { name, I } of await walkedTowns(world, [3])) {
     const D = P.PEOPLE[name];
     if (!D) { errors.push(`town-people.js: ${name} can be walked but nobody is in it`); continue; }
     // ---- the words: a look and two lines for every keeper; every line somebody's, everybody's line there
@@ -65,13 +66,21 @@ export default async function townfolk() {
       expect(got.people.length <= P.FIGURE.most, `${name}: ${got.people.length} people (${what}), over ${P.FIGURE.most}`);
       if (what === 'with Sable in port') people = got.people;
     }
-    // (out there Sable stands at the third pier, by the Redwing, and says the far harbour's line for the day, not a home port's)
+    // (in the far harbour Sable stands at the third pier, by the Redwing, and says the far harbour's line for the day, not a home port's)
     const sable = people.find((Q) => Q.kind === 'sable');
-    if (far) expect(sable && G.sable && Math.hypot(sable.x - G.sable.x, sable.z - G.sable.z) < 0.01 && Math.abs(sable.y - G.spawn.y) < 0.1 && lineOf(sable, { port: name, R: blank(), sable: 'x' })?.lines[0] === 'x', `${name}: Sable isn't on the third pier, or doesn't say the line they are given`);
+    if (I === harbour) expect(sable && G.sable && Math.hypot(sable.x - G.sable.x, sable.z - G.sable.z) < 0.01 && Math.abs(sable.y - G.spawn.y) < 0.1 && lineOf(sable, { port: name, R: blank(), sable: 'x' })?.lines[0] === 'x', `${name}: Sable isn't on the third pier, or doesn't say the line they are given`);
     expect(!lineOf(sable, { port: name, R: blank() }), `${name}: Sable has a line in the street with none given`);
     expect(people.filter((Q) => Q.kind === 'folk').length === D.folk.length, `${name}: not all of its townsfolk are out by day`);
     const lit = people.filter((Q) => Q.night && Q.kind === 'folk').length;
     expect(lit >= 2 && lit < D.folk.length / 2, `${name}: ${lit} of ${D.folk.length} townsfolk out after dark`);
+
+    // ---- whoever is where nobody walks (24.7: up to the neck in a pool, up on a roof): in its water with their head out, or on what is drawn there
+    for (const Q of people.filter((Q) => Q.fixed)) {
+      const tall = 1.72 * (Q.look.size || 1), pool = (L.way.pools || []).find((W) => inPool(W, Q.x, Q.z)), up = topAt(M.buildings.position, Q.x, Q.z, Q.y + tall);
+      expect(pool ? Q.y < pool.y - 0.3 && Q.y + tall > pool.y + 0.6 : Math.abs(up - Q.y) < 0.2, `${name}: the ${Q.id} is neither in the water of a pool nor stood on a roof (their feet ${(Q.y - (pool ? pool.y : up)).toFixed(2)} m over it)`);
+      const spot = [...Array(72)].some((_, k) => { const a = (k / 24) * Math.PI * 2, r = CROWD.hail - 0.3 - Math.floor(k / 24) * 0.8, x = Q.x + Math.sin(a) * r, z = Q.z + Math.cos(a) * r; return !overlaps(L, { x, y: surfaceAt(L, x, z, L.town.feature.floor + 0.6) + 0.3, z }, 0.34, 1.3); });
+      expect(spot, `${name}: there is nowhere to stand and talk to the ${Q.id}`);
+    }
 
     // ---- a day and a night of it at three frame rates, with you in the way: standing on their walks, and walking at them.
     // Nobody in a wall, furniture or the water, no walker off the paving (but a foot on the grass at a corner, or to go round you), none jumps, none stands in you or stops for good
@@ -107,7 +116,7 @@ export default async function townfolk() {
 
     // ---- the budget on foot: the town up close and as many people as it may hold
     for (const low of [false, true]) {
-      const near = N.meshNear(G, { low }), c = N.nearCost(near, meshTown(T, { ground: drawn, low }), { low }), q = P.peopleCost(P.FIGURE.most, low), B = low ? N.NEAR_BUDGET.low : N.NEAR_BUDGET;
+      const near = N.meshNear(G, { low }), c = N.nearCost(near, meshTown(T, { ground: drawn, low }), { low, inside: G.inside ? meshInside(G, { low }).triangles : 0 }), q = P.peopleCost(P.FIGURE.most, low), B = low ? N.NEAR_BUDGET.low : N.NEAR_BUDGET;
       const calls = c.calls + q.calls, tris = Math.round(c.triangles + q.triangles);
       expect(calls <= B.calls && tris <= B.triangles, `${name}${low ? ' on Low' : ''}: ${calls} draws and ${tris} triangles on foot with its people, over ${B.calls} and ${B.triangles}`);
       notes.push(`${calls} draws, ${Math.round(tris / 1000)}k${low ? ' on Low' : ''}`);
@@ -124,4 +133,17 @@ export default async function townfolk() {
   expect(R.meet(rec, 'salt') && !R.meet(rec, 'salt') && R.hasMet(rec, 'salt'), 'what is said once is said twice');
   for (const w of ['freshState', 'continueGame', 'knowledge']) expect(/towns/.test(source[join(SRC, 'game.js')].slice(source[join(SRC, 'game.js')].indexOf(`  ${w}() {`)).split(/^ {2}\}$/m)[0]), `game.js: ${w}() leaves out the towns you have walked`);
   return { errors, note: `${notes.join('; ')}; ${homes} castaways' homes, his crew at theirs` };
+}
+
+/** The highest a triangle of `P` is over (x, z), no higher than `under`. */
+function topAt(P, x, z, under) {
+  let best = -Infinity;
+  for (let i = 0; i < P.length; i += 9) {
+    const ax = P[i] - x, az = P[i + 2] - z, bx = P[i + 3] - x, bz = P[i + 5] - z, cx = P[i + 6] - x, cz = P[i + 8] - z;
+    const u = bx * cz - cx * bz, v = cx * az - ax * cz, w = ax * bz - bx * az, sum = u + v + w;
+    if (Math.abs(sum) < 1e-9 || u * sum < 0 || v * sum < 0 || w * sum < 0) continue;
+    const y = (u * P[i + 1] + v * P[i + 4] + w * P[i + 7]) / sum;
+    if (y <= under) best = Math.max(best, y);
+  }
+  return best;
 }

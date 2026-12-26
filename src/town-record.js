@@ -4,7 +4,7 @@
 //     walked   how many times you have stepped ashore there (whose turn it is of a keeper's two lines)
 //     top      you have sat on the bench at the top of its way up, and what waited there is yours (town-tops.js takeTop)
 //     met      who has said what they only say once: 'salt' (the old salt's first word), 'grandma' (the first
-//              time you walk up to her), a castaway's id (their thanks)
+//              time you walk up to her), a castaway's id (their thanks), 'springs' (you have waded into a hot spring)
 // Kept the moment it happens: walking a town is being in port. Pure: no three.js, no DOM.
 import { PORTS } from './town-styles.js';
 import { recordKey } from './far-rules.js';

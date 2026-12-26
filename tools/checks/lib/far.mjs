@@ -113,6 +113,7 @@ export async function farHarbour(far, home, errors) {
 export async function farVillages(far, home, route, spare, errors) {
   const expect = (ok, what) => { if (!ok) errors.push(what); };
   const R = await load('far-rules.js'), { FAR, AGROUND } = await load('config.js'), { FAR_TEXT, wordsOf } = await load('far-text.js');
+  const { townKey } = await load('town-record.js'), Tx = await load('town-text.js');
   const { migrate } = await load('save.js'), { flowerOf, flowerFrom } = await load('ashore/flowers.js');
   const src = (f) => source[join(SRC, f)] || '', V = FAR.villages, both = Object.entries(far.villages), notes = [];
 
@@ -138,6 +139,9 @@ export async function farVillages(far, home, route, spare, errors) {
     expect(wordsOf(I) === T && [T.name, T.banner, T.found, T.wake, ...T.talk.flatMap((c) => [c.title, c.text])].every((s) => s && doc.includes(s)), `${what}: its words are not as docs/far-sea-text.md has them`);
     const said = Array.from({ length: 30 }, (_, i) => R.villageTalk(T.talk.length, i + 1));
     expect(T.talk.length === 3 && new Set(said.slice(0, 3)).size === 3 && said.every((n, i) => n === said[i % 3]), `${what}: its talk should come round one a day: ${said.join()}`);
+    // … and on foot (town-text.js), the hot springs' toast with them
+    const foot = [Tx.FIRST_WORD[I.name], ...Object.values(Tx.KEEPERS[I.name] || {}).flat(), ...Object.values(Tx.FOLK[I.name] || {}).flatMap((F) => [F.who, F.line]), Tx.KEEPSAKES[I.name]?.line, ...(k === 'north' ? [Tx.SPRINGS.in] : [])];
+    for (const s of foot.length > 19 ? foot : [null]) expect(s && doc.includes(s), `${what}: a line on foot is missing, or not as docs/far-sea-text.md has it: ${s}`);
     // the save: found by its key; a wreck comes to it; an old save's name and sight of the bare island let go, the rest kept
     const key = R.recordKey('far', I), kept = R.normalizeFar(JSON.parse(JSON.stringify({ ...R.normalizeFar(null), ports: [key], last: key, seen: [key] })));
     expect(R.portFound(kept, I) && !R.portFound(kept, far.harbour) && !R.portFound(R.normalizeFar(null), I) && kept.last === key && kept.seen.includes(key), `${what}: found or last docked at doesn't come through a save`);
@@ -154,7 +158,8 @@ export async function farVillages(far, home, route, spare, errors) {
   expect(/houseCard\(\) \{\s*const n = this\.atHarbour \?/.test(port) && /if \(!this\.atHarbour \|\|/.test(port) && /\|\| this\.scene \|\| !this\.atHarbour\) return;/.test(port), "the house, Sable's line and the quay's cards should be the harbour's alone (far-port.js atHarbour)");
   expect(/for \(const I of this\.far\.world\.ports\)/.test(port) && /R\.ports\.push\(key\)/.test(port), 'every far port should be docked at, and a village found by its key (far-port.js)');
   const walk = walkableNames();
-  expect(walk && both.every(([, I]) => !walk.includes(I.name)), 'a village can be walked: that is the second half of 24.7 (then drop this line)');
+  // (on foot, 24.7's other half: held by the town groups, their records kept by island number and never by name)
+  expect(walk && both.every(([k, I]) => walk.includes(I.name) && townKey(I) === R.VILLAGE_KEYS[k]), "a village can't be walked, or its town's record isn't kept as its island's is");
   return notes.join('; ');
 }
 

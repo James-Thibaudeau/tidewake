@@ -129,9 +129,11 @@ export class FollowCamera {
    * Rebuilt if the level's colliders change.
    */
   solidView() {
-    const L = this.level;
-    if (this.solid && this.solid.n === L.colliders.length) return this.solid;
+    // (inside the pagoda its walls are cut away: town-inside.js)
+    const L = this.level, t = this.target, open = !!L.inside && L.inside.at(t.x, t.y - this.headHeight, t.z) >= 0;
+    if (this.solid && this.solid.n === L.colliders.length && this.solid.open === open) return this.solid;
     const thin = (c) => {
+      if (open && (c.tag === 'shell' || c.tag === 'inside')) return true;
       // (a town's rails are drawn waist high under tall colliders, and the air over a roof is only kept: town-level.js)
       if (c.tag === 'rail' || c.tag === 'air') return true;
       if (c.type === 'cyl') return c.r < 1.2 || c.y1 - c.y0 < 0.6;
@@ -140,7 +142,7 @@ export class FollowCamera {
       // (a town's cornice is thin, and as wide as its tower: you would look down from inside it)
       return Math.max(c.h[0], c.h[2]) < 0.45 || (c.h[1] < 0.18 && !(L.streets && Math.min(c.h[0], c.h[2]) > 2));
     };
-    this.solid = { n: L.colliders.length, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || [])], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
+    this.solid = { n: L.colliders.length, open, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || []).filter((c) => !(open && c.tag === 'shell'))], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
     return this.solid;
   }
 
@@ -153,7 +155,7 @@ export class FollowCamera {
 
   /**
    * The cliff face you're on, if any (level.faces: { path: [[x, z]…] along the
-   * rock, the water on its left; base, top; reach }), and the way in at it:
+   * rock, the water on its left; base, top; reach; and its own `pitch` and `extra` }), and the way in at it:
    * { face, inward } or null. The way in is a blend of every stretch of the
    * path near you, the nearer the more, so it turns smoothly round corners.
    */
@@ -384,7 +386,8 @@ export class FollowCamera {
       if (look.dx) { this.hubOff = wrap(this.yaw - this.faceIn); this.hubManual = true; }
       else if (!this.hubManual) this.hubOff = damp(this.hubOff, 0, 2.2, dt);
       this.yaw = this.faceIn + this.hubOff;
-      pitchT = Math.max(pitchT, 0.38); extraT = Math.max(extraT, 2.6);
+      if (face.face.pitch) { pitchT = face.face.pitch; extraT = face.face.extra; }   // (inside the pagoda: lower and nearer)
+      else { pitchT = Math.max(pitchT, 0.38); extraT = Math.max(extraT, 2.6); }
     } else if (moving && sp > 0.6 && idle > 0.6 && !A) {
       this.hub = null;
       // swing in behind the direction of travel
