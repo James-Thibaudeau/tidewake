@@ -5494,7 +5494,7 @@ picked up any time.
     what High does, so the pause menu doesn't offer them yet. Gallery sheet
     `render`; check `render`. The gallery's `waves=` calms the swell too.
     Not measured on an M1, which High has to hold 60 on.
-  - [x] 25.2 the bones. The game looks as it did, with steadier edges, and High's
+  - [x] 25.2 the bones ([#224](https://github.com/James-Thibaudeau/tidewake/pull/224)). The game looks as it did, with steadier edges, and High's
     dearest view went from 5.6 to 3.2 ms a frame on the development Mac. `fx.js` is
     split into `src/render/`; High and Ultra smooth edges over several frames (TAA) in
     place of SMAA; Medium and High draw at 75% and High rebuilds the rest; the sea reads
