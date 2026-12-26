@@ -171,7 +171,7 @@ async function realWorld() {
   if (cut < 0) throw new Error('world.js: the "rendering" line that ends its layout half has gone (update realWorld in tools/check.mjs)');
   const stubs = [];
   text = text.slice(0, cut).replace(/^import (.*) from '(.*)';$/gm, (m, clause, spec) => {
-    if (/^\.\/(config|util|island-forms|sea-zones|island-names|far-rules|ashore\/island-moves|ashore\/set-pieces)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
+    if (/^\.\/(config|util|island-forms|sea-zones|island-names|far-rules|far-text|far-harbour|ashore\/island-moves|ashore\/set-pieces)\.js$/.test(spec)) return `import ${clause} from '${pathToFileURL(join(SRC, spec)).href}';`;
     for (const n of clause.replace(/\* as /, '').replace(/[{}]/g, '').split(',')) if (n.trim()) stubs.push(n.trim());
     return '';
   });
@@ -4608,13 +4608,18 @@ const checks = {
       expect(E.style === S.styleFor(P.z), `${P.name} lies at z ${Math.round(P.z)}: its style should be ${S.styleFor(P.z)}, not ${E.style}`);
       expect(!!S.FEATURE_SITES[E.feature], `${P.name}'s feature "${E.feature}" has no site in FEATURE_SITES`);
     }
-    for (const k of Object.keys(S.PORTS)) expect(world.ports.some((P) => P.name === k), `PORTS has "${k}", which is not a port`);
+    // (and the far sea's one port, in the eastern kit: the far harbour, Phase 24.6b, laid out below with the trials)
+    const { World } = await realWorld(), { FAR } = await load('config.js'), { FAR_TEXT } = await load('far-text.js'), farPorts = new World(FAR.seed, 'far').ports;
+    for (const [k, E] of Object.entries(S.PORTS)) expect((E.sea === 'far' ? farPorts : world.ports).some((P) => P.name === k), `PORTS has "${k}", which is not a port in the ${E.sea || 'home'} sea`);
+    for (const P of farPorts) expect(S.PORTS[P.name]?.sea === 'far' && S.PORTS[P.name].style === 'eastern' && !!S.FEATURE_SITES[S.PORTS[P.name].feature] && P.name === FAR_TEXT.harbor.name, `the far port ${P.name} has no entry of its own in PORTS, or it isn't in the eastern kit`);
+    const names = (sea) => S.portsOf(sea).slice().sort().join();
+    expect(names() === world.ports.map((P) => P.name).sort().join() && names('far') === farPorts.map((P) => P.name).sort().join(), 'portsOf (town-styles.js) should give each sea its own ports');
     const feats = Object.values(S.PORTS).map((E) => E.feature);
     expect(new Set(feats).size === feats.length, 'two ports share a feature');
     // ---- the chart (14.4): every port's feature has its picture, and the camp after the eruption has one too
     const { PORT_PICTURES, portPictureKey } = await load('ui/port-pictures.js');
     for (const [k, E] of Object.entries(S.PORTS)) expect(typeof PORT_PICTURES[E.feature] === 'function', `${k}'s ${E.feature} has no picture for the chart (ui/port-pictures.js)`);
-    for (const P of world.ports) expect(portPictureKey(P) === S.PORTS[P.name]?.feature, `${P.name} should show its ${S.PORTS[P.name]?.feature} on the chart`);
+    for (const P of [...world.ports, ...farPorts]) expect(portPictureKey(P) === S.PORTS[P.name]?.feature, `${P.name} should show its ${S.PORTS[P.name]?.feature} on the chart`);
     expect(portPictureKey({ port: true, camp: true, name: 'New Saltmarsh' }) === 'camp' && !portPictureKey({ port: false, name: 'Old Saltmarsh' }), 'after the eruption the camp should show its tents on the chart, and Old Saltmarsh no port picture');
     // ---- the kits: houses the size the plan asks for, and every colour a part names is in every palette
     for (const [style, K] of Object.entries(S.KITS)) {
@@ -4636,18 +4641,21 @@ const checks = {
       M.emit(B, at, [part], () => [1, 1, 1]); M.emit(B, at, [part], () => [1, 1, 1], hung);
       expect(B.done().position.length / 9 === faces && hung[0]?.round === (last === true), `town-shapes.js emit: a box that ends in ${JSON.stringify(last)} should be ${faces} triangles, and round only when it says true`);
     }
-    // ---- the eastern kit (Phase 24.6a), which no port has yet: its three looks, and a small town of each on the far harbour's island
+    // ---- the eastern kit (Phase 24.6a): its three looks, a small town of each on the far harbour's island. Vermilion is the
+    // harbour itself (24.6b), at every state of the house on its hill; the other two are on trial until the villages have them
     const trials = [];
     {
-      const { World } = await realWorld(), { FAR } = await load('config.js'), { drawnHeight } = await load('island-forms.js');
-      const I = new World(FAR.seed, 'far').harbour, g = drawnHeight(I), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
+      const { drawnHeight } = await load('island-forms.js');
+      const I = farPorts[0], g = drawnHeight(I), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
       const looks = Object.keys(S.KITS.eastern.palettes);
-      expect(['vermilion', 'snow', 'redTile'].every((k) => looks.includes(k) && S.TRIALS[k]) && Object.keys(S.KITS.eastern.templatesFor).every((k) => looks.includes(k)), `the eastern kit should have its three palettes, each on trial: ${looks.join(', ')}`);
-      for (const [name, P] of Object.entries(S.TRIALS)) {
-        const spec = S.specOf(name, P), T = L.layoutTown(I, spec), n = `the ${name} trial town`;
-        expect(!S.townSpec(name) && !S.PORTS[name], `${name} is on trial, and a port too`);
+      expect(['vermilion', 'snow', 'redTile'].every((k) => looks.includes(k) && !!S.TRIALS[k] === (k !== S.PORTS[I.name]?.palette)) && Object.keys(S.KITS.eastern.templatesFor).every((k) => looks.includes(k)), `the eastern kit should have its three palettes, each on trial until a port has it: ${looks.join(', ')}`);
+      const harbours = [0, 1, 2, 3].map((house) => ({ name: I.name, spec: S.townSpec(I.name), I: { ...I, house }, house }));
+      for (const { name, spec, I: at, house } of [...Object.entries(S.TRIALS).map(([name, P]) => ({ name, spec: S.specOf(name, P), I })), ...harbours]) {
+        const port = house != null, T = L.layoutTown(at, spec), n = port ? `${name}, ${house} shares of its house paid` : `the ${name} trial town`, hill = (k) => /^hill\d$/.test(k);
+        expect(port || (!S.townSpec(name) && !S.PORTS[name]), `${name} is on trial, and a port too`);
         for (const [k, tpl] of Object.entries(spec.kit.templates)) {
-          expect(tpl.panes.length && tpl.panes.every((p) => p[6] === 'paper'), `${name}: the ${k}'s windows should all be paper screens`);
+          if (k === spec.feature) continue; // (the gate in the water: farHarbour)
+          expect((tpl.panes.length || (hill(k) && k < 'hill2')) && tpl.panes.every((p) => p[6] === 'paper'), `${name}: the ${k}'s windows should all be paper screens`);
           // no writing: nothing on the walls to write on
           expect(![...tpl.parts, ...(tpl.block || [])].some((p) => p[1] === 'sign' || p[1] === 'clock'), `${name}: the ${k} has a sign or a clock face: there is no writing in the eastern towns`);
           // every slope the right way up (a face wound the wrong way isn't drawn at all)
@@ -4659,16 +4667,17 @@ const checks = {
           expect(Math.abs(top - tpl.size[2]) < 0.6, `${name}: the ${k} is ${top.toFixed(1)} m tall, not the ${tpl.size[2]} m its size says`);
         }
         const count = (list) => list.reduce((c, K) => ({ ...c, [K.kind]: (c[K.kind] || 0) + 1 }), {}), lots = count(T.lots), things = count(T.things);
-        expect(JSON.stringify(T.lots) === JSON.stringify(L.layoutTown(I, spec).lots), `${n}: laid out twice, it comes out differently`);
+        expect(JSON.stringify(T.lots) === JSON.stringify(L.layoutTown(at, spec).lots), `${n}: laid out twice, it comes out differently`);
         expect(T.lots.length >= 18 && T.lots.length <= 35 && !T.feature && !!T.church && !!T.light, `${n} should be small, 18-35 buildings, with its hall, its lighthouse and no feature of its own: it has ${T.lots.length}`);
-        for (const k of Object.keys(spec.kit.templates)) expect(lots[k] > 0, `${n} has no ${k}`);
+        for (const k of Object.keys(spec.kit.templates)) expect(k === spec.feature || (hill(k) ? (lots[k] || 0) === (k === `hill${house}` ? 1 : 0) : lots[k] > 0), `${n} has ${lots[k] || 'no'} ${k}`);
         for (const [k, least] of [['stoneLantern', 6], ['pathLamp', 2], ['pineWall', 2], ['skiff', 2], ['netRack', 2], ['fishRack', 1], ['barrel', 3], ['cross', 1]]) expect((things[k] || 0) >= least, `${n}: ${things[k] || 0} of its ${k} (${least} at least)`);
         T.lots.forEach((K, i) => {
           const where = `${n}: the ${K.kind} at ${K.x.toFixed(0)}, ${K.z.toFixed(0)}`, lo = Math.min(...[-1, 0, 1].flatMap((fx) => [-1, 0, 1].map((fz) => H(...L.lotPoint(K, fx * K.hw, fz * K.hd)))));
           expect(lo >= L.lowestGround(K.footing) && (K.footing !== 'ground' || K.floor - lo <= L.LOT.maxStep + 1e-6), `${where} is on ground that doesn't take it`);
           expect(!L.lotsOverlap(K, T.pier, 0.3) && T.lots.slice(0, i).every((O) => !L.lotsOverlap(K, O, 0.2)), `${where} stands on the pier or another building`);
         });
-        for (const Th of T.things) if (['skiff', 'netRack', 'fishRack', 'pineWall', 'stoneLantern'].includes(Th.kind) && (H(Th.x, Th.z) < 0.4 || T.lots.some((K) => { const dx = Th.x - K.x, dz = Th.z - K.z, c = Math.cos(K.yaw), s = Math.sin(K.yaw); return Math.abs(dx * c - dz * s) < K.hw && Math.abs(dx * s + dz * c) < K.hd; }))) errors.push(`${n}: a ${Th.kind} stands in the water or in a building`);
+        // (one with a height of its own stands on the house's terrace)
+        for (const Th of T.things) if (['skiff', 'netRack', 'fishRack', 'pineWall', 'stoneLantern'].includes(Th.kind) && Th.y == null && (H(Th.x, Th.z) < 0.4 || T.lots.some((K) => { const dx = Th.x - K.x, dz = Th.z - K.z, c = Math.cos(K.yaw), s = Math.sin(K.yaw); return Math.abs(dx * c - dz * s) < K.hw && Math.abs(dx * s + dz * c) < K.hd; }))) errors.push(`${n}: a ${Th.kind} stands in the water or in a building`);
         const hi = M.meshTown(T, { ground: g }), lo = M.meshTown(T, { ground: g, low: true });
         for (const [q, mesh, B] of [['High', hi, S.TOWN_BUDGET], ['Low', lo, S.TOWN_BUDGET.low]]) {
           const C = M.townCost(mesh);
@@ -4681,6 +4690,8 @@ const checks = {
         const W = hi.panes.warm, L0 = hi.panes.lit, sheet = L0.findIndex((v, i) => i % 2 === 0 && v < 1) * 1.5, sum = (i) => W[i] + W[i + 1] + W[i + 2];
         expect(sum(sheet) > sum(sheet + 3) && sum(sheet + 3) > 0.25 * sum(sheet), `${n}: its paper screens should glow from the middle out`);
         trials.push(`${name} ${T.lots.length} buildings, ${Math.round(M.townCost(hi).near.triangles)} triangles (${Math.round(M.townCost(lo).near.triangles)} on Low)`);
+        // the lamp in the house's window: once all of it is paid for, every night, whatever the hour
+        expect(Y.always === (house === 3 ? 1 : 0), `${n}: ${Y.always} windows lit every night (the house on the hill's, once the third share is paid, and no other)`);
       }
     }
     // ---- each town that is built
@@ -4922,7 +4933,7 @@ const checks = {
     // Northwatch is a British harbour town on a temperate island (made so after its rng() calls)
     expect(world.ports.find((P) => P.name === 'Northwatch')?.biome === 'temperate', 'Northwatch should stand on a temperate island');
     const huts = world.ports.filter((P) => !S.townSpec(P.name)).length;
-    return { errors, note: `${Object.keys(S.PORTS).length} ports, ${new Set(feats).size} features; the eastern kit on trial: ${trials.join(', ')}; ${built.join('; ') || 'no towns'}; ${huts ? `${huts} ports keep their huts` : 'every port has its town'}` };
+    return { errors, note: `${Object.keys(S.PORTS).length} ports, ${new Set(feats).size} features; the eastern kit: ${trials.join(', ')}; ${built.join('; ') || 'no towns'}; ${huts ? `${huts} ports keep their huts` : 'every port has its town'}` };
   },
 
   // Walking the ports (Phase 22.1): each town as a level (ashore/town-level.js), held to
@@ -4977,9 +4988,10 @@ const checks = {
     const notes = [], spare = [];
     let kits = 0;
     const names = [...(source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '').matchAll(/'([^']+)'/g)].map((x) => x[1]);
-    // every port with a town, and each palette on trial: the eastern kit's small town on the far harbour's island (Phase 24.6b)
+    // every port with a town; the far harbour (Phase 24.6b), its house all paid for, and each palette on trial on its island
     const { World } = await realWorld(), { FAR } = await load('config.js'), harbour = new World(FAR.seed, 'far').harbour;
     const towns = [...world.ports.filter((I) => S.PORTS[I.name]?.ready && S.townSpec(I.name)).map((I) => ({ name: I.name, E: S.PORTS[I.name], lay: () => buildTownLevel(I) })),
+      { name: harbour.name, E: S.PORTS[harbour.name], trial: harbour.name, lay: () => buildTownLevel({ ...harbour, house: 3 }) },
       ...Object.entries(S.TRIALS).map(([k, E]) => ({ name: `the ${k} trial town`, E, trial: k, lay: () => buildTownLevel(harbour, { layout: layoutTown(harbour, S.specOf(k, E)) }) }))];
     for (const { name, E, trial, lay } of towns) {
       const L = lay();
@@ -5045,7 +5057,7 @@ const checks = {
     // ---- a layout the near kit is given straight from layoutTown (as the gallery does) builds the same
     const P = world.ports.find((I) => I.name === 'Port Haven');
     expect(N.nearTown(buildTownLevel(P, { layout: layoutTown(P) })).items.length === N.nearTown(buildTownLevel(P)).items.length, 'Port Haven: the near kit differs with the layout handed in');
-    return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}; triangles left for a far port's people, gate and house: ${spare.join(', ')}` };
+    return { errors, note: `budget on foot ${N.NEAR_BUDGET.calls} draws and ${N.NEAR_BUDGET.triangles / 1000}k triangles (Low ${N.NEAR_BUDGET.low.calls} and ${N.NEAR_BUDGET.low.triangles / 1000}k): ${notes.join('; ')}; triangles left on foot out there (Rowanmouth's with its gate and house, for its people): ${spare.join(', ')}` };
   },
 
   // Walking a town in the game (Phase 22.2): every place has a sign and a prompt (town-text.js) and nothing
@@ -5321,8 +5333,8 @@ const checks = {
     const { STYLES } = await load('cosmetics.js'), { PAINTS, keyOf, isEarned } = await load('paints.js'), { KEEPSAKES, TOWN_TEXT } = await load('town-text.js');
     const { buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js'), N = await load('town-near.js');
     const { spanOf, inPlan, TOWN_WALK } = await load('ashore/town-ways.js'), { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js');
-    const names = Object.keys(PORTS).filter((n) => PORTS[n].ready), same = (a, b) => [...a].sort().join() === [...b].sort().join();
-    expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town, by the name in PORTS");
+    const names = Object.keys(PORTS).filter((n) => PORTS[n].ready && !PORTS[n].sea), same = (a, b) => [...a].sort().join() === [...b].sort().join();
+    expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home, by the name in PORTS");
     expect(TOWN_TEXT.sit && TOWN_TEXT.found && TOWN_TEXT.view?.length === 2 && TOWN_TEXT.view[0].includes('{port}'), 'town-text.js: the bench has no prompt, banner or line for what was left there');
     // ---- the keepsakes: a wardrobe piece or a thing at the paint yard, each somebody's, and none without a town
     const given = new Set();
@@ -7887,7 +7899,7 @@ const checks = {
     const look = (I) => (I.russet ? 'russet' : I.biome);
     expect(islands.length === FAR.islands, `the far sea has ${islands.length} islands, FAR asks for ${FAR.islands}`);
     expect(far.reefs.length === FAR.reefs && !far.wreck && far.home === null, `the far sea has ${far.reefs.length} reefs (FAR asks for ${FAR.reefs}), and no wreck and no Port Haven`);
-    expect(islands.every((I) => I.name === null && !I.landmark && !I.secret && !I.mark && !I.yeti && I.away > 0), 'a far island has a name, a landmark or a secret, or no `away`');
+    expect(islands.every((I) => (I.name === null || I.port) && !I.landmark && !I.secret && !I.mark && !I.yeti && I.away > 0), 'a far island has a name, a landmark or a secret, or no `away`');
     expect(H === islands[0] && H.port && far.ports.length === 1 && far.ports[0] === H && H.x === FAR.harbour.x && H.z === FAR.harbour.z && H.dock && H.russet, 'the harbour should be island 0, the far sea\'s one port, where FAR puts it');
     expect(ord.length === islands.length - 1, `${islands.length - 1 - ord.length} far islands are not ordinary (every one but the harbour is)`);
     const russet = islands.filter((I) => I.russet);
@@ -7896,7 +7908,8 @@ const checks = {
     expect(islands.every((I) => ASHORE_BIOMES.has(I.biome)), 'a far island in a biome nobody can land in');
     expect(ord.every((I) => difficultyFor(I).tier !== 'easy'), 'an easy island in the far sea (every far island is medium or hard)');
     // the way in: open water, no island or reef within its clear water, and no rough water
-    const deep = (x, z) => far.heightAt(x, z) < -3 && !far.rockHit(x, z, 8);
+    // (the great gate off the harbour is sailed through: farHarbour)
+    const deep = (x, z) => { const k = far.rockHit(x, z, 8); return far.heightAt(x, z) < -3 && (!k || !!k.gate); };
     expect(islands.every((I) => Math.hypot(I.x - W.x, I.z - W.z) - I.bound >= W.clear - 1) && far.reefs.every((F) => Math.hypot(F.x - W.x, F.z - W.z) >= W.clear), `an island or a reef within ${W.clear} m of the way in`);
     expect(Z.FAR_SEA.seaAt(W.x, W.z).rough === 0 && deep(W.x, W.z) && Math.abs(W.x) < FAR.half - 250, 'the way in is not plain, open water inside the edge');
     // the cairn's island: the rule's, temperate (russet too), ordinary, its shore the nearest of those to the way in
@@ -8051,10 +8064,10 @@ const checks = {
     const edgeCode = source[join(SRC, 'boat.js')].match(/\/\/ world edge[\s\S]*?half - 20\);/)?.[0] || '';
     expect(/const half = world\.half \?\? WORLD_HALF, edge = half - EDGE;/.test(edgeCode) && !/\bship\b|stores|crossing\s*\?/.test(edgeCode.replace(/^\s*\/\/.*$/gm, '')), "the edge's current (boat.js) should turn every ship at its own sea's edge (world.half), his included: only the crossing (far.js) takes her past it");
 
-    // ---- how a voyage ends: home with the gold when the stores run out or you turn; a wreck loses the gold, at the harbour once found
+    // ---- how a voyage ends: home with the gold when the stores run out or you turn; a wreck loses the gold, at the last far port docked at
     const end = (why, f) => JSON.stringify(R.voyageEnds(why, f));
-    expect(end('stores', {}) === '{"port":"home","gold":"kept"}' && end('turn', { harbour: true }) === '{"port":"home","gold":"kept"}'
-      && end('wreck', { harbour: false }) === '{"port":"home","gold":"lost"}' && end('wreck', { harbour: true }) === '{"port":"harbour","gold":"lost"}', 'a voyage ends at the wrong port, or keeps the wrong gold');
+    expect(end('stores', {}) === '{"port":"home","gold":"kept"}' && end('turn', { last: 'far:0' }) === '{"port":"home","gold":"kept"}'
+      && end('wreck', { last: null }) === '{"port":"home","gold":"lost"}' && end('wreck', undefined) === '{"port":"home","gold":"lost"}' && end('wreck', { last: 'far:0' }) === '{"port":"far:0","gold":"lost"}', 'a voyage ends at the wrong port, or keeps the wrong gold');
 
     // ---- names: what may be typed; suggestions from the game's own parts, never one in use in either sea; a record kept by id
     const ok = ["Gran's Rest", 'Mary-Jane Key', 'Île des Pins', 'x'.repeat(FAR.names.most), '  Wide   Cay  '], bad = ['', '   ', '<b>Cay</b>', 'x'.repeat(FAR.names.most + 1), '1234', 'Rock & Roll', "''", '--', 'Cay;', null, undefined];
@@ -8072,7 +8085,7 @@ const checks = {
 
     // ---- the save's record (24.2 wires it in): an old save has none, and is in the home sea with nothing open
     const blank = R.normalizeFar(undefined);
-    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, finished: null, cairn: false, harbour: false, house: 0, told: [] }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
+    expect(JSON.stringify(blank) === JSON.stringify({ open: false, trips: 0, stores: 0, names: {}, seen: [], map: null, finished: null, cairn: false, harbour: false, last: null, raced: null, quay: false, greet: 0, house: 0, lamp: false, told: [] }) && R.seaOfSave(undefined) === 'home' && R.seaOfSave('far') === 'far' && R.seaOfSave('elsewhere') === 'home', 'an old save should be in the home sea with nothing open');
     const junk = R.normalizeFar({ open: 'yes', trips: -3, stores: 40, names: { 'far:2': ' Fair  Isle ', 'far:3': '<script>', 7: 'Home Rock' }, seen: ['far:1', 'far:1', 4], house: 9, told: ['own', 'own', 'notYet', 3] });
     expect(!junk.open && junk.trips === 0 && junk.stores === FAR.stores.lockers && JSON.stringify(junk.names) === '{"far:2":"Fair Isle"}' && junk.seen.join() === 'far:1' && junk.house === FAR.house.shares && junk.told.join() === 'own', `a bad record should be made good: ${JSON.stringify(junk)}`);
 
@@ -8087,11 +8100,95 @@ const checks = {
     const game = await farGame(far, before, errors);
     const chart = await farChart(far, before, errors);
     const cairn = await farCairn(far, before, climber, errors);
+    const port = await farHarbour(far, before, errors);
 
     const told = (o) => Object.entries(o).map(([k, v]) => `${v} ${k}`).join(', ');
-    return { errors, note: `${game}; ${chart}; ${cairn}; the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
+    return { errors, note: `${game}; ${chart}; ${cairn}; ${port}; the home sea unmoved with the far sea built; ${islands.length} far islands (${told(islands.reduce((o, I) => ((o[look(I)] = (o[look(I)] || 0) + 1), o), {}))}) and ${far.reefs.length} reefs as tools/far-baseline.json has them; the cairn on island ${C?.id}, ${C && Math.round(shore(C))} m from the way in; the harbour ${Math.round(route)} m from it by water, open water off its quay at ${quay} points; ${ord.length} islands by their plans (${told(byPlan)}), all laid out and climbed and ${flowers} to their flowers, ${Math.round(secs / Math.max(1, ord.length))} s each; the far sea's shader and CPU agree at ${compared} points; the slowest sails ${slowest.toFixed(2)} m/s, ${reach ? reach.days.toFixed(2) : '?'} days to the harbour, ${reach ? reach.spare.toFixed(2) : '?'} to spare on full lockers (${R.storesPrice(FAR.stores.lockers)} gold); ${suggested} names suggested, none in use` };
   },
 };
+
+/**
+ * The far harbour as a port (Phase 24.6b: far-harbour.js, far-port.js, far-sable.js; the `far` group): its three piers and
+ * the great gate in the water, Sable's race in, the words of the board, the house and the pier, the save, and that nothing
+ * there goes by its island's number, which is Port Haven's too. Pushes what is wrong onto `errors`; returns a note.
+ */
+async function farHarbour(far, home, errors) {
+  const expect = (ok, what) => { if (!ok) errors.push(what); };
+  const HB = await load('far-harbour.js'), R = await load('far-rules.js'), { FAR, AGROUND, SIZE_SCALE } = await load('config.js');
+  const { FAR_TEXT: T } = await load('far-text.js'), { SEAS } = await load('story-text.js'), { migrate } = await load('save.js');
+  const src = (f) => source[join(SRC, f)] || '', I = far.harbour, G = HB.gateOf(I), piers = HB.piersOf(I), D = I.dock;
+  const out = (p) => (p.x - I.x) * Math.cos(D.angle) + (p.z - I.z) * Math.sin(D.angle);
+
+  // ---- three piers, the dock's own in the middle, each reaching water a boat floats in, the way to each clear of the others
+  expect(piers.length === 3 && piers[1].o === 0 && piers.every((P, i) => !i || P.o - piers[i - 1].o > 16), `the harbor should have three piers side by side: ${piers.map((P) => P.o).join(', ')}`);
+  // ---- the great gate: its posts the only things to hit, room for any ship between them and under the beam, square to the dock
+  const posts = HB.gateRocks(I), hits = I.rocks.filter((k) => k.gate);
+  expect(posts.length === 2 && hits.length === 2 && hits.every((k, i) => Math.hypot(k.x - posts[i].x, k.z - posts[i].z) < 0.01), "the great gate's two posts should be in the harbour's rocks (world.js)");
+  const gap = Math.hypot(hits[0].x - hits[1].x, hits[0].z - hits[1].z) - hits[0].r - hits[1].r, scale = Math.max(...(SIZE_SCALE || [1.6]), 1.6);
+  expect(gap > 8 * scale, `the great gate is ${gap.toFixed(1)} m between its posts: too narrow to sail through`);
+  expect(FAR.roads.gate.clear >= 20, `the great gate's beam is ${FAR.roads.gate.clear} m over the water: a mast would hit it`);
+  const gx = I.x + G.x, gz = I.z + G.z;
+  expect(!far.rockHit(gx, gz, gap / 2 - 0.5) && far.heightAt(gx, gz) < AGROUND - 1, 'the middle of the great gate is not clear water');
+  let clear = 0;
+  for (const P of piers) for (let k = 0; k <= 20; k++) {   // from the gate to each pier's head, a hull's breadth of water all the way
+    const f = k / 20, a = D.angle, ex = I.x + Math.cos(a) * (P.endR + 8) + Math.sin(a) * P.o, ez = I.z + Math.sin(a) * (P.endR + 8) - Math.cos(a) * P.o, x = gx + (ex - gx) * f, z = gz + (ez - gz) * f;
+    if (far.heightAt(x, z) < AGROUND && !far.rockHit(x, z, 3)) clear++; else { errors.push(`the way from the great gate to the pier at ${P.o} m runs aground ${Math.round(f * 100)}% of the way in`); break; }
+  }
+  expect(I.rocks.filter((k) => !k.gate).every((k) => Math.hypot(k.x - gx, k.z - gz) > 40), "a rock stands in the great gate's way");
+
+  // ---- Sable's race in: from off the last island, through the gate, to the third pier, on open water
+  const last = HB.lastIsland(far), M = HB.meetingPlace(far), C = HB.raceIn(far, M.x, M.z), water = HB.knownWater(far), [gate, finish] = C.gates;
+  expect(last && last !== I && !last.port, 'there is no last island before the harbour');
+  expect(far.heightAt(M.x, M.z) < -6 && !far.rockHit(M.x, M.z, 20), 'Sable waits for you on land or a rock');
+  expect(C.gates.length === 2 && gate.bare && Math.hypot(gate.x - gx, gate.z - gz) < 0.01 && gate.r < gap / 2 + 1, "the race's first mark should be the great gate, between its posts, with no buoy");
+  expect(far.heightAt(finish.x, finish.z) < AGROUND - 1 && !far.rockHit(finish.x, finish.z, 6) && out(finish) > piers[2].endR + 8 && out(finish) < out({ x: gx, z: gz }) - 15, 'the race should end in open water inside the gate, off the third pier');
+  expect(!water.rockHit(hits[0].x, hits[0].z, 3) && far.rockHit(hits[0].x, hits[0].z, 3), "Sable's helm should know the gate's posts, and no other rock less");
+  const leg = Math.hypot(gate.x - M.x, gate.z - M.z), hx = (gate.x - M.x) / leg, hz = (gate.z - M.z) / leg;
+  for (let d = 0; d < leg - 30; d += 15) for (const o of [-14, 0, 14]) { const x = M.x + hx * d - hz * o, z = M.z + hz * d + hx * o; if (far.heightAt(x, z) > -4 || far.rockHit(x, z, 3)) { errors.push(`the race in is over shoal or rock ${Math.round(d)} m from its start`); d = 1e9; break; } }
+  expect(leg > 600 && leg < 2200, `the race in is ${Math.round(leg)} m to the gate: about a minute's sailing, not more`);
+  const B = HB.redwingBerth(I);
+  expect(far.heightAt(B.x, B.z) < 0 && Math.hypot(B.x - D.x, B.z - D.z) > 14, `the Redwing's berth is ${Math.hypot(B.x - D.x, B.z - D.z).toFixed(0)} m from yours, or aground`);
+
+  // ---- the harbour's talk and Sable's lines: every one is said, and only when it should be
+  const S = FAR.house.shares, over = (f, done, days = 12) => new Set(Array.from({ length: days }, (_, i) => R.harborTalk(f, done, i + 1)));
+  const named = { 'far:1': 'A', 'far:2': 'B', 'far:3': 'C' }, said = [over({}, false), over({ house: 0 }, true), over({ house: S }, true), over({ house: S, names: named }, true)].map((s) => [...s].sort().join());
+  expect(said.join('|') === 'sails,shut|sails,sold|lit,sails|chart,lit,sails', `the harbor's talk by where things stand: ${said.join(' | ')}`);
+  expect(Object.keys(T.harbor.talk).every((k) => T.harbor.talk[k].title && T.harbor.talk[k].text && said.join().includes(k)), 'a line of harbor talk is never said, or has no words');
+  const n = T.sable.pier.length, lines = (house) => new Set(Array.from({ length: 20 }, (_, i) => R.pierLine({ house }, n, i + 1)));
+  expect(lines(0).size === n && Math.max(...lines(0)) === n - 1 && lines(S).size === n + 1 && T.sable.up, "Sable's lines by the pier: all of them come round, and the last only once they sleep at the house");
+  // ---- the words are all there, and none names what the game never names; no line is left unused
+  const words = [T.harbor.name, T.harbor.banner, T.harbor.found, T.harbor.wake, ...T.sable.hail, T.sable.prompt, T.sable.win, T.sable.lose, ...T.sable.pier, T.sable.up, T.house.title, T.house.text, T.house.pay, ...T.house.shares, ...T.house.paid, SEAS.pocket];
+  expect(words.every((w) => typeof w === 'string' && w.length > 2) && T.sable.quay.length === 3 && T.house.light.length === 2 && T.house.shares.length === S && T.house.paid.length === S && SEAS.pocket.startsWith(T.harbor.name), "a line of the harbour's is missing, or there isn't one for each share");
+  const icons = src('ui/icons.js');
+  for (const c of [...T.sable.quay, ...T.house.light]) expect(c.title && c.text && new RegExp(`^  ${c.art}: \\(`, 'm').test(icons), `the card "${c.title}" has no words, or no picture (${c.art}) in ui/icons.js`);
+  const port = src('far-port.js'), sable = src('far-sable.js'), used = port + sable + src('far.js') + src('world.js') + src('ui/port.js') + src('ui/far-chart.js');
+  for (const k of ['harbor.banner', 'harbor.found', 'harbor.wake', 'harbor.talk', 'house.paid', 'house.light', 'sable.quay', 'sable.pier', 'sable.up', 'house.pay']) expect(new RegExp(`\\b${k.replace('.', '\\.')}\\b`).test(used), `FAR_TEXT.${k} is never used`);
+  for (const k of ['title', 'goal', 'hail', 'prompt', 'win', 'lose']) expect(new RegExp(`\\bT\\.${k}\\b`).test(sable), `FAR_TEXT.sable.${k} is never used`);
+  const tpl = (await load('town-east-hill.js')).HILL_HOUSE;
+  expect(Object.keys(tpl).length === S + 1 && tpl.hill3.lamp > 0 && !tpl.hill0.lamp && !tpl.hill1.lamp && !tpl.hill2.lamp, "the house should have a look for each share, and its lamp only with the last");
+
+  // ---- the harbour's island is number 0, as Port Haven is: docking there leaves the home sea's records alone
+  const game = src('game.js'), body = (name) => game.match(new RegExp(`^  (?:async )?${name}\\([^)]*\\) \\{[\\s\\S]*?^  \\}`, 'm'))?.[0] || '';
+  expect(I.id === home.home.id, 'the harbour no longer shares its number with Port Haven (then this group, and far-port.js, say something untrue)');
+  expect(/if \(far\) this\.far\.port\.tied\(I\); else s\.savePort = I\.id;/.test(body('arriveAtPort')) && /emit\(far \? 'farDock' : 'dock', I\)/.test(body('arriveAtPort')), "docking at the far harbour should leave savePort and the home sea's 'dock' alone (game.js arriveAtPort)");
+  expect(/if \(this\.far\?\.out\) this\.far\.port\.left\(\); else this\.events\.emit\('setSail'/.test(body('setSail')) && /if \(!far\) this\.events\.emit\('respawn'/.test(body('respawn')), "leaving the far harbour, or coming to there, should not be the home sea's 'setSail' or 'respawn'");
+  expect(!/emit\('(dock|setSail|respawn)'/.test(port + sable), "the far harbour should not say the home sea's 'dock', 'setSail' or 'respawn'");
+  const board = src('ui/port.js').match(/^  refreshQuests\([\s\S]*?^  \}/m)?.[0] || '';
+  expect(board.indexOf('far?.port.here === port') > 0 && board.indexOf('far?.port.here === port') < board.indexOf('.board('), "the far harbour's board should come before the home sea's jobs, which go by a port's number (ui/port.js)");
+  const walk = src('towns.js').match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m)?.[1] || '';
+  expect(walk && !walk.includes(I.name), `${I.name} can be walked: that is the second half of 24.6b (then drop this line)`);
+
+  // ---- the save: what the harbour keeps comes through a save and a reload; nonsense is made good; an old save has none
+  const kept = { harbour: true, last: 'far:0', raced: 'won', quay: true, greet: 14, house: 2, lamp: false }, thro = R.normalizeFar(JSON.parse(JSON.stringify({ ...R.normalizeFar(undefined), ...kept })));
+  expect(Object.entries(kept).every(([k, v]) => thro[k] === v), `the harbour's record doesn't come through a save: ${JSON.stringify(thro)}`);
+  const bad = R.normalizeFar({ last: 'home', raced: 'maybe', quay: 1, greet: -4, lamp: 'yes', house: -2 });
+  expect(bad.last === null && bad.raced === null && !bad.quay && bad.greet === 0 && !bad.lamp && bad.house === 0, `a bad record of the harbour's should be made good: ${JSON.stringify(bad)}`);
+  const old = migrate({ v: 2, banked: 5, savePort: 0, discovered: [0], far: { open: true, trips: 2, stores: 3, names: named, seen: ['far:0'], cairn: true, harbour: false, house: 0, told: [] }, sea: 'far', voyage: null });
+  expect(old.sea === 'far' && old.far.trips === 2 && old.far.cairn && Object.keys(old.far.names).length === 3 && old.far.last === null && old.far.raced === null, 'a save from before the harbour could be docked at (24.5) should keep its far sea, with nothing of the harbour done');
+  // the island as the save has the house: mended by the world, laid out by it
+  expect(far.mendHouse(2) && far.harbour.house === 2 && !far.mendHouse(2) && far.mendHouse(0), 'world.js mendHouse should set the house on the hill, and say when it changed');
+  return `the harbor's gate ${gap.toFixed(0)} m wide with ${clear} points of clear water on to its three piers; Sable's race in ${Math.round(leg)} m from off island ${last.id}; ${words.length} lines and ${T.sable.quay.length + T.house.light.length} cards`;
+}
 
 /**
  * The far sea's game side (Phase 24.2: far.js, far-crossing.js, far-text.js; the `far` group): which sea is live, the
@@ -8160,7 +8257,7 @@ async function farGame(far, home, errors) {
   for (let t = 0; t < DAY_LENGTH * 12; t += 1 / 30) { st = R.useStores(st, 1 / 30); if (R.storesOut(st)) { gone = t; break; } days = Math.max(days, R.daysLeft(st)); }
   expect(gone != null && Math.abs(gone - DAY_LENGTH * FAR.stores.lockers) < 1 && R.daysLeft(FAR.stores.lockers - 0.01) === FAR.stores.lockers && R.daysLeft(0.001) === 1 && R.daysLeft(0) === 0, `full lockers should last ${FAR.stores.lockers} days of ${DAY_LENGTH} s (gone after ${gone} s)`);
   expect(/if \(!this\.out \|\| this\.crossing \|\| g\.mode !== 'sailing'\) return;\s*const was = daysLeft\(R\.stores\);\s*R\.stores = useStores\(R\.stores, dt\);/.test(farJs) && /storesOut\(R\.stores\)[\s\S]{0,80}this\.cross\('home', 'stores'\)/.test(farJs), 'provisions should go by the second only out there at the helm, and running out should turn her for home');
-  expect(/buyStores\(R\.stores, st\.banked, days\)/.test(farJs) && /st\.restore\?\.ship !== 'his'/.test(farJs) && /shelfAt\(I\) \{ return !!I && I === this\.game\.world\.home && canSwitch/.test(farJs), 'provisions should be bought at Port Haven only, for his ship only, once she has sailed with Grandma');
+  expect(/buyStores\(R\.stores, st\.banked, days\)/.test(farJs) && /st\.restore\?\.ship !== 'his'/.test(farJs) && /shelfAt\(I\) \{ return !!I && \(I === this\.game\.world\.home && canSwitch\([^)]*\) \|\| !!this\.world\?\.ports\.includes\(I\)\); \}/.test(farJs), 'provisions should be bought at Port Haven once she has sailed with Grandma, and at a far port, and nowhere else; for his ship only');
 
   // ---- the save: an old save is home with nothing open; out there, a reload is out there; mid-crossing, at the edge it left
   const old = migrate({ banked: 5, discovered: [0] });
@@ -8179,7 +8276,7 @@ async function farGame(far, home, errors) {
 
   // ---- far islands ashore (24.4): landed on from the sea out there, their records and flowers by their far key, named from the beach
   const ashoreSrc = src('ashore/ashore.js');
-  expect(/\(!away \|\| this\.far\.out && !this\.far\.crossing\) && this\.ashore/.test(game) && !/this\.far\.interaction\(/.test(game), 'out there a far island should be landed on as any island is (ashore.interaction), with no stand-in prompt at sea');
+  expect(/const out = !!this\.far\?\.out && !this\.far\.crossing;/.test(game) && /\(!away \|\| out\) && this\.ashore/.test(game) && !/this\.far\.interaction\(/.test(game), 'out there a far island should be landed on as any island is (ashore.interaction), with no stand-in prompt at sea');
   expect(/this\.game\.seaWorld\.near\(x, z\)/.test(ashoreSrc), 'the landing should look for an island in the sea the boat is in (game.seaWorld)');
   expect(/keyOf\(I\) \{ return recordKey\(this\.far \? 'far' : 'home', I\); \}/.test(ashoreSrc) && /const k = this\.keyOf\(I\);\s*return \(A\[k\] =/.test(ashoreSrc), 'a far island\'s record should be kept under its far key (ashore.js progress, keyOf)');
   expect(/id = this\.ashore\.keyOf\(I\)/.test(src('ashore/flower-play.js')), 'a far island\'s flower should be picked under its far key (flower-play.js)');
@@ -8187,11 +8284,12 @@ async function farGame(far, home, errors) {
   expect(/this\.far \? null : this\.game\.rival\?\.landEncounter\(I\)/.test(ashoreSrc) && /!this\.far \? quests\.itemsOn|quests && !this\.far \?/.test(ashoreSrc), 'no race and no quest item should wait on a far island (their ids are the far sea\'s own)');
 
   // ---- the lines (far-text.js, the approved words): every one asked for, by its key, somewhere
-  const users =['far.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js', 'ui/book.js', 'ashore/cairn-play.js'].map(src).join('\n');
+  const users =['far.js', 'far-port.js', 'far-sable.js', 'world.js', 'ui/port.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js', 'ui/book.js', 'ashore/cairn-play.js'].map(src).join('\n');
   const leaves = [];
   const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
   walk(FAR_TEXT, []);
-  const unused = leaves.filter((p) => !p.every((k) => new RegExp(`[.\\[]${k}\\b|'${k}'`).test(users)));
+  // (the harbour's talk is asked for by the key harborTalk gives: farHarbour asks that every one is said)
+  const unused = leaves.filter((p) => p[1] !== 'talk' || p.length < 4).filter((p) => !p.every((k) => new RegExp(`[.\\[]${k}\\b|'${k}'`).test(users)));
   expect(!unused.length, `far-text.js lines nothing asks for: ${unused.map((p) => p.join('.')).join(', ')}`);
   // (as docs/far-sea-text.md has them: a line changed in one is changed in both)
   const doc = readFileSync(join(ROOT, 'docs', 'far-sea-text.md'), 'utf8').replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');
@@ -8221,7 +8319,7 @@ async function farCairn(far, home, climber, errors) {
   expect([...far.islands, ...home.islands].filter((J) => J.hisCairn).length === 1 && I.hisCairn, "his cairn should be on the cairn's island and no other, in either sea");
   expect(!I.name && !home.islands.some((J) => J.name === FAR_TEXT.cairn.name || J.name === FAR_TEXT.harbor.name) && R.cleanName(FAR_TEXT.cairn.name) === FAR_TEXT.cairn.name, `${FAR_TEXT.cairn.name} or ${FAR_TEXT.harbor.name} is an island in the home sea already`);
   const farJs = src('far.js'), pageJs = src('ui/far-chart.js');
-  expect(/called\(I\) \{ return nameOf\(this\.R, I\) \|\| \(I\?\.hisCairn \? T\.cairn\.name : null\); \}/.test(farJs) && /I\.hisCairn && T\.cairn\.banner/.test(farJs), "far.js should call the cairn's island by his name for it, and say so as it is sighted");
+  expect(/called\(I\) \{ return nameOf\(this\.R, I\) \|\| \(I\?\.hisCairn \? T\.cairn\.name : I\?\.port \? I\.name : null\); \}/.test(farJs) && /I\.hisCairn && T\.cairn\.banner/.test(farJs), "far.js should call the cairn's island by his name for it, and say so as it is sighted");
   expect(/if \(I\.hisCairn\) \{ this\.drawHisName\(/.test(pageJs) && /T\.chart\.his/.test(pageJs), "the far page should letter the cairn's island in his hand, named by him");
 
   // ---- ashore, landed on from every eighth of the way round

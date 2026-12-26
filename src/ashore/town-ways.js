@@ -299,9 +299,14 @@ function ridgeWay(T) {
   return { pieces: [], paving: [{ kind: 'path', w: 1.7, pts }], frame: F, bench: [0, 0, null, 0], keepsake: [1.4, -0.4, null], foot: null };
 }
 
-/** A town with no feature (the far sea's, Phase 24.6): the path it has up the hill (layoutTown's), and a bench at the end of it, looking back down to the sea. */
+const BESIDE = 2.6; // how far from the middle of the path that bench is
+
+/** A town with no feature to climb (the far sea's, Phase 24.6: the harbour's stands in the water): the path it has up the hill (layoutTown's), and a bench at the end of it, looking back down to the sea. */
 function pathWay(T) {
-  const { pts } = T.paving.find((P) => P.kind === 'path'), end = pts[pts.length - 1], from = pts[pts.length - 2];
+  const { pts } = T.paving.find((P) => P.kind === 'path');
+  // (with a house at the end of it, the bench is beside the path, short of the terrace)
+  const H = T.house, reach = H ? Math.max(H.hw, H.hd) + 3 : 0, last = pts.findLastIndex((p) => !H || Math.hypot(p.x - H.x, p.z - H.z) > reach), end = pts[last], from = pts[last - 1];
+  if (H) return { pieces: [], frame: { x: end.x, z: end.z, yaw: Math.atan2(from.x - end.x, from.z - end.z), floor: 0 }, bench: [BESIDE, 0, null, 0], keepsake: [BESIDE + 1.4, 0.1, null], foot: null };
   return { pieces: [], frame: { x: end.x, z: end.z, yaw: Math.atan2(from.x - end.x, from.z - end.z), floor: 0 }, bench: [0, -1.1, null, 0], keepsake: [1.4, -1.0, null], foot: null };
 }
 
@@ -313,7 +318,7 @@ const WAYS = { clockTower: towerWay, bellTower: towerWay, fort: fortWay, gate: g
  * (`bench`: where you stand to sit; `seat`: the bench's own collider; foot, bench and keepsake in the island's space, y filled in by the level).
  */
 export function wayFor(T, ground, colliders) {
-  const kind = T.spec.feature, make = kind ? WAYS[kind] : pathWay;
+  const kind = T.spec.feature, make = T.feature ? WAYS[kind] : pathWay;
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
   const L = T.feature, F = L ? { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor } : ISLAND, W = make(T, ground);
   const B = W.frame || F, out = [];

@@ -3,7 +3,7 @@
 // textured, seen from where you would stand: an explorer at each place, looking at its door; up
 // the main street; on the square; under the washing in a lane; and from the bench at the top of the way up,
 // sitting there, as the game frames it (town-tops.js; `tall=1` as on a phone held upright), your ship at the pier (`ship`, its tier: 3). `port` picks the town (one whose style has a near kit; or
-// a palette of the eastern kit, vermilion, snow or redTile: the small town it stands as until a port has it),
+// a palette of the eastern kit no port has yet, snow or redTile: the small town it stands as until one does),
 // `at` the place, `low=1` the Low town (a phone's), `who=0` no explorer. Its people are in it (22.4), as
 // the hour has them, with Sable, Grandma, and whoever of his crew and the castaways lives there, as if
 // they had all come home: `folk=0` leaves them out, and `meet=<id>` (shipwright, paint, chandler, board,
@@ -23,6 +23,7 @@ import { buildTownNear } from '../ashore/town-art.js';
 import { topOf, viewOf, benchOf } from '../town-tops.js';
 import { inPlan, spanOf, TOWN_WALK } from '../ashore/town-ways.js';
 import { trialTown } from './trial-view.js';
+import { findPort, portNames } from './ports.js';
 import { Boat } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { UPGRADES, upgradeValue } from '../config.js';
@@ -67,13 +68,14 @@ export function streetView(q, stage, worldOf) {
   initProps();
   const warnings = [], W = worldOf(), name = q.port || 'Port Haven', trial = ON_TRIAL.find((k) => k.toLowerCase() === name.toLowerCase());
   const root = new THREE.Group(), holder = new THREE.Group(), low = q.low === '1', TT = trial ? trialTown(trial, holder, low) : null;
-  let I = TT ? TT.I : W.ports.find((K) => K.name.toLowerCase() === name.toLowerCase());
-  if (!I) { warnings.push(`port=${name} is not a port (${[...W.ports.map((K) => K.name), ...ON_TRIAL].join(', ')})`); I = W.home; }
+  const found = TT ? null : findPort(name, W);
+  let I = TT ? TT.I : found?.I;
+  if (!I) { warnings.push(`port=${name} is not a port (${[...portNames(W), ...ON_TRIAL].join(', ')})`); I = W.home; }
   if (!trial && !NEAR_PORTS.includes(I.name)) { warnings.push(`${I.name} has no near kit yet (${NEAR_PORTS.join(', ')}): its town is drawn as from the sea`); }
   holder.position.set(-I.x, 0, -I.z);
   root.add(holder);
   stage.add(root);
-  const S = TT ? TT.S : new IslandStreamer(holder, W, low ? 'low' : 'high');
+  const S = TT ? TT.S : new IslandStreamer(holder, found?.W || W, low ? 'low' : 'high');
   S.build(I);
   const rec = S.built.get(I), A = S.anims.find((X) => X.town), sea = A?.town;
   for (const o of rec.lod.outline) o.visible = true;

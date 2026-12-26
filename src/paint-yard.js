@@ -17,6 +17,7 @@ export class PaintYard {
     this.game = game;
     this.preview = null;
     game.events.on('dock', () => this.claimEarned());
+    game.events.on('farDock', () => this.claimEarned());
   }
 
   /** What the save alone can't say: is every island on the chart? How many honours count (honours.js)? */

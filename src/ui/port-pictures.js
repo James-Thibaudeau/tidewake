@@ -15,6 +15,16 @@ import { PORTS } from '../town-styles.js';
  * set; `lw` is the outline's width in those units.
  */
 export const PORT_PICTURES = {
+  /** Rowanmouth, in the far sea: the great red gate standing in the water, a hill in autumn behind it. */
+  greatGate(g, lw) {
+    g.beginPath(); g.moveTo(-1, 0.5); g.quadraticCurveTo(-0.1, -0.5, 1, 0.5); g.closePath(); g.fillStyle = '#d69a3e'; g.fill(); g.stroke();
+    const red = '#d0402a';
+    for (const e of [-1, 1]) { g.beginPath(); g.moveTo(e * 0.46, -0.62); g.lineTo(e * 0.62, -0.62); g.lineTo(e * 0.7, 0.72); g.lineTo(e * 0.5, 0.72); g.closePath(); g.fillStyle = red; g.fill(); g.stroke(); }
+    g.beginPath(); g.rect(-0.78, -0.36, 1.56, 0.15); g.fillStyle = red; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-1, -0.94); g.quadraticCurveTo(0, -0.68, 1, -0.94); g.lineTo(0.92, -0.66); g.quadraticCurveTo(0, -0.46, -0.92, -0.66); g.closePath(); g.fillStyle = red; g.fill(); g.stroke();
+    water(g, -0.95, 0.95, 0.66, 0.95);
+  },
+
   /** Port Haven: a cream clock tower with a red roof and a white face, a cottage either side. */
   clockTower(g, lw) {
     house(g, -0.95, 0.55, 0.32, 0.92, '#f1e4c4', '#c0503a');
@@ -296,8 +306,11 @@ export function portPictureKey(I) {
 }
 
 export class PortPicturesUI {
-  /** Does this port show its picture on the chart yet? Once it is discovered. */
-  portPictureShown(I) { return !!portPictureKey(I) && !!this.game.state?.discovered?.has(I.id); }
+  /** Does this port show its picture on the chart yet? Once it is discovered; a far one (its id is some home island's too) once docked at. */
+  portPictureShown(I) {
+    const st = this.game.state;
+    return !!portPictureKey(I) && (this.game.far?.world?.ports.includes(I) ? !!st?.far?.harbour : !!st?.discovered?.has(I.id));
+  }
 
   /** Half the size of a port's picture on the chart, in canvas pixels: a little smaller than a landmark's. */
   portPictureSize(I, z, dpr) { return Math.max(10 * dpr, I.r * z * 0.3); }
@@ -316,10 +329,10 @@ export class PortPicturesUI {
     return [ax + ux * far, ay + uy * far];
   }
 
-  /** The pictures on the sea chart, for every port you have found; `a` is the anchor's radius there. */
-  drawPortPictures(g, X, Y, z, dpr, a) {
+  /** The pictures on the sea chart, for every port you have found; `a` is the anchor's radius there (`islands`: the far page's own). */
+  drawPortPictures(g, X, Y, z, dpr, a, islands = this.game.world.islands) {
     const W = g.canvas.width, H = g.canvas.height;
-    for (const I of this.game.world.islands) {
+    for (const I of islands) {
       if (!this.portPictureShown(I)) continue;
       const s = this.portPictureSize(I, z, dpr), [x, y] = this.portPictureAt(I, X, Y, a, s);
       if (x + s < 0 || y + s < 0 || x - s > W || y - s > H) continue;
@@ -334,8 +347,8 @@ export class PortPicturesUI {
   }
 
   /** The pictures on the minimap, `s` = a port anchor's radius, within `range` of (bx, bz). */
-  drawMiniPortPictures(g, X, Y, s, bx, bz, range) {
-    for (const I of this.game.world.islands) {
+  drawMiniPortPictures(g, X, Y, s, bx, bz, range, islands = this.game.world.islands) {
+    for (const I of islands) {
       if (!this.portPictureShown(I) || Math.abs(I.x - bx) > range + 300 || Math.abs(I.z - bz) > range + 300) continue;
       const [x, y] = this.portPictureAt(I, X, Y, s, s);
       this.drawPortPicture(g, portPictureKey(I), x, y, s, Math.max(1.2, s / 6));

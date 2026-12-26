@@ -1,24 +1,22 @@
 // The gallery's `trial` subject (Phase 24.6): a small town built from a kit that no port
-// has yet (town-styles.js's TRIALS), so a kit can be looked at before its ports exist.
+// has yet (town-styles.js's TRIALS: the far sea's two villages), so a kit can be looked at before its ports exist.
 // It stands on the far harbour's own island, made warm or cold to suit the palette, and is
-// drawn by the game's own streamer. `palette` picks the look (vermilion, snow, redTile);
+// drawn by the game's own streamer. `palette` picks the look (snow, redTile);
 // `at` a close look for the `spot` view (none = the whole town); the views `deck`, `crow`
 // and `chart` are as the `town` subject's; `low=1` is Low and `lod=mid|far` further off.
 // On foot, with the near kit, it is the `street` subject's (street-view.js: `port` a palette), which asks trialTown() for it.
 import * as THREE from 'three';
-import { FAR } from '../config.js';
 import { islandHeight } from '../island-forms.js';
 import { initProps } from '../props.js';
 import { layoutTown } from '../town-layout.js';
 import { TRIALS, specOf } from '../town-styles.js';
-import { IslandStreamer, World } from '../world.js';
+import { IslandStreamer } from '../world.js';
+import { farSea } from './ports.js';
 
 const PLACES = ['quay', 'street', 'square', 'hall', 'inn', 'houses', 'cottage', 'store', 'light', 'beach', 'wall', 'skiff', 'lantern', 'screen', 'eaves', 'ridge'];
 const LODS = ['near', 'mid', 'far'], BIOME = { snow: 'cold', redTile: 'tropical' };
 export const TRIAL_PARAMS = ['palette', 'at', 'low', 'lod'];
 export const trialControls = () => [['palette', Object.keys(TRIALS)], ['at', PLACES], ['lod', LODS], ['low', ['1']]];
-
-let farWorld = null;
 
 /** The streamer, building this trial's town where it would have built a port's huts. */
 class TrialStreamer extends IslandStreamer {
@@ -27,8 +25,7 @@ class TrialStreamer extends IslandStreamer {
 
 /** The trial town of a palette: the far harbour's island as it would be there, the town laid out on it, and a streamer to draw it in `holder`. */
 export function trialTown(palette, holder, low = false) {
-  farWorld ||= new World(FAR.seed, 'far');
-  const H0 = farWorld.harbour, I = { ...H0, name: palette, russet: palette === 'vermilion', biome: BIOME[palette] || H0.biome };
+  const farWorld = farSea(), H0 = farWorld.harbour, I = { ...H0, name: palette, russet: false, biome: BIOME[palette] };
   const T = layoutTown(I, specOf(palette, TRIALS[palette])), S = new TrialStreamer(holder, farWorld, low ? 'low' : 'high');
   S.trial = T;
   return { I, T, S };
@@ -37,8 +34,8 @@ export function trialTown(palette, holder, low = false) {
 export function trialView(q, stage) {
   initProps();
   const warnings = [];
-  let palette = q.palette || 'vermilion', lod = q.lod || 'near', at = q.at || 'town';
-  if (!TRIALS[palette]) { warnings.push(`palette=${palette} is not on trial (${Object.keys(TRIALS).join(', ')})`); palette = 'vermilion'; }
+  let palette = q.palette || 'snow', lod = q.lod || 'near', at = q.at || 'town';
+  if (!TRIALS[palette]) { warnings.push(`palette=${palette} is not on trial (${Object.keys(TRIALS).join(', ')})`); palette = 'snow'; }
   if (!LODS.includes(lod)) { warnings.push(`lod=${lod} is not a level of detail (${LODS.join(', ')})`); lod = 'near'; }
   const root = new THREE.Group(), holder = new THREE.Group(), { I, T, S } = trialTown(palette, holder, q.low === '1'), H = (x, z) => islandHeight(I, I.x + x, I.z + z);
   holder.position.set(-I.x, 0, -I.z);

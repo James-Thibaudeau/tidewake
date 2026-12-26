@@ -68,12 +68,15 @@ The same parameters work in the URL: `gallery.html?show=ship&tier=4&light=night`
   `gallery.show({ show: 'street', port: 'Coralgate' })` first.
 - `kit`: every template of a port's kit side by side, beside a tier 1 ship and a
   `ship=<tier>`.
-  `port=vermilion|snow|redTile` is the eastern kit (24.6a), which no port has yet; `low=1`.
+  `port=Rowanmouth|snow|redTile` is the eastern kit (the harbour's, and the two no port has yet); `low=1`.
 - `near`: a style's near kit side by side on a plain floor: `show=near&port=<port, or an eastern palette>&set=signs|goods|street&view=spot`, `low=1`.
-  Sheet `east-near`. On foot, `show=street&port=vermilion|snow|redTile` walks the eastern trial towns: sheets `east-streets`, `east-doors`, `east-streets-low`.
-- `trial`: a small town of the eastern kit on the far harbour's island:
-  `show=trial&palette=vermilion|snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
-  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `east-kits`, `east-towns`, `east-places`, `east-close`.
+  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|snow|redTile` walks the eastern towns (the game doesn't yet): sheets `east-streets`, `east-doors`, `east-streets-low`.
+- Rowanmouth, the far sea's harbour (24.6b), is a `town` as any port: `show=town&port=Rowanmouth&view=spot&at=town|feature|mouth|piers|quay|hill|house|garden`
+  (`feature` is the great gate), `house=0-3` the shares of the house on the hill that are paid, `low=1`, `lod=mid|far`.
+  Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`.
+- `trial`: a small town of the eastern kit on the far harbour's island, in a palette no port has yet:
+  `show=trial&palette=snow|redTile&at=quay|street|square|hall|inn|houses|cottage|store|light|beach|wall|skiff|lantern|screen|eaves|ridge&view=spot`,
+  or `view=deck|crow|chart`; `low=1`, `lod=mid|far`. Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`, `east-kits`, `east-towns`, `east-places`, `east-close`.
 - `eruption`: Saltmarsh Harbor and Saffron Reach as the game builds them:
   `at=mountain|summit|town|dock|reach|jetty|channel`. With `after=1`, New Saltmarsh
   at `grown=0-3` (its four looks, by refugees' quests done):

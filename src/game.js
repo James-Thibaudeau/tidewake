@@ -312,7 +312,9 @@ export class Game {
     this.dockedIsland = I;
     this.boat.speed = 0;
     this.discover(I);
-    s.savePort = I.id;
+    // (a far port's id is some home island's too: it is kept in the far sea's own record, and home's listeners don't hear of it: far-port.js)
+    const far = !!this.far?.out;
+    if (far) this.far.port.tied(I); else s.savePort = I.id;
     if (s.cargo > 0) this.ui.toast(`Banked ${s.cargo} gold`, 'gold');
     s.banked += s.cargo;
     s.cargo = 0;
@@ -320,13 +322,13 @@ export class Game {
     s.pending.clear();
     this.savePortState();
     this.audio.play('dock');
-    this.events.emit('dock', I);
+    this.events.emit(far ? 'farDock' : 'dock', I);
     this.ui.openPort(I);
   }
 
   setSail() {
     if (this.towns?.walking) return this.towns.closePane(); // (over the town the button is "Back to the town")
-    this.events.emit('setSail', this.dockedIsland);
+    if (this.far?.out) this.far.port.left(); else this.events.emit('setSail', this.dockedIsland);
     this.ui.closePort();
     this.dockedIsland = null;
     this.mode = 'sailing';
@@ -448,7 +450,7 @@ export class Game {
     }
     s.pending.clear();
     s.stats.wrecks++;
-    // a wreck out there is a wreck anywhere: you come to at Port Haven, with the chart and the names kept (far.js)
+    // a wreck out there is a wreck anywhere: you come to at the last far port, or Port Haven, with the chart and the names kept (far.js)
     if (this.far?.away) this.wreckPort = this.far.wrecked(); else this.wreckPort = null;
     this.saveData.voyage = null;
     this.knowledge();
@@ -465,16 +467,19 @@ export class Game {
     s.health = this.boat.maxHealth;
     const port = this.wreckPort || this.world.islands[s.savePort] || this.world.home;
     this.wreckPort = null;
-    this.far?.useSea('home'); // (from a wreck in the far sea: far.js wrecked)
+    const far = !!this.far?.out && s.sea === 'far'; // (come to at a far port: far.js wrecked)
+    if (!far) this.far?.useSea('home');
     this.placeAtDock(port);
     this.boat.sink = 0;
     this.mode = 'docked';
     this.dockedIsland = port;
     this.cam.yaw = this.boat.heading + Math.PI * 0.8;
+    if (far) this.far.port.tied(port);
     this.savePortState();
-    this.events.emit('respawn', port);
+    if (!far) this.events.emit('respawn', port);
     await this.ui.fade(0, 1);
     this.ui.openPort(port);
+    if (far) this.far.port.woke(port);
   }
 
   // ------------------------------------------------------------ discovery
@@ -730,6 +735,7 @@ export class Game {
       // out there (or crossing), the home sea's systems that live by its islands and ports keep still (far.js)
       const home = this.mode !== 'title' && !this.far?.away;
       if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.yeti?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      if (this.mode !== 'title') this.far?.sable.update(dt, this.elapsed, wind); // (Sable past the edge: rival.js keeps still out there)
       this.dive?.update(dt, this.elapsed, home); // (the home sea's dive sites: gone from sight anywhere else)
       if (this.mode !== 'title') this.crew?.update(dt, this.elapsed); // (his crew on his deck, out there too)
       if (this.mode !== 'title') this.fireworks?.update(dt, acts);
@@ -844,12 +850,13 @@ export class Game {
 
     // contextual action
     let prompt = null, action = null;
-    // out there (far.js), none of the home sea's spots: no Sable, no story, no ports, no salvage
-    // (the far harbour is 24.6's); only what lies on the sea itself, and landing on a far island (below)
+    // out there (far.js), none of the home sea's spots: no story, no ports, no salvage; only what lies on the
+    // sea itself, landing on a far island (below), and the far harbour and Sable by ways of their own (far-port.js, far-sable.js)
     const away = !!this.far?.away;
     // Sable first; during a race or the kraken nothing else is on offer.
     // Her race challenge is the exception: it follows you about, so it gives way to any spot you're at.
-    const rx = away ? null : this.rival?.interaction(b.x, b.z, boat.speed);
+    const out = !!this.far?.out && !this.far.crossing;
+    const rx = away ? (out ? this.far.sable.interaction(b.x, b.z) : null) : this.rival?.interaction(b.x, b.z, boat.speed);
     // the mountain's run: its docks' prompts come first, and nothing else is on offer (eruption.js)
     const busy = !!this.rival?.exclusive || !!this.eruption?.busy;
     const ex = away ? null : this.eruption?.interaction(b.x, b.z, boat.speed);
@@ -867,6 +874,10 @@ export class Game {
           break;
         }
       }
+    }
+    if (!prompt && !busy && out && this.dockCooldown <= 0) {
+      const px = this.far.port.interaction(b.x, b.z, boat.speed);
+      if (px) { prompt = px.prompt; action = px.action || null; }
     }
     if (!action && !busy && !away && this.quests) {
       const q = this.quests.salvageNear(b.x, b.z);
@@ -904,7 +915,7 @@ export class Game {
     // a spot's hint ("Slow down to dock", "Sail onto the treasure…") keeps E from starting Sable's race there
     const spot = !!prompt;
     // (out there too, once the crossing is over: a far island is landed on as any is, ashore.js, and named from its beach)
-    if (!prompt && !busy && (!away || this.far.out && !this.far.crossing) && this.ashore) {
+    if (!prompt && !busy && (!away || out) && this.ashore) {
       const ax = this.ashore.interaction(boat);
       if (ax) { prompt = ax.prompt; action = ax.action || null; }
     }
