@@ -2308,7 +2308,8 @@ const checks = {
     const gameSrc = source[join(SRC, 'game.js')];
     if (!/goldBonus\(I\.treasure\.x, I\.treasure\.z\)/.test(gameSrc) || !/value: Math\.round\([^\n]*goldBonus\(x, z\)\)/.test(gameSrc) || !SEAS.haul) errors.push('game.js should price treasure (haulTreasure) and salvage (updateFlotsam) with goldBonus(), and say so (SEAS.haul)');
     // races and the kraken's trench keep out (the courses themselves are laid by the rematch group)
-    if (!/function clearAt[^}]*raceWater\(x, z\)/s.test(source[join(SRC, 'race-course.js')]) || !/!raceWater\(/.test(source[join(SRC, 'rival.js')])) errors.push('race-course.js (clearAt) and rival.js (the Deep) should both ask raceWater()');
+    const courseSrc = source[join(SRC, 'race-course.js')];
+    if (!/function clearAt[^}]*raceWater\(x, z\)/s.test(courseSrc) || !/function trenchOf.*?!raceWater\(.*?\n}/s.test(courseSrc) || !/P\.deep = trenchOf\(/.test(source[join(SRC, 'rival.js')])) errors.push('race-course.js (clearAt, and trenchOf for the Deep, which rival.js should ask) should both ask raceWater()');
 
     // fades are wide, and nothing steps as you cross one
     const k = [1, 1, 0];
