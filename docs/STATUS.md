@@ -5694,7 +5694,7 @@ picked up any time.
   - [ ] 24.6b, the half on foot: *Step ashore* at Rowanmouth, its people, the
     way up and the bench. What it picks up is in the plan, under *Phase 24
     in smaller PRs*.
-  - [x] 24.7, the sailing half ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)): **Warmwell and Lionhead, the
+  - [x] 24.7, the sailing half ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)): **Warmwell and Lionhead, the
     far sea's two fishing villages.** Warmwell in the north has twenty
     buildings under thatch and snow, and hot springs steaming between the
     boulders at the end of its quay, with a few small pools along the beach.
