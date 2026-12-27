@@ -1,6 +1,7 @@
 // What every dive site's layout shares (Phase 23): the sea floor, the lists a
-// layout fills (startSite), a spot on the floor as a step of the way, where the
-// air bells hang and where a quest's item waits. Used by the sites laid out by
+// layout fills (startSite), a spot on the floor as a step of the way, where you
+// come down and go up again (landing), where the air bells hang and where a
+// quest's item waits. Used by the sites laid out by
 // rule (dive-layout.js) and by the two made by hand (court-layout.js, the
 // drowned court; deep-layout.js, the lip of the Deep).
 // Pure data (no three.js), so tools/check.mjs runs it in Node.
@@ -35,6 +36,17 @@ export function seaFloor(s) {
   const groundAt = (x, z) => (inCrack(x, z) ? -Infinity : y0 + (noise2(x * 0.08, z * 0.08, seed) + 1) * 0.15);
   const groundTag = () => 'sand';
   return { groundAt, heightAt: groundAt, groundTag, cracks, y0, inCrack };
+}
+
+/**
+ * The foot of the anchor line, on floor T: where you come down (`spawn`, at 0, 0, facing `yaw`), where the hose is
+ * measured from (`line`), your anchor and its rope as they are drawn (`anchor`: off to one side, so the rope is never
+ * between the camera and you), and where you can go up (`exit`): round the anchor you see, not the spot you landed on.
+ */
+export function landing(T, yaw) {
+  const N = DIVE.line, y = T.groundAt(0, 0), fx = Math.sin(yaw), fz = Math.cos(yaw), x = fz * N.side - fx * N.back, z = -fx * N.side - fz * N.back;
+  const anchor = { x, y: T.groundAt(x, z), z };
+  return { line: { x: 0, y, z: 0 }, spawn: { x: 0, y, z: 0, yaw }, anchor, exit: { ...anchor, r: N.up } };
 }
 
 /** Is collider c one of piece p's (it stands at p's middle)? */

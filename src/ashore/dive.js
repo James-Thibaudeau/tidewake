@@ -52,8 +52,8 @@ export function buildDiveLevel(I, opts = {}) {
   const creatures = buildDiveLife(L, water, { low });
   group.add(art.group, surface.mesh, shafts.mesh, motes.points, creatures.group);
 
-  // ---- your anchor on the sand, off to one side of where you arrive (so its line is never between the camera and you), and the line up
-  const S = L.spawn, fx = Math.sin(S.yaw), fz = Math.cos(S.yaw), ax = S.x + fz * 1.6 - fx * 0.4, az = S.z - fx * 1.6 - fz * 0.4, ay = L.groundAt(ax, az);
+  // ---- your anchor on the sand, where the layout has it (landing, dive-bits.js: what you go up by is what is drawn), and the line up
+  const S = L.spawn, { x: ax, y: ay, z: az } = L.anchor;
   const lineParts = [...anchorParts(ax, ay, az, S.yaw + 0.6, 0.8)];
   // (the line has no ink: an outline would be thicker than the rope)
   const rope = new THREE.Mesh(keep(solid(new THREE.CylinderGeometry(0.04, 0.04, -0.5 - ay - 0.15, 6), '#e6d5a4', { x: ax, y: (-0.5 + ay + 0.15) / 2, z: az })), water.solid());
@@ -136,7 +136,7 @@ export function buildDiveLevel(I, opts = {}) {
     hose: L.hose,
     hoseTop,
     line: L.line,
-    anchor: { x: ax, y: ay, z: az },
+    anchor: L.anchor,
     bells: L.bells,
     cracks: L.cracks,
     // (what you can't walk through of what lives there: a clam, a rock with something in it)

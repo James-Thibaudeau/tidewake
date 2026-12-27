@@ -42,7 +42,7 @@ import { obox } from './shapes.js';
 import { discPiece, rectPiece, resetPieceIds, gustOver, VENT, rr } from './stairs.js';
 import { insidePoly, colliderPlan, nearPlan } from './kit.js';
 import { NoRoom } from './plans/coast.js';
-import { startSite, seaFloor, gearOf, toFloor, placeBells, vaultBy } from './dive-bits.js';
+import { startSite, seaFloor, gearOf, toFloor, landing, placeBells, vaultBy } from './dive-bits.js';
 import { layoutCourt } from './court-layout.js';
 import { layoutDeep } from './deep-layout.js';
 import { validateSite } from './dive-validate.js';
@@ -135,13 +135,13 @@ function buildSite(s, attempt) {
       colliders: B.colliders, pieces: B.pieces, route: B.route, branches: B.branches, coins: B.coins, chests: B.chests,
       chest: { id: 'treasure', ...B.chestAt, yaw: Math.atan2(-end.x, -end.z) }, bells: C.bells, checkpoints: C.bells,
       ladders: C.ladders, vents: C.vents, gusts: C.gusts, crumbles: C.crumbles || [], cracks: T.cracks, floes: C.floes, hull: C.hull, berg: C.berg,
-      modules: B.modules, keepOut: B.keepOut, line: { x: 0, y: line.y, z: 0 }, spawn: { x: 0, y: line.y, z: 0, yaw: C.a0 },
-      exit: { x: 0, y: line.y, z: 0, r: 1.2 }, vault: vaultBy(C), hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach },
+      modules: B.modules, keepOut: B.keepOut, ...landing(T, C.a0),
+      vault: vaultBy(C), hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach },
     });
   } catch (e) {
     if (!(e instanceof NoRoom)) throw e;
     Object.assign(L, { colliders: [], pieces: [], route: [], branches: [], coins: [], chests: [], chest: null, bells: [], checkpoints: [], ladders: [], vents: [], gusts: [], crumbles: [], cracks: [], floes: [], hull: [], berg: null,
-      modules: [], keepOut: [], line: { x: 0, y: T.y0, z: 0 }, spawn: { x: 0, y: T.y0, z: 0, yaw: 0 }, exit: null, vault: null, hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach }, noRoom: e.message });
+      modules: [], keepOut: [], line: { x: 0, y: T.y0, z: 0 }, spawn: { x: 0, y: T.y0, z: 0, yaw: 0 }, anchor: null, exit: null, vault: null, hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach }, noRoom: e.message });
   }
   return L;
 }

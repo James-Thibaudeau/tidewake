@@ -6108,6 +6108,14 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
 - [x] A reef's `reef` ladder was drawn as kelp. It is two stems of coral with
   plates for rungs. Only the test tank has one: the real reefs' ways use a
   bubble column.
+- [x] Played by hand at Kelp Rest's reef garden: *"Go up"* could not be found. It worked
+  within 1.2 m of the spot where you came down, and the anchor and its rope are drawn 1.65 m
+  from there, so standing at the rope offered nothing. It is now 2.8 m all round the
+  anchor (as a rowboat's on a beach), at every site; the layout says where the anchor lies
+  (`landing` in `dive-bits.js`) and the art draws it there. The test diver only ever went
+  back to the last bell: the `dive` check now walks home to the line from both chests at every site.
+- [x] The panel still said *"a chest is hidden here"* once the last chest was open, on dives and
+  on islands alike, until you picked up something else.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of
