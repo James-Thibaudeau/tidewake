@@ -167,8 +167,10 @@ export function emit(B, M, parts, paint, lanterns = null) {
       quad(at(-hu, 0, hv), at(hu, 0, hv), at(hu, h, 0), at(-hu, h, 0), col);
       quad(at(hu, 0, -hv), at(-hu, 0, -hv), at(-hu, h, 0), at(hu, h, 0), col);
       quad(at(-hu, 0, -hv), at(hu, 0, -hv), at(hu, 0, hv), at(-hu, 0, hv), col);
-      tri(at(hu - over, 0, hv - over), at(hu - over, 0, -hv + over), at(hu - over, h, 0), capCol);
-      tri(at(-hu + over, 0, -hv + over), at(-hu + over, 0, hv - over), at(-hu + over, h, 0), capCol);
+      // (the ends stand `over` in from the roof's own, and run right up to its underside: any narrower and there is a
+      // gap under the slopes, with the inside of the house in it, the foot of a chimney and all)
+      tri(at(hu - over, 0, hv), at(hu - over, 0, -hv), at(hu - over, h, 0), capCol);
+      tri(at(-hu + over, 0, -hv), at(-hu + over, 0, hv), at(-hu + over, h, 0), capCol);
     } else if (kind === 'hip') {
       const [, , w, h, d, x, y, z] = p, x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, top = [x, y + h, z];
       tri([x0, y, z1], [x1, y, z1], top, col); tri([x1, y, z1], [x1, y, z0], top, col); tri([x1, y, z0], [x0, y, z0], top, col); tri([x0, y, z0], [x0, y, z1], top, col);

@@ -1469,7 +1469,7 @@ const PARAMS = {
   pacer: ['moment', 'side', 'biome', 'seed', 'r', 'dist', 'plan', 'phase'],
   avalanche: [...DRESS, 'at', 'after', 'level'],
   yeti: ['at'],
-  dive: ['kind', 'band', 'tier', 'ship', 'at', 'low', 'who'],
+  dive: ['tall', 'turn', 'kind', 'band', 'tier', 'ship', 'at', 'low', 'who'],
 };
 PARAMS.street = STREET_PARAMS;
 PARAMS.cairn = CAIRN_PARAMS;
@@ -1522,7 +1522,7 @@ export function controlsFor(show, q = {}) {
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
     case 'avalanche': return [['at', AVALANCHE_PLACES], ['level', AVALANCHE_LEVELS], ['after', ['1']], ...dress];
     case 'yeti': return [['at', YETI_PLACES]];
-    case 'dive': return [['kind', DIVE_KINDS], ['at', DIVE_PLACES], ['band', DIVE_BANDS], ['tier', ['1', '2', '3']], ['ship', TIERS], ['low', ['1']], ['who', ['0']]];
+    case 'dive': return [['kind', DIVE_KINDS], ['at', DIVE_PLACES], ['band', DIVE_BANDS], ['tier', ['1', '2', '3']], ['ship', TIERS], ['low', ['1']], ['who', ['0']], ['tall', ['1']], ['turn', ['0', '90', '180', '270']]];
     case 'fireworks': return [['kind', FIREWORK_KINDS], ['color', Object.keys(COLORS)], ['age', ['0.1', '0.4', '1.5', '2.5', 'loop']], ['seed', ['1', '2', '3']], ['low', ['1']], ['ship', ['0']]];
     default: return [];
   }

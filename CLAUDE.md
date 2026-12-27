@@ -464,7 +464,9 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   own boat, moored over the anchor line and given back on `dispose`), `ashore/dive-art.js` draws the layout by its kind, `ashore/dive-kit.js` is the parts
   (a new `look` a layout lays needs one there: the `dive` check asks), `ashore/dive-water.js` the water (`diveWater(L)`: the fog's colour and reach per kind,
   the materials everything under water is drawn in, with the net of light; `buildSurface`, `buildShafts`, `buildMotes`) and `explorer-dive.js` the diver
-  (`diveGear` by tier, `poseDive` from `ctx.dive`). The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
+  (`diveGear` by tier, `poseDive` from `ctx.dive`). In an air bell its shell is not drawn (`level.openBell(id)`, `seeBells`
+  in `dive-art.js`) and the camera looks for a view with room (`cam.pocket`, set only by `dive-play.js`). A kelp site's rock (`rockForm`) must keep its
+  flat top at its collider's edge. The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (approved in `docs/dive-text.md`; its section 8 lists the ones still to be read).
   Its sound (23.4): the cue is `under` (theme `fathom`; the director's `s.dive = { depth, was }`, a layer more past each of
   `MUSIC.depthLevels` by `diveLevel` in `music-cues.js`, from `Diving.musicMoment()`); `audio/dive.js` (`DiveSounds`,
