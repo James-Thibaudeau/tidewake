@@ -5230,7 +5230,7 @@ phases (some of the plans' own moves) can be picked up any time.
       Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
       by day and night at desktop size, by day at a phone's; everybody's line; his crew
       at home. Nobody has played it by hand.
-      - Fix: chimneys flickering through the walls as you walk by. In the northern kit a
+      - Fix ([#235](https://github.com/James-Thibaudeau/tidewake/pull/235)): chimneys flickering through the walls as you walk by. In the northern kit a
         cottage's and a tall house's chimneys lay on the gable wall's own plane, and a
         terrace's end ones hung half out past it: all six now stand just inside the wall.
         And in every town a gable was a little narrower than its roof, so from up the
