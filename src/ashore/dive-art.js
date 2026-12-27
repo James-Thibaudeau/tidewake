@@ -16,7 +16,8 @@
 //   to climb        kelp stalks and the wreck's anchor chain, where the level's
 //                   ladders are (the rungs are the ladders' own: ladders.js)
 //   air bells       a bronze bell on a chain over each spot, the air's silver
-//                   surface inside it
+//                   surface inside it; its shell comes away while you are in it
+//                   (seeBells), so you see yourself with your helmet in the air
 // Dressing is laid with dice of its own (the site's seed), clear of the way, of
 // what is solid, of cracks and of bells, so nothing that only dresses a site
 // stands where you walk. `low` lays about half of it.
@@ -140,9 +141,16 @@ function wreckDress(L, rng) {
 }
 const xyz = (t) => [t.x, t.y, t.z];
 
+/** Does bell b's dome stand between the eye and a diver with feet at `me` (or the eye inside it)? */
+function domeBetween(b, eye, me) {
+  const R = (b.r ?? DIVE.bell.r) * 1.08 + 0.15, hx = me.x, hy = me.y + 1.35, hz = me.z, ux = hx - eye.x, uz = hz - eye.z;
+  const t = Math.min(1, Math.max(0, ((b.x - eye.x) * ux + (b.z - eye.z) * uz) / (ux * ux + uz * uz || 1))), y = eye.y + (hy - eye.y) * t;
+  return Math.hypot(eye.x + ux * t - b.x, eye.z + uz * t - b.z) < R && y > b.y + 1.1 && y < b.y + 2.75;
+}
+
 /**
  * Site L drawn in `water`'s materials: { group, crumbles: [{ id, m }], air,
- * dispose() }. opts: { low }. The level (dive.js) moves what moves.
+ * seeBells(id, eye, me), dispose() }. opts: { low }. The level (dive.js) moves what moves.
  */
 export function buildDiveArt(L, water, opts = {}) {
   const low = !!opts.low, rng = mulberry32(((L.site.seed >>> 0) ^ 0x23d17e) >>> 0), group = new THREE.Group(), own = [];
@@ -167,7 +175,8 @@ export function buildDiveArt(L, water, opts = {}) {
     if (c.crumble) (crumbly[c.crumble] ||= []).push(...list); else hard.push(...list);
   }
   for (const k of L.cracks) hard.push(...crackParts(k, L.T.y0 + 0.2));
-  for (const b of L.bells) hard.push(...bellParts(b, -0.4));
+  const bells = L.bells.map((b) => bellParts(b, -0.4));
+  for (const b of bells) hard.push(...b.solid);
   for (const l of L.ladders) { const C = climbParts(l, rng); hard.push(...placed(C.solid, l.x, l.y0, l.z, l.rot)); sway.push(...placed(C.soft, l.x, l.y0, l.z, l.rot)); }
   if (L.kind === 'wreck' || L.hull?.length) { const W = wreckDress(L, rng); hard.push(...W.solid); sway.push(...W.soft); }
 
@@ -202,8 +211,9 @@ export function buildDiveArt(L, water, opts = {}) {
   // floes overhead: the layout's own, and more of them all round, with water between for the light
   const floes = [...(L.floes || [])];
   for (let i = 0; i < count('floe'); i++) { const a = rng() * TAU, d = 6 + Math.sqrt(rng()) * 58; floes.push({ x: mx + Math.cos(a) * d, z: mz + Math.sin(a) * d, r: 3 + rng() * 5 }); }
+  // (none over the chest: the light comes down on it through the hole there, dive-water.js's buildBeam)
   const ice = [];
-  for (const f of floes) if (Math.hypot(f.x - L.line.x, f.z - L.line.z) > f.r + 7) ice.push(...floeParts(f, rng));
+  for (const f of floes) if (Math.hypot(f.x - L.line.x, f.z - L.line.z) > f.r + 7 && !(L.kind === 'ice' && Math.hypot(f.x - L.chest.x, f.z - L.chest.z) < f.r + 1)) ice.push(...floeParts(f, rng));
 
   const mesh = (parts, mat, name, ink = true) => {
     if (!parts.length) return null;
@@ -216,6 +226,8 @@ export function buildDiveArt(L, water, opts = {}) {
     return m;
   };
   mesh(hard, solidMat, 'dive:solid');
+  // (each bell's shell with its ink, and its lining: seeBells takes them out of the camera's way)
+  const domes = bells.map((b, i) => { const at = group.children.length, id = L.bells[i].id; mesh(b.shell, solidMat, `dive:${id}`); return { b: L.bells[i], shell: group.children.slice(at), lining: mesh(b.lining, solidMat, `dive:${id}:lining`, false), air: null }; });
   const weed = mesh(sway, softMat, 'dive:soft', false);
   if (weed) { weed.userData.noCast = true; weed.frustumCulled = false; }
   // (a floe is lit through from above: drawn in its own colour, not by the light that reaches its underside)
@@ -234,8 +246,8 @@ export function buildDiveArt(L, water, opts = {}) {
   // the air in each bell: a silver sheet where the water stops
   const airMat = new THREE.MeshBasicMaterial({ color: '#e4f8ff', transparent: true, opacity: 0.7, side: THREE.DoubleSide, fog: false });
   const airGeo = keep(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2));
-  for (const b of L.bells) {
-    const s = new THREE.Mesh(airGeo, airMat), r = (b.r ?? DIVE.bell.r) * 1.08 * 0.93;
+  for (const d of domes) {
+    const b = d.b, s = d.air = new THREE.Mesh(airGeo, airMat), r = (b.r ?? DIVE.bell.r) * 1.08 * 0.93;
     s.scale.set(r, 1, r);
     s.position.set(b.x, b.y + 1.5, b.z);
     s.userData.noCast = true;
@@ -243,6 +255,17 @@ export function buildDiveArt(L, water, opts = {}) {
   }
   return {
     group, crumbles,
+    /**
+     * What is drawn of each bell: without its shell while you are in it (`id`), so the camera sees into it; only its rim and
+     * chain while it hangs between the camera (`eye`) and you (feet at `me`). Neither: whole.
+     */
+    seeBells(id, eye, me) {
+      for (const d of domes) {
+        const into = d.b.id === id, hides = !into && !!eye && !!me && domeBetween(d.b, eye, me);
+        for (const m of d.shell) m.visible = !into && !hides;
+        d.lining.visible = d.air.visible = !hides;
+      }
+    },
     dispose() {
       group.removeFromParent();
       for (const g of own) g.dispose();

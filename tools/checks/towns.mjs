@@ -45,6 +45,29 @@ export default async function towns() {
     slots.delete('fire');   // (a fire basket's flame is drawn lit, in its own colour)
     for (const [name, pal] of Object.entries(K.palettes)) for (const s of slots) if (s[0] !== '#' && !pal[s] && !pal[s.replace(/\d$/, '')]) errors.push(`${style}: the ${name} palette has no "${s}"`);
   }
+  // a gable's ends run right up to the underside of its roof: any narrower and there is a gap at the eaves with the inside of the house in it
+  for (const ridge of ['x', 'z']) {
+    const B = M.batch(), end = [1, 0, 0], u = ridge === 'x' ? 0 : 2;
+    M.emit(B, { x: 0, y: 0, z: 0, yaw: 0 }, [['gable', 'roof', 6, 2, 6, 0, 0, 0, ridge, 'wall', 0.4]], (slot) => (slot === 'wall' ? end : [0, 0, 0]));
+    const { position: P, color } = B.done(), at = [];
+    for (let i = 0; i < P.length; i += 3) if (color[i] === 1) at.push([P[i + u], P[i + 1], P[i + 2 - u]]);
+    expect(at.length === 6 && at.every(([out, y, v]) => Math.abs(Math.abs(out) - 2.6) < 1e-5 && Math.abs(Math.abs(v) - 3 * (1 - y / 2)) < 1e-5), `town-shapes.js emit: the ends of a gable along ${ridge} should meet the underside of its roof all the way down, its lip in from the edge`);
+  }
+  // chimneys: no side of one on the same plane as a wall or a gable it lies against (they flicker through each other as you walk by), and none hanging out past the walls
+  for (const [style, K] of Object.entries(S.KITS)) for (const [k, tpl] of [K.templates, ...Object.values(K.templatesFor || {})].flatMap((t) => Object.entries(t))) {
+    const solid = tpl.parts.filter((p) => p[0] === 'box' && p[1] !== 'chimney'), gables = tpl.parts.filter((p) => p[0] === 'gable');
+    for (const [, , w, h, d, x, y, z] of tpl.parts.filter((p) => p[0] === 'box' && p[1] === 'chimney')) {
+      const over = (a, la, b, lb) => Math.min(a + la, b + lb) - Math.max(a - la, b - lb) > 0.01, level = (y0, h0) => over(y + h / 2, h / 2, y0 + h0 / 2, h0 / 2);
+      // (each upright face a chimney could lie on: the way it looks, how far out, and whether it is there at all)
+      const faces = [
+        ...solid.flatMap(([, , W, H, D, X, Y, Z]) => [-1, 1].flatMap((e) => [[0, e, X + (e * W) / 2, over(z, d / 2, Z, D / 2) && level(Y, H)], [1, e, Z + (e * D) / 2, over(x, w / 2, X, W / 2) && level(Y, H)]])),
+        ...gables.flatMap(([, , W, H, D, X, Y, Z, ridge, , lip = 0.3]) => [-1, 1].map((e) => (ridge === 'x' ? [0, e, X + e * (W / 2 - lip), over(z, d / 2, Z, D / 2) && level(Y, H)] : [1, e, Z + e * (D / 2 - lip), over(x, w / 2, X, W / 2) && level(Y, H)]))),
+      ];
+      expect(!faces.some(([axis, e, at, there]) => there && Math.abs((axis ? z + (e * d) / 2 : x + (e * w) / 2) - at) < 0.05), `${style}: a chimney of the ${k} (at ${x}, ${z}) has a side on the wall's own plane: the two flicker through each other`);
+      const held = [-1, 1].every((i) => [-1, 1].every((j) => solid.some(([, , W, , D, X, , Z]) => Math.abs(x + (i * w) / 2 - X) <= W / 2 + 1e-6 && Math.abs(z + (j * d) / 2 - Z) <= D / 2 + 1e-6)));
+      expect(held, `${style}: a chimney of the ${k} (at ${x}, ${z}) hangs out past the walls`);
+    }
+  }
   // a box's last entry is the faces it leaves out (letters) or, on a paper lantern, that it is round (true): neither is read as the other, lit or drawn as a plain box
   for (const [last, faces] of [[undefined, 12], ['u', 10], [true, 12]]) {
     const B = M.batch(), hung = [], part = ['box', 'paper', 1, 1, 1, 0, 1, 0, last], at = { x: 0, y: 0, z: 0, yaw: 0 };

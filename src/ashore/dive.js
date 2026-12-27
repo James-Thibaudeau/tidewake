@@ -25,7 +25,7 @@ import { DIVE } from '../config.js';
 import { layoutTank } from './dive-tank-layout.js';
 import { layoutSite } from './dive-layout.js';
 import { DOWN } from '../dive-text.js';
-import { diveWater, buildSurface, buildShafts, buildMotes, KIND } from './dive-water.js';
+import { diveWater, buildSurface, buildShafts, buildBeam, buildMotes, KIND } from './dive-water.js';
 import { buildDiveArt } from './dive-art.js';
 import { solid, anchorParts } from './dive-kit.js';
 import { buildDiveLife } from './dive-life-art.js';
@@ -46,6 +46,9 @@ export function buildDiveLevel(I, opts = {}) {
   const water = diveWater(L), art = buildDiveArt(L, water, { low });
   const surface = buildSurface(water), motes = buildMotes(water, low ? 90 : 260, rng);
   const shafts = buildShafts(water, L.depth, low ? 7 : L.kind === 'ice' ? 18 : 14, 42, rng);
+  // (under the ice the way ends in the lee of the berg: a hole in the ice lets the light down on the chest)
+  const beam = L.kind === 'ice' ? buildBeam(water, L.chest, 1.1) : null;
+  if (beam) group.add(beam.mesh);
   const creatures = buildDiveLife(L, water, { low });
   group.add(art.group, surface.mesh, shafts.mesh, motes.points, creatures.group);
 
@@ -117,6 +120,7 @@ export function buildDiveLevel(I, opts = {}) {
   const top = L.chest || L.route[L.route.length - 1];
   // at the end of the lip's tongue the camera looks down with you, until what is down there has gone (camera.js: a second subject)
   let gone = false;
+  let inBell = null;
   const eye = L.eye, arena = eye ? { at: (p) => (!gone && Math.hypot(p.x - eye.watch.x, p.z - eye.watch.z) < eye.watch.r + 1 ? eyeAt : null) } : null;
   const eyeAt = eye && { x: eye.x, y: eye.y, z: eye.z, tall: false, pitch: 0.84, lean: 0.22 };
 
@@ -168,6 +172,8 @@ export function buildDiveLevel(I, opts = {}) {
     pieces: L.pieces,
     T: L.T,
     counts,
+    /** You are in air bell `id` (null: in none): its shell is out of the camera's way. */
+    openBell(id) { inBell = id; },
     /** Your ship overhead: the game's own boat, lent to the level until it is disposed. */
     moor(boat) {
       if (moored || !boat?.group) return;
@@ -183,8 +189,10 @@ export function buildDiveLevel(I, opts = {}) {
       const day = water.tint(ctx.eye?.y ?? L.line.y, night, dim);
       surface.update(day, ctx.sun, w?.rain || 0, night);
       shafts.update(day, surface.under);
+      beam?.update(day);
       motes.update(day, ctx.height);
       berth();
+      art.seeBells(inBell, ctx.eye, ctx.pos);
       abyss?.update(ctx.eye, ctx.pos);
       creatures.update(dt, t, ctx.life || null, ctx);
       if (eye) gone = ctx.life?.card('eye')?.state === 'gone';
@@ -239,7 +247,7 @@ export function buildDiveLevel(I, opts = {}) {
     dispose() {
       unmoor();
       group.removeFromParent();
-      creatures.dispose(); abyss?.dispose(); art.dispose(); surface.dispose(); shafts.dispose(); motes.dispose(); water.dispose();
+      creatures.dispose(); abyss?.dispose(); art.dispose(); surface.dispose(); shafts.dispose(); beam?.dispose(); motes.dispose(); water.dispose();
       for (const g of own) g.dispose();
       for (const m of [bubbleMat, ...mats]) m.dispose();
       bubbles.dispose();

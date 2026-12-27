@@ -8,7 +8,7 @@
 //                  no race to offer, and a line a day: they say it themself, far-port.js)
 //   harbor talk    the board's own notes (towns.harborTalk), said aloud by whoever `says: 'talk'`
 // Nobody is made to listen: nothing stops you, and a line goes as you walk on.
-import { PEOPLE, guestsAt, castawaysHome, placePeople } from '../town-people.js';
+import { PEOPLE, guestsAt, castawaysHome, placePeople, bodiesOf } from '../town-people.js';
 import { Crowd } from './town-crowd.js';
 import { TownFolk } from './town-folk-art.js';
 import { TOWN_TEXT } from '../town-text.js';
@@ -52,6 +52,7 @@ export class TownPeople {
     this.key = JSON.stringify(guests);
     const { people, errors } = placePeople(L, I.name, guests);
     for (const e of errors) console.warn('town-people.js:', e);
+    L.movers = bodiesOf(people);
     this.crowd = new Crowd(L, people);
     this.crowd.settle(g.env.night, L.spawn);
     this.art = new TownFolk(this.crowd.list, { low: !!L.near?.low });

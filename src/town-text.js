@@ -182,6 +182,8 @@ export const FOLK = {
     fan: { who: 'A man fanning himself', line: "Hot, isn't it? It's always hot. I say it anyway." },
     peppers: { who: 'A woman with a pepper basket', line: "Hattie's soup. Have you had Hattie's soup? Have it." },
     cart: { who: 'A boy with a goat-cart', line: 'Peppers for Hattie, one cart a day. The goat eats every third one.' },
+    matador: { who: 'The matador', line: "We don't fight. I wave the cape, he walks past, everybody cheers. Eleven years now." },
+    bull: { who: 'The bull', line: 'Moo. He looks at you, then at the cape, and goes back to chewing.' },
   },
   Windrest: {
     miller: { who: 'A miller covered in flour', line: "Wind's good today. Flour by the sackful." },

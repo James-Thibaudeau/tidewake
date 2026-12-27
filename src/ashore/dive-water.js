@@ -15,7 +15,8 @@
 //   the surface   the sea's top from below: the bright window overhead where the
 //                 sky shows through, the mirror of the deep beyond it, the sun's
 //                 glare, rain's rings (buildSurface)
-//   the light     shafts of sunlight slanting down from the surface, and motes
+//   the light     shafts of sunlight slanting down from the surface, one that stays
+//                 on the chest under the ice (buildBeam), and motes
 //                 adrift in the water round the eye (buildShafts, buildMotes)
 // Everything moves by one clock (`uniforms.uDvTime`), stepped by the level.
 import * as THREE from 'three';
@@ -318,6 +319,7 @@ uniform float uDvTime;
 uniform float uGlow;
 uniform vec3 uCol;
 uniform float uSee;
+uniform float uHold;
 varying vec2 vUv;
 varying float vWho;
 varying vec3 vPos;
@@ -325,13 +327,49 @@ void main() {
   float d = length(vPos - cameraPosition);
   // soft at its sides, strong under the surface and gone by the sand; each comes and goes in its own time
   float side = 1.0 - abs(vUv.x * 2.0 - 1.0);
-  float a = smoothstep(0.0, 0.7, side) * pow(vUv.y, 1.6);
-  a *= 0.45 + 0.55 * sin(uDvTime * (0.5 + vWho * 0.7) + vWho * 40.0);
+  // (uHold: one that reaches what it falls on, and stays)
+  float a = smoothstep(0.0, 0.7, side) * mix(pow(vUv.y, 1.6), smoothstep(0.0, 0.25, vUv.y), uHold);
+  a *= mix(0.45 + 0.55 * sin(uDvTime * (0.5 + vWho * 0.7) + vWho * 40.0), 0.9 + 0.1 * sin(uDvTime * 0.8), uHold);
   a *= smoothstep(1.5, 6.0, d) * (1.0 - smoothstep(uSee * 0.5, uSee * 1.15, d));
   gl_FragColor = vec4(uCol * max(a, 0.0) * uGlow, 1.0);
   #include <colorspace_fragment>
 }
 `;
+
+const shaftMaterial = (water, color, see, hold) => new THREE.ShaderMaterial({
+  vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  uniforms: { uDvTime: water.uniforms.uDvTime, uGlow: { value: 0 }, uCol: { value: new THREE.Color(color) }, uTilt: { value: new THREE.Vector2() }, uSee: { value: see }, uHold: { value: hold } },
+});
+
+/**
+ * The one shaft that stays, through a hole in the ice onto `at` ({ x, y, z }: the chest under the ice), `r` m either side
+ * of it: seen from twice as far as things are, warm among the blue, and by the moon at night: { mesh, update(day), dispose() }.
+ */
+export function buildBeam(water, at, r) {
+  const pos = [], uv = [], who = [], idx = [], top = -0.6;
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI, cx = Math.cos(a) * r, cz = Math.sin(a) * r, k = i * 4;
+    pos.push(-cx * 0.6, top, -cz * 0.6, cx * 0.6, top, cz * 0.6, cx, at.y + 0.03, cz, -cx, at.y + 0.03, -cz);
+    uv.push(0, 1, 1, 1, 1, 0, 0, 0);
+    for (let q = 0; q < 4; q++) who.push(0.5, r);
+    idx.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('aShaft', new THREE.Float32BufferAttribute(who, 2));
+  geo.setIndex(idx);
+  const mat = shaftMaterial(water, '#ffe7ae', water.fog.far * 2, 1), mesh = new THREE.Mesh(geo, mat);
+  mesh.name = 'dive:beam';
+  mesh.position.set(at.x, 0, at.z);
+  mesh.renderOrder = 3;
+  mesh.userData.noCast = true;
+  return {
+    mesh,
+    update(day) { mat.uniforms.uGlow.value = 0.07 + 0.08 * day; },
+    dispose() { geo.dispose(); mat.dispose(); },
+  };
+}
 
 /**
  * Shafts of light from the surface to the sand `depth` m down, `n` of them
@@ -354,8 +392,7 @@ export function buildShafts(water, depth, n = 14, r = 40, rng = Math.random) {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute('aShaft', new THREE.Float32BufferAttribute(who, 2));
   geo.setIndex(idx);
-  const uniforms = { uDvTime: water.uniforms.uDvTime, uGlow: { value: 0 }, uCol: { value: new THREE.Color(water.look.net) }, uTilt: { value: new THREE.Vector2() }, uSee: { value: water.fog.far } };
-  const mat = new THREE.ShaderMaterial({ vertexShader: SHAFT_VERT, fragmentShader: SHAFT_FRAG, uniforms, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const mat = shaftMaterial(water, water.look.net, water.fog.far, 0), uniforms = mat.uniforms;
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = 'dive:shafts';
   mesh.frustumCulled = false;

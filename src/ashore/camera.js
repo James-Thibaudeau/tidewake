@@ -17,6 +17,10 @@
 //
 // Under water (a dive: level.ceiling) it never rises out through the sea's top.
 //
+// In an air bell (`pocket`, set by dive-play.js; its shell isn't drawn then) it stands nearer and lower, to
+// see you with your helmet in the air. Once you stand still, if a rock or a wreck's side is close behind it,
+// it comes round, or up, to the nearest view with room, so it is never pressed against the helmet.
+//
 // Down an ice slide (ctrl.ride, set by slide.js) it follows from behind and
 // above, and where the ice is steep it swings out to one side of it. A boulder
 // run's plunge (run.js) sets ctrl.ride too, and is followed the same way.
@@ -79,6 +83,9 @@ const SHOULDER = { from: 3.1, all: 1.9, side: 0.8, across: 0.58, up: 0.2, tall: 
 // Sitting: how long the view takes to lift to the bench's and to come back (s), how far a drag may turn and tip it (rad), and
 // how far out over the drop it swings (m) when a wall stands straight between the two (a tower's shaft)
 const SIT = { lift: 1.6, back: 0.9, turn: 0.75, tip: 0.2, swing: 3.5 };
+// In an air bell: how far back it stands (m; more on a phone held upright, whose picture is narrow) at the usual zoom, how high
+// it looks from (rad), how much higher it looks at and how much either side it keeps clear (m), how fast it settles (1/s), and the views it tries (turns either way, and heights: rad)
+const BELL = { room: 4.4, tall: 6, pitch: 0.14, up: 0.2, wide: 1.2, rate: 4, turns: [0, 0.4, 0.8, 1.2, 1.6, 2, 2.4, 2.8, Math.PI], pitches: [0.14, 0.4, 0.7, 1] };
 const LEAD = -0.075; // seconds of the player's turning the tower view leads by (tuned: holding left hugs the trunk very slightly)
 
 export class FollowCamera {
@@ -117,6 +124,11 @@ export class FollowCamera {
     this.runIn = Infinity; // on a run: seconds since its plunge handed over (the view comes round behind gently)
     this.arenaK = 0;       // in an arena: 0..1, how far the view has come round to take in its second subject (eased)
     this.focus = null;     // …and that subject: { x, y, z, tall }
+    this.pocket = null;    // the air bell you are in (a dive's), or null
+    this.pocketK = 0;      // …0..1: how far the view has settled into it (eased)
+    this.pocketView = null; // …and the view it is coming round to: { yaw, pitch }, chosen as you stand still
+    this.pushing = false;  // …whether you are steering (it keeps still then)
+    this.pocketFor = 0;    // …and for how long (s)
     this.seat = null;      // sitting: the view asked for ({ x, y, z, yaw, pitch }: town-tops.js viewOf), or null
     this.seen = null;      // …the one it is in, or on its way out of, how it was turned by a drag, and round what it goes
     this.seenK = 0;        // …and how far into it: 0..1
@@ -189,6 +201,7 @@ export class FollowCamera {
     this.target.x = ctrl.pos.x; this.target.y = ctrl.pos.y + this.headHeight; this.target.z = ctrl.pos.z;
     this.floorY = ctrl.pos.y;
     this.lastLook = -Infinity;
+    this.pocketView = null; this.pocketK = 0;
     this.hub = null;
     this.swing = null;
     this.seat = this.seen = null; this.seenK = 0;
@@ -199,6 +212,25 @@ export class FollowCamera {
     const hit = this.level.streets ? this.pastShoulder(this.offsetDir(), this.dist + 0.3, Infinity) : raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
     if (hit.hit) this.cur = Math.max(this.level.streets ? STREET.least : 1.4, hit.dist - (this.level.streets ? 0 : 0.4));
     this.place();
+  }
+
+  /** In an air bell, feet at `p`: the view nearest the one we have with room to stand `full` metres back: { yaw, pitch }. */
+  bellView(full, p) {
+    // (every rock counts here, the slim ones pull-in lets by too: one of those between hides the bell)
+    const view = this.level, t = { x: p.x, y: p.y + this.headHeight + BELL.up, z: p.z }, top = this.level.ceiling ?? Infinity;
+    let best = null, least = Infinity;
+    for (const turn of BELL.turns) for (const s of turn ? [1, -1] : [1]) for (const pitch of BELL.pitches) {
+      const yaw = this.yaw + turn * s, cp = Math.cos(pitch), d = { x: -Math.sin(yaw) * cp, y: Math.sin(pitch), z: -Math.cos(yaw) * cp };
+      let room = Math.min(raycast(view, t, d, full + 0.4).dist - 0.4, (top - t.y) / Math.max(0.01, d.y));
+      // (and nothing across either side of the bell, or your chest: looked for from each of them to the eye's place)
+      for (const [e, down] of [[-BELL.wide, 0], [BELL.wide, 0], [0, 0.6]]) {
+        const a = { x: t.x - Math.cos(yaw) * e, y: t.y - down, z: t.z + Math.sin(yaw) * e }, b = { x: t.x + d.x * full - a.x, y: d.y * full + down, z: t.z + d.z * full - a.z }, l = Math.hypot(b.x, b.y, b.z);
+        room = Math.min(room, (raycast(view, a, { x: b.x / l, y: b.y / l, z: b.z / l }, l).dist / l) * full);
+      }
+      const cost = turn + (pitch - BELL.pitch) * 1.3 + Math.max(0, full - room) * 2;
+      if (cost < least - 1e-6) { least = cost; best = { yaw: wrap(yaw), pitch }; }
+    }
+    return best;
   }
 
   /** Lift to view V ({ x, y, z, yaw, pitch }) and stay there, or (null) come back to the explorer. `out`: { x, z }, the way out over the drop. */
@@ -396,10 +428,24 @@ export class FollowCamera {
       // walking straight at the camera shouldn't spin it round
       if (Math.abs(off) < 2.3) this.yaw += off * (1 - Math.exp(-(0.8 + 2.4 * Math.min(1, sp / 4.5)) * dt));
     }
+    // in an air bell: once you stand still, round (or up) to a view with room; one you dragged to is where it looks from
+    if (this.pocket) {
+      if (moving || this.pushing || idle < 1.2) this.pocketView = null;
+      else {
+        // (looked for again now and then if it has turned out to have no room)
+        this.pocketFor += dt;
+        if (this.pocketFor > 0.6 && this.cur < this.bellRoom() * 0.7) this.pocketView = null;
+        if (!this.pocketView) { this.pocketView = this.bellView(this.bellRoom(), p); this.pocketFor = 0; }
+        const V = this.pocketView;
+        this.yaw += wrap(V.yaw - this.yaw) * (1 - Math.exp(-BELL.rate * dt));
+        this.pitch = damp(this.pitch, V.pitch, BELL.rate, dt);
+      }
+    } else this.pocketView = null;
+    this.pocketK = damp(this.pocketK, this.pocket ? 1 : 0, BELL.rate, dt);
     // pushing a boulder (boulders.js): back a little, to see its seat
     if (ctrl.push) extraT += ASHORE.boulder.pull;
     if (!hub && !face && !ladder && !vine) this.hub = null;
-    if (idle > 1.2 && !run) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
+    if (idle > 1.2 && !run && !this.pocketView) this.pitch = damp(this.pitch, pitchT, 1.4, dt);
     this.extra = damp(this.extra, extraT, ride || run ? 4 : 1.5, dt);
 
     // ---- follow target: head height plus a little look-ahead (a long one on a run, so you sit low in the view)
@@ -426,10 +472,11 @@ export class FollowCamera {
     if (ctrl.grounded || ride || ladder || run) this.floorY = at.y;
     else if (ctrl.vine) this.floorY = vine.y - vine.grip - ASHORE.vine.hang;
     const keep = Math.max(at.y - ASHORE.feel.camHold, Math.min(this.floorY, at.y));
-    t.y = damp(t.y, keep + this.headHeight, 8, dt);
+    t.y = damp(t.y, keep + this.headHeight + BELL.up * this.pocketK, 8, dt);
 
     // ---- pull in when something solid blocks the view (thin things don't count)
-    const full = this.dist + this.extra;
+    let full = this.dist + this.extra;
+    if (this.pocketK > 0.001) full += (Math.min(full, this.bellRoom()) - full) * this.pocketK;
     // something solid overhead where the camera wants to be (a bough, the turn
     // above): come down under it rather than pull in against its underside
     const up = raycast(this.solidView(), t, this.offsetDir(this.pitch), full + 0.3);
@@ -519,6 +566,9 @@ export class FollowCamera {
     }
     return { hit, dist: dist + near };
   }
+
+  /** In an air bell: how far back it stands, by the shape of the picture and the player's own zoom (m). */
+  bellRoom() { return (this.camera.aspect < 1 ? BELL.tall : BELL.room) * (this.dist / 7.5); }
 
   /** From the target out to the camera. By default at the ducked pitch (see `duck`), raised among houses (`lift`). */
   offsetDir(pitch = this.pitch * (1 - 0.75 * this.duck) + this.lift) {

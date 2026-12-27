@@ -12,19 +12,21 @@ import { fort, gate, longhall } from './town-features.js';
 // a sash window's white surround, just behind its pane: [face, along, y, w, h, off]
 const surround = (along, y, w, h, off) => ['quad', 'trim', w + 0.24, h + 0.26, 'f', along, y - 0.16, off + 0.005];
 
+// (a chimney at a gable end stands a little inside its wall, never on the wall's own plane: the two would
+// flicker through each other as you walk by; tools/checks/towns.mjs holds every kit to it)
 // a stone cottage: two gable-end chimneys, a slate roof, the door between two windows
 const cottage = {
   size: [5.2, 4.4, 5.4],
   parts: [
     ['box', 'wall', 5.2, 2.7, 4.4, 0, 0, 0],
     ['gable', 'roof', 5.5, 2.2, 5.0, 0, 2.7, 0, 'x', 'wall', 0.15],
-    ['box', 'chimney', 0.8, 2.9, 0.7, -2.2, 2.5, 0], ['box', 'chimney', 0.8, 2.9, 0.7, 2.2, 2.5, 0],
+    ['box', 'chimney', 0.8, 2.9, 0.7, -2.0, 2.5, 0], ['box', 'chimney', 0.8, 2.9, 0.7, 2.0, 2.5, 0],
     ['quad', 'trim', 1.15, 1.95, 'f', 0, 0, 2.205], ['quad', 'door', 0.9, 1.75, 'f', 0, 0, 2.21],
     surround(-1.55, 0.95, 0.7, 1.0, 2.2), surround(1.55, 0.95, 0.7, 1.0, 2.2),
   ],
   panes: [['f', -1.55, 0.95, 0.7, 1.0, 2.2], ['f', 1.55, 0.95, 0.7, 1.0, 2.2], ['l', 0, 3.2, 0.6, 0.7, 2.45], ['r', 0, 3.2, 0.6, 0.7, 2.45], ['b', 0.8, 0.95, 0.7, 0.9, 2.2]],
   block: [['box', 'wall', 5.2, 2.7, 4.4, 0, 0, 0], ['gable', 'roof', 5.5, 2.2, 5.0, 0, 2.7, 0, 'x', 'wall', 0.15]],
-  smoke: [[-2.2, 5.6, 0], [2.2, 5.6, 0]], door: 0,
+  smoke: [[-2.0, 5.6, 0], [2.0, 5.6, 0]], door: 0,
 };
 
 // two storeys, its gable to the street, a stone band between the floors
@@ -57,7 +59,7 @@ const tall = {
   parts: [
     ['box', 'wall', 4.6, 6.3, 5.4, 0, 0, 0],
     ['gable', 'roof', 5.0, 1.6, 5.8, 0, 6.3, 0, 'x', 'wall', 0.2],
-    ['box', 'chimney', 0.6, 2.2, 1.4, -2.0, 6.0, 0], ['box', 'chimney', 0.6, 2.2, 1.4, 2.0, 6.0, 0],
+    ['box', 'chimney', 0.6, 2.2, 1.4, -1.8, 6.0, 0], ['box', 'chimney', 0.6, 2.2, 1.4, 1.8, 6.0, 0],
     ['box', 'wall', 2.4, 2.3, 0.8, 0.9, 0.3, 3.1], ['box', 'roof', 2.6, 0.22, 1.0, 0.9, 2.6, 3.1],
     ['quad', 'stone', 4.6, 0.2, 'f', 0, 3.05, 2.705], ['quad', 'stone', 4.6, 0.2, 'f', 0, 5.0, 2.705],
     ['quad', 'trim', 1.1, 2.1, 'f', -1.35, 0, 2.705], ['quad', 'door', 0.85, 1.9, 'f', -1.35, 0, 2.71],
@@ -70,7 +72,7 @@ const tall = {
     ['b', -1.0, 3.4, 0.7, 1.1, 2.7], ['b', 1.0, 5.2, 0.65, 0.8, 2.7],
   ],
   block: [['box', 'wall', 4.6, 6.3, 5.4, 0, 0, 0], ['gable', 'roof', 5.0, 1.6, 5.8, 0, 6.3, 0, 'x', 'wall', 0.2]],
-  smoke: [[-2.0, 8.5, 0], [2.0, 8.5, 0]], door: -1.35, stand: 0.5,   // (you stand clear of the bay window)
+  smoke: [[-1.8, 8.5, 0], [1.8, 8.5, 0]], door: -1.35, stand: 0.5,   // (you stand clear of the bay window)
 };
 
 // a terrace of three, each front its own brick or stone, one slate roof over them
@@ -90,11 +92,11 @@ const row = {
   parts: [
     ...TERRACE.flatMap((h) => h.parts),
     ['gable', 'roof', 13.6, 2.0, 5.4, 0, 4.8, 0, 'x', 'wall', 0.2],
-    ...[-6.6, -2.2, 2.2, 6.6].map((x) => ['box', 'chimney', 0.7, 2.8, 1.2, x, 4.8, 0]),
+    ...[-6.05, -2.2, 2.2, 6.05].map((x) => ['box', 'chimney', 0.7, 2.8, 1.2, x, 4.8, 0]),
   ],
   panes: [...TERRACE.flatMap((h) => h.panes), ['l', 0, 2.9, 0.7, 1.0, 6.6], ['r', 0, 2.9, 0.7, 1.0, 6.6]],
   block: [...TERRACE.flatMap((h) => h.block), ['gable', 'roof', 13.6, 2.0, 5.4, 0, 4.8, 0, 'x', 'wall', 0.2]],
-  smoke: [[-6.6, 7.9, 0], [-2.2, 7.9, 0], [2.2, 7.9, 0], [6.6, 7.9, 0]], door: -1.2,
+  smoke: [[-6.05, 7.9, 0], [-2.2, 7.9, 0], [2.2, 7.9, 0], [6.05, 7.9, 0]], door: -1.2,
 };
 
 // a stone warehouse on the quay: three floors, loading doors one over another, a hoist beam in its gable

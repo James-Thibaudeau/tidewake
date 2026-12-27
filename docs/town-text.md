@@ -276,3 +276,5 @@ are in the game as they stand here until the user says otherwise.
 | 123 | The Honours page: *Shore leave* | Step ashore in a town |
 | 124 | The Honours page: *Knows every street* | Walk all nine towns |
 | 125 | The Honours page: *The best seat in town* | Sit on the bench at the top of every town |
+| 161 | Brightwater, in the bull ring: the matador | "We don't fight. I wave the cape, he walks past, everybody cheers. Eleven years now." |
+| 162 | …and the bull | Moo. He looks at you, then at the cape, and goes back to chewing. |

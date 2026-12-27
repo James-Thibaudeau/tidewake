@@ -7,6 +7,7 @@
 //   their ink     the nearest of them again, pushed out (toon.js's outline)
 //   the goat      the rescued one (sea-castaway.js's buildGoat), on the same bones: her forelegs hang from the arms',
 //                 her tail from the hem's, and she carries no lantern
+//   the bull      Brightwater's, in its ring: the same bones as the goat's, and a pose shared with hers
 //   the soft lot  a shadow under each, and after dark their lantern's pool of light on the ground and its glow
 //   const art = new TownFolk(crowd.list, { low }); group.add(art.group);
 //   art.update(eye, t, ground)    each frame, after the crowd's: eye is the camera's place
@@ -25,6 +26,10 @@ const NECK = 1.47, HAND = -0.6;
 const GLASS = '#ffd98a';
 // the goat's colours (sea-castaway.js's), and where her neck and her legs are jointed: [y, z]
 const GOAT = { white: '#f3efe6', shade: '#d9d2c4', horn: '#8d7a62', hoof: '#3b3430', neck: [0.76, 0.38], hip: [0.52, 0.27], wide: 0.13, tail: [0.76, -0.41] };
+// …and the bull's
+const BULL = { coat: '#5a3a30', dark: '#3a2622', muzzle: '#c79a84', horn: '#efe3c8', hoof: '#2a2220', neck: [1.14, 0.62], hip: [0.74, 0.5], wide: 0.25, tail: [1.2, -0.86] };
+const BEASTS = { goat: GOAT, bull: BULL }, beastOf = (L) => (L.goat ? 'goat' : L.bull ? 'bull' : null);
+const CAPE = 0.95;                         // how far forward the arm that holds the cape is raised (CARRY's): the cape hangs straight from it
 
 // ------------------------------------------------------------------ what is their own
 /** The extra pieces, in figure space as eruption-folk-art.js's are (what is held hangs from the shoulder, its hand at HAND). */
@@ -36,6 +41,8 @@ function extras(q) {
   const cap = (r) => new THREE.SphereGeometry(r, n(12, 6), n(6, 3), 0, Math.PI * 2, 0, Math.PI * 0.5);
   // (a sheet round the front of the body, `arc` either side of straight ahead)
   const wrap = (top, foot, h, arc) => cyl(top, foot, h, 9, true, -arc, arc * 2);
+  // (where something `y` over the hand and `z` ahead of it is, in the space of the arm that holds the cape out)
+  const hung = (y, z) => ({ y: HAND + y * Math.cos(CAPE) - z * Math.sin(CAPE), z: y * Math.sin(CAPE) + z * Math.cos(CAPE) });
   return {
     apron: [part(wrap(0.226, 0.254, 0.34, 0.6), W, { y: 1.12, z: 0.008, sz: 0.8 }), part(wrap(0.262, 0.3, 0.44, 1.15), W, { y: 0.74, z: 0.01, sz: 0.82 }), ...(fine ? [part(box(0.13, 0.09, 0.02), '#5a4030', { y: 0.76, z: 0.243, rx: -0.07 })] : [])],
     apronLong: [part(wrap(0.226, 0.254, 0.34, 0.6), W, { y: 1.12, z: 0.008, sz: 0.8 }), part(wrap(0.262, 0.395, 0.48, 0.95), W, { y: 0.66, z: 0.012, sz: 0.88 })],
@@ -73,6 +80,35 @@ function extras(q) {
     goatFace: fine ? [...[1, -1].map((s) => part(ball(0.021, 7, 5), '#1a1420', { x: s * 0.083, y: 1.03, z: 0.575 })), part(ball(0.03, 7, 5), '#c99a92', { y: 0.97, z: 0.705, sx: 1.2, sy: 0.75, sz: 0.6 }), part(box(0.055, 0.01, 0.01), '#7a3a32', { y: 0.918, z: 0.7 })] : [],
     goatLeg: [part(cyl(0.05, 0.036, 0.46, 7), GOAT.shade, { y: -0.23 }), part(cyl(0.04, 0.05, 0.08, 7), GOAT.hoof, { y: -0.48 })],
     goatTail: [part(new THREE.ConeGeometry(0.05, 0.17, n(6, 4)), GOAT.white, { y: 0.07, z: -0.03, rx: -0.4 })],
+    // the bull: a barrel on short legs, all shoulder, his horns out and up, a ring in his nose
+    bull: [
+      part(ball(0.47, 14, 10), BULL.coat, { y: 1.0, z: -0.16, sx: 0.88, sy: 0.92, sz: 1.6 }), part(ball(0.44, 12, 8), BULL.coat, { y: 1.14, z: 0.4, sx: 0.96, sy: 1.0, sz: 0.95 }),
+      part(ball(0.37, 12, 8), BULL.coat, { y: 1.06, z: -0.62, sx: 0.98 }),
+    ],
+    bullHead: [
+      part(cyl(0.23, 0.36, 0.46, 9), BULL.coat, { y: BULL.neck[0] + 0.02, z: BULL.neck[1] + 0.16, rx: 1.25 }),
+      part(ball(0.23, 11, 8), BULL.coat, { y: 1.14, z: 1.06, sx: 0.95, sy: 0.95, sz: 1.1 }), part(ball(0.165, 10, 6), BULL.coat, { y: 1.02, z: 1.27, sy: 0.88, sz: 1.15 }),
+      part(ball(0.15, 9, 5), BULL.muzzle, { y: 0.985, z: 1.38, sx: 1.05, sy: 0.75, sz: 0.8 }), part(ball(0.13, 7, 4), BULL.dark, { y: 1.35, z: 1.0, sx: 1.1, sy: 0.7 }),
+      ...[1, -1].flatMap((s) => [
+        part(cyl(0.045, 0.06, 0.22, 6), BULL.horn, { x: s * 0.27, y: 1.31, z: 1.02, rz: s * -1.3 }), part(new THREE.ConeGeometry(0.046, 0.27, n(6, 4)), BULL.horn, { x: s * 0.4, y: 1.45, z: 1.06, rx: 0.3, rz: s * -0.22 }),
+        ...(fine ? [part(ball(0.075, 7, 4), BULL.dark, { x: s * 0.27, y: 1.19, z: 0.97, sx: 1.6, sy: 0.5, sz: 0.75, rz: s * -0.3 })] : []),
+      ]),
+    ],
+    bullFace: fine ? [
+      ...[1, -1].flatMap((s) => [part(ball(0.045, 7, 5), '#f7f1e6', { x: s * 0.158, y: 1.2, z: 1.215 }), part(ball(0.029, 6, 4), '#1a1420', { x: s * 0.176, y: 1.197, z: 1.243 }), part(ball(0.024, 6, 4), '#5a2f2a', { x: s * 0.06, y: 1.01, z: 1.492 })]),
+      part(new THREE.TorusGeometry(0.052, 0.012, 4, 9), '#e8b23a', { y: 0.93, z: 1.49 }),
+    ] : [],
+    bullLeg: [part(cyl(0.13, 0.08, 0.64, 7), BULL.coat, { y: -0.3 }), ...(fine ? [part(cyl(0.085, 0.1, 0.13, 7), BULL.hoof, { y: -0.675 })] : [])],
+    bullTail: [part(cyl(0.028, 0.02, 0.56, 5), BULL.coat, { y: -0.26, z: -0.07, rx: 0.12 }), ...(fine ? [part(ball(0.06, 7, 4), BULL.dark, { y: -0.58, z: -0.11, sy: 1.8 })] : [])],
+    // the matador's: a black hat with a bump each side, gold on the shoulders and down the front, and the cape: a red sheet spread on
+    // a stick, held out ahead (turned back by as much as the arm is raised, so it hangs straight down)
+    montera: [part(cap(0.168), W, { y: 1.7, z: -0.015, sy: 0.72, rx: -0.12 }), ...(fine ? [1, -1].map((s) => part(ball(0.066, 6, 4), W, { x: s * 0.15, y: 1.74, z: -0.015, sy: 0.85 })) : [])],
+    braid: fine ? [1, -1].flatMap((s) => [part(ball(0.085, 6, 4), '#eab83c', { x: s * SHOULDER_X, y: SHOULDER + 0.035, sy: 0.6 }), part(box(0.045, 0.36, 0.012), '#eab83c', { x: s * 0.075, y: 1.22, z: 0.19, rx: -0.09 })]) : [],
+    cape: [
+      ...(fine ? [part(cyl(0.013, 0.013, 0.78, 5, true), '#a07040', { ...hung(0, 0.34), rx: CAPE + Math.PI / 2 })] : []),
+      part(cyl(0.5, 0.6, 0.8, 4, !fine, Math.PI / 4), '#d8302a', { ...hung(-0.4, 0.36), rx: CAPE, sx: 0.05 }),
+      ...(fine ? [[-0.17, 0.05], [0.17, -0.05]].map(([z, x]) => part(cyl(0.03, 0.085, 0.78, 5, true), '#c02824', { x: x * 0.5, ...hung(-0.41, 0.36 + z), rx: CAPE - z * 0.12 })) : []),
+    ],
     shovel: [part(cyl(0.017, 0.017, 1.3, 6), '#a07040', { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), '#8a6a4a', { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
     spyglass: [part(cyl(0.034, 0.03, 0.18, 7), '#c9a44a', { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), '#6b4a32', { y: HAND, z: 0.25, rx: Math.PI / 2 })],
     oilcan: [part(cyl(0.1, 0.13, 0.24, 8), '#b08a3a', { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), '#b08a3a', { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), '#8a6a2a', { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
@@ -94,7 +130,7 @@ function shapesAt(q) {
     const g = mergeParts(parts), A = g.attributes;
     out[name] = { position: A.position.array, normal: A.normal.array, color: A.color.array, ink: outlineNormals(g), count: A.position.count };
     // (what is drawn on a face or a coat, not standing out from it, gets next to no ink of its own)
-    const S = out[name], own = name === 'skin' || name === 'body', flat = name === 'brows' || name === 'splashes' || name === 'goatFace';
+    const S = out[name], own = name === 'skin' || name === 'body', flat = name === 'brows' || name === 'splashes' || name.endsWith('Face');
     for (let i = 0; i < S.ink.length; i += 3) if (flat || (own && S.color[i] + S.color[i + 1] + S.color[i + 2] < 2.99)) for (let k = 0; k < 3; k++) S.ink[i + k] *= 0.01;
     g.dispose();
   }
@@ -104,11 +140,12 @@ function shapesAt(q) {
 }
 
 const HAIR = { short: 'short', long: 'long', bun: 'bun', curls: 'curls', tail: 'tail' };
-const HATS = { brim: 'hat', cap: 'cap', straw: 'straw', scarf: 'scarf', tricorn: 'tricorn' };
+const HATS = { brim: 'hat', cap: 'cap', straw: 'straw', scarf: 'scarf', tricorn: 'tricorn', montera: 'montera' };
 
 /** Look L as pieces: [name, bone, colour]. */
 function piecesOf(L) {
-  if (L.goat) return [['goat', BODY, W], ['goatHead', HEAD, W], ['goatFace', HEAD, W], ...[ARM_L, ARM_R, LEG_L, LEG_R].map((b) => ['goatLeg', b, W]), ['goatTail', HEM, W]];
+  const A = beastOf(L);
+  if (A) return [[A, BODY, W], [`${A}Head`, HEAD, W], [`${A}Face`, HEAD, W], ...[ARM_L, ARM_R, LEG_L, LEG_R].map((b) => [`${A}Leg`, b, W]), [`${A}Tail`, HEM, W]];
   const out = [['body', BODY, L.coat], ['skin', HEAD, L.skin], ['arm', ARM_L, L.coat], ['arm', ARM_R, L.coat], ['hand', ARM_L, L.skin], ['hand', ARM_R, L.skin], ['leg', LEG_L, L.legs], ['leg', LEG_R, L.legs], ['brows', HEAD, L.hairCol]];
   if (L.dress) out.push(['dress', HEM, L.hem || L.coat]);
   // (a headscarf covers the hair; under any other hat it is short, or hangs out behind)
@@ -120,6 +157,7 @@ function piecesOf(L) {
   if (L.splashes) out.push(['splashes', BODY, W]);
   if (L.shawl) out.push(['shawl', BODY, L.shawl]);
   if (L.neck) out.push(['neck', BODY, L.neck]);
+  if (L.braid) out.push(['braid', BODY, W]);
   if (L.pack) out.push(['pack', BODY, W]);
   if (L.hold) out.push([L.hold, L.hold === 'tape' || L.hold === 'knitting' ? BODY : ARM_R, W]);
   out.push(['lamp', LAMP, W]);
@@ -127,7 +165,7 @@ function piecesOf(L) {
 }
 
 // how the right arm carries each thing (forward, out), and whether it works at it a little
-const CARRY = { hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08], lionDog: [-1.05, -0.14, 0.05] };
+const CARRY = { cape: [-CAPE, 0.22, 0.13], hammer: [-0.95, 0.1, 0.25], brush: [-1.15, 0.12, 0.3], rope: [-0.35, 0.16, 0], stick: [-0.22, 0.14, 0], basket: [-0.3, 0.2, 0], fish: [-0.8, 0.12, 0.08], net: [-0.75, 0.1, 0.12], rake: [-0.42, 0.18, 0], shovel: [-0.5, 0.16, 0.12], spyglass: [-1.35, 0.1, 0.03], oilcan: [-0.2, 0.18, 0], knitting: [-0.95, -0.12, 0.08], lionDog: [-1.05, -0.14, 0.05] };
 
 // ------------------------------------------------------------------ the soft lot
 const softMaterial = () => new THREE.ShaderMaterial({
@@ -251,7 +289,7 @@ export class TownFolk {
       const N = P.now;
       if (!N.out) return;
       const lamp = this.pose(P, i, t), s = P.look.size || 1, on = N.window || P.kind === 'sable' || P.kind === 'grandma' || !!P.perch;
-      if (!N.window && !P.fixed) lay(0, 0.42, (P.look.goat ? 1.25 : 0.95) * s, N.x, N.y + 0.02, N.z, !on);
+      if (!N.window && !P.fixed) lay(0, 0.42, (P.look.bull ? 2.3 : P.look.goat ? 1.25 : 0.95) * s, N.x, N.y + 0.02, N.z, !on);
       if (N.lamp > 0.02 && !N.window && lamp) {
         const flick = 1 + Math.sin(t * 9 + i * 2.1) * 0.05 + Math.sin(t * 23 + i) * 0.03;
         lay(1, 0.3 * light * N.lamp * flick, 5.2, lamp.x, (on ? N.y : ground(lamp.x, lamp.z)) + 0.025, lamp.z, !on);
@@ -273,24 +311,28 @@ export class TownFolk {
     return M;
   }
 
-  /** The goat's: chewing, now and then down for another mouthful, unless you are near: then she looks at you. No lantern. */
-  poseGoat(P, i, t) {
-    const N = P.now, G = GOAT, step = Math.sin(N.stride) * N.go * 0.5, B = this.bones, at = i * BONES, root = this._root ||= new THREE.Matrix4();
+  /**
+   * The goat's and the bull's: chewing, now and then down for another mouthful, unless you are near: then it looks at you.
+   * (The bull only puts his head down so far, and paws the sand: it is all show.) No lantern.
+   */
+  poseBeast(P, i, t) {
+    const N = P.now, bull = !!P.look.bull, G = BEASTS[beastOf(P.look)], step = Math.sin(N.stride) * N.go * 0.5, B = this.bones, at = i * BONES, root = this._root ||= new THREE.Matrix4();
     root.compose(_v.set(N.x, N.y + Math.abs(Math.cos(N.stride)) * 0.03 * N.go, N.z), _q.setFromEuler(_e.set(0, N.yaw, 0)), _s.setScalar(P.look.size || 1));
     B[at + BODY].matrixWorld.copy(root);
-    const watched = P.held > 0 || Math.abs(N.head) > 0.12, down = watched ? 0 : smoothstep(0.1, 0.5, Math.sin(t * 0.45 + i));
+    const watched = P.held > 0 || (!bull && Math.abs(N.head) > 0.12), down = watched ? 0 : smoothstep(0.1, 0.5, Math.sin(t * 0.45 + i));
     P.graze = damp(P.graze ?? down, down, 3, Math.min(0.1, Math.max(0, t - (P.grazed ?? t)))); P.grazed = t;
-    this.joint(i, HEAD, root, 0, G.neck[0], G.neck[1], P.graze * 1.15 + Math.sin(t * 7) * 0.03, N.head * 0.9, Math.sin(t * 3.5) * 0.035, 0).multiply(_b.makeTranslation(0, -G.neck[0], -G.neck[1]));
-    for (const [b, s, z, k] of [[ARM_L, 1, 1, 1], [ARM_R, -1, 1, -1], [LEG_L, 1, -1, -1], [LEG_R, -1, -1, 1]]) this.joint(i, b, root, s * G.wide, G.hip[0], z * G.hip[1], step * k, 0, 0);
+    this.joint(i, HEAD, root, 0, G.neck[0], G.neck[1], P.graze * (bull ? 0.42 : 1.15) + Math.sin(t * 7) * (bull ? 0.012 : 0.03), N.head * (bull ? 0.6 : 0.9), Math.sin(t * 3.5) * 0.035, 0).multiply(_b.makeTranslation(0, -G.neck[0], -G.neck[1]));
+    const paw = bull ? P.graze * Math.max(0, Math.sin(t * 4.5)) * 0.65 : 0;
+    for (const [b, s, z, k] of [[ARM_L, 1, 1, 1], [ARM_R, -1, 1, -1], [LEG_L, 1, -1, -1], [LEG_R, -1, -1, 1]]) this.joint(i, b, root, s * G.wide, G.hip[0], z * G.hip[1], step * k - (b === ARM_R ? paw : 0), 0, 0);
     const flick = Math.max(0, Math.sin(t * 0.9 + 1)) ** 8;
-    this.joint(i, HEM, root, 0, G.tail[0], G.tail[1], 0, 0, Math.sin(t * 22) * 0.5 * flick);
+    this.joint(i, HEM, root, 0, G.tail[0], G.tail[1], 0, 0, Math.sin(t * (bull ? 9 : 22)) * 0.5 * flick);
     B[at + LAMP].matrixWorld.copy(NONE);
     return null;
   }
 
   /** One figure's bones for this frame. Returns where its lantern hangs. */
   pose(P, i, t) {
-    if (P.look.goat) return this.poseGoat(P, i, t);
+    if (beastOf(P.look)) return this.poseBeast(P, i, t);
     const N = P.now, L = P.look, s = L.size || 1, go = N.go, step = Math.sin(N.stride) * go, own = i * 1.7, B = this.bones, at = i * BONES, talk = P.held > 0 ? 1 : 0;
     const bob = Math.abs(Math.cos(N.stride)) * 0.045 * go * s, root = this._root ||= new THREE.Matrix4(), body = this._body ||= new THREE.Matrix4();
     root.compose(_v.set(N.x, N.y + bob, N.z), _q.setFromEuler(_e.set(0, N.yaw, step * 0.03)), _s.setScalar(s));

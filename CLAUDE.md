@@ -107,7 +107,7 @@ feature seen from the way in and on its own site (a gate astride the pier, a gre
 twice any other, houses on piles at the water's edge, a stair from the quay to the chapel strung with lanterns all the way, on the ground from its foot to the terrace, with nothing on it,
 five mills along the ridge, nothing a boat can sail into, the docked camera never inside a building), Lanternfall the brightest port, its windows lighting one at a time, and its draws and
 triangles counted against the budget; the eastern kit in its three palettes: Rowanmouth at each share of its house, and the two fishing villages on their own islands, `towns`) and walking the ports (each port's town as a level: every place and the way up to
-its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to,
+its bench walked from the pier and back by the real controller without a jump, a way back to the pier from anywhere you can get to, into Brightwater's bull ring and out, up to both who live there, nobody onto its stands,
 no fall over `safeDrop` but into the water, `townwalk`; the town as the game lays it, feet and furniture on the ground as it is drawn and the camera out of the houses at every door, upright phone or not, looking past your shoulder where a wall is close and never hunting, `townplay`; its people: everybody on the ground as it is drawn with room round them, a day and a night of their walks at 30, 60 and 144 frames a second with you in the way, every line somebody's and said, whoever has come home at every port, the budget on foot with them in it, old saves, `townfolk`; the benches at the top: each view shows your ship with nothing in its way on both shapes of screen, the camera's way up and back never in a wall, a keepsake each that is real, hinted at and given once, Saltmarsh's findable after its mountain wakes, old saves, a town with no line of its own, `benches`; Rowanmouth held to all four as the home ports are, at every share of its house, its two side piers and Sable's place on the third walked out and back) and the ridge walk (its baked data: one
 line from summit to summit with no gaps, the Stairway to Heaven long, straight and
 going down, the credits; and its level: the paving's steps, railings, tunnels, lanterns
@@ -297,6 +297,8 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   walk it goes through `towns.relay(change, look)` (what the sea has built is lent to the walk: the town is given back and laid again under a dark screen, you where you stood) and `towns.show(look)` looks at it over the roofs. `level.streets` has the camera keep out of the houses (`STREET` in
   `ashore/camera.js`; `level.screens` is what juts out over your head, in its way but not in yours). The words are `town-text.js`; the debug is
   `debug-town.js` (`tidewake.debug.town(port?, at?)`).
+  Brightwater's bull ring is walked into (`RING` in `town-features.js`; `arenaOf` in `town-bits.js` is its shape for what is drawn and what you walk on alike; `level.way.ring`, its sand and its gate). A feature whose front door is walked to
+  gives an `approach` (`bend`, `foot`, `stair`, `w`, `landing`): the path bends to its foot, and a stair climbs along its terrace from there. The matador and the bull have a `body` in `PEOPLE` (`bodiesOf` puts them in `level.movers`): they are the only two you can't walk through.
   Its people (22.4): `town-people.js` (pure) is who and where (`PEOPLE` by town: keepers' looks, townsfolk with a place or a
   walk in the town's own `[s, d]`; `guestsAt` for Grandma, Sable, his crew and the castaways, by where they live, at the town's `spots` for them where it has any;
   `placePeople(level, port, guests)` on the level as walked, `validatePeople`, `FIGURE` and `peopleCost`), `ashore/town-crowd.js` (pure)
@@ -465,7 +467,9 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   own boat, moored over the anchor line and given back on `dispose`), `ashore/dive-art.js` draws the layout by its kind, `ashore/dive-kit.js` is the parts
   (a new `look` a layout lays needs one there: the `dive` check asks), `ashore/dive-water.js` the water (`diveWater(L)`: the fog's colour and reach per kind,
   the materials everything under water is drawn in, with the net of light; `buildSurface`, `buildShafts`, `buildMotes`) and `explorer-dive.js` the diver
-  (`diveGear` by tier, `poseDive` from `ctx.dive`). The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
+  (`diveGear` by tier, `poseDive` from `ctx.dive`). In an air bell its shell is not drawn (`level.openBell(id)`, `seeBells`
+  in `dive-art.js`) and the camera looks for a view with room (`cam.pocket`, set only by `dive-play.js`). A kelp site's rock (`rockForm`) must keep its
+  flat top at its collider's edge. The gallery's subject is `gallery/dive-view.js` (`show=dive`, drawn in a scene of its own: `subject.under`);
   the debug is `debug-dive.js`. The words are `dive-text.js` (approved in `docs/dive-text.md`; its section 8 lists the ones still to be read).
   Its sound (23.4): the cue is `under` (theme `fathom`; the director's `s.dive = { depth, was }`, a layer more past each of
   `MUSIC.depthLevels` by `diveLevel` in `music-cues.js`, from `Diving.musicMoment()`); `audio/dive.js` (`DiveSounds`,
