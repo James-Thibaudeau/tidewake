@@ -92,16 +92,27 @@ export class Diving {
       if (!this.toldBell) { this.toldBell = true; g.ui.toast(DOWN.bell, 'info'); }
     }
     this.inBell = !!ev.bell;
+    this.look(ev.bell);
+    this.ashore.cam.pushing = Math.hypot(input.wishX || 0, input.wishZ || 0) > 0.05;   // (it doesn't turn while you steer by it)
     if (ev.filled) g.audio.play('dive-filled');
     if (ev.low && !this.wasLow && !ev.out) { g.ui.toast(DOWN.low, 'info'); g.audio.play('dive-low'); }
     this.wasLow = ev.low;
     if (ev.out) {
       // the bubbles stop, the edges dim, and the hose takes you up
       this.haul = { t: 0, v: 0, gone: false };
+      this.look(null);
       g.ui.toast(DOWN.out, 'info');
       g.audio.play('dive-out');
       g.audio.play('dive-haul', { delay: 0.1, dur: 1.5 });
     }
+  }
+
+  /** Air bell `b` that you are in, or null: its shell is taken away and the camera finds a view into it (camera.js, `pocket`). */
+  look(b) {
+    const A = this.ashore;
+    if (A.cam.pocket === b) return;
+    A.cam.pocket = b;
+    A.level.openBell?.(b?.id ?? null);
   }
 
   /** While the hose hauls you up: the controller rests and you rise, faster and faster, then the fade and the helm. */

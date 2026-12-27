@@ -5230,6 +5230,13 @@ phases (some of the plans' own moves) can be picked up any time.
       Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
       by day and night at desktop size, by day at a phone's; everybody's line; his crew
       at home. Nobody has played it by hand.
+      - Fix ([#235](https://github.com/James-Thibaudeau/tidewake/pull/235)): chimneys flickering through the walls as you walk by. In the northern kit a
+        cottage's and a tall house's chimneys lay on the gable wall's own plane, and a
+        terrace's end ones hung half out past it: all six now stand just inside the wall.
+        And in every town a gable was a little narrower than its roof, so from up the
+        hill a chimney's foot showed through the gap at the eaves: it now runs right up
+        to the roof (`emit` in `town-shapes.js`; no more triangles). The `towns` check
+        holds every kit to both.
     - [x] The south ([#204](https://github.com/James-Thibaudeau/tidewake/pull/204)): Lanternfall, Brightwater and Windrest can be
       walked. The southern near kit is `town-near-south.js` (pure): whitewashed door
       frames and tiled signs, benches of masonry with a band of tiles, an orange
@@ -6076,13 +6083,20 @@ From Phase 22 (Port Haven on foot):
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
 
-From Phase 23 (diving):
+From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/James-Thibaudeau/tidewake/pull/234), not yet played):
 - [ ] Nobody has dived by hand: whether the slow walk is fun, whether 90 s of
   air is tense or tight, and whether the prices feel right are all still open.
-- [ ] Under the ice the chest sits in the dark of the berg, and inside an air
-  bell the camera is pushed against the helmet.
-- [ ] A kelp site's rock is still plain blocks, and a reef site's `reef` ladder
-  is drawn as kelp.
+- [x] Under the ice the chest sat in the dark of the berg. A shaft of light now
+  stays on it through a hole in the ice, by day and by the moon.
+- [x] Inside an air bell the camera was pushed against the helmet. The bell's
+  shell now comes away while you are in it, and the camera finds a view with
+  room (4.4 m, 6 m on an upright phone). Just past a bell, its chain can still
+  cross your helmet for a moment.
+- [x] A kelp site's rock was plain blocks. It has beds, splits and fallen stones
+  now, with its top as wide as what you stand on.
+- [x] A reef's `reef` ladder was drawn as kelp. It is two stems of coral with
+  plates for rungs. Only the test tank has one: the real reefs' ways use a
+  bubble column.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of

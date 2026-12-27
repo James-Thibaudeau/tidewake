@@ -117,10 +117,10 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   Sheets `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide` (the parka in every pose,
   hood on and off).
 - `dive`: a dive (Phase 23.3), your ship moored overhead: `show=dive&kind=tank|reef|kelp|wreck|ice|court|deep&view=spot`
-  with `at=line|up|hull|wide|bell|column|stalk|chain|current|crack|chest|edge|heads|shelf|wreck|deck|stern|berg|floes|weed`
+  with `at=line|up|hull|wide|bell|inbell|bell2|column|stalk|chain|current|crack|chest|edge|heads|shelf|wreck|deck|stern|berg|floes|weed`
   or a pose `at=diver|helmet|back|walk|float|duck|haul`, or what lives there (23.5), each held at one moment:
   `at=shoal|ray|ray-fly|octopus|octopus-red|octopus-jet|seahorses|clam|clam-shut|turtleAsleep|seal|eye|jelly|jelly-bump|moray|moray-rear|moray-snap|whale|dolphins|turtles`; `tier=1-3` the gear, `band=easy|medium|hard`, `ship=<tier>`,
-  `low=1`, `who=0`. The two made by hand (23.7) have places of their own: `kind=court&at=avenue|gate|court|fish|chapel|hall|capitals|throne|plan`,
+  `low=1`, `who=0`. `inbell` (and `bell2`, in the last bell) is the game's own camera with you in it: `turn=<degrees>` the way you came in, `tall=1` an upright phone (sheet `dive-bells`). The two made by hand (23.7) have places of their own: `kind=court&at=avenue|gate|court|fish|chapel|hall|capitals|throne|plan`,
   `kind=deep&at=rocks|lip|down|cliff|turn|eye|gone`. The note gives triangles and draws. Sheets `dive-court`, `dive-lip`, `dive-hand-low`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`.
 - `site`: a dive site from the deck (23.6): `show=site&kind=reef|kelp|wreck|ice|court|deep&at=helm|off|above|buoy|over&view=spot`, `seen=0` before it is
   charted (no buoy), `ship=0`. Sheets `dive-sites`, `dive-sites-lights`.

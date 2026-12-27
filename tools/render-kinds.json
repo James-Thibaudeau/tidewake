@@ -73,6 +73,7 @@
     "ashore/coast-art.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
+    "ashore/dive-kit.js",
     "ashore/frostspire-art.js",
     "ashore/frostspire.js",
     "ashore/grove.js",
