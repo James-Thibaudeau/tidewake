@@ -133,6 +133,12 @@ export default async function render() {
   const fx = source[join(SRC, 'fx.js')] + source[join(SRC, 'render', 'pipeline.js')] + source[join(SRC, 'render', 'finish.js')];
   for (const e of EFFECTS) if (!new RegExp(`\\bf\\.${e}\\b|\\{[^}]*\\b${e}\\b[^}]*\\}\\) \\{`).test(fx)) errors.push(`fx.js, render/pipeline.js: nothing asks for the effect "${e}"`);
 
+  // what the sea mirrors (render/sea-mirror.js): nothing on Low, no lamp's reflection blooms, and the screen is looked in only where there is a copy of it
+  const mirror = source[join(SRC, 'render', 'sea-mirror.js')], most = Number(mirror.match(/^  most: ([\d.]+),/m)?.[1]), sea = source[join(SRC, 'ocean.js')], { BLOOM } = await load('render/look.js');
+  if (!(most > 0.9 && most < BLOOM.from)) errors.push(`render/sea-mirror.js: what the sea mirrors may come to ${most}, and bloom starts at ${BLOOM.from}: only lights glow`);
+  for (const [q, T] of Object.entries(TIERS)) if (T.effects.includes('copy') !== !!T.march || (T.march && !(T.effects.includes('mirror') && T.march <= 32))) errors.push(`render/tiers.js: ${q} takes a copy of the scene for the sea to mirror and looks in it ${T.march || 0} times: the one is no use without the other`);
+  if (!/material\.defines\.LOW_Q\) return;/.test(mirror) || !/#ifdef SEA_MIRROR\n  lit = seaMirror\(.*\n#else\n  lit = mix\(lit, uSkyColor \* 0\.9, clamp\(F, 0\.0, 1\.0\) \* 0\.24\);\n#endif/.test(sea)) errors.push('ocean.js, render/sea-mirror.js: on Low the sea takes the horizon\'s one colour, as it always did, and none of the mirror is compiled');
+
   const file = 'tools/render-kinds.json', K = JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
   const made = new Set(), shaders = {}, painted = [];
   for (const f of files) {

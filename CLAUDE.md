@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5 waits for a yes on its look).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 and 25.8 are built, 25.5 waits for a yes on its look).
 
 ## Check your work
 
@@ -32,7 +32,7 @@ none on a fresh save, each one's proof earns it, and a save with everything done
 chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
 secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
 nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
-wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of) and the picture's finish (paints in the sun near their swatches, no face sunk in the dark, nights and storms you can see into, no jump between moods, only lights glowing, the light from the sky as bright as the light it stands in for, every surface in bounds and painted, `plain` nothing at all, the shade's edge blind to bumps, `render`), the air (every weather hides what it hid, thick weather all the way up; the shaders' rules are the CPU's; whatever stands out of it has a reason, `air`), the sea's foam (nothing races when the wind turns, anywhere
+wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of) and the picture's finish (paints in the sun near their swatches, no face sunk in the dark, nights and storms you can see into, no jump between moods, only lights glowing, nothing the sea mirrors bright enough to, the light from the sky as bright as the light it stands in for, every surface in bounds and painted, `plain` nothing at all, the shade's edge blind to bumps, `render`), the air (every weather hides what it hid, thick weather all the way up; the shaders' rules are the CPU's; whatever stands out of it has a reason, `air`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, and the table their noise is looked up in is the CPU's hash, `foam`), the shadows on the sea (whole by day, none by dusk, at night or under cloud, gone before the shadow maps end, nothing compiled in on Low, `seashadow`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
@@ -197,7 +197,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   Most of the sea has no foam, so `seaFoam` works each kind out only where it can show: ask `foamRag()` and `foamWarp()` for the shared noise
   (worked out the first time), and leave a pixel out only by a bound that couldn't have come to anything (`FOAM_MOST`, held by the check). What takes `dFdx`
   or `fwidth` must be worked out by a block of four pixels together or not at all (`ask`). The picture may not change: compare old and new by pixels.
-- **The renderer** (Phase 25; 25.1 to 25.5 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
+- **The renderer** (Phase 25; 25.1 to 25.5 and 25.8 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
   `render/pipeline.js` the frame: the scene at the setting's share of the canvas (`draw`), what moved (`motion.js`, found from what was drawn: a new
   mover needs nothing), ink (`ink.js`), TAA (`taa.js`: High and Ultra), then bloom, grade and tone (`finish.js`); `cel-shadows.js` is the sun's shadow maps.
   What a thing in the scene has to know of the frame is `drawing` in `render/drawing.js`. **Something gone or elsewhere by the next frame** (a spark, rain, a
@@ -215,6 +215,8 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   **What things are made of**: a number a point, `aSurf`, set by `madeOf(geo, name, axis)` in `render/surface-geo.js`; none is `plain`, as things always looked. Before any merge: `evenSurfaces(parts)`.
   The table is `render/surfaces.js` (pure; a new surface goes at the end, and is painted in `surface-paint.js`), the shader `toon-light.js`, on every material `toonMaterial` makes. The light and its shade never see
   the bumps. So far only the ship (`boat/made-of.js`: a new colour given to `part()` there says what it is) and Thorn Cove's beach (`ashore/beach-surfaces.js`) say; the rest is 25.6.
+  **The sea reflects** (25.8): `render/sea-mirror.js` (`MIRROR`, `MIRROR_GLSL`) is laid into `ocean.js` by `takeMirror`: the sky's cube on Medium (the effect `mirror`), and on High and Ultra
+  what is on screen too, followed through the pipeline's copy of the solid scene (`copy`, with `march` looks). Only what is solid and drawn before the sea can be mirrored: a glow, a cloud or a beam isn't. Nothing it mirrors passes 1.1.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps

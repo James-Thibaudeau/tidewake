@@ -5,6 +5,7 @@
 //   air         the haze between you and a thing, in place of three's plain fog
 //   sky-light   the sky in a small cube: the light in the shade, and what smooth things mirror
 //   toon-light  what things are made of, in the toon material
+//   sea-mirror  what the sea mirrors: the sky, and what is on screen
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
@@ -22,6 +23,7 @@ import { buildShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
 import { SkyLight } from './render/sky-light.js';
+import { installMirror, setMirror } from './render/sea-mirror.js';
 import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
 
@@ -37,6 +39,7 @@ export function fxFlags(quality) {
   const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
   f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
+  f.march = T.march || 8;
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
 }
@@ -64,6 +67,7 @@ export class FX {
     if (f.skylight) this.skyLight = new SkyLight(renderer);
     this.seen = null; // what the light from the sky has to know of the next picture (update, lightFrom)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
+    if (f.mirror) installMirror({ behind: this.pipeline?.behind, march: f.march });
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
   }
 
@@ -103,6 +107,7 @@ export class FX {
     glowBoost.value = on && this.flags.bloom ? 2.4 : 1;
     if (!on) rimUniforms.uRimStrength.value = 0;
     surfaceUniforms.uSurfOn.value = on ? 1 : 0;
+    setMirror(on);
     if (!on && this.seen) this.skyLight?.rest(this.seen.env);
     if (this.csm) {
       this.rig.visible = on;

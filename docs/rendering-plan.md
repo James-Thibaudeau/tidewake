@@ -2,7 +2,8 @@
 
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
-built and waits for a yes on its look before 25.6 takes it everywhere.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
+built and waits for a yes on its look before 25.6 takes it everywhere. 25.8 (the sea
+reflects) is built and waits to be played.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -339,7 +340,7 @@ and compared.
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
 | 25.7 | **Where things touch:** occlusion, contact shadows, the near cascade | 25.2, 25.5 |
-| 25.8 | **The sea reflects** | 25.2, 25.5 |
+| 25.8 | **The sea reflects. Built, waiting to be played** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
 
@@ -436,7 +437,7 @@ the 0.5 set for the two together.
   grid's corners (about 3%; it moved some foam edges).
 - **The copy before the sea** (`?fx=…,copy`) is taken in the middle of the one draw, just
   before the sea, colour and depth. It works in Chrome's engine and in WebKit, which is
-  Safari's (tried off screen, not in Safari itself). No setting has it on: 25.8 is the first to read it.
+  Safari's (tried off screen, not in Safari itself). Since 25.8 High and Ultra take it, for the sea to mirror.
 - **A single picture has to settle**: `fx.settle` draws 16 frames. `debug.frame()` and
   the gallery do; `debug.draw()` draws one, for the clock.
 - **What looks different on High and Ultra:** far off, the finest foam and glints are
@@ -591,12 +592,60 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.8
+
+![Before on the left, after on the right: Frostspire at noon, Lanternfall at sunset and at night, still water ashore](images/sea-mirror.jpg)
+
+- **Three layers** (`render/sea-mirror.js`): the live sky's cube; over it, on High and Ultra, what is on
+  screen (hull, cliffs, houses, lit windows), found by following each mirrored line of sight through the copy of the
+  solid scene; and the cube again wherever that finds nothing. It fades to sky over the last
+  9% of the picture at each side, and for water 1.2 to 2.4 km off.
+- **Drawn, not mirrored:**
+  - What is mirrored is cut into hard-edged strokes by ripples, by how far each leans to the eye, so they lie flat
+    across the view as a real glint does. They are about as many pixels long near and far.
+  - The sky comes in three steps of strength, as on brass.
+  - The waves bend an outline by a third of their real slope: it wobbles and doesn't turn to noise.
+- **Strength** is Fresnel's law. Over waves of 1.2 to 5 m reflections break up, down to under half. Still water
+  ashore is nearest a mirror.
+- **Nothing mirrored glows:** it is held under 1.1, and bloom starts at 1.2. A lit window shines in the water.
+- **Foam, glitter, shallows and shadows** lie over it by their own rules. `foam`, `seashadow`, `still` and `rogue` pass unedited.
+- **Settings:** the effect is `mirror`. Medium has the sky alone. High adds `copy` and takes 8 looks along each line (`march` in
+  `tiers.js`), Ultra 16. **Low** compiles none of it: 0 pixels differ from before in four seas. With the mirror
+  switched off, Medium and High are the old sea to the pixel in the seven views compared. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps` is High without it.
+- **The check `render`** holds: the limit under bloom; the copy and the looks only together; Low's old line.
+- **Gallery:** sheet `sea-mirror`. `debug.passes()` has *sea mirrors* and *…the screen*.
+- **Cost, and how far to trust it.** The graphics card was busy with other work all through: `main` itself read 5.4 to 6.2 ms
+  in views that took 3.2 to 4.3 on 2026-12-26. High at 2048×1536 on the development Mac, `main` and then this in the same
+  tab, 2026-12-27, the quiet end (a fifth of the way up) of 24 readings, in ms:
+
+  | View | Before | With 25.8 | More |
+  | --- | --- | --- | --- |
+  | Port Haven from the sea, day | 5.76 | 6.20 | 0.44 |
+  | Lanternfall from the sea, night | 5.84 | 7.40 | 1.56 (a spike: 0.67 in another run) |
+  | Off Frostspire, day | 5.38 | 5.76 | 0.38 |
+  | Off Frostspire, storm | 5.84 | 6.36 | 0.52 |
+  | Open sea, sunset | 6.16 | 6.50 | 0.34 |
+
+  Switched on and off in turn within one page, 70 goes a view, it was 0.14 to 0.67 more, 0.35 on average. The card ran at a bit over
+  half its usual speed, so on a quiet one that is **about 0.2 to 0.4 ms: under the 0.5 allowed, but worked out and
+  not measured**. High's 5.7 ms limit could not be shown either: `main` was over it too under this load. Time it again on a quiet machine
+  (`debug.views()`). Medium: nothing that could be measured. Ultra: 1.2 to 1.7 more on the same slow card. The five views on foot weren't timed.
+- **Cut to fit:** High took 12 looks at first, for about 15% of a frame against 9% with 8. Side by side in three views
+  they look the same. If more must go, drop `copy` and `march` from High, and it has the sky alone, as Medium.
+- **Looks different:** the sea is a shade paler and takes more of the sky's colour, most at sunset.
+- **Still weak:**
+  - From the usual camera behind the ship you look down on her, and her own reflection is slight.
+  - What is off screen, or hidden behind the ship, can't be mirrored.
+  - Only solid things are: a lamp's glow, clouds, the lighthouse beam and the light over a port are not.
+  - The pale ring round a shore and the surf cover what is mirrored there. Ropes come out broken.
+- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played it by hand.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
-`surface-geo.js`, `toon-light.js`. To come: `contact.js`, `sea-mirror.js`. `fx.js` stays as the
+`surface-geo.js`, `toon-light.js`, `sea-mirror.js`. To come: `contact.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

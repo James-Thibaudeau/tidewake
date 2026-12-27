@@ -5604,6 +5604,14 @@ phases (some of the plans' own moves) can be picked up any time.
     is more than one step in 255 out. The `foam` check holds the shader's bounds (`FOAM_MOST`) to its own sums. Numbers, and what was
     left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
     Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
+  - [ ] 25.8 the sea reflects (PRLINK): **built, waiting to be played**. On High and Ultra the water mirrors the
+    sky, and the hull, cliffs, houses and lit windows on screen, in hard-edged strokes that break up as the sea gets rough;
+    still water ashore is nearest a mirror. Medium mirrors the sky alone. Low is as it was, pixel for pixel, in four seas.
+    It costs High about 0.2 to 0.4 ms a frame on the development Mac, **worked out from readings on a busy card** (0.34 to 0.67 as read): time it
+    again on a quiet one. From the usual camera behind the ship her own reflection is slight, and glows, clouds and beams aren't mirrored.
+    Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the gallery's sheet
+    `sea-mirror`, and tried from the console at sea, in a hard turn, in storms, in port, in town and on two islands.
+    **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
