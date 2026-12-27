@@ -5506,7 +5506,7 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
-  - [x] 25.3 the finish. Every hour and weather has an exposure and colours of its own:
+  - [x] 25.3 the finish ([#229](https://github.com/James-Thibaudeau/tidewake/pull/229)). Every hour and weather has an exposure and colours of its own:
     sunset's shade is violet, nights and storms can be seen into, and a storm breaking is
     bright for a moment. Only lights glow now (the sun, lamps, lava, sparks), at half the
     strength; most paints are nearer their swatches; the night sky's bands are broken up. The
