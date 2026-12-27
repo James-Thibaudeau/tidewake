@@ -131,7 +131,7 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `phase=<0-1>` holds the stride.
 - A big subject takes `at=<place>` with `view=spot` for a close look at one place
   (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
-  `at=moat|cliff|mesa|chest|top|crab|gull|arch|feature|boulder|ladder|notch|notchout|vine|vinetop` (`feature`: what a plan for round islands is: its falls, battlements, terraces, ravine or hole; `vine`: its first vines and their frame side-on, `vinetop` close on where the first one hangs; sheet `plans-vines`; `notch`: a Spine's first notch crossed by ladder, `notchout` its ladder out; sheet `notches`; `name=<a real ordinary island>` shows its own level, landed on facing home or `from=<degrees>` round from there), with `critter=alert|snap|sulk|hang|dive`
+  `at=moat|cliff|mesa|chest|top|crab|gull|arch|feature|boulder|ladder|notch|notchout|vine|vinetop` (`feature`: what a plan for round islands is: its falls, battlements, terraces, ravine or hole; `vine`: its first vines and their frame side-on, `vinetop` close on where the first one hangs; sheet `plans-vines`; `notch`: a Spine's first notch crossed by ladder, `notchout` its ladder out; sheet `notches`; `boulder`: its first boulder side-on, `sunk=1` with every bridge's boulder down in its gap; sheet `hilltops`; `name=<a real ordinary island>` shows its own level, landed on facing home or `from=<degrees>` round from there), with `critter=alert|snap|sulk|hang|dive`
   to hold its first crab or gull at one moment, and a cold one `at=pond|gust`
   with `gust=calm|warn|blow`.
 
