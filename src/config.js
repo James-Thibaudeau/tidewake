@@ -682,6 +682,9 @@ export const ASHORE = {
 //   hose    fall `under` m below the hose's depth (a crack) and you are set back
 //           at the last bell; a site keeps what it needs `edge` m inside the
 //           hose's reach
+//   line    your anchor and its line lie `side` m to one side of where you come down and
+//           `back` m behind; within `up` m of them you can go up (it holds the spot
+//           where you come down, and is as wide as a rowboat's on a beach)
 //   dive    when you may go over the side (mayDive): slower than `speed` m/s (a
 //           haul's), not where the sea is rougher than `rough` (seaAt) nor in a
 //           storm, not darker than `dark` (0 day, 1 night) without the lamp
@@ -721,6 +724,7 @@ export const DIVE = {
   air: { stop: 2, turn: 0.35, reserve: 0.1, low: 0.25 },
   bell: { r: 1.2, y: 0.6, fill: 1.5 },
   hose: { under: 3, edge: 3 },
+  line: { side: 1.6, back: 0.4, up: 2.8 },
   dive: { speed: 7, rough: 0.5, dark: 0.6 },
   kinds: {
     reef: { depth: [4, 9], tier: [1, 1] },
