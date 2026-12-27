@@ -6068,13 +6068,20 @@ From Phase 22 (Port Haven on foot):
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
 
-From Phase 23 (diving):
+From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/James-Thibaudeau/tidewake/pull/234), not yet played):
 - [ ] Nobody has dived by hand: whether the slow walk is fun, whether 90 s of
   air is tense or tight, and whether the prices feel right are all still open.
-- [ ] Under the ice the chest sits in the dark of the berg, and inside an air
-  bell the camera is pushed against the helmet.
-- [ ] A kelp site's rock is still plain blocks, and a reef site's `reef` ladder
-  is drawn as kelp.
+- [x] Under the ice the chest sat in the dark of the berg. A shaft of light now
+  stays on it through a hole in the ice, by day and by the moon.
+- [x] Inside an air bell the camera was pushed against the helmet. The bell's
+  shell now comes away while you are in it, and the camera finds a view with
+  room (4.4 m, 6 m on an upright phone). Just past a bell, its chain can still
+  cross your helmet for a moment.
+- [x] A kelp site's rock was plain blocks. It has beds, splits and fallen stones
+  now, with its top as wide as what you stand on.
+- [x] A reef's `reef` ladder was drawn as kelp. It is two stems of coral with
+  plates for rungs. Only the test tank has one: the real reefs' ways use a
+  bubble column.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of

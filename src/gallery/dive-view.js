@@ -9,7 +9,9 @@
 //          line (where you arrive, looking along the way) | up (the sea's top and
 //          your hull from below) | hull (her keel, closer) | wide (the site from above)
 //          bell | column | stalk | chain | current | crack | chest | edge
-//                                    stood there as debug.dive() stands you
+//                                    stood there as debug.dive() stands you (the chest: as the game's camera sees it)
+//          inbell                    in the first air bell, as the game's camera sees you there; bell2 the last;
+//                                    turn=<degrees> the way you face as you stop, tall=1 on a phone held upright
 //          heads | shelf | wreck | deck | stern | berg | floes | weed
 //                                    close on one piece of the set dressing
 //          avenue | gate | court | fish | chapel | hall | capitals | throne | plan
@@ -24,6 +26,10 @@
 //                                    at one moment of what it does; the last three pass overhead
 // The note says how much is drawn (triangles and draws, without the ship and
 // the diver, which are the game's own).
+import * as THREE from 'three';
+import { FollowCamera } from '../ashore/camera.js';
+import { CharacterController } from '../ashore/controller.js';
+import { propMesh } from '../props.js';
 import { buildDiveLevel } from '../ashore/dive.js';
 import { TANK, madeSite, spotsOf } from '../ashore/dive-tank-layout.js';
 import { diveGear } from '../explorer-dive.js';
@@ -52,7 +58,7 @@ const HAND = {
   },
 };
 const PLACED = [...new Set(Object.values(HAND).flatMap((o) => Object.keys(o)))].filter((k) => k !== 'eye');
-export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', ...SPOTS, ...DRESS, ...POSES, ...LIFE, ...PLACED];
+export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', 'inbell', 'bell2', ...SPOTS, ...DRESS, ...POSES, ...LIFE, ...PLACED];
 export const DIVE_KINDS = ['tank', ...KINDS];
 export const DIVE_BANDS = ['easy', 'medium', 'hard'];
 
@@ -81,8 +87,23 @@ export function diveView(q, stage, shipFor) {
   const P = (x, y, z, span, yaw, pitch, fov = 55) => ({ x, y, z, span, yaw, pitch, fov });
   // (behind and to one side, as the game's camera follows)
   const follow = (s, span = 9, pitch = 0.22, off = 0.55) => P(s.x, s.y + 1.3, s.z, span, s.yaw + Math.PI + off, pitch);
+  // (the game's own camera, a few seconds after you stop at `s`, in air bell `b` or not)
+  const seen = (s, b = null) => {
+    const C = new FollowCamera(new THREE.PerspectiveCamera(60, q.tall === '1' ? 0.46 : 1.6, 0.22, 500), level), ctl = new CharacterController(level, DIVE);
+    ctl.teleport(s.x, s.y + 0.05, s.z, s.yaw); C.snap(ctl, s.yaw); C.pocket = b;
+    for (let i = 0; i < 120; i++) { ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); C.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false); }
+    const p = C.camera.position, v = C.camera.getWorldDirection(new THREE.Vector3()), far = 5;
+    return { ...P(p.x + v.x * far, p.y + v.y * far, p.z + v.z * far, 2 * far * Math.tan(Math.PI / 6), Math.atan2(-v.x, -v.z), Math.asin(-v.y), 60), exact: true };
+  };
   let spot = null;
-  if (SPOTS.includes(at)) {
+  // (the chests are the game's, ashore.js: one stood where each is)
+  for (const c of [level.chest, ...level.chests].filter((c, i, l) => c && l.findIndex((k) => k && k.id === c.id) === i)) { const m = propMesh('chest'); m.position.set(c.x, c.y, c.z); m.rotation.y = c.yaw || 0; m.scale.setScalar(0.55); level.group.add(m); }
+  if (at === 'inbell' || at === 'bell2') {
+    const b = level.bells[at === 'bell2' ? level.bells.length - 1 : 0];
+    me = { x: b.x, y: b.y, z: b.z, yaw: ((parseFloat(q.turn) || 0) * Math.PI) / 180 };
+    spot = seen(me, b); dive.bell = true; level.openBell(b.id);
+  } else if (at === 'chest' && S.chest) { me = S.chest; spot = seen(me); }
+  else if (SPOTS.includes(at)) {
     if (!S[at]) warnings.push(`this site has no ${at} (it has ${Object.keys(S).join(', ')})`);
     else { me = S[at]; spot = follow(me, at === 'bell' ? 7 : at === 'edge' ? 14 : 10); if (at === 'bell') dive.bell = true; }
   } else if (at === 'up') spot = P(level.anchor.x, -level.depth * 0.45, level.anchor.z, level.depth * 1.25, P0.yaw + 2.4, -1.05, 70);
