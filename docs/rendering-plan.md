@@ -1,7 +1,8 @@
 # Phase 25: The light on the water (a plan for the renderer)
 
-**Status: 25.1 (measuring) and 25.2 (the bones) are built.** The game looks as it
-did, with steadier edges, and a frame costs 40% less at sea. Written 2026-12-25
+**Status: 25.1 (measuring), 25.2 (the bones) and 25.3 (the finish) are built.** A frame
+costs 40% less at sea than before 25.2, with steadier edges, and each hour and weather
+has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
 The game should still look drawn: flat bands, ink lines, a few clear
@@ -330,7 +331,7 @@ and compared.
 | --- | --- | --- |
 | 25.1 | **Measure. Built.** `debug.passes()` and `debug.views()`, the four settings, the gallery sheet `render`, the `render` check. No change in looks (see *As built* below) | — |
 | 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
-| 25.3 | **Finish.** Exposure, tone curve, grade, bloom, dither | 25.1 |
+| 25.3 | **Finish. Built.** Exposure, tone curve, a mood for each hour and weather, bloom for lights alone, dither (see *As built: 25.3*) | 25.1 |
 | 25.4 | **Air.** The new fog chunk; every weather's range held | 25.1 |
 | 25.5 | **Sky light and one slice.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change** | 25.5 |
@@ -431,6 +432,32 @@ In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion
 `sea-mirror.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
+
+### As built: 25.3
+
+- **The numbers** are `render/look.js` (pure): the curve, the bloom, and `MOODS`, one row
+  each for noon, gold, night, grey, storm, ash, under water and the creator's studio.
+  `finish.js` draws with them, and the same sum on the CPU (`finished`) lets the `render`
+  check hold them. The two agree to within one level of 255 in five scenes compared.
+- **The curve is a filmic one, ours** (`?tone=neutral|agx` for three.js's two). On the
+  same sheets AgX greyed everything, and Neutral shut up the darks of storms and nights.
+  Neutral's richness at noon turned out to be the little it takes off a colour's weakest
+  part, so that is a number of each mood now (`deep`).
+- **Exposure** runs from 1.02 at noon to 1.14 at night and 1.2 in a storm, and follows
+  the weather a little late: a storm takes some 20 seconds to clear, and the picture is
+  a touch bright all the while. A cut takes it at once.
+- **Bloom** starts at 1.2, at half the strength. Measured: white sails, snow and sky stop
+  at about 1, and only lights pass 1.2. It goes by a colour's strongest channel, or
+  red lava would never glow.
+- **Paints** in the sun are 7.4 from their swatches on average (Lab), and were 8.2. The
+  check holds that, and that no skin tone sinks more than 5.2 in lightness.
+- **Dither** is on whatever is drawn last. The longest flat band in the night sky went
+  from 39 pixels to 16.
+- **Cost:** 0.04 ms a frame more on average over the ten views, 0.15 at most (Port Haven
+  on foot); under 0.1 is noise. The budget was 0.
+- **Low** is as it was: nothing of this is built for it.
+- **Not here:** the soft background, which is 25.9's. A sunlit wall seen edge-on at sunset
+  is still very bright: that is the rim light, not the bloom, and is 25.5's to look at.
 
 ---
 

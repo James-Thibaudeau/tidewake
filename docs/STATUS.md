@@ -5506,6 +5506,17 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
+  - [x] 25.3 the finish. Every hour and weather has an exposure and colours of its own:
+    sunset's shade is violet, nights and storms can be seen into, and a storm breaking is
+    bright for a moment. Only lights glow now (the sun, lamps, lava, sparks), at half the
+    strength; most paints are nearer their swatches; the night sky's bands are broken up. The
+    numbers are `src/render/look.js`, held by the `render` check; `?tone=neutral|agx`
+    swaps the curve, to compare. High costs 0.04 ms a frame more on average on the
+    development Mac. Low is as it was. *As built: 25.3* in
+    [rendering-plan.md](rendering-plan.md).
+    Looked at on twelve gallery sheets, and tried from the console at sea, on an island,
+    in town, under water and in the wardrobe. **Nobody has played it by hand**, nor
+    looked at it on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
