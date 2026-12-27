@@ -11,6 +11,7 @@
 //   (BRIDGE: 5.6 m, and the far quay higher than the near). The groove runs
 //   along the near quay's deck to its end; pushed off it, the boulder goes down
 //   into the water and sits level with the deck for good, a stepping stone.
+//   A bridge between two hilltops, over dry land, is coast-tor.js's.
 // Each is held to boulders.js's own rules as it is laid (validateBoulders, with
 // the real controller: no way up or over without it, two easy hops with it),
 // so a spot that fails is passed over for the next. Its groove is kept clear
@@ -38,10 +39,10 @@ export const BRIDGE = { r: 1, top: 1, hop: 1.8, deck: 0.9, up: 0.4, hz: 2.1, gro
 const TURNS = [0, 0.2, -0.2, 0.4, -0.4, 0.65, -0.65, 0.9, -0.9, 1.2, -1.2, 1.5, -1.5];
 
 /** What a boulder is made of on this island: basalt on a volcano, a block of ice in the cold (a step only), stone elsewhere. */
-const kindFor = (C, bridge) => (C.biome === 'volcanic' ? 'basalt' : C.look.snow && !bridge ? 'ice' : 'stone');
+export const kindFor = (C, bridge) => (C.biome === 'volcanic' ? 'basalt' : C.look.snow && !bridge ? 'ice' : 'stone');
 
 /** Is boulder b, on level-so-far C, within boulders.js's rules (with `extra` colliders besides the level's)? */
-function fair(C, b, extra = []) {
+export function fair(C, b, extra = []) {
   const { T, B } = C;
   return !validateBoulders({ colliders: [...B.colliders, ...extra], boulders: [b], groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors.length;
 }
@@ -55,10 +56,10 @@ function along(b, step = 0.5) {
 }
 
 /** Rectangular piece d's footprint grown by `pad` all round. */
-const grown = (d, pad) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const [x, z] = toWorld(i * (d.hx + pad), j * (d.hz + pad), d.rot); return [d.cx + x, d.cz + z]; });
+export const grown = (d, pad) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => { const [x, z] = toWorld(i * (d.hx + pad), j * (d.hz + pad), d.rot); return [d.cx + x, d.cz + z]; });
 
 /** A boulder laid: the route over it (to `stand`, pushing; onto its seat; to what it serves, `to`), a coin over its seat, its groove kept clear. */
-function put(C, b, stand, to, kind) {
+export function put(C, b, stand, to, kind) {
   const { B } = C, { route, modules, keepOut, coinAt } = B, seat = boulderPiece(b);
   route.push({ ...stand, edge: 'push', boulder: b.id });
   route.push({ type: 'piece', piece: seat, x: seat.cx, z: seat.cz, y: seat.top, edge: 'jump', boulder: b.id });
