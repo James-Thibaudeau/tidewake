@@ -5604,7 +5604,7 @@ phases (some of the plans' own moves) can be picked up any time.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
     - Seen on the way, not fixed: the gallery's sheet `cold-places` asks for `at=pond` on islands that have none, and
       `show=level&name=Tern Crag` throws.
-  - [ ] 25.7 where things touch: **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
+  - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
     or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre
     to what throws them. On foot the shadows round you are finer, with clean edges. Not on the sky, the sea or anything that glows. Low is
     as it was, with none of it built. It costs up to 0.46 ms a frame on High on the development Mac, and the dearest of the ten views went from 3.40 to 3.44 ms.
