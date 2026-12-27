@@ -911,5 +911,7 @@ export const FAR = {
   villages: { row: 0.45, r: 120, apart: 600, wayIn: 2000, ids: { north: 7, south: 21 }, peak: 30, exp: 1.35 },
   crossing: { seconds: 60, close: 8, lift: 14, speed: 8.5, dusk: 0.74 },
   sight: 220,
+  // Wren's calls (far-calls.js): a reef from this near its middle
+  reefCall: 260,
   map: { cell: 100, ink: 320, every: 0.5 },
 };

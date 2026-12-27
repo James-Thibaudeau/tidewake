@@ -387,6 +387,8 @@ export function normalizeFar(raw) {
     lamp: R.lamp === true,
     // why the edge's current turned a ship, as the shipwright at Port Haven has said ('own', 'stores'): once each
     told: Array.isArray(R.told) ? [...new Set(R.told.filter((k) => k === 'own' || k === 'stores'))] : [],
+    // his crew's lines out there said, by who said them (far-calls.js: on the crossing, at sea after a name, at his cairn): once each
+    said: Object.fromEntries(['cross', 'sea', 'cairn'].map((k) => [k, Array.isArray(R.said?.[k]) ? [...new Set(R.said[k].filter((id) => /^[a-z]{1,12}$/.test(id)))] : []])),
   };
 }
 

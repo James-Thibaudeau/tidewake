@@ -62,6 +62,16 @@ export const PEN_PAL = {
     // (diving, Phase 23.8: working lines, docs/dive-text.md section 8)
     dive: { about: 'the sea floor', wrote: 'I walked on the bottom of the sea in a copper helmet, with a long hose for the air.', answer: 'I walked on the bottom of the bath. Did your socks get wet?' },
     deep: { about: 'what looked back', wrote: 'At the very edge of the Deep, something far down opened one eye and looked at me.', answer: 'Did you wave? It is polite to wave.' },
+    // (past the edge of the chart, Phase 24.8: working lines, docs/far-sea-text.md section 13)
+    edge: { about: 'the edge of the chart', wrote: 'I sailed right off the edge of the chart. There is more sea there, and more islands.', answer: 'I went to the edge of our garden. There is a fence. I looked over it.' },
+    hisCairn: { about: "grandfather's cairn", wrote: 'I found a pile of stones my grandfather left, further out than any chart goes, with a page under it.', answer: 'I made a pile of stones too. I put a biscuit under it. The biscuit is gone.' },
+    names: { about: 'the islands I named', wrote: 'There are islands out there with no names, so I have been giving them some.', answer: 'Can one be called Ollie? If that is taken, Gerald.' },
+    russet: { about: 'the red islands', wrote: 'There are islands where every tree is red and gold, as if somebody had lit them.', answer: 'I have a red crayon and a gold one. I know what I am doing tomorrow.' },
+    stores: { about: 'running out of food', wrote: 'We ran out of food past the edge of the chart, and the crew turned the ship for home.', answer: 'Next time take jam. Jam lasts for ever. I have checked.' },
+    springs: { about: 'the hot springs', wrote: 'There is a village in the snow with hot pools you can sit in. Only your head gets cold.', answer: 'Mum says that is called a bath.' },
+    lamps: { about: 'the tall light', wrote: 'There is a light at Lionhead five roofs high, with a lamp under every roof, and a cat.', answer: 'What is the cat called? Please find out.' },
+    farHarbor: { about: "Sable's harbor", wrote: 'Past the edge of the chart there is a town where Sable grew up. The whole town came out to look at us.', answer: 'Was Sable small once? How small? Smaller than me?' },
+    hillHouse: { about: 'the house on the hill', wrote: 'I bought back a house for a friend. It was their grandmother\'s, and there is a lamp in the window again.', answer: 'I would like to buy my friend a house. How many coins is a house?' },
     castaway: { about: 'the castaway', wrote: 'I found somebody stuck on a sandbar and took them home.', answer: 'That was kind. If I am ever stuck on a sandbar, come and get me.' },
     // (SPARE: there to tell when there is little news)
     gulls: { about: 'the gulls', wrote: 'A gull follows my boat everywhere and steals my lunch.', answer: 'Give it a name. I would call it Steve.' },

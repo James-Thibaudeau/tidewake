@@ -18,7 +18,8 @@ import { headingOf, wrapAngle } from './util.js';
 import { toTell, giftDue, porchOpen, normalizeHome, PER_VISIT, AWAY_DAYS, WAVE_DAYS } from './home-news.js';
 import { CLOTH_COLORS } from './cosmetics.js';
 import { paintInfo } from './paints.js';
-import { GRANDMA_PROFILE } from './home-text.js';
+import { GRANDMA_PROFILE, FLOWER_TEXT, countWord } from './home-text.js';
+import { FAR_TEXT } from './far-text.js';
 import { BOOK_REWARDS, bookPages, everyKind, worldKinds, flowerFrom, isFarKey } from './ashore/flowers.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,6 +63,7 @@ export class Home {
     H.lastDay = day;
     this.visit = null;
     const pressed = this.pressFlowers();
+    this.russet();
     if (this.open) {
       const news = toTell(st);
       this.visit = {
@@ -158,6 +160,19 @@ export class Home {
       if (R.at === 'all' && everyKind(st, this.world.islands, this.kinds)) this.note(R.key);
     }
     return { n: ids.length, first, kind: flowerFrom(I), island: (far && I ? g.far.label(I) : I?.name) || '' };
+  }
+
+  /** A flower from the russet isles in the book, past the edge of the chart, is news of its own (kept by the far island's key: far.js). */
+  russet() {
+    const g = this.game, H = this.H;
+    if (H.noted['far:russet']) return;
+    if (Object.keys(H.flowers.pressed).some((k) => isFarKey(k) && g.far?.islandOf(k)?.russet)) this.note('far:russet');
+  }
+
+  /** What the blanks in her news are filled with (home-text.js NEWS_LINES), besides your name: the first island you named, how many, the far harbor, the russet isles' flower. */
+  get newsVars() {
+    const names = Object.values(this.game.state.far?.names || {});
+    return { island: names[0], n: countWord(names.length), harbor: FAR_TEXT.harbor.name, flower: FLOWER_TEXT.names.ember };
   }
 
   /** The kinds of flower that grow in this world (every biome and every landmark you can land on). */

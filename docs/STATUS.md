@@ -5080,11 +5080,12 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
 and wait to be played: whether the slow walk under water is fun is still the
-user's call, and nobody has done it by hand. Phase 24 is built but for 24.8, which
-puts it together and can go ahead: its words are approved
-([far-sea-text.md](far-sea-text.md), 2026-12-23). Waiting to be played in it:
+user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
+sea put together) included; what is left of it is a voyage made by a person,
+and 16 working lines to be read (section 13 of
+[far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
-the town on foot). 24.7 (Warmwell and Lionhead) has been played. 24.6a,
+the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
 phases (some of the plans' own moves) can be picked up any time.
@@ -5557,8 +5558,8 @@ phases (some of the plans' own moves) can be picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.7 built, and the words
-  for the rest approved.
+  [feature-plan.md](feature-plan.md); 24.1 to 24.8 built, waiting for a
+  voyage made by a person.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -5682,7 +5683,7 @@ phases (some of the plans' own moves) can be picked up any time.
     russet islands past the edge, never at home) and far keys in the book.
     Settled: the book's *every kind* still means the home sea's kinds, so
     nobody loses it by crossing; far levels keep the coins a level of their
-    plan lays (the plan's *"few coins"* is for 24.8 to tune if it wants).
+    plan lays (the plan's *"few coins"* was left to 24.8, which left it be).
     Tested in the browser by script: landing on a russet island, the card,
     naming it, picking its flower, the crossing home, Grandma pressing it,
     the book's far page, the landing prompt by name, a home island's record
@@ -5747,8 +5748,8 @@ phases (some of the plans' own moves) can be picked up any time.
     island is *"Unnamed island"* everywhere (it had a number at sea); land is
     a banner, the first crossing's its own; at the edge with too few stores a
     line says so; *"Fill her lockers"* waits until you can pay for all of it.
-    Grandma's line when the stores ran out is still a toast as you dock
-    (24.8 has the porch). Rowan blossom is redrawn, ashore and in the book:
+    Grandma's line when the stores ran out was a toast as you dock until
+    24.8 gave it to her porch. Rowan blossom is redrawn, ashore and in the book:
     white heads over russet leaves in pairs. The gallery has `show=cairn`
     and the sheets `cairn` and `cairn-places`. Tested in the browser by
     script: the first crossing, sailing up, landing, the page read twice, a
@@ -5896,7 +5897,34 @@ phases (some of the plans' own moves) can be picked up any time.
       of their own, a reload after each, both at an emulated phone size.
     - **Played by the user, 2026-12-26.** The frame rate on a phone has not been
       measured.
-  - [ ] 24.8 together, and a voyage made by a person.
+  - [x] 24.8, **together**:
+    - **Wren's calls.** An island first in sight is called by its bearing (*"Land!
+      Three points to starboard!"*), a reef ahead within 260 m once each, and
+      Rowanmouth has a call of its own. Only with her aboard.
+    - **The crew's lines.** Each of the six says one on the first crossing, one
+      after you name an island and one at the cairn; `state.far.said` keeps who
+      has, so somebody who joins later still gets a turn.
+    - **Grandma's news.** Eleven lines, and running out of stores is told on her
+      porch (it was a toast). None of it counts towards *everything*, so her
+      shawl doesn't wait on the far sea. Nine new topics for the pen pal.
+    - **The score.** Cue `far` (theme `beyond`), and `far-russet` near a russet
+      island. Measured within about 1 dB of the open sea's, no clipping.
+      **Nobody has listened.**
+    - **Seven honours**, a group of their own (*Past the edge*, a compass stamp),
+      three hidden. An old save gets what it has earned quietly.
+    - **On a phone:** the far chart's *Home waters* button lay over the title, its
+      foot ran off both sides, and a long captain's name put the finished map's
+      title block over the compass; the helm's warnings lay over the hull and under
+      the round chart (every warning, at home too); held sideways, what is
+      hailed covered the hull and the clock. All fixed.
+    - Checks: a new group, `voyage`, and more in `honours`, `music` and `home`.
+    - Tested in the browser by script, at desktop size and an emulated phone's:
+      the crossing with all six aboard, calls on four bearings, a reef, naming, the
+      cairn, running out, a wreck, the porch over five visits, docking at the three
+      ports, a reload out there, and a save as 24.7 wrote it. Nobody has played it
+      by hand, and the frame rate on a phone has not been measured.
+    - Left as it was: how many coins the far sea pays.
+  - [ ] A voyage made by a person, and the working lines read.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
   [feature-plan.md](feature-plan.md).

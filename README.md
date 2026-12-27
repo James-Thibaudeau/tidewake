@@ -349,6 +349,8 @@ src/
   far-text.js     the far sea's lines, as docs/far-sea-text.md has them: the edge's card, the shipwright, the crossing, provisions, the chart and naming, his last cairn, the harbour, Sable there and the house (pure)
   set-piece-text.js what each set piece is called and where it stands, for the chart's card (pure)
   far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
+  far-calls.js    what is called out past the edge, as rules: Wren's calls for land and reefs by their bearing, and who of his crew speaks next (pure)
+  far-crew.js     his crew past the edge (game.far.crew): Wren's calls as you sail, and the six's lines on the crossing, after a name and at the cairn
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   far-harbour.js  where things are at the far sea's harbour, from its island: the three piers, the great gate, the Redwing's berth, the last island before it and Sable's race in (pure)
   far-port.js     the far sea's ports as you sail to them (game.far.port): the harbour and the two villages found and docked at, coming to there, their boards; the harbour's own: the house on the hill and its shares

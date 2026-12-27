@@ -13,7 +13,8 @@
 //
 // His last cairn's island (24.5) is the one far island with a name before you came: T.cairn.name (called, sight).
 //
-// The far harbour and the two fishing villages as ports are far-port.js (far.port), Sable out there far-sable.js (far.sable).
+// The far harbour and the two fishing villages as ports are far-port.js (far.port), Sable out there far-sable.js (far.sable),
+// Wren's calls and what his crew say far-crew.js (far.crew).
 //
 // The rules are far-rules.js (pure), the words far-text.js, the numbers FAR in config.js.
 import { FAR, SECRET_ISLANDS } from './config.js';
@@ -27,6 +28,7 @@ import { FAR_TEXT, fillFar, wordsOf } from './far-text.js';
 import { Crossing } from './far-crossing.js';
 import { FarPort } from './far-port.js';
 import { FarSable } from './far-sable.js';
+import { FarCrew } from './far-crew.js';
 import { esc } from './ui/shared.js';
 
 const T = FAR_TEXT;
@@ -46,6 +48,7 @@ export class Far {
     this.naming = false;              // the naming card is up
     this.port = new FarPort(this);    // the far ports: docking, their boards, the house on the harbour's hill
     this.sable = new FarSable(this);  // the race in, and the Redwing at the third pier
+    this.crew = new FarCrew(this);    // Wren's calls, and his crew's lines
     game.events.on('dock', (I) => this.docked(I));
     game.events.on('farDock', (I) => { this.sable.docked(); this.port.docked(I); });
   }
@@ -94,7 +97,7 @@ export class Far {
   /** A new voyage: the home sea, nothing under way. */
   reset() {
     this.crossing = null; this.offered = false; this.turned = null; this.bits = null; this.inkT = 0;
-    this.port.reset(); this.sable.reset();
+    this.port.reset(); this.sable.reset(); this.crew.reset();
     this.useSea('home');
   }
 
@@ -201,10 +204,10 @@ export class Far {
     this.crossing = null;
     this.useSea('home');
     st.sea = 'home';
+    if (C.why === 'stores') g.home?.note('far:stores'); // (Grandma hears of it on the porch: home-news.js)
     const port = this.endsAt(end);
     g.placeAtDock(port);
     g.arriveAtPort(port);
-    if (C.why === 'stores') g.ui.toast(T.sea.grandma, 'info');
     g.ui.fade(0, 1.2);
   }
 
@@ -222,6 +225,7 @@ export class Far {
     const now = daysLeft(R.stores);
     this.inkWake(dt);
     this.port.update();
+    this.crew.update(dt);
     if (storesOut(R.stores)) {
       g.ui.toast(T.sea.out, 'warn');
       this.cross('home', 'stores');
@@ -258,6 +262,7 @@ export class Far {
     if (I.port) this.port.sighted();
     this.game.ui.banner(this.label(I), (I.hisCairn && T.cairn.banner) || (I.port && wordsOf(I).banner) || how || '');
     this.game.audio.play('discover');
+    this.crew.sighted(I);
     this.game.saveVoyage();
   }
 
