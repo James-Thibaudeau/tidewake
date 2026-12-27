@@ -235,9 +235,12 @@ void main() {
   // The waves are a few fixed sines, so on their own they tile into a grid. Away from the
   // boat, bend where the colouring samples them so the grid never lines up across the view...
   vec2 drift = vec2(uTime * 0.003, -uTime * 0.002);
-  vec2 bend = (vec2(vnoise(p * 0.0065 + 31.0 + drift), vnoise(p * 0.0065 + 77.0 - drift)) - 0.5) * 45.0
-            + (vec2(vnoise(p.yx * 0.0019 + 5.0 - drift), vnoise(p.yx * 0.0019 + 53.0 + drift)) - 0.5) * 90.0;
-  vec2 pw = p + bend * smoothstep(50.0, 300.0, dist);
+  vec2 pw = p;
+  if (dist > 50.0) {
+    vec2 bend = (vec2(vnoise(p * 0.0065 + 31.0 + drift), vnoise(p * 0.0065 + 77.0 - drift)) - 0.5) * 45.0
+              + (vec2(vnoise(p.yx * 0.0019 + 5.0 - drift), vnoise(p.yx * 0.0019 + 53.0 + drift)) - 0.5) * 90.0;
+    pw += bend * smoothstep(50.0, 300.0, dist);
+  }
   // ...and let the sea run livelier in some stretches and flatter in others.
   float lively = vnoise(p * 0.0052 + 11.0 + drift * 2.0) * 0.6 + vnoise(p.yx * 0.0127 + 3.0 - drift * 2.0) * 0.4;
   float waveK = calm * mix(0.3, 1.35, smoothstep(0.25, 0.75, lively));
@@ -269,9 +272,11 @@ void main() {
   float shoal = (1.0 - smoothstep(0.02, 0.24, off)) * uBig.x;
   float shelf = (1.0 - smoothstep(0.08, 1.0, off)) * uBig.x;
   // gusts: darker, ruffled bands running downwind in the foam's frame, faster than the foam drifts
-  vec2 gq = foamFrame(p) + uGustDrift;
-  float gustN = vnoise(gq * vec2(0.0042, 0.013) + 40.0) * 0.65 + vnoise(gq * vec2(0.011, 0.031) + 7.0) * 0.35;
-  float gust = smoothstep(0.52, 0.66, gustN) * smoothstep(0.6, 1.15, uWindStr) * calm * uBig.y;
+  float gust = smoothstep(0.6, 1.15, uWindStr) * calm * uBig.y;
+  if (gust > 0.0) {
+    vec2 gq = foamFrame(p) + uGustDrift;
+    gust *= smoothstep(0.52, 0.66, vnoise(gq * vec2(0.0042, 0.013) + 40.0) * 0.65 + vnoise(gq * vec2(0.011, 0.031) + 7.0) * 0.35);
+  }
   // cloud shadows: only the thick of a cloud throws one, its thin edges let the sun through
   float cloudThr = mix(0.66, 0.34, uCloud.z);
   float shade = smoothstep(cloudThr + 0.05, cloudThr + 0.17, vCloud) * uCloud.w * uBig.z;
@@ -318,17 +323,19 @@ void main() {
   col = clearShallows(col, p, v, n, hn, off, dist, vSea.x * uBig.x, inCast);
 
   // ---- foam (sea-foam.js): the lace by a shore, the whitecaps, and what foam does to far water
-  float rag;
-  vec2 foams = seaFoam(p, pw, n, hn, amp, waveK, vSeaK, off, vec2(vSea.x * uBig.x, rough), gust, calm, dist, px, v.y, rag);
+  vec2 foams = seaFoam(p, pw, n, hn, amp, waveK, vSeaK, off, vec2(vSea.x * uBig.x, rough), gust, calm, dist, px, v.y);
   float foam = foams.x, farFoam = foams.y;
   // ...and a rogue wave's top breaks white along its crest: a ragged line, wider as it grows
-  if (rogueTop > 0.5) foam = max(foam, cel(rogueTop + (rag - 0.5) * 0.12, mix(1.03, 0.94, smoothstep(0.1, 0.9, rogueUp))) * (1.0 - smoothstep(500.0, 1100.0, dist)));
+  if (rogueTop > 0.5) foam = max(foam, cel(rogueTop + (foamRag() - 0.5) * 0.12, mix(1.03, 0.94, smoothstep(0.1, 0.9, rogueUp))) * (1.0 - smoothstep(500.0, 1100.0, dist)));
 
   // rain dimples
-  vec2 rc = p * 1.2;
-  float rd = step(0.94, hash12(floor(rc) + floor(uTime * 6.0))) * (1.0 - step(0.18, length(fract(rc) - 0.5)))
-    * uRain * (1.0 - smoothstep(20.0, 60.0, dist));
-  foam = max(foam, rd * 0.6);
+  float rd = 0.0;
+  if (uRain > 0.0 && dist < 60.0) {
+    vec2 rc = p * 1.2;
+    rd = step(0.94, hash12(floor(rc) + floor(uTime * 6.0))) * (1.0 - step(0.18, length(fract(rc) - 0.5)))
+      * uRain * (1.0 - smoothstep(20.0, 60.0, dist));
+    foam = max(foam, rd * 0.6);
+  }
 
   // ---- lighting
   vec3 light = uAmbient + uLightCol * (1.0 - shade * ${SEA_CAST.dark});
@@ -350,12 +357,14 @@ void main() {
   float low = 1.0 - smoothstep(0.12, 0.55, sd.y);
   float noFoam = (1.0 - foam) * (1.0 - shade);
   lit += uLightCol * smoothstep(0.985 - low * 0.05, 1.0, spec) * (0.08 + low * 0.6) * noFoam;
-  vec2 gc = p * 1.4 + n.xz * 2.0;
-  vec2 gi = floor(gc);
-  float twinkle = step(0.8, hash12(gi + floor(uTime * 1.2 + hash12(gi) * 4.0)));
-  float glit = step(mix(0.994, 0.94, low), spec + (hash12(gi + 9.0) - 0.5) * 0.02) * twinkle
-             * (1.0 - step(0.22, length(fract(gc) - 0.5)));
-  glit = max(glit * (1.0 - smoothstep(250.0, 1200.0, dist)), step(0.996, spec));
+  float glit = step(0.996, spec), glitAt = mix(0.994, 0.94, low);
+  if (spec > glitAt - 0.011 && dist < 1200.0) { // (only where a glint could be: its own noise moves the line by 0.01)
+    vec2 gc = p * 1.4 + n.xz * 2.0;
+    vec2 gi = floor(gc);
+    float twinkle = step(0.8, hash12(gi + floor(uTime * 1.2 + hash12(gi) * 4.0)));
+    glit = max(glit, step(glitAt, spec + (hash12(gi + 9.0) - 0.5) * 0.02) * twinkle
+             * (1.0 - step(0.22, length(fract(gc) - 0.5))) * (1.0 - smoothstep(250.0, 1200.0, dist)));
+  }
   lit += glit * uLightCol * (0.25 + low * 1.1) * noFoam;
 
   // ---- the glowing bloom (sea-events.js): blue light in drifting patches, brightest in the

@@ -194,6 +194,9 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
   frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
   the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
+  Most of the sea has no foam, so `seaFoam` works each kind out only where it can show: ask `foamRag()` and `foamWarp()` for the shared noise
+  (worked out the first time), and leave a pixel out only by a bound that couldn't have come to anything (`FOAM_MOST`, held by the check). What takes `dFdx`
+  or `fwidth` must be worked out by a block of four pixels together or not at all (`ask`). The picture may not change: compare old and new by pixels.
 - **The renderer** (Phase 25; 25.1 to 25.5 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
   `render/pipeline.js` the frame: the scene at the setting's share of the canvas (`draw`), what moved (`motion.js`, found from what was drawn: a new
   mover needs nothing), ink (`ink.js`), TAA (`taa.js`: High and Ultra), then bloom, grade and tone (`finish.js`); `cel-shadows.js` is the sun's shadow maps.

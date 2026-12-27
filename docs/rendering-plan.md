@@ -76,8 +76,9 @@ that view again.
 | Under water, a reef | 2.8 | none | 0.8 | 0.2 | 1.0 |
 | Port Haven on foot, day | 2.4 | 0.0 | 1.1 | 0.4 | 0.6 |
 
-- **The sea is 60 to 67% of every view from the deck.** Its shader is the
-  one place worth making cheaper. All the effects together are about 1 ms.
+- **The sea was 60 to 67% of every view from the deck** when this was measured.
+  Its shader was the one place worth making cheaper, and has been, twice: it is
+  29 to 42% now (*The sea, cheaper again* below). All the effects together are about 1 ms.
 - **Drawing at 75% saves 1.8 to 2.3 ms at sea**, more than the 1.6 this plan
   first counted on, but only 0.6 to 1.1 in most places on foot, where frames
   are quick already.
@@ -414,6 +415,25 @@ the 0.5 set for the two together.
   than 1.2 pixels, up to three times their own width; the motion buffer draws them as
   wide as the scene did; and two frames' motions are compared, so what was behind a
   rope a moment ago has no past.
+- **The sea, cheaper again** (after 25.5). Half of what the sea still cost was foam, worked out on every pixel and
+  seen on about one in eight. Now each kind of foam is worked out only where it can show, and so are the bend in far
+  waves, storm swells, gusts, rain and glitter. At 2048×1536 on High, on the development Mac, in ms:
+
+  | View | The sea before | After |
+  | --- | --- | --- |
+  | Deep water, clear | 1.26 | 0.88 |
+  | Port Haven, day | 1.23 | 0.91 |
+  | Lanternfall, night | 1.22 | 0.88 |
+  | Off Frostspire, day | 1.11 | 0.80 |
+  | A shelf, fresh breeze at sunset | 1.43 | 1.19 |
+  | Deep water, storm | 1.55 | 1.28 |
+
+  A second run gave 16 to 30% less. Low is 18 to 23% cheaper, Medium 16 to 29%, Ultra 14 to 28%.
+  **The picture is the same**: finished pictures of the old sea and the new, at the same moment, in 15 seas on High and five or six
+  on each other setting. At most 0.004% of a picture is more than one step in 255 out, and the worst pixel is 18 out, on Low.
+  Tried and left out, because they changed it: dropping the faint foam far off that comes of a streak's soft edge
+  (about a tenth more off the sea; up to 1.8% of the picture changed), and working the slow patterns out at the
+  grid's corners (about 3%; it moved some foam edges).
 - **The copy before the sea** (`?fx=…,copy`) is taken in the middle of the one draw, just
   before the sea, colour and depth. It works in Chrome's engine and in WebKit, which is
   Safari's (tried off screen, not in Safari itself). No setting has it on: 25.8 is the first to read it.
