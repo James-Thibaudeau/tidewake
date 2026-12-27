@@ -2,7 +2,8 @@
 // every file with shaders of its own and every file that colours shapes by hand is one the plan knows of
 // (tools/render-kinds.json), so nothing is missed when the light changes; the light from the sky (as bright as the
 // light it stands in for, and the same to the last digit where there is no sky) and what things are made of (every
-// surface in bounds and painted, `plain` nothing at all, marks cut hard, the shade's edge blind to bumps, nothing glowing).
+// surface in bounds and painted, `plain` nothing at all, marks cut hard, the shade's edge blind to bumps, nothing glowing); and where things touch (which
+// setting has what, two tones of the shade's own colour in any light, alpha left alone, nothing that changes by the frame).
 import { join, relative, sep } from 'node:path';
 import { readFileSync } from '../check-runner.mjs';
 import { ROOT, SRC, GALLERY, rel, load, files, source, lineOf } from './lib/source.mjs';
@@ -113,6 +114,36 @@ async function surfaces(errors, islands) {
   return `${SURFACE_NAMES.length} surfaces`;
 }
 
+/** Where things touch (render/contact-rules.js, contact.js). */
+async function touching(errors, TIERS) {
+  const { CONTACT, FINE, BAND, shadeOf, tonesOf, TONES_GLSL } = await load('render/contact-rules.js'), say = (t) => errors.push(`render/contact-rules.js: ${t}`);
+  const lum = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], both = (T) => ['occlusion', 'contact'].map((e) => T.effects.includes(e)).join();
+  const want = { low: 'false,false', medium: 'true,false', high: 'true,true', ultra: 'true,true' };
+  for (const [q, T] of Object.entries(TIERS)) if (both(T) !== want[q]) errors.push(`render/tiers.js: ${q} has occlusion and contact shadows ${both(T)}: Low none, Medium occlusion alone, High and Ultra both`);
+  const work = (F) => F.ways * F.looks + F.steps;
+  if (!(work(FINE[TIERS.ultra.touch]) > work(FINE[TIERS.high.touch]))) errors.push('render/tiers.js: Ultra looks no finer than High for where things touch');
+  // the shade is the toon band's own (toon.js), and the tones are that shade: two of them, each darker than the last, never black
+  const band = source[join(SRC, 'toon.js')].match(/new Uint8Array\(\[(\d+), 255\]\)/);
+  if (!band || Math.abs(band[1] / 255 - BAND) > 1e-9) say(`the shaded band is ${band?.[1]} of 255 in toon.js, and ${BAND * 255} here`);
+  for (const [name, ambient, sun] of [['noon', [0.7, 0.85, 1], [2.6, 2.5, 2.2]], ['sunset', [0.6, 0.5, 0.7], [2.2, 1.2, 0.5]], ['night', [0.2, 0.28, 0.5], [0.12, 0.16, 0.25]], ['a storm', [0.6, 0.66, 0.7], [0.2, 0.2, 0.2]], ['no sun at all', [0.5, 0.5, 0.5], [0, 0, 0]]]) {
+    const S = shadeOf(ambient, sun), [one, two] = tonesOf(ambient, sun, true), [none, dark] = tonesOf(ambient, sun, false);
+    if (!(lum(two) < lum(one) - 0.05 && lum(one) < 0.95)) say(`${name}: in the sun the two tones are ${lum(one).toFixed(2)} and ${lum(two).toFixed(2)}: they must be told apart from each other and from the light`);
+    if (lum(S) < CONTACT.deep && two.some((v, i) => Math.abs(v - S[i]) > 1e-9)) say(`${name}: the deep tone isn't the shade's own colour`);
+    if (lum(two) < 0.35 || lum(dark) < 0.6) say(`${name}: a corner goes down to ${Math.min(lum(two), lum(dark)).toFixed(2)} of its light: that is a hole, not a shade`);
+    if (none.some((v) => v !== 1) || !(lum(dark) < 0.95 && lum(dark) > lum(two))) say(`${name}: what is in the shade already gets one tone, lighter than in the sun`);
+  }
+  if (!(CONTACT.cut[0] > 0 && CONTACT.cut[0] < CONTACT.cut[1] && CONTACT.cut[1] < 1)) say('the two tones are cut in the wrong order');
+  // the march covers what the sun's maps leave lit, and is over before it shows how short it is
+  const bias = Number(source[join(SRC, 'render', 'cel-shadows.js')].match(/[^\w]bias: ([\d.]+)/)?.[1]);
+  if (!(CONTACT.march > bias)) say(`contact shadows reach ${CONTACT.march} m, and the shadow maps leave the first ${bias} m lit`);
+  // laid on without a word of alpha, in a fixed pattern, by a sum the CPU has too
+  const text = source[join(SRC, 'render', 'contact.js')];
+  if (!/blendSrcAlpha: THREE\.ZeroFactor, blendDstAlpha: THREE\.OneFactor/.test(text)) errors.push("render/contact.js: the scene's alpha is TAA's: it must be left as it is");
+  if (/uTime|Math\.random|\brand\(|uFrame/.test(text)) errors.push('render/contact.js: something in it changes from frame to frame, and would swim or flicker');
+  if (!TONES_GLSL.includes(String(+BAND.toFixed(5))) || !TONES_GLSL.includes(String(CONTACT.deep))) say('the shader and the CPU go by different numbers');
+  if (!/setOpaqueSort\(inTurn\)[\s\S]*finally \{[^}]*setOpaqueSort\(null\)/.test(text)) errors.push('render/contact.js: the order things are drawn in must be put back after the scene, or the paint yard is drawn in it too');
+}
+
 export default async function render() {
   const errors = [];
   const { TIERS, EFFECTS, tierOf, nextQuality } = await load('render/tiers.js');
@@ -158,6 +189,7 @@ export default async function render() {
   const places = [...views.matchAll(/(?:atSea|api\.ashore|api\.town)\('([^']+)'/g)].map((m) => m[1]);
   if (places.length < 8) errors.push('debug-render.js: its fixed views can no longer be read (update this check)');
   await skyLight(errors);
+  await touching(errors, TIERS);
   const made25 = await surfaces(errors, world.islands);
   for (const p of new Set(places)) if (!world.islands.some((I) => I.name === p)) errors.push(`debug-render.js: a fixed view is of "${p}", and no island is called that`);
   return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); ${painted.length} files still to say what things are made of; ${made25}; ${look}` };
