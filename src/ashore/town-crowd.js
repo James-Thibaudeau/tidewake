@@ -9,7 +9,7 @@
 //   crowd.hold(P, s)              P stops and faces you for `s` seconds (they are talking)
 // Each person P (crowd.list) keeps its place in P.now: { x, y, z, yaw, head (turned toward you), stride (the
 // walk's phase), go (0 standing … 1 walking), wave, lamp (0 … 1), out, window }.
-// Nobody has a collider: they step round you, and a walk that has no room to is stood still until you move on.
+// Nobody has a collider (but the two in the bull ring: town-people.js bodiesOf): they step round you, and a walk that has no room to is stood still until you move on.
 import { damp, dampAngle, headingOf, wrapAngle, clamp, smoothstep } from '../util.js';
 import { BODY, roomAt } from '../town-people.js';
 
@@ -97,7 +97,7 @@ export class Crowd {
     const moved = Math.hypot(P.dx - was[0], P.dz - was[1]);
     if (moved > 1e-4) { N.stride += (moved * STRIDE) / (P.look.size || 1); N.go = Math.max(N.go, Math.min(0.7, moved / Math.max(dt, 1e-4))); }
     const to = headingOf(me.x - N.x, me.z - N.z);
-    N.yaw = dampAngle(N.yaw, P.held > 0 && d < CROWD.look ? P.yaw + clamp(wrapAngle(to - P.yaw), -1.2, 1.2) : P.yaw, 4, dt);
+    N.yaw = dampAngle(N.yaw, P.held > 0 && d < CROWD.look && !P.still ? P.yaw + clamp(wrapAngle(to - P.yaw), -1.2, 1.2) : P.yaw, 4, dt);
   }
 
   /** Where P's walk is at `s` along it: the point, which way it runs, and the leg. */

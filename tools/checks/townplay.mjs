@@ -116,19 +116,22 @@ export default async function townplay() {
     // behind it looks past your shoulder (on a phone held upright there is no room at the side: there it rises). It holds still there
     const boxes = walk.colliders.filter((c) => c.type === 'obox' && c.tag !== 'air' && c.tag !== 'rail' && Math.max(c.h[0], c.h[2]) > 0.6);
     const looks = [...walk.places.flatMap((Q) => Array.from({ length: 8 }, (_, k) => [Q, k])), [{ id: 'bench', ...walk.way.bench }, 0]];
+    // (and in the bull ring: on the sand by its gate, in its middle and with the barrier at your back, all round)
+    const RG = walk.way.ring, sand = (a, r) => ({ x: RG.x + Math.sin(RG.yaw + a) * r, z: RG.z + Math.cos(RG.yaw + a) * r });
+    if (RG) for (const [id, a, r] of [['gate of the ring', 0, RG.r + 1.6], ['ring', 0, 0], ...[0.6, 1.6, 2.6, 3.7, 4.7, 5.7].map((a) => ['edge of the ring', a, RG.r - 0.5])]) for (let k = 0; k < 8; k++) looks.push([{ id, ...sand(a, r), y: RG.y, yaw: RG.yaw + a + Math.PI, slow: true }, k]);
     for (const aspect of [1.5, 0.46]) for (const [Q, k] of looks) {
       const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect, fov: 60, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
       ctl.teleport(Q.x, Q.y + 0.05, Q.z, yaw);
       cam.snap(ctl, yaw);
       let turns = 0, was = 0, from = cam.cur;
-      for (let f = 0; f < 60; f++) {
+      for (let f = 0; f < (Q.slow ? 180 : 60); f++) {
         ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false);
-        if (f < 20) { from = cam.cur; continue; }   // (it settles first)
+        if (f < (Q.slow ? 60 : 20)) { from = cam.cur; continue; }   // (it settles first: in the ring's gateway, as narrow as it is, that takes it two seconds; then it is watched for four)
         const go = Math.abs(cam.cur - from) > 0.02 ? Math.sign(cam.cur - from) : 0;
         if (go) { if (was && go !== was) turns++; was = go; from = cam.cur; }
       }
       const P = cam.past, T = cam.target, d = [T.x + P.x - eye.x, T.y + P.y - eye.y, T.z + P.z - eye.z], far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
-      const at = `at the ${Q.id}, turned ${k * 45}° from ${Q.id === 'bench' ? 'it' : 'the door'}${aspect < 1 ? ', on a phone' : ''}`;
+      const at = `at the ${Q.id}, turned ${k * 45}° from ${Q.id === 'bench' ? 'it' : Q.id.endsWith('ring') ? 'its middle' : 'the door'}${aspect < 1 ? ', on a phone' : ''}`;
       expect(far > 1.5 || (far > 1 && (Math.abs(P.s) > 0.28 || (aspect < 1 && P.y > 0.35))), `${name}: the camera is ${far.toFixed(2)} m from you ${at}, and looks into your back`);
       expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something ${at}`);
       expect(turns < 2, `${name}: the camera won't hold still ${at}: in and out ${turns} times in a second`);

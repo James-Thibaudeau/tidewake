@@ -18,7 +18,7 @@ import { hash2, TAU } from './util.js';
 import { lotPoint, pondLevel, thingParts, POND, QUAY, STILTS } from './town-layout.js';
 import { stairOf } from './town-stair.js';
 import { TOWN_NIGHT } from './town-styles.js';
-import { hullHalf, hullTop } from './town-bits.js';
+import { arenaOf, hullHalf, hullTop } from './town-bits.js';
 import { millSails } from './town-features.js';
 
 /** What a moored boat costs (sea-saltmarsh.js's fishing boat; sea-town.js says so if this stops being true). */
@@ -197,7 +197,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
     } else if (kind === 'arena') {
       // a round arena (town-features.js): its outer wall with two tiers of arches, a tiled rim, the stands stepping
       // down inside to a barrier, and a floor of sand. Faces are put the right way round by the way they should look.
-      const [, , ro, ri, h, x, y, z, sides = 18] = p, roof = paint('roof'), arch = paint('arch'), sand = paint('sand'), barrier = paint('barrier');
+      const { ro, ri, h, x, y, z, sides, gate, gateH, rr, shelf, top, low, tiers } = arenaOf(p), roof = paint('roof'), arch = paint('arch'), sand = paint('sand'), barrier = paint('barrier');
       const seats = paint('seats'), seats2 = [seats[0] * 0.82, seats[1] * 0.82, seats[2] * 0.82];
       const ring = (r, yy, a) => [x + Math.cos(a) * r, y + yy, z - Math.sin(a) * r];
       const ccw = (a, b, d, n) => {
@@ -206,9 +206,23 @@ export function emit(B, M, parts, paint, lanterns = null) {
       };
       const facing = (a, b, d, e, n, c) => (ccw(a, b, d, n) ? quad(a, b, d, e, c) : quad(a, e, d, b, c));
       const facingTri = (a, b, d, n, c) => (ccw(a, b, d, n) ? tri(a, b, d, c) : tri(a, d, b, c));
-      const TIERS = 5, rr = ro - 2.2, top = h - 1.4, low = 1.4;
       for (let i = 0; i < sides; i++) {
         const a0 = (i / sides) * TAU, a1 = ((i + 1) / sides) * TAU, am = (a0 + a1) / 2, out = [Math.cos(am), 0, -Math.sin(am)], inn = [-out[0], 0, -out[2]];
+        // the way in, on one side: no wall there (the gate's own stands before it), a passage under the rim, and on
+        // between the ends of the stands to the sand
+        if (i === gate) {
+          facing(ring(ro + 0.3, h, a0), ring(ro + 0.3, h, a1), ring(rr, h, a1), ring(rr, h, a0), [0, 1, 0], roof);
+          facing(ring(rr, gateH, a0), ring(rr, gateH, a1), ring(rr, h, a1), ring(rr, h, a0), inn, col);
+          facing(ring(rr, gateH, a0), ring(rr, gateH, a1), ring(ro, gateH, a1), ring(ro, gateH, a0), [0, -1, 0], col);
+          for (const [a, e] of [[a0, 1], [a1, -1]]) {
+            const n = [-Math.sin(a) * e, 0, -Math.cos(a) * e], wall = (r0, r1, yy, c) => facing(ring(r0, 0, a), ring(r1, 0, a), ring(r1, yy, a), ring(r0, yy, a), n, c);
+            wall(ro, rr, gateH, col);
+            for (const { r0, r1, y0 } of tiers) wall(r0, r1, y0, col);
+            wall(shelf, ri, low, barrier);
+          }
+          facingTri([x, y + 0.05, z], ring(ro, 0.05, a0), ring(ro, 0.05, a1), [0, 1, 0], sand);
+          continue;
+        }
         facing(ring(ro, 0, a0), ring(ro, 0, a1), ring(ro, h, a1), ring(ro, h, a0), out, col);
         // the arches, just proud of the wall: a tall one below, a shorter one above
         for (const [y0, y1, half] of [[0.7, 3.2, 0.3], [4.4, 6.2, 0.22]]) {
@@ -221,12 +235,11 @@ export function emit(B, M, parts, paint, lanterns = null) {
         facing(ring(ro + 0.3, h, a0), ring(ro + 0.3, h, a1), ring(rr, h, a1), ring(rr, h, a0), [0, 1, 0], roof);
         facing(ring(rr, top, a0), ring(rr, top, a1), ring(rr, h, a1), ring(rr, h, a0), inn, col);
         // the stands, a tread and a riser a tier
-        for (let j = 0; j < TIERS; j++) {
-          const r0 = rr + ((ri + 0.6 - rr) * j) / TIERS, r1 = rr + ((ri + 0.6 - rr) * (j + 1)) / TIERS, y0 = top + ((low - top) * j) / TIERS, y1 = top + ((low - top) * (j + 1)) / TIERS;
+        tiers.forEach(({ r0, r1, y0, y1 }, j) => {
           facing(ring(r0, y0, a0), ring(r0, y0, a1), ring(r1, y0, a1), ring(r1, y0, a0), [0, 1, 0], j % 2 ? seats2 : seats);
           facing(ring(r1, y1, a0), ring(r1, y1, a1), ring(r1, y0, a1), ring(r1, y0, a0), inn, seats2);
-        }
-        facing(ring(ri + 0.6, low, a0), ring(ri + 0.6, low, a1), ring(ri, low, a1), ring(ri, low, a0), [0, 1, 0], seats);
+        });
+        facing(ring(shelf, low, a0), ring(shelf, low, a1), ring(ri, low, a1), ring(ri, low, a0), [0, 1, 0], seats);
         facing(ring(ri, 0.04, a0), ring(ri, 0.04, a1), ring(ri, low, a1), ring(ri, low, a0), inn, barrier);
         facingTri([x, y + 0.05, z], ring(ri, 0.05, a0), ring(ri, 0.05, a1), [0, 1, 0], sand);
       }
@@ -416,15 +429,22 @@ export function meshTown(T, { ground, low = false } = {}) {
   // ---- a stair, as town-stair.js lays it: each step's top, a riser before it, and its sides down into the ground
   function stair(Pv) {
     const F = stairOf(Pv, ground), top = hexColor(colors.cobble), dark = top.map((c) => c * 0.78);
-    const edge = (t, e, y) => { const p = F.point(t, e); return [p.x, y, p.z]; };
-    G.mark(TAG.stair, F.ux, F.uz);
+    const edge = (t, e, y) => { const p = F.point(t, e); return [p.x, y, p.z]; }, tread = () => G.mark(TAG.stair, F.ux, F.uz);
+    // (one with a landing of its own stands out from what it climbs to: its sides are walls, of the terrace's own stone, and its end one more)
+    const wall = Pv.landing ? hexColor(colors.plinth) : dark, side = () => { if (Pv.landing) G.mark(TAG.plinth, F.ux, F.uz); };
+    if (Pv.landing) {
+      const t = F.length + F.landing, y = Pv.top - 0.02, foot = (e) => { const p = F.point(t, e); return ground(p.x, p.z) - 0.3; };
+      side(); faceTo(G, edge(t, -1, foot(-1)), edge(t, 1, foot(1)), edge(t, 1, y), edge(t, -1, y), [F.ux, 0, F.uz], wall);
+    }
     for (const { t0, t1, was, y } of F.steps) {
+      tread();
       faceTo(G, edge(t0, -1, y[0]), edge(t0, 1, y[1]), edge(t1, 1, y[1]), edge(t1, -1, y[0]), [0, 1, 0], top);
       const up = y[0] + y[1] - was[0] - was[1];
       if (Math.abs(up) > 0.01) faceTo(G, edge(t0, -1, was[0]), edge(t0, 1, was[1]), edge(t0, 1, y[1]), edge(t0, -1, y[0]), up > 0 ? [-F.ux, 0, -F.uz] : [F.ux, 0, F.uz], dark);
+      side();
       for (const [e, h] of [[-1, y[0]], [1, y[1]]]) {
         const p = F.point(t0, e), q = F.point(t1, e), ga = ground(p.x, p.z) - 0.3, gb = ground(q.x, q.z) - 0.3;
-        if (ga < h || gb < h) faceTo(G, edge(t0, e, Math.min(ga, h)), edge(t1, e, Math.min(gb, h)), edge(t1, e, h), edge(t0, e, h), [F.px * e, 0, F.pz * e], dark);
+        if (ga < h || gb < h) faceTo(G, edge(t0, e, Math.min(ga, h)), edge(t1, e, Math.min(gb, h)), edge(t1, e, h), edge(t0, e, h), [F.px * e, 0, F.pz * e], wall);
       }
     }
   }

@@ -3,7 +3,7 @@
 // its lanterns' posts stand (town-layout.js), so none of them can come away from the others or from the hill.
 //   a flight up a street   lies on the hill as paving does: its treads tilt across with the ground, each edge just
 //                          over the ground at its back, so nothing under it shows
-//   a flight to a `top`    (the chapel's terrace) is built up: level treads from the lowest of the ground at its foot
+//   a flight to a `top`    (the chapel's terrace, the bull ring's) is built up: level treads from the lowest of the ground at its foot
 //                          to the top at one slope, coming up out of the paving where the hill is higher
 // Pure: no three.js, no DOM.
 import { QUAY } from './town-layout.js';
@@ -17,7 +17,7 @@ const FOOT = { square: 0.24, quay: 0.12 };
  * Flight P (a ribbon of layoutTown's paving with `steps`; it runs straight) on `ground`. Returns {
  *   level    built up (a flight to a `top`), its treads level
  *   landing  how far a built-up flight runs on, level, under what it climbs to (which may face a little aside from it,
- *            so there is no gap between them): the last of its steps, 0 for the street's
+ *            so there is no gap between them; its own `landing` where it has one): the last of its steps, 0 for the street's
  *   steps    [{ t0, t1, was: [yl, yr], y: [yl, yr] }]: from t0 to t1 along it, the height of its left (-p) and right
  *            (+p) edges, and of the step before it
  *   half, length, point(t, e)   e: -1 the left edge, 0 the middle, 1 the right: { x, z }
@@ -39,7 +39,7 @@ export function stairOf(P, ground) {
     const n = Math.max(1, Math.ceil((P.top - foot[0]) / STEP));
     for (let j = 0; j < n; j++) { const y = foot[0] + ((P.top - foot[0]) * (j + 1)) / n; step((j * length) / n, ((j + 1) * length) / n, [y, y]); }
     // (a hair under the terrace, so the two don't show through each other)
-    step(length, length + LANDING, [P.top - 0.02, P.top - 0.02]);
+    step(length, length + (P.landing ?? LANDING), [P.top - 0.02, P.top - 0.02]);
   } else {
     // a step from t0 to t1 lies over the ground at both its ends, and over any swell of it between its edges
     const over = (t0, t1) => {

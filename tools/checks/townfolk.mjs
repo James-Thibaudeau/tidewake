@@ -71,8 +71,9 @@ export default async function townfolk() {
     if (I === harbour) expect(sable && G.sable && Math.hypot(sable.x - G.sable.x, sable.z - G.sable.z) < 0.01 && Math.abs(sable.y - G.spawn.y) < 0.1 && lineOf(sable, { port: name, R: blank(), sable: 'x' })?.lines[0] === 'x', `${name}: Sable isn't on the third pier, or doesn't say the line they are given`);
     expect(!lineOf(sable, { port: name, R: blank() }), `${name}: Sable has a line in the street with none given`);
     expect(people.filter((Q) => Q.kind === 'folk').length === D.folk.length, `${name}: not all of its townsfolk are out by day`);
-    const lit = people.filter((Q) => Q.night && Q.kind === 'folk').length;
-    expect(lit >= 2 && lit < D.folk.length / 2, `${name}: ${lit} of ${D.folk.length} townsfolk out after dark`);
+    // (the two in the bull ring live there, and count for neither)
+    const street = people.filter((Q) => Q.kind === 'folk' && !Q.body), lit = street.filter((Q) => Q.night).length;
+    expect(lit >= 2 && lit < street.length / 2, `${name}: ${lit} of ${street.length} townsfolk out after dark`);
 
     // ---- whoever is where nobody walks (24.7: up to the neck in a pool, up on a roof): in its water with their head out, or on what is drawn there
     for (const Q of people.filter((Q) => Q.fixed)) {
