@@ -621,7 +621,7 @@ the 0.5 set for the two together.
   for the sea (`copy`, 25.8) is taken after it, so what the sea mirrors has its contact shade.
 - **Settings:** `occlusion` on Medium, High and Ultra, `contact` on High and Ultra; Ultra looks twice as many ways round.
   `?fx=` takes both names. Low has neither, and no shadow maps to tighten. The creator has it; the paint yard's picture doesn't.
-- **The check `render`** holds the tones (two, never lighter than their limit, the sun's own shade), the settings, and the shader's sums to the CPU's.
+- **The check `render`** holds the tones (two, never lighter than their limit, the sun's own shade), the settings, and that the shader and the CPU go by the same numbers.
 - **Cost on High**, 2048×1536, development Mac: **0.46 ms** in town on foot, 0.44 in the grove, 0.39 at the temple by night,
   0.17 off Port Haven, against 0.5 allowed (the pass drawn eight times a frame and divided; the middle half of the readings in town: 0.40 to 0.56). Contact
   shadows are 0.04 to 0.13 of that. Medium 0.3 to 0.4, Ultra 1.4 to 1.5. The ten views, the middle of five rounds each, one version
@@ -648,7 +648,7 @@ the 0.5 set for the two together.
 - **Flicker**, over the same walk with and without: no more in the grove, on the pier or in a street on High. On Medium, which has no
   TAA, about 5% more on the pier and none in the grove.
 - **Still weak:** what is off the picture or behind something throws no contact shade, as it only knows what is in the picture.
-  A few small teeth are left under one gable's eave, and the comb under the grass on stone steps is the shadow map's own, as before.
+  A few small teeth are left under one gable's eave, and the comb of teeth under the grass on an island's steps, which is the shadow map's own, is a little longer than it was.
   Under water there is only a faint line. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
 
 ### Files
