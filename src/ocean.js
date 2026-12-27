@@ -351,7 +351,7 @@ void main() {
   // on Low only the horizon's colour, a hazy grey-teal
   float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 #ifdef SEA_MIRROR
-  lit = seaMirror(lit, vWorld, n, v, clamp(F, 0.0, 1.0), uSkyColor, 1.0 - calm, amp, dist, px);
+  lit = seaMirror(lit, vWorld, n, v, clamp(F, 0.0, 1.0), uSkyColor, 1.0 - calm, amp, dist, px, 1.0 - max(vSea.x * uBig.x, shoal));
 #else
   lit = mix(lit, uSkyColor * 0.9, clamp(F, 0.0, 1.0) * 0.24);
 #endif

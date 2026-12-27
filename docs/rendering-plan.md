@@ -594,51 +594,47 @@ the 0.5 set for the two together.
 
 ### As built: 25.8
 
-![Before on the left, after on the right: Frostspire at noon, Lanternfall at sunset and at night, still water ashore](images/sea-mirror.jpg)
+![The old sea, the first try and the painted one: a ship at noon, Lanternfall at noon, sunset and night, Frostspire at sunset, still water ashore](images/sea-mirror.jpg)
 
-- **Three layers** (`render/sea-mirror.js`): the live sky's cube; over it, on High and Ultra, what is on
-  screen (hull, cliffs, houses, lit windows), found by following each mirrored line of sight through the copy of the
-  solid scene; and the cube again wherever that finds nothing. It fades to sky over the last
-  9% of the picture at each side, and for water 1.2 to 2.4 km off.
-- **Drawn, not mirrored:**
-  - What is mirrored is cut into hard-edged strokes by ripples, by how far each leans to the eye, so they lie flat
-    across the view as a real glint does. They are about as many pixels long near and far.
-  - The sky comes in three steps of strength, as on brass.
-  - The waves bend an outline by a third of their real slope: it wobbles and doesn't turn to noise.
-- **Strength** is Fresnel's law. Over waves of 1.2 to 5 m reflections break up, down to under half. Still water
-  ashore is nearest a mirror.
+- **Painted, not mirrored.** The first try (the middle column) copied every window and roof edge into the water, and
+  whoever played it said the sea lost some of its cartoon style. So what is mirrored is now a few flat dashes of colour.
+- **How** (`render/sea-mirror.js`): the mirrored line of sight is snapped to a grid of long low cells laid on the
+  directions round the eye, *before* it is followed through the copy of the solid scene. All of a cell meets the same thing:
+  one flat colour, one clean shape. The grid stays put as the camera turns, and a dash is as large on the screen near and far.
+- **The dashes** are close by the shore, thinner and fewer the higher the thing, and fewer again over waves of 1.2 to 5 m.
+  Still water ashore has longer ones, close together. Each takes 16% of the water's own colour.
+- **The sky** is a thin band far off and a few large glints, none over clear shallows. The rest is the old sea.
+- **Strength** is Fresnel's law. Things fade out over the last 9% of the picture at each side, and 1.2 to 2.4 km off.
 - **Nothing mirrored glows:** it is held under 1.1, and bloom starts at 1.2. A lit window shines in the water.
 - **Foam, glitter, shallows and shadows** lie over it by their own rules. `foam`, `seashadow`, `still` and `rogue` pass unedited.
 - **Settings:** the effect is `mirror`. Medium has the sky alone. High adds `copy` and takes 8 looks along each line (`march` in
-  `tiers.js`), Ultra 16. **Low** compiles none of it: 0 pixels differ from before in four seas. With the mirror
-  switched off, Medium and High are the old sea to the pixel in the seven views compared. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps` is High without it.
+  `tiers.js`), Ultra 16. **Low** compiles none of it: 0 pixels differ from before in three seas. With the mirror
+  switched off, Medium and High are the old sea to the pixel in the views compared. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps` is High without it.
 - **The check `render`** holds: the limit under bloom; the copy and the looks only together; Low's old line.
 - **Gallery:** sheet `sea-mirror`. `debug.passes()` has *sea mirrors* and *…the screen*.
-- **Cost, and how far to trust it.** The graphics card was busy with other work all through: `main` itself read 5.4 to 6.2 ms
-  in views that took 3.2 to 4.3 on 2026-12-26. High at 2048×1536 on the development Mac, `main` and then this in the same
-  tab, 2026-12-27, the quiet end (a fifth of the way up) of 24 readings, in ms:
+- **Cost.** High at 2048×1536 on the development Mac, 2026-12-27, switched off and on in turn within one page, the
+  quiet end (a fifth of the way up) of 30 readings, in ms:
 
-  | View | Before | With 25.8 | More |
+  | View | Off | On | More |
   | --- | --- | --- | --- |
-  | Port Haven from the sea, day | 5.76 | 6.20 | 0.44 |
-  | Lanternfall from the sea, night | 5.84 | 7.40 | 1.56 (a spike: 0.67 in another run) |
-  | Off Frostspire, day | 5.38 | 5.76 | 0.38 |
-  | Off Frostspire, storm | 5.84 | 6.36 | 0.52 |
-  | Open sea, sunset | 6.16 | 6.50 | 0.34 |
+  | Port Haven from the sea, day | 3.33 | 3.90 | 0.57 |
+  | Lanternfall from the sea, night | 3.80 | 4.28 | 0.48 |
+  | Off Frostspire, day | 4.15 | 4.03 | none that shows |
+  | Off Frostspire, storm | 3.85 | 4.15 | 0.30 |
+  | Open sea, sunset | 4.28 | 4.63 | 0.35 |
 
-  Switched on and off in turn within one page, 70 goes a view, it was 0.14 to 0.67 more, 0.35 on average. The card ran at a bit over
-  half its usual speed, so on a quiet one that is **about 0.2 to 0.4 ms: under the 0.5 allowed, but worked out and
-  not measured**. High's 5.7 ms limit could not be shown either: `main` was over it too under this load. Time it again on a quiet machine
-  (`debug.views()`). Medium: nothing that could be measured. Ultra: 1.2 to 1.7 more on the same slow card. The five views on foot weren't timed.
-- **Cut to fit:** High took 12 looks at first, for about 15% of a frame against 9% with 8. Side by side in three views
-  they look the same. If more must go, drop `copy` and `march` from High, and it has the sky alone, as Medium.
-- **Looks different:** the sea is a shade paler and takes more of the sky's colour, most at sunset.
+  0.32 on average. **One view reads a little over the 0.5 allowed**, and readings wander by about 0.4 on a card shared with other
+  work: time it again on a quiet one (`debug.views()`). These five are under High's 5.7 ms; the five on foot weren't timed. Ultra
+  read 1.1 to 1.6 more before the last trims, on a slower moment of the card. If more must go, drop `copy` and `march` from High,
+  and it has the sky alone, as Medium (6 looks in place of 8 saved nothing).
 - **Still weak:**
+  - Sailing on, dashes change colour one by one as the view shifts: by a town about 1% of the water
+    jumps in colour from one frame to the next, against 0.3% before (2 to 5% against 1% in a hard turn). In stills taken a few frames apart it reads as glitter; nobody has judged it by eye in play.
   - From the usual camera behind the ship you look down on her, and her own reflection is slight.
   - What is off screen, or hidden behind the ship, can't be mirrored.
   - Only solid things are: a lamp's glow, clouds, the lighthouse beam and the light over a port are not.
-  - The pale ring round a shore and the surf cover what is mirrored there. Ropes come out broken.
-- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played it by hand.
+  - The pale ring round a shore and the surf cover what is mirrored there.
+- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played the painted one by hand.
 
 ### Files
 

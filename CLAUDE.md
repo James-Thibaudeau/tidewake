@@ -216,7 +216,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   The table is `render/surfaces.js` (pure; a new surface goes at the end, and is painted in `surface-paint.js`), the shader `toon-light.js`, on every material `toonMaterial` makes. The light and its shade never see
   the bumps. So far only the ship (`boat/made-of.js`: a new colour given to `part()` there says what it is) and Thorn Cove's beach (`ashore/beach-surfaces.js`) say; the rest is 25.6.
   **The sea reflects** (25.8): `render/sea-mirror.js` (`MIRROR`, `MIRROR_GLSL`) is laid into `ocean.js` by `takeMirror`: the sky's cube on Medium (the effect `mirror`), and on High and Ultra
-  what is on screen too, followed through the pipeline's copy of the solid scene (`copy`, with `march` looks). Only what is solid and drawn before the sea can be mirrored: a glow, a cloud or a beam isn't. Nothing it mirrors passes 1.1.
+  what is on screen too (as flat painted dashes: `mirrorDash` snaps the line of sight to a grid before following it, so it is never a true copy), followed through the pipeline's copy of the solid scene (`copy`, with `march` looks). Only what is solid and drawn before the sea can be mirrored: a glow, a cloud or a beam isn't. Nothing it mirrors passes 1.1.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps

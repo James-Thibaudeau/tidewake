@@ -5611,14 +5611,14 @@ phases (some of the plans' own moves) can be picked up any time.
     is more than one step in 255 out. The `foam` check holds the shader's bounds (`FOAM_MOST`) to its own sums. Numbers, and what was
     left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
     Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
-  - [ ] 25.8 the sea reflects ([#236](https://github.com/James-Thibaudeau/tidewake/pull/236)): **built, waiting to be played**. On High and Ultra the water mirrors the
-    sky, and the hull, cliffs, houses and lit windows on screen, in hard-edged strokes that break up as the sea gets rough;
-    still water ashore is nearest a mirror. Medium mirrors the sky alone. Low is as it was, pixel for pixel, in four seas.
-    It costs High about 0.2 to 0.4 ms a frame on the development Mac, **worked out from readings on a busy card** (0.34 to 0.67 as read): time it
-    again on a quiet one. From the usual camera behind the ship her own reflection is slight, and glows, clouds and beams aren't mirrored.
-    Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the gallery's sheet
-    `sea-mirror`, and tried from the console at sea, in a hard turn, in storms, in port, in town and on two islands.
-    **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+  - [ ] 25.8 the sea reflects ([#236](https://github.com/James-Thibaudeau/tidewake/pull/236)): **built, waiting to be played again**. On High and Ultra the water takes up
+    the hull, cliffs, houses and lit windows on screen as flat painted dashes, close by the shore and fewer towards you, with a thin band of sky
+    far off and a few large glints; the rest is the old sea. (The first try was a truer mirror, and cost the sea some of its cartoon style.)
+    Medium has the sky alone. Low is as it was, pixel for pixel, in three seas. It costs High about 0.3 ms a frame on the development Mac,
+    0.57 in the worst of five views: time it again on a quiet card. From the usual camera behind the ship her own reflection is slight, and glows,
+    clouds and beams aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
+    gallery's sheet `sea-mirror`, and from the console under way, turning and in a storm.
+    **Nobody has played the painted one by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

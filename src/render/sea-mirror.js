@@ -1,18 +1,18 @@
-// What the sea mirrors (docs/rendering-plan.md, 25.8), drawn and not photographed. Three layers, each where the one before finds nothing:
+// What the sea mirrors (docs/rendering-plan.md, 25.8). Laid over the sea as it always was, which shows wherever these leave off:
 //
+//   the sky      the live sky's cube (sky-light.js): a thin band far off and a few large glints. Medium has only this
 //   the screen   the hull, the cliffs, a port's windows: found by following the mirrored line of sight through the copy of the
 //                solid scene the pipeline takes just before the sea is drawn (`behind`, pipeline.js). High and Ultra
-//   the sky      the live sky's cube (sky-light.js), where that line leaves the picture or meets nothing. Medium has only this
-//   the horizon  one colour, as Low has it: this file compiles nothing in there
+// Low compiles none of it.
 //
-// How strongly is Fresnel's law: little where you look down into the water, most towards the horizon. How it stays drawn:
-//   strokes   what is mirrored is cut into hard-edged strokes by ripples too small for the waves (waves.js) to have: how far
-//             each leans to the eye. That lies flat across the view from wherever you look, as a real ripple's glint
-//             does. They are about as many pixels long everywhere (the ripples are taken larger as a pixel covers more
-//             sea). The more the water mirrors, the more of it they cover, so a reflection is whole far off and on
-//             still water, and breaks into dashes near you and in a rough sea
-//   bends     the waves' own slopes, held down, lean the line of sight, so an outline wobbles and never turns to noise
+// Painted, not mirrored: a copy of every window and roof edge reads as a photograph inside a drawing. So:
+//   dashes    the mirrored line of sight is snapped to a grid of long low cells before it is followed, so all of a cell meets the same
+//             thing and is one flat colour with clean round ends. The grid is laid on the directions of the world round the
+//             eye: it stays put as the camera turns, and a dash is as large on the screen wherever it is
+//   gaps      whole by the shore, dashes left out and thinner the higher the thing (the nearer to you its reflection lies), and in a rough sea
+//   the sky   the horizon's one colour, as Low has it, a band of the sky far off, and a few large glints. The rest is left calm
 //   limits    what is mirrored is never brighter than MIRROR.most, so a mirrored lamp shines and doesn't bloom
+// How strongly is Fresnel's law: little where you look down into the water, most towards the horizon.
 //
 // Foam, glitter and the shadows on the sea are laid over it by ocean.js, by their own rules.
 import * as THREE from 'three';
@@ -21,12 +21,14 @@ import { drawing } from './drawing.js';
 import { NOISE } from '../sea-noise.js';
 
 export const MIRROR = {
-  sky: 0.34,             // the most of the sky's colour the water takes
-  thing: [0.42, 0.74],   // …and of a thing's: on open water, and on still water
-  lean: 0.34,            // how much of a wave's slope bends what is mirrored
-  stroke: [14, 0.45, 48],// a stroke's length across: pixels, and the least and the most in metres
-  cut: 0.45,             // how much of a stroke a ripple's lean makes
-  rough: [1.2, 5.0],     // waves this high (m) begin to break a reflection up, and leave the least of it
+  thing: [0.6, 0.78],    // how much of a thing's colour the water takes: on open water, and on still water
+  tint: 0.16,            // …once this much of it has gone to the water's own
+  lean: 0.13,            // how much of a wave's slope bends what is mirrored
+  dash: [0.0085, 4.6],   // a dash: how tall (radians, through the helm's lens), and how many times longer than tall, more or less
+  gaps: [3, 16, 0.5],    // dashes thin and begin to be left out this many rows up, and at this many, this share of them are
+  sky: [0.11, 0.3],      // how much of the sky the band far off takes, and a glint
+  glint: [90, 0.6, 40],  // a glint's length across: pixels, and the least and the most in metres
+  rough: [1.2, 5.0],     // waves this high (m) begin to leave dashes out, and leave the fewest
   far: [1200, 2400],     // things are no longer looked for this far off (m): the haze has them
   reach: 2400,           // how far a mirrored line of sight is followed (m)
   graze: 0.25,           // a line this far behind a thing's edge (m) has missed it
@@ -95,7 +97,8 @@ uniform mat4 uMirrorProj;
 uniform float uMirrorSeen;
 // How far ahead of the eye a depth is (both as they stand in the picture, -1 to 1).
 float mirrorOff(float z) { return uMirrorProj[3][2] / (z + uMirrorProj[2][2]); }
-// Follow the line from w along r (in the world) over the picture, where it is straight. xyz: what it meets; a: how surely.
+// Follow the line from w along r (in the world) over the picture, where it is straight. xy: where in the picture it meets something
+// (-1 to 1), z: how far ahead of the eye that is, a: how surely (0: it meets nothing).
 vec4 mirrorSeen(vec3 w, vec3 r) {
   vec3 p = (viewMatrix * vec4(w, 1.0)).xyz, d = mat3(viewMatrix) * r;
   float len = ${f(MIRROR.reach)};
@@ -115,7 +118,7 @@ vec4 mirrorSeen(vec3 w, vec3 r) {
     // behind something, and not so far behind that the line only passes at the back of it
     if (c.z > z && off - mirrorOff(z) < abs(off - offWas) + 1.5) {
       float lo = was, hi = s;
-      for (int k = 0; k < 5; k++) {
+      for (int k = 0; k < 4; k++) {
         float m = (lo + hi) * 0.5;
         vec3 e = q + along * m;
         float there = textureLod(uBehindDepth, e.xy * 0.5 + 0.5, 0.0).r * 2.0 - 1.0;
@@ -125,44 +128,79 @@ vec4 mirrorSeen(vec3 w, vec3 r) {
       float met = mirrorOff((q + along * hi).z);
       if (met - mirrorOff(z) > ${f(MIRROR.graze)} + met * 0.004 + abs(off - offWas) * 0.06) { was = s; offWas = off; continue; }
       vec2 at = (q + along * hi).xy, in_ = smoothstep(vec2(0.0), vec2(${f(MIRROR.edge * 2)}), 1.0 - abs(at));
-      return vec4(textureLod(uBehind, at * 0.5 + 0.5, 0.0).rgb, in_.x * in_.y);
+      return vec4(at, met, in_.x * in_.y);
     }
     was = s; offWas = off;
   }
   return vec4(0.0);
 }
+// The dash that a mirrored line of sight r lies in: its one colour, and how much of it there is here. whole: 1 on a quiet sea; still: 1 on still water, where dashes are long and close.
+vec4 mirrorDash(vec3 r, float whole, float still) {
+  still = step(0.5, still); // (one grid or the other, never one stretched between them)
+  // (as large on the screen through a longer lens, in steps, so a lens that eases never slides the grid; and a whole number of them
+  // to a turn, or the grid would show a cut where it meets itself)
+  vec2 size = vec2(${f(MIRROR.dash[0] * MIRROR.dash[1])} * (1.0 + still * 1.4), ${f(MIRROR.dash[0])}) * exp2(floor(log2(1.73 / uMirrorProj[1][1]) + 0.85));
+  float round_ = floor(6.2831853 / size.x + 0.5), sway = floor(round_ * 0.3) * 6.2831853 / round_;
+  size.x = 6.2831853 / round_;
+  vec2 q = vec2(atan(r.x, r.z), r.y) / size; // (how far up it looks as its sine: near enough an angle down here)
+  float row = floor(q.y), slip = hash12(vec2(row, 5.0));
+  q.x += slip + sin(q.x * sway + row * 2.4) * 0.36; // (some long, some short)
+  vec2 c = vec2(floor(q.x), row), in_ = (q - c) * 2.0 - 1.0;
+  float h = hash12(vec2(mod(c.x, round_), row) + 31.0);
+  float d = abs(in_.y) + pow(abs(in_.x), 5.0) * mix(0.8, 0.2, still);
+  if (h < 1.0 - whole || d > 1.14) return vec4(0.0);
+  // the line through its middle, from where that meets flat water
+  vec2 mid = c + 0.5 - vec2(slip, 0.0);
+  float x = mid.x;
+  for (int k = 0; k < 3; k++) mid.x = x - sin(mid.x * sway + row * 2.4) * 0.36;
+  mid *= size;
+  vec3 way = vec3(vec2(sin(mid.x), cos(mid.x)) * sqrt(max(1.0 - mid.y * mid.y, 0.0)), mid.y).xzy;
+  vec3 from = cameraPosition + vec3(way.x, -way.y, way.z) * (max(cameraPosition.y, 0.1) / way.y);
+  vec4 seen = mirrorSeen(from, way);
+  if (seen.a <= 0.0) return vec4(0.0);
+  float up = max(mid.y - cameraPosition.y / max(seen.z, 1.0), 0.0) / size.y; // rows above its own waterline
+  float gone = smoothstep(${f(MIRROR.gaps[0])}, ${f(MIRROR.gaps[1])}, up);
+  if (h < gone * ${f(MIRROR.gaps[2])}) return vec4(0.0);
+  // its shape: a stroke of a brush, drawn out to its ends; rows touch by the shore and thin further up
+  float wide = mix(1.06, 0.5, smoothstep(2.0, 12.0, (up + h * 4.0) * (1.0 - still * 0.5) + (1.0 - whole) * 6.0));
+  float here = smoothstep(wide + 0.08, wide - 0.12, d);
+  // the brighter of two looks, so that ink is not what gives a dash its colour
+  vec2 uv = seen.xy * 0.5 + 0.5;
+  vec2 by = uv + vec2(4.0, 3.0) / vec2(textureSize(uBehind, 0));
+  vec3 a = textureLod(uBehind, uv, 0.0).rgb, b = textureLod(uBehind, by, 0.0).rgb;
+  bool other = dot(b, vec3(1.0)) > dot(a, vec3(1.0)) && abs(mirrorOff(textureLod(uBehindDepth, by, 0.0).r * 2.0 - 1.0) - seen.z) < 1.0 + seen.z * 0.05;
+  return vec4(other ? b : a, here * seen.a);
+}
 #endif
 // The water's colour with what it mirrors laid over it. F: Fresnel's share; sky: the horizon's colour; still: 1 on
-// still water; high: how high the waves are here (m); px: metres of sea under this pixel.
-vec3 seaMirror(vec3 lit, vec3 w, vec3 n, vec3 v, float F, vec3 sky, float still, float high, float dist, float px) {
-  if (uMirror < 0.5) return mix(lit, sky * 0.9, F * 0.24);
-  float broken = smoothstep(${f(MIRROR.rough[0])}, ${f(MIRROR.rough[1])}, high) * (1.0 - still);
-  // the ripples: two sizes of them, melting from one into the other as a pixel covers more
-  float size = clamp(px * ${f(MIRROR.stroke[0])}, ${f(MIRROR.stroke[1])}, ${f(MIRROR.stroke[2])}), l = log2(size), i = floor(l), t = smoothstep(0.2, 0.8, l - i);
-  vec2 q = w.xz * exp2(-i);
-  vec2 a = ripple(q + vec2(uTime * 0.11, -uTime * 0.07) + 19.0), b = ripple(vec2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8) * 0.5 - vec2(uTime * 0.05, uTime * 0.09) + 71.0);
-  b = vec2(b.x * 0.8 + b.y * 0.6, b.y * 0.8 - b.x * 0.6);
-  vec2 lay = mix(a, b, t) / sqrt(t * t + (1.0 - t) * (1.0 - t));
-  float stroke = 0.5 + dot(lay, normalize(v.xz + 1e-5)) * ${f(MIRROR.cut)};
-  float soft = clamp(px / size * 2.0, 0.04, 0.5);
-  // the sky, in three steps of strength
-  float lean = ${f(MIRROR.lean)} * (1.0 - broken * 0.4);
-  vec3 r = reflect(-v, normalize(vec3(n.x * lean + lay.x * 0.02, n.y, n.z * lean + lay.y * 0.02)));
-  r.y = max(r.y, 0.03);
-  vec3 up = uSkyOn > 0.5 ? textureLod(uSkyCube, r, 1.0 + broken * 2.0).rgb : sky;
-  float g = sqrt(F) + (stroke - 0.5) * 0.3;
-  float k = smoothstep(0.3 - soft * 0.3, 0.3 + soft * 0.3, g) * 0.2 + smoothstep(0.55 - soft * 0.3, 0.55 + soft * 0.3, g) * 0.35 + smoothstep(0.8 - soft * 0.3, 0.8 + soft * 0.3, g) * 0.45;
-  lit = mix(lit, up * 0.95, k * ${f(MIRROR.sky)});
+// still water; high: how high the waves are here (m); px: metres of sea under this pixel; open: 0 over clear shallows, where no glint lies.
+vec3 seaMirror(vec3 lit, vec3 w, vec3 n, vec3 v, float F, vec3 sky, float still, float high, float dist, float px, float open) {
+  vec3 water = lit;
+  lit = mix(lit, sky * 0.9, F * 0.24);
+  if (uMirror < 0.5) return lit;
+  float broken = smoothstep(${f(MIRROR.rough[0])}, ${f(MIRROR.rough[1])}, high) * (1.0 - still), lean = ${f(MIRROR.lean)};
+  vec3 r = reflect(-v, normalize(vec3(n.x * lean, n.y, n.z * lean)));
+  r.y = max(r.y, 0.004);
+  // the sky: a band of it far off, and a few large glints where a slow ripple leans to the eye (two sizes, melting from one into the other as a pixel covers more)
+  if (F > 0.06) {
+    float size = clamp(px * ${f(MIRROR.glint[0])}, ${f(MIRROR.glint[1])}, ${f(MIRROR.glint[2])}), l = log2(size), i = floor(l), t = smoothstep(0.2, 0.8, l - i);
+    vec2 q = w.xz * exp2(-i);
+    vec2 a = ripple(q + vec2(uTime * 0.05, -uTime * 0.03) + 19.0), b = ripple(q * 0.5 - vec2(uTime * 0.02, uTime * 0.04) + 71.0);
+    float glint = dot(mix(a, b, t) / sqrt(t * t + (1.0 - t) * (1.0 - t)), normalize(v.xz + 1e-5)), soft = clamp(px / size * 3.0, 0.02, 0.3);
+    float band = smoothstep(0.42 - soft * 0.3, 0.42 + soft * 0.3, F + glint * 0.06) * ${f(MIRROR.sky[0])};
+    float k = max(band, smoothstep(1.05 - soft, 1.05 + soft, glint + F * 0.3) * smoothstep(0.06, 0.16, F) * ${f(MIRROR.sky[1])} * (1.0 - broken) * open);
+    if (k > 0.001) lit = mix(lit, (uSkyOn > 0.5 ? textureLod(uSkyCube, r, 2.0).rgb : sky) * 0.95, k);
+  }
 #if SEA_MIRROR > 0
-  // …and what stands over the water, in strokes of its own
+  // …and what stands over the water, in flat dashes
   float near = 1.0 - smoothstep(${f(MIRROR.far[0])}, ${f(MIRROR.far[1])}, dist);
-  float cover = mix(smoothstep(0.005, 0.2, F), 1.0, still * 0.7) * mix(1.0, 0.45, broken) * near;
+  float cover = mix(smoothstep(0.03, 0.12, F), 1.0, still) * near;
   if (uMirrorSeen > 0.5 && cover > 0.02) {
-    float on = smoothstep(-soft, soft, stroke - (0.95 - cover * 0.9));
-    if (on > 0.0) {
-      vec4 seen = mirrorSeen(w, normalize(r));
-      float bright = max(seen.r, max(seen.g, seen.b));
-      lit = mix(lit, seen.rgb * min(1.0, ${f(MIRROR.most)} / max(bright, 1e-4)), on * seen.a * mix(${f(MIRROR.thing[0])}, ${f(MIRROR.thing[1])}, max(still, F * 0.6)));
+    vec4 dash = mirrorDash(normalize(r), 1.0 - broken * 0.6, still);
+    if (dash.a > 0.0) {
+      float bright = max(dash.r, max(dash.g, dash.b));
+      vec3 c = mix(dash.rgb * min(1.0, ${f(MIRROR.most)} / max(bright, 1e-4)), water, ${f(MIRROR.tint)});
+      lit = mix(lit, c, dash.a * cover * mix(${f(MIRROR.thing[0])}, ${f(MIRROR.thing[1])}, still));
     }
   }
 #endif

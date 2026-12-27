@@ -385,7 +385,7 @@ src/
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
   render/sky-light.js light from the sky: the live sky in a small cube, the light in the shade taken from it, fixed cubes where there is no sky
-  render/sea-mirror.js what the sea mirrors, in strokes: the sky's cube, and the ship, cliffs and towns found on screen
+  render/sea-mirror.js what the sea mirrors, in flat painted dashes: the sky's cube, and the ship, cliffs and towns found on screen
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
   render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
