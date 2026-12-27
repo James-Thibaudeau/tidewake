@@ -6058,7 +6058,7 @@ From Phase 22 (Port Haven on foot):
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
   nobody has a collider, so that nobody can block you (but the matador and the
   bull, in Brightwater's ring, who never move).
-- [x] Brightwater's bull ring had no way in: the path ended under its terrace, below two door steps in
+- [x] ([#237](https://github.com/James-Thibaudeau/tidewake/pull/237)) Brightwater's bull ring had no way in: the path ended under its terrace, below two door steps in
   the air and a painted door, and the stair to the rim began round the side in the grass. The path now goes
   to the foot of two stairs: one along the terrace to the gate, which stands open, and one up the side to the
   rim and the bench. You can walk in onto the sand, where a matador and a bull are at home day and night, and
