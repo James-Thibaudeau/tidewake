@@ -5230,6 +5230,13 @@ phases (some of the plans' own moves) can be picked up any time.
       Walked in the browser by a script holding the keys: every door and its pane, the bench and back,
       by day and night at desktop size, by day at a phone's; everybody's line; his crew
       at home. Nobody has played it by hand.
+      - Fix ([#235](https://github.com/James-Thibaudeau/tidewake/pull/235)): chimneys flickering through the walls as you walk by. In the northern kit a
+        cottage's and a tall house's chimneys lay on the gable wall's own plane, and a
+        terrace's end ones hung half out past it: all six now stand just inside the wall.
+        And in every town a gable was a little narrower than its roof, so from up the
+        hill a chimney's foot showed through the gap at the eaves: it now runs right up
+        to the roof (`emit` in `town-shapes.js`; no more triangles). The `towns` check
+        holds every kit to both.
     - [x] The south ([#204](https://github.com/James-Thibaudeau/tidewake/pull/204)): Lanternfall, Brightwater and Windrest can be
       walked. The southern near kit is `town-near-south.js` (pure): whitewashed door
       frames and tiled signs, benches of masonry with a band of tiles, an orange
