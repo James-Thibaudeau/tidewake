@@ -5078,21 +5078,16 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 ## Next up
 
-What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
-waits to be played; phases 23 and 24 are each part built, and the words of both
-are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together) and
-the half of 24.7 on foot (walking the two villages) can go ahead. 23.7,
-the drowned court and the lip of the Deep, is built and waits to be played.
-24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
-and the town on foot) and the
-half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be played. 24.6a, the
-eastern town kit, and its near kit are built and wait to be looked at in the
-gallery. 23.6, the dive sites at
-sea and the diving gear, is built and waits to be played: whether the slow walk
-under water is fun is still the user's call, and nobody has done it by hand.
-Left over from shipped phases (some of the plans' own moves) can be
-picked up any time.
+What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
+and wait to be played: whether the slow walk under water is fun is still the
+user's call, and nobody has done it by hand. Phase 24 is part built, and its words
+are approved ([far-sea-text.md](far-sea-text.md), 2026-12-23), so the half of
+24.7 on foot (walking the two villages) can go ahead. 24.5, his last cairn,
+24.6b (Rowanmouth: the race in, the house on the hill, and the town on foot) and
+the half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be
+played. 24.6a, the eastern town kit, and its near kit are built and wait to be
+looked at in the gallery. Left over from shipped phases (some of the plans' own
+moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5301,7 +5296,7 @@ picked up any time.
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 to 23.8 built, and all of it waits
+  [shipped-plans.md](shipped-plans.md#phase-23-under-the-keel-shipped); 23.1 to 23.8 built, and all of it waits
   to be played by hand.
   - [x] 23.1 ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)) the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
@@ -5955,6 +5950,18 @@ From Phase 22 (Port Haven on foot):
   now, in every town (the `townplay` check walks and jumps at each).
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
+
+From Phase 23 (diving):
+- [ ] Nobody has dived by hand: whether the slow walk is fun, whether 90 s of
+  air is tense or tight, and whether the prices feel right are all still open.
+- [ ] Under the ice the chest sits in the dark of the berg, and inside an air
+  bell the camera is pushed against the helmet.
+- [ ] A kelp site's rock is still plain blocks, and a reef site's `reef` ladder
+  is drawn as kelp.
+- [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
+  most of them).
+- [ ] The lines written since the words were approved (section 8 of
+  [dive-text.md](dive-text.md)) are still to be read.
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like

@@ -11,7 +11,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 - Which file does what: "Project structure" in `README.md`. Every source file
   also opens with a comment saying what it owns.
 - Designs: `docs/feature-plan.md` (not built yet), `docs/shipped-plans.md`
-  (built; reference only, about 6,100 lines, read one section), `docs/rival-captain.md`,
+  (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
   `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1, 25.2 and 25.4 are built).
@@ -438,7 +438,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
   saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
   are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
-- **Under the keel** (Phase 23; 23.1 to 23.7 so far): `dive-rules.js` (pure)
+- **Under the keel** (Phase 23): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
   (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
