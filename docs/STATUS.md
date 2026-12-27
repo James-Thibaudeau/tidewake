@@ -5080,14 +5080,14 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
 and wait to be played: whether the slow walk under water is fun is still the
-user's call, and nobody has done it by hand. Phase 24 is part built, and its words
-are approved ([far-sea-text.md](far-sea-text.md), 2026-12-23), so the half of
-24.7 on foot (walking the two villages) can go ahead. 24.5, his last cairn,
-24.6b (Rowanmouth: the race in, the house on the hill, and the town on foot) and
-the half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be
-played. 24.6a, the eastern town kit, and its near kit are built and wait to be
-looked at in the gallery. Left over from shipped phases (some of the plans' own
-moves) can be picked up any time.
+user's call, and nobody has done it by hand. Phase 24 is built but for 24.8, which
+puts it together and can go ahead: its words are approved
+([far-sea-text.md](far-sea-text.md), 2026-12-23). Waiting to be played in it:
+24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
+the town on foot). 24.7 (Warmwell and Lionhead) has been played. 24.6a,
+the eastern town kit, and its near kit wait to be looked at in the gallery.
+Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
+phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5557,7 +5557,7 @@ moves) can be picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.5 and 24.6a done, and the words
+  [feature-plan.md](feature-plan.md); 24.1 to 24.7 built, and the words
   for the rest approved.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
@@ -5868,10 +5868,34 @@ moves) can be picked up any time.
       its dock, a wreck coming to each, an old save with names on both
       islands, a phone's board, the far page, the way home. Nobody has played
       it by hand, and the frame rate has not been measured on a phone.
-  - [ ] 24.7, the half on foot: *Step ashore* at both, their
-    people, the ways up, the benches and keepsakes, the springs' toast. What
-    it picks up is in the plan. The words are approved (section 12 of
-    [far-sea-text.md](far-sea-text.md)).
+  - [x] 24.7, the half on foot ([#228](https://github.com/James-Thibaudeau/tidewake/pull/228)): **Warmwell and Lionhead
+    walked.** *Step ashore* at both, fifteen people of their own in each, with
+    the approved words (section 12 of [far-sea-text.md](far-sea-text.md)).
+    - **Warmwell:** the way up goes past the hot springs to a bench above
+      them, looking over the bath house to your ship. You can wade into two
+      of the pools (the toast, once), somebody is already in one up to their
+      neck, and somebody is clearing snow off the bath house's roof. By the
+      bench: the quilted jacket.
+    - **Lionhead:** the way up is inside the pagoda, five storeys of stairs to
+      a gallery under the top roof. While you are inside, the front of it is
+      cut away at your storey, so the view looks straight in; come out and it
+      is whole. By the bench: the lion-dog figurehead, at the paint yard.
+    - Neither sea's layout moved, no budget was raised, and neither town has
+      any writing in it. The locked keepsakes name no port.
+    - A far port's lighthouse glow now fades as the view comes right up to
+      it: from Warmwell's bench at night it hid everything else.
+    - Checks: `townwalk`, `townplay`, `townfolk`, `townnear`, `benches` and
+      `far` hold both. New: the game's camera all the way up and down the
+      pagoda with no lurch (it found one of 7.6 m, from the window sills), its
+      storeys cut with nothing left overhead, and people stood in water or on
+      a roof.
+    - Looked at in the gallery on High and Low, by day, dusk and night
+      (`east-streets`, `village-ways`, `town-keepsakes`). Tested in the
+      browser by script: both walked from the pier to the bench and aboard
+      again, the keepsakes, the springs, everybody at Warmwell who has a line
+      of their own, a reload after each, both at an emulated phone size.
+    - **Played by the user, 2026-12-26.** The frame rate on a phone has not been
+      measured.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in

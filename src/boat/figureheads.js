@@ -2,7 +2,8 @@
 // frame (+z out over the water, +y up), built the size of the eagle the hull
 // tiers carry, so any of them sits on any hull's mount (HULL_STYLE.figure).
 // The eagles (white, gilded, royal) are the tiers' own; the rest are sold in
-// the paint yard (paints.js), but for the garland, earned with the pressed-flower book.
+// the paint yard (paints.js), but for the garland, earned with the pressed-flower book, and
+// the lion-dog, left for you at the top of Lionhead's pagoda (Phase 24.7).
 import * as THREE from 'three';
 import { part } from '../explorer.js';
 import { GOLD, decoMesh, figurehead } from './parts.js';
@@ -121,6 +122,33 @@ function garland() {
   return P;
 }
 
+/** Lionhead's: a fired-clay lion-dog, as on every ridge there, sitting up with its mouth open at the weather. */
+function lionDog() {
+  const clay = '#c9603a', dark = '#9c4428', pale = '#f0d9b0', P = [];
+  P.push(part(SPHERE(0.2), clay, { y: -0.02, z: -0.12, sy: 1.05, sz: 1.15 }));             // haunches
+  P.push(part(SPHERE(0.18), clay, { y: 0.14, z: 0.04, sy: 1.25, sz: 0.95, rx: 0.25 }));      // chest
+  P.push(part(SPHERE(0.17), clay, { y: 0.42, z: 0.16 }));                                 // head
+  P.push(part(SPHERE(0.11), clay, { y: 0.41, z: 0.31, sx: 1.15, sy: 0.55, sz: 0.9 }));      // muzzle
+  P.push(part(SPHERE(0.09), dark, { y: 0.33, z: 0.27, sx: 1.05, sy: 0.6, sz: 1.0 }));       // the open mouth
+  P.push(part(SPHERE(0.1), clay, { y: 0.275, z: 0.25, sx: 1.05, sy: 0.35, sz: 1.0 }));      // jaw
+  P.push(part(SPHERE(0.035), dark, { y: 0.46, z: 0.41, sx: 1.3, sy: 0.8 }));               // nose
+  for (const s of [-1, 1]) {
+    P.push(part(new THREE.CylinderGeometry(0.05, 0.055, 0.3, 8), clay, { x: s * 0.1, y: -0.05, z: 0.15 })); // front legs
+    P.push(part(SPHERE(0.065), clay, { x: s * 0.1, y: -0.2, z: 0.19, sy: 0.6, sz: 1.25 }));  // paws
+    P.push(part(SPHERE(0.09), clay, { x: s * 0.15, y: -0.13, z: -0.02, sy: 0.75, sz: 1.5 })); // hind legs
+    P.push(part(SPHERE(0.04), pale, { x: s * 0.075, y: 0.5, z: 0.29, sz: 0.6 }));           // eyes
+    P.push(part(SPHERE(0.018), EYE, { x: s * 0.077, y: 0.5, z: 0.312 }));
+    P.push(part(SPHERE(0.045), dark, { x: s * 0.07, y: 0.56, z: 0.27, sx: 1.4, sy: 0.55, rz: s * 0.35 })); // brows
+    P.push(part(CONE(0.05, 0.12, 5), clay, { x: s * 0.14, y: 0.56, z: 0.08, rz: -s * 0.9 })); // ears
+    P.push(part(CONE(0.016, 0.055, 4), pale, { x: s * 0.06, y: 0.375, z: 0.36, rx: Math.PI })); // teeth
+  }
+  // the mane, in curls round the back of the head, and the tail's curl
+  for (let i = 0; i < 9; i++) { const a = (i / 8 - 0.5) * Math.PI * 1.5; P.push(part(SPHERE(0.065), dark, { x: Math.sin(a) * 0.17, y: 0.4 + Math.cos(a) * 0.17, z: 0.05 })); }
+  for (const [x, y] of [[-0.1, 0.27], [0, 0.24], [0.1, 0.27], [-0.06, 0.38], [0.06, 0.38]]) P.push(part(SPHERE(0.07), dark, { x, y, z: -0.03 }));
+  for (const [y, z, r] of [[0.1, -0.33, 0.07], [0.21, -0.35, 0.08], [0.33, -0.32, 0.06]]) P.push(part(SPHERE(r), dark, { y, z }));
+  return P;
+}
+
 const BUILD = {
   lady: () => decoMesh(lady(), true),
   whiteEagle: () => figurehead(false),
@@ -131,6 +159,7 @@ const BUILD = {
   seaSerpent: () => decoMesh(seaSerpent(), true),
   mermaid: () => decoMesh(mermaid(), true),
   garland: () => decoMesh(garland(), true),
+  lionDog: () => decoMesh(lionDog(), true),
 };
 
 /** A figurehead by id, at the mount's origin, or null for one there isn't. */

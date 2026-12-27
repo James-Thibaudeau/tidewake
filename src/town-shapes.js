@@ -270,11 +270,13 @@ const paneAt = ([face, along, y, w, h, off], out, dx = 0, ww = w, dy = 0, hh = h
  * set of them, round its hub, to be turned: position, normal, color, triangles), streaks
  * (where a quay lamp's light lies on the water: [{ x, z, nx, nz }]), berths, centre, tally
  * (windows, how many light, how many of those go dark late, how many never do; paper
- * lanterns) }.
+ * lanterns), cuts (null, or for a building you go up inside, the pagoda: `at`, the height of each of its
+ * floors, and where each storey begins in `buildings` and in `panes`, in corners; it is the last of both) }.
  */
 export function meshTown(T, { ground, low = false } = {}) {
   const K = T.spec.kit, colors = T.spec.colors, seed = T.lots.length * 7919;
-  const G = batch(false, true), Bd = batch(), Bl = batch(), Sm = batch(), Pn = batch(true);
+  const G = batch(false, true), Bl = batch(), Sm = batch();
+  let Bd = batch(), Pn = batch(true), cut = null;
   const lamps = [], smoke = [], steam = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
   let cottageLamp = null;
   const paintFor = (lotSeed) => (slot) => {
@@ -316,8 +318,10 @@ export function meshTown(T, { ground, low = false } = {}) {
   let nLantern = 0;
   T.lots.forEach((L, li) => {
     const tpl = K.templates[L.kind], paint = paintFor(L.seed), M = { x: L.x, y: L.floor, z: L.z, yaw: L.yaw, mirror: L.mirror };
-    const timber = tpl.timber && hash2(L.seed, 11, seed) < 0.45, lanterns = [];
-    emit(Bd, M, (timber ? [...tpl.parts, ...tpl.timber] : tpl.parts).map(stood), paint, lanterns);
+    const timber = tpl.timber && hash2(L.seed, 11, seed) < 0.45, lanterns = [], whole = [Bd, Pn];
+    // (one you go up inside is held back, and goes in last, a storey at a time: cutUp)
+    if (tpl.cuts) { emit(Bd, M, tpl.parts.slice(0, tpl.cuts.keep).map(stood), paint); Bd = batch(); Pn = batch(true); }
+    emit(Bd, M, (timber ? [...tpl.parts, ...tpl.timber] : tpl.cuts ? tpl.parts.slice(tpl.cuts.keep) : tpl.parts).map(stood), paint, lanterns);
     emit(Bl, M, tpl.block || tpl.parts.filter((p) => p[1] !== 'glass' && p[1] !== 'fire'), paint);
     for (const Q of lanterns) lantern(Q, nLantern++);
     tpl.panes.forEach((p, pi) => {
@@ -348,6 +352,7 @@ export function meshTown(T, { ground, low = false } = {}) {
         quadTo(Sm, M, paneAt(p, 0.045, 0, p[3], p[4] / 2 - 0.035, 0.07), frame);
       }
     });
+    if (tpl.cuts) { cut = { at: tpl.cuts.at.map((y) => L.floor + y), buildings: Bd.done(), panes: Pn.done() }; [Bd, Pn] = whole; }
     for (const [x, y, z] of tpl.smoke || []) if (hash2(L.seed, x * 10 | 0, seed) < K.smoke) smoke.push(pointOf(M, x, y, z));
     for (const [x, y, z, k] of tpl.steam || []) steam.push([...pointOf(M, x, y, z), k]);   // (a hot spring's: always all of it)
     if (L.role === 'cottage') {
@@ -404,6 +409,9 @@ export function meshTown(T, { ground, low = false } = {}) {
     for (const [px, py, pz, k] of K.steam?.[Th.kind] || []) steam.push([...pointOf(M, px * Th.k, py * Th.k, pz * Th.k), k * Th.k]);
     if (Th.kind === 'lampPost') streaks.push({ x: Th.x, z: Th.z, nx: Math.sin(Th.yaw), nz: Math.cos(Th.yaw) });   // its light lies on the water, out from the quay
   });
+
+  // ---- the building you go up inside, after everything else: where each of its storeys begins in the batch (in corners)
+  const cuts = cut && { at: cut.at, buildings: cutUp(Bd, cut.buildings, cut.at), panes: cutUp(Pn, cut.panes, cut.at) };
 
   // ---- a stair, as town-stair.js lays it: each step's top, a riser before it, and its sides down into the ground
   function stair(Pv) {
@@ -487,9 +495,22 @@ export function meshTown(T, { ground, low = false } = {}) {
   if (mills.length) { const S = batch(); emit(S, { x: 0, y: 0, z: 0, yaw: 0 }, millSails(), paintFor((T.feature || T.lots.find((L) => K.templates[L.kind].mill)).seed)); sails = S.done(); }
 
   return {
-    ground: G.done(), buildings: Bd.done(), blocks: Bl.done(), small: Sm.done(), panes: Pn.done(),
+    cuts, ground: G.done(), buildings: Bd.done(), blocks: Bl.done(), small: Sm.done(), panes: Pn.done(),
     lamps, smoke, steam, clock, mills, sails, streaks, berths: T.berths, centre: T.centre, low, tally, cottageLamp,
   };
+}
+
+/** Put the triangles of `A` into batch B a storey at a time (`at`: the height of each floor), and return where each storey begins in it, in corners. */
+function cutUp(B, A, at) {
+  const P = A.position, storey = [], from = [];
+  for (let t = 0; t < A.triangles; t++) { const y = (P[t * 9 + 1] + P[t * 9 + 4] + P[t * 9 + 7]) / 3; storey.push(Math.max(0, at.findLastIndex((h) => y >= h))); }
+  at.forEach((_, i) => {
+    from.push(B.triangles * 3);
+    storey.forEach((k, t) => {
+      if (k === i) for (let n = t * 3; n < t * 3 + 3; n++) B.put(P[n * 3], P[n * 3 + 1], P[n * 3 + 2], A.normal[n * 3], A.normal[n * 3 + 1], A.normal[n * 3 + 2], A.color.subarray(n * 3, n * 3 + 3), A.warm?.subarray(n * 3, n * 3 + 3), A.lit?.[n * 2], A.lit?.[n * 2 + 1]);
+    });
+  });
+  return from;
 }
 
 // four corners into a batch, turned to face `n` (in the island's own space, as they are)

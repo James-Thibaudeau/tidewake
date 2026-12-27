@@ -149,6 +149,7 @@ export const STYLES = [
   S('top', 'coat', 'Long coat', 'tailor', { price: 200 }),
   S('top', 'jumper', "Fisherman's jumper", 'grandma', { hint: 'Grandma is knitting something' }),
   S('top', 'smock', "Net-mender's smock", 'town', { hint: 'At the top of Driftwood Landing, on foot' }),
+  S('top', 'quilted', 'Quilted jacket', 'town', { secret: true, hint: 'At the top of Warmwell, on foot' }),   // (secret: as the headband)
   S('top', 'parka', 'Fur parka', 'found:frost', { hint: 'Out between the horns, below Frostspire' }), // (ashore/run-play.js)
 
   // bottoms

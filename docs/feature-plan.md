@@ -4,9 +4,10 @@ Designs for work that **hasn't shipped yet**:
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
   second sea with a blank chart: you name the islands; its ports, two
   fishing villages and Sable's own harbour on the far side, are built in a
-  Japanese style, the far sea's look). 24.1 to 24.5 have shipped: the far
-  sea can be sailed, charted, named and landed on, and his last cairn is
-  there; left are the harbour, the house and the villages;
+  Japanese style, the far sea's look). 24.1 to 24.7 are built: the far
+  sea can be sailed, charted, named and landed on, his last cairn is there,
+  and its three ports can be docked at and walked; left is 24.8, which puts
+  it together;
 - Phase 25: the light on the water (the renderer: light from the sky,
   surfaces, contact shade, air, reflections, TAA, still cel-shaded). Its
   design is a file of its own, [rendering-plan.md](rendering-plan.md).
@@ -529,7 +530,7 @@ it together.
 | 24.6b, sailing | `claude/far-harbour-ea8bc9` | **Built, waiting to be played** ([#217](https://github.com/James-Thibaudeau/tidewake/pull/217)). Rowanmouth as a port you sail to: its town in the vermilion palette, the great gate, three piers, docking, the Stores, a wreck coming to it, Sable's race in, the house and its three shares, the save, the checks | 24.6a; the text approved | Opus 5.6 |
 | 24.6b, on foot | `claude/far-harbour-walk-c8b067` | **Built, waiting to be played** ([#223](https://github.com/James-Thibaudeau/tidewake/pull/223)). *Step ashore* at Rowanmouth: its people and their lines (approved), the way up to a bench below the house, its keepsake, a share of the house paid on foot | the sailing half | Fable 5.2, high |
 | 24.7, sailing | `claude/far-villages-dbb277` | **Built, waiting to be played** ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)). Warmwell and Lionhead as ports you sail to: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, docking, provisions, a wreck coming to the last far port, 26 islands to name, the far baseline | 24.6b, sailing | Opus 5.6 |
-| 24.7, on foot | `feature/far-villages-walk` | *Step ashore* at both: their people and lines, the path past the springs and the pagoda's stair, the benches, the two keepsakes, the springs' toast | 24.6b on foot | Fable 5.2, high |
+| 24.7, on foot | `claude/far-villages-walk-7c56ef` | **Built and played** ([#228](https://github.com/James-Thibaudeau/tidewake/pull/228)). *Step ashore* at both: their people and lines, the path past the springs and the pagoda's stair, the benches, the two keepsakes, the springs' toast | 24.6b on foot | Fable 5.2, high |
 | 24.8 | `feature/far-sea` | Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, approved
@@ -544,7 +545,7 @@ About 110 lines.
   `ui/book.js`; 24.5 has one spot on one island; 24.6b has
   `sea-far-harbour.js` and `town-styles.js`. `far.js` is
   24.2's. 24.7 uses 24.6's kit, so it waits for it.
-- **What the on-foot half of 24.7 picks up:** both villages lay out as
+- **What the on-foot half of 24.7 picked up** (built since; kept for why it is as it is): both villages lay out as
   walked levels already (`townnear`, and `show=street&port=Warmwell` or
   `Lionhead` in the gallery); the game doesn't walk them. **Ready since
   24.6b on foot:** *Step ashore* in either sea, a record of its own for any
@@ -644,7 +645,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P24 | 24.7 on foot, and 24.8 (24.1 to 24.5, 24.6a, 24.6b and the sailing half of 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.8 (24.1 to 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 The words of Phase 24 are approved (`docs/far-sea-text.md`).
 

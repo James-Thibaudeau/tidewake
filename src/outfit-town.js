@@ -1,7 +1,8 @@
 // What waits by the benches at the top of the towns' ways up (Phase 22.6, town-tops.js), as wardrobe geometry:
 // Port Haven's harbor scarf, Saltmarsh's salt-panner's hat, Driftwood Landing's net-mender's smock, Northwatch's
 // watchman's cloak, Coralgate's coral brooch, Frostharbor's fur collar, Brightwater's red sash, Windrest's
-// miller's cap and Rowanmouth's racing headband. (Lanternfall's is a paper lantern for the mast: boat/mast-lantern.js.) As outfit-crew.js: outfits.js
+// miller's cap, Rowanmouth's racing headband and Warmwell's quilted jacket. (Lanternfall's is a paper lantern for the mast:
+// boat/mast-lantern.js; Lionhead's a lion-dog for the bow: boat/figureheads.js.) As outfit-crew.js: outfits.js
 // and outfit-hats.js call in here and hand over their own helpers (`K`), so these are built as every other piece is.
 import { part, flat, inward, cyl, sph, box, tor, mix, PI, TAU } from './outfit-kit.js';
 
@@ -131,6 +132,42 @@ export function smock(T, hem, tc, K) {
     const at = (u, v, k = 1.2) => [a + u * w * k + (v - 0.5) * t, y + h * k - v * 2 * h * k + u * t * 0.16];
     T.push(flat(patch(STITCH, R, (u, v) => at(u, 0.5 + (v - 0.5) * 1.18, 1.32), 0.006, 6, 4)), flat(patch(col, R, at, 0.011, 6, 4)));
   }
+}
+
+/** How the fisher's quilted jacket hangs: snug and thick, to the hips. */
+export const QUILTED = { top: 0.5, hem: -0.1, r0: 0.244, r1: 0.292 };
+const quiltR = (y) => QUILTED.r0 + (QUILTED.r1 - QUILTED.r0) * (QUILTED.top - y) / (QUILTED.top - QUILTED.hem);
+
+/** The quilted jacket's body (its sleeves are the jumper's, in outfits.js): your colour stitched in diamonds, crossed over at the front with a broad pale edge, and tied at the side. Torso space. */
+export function quilted(T, hem, tc, sc, K) {
+  const { R, drape, band } = K, S = QUILTED, LOW = S.hem + 0.012, n = 14, step = TAU / n, up = S.top - 0.03, k = (up - 0.03) / step / 0.62;
+  T.push(
+    part(cyl(S.r0, quiltR(0.02), S.top - 0.02, 26), tc.base, { y: (S.top + 0.02) / 2 }),
+    part(sph(S.r0, 26, 8, 0, TAU, 0, PI / 2), tc.base, { y: S.top, sy: 0.5 }),
+  );
+  hem.push(
+    drape(quiltR(0.025), S.r1, 0.025, S.hem, tc.base),
+    inward(drape(quiltR(0.025) - 0.006, S.r1 - 0.006, 0.025, S.hem, tc.dark)),
+    flat(drape(quiltR(S.hem + 0.035) + 0.005, S.r1 + 0.005, S.hem + 0.035, S.hem - 0.002, sc.base, { rows: 1 })),
+  );
+  // the stitching: slantwise both ways, from the shoulders to the hem
+  const lean = (up - 0.03) / k;
+  for (let i = 0; i < n; i++) for (const s of [1, -1]) {
+    const a = (i + 0.5) * step;
+    T.push(flat(band(tc.dark, R, [[a, up], [a + s * lean, 0.03]], 0.009, 0.004, 7)));
+    hem.push(flat(band(tc.dark, R, [[a + s * lean, 0.03], [a + s * lean * (1 + (0.03 - LOW) / (up - 0.03)), LOW]], 0.009, 0.004, 3)));
+  }
+  // the edge: round the neck and down across the front, the left side over the right
+  T.push(
+    part(tor(0.098, 0.03, 6, 18), sc.base, { y: 0.568, rx: PI / 2 }),
+    flat(band(sc.base, R, [[-0.42, 0.545], [-0.2, 0.44], [0.1, 0.36]], 0.062, 0.009, 8)),
+    flat(band(sc.base, R, [[0.42, 0.545], [0.1, 0.36], [-0.32, 0.2], [-0.62, 0.03]], 0.066, 0.013, 14)),
+  );
+  hem.push(flat(band(sc.base, R, [[-0.62, 0.03], [-0.74, LOW]], 0.066, 0.013, 3)));
+  // tied at the side: a knot and its two ends
+  const at = K.onBody(R, -0.72, 0.13, 0.012);
+  T.push(part(sph(0.021, 8, 6), sc.dark, at));
+  for (const s of [-1, 1]) T.push(flat(band(sc.dark, R, [[-0.72, 0.128], [-0.72 + s * 0.09, 0.04]], 0.018, 0.016, 3)));
 }
 
 // ----------------------------------------------------------------- extras

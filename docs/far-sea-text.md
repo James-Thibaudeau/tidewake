@@ -11,7 +11,8 @@ The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
 and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
 drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
 Lines 134 to 144, what Rowanmouth says on foot (24.6b, at the end of section 8),
-were **approved by the user, 2026-12-26**, as drafted. **Waiting to be read:** only
+were **approved by the user, 2026-12-26**, as drafted, and so were the two
+keepsakes' hints at the end of section 12. **Waiting to be read:** only
 the two short labels marked *new* in section 8.
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
@@ -331,8 +332,8 @@ Phases 22 and 23).
 
 **Approved by the user, 2026-12-25**, as drafted, with the choices below.
 Lines 97 to 102 and 115 to 120 are built (24.7's sailing half, as
-`FAR_TEXT.villages`); 103 to 114 and 121 to 131 come with the villages on
-foot. Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
+`FAR_TEXT.villages`), and so are 103 to 114 and 121 to 131 (its half on
+foot, in `town-text.js`). Lines 97 to 131 (Grandma's news of the villages, 132 and 133,
 is in section 10); sections 1 to 11 are as approved and their numbers
 don't move. The villages are the eleventh and twelfth ports, both in the
 eastern style (*The eastern ports* in [feature-plan.md](feature-plan.md)):
@@ -464,3 +465,14 @@ the paint yard, as Lanternfall's lantern is a part of the ship):
    Tailor's wardrobe.
 4. **Lionhead's keepsake** (line 131) is a lion-dog figurehead, at the paint yard.
 5. **The springs keep their toast** (line 113).
+
+### The keepsakes' hints
+
+Written while building the villages on foot, as Rowanmouth's headband has, and
+**approved by the user, 2026-12-26**. Each shows only once the thing is yours.
+
+| Where | Line |
+|---|---|
+| The quilted jacket's hint, in the Tailor's wardrobe | At the top of Warmwell, on foot |
+| The lion-dog's, at the paint yard | At the top of Lionhead, on foot |
+
