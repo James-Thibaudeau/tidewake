@@ -506,6 +506,8 @@ body.diveLow #diveShade { opacity: 1; }
 /* --------------------------------------------------- small screens */
 @media (max-width: 640px) {
   #compass { width: clamp(100px, calc(100vw - 260px), 300px); height: 30px; }
+  /* (between the hull and the round chart: in lines, not one long one under both) */
+  #warning { white-space: normal; width: 118px; padding: 3px 6px; font-size: 12px; line-height: 1.15; text-align: center; }
   .ctick.major span { font-size: 12px; }
   .ctick.major.minor span { display: none; }
   .ctick.north span { font-size: 15px; }
@@ -875,6 +877,12 @@ body.touch .slotName { min-height: 44px; }
 .nameWhy { min-height: 1.3em; margin-top: 8px; font-size: 13.5px; color: #ffb3a8; }
 .mapPage { display: flex; align-items: center; gap: 6px; }
 .mapPage .ico { width: 20px; height: 20px; }
+/* an upright phone: the page's button on a line of its own, under the tools, clear of the chart's title */
+@media (max-width: 560px) {
+  .mapPage { position: absolute; top: 58px; right: 0; white-space: nowrap; }
+  .mapHead .ico { display: none; }
+  .mapFoot { font-size: 10px; gap: 6px; } /* (in port it has the names to say too) */
+}
 
 /* ------------------------------------------------------------- ashore */
 body.ashore #windDial, body.ashore #sailGauge, body.ashore #rowCargo { display: none; }
@@ -1040,7 +1048,7 @@ body.touch #hail { bottom: calc(var(--sab) + 232px); }
 .sableTalk:not(.scene) p { padding-left: 10px; border-left: 2px solid rgba(232, 65, 58, 0.55); }
 .sableTalk.scene p { font-style: italic; opacity: 0.9; }
 @media (max-width: 560px) { #racePanel { width: 180px; } #hailText { font-size: 15px; } }
-@media (max-height: 460px) { #hail { bottom: calc(var(--sab) + 64px); } #hailText { font-size: 14px; } #countdown { top: 46%; } }
+@media (max-height: 460px) { #hail { bottom: calc(var(--sab) + 64px); width: 360px; } #hailText { font-size: 14px; } #countdown { top: 46%; } }
 
 /* a shop tab's opening line */
 .shopIntro { font-size: 14px; opacity: 0.85; margin: 12px 0 10px; }

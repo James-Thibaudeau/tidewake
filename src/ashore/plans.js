@@ -31,7 +31,7 @@ import { FALLS } from './plans/falls.js';
 export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spine: SPINE, horn: HORN, cove: COVE, tower: TOWER, terraces: TERRACES, gorge: GORGE, sinkhole: SINKHOLE, falls: FALLS };
 
 // Islands whose level has changed since Phase 18 began, by name, and the
-// version it is now. The next change takes 10.
+// version it is now. The next change takes 11.
 //   1  Phase 18.1: Sprat Islet, landed on from about 160°, no longer lays out
 //      with two pieces overlapping (modules.js tries up to forty times, not ten).
 //   2  Phase 18.2: every island that went from Climb to a plan that follows
@@ -67,7 +67,10 @@ export const PLANS = { climb: CLIMB, ring: RING, twin: TWIN, islets: ISLETS, spi
 //      far sea's 19).
 //   9  The notches of a Spine about ladders, one or two of them crossed down a
 //      ladder and up another (plans/coast-notch.js): the fifteen Spines about
-//      ladders, and the far sea's 7 and 22. The next change takes 10.
+//      ladders, and the far sea's 7 and 22.
+//  10  Twin peaks away from home, about boulders: a tor in the neck and a boulder bridge from the first hill to it
+//      (plans/coast-tor.js): six islands, and the far sea's 4, 6, 17 and 29. Ivy Isle, near home, is as it was.
+//      The next change takes 11.
 // (Lark Rest was at 3 until it became the Yeti's island, a level of its own at 0: yeti-layout.js.)
 export const RELEVELED = {
   'Briar Point': 3, 'Cockle Isle': 3, 'Ember Spire': 3, 'Glimmer Skerry': 3, 'Ivy Skerry': 3, 'Minnow Island': 3,
@@ -76,9 +79,9 @@ export const RELEVELED = {
   'Fern Cay': 5, 'Fern Reach': 9, 'Flint Cove': 5, 'Gannet Key': 9, 'Halcyon Islet': 5,
   'Juniper Key': 9, 'Juniper Spire': 5, 'Moon Island': 5, 'Otter Islet': 5, 'Pumice Atoll': 5, 'Sable Point': 9,
   'Saffron Reach': 9, 'Seal Point': 9, 'Squall Cay': 5, 'Whisper Island': 5,
-  'Cobalt Isle': 6, 'Crab Cay': 6, 'Glimmer Cove': 6, 'Gull Rock': 6, 'Hazel Rock': 6, 'Hazel Skerry': 6,
-  'Heron Isle': 6, 'Ivy Isle': 6, 'Lagoon Atoll': 6, 'Lagoon Key': 6, 'Lark Key': 6, 'Rowan Islet': 6,
-  'Saffron Cove': 6, 'Shell Heights': 6, 'Shell Key': 6, 'Sprat Atoll': 6, 'Turtle Rock': 6, 'Whale Key': 6,
+  'Cobalt Isle': 6, 'Crab Cay': 6, 'Glimmer Cove': 6, 'Gull Rock': 10, 'Hazel Rock': 10, 'Hazel Skerry': 6,
+  'Heron Isle': 10, 'Ivy Isle': 6, 'Lagoon Atoll': 6, 'Lagoon Key': 6, 'Lark Key': 10, 'Rowan Islet': 6,
+  'Saffron Cove': 6, 'Shell Heights': 6, 'Shell Key': 6, 'Sprat Atoll': 6, 'Turtle Rock': 10, 'Whale Key': 10,
   'Amber Isle': 7, 'Amber Key': 8, 'Brine Key': 7, 'Cedar Islet': 7, 'Copper Cay': 9, 'Crab Island': 7,
   'Drift Rock': 7, 'Dune Island': 7, 'Fern Atoll': 7, 'Gannet Rock': 8, 'Glimmer Isle': 7, 'Heron Atoll': 7,
   'Juniper Islet': 7, 'Kelp Island': 7, 'Kelp Rest': 9, 'Mist Islet': 9, 'Moss Reach': 7, 'Moss Skerry': 7, 'Otter Point': 7,
@@ -88,7 +91,7 @@ export const RELEVELED = {
   'Turtle Islet': 9, 'Whale Spire': 7, 'Willow Rest': 7,
 };
 // The far sea's islands have no names of their own: by number (Phase 24's far sea is otherwise at its plans' `lv`).
-export const FAR_RELEVELED = { 1: 7, 2: 7, 7: 9, 8: 7, 10: 7, 13: 7, 14: 7, 15: 7, 19: 8, 21: 7, 22: 9, 24: 7 };
+export const FAR_RELEVELED = { 1: 7, 2: 7, 4: 10, 6: 10, 7: 9, 8: 7, 10: 7, 13: 7, 14: 7, 15: 7, 17: 10, 19: 8, 21: 7, 22: 9, 24: 7, 29: 10 };
 
 // The plans a coast suits, the likeliest first (island-forms.js names the
 // coasts). A round, kidney or lobed island goes by ROUND.

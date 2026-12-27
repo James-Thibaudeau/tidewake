@@ -41,9 +41,9 @@ export function peopleCost(n, low = false) {
 // ------------------------------------------------------------------ the towns
 // A look: skin, hairCol, coat, legs, hatCol (colours); hair: short | long | bun | curls | tail | none; hat: none |
 // brim | cap | straw | scarf | tricorn; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
-// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | rake | shovel | spyglass | oilcan | knitting). `goat`: the rescued goat, and nothing else.
+// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | rake | shovel | spyglass | oilcan | knitting | lionDog). `goat`: the rescued goat, and nothing else.
 // A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at); or `perch: [x, z, y]` to stand on
-// something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor); or `walk: [[s, d], …]`
+// something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor; `fixed`: exactly there); or `walk: [[s, d], …]`
 // there and back again at `pace` m/s with a rest of `rest` s at each end. `night`: still out after dark, with a lantern.
 // `says`: a key of town-text.js's FOLK, or 'talk' for what the harbor is saying (ui/port.js's harborTalk).
 // `spots`: where somebody come home stands in this town, by id ({ at, face }), in place of the next of GUEST_SPOTS.
@@ -261,6 +261,49 @@ export const PEOPLE = {
       { id: 'porter', walk: [[4, 7], [0, 14], [0, 36], [-20, 36.3]], pace: 1.15, rest: 4, look: { skin: '#a86b3f', hair: 'short', hairCol: '#1d1d24', hat: 'none', coat: '#d8cbb0', legs: '#35507a', pack: true, size: 1.05 } },
       { id: 'lane', walk: [[2, 23.6], [28, 23.6]], pace: 0.95, rest: 7, night: true, look: { skin: '#f0c9a4', hair: 'long', hairCol: '#1f1a1e', hat: 'none', coat: '#8a5a7a', legs: '#454545', dress: true, neck: '#e8c25a', size: 0.98, hold: 'basket' } },
       { id: 'hoop', walk: [[-10, 41], [4, 40]], pace: 1.8, rest: 3, look: { skin: '#c98e64', hair: 'curls', hairCol: '#2a1d16', hat: 'none', coat: '#d2452f', legs: '#5a4636', size: 0.63 } },
+    ],
+  },
+  // (the far sea's fishing villages, 24.7: small, so fewer of them. `fixed`: put exactly there, up to the neck in a pool or up on a roof)
+  Warmwell: {
+    keepers: {
+      shipwright: { skin: '#d9a47a', hair: 'short', hairCol: '#a9adb8', hat: 'cap', hatCol: '#4a5f7a', coat: '#6f4a34', legs: '#3d3a46', apron: '#8a6a4a', beard: true, size: 1.06, hold: 'hammer' },
+      paint: { skin: '#f0c9a4', hair: 'tail', hairCol: '#1d1d24', hat: 'none', coat: '#3f6f8a', legs: '#4a4640', apron: '#efe6d2', splashes: true, neck: '#d2452f', size: 0.98, hold: 'brush' },
+      chandler: { skin: '#c98e64', hair: 'bun', hairCol: '#d8d2c8', hat: 'scarf', hatCol: '#b5483c', coat: '#4f6a5a', legs: '#454545', dress: true, apron: '#e6dcc4', shawl: '#c9b48a', size: 0.97, hold: 'rope' },
+      board: { skin: '#f3d3b8', hair: 'short', hairCol: '#f4f1ea', hat: 'cap', hatCol: '#33343f', coat: '#35507a', legs: '#4a4640', beard: true, neck: '#c9b48a', size: 0.95, stoop: 0.11, hold: 'stick' },
+      tailor: { skin: '#d9a47a', hair: 'bun', hairCol: '#1d1d24', hat: 'none', coat: '#7a3f4a', legs: '#2f2a3a', dress: true, neck: '#f4ecd8', size: 1.0, hold: 'tape' },
+    },
+    folk: [
+      { id: 'soaking', perch: [-4.7, 1.5, -0.84], fixed: true, face: 'sea', says: 'soaking', look: { skin: '#f0c9a4', hair: 'curls', hairCol: '#c3c8d2', hat: 'none', coat: '#5a7fa8', legs: '#5a7fa8', size: 0.94 } },
+      { id: 'thatch', perch: [-2.3, -2.3, 4], fixed: true, face: 'hill', says: 'thatch', look: { skin: '#c98e64', hair: 'short', hairCol: '#3f2416', hat: 'scarf', hatCol: '#d2452f', coat: '#4a5f7a', legs: '#5a4636', neck: '#e6dcc4', size: 1.0, hold: 'shovel' } },
+      { id: 'eggs', perch: [2.4, -5.4, 0], face: 'sea', says: 'eggs', look: { skin: '#d9a47a', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#b5483c', coat: '#c98f2e', legs: '#35507a', neck: '#f4ecd8', size: 0.68, hold: 'basket' } },
+      { id: 'fisher', at: [-15, 7], face: 'sea', says: 'fisher', look: { skin: '#b97f55', hair: 'short', hairCol: '#1f1a1e', hat: 'cap', hatCol: '#35507a', coat: '#3f5488', legs: '#4a4640', beard: true, size: 1.04, hold: 'net' } },
+      { id: 'gossip', at: [6, 9], face: [7.2, 8.2], night: true, says: 'talk', look: { skin: '#f3d3b8', hair: 'short', hairCol: '#7a2e1e', hat: 'cap', hatCol: '#6f4a34', coat: '#5a6670', legs: '#3d3a46', beard: true, shawl: '#c9b48a', size: 1.03 } },
+      { id: 'friend', at: [7.2, 8.2], face: [6, 9], look: { skin: '#8d5a3a', hair: 'bun', hairCol: '#1f1a1e', hat: 'scarf', hatCol: '#4f8f86', coat: '#a8483e', legs: '#454545', dress: true, shawl: '#f4ecd8', size: 0.97 } },
+      { id: 'square', at: [7, 38], face: [0, 40], says: 'talk', look: { skin: '#d9a47a', hair: 'long', hairCol: '#a9adb8', hat: 'none', coat: '#4f6a5a', legs: '#454545', dress: true, shawl: '#8a4a5a', size: 0.94, stoop: 0.08, hold: 'stick' } },
+      { id: 'watch', walk: [[-14, 6], [17, 6.5]], pace: 1.1, rest: 5, night: true, look: { skin: '#c98e64', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a8322a', coat: '#2f3f5e', legs: '#33343f', neck: '#e6dcc4', size: 1.05 } },
+      { id: 'lane', walk: [[-24.5, 33.7], [0, 30.6], [0, 14]], pace: 0.95, rest: 7, night: true, look: { skin: '#f0c9a4', hair: 'long', hairCol: '#3f2416', hat: 'scarf', hatCol: '#f4ecd8', coat: '#35507a', legs: '#454545', dress: true, shawl: '#d9d2c4', size: 0.99, hold: 'basket' } },
+      { id: 'hoop', walk: [[8, 36], [-8, 38]], pace: 1.7, rest: 3, look: { skin: '#c98e64', hair: 'tail', hairCol: '#1d1d24', hat: 'none', coat: '#d2452f', legs: '#4a5f7a', neck: '#f4ecd8', size: 0.62 } },
+    ],
+  },
+  Lionhead: {
+    keepers: {
+      shipwright: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'scarf', hatCol: '#f4ecd8', coat: '#f1e6cc', legs: '#35507a', apron: '#8a6a4a', size: 1.05, hold: 'hammer' },
+      paint: { skin: '#c98e64', hair: 'curls', hairCol: '#1f1a1e', hat: 'none', coat: '#f4ecd8', legs: '#7a6a4a', apron: '#d2552f', splashes: true, size: 0.99, hold: 'brush' },
+      chandler: { skin: '#b97f55', hair: 'bun', hairCol: '#1d1d24', hat: 'none', coat: '#2f8f86', legs: '#454545', dress: true, apron: '#f4ecd8', size: 1.0, hold: 'rope' },
+      board: { skin: '#a86b3f', hair: 'none', hairCol: '#e6e2da', hat: 'straw', hatCol: '#e2d6ac', coat: '#e8dcc0', legs: '#5a6670', beard: true, size: 0.95, stoop: 0.1, hold: 'stick' },
+      tailor: { skin: '#d9a47a', hair: 'long', hairCol: '#1d1d24', hat: 'straw', hatCol: '#d8c48a', coat: '#e0752f', legs: '#5a4636', dress: true, neck: '#f4ecd8', size: 1.0, hold: 'tape' },
+    },
+    folk: [
+      { id: 'keeper', at: [24, 6.5], face: [30, 9], night: true, says: 'keeper', look: { skin: '#b97f55', hair: 'short', hairCol: '#d8d2c8', hat: 'none', coat: '#a8322a', legs: '#4a4640', neck: '#f4ecd8', size: 0.98, stoop: 0.09, hold: 'oilcan' } },
+      { id: 'roofer', at: [19, 23.6], face: 'sea', says: 'roofer', look: { skin: '#8d5a3a', hair: 'curls', hairCol: '#1f1a1e', hat: 'scarf', hatCol: '#e0a63a', coat: '#4f8fa6', legs: '#5a4636', size: 1.04, hold: 'lionDog' } },
+      { id: 'reef', at: [4.5, 5], face: [0, 14], says: 'reef', look: { skin: '#a86b3f', hair: 'tail', hairCol: '#1d1d24', hat: 'none', coat: '#2f8f9a', legs: '#a86b3f', size: 0.7 } },
+      { id: 'drying', at: [-20, 7], face: [-27, 6.4], says: 'drying', look: { skin: '#d9a47a', hair: 'short', hairCol: '#3f2416', hat: 'straw', hatCol: '#e2d6ac', coat: '#f1e6cc', legs: '#6f7f5a', apron: '#7d9aa6', size: 1.0, hold: 'fish' } },
+      { id: 'gossip', at: [-6, 7.6], face: [-7.2, 6.8], night: true, says: 'talk', look: { skin: '#c98e64', hair: 'bun', hairCol: '#a9adb8', hat: 'none', coat: '#c4553f', legs: '#454545', dress: true, shawl: '#f4ecd8', size: 0.95 } },
+      { id: 'friend', at: [-7.2, 6.8], face: [-6, 7.6], look: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'straw', hatCol: '#d8c48a', coat: '#3f7f8a', legs: '#7a6a4a', beard: true, size: 1.04 } },
+      { id: 'square', at: [7, 37], face: [0, 41], says: 'talk', look: { skin: '#d9a47a', hair: 'short', hairCol: '#e6e2da', hat: 'none', coat: '#6f8f5a', legs: '#5a4636', beard: true, size: 0.97, stoop: 0.07, hold: 'stick' } },
+      { id: 'watch', walk: [[-16, 5], [21, 5.4]], pace: 1.1, rest: 5, night: true, look: { skin: '#b97f55', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a8322a', coat: '#35507a', legs: '#33343f', size: 1.05 } },
+      { id: 'lane', walk: [[-27, 20.2], [0, 22], [0, 38]], pace: 0.95, rest: 7, night: true, look: { skin: '#a86b3f', hair: 'long', hairCol: '#1f1a1e', hat: 'straw', hatCol: '#e2d6ac', coat: '#e0a63a', legs: '#454545', dress: true, size: 0.98, hold: 'basket' } },
+      { id: 'hoop', walk: [[-8, 38], [8, 42]], pace: 1.8, rest: 3, look: { skin: '#c98e64', hair: 'short', hairCol: '#1d1d24', hat: 'none', coat: '#f4ecd8', legs: '#d2552f', size: 0.63 } },
     ],
   },
 };
@@ -481,7 +524,7 @@ export function placePeople(L, port, guests = []) {
   for (const F of D.folk.filter((X) => X.perch)) {
     if (full()) break;
     const [lx, lz, ly] = F.perch, [x, z] = lotPoint(T.feature, lx, lz);
-    add({ night: false, ...F, kind: 'folk', x, z, y: surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: face(F.face, { x, z }) });
+    add({ night: false, ...F, kind: 'folk', x, z, y: F.fixed ? T.feature.floor + ly : surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: face(F.face, { x, z }) });
   }
   for (const F of D.folk.filter((X) => X.at)) {
     if (full()) break;
@@ -518,6 +561,7 @@ export function validatePeople(L, port, people) {
     for (const Q of L.places) if (Q.id !== 'grandma' && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.spot) bad(P, `stands where you stand at the ${Q.id}`);
     for (const Q of people) if (Q !== P && !P.route && !Q.route && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.apart) bad(P, `stands in the ${Q.id}`);
     if (P.kind === 'grandma' || P.kind === 'sable') continue;   // (on her step, and on the pier: neither is the ground)
+    if (P.fixed) continue;   // (in a pool or up on a roof, where nobody walks: tools/checks/townfolk.mjs looks at what is drawn there)
     if (P.perch) {
       if (Math.abs(P.y - L.town.feature.floor - P.perch[2]) > 0.6) bad(P, `has nothing to stand on at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
       if (overlaps(L, { x: P.x, y: P.y + 0.3, z: P.z }, BODY.r, BODY.h - 0.3)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);

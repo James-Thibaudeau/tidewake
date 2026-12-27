@@ -9,7 +9,8 @@ not yet approved. Nor are her lines at the launch and on the sail round
 the point (Phase 10.4): those are in `LAUNCH` in `src/restore-text.js`, with
 the scene's other words.
 
-Blanks the game fills in: `{captain}` your name.
+Blanks the game fills in: `{captain}` your name; for the far sea's lines `{island}`,
+the first island you named, `{n}`, how many (in words), `{harbor}` and `{flower}`.
 
 ## Her voice
 
@@ -107,6 +108,26 @@ What she says as you walk up through the town, before the porch pane opens
 | 52 | `walked` | The first time you walk up from the pier | "You walked up! He always came up those steps two at a time, and arrived purple. Sit down." |
 | 53 | `day` | By day, after that | "There you are. Sit. The step's warm." |
 | 54 | `window` | At night, at her lit window | Grandma opens the window. "It's late, love. Come in the morning and tell me. Or now. I'm up anyway." |
+
+## Past the edge of the chart (24.8), approved 2026-12-23 and 2026-12-25
+
+Lines 86 to 94, 132 and 133 of [far-sea-text.md](far-sea-text.md). Told like any
+other news, but never part of "everything" her shawl waits for. Two of them
+(`far:crossed`, `far:harbor`) run to five sentences, as approved.
+
+| # | Key | What you did | Her answer |
+|---|---|---|---|
+| 57 | `far:crossed` | You tell her you sailed his ship off the edge of the chart. | "Off the edge! I've sat here two days pretending to knit. Look. One row. Now tell me what's out there." |
+| 58 | `far:cairn` | You tell her about his cairn on the far side, and the page under the stone. | "He came home a fortnight late once, and wouldn't say where he'd been. Only that he'd thought of me the whole way back. So that's where." |
+| 59 | `far:named` | You tell her you named an island {island}. | "You called it what? Well. He named one after his lunch, so you're already ahead." |
+| 60 | `far:names5` | You tell her {n} islands past the edge have your names on them now. | "{n}! He'd be green. Sit down and tell me every one, slowly, and spell them." |
+| 61 | `far:stores` | You tell her the stores ran out, and the crew brought you home. | "Came home hungry? So did he, every time. The crew used to say they could smell my kitchen from the edge of the chart." |
+| 62 | `far:harbor` | You tell her about {harbor}, and Sable's pier. | "Third pier along? I'd have got it wrong too. Did they cry? You don't have to say. They did." |
+| 63 | `far:russet` | You give her a sprig of {flower} from the russet isles, for the book. | "Red leaves in my book. It'll be the best page we have. Don't tell the moonflower." |
+| 64 | `far:house` | You tell her you bought back the house on the hill for Sable. | "With your own gold? Come here. No, closer. That's the best thing anyone in this family ever spent money on, and he once bought me a piano." |
+| 65 | `far:map` | You show her the far page, with every island named in your hand. | "Every one. Your writing's neater than his. Pin it up by his, and don't tell him I said so." |
+| 66 | `far:north` | You tell her about Warmwell, and the springs in the snow. | "Hot water out of the ground, and nobody charging for it? He'd have moved there, and I'd have had to go and fetch him." |
+| 67 | `far:south` | You tell her about Lionhead, and the light five roofs high. | "Five flights to light a lamp. I light mine from the armchair. Did the cat like you? Cats always know." |
 
 ## The pressed-flower book (15.2): a first draft, not approved
 

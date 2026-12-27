@@ -4523,6 +4523,40 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       gone down and up with the keys. Turning round on its floor (4.6 m from
       ladder to ladder) the camera is close for about a third of a second
       before it swings behind you on the second ladder.
+  - [x] 18.5e ([#231](https://github.com/James-Thibaudeau/tidewake/pull/231)) a boulder bridge between two hilltops: built, not yet played
+    by hand. On Twin peaks about boulders you push a boulder along the first
+    hilltop and off its edge; it comes to rest in the gap for good and you
+    hop over on it.
+    - The two hills stand 24 to 54 m apart and a boulder bridges about
+      5.6 m, so a small hill, a tor, stands in the neck one boulder's gap
+      from the first, and the tree tops go on from there to the second. In
+      the gap a broken stump of rock catches the boulder: its top is 1.1 m
+      below the first quay and 2 m below the tor's, more than any jump, so
+      it is no way over by itself. Laid by `plans/coast-tor.js`.
+    - Whoever misses falls 5.9 m at most (the limit is 6) onto the plain,
+      and walks back to the first hill's way up from any side.
+    - Who gets what: Ivy Isle, the one near home, keeps its step at the
+      crown and nothing else (a missed bridge is a fall and the climb
+      again). The medium ones (Lark Key, Whale Key) have the bridge, and a
+      staircase up the crown. The hard ones (Heron Isle, Turtle Rock, Hazel
+      Rock, Gull Rock, and islands 4, 6, 17 and 29 of the far sea) have the
+      bridge, then a second boulder as the step at the crown.
+    - Those ten are at level 10 (`RELEVELED`, `FAR_RELEVELED`; 11 is the next
+      free). Every other ordinary island in both seas was laid out from four
+      landings before and after, and is the same. Over 24 landings on each,
+      218 of 240 have the bridge; a landing on or by the neck may have no room
+      for the tor and is laid out as before. Whale Key straight from Port
+      Haven's side is one of those.
+    - The `hilltops` check: all of them from four landings and 12 made-up
+      ones; no way over without the boulder, there and back with it, a way
+      back from 3,000 misses, and the test climber from beach to summit.
+    - The gallery's sheet is `hilltops`, and `level` takes `sunk=1` (the
+      boulder down in its gap). In the game Turtle Rock and Gull Rock were
+      climbed over the bridge to the second hill, and Lark Key's bridge
+      crossed at a phone's size, by a script working the stick.
+    - A boulder left within about 0.6 m of the edge is a springboard: a
+      running jump off its top reaches the far side without pushing it in.
+      The bridges over water (18.5b) have always been the same.
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -5080,14 +5114,15 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
 and wait to be played: whether the slow walk under water is fun is still the
-user's call, and nobody has done it by hand. Phase 24 is part built, and its words
-are approved ([far-sea-text.md](far-sea-text.md), 2026-12-23), so the half of
-24.7 on foot (walking the two villages) can go ahead. 24.5, his last cairn,
-24.6b (Rowanmouth: the race in, the house on the hill, and the town on foot) and
-the half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be
-played. 24.6a, the eastern town kit, and its near kit are built and wait to be
-looked at in the gallery. Left over from shipped phases (some of the plans' own
-moves) can be picked up any time.
+user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
+sea put together) included; what is left of it is a voyage made by a person,
+and 16 working lines to be read (section 13 of
+[far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
+24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
+the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
+the eastern town kit, and its near kit wait to be looked at in the gallery.
+Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
+phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5569,8 +5604,8 @@ moves) can be picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.5 and 24.6a done, and the words
-  for the rest approved.
+  [feature-plan.md](feature-plan.md); 24.1 to 24.8 built, waiting for a
+  voyage made by a person.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -5694,7 +5729,7 @@ moves) can be picked up any time.
     russet islands past the edge, never at home) and far keys in the book.
     Settled: the book's *every kind* still means the home sea's kinds, so
     nobody loses it by crossing; far levels keep the coins a level of their
-    plan lays (the plan's *"few coins"* is for 24.8 to tune if it wants).
+    plan lays (the plan's *"few coins"* was left to 24.8, which left it be).
     Tested in the browser by script: landing on a russet island, the card,
     naming it, picking its flower, the crossing home, Grandma pressing it,
     the book's far page, the landing prompt by name, a home island's record
@@ -5759,8 +5794,8 @@ moves) can be picked up any time.
     island is *"Unnamed island"* everywhere (it had a number at sea); land is
     a banner, the first crossing's its own; at the edge with too few stores a
     line says so; *"Fill her lockers"* waits until you can pay for all of it.
-    Grandma's line when the stores ran out is still a toast as you dock
-    (24.8 has the porch). Rowan blossom is redrawn, ashore and in the book:
+    Grandma's line when the stores ran out was a toast as you dock until
+    24.8 gave it to her porch. Rowan blossom is redrawn, ashore and in the book:
     white heads over russet leaves in pairs. The gallery has `show=cairn`
     and the sheets `cairn` and `cairn-places`. Tested in the browser by
     script: the first crossing, sailing up, landing, the page read twice, a
@@ -5880,11 +5915,62 @@ moves) can be picked up any time.
       its dock, a wreck coming to each, an old save with names on both
       islands, a phone's board, the far page, the way home. Nobody has played
       it by hand, and the frame rate has not been measured on a phone.
-  - [ ] 24.7, the half on foot: *Step ashore* at both, their
-    people, the ways up, the benches and keepsakes, the springs' toast. What
-    it picks up is in the plan. The words are approved (section 12 of
-    [far-sea-text.md](far-sea-text.md)).
-  - [ ] 24.8 together, and a voyage made by a person.
+  - [x] 24.7, the half on foot ([#228](https://github.com/James-Thibaudeau/tidewake/pull/228)): **Warmwell and Lionhead
+    walked.** *Step ashore* at both, fifteen people of their own in each, with
+    the approved words (section 12 of [far-sea-text.md](far-sea-text.md)).
+    - **Warmwell:** the way up goes past the hot springs to a bench above
+      them, looking over the bath house to your ship. You can wade into two
+      of the pools (the toast, once), somebody is already in one up to their
+      neck, and somebody is clearing snow off the bath house's roof. By the
+      bench: the quilted jacket.
+    - **Lionhead:** the way up is inside the pagoda, five storeys of stairs to
+      a gallery under the top roof. While you are inside, the front of it is
+      cut away at your storey, so the view looks straight in; come out and it
+      is whole. By the bench: the lion-dog figurehead, at the paint yard.
+    - Neither sea's layout moved, no budget was raised, and neither town has
+      any writing in it. The locked keepsakes name no port.
+    - A far port's lighthouse glow now fades as the view comes right up to
+      it: from Warmwell's bench at night it hid everything else.
+    - Checks: `townwalk`, `townplay`, `townfolk`, `townnear`, `benches` and
+      `far` hold both. New: the game's camera all the way up and down the
+      pagoda with no lurch (it found one of 7.6 m, from the window sills), its
+      storeys cut with nothing left overhead, and people stood in water or on
+      a roof.
+    - Looked at in the gallery on High and Low, by day, dusk and night
+      (`east-streets`, `village-ways`, `town-keepsakes`). Tested in the
+      browser by script: both walked from the pier to the bench and aboard
+      again, the keepsakes, the springs, everybody at Warmwell who has a line
+      of their own, a reload after each, both at an emulated phone size.
+    - **Played by the user, 2026-12-26.** The frame rate on a phone has not been
+      measured.
+  - [x] 24.8 ([#230](https://github.com/James-Thibaudeau/tidewake/pull/230)), **together**:
+    - **Wren's calls.** An island first in sight is called by its bearing (*"Land!
+      Three points to starboard!"*), a reef ahead within 260 m once each, and
+      Rowanmouth has a call of its own. Only with her aboard.
+    - **The crew's lines.** Each of the six says one on the first crossing, one
+      after you name an island and one at the cairn; `state.far.said` keeps who
+      has, so somebody who joins later still gets a turn.
+    - **Grandma's news.** Eleven lines, and running out of stores is told on her
+      porch (it was a toast). None of it counts towards *everything*, so her
+      shawl doesn't wait on the far sea. Nine new topics for the pen pal.
+    - **The score.** Cue `far` (theme `beyond`), and `far-russet` near a russet
+      island. Measured within about 1 dB of the open sea's, no clipping.
+      **Nobody has listened.**
+    - **Seven honours**, a group of their own (*Past the edge*, a compass stamp),
+      three hidden. An old save gets what it has earned quietly.
+    - **On a phone:** the far chart's *Home waters* button lay over the title, its
+      foot ran off both sides, and a long captain's name put the finished map's
+      title block over the compass; the helm's warnings lay over the hull and under
+      the round chart (every warning, at home too); held sideways, what is
+      hailed covered the hull and the clock. All fixed.
+    - Checks: a new group, `voyage`, and more in `honours`, `music` and `home`.
+    - Tested in the browser by script, at desktop size and an emulated phone's:
+      the crossing with all six aboard, calls on four bearings, a reef, naming, the
+      cairn, running out, a wreck, the porch over five visits, docking at the three
+      ports, a reload out there, and a save as 24.7 wrote it. Nobody has played it
+      by hand, and the frame rate on a phone has not been measured.
+    - Left as it was: how many coins the far sea pays.
+  - [ ] A voyage made by a person, and the working lines read.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
   [feature-plan.md](feature-plan.md).
@@ -5927,10 +6013,11 @@ From Phase 18.3 (the plans for round islands):
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] Of the plans' own moves from the design, a boulder bridge between two
-  hilltops is not built. Floes, vines over a break in a Horn's arm (18.5c),
-  vines over a Ring's lagoon and between Islets (18.5a), boulder bridges
-  over water (18.5b) and ladders down a Spine's notches (18.5d) are; no
+- [ ] The plans' own moves from the design are built: floes, vines over a
+  break in a Horn's arm (18.5c), vines over a Ring's lagoon and between
+  Islets (18.5a), boulder bridges over water (18.5b) and between two
+  hilltops (18.5e, on Twin peaks only: a Spine and a Horn have none) and
+  ladders down a Spine's notches (18.5d). But no
   Islets crossing in the world has deep water wide enough for one, so those
   islands push a boulder to their crown. Big islands don't chain two plans.
 

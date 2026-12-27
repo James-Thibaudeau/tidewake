@@ -2,7 +2,7 @@
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
 // is made there and here together. A town's come in with its people (town-people.js). The far sea's towns' lines are
-// docs/far-sea-text.md's instead (Rowanmouth's are 134 to 144, approved).
+// docs/far-sea-text.md's instead (Rowanmouth's are 134 to 144, Warmwell's 103 to 114, Lionhead's 121 to 131, all approved).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.
@@ -40,6 +40,8 @@ export const KEEPSAKES = {
   Brightwater: { line: "Everybody in Brightwater has one. Now you do. Find it in the Tailor's wardrobe." },
   Windrest: { line: "Flat, so the wind can't take it. Dusted with flour, which won't come out. Find it in the Tailor's wardrobe." },
   Rowanmouth: { line: "Red cotton, twisted and tied at the front, the way the crews in Rowanmouth wear it to race. Find it in the Tailor's wardrobe." },
+  Warmwell: { line: "Quilted, the way the fishers wear them out to the nets. Still warm from the steam. Find it in the Tailor's wardrobe." },
+  Lionhead: { line: 'A lion-dog carved for your bow, like the clay ones on every ridge, to keep the weather off. The lamp-keeper left it. Ask for it at the paint yard.' },
 };
 
 /** The old salt's first word in each town, said once, the first time you walk up to the board. */
@@ -54,6 +56,8 @@ export const FIRST_WORD = {
   Coralgate: "Through the gate and you're in. Over it, and you're on top of the world. There's a flight round the back.",
   Frostharbor: "Stamp your feet, you'll keep them. The path up to the longhall is cut in the snow. Follow the lamps.",
   Rowanmouth: "Follow the path up from the square. There's a bench just below the house on the hill, and you can count every mast from it.",
+  Warmwell: "Boots off at the springs, and nowhere else. The path up starts behind the drying racks. There's a bench at the top where the steam can't find you.",
+  Lionhead: "The light's open to anybody. Five flights, a lamp on every one. Mind your head on the fourth. Everybody hits it.",
 };
 
 /** Who each keeper is, over what they say. */
@@ -131,6 +135,20 @@ export const KEEPERS = {
     board: ['Every boat that comes in goes through the gate. Go round it, and you buy the whole quay supper.', "I've never been over the edge myself. Somebody has to be here when they come back."],
     tailor: ["Indigo for work, red for feast days. It's nearly always a feast day.", 'Hold your arms out. Wide sleeves, see? You could carry a cat in there.'],
   },
+  Warmwell: {
+    shipwright: ["Ice is hard on a hull. Cedar's harder. Let me see her.", 'I steam the planks in the springs to bend them. Saves the firewood.'],
+    paint: ['Dark cedar, white snow. Any colour looks loud up here.', 'Paint dries slow in the cold. Go and sit in the springs while you wait.'],
+    chandler: ["Provisions for the crossing? Dried fish. It's always dried fish.", "Lamp oil, rope, and a towel. You'll want the towel."],
+    board: ["Thick steam tonight. That means it's cold out, not warm in.", "Every boat here has come in iced to the rail at least once. Then it's straight in the springs, crew and all."],
+    tailor: ['Quilted, two layers, wool between. Nobody fishes here in less.', "Your sleeves are wet. Everybody's sleeves are wet in Warmwell."],
+  },
+  Lionhead: {
+    shipwright: ['Coral stone for the quay, cedar for the boats. Mix them up and you sink.', "The reef's sharp out there. Let me look at her keel."],
+    paint: ['Red for the roofs, white for the mortar. The rest is up to you.', "There's coral dust in this. Dries as hard as a shell."],
+    chandler: ['Salt fish, oranges, and pickles. Nobody here can stop making pickles.', 'Lamp oil by the jar. The light drinks more than the whole village.'],
+    board: ["All five lamps lit means every boat's out. Top one dark means the keeper's asleep.", "Tide's out by noon. You can walk to the reef and back, if you're quick."],
+    tailor: ["Light cotton, and loose. The sun here doesn't take no for an answer.", 'A wide hat, and something red. The lion-dogs like red.'],
+  },
 };
 
 /** The four in each town with a line of their own: who they are, and what they say as you walk up (`freed`: once the Yeti is). */
@@ -195,4 +213,19 @@ export const FOLK = {
     berries: { who: 'A girl with a basket of berries', line: 'Rowan berries. Too sour to eat. We eat them anyway, with honey.' },
     leaves: { who: 'Somebody raking leaves', line: "I rake the leaves down the hill, and the wind brings them up again. We've an understanding." },
   },
+  Warmwell: {
+    fisher: { who: 'A fisher back from the nets', line: 'Out at dawn, back by noon, in the springs by one. Best job there is.' },
+    eggs: { who: 'A boy with a basket of eggs', line: "Three hundred and they're perfect. I lost count at a hundred and twelve. These might be soup." },
+    soaking: { who: 'An old woman in the springs', line: "Come in, the water's lovely. No, leave your boots. Not on my head." },
+    thatch: { who: 'Somebody clearing snow off the thatch', line: 'Too much snow and the roof comes in. Too little and the house is cold. I live up here, mostly.' },
+  },
+  Lionhead: {
+    keeper: { who: 'The lamp-keeper', line: 'Five lamps, five flights, twice a day. My knees have opinions.' },
+    roofer: { who: 'A roofer with a clay lion-dog', line: "Every new roof gets one. This one's for my sister's. It looks like her." },
+    reef: { who: 'A girl back from the reef', line: 'I found a shell as big as my head. I left it. Somebody was living in it.' },
+    drying: { who: 'Somebody laying fish out on the wall', line: "Sun on one side, wind on the other. By tomorrow it'll keep a year." },
+  },
 };
+
+/** Said once ever, in a town with hot springs: as you first wade into a pool (ashore/town-play.js). */
+export const SPRINGS = { in: 'Warm right through. Your boots will take a week to dry.' };

@@ -17,12 +17,14 @@ export default async function benches() {
   expect(same(Object.keys(T.TOPS), names) && same(Object.keys(KEEPSAKES), names), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home and each far one that can be walked, by the name in PORTS");
   expect(TOWN_TEXT.sit && TOWN_TEXT.found && TOWN_TEXT.view?.length === 2 && TOWN_TEXT.view[0].includes('{port}'), 'town-text.js: the bench has no prompt, banner or line for what was left there');
   // ---- the keepsakes: a wardrobe piece or a thing at the paint yard, each somebody's, and none without a town
-  const given = new Set();
+  // (earned at the top, by the town's record: a far port's is kept by its island, never its name; and a far thing at the paint yard isn't on the shelf till then)
+  const given = new Set(), { onShelf } = await load('paints.js'), { townKey } = await load('town-record.js'), keys = new Map(towns.filter((X) => X.far).map((X) => [X.name, townKey(X.I)]));
   for (const [name, { piece, paint, wrap }] of Object.entries(T.TOPS)) {
     const S = STYLES.find((x) => x.id === piece), P = PAINTS.find((x) => keyOf(x) === paint);
     expect(!!S !== !!P, `${name}: its keepsake (${piece || paint}) is no wardrobe piece or paint-yard thing`);
     if (S) expect(S.source === 'town' && S.hint?.includes(name), `${name}: ${piece} should come from a town (source 'town'), its hint naming it`);
-    if (P) for (const top of [false, true]) expect(!!P.earn && isEarned({ rival: { flags: {} }, wardrobe: [], paints: [], towns: { [name]: { walked: 1, top, met: [] } } }, P, {}) === top, `${name}: ${paint} should be earned by sitting there and by nothing less`);
+    if (P) for (const top of [false, true]) expect(!!P.earn && isEarned({ rival: { flags: {} }, wardrobe: [], paints: [], towns: { [keys.get(name) || name]: { walked: 1, top, met: [] } } }, P, {}) === top, `${name}: ${paint} should be earned by sitting there and by nothing less`);
+    if (P) for (const top of [false, true]) expect(onShelf({ rival: { flags: {} }, wardrobe: [], paints: top ? [paint] : [] }, P, {}) === (top || !keys.has(name)), `${name}: ${paint} should ${keys.has(name) ? 'stay off the shelf until it is yours: it names the port' : 'be on the shelf, locked'}`);
     expect(!given.has(piece || paint) && given.add(piece || paint), `${name}: ${piece || paint} is another town's too`);
     expect(/^#[0-9a-f]{6}$/.test(wrap || ''), `${name}: the cloth round its keepsake has no colour`);
     expect(KEEPSAKES[name]?.line && !/[—{]/.test(KEEPSAKES[name].line), `${name}: no line for its keepsake's card`);
@@ -56,8 +58,9 @@ export default async function benches() {
     const K = L.way.keepsake, under = surfaceAt(L, K.x, K.z, K.y + 0.5);
     expect(P.length > from, `${name}: no parcel by the bench`);
     expect(far < 3.6 && Math.abs(lo - under) < 0.12 && hi - lo < 0.8, `${name}: the parcel is ${far.toFixed(1)} m from the bench's spot, its foot ${(lo - under).toFixed(2)} m off the ground`);
+    // (a tower you go up inside is cut open while you are up there: its walls are not drawn, so not in the way: ashore/town-inside.js)
     // ---- the camera, from behind you as you stand there up to the view, a drag to each side, and back: never in a wall, and no jump
-    const solids = L.colliders.filter((c) => c.tag !== 'rail' && c.tag !== 'air' && spanOf(c)[1] - spanOf(c)[0] > 0.3);
+    const solids = L.colliders.filter((c) => c.tag !== 'rail' && c.tag !== 'air' && !(L.inside && (c.tag === 'shell' || c.tag === 'inside')) && spanOf(c)[1] - spanOf(c)[0] > 0.3);
     for (const aspect of [1.6, 0.46]) {
       const at = `${name}${aspect < 1 ? ', on a phone' : ''}`, pos = eye(), look = eye(), cam = new FollowCamera({ aspect, fov: 60, position: pos, lookAt: (x, y, z) => look.set(x, y, z) }, L), ctl = new CharacterController(L, ASHORE), D = T.benchOf(L), V2 = T.viewOf(L, name, { ship, tall: aspect < 1 });
       ctl.teleport(B.x, B.y + 0.05, B.z, B.yaw); cam.snap(ctl, B.yaw);

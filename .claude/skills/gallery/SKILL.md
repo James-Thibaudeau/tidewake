@@ -77,7 +77,8 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `ship=<tier>`.
   `port=Rowanmouth|Warmwell|Lionhead` is the eastern kit in its three palettes; `low=1`.
 - `near`: a style's near kit side by side on a plain floor: `show=near&port=<port>&set=signs|goods|street&view=spot`, `low=1`.
-  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|Warmwell|Lionhead` walks the eastern towns (the game walks Rowanmouth so far; its people are out here too): sheets `east-streets`, `east-doors`, `east-streets-low`.
+  Sheet `east-near`. On foot, `show=street&port=Rowanmouth|Warmwell|Lionhead` walks the eastern towns: sheets `east-streets`, `east-doors`, `east-streets-low`.
+  Warmwell also has `at=springs|spur` (the pools, and you in one), Lionhead `at=door|storey0-4|gallery` (the pagoda's way in, and each floor as the game's camera sees it, cut open; `tall=1`): sheet `village-ways`.
 - Rowanmouth, the far sea's harbour (24.6b), is a `town` as any port: `show=town&port=Rowanmouth&view=spot&at=town|feature|mouth|piers|quay|hill|house|garden`
   (`feature` is the great gate), `house=0-3` the shares of the house on the hill that are paid, `low=1`, `lod=mid|far`.
   Sheets `harbour`, `harbour-far`, `harbour-house`, `harbour-house-low`.
@@ -132,7 +133,7 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `phase=<0-1>` holds the stride.
 - A big subject takes `at=<place>` with `view=spot` for a close look at one place
   (`show=archway&at=keystone&view=spot`). A generated island's `level` takes
-  `at=moat|cliff|mesa|chest|top|crab|gull|arch|feature|boulder|ladder|notch|notchout|vine|vinetop` (`feature`: what a plan for round islands is: its falls, battlements, terraces, ravine or hole; `vine`: its first vines and their frame side-on, `vinetop` close on where the first one hangs; sheet `plans-vines`; `notch`: a Spine's first notch crossed by ladder, `notchout` its ladder out; sheet `notches`; `name=<a real ordinary island>` shows its own level, landed on facing home or `from=<degrees>` round from there), with `critter=alert|snap|sulk|hang|dive`
+  `at=moat|cliff|mesa|chest|top|crab|gull|arch|feature|boulder|ladder|notch|notchout|vine|vinetop` (`feature`: what a plan for round islands is: its falls, battlements, terraces, ravine or hole; `vine`: its first vines and their frame side-on, `vinetop` close on where the first one hangs; sheet `plans-vines`; `notch`: a Spine's first notch crossed by ladder, `notchout` its ladder out; sheet `notches`; `boulder`: its first boulder side-on, `sunk=1` with every bridge's boulder down in its gap; sheet `hilltops`; `name=<a real ordinary island>` shows its own level, landed on facing home or `from=<degrees>` round from there), with `critter=alert|snap|sulk|hang|dive`
   to hold its first crab or gull at one moment, and a cold one `at=pond|gust`
   with `gust=calm|warn|blow`.
 
@@ -148,7 +149,7 @@ and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore`, `pieces-sea`, `cairn`, `cairn-places`, `kraken`, `pacer`, `sea`, `sea-shadows`, `foam`, `shallows`, `rough`, `rogue`, `forms`,
 `forms-small`, `forms-water`, `moon-island`, `towns`, `town-places`, `town-far`,
-`town-kits`, `towns-low`, `villages`, `village-features`, `village-far`, `east-kits`, `east-places`, `east-close`, `east-streets`, `east-doors`, `east-near`, `east-streets-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
+`town-kits`, `towns-low`, `villages`, `village-features`, `village-ways`, `village-far`, `east-kits`, `east-places`, `east-close`, `east-streets`, `east-doors`, `east-near`, `east-streets-low`, `town-street`, `town-streets`, `town-streets-north`, `town-streets-south`, `town-street-low`, `town-benches`, `town-benches-tall`, `town-seats`, `town-keepsakes`, `mast-lanterns`, `town-folk`, `town-folk-south`, `town-folk-night`, `town-folk-round`, `islands`, `island-places`, `cold-places`, `critters`,
 `dust`, `volcano`, `saltmarsh`, `oldsaltmarsh-places`, `oldsaltmarsh-night`, `cinderhorn-places`, `cinderhorn-night`, `spire`,
 `frostspire-places`, `frostspire-night`, `ridge-look`, `ridge-places`,
 `ridge-dawn`, `ridge-night`, `ridge-data`, `ridge-reward`, `avalanche`, `avalanche-lights`, `avalanche-frostspire`, `parka-slide`, `yeti`, `yeti-lights`, `dive`, `dive-tank`, `dive-diver`, `dive-life`, `dive-lights`, `dive-low`… (`gallery.list()` has

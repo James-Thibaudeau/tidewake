@@ -27,7 +27,9 @@ export class PorchUI {
 
   porchHTML() {
     const g = this.game, H = g.home, V = H.visit, name = g.state.profile?.name || 'Captain';
-    const fill = (s) => s.replace(/\{captain\}/g, name);
+    // (a blank that opens a sentence gets a capital: "Twelve! He'd be green.")
+    const vars = { captain: name, ...H.newsVars };
+    const fill = (s) => s.replace(/\{(\w+)\}/g, (m, k, at) => (vars[k] === undefined ? m : at === 0 ? vars[k][0].toUpperCase() + vars[k].slice(1) : vars[k]));
     const art = `<div class="porchArt"><svg viewBox="0 0 320 170" aria-hidden="true">${STORY_ART.home()}</svg></div>`;
     const card = (did, says, extra = '') => `<div class="card porchCard">${did ? `<p class="did">${esc(fill(did))}</p>` : ''}<p class="says">“${esc(fill(says))}”</p>${extra}</div>`;
     if (!H.open || !V) return `${art}<div class="porchList"><div class="card porchCard"><p class="did">${esc(PORCH.locked)}</p></div></div>`;

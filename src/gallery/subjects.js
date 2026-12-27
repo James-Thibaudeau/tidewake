@@ -1289,7 +1289,10 @@ function level(q, stage) {
   const lv = generateLevel(I, opts);
   stage.add(lv.group);
   // (its boulders and their grooves, drawn as the game draws them: ashore.js)
-  const bArt = lv.boulders?.length ? buildBoulders(new Boulders(lv, ASHORE)) : null;
+  // (sunk=1: each one a bridge pushed home, down in its gap)
+  const rolled = lv.boulders?.length ? new Boulders(lv, ASHORE) : null;
+  if (rolled && q.sunk === '1') for (const st of rolled.list) if (st.b.edge != null) rolled.place(st, st.G.len);
+  const bArt = rolled ? buildBoulders(rolled) : null;
   if (bArt) lv.group.add(bArt.group);
   // (its vines, hanging still: ashore.js draws them the same way)
   const vArt = lv.vines?.length ? buildVines(lv.vines) : null;
@@ -1456,7 +1459,7 @@ const PARAMS = {
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
   oldsaltmarsh: ['at'],
-  level: ['name', 'from', 'biome', 'seed', 'r', 'dist', 'plan', 'move', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['name', 'from', 'biome', 'seed', 'r', 'dist', 'plan', 'move', 'sunk', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],

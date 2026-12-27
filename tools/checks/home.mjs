@@ -15,11 +15,13 @@ export default async function home() {
   for (const k of Object.keys(NEWS_LINES)) if (!NEWS_KEYS.includes(k)) errors.push(`home-text.js: a line for ${k}, which is no news`);
   // her lines: two or three short sentences at most (a fragment or two besides), no blanks left over, plain apostrophes
   const lines = [...Object.values(NEWS_LINES).map((L) => L.says), ...Object.values(GIFT_LINES).map((G) => G.says), PORCH.first.says, ...PORCH.away, ...PORCH.quiet, PORCH.more];
+  // (approved as they stand, five short sentences each: docs/far-sea-text.md lines 86 and 91)
+  const five = [NEWS_LINES['far:crossed'].says, NEWS_LINES['far:harbor'].says];
   for (const l of lines) {
     const n = l.split(/[.!?](?:\s|$)/).filter((x) => x.trim()).length;
-    if (n > 4 || l.length > 180) errors.push(`her line runs long (${n} sentences, ${l.length} characters): "${l.slice(0, 50)}..."`);
+    if (n > (five.includes(l) ? 5 : 4) || l.length > 180) errors.push(`her line runs long (${n} sentences, ${l.length} characters): "${l.slice(0, 50)}..."`);
     if (/[\u2018\u2019\u201c\u201d]/.test(l)) errors.push(`curly quotes in "${l.slice(0, 50)}..."`);
-    if (/\{(?!captain\})\w+\}/.test(l)) errors.push(`a blank the game doesn't fill in "${l.slice(0, 50)}..."`);
+    if (/\{(?!captain\}|n\}|island\}|harbor\}|flower\})\w+\}/.test(l)) errors.push(`a blank the game doesn't fill in "${l.slice(0, 50)}..."`);
   }
   const knitted = STYLES.filter((s) => s.source === 'grandma').map((s) => s.id);
   for (const G of GIFTS) {

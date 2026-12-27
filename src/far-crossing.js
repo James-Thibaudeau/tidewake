@@ -61,11 +61,12 @@ export class Crossing {
       const l = this.lines.shift();
       if (l.sub) g.ui.banner(l.text, l.sub); else g.ui.toast(l.text, 'info');
     }
+    if (this.to === 'far') this.far.crew.crossing(t, dt, C.seconds - C.lift); // (what his crew say on the way: far-crew.js)
     if (this.to === 'far' && !this.called && t >= C.seconds - C.lift + 3) {
       this.called = true;
-      const wren = g.crew?.aboard?.some((M) => M.id === 'wren'), land = FAR_TEXT.crossing[this.first ? 'first' : 'again'];
+      const wren = this.far.crew.has('wren'), land = FAR_TEXT.crossing[this.first ? 'first' : 'again'];
       g.ui.banner(land.text, land.sub);
-      g.ui.toast(wren ? FAR_TEXT.crossing.landWren : FAR_TEXT.crossing.land, 'info');
+      if (wren) this.far.crew.landfall(); else g.ui.toast(FAR_TEXT.crossing.land, 'info');
     }
     if (t >= C.seconds) { this.done = true; this.far.arrive(this); }
   }

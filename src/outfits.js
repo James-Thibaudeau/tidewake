@@ -10,7 +10,7 @@ import { SKIN_TONES, HAIR_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
 import { part, mergeParts, inward, group, flat, cyl, sph, box, tor, cone, mix, PI, TAU, HC, HEAD_SCALE, GOLD } from './outfit-kit.js';
 import { buildHead } from './outfit-head.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
-import { HARBOR, harborTail, watchCloak, furCollar, SMOCK, smock, coralBrooch, redSash } from './outfit-town.js';
+import { HARBOR, harborTail, watchCloak, furCollar, SMOCK, smock, QUILTED, quilted, coralBrooch, redSash } from './outfit-town.js';
 
 export { part, mergeParts, HC, HEAD_SCALE };
 
@@ -41,7 +41,7 @@ function resolve(p) {
 
 // How far the outer layer sits from the torso centre at chest height, so
 // straps and packs ride on top of whatever is worn.
-const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238, parka: 0.272, smock: 0.254 };
+const CHEST_R = { vest: 0.232, sailor: 0.222, tank: 0.222, coat: 0.262, poncho: 0.292, jumper: 0.238, parka: 0.272, smock: 0.254, quilted: 0.262 };
 // Half the angle each poncho panel (front, back) wraps; the rest is open at the sides
 const PONCHO_HALF = 0.82;
 // The middle height of the sailor shirt's collar flap on the back
@@ -114,6 +114,9 @@ function backProfile(p) {
   } else if (top === 'smock') {
     ring(SMOCK.top, SMOCK.hem, SMOCK.r0, SMOCK.r1);
     dome(SMOCK.top, SMOCK.r0, SMOCK.r0 * 0.5);
+  } else if (top === 'quilted') {
+    ring(QUILTED.top, QUILTED.hem, QUILTED.r0, QUILTED.r1);
+    dome(QUILTED.top, QUILTED.r0, QUILTED.r0 * 0.5);
   }
 
   if (p.extra.style === 'satchel') {
@@ -302,7 +305,7 @@ export function buildOutfit(p) {
   );
   buildHead(B, p, c);
   // long skirts of cloth at the hip: the arms hang a little wider to clear them
-  const armOut = { coat: 0.09, poncho: 0.04, parka: 0.06, smock: 0.05 }[p.top.style] ?? 0;
+  const armOut = { coat: 0.09, poncho: 0.04, parka: 0.06, smock: 0.05, quilted: 0.055 }[p.top.style] ?? 0;
   return { parts: B, tail, armOut };
 }
 
@@ -461,8 +464,8 @@ function buildTorso(B, p, c, R) {
       B.hem.push(flat(drape(at(-0.01) + 0.003, at(-0.135) + 0.003, -0.01, -0.135, c.bottom.dark, { seg: 1, rows: 4, ts: a, tl: 0.05 })));
     }
   }
-  // (a jumper, a parka and a smock come down over the belt)
-  if (top !== 'jumper' && top !== 'parka' && top !== 'smock') {
+  // (a jumper, a parka, a smock and a quilted jacket come down over the belt)
+  if (top !== 'jumper' && top !== 'parka' && top !== 'smock' && top !== 'quilted') {
     T.push(
       part(cyl(0.245, 0.245, 0.055, 16), BELT, { y: 0.11 }),
       part(box(0.085, 0.065, 0.03), BUCKLE, { y: 0.11, z: 0.245 }),
@@ -551,6 +554,8 @@ function buildTorso(B, p, c, R) {
     for (const a of [-0.21, 0.21]) for (const y of [0.2, 0.28, 0.36]) T.push(flat(part(sph(0.016, 8, 6), tc.dark, onBody(R, a, y, 0.002))));
   } else if (top === 'smock') {
     smock(T, B.hem, tc, crewKit(R));   // Driftwood Landing's (outfit-town.js)
+  } else if (top === 'quilted') {
+    quilted(T, B.hem, tc, sc, crewKit(R));   // Warmwell's (outfit-town.js)
   } else if (top === 'parka') {
     const K = PARKA;
     T.push(
@@ -601,7 +606,7 @@ function buildArms(B, p, c) {
         part(sph(0.058, 10, 8), c.skin),
         tube(0.056, 0.045, 0, -L1, c.skin),
       );
-    } else if (top === 'coat' || top === 'jumper' || top === 'smock') {
+    } else if (top === 'coat' || top === 'jumper' || top === 'smock' || top === 'quilted') {
       SH.push(
         part(sph(0.07, 10, 8), tc.base),
         tube(0.068, 0.058, 0, -L1, tc.base),
@@ -631,11 +636,11 @@ function buildArms(B, p, c) {
         hoop(0.058, 0.026, -wrist + 0.03, PARKA.fur),
         tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
       );
-    } else if (top === 'coat' || top === 'jumper' || top === 'smock') {
+    } else if (top === 'coat' || top === 'jumper' || top === 'smock' || top === 'quilted') {
       EL.push(
         part(sph(0.058, 8, 6), tc.base),
         tube(0.058, 0.05, 0, -wrist + 0.03, tc.base),
-        hoop(0.05, 0.013, -wrist + 0.03, top === 'coat' ? sc.base : tc.dark),
+        hoop(0.05, 0.013, -wrist + 0.03, top === 'coat' || top === 'quilted' ? sc.base : tc.dark),
         tube(0.036, 0.036, -wrist + 0.03, -wrist, c.skin),
       );
     } else {

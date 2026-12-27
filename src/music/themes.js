@@ -82,6 +82,32 @@ export const THEMES = {
     },
   },
 
+  // The far sea, past the edge of the chart: the same horizon as the open sea's, and nobody has
+  // been there. A Mixolydian, the major with the flat seventh that sea shanties lean on: it strides
+  // up the chord, drops to the bright G and comes up again. The third phrase climbs a step a bar to
+  // the top, and the last comes home by way of grandfather's tune. Its notes are home waters' own.
+  beyond: {
+    key: 'A mixolydian', steps: 8, beats: 4,
+    phrases: {
+      sail: {
+        chords: 'A | G | D | A',
+        tune: 'A4 - C#5 E5 - A5 - E5 | G5 - F#5 D5 B4 - D5 - | F#5 - E5 D5 F#5 - A5 - | E5 - - C#5 E5 - - -',
+      },
+      yonder: {
+        chords: 'A | G | Bm | G A',
+        tune: 'A4 - C#5 E5 - A5 - B5 | B5 - A5 G5 D5 - G5 - | F#5 - D5 B4 D5 - F#5 - | G5 - B5 - A5 - - -',
+      },
+      lift: {
+        chords: 'D | Em | G | A',
+        tune: 'A5 - F#5 A5 D6 - A5 - | B5 - G5 E5 G5 - B5 - | D6 - B5 G5 B5 - D6 - | C#6 - A5 - E5 - A5 -',
+      },
+      landfall: {
+        chords: 'D | G | A | A',
+        tune: 'D5 - - E5 F#5 - A5 - | B5 - A5 G5 B5 - D6 - | C#6 - A5 E5 G5 - E5 - | A5 - - E5 A5 - - -',
+      },
+    },
+  },
+
   // The storm: a reel in a hurry. The tune runs, falls back on its first
   // note and runs again; the middle climbs a step at a time, like the seas.
   tempest: {
@@ -234,6 +260,24 @@ export const CUES = {
       rhythm: { vol: 0.3, from: 1, pattern: 'b . . b . . b .' },
       drums: { vol: 0.32, from: 2, pattern: 'd . s . . s . s' },
       descant: { voice: 'whistle', vol: 0.45, from: 3, shift: 12 },
+    },
+  },
+
+  // The far sea (24.8): a brass call over warm strings. The horn has the tune, low and
+  // broad, over a guitar that strides and a harp that rolls; under way a
+  // fiddle takes the tune up an octave over it, and at full sail a second drum joins the first.
+  far: {
+    theme: 'beyond', tempo: 112, gain: 1,
+    form: ['sail', 'yonder', 'lift', 'landfall'], rest: [18, 40],
+    drift: 'A | G | D | A',
+    layers: {
+      bed: { voice: 'strings', vol: 0.4, oct: 3 },
+      bass: { voice: 'guitar', vol: 0.75, from: 1, oct: 2, pattern: '1 - - 1 5 - 8 -' },
+      melody: { voice: 'horn', vol: 1, from: 1, shift: -12 },
+      counter: { voice: 'harp', vol: 0.45, from: 1, oct: 3, pattern: '1 5 8 5 3 8 5 8' },
+      rhythm: { vol: 0.32, from: 1, pattern: 'd . . d . . d .' },
+      descant: { voice: 'fiddle', vol: 0.6, from: 2 },
+      drums: { vol: 0.3, from: 3, pattern: 'b . s b . s b s' },
     },
   },
 
@@ -691,6 +735,18 @@ for (const zone of ['reach', 'rip', 'swell']) {
 // The islands: a theme for each biome and landmark, and their cues.
 Object.assign(THEMES, ISLAND_THEMES);
 Object.assign(CUES, ISLAND_CUES);
+
+// The far sea by the russet isles (and in Rowanmouth's water): the same tune, turned to autumn. The fiddle has it from the
+// start, a ukulele chops where the harp rolled, and a flute joins it under way.
+CUES['far-russet'] = {
+  ...CUES.far, gain: 1,
+  layers: {
+    ...CUES.far.layers,
+    melody: { voice: 'fiddle', vol: 1, from: 1 },
+    counter: { voice: 'ukulele', vol: 0.5, from: 1, oct: 4, pattern: '. 1 3 5 . 5 3 1' },
+    descant: { voice: 'flute', vol: 0.5, from: 2 },
+  },
+};
 
 // The sea's colour near an island of a biome: `coastal-cold`, `open-tropical`.
 // The band's cue with some layers changed, so the tune and the key are the same.

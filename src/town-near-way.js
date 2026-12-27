@@ -10,7 +10,10 @@
 // is left out. On Low the rails have half the posts and no middle bar.
 // Pure: no three.js, no DOM.
 import { WOOD } from './town-bits.js';
+import { DOORWAY } from './town-east-villages.js';
 import { inPlan, spanOf } from './ashore/town-ways.js';
+
+const INSIDE = '#4a2f22'; // what shows through an open doorway: a dim room
 
 // a rail: its posts this far apart at most, its top bar this high over the walk; a wall in place of one, its height and thickness
 const RAIL = { gap: 1.2, low: 3.2, high: 1.0, post: 0.09, bar: 0.08, wall: 0.8, thick: 0.17 };
@@ -40,7 +43,7 @@ function hidden(c, among, groundAt, most = 9) {
  */
 export function wayItems(level, kit, { low = false } = {}) {
   const colors = level.town.spec.colors, timber = colors.timber || WOOD, walls = kit.rail === 'wall', out = [], posts = [];
-  const boxes = level.way.colliders.filter((c) => c.type === 'obox' && !c.drawn), solid = boxes.filter((c) => c.tag !== 'rail');
+  const boxes = level.way.colliders.filter((c) => c.type === 'obox' && !c.drawn && c.tag !== 'inside'), solid = boxes.filter((c) => c.tag !== 'rail');
   const put = (c, y, parts) => out.push({ kind: 'way', M: { x: c.c[0], y, z: c.c[2], yaw: c.rot }, parts, seed: 0, solid: false, reach: 0 });
   const endOf = (c, along, e) => { const l = e * (along ? c.h[0] : c.h[2]); return [c.c[0] + (along ? Math.cos(c.rot) : Math.sin(c.rot)) * l, c.c[1] - c.h[1], c.c[2] + (along ? -Math.sin(c.rot) : Math.cos(c.rot)) * l]; };
   const rails = boxes.filter((c) => c.tag === 'rail').map((c) => { const along = c.h[0] >= c.h[2]; return { c, ends: [endOf(c, along, 1), endOf(c, along, -1)] }; });
@@ -67,6 +70,12 @@ export function wayItems(level, kit, { low = false } = {}) {
     }
     for (const [y, t] of low ? [[RAIL.high, RAIL.bar]] : [[RAIL.high, RAIL.bar], [RAIL.high * 0.5, RAIL.bar * 0.7]]) parts.push(['box', timber, along ? len : t, t, along ? t : len, 0, y - t / 2, 0, ends + (low ? 'u' : '')]);
     put(c, foot, parts);
+  }
+  // a building you go up inside (town-near-inside.js draws that): its two doorways, standing open; only ever seen from outside
+  const I = level.inside;
+  if (I) {
+    const F = I.frame, lo = I.storeys[0], hi = I.storeys[I.storeys.length - 1], [f, r] = [DOORWAY.front, DOORWAY.side];
+    out.push({ kind: 'way', M: { x: F.x, y: F.floor, z: F.z, yaw: F.yaw }, seed: 0, solid: false, reach: 0, parts: [['quad', INSIDE, f[0] * 2, f[1], 'f', 0, lo.y, lo.w / 2 + 0.045], ['quad', INSIDE, r[0] * 2, r[1], 'r', hi.w / 2 + 0.045, hi.y, 0]] });
   }
   return out;
 }

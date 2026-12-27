@@ -2,12 +2,13 @@
 // ui/book.js, ashore/cairn-play.js): provisions at the Stores, the edge's card, the shipwright on why the current
 // turned you, the crossing out and home, provisions at sea and running out, the chart's far page, naming and the
 // title block, his last cairn and its page, the far harbor and the two fishing villages (far-port.js), Sable there
-// (far-sable.js), the house on the hill, and the pressed-flower book's far page.
+// (far-sable.js), the house on the hill, Wren's calls and what his crew say out there (far-crew.js), and the pressed-flower
+// book's far page.
 //
 // The words are docs/far-sea-text.md, approved 2026-12-23: a line changed here is changed there too. What that
 // file has no line for is a plain label (the chart's buttons and counts, the days left at sea, the far edges'
-// warning, the race's title and goal), and says nothing in anybody's voice. Grandma's news, the crew's lines and the rest
-// of Wren's calls are in that file, and come in as they are built (24.8); so are the villages' lines on foot (24.7's other half).
+// warning, the race's title and goal), and says nothing in anybody's voice. What Grandma says of it
+// is in home-text.js, and what is said on foot in the three ports in town-text.js.
 //
 // Pure: no three.js and no DOM.
 
@@ -37,8 +38,29 @@ export const FAR_TEXT = {
     // land in sight: a banner (the first crossing's, then every later one's), and who says so
     first: { text: 'Land', sub: 'A smudge on the horizon, where no chart has anything' },
     again: { text: 'Past the edge', sub: 'The far sea' },
+    // (and, with Wren aboard, she calls it instead: call.ahead)
     land: 'A smudge on the horizon, dead ahead.',
-    landWren: 'Wren: "Land! Dead ahead!"',
+  },
+  // Wren's calls, once she is aboard (far-calls.js says which): {side} is one of `sides`, {points} one of `points`
+  call: {
+    ahead: 'Land! Dead ahead!',
+    bow: 'Land! {points} points to {side}!',
+    beam: 'Land on the {side} beam!',
+    astern: "Land astern! We sailed right past it. Don't tell anyone.",
+    reef: 'Rocks! Broken water off the {side} bow!',
+    harbor: 'Sails! A town, and three piers!',
+    sides: { port: 'port', starboard: 'starboard' },
+    points: { 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six' },
+  },
+  // his old crew, those who are aboard (crew-rules.js CREW), each line said once: on the crossing, at sea after you have
+  // named an island ({island}, the last one named), and at his cairn
+  crew: {
+    hattie: { cross: "Two days of my soup and not one complaint. I'll take that as a yes.", sea: "{island}! I'll make a soup and call it that. You'll like it, or else.", cairn: 'A pile of stones and a page, and not a crumb. He never could pack a proper lunch.' },
+    bram: { cross: "Forty years at sea and I've never been off the chart. Hold the mast, someone. I want to sing.", sea: '{island}. Good name. Short enough to shout in a gale.', cairn: "He went past the edge and never told me. I'd have come, you know. I'd have steered." },
+    wren: { cross: "Nothing ahead but ocean. Best view I've had in twenty years.", sea: "I see three more out there you haven't named. Hurry up.", cairn: "He always made me call land first, then said he'd seen it. This one he really did see first." },
+    chips: { cross: "Listen to her creak. That's a happy ship, that is.", sea: "{island}. I'll carve you a sign for it. Measure twice.", cairn: "He built it well, for a man who couldn't put up a shelf. Not one stone's moved." },
+    ingrid: { cross: 'No chart, no soundings, no idea. Wonderful. Wake me if we hit anything.', sea: "{island}. I'll ink it in properly when we're home.", cairn: "That's his hand on the page. I'd know it anywhere. It's dreadful." },
+    pip: { cross: "Can I steer? Just for a bit? I won't tell anyone it was a gale this time.", sea: '{island}! Can the next one be called Pip? Just a little one.', cairn: 'He told me once that the best islands are the ones you go back for. I thought he meant Port Haven.' },
   },
   // the provisions shelf at the Stores (Port Haven, once his ship is launched and sailed with Grandma)
   stores: {
@@ -57,7 +79,6 @@ export const FAR_TEXT = {
     day: 'One day of stores left. When they run out, the crew will take her home.',
     low: 'Less than a day of stores left',
     out: 'The last of the stores is gone. The crew turn her for home. Your gold is safe in the hold.',
-    grandma: 'Grandma: "Came home hungry? So did he, every time. The crew used to say they could smell my kitchen from the edge of the chart."',
     turnHome: 'Turn for home',
     edge: 'The far edge: the current turns you back',
   },

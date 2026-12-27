@@ -163,7 +163,7 @@ src/
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
                   (island levels), plans.js (which plan lays out each island, and its
                   level's version in the save) + kit.js (what plans share) + plans/climb.js +
-                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-notch.js (a Spine's notches, down one ladder and up another) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + island-moves.js (which move each island is about) + set-pieces.js (each island's set piece: the kits, who gets which, where it stands, its spot at sea; pure) + set-piece-art.js (how each kit looks) + set-piece-more.js (the last six) + set-piece-bits.js (the shapes and colours they share) + far-cairn.js (his last cairn: how big, and where it stands ashore and at sea; pure) + far-cairn-art.js (its look) + cairn-play.js (lifting the stone, and his page) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
+                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-notch.js (a Spine's notches, down one ladder and up another) + plans/coast-tor.js (a boulder bridge between Twin peaks' hilltops) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + island-moves.js (which move each island is about) + set-pieces.js (each island's set piece: the kits, who gets which, where it stands, its spot at sea; pure) + set-piece-art.js (how each kit looks) + set-piece-more.js (the last six) + set-piece-bits.js (the shapes and colours they share) + far-cairn.js (his last cairn: how big, and where it stands ashore and at sea; pure) + far-cairn-art.js (its look) + cairn-play.js (lifting the stone, and his page) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the twelve flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
@@ -230,6 +230,7 @@ src/
                   places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
                   walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
                   draws in all) + town-people-play.js (the game's side: who says what as you walk up) +
+                  town-inside.js (going up inside Lionhead's pagoda: cut open at the storey you are on) +
                   town-bench.js (the bench at the top: sitting down, the view, the keepsake beside it),
                   dive-layout.js + dive-validate.js (a dive site's level by its kind: a reef
                   garden, kelp, a wreck, under the ice; laid on the plans' kit and held to
@@ -303,6 +304,7 @@ src/
   town-record.js  what the save keeps of the towns you have walked, and under what name (pure)
   town-tops.js    the bench at the top of each town: how its view is framed, the keepsake beside it, how near the top you are (pure)
   town-near-way.js  the way up drawn in the near kit: stairs, galleries, rails, the bench, the keepsake's parcel (pure)
+  town-near-inside.js  the inside of a building you go up (Lionhead's pagoda), a storey at a time (pure)
   sea-slipway.js  Port Haven's slipway and grandfather's ship on it at each stage; the buoy and plaque where she lay
   boat.js         the Boat class (the player's boat and the Redwing): sailing physics, collisions
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
@@ -349,6 +351,8 @@ src/
   far-text.js     the far sea's lines, as docs/far-sea-text.md has them: the edge's card, the shipwright, the crossing, provisions, the chart and naming, his last cairn, the harbour, Sable there and the house (pure)
   set-piece-text.js what each set piece is called and where it stands, for the chart's card (pure)
   far.js          past the edge of the chart, the game's side (game.far): which sea is live (its islands, shallows and waves), the edge's card, the crossing out and home, provisions bought and used, running out, a wreck out there, far islands seen, the far page inked as you sail, naming a far island
+  far-calls.js    what is called out past the edge, as rules: Wren's calls for land and reefs by their bearing, and who of his crew speaks next (pure)
+  far-crew.js     his crew past the edge (game.far.crew): Wren's calls as you sail, and the six's lines on the crossing, after a name and at the cairn
   far-crossing.js the crossing's scene: a minute in the haze while the days go by, the other sea made live, the run in
   far-harbour.js  where things are at the far sea's harbour, from its island: the three piers, the great gate, the Redwing's berth, the last island before it and Sable's race in (pure)
   far-port.js     the far sea's ports as you sail to them (game.far.port): the harbour and the two villages found and docked at, coming to there, their boards; the harbour's own: the house on the hill and its shares

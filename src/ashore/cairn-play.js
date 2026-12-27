@@ -3,7 +3,8 @@
 // beside it offers to lift the top stone; `update()` plays the lifting: the explorer turns to it with both hands on
 // the stone, it comes up off the page, and the card with his page comes up. The stone goes back when the card
 // closes, and the page is under it for as often as you want to read it. The first time, state.far.cairn is set
-// and saved at once, and a line says whose the rest of the sea is.
+// and saved at once, and a line says whose the rest of the sea is; then those of his crew who are aboard
+// each say their line about it (far-crew.js).
 import { CAIRN, LIFTED, POLE, handsAt } from './far-cairn.js';
 import { FAR_TEXT } from '../far-text.js';
 import { wrapAngle, clamp, damp } from '../util.js';
@@ -79,5 +80,6 @@ export class CairnPlay {
     await g.ui.showFound({ eyebrow: T.eyebrow, title: T.title, page: { text: T.page, sign: T.sign }, main: T.main });
     if (this.step === 'read') this.step = 'back';
     if (first) g.ui.toast(T.after, 'gold');
+    g.far?.crew.atCairn(() => !!this.C && g.mode === 'ashore'); // (his crew's word on it: far-crew.js)
   }
 }

@@ -8,7 +8,7 @@
 // Each field is a paint id, or null for the hull tier's own look.
 // Pure: no three.js and no DOM, so tools/check.mjs can run it in Node.
 import { CRIMSON } from './rival-text.js';
-import { AURORA, CASTAWAY, HONOURS } from './config.js';
+import { AURORA, CASTAWAY, FAR, HONOURS } from './config.js';
 import { drawingEarned } from './pen-pal-rules.js';
 import { BOOK_REWARDS } from './ashore/flowers.js';
 import { TOLD } from './yeti-text.js';
@@ -41,7 +41,7 @@ export const KINDS = {
 
 // ------------------------------------------------------------------ catalog
 // price: gold at the paint yard (bought once, then free to use on any part
-// of its kind). earn: unlocked by playing instead, never sold.
+// of its kind). earn: unlocked by playing instead, never sold. secret: not on the shelf until it is yours.
 // Colours are CSS hex. Cloth and flags may add a second colour and a pattern
 // (`stripe`, `chequer`, `band`, or a flag's `drawing` or `footprint`; a cloth may `fade` from its colour at the foot
 // to the second at the head); a flag may have a `swallow` (forked) tail.
@@ -100,6 +100,7 @@ export const PAINTS = [
   P('figurehead', 'seaSerpent', 'Sea serpent', 2500),
   P('figurehead', 'mermaid', 'Mermaid', 3000),
   P('figurehead', 'garland', 'Garland', 0, {}, EARN('bookPassed', 'More pages in your book of pressed flowers than in his')),
+  P('figurehead', 'lionDog', 'Lion-dog', 0, { secret: true }, EARN('lionhead', 'At the top of Lionhead, on foot')),   // (secret: a locked one would name the village)
   // hung at the masthead (boat/mast-lantern.js)
   P('masthead', 'paperLantern', 'Paper lantern', 0, { color: '#e8743a' }, EARN('lanternfall', 'At the top of Lanternfall, on foot')),
 ];
@@ -112,6 +113,8 @@ const BY_KEY = new Map(PAINTS.map((p) => [keyOf(p), p]));
 export function paintInfo(kind, id) { return BY_KEY.get(`${kind}:${id}`) || null; }
 /** The catalog entries of one kind, in shop order. */
 export function paintsOf(kind) { return PAINTS.filter((p) => p.kind === kind); }
+/** Is it on the shelf at all? A secret thing only once it is yours (cosmetics.js's `listed`, for the paint yard). */
+export const onShelf = (state, p, ctx) => !p.secret || ownsPaint(state, p.kind, p.id, ctx);
 /** The kind of paint a part takes ('hull' → 'paint'), or null for no such part. */
 export function kindOf(part) { return LIVERY_PARTS.find((p) => p.id === part)?.kind || null; }
 
@@ -133,6 +136,7 @@ const RULES = {
   refugees: (s) => s.eruption?.stage === 'done' && (s.eruption.quests || 0) >= 4,
   yeti: (s) => s.yeti?.stage === 'told',                                     // the Yeti freed and told at Frostharbor (yeti.js)   // the shipwright's tools, carried down from Old Saltmarsh (eruption-rules.js REFUGEE_QUESTS)
   lanternfall: (s) => !!s.towns?.Lanternfall?.top,                           // by the bench at the top of its lantern stair (town-tops.js)
+  lionhead: (s) => !!s.towns?.[`far:${FAR.villages.ids.south}`]?.top,        // by the bench at the top of its pagoda (the record's key: town-record.js townKey)
   honours: (s, ctx, p) => (ctx?.honours || 0) >= honoursAt(keyOf(p)),       // Phase 21: at 10, 25 and 40 honours (config.js HONOURS.rewards)
 };
 const honoursAt = (key) => HONOURS.rewards.find((R) => R.key === key)?.at ?? Infinity;

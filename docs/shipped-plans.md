@@ -5800,8 +5800,7 @@ by step, is in [STATUS.md](STATUS.md).
 **As built.** The rules held: every ordinary island in both seas has a plan
 that follows its coast (or, for a round one, an inland plan), a set piece
 and up to three moves, its own first; the test climber reaches the top of
-every one; old saves keep visited and their chests (`lv`, `RELEVELED`, 8 the
-next free). Where it differs:
+every one; old saves keep visited and their chests (`lv`, `RELEVELED`). Where it differs:
 - **Plans:** all twelve are built. Three small volcanoes keep Climb exactly
   as it was (Pumice Islet, Saltire Skerry, Tern Cay). No big island chains
   two plans.
@@ -5820,9 +5819,9 @@ next free). Where it differs:
   most, up to two more away from home, no move on more than half of a
   biome's islands in all. Built of the plans' own: floes, vines over water,
   boulder bridges and steps, a Horn's broken arm, the Sinkhole's pool, a
-  Tower's crumbling floors, ladders down a Spine's notches. Not built: a cave
-  and a vent out of a Sinkhole, swimming up the Falls, boulders to dam a
-  channel, a boulder bridge between hilltops.
+  Tower's crumbling floors, ladders down a Spine's notches, a boulder
+  bridge between Twin peaks' hilltops. Not built: a cave and a vent out of a
+  Sinkhole, swimming up the Falls, boulders to dam a channel.
 - **Ports** no longer stay menus for good: Phase 22 walks them.
 
 
