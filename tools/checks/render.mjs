@@ -1,6 +1,8 @@
 // The renderer (docs/rendering-plan.md): the quality settings, Low as it always was; every kind of material,
 // every file with shaders of its own and every file that colours shapes by hand is one the plan knows of
-// (tools/render-kinds.json), so nothing is missed when the light changes.
+// (tools/render-kinds.json), so nothing is missed when the light changes; the light from the sky (as bright as the
+// light it stands in for, and the same to the last digit where there is no sky) and what things are made of (every
+// surface in bounds and painted, `plain` nothing at all, marks cut hard, the shade's edge blind to bumps, nothing glowing).
 import { join, relative, sep } from 'node:path';
 import { readFileSync } from '../check-runner.mjs';
 import { ROOT, SRC, GALLERY, rel, load, files, source, lineOf } from './lib/source.mjs';
@@ -52,6 +54,65 @@ async function finish(errors) {
   return `${Object.keys(MOODS).length} moods, paints ${mean.toFixed(1)} from their swatches`;
 }
 
+/** The light from the sky (render/sky-rules.js). */
+async function skyLight(errors) {
+  const { SKY, faceDir, project, fromHemi, lightOn, ambientOf, belowOf, lum } = await load('render/sky-rules.js'), say = (t) => errors.push(`render/sky-rules.js: ${t}`);
+  const near = (a, b, by) => a.every((v, i) => Math.abs(v - b[i]) <= by), cube = (at) => { const sum = new Float64Array(27); for (let f = 0; f < 6; f++) project(f, (c, r) => at(f, c, r)).forEach((v, i) => { sum[i] += v; }); return sum; };
+  const dirOf = (f, c, r) => { const d = faceDir(f, (2 * (c + 0.5)) / SKY.size - 1, (2 * (r + 0.5)) / SKY.size - 1), l = Math.hypot(...d); return d.map((v) => v / l); };
+  // a hemisphere light's nine numbers are that light, whichever way a face looks: where there is no sky, nothing changes
+  const up = [0.86, 0.94, 1], down = [0.28, 0.38, 0.48], hemi = fromHemi(up, down);
+  for (const [x, y, z] of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [0, 0.6, 0.8]]) {
+    const want = up.map((u, k) => down[k] + (u - down[k]) * (0.5 * y + 0.5));
+    if (!near(lightOn(hemi, x, y, z), want, 1e-4)) say(`a hemisphere light comes out different on a face looking (${x}, ${y}, ${z})`);
+  }
+  // the cube is added up the right way round: an even sky is even, and one bright to the south lights what faces south
+  if (!near(lightOn(cube(() => [1, 1, 1]), 0, 1, 0), [Math.PI, Math.PI, Math.PI], 0.03)) say('an even sky of 1 does not light a face by pi');
+  const south = cube((f, c, r) => (dirOf(f, c, r)[2] > 0 ? [1, 1, 1] : [0, 0, 0]));
+  if (!(lightOn(south, 0, 0, 1)[0] > 5 * Math.abs(lightOn(south, 0, 0, -1)[0]))) say('a sky bright to the south lights what faces north');
+  // and by any sky the ambient is as bright in all as the hemisphere light was, never black on any side
+  for (const [name, top, horizon, night] of [['noon', [0.12, 0.35, 0.8], [0.6, 0.8, 0.95], 0], ['sunset', [0.3, 0.25, 0.5], [1, 0.45, 0.15], 0], ['night', [0.004, 0.006, 0.05], [0.01, 0.015, 0.09], 1]]) {
+    const below = belowOf(down, up, (lum(...top) + lum(...horizon)) / 2, true), sky = cube((f, c, r) => { const y = dirOf(f, c, r)[1]; return y < 0 ? below : horizon.map((h, k) => h + (top[k] - h) * y ** 0.6); });
+    const a = ambientOf(sky, hemi, night), l = (sh) => lum(sh[0], sh[1], sh[2]);
+    if (Math.abs(l(a) / l(hemi) - 1) > 1e-6) say(`${name}: the ambient is ${(l(a) / l(hemi)).toFixed(2)} times as bright as the light it stands in for`);
+    for (const d of [[0, 1, 0], [0, -1, 0], [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]]) { const k = lum(...lightOn(a, ...d)) / lum(...lightOn(hemi, ...d)); if (!(k > 0.6 && k < 1.5)) say(`${name}: a face looking (${d}) gets ${k.toFixed(2)} times the light it did (0.6 to 1.5)`); }
+  }
+}
+
+/** What things are made of (render/surfaces.js, surface-paint.js, toon-light.js). */
+async function surfaces(errors, islands) {
+  const { SURFACES, SURFACE_NAMES, SHINE, STEPS, MOST, FADE, AXIS, surfOf, surfaceAt } = await load('render/surfaces.js'), { SIZE, paintTile } = await load('render/surface-paint.js'), { BLOOM } = await load('render/look.js');
+  const say = (t) => errors.push(`render/surfaces.js: ${t}`);
+  if (SURFACE_NAMES[0] !== 'plain' || SURFACE_NAMES.length >= AXIS) say('plain comes first, and there is room for 63 more');
+  const P = SURFACES.plain;
+  if (P.rough !== 1 || ['metal', 'mirror', 'bump', 'mark', 'wash', 'wet', 'drift'].some((k) => P[k] !== 0)) say('plain must be nothing at all: it is what every shape is that says nothing');
+  if (!(MOST < BLOOM.from)) say(`a surface may come to ${MOST}, and bloom starts at ${BLOOM.from}: only lights glow`);
+  if (!(FADE[0] >= 10 && FADE[1] > FADE[0] && FADE[1] <= 80)) say(`marks fade from ${FADE.join(' to ')} m`);
+  if (STEPS.light.length !== STEPS.at.length + 1 || STEPS.light.some((v, i, a) => i && v <= a[i - 1])) say('the steps of a mirrored sky must go up');
+  for (const [name, S] of Object.entries(SURFACES)) {
+    for (const k of ['rough', 'metal', 'mirror', 'bump', 'mark', 'wash', 'wet', 'drift']) if (!(S[k] >= 0 && S[k] <= 1)) say(`${name}'s ${k} is ${S[k]} (0 to 1)`);
+    if (S.mark > 0.4 || S.wash > 0.12) say(`${name} is marked too hard (mark ${S.mark}, wash ${S.wash}: 0.4 and 0.12 at most): the paint under it must still read`);
+    if (S.mirror && S.rough >= SHINE.none) say(`${name} mirrors the sky and is rough`);
+    for (const axis of [0, 1, 2]) { const at = surfaceAt(surfOf(name, axis)); if (at.name !== name || (name !== 'plain' && at.axis !== axis)) say(`${name}'s number doesn't read back`); }
+    // painted: cut hard (a plank has its own colour, a second tone, a seam, and nothing between), and joined to itself all round
+    const T = paintTile(name), between = [0, 0], step = [0, 0], n = SIZE * SIZE;
+    if (name === 'plain') continue;
+    for (let i = 0; i < n; i++) if (S.mark && T[i * 4 + 3] > 77 && T[i * 4 + 3] < 178) between[0]++;
+    for (let k = 0; k < SIZE; k++) for (const [a, b, q] of [[k * SIZE, k * SIZE + SIZE - 1, 0], [k * SIZE + 63, k * SIZE + 64, 1]]) step[q] += Math.abs(T[a * 4 + 3] - T[b * 4 + 3]);
+    if (between[0] / n > 0.17) say(`${name}: ${((100 * between[0]) / n).toFixed(0)}% of its tile is neither marked nor clear (17% at most): that is a smudge, not a stroke`);
+    if (step[0] / SIZE > step[1] / SIZE + 45) say(`${name}: its tile doesn't join up at its edge`);
+  }
+  // the edge of the shade is the plain shape's: no bump may reach the light
+  const text = source[join(SRC, 'render', 'toon-light.js')], direct = text.match(/const pars = .*\n/)?.[0] || '';
+  if (!direct.includes('dot( geometryNormal, directLight.direction )') || direct.includes('surfN')) errors.push('render/toon-light.js: the light must be worked out from the plain shape (geometryNormal), never the bumped one');
+  if (/\bnormal\s*=[^=]/.test(text.replace(/surfN = normal;|vSurfNor = normal;/g, ''))) errors.push('render/toon-light.js: something changes `normal`, which the light and its shade are worked out from');
+  if (!/if \(f\.surfaces\) installSurfaces/.test(source[join(SRC, 'fx.js')])) errors.push('fx.js: surfaces are compiled in only where the setting has them (Low: never)');
+  // the ship: every colour a part is given says what it is made of; and the beach is there
+  const made = source[join(SRC, 'boat', 'made-of.js')], known = new Set([...made.matchAll(/'(#[0-9a-f]{6})'/g)].map((m) => m[1]));
+  for (const f of files) if (f.startsWith(join(SRC, 'boat')) && /from '\.\/made-of\.js'/.test(source[f])) source[f].split('\n').forEach((line, i) => { if (/\bpart\(/.test(line)) for (const [, c] of line.matchAll(/'(#[0-9a-f]{6})'/g)) if (!known.has(c)) errors.push(`${rel(f)}:${i + 1}: ${c} is in no list in boat/made-of.js: say what it is made of (or plain)`); });
+  for (const [, name] of (source[join(SRC, 'ashore', 'beach-surfaces.js')].match(/DRESSED = \[(.*)\]/)?.[1] || '').matchAll(/'([^']+)'/g)) if (!islands.some((I) => I.name === name)) errors.push(`ashore/beach-surfaces.js: no island is called "${name}"`);
+  return `${SURFACE_NAMES.length} surfaces`;
+}
+
 export default async function render() {
   const errors = [];
   const { TIERS, EFFECTS, tierOf, nextQuality } = await load('render/tiers.js');
@@ -82,7 +143,7 @@ export default async function render() {
     if (/colorWrite: false/.test(text) && !/\bunseen\(/.test(text)) errors.push(`${rel(f)}: a material with colorWrite: false opens alpha for what is drawn after it, and TAA reads alpha: wrap its mesh in unseen() (render/drawing.js)`);
     const own = (text.match(/new THREE\.ShaderMaterial\b/g) || []).length;
     if (own) shaders[name] = { makes: own, sharedAir: text.includes('#include <fog_fragment>') };
-    if (text.includes("setAttribute('color'")) painted.push(name);
+    if (text.includes("setAttribute('color'") && !text.includes('madeOf(')) painted.push(name); // (one that says what its shapes are made of is done)
   }
   for (const k of Object.keys(K.materials)) if (!made.has(k)) errors.push(`${file}: nothing makes a ${k} any more: take it out`);
   for (const f of new Set([...Object.keys(shaders), ...Object.keys(K.shaders)])) {
@@ -96,6 +157,8 @@ export default async function render() {
   const { world } = await realWorld(), views = source[join(SRC, 'debug-render.js')];
   const places = [...views.matchAll(/(?:atSea|api\.ashore|api\.town)\('([^']+)'/g)].map((m) => m[1]);
   if (places.length < 8) errors.push('debug-render.js: its fixed views can no longer be read (update this check)');
+  await skyLight(errors);
+  const made25 = await surfaces(errors, world.islands);
   for (const p of new Set(places)) if (!world.islands.some((I) => I.name === p)) errors.push(`debug-render.js: a fixed view is of "${p}", and no island is called that`);
-  return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); ${painted.length} files still to say what things are made of; ${look}` };
+  return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); ${painted.length} files still to say what things are made of; ${made25}; ${look}` };
 }

@@ -3,6 +3,7 @@
 // clothes, outfit-head.js the skull, outfit-hair.js, outfit-hats.js, outfit-face.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { evenSurfaces } from './render/surface-geo.js';
 
 export const PI = Math.PI, TAU = Math.PI * 2;
 
@@ -32,7 +33,7 @@ export function part(geo, col, t = {}) {
 }
 
 export function mergeParts(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   g.computeBoundingSphere();
   return g;
 }
@@ -52,7 +53,7 @@ export function inward(g) {
 
 /** Merge already-coloured parts and move the result as one piece. */
 export function group(parts, t) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   for (const p of parts) p.dispose();
   g.applyMatrix4(matrixOf(t));
   return g;

@@ -168,6 +168,7 @@ src/
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the twelve flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
                   + flower-art.js (a flower ashore, glowing after dark) + flower-play.js (picking it),
+                  beach-surfaces.js (the one beach that says what it is made of, so far),
                   critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
                   they do) + critter-art.js (how they look, by biome), anchor-drag.js (the anchor in a storm while
@@ -309,6 +310,7 @@ src/
   boat/           the rest of Boat: model.js (hull, mast, sails), fittings.js (helm, keel, lanterns,
                   crow's nest), rig.js (upgrades, rig layout, animation), livery.js (colours, cloth, flags,
                   which figurehead), mast-lantern.js (Lanternfall's paper lantern at the masthead),
+                  made-of.js (what each colour on the ship is made of),
                   parts.js (shared textures and helpers, each hull's look), marks.js (sail
                   emblems, flag cloths), figureheads.js (the figureheads and each hull's mount),
                   his-ship.js (grandfather's ship: a hull style bigger and grander than any tier)
@@ -382,6 +384,13 @@ src/
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
+  render/sky-light.js light from the sky: the live sky in a small cube, the light in the shade taken from it, fixed cubes where there is no sky
+  render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
+  render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
+  render/surface-maps.js those marks as one texture array
+  render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge
+  render/toon-light.js the toon material's patch: marks, one hard highlight, a mirrored sky in three steps, rain
   render/tiers.js the four quality settings as data: effects, pixels, whether the pause menu offers them (pure; docs/rendering-plan.md)
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),
@@ -425,7 +434,7 @@ src/
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), east-places.js (the places an eastern town shows close by), ports.js (every port of both seas, for the subjects that show one), near-view.js (a style's near kit side by side),
-                  aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
+                  aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), surface-view.js (what things are made of, each on a ball and a block), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it)
 tools/

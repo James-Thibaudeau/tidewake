@@ -1,7 +1,8 @@
 # Phase 25: The light on the water (a plan for the renderer)
 
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
-built.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
+built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
+built and waits for a yes on its look before 25.6 takes it everywhere.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -333,7 +334,7 @@ and compared.
 | 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
 | 25.3 | **Finish. Built.** Exposure, tone curve, a mood for each hour and weather, bloom for lights alone, dither (see *As built: 25.3*) | 25.1 |
 | 25.4 | **Air. Built.** The new fog chunk; every weather's range held (see *As built: 25.4*) | 25.1 |
-| 25.5 | **Sky light and one slice.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** | 25.2, 25.3 |
+| 25.5 | **Sky light and one slice. Built, waiting for the verdict.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
 | 25.7 | **Where things touch:** occlusion, contact shadows, the near cascade | 25.2, 25.5 |
@@ -506,12 +507,76 @@ the 0.5 set for the two together.
 - **Not done here:** light shafts (25.9) and light from the sky (25.5). Nobody has tried it on a
   phone or an M1.
 
+### As built: 25.5
+
+- **The slice** is the player's ship and the beach at **Thorn Cove** (`DRESSED` in
+  `ashore/beach-surfaces.js`: sand, rocks, crates, barrels, the palms, the rowboat). `Boat` is
+  one class, so the Redwing and grandfather's ship have it too. Everything else is `plain`.
+  What does reach everywhere is the light in the shade.
+- **The cube** (`render/sky-light.js`): the dome's own shader looked at from the middle of a
+  cube, one face a frame, read back without waiting. The sun, the moon, stars and lightning
+  are left out of it. Below the horizon is the sea, or the ground ashore, dimmed as the
+  hemisphere light is from below.
+- **The ambient** (`render/sky-rules.js`, pure): the cube's nine numbers mixed half and half
+  with the old hemisphere light by day (`SKY.share`; 0.3 at night), then brought to exactly the
+  brightness that light had. All sky was tried at 0.7: sand at sunset went salmon pink.
+  Under water the nine numbers are the old light's own, and the creator keeps its own lamp.
+- **Surfaces** (`render/surfaces.js`, pure): 22 and `plain`. Their marks are painted by code at
+  load (`surface-paint.js`, pure; 1.5 MB with no file to fetch, about 70 ms in Node) into one
+  texture array, laid flat on whichever side of the shape it is, with the grain along the
+  number's axis. `aSurf` is one float; where a shape has none, three.js hands the shader a 0.
+- **How it stays drawn** (`render/toon-light.js`): the light and its shade are worked out from
+  the plain shape, never the bumped one. A mark is one darker tone, cut hard. A highlight is one
+  shape. A mirrored sky has three steps. Nothing goes over 1.12, so none of it blooms.
+- **Learnt on the way, for 25.6:**
+  - Gold mirrors the sky's *brightness*, hardly its hue (a tenth): with a third it was lemon
+    green. A colour that is too bright is brought down whole; clipped channel by channel,
+    gold also goes green.
+  - Bumps on a big flat side tear its highlight into stripes, so `planed` has none.
+  - Pools of rain over a tenth or so stronger than this read as ice.
+- **Sand** near the sea turns wet along a wandering line, by height above the water.
+- **The bright wall at sunset** (sheet `render`, *street · sunset*) was the rim light: it
+  took a flat wall seen edge-on for a rim. It asks for some curve in the surface now, so flat
+  sides have no rim anywhere in the game.
+- **Settings:** the effects are `skylight`, `surfaces` and `bumps` (highlights broken up; not on
+  Medium). `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without them. **Low** has none of
+  it compiled (looked for in its 38 programs), and with every effect off nine views of the ship
+  and the beach are as they were (the most any pixel differs is 9 of 255, on the hull's edges).
+- **The check `render`** holds: the ambient's brightness and its direction; every surface in
+  bounds, painted, joined to itself, and cut and not smudged; `plain` nothing at all; the shade's
+  edge blind to bumps; every colour on the ship in `boat/made-of.js`.
+- **Gallery:** `show=surface` (every surface on a ball and a block), sheets `surfaces`,
+  `surfaces-ship`, `surfaces-beach`; a level takes `at=beach|sand`.
+- **Cost:** 0.0 to 0.2 ms a frame in nine views, against 0.7 allowed. High at 2048×1536 on
+  the development Mac, one run each, in turn and in the same tab, on 2026-12-26. (In the
+  pane's front tab either version reads 1 to 3 ms more, so only compare within a tab. The open
+  sea's 0.7 is one reading: in three earlier pairs, on a busier machine, it was 0.1.)
+
+  | View | Before | With 25.5 |
+  | --- | --- | --- |
+  | Port Haven from the sea, day | 3.47 | 3.49 |
+  | Lanternfall from the sea, night | 3.34 | 3.54 |
+  | Off Frostspire, day | 3.21 | 3.28 |
+  | Off Frostspire, storm | 3.36 | 3.42 |
+  | Open sea, sunset | 3.58 | 4.31 |
+  | The Elder Grove on foot, day | 2.16 | 2.31 |
+  | Sunken Temple Isle on foot, night | 2.42 | 2.50 |
+  | The ridge walk, day | 2.97 | 2.93 |
+  | Under water, a reef | 2.48 | 2.55 |
+  | Port Haven on foot, day | 2.26 | 2.36 |
+
+  On the dressed beach in a storm `passes()` puts surfaces at 0.18 ms and the sky light at 0.
+- **Still weak:** from the ship's usual distance she looks nearly as she did (marks are gone by
+  55 m, and small well before that); the decks and sails keep their own painted pictures and
+  take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
+  pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
-`taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure). To come: `surfaces.js` (pure),
-`sky-light.js`, `surface-maps.js`, `toon-light.js`, `contact.js`,
-`sea-mirror.js`. `fx.js` stays as the
+`taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
+`sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
+`surface-geo.js`, `toon-light.js`. To come: `contact.js`, `sea-mirror.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

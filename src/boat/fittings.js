@@ -3,14 +3,15 @@
 // Methods are mixed into Boat (see ../boat.js), so `this` is the boat.
 import * as THREE from 'three';
 import { TAU } from '../util.js';
-import { part } from '../explorer.js';
+import { part } from './made-of.js';
+import { madeOf } from '../render/surface-geo.js';
 import { MAST_Z, GOLD, BRASS, COPPER, halfW, sideAt, bandGeo, canvasTex, softHalo, runeTexture, makeFlag, decoMesh } from './parts.js';
 
 export class BoatFittings {
   buildHelm() {
     const g = this.model;
     // tiller (tiers 0-1), angled up so the explorer can reach it
-    this.tiller = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.4).translate(0, 0, 0.7), this.woodMat);
+    this.tiller = new THREE.Mesh(madeOf(new THREE.BoxGeometry(0.12, 0.12, 1.4).translate(0, 0, 0.7), 'spar', 2), this.woodMat);
     this.tiller.position.set(0, 1.15, -3.3);
     this.tiller.rotation.order = 'YXZ';
     this.tiller.rotation.x = -0.62;

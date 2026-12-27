@@ -5,7 +5,7 @@
 // the paint yard (paints.js), but for the garland, earned with the pressed-flower book, and
 // the lion-dog, left for you at the top of Lionhead's pagoda (Phase 24.7).
 import * as THREE from 'three';
-import { part } from '../explorer.js';
+import { part } from './made-of.js';
 import { GOLD, decoMesh, figurehead } from './parts.js';
 
 const SPHERE = (r) => new THREE.SphereGeometry(r, 12, 8);

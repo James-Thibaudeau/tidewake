@@ -126,10 +126,13 @@ export class PaintYard {
     const w = new THREE.Vector3(0, 0, 0.6 * k).project(cam);
     canvas.parentElement?.style.setProperty('--waterline', `${(((1 - w.y) / 2) * 100).toFixed(1)}%`);
     const prev = r.getRenderTarget(), prevColor = r.getClearColor(new THREE.Color()), prevAlpha = r.getClearAlpha();
-    r.setRenderTarget(P.target);
-    r.setClearColor(0x000000, 0);
-    r.clear();
-    r.render(P.scene, cam);
+    const draw = () => {
+      r.setRenderTarget(P.target);
+      r.setClearColor(0x000000, 0);
+      r.clear();
+      r.render(P.scene, cam);
+    };
+    if (g.fx) g.fx.apart('yard', draw); else draw();
     r.readRenderTargetPixels(P.target, 0, 0, PREVIEW_W, PREVIEW_H, P.pixels);
     r.setRenderTarget(prev);
     r.setClearColor(prevColor, prevAlpha);

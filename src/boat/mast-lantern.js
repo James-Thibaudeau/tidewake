@@ -4,7 +4,7 @@
 // Methods are mixed into Boat (see ../boat.js), so `this` is the boat.
 import * as THREE from 'three';
 import { TAU, smoothstep } from '../util.js';
-import { part } from '../explorer.js';
+import { part } from './made-of.js';
 import { glowBoost } from '../toon.js';
 import { decoMesh, softHalo } from './parts.js';
 

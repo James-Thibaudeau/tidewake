@@ -42,6 +42,7 @@ export function rowboatLift(w, base, out = {}) {
  */
 export function buildRowboat(b, calm = null) {
   const parts = rowboatBoatParts();
+  if (b.dress) parts.forEach(b.dress); // (what it is made of: beach-surfaces.js)
   const geo = mergeGeometries(parts);
   for (const g of parts) g.dispose();
   geo.computeBoundingSphere();
@@ -54,6 +55,7 @@ export function buildRowboat(b, calm = null) {
 
   // the painter from the stem head down to the sand: a unit rope, stretched between them each frame
   const ropeGeo = part(new THREE.CylinderGeometry(PAINTER.r, PAINTER.r, 1, 6, 1, true).translate(0, 0.5, 0), PAINTER.color);
+  b.dress?.(ropeGeo);
   const rope = new THREE.Group();
   rope.add(new THREE.Mesh(ropeGeo, propMaterial), new THREE.Mesh(ropeGeo, thinOutline));
   group.add(rope);

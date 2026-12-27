@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { hash2 } from './util.js';
+import { evenSurfaces } from './render/surface-geo.js';
 
 export const propMaterial = toonMaterial({ vertexColors: true, gradientMap: toonGradient() });
 export const propOutline = outlineMaterial(0.07);
@@ -48,7 +49,7 @@ export function part(geo, color, t = {}) {
 }
 
 export function merge(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   g.computeBoundingSphere();
   return g;
 }

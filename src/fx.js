@@ -3,6 +3,8 @@
 //   pipeline    the order of a frame: scene, motion, ink, TAA, bloom + exposure + tone + mood, SMAA
 //   look        the finished picture's exposure, tone curve and moods, as numbers
 //   air         the haze between you and a thing, in place of three's plain fog
+//   sky-light   the sky in a small cube: the light in the shade, and what smooth things mirror
+//   toon-light  what things are made of, in the toon material
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
@@ -19,6 +21,8 @@ import { TONES } from './render/look.js';
 import { buildShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
+import { SkyLight } from './render/sky-light.js';
+import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
 
 const POST = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy'];
@@ -56,6 +60,9 @@ export class FX {
     glowBoost.value = f.bloom ? 2.4 : 1;
 
     if (f.air) installAir(); // (before anything is compiled)
+    if (f.surfaces) installSurfaces(renderer, { bumps: f.bumps });
+    if (f.skylight) this.skyLight = new SkyLight(renderer);
+    this.seen = null; // what the light from the sky has to know of the next picture (update, lightFrom)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
   }
@@ -95,6 +102,8 @@ export class FX {
     this.enabled = on;
     glowBoost.value = on && this.flags.bloom ? 2.4 : 1;
     if (!on) rimUniforms.uRimStrength.value = 0;
+    surfaceUniforms.uSurfOn.value = on ? 1 : 0;
+    if (!on && this.seen) this.skyLight?.rest(this.seen.env);
     if (this.csm) {
       this.rig.visible = on;
       this.renderer.shadowMap.enabled = on;
@@ -106,6 +115,10 @@ export class FX {
     const env = game.env, cam = view.camera;
     const f = this.flags;
     const shadowView = view.scene === game.scene || view.scene === game.ashore?.scene;
+    // (where there is no sky the light is the place's own: the creator's studio, or under water)
+    const fixed = env.sky.parent === view.scene ? null : view.scene === game.creator?.scene ? 'studio' : 'under';
+    const w = game.weather?.p, ashore = !!game.ashore?.active || !!game.onLand;
+    this.seen = { env, fixed, ashore, rain: fixed ? 0 : w?.rain ?? 0 };
     if (!this.enabled) {
       if (this.csm) env.sun.visible = true;
       stepCast(null);
@@ -142,9 +155,7 @@ export class FX {
     }
 
     if (f.grade) {
-      // (where there is no sky the light is the place's own: the creator's studio, or under water)
-      const w = game.weather?.p, out = env.sky.parent === view.scene;
-      _sky.fixed = out ? null : view.scene === game.creator?.scene ? 'studio' : 'under';
+      _sky.fixed = fixed;
       _sky.golden = env.golden; _sky.night = env.night; _sky.overcast = env.overcast; _sky.storm = w?.storm ?? 0; _sky.ash = w?.ash ?? 0;
       this.pipeline.grade.aim(_sky);
     }
@@ -164,16 +175,35 @@ export class FX {
     this.frame++;
   }
 
+  /** The light from the sky, and how wet it has made things, for the picture about to be drawn. `whole`: as it comes to rest. */
+  lightFrom(view, dt, whole = false) {
+    const S = this.seen;
+    if (!S || !this.enabled) return;
+    this.skyLight?.update(S.env, view.scene, { fixed: S.fixed, ashore: S.ashore, dt, whole });
+    stepWet(S.rain, dt, whole, S.fixed === null);
+  }
+
   render(view, dt) {
     setAir(view.scene.fog, this.enabled, !this.pipeline);
+    this.lightFrom(view, dt);
     if (this.pipeline && this.enabled) this.pipeline.render(view, dt);
     else this.renderer.render(view.scene, view.camera);
   }
 
+  /** Draw something with a light of its own (`draw`: the paint yard's picture of the ship): dry, and mirroring a fixed sky (sky-light.js), whatever it is like outside. */
+  apart(name, draw) {
+    const S = this.seen, wet = surfaceUniforms.uWet.value;
+    if (!S || !this.enabled || !this.skyLight || this.skyLight.off) return draw();
+    this.skyLight.use(name, S.env);
+    surfaceUniforms.uWet.value = 0;
+    try { draw(); } finally { this.skyLight.use(S.fixed, S.env); surfaceUniforms.uWet.value = wet; }
+  }
+
   /** A picture drawn once, of a view that is standing still (the gallery, a screenshot): with TAA, as it looks once it has come to rest. */
   settle(view, dt) {
-    if (!this.pipeline?.taa || !this.enabled) { this.render(view, dt); return; }
+    if (!this.pipeline?.taa || !this.enabled) { this.lightFrom(view, dt, true); this.render(view, dt); return; }
     setAir(view.scene.fog);
+    this.lightFrom(view, dt, true);
     this.pipeline.settle(view, dt);
   }
 }

@@ -95,11 +95,18 @@ function strip(key, values, fixed, cols = values.length) {
   return (base) => ({ cols, cells: values.map((v) => ({ label: String(v), q: { ...carry(base, fixed), [key]: v } })) });
 }
 
+const SURFACE_LIGHTS = [['noon'], ['sunset'], ['night'], ['noon', 'storm']];
+const surfaceCell = (base, name, q, light, weather) => ({ label: `${name} · ${weather || light}`, q: { ...(base.fx ? { fx: base.fx } : {}), ...q, light, ...(weather ? { weather } : {}) } });
+const surfaceRows = (base, rows) => ({ cols: 4, cells: Object.entries(rows).flatMap(([name, q]) => SURFACE_LIGHTS.map(([light, weather]) => surfaceCell(base, name, q, light, weather))) });
+
 export const SHEETS = {
   // ---- the renderer (docs/rendering-plan.md): one of everything in every light, to hold a change to
   'render': { about: 'One of everything the renderer lights (a ship, a coast, a town, a street, an island on foot, a person) at noon, sunset, night, in a storm and in fog; then under water', tile: LANDSCAPE, make: (base) => ({ cols: 5,
     cells: [...Object.entries(RENDER_ROWS).flatMap(([name, r]) => [['noon'], ['sunset'], ['night'], ['noon', 'storm'], ['noon', 'fog']].map(([light, weather]) => ({ label: `${name} · ${weather || light}`, q: { ...(base.fx ? { fx: base.fx } : {}), ...r, light, ...(weather ? { weather } : {}) } }))),
       ...['tank', 'reef', 'kelp', 'wreck', 'ice'].map((kind) => ({ label: `under water · ${kind}`, q: { ...(base.fx ? { fx: base.fx } : {}), show: 'dive', kind, view: 'spot' } }))] }) },
+  'surfaces': { about: 'Every surface there is, on a ball and a block, in every light', tile: LANDSCAPE, make: (base) => ({ cols: 2, cells: SURFACE_LIGHTS.map(([light, weather]) => surfaceCell(base, 'all', { show: 'surface', view: 'spot' }, light, weather)) }) },
+  'surfaces-ship': { about: "What the player's ship is made of, near and close, in every light", tile: LANDSCAPE, make: (base) => surfaceRows(base, { ship: { show: 'ship', tier: '3', view: 'quarter' }, bow: { show: 'ship', tier: '2', view: 'bow' }, helm: { show: 'ship', tier: '3', view: 'helm' }, figurehead: { show: 'ship', tier: '5', view: 'stem' }, 'his ship': { show: 'ship', tier: '4', hull: 'his', view: 'stern' } }) },
+  'surfaces-beach': { about: 'What the one dressed beach (Thorn Cove) is made of, in every light', tile: LANDSCAPE, make: (base) => surfaceRows(base, Object.fromEntries(['beach', 'sand'].map((at) => [at, { show: 'level', name: 'Thorn Cove', at, view: 'spot', waves: '0.2' }]))) },
   // ---- outfits: where clothes meet
   'tops-back': { about: 'Every top with every bag, from behind', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'back' }) },
   'tops-side': { about: 'Every top with every bag, from the side', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'side' }) },

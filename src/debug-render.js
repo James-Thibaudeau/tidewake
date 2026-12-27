@@ -9,6 +9,7 @@
 //
 // views() draws at a size of its own (2048×1536 unless told), so the window's size doesn't matter. It starts
 // a test voyage of its own each time: start() has backed the real save up, so finish with restoreSave().
+import { surfaceUniforms } from './render/toon-light.js';
 const SIZE = [2048, 1536];
 const round = (n, p = 2) => Math.round(n * 10 ** p) / 10 ** p;
 const NOON = 0.42, SUNSET = 0.735, NIGHT = 0; // (hours as time() takes them)
@@ -52,6 +53,8 @@ function partsOf(g) {
   out['ink hulls'] = () => hide(scene, (m) => m.userData.outline);
   out['see-through'] = () => hide(scene, (m) => m.transparent);
   if (g.ocean.mesh.visible && g.ocean.mesh.parent === scene) out.sea = () => { g.ocean.mesh.visible = false; return () => { g.ocean.mesh.visible = true; }; };
+  if (fx.flags.surfaces && fx.enabled) out.surfaces = () => { surfaceUniforms.uSurfOn.value = 0; return () => { surfaceUniforms.uSurfOn.value = 1; }; };
+  if (fx.skyLight && fx.enabled) out['sky light'] = () => { fx.skyLight.off = true; return () => { fx.skyLight.off = false; }; };
   if (fx.pipeline && fx.enabled) Object.assign(out, fx.pipeline.parts());
   return out;
 }

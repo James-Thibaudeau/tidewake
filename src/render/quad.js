@@ -21,6 +21,7 @@ export class Quad {
     this.mesh.frustumCulled = false;
     this.scene = new THREE.Scene();
     this.scene.add(this.mesh);
+    this.eye = eye;
   }
   /** Draw into `target` (null: the screen). */
   draw(renderer, target) {

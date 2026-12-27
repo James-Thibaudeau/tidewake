@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import { glowBoost } from '../toon.js';
 import { waveHeight } from '../waves.js';
 import { clamp, damp, wrapAngle } from '../util.js';
-import { part, mergeParts } from '../explorer.js';
+import { mergeParts } from '../explorer.js';
+import { part } from './made-of.js';
 import { SAIL_U, SAIL_V, JIB_U, JIB_V, TOP_U, TOP_V, BOOM_Y, BOOM_LEN, MAST_Z, MAST_BASE, SAIL_H, MAST_TOP, SIZE_SCALE, MAX_TIER, HIS, GOLD, BRASS, halfW, makeFlag, decoMat, ropePart, coilPart, setSeg, V3, STUB_H } from './parts.js';
 
 export class BoatRig {
