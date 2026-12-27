@@ -1,6 +1,7 @@
 // Visual effects layered over the plain renderer: the door the game knocks on. What draws them is in render/:
 //   tiers       which quality setting runs what, and at what size
 //   pipeline    the order of a frame: scene, motion, ink, TAA, bloom + grade + tone, SMAA
+//   air         the haze between you and a thing, in place of three's plain fog
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
@@ -15,6 +16,7 @@ import { stepCast } from './sea-shadow.js';
 import { EFFECTS, tierOf } from './render/tiers.js';
 import { buildShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
+import { installAir, setAir } from './render/air.js';
 import { clamp, lerp } from './util.js';
 
 const POST = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy'];
@@ -52,6 +54,7 @@ export class FX {
     rimUniforms.uRimStrength.value = 0;
     glowBoost.value = f.bloom ? 2.4 : 1;
 
+    if (f.air) installAir(); // (before anything is compiled)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
   }
@@ -163,13 +166,15 @@ export class FX {
   }
 
   render(view, dt) {
+    setAir(view.scene.fog, this.enabled, !this.pipeline);
     if (this.pipeline && this.enabled) this.pipeline.render(view, dt);
     else this.renderer.render(view.scene, view.camera);
   }
 
   /** A picture drawn once, of a view that is standing still (the gallery, a screenshot): with TAA, as it looks once it has come to rest. */
   settle(view, dt) {
-    if (this.pipeline?.taa && this.enabled) this.pipeline.settle(view, dt);
-    else this.render(view, dt);
+    if (!this.pipeline?.taa || !this.enabled) { this.render(view, dt); return; }
+    setAir(view.scene.fog);
+    this.pipeline.settle(view, dt);
   }
 }

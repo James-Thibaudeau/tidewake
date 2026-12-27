@@ -3,6 +3,7 @@
 // lighting. Everything is driven by the time of day plus the current weather;
 // the northern lights by `aurora` (0-1), which sea-aurora.js sets while they are out.
 import * as THREE from 'three';
+import { freshAir } from './render/air.js';
 import { clamp, lerp, smoothstep, damp, TAU } from './util.js';
 
 const NOISE = /* glsl */ `
@@ -268,6 +269,8 @@ export class Environment {
     scene.fog = new THREE.Fog(0xbfe4ff, 300, 2400);
     this.fogFarBase = quality === 'low' ? 1700 : 2500;
 
+    this.air = freshAir(); // …and what the air makes of it (render/air.js)
+
     this.sunDir = new THREE.Vector3();
     this.moonDir = new THREE.Vector3();
     this.lightDir = new THREE.Vector3();
@@ -316,6 +319,21 @@ export class Environment {
   sunAt(dayT, out) {
     const ang = (dayT - 0.25) * TAU;
     return out.set(Math.cos(ang), Math.sin(ang), 0.38).normalize();
+  }
+
+  /**
+   * The air's colours, as what they differ by from the fog's. Thick, it goes with the low sky it stands against: towards
+   * a setting sun gold, across from it the pink of the sky's belt there. Before it is thick, by a fair day (`fair`,
+   * 0-1), a little warmer on the sun's side and cooler on the other, more the lower the sun.
+   */
+  setAir(fog, golden, fair) {
+    const A = this.air, S = this.sunDir, level = Math.hypot(S.x, S.z);
+    A.sun.set(S.x / level, S.z / level);
+    const less = (out, to, k) => { tmp.copy(fog.color).lerp(to, k * golden); out.set(tmp.r - fog.color.r, tmp.g - fog.color.g, tmp.b - fog.color.b); };
+    less(A.away, PAL.gold2, 0.16);
+    less(A.toward, PAL.sunGold, 0.3);
+    A.tint.set(0.09, 0.03, -0.07).multiplyScalar(fair * level * (1 - golden * 0.7));
+    fog.air = A;
   }
 
   update(dt, dayT, w, camera, wind, elapsed) {
@@ -408,7 +426,9 @@ export class Environment {
 
     // --- fog: horizon colour, nudged warm toward the sunset glow
     const fog = this.scene.fog;
-    fog.color.copy(hor).lerp(PAL.gold1, goldenEff * 0.18).addScalar(flash * 0.25);
+    fog.color.copy(hor).lerp(PAL.gold1, goldenEff * 0.18);
+    this.setAir(fog, goldenEff, day * (1 - overcast) * (1 - ash));
+    fog.color.addScalar(flash * 0.25);
     fog.far = this.fogFarBase * w.fog;
     fog.near = Math.min(fog.far * 0.15, 280);
 
