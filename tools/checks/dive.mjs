@@ -155,10 +155,13 @@ export default async function dive(count = 150) {
     }
   }
 
-  // ---- the way up: round the anchor and the rope you see (not only the spot where you came down), on plain sand with nothing in
-  // it; and at every site in the world, home to it on foot from both chests on a fill of air
+  // ---- coming down and going up: you face the way (its first few metres; the two made by hand look where they were made to); and up
+  // is all round the anchor and the rope you see (not only the spot where you came down), on plain sand with nothing in it; and at every
+  // site in the world, home to it on foot from both chests on a fill of air
   const wayUp = (L, id) => {
     const A = L.anchor, E = L.exit, S = L.spawn, near = [...Array(16).keys()].map((k) => [A.x + Math.cos(k * 0.3927) * 1.2, A.z + Math.sin(k * 0.3927) * 1.2]);
+    const n = L.route.find((q) => Math.hypot(q.x - S.x, q.z - S.z) > 2), off = Math.acos(Math.max(-1, Math.min(1, (Math.sin(S.yaw) * (n.x - S.x) + Math.cos(S.yaw) * (n.z - S.z)) / Math.hypot(n.x - S.x, n.z - S.z))));
+    if (off > (K[L.kind].hand ? 0.6 : 0.1)) errors.push(`${id}: you come down facing ${Math.round((off * 180) / Math.PI)}° off the way`);
     if (Math.hypot(E.x - A.x, E.z - A.z) > 0.01 || E.r < 2) errors.push(`${id}: you go up within ${E.r} m of a spot ${Math.hypot(E.x - A.x, E.z - A.z).toFixed(2)} m from the anchor line, not all round it`);
     if (Math.hypot(E.x - S.x, E.z - S.z) > E.r - 0.5) errors.push(`${id}: you can't go up again from where you come down`);
     if (![[A.x, A.z], ...near].every(([x, z]) => Number.isFinite(L.groundAt(x, z)))) errors.push(`${id}: the anchor lies at a crack`);
@@ -303,5 +306,5 @@ export default async function dive(count = 150) {
   for (const k of KINDS) if (!new RegExp(`\\b${k}: \\{`).test(source[join(SRC, 'ashore/dive-water.js')] || '')) errors.push(`dive-water.js has no water for a ${k}`);
   for (const f of ['dive-rules.js', 'ashore/dive-bits.js', 'ashore/court-layout.js', 'ashore/deep-layout.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js']) if (/(dive|court|deep)-(art|kit|water)\.js'|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
   const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
-  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; home from both chests to the anchor line in ${homeTime.toFixed(0)} s at most, and up from anywhere round it; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
+  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; facing the way as you come down; home from both chests to the anchor line in ${homeTime.toFixed(0)} s at most, and up from anywhere round it; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
 }

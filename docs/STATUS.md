@@ -6116,6 +6116,9 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
   back to the last bell: the `dive` check now walks home to the line from both chests at every site.
 - [x] The panel still said *"a chest is hidden here"* once the last chest was open, on dives and
   on islands alike, until you picked up something else.
+- [x] ([#241](https://github.com/James-Thibaudeau/tidewake/pull/241)) You came down at a dive site facing any way at all: up to 172° off the way at the
+  fourteen laid out by rule (92° at Kelp Rest's). You face its first leg now, with your anchor
+  to one side as before; nothing else at any site has moved. Held by the `dive` check.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of
