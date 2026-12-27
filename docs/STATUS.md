@@ -5897,7 +5897,7 @@ phases (some of the plans' own moves) can be picked up any time.
       of their own, a reload after each, both at an emulated phone size.
     - **Played by the user, 2026-12-26.** The frame rate on a phone has not been
       measured.
-  - [x] 24.8, **together**:
+  - [x] 24.8 ([#230](https://github.com/James-Thibaudeau/tidewake/pull/230)), **together**:
     - **Wren's calls.** An island first in sight is called by its bearing (*"Land!
       Three points to starboard!"*), a reef ahead within 260 m once each, and
       Rowanmouth has a call of its own. Only with her aboard.
