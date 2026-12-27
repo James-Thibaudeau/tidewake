@@ -59,6 +59,9 @@ export const PEN_PAL = {
     moon: { about: 'Moon Island', wrote: 'There is an island shaped like the moon, and I mean to land on it.' },
     // (the Yeti, Phase 20.5: a first draft, not in docs/yeti-text.md's approved set)
     yeti: { about: 'the Yeti', wrote: 'I untied a Yeti from a net on a hill. He threw snowballs at me the whole time, and then he said thank you.', answer: 'A YETI. Is he soft? I would hug him. After the snowballs.' },
+    // (diving, Phase 23.8: working lines, docs/dive-text.md section 8)
+    dive: { about: 'the sea floor', wrote: 'I walked on the bottom of the sea in a copper helmet, with a long hose for the air.', answer: 'I walked on the bottom of the bath. Did your socks get wet?' },
+    deep: { about: 'what looked back', wrote: 'At the very edge of the Deep, something far down opened one eye and looked at me.', answer: 'Did you wave? It is polite to wave.' },
     castaway: { about: 'the castaway', wrote: 'I found somebody stuck on a sandbar and took them home.', answer: 'That was kind. If I am ever stuck on a sandbar, come and get me.' },
     // (SPARE: there to tell when there is little news)
     gulls: { about: 'the gulls', wrote: 'A gull follows my boat everywhere and steals my lunch.', answer: 'Give it a name. I would call it Steve.' },

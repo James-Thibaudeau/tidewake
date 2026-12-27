@@ -11,7 +11,10 @@
 // along a straight course. Sailing time comes from the boat's own speed rule
 // (boat.js: point of sail × wind × 15 × the sail upgrade).
 //
-// What is assumed rather than run is in TIME below: seconds docked, hauling, climbing,
+// Owning diving gear (opts.gear, or the save's), it takes the boards' dive jobs too, by its
+// hose, the weather and the light as the game has them (mayDive), and waits out what won't do.
+//
+// What is assumed rather than run is in TIME below: seconds docked, hauling, climbing, diving,
 // following the ghost ship, racing Sable. Nothing is saved; the quest state, the
 // charted set and the day are put back as they were.
 import { UPGRADES, DAY_LENGTH, SEARCH } from './config.js';
@@ -21,6 +24,7 @@ import { eventWeights, applyBounties, pickKind, nextRoll } from './sightings.js'
 import { seaAt } from './sea-zones.js';
 import { difficultyFor } from './ashore/kit.js';
 import { FRIEND } from './rival-text.js';
+import { mayDive } from './dive-rules.js';
 import { mulberry32, TAU } from './util.js';
 
 // Seconds spent on things the captain does by hand (estimates, not measurements).
@@ -28,6 +32,9 @@ export const TIME = {
   dock: 45,                                   // slowing in, the port screen, the board, setting sail
   haul: 15,                                   // stopping over a salvage site
   climb: { easy: 120, medium: 180, hard: 240 }, // landing, up to the vault and back (the test climber takes 25-60 s up)
+  // stopping by the buoy, down, to the chest and back, and up: the test diver's own time on the world's sites
+  // (dive-pilot.js: 48-87 s by kind) half as long again, and 25 s at the top
+  dive: { reef: 150, kelp: 135, wreck: 110, ice: 135, court: 115 },
   follow: 150,                                // following the ghost ship to her cache
   race: 180,                                  // one rematch with Sable
   giveUp: 720,                                // searching a circle this long, the job is dropped
@@ -101,7 +108,8 @@ export function measureFlotsam(game, { seconds = 3600, speed = 22, chase = false
 
 /**
  * The test captain. opts: hours (6), seed (1), flotsam (gold a km; measured if not given),
- * practical (share of the best speed made good, PRACTICAL), time (any of TIME, in seconds).
+ * practical (share of the best speed made good, PRACTICAL), time (any of TIME, in seconds),
+ * gear (0-3: the diving gear owned, in place of the save's; 0 is a captain who doesn't dive).
  * Returns gold an hour by source, where the time went, and what each kind of job paid.
  */
 export function lateGameIncome(game, opts = {}) {
@@ -110,14 +118,15 @@ export function lateGameIncome(game, opts = {}) {
   const T = { ...TIME, ...opts.time }, practical = opts.practical ?? PRACTICAL;
   const sail = UPGRADES.find((u) => u.key === 'sail'), sailValue = sail.tiers[s.upgrades.sail || 0].value;
   const flotsam = opts.flotsam ?? measureFlotsam(g).perKm;
-  const keep = { active: Q.active, discovered: s.discovered, day: s.day };
+  const D = g.dive, gear = opts.gear ?? D.tier;
+  const keep = { active: Q.active, discovered: s.discovered, day: s.day, tier: s.dive.tier };
   const warnings = [];
   if (!g.story?.canGoAshore) warnings.push('the story has not opened going ashore: no fetch jobs (debug.journals(7, { anchor: true }))');
   if ((g.refits?.tier ?? 0) < 4) warnings.push('the anchor is not fully refitted: fewer islands to fetch from (debug.refit(4))');
   if ((s.upgrades.sail || 0) < sail.tiers.length - 1) warnings.push('the sails are not the best: debug.give({ upgrades: \'max\' })');
 
-  const gold = { deliver: 0, onTime: 0, salvage: 0, retrieve: 0, sighting: 0, flotsam: 0, ghostCache: 0, rematch: 0 };
-  const time = { sailing: 0, docked: 0, hauling: 0, climbing: 0, searching: 0, following: 0, racing: 0 };
+  const gold = { deliver: 0, onTime: 0, salvage: 0, retrieve: 0, dive: 0, sighting: 0, flotsam: 0, ghostCache: 0, rematch: 0 };
+  const time = { sailing: 0, docked: 0, hauling: 0, climbing: 0, diving: 0, waiting: 0, searching: 0, following: 0, racing: 0 };
   const jobs = {}, given = {};
   const active = [], done = new Set(), miss = {};
   let t = 0, at = W.home, pos = { x: W.home.dock.x, z: W.home.dock.z };
@@ -158,7 +167,9 @@ export function lateGameIncome(game, opts = {}) {
     gold.flotsam += (flotsam * d) / 1000;
     pos = { x: to.x, z: to.z };
   };
-  const pay = (q, amount) => { gold[q.type] += amount; jobs[q.type] = (jobs[q.type] || 0) + 1; given[q.type] = (given[q.type] || 0) + amount; };
+  // (a dive job is a retrieve quest to the game, and a source of its own here)
+  const pay = (q, amount) => { const k = q.dive ? 'dive' : q.type; gold[k] += amount; jobs[k] = (jobs[k] || 0) + 1; given[k] = (given[k] || 0) + amount; };
+  const canDive = (site) => mayDive(site, { tier: gear, speed: 0, rough: seaAt(site.x, site.z).rough, storm: weather === 'storm', dark: nightAt(dayT()) }).ok;
   const finish = (q) => { active.splice(active.indexOf(q), 1); done.add(q.id); };
 
   const dock = (P) => {
@@ -180,9 +191,10 @@ export function lateGameIncome(game, opts = {}) {
     }
     // the board: today's offers, best pay for the time first
     Q.active = active;
-    const offers = g.quests.generate(P, dayAt()).filter((o) => !done.has(o.id) && !active.some((q) => q.id === o.id) && !o.dive); // (the test captain doesn't dive)
+    const offers = g.quests.generate(P, dayAt()).filter((o) => !done.has(o.id) && !active.some((q) => q.id === o.id));
     const est = (o) => {
       const d = o.dist, v = 20;
+      if (o.dive) return (2 * d) / v + T.dive[D.site(o.dive).kind];
       return o.type === 'retrieve' ? (2 * d) / v + T.climb[difficultyFor(W.islands[o.target]).tier] : d / v + (o.type === 'sighting' ? 300 : 60);
     };
     offers.sort((a, b) => b.reward.gold / est(b) - a.reward.gold / est(a));
@@ -191,6 +203,7 @@ export function lateGameIncome(game, opts = {}) {
 
   try {
     s.discovered = new Set(W.islands.map((I) => I.id));
+    s.dive.tier = gear;
     dock(at);
     while (t < hours * 3600) {
       // every stop the jobs aboard could take you to, nearest first
@@ -202,6 +215,7 @@ export function lateGameIncome(game, opts = {}) {
           stops.push({ q, at: P.dock, port: P });
         } else if (q.type === 'salvage') stops.push({ q, at: q.site });
         else if (q.type === 'sighting') stops.push({ q, at: q.area });
+        else if (q.dive) { const site = D.site(q.dive); stops.push({ q, at: site, site }); }
         else if (q.type === 'retrieve') { const I = W.islands[q.target]; stops.push({ q, at: I, island: I }); }
       }
       if (!stops.length) {
@@ -211,7 +225,8 @@ export function lateGameIncome(game, opts = {}) {
       }
       const dist = (S) => Math.hypot(S.at.x - pos.x, S.at.z - pos.z) - (S.island ? S.island.r : 0);
       stops.sort((a, b) => dist(a) - dist(b));
-      const S = stops[0], q = S.q;
+      // (a dive that can't be made now waits, if there is anything else to do)
+      const S = stops.find((o) => !o.site || canDive(o.site)) || stops[0], q = S.q;
       if (S.port) { sailTo(S.at); dock(S.port); continue; }
       if (S.island) {
         const I = S.island, k = Math.max(0, 1 - I.r / Math.max(1, Math.hypot(I.x - pos.x, I.z - pos.z)));
@@ -220,6 +235,12 @@ export function lateGameIncome(game, opts = {}) {
         t += c; time.climbing += c; q.state = 'ready'; continue;
       }
       sailTo(S.at);
+      if (S.site) {
+        const t0 = t;
+        while (!canDive(S.site)) tick(10, () => pos); // (a storm, or the night without the Deep lamp)
+        const c = T.dive[S.site.kind];
+        time.waiting += t - t0; t += c; time.diving += c; q.state = 'ready'; continue;
+      }
       if (q.type === 'salvage') { t += T.haul; time.hauling += T.haul; q.state = 'ready'; continue; }
       // a sighting: cruise the circle until the director turns one up, or give up
       const search = { kind: q.kind, x: q.area.x, z: q.area.z, r: q.area.r, seen: false }, t0 = t;
@@ -231,7 +252,7 @@ export function lateGameIncome(game, opts = {}) {
       else { jobs.droppedSightings = (jobs.droppedSightings || 0) + 1; finish(q); }
     }
   } finally {
-    Q.active = keep.active; s.discovered = keep.discovered; s.day = keep.day;
+    Q.active = keep.active; s.discovered = keep.discovered; s.day = keep.day; s.dive.tier = keep.tier;
   }
 
   const h = t / 3600, perHour = {}, share = {};

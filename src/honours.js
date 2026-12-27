@@ -50,7 +50,7 @@ export class Honours {
     return s.honours;
   }
   /** The world's few facts an honour needs (honours-rules.js honourFacts). */
-  get facts() { return (this.W ||= honourFacts(this.game.world)); }
+  get facts() { return (this.W ||= honourFacts(this.game.world, this.game.dive.sites)); }
   /** How many honours count (never the secret): the paint yard's rule reads it (paint-yard.js ctx). */
   get count() { return score(this.rec); }
   /** The page's rows and its head (21.3): what's earned, what's not, what's next. */

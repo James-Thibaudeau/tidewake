@@ -86,7 +86,7 @@ const HELP = `tidewake.debug
                            what it cost: the share of the hull, and how much of it was waves, battering, bow slams
                            and ice. badly: full sail and side-on to the waves (else reefed and bow-on); from: the
                            side to come in from, in degrees (cross({ zone, sides: true }) lists the open ones); waves: false = none
-  income({ hours, seed })  what a late-game captain earns an hour (debug-income.js): a test captain works the real quest
+  income({ hours, seed, gear }) what a late-game captain earns an hour (debug-income.js; gear: 0-3, the diving gear): a test captain works the real quest
                            boards with everything charted and sails to the nearest stop; gold an hour by source, where the
                            time went, what each kind of job paid. Set up a late game first: give({ upgrades: 'max' }),
                            journals(7, { anchor: true }), refit(4). income('flotsam') = salvage adrift a kilometre
