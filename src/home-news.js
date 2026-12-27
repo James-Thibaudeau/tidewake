@@ -20,11 +20,14 @@
 // `ready: false` marks news the game can't make yet (Moon Island, which has no
 // level): the line is written, and it is news the day it can happen. Until then it isn't part of "everything".
 // `book: true` marks the pressed-flower book's news (15.2): told like the rest, but not part of "everything"
-// either, so her shawl never waits on sixty-one pages.
+// either, so her shawl never waits on sixty-one pages. `far: true` marks news from past the edge of the chart (24.8), which
+// isn't part of it either: "everything" never waits on a second sea, or on running out of stores there.
 
 import { CREW_IDS, normalizeCrew } from './crew-rules.js';
 import { dived } from './dive-rules.js';
 import { BOOK_REWARDS, normalizeFlowers } from './ashore/flowers.js';
+import { VILLAGE_KEYS } from './far-rules.js';
+import { FAR } from './config.js';
 
 export const seen = (kind) => (d) => !!d.sightings?.seen?.[kind];
 export const journal = (id) => (d) => (d.story?.journals || []).includes(id);
@@ -35,6 +38,11 @@ export const walk = (cosmetic) => (d) => (d.wardrobe || []).includes(cosmetic);
 // the pressed-flower book (ashore/flowers.js): a page count reached, or (`all`) a page from every kind of island, noted as it's pressed (home.js)
 const pages = (key) => { const R = BOOK_REWARDS.find((B) => B.key === key); return R.at === 'all' ? noted(key) : (d) => Object.keys(d.home?.flowers?.pressed || {}).length >= R.at; };
 
+// past the edge of the chart (state.far: far-rules.js)
+const far = (f) => (d) => !!d.far && !!f(d.far);
+const namesGiven = (F) => Object.keys(F.names || {}).length;
+/** How many names it takes for her to hear of them again: each five, told once for the most there are (not for every five you have passed). */
+export const NAME_FIVES = [5, 10, 15, 20, 25];
 
 export const NEWS = [
   { key: 'journal:I', when: journal('I') },
@@ -87,10 +95,22 @@ export const NEWS = [
   // the pen pal (pen-pal-rules.js): a letter over the side (or an answer had), and the meeting at Lanternfall
   { key: 'penpal:wrote', when: (d) => (d.sightings?.penpal?.stage || 0) >= 1 || (d.sightings?.penpal?.due || 0) > 0 },
   { key: 'penpal:met', when: (d) => (d.sightings?.penpal?.stage || 0) >= 7 },
+  // past the edge of the chart (far-rules.js; docs/far-sea-text.md, section 10)
+  { key: 'far:crossed', when: far((F) => F.trips > 0), far: true },
+  { key: 'far:cairn', when: far((F) => F.cairn), far: true },
+  { key: 'far:named', when: far((F) => namesGiven(F) > 0), far: true },
+  { key: 'far:russet', when: noted('far:russet'), far: true },   // (noted as she presses it, and as the crew bring you home: home.js, far.js)
+  { key: 'far:stores', when: noted('far:stores'), far: true },
+  { key: 'far:north', when: far((F) => F.ports?.includes(VILLAGE_KEYS.north)), far: true },
+  { key: 'far:south', when: far((F) => F.ports?.includes(VILLAGE_KEYS.south)), far: true },
+  { key: 'far:harbor', when: far((F) => F.quay), far: true },    // (and Sable's pier: once they have raced you in, and shown you it)
+  ...NAME_FIVES.map((n) => ({ key: `far:names${n}`, when: far((F) => !F.finished && namesGiven(F) >= n && namesGiven(F) < n + 5), far: true })),
+  { key: 'far:house', when: far((F) => F.house >= FAR.house.shares), far: true },
+  { key: 'far:map', when: far((F) => F.finished), far: true },
 ];
 export const NEWS_KEYS = NEWS.map((n) => n.key);
 /** The news the game can make today: "everything she can be told". */
-export const READY_KEYS = NEWS.filter((n) => n.ready !== false && !n.book).map((n) => n.key);
+export const READY_KEYS = NEWS.filter((n) => n.ready !== false && !n.book && !n.far).map((n) => n.key);
 
 export const PER_VISIT = 3;     // cards a visit; the rest wait for the next time you dock
 export const AWAY_DAYS = 3;     // away this long, and the visit opens with a line about it

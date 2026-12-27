@@ -258,14 +258,16 @@ export class FarChartUI {
     g.restore();
   }
 
-  /** The finished map's title block, bottom right, in your hand: what it is, who drew it, and the day it was finished. */
+  /** The finished map's title block, bottom right, in your hand: what it is, who drew it, and the day it was finished. On a phone it is drawn small enough to stay clear of the compass rose. */
   drawTitleBlock(g, W, H, dpr, day) {
     const captain = this.game.state.profile?.name || 'Captain';
     const lines = [[T.map.title, 30], [fillFar(T.map.by, { captain }), 20], [fillFar(T.map.day, { day }), 18]];
     g.save();
     let w = 0;
     for (const [text, size] of lines) { g.font = `700 ${Math.round(size * dpr)}px ${HAND}`; w = Math.max(w, g.measureText(text).width); }
-    const pad = 14 * dpr, bw = w + pad * 2, bh = lines.reduce((h, [, size]) => h + (size + 8) * dpr, pad * 1.4), x = W - 20 * dpr - bw, y = H - 64 * dpr - bh;
+    const right = 20 * dpr, low = 64 * dpr, k = Math.min(1, Math.max(0.6, (W - 144 * dpr) / w));
+    w *= k; dpr *= k;
+    const pad = 14 * dpr, bw = w + pad * 2, bh = lines.reduce((h, [, size]) => h + (size + 8) * dpr, pad * 1.4), x = W - right - bw, y = H - low - bh;
     g.fillStyle = 'rgba(245,236,210,0.94)'; g.strokeStyle = INK;
     g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, bh, 8 * dpr) : g.rect(x, y, bw, bh); g.fill();
     g.lineWidth = 2 * dpr; g.stroke();

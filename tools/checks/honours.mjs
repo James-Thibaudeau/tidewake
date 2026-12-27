@@ -30,12 +30,17 @@ export default async function honours() {
   const { TITLE } = await load('rival-text.js');
   const { flowerOf } = await load('ashore/flowers.js');
   const { NAMES } = await load('eruption-text.js');
-  const { world } = await realWorld();
+  const { World, world } = await realWorld();
   const { placeSites, blankSite } = await load('dive-rules.js');
   const { UNDER, HIDDEN } = await load('sightings.js');
   const { DIVE } = await load('config.js');
   const sites = placeSites(world), W = honourFacts(world, sites);
   const live = new Set(LIVE.map((h) => h.id));
+
+  // (past the edge of the chart, 24.8: what there is to name in the far sea itself)
+  const { FAR } = await load('config.js'), { nameable, recordKey, VILLAGE_KEYS } = await load('far-rules.js');
+  const farSea = new World(FAR.seed, 'far'), toName = farSea.islands.filter((I) => nameable(I, farSea));
+  expect(toName.length === R.FAR_TO_NAME, `a finished map is ${R.FAR_TO_NAME} names, and the far sea has ${toName.length} islands to name`);
 
   // ---- the list and its words
   expect(new Set(HONOUR_IDS).size === HONOUR_IDS.length, 'an honour id is listed twice');
@@ -135,6 +140,7 @@ export default async function honours() {
     // (the mountain woke before Saltmarsh was walked: landing on what is left of it, and what lies in its ash, stand for it)
     towns: Object.fromEntries(W.ports.map((id) => [W.towns[id], { walked: id === W.moved.from ? 0 : 1, top: true, met: [] }])),
     home: { lastDay: 400, told: [], gifts: [], noted: { 'first:rogue': 3, 'first:finale': 9, 'flowers:all': 9 }, crew: Object.fromEntries(CREW_IDS.map((id) => [id, 'done'])), flowers: { picked: {}, pressed: Object.fromEntries(pressed.map((id) => [id, 9])) } },
+    far: { open: true, trips: 3, names: Object.fromEntries(toName.map((I) => [recordKey('far', I), `Isle ${String.fromCharCode(65 + I.id % 26)}${I.id > 25 ? 'a' : ''}`])), seen: [], ports: Object.values(VILLAGE_KEYS), finished: 380, cairn: true, harbour: true, house: FAR.house.shares },
     honours: { got: {}, noted: { storm: 4, night: 5, ...Object.fromEntries(nowPorts.map((id) => [`port:${id}`, 2])) } },
   });
   const missed = LIVE.filter((h) => !h.when(all, W)).map((h) => h.id);
@@ -174,6 +180,16 @@ export default async function honours() {
   expect(seven.length === 7 && dives(met(seven)) === 'dive:life', `the seven earn ${dives(met(seven))}`);
   for (const k of seven) expect(dives(met(UNDER.filter((q) => q !== k))) === 'dive:eye', `good company is earned without the ${k}`);
   expect(dives({ ashore: Object.fromEntries(sites.map((s) => [`dive-${s.id}`, { visited: true, coins: [], caches: [], chest: true, lv: 0 }])) }) === '', 'a diving honour reads state.ashore');
+
+  // ---- past the edge (24.8): each from the far sea's own record; nothing out there earns one of the home sea's, nor the other way about, though its islands share their numbers
+  const past = (far, more = {}) => earned(migrate({ far, ...more }), W), at0 = (far, more) => past(far, more).join();
+  const some = Object.fromEntries(toName.slice(1).map((I) => [recordKey('far', I), `Isle ${String.fromCharCode(65 + I.id % 26)}${I.id > 25 ? 'a' : ''}`]));
+  expect(at0({ open: true, trips: 1 }) === 'far:crossed' && at0({ open: true, stores: 8 }) === '', `one crossing earns ${at0({ open: true, trips: 1 })}`);
+  expect(at0({ names: some }) === 'far:named' && honour('far:map').count(migrate({ far: { names: some } }), W).n === toName.length - 1, 'every island but one named should be a name, and not a finished map');
+  expect(at0({ harbour: true, last: 'far:0' }) === 'far:harbour' && at0({ harbour: true, ports: [VILLAGE_KEYS.north] }) === 'far:harbour' && at0({ ports: Object.values(VILLAGE_KEYS) }) === '' && at0({ harbour: true, ports: Object.values(VILLAGE_KEYS) }) === 'far:harbour,far:ports', 'every port in the east should take all three');
+  expect(at0({ harbour: true, house: FAR.house.shares - 1 }) === 'far:harbour' && at0({ harbour: true, house: FAR.house.shares }) === 'far:harbour,far:house', 'the light on the hill should take every share');
+  expect(!earned(migrate({ discovered: W.islands, honours: { noted: { 'port:0': 1 } } }), W).some((id) => id.startsWith('far:')), "a far honour is earned by the home sea's record");
+  expect(LIVE.filter((h) => h.group === 'far').length === 7 && ['far:cairn', 'far:harbour', 'far:house'].every((id) => honour(id).hidden) && LIVE.filter((h) => h.group === 'far' && h.hidden).length === 3, 'past the edge should have seven honours, three of them hidden');
 
   // ---- a bar never runs past its total; an earned one stays earned when its rule stops holding
   const over = structuredClone(all);

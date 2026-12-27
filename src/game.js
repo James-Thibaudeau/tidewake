@@ -810,7 +810,7 @@ export class Game {
       aurora: this.env.auroraLit,
       eruption: this.eruption?.musicMoment() ?? null,
       band: Z.bandAt(b.x, b.z), zone: sea.rough >= 0.5 && sea.roughZone !== ASHFALL.id ? sea.roughZone : null, rough: sea.rough,
-      region: P.region, landmark: P.landmark, near: P.near,
+      region: P.region, russet: P.russet, landmark: P.landmark, near: P.near, far: !!this.far?.out,
       ...(ashore ? this.ashore.musicPlace() : null),
       storm: w.storm, rain: w.rain, fog: w.fog, night: this.env.night, speed: this.boat.speed,
     };

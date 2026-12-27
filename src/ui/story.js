@@ -225,6 +225,9 @@ export class StoryUI {
     });
   }
 
+  /** Somebody is calling across the water, or in a town. */
+  get isHailing() { return !!this.el.hail?.classList.contains('show'); }
+
   /** How long `lines` stay up, in seconds. */
   hailTime(lines) { return lines.reduce((s, l) => s + hailMs(l), 0) / 1000; }
 

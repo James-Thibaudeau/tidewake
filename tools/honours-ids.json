@@ -67,6 +67,13 @@
     "port:finale",
     "port:shore",
     "port:streets",
-    "port:seats"
+    "port:seats",
+    "far:crossed",
+    "far:cairn",
+    "far:named",
+    "far:map",
+    "far:harbour",
+    "far:ports",
+    "far:house"
   ]
 }

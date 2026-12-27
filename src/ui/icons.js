@@ -456,6 +456,10 @@ const MOTIFS = {
     <path d="M25 12.5c5 4 8.6 10 9 17.5H25z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
     <path d="M21 15.5c-3 3.6-5.2 8.4-5.6 13.5H21z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
     <path d="M12.5 32.5h23l-3.4 4.4H15.8z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>`,
+  // a compass rose, its east point long: past the edge
+  compass: (c, f) => `<path d="M24 13l2.8 8.2L24 24l-2.8-2.8zM24 35l-2.8-8.2L24 24l2.8 2.8zM12.6 24l8.6-2.8L24 24l-2.8 2.8z" fill="${c}" fill-opacity="${f * 0.35}" stroke="${c}" stroke-width="1.8" ${STAMP_LW}/>
+    <path d="M37.4 24l-10.6-3.2L24 24l2.8 3.2z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2" ${STAMP_LW}/>
+    <path d="M16.8 16.8l2 2M31.2 16.8l-2 2M16.8 31.2l2-2M31.2 31.2l-2-2" fill="none" stroke="${c}" stroke-width="1.8" ${STAMP_LW}/>`,
   boot: (c, f) => `<path d="M17.5 12.5h9.5v13.4l6.6 2.6c1.8.7 2.9 2 2.9 3.8v2.4H17.5z" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="2.2" ${STAMP_LW}/>
     <path d="M16.5 36.6h20.4" fill="none" stroke="${c}" stroke-width="2.6" ${STAMP_LW}/>
     <path d="M27 17.5h-3M27 21h-3M27 24.5h-3M17.5 15.4h9.5" fill="none" stroke="${f > 0.5 ? '#fff8e7' : c}" stroke-width="1.5" ${STAMP_LW}/>`,
@@ -490,5 +494,6 @@ export const HONOUR_ART = {
   helmet: stamp('helmet', '#a8551f', -5, 33),
   tail: stamp('tail', '#1f7f86', -6, 58),
   lantern: stamp('lantern', '#b07a12', 4, 95),
+  compass: stamp('compass', '#6a4a9c', 7, 70),
 };
 export const HONOUR_BLANK = '<circle cx="24" cy="24" r="20" fill="none" stroke="#8c9aa8" stroke-width="2.5" stroke-dasharray="5 4" opacity=".6"/>';

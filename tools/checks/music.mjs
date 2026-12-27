@@ -279,6 +279,16 @@ export default async function music() {
     [{ ...clear, band: 'open', zone: 'reach', rough: 1, storm: 1, rain: 1, fog: 0.38 }, 'reach-storm', 3],
     [{ ...clear, band: 'open', zone: 'rip', rough: 1, fog: 0.18 }, 'rip', 3],
     [{ ...clear, fog: 0.18 }, 'fog', 1],
+    // past the edge of the chart (24.8): one cue for every band of it, its russet colour by the russet isles; weather, rough water, Sable and a port come first
+    [{ ...clear, far: true }, 'far', 1],
+    [{ ...clear, far: true, band: 'open', region: 'cold', speed: MUSIC.fast + 1 }, 'far', 3],
+    [{ ...clear, far: true, band: 'home', russet: true, speed: MUSIC.brisk + 1 }, 'far-russet', 2],
+    [{ ...clear, russet: true }, 'coastal', 1],
+    [{ ...clear, far: true, fog: 0.18 }, 'fog', 1],
+    [{ ...clear, far: true, storm: 1, rain: 1 }, 'storm', 3],
+    [{ ...clear, far: true, band: 'open', zone: 'swell', rough: 1 }, 'swell', 3],
+    [{ ...clear, far: true, russet: true, docked: true }, 'harbour', 2],
+    [{ ...clear, far: true, sable: { kind: 'meet' } }, 'sable', 2],
     [{ ...clear, fog: 0.39, rain: 0.5 }, 'coastal', 1],
     [{ ...clear, fog: 0.18, ghost: true }, 'ghost', 1],
     [{ ...clear, storm: 1, ghost: true }, 'ghost', 1],
@@ -325,6 +335,15 @@ export default async function music() {
     const got = cueFor({ ...clear, sable: { kind } }), Q = CUES[got.cue];
     expect(Q?.theme === 'sable', `Sable's ${kind}: cueFor gives "${got.cue}", which is not a version of Sable's theme`);
     expect(!Q || got.urgent === !!Q.urgent, `Sable's ${kind}: the director's hold (urgent ${got.urgent}) disagrees with the cue "${got.cue}" (urgent ${!!Q?.urgent})`);
+  }
+  // the far sea's cue (24.8): in home waters' own notes, so one gives way to the other with no break; its russet colour the same tune in the same key on other
+  // hands; warm strings under both, a layer more under way and at full sail; not one that slows at night
+  {
+    const notes = (key) => [...N.parseKey(key).scale].sort((a, b) => a - b).join();
+    expect(notes(keyOf('far')) === notes(keyOf('home')) && notes(keyOf('far')) === notes(keyOf('open')), `the far cue is in ${keyOf('far')}, which hasn't home waters' notes`);
+    expect(CUES['far-russet'].theme === CUES.far.theme && keyOf('far-russet') === keyOf('far') && CUES['far-russet'].layers.melody.voice !== CUES.far.layers.melody.voice, 'the russet colour should be the far sea\'s own tune, in its key, on another instrument');
+    for (const id of ['far', 'far-russet']) expect(CUES[id].layers.bed.voice === 'strings' && [1, 2, 3].every((k) => Object.values(CUES[id].layers).some((L) => L.from === k)) && !CUES[id].calm && CUES[id].tempo >= CUES.open.tempo, `the ${id} cue should be strings under a tune that grows as she sails, and as quick as the open sea's`);
+    expect(seaPlace(0, 0, [{ x: 0, z: 0, r: 50, biome: 'temperate', russet: true }]).russet === true && seaPlace(0, 0, [{ x: 0, z: 0, r: 50, biome: 'temperate' }]).russet === false, 'seaPlace should say when the nearest island is russet');
   }
   // on foot in a port (22.6): the port's own tune, key and hand on it, quicker, with a layer more at the top; heard as you step ashore, and slower at night
   for (const [port, hand] of [['haven', 'guitar'], ['harbour', 'squeezebox']]) {

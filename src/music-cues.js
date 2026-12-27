@@ -82,6 +82,8 @@ const RULES = [
   { cue: () => 'storm', when: inStorm, intensity: (s) => level(s.storm, MUSIC.stormLevels), urgent: true },
   { cue: (s) => s.zone, when: (s) => s.zone, intensity: (s) => level(s.rough ?? 1, MUSIC.roughLevels) },
   { cue: () => 'fog', when: (s) => (s.fog ?? 1) < MUSIC.fog && !(s.rain > 0.2), intensity: () => 1 },
+  // Past the edge of the chart: the far sea's own, in every band of it, and its russet colour near the russet isles.
+  { cue: (s) => (s.russet ? 'far-russet' : 'far'), when: (s) => s.far },
   // A landmark near by: its theme as heard from the sea, more of it the nearer she sails.
   { cue: (s) => LANDMARKS[s.landmark] + '-sea', when: (s) => LANDMARKS[s.landmark], intensity: (s) => level(s.near ?? 1, MUSIC.nearLevels) },
   { cue: () => 'home', when: (s) => s.band === 'home' },
@@ -96,19 +98,20 @@ const regionAt = (z) => (-z / WORLD_HALF > 0.55 ? 'cold' : -z / WORLD_HALF < -0.
  * Where the boat is among the islands, as the director reads it:
  *   region    the biome that colours the sea: the nearest island's within
  *             MUSIC.islandNear of its shore, else the latitude's
+ *   russet    that nearest island is one of the russet isles (the far sea's: far-rules.js)
  *   landmark  the landmark island within MUSIC.landmarkNear of its shore (its
  *             `landmark`), or null; `near` 0 at that distance to 1 at the shore
  * `islands` are the world's ({ x, z, r, biome, landmark, isReef }).
  */
 export function seaPlace(x, z, islands) {
-  let region = null, best = MUSIC.islandNear, landmark = null, near = 0;
+  let region = null, russet = false, best = MUSIC.islandNear, landmark = null, near = 0;
   for (const I of islands) {
     if (I.isReef || !I.biome) continue;
     const d = Math.max(0, Math.hypot(I.x - x, I.z - z) - I.r);
-    if (d < best) { best = d; region = I.biome; }
+    if (d < best) { best = d; region = I.biome; russet = !!I.russet; }
     if (I.landmark && d < MUSIC.landmarkNear && 1 - d / MUSIC.landmarkNear > near) { landmark = I.landmark; near = 1 - d / MUSIC.landmarkNear; }
   }
-  return { region: region || regionAt(z), landmark, near };
+  return { region: region || regionAt(z), russet, landmark, near };
 }
 
 /**
@@ -120,7 +123,8 @@ export function seaPlace(x, z, islands) {
  *               own cue if it names one, aboard the wreck or not, how far up the level the player is (0 the beach, 1 the
  *               summit), and whether they are in a storm cave
  *   town        on foot in a port, or null: { climb: how far up the way to the bench at its top, 0-1 }
- *   region, landmark, near   at sea: seaPlace() below
+ *   region, russet, landmark, near   at sea: seaPlace() below
+ *   far         in the far sea, past the edge of the chart
  *   sable       what Sable is up to, or null: { kind: meet | race | fog | pacer | tow | kraken,
  *               start: true before the off (a countdown, or adrift before the tow),
  *               lead: metres Sable leads a race by (negative: behind) }
