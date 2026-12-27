@@ -47,7 +47,7 @@ for the journal. The pause screen lists them once a pad is connected.
 - **Captain Sable:** once you have your grandfather's first journal, the Redwing, a ship with crimson sails, starts turning up. She is rigged to match your own upgrades, and her captain will race you at sea (round buoys, and once through fog by compass bearing) and on foot, and the story moves on whether you win or lose. Harbor talk on the Quest Board says where the crimson sails were last seen.
 - **A living sea:** every few minutes of sailing something turns up off the bow: a whale in cool water, dolphins on a fine day, sea turtles in the warm south, icebergs in the north, a waterspout in a storm, a bottle with a message in it, and at night the sea glowing blue, a pale ship with green lanterns, or the northern lights over the cold north. Sail close, or hold it in the spyglass for a moment, and it goes in the journal's **Sightings** tab. Sail slowly beside a whale and it stays up; sail fast near dolphins and they ride your bow wave and pull you along; go gently among turtles; keep clear of ice and waterspouts; follow the ghost ship, not too close, and see where she stops. The first time you see each one, somebody at the nearest port wants to hear about it, and pays, if you get there before the news is stale. Quest boards sometimes ask for a sighting too.
 - **Fireworks:** every port has **Stores** that sell rockets, a festival crate with specials in it (a heart, a star, an owl's face) and a grand finale. At sea, press `F` (or tap the rocket) to set one off and `G` (or tap its label) to change what is loaded. They are best at night, a port will cheer one set off beside it after dark, and a wreck doesn't take them.
-- **Every port is a town.** Port Haven's is a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. Step ashore and walk it: the keepers at their doors, townsfolk about their day, and Grandma on her porch. The other eight can be walked too. Every one has a way up, to a clock tower's gallery, a fort's wall, a bull ring's rim or a ridge of windmills, and a bench at the top: sit down for the view, and take home what somebody left there for you.
+- **Every port is a town.** Port Haven's is a fishing village on the hill behind the dock, with a stone quay, a square and a clock tower that tells the hour. Its windows light one by one at dusk, and one on the hill above is lit every night. Step ashore and walk it: the keepers at their doors, townsfolk about their day, and Grandma on her porch. The other eight can be walked too. Every one has a way up, to a clock tower's gallery, a fort's wall, a bull ring's rim or a ridge of windmills, and a bench at the top: sit down for the view, and take home what somebody left there for you. The bull ring's gate is open too: go in and meet the matador and the bull.
 - Every new voyage starts with the character creator. Restyle any time for free at a port's **Tailor** tab, where new hats, coats and boots are sold. Rarer pieces are hidden on the islands.
 - With a spyglass, hold `Z` (or the spyglass button) to look through it from the explorer's eyes; drag to pan. Islands you spot through it are charted from afar.
 
@@ -380,12 +380,15 @@ src/
   render/taa.js   steady edges, and the full size from a smaller frame: this frame blended with the ones before (TAA)
   render/finish.js bloom, exposure, the tone curve and the mood's colours, SMAA
   render/look.js  the finished picture as numbers: the curve, what glows, and a mood for each hour and weather (pure)
-  render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge
+  render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge, finer round you on foot
+  render/contact.js the dark line where things touch: corners, and the last half metre of the sun's shadows
+  render/contact-rules.js its reach and its two tones, taken from the light there is (pure)
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
   render/sky-light.js light from the sky: the live sky in a small cube, the light in the shade taken from it, fixed cubes where there is no sky
-  render/sea-mirror.js what the sea mirrors, in flat painted dashes: the sky's cube, and the ship, cliffs and towns found on screen
+  render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
+  render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
   render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)

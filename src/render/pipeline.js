@@ -1,6 +1,7 @@
 // The order a frame is drawn in, and the pictures it goes through:
 //
 //   scene    everything, drawn at `draw` of the canvas's size (with TAA, a fraction of a pixel off each time)
+//    ├ contact  …once its toon things are drawn and before anything else is: where they touch, laid over them (contact.js)
 //    └ behind   …a copy of it as it stood before the sea was drawn, colour and depth, for the sea to mirror (25.8;
 //               `copy`: nothing reads it yet, so no setting asks for it)
 //   motion   where the things that move were a frame ago (motion.js)
@@ -18,6 +19,7 @@ import { Ink } from './ink.js';
 import { Motion } from './motion.js';
 import { Taa, jitter, JITTERS } from './taa.js';
 import { buildFinish, buildSmaa } from './finish.js';
+import { Contact } from './contact.js';
 
 // A camera that has gone further than this in one frame (m, or the cosine of how far it has turned) has been moved, not steered.
 const JUMP = { metres: 12, turn: Math.cos((35 * Math.PI) / 180), fov: 12 };
@@ -47,6 +49,7 @@ export class Pipeline {
     this.out = new Set(); // parts left out for now, by name (parts(): what each one costs)
     this.scene = sceneTarget('scene');
     this.behind = f.copy ? sceneTarget('behind') : null;
+    this.contact = f.occlusion || f.contact ? new Contact(f) : null;
     this.ink = new Ink({ edges: f.edges, flow: f.taa });
     const inked = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, count: f.taa ? 2 : 1 });
     this.inked = inked();
@@ -81,6 +84,7 @@ export class Pipeline {
     if (this.full?.x === w && this.full.y === h) return;
     this.full = { x: w, y: h };
     for (const t of [this.scene, this.behind, this.motion, this.inked, this.before, this.toned, this.edged]) t?.setSize(sw, sh);
+    this.contact?.setSize(sw, sh);
     this.taa?.setSize(w, h);
     // (with TAA the picture is finished at the canvas's size; without, at the size it was drawn, so SMAA sees its own pixels)
     const [fw, fh] = this.smaa ? [sw, sh] : [w, h];
@@ -111,7 +115,8 @@ export class Pipeline {
     drawing.drawn.value = this.f.draw;
     if (this.taa) { drawing.fine.value = this.f.draw; drawing.trust.value = 1; drawing.gl = gl; gl.colorMask(true, true, true, false); }
     if (this.behind) drawing.beforeSea = () => this.copyBehind(gl);
-    try { R.render(view.scene, cam); } finally {
+    const draw = () => R.render(view.scene, cam);
+    try { if (this.contact && !this.out.has('contact')) this.contact.during(R, view.scene, this.scene, draw); else draw(); } finally {
       if (this.taa) gl.colorMask(true, true, true, true);
       drawing.drawn.value = 1; drawing.fine.value = 1; drawing.trust.value = 0; drawing.gl = null; drawing.beforeSea = null;
     }
@@ -148,6 +153,7 @@ export class Pipeline {
     }
     // (kept until what has moved is drawn as well: the ink there has to be as wide as the ink in the scene)
     drawing.ink.value = this.taa ? (INK_PIXELS * 2) / (P[5] * Math.max(this.full.y, INK_FROM)) : 0;
+    if (this.contact) this.contact.keep = !!taa && !cut;
     try {
       this.drawScene(view, cam);
       if (taa) {
@@ -209,8 +215,9 @@ export class Pipeline {
 
   /** The parts that can be left out, for what each one costs (debug-render.js): by name, what leaves it out and hands back what puts it back. (The colours are wrong without TAA: the picture is still as the ink pass hands it over. It is for the clock, not the eye.) */
   parts() {
-    const names = { 'motion buffer': this.taa && 'motion', taa: this.taa && 'taa', ink: !this.taa && 'ink', 'bloom + grade + tone': this.finish && 'finish', smaa: this.smaa && 'smaa' };
-    return Object.fromEntries(Object.entries(names).filter(([, k]) => k).map(([name, k]) => [name, () => { this.out.add(k); return () => { this.out.delete(k); }; }]));
+    const C = this.contact, short = C?.lookShort && { 'contact shadows': () => { C.short = true; return () => { C.short = false; }; } };
+    const names = { 'where things touch': C && 'contact', 'motion buffer': this.taa && 'motion', taa: this.taa && 'taa', ink: !this.taa && 'ink', 'bloom + grade + tone': this.finish && 'finish', smaa: this.smaa && 'smaa' };
+    return { ...Object.fromEntries(Object.entries(names).filter(([, k]) => k).map(([name, k]) => [name, () => { this.out.add(k); return () => { this.out.delete(k); }; }])), ...short };
   }
 }
 const _size = new THREE.Vector2(), _at = new THREE.Vector3(), _to = new THREE.Vector3(), _inv = new THREE.Matrix4();

@@ -16,7 +16,7 @@ import { noise2 } from '../util.js';
 import { cyl } from './shapes.js';
 import { resetPieceIds } from './stairs.js';
 import { DIVE } from '../config.js';
-import { startSite, seaFloor, gearOf, toFloor, hangBells } from './dive-bits.js';
+import { startSite, seaFloor, gearOf, toFloor, landing, hangBells } from './dive-bits.js';
 
 /** The lip's sizes (m): the cliff's line, the tongue, and how far out and down the eye is. */
 export const LIP = { z: 45, tongue: 6, wide: 4.5, end: 1.2, eye: { out: 17, down: 17, size: 1.75 } };
@@ -55,13 +55,13 @@ export function layoutDeep(s) {
   for (const k of stacks) { const c = cyl(k.x, k.z, k.r, k.y - 0.8, k.y + k.h, 'stone'); c.made = true; B.colliders.push(c); }
   B.modules.push({ type: 'cracks' }, { type: 'lip' });
 
-  const y = T.groundAt(0, 0), last = R[R.length - 1], E = LIP.eye;
+  const last = R[R.length - 1], E = LIP.eye;
   const eye = { id: 'eye', kind: 'eye', deep: true, once: true, x: 0, y: last.y - E.down, z: last.z + E.out, gy: last.y, yaw: Math.PI, w: E.size, watch: { x: last.x, z: last.z, r: DIVE.life.near.eye }, from: { x: last.x, y: last.y, z: last.z }, at: R.length - 1 };
   return {
     site: s, kind: s.kind, tier: s.tier, depth: s.depth, T, groundAt: T.groundAt, groundTag: T.groundTag, waterY: -Infinity,
     colliders: B.colliders, pieces: B.pieces, route: R, branches: [], coins: [], chests: [], chest: null, bells: C.bells, checkpoints: C.bells,
     ladders: [], vents: [], gusts: [], crumbles: [], cracks: T.cracks, floes: [], hull: [], berg: null, bare: true,
-    modules: B.modules, keepOut: B.keepOut, line: { x: 0, y, z: 0 }, spawn: { x: 0, y, z: 0, yaw: 0 }, exit: { x: 0, y, z: 0, r: 1.2 },
+    modules: B.modules, keepOut: B.keepOut, ...landing(T, 0),
     vault: null, hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach }, deep: { lipAt, end: { x: last.x, y: last.y, z: last.z }, stacks }, eye,
   };
 }

@@ -3,6 +3,53 @@ import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
 
+/**
+ * Home from each of site L's chests: off whatever it stands on and over the sand to the anchor by the shortest way
+ * round what stands there, on the real controller, till you may go up. Returns { errors, time (s, the longest) }.
+ * P: { DIVE, CharacterController, DiveAir, kit (ashore/kit.js) }.
+ */
+function wayHome(L, { DIVE, CharacterController, DiveAir, kit }) {
+  const errors = [], solids = [...L.colliders, ...(L.life?.solids || [])], plans = solids.map(kit.colliderPlan), E = L.exit;
+  const blocked = (x, z, y) => plans.some((p) => p.y1 > y + DIVE.stepUp && p.y0 < y + DIVE.height && kit.nearPlan(p, x, z) && kit.insidePoly(p.foot, x, z));
+  // how far home is from each spot of plain sand (cells of half a metre), out from the anchor
+  const H = 0.5, N = Math.ceil(L.hose.reach / H), W = 2 * N + 1, far = new Float64Array(W * W).fill(Infinity), k = DIVE.radius + 0.15;
+  const cell = (x, z) => Math.round(x / H + N) * W + Math.round(z / H + N);
+  const clear = (x, z) => Math.hypot(x, z) <= L.hose.reach && [[0, 0], [k, 0], [-k, 0], [0, k], [0, -k]].every(([a, b]) => { const g = L.groundAt(x + a, z + b); return Number.isFinite(g) && !blocked(x + a, z + b, g); });
+  const queue = [[E.x, E.z]];
+  far[cell(E.x, E.z)] = 0;
+  for (const [x, z] of queue) for (const [a, b] of [[H, 0], [-H, 0], [0, H], [0, -H]]) {
+    const n = cell(x + a, z + b);
+    if (Math.hypot(x + a, z + b) > L.hose.reach || far[n] < Infinity || !clear(x + a, z + b)) continue;
+    far[n] = far[cell(x, z)] + H;
+    queue.push([x + a, z + b]);
+  }
+  /** Nothing taller than a step between p and (x, z), a diver's width either side. */
+  const open = (p, x, z) => {
+    const l = Math.hypot(x - p.x, z - p.z) || 1, ux = (x - p.x) / l, uz = (z - p.z) / l;
+    for (let s = 0.15; s <= l; s += 0.15) for (const w of [-0.36, 0, 0.36]) if (blocked(p.x + ux * s - uz * w, p.z + uz * s + ux * w, p.y)) return false;
+    return true;
+  };
+  let time = 0;
+  for (const c of [L.chest, ...L.chests].filter(Boolean)) {
+    const ctl = new CharacterController({ ...L, _index: null, colliders: solids }, DIVE), air = new DiveAir(L, DIVE, L.tier), p = ctl.pos, most = DIVE.gear[L.tier].air * (1 - DIVE.air.reserve);
+    ctl.teleport(c.x, c.y + 0.05, c.z, 0);
+    let t = 0, back = false;
+    for (; t < most && !back && Math.hypot(p.x - E.x, p.z - E.z) >= E.r; t += 1 / 60) {
+      let to = E, best = Infinity;
+      for (let a = -5; a <= 5; a++) for (let b = -5; b <= 5; b++) {
+        const x = (Math.round(p.x / H) + a) * H, z = (Math.round(p.z / H) + b) * H, d = far[cell(x, z)] + 1e-3 * Math.hypot(a, b);
+        if (a * a + b * b <= 25 && d < best && open(p, x, z)) { best = d; to = { x, z }; }
+      }
+      const l = Math.hypot(to.x - p.x, to.z - p.z) || 1, stick = { wishX: (to.x - p.x) / l, wishZ: (to.z - p.z) / l };
+      air.update(1 / 60, ctl, stick); ctl.update(1 / 60, stick);
+      back = !!air.tether(ctl).setBack;
+    }
+    time = Math.max(time, t);
+    if (back || t >= most) errors.push(`from ${c.id === 'treasure' ? 'the chest' : 'the chest off the way'} you can't walk back to the anchor line: ${back ? 'down a crack' : 'left'} at ${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`);
+  }
+  return { errors, time };
+}
+
 export default async function dive(count = 150) {
   // Under the keel (23.1): the rules on paper; 23.2's test tank. The jellyfish's and the moray's bumps are 23.5's to hold to
   // clearGround; the save, the gear, the names and the jobs are `divesites`. The two made by hand (23.7), the drowned court and the lip
@@ -15,7 +62,7 @@ export default async function dive(count = 150) {
   const { layoutSite } = await load('ashore/dive-layout.js');
   const { divePilot } = await load('ashore/dive-pilot.js');
   const { CharacterController, jumpArc } = await load('ashore/controller.js');
-  const { bandAt } = await load('sea-zones.js');
+  const { bandAt } = await load('sea-zones.js'), kit = await load('ashore/kit.js');
   const K = DIVE.kinds, S = DIVE.sites, G = DIVE.gear, D = DIVE.design, FPS = [30, 60, 144];
 
   // ---- the numbers: each tier deeper, further and longer than the last; every kind's depths on its tiers;
@@ -108,6 +155,30 @@ export default async function dive(count = 150) {
     }
   }
 
+  // ---- coming down and going up: you face the way (its first few metres; the two made by hand look where they were made to); and up
+  // is all round the anchor and the rope you see (not only the spot where you came down), on plain sand with nothing in it; and at every
+  // site in the world, home to it on foot from both chests on a fill of air
+  const wayUp = (L, id) => {
+    const A = L.anchor, E = L.exit, S = L.spawn, near = [...Array(16).keys()].map((k) => [A.x + Math.cos(k * 0.3927) * 1.2, A.z + Math.sin(k * 0.3927) * 1.2]);
+    const n = L.route.find((q) => Math.hypot(q.x - S.x, q.z - S.z) > 2), off = Math.acos(Math.max(-1, Math.min(1, (Math.sin(S.yaw) * (n.x - S.x) + Math.cos(S.yaw) * (n.z - S.z)) / Math.hypot(n.x - S.x, n.z - S.z))));
+    if (off > (K[L.kind].hand ? 0.6 : 0.1)) errors.push(`${id}: you come down facing ${Math.round((off * 180) / Math.PI)}° off the way`);
+    if (Math.hypot(E.x - A.x, E.z - A.z) > 0.01 || E.r < 2) errors.push(`${id}: you go up within ${E.r} m of a spot ${Math.hypot(E.x - A.x, E.z - A.z).toFixed(2)} m from the anchor line, not all round it`);
+    if (Math.hypot(E.x - S.x, E.z - S.z) > E.r - 0.5) errors.push(`${id}: you can't go up again from where you come down`);
+    if (![[A.x, A.z], ...near].every(([x, z]) => Number.isFinite(L.groundAt(x, z)))) errors.push(`${id}: the anchor lies at a crack`);
+    if (L.colliders.some((c) => { const p = kit.colliderPlan(c); return [[A.x, A.z], ...near].some(([x, z]) => kit.nearPlan(p, x, z) && kit.insidePoly(p.foot, x, z)); })) errors.push(`${id}: something stands on the anchor`);
+  };
+  let homeTime = 0;
+  for (const s of sites) {
+    const L = layoutSite(s);
+    if (!L.validation?.ok) continue;
+    wayUp(L, s.id);
+    const h = wayHome(L, { DIVE, CharacterController, DiveAir, kit });
+    homeTime = Math.max(homeTime, h.time);
+    errors.push(...h.errors.map((e) => `${s.id}: ${e}`));
+  }
+  const drawn = source[join(SRC, 'ashore/dive.js')];
+  if (!/\{ x: ax, y: ay, z: az \} = L\.anchor;/.test(drawn) || !/exit: \{ \.\.\.L\.exit, prompt/.test(drawn)) errors.push('dive.js should draw the anchor where the layout has it (L.anchor), and have you go up at L.exit');
+
   // ---- the two made by hand: out to the hose's edge all round and back in, never stuck; off the cliff at the lip
   // of the Deep, walking, running and jumping, you are set back at a bell or the line, on your feet, never left falling
   let round = 0, fell = 0;
@@ -186,6 +257,7 @@ export default async function dive(count = 150) {
       if (!L.validation?.ok) { if (m.bad++ < 3) errors.push(`${id}: ${L.noRoom ? 'no room' : L.validation?.errors.slice(0, 2).join('; ')}`); continue; }
       m.air = Math.max(m.air, L.validation.stats.air);
       if (inHose(L).length) errors.push(`${id}: past its hose`);
+      wayUp(L, id);
       if (i < 12) for (const fps of FPS) {
         const r = divePilot(L, { fps });
         m.least = Math.min(m.least, r.least);
@@ -205,6 +277,7 @@ export default async function dive(count = 150) {
       'a current': tank.gusts.length, 'coral that gives way': tank.crumbles.length, 'a wreck': tank.hull.length, 'an air bell': tank.bells.length, 'a chest off the way': tank.chests.length };
     for (const [what, n] of Object.entries(has)) if (!n) errors.push(`the test tank has no ${what}`);
     if (tank.tier !== TANK.tier || inHose(tank).length) errors.push(`the test tank is not within the first gear's hose`);
+    wayUp(tank, 'the test tank');
     const spots = spotsOf(tank), want = ['line', 'bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge'];
     for (const k of want) if (!spots[k]) errors.push(`the test tank has nowhere to stand you ${k === 'edge' ? 'at the hose\'s edge' : 'by its ' + k}`);
     if (spots.edge && Math.abs(Math.hypot(spots.edge.x, spots.edge.z) - (tank.hose.reach - 2)) > 0.01) errors.push('the tank\'s edge spot is not 2 m inside the hose');
@@ -233,5 +306,5 @@ export default async function dive(count = 150) {
   for (const k of KINDS) if (!new RegExp(`\\b${k}: \\{`).test(source[join(SRC, 'ashore/dive-water.js')] || '')) errors.push(`dive-water.js has no water for a ${k}`);
   for (const f of ['dive-rules.js', 'ashore/dive-bits.js', 'ashore/court-layout.js', 'ashore/deep-layout.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js']) if (/(dive|court|deep)-(art|kit|water)\.js'|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
   const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
-  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
+  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; facing the way as you come down; home from both chests to the anchor line in ${homeTime.toFixed(0)} s at most, and up from anywhere round it; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
 }

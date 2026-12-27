@@ -8,12 +8,14 @@
 // may stand at the water's edge, its plinth down into the shallows; 'stilts': on piles
 // over them), `plinth` and `sink` (how high its plinth may rise from the lowest ground under it,
 // and how deep its back may go into the hill, where they aren't a house's), `level` (the
-// ground within that far of its middle is levelled: its floor is no lower), `mill` (where a windmill's sails turn: sea-town.js turns them) and two
+// ground within that far of its middle is levelled: its floor is no lower), `mill` (where a windmill's sails turn: sea-town.js turns them), `approach`
+// (how you come to one on a terrace: the path to its foot and the stair along its front, below) and two
 // more kinds of part:
 //   ['hull', slot, length, beam, h, x, y, z]   an upturned hull, its keel along x (town-bits.js's hullHalf)
-//   ['arena', slot, rOut, rIn, h, x, y, z, sides]   a round arena: an arcaded outer wall in `slot`, a tiled
-//                                              rim ('roof'), stands ('seats') down to a barrier ('barrier')
-//                                              round a floor of sand ('sand'); its arches in 'arch'
+//   ['arena', slot, rOut, rIn, h, x, y, z, sides, gate, gateH]   a round arena: an arcaded outer wall in `slot`, a
+//                                              tiled rim ('roof'), stands ('seats') down to a barrier ('barrier')
+//                                              round a floor of sand ('sand'); its arches in 'arch'. Side number `gate`
+//                                              is a way in: a passage `gateH` high under the rim, open between the stands
 //   a box of 'fire' is a fire basket's flame: lit day and night, with a glow round it after dark.
 // Pure data, no three.js.
 import { WOOD, IRON, BRASS, lantern, hullHalf, hullTop } from './town-bits.js';
@@ -236,10 +238,15 @@ export const lanternStair = {
 
 /**
  * Brightwater's bull ring: on the hilltop above the town, a round arena with two tiers
- * of arches round its white wall, tiled along its rim, an empty floor of sand inside and
- * flags all round. A tall gate faces the sea, the ring's name over it. Nothing is staged in it.
+ * of arches round its white wall, tiled along its rim, a floor of sand inside and flags all
+ * round. A tall gate faces the sea, the ring's name over it and its doors standing open: you
+ * walk in under it, between the stands, onto the sand (a bull and a matador are at home there:
+ * town-people.js). `gate`: half its opening's width and how high it is.
  */
-const RING = { ro: 10, ri: 5.6, h: 7.8, z: -0.6 }, GATE = RING.ro + 0.6;
+export const RING = { ro: 10, rr: 7.8, ri: 5.4, h: 7.8, z: -0.6, sides: 18, side: 13, gate: { hw: 1.15, h: 3.6 } };
+const GATE = RING.ro + 0.6, GW = RING.gate.hw, GH = RING.gate.h, SLANT = 0.7;   // (SLANT: how far its top corners are cut off, as an arch's are)
+// a flat face of the gate's right side, or (sx -1) the same one on its left, turned to look the same way
+const face = (slot, sx, at) => { const P = at.map(([x, y, z]) => [x * sx, y, z]); return ['face', slot, ...(sx < 0 ? P.reverse() : P)]; };
 const FLAGS = [];
 for (let i = 0; i < 12; i++) {
   const a = (i / 12) * Math.PI * 2 + Math.PI / 12, x = Math.cos(a) * (RING.ro - 0.7), z = RING.z - Math.sin(a) * (RING.ro - 0.7);
@@ -250,11 +257,25 @@ export const bullRing = {
   size: [20.6, 21.4, 13.0],
   level: RING.ri + 0.6,     // the ground under its sand is levelled: its floor is no lower than the highest of it …
   plinth: 6, sink: 4,       // … so it stands on a terrace built out of the hill, dug into it at the back
+  // the path from the square comes round to the terrace's front corner (`bend`, `foot`; it runs on `under` the first steps), where two stairs start: one along
+  // its front to a landing before the gate (`stair`: from, to, how wide, and how long the landing is), and the way up to the rim (ashore/town-ways.js)
+  approach: { bend: [10.9, 17.6], foot: [11.2, 10.6], under: 0.7, stair: [[10.5, 11.95], [1.65, 11.95]], w: 2.2, landing: 3.3 },
   parts: [
-    ['arena', 'white', RING.ro, RING.ri, RING.h, 0, 0, RING.z, 18],
-    ['box', 'white', 5.2, 9.6, 1.6, 0, 0, GATE - 0.8], ['gable', 'white', 5.2, 1.4, 1.6, 0, 9.6, GATE - 0.8, 'x', 'white', 0],
+    ['arena', 'white', RING.ro, RING.ri, RING.h, 0, 0, RING.z, RING.sides, RING.side, GH],
+    // the gate: a pier each side of the way in, and the rest of its tower over them
+    ...[-1, 1].flatMap((sx) => [
+      ['box', 'white', 2.6 - GW, GH, 1.6, (sx * (2.6 + GW)) / 2, 0, GATE - 0.8, 'tu'],
+      ['box', 'stone', 0.34, GH + 0.34, 0.12, sx * (GW + 0.17), 0, GATE + 0.05, 'bu'],
+      // (the opening's top corner, cut off on the slant: its front, its back and the slope between)
+      face('white', sx, [[GW, GH - SLANT, GATE + 0.02], [GW, GH, GATE + 0.02], [GW - SLANT, GH, GATE + 0.02]]),
+      face('white', -sx, [[-GW, GH - SLANT, GATE - 1.6], [-GW, GH, GATE - 1.6], [SLANT - GW, GH, GATE - 1.6]]),
+      face('white', sx, [[GW, GH - SLANT, GATE + 0.02], [GW - SLANT, GH, GATE + 0.02], [GW - SLANT, GH, GATE - 1.6], [GW, GH - SLANT, GATE - 1.6]]),
+      // its door on that side, swung in against the passage's wall
+      ['box', 'door', 0.09, 2.85, 1.08, sx * (GW + 0.06), 0, GATE - 1.6 - 0.56, 'u'],
+    ]),
+    ['box', 'white', 5.2, 9.6 - GH, 1.6, 0, GH, GATE - 0.8, 't'], ['box', 'stone', GW * 2 + 0.68, 0.34, 0.12, 0, GH, GATE + 0.05, 'b'], ['gable', 'white', 5.2, 1.4, 1.6, 0, 9.6, GATE - 0.8, 'x', 'white', 0],
     ['box', 'stone', 5.5, 0.3, 1.8, 0, 9.3, GATE - 0.8],
-    ['quad', 'stone', 2.9, 4.6, 'f', 0, 0, GATE + 0.005], ['quad', 'door', 2.2, 4.0, 'f', 0, 0, GATE + 0.01], ['quad', 'sign', 3.0, 0.7, 'f', 0, 5.4, GATE + 0.01],
+    ['quad', 'sign', 3.0, 0.7, 'f', 0, 5.4, GATE + 0.01],
     ['box', WOOD, 0.12, 2.4, 0.12, 0, 10.6, GATE - 0.8], ['box', 'flag', 1.5, 0.95, 0.04, 0.75, 12.0, GATE - 0.8],
     ...lantern(-1.85, 3.4, GATE + 0.05), ...lantern(1.85, 3.4, GATE + 0.05),
     ...FLAGS,

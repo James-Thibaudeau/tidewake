@@ -75,6 +75,8 @@ export default async function divesites() {
   expect(TANK.way && layoutTank().validation?.ok, 'the test tank should still lay out, its chest near');
   const built = source[join(SRC, 'ashore/dive.js')];
   expect(/mark: 'chest', gold: DIVE\.chest\[L\.tier\]/.test(built) && /mark: 'piece'/.test(built), 'dive.js: each of a site\'s two chests needs its own mark in the record');
+  // (openChest says what is left while the chest it opened is still on the list, its card up)
+  expect(/chest: \(this\.chests \|\| \[\]\)\.some\(\(c\) => !c\.opened\)/.test(source[join(SRC, 'ashore/ashore.js')]), 'ashore.js: an opened chest is still said to be hidden (remaining)');
 
   const { ALL_ITEMS } = { ALL_ITEMS: source[join(SRC, 'cosmetics.js')] }, prize = layoutSite(sites.find((s) => s.kind === 'court')).chests[0];
   expect(prize?.cosmetic === 'neck:carvedfish' && prize.text === COURT.chest && /S\('neck', 'carvedfish', 'Carved fish'/.test(ALL_ITEMS), 'the drowned court keeps the carved fish');

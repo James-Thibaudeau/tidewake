@@ -498,7 +498,7 @@ export class Ashore {
   }
 
   remaining() {
-    return { none: !!this.level?.bare, coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).length > 0, flower: this.picking.left };
+    return { none: !!this.level?.bare, coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).some((c) => !c.opened), flower: this.picking.left };
   }
 
   /**

@@ -339,7 +339,7 @@ and compared.
 | 25.5 | **Sky light and one slice. Built, waiting for the verdict.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
-| 25.7 | **Where things touch:** occlusion, contact shadows, the near cascade | 25.2, 25.5 |
+| 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built, waiting to be played** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
@@ -437,7 +437,7 @@ the 0.5 set for the two together.
   grid's corners (about 3%; it moved some foam edges).
 - **The copy before the sea** (`?fx=…,copy`) is taken in the middle of the one draw, just
   before the sea, colour and depth. It works in Chrome's engine and in WebKit, which is
-  Safari's (tried off screen, not in Safari itself). Since 25.8 High and Ultra take it, for the sea to mirror.
+  Safari's (tried off screen, not in Safari itself). No setting takes it: 25.8 tried it for the sea's reflections and draws a picture of its own instead.
 - **A single picture has to settle**: `fx.settle` draws 16 frames. `debug.frame()` and
   the gallery do; `debug.draw()` draws one, for the clock.
 - **What looks different on High and Ultra:** far off, the finest foam and glints are
@@ -592,56 +592,126 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.7
+
+- **Where it happens** (`render/contact.js`): in the middle of the scene's draw, not after it. While a
+  pipeline draws, the sky and everything solid and toon go first, then an empty mark whose turn it is to
+  do this work, then ink hulls, lamps, panes, the sea and what is see-through. So the sky, the sea,
+  ink and whatever glows are never darkened, with nothing to ask of them.
+- **The passes:** how far off everything is, at half size; the looks (how much sky is hidden, and a
+  march of up to half a metre towards the sun); the looks evened over each block and steadied by
+  the last frame's; then laid over the scene at its own size, asking the sun's shadow maps there
+  whether the sun is hidden already.
+- **The tones** (`render/contact-rules.js`, pure) are worked out from the light of the moment, as the
+  toon material's own shaded band is, so they follow if 25.5's light is changed. A contact shadow in
+  the sun is the very colour of the sun's own shadow. In the shade only the deep tone shows.
+- **The sun's shadows on foot** (`render/cel-shadows.js`): the near cascade ends at 15 m in place of 39,
+  so its map is about two and a half times as fine round you, and a shadow starts 11 cm from what
+  throws it in place of 42. three.js turned its looks at the map differently at each pixel, which was the ragged
+  fringe; the same looks everywhere give a clean edge, at sea too. The last cascade is where it was, and
+  the check `seashadow` passes as it stood.
+- **Learnt on the way:**
+  - Under a thin ledge far off, TAA's shift of a fraction of a pixel decides whether a row of looks finds
+    the ledge, and the shade blinked. The last frame's looks now have most of the say (`keep`), held close to
+    what is round about now, so a running boot leaves no trail.
+  - A shadow is not looked for where the sun only skims a surface (`graze`): it came out as scratches.
+  - Every test voyage given `upgrades: 'max'` has a card open that stops the game. A "walk" from the console
+    that doesn't say how far it went may not have moved.
+- **For 25.9, the order in a frame:** scene (contact shade inside it, before the sea) → what moved → ink →
+  TAA → finish. Contact shade leaves nothing behind for later passes and doesn't touch the scene's alpha. What the sea
+  mirrors (25.8) is a picture of its own, drawn before all this, without contact shade.
+- **Settings:** `occlusion` on Medium, High and Ultra, `contact` on High and Ultra; Ultra looks twice as many ways round.
+  `?fx=` takes both names. Low has neither, and no shadow maps to tighten. The creator has it; the paint yard's picture doesn't.
+- **The check `render`** holds the tones (two, never lighter than their limit, the sun's own shade), the settings, and that the shader and the CPU go by the same numbers.
+- **Cost on High**, 2048×1536, development Mac: **0.46 ms** in town on foot, 0.44 in the grove, 0.39 at the temple by night,
+  0.17 off Port Haven, against 0.5 allowed (the pass drawn eight times a frame and divided; the middle half of the readings in town: 0.40 to 0.56). Contact
+  shadows are 0.04 to 0.13 of that. Medium 0.3 to 0.4, Ultra 1.4 to 1.5. The ten views, the middle of five rounds each, one version
+  after the other in the same tab on 2026-12-27:
+
+  | View | Before | With 25.7 |
+  | --- | --- | --- |
+  | Port Haven from the sea, day | 3.28 | 3.28 |
+  | Lanternfall from the sea, night | 3.25 | 3.28 |
+  | Off Frostspire, day | 2.99 | 2.98 |
+  | Off Frostspire, storm | 3.22 | 3.31 |
+  | Open sea, sunset | 3.40 | 3.44 |
+  | The Elder Grove on foot, day | 2.45 | 2.52 |
+  | Sunken Temple Isle on foot, night | 2.39 | 2.54 |
+  | The ridge walk, day | 2.71 | 3.00 |
+  | Under water, a reef | 2.65 | 2.81 |
+  | Port Haven on foot, day | 2.55 | 2.70 |
+
+  Other work was running on the machine. In its busy spells both versions read up to 2 ms or more higher (one round had the town at
+  7.3 with this and 5.6 without), and a single `passes()` then put the pass at 0.67.
+- **What looks different:** boots, barrels, posts and walls sit on the ground; sills, signs, eaves and hat brims throw a
+  clean shade; shadows on foot reach the feet that throw them. From a ship's distance hardly anything changes. **A wide-brimmed
+  hat shades the whole face at noon**, where the old shadow missed it. Kept on purpose (`footBias` sets it).
+- **Flicker**, over the same walk with and without: no more in the grove, on the pier or in a street on High. On Medium, which has no
+  TAA, about 5% more on the pier and none in the grove.
+- **Still weak:** what is off the picture or behind something throws no contact shade, as it only knows what is in the picture.
+  A few small teeth are left under one gable's eave, and the comb of teeth under the grass on an island's steps, which is the shadow map's own, is a little longer than it was.
+  Under water there is only a faint line. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+
 ### As built: 25.8
 
-![The old sea, the first try and the painted one: a ship at noon, Lanternfall at noon, sunset and night, Frostspire at sunset, still water ashore](images/sea-mirror.jpg)
+![The old sea, the second try and what is there now: a ship at noon, Lanternfall at noon, sunset and night, Frostspire at sunset, still water ashore](images/sea-mirror.jpg)
 
-- **Painted, not mirrored.** The first try (the middle column) copied every window and roof edge into the water, and
-  whoever played it said the sea lost some of its cartoon style. So what is mirrored is now a few flat dashes of colour.
-- **How** (`render/sea-mirror.js`): the mirrored line of sight is snapped to a grid of long low cells laid on the
-  directions round the eye, *before* it is followed through the copy of the solid scene. All of a cell meets the same thing:
-  one flat colour, one clean shape. The grid stays put as the camera turns, and a dash is as large on the screen near and far.
-- **The dashes** are close by the shore, thinner and fewer the higher the thing, and fewer again over waves of 1.2 to 5 m.
-  Still water ashore has longer ones, close together. Each takes 16% of the water's own colour.
-- **The sky** is a thin band far off and a few large glints, none over clear shallows. The rest is the old sea.
-- **Strength** is Fresnel's law. Things fade out over the last 9% of the picture at each side, and 1.2 to 2.4 km off.
-- **Nothing mirrored glows:** it is held under 1.1, and bloom starts at 1.2. A lit window shines in the water.
+- **The third try.** The first copied every window and roof edge into the water, and whoever played it said the sea lost some of
+  its cartoon style. The second painted flat dashes, but laid them on a fixed grid of directions, each on or off, and found their
+  colour in the picture on screen: they blinked as the camera turned, and land dropped out as it left the screen. This one blinks no more.
+- **A picture of its own** (`render/sea-picture.js`): before each frame the ship and the land are drawn once more, small (`mirrored` in `tiers.js`:
+  384 pixels across on High, 768 on Ultra), as seen from under the water. Nothing depends on what is on screen. Left out: the sea and what lies on it, the sky, clouds and rain, outlines,
+  land over 1.5 km off, parts of a ship under 0.7 m, and whatever says `userData.unmirrored` (Frostspire's ring of cloud).
+- **Painted** (`render/sea-mirror.js`): the picture is cut into low rows. Each takes nearly one line of it, pushed a little to one side, bowed, and
+  drawn out thin at its ends. They are as tall on the screen near and far. Each dash takes 16% of the water's own colour.
+- **Nothing blinks**, by rule: place, colour and thickness change only by degrees with the camera, the sea and the clock, and no choice is made for a whole dash at once.
+- **Waves:** dashes thin and fade over waves of 1.2 to 5 m. Still water ashore has the fullest ones. The mirror's level is the ship's, so a swell doesn't part her from her reflection.
+- **The sky** is a thin band far off, with an edge that lies on the water. The large glints of the second try are gone. The rest is the old sea.
+- **Strength** is Fresnel's law, and it fades out 1 to 1.5 km off.
+- **Nothing mirrored glows:** it is held under 1.1, and bloom starts at 1.2. A lit window, a lamp and its halo shine in the water.
 - **Foam, glitter, shallows and shadows** lie over it by their own rules. `foam`, `seashadow`, `still` and `rogue` pass unedited.
-- **Settings:** the effect is `mirror`. Medium has the sky alone. High adds `copy` and takes 8 looks along each line (`march` in
-  `tiers.js`), Ultra 16. **Low** compiles none of it: 0 pixels differ from before in three seas. With the mirror
-  switched off, Medium and High are the old sea to the pixel in the views compared. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps` is High without it.
-- **The check `render`** holds: the limit under bloom; the copy and the looks only together; Low's old line.
-- **Gallery:** sheet `sea-mirror`. `debug.passes()` has *sea mirrors* and *…the screen*.
-- **Cost.** High at 2048×1536 on the development Mac, 2026-12-27, switched off and on in turn within one page, the
-  quiet end (a fifth of the way up) of 30 readings, in ms:
+- **Settings:** the effect is `mirror`. Medium has the sky alone. **Low** compiles none of it: 0 pixels differ from before in three seas. With the mirror
+  switched off, Medium and Ultra are the old sea to the pixel in the views compared.
+- **The check `render`** holds: the limit under bloom; a picture only where the sea mirrors, and how large; Low's old line.
+- **Gallery:** sheet `sea-mirror`. `debug.passes()` has *sea mirrors* and *…what stands over it*.
+- **Flicker, measured.** The camera creeps by less than a pixel a frame with time all but stopped, and the pixels that jump in colour are counted, with
+  the mirror and without. What the mirror adds, in % of the lower 70% of the picture:
+
+  | View | Second try, turning / tilting | Now, turning / tilting |
+  | --- | --- | --- |
+  | Port Haven, day | 0.40 / 0.52 | none / 0.08 |
+  | Lanternfall, night | 0.22 / 0.43 | 0.05 / 0.51 |
+  | Off Frostspire, day | 0.43 / 0.70 | 0.07 / 0.32 |
+
+  Looking up and down over a lit town at night still counts as many: there the lights slide past each other. Frame by frame it reads as movement, not blinking.
+- **Cost.** High at 2048×1536 on the development Mac, 2026-12-27, with 25.7 in, switched off and on in turn within one page, the
+  quiet end (a fifth of the way up; a quarter on foot) of 24 to 40 readings, in ms:
 
   | View | Off | On | More |
   | --- | --- | --- | --- |
-  | Port Haven from the sea, day | 3.33 | 3.90 | 0.57 |
-  | Lanternfall from the sea, night | 3.80 | 4.28 | 0.48 |
-  | Off Frostspire, day | 4.15 | 4.03 | none that shows |
-  | Off Frostspire, storm | 3.85 | 4.15 | 0.30 |
-  | Open sea, sunset | 4.28 | 4.63 | 0.35 |
+  | Port Haven from the sea, day | 4.08 | 4.60 | 0.52 |
+  | Lanternfall from the sea, night | 3.98 | 4.65 | 0.67 |
+  | Off Frostspire, day | 3.67 | 4.13 | 0.46 |
+  | Off Frostspire, storm | 4.03 | 4.55 | 0.52 |
+  | Open sea, sunset | 4.42 | 4.90 | 0.48 |
+  | The Elder Grove on foot (at 512 across) | 2.67 | 3.10 | 0.43 |
+  | Port Haven on foot (at 512 across) | 3.02 | 3.52 | 0.50 |
 
-  0.32 on average. **One view reads a little over the 0.5 allowed**, and readings wander by about 0.4 on a card shared with other
-  work: time it again on a quiet one (`debug.views()`). These five are under High's 5.7 ms; the five on foot weren't timed. Ultra
-  read 1.1 to 1.6 more before the last trims, on a slower moment of the card. If more must go, drop `copy` and `march` from High,
-  and it has the sky alone, as Medium (6 looks in place of 8 saved nothing).
+  **0.53 on average at sea, a little over the 0.5 allowed.** An earlier run at 512 across gave 0.38 on average and 0.70 at most, so readings wander by
+  about 0.2. All of these are under High's 5.7. More than half is the page's own work of asking for a second picture (about 60 to 95 draws), so fewer things in it is what saves,
+  not fewer pixels. The temple, the ridge walk and a dive weren't timed, nor Ultra or Medium. If it must go, drop `mirrored` from High, and it has the sky alone, as Medium.
 - **Still weak:**
-  - Sailing on, dashes change colour one by one as the view shifts: by a town about 1% of the water
-    jumps in colour from one frame to the next, against 0.3% before (2 to 5% against 1% in a hard turn). In stills taken a few frames apart it reads as glitter; nobody has judged it by eye in play.
-  - From the usual camera behind the ship you look down on her, and her own reflection is slight.
-  - What is off screen, or hidden behind the ship, can't be mirrored.
-  - Only solid things are: a lamp's glow, clouds, the lighthouse beam and the light over a port are not.
+  - From the usual camera behind the ship you look down on her, and her own reflection is short.
+  - Clouds and what is see-through straight in the scene (rain, sparks, wind lines) aren't mirrored.
   - The pale ring round a shore and the surf cover what is mirrored there.
-- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played the painted one by hand.
+- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played this one by hand.
 
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
-`surface-geo.js`, `toon-light.js`, `sea-mirror.js`. To come: `contact.js`. `fx.js` stays as the
+`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

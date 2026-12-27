@@ -1,18 +1,19 @@
 // What the sea mirrors (docs/rendering-plan.md, 25.8). Laid over the sea as it always was, which shows wherever these leave off:
 //
-//   the sky      the live sky's cube (sky-light.js): a thin band far off and a few large glints. Medium has only this
-//   the screen   the hull, the cliffs, a port's windows: found by following the mirrored line of sight through the copy of the
-//                solid scene the pipeline takes just before the sea is drawn (`behind`, pipeline.js). High and Ultra
+//   the sky      a thin band of the live sky's cube (sky-light.js), far off. Medium has only this
+//   the scene    the ship, the cliffs, a port and its lights: looked up in a small picture of them as seen from under the
+//                water, drawn before each frame (sea-picture.js). High and Ultra
 // Low compiles none of it.
 //
 // Painted, not mirrored: a copy of every window and roof edge reads as a photograph inside a drawing. So:
-//   dashes    the mirrored line of sight is snapped to a grid of long low cells before it is followed, so all of a cell meets the same
-//             thing and is one flat colour with clean round ends. The grid is laid on the directions of the world round the
-//             eye: it stays put as the camera turns, and a dash is as large on the screen wherever it is
-//   gaps      whole by the shore, dashes left out and thinner the higher the thing (the nearer to you its reflection lies), and in a rough sea
-//   the sky   the horizon's one colour, as Low has it, a band of the sky far off, and a few large glints. The rest is left calm
+//   dashes    the picture is cut into low rows, each taking nearly one line of it, pushed to a side of its own, bowed, and drawn out
+//             thin at its ends. They are as tall on the screen wherever they are
+//   gaps      each dash is thinner in places of its own, more so in a rough sea and least on still water
 //   limits    what is mirrored is never brighter than MIRROR.most, so a mirrored lamp shines and doesn't bloom
 // How strongly is Fresnel's law: little where you look down into the water, most towards the horizon.
+//
+// Nothing blinks: a dash hangs on what it mirrors, and its place, colour and thickness change only by degrees as the camera, the sea and the
+// clock move. No choice is made for a whole dash at once, and nothing depends on what is on the screen. Keep it so (the first two tries didn't).
 //
 // Foam, glitter and the shadows on the sea are laid over it by ocean.js, by their own rules.
 import * as THREE from 'three';
@@ -27,7 +28,7 @@ export const MIRROR = {
   bend: [0.3, 34, 0.25], // rows aren't ruled lines: how far they bow (rows), how many bows to a turn, and how fast they pass
   slide: [0.007, 61, 0.5], // each row is shifted to a side of its own: how far (radians), waves to a turn, and how fast
   gaps: [0.42, 97, 0.35], // where dashes thin: how much, how many times to a turn, and how fast that passes
-  blur: [1.6, 3.2],      // how soft a thing is mirrored, in halvings of the picture: its colour, and the ends of a dash
+  blur: [1.2, 2.8],      // how soft a thing is mirrored, in halvings of the picture: its colour, and the ends of a dash
   sky: 0.11,             // how much of the sky the band far off takes
   rough: [1.2, 5.0],     // waves this high (m) begin to thin the dashes, and thin them most
   far: [1000, 1500],     // things fade from water this far off (m): the haze has them

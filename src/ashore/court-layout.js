@@ -26,7 +26,7 @@ import { obox, cyl } from './shapes.js';
 import { rectPiece, discPiece, resetPieceIds, gustOver, VENT } from './stairs.js';
 import { DIVE } from '../config.js';
 import { COURT } from '../dive-text.js';
-import { startSite, seaFloor, gearOf, toFloor, hangBells, vaultBy } from './dive-bits.js';
+import { startSite, seaFloor, gearOf, toFloor, landing, hangBells, vaultBy } from './dive-bits.js';
 
 /** The court's sizes (m): heights are over the sand. */
 export const PLAN = {
@@ -146,13 +146,12 @@ export function layoutCourt(s) {
   B.coins.forEach((c, i) => { c.id = 'c' + i; });
   B.modules.push(...['avenue', 'court', 'chapel', 'hall', 'column', 'capitals', 'throne'].map((type) => ({ type })));
 
-  const y = T.groundAt(0, 0);
   return {
     site: s, kind: s.kind, tier: s.tier, depth: s.depth, T, groundAt: T.groundAt, groundTag: T.groundTag, waterY: -Infinity,
     colliders: B.colliders, pieces: B.pieces, route: R, branches: B.branches, coins: B.coins, chests: B.chests,
     chest: { id: 'treasure', ...B.chestAt, yaw: 0 }, bells: C.bells, checkpoints: C.bells,
     ladders: [], vents, gusts: [gust], crumbles: [], cracks: T.cracks, floes: [], hull: [], berg: null,
-    modules: B.modules, keepOut: B.keepOut, line: { x: 0, y, z: 0 }, spawn: { x: 0, y, z: 0, yaw: 0 }, exit: { x: 0, y, z: 0, r: 1.2 },
+    modules: B.modules, keepOut: B.keepOut, ...landing(T, 0),
     vault: vaultBy(C), hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach }, court,
   };
 }

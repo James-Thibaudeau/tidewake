@@ -234,7 +234,7 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     L.base = lo;
     // (a bull ring's floor is level: no lower than the highest ground within `level` of its middle)
     const lv = T[kind].level;
-    if (lv) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (i * i + j * j <= 9) L.floor = Math.max(L.floor, H(...lotPoint(L, (i / 3) * lv, (j / 3) * lv)) + 0.05);
+    if (lv) for (let i = -6; i <= 6; i++) for (let j = -6; j <= 6; j++) if (i * i + j * j <= 36) L.floor = Math.max(L.floor, H(...lotPoint(L, (i / 6) * lv, (j / 6) * lv)) + 0.08);
     const door = H(...lotPoint(L, (L.mirror ? -1 : 1) * (T[kind].door || 0), L.hd + 0.8));
     L.steps = L.footing === 'ground' ? clamp(Math.round((L.floor - door) / 0.5) - 1, 0, 2) : 0;
     return L;
@@ -439,6 +439,14 @@ export function layoutTown(I, spec = townSpec(I.name)) {
     }
     return out;
   };
+  // … and one that bends the once, from a to c, turning toward b on its way (each point's own way across it, so its edges stay whole)
+  const bent = (a, b, c) => {
+    const n = Math.max(2, Math.ceil((Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(c[0] - b[0], c[1] - b[1])) / 1.4));
+    return Array.from({ length: n + 1 }, (_, j) => {
+      const t = j / n, [x, z] = [0, 1].map((k) => (1 - t) * (1 - t) * a[k] + 2 * t * (1 - t) * b[k] + t * t * c[k]), [dx, dz] = [0, 1].map((k) => (1 - t) * (b[k] - a[k]) + t * (c[k] - b[k])), l = Math.hypot(dx, dz) || 1;
+      return { x, z, px: dz / l, pz: -dx / l };
+    });
+  };
   const q = spec.quay;
   ribbon('quay', QUAY.d[1] - QUAY.d[0], along(q[0], q[1], (QUAY.d[0] + QUAY.d[1]) / 2));
   ribbon('main', K.street, through([onAxis(site === 'pierFoot' ? QUAY.d[0] + 0.3 : QUAY.d[1] - 0.5), onAxis(sq.d[0] + 0.5)]), { steps: site === 'line' });   // (through the gate, where there is one)
@@ -447,6 +455,9 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   const stairTop = site === 'line' ? feature.d - feature.hd - 0.3 : 0;
   if (site === 'line') ribbon('main', K.street, through([onAxis(sq.d[1] - STAIR.into), onAxis(stairTop)]), { steps: true, top: feature.floor });
   if (site === 'line') feature.steps = 0;   // (the stair is the way up to its door: none of its own on top of that)
+  // and a feature on a terrace may have a stair along the terrace's front to its gate, built up as the chapel's is (Brightwater's bull ring)
+  const gate = feature && T[feature.kind].approach;
+  if (gate) { ribbon('path', gate.w, through(gate.stair.map(([x, z]) => lotPoint(feature, x, z))), { steps: true, top: feature.floor, landing: gate.landing }); feature.steps = 0; }
   const flights = paving.filter((P) => P.steps).map((P) => stairOf(P, H)), onStair = (x, z) => Math.max(-Infinity, ...flights.map((F) => F.at(x, z)));
   // the boardwalk over the surf before the houses on piles, on each side from the quay's end to the last of them
   const walks = [];
@@ -472,7 +483,8 @@ export function layoutTown(I, spec = townSpec(I.name)) {
   }
   const up = site === 'line' ? [] : [onAxis(sq.d[1] - 0.5), onAxis(site === 'hilltop' || site === 'ridge' ? feature.d - feature.hd - 0.8 : last + 2.5)];
   if (alone) { const P = at(alone.s * 0.4, (last + alone.d) / 2); up.push([P.x, P.z], lotPoint(alone, 0, alone.hd + (house ? 1.2 : 3.4))); }
-  if (up.length) ribbon('path', 1.7, through(up));
+  if (gate) ribbon('path', 1.7, bent(up[0], lotPoint(feature, ...gate.bend), lotPoint(feature, gate.foot[0], gate.foot[1] - gate.under)));
+  else if (up.length) ribbon('path', 1.7, through(up));
 
   // ---- the small things
   const put = (kind, x, z, yaw, o = {}) => things.push({ kind, x, z, yaw: yaw + (o.turn || 0), k: o.k || 1, keep: !!o.keep, y: o.y, legs: o.legs, far: !!o.far });

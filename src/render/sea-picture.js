@@ -18,7 +18,7 @@ const SMALL = 0.7;   // m: a part of a ship smaller than this across its middle 
 const CLEAR = 0.06;  // m: what stands less than this out of the water is left out
 
 export class SeaPicture {
-  /** `width`: how many pixels across. A row of dashes is about three of them tall at 512. */
+  /** `width`: how many pixels across. A row of dashes is about two of them tall at 384. */
   constructor(renderer, width) {
     this.renderer = renderer;
     this.width = width;

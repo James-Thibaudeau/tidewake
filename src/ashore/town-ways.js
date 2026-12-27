@@ -8,7 +8,8 @@
 //   Northwatch              a stair up the back of the battery, through a gap in its parapet
 //   Coralgate               one long flight up the back of the gate, over the arch, to a tower's top
 //   Lanternfall             the lantern stair itself (the main street), to the chapel's terrace
-//   Brightwater             a flight up the side of the ring's terrace, a stair round its wall to the rim
+//   Brightwater             from the end of the path a flight up the side of the ring's terrace, a stair round its wall to the
+//                           rim (and beside its foot the stair to the ring's gate, laid with the streets: town-layout.js)
 //   Driftwood Landing       a stair up her ribs, along her side, to a lookout on her keel
 //   Frostharbor             the path up the hill to the longhall's door
 //   Windrest                a path along the ridge in front of all five mills
@@ -19,6 +20,7 @@
 import { lotPoint } from '../town-layout.js';
 import { stairOf } from '../town-stair.js';
 import { hullHalf, hullTop } from '../town-bits.js';
+import { RING } from '../town-features.js';
 import { STOREY, DOORWAY } from '../town-east-villages.js';
 import { obox } from './shapes.js';
 
@@ -225,30 +227,38 @@ function gateWay(T, ground) {
   return { pieces: [land, ...flight], extra: tops, bench: [-5.1, 1.2, top, 0], keepsake: [-7.3, 1.0, top], foot: [flight[flight.length - 1].cx, flight[flight.length - 1].cz] };
 }
 
-/** Brightwater's bull ring: a flight up to its terrace, then a stair round the outside of its wall to the rim. */
+/**
+ * Brightwater's bull ring: from the end of the path a flight up the side of its terrace, then a stair round the outside of
+ * its wall to the rim, all of it built up from the ground. The stair to its gate starts at the same place: the layout's.
+ */
 function ringWay(T, ground) {
-  const W = TOWN_WALK, L = T.feature, ro = 10, rr = 7.8, h = 7.8, rz = -0.6, R = ro + 0.15 + W.stair / 2;
-  // up to the terrace: a landing beside its front corner, and a flight down from it along its side, back
-  // into the hill (its front has the ring's own door steps)
-  const sx = L.hw + 0.15 + W.stair / 2, lz = L.hd - W.stair / 2;
-  const land = piece(sx, lz, 0, 1, W.stair / 2, W.stair / 2, 0, { rail: 'all' });
-  const front = flightDown(L, ground, sx, lz - W.stair / 2, 0, 0, -1);
-  // round the wall: from the terrace at the front, rising the way round to the right side, to a landing at the rim
-  // (its treads are longer than a straight flight's, so a step onto one at a slant meets no second riser)
-  const P = [land, ...front], n = Math.ceil(h / W.rise), th0 = -0.9, tl = 0.6, dth = tl / R;
+  const W = TOWN_WALK, L = T.feature, { ro, rr, h, z: rz } = RING, R = ro + 0.15 + W.stair / 2, [fx, fz] = T.spec.kit.templates[L.kind].approach.foot, built = { solid: true };
   const ringAt = (th, r) => [Math.cos(th) * r, rz - Math.sin(th) * r];
+  // the flight's foot is where the path ends: so many treads up from there to a landing level with the terrace
+  let side = [], z0 = fz;
+  for (let j = 1; j < 60; j++) { side = flightDown(L, ground, fx, (z0 = fz - W.tread * j), 0, 0, 1).map((P) => ({ ...P, ...built })); if (side.length <= j) break; }
+  const land = piece(fx, z0 - W.stair / 2, 0, 1, W.stair / 2, W.stair / 2, 0, { rail: 'all', ...built });
+  // round the wall, from that landing on by the right side to the back, to a landing at the rim
+  // (its treads are longer than a straight flight's, so a step onto one at a slant meets no second riser)
+  const P = [...builtUp(T, ground), land, ...side], n = Math.ceil(h / W.rise), th0 = Math.asin((rz - (z0 - W.stair)) / R), tl = 0.6, dth = tl / R;
   for (let j = 0; j < n; j++) {
     const th = th0 + dth * (j + 0.5), [x, z] = ringAt(th, R);
-    P.push(piece(x, z, -Math.sin(th), -Math.cos(th), tl / 2 + 0.03, W.stair / 2, Math.min(h, W.rise * (j + 1))));
+    P.push(piece(x, z, -Math.sin(th), -Math.cos(th), tl / 2 + 0.03, W.stair / 2, Math.min(h, W.rise * (j + 1)), built));
   }
-  { const th = th0 + dth * (n + 0.5) + W.stair / 2 / R, [x, z] = ringAt(th, R); P.push(piece(x, z, -Math.sin(th), -Math.cos(th), W.stair / 2, W.stair / 2, h, { rail: 'all' })); }
+  { const th = th0 + dth * n + W.stair / 2 / R, [x, z] = ringAt(th, R); P.push(piece(x, z, -Math.sin(th), -Math.cos(th), W.stair / 2, W.stair / 2, h, { rail: 'all', ...built })); }
   // the rim: the gallery's roof round the top of the wall, railed on both sides
   const rim = [];
   for (let i = 0; i < 36; i++) { const th = ((i + 0.5) / 36) * Math.PI * 2, [x, z] = ringAt(th, (ro + rr) / 2); rim.push(piece(x, z, -Math.sin(th), -Math.cos(th), ro * Math.tan(Math.PI / 36) + 0.02, (ro - rr) / 2, h, { laid: false, rail: 'sides' })); }
   // the terrace it stands on: railed round where it falls away, but for where the flight comes up
   const terrace = piece(0, 0, 0, 1, L.hd + 0.15, L.hw + 0.15, 0, { laid: false, rail: 'all' });
   const bth = -1.05, [bx, bz] = ringAt(bth, rr + 0.4), out = Math.atan2(Math.cos(bth), -Math.sin(bth));
-  return { pieces: P, extra: [...rim, terrace], bench: [bx, bz, h, out], keepsake: [...ringAt(bth - 0.25, rr + 0.9), h], foot: [front[front.length - 1].cx, front[front.length - 1].cz] };
+  return { pieces: P, extra: [...rim, terrace], bench: [bx, bz, h, out], keepsake: [...ringAt(bth - 0.25, rr + 0.9), h], foot: [side[side.length - 1].cx, side[side.length - 1].cz], ring: true };
+}
+
+/** The bull ring's floor of sand ({ x, y, z, r, yaw }: its middle, how far it goes and the way its gate faces) and where you stand before its gate, in the island's space. */
+export function ringOf(L) {
+  const [x, z] = lotPoint(L, 0, RING.z), [gx, gz] = lotPoint(L, 0, L.hd + 1.1);
+  return { x, y: L.floor + 0.05, z, r: RING.ri, yaw: L.yaw, gate: { x: gx, y: L.floor, z: gz } };
 }
 
 /** Driftwood Landing's upturned hull: a stair up her ribs along her landward side, to a lookout on her keel. */
@@ -273,20 +283,20 @@ function hullWay(T, ground) {
   return { pieces: P, bench: [lx + 0.75, z0 + 0.85, top, -0.8], keepsake: [lx + 1.1, 0.1, top], foot: [pts[0][0], pts[0][1]] };
 }
 
+/** The flights of the streets that are built up to a feature's terrace, a piece a step, as town-stair.js lays them: drawn with the streets. */
+function builtUp(T, ground) {
+  return T.paving.filter((P) => P.steps && P.top != null).flatMap((Pv) => {
+    const F = stairOf(Pv, ground), last = F.steps.length - 1;
+    return F.steps.map(({ t0, t1, y }, i) => { const c = F.point((t0 + t1) / 2, 0); return piece(c.x, c.z, F.ux, F.uz, (t1 - t0) / 2 + 0.02, F.half, y[0], { frame: ISLAND, drawn: true, solid: true, ...(i === last && Pv.landing ? { rail: 'all' } : {}) }); });
+  });
+}
+
 /**
  * Lanternfall: the lantern stair itself, as town-stair.js lays it. The flight up the street lies on the hill and is
  * walked as paving is (town-level.js's groundAt); the one built up to the chapel is solid, a piece a step.
  */
 function stairWay(T, ground) {
-  const L = T.feature, P = [];
-  let footAt = null;
-  for (const Pv of T.paving) {
-    if (!Pv.steps) continue;
-    const F = stairOf(Pv, ground);
-    if (!F.level) continue;
-    footAt = F.point(0, 0);
-    for (const { t0, t1, y } of F.steps) { const c = F.point((t0 + t1) / 2, 0); P.push(piece(c.x, c.z, F.ux, F.uz, (t1 - t0) / 2 + 0.02, F.half, y[0], { frame: ISLAND, drawn: true, solid: true })); }
-  }
+  const L = T.feature, P = builtUp(T, ground), footAt = P.length ? stairOf(T.paving.find((Pv) => Pv.steps && Pv.top != null), ground).point(0, 0) : null;
   // the chapel's terrace: its plinth, railed where it falls away
   const terrace = piece(0, 0, 0, 1, L.hd + 0.15, L.hw + 0.15, 0, { laid: false, rail: 'all' });
   return { pieces: P, extra: [terrace], bench: [-5.4, 3.6, 0, 0], keepsake: [-6.8, 3.7, 0], footAt };   // (on the terrace, looking out over its balustrade under the lanterns)
@@ -424,6 +434,6 @@ export function wayFor(T, ground, colliders) {
     feature: kind, pieces: W.pieces.length, colliders: out, rails: rails.length, paving: W.paving || [],
     treads: W.pieces.map((P) => { const G = P.frame || F, [x, z] = lotPoint(G, P.cx, P.cz); return { x, z, y: G.floor + P.top }; }),
     foot: footAt, bench: b.sit, seat: b.collider, keepsake: at(W.keepsake), door: W.door ?? null,
-    ...(W.inside ? { inside: { ...W.inside, frame: F, rails: W.rails } } : {}), ...(W.faces ? { faces: W.faces } : {}), ...(W.pools ? { pools: W.pools } : {}),
+    ...(W.inside ? { inside: { ...W.inside, frame: F, rails: W.rails } } : {}), ...(W.faces ? { faces: W.faces } : {}), ...(W.ring ? { ring: ringOf(L) } : {}), ...(W.pools ? { pools: W.pools } : {}),
   };
 }

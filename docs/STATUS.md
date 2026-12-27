@@ -5604,6 +5604,15 @@ phases (some of the plans' own moves) can be picked up any time.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
     - Seen on the way, not fixed: the gallery's sheet `cold-places` asks for `at=pond` on islands that have none, and
       `show=level&name=Tern Crag` throws.
+  - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
+    or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre
+    to what throws them. On foot the shadows round you are finer, with clean edges. Not on the sky, the sea or anything that glows. Low is
+    as it was, with none of it built. It costs up to 0.46 ms a frame on High on the development Mac, and the dearest of the ten views went from 3.40 to 3.44 ms.
+    Numbers, what looks different and what is weak: *As built: 25.7* in [rendering-plan.md](rendering-plan.md).
+    Looked at on fourteen gallery sheets (five of them again after the last change to the shader), and tried from the console at sea, in town, on an island and in the creator on every
+    setting. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps`
+    is High without the dark lines, to compare.
+    - Decided: at noon a wide-brimmed hat shades the whole face, and stays that way.
   - [x] The sea, cheaper again, looking the same ([#233](https://github.com/James-Thibaudeau/tidewake/pull/233); not a numbered piece, it makes room for 25.8). Foam, storm swells, gusts,
     rain, glitter and the bend in far waves are worked out only where they can show. The sea costs 16 to 30% less on
     High on the development Mac (0.88 ms in clear deep water, was 1.26; 1.28 in a storm, was 1.55), and about as much less on the
@@ -5612,13 +5621,13 @@ phases (some of the plans' own moves) can be picked up any time.
     left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
     Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
   - [ ] 25.8 the sea reflects ([#236](https://github.com/James-Thibaudeau/tidewake/pull/236)): **built, waiting to be played again**. On High and Ultra the water takes up
-    the hull, cliffs, houses and lit windows on screen as flat painted dashes, close by the shore and fewer towards you, with a thin band of sky
-    far off and a few large glints; the rest is the old sea. (The first try was a truer mirror, and cost the sea some of its cartoon style.)
-    Medium has the sky alone. Low is as it was, pixel for pixel, in three seas. It costs High about 0.3 ms a frame on the development Mac,
-    0.57 in the worst of five views: time it again on a quiet card. From the usual camera behind the ship her own reflection is slight, and glows,
-    clouds and beams aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
-    gallery's sheet `sea-mirror`, and from the console under way, turning and in a storm.
-    **Nobody has played the painted one by hand**, nor on a phone, in Safari or on an M1.
+    the ship, cliffs, houses and lit windows in thin painted slices that move with what they mirror, with a thin band of sky far off; the rest is the old sea.
+    (The first try was a truer mirror, and cost the sea some of its cartoon style. The second was painted, and flickered as the camera turned.)
+    Medium has the sky alone. Low is as it was, pixel for pixel, in three seas. It costs High about 0.5 ms a frame on the development Mac,
+    0.7 in the worst of five views at sea: a little over what it was allowed. From the usual camera behind the ship her own reflection is short, and
+    clouds aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
+    gallery's sheet `sea-mirror`, and frame by frame from the console, turning, tilting and in a storm.
+    **Nobody has played this one by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
@@ -6064,7 +6073,17 @@ From Phase 22 (Port Haven on foot):
   twelve winds on six days. A race asked for at sea, deep in home waters
   (Sable's first, *Crossed bows*), still says to sail out first.
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
-  nobody has a collider, so that nobody can block you.
+  nobody has a collider, so that nobody can block you (but the matador and the
+  bull, in Brightwater's ring, who never move).
+- [x] ([#237](https://github.com/James-Thibaudeau/tidewake/pull/237)) Brightwater's bull ring had no way in: the path ended under its terrace, below two door steps in
+  the air and a painted door, and the stair to the rim began round the side in the grass. The path now goes
+  to the foot of two stairs: one along the terrace to the gate, which stands open, and one up the side to the
+  rim and the bench. You can walk in onto the sand, where a matador and a bull are at home day and night, and
+  talk to both (two lines waiting to be approved: section 8 of [town-text.md](town-text.md)). The matador
+  stands in for the dancer's silent partner, so that the town keeps to 19 people. The checks `townwalk`
+  (in from the pier and out, up to each of them, nobody onto the stands), `townplay` (the camera in the ring)
+  and the gallery's sheet `town-ring` cover it. Walked in the running game from the console, by day, at night
+  and on a phone's shape. **Nobody has played it by hand.**
 - [x] With a wall right behind you the camera came close, and your back hid
   much of the view (22.6): it looks past your shoulder now. It is still
   1.1 to 1.5 m from you there, so you are large at one side of the picture.
@@ -6097,6 +6116,17 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
 - [x] A reef's `reef` ladder was drawn as kelp. It is two stems of coral with
   plates for rungs. Only the test tank has one: the real reefs' ways use a
   bubble column.
+- [x] ([#240](https://github.com/James-Thibaudeau/tidewake/pull/240)) Played by hand at Kelp Rest's reef garden: *"Go up"* could not be found. It worked
+  within 1.2 m of the spot where you came down, and the anchor and its rope are drawn 1.65 m
+  from there, so standing at the rope offered nothing. It is now 2.8 m all round the
+  anchor (as a rowboat's on a beach), at every site; the layout says where the anchor lies
+  (`landing` in `dive-bits.js`) and the art draws it there. The test diver only ever went
+  back to the last bell: the `dive` check now walks home to the line from both chests at every site.
+- [x] The panel still said *"a chest is hidden here"* once the last chest was open, on dives and
+  on islands alike, until you picked up something else.
+- [x] ([#241](https://github.com/James-Thibaudeau/tidewake/pull/241)) You came down at a dive site facing any way at all: up to 172° off the way at the
+  fourteen laid out by rule (92° at Kelp Rest's). You face its first leg now, with your anchor
+  to one side as before; nothing else at any site has moved. Held by the `dive` check.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of
