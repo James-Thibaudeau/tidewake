@@ -6068,7 +6068,7 @@ From Phase 22 (Port Haven on foot):
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
 
-From Phase 23 (diving):
+From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/James-Thibaudeau/tidewake/pull/234), not yet played):
 - [ ] Nobody has dived by hand: whether the slow walk is fun, whether 90 s of
   air is tense or tight, and whether the prices feel right are all still open.
 - [x] Under the ice the chest sat in the dark of the berg. A shaft of light now
