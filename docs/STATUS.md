@@ -5585,7 +5585,7 @@ phases (some of the plans' own moves) can be picked up any time.
     Tried from the console in every weather, at sea and ashore. **Nobody has played it by
     hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
     without it, to compare.
-  - [ ] 25.5 light from the sky, and one slice of what things are made of: **built, waiting for a
+  - [ ] 25.5 light from the sky, and one slice of what things are made of ([#232](https://github.com/James-Thibaudeau/tidewake/pull/232)): **built, waiting for a
     yes on the look** before 25.6 takes it to everything. On Medium, High and Ultra the shade takes the colour
     of the sky it faces, everywhere, as bright as before. The ship (the Redwing and grandfather's too)
     and one beach, Thorn Cove, say what they are made of: planks, staves, rope, ripples in sand and
