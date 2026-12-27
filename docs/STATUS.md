@@ -5506,6 +5506,17 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
+  - [x] 25.3 the finish ([#229](https://github.com/James-Thibaudeau/tidewake/pull/229)). Every hour and weather has an exposure and colours of its own:
+    sunset's shade is violet, nights and storms can be seen into, and a storm breaking is
+    bright for a moment. Only lights glow now (the sun, lamps, lava, sparks), at half the
+    strength; most paints are nearer their swatches; the night sky's bands are broken up. The
+    numbers are `src/render/look.js`, held by the `render` check; `?tone=neutral|agx`
+    swaps the curve, to compare. High costs 0.04 ms a frame more on average on the
+    development Mac. Low is as it was. *As built: 25.3* in
+    [rendering-plan.md](rendering-plan.md).
+    Looked at on twelve gallery sheets, and tried from the console at sea, on an island,
+    in town, under water and in the wardrobe. **Nobody has played it by hand**, nor
+    looked at it on a phone, in Safari or on an M1.
   - [x] 25.4 the air ([#226](https://github.com/James-Thibaudeau/tidewake/pull/226)). On Medium, High and Ultra the haze lies on the water: by day a
     peak stands clear of it and an island's foot fades, and what is far off turns a
     little warm towards the sun and cool away from it. **How far you can see is as it

@@ -6,7 +6,7 @@
 //   motion   where the things that move were a frame ago (motion.js)
 //   inked    the scene with its ink, and how everything has moved (ink.js)
 //   full     the frames so far, blended into one steady picture at the canvas's size (taa.js)
-//   screen   bloom, grade and tone (finish.js), then SMAA for a setting without TAA
+//   screen   bloom, exposure, tone and mood (finish.js), then SMAA for a setting without TAA
 //
 // fx.js builds one for a setting that has any effect on a picture and calls render() each frame; settle() is for a
 // picture drawn once (the gallery, debug.frame()). After a cut (another scene or camera, a jump, a resize) nothing of the frames before
@@ -23,10 +23,13 @@ import { buildFinish, buildSmaa } from './finish.js';
 const JUMP = { metres: 12, turn: Math.cos((35 * Math.PI) / 180), fov: 12 };
 
 const COPY_FRAG = /* glsl */ `
+#include <common>
+#include <dithering_pars_fragment>
 uniform sampler2D uFrom;
 varying vec2 vUv;
 void main() { gl_FragColor = vec4(texture2D(uFrom, vUv).rgb, 1.0); 
 #include <colorspace_fragment>
+#include <dithering_fragment>
 }`;
 
 /** A picture to draw the scene into: HDR colour, and its depth as a texture. */
@@ -58,11 +61,11 @@ export class Pipeline {
     const F = buildFinish(renderer, camera, f);
     this.finish = F.pass; this.grade = F.grade;
     if (f.smaa) {
-      this.smaa = buildSmaa(renderer, camera);
+      this.smaa = buildSmaa(renderer, camera, f.draw === 1);
       this.toned = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
       this.edged = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
     }
-    this.copy = new Quad(new THREE.ShaderMaterial({ name: 'copy', uniforms: { uFrom: { value: null } }, vertexShader: QUAD_VERT, fragmentShader: COPY_FRAG }));
+    this.copy = new Quad(new THREE.ShaderMaterial({ name: 'copy', dithering: true, uniforms: { uFrom: { value: null } }, vertexShader: QUAD_VERT, fragmentShader: COPY_FRAG }));
     this.shift = [0, 0];
     this.frame = 0;         // since the last cut
     this.last = null;       // the scene and camera of the last frame…
@@ -135,6 +138,7 @@ export class Pipeline {
     if (cam.parent) cam.updateWorldMatrix(true, false); else cam.updateMatrixWorld();
     const cut = !this.carriesOn(view, cam);
     if (cut) this.frame = 0;
+    this.grade?.ease(dt, cut);
     if (taa) {
       this.was.copy(this.now);
       this.now.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);

@@ -1,6 +1,7 @@
 // Visual effects layered over the plain renderer: the door the game knocks on. What draws them is in render/:
 //   tiers       which quality setting runs what, and at what size
-//   pipeline    the order of a frame: scene, motion, ink, TAA, bloom + grade + tone, SMAA
+//   pipeline    the order of a frame: scene, motion, ink, TAA, bloom + exposure + tone + mood, SMAA
+//   look        the finished picture's exposure, tone curve and moods, as numbers
 //   air         the haze between you and a thing, in place of three's plain fog
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
@@ -8,12 +9,13 @@
 // sun or moon, the weather and the view.
 //
 // Everything is optional (Low: nothing). For A/B comparisons `?fx=0` disables every effect and `?fx=bloom,shadows`
-// picks a subset (names: EFFECTS in render/tiers.js); `?draw=0.6` draws the scene at that share of the canvas. The look
-// before TAA is `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1`.
+// picks a subset (names: EFFECTS in render/tiers.js); `?draw=0.6` draws the scene at that share of the canvas, and
+// `?tone=neutral|agx` swaps the tone curve for one of three.js's. The look before TAA is `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1`.
 import * as THREE from 'three';
 import { rimUniforms, glowBoost } from './toon.js';
 import { stepCast } from './sea-shadow.js';
 import { EFFECTS, tierOf } from './render/tiers.js';
+import { TONES } from './render/look.js';
 import { buildShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
@@ -30,6 +32,7 @@ export function fxFlags(quality) {
   else on = T.effects;
   const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
+  f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
 }
@@ -37,9 +40,7 @@ export function fxFlags(quality) {
 // ------------------------------------------------------------ the system
 const _v = new THREE.Vector3();
 const _c = new THREE.Color();
-const WARM = new THREE.Color(1.04, 1.0, 0.94);
-const COOL = new THREE.Color(0.9, 0.96, 1.1);
-const STORM = new THREE.Color(0.94, 0.98, 1.02);
+const _sky = { fixed: null, golden: 0, night: 0, overcast: 0, storm: 0, ash: 0 };
 
 export class FX {
   constructor(renderer, scene, camera, quality) {
@@ -141,13 +142,11 @@ export class FX {
     }
 
     if (f.grade) {
-      const u = this.pipeline.grade.uniforms;
-      const storm = clamp(game.weather?.p?.storm ?? 0, 0, 1);
-      u.get('uTint').value.setRGB(1, 1, 1)
-        .lerp(WARM, env.golden * 0.9)
-        .lerp(COOL, env.night * 0.8)
-        .lerp(STORM, storm * 0.6);
-      u.get('uSat').value = lerp(1.06, 0.88, Math.max(env.overcast * 0.6, storm)) - env.golden * 0.04 - env.night * 0.08;
+      // (where there is no sky the light is the place's own: the creator's studio, or under water)
+      const w = game.weather?.p, out = env.sky.parent === view.scene;
+      _sky.fixed = out ? null : view.scene === game.creator?.scene ? 'studio' : 'under';
+      _sky.golden = env.golden; _sky.night = env.night; _sky.overcast = env.overcast; _sky.storm = w?.storm ?? 0; _sky.ash = w?.ash ?? 0;
+      this.pipeline.grade.aim(_sky);
     }
 
     if (f.edges) {
