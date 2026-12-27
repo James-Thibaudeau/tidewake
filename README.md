@@ -374,9 +374,12 @@ src/
   render/motion.js what has moved since the last frame, and by how much, drawn over the scene
   render/ink.js   ink on silhouettes and creases, found from depth
   render/taa.js   steady edges, and the full size from a smaller frame: this frame blended with the ones before (TAA)
-  render/finish.js bloom, the colour grade and tone, SMAA
+  render/finish.js bloom, exposure, the tone curve and the mood's colours, SMAA
+  render/look.js  the finished picture as numbers: the curve, what glows, and a mood for each hour and weather (pure)
   render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge
   render/quad.js  a pass over the whole picture
+  render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
+  render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
   render/tiers.js the four quality settings as data: effects, pixels, whether the pause menu offers them (pure; docs/rendering-plan.md)
   ui.js           the UI class: HUD, banners and toasts, title, pause and wreck screens
   ui/             the rest of UI: chart.js (minimap, sea chart), chart-seas.js (rough water on the chart),

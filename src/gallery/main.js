@@ -44,12 +44,12 @@ zone=<${Object.keys(SEA_PLACES).join('|')}> is where on the map the sea is (shal
 rough: the worst of rough water, offing: just outside it looking in, with severity=<${Object.keys(ROUGH_PLACES).join('|')}> for which zone),
 rogue=<seconds> is a rogue wave that many seconds before it reaches the subject (${ROGUE.warn} = just called, 0 = on it; -1 = a second
 past), coming from from=<degrees> off the bow (50, to starboard, unless said; negative = port); its size follows severity,
-fx=0 (or fx=edges,bloom), draw=0.6 as in the game, quality=medium | high | ultra (open the page with it), day=<0-1> is the hour (0.5 = noon) in place of the light's own.`;
+fx=0 (or fx=edges,bloom), draw=0.6, tone=neutral | agx as in the game, quality=medium | high | ultra (open the page with these), day=<0-1> is the hour (0.5 = noon) in place of the light's own.`;
 
 const $ = (id) => document.getElementById(id);
 const rad = (deg) => ((parseFloat(deg) || 0) * Math.PI) / 180;
 // Parameters that change how a subject is seen, not what is built.
-const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx', 'draw', 'quality']);
+const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx', 'draw', 'tone', 'quality']);
 const size = () => [Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)]; // a hidden tab can report 0
 
 function boot() {

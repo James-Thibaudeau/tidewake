@@ -90,7 +90,7 @@ export default async function crew() {
     expect(Array.isArray(L.story) && L.story.length && L.story.every((s) => s.title && s.text), `${M.id}: no story about him`);
     if (['retrieve', 'salvage', 'deliver'].includes(M.type)) expect(L.item, `${M.id}: nothing to carry (item)`);
     if (M.type === 'chart') expect(L.textKnown, `${M.id}: no words for an island you've charted already (textKnown)`);
-    for (const l of [L.meet, L.text, L.textKnown, L.keep, L.after, ...(L.story || []).map((s) => s.text)].filter(Boolean)) short(l, M.id);
+    for (const l of [L.meet, L.text, L.textKnown, L.keep, L.after, L.dive, ...(L.story || []).map((s) => s.text)].filter(Boolean)) short(l, M.id);
     // how they look: the wardrobe has everything they wear, and they wear their keepsake
     const p = CREW_PROFILES[M.id], N = p && normalizeProfile(p), [slot, style] = M.keepsake.split(':');
     expect(p, `${M.id}: no profile`);

@@ -5078,21 +5078,16 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 ## Next up
 
-What is left of [feature-plan.md](feature-plan.md). Phase 22 is built and
-waits to be played; phases 23 and 24 are each part built, and the words of both
-are approved ([dive-text.md](dive-text.md) and
-[far-sea-text.md](far-sea-text.md), 2026-12-23), so 23.8 (diving, together)
-can go ahead, and 24.8 once 24.7 is played. 23.7,
-the drowned court and the lip of the Deep, is built and waits to be played.
-24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
-and the town on foot) and the
-whole of 24.7 (Warmwell and Lionhead, sailed to and walked) are built and wait to be played. 24.6a, the
-eastern town kit, and its near kit are built and wait to be looked at in the
-gallery. 23.6, the dive sites at
-sea and the diving gear, is built and waits to be played: whether the slow walk
-under water is fun is still the user's call, and nobody has done it by hand.
-Left over from shipped phases (some of the plans' own moves) can be
-picked up any time.
+What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
+and wait to be played: whether the slow walk under water is fun is still the
+user's call, and nobody has done it by hand. Phase 24 is built but for 24.8, which
+puts it together and can go ahead: its words are approved
+([far-sea-text.md](far-sea-text.md), 2026-12-23). Waiting to be played in it:
+24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
+the town on foot) and 24.7 (Warmwell and Lionhead, sailed to and walked). 24.6a,
+the eastern town kit, and its near kit wait to be looked at in the gallery.
+Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
+phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5301,7 +5296,8 @@ picked up any time.
   is a level walked on the sea floor by the on-foot controller with
   numbers of its own; air runs down and is refilled at air bells; out of
   air costs nothing but the walk. Eight new Sightings cards. Design in
-  [feature-plan.md](feature-plan.md); 23.1 to 23.6 done.
+  [shipped-plans.md](shipped-plans.md#phase-23-under-the-keel-shipped); 23.1 to 23.8 built, and all of it waits
+  to be played by hand.
   - [x] 23.1 ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)) the rules on paper, the test diver and the `dive` check.
     `DIVE` in `config.js`; `dive-rules.js` places 14 sites (4 reef gardens,
     3 kelp, 5 wrecks, 2 under the ice) with no dice; `ashore/dive-layout.js`,
@@ -5388,8 +5384,8 @@ picked up any time.
     cue came in at the tank's 10 m with its second layer. In the jukebox:
     the cue, each sound, and `jukebox.under()` for the muffle. The `music`
     check holds the cue, its levels and which sounds are played where.
-  - [ ] The words drafted ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), waiting
-    for approval before 23.6.
+  - [x] The words ([#175](https://github.com/James-Thibaudeau/tidewake/pull/175)) in [dive-text.md](dive-text.md) (41 lines), approved
+    2026-12-23. Its section 8 has the lines written since, still to be read.
   - [x] 23.5 ([#197](https://github.com/James-Thibaudeau/tidewake/pull/197)) what lives there. Nobody has played it by hand, and nobody has listened to its four sounds.
     `ashore/dive-life.js` (pure) says who lives where and puts them on a
     site after its layout is validated, with dice of their own, so no site's
@@ -5439,7 +5435,7 @@ picked up any time.
     open: `ui/dive.js`). Slow down by the buoy and E is *"Dive"*, or the prompt
     says why not. `dive.js` (`game.dive`) runs it. The gear is a card at any
     shipwright once the Copper-Clad Hull is fitted (1,500, 3,000 and 5,000
-    gold, still to be tuned in 23.8); before that the card is there but locked, its
+    gold; the helmet is 1,000 since 23.8); before that the card is there but locked, its
     button *"Needs the Copper-Clad Hull"*, since a dive site sends a captain with no
     gear to the shipwright whatever their hull. Saved in `state.dive` (`tier`, `told`, `sites`), so no
     island's record moves; a reload during a dive is at the helm by the buoy.
@@ -5448,7 +5444,7 @@ picked up any time.
     chest. Its dice are its own, so a board without one is as it was.
     Decided: a dive does **not** count for *Boots on the sand*; the cards from
     under water show from the day you own a helmet (the eye only once seen)
-    and count for no honour yet (23.8's *Good company* will); a site's
+    and count for *Good company* (23.8) and no other honour; a site's
     chest is at least half the hose's reach from the anchor line; the sea is judged
     rough or not at the site, not under the boat (two sites lie right at the limit, and
     refused you in fair weather). New check `divesites`. Placing the sites adds about
@@ -5479,8 +5475,33 @@ picked up any time.
     gallery: `show=dive&kind=court|deep`, sheets `dive-court`, `dive-lip`, `dive-hand-low`.
     Tried in the running game from the console, on a desktop and at phone size.
     **Nobody has played it by hand**, nor listened: the lip has no sound of its own
-    but the card's. The court's gold is a plain site's 120, for 23.8 to tune.
-  - [ ] 23.8 together, and dived by a person on a phone.
+    but the card's. The court's gold was a plain site's 120 (160 since 23.8).
+  - [x] 23.8 ([#227](https://github.com/James-Thibaudeau/tidewake/pull/227)) together. **Said about it at home:** Chips, at his hull once
+    his favour is done, while you own a helmet; Sable, once, the first time you meet them in
+    port after a dive (`FRIEND.dived`); Grandma, that you walked on the sea floor and, later,
+    that something looked back (`dive:first`, `dive:deep`). Both are part of "everything",
+    so her shawl now waits for them too: a save that has it keeps it. Each is also something
+    to write to Ollie about.
+    **Four honours**, a group of their own on the page, *Under the keel*: *Over the side*,
+    *Every fathom* (15 chests; the lip has none), *Good company* (the seven) and the hidden
+    *It looked back*. They read `state.dive` and `state.sightings`; an old save gets what it
+    has earned quietly.
+    **Money:** the test captain of `debug.income()` takes dive jobs now (`gear: 0-3`). As
+    first guessed they paid less than the salvage work they replaced: a late-game hour,
+    captain hurrying, went from 4,148 gold with no gear to 4,056, 3,826 and 4,196 with each tier.
+    A dive job now pays 140, 170 or 200 over a salvage job (`DIVE.job`; it was 40, 70, 100):
+    4,192, 3,995 and 4,372, and 2,713 to 2,727 against 2,652 at a relaxed pace. The long hose
+    is still a little behind for a captain in a hurry, who waits for daylight. A site's chest is
+    120, 160 or 200 by the gear it needs (`DIVE.chest`; it was 120), and the helmet costs 1,000
+    (it was 1,500), about half a relaxed hour when it first goes on sale; the hose and the lamp
+    are as they were.
+    **On a phone:** upright, a banner lay over the toasts, and a first dive shows its tip and
+    an honour at once; on its side the stick lay over the dial of air and hid *"Air running
+    low"*. Both put right, under water only (`style.css`).
+    Tried in the running game from the console, on a desktop and at a phone's size with taps:
+    the gear, dives, all four honours and their page, each line said when it should be and not
+    before, old saves. How the diver moves is as it was. **Nobody has dived by hand.**
+  - [ ] Dived by a person on a phone.
 - [ ] **Phase 25, the light on the water:** the renderer (light from the live
   sky, surfaces, contact shade, air, reflections, TAA, motion blur), still
   cel-shaded, and no dearer a frame than now. Design, measurements and the ten
@@ -5506,6 +5527,29 @@ picked up any time.
     water and through every cut, in Chrome's engine and in WebKit off screen. **Nobody
     has played it by hand**, nor on a phone, a 1× screen or an older laptop.
     `?fx=edges,bloom,grade,smaa,shadows,rim&draw=1` is the old picture, to compare.
+  - [x] 25.3 the finish ([#229](https://github.com/James-Thibaudeau/tidewake/pull/229)). Every hour and weather has an exposure and colours of its own:
+    sunset's shade is violet, nights and storms can be seen into, and a storm breaking is
+    bright for a moment. Only lights glow now (the sun, lamps, lava, sparks), at half the
+    strength; most paints are nearer their swatches; the night sky's bands are broken up. The
+    numbers are `src/render/look.js`, held by the `render` check; `?tone=neutral|agx`
+    swaps the curve, to compare. High costs 0.04 ms a frame more on average on the
+    development Mac. Low is as it was. *As built: 25.3* in
+    [rendering-plan.md](rendering-plan.md).
+    Looked at on twelve gallery sheets, and tried from the console at sea, on an island,
+    in town, under water and in the wardrobe. **Nobody has played it by hand**, nor
+    looked at it on a phone, in Safari or on an M1.
+  - [x] 25.4 the air ([#226](https://github.com/James-Thibaudeau/tidewake/pull/226)). On Medium, High and Ultra the haze lies on the water: by day a
+    peak stands clear of it and an island's foot fades, and what is far off turns a
+    little warm towards the sun and cool away from it. **How far you can see is as it
+    was**: from 90% thick on the air is the old fog to the last digit, and a fog bank,
+    ashfall and the crossing's haze are the old fog all the way up (check `air`). Low is
+    as it was, pixel for pixel, in 15 views of the running game. The port windows, the
+    wake and the ridge's cloud stand in the same air now; the beams, lights, fireworks
+    and rain were left out of it, each with its reason in `tools/render-kinds.json`. What
+    was built and what looks different: *As built: 25.4* in [rendering-plan.md](rendering-plan.md).
+    Tried from the console in every weather, at sea and ashore. **Nobody has played it by
+    hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
+    without it, to compare.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
@@ -5513,7 +5557,7 @@ picked up any time.
   side is Sable's own harbour, with their grandmother's house to buy back
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
-  [feature-plan.md](feature-plan.md); 24.1 to 24.5 and 24.6a done, and the words
+  [feature-plan.md](feature-plan.md); 24.1 to 24.7 built, and the words
   for the rest approved.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
@@ -5941,6 +5985,18 @@ From Phase 22 (Port Haven on foot):
   now, in every town (the `townplay` check walks and jumps at each).
 - [x] On a phone the longest prompts (*"Read the quest board"*) ran under the
   joystick's ring (22.6).
+
+From Phase 23 (diving):
+- [ ] Nobody has dived by hand: whether the slow walk is fun, whether 90 s of
+  air is tense or tight, and whether the prices feel right are all still open.
+- [ ] Under the ice the chest sits in the dark of the berg, and inside an air
+  bell the camera is pushed against the helmet.
+- [ ] A kelp site's rock is still plain blocks, and a reef site's `reef` ladder
+  is drawn as kelp.
+- [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
+  most of them).
+- [ ] The lines written since the words were approved (section 8 of
+  [dive-text.md](dive-text.md)) are still to be read.
 
 From the rival captain (`src/rival.js`):
 - [ ] Sable's writing (`rival-text.js`) is a first draft: review it like

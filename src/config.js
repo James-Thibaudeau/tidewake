@@ -670,8 +670,10 @@ export const ASHORE = {
 //   gear    by tier (0 none): how deep the hose reaches (m), how far from the
 //           anchor line (m), seconds of air on a full dial, its price
 //   needs   the upgrade a shipwright wants fitted first (the Copper-Clad Hull)
-//   chest   gold in the chest at a way's end; `job` what a board's job at a site
-//           pays over an ordinary salvage job's, by the gear the site needs
+//   chest   gold in the chest at a way's end, by the gear the site needs; `job` what
+//           a board's job there pays over an ordinary salvage job's, by the same:
+//           what the minutes under water and the way back to its board would have
+//           earned (debug.income(), 23.8), so that owning gear never costs you gold
 //   air     `stop`: the test diver stops this long at every turn (s), where the
 //           way bends by more than `turn` (radians); a site must leave it
 //           `reserve` of a fill on every stretch; the dial shows low under `low`
@@ -710,12 +712,12 @@ export const DIVE = {
   ladder: { ...ASHORE.ladder, up: 1.6, slide: 3, drop: 6, kick: 2.4, hop: 3, side: 2 },
   gear: [
     { depth: 0, reach: 0, air: 0, cost: 0 },
-    { depth: 10, reach: 45, air: 90, cost: 1500 },
+    { depth: 10, reach: 45, air: 90, cost: 1000 },
     { depth: 20, reach: 60, air: 120, cost: 3000 },
     { depth: 35, reach: 75, air: 150, cost: 5000, lamp: true },
   ],
   needs: { key: 'hull', lvl: 2 },
-  chest: 120, job: [0, 40, 70, 100],
+  chest: [0, 120, 160, 200], job: [0, 140, 170, 200],
   air: { stop: 2, turn: 0.35, reserve: 0.1, low: 0.25 },
   bell: { r: 1.2, y: 0.6, fill: 1.5 },
   hose: { under: 3, edge: 3 },

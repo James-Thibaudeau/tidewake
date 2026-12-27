@@ -2,14 +2,14 @@
 
 Every line Phase 23 (diving) needs, in the order a player meets them.
 **Approved** by the user on 2026-12-23, with the three choices below settled.
-Sections 1 to 4 and 6 are in the game (23.6), and 5 (23.7); 7 comes with
-23.8. A change to a line is made in the code and here together. The lines
+All of it is in the game: sections 1 to 4 and 6 (23.6), 5 (23.7) and 7
+(23.8). A change to a line is made in the code and here together. The lines
 the game needed that were not in the draft are in section 8, still to be read.
 
 The lines live in `src/dive-text.js` (the gear, the prompts, under
 water, the two places, the board's jobs), except the eight Sightings cards,
 which go with the others in `src/story-text.js` (`SIGHTINGS`), Chips's line,
-in `src/crew-text.js`, Sable's, in `src/rival-text.js` (`FRIEND`), and
+in `src/crew-text.js`, Sable's, in `src/rival-text.js` (`FRIEND.dived`), and
 Grandma's, in `src/home-text.js` (and as lines 55 and 56 of
 [grandma-text.md](grandma-text.md)). Each line has a number to mark changes
 against, and the key it lives under.
@@ -133,8 +133,8 @@ A salvage job may name a dive site, offered only once your gear reaches it.
 
 | # | Who | Line |
 |---|---|---|
-| 38 | Chips (`CREW_LINES.chips.dive`, at the upturned hull, once you own a helmet) | "A helmet! Mind you, I spent a year in one of those. Talk to the fish. They're better company than most carpenters." |
-| 39 | Sable (`FRIEND.lines`, once you have dived) | You walk about on the bottom of the sea now? On purpose? After what we saw down there? You're madder than me. |
+| 38 | Chips (`CREW_LINES.chips.dive`, at the upturned hull, once his favour is done and you own a helmet) | "A helmet! Mind you, I spent a year in one of those. Talk to the fish. They're better company than most carpenters." |
+| 39 | Sable (`FRIEND.dived`, once, the first time you meet them in port after a dive, when their story is done) | You walk about on the bottom of the sea now? On purpose? After what we saw down there? You're madder than me. |
 
 **Grandma** (`home-news.js`; lines 55 and 56 of [grandma-text.md](grandma-text.md)):
 
@@ -146,7 +146,7 @@ A salvage job may name a dive site, offered only once your gear reaches it.
 ## 8. Working lines: to be read
 
 Lines the game needed that were not in the draft. They are in
-`src/dive-text.js` as they stand here.
+`src/dive-text.js` as they stand here, unless the table says otherwise.
 
 | # | Where | Line |
 |---|---|---|
@@ -165,3 +165,22 @@ Lines the game needed that were not in the draft. They are in
 | 54 | the carved fish's hint in the wardrobe (`cosmetics.js`) | In the drowned court, off Sunken Temple Isle |
 | 55 | `DOWN.current` (toast, the first current that stirs near you; it said a cold island's line about wind and pennants) | A current is stirring! Wait for it to go slack, then hop across. |
 | 56 | `GEAR.needs` (the gear's button before the hull is fitted; `{hull}` is its name) | Needs the {hull} |
+
+The four honours of 23.8, in `src/honours-text.js` (the names are the plan's;
+the lines and the group's name are new):
+
+| # | Key | Name | Line |
+|---|---|---|---|
+| 57 | `GROUP_NAMES.dive` (the heading on the Honours page) | Under the keel | |
+| 58 | `dive:first` | Over the side | Walk on the sea floor |
+| 59 | `dive:all` | Every fathom | Open the chest at every dive site |
+| 60 | `dive:life` | Good company | Meet all seven that live down there |
+| 61 | `dive:eye` (hidden: *Not yet* until it is earned) | It looked back | Stand at the lip of the Deep |
+
+And what you can write to Ollie, the pen pal, about it (`PEN_PAL.topics` in
+`src/pen-pal-text.js`: every piece of Grandma's news is a topic):
+
+| # | Key | Tell them about | Your line | Ollie's answer |
+|---|---|---|---|---|
+| 62 | `dive` | the sea floor | I walked on the bottom of the sea in a copper helmet, with a long hose for the air. | I walked on the bottom of the bath. Did your socks get wet? |
+| 63 | `deep` | what looked back | At the very edge of the Deep, something far down opened one eye and looked at me. | Did you wave? It is polite to wave. |

@@ -11,10 +11,10 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
 - Which file does what: "Project structure" in `README.md`. Every source file
   also opens with a comment saying what it owns.
 - Designs: `docs/feature-plan.md` (not built yet), `docs/shipped-plans.md`
-  (built; reference only, about 6,100 lines, read one section), `docs/rival-captain.md`,
+  (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 and 25.2 are built).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built).
 
 ## Check your work
 
@@ -32,7 +32,7 @@ none on a fresh save, each one's proof earns it, and a save with everything done
 chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
 secret not on the page, in the total or in another line until earned, hidden ones blank, waiting ones nowhere; the rewards once each;
 nothing else reads the record; ids for good, `tools/honours-ids.json`, `honours`), the paint yard's catalogue (`paints`), fireworks (every shell makes sparks, the grand finale is forty shells the sky can hold, `fireworks`), the sea zones (home waters hold Port Haven and the
-wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of, `render`), the sea's foam (nothing races when the wind turns, anywhere
+wreck; the CPU and the shaders agree, `seazones`), the renderer's settings and lists (Low as it always was; every kind of material, file of shaders and hand-coloured shape one the plan knows of) and the picture's finish (paints in the sun near their swatches, no face sunk in the dark, nights and storms you can see into, no jump between moods, only lights glowing, `render`), the air (every weather hides what it hid, thick weather all the way up; the shaders' rules are the CPU's; whatever stands out of it has a reason, `air`), the sea's foam (nothing races when the wind turns, anywhere
 in the world; the drift follows the wind; no jump when a clock wraps; no lace past the shelf's edge and no
 caps below a light wind; the shaders' rules are the CPU's, and the table their noise is looked up in is the CPU's hash, `foam`), the shadows on the sea (whole by day, none by dusk, at night or under cloud, gone before the shadow maps end, nothing compiled in on Low, `seashadow`), how the boat rides the
 wave set in plain sea, in home waters and over a rogue wave (pitch and bow slams,
@@ -86,7 +86,7 @@ placed with no dice and nothing else moved; 150 of each kind laid out within the
 the world and on 12 of each kind at 30, 60 and 144 frames a second on its gear's air; out of air anywhere ending at the helm
 with the coins kept; stopped at the hose's edge and never stuck there; the two made by hand, the drowned court and the lip of the Deep, one of each after the rest, off the lip's cliff every way and set back on your feet, `dive`), the sites at sea and the gear (the three tiers in order and only with the Copper-Clad Hull,
 when you may dive at every site, its chest a walk from the anchor line, what each is called before the eruption and after, the board's jobs only where your gear reaches,
-the lip shut until Sable's last chapter, with nothing to take and on no board, old saves, no honour of an island's for a dive, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
+the lip shut until Sable's last chapter, with nothing to take and on no board, old saves, no honour of an island's for a dive and its own four earned by diving, what the gear costs, pays and a chest holds climbing by tier, what Chips, Sable and Grandma say of it and when, the log's cards from the day you own a helmet, the words as approved, `divesites`), what lives at them (every creature a card, a picture and words, none in the log
 before one is seen; each only at a kind of site it may live at, on every site in the world and 60 made-up ones of each kind; every
 jellyfish and moray bumped into at 30, 60 and 144 frames a second, leaving you on your feet on level sand within the hose; a diver who
 keeps walking never caught by a moray; each card made by standing at its spot, `divelife`) and the mountain behind Saltmarsh
@@ -194,13 +194,19 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   each frame (`ocean.setWind(x, z, strength, dt)` → `stepFoam`, and `moveFoam` as the camera goes): its
   frame turns slowly after the wind, round the camera. Nothing in the foam may read `uTime` or turn round
   the world's middle; the `foam` check holds it to that. The numbers are `SEA_FOAM` in `config.js`.
-- **The renderer** (Phase 25; 25.1 and 25.2 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
+- **The renderer** (Phase 25; 25.1 to 25.4 so far): `fx.js` is the door (`render(view, dt)`, `settle` for a single picture, `?fx=` and `?draw=`),
   `render/pipeline.js` the frame: the scene at the setting's share of the canvas (`draw`), what moved (`motion.js`, found from what was drawn: a new
   mover needs nothing), ink (`ink.js`), TAA (`taa.js`: High and Ultra), then bloom, grade and tone (`finish.js`); `cel-shadows.js` is the sun's shadow maps.
   What a thing in the scene has to know of the frame is `drawing` in `render/drawing.js`. **Something gone or elsewhere by the next frame** (a spark, rain, a
   flash) is wrapped in `quick(object)`, or TAA smears it; a mesh with `colorWrite: false` in `unseen(object)`; a shader that sets `gl_PointSize` by the
   canvas multiplies by `drawing.drawn`; what fades as it gets finer than a pixel goes by `drawing.fine`. The scene's alpha is TAA's: nothing else may use it.
   Points the page moves itself (`position.needsUpdate`) are followed; a vertex shader's own moving is not.
+  `render/look.js` (pure) is the finish as numbers: the tone curve, `BLOOM` and `MOODS`, a row for each hour and weather (`moodOf`; `fx.js` says which, `finish.js` eases to it). Lit things come to
+  about 1 and only lights pass 1.2, where bloom starts: something new that should glow has to be brighter than that. `finished` is the shader's sum on the CPU: change both.
+  **The air** (25.4): `render/air-rules.js` (pure) is how thick the haze is by distance and height and what colour, `render/air.js` puts it in three's fog
+  chunk (not on Low: `hasAir()`). A shader that includes three's fog chunks spreads `fogUniforms()` into its uniforms. `sky.js` gives its fog the hour's colours (`fog.air`); a fog
+  without them (a dive's) is plain fog, and `fog.airK` takes it away by degrees. How far you can see is `near` and `far`, as ever. What the
+  air doesn't reach (`fog: false`, a shader without the chunks) says why in `outOfAir` in `tools/render-kinds.json`.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
@@ -300,13 +306,13 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   game's side: the hold, F and G, the grand finale, Sable's answer, a port's cheer.
   `game.fireworks.finale({ free: true, from })` runs one from code without spending the player's.
 - **Honours** (Phase 21): `honours-rules.js` (pure) is the list, each honour a rule over the save
-  (`{ id, group, when(d, W), count?, hidden?, secret?, waits?, proof }`; `W` is `honourFacts(world)`), what is
+  (`{ id, group, when(d, W), count?, hidden?, secret?, waits?, proof }`; `W` is `honourFacts(world, sites)`, `sites` being `game.dive.sites`), what is
   earned (`look`), the page's rows (`listed`), the rewards and when a banner may show (`canShow`); the words are
   `honours-text.js`. `honours.js` is the game's side (`game.honours`, its facts `game.honours.facts`): it only
   listens to events and looks the save over, never the other way round, and the record (`state.honours`: `got`,
   `noted`, `fresh` for the journal's dot, `caught` for an old save's count) is read by no other system. The page
   is `ui/honours.js`. **A feature brings its honours**: a new honour is an entry in its group's list in `honours-rules.js`
-  (`SEA`, `STORY`, … `PORT`) with a `proof`, its name and line in `HONOUR_TEXT`, and its id added to `tools/honours-ids.json` for good (ids never change or go). One that
+  (`SEA`, `STORY`, … `DIVES`, `PORT`) with a `proof`, its name and line in `HONOUR_TEXT`, and its id added to `tools/honours-ids.json` for good (ids never change or go). One that
   waits for a phase not built yet has `waits`; the phase that builds it drops it. A save that loads with one it
   has already earned gets it quietly, counted in the one banner.
 - **Grandfather's ship** (Phase 10): `restore.js` is the six stages at the slipway, `launch.js` what comes
@@ -434,7 +440,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   saving the freeing. Once free, `ashore/yeti.js` plays the freeing scene and him at home on the rim (`fight.set({ freed, home })`),
   saying what he did as `fight.cues`; `level.arena` hands the camera a second subject to keep in shot (`camera.js`). The words
   are `yeti-text.js`; his chart mark is `I.mark = 'yeti'`, shown once free.
-- **Under the keel** (Phase 23; 23.1 to 23.7 so far): `dive-rules.js` (pure)
+- **Under the keel** (Phase 23): `dive-rules.js` (pure)
   is the gear's tiers, each kind of site and where it may lie (`whyNot`), placing them in the world with no dice
   (`placeSites(world)`: a list, the world unchanged), when you may go over the side (`mayDive`) and what coming up costs
   (`surface`: nothing but the walk). A site's level is `ashore/dive-layout.js` (`layoutSite(site)`, on the plans' kit, by
@@ -459,7 +465,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   At sea (23.6): `dive.js` (`game.dive`) places the sites as the game starts, charts one on first sight, gives the prompt by its
   buoy (`interaction`: *"Dive"* or why not; the sea is judged at the site, not under the boat), takes you over (`over`: `ashore.enter` with an island of
   its own whose `record` is the save's, so `state.ashore` never sees a dive) and sells the gear (`card`, `buy`). The save is `state.dive`
-  (`tier`, `told`, `sites[id]` = `{ seen, visited, chest, piece, coins }`: `normalizeDive`); a dive counts for no honour until 23.8's. `sea-dive.js` is a site from the
+  (`tier`, `told`, `sites[id]` = `{ seen, visited, chest, piece, coins }`: `normalizeDive`); a dive counts for no island's honour, only for its own four (`DIVES` in `honours-rules.js`: 23.8). `sea-dive.js` is a site from the
   deck, `ui/dive.js` the gear's card and the chart's helmets, `dive-jobs.js` (pure) the board's jobs (`q.dive`: a retrieve quest whose item is at the site's
   chest, in a salvage job's place, with dice of its own). A site is called by its kind and nearest island (`siteNames`). They are the home sea's only.
   The debug is `divesites()`, the gallery's subject `gallery/site-view.js` (`show=site`).
@@ -478,6 +484,10 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   (`ashore/court-art.js`, `ashore/deep-art.js`). The lip is `bare` (no chest, no coins: guard `L.chest`) and has `after`: ask `game.dive.open`,
   not `sites`, for what is there to be found (`siteOpen`, by `state.rival.chapter`). Its eye is laid by the site (`L.eye`), seen from `watch`, once a dive;
   the camera looks down at it through `level.arena` (`pitch`, `lean`). The trench is `trenchOf(world)` in `race-course.js`, for `rival.js` and the lip alike.
+  Together (23.8): `dived(d)` in `dive-rules.js` says whether a save has been over the side. Asked by Grandma's `dive:first`, the honours and Sable's one line about it
+  (`FRIEND.dived`, by `friendGreeting` in `rival-text.js`: the mountain's lines, then this once, then the usual ones); Chips says his by `afterText` in `crew-rules.js`.
+  The money is `DIVE.gear`'s costs, `DIVE.chest` and `DIVE.job` (each by the gear a site needs): measure a change with `debug.income({ gear: 0-3 })`, whose captain takes dive jobs.
+  Under water a phone's banner and toasts have places of their own (`body.diving` in `style.css`).
 - **Past the edge of the chart** (Phase 24; 24.1 to 24.5 and 24.6b, and 24.7 so far: the far sea can be sailed, charted as you go, its islands landed on and named, his last cairn found, and its three ports docked at and walked): `new World(FAR.seed, 'far')`
   builds a second sea by the same rules (`generateFar`; `FAR` in `config.js`); `world.sea`, `world.zones` (its rules) and `world.half`
   say which. `sea-zones.js` is a table per sea (`makeSea`, `HOME_SEA`, `FAR_SEA`, `seaNamed`); its plain exports are the home sea's.
@@ -567,7 +577,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   which: `I.piece` is worked out as the world is built and may be saved nowhere.
   Climb is held to `tools/level-baseline.json`: a change that moves an island needs a new `lv`.
 - **Pure modules stay pure**: `ashore/ladders.js`, `ashore/boulders.js`, `ashore/vines.js`, `ashore/run.js`, `ashore/run-check.js`, `ashore/gully-layout.js`, `ashore/moves-layout.js`, `ashore/tumbledown-layout.js`, `ashore/saltmarsh-layout.js`, `ashore/yeti-layout.js`, `ashore/yeti-rules.js`, `ashore/yeti-pilot.js`, `ashore/town-level.js`, `ashore/town-ways.js`, `ashore/town-walk.js`, `town-text.js`, `town-people.js`, `town-lines.js`, `town-record.js`, `ashore/town-crowd.js`, `ashore/dive-layout.js`, `ashore/dive-bits.js`, `ashore/court-layout.js`, `ashore/deep-layout.js`, `ashore/dive-validate.js`, `ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/dive-tank-layout.js`, `ashore/dive-life.js`, `ashore/dive-creatures.js`, `dive-rules.js`, `dive-jobs.js`, `dive-text.js`, `yeti-text.js`, `far-text.js`, `far-rules.js`, `far-harbour.js`, `island-names.js`, `ashore/modules.js`, `ashore/kit.js`, `ashore/plans.js`, `ashore/plans/`, `ashore/critters.js`, `ashore/flowers.js`, `ashore/set-pieces.js`, `ashore/far-cairn.js`, `set-piece-text.js`, `ashore/still-water.js`, `ashore/grove-layout.js`, `ashore/archway-layout.js`, `ashore/cinderhorn-layout.js`, `ashore/frostspire-layout.js`, `ashore/frostspire-run.js`, `ashore/ridge-data.js`, `ashore/ridge-layout.js`, `ashore/ridge-validate.js`, `collide.js`,
-  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-east-parts.js`, `town-east-hill.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-near-inside.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `sea-zones.js`, `sea-foam.js`, `sea-noise.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
+  `controller.js`, `ashore/slide.js`, `shapes.js`, `island-forms.js`, `town-layout.js`, `town-stair.js`, `camp-layout.js`, `town-styles.js`, `town-north.js`, `town-south.js`, `town-east.js`, `town-east-parts.js`, `town-east-hill.js`, `town-features.js`, `town-bits.js`, `town-shapes.js`, `town-near.js`, `town-near-north.js`, `town-near-south.js`, `town-near-east.js`, `town-near-way.js`, `town-near-inside.js`, `town-tops.js`, `save.js`, `paints.js`, `config.js`, `util.js`, `render/tiers.js`, `render/look.js`, `sea-zones.js`, `sea-foam.js`, `sea-noise.js`, `render/air-rules.js`, `waves.js`, `rogue.js`, `race-course.js`, `sea-aurora.js`, `castaways.js`, `castaway-text.js`, `pen-pal-rules.js`, `pen-pal-text.js`, `eruption-rules.js`, `eruption-text.js`, `home-news.js`, `home-text.js`, `restore-rules.js`, `restore-text.js`,
   `crew-rules.js`, `crew-text.js`, `honours-rules.js`, `honours-text.js`, `cosmetics.js`, `sightings.js`, `fireworks/shells.js`, `music-cues.js`, `music/notation.js`, `music/themes.js`, `music/island-themes.js`, `music/score.js` and the text files import no three.js and touch no DOM at
   load, so `tools/check.mjs` can run them in Node. Keep it that way.
 - **The ridge walk** (an easter egg: Spindle Highlands' level, picked by the island's name in

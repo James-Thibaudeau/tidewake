@@ -154,7 +154,7 @@ export function buildDiveLevel(I, opts = {}) {
     // the chest at the way's end (gold, and the tick on the chart) and the one off the way (a piece for
     // the wardrobe, as an island's); `mark` is where each is kept in the site's record (dive-rules.js)
     // (the lip of the Deep has neither, nor anything else to take: `bare`)
-    chests: L.bare ? [] : [{ ...L.chest, mark: 'chest', gold: DIVE.chest }, ...L.chests.map((c) => ({ ...c, mark: 'piece' }))],
+    chests: L.bare ? [] : [{ ...L.chest, mark: 'chest', gold: DIVE.chest[L.tier] }, ...L.chests.map((c) => ({ ...c, mark: 'piece' }))],
     bare: !!L.bare,
     summit: { x: top.x, y: top.y, z: top.z },
     chest: L.chest,

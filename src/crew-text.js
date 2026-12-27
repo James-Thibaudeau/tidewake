@@ -35,7 +35,8 @@ export const CREW_TEXT = {
  * ("Grandma's card says ..."); `meet` is what they say when you find them, and `title` / `text`
  * their favour as a quest (`textKnown`: Ingrid's, when you've charted the island already);
  * `item` what you carry; `story` the cards they tell you when it is done; `keep` how they hand
- * you their keepsake; `after` the line on their card once you've helped.
+ * you their keepsake; `after` the line on their card once you've helped, and `dive` (Chips's) what
+ * they say after it once you own a diving helmet.
  */
 export const CREW_LINES = {
   hattie: {
@@ -86,6 +87,8 @@ export const CREW_LINES = {
     ],
     keep: "Chips tucks a stub of pencil behind your ear. 'Measure twice. He never did.'",
     after: 'Chips is planing a plank of your timber, whistling.',
+    // (docs/dive-text.md, line 38; approved 2026-12-23)
+    dive: "A helmet! Mind you, I spent a year in one of those. Talk to the fish. They're better company than most carpenters.",
   },
   ingrid: {
     name: 'Ingrid', role: 'the navigator', where: "the longhall's fire at Frostharbor",

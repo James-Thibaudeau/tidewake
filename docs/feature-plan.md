@@ -1,27 +1,24 @@
 # Tidewake feature plan
 
 Designs for work that **hasn't shipped yet**:
-- Phase 23: under the keel (a copper helmet and an air hose: a slow walk
-  on the sea floor at reefs, kelp, wrecks and under the ice). 23.1 to
-  23.4 have shipped: the rules, the test tank, the look and the sound;
-  left are what lives there, the sites at sea and the two built by hand;
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
   second sea with a blank chart: you name the islands; its ports, two
   fishing villages and Sable's own harbour on the far side, are built in a
-  Japanese style, the far sea's look). 24.1 to 24.5 have shipped: the far
-  sea can be sailed, charted, named and landed on, and his last cairn is
-  there; left are the harbour, the house and the villages;
+  Japanese style, the far sea's look). 24.1 to 24.7 are built: the far
+  sea can be sailed, charted, named and landed on, his last cairn is there,
+  and its three ports can be docked at and walked; left is 24.8, which puts
+  it together;
 - Phase 25: the light on the water (the renderer: light from the sky,
   surfaces, contact shade, air, reflections, TAA, still cel-shaded). Its
   design is a file of its own, [rendering-plan.md](rendering-plan.md).
-  25.1, the measuring, and 25.2, the frame's bones (TAA, a cheaper sea), are built;
+  25.1, the measuring, 25.2, the frame's bones (TAA, a cheaper sea), and 25.4, the air, are built;
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - an idea not decided: weather with a place;
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
-The designs of everything that has shipped (phases 0 to 22, the ridge
+The designs of everything that has shipped (phases 0 to 23, the ridge
 walk, the platforming improvements, the gallery, the Sightings log and the
 sea's foam) are in [shipped-plans.md](shipped-plans.md).
 When a piece ships, move its design there in the same PR; while a phase is
@@ -51,336 +48,10 @@ scheduled; the gaps they leave are under *Known issues* in
   are done; one inside (the longhall, with Ingrid by the fire); a festival
   night in each town; handing a parcel to a person instead of a pier; a goat
   and a cart for Brightwater's boy (nothing is left to spend on them on Low).
-
----
-
-## Phase 23: Under the keel
-
-The sea has a top and nothing under it. Treasure comes up on a rope from a
-beam of light, a reef is a pale patch to steer round, and the Sunken
-Temple's drowned half is something you look down at from a beam. This
-phase lets you go over the side: a copper helmet, an air hose up to the
-ship, and a slow walk on the sea floor among weed, coral and wrecks.
-
-It is a third way to move, after sailing and walking, built on the second:
-a dive is a level, and the diver is the explorer with different numbers.
-
-Decisions (open to change):
-- **A walk, not a swim.** In a heavy helmet you walk on the bottom: slow,
-  with long floating jumps and a slow fall. That is the on-foot controller
-  with numbers of its own (`new Controller(level, DIVE)`), not a new one,
-  so the test climber, the limits and every check carry over. No free
-  swimming in three dimensions.
-- **A dive is a level with its own scene,** as going ashore is
-  (`game.view`). The sea you sail has no floor and is not given one: the
-  sea floor exists only where you dive.
-- **Nothing hurts, as everywhere.** Out of air, you are hauled up by the
-  hose and keep what you picked up. Nothing down there takes gold or hull.
-- **Hauling treasure stays as it is.** The golden beams, the rope and the
-  early game don't change. Dive sites are new places, marked their own way.
-- **The gear is bought,** at any shipwright, in three tiers. It is a real
-  use for late-game gold, and the first thing since the anchor that opens
-  somewhere new.
-- **Sites are placed with no dice from the world's `rng()`,** so nothing
-  else in the world moves (`tools/world-baseline.json`).
-
-### The gear
-
-A card in any shipwright's grid beside the anchor's, locked until the
-Copper-Clad Hull is fitted:
-
-| Tier | Name (working) | Reaches | Air | Cost (a starting point) |
-| --- | --- | --- | --- | --- |
-| 1 | Copper helmet | 10 m | 90 s | 1,500 |
-| 2 | Long hose | 20 m | 120 s | 3,000 |
-| 3 | Deep lamp | 35 m | 150 s, and light in the dark | 5,000 |
-
-- **The hose also reaches across:** 45, 60 and 75 m from the anchor line
-  by tier, and a site keeps everything it needs 3 m inside that (23.1).
-
-- 9,500 gold in all: between four and five relaxed hours of late-game
-  income (2,200 an hour, measured in Phase 10).
-- **The helmet is worn only under water** and takes your own hat's place
-  there; the Tailor has nothing to do with it.
-- It is a stat of the diver, not of the ship: `applyUpgrades` and the two
-  ships' stats are untouched.
-
-### Going down
-
-- **A site at sea:** a ring of pale water with something dark in it, seen
-  from the deck like a reef. The first time you sail within sight of one
-  it is charted, and from then on it has a marker buoy with a little flag,
-  at sea and on the chart.
-- **The prompt:** slow down by the buoy (under the speed a haul needs) and
-  the action is *"Dive"*. Not in a storm, not in rough water at its worst
-  and not at night without the Deep lamp: *"Too rough to dive"*, *"Too
-  dark to dive"*.
-- **Over the side:** the camera follows you down the anchor line. Above
-  you is your own hull from below and the surface, lit by the hour and the
-  weather; the hose runs from your helmet up to her.
-- **Coming up:** walk back to the anchor line (*"Go up"*), or pause and
-  choose it. Gold found goes in the hold, as gold found ashore does.
-
-### Moving under water
-
-The numbers are `DIVE` in `config.js`, over `ASHORE`'s. Starting points:
-
-| | Ashore | Under water |
-| --- | --- | --- |
-| Walk, run | 4.3, 7.0 m/s | 2.4, 3.6 m/s (leaning in, pushing off) |
-| Gravity | 30 | 8 |
-| A jump | 1.15 m up, 3.4 m across | about 2.2 m up, 5 m across, and a second and a half long |
-| Holding jump while falling | — | you sink at half speed |
-| A drop that is safe | 6 m | any |
-
-- Slow and floating suits a thumb on a stick better than anything ashore
-  does: a jump gives time to steer.
-- **The hose is the edge of the level.** It reaches so far from the
-  anchor line and so deep. Past that it goes taut and you can't go
-  further (the level's `bounds`, and a floor of depth), with a line the
-  first time: *"The hose won't reach. A longer one would."*
-- **Moves the game already has, under water:**
-
-| Ashore | Under water | Rules it reuses |
-| --- | --- | --- |
-| A steam vent | A column of bubbles that lifts you | `ventUp`, a vent's throw |
-| A gust of wind | A current through a gap | The gusts' box and hops |
-| A ladder | An anchor chain, or a kelp stalk, to climb | `ashore/ladders.js` |
-| Crumbling basalt | A shelf of dead coral that gives way | The crumbling floor |
-| A lantern | An air bell (below) | Checkpoints |
-
-  No vines, no boulders and no runs under water in this phase.
-
-### Air
-
-- **A dial of air** in the corner, only under water. It runs down as the
-  table above says, the same at any depth.
-- **An air bell** is a pocket of air under an overturned boat, a ledge or
-  a bell somebody left: duck your helmet into it and the dial fills. It is
-  also the checkpoint: fall into a crack too deep for the hose and you are
-  set back at the last one.
-- **Out of air:** the bubbles stop, the screen dims at the edges, and the
-  hose hauls you up to the ship. You keep every coin and whatever you had
-  picked up. The site is as you left it. It costs the walk back down.
-- **Fair by sums:** every site can be walked from the anchor line to its
-  chest and back to an air bell or the line on one fill, by a diver who
-  stops for two seconds at every turn (the check proves it at tier 1's 90
-  seconds for tier-1 sites, and so on).
-
-### The sites
-
-Sixteen: fourteen laid out by rule (4 reef gardens, 3 kelp forests, 5
-wrecks, 2 under the ice: 23.1), two built by hand.
-
-| Kind | Where | Depth | Tier | What it is |
-| --- | --- | --- | --- | --- |
-| Reef garden | Reefs the world already has, in home and warm water | 4–9 m | 1 | Bright and easy: coral heads to hop between, sand lanes, a bubble column or two |
-| Kelp forest | Off cool and rocky coasts | 8–16 m | 1–2 | Tall stalks to climb, a current through the trunks, the light green and moving |
-| Wreck | Deep water off a coast, and one by every rough zone | 12–20 m | 2 | A hull broken in two: across the deck, down a hatch, through the dark hold |
-| Under the ice | The Frostspire Reach | 12–24 m | 2–3 | Floes overhead with the light coming through, an iceberg's foot, currents |
-| The drowned court | Sunken Temple Isle, built by hand | 14–20 m | 2 | The half of the temple that went under: the statues with seaweed beards, the hall of carved fish |
-| The lip of the Deep | The edge of Sable's trench, built by hand | 30–35 m | 3 | The sea floor stops at a cliff. Far below, something enormous turns over. Only after Sable's last chapter |
-
-- **Easy near home, hard far off,** by the distance to Port Haven, as
-  islands are (`difficultyFor`). The first reef garden is on the reef
-  nearest Port Haven, in home waters (23.1: no reef lies within sight of
-  the port; the nearest is 1.2 km out). The Reach is all far water, so
-  both sites under the ice need the third tier; they lie 800 m apart, as
-  the Reach has no room for 1,500. The court is 14 to 20 m, as tier 2's
-  hose reaches 20. None lies within 90 m of a coast (an island's shelf).
-- **Every site has** an anchor line where you arrive, a way to its chest,
-  air bells on the way, 20 to 40 old coins, one cosmetic chest off the
-  main way, a place for a quest's item, and its creatures.
-- **Laid out on the plans' kit** (`ashore/kit.js`): a site's kind is a
-  plan with dials, rolled again when a step finds no room, like any
-  island's.
-- **The lip of the Deep has nothing to do.** No chest, no coins. You walk
-  to the edge, the lamp shows a little of the wall going down, and the
-  thing that let Sable go looks up once. It is a card in the Sightings
-  log and a line from Grandma.
-- **The drowned court** is where Journal V's *"every room, every carving,
-  every coin"* was written about. It has the phase's best chest.
-
-### What lives there
-
-Eight new Sightings cards, each with a picture, seen by walking close
-(as a sighting at sea is made by sailing close):
-
-- a shoal of silver fish that parts round you and closes behind;
-- a ray lifting off the sand;
-- an octopus that goes the colour of the rock, then isn't;
-- seahorses in the weed;
-- a giant clam, which shuts;
-- a turtle asleep under a ledge (warm water);
-- a seal that comes to look at you (under the ice);
-- the eye at the lip of the Deep *(hidden until seen)*.
-
-Two of them get in the way, by the crabs' and gulls' rules
-(`ashore/critters.js`, a bump is `ctl.knock` and nothing more):
-
-- **Jellyfish** drift on set paths across a lane. A bump pushes you back.
-- **A moray** in a hole snaps at whoever stands still beside it, as a
-  gull only catches whoever stands still. Keep walking and it never does.
-
-The whales, dolphins and turtles of the living sea may pass overhead while
-you are down, if one was near the ship when you went over.
-
-### Quests and the rest of the game
-
-- **The board:** a salvage job may name a dive site (*"The chest went down
-  with her"*), offered only once the gear that reaches it is owned.
-- **Grandma** has a line for the first dive and one for the Deep.
-- **Chips** (15.3: salvage is his favour) has a line about helmets.
-- **The chart:** a small helmet marks a site; a tick once its chest is
-  open.
-- **Sable can't race you down there.** No site gets a race.
-
-### Saves
-
-`state.dive = { tier, told, sites }`:
-- `tier`: 0 to 3, the gear owned;
-- `told`: what has been said once (the shipwright's word, the first tip);
-- `sites[id]`: `{ seen, visited, chest, piece, coins }` (`piece`: the chest off the way), the record an island's
-  level has in `state.ashore`, kept apart so no island's record moves.
-
-Added in `freshState()`, defaulted in `migrate()` (old saves: tier 0,
-nothing seen), copied in `continueGame()` and written at ports, as usual.
-A dive is not saved part way: a reload during one is a reload at the helm
-beside the buoy.
-
-### Modules
-
-```
-src/
-  dive-rules.js            the gear's tiers, where each kind of site may
-                           be, placing them with no dice, air and what
-                           running out costs, when you may dive (pure)
-  dive-text.js             every line: the gear, the prompts, the cards
-                           (pure)
-  dive.js                  the game's side (game.dive): charting a site,
-                           the buoy, the prompt, over the side and up
-                           again, the gear at the shipwright, the record
-  sea-dive.js              a site seen from the deck: the pale ring, the
-                           dark shape, the buoy
-  ashore/dive-layout.js    a site by kind, on the plans' kit (pure)
-  ashore/dive-air.js       the dial, air bells, the hose's reach (pure)
-  ashore/dive-pilot.js     the test diver (pure)
-  ashore/dive.js           builds the level
-  ashore/dive-art.js       the sea floor, weed, coral, a wreck, ice from
-                           below, the surface and your hull from below,
-                           shafts of light, the water's colour by depth
-  ashore/dive-life.js      shoals, the ray, the octopus and the rest;
-                           jellyfish and the moray (Critters)
-  ashore/court-layout.js   the drowned court (pure), court.js, court-art.js
-  ashore/deep-layout.js    the lip of the Deep (pure), deep.js
-  explorer-dive.js         the helmet and the hose, the slow walk, the
-                           float, ducking into an air bell
-  config.js                DIVE
-```
-
-`dive-rules.js`, `dive-text.js`, `ashore/dive-layout.js`,
-`ashore/dive-air.js`, `ashore/dive-pilot.js`, `ashore/court-layout.js` and
-`ashore/deep-layout.js` join the list of pure modules. `ashore.js` runs a
-dive as it runs any level (`level.dive`): `DiveAir.update` before the
-controller each frame, as ladders and vines are.
-
-### Checks and tools
-
-A `dive` group in `tools/check.mjs`:
-- **the sites in the game's own world:** how many of each kind, each
-  where its kind may be (a reef garden at a real reef, a wreck in water
-  deep enough, none in a pier's way or on an island's shelf), spread so
-  neighbours differ, the first the reef garden nearest Port Haven, and nothing
-  else in the world moved;
-- **150 laid-out sites of each kind** within `DIVE.design`, and the test
-  diver from the anchor line to the chest and back on 12 of each, at 30,
-  60 and 144 frames a second;
-- **air:** every site walked on its tier's air with the two-second
-  stops; out of air from any spot ends at the helm with the coins kept;
-- **the hose:** nothing a site needs lies past its reach or below its
-  depth; a diver walking at the edge is stopped and never stuck;
-- **every bump is safe:** a knock from a jellyfish or the moray never
-  puts you down a crack or out of the hose's reach (`clearGround`);
-- **the two built by hand:** within their limits, walked, and the lip of
-  the Deep closed until Sable's last chapter is done;
-- **saves:** an old save loads with no gear; a chest stays open through a
-  wreck and a reload; an island's record is untouched;
-- every line in `dive-text.js` is used, each card has a picture, and the
-  helmet on the chart has an icon.
-
-**Debug:** `tidewake.debug.dive(kind?, opts?)`: under water in a test tank
-that has one of everything, or at a real site by id; `{ tier, air }` to
-set the gear and the dial. **Gallery:** a `dive` subject (each kind of
-site from the anchor line, the diver's poses, each creature, the surface
-from below under each light and weather) and its sheets.
-
-### Phase 23 in smaller PRs
-
-Eight PRs. The first is the rules on paper. Then the tank, the look and
-the sound can be built at once. The life and the sites at sea follow the
-tank; the two built by hand follow the look; the last puts it together.
-
-| PR | Branch | What it adds | Depends on | Model, effort |
-| --- | --- | --- | --- | --- |
-| 23.1 | `feature/dive-rules` | **Shipped** ([#168](https://github.com/James-Thibaudeau/tidewake/pull/168)). On paper: `DIVE`, air and the hose, a site's layout by kind, where sites go, the test diver, the `dive` check. Nothing in the game changes | — | Opus 5.5, high |
-| 23.2 | `feature/dive-tank` | **Shipped** ([#177](https://github.com/James-Thibaudeau/tidewake/pull/177)). A test tank from `debug.dive()`: the controller under water, the dial, air bells, bubble columns and currents, hauled up; drawn as plain boxes in blue fog | 23.1 | Fable 5.2, high |
-| 23.3 | `feature/dive-look` | **Shipped** ([#193](https://github.com/James-Thibaudeau/tidewake/pull/193)). The look: the sea floor, the four kinds' set dressing, the surface and the hull from below, light, the diver; the gallery subject | 23.1 | Fable 5.2, high |
-| 23.4 | `feature/dive-sound` | **Shipped** ([#192](https://github.com/James-Thibaudeau/tidewake/pull/192)). The `under` cue (a layer more the deeper you are), the world muffled, bubbles, the hose, the haul up; measured in the jukebox | — | Fable 5.2, high |
-| 23.5 (built) | `feature/dive-life` | What lives there: the eight creatures, jellyfish and the moray as critters, the cards and their pictures | 23.2 | Fable 5.2, high |
-| 23.6 (built) | `feature/dive-sites` | At sea: the sites in the world, charting one, the buoy, *"Dive"* and back up, the gear at the shipwright, the chart's marks, the save, the board's jobs | 23.2 | Opus 5.5, high |
-| 23.7 (built) | `claude/dive-places-9ca3a4` | The drowned court and the lip of the Deep | 23.3, 23.6 | Fable 5.2, high |
-| 23.8 | `feature/dive` | Together: Grandma's and Chips's lines, honours, feel on a phone, prices against income, the docs | all of them | Fable 5.2, high |
-
-- 23.2, 23.3 and 23.4 touch different files, except `tools/check.mjs`
-  (each adds to its own lines) and `config.js` (`DIVE`: 23.1 owns it).
-- 23.2 is the PR that says whether this is fun. If the slow walk is dull
-  in the tank, stop there and change the numbers, or the plan, before
-  anything is drawn.
-- **Honours**, switched on in 23.8: *Over the side* (a first dive), *Every
-  fathom* (every site's chest), *Good company* (all seven creatures that
-  aren't hidden), *It looked back* (the lip of the Deep, *hidden*).
-- **The words** (`docs/dive-text.md`, about 40 lines) are approved before
-  23.6.
-
-**As built so far** (23.1 to 23.7; the detail is in [STATUS.md](STATUS.md)).
-The sites are at sea and the gear is sold. What the PRs left have to pick up:
-- **Nobody has dived by hand** with a keyboard or a thumb, so
-  whether the slow walk is fun is still open, and it is the user's call.
-- 16 sites are placed with no dice (4 reef gardens, 3 kelp, 5 wrecks, 2
-  under the ice, and the two made by hand); no reef is in sight of Port Haven, and both ice sites
-  need the third tier.
-- A site's chest is at least half the hose's reach from the line
-  (`DIVE.design.chestOut`; the tank is let off; the drowned court's is 35 m out, the lip of the Deep has none).
-- A dive counts for no honour: its record is `state.dive`, not `state.ashore`, and
-  the eight cards are not in `LOG`. 23.8's honours should read `state.dive`.
-- Prices, a site's chest (120 gold) and what a job pays over a salvage job
-  (`DIVE.job`) are first guesses: 23.8 tunes them against income. The test
-  captain of `debug.income()` takes no dive jobs.
-- Under the ice the chest sits in the dark of the berg; inside an air bell
-  the camera is pushed against the helmet; a kelp site's rock is still
-  plain blocks; a reef site's `reef` ladder is drawn as kelp. Low saves
-  only a fifth of the triangles (the sea floor's grid is most of them).
-- The words are approved (2026-12-23); section 8 of `docs/dive-text.md` has the
-  lines written since, still to be read.
-- **What lives there (23.5):** the eight cards (`UNDER` in `sightings.js`) show in the
-  log from the day the gear is owned. The eye has its card, picture and rule but lives only at a site of
-  kind `deep`, the lip of the Deep, once a dive (*It looked back* can read
-  `state.sightings.seen.eye`). *Every fathom* must leave out the lip, which has no chest. Not every site has room
-  for everything (a wreck in three has a moray, a few ice sites no seal);
-  the lines for the jellyfish, the moray and what passes overhead are not in
-  the draft; the four new sounds have not been heard.
-
-**Later, maybe:** a dive off the stern of grandfather's wreck; pearls as a
-second thing to find, and somewhere to sell them; a site that is only
-there at night, lit by the glowing sea; hauling an island's treasure by
-hand once you have the helmet.
-
-**Done when:** the shipwright sells the gear in three tiers; a site can be
-seen from the deck, charted and dived; the walk under water feels slow and
-light rather than stuck; every site is walked on its air by the test
-diver; out of air costs nothing but the walk; the cards fill in; the
-drowned court and the lip of the Deep are there; hauling treasure is
-exactly as it was; old saves load; and a person has dived on a phone.
+- **Phase 23, later, maybe:** a dive off the stern of grandfather's wreck;
+  pearls as a second thing to find, and somewhere to sell them; a site that
+  is only there at night, lit by the glowing sea; hauling an island's
+  treasure by hand once you have the helmet.
 
 ---
 
@@ -974,12 +645,9 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P23 | 23.8 (23.1 to 23.7 built): see *Phase 23 in smaller PRs* | the plans' kit (18.1, done); the lip of the Deep needs Sable's story (done); its honours need 21.1 (done) |
 | P24 | 24.8 (24.1 to 24.7 built): see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
-Phases 23 and 24 don't depend on each other, and the words of both are
-approved (`docs/dive-text.md`, `docs/far-sea-text.md`). Built in this order, each has something
-for the next: a far harbour to walk in, and far water to dive in.
+The words of Phase 24 are approved (`docs/far-sea-text.md`).
 
 Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md).
 

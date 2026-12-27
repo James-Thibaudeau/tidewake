@@ -29,7 +29,7 @@ tidewake.debug.zone()                     // the sea at the boat: band (home | c
 tidewake.debug.wind(90, 1.3)              // hold the wind: the compass bearing it blows towards, and its strength; 'spin' turns it fast (to see that no foam races), 'free' hands it back; wind() says where it blows and how the foam drifts
 tidewake.debug.rogue(50)                  // a rogue wave now, from 50° off the starboard bow (negative = port); rogue('state') says what's out there
 tidewake.debug.cross({ badly: true })     // a test pilot sails one crossing of the Reach and says what it cost the hull, and where it went
-tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first)
+tidewake.debug.income()                   // a test captain works the real quest boards late in the game: gold an hour by source (set up with give/journals/refit first); { gear: 0-3 } = with that diving gear, taking dive jobs (0: none; left out: what the save owns)
 tidewake.debug.eruption('omen')           // Saltmarsh's mountain (nothing erupts yet): Journal IV and the boat at its dock; 'rumble' = one now (docked there); 'jetty' = at Saffron Reach's; eruption() says where it stands
 tidewake.debug.refugees(3)                // after `await eruption('done')`: 0-5 of the refugees' quests done (New Saltmarsh drawn at that look, the next quest on its board today); 'crate' = the boat beside the nearest crate afloat; refugees() says where it stands
 tidewake.debug.ship('launch')             // grandfather's ship: 0-6 = that many stages paid for; 'launch' = just launched, Grandma aboard for the sail round the point; 'his' / 'own' = launched and sailed, aboard that ship; ship() says where it stands
@@ -62,7 +62,8 @@ tidewake.debug.restoreSave()              // when you're done: real save back, r
 - A storm while you're ashore drags the anchor below refit 3:
   `debug.weather('storm')` then `debug.step(…)` runs its countdown.
 - Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some, and
-  `?draw=1` draws the scene at full size (0.75 on Medium and High).
+  `?draw=1` draws the scene at full size (0.75 on Medium and High). `?tone=neutral|agx`
+  swaps the tone curve for one of three.js's.
 - On High a picture settles over several frames. `frame()` draws 16 and is what a
   screenshot wants; `draw()` draws one, for timing or to see a frame in motion.
   The sea's large features likewise: `?sea=0`, or `?sea=shallows,gusts,shade`.

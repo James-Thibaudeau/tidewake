@@ -26,21 +26,17 @@ import { meshTown, townCost, ballArrays, BOAT_TRIANGLES } from './town-shapes.js
 import { TOWN_NIGHT } from './town-styles.js';
 import { smoothstep, clamp, lerp, TAU } from './util.js';
 import { sizePoints } from './render/drawing.js';
+import { fogUniforms } from './render/air.js';
 
 // ---- what every town shares: one material a batch, and the hour they all keep
 const lights = { uNight: { value: 0 }, uLate: { value: 0 }, uBoost: { value: 1 }, uDim: { value: 1 } };
 const streakU = { uStreak: { value: 0 }, uColor: { value: new THREE.Color('#ffa64a') } };
 
-// fog thins a lit pane less than it thins a wall: a town's lights carry through haze
+// the air covers a lit pane less than it covers a wall: a town's lights carry through haze
 const SOFT_FOG = /* glsl */ `
-#ifdef USE_FOG
-  #ifdef FOG_EXP2
-    float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
-  #else
-    float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
-  #endif
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * ( 1.0 - 0.55 * vOn ) );
-#endif`;
+vec3 paneClear = gl_FragColor.rgb;
+#include <fog_fragment>
+gl_FragColor.rgb = mix( gl_FragColor.rgb, paneClear, 0.55 * vOn );`;
 
 let made = null;
 function materials(glowMap) {
@@ -71,7 +67,7 @@ function materials(glowMap) {
   lamps.customProgramCacheKey = () => 'tidewake-town-lamps';
   // the lamps' light on the water: a broken streak that rides the waves
   const streaks = new THREE.ShaderMaterial({
-    uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms, ...streakU },
+    uniforms: { ...fogUniforms(), ...waveUniforms, ...streakU },
     vertexShader: /* glsl */ `
 ${WAVE_GLSL}
 varying vec2 vUv;
