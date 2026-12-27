@@ -19,7 +19,7 @@ import { SEA_CAST, CAST_GLSL, takeCast } from './sea-shadow.js';
 import { drawing, quick, TRUST_ALL } from './render/drawing.js';
 import { NOISE, NOISE_TABLE_GLSL, noiseTable } from './sea-noise.js';
 import { fogUniforms } from './render/air.js';
-import { MIRROR_GLSL, takeMirror, aimMirror } from './render/sea-mirror.js';
+import { MIRROR_GLSL, takeMirror } from './render/sea-mirror.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
@@ -351,7 +351,7 @@ void main() {
   // on Low only the horizon's colour, a hazy grey-teal
   float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
 #ifdef SEA_MIRROR
-  lit = seaMirror(lit, vWorld, n, v, clamp(F, 0.0, 1.0), uSkyColor, 1.0 - calm, amp, dist, px, 1.0 - max(vSea.x * uBig.x, shoal));
+  lit = seaMirror(lit, vWorld, n, v, clamp(F, 0.0, 1.0), uSkyColor, 1.0 - calm, amp, dist, px);
 #else
   lit = mix(lit, uSkyColor * 0.9, clamp(F, 0.0, 1.0) * 0.24);
 #endif
@@ -470,7 +470,7 @@ export class Ocean {
     this.mesh.renderOrder = 20;
     quick(this.mesh); // (it says for itself how far: the shader's alpha)
     const { onBeforeRender } = this.mesh;
-    this.mesh.onBeforeRender = function (...args) { drawing.beforeSea?.(); aimMirror(args[2]); onBeforeRender.apply(this, args); };
+    this.mesh.onBeforeRender = function (...args) { drawing.beforeSea?.(); onBeforeRender.apply(this, args); };
     scene.add(this.mesh);
     this.foam = freshFoam(); // where the foam has drifted to (sea-foam.js)
   }

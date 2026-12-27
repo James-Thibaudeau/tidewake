@@ -13,16 +13,16 @@
 //
 // No three.js here: tools/check.mjs reads it in Node (the `render` check).
 
-/** Every effect there is (fx.js), in the order they are listed in `?fx=`. `mirror`: the sea mirrors the sky, and with `copy` (the scene as it stood before the sea was drawn)
- * what is on screen as well, by `march` looks along each line of sight (25.8). `skylight` is the light in the shade taken from the sky, `surfaces` what things are made of, and `bumps` how their highlights break up (25.5). */
+/** Every effect there is (fx.js), in the order they are listed in `?fx=`. `mirror`: the sea mirrors the sky, and what stands over the water as well
+ * where a setting says how many pixels across it is drawn for that (`mirrored`: 25.8). `skylight` is the light in the shade taken from the sky, `surfaces` what things are made of, and `bumps` how their highlights break up (25.5). */
 export const EFFECTS = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'bumps', 'mirror'];
 const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'mirror'];
 
 export const TIERS = {
   low: { name: 'Low', offered: true, effects: [], pixels: { desktop: 1, touch: 1 }, draw: 1 },
   medium: { name: 'Medium', offered: true, effects: [...ALWAYS, 'smaa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75 },
-  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'taa', 'copy'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, march: 8 },
-  ultra: { name: 'Ultra', offered: true, effects: [...ALWAYS, 'bumps', 'taa', 'copy'], pixels: { desktop: 2, touch: 1.5 }, draw: 1, march: 16 },
+  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, mirrored: 512 },
+  ultra: { name: 'Ultra', offered: true, effects: [...ALWAYS, 'bumps', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 1, mirrored: 1024 },
 };
 
 /** The setting called `quality`; a name nobody knows (a newer save's, a typo) is High, as it always was. */

@@ -55,10 +55,10 @@ function partsOf(g) {
   out['see-through'] = () => hide(scene, (m) => m.transparent);
   if (g.ocean.mesh.visible && g.ocean.mesh.parent === scene) out.sea = () => { g.ocean.mesh.visible = false; return () => { g.ocean.mesh.visible = true; }; };
   if (out.sea && fx.flags.mirror && fx.enabled) {
-    // (what the sea mirrors: all of it, and what is on screen alone, each with the copy of the scene it needs)
-    const P = fx.pipeline, B = P?.behind, blind = () => { if (B) P.behind = null; return () => { if (B) P.behind = B; }; };
+    // (what the sea mirrors: all of it, and what stands over the water alone, each with the picture it needs)
+    const P = fx.seaPicture, blind = () => { if (P) P.off = true; return () => { if (P) P.off = false; }; };
     out['sea mirrors'] = () => { const back = blind(); setMirror(false); return () => { back(); setMirror(true); }; };
-    if (B) out['…the screen'] = blind;
+    if (P) out['…what stands over it'] = blind;
   }
   if (fx.flags.surfaces && fx.enabled) out.surfaces = () => { surfaceUniforms.uSurfOn.value = 0; return () => { surfaceUniforms.uSurfOn.value = 1; }; };
   if (fx.skyLight && fx.enabled) out['sky light'] = () => { fx.skyLight.off = true; return () => { fx.skyLight.off = false; }; };

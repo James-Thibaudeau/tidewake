@@ -24,6 +24,7 @@ import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
 import { SkyLight } from './render/sky-light.js';
 import { installMirror, setMirror } from './render/sea-mirror.js';
+import { SeaPicture } from './render/sea-picture.js';
 import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
 
@@ -39,7 +40,7 @@ export function fxFlags(quality) {
   const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
   f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
-  f.march = T.march || 8;
+  f.mirrored = f.mirror ? T.mirrored || 0 : 0;
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
 }
@@ -67,7 +68,8 @@ export class FX {
     if (f.skylight) this.skyLight = new SkyLight(renderer);
     this.seen = null; // what the light from the sky has to know of the next picture (update, lightFrom)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
-    if (f.mirror) installMirror({ behind: this.pipeline?.behind, march: f.march });
+    if (f.mirror) installMirror(!!f.mirrored);
+    if (f.mirrored) this.seaPicture = new SeaPicture(renderer, f.mirrored);
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
   }
 
@@ -191,6 +193,7 @@ export class FX {
   render(view, dt) {
     setAir(view.scene.fog, this.enabled, !this.pipeline);
     this.lightFrom(view, dt);
+    if (this.enabled) this.seaPicture?.draw(view);
     if (this.pipeline && this.enabled) this.pipeline.render(view, dt);
     else this.renderer.render(view.scene, view.camera);
   }
@@ -209,6 +212,7 @@ export class FX {
     if (!this.pipeline?.taa || !this.enabled) { this.lightFrom(view, dt, true); this.render(view, dt); return; }
     setAir(view.scene.fog);
     this.lightFrom(view, dt, true);
+    this.seaPicture?.draw(view);
     this.pipeline.settle(view, dt);
   }
 }
