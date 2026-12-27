@@ -338,7 +338,7 @@ and compared.
 | 25.5 | **Sky light and one slice. Built, waiting for the verdict.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
-| 25.7 | **Where things touch:** occlusion, contact shadows, the near cascade | 25.2, 25.5 |
+| 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects** | 25.2, 25.5 |
 | 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
@@ -591,12 +591,72 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.7
+
+- **Where it happens** (`render/contact.js`): in the middle of the scene's draw, not after it. While a
+  pipeline draws, the sky and everything solid and toon go first, then an empty mark whose turn it is to
+  do this work, then ink hulls, lamps, panes, the sea and what is see-through. So the sky, the sea,
+  ink and whatever glows are never darkened, with nothing to ask of them.
+- **The passes:** how far off everything is, at half size; the looks (how much sky is hidden, and a
+  march of up to half a metre towards the sun); the looks evened over each block and steadied by
+  the last frame's; then laid over the scene at its own size, asking the sun's shadow maps there
+  whether the sun is hidden already.
+- **The tones** (`render/contact-rules.js`, pure) are worked out from the light of the moment, as the
+  toon material's own shaded band is, so they follow if 25.5's light is changed. A contact shadow in
+  the sun is the very colour of the sun's own shadow. In the shade only the deep tone shows.
+- **The sun's shadows on foot** (`render/cel-shadows.js`): the near cascade ends at 15 m in place of 39,
+  so its map is about two and a half times as fine round you, and a shadow starts 11 cm from what
+  throws it in place of 42. three.js turned its looks at the map differently at each pixel, which was the ragged
+  fringe; the same looks everywhere give a clean edge, at sea too. The last cascade is where it was, and
+  the check `seashadow` passes as it stood.
+- **Learnt on the way:**
+  - Under a thin ledge far off, TAA's shift of a fraction of a pixel decides whether a row of looks finds
+    the ledge, and the shade blinked. The last frame's looks now have most of the say (`keep`), held close to
+    what is round about now, so a running boot leaves no trail.
+  - A shadow is not looked for where the sun only skims a surface (`graze`): it came out as scratches.
+  - Every test voyage given `upgrades: 'max'` has a card open that stops the game. A "walk" from the console
+    that doesn't say how far it went may not have moved.
+- **For 25.9, the order in a frame:** scene (contact shade inside it, before the sea) → what moved → ink →
+  TAA → finish. Contact shade leaves nothing behind for later passes and doesn't touch the scene's alpha. The copy
+  for the sea (`copy`, 25.8) is taken after it, so what the sea mirrors has its contact shade.
+- **Settings:** `occlusion` on Medium, High and Ultra, `contact` on High and Ultra; Ultra looks twice as many ways round.
+  `?fx=` takes both names. Low has neither, and no shadow maps to tighten. The creator has it; the paint yard's picture doesn't.
+- **The check `render`** holds the tones (two, never lighter than their limit, the sun's own shade), the settings, and that the shader and the CPU go by the same numbers.
+- **Cost on High**, 2048×1536, development Mac: **0.46 ms** in town on foot, 0.44 in the grove, 0.39 at the temple by night,
+  0.17 off Port Haven, against 0.5 allowed (the pass drawn eight times a frame and divided; the middle half of the readings in town: 0.40 to 0.56). Contact
+  shadows are 0.04 to 0.13 of that. Medium 0.3 to 0.4, Ultra 1.4 to 1.5. The ten views, the middle of five rounds each, one version
+  after the other in the same tab on 2026-12-27:
+
+  | View | Before | With 25.7 |
+  | --- | --- | --- |
+  | Port Haven from the sea, day | 3.28 | 3.28 |
+  | Lanternfall from the sea, night | 3.25 | 3.28 |
+  | Off Frostspire, day | 2.99 | 2.98 |
+  | Off Frostspire, storm | 3.22 | 3.31 |
+  | Open sea, sunset | 3.40 | 3.44 |
+  | The Elder Grove on foot, day | 2.45 | 2.52 |
+  | Sunken Temple Isle on foot, night | 2.39 | 2.54 |
+  | The ridge walk, day | 2.71 | 3.00 |
+  | Under water, a reef | 2.65 | 2.81 |
+  | Port Haven on foot, day | 2.55 | 2.70 |
+
+  Other work was running on the machine. In its busy spells both versions read up to 2 ms or more higher (one round had the town at
+  7.3 with this and 5.6 without), and a single `passes()` then put the pass at 0.67.
+- **What looks different:** boots, barrels, posts and walls sit on the ground; sills, signs, eaves and hat brims throw a
+  clean shade; shadows on foot reach the feet that throw them. From a ship's distance hardly anything changes. **A wide-brimmed
+  hat shades the whole face at noon**, where the old shadow missed it (`footBias` undoes it).
+- **Flicker**, over the same walk with and without: no more in the grove, on the pier or in a street on High. On Medium, which has no
+  TAA, about 5% more on the pier and none in the grove.
+- **Still weak:** what is off the picture or behind something throws no contact shade, as it only knows what is in the picture.
+  A few small teeth are left under one gable's eave, and the comb of teeth under the grass on an island's steps, which is the shadow map's own, is a little longer than it was.
+  Under water there is only a faint line. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
-`surface-geo.js`, `toon-light.js`. To come: `contact.js`, `sea-mirror.js`. `fx.js` stays as the
+`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure). To come: `sea-mirror.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

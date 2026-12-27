@@ -5,6 +5,7 @@
 //   air         the haze between you and a thing, in place of three's plain fog
 //   sky-light   the sky in a small cube: the light in the shade, and what smooth things mirror
 //   toon-light  what things are made of, in the toon material
+//   contact     the dark line where things touch: occlusion, and the last half metre of the sun's shadows
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
@@ -18,14 +19,15 @@ import { rimUniforms, glowBoost } from './toon.js';
 import { stepCast } from './sea-shadow.js';
 import { EFFECTS, tierOf } from './render/tiers.js';
 import { TONES } from './render/look.js';
-import { buildShadows } from './render/cel-shadows.js';
+import { buildShadows, tightenShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
 import { SkyLight } from './render/sky-light.js';
+import { fromHemi, lightOn } from './render/sky-rules.js';
 import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
 
-const POST = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy'];
+const POST = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'occlusion', 'contact'];
 
 /** Which effects to run for this quality setting (and ?fx= override), and the share of the canvas to draw at. */
 export function fxFlags(quality) {
@@ -37,6 +39,7 @@ export function fxFlags(quality) {
   const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
   f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
+  f.touch = T.touch || 1;
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
 }
@@ -44,6 +47,7 @@ export function fxFlags(quality) {
 // ------------------------------------------------------------ the system
 const _v = new THREE.Vector3();
 const _c = new THREE.Color();
+const _nine = new Float64Array(27);
 const _sky = { fixed: null, golden: 0, night: 0, overcast: 0, storm: 0, ash: 0 };
 
 export class FX {
@@ -118,7 +122,7 @@ export class FX {
     // (where there is no sky the light is the place's own: the creator's studio, or under water)
     const fixed = env.sky.parent === view.scene ? null : view.scene === game.creator?.scene ? 'studio' : 'under';
     const w = game.weather?.p, ashore = !!game.ashore?.active || !!game.onLand;
-    this.seen = { env, fixed, ashore, rain: fixed ? 0 : w?.rain ?? 0 };
+    this.seen = { env, fixed, ashore, shadowView, rain: fixed ? 0 : w?.rain ?? 0 };
     if (!this.enabled) {
       if (this.csm) env.sun.visible = true;
       stepCast(null);
@@ -136,7 +140,8 @@ export class FX {
         L.color.copy(env.sun.color);
         L.intensity = env.sun.intensity;
       }
-      const state = `${cam.fov.toFixed(2)}|${cam.aspect.toFixed(3)}`;
+      const near = tightenShadows(this.csm, ashore || game.onFoot);
+      const state = `${cam.fov.toFixed(2)}|${cam.aspect.toFixed(3)}|${near}`;
       if (state !== this.camState) { this.camState = state; this.csm.updateFrustums(); }
       if (shadowView) {
         if (this.frame % 20 === 0) this.scan(view.scene);
@@ -181,6 +186,22 @@ export class FX {
     if (!S || !this.enabled) return;
     this.skyLight?.update(S.env, view.scene, { fixed: S.fixed, ashore: S.ashore, dt, whole });
     stepWet(S.rain, dt, whole, S.fixed === null);
+    if (this.pipeline?.contact) this.touchLight(view, S);
+  }
+
+  /** What the shade where things touch is made of (contact.js): the light this view has. */
+  touchLight(view, { env, fixed, shadowView }) {
+    let sun = env.sun, sh = this.skyLight && !this.skyLight.off ? this.skyLight.out : null, way = _v.copy(env.lightDir);
+    if (fixed === 'studio' || !sh) {
+      // (the creator's lamps are its own)
+      const own = fixed === 'studio' ? view.scene.children : [], hemi = own.find((o) => o.isHemisphereLight) || env.hemi, s = hemi.color, g = hemi.groundColor, I = hemi.intensity;
+      sun = own.find((o) => o.isDirectionalLight) || sun;
+      if (sun !== env.sun) way = way.copy(sun.position).sub(sun.target.position).normalize();
+      sh = fromHemi([s.r * I, s.g * I, s.b * I], [g.r * I, g.g * I, g.b * I], _nine);
+    }
+    const csm = shadowView ? this.csm : null;
+    _c.copy(sun.color).multiplyScalar(csm || sun.visible ? sun.intensity : 0);
+    this.pipeline.contact.light(way, _c, lightOn(sh, 0, 1, 0), lightOn(sh, 0, -1, 0), csm);
   }
 
   render(view, dt) {

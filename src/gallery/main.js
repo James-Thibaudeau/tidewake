@@ -50,6 +50,8 @@ const $ = (id) => document.getElementById(id);
 const rad = (deg) => ((parseFloat(deg) || 0) * Math.PI) / 180;
 // Parameters that change how a subject is seen, not what is built.
 const SEEN = new Set(['view', 'light', 'day', 'weather', 'sun', 'ink', 'play', 'waves', 'sea', 'zone', 'severity', 'rogue', 'from', 'sheet', 'fx', 'draw', 'tone', 'quality']);
+// Subjects the game shows with you on foot.
+const ON_FOOT = new Set(['outfit', 'level', 'street', 'near', 'grove', 'archway', 'cinderhorn', 'frostspire', 'ridge', 'tumbledown', 'oldsaltmarsh', 'yeti', 'pacer', 'avalanche', 'dive', 'cairn', 'surface', 'prop']);
 const size = () => [Math.max(1, window.innerWidth), Math.max(1, window.innerHeight)]; // a hidden tab can report 0
 
 function boot() {
@@ -277,6 +279,7 @@ function boot() {
       floor.visible = subject.ground === 'floor';
       ocean.mesh.visible = subject.ground === 'sea';
       view.scene = subject.under ? deep : scene;
+      stub.onFoot = ON_FOOT.has(q.show); // (the sun's shadows are finer close to: render/cel-shadows.js)
       for (const o of [stage, env.sun, env.sun.target, env.hemi]) view.scene.add(o);
       deep.fog = subject.under?.fog || null; deep.background = subject.under?.background || null;
       ocean.setShoal(subject.shoal || null);

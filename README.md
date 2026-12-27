@@ -380,7 +380,9 @@ src/
   render/taa.js   steady edges, and the full size from a smaller frame: this frame blended with the ones before (TAA)
   render/finish.js bloom, exposure, the tone curve and the mood's colours, SMAA
   render/look.js  the finished picture as numbers: the curve, what glows, and a mood for each hour and weather (pure)
-  render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge
+  render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge, finer round you on foot
+  render/contact.js the dark line where things touch: corners, and the last half metre of the sun's shadows
+  render/contact-rules.js its reach and its two tones, taken from the light there is (pure)
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
