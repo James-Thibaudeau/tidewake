@@ -4523,6 +4523,40 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       gone down and up with the keys. Turning round on its floor (4.6 m from
       ladder to ladder) the camera is close for about a third of a second
       before it swings behind you on the second ladder.
+  - [x] 18.5e ([PRNUM](PRURL)) a boulder bridge between two hilltops: built, not yet played
+    by hand. On Twin peaks about boulders you push a boulder along the first
+    hilltop and off its edge; it comes to rest in the gap for good and you
+    hop over on it.
+    - The two hills stand 24 to 54 m apart and a boulder bridges about
+      5.6 m, so a small hill, a tor, stands in the neck one boulder's gap
+      from the first, and the tree tops go on from there to the second. In
+      the gap a broken stump of rock catches the boulder: its top is 1.1 m
+      below the first quay and 2 m below the tor's, more than any jump, so
+      it is no way over by itself. Laid by `plans/coast-tor.js`.
+    - Whoever misses falls 5.9 m at most (the limit is 6) onto the plain,
+      and walks back to the first hill's way up from any side.
+    - Who gets what: Ivy Isle, the one near home, keeps its step at the
+      crown and nothing else (a missed bridge is a fall and the climb
+      again). The medium ones (Lark Key, Whale Key) have the bridge, and a
+      staircase up the crown. The hard ones (Heron Isle, Turtle Rock, Hazel
+      Rock, Gull Rock, and islands 4, 6, 17 and 29 of the far sea) have the
+      bridge, then a second boulder as the step at the crown.
+    - Those ten are at level 10 (`RELEVELED`, `FAR_RELEVELED`; 11 is the next
+      free). Every other ordinary island in both seas was laid out from four
+      landings before and after, and is the same. Over 24 landings on each,
+      218 of 240 have the bridge; a landing on the neck itself has no room
+      for the tor and is laid out as before. Whale Key straight from Port
+      Haven's side is one of those.
+    - The `hilltops` check: all of them from four landings and 12 made-up
+      ones; no way over without the boulder, there and back with it, a way
+      back from 3,000 misses, and the test climber from beach to summit.
+    - The gallery's sheet is `hilltops`, and `level` takes `sunk=1` (the
+      boulder down in its gap). In the game Turtle Rock and Gull Rock were
+      climbed over the bridge to the second hill, and Lark Key's bridge
+      crossed at a phone's size, by a script working the stick.
+    - A boulder left within about 0.6 m of the edge is a springboard: a
+      running jump off its top reaches the far side without pushing it in.
+      The bridges over water (18.5b) have always been the same.
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -5967,10 +6001,11 @@ From Phase 18.3 (the plans for round islands):
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):
-- [ ] Of the plans' own moves from the design, a boulder bridge between two
-  hilltops is not built. Floes, vines over a break in a Horn's arm (18.5c),
-  vines over a Ring's lagoon and between Islets (18.5a), boulder bridges
-  over water (18.5b) and ladders down a Spine's notches (18.5d) are; no
+- [ ] The plans' own moves from the design are built: floes, vines over a
+  break in a Horn's arm (18.5c), vines over a Ring's lagoon and between
+  Islets (18.5a), boulder bridges over water (18.5b) and between two
+  hilltops (18.5e, on Twin peaks only: a Spine and a Horn have none) and
+  ladders down a Spine's notches (18.5d). But no
   Islets crossing in the world has deep water wide enough for one, so those
   islands push a boulder to their crown. Big islands don't chain two plans.
 

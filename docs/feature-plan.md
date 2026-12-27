@@ -35,8 +35,7 @@ scheduled; the gaps they leave are under *Known issues* in
   doesn't hum yet (no sound).
 - **Phase 18, the plans' own moves not built:** a cave through to a
   Sinkhole's floor and a vent out of it; swimming up the Falls and caves
-  behind them; boulders to dam a channel; a boulder bridge between two
-  hilltops; big islands chaining two plans
+  behind them; boulders to dam a channel; big islands chaining two plans
   (a Gorge whose far side is a Tower). Three volcanic islands (on Climb)
   are about nothing but their vents, and Twin peaks lays no second move.
 - **Phase 21, later, maybe:** a figurehead for every honour (art, so

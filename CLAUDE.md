@@ -73,7 +73,7 @@ by walking past, and the test climber through the test level; a Spine's notches,
 and up, no way in from the plain, nowhere to be stuck, `ladders`), boulders (every boulder on every level that has one
 within its limits and a real puzzle: no way up or over without it, two easy hops with it; not moved by brushing past,
 rolled at its pace and stopped when you let go, never pulled, never left where it can't be pushed on, still while you
-stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good, `boulders`), vines (every vine on every level that has one
+stand on it, a block of ice sliding on by itself, a stone sunk in a gap for good, `boulders`; the bridge between two hilltops on every Twin peaks about boulders and on made-up ones: no way over without it, there and back with it, no fall past a safe one and a way back from every miss, none near home, `hilltops`), vines (every vine on every level that has one
 within its limits and fair: out of reach from the bank, caught by a walking jump and a running one, a moment to let go in every
 swing without touching the stick, down every chain, every miss and every letting go into the water or onto your feet; the same
 swing at any frame rate, pumped to 65° and no further, and the test climber across every one, every island in the game's own world about vines included, `vines`), boulder runs (every run on every level that has one within its limits; a test runner
@@ -565,7 +565,8 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   down into and out of by ladder (`plans/coast-notch.js`: the floor is a saddle, a hill with `low: true`, too high to jump onto from the plain). Boulders
   are `plans/coast-boulders.js` (`boulderOver`, from `cross`: a bridge between two quays over deep water; `boulderUp`
   and `crownStep`: a step a boulder is pushed to, at a terrace's face or the crown; `crownOrStep`: that or the
-  staircase), held to `validateBoulders` as they are laid. The plans' own (18.5c): a Horn about vines cuts a break in
+  staircase) and, on Twin peaks away from home, `plans/coast-tor.js` (18.5e: a bridge over dry land from one hilltop to a small hill, a tor, in the neck: `torSite`
+  before anything is laid, `boulderSpan` over a stump that catches the boulder), held to `validateBoulders` as they are laid. The plans' own (18.5c): a Horn about vines cuts a break in
   its arm (`cuts`, `overBreak`), a Sinkhole crosses its pool by vines or a boulder (`overPool`), a Tower's stair gives
   way step by step (`crumble` in `C.climb`: `L.crumbles`, drawn and steamed where there is no lava by `buildLooseLife`
   in `volcanic-life.js`). A far island's changed level goes by its number (`FAR_RELEVELED`).

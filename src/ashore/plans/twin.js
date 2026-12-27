@@ -7,8 +7,9 @@
 // coast-boulders.js); further out you push one off the first hilltop into the
 // gap before a small hill in the neck, hop over on it and go on from there
 // (coast-tor.js), and far out the crown is a step for a second one as well.
-// Where the neck has no room for that small hill, the crown's step alone. The chest's tree stands on the first hill's top; the
-// second pile of gold is down at the far end of the island.
+// Where the neck has no room for that small hill, the crown's step alone.
+// The chest's tree stands on the first hill's top; the second pile of gold is
+// down at the far end of the island.
 // Pure data (no three.js); what it shares with the other coast plans is in
 // coast.js, coast-links.js and coast-ground.js.
 import { coastPlan, NoRoom } from './coast.js';
