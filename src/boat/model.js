@@ -4,7 +4,9 @@
 import * as THREE from 'three';
 import { toon, toonGradient, toonMaterial } from '../toon.js';
 import { Wake } from '../wake.js';
-import { Explorer, part, mergeParts } from '../explorer.js';
+import { Explorer, mergeParts } from '../explorer.js';
+import { part } from './made-of.js';
+import { madeOf } from '../render/surface-geo.js';
 import { SAIL_U, SAIL_V, JIB_U, JIB_V, TOP_U, TOP_V, BOOM_Y, BOOM_LEN, MAST_Z, MAST_BASE, MAST_TOP, SAIL_BASE, GOLD, BRASS, hullShape, taper, sideAt, onSide, bandGeo, deckTexture, sailTexture, makeFlag, thinInk, decoMesh, _up, ropePart, segMesh, V3, STUB_H, HULL_STYLE } from './parts.js';
 import { figureMount } from './figureheads.js';
 
@@ -34,6 +36,7 @@ export class BoatModel {
     }
     hullGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     hullGeo.computeVertexNormals();
+    madeOf(hullGeo, 'planed', 2);
     this.hullMat = toon('#8f5e2e', { vertexColors: true });
     const hull = new THREE.Mesh(hullGeo, this.hullMat);
     const hullInk = new THREE.Mesh(hullGeo, new THREE.MeshBasicMaterial({ color: 0x1b2233, side: THREE.BackSide }));
@@ -45,7 +48,7 @@ export class BoatModel {
     rimGeo.scale(1.07, 1, 1.04);
     rimGeo.translate(0, 0.98, 0);
     this.trimMat = toon('#cdb892');
-    g.add(new THREE.Mesh(rimGeo, this.trimMat));
+    g.add(new THREE.Mesh(madeOf(rimGeo, 'planed', 2), this.trimMat));
 
     const deckGeo = new THREE.ShapeGeometry(s, 12);
     deckGeo.rotateX(Math.PI / 2);
@@ -53,12 +56,14 @@ export class BoatModel {
     deckGeo.scale(0.93, 1, 0.93);
     deckGeo.translate(0, 1.0, 0);
     this.deckMat = toon('#c89b62', { map: deckTexture() });
+    // (the deck's planks are its picture's)
     g.add(new THREE.Mesh(deckGeo, this.deckMat));
 
     // Mast (unit height, scaled per rig tier) + boom + sail
     const woodMat = toon('#7a5432');
     this.woodMat = woodMat;
     const mastGeo = new THREE.CylinderGeometry(0.1, 0.14, 1, 8).translate(0, 0.5, 0);
+    madeOf(mastGeo, 'spar', 1);
     this.mast = new THREE.Mesh(mastGeo, woodMat);
     this.mastInk = new THREE.Mesh(mastGeo, thinInk);
     for (const m of [this.mast, this.mastInk]) m.position.set(0, MAST_BASE, MAST_Z);
@@ -68,7 +73,7 @@ export class BoatModel {
     this.boom = new THREE.Group();
     this.boom.position.set(0, BOOM_Y, MAST_Z);
     g.add(this.boom);
-    const boomBar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, BOOM_LEN + 0.1, 6), woodMat);
+    const boomBar = new THREE.Mesh(madeOf(new THREE.CylinderGeometry(0.07, 0.07, BOOM_LEN + 0.1, 6), 'spar', 1), woodMat);
     boomBar.rotation.x = Math.PI / 2;
     boomBar.position.z = -BOOM_LEN / 2;
     this.boom.add(boomBar);
@@ -202,7 +207,7 @@ export class BoatModel {
       const grp = decoMesh(parts);
       // the stripe is its own mesh so a livery's trim colour can repaint it
       this.stripeMat = toon('#3f7fd0', { side: THREE.DoubleSide });
-      grp.add(new THREE.Mesh(bandGeo(0.36, 0.48, 0.012), this.stripeMat));
+      grp.add(new THREE.Mesh(madeOf(bandGeo(0.36, 0.48, 0.012), 'planed', 2), this.stripeMat));
       tiers.push(grp);
     }
     // tiers 2 and 3: rub rail, portholes, figurehead (+ gold filigree and stern brackets)

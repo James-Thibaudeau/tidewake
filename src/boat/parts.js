@@ -4,7 +4,9 @@
 import * as THREE from 'three';
 import { toon, toonGradient, toonMaterial, outlineMaterial } from '../toon.js';
 import { smoothstep } from '../util.js';
-import { part, mergeParts } from '../explorer.js';
+import { mergeParts } from '../explorer.js';
+import { part } from './made-of.js';
+import { madeOf } from '../render/surface-geo.js';
 import { drawMark } from './marks.js';
 
 export const SAIL_U = 12, SAIL_V = 10;
@@ -387,7 +389,7 @@ export function coilPart(x, y, z, r = 0.2, color = ROPE) {
 }
 export const ropeMat = toonMaterial({ color: ROPE, gradientMap: toonGradient() });
 export function segMesh(r = 0.022) {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 5).translate(0, 0.5, 0), ropeMat);
+  const m = new THREE.Mesh(madeOf(new THREE.CylinderGeometry(r, r, 1, 5).translate(0, 0.5, 0), 'rope', 1), ropeMat);
   m.frustumCulled = false;
   return m;
 }

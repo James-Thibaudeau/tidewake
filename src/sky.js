@@ -49,6 +49,9 @@ uniform float uFlash;
 uniform float uAurora;    // 0-1: the northern lights (sea-aurora.js)
 uniform float uAuroraHDR; // >1 lets them feed the bloom pass, as the sun does
 varying vec3 vDir;
+#ifdef CUBE // the light the sky gives (render/sky-light.js): no sun, moon, stars or flash, and the sea or the ground below
+uniform vec3 uBelow;
+#endif
 ${NOISE}
 // The northern lights: BANDS curtains hung along arcs across the northern sky
 // (north is -z). Each has a foot that folds and drifts, a hard green lower edge,
@@ -106,8 +109,10 @@ void main() {
   // the core stays pale at sunset too: with bloom on (uSunHDR) it is far over
   // white, tone mapping burns it out and the bloom round it carries its tint
   vec3 hot = mix(vec3(1.0, 0.97, 0.9), vec3(1.0, 0.84, 0.56), uGolden);
+#ifndef CUBE
   float sr = sa / 0.04;
   col = mix(col, mix(uSunCol, hot, 0.8) * uSunHDR, exp(-sr * sr * sr * sr) * vis);
+#endif
   // moon with a crescent bite and a gentle falloff glow
   float md = dot(d, uMoonDir);
   float ma = sqrt(max(0.0, 2.0 * (1.0 - md)));
@@ -117,7 +122,9 @@ void main() {
   float bite = 1.0 - smoothstep(0.031, 0.037, oa);
   float moonGlow = exp(-ma * ma / 0.0035) * 0.32 + exp(-ma * ma / 0.03) * 0.12;
   col += vec3(0.55, 0.62, 0.85) * moonGlow * uNight * vis;
+#ifndef CUBE
   col = mix(col, vec3(0.96, 0.95, 0.84), disc * (1.0 - bite * 0.82) * uNight * vis);
+#endif
   // the northern lights, and a green glow low in the north under them
   vec3 lights = vec3(0.0);
   if (uAurora > 0.001) {
@@ -125,6 +132,7 @@ void main() {
     float north = clamp(-d.z, 0.0, 1.0);
     col += vec3(0.1, 0.5, 0.3) * uAurora * uNight * vis * north * north * exp(-yp * 7.0) * 0.09;
   }
+#ifndef CUBE
   // stars (dimmer behind the lights)
   vec3 sp = d * 170.0;
   vec3 cell = floor(sp);
@@ -133,6 +141,7 @@ void main() {
   float st = step(0.986, h) * (1.0 - smoothstep(0.05, 0.11, length(fp)));
   float tw = 0.6 + 0.4 * sin(uTime * 3.0 + h * 200.0);
   col += vec3(st * tw) * uNight * vis * smoothstep(0.02, 0.2, y) * (1.0 - min(0.8, dot(lights, vec3(0.6))));
+#endif
   col += lights * uAuroraHDR;
 
   // Distant cloud banks sitting on the horizon (the cloud layer fades out
@@ -146,8 +155,12 @@ void main() {
   bankCol += uCloudLit * pow(azc, 6.0) * uGolden * 0.35;
   col = mix(col, mix(bankCol, uHorizon, 0.55), bank * 0.75);
 
+#ifdef CUBE
+  col = y < 0.0 ? mix(uHorizon, uBelow, smoothstep(0.0, 0.12, -y)) : col;
+#else
   col = y < 0.0 ? uHorizon : col;
   col += uFlash * vec3(0.6, 0.65, 0.8);
+#endif
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

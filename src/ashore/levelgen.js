@@ -28,6 +28,7 @@ import { buildSetPiece } from './set-piece-art.js';
 import { buildFarCairn } from './far-cairn-art.js';
 import { CAIRN } from './far-cairn.js';
 import { stillWater } from './still-water.js';
+import { DRESSED, dressPart, dressedProp, dressGround } from './beach-surfaces.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -173,7 +174,7 @@ function toSegment(x, z, [x0, z0], [x1, z1]) {
 }
 const TALL = new Set(['roundTree', 'pine', 'birch', 'fruitTree', 'deadTree', 'palm', 'snowPine']);
 
-function buildDecor(L, group, colliders, quality, seed) {
+function buildDecor(L, group, colliders, quality, seed, prop = (type) => PROPS[type]) {
   const { T, keepOut, walks } = L, D = DECOR[L.look || L.biome] || DECOR.temperate;
   const rng = mulberry32(seed * 31 + 17);
   const low = quality === 'low';
@@ -317,7 +318,7 @@ function buildDecor(L, group, colliders, quality, seed) {
   const tint = new THREE.Color();
   const made = [];
   for (const [type, mats] of Object.entries(buckets)) {
-    const mesh = new THREE.InstancedMesh(PROPS[type], propMaterial, mats.length);
+    const mesh = new THREE.InstancedMesh(prop(type), propMaterial, mats.length);
     mats.forEach((mm, i) => {
       mesh.setMatrixAt(i, mm);
       const b = 0.9 + rng() * 0.18;
@@ -360,6 +361,8 @@ export function generateLevel(island, opts = {}) {
   const own = []; // geometries and materials this level created
 
   const terrain = T.coast ? buildCoastTerrain(T, pal, island.seed | 0) : buildTerrain(T, pal, island.seed | 0);
+  const dressed = DRESSED.includes(island.name); // (what it is made of: one beach so far, 25.5)
+  if (dressed) dressGround(terrain.geometry, pal);
   group.add(terrain);
   own.push(terrain.geometry, terrain.material);
 
@@ -372,6 +375,7 @@ export function generateLevel(island, opts = {}) {
   parts.push(...rowboatStakeParts(L.rowboat));
   // the frames vines hang from (plans/coast-vines.js)
   parts.push(...timberParts(L.frames, L.vines));
+  if (dressed) parts.forEach(dressPart);
   const merged = mergeGeometries(parts);
   for (const g of parts) g.dispose();
   merged.computeBoundingSphere();
@@ -388,7 +392,7 @@ export function generateLevel(island, opts = {}) {
   const cairn = L.hisCairn ? buildFarCairn() : null;
   if (cairn) { cairn.group.position.set(L.hisCairn.x, L.hisCairn.y, L.hisCairn.z); cairn.group.rotation.y = L.hisCairn.rot; group.add(cairn.group); }
   const colliders = [...L.colliders, ...(L.piece?.colliders || []), ...(L.hisCairn?.colliders || [])];
-  const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0);
+  const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0, dressed ? dressedProp : undefined);
   const crumbly = L.pieces.filter((p) => p.crumble);
   const life = L.lava ? buildVolcanicLife(L, crumbly, opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
   if (life) group.add(life.group);
@@ -411,7 +415,7 @@ export function generateLevel(island, opts = {}) {
     bounds: { r: T.Rt * 1.06 },
     spawn: L.spawn,
     exit: L.exit,
-    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
+    rowboat: dressed ? { ...L.rowboat, dress: dressPart } : L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

@@ -15,7 +15,9 @@
 import * as THREE from 'three';
 import { toon } from '../toon.js';
 import { smoothstep } from '../util.js';
-import { part, mergeParts } from '../explorer.js';
+import { mergeParts } from '../explorer.js';
+import { part } from './made-of.js';
+import { madeOf } from '../render/surface-geo.js';
 import { GOLD, BRASS, SAIL_BASE, sideAt, bandGeo, softHalo, decoMesh, thinInk, ropePart, V3 } from './parts.js';
 
 // The gallery over the stern, the mizzen stepped on its roof, and his lantern on the taffrail.
@@ -130,7 +132,7 @@ export class BoatHisShip {
     const woodGeo = mergeParts(wood);
     grp.add(new THREE.Mesh(woodGeo, this.hullMat), new THREE.Mesh(woodGeo, thinInk));
     grp.add(new THREE.Mesh(mergeParts(trim), this.trimMat));
-    grp.add(new THREE.Mesh(bandGeo(0.4, 0.5, 0.014), this.hisStrakeMat = toon('#f1e6c8', { side: THREE.DoubleSide })));
+    grp.add(new THREE.Mesh(madeOf(bandGeo(0.4, 0.5, 0.014), 'planed', 2), this.hisStrakeMat = toon('#f1e6c8', { side: THREE.DoubleSide })));
     grp.add(decoMesh(gilt, true));
     // the glass: dark by day, warm after dusk (one material for every pane and port)
     this.hisPaneMat = new THREE.MeshBasicMaterial({ color: DAY_GLASS, side: THREE.DoubleSide });

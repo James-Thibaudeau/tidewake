@@ -87,6 +87,7 @@ import { auroraView, AURORA_PLACES } from './aurora-view.js';
 import { siteView, siteControls, SITE_PARAMS } from './site-view.js';
 import { flowerView, FLOWER_CHOICES } from './flower-view.js';
 import { pieceView, PIECE_CHOICES } from './piece-view.js';
+import { surfaceView, SURFACE_CHOICES } from './surface-view.js';
 import { cairnView, CAIRN_PLACES, CAIRN_PARAMS } from './cairn-view.js';
 import { SET_PIECES, SEA_SCALE } from '../ashore/set-pieces.js';
 import { krakenView, pacerView, KRAKEN_MOMENTS, KRAKEN_PLACES, PACER_MOMENTS, PACER_SIDES } from './rival-view.js';
@@ -1349,6 +1350,10 @@ function levelPlaces(L) {
     const a = Math.atan2(L.spawn.z, L.spawn.x), yaw = Math.atan2(Math.cos(a), Math.sin(a));
     out.whole = { x: 0, y: 3, z: 0, span: L.T.E * 1.5, yaw, pitch: 0.75 };
     out.landing = { x: L.spawn.x, y: L.spawn.y + 1, z: L.spawn.z, span: 16, yaw, pitch: 0.3 };
+    // (the beach as you stand on it: along the shore past the barrels and the crate by the rowboat, and close on them)
+    const R = L.rowboat, bc = Math.cos(-R.rot), bs = Math.sin(-R.rot), bx = R.x - 2.1 * bc - 0.8 * bs, bz = R.z - 2.1 * bs + 0.8 * bc;
+    out.beach = { x: bx, y: L.spawn.y + 1.3, z: bz, span: 9, yaw: yaw - 1.15, pitch: 0.16 };
+    out.sand = { x: bx, y: L.spawn.y + 0.35, z: bz, span: 3.6, yaw: yaw - 0.75, pitch: 0.32 };
     out.cliff = around(main.slice(0, 5), 5);
     out.mesa = around(main.slice(-5), 5);
     // (a plan for round islands: its first fall, a tower's battlements, the sinkhole's pool or the ravine, or the terraces)
@@ -1419,6 +1424,8 @@ SUBJECTS.dive = (q, stage) => diveView(q, stage, (to, tier) => {
 // a port's town on foot (Phase 22.3: street-view.js), on the same world as `town`
 // his last cairn, alone and on the far island that has it (cairn-view.js, Phase 24.5)
 SUBJECTS.cairn = cairnView;
+// what things are made of (surface-view.js, Phase 25.5)
+SUBJECTS.surface = surfaceView;
 // a town's near kit side by side (near-view.js, Phase 24.6b)
 SUBJECTS.near = nearView;
 SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new World(WORLD_SEED)));
@@ -1429,6 +1436,7 @@ const PARAMS = {
   outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel', 'dust', 'surface', 'age'],
   ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'aboard', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
   prop: ['id'],
+  surface: ['kind'],
   rowboat: [],
   tree: [],
   wreck: ['sea', 'raised'],
@@ -1506,6 +1514,7 @@ export function controlsFor(show, q = {}) {
     case 'aurora': return [['at', AURORA_PLACES], ['k', ['0', '0.25', '0.5', '0.75', '1']], ['low', ['1']], ['ship', ['0']]];
     case 'flower': return [['kind', FLOWER_CHOICES], ['explorer', ['1']]];
     case 'piece': return [['kind', PIECE_CHOICES], ['explorer', ['1']]];
+    case 'surface': return [['kind', SURFACE_CHOICES]];
     case 'kraken': return [['moment', KRAKEN_MOMENTS], ['at', KRAKEN_PLACES]];
     case 'pacer': return [['moment', PACER_MOMENTS], ['side', PACER_SIDES], ['biome', [...ASHORE_BIOMES]], ['seed', ['4401', '1121', '77', '31337']]];
     case 'avalanche': return [['at', AVALANCHE_PLACES], ['level', AVALANCHE_LEVELS], ['after', ['1']], ...dress];

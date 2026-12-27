@@ -4,7 +4,7 @@
 // The eagles (white, gilded, royal) are the tiers' own; the rest are sold in
 // the paint yard (paints.js), but for the garland, earned with the pressed-flower book.
 import * as THREE from 'three';
-import { part } from '../explorer.js';
+import { part } from './made-of.js';
 import { GOLD, decoMesh, figurehead } from './parts.js';
 
 const SPHERE = (r) => new THREE.SphereGeometry(r, 12, 8);

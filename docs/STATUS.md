@@ -5550,6 +5550,18 @@ moves) can be picked up any time.
     Tried from the console in every weather, at sea and ashore. **Nobody has played it by
     hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
     without it, to compare.
+  - [ ] 25.5 light from the sky, and one slice of what things are made of: **built, waiting for a
+    yes on the look** before 25.6 takes it to everything. On Medium, High and Ultra the shade takes the colour
+    of the sky it faces, everywhere, as bright as before. The ship (the Redwing and grandfather's too)
+    and one beach, Thorn Cove, say what they are made of: planks, staves, rope, ripples in sand and
+    a wet edge to it, brass that mirrors the sky in three steps, wood and sand that darken in rain. Low is as it was.
+    A wall seen edge-on at sunset no longer blazes. It costs 0.0 to 0.2 ms a frame in nine of the ten views on the development Mac.
+    What was built and what is still weak: *As built: 25.5* in [rendering-plan.md](rendering-plan.md).
+    Looked at on eight gallery sheets, and tried from the console on foot, in a storm, under water, in the
+    paint yard and the creator. **Nobody has played it by hand**, nor on a phone or an M1.
+    `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
+    - Seen on the way, not fixed: the gallery's sheet `cold-places` asks for `at=pond` on islands that have none, and
+      `show=level&name=Tern Crag` throws.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

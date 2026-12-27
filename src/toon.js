@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import CustomShaderMaterial from 'three-custom-shader-material/vanilla';
 import { drawing, INK_WIDTH_GLSL, INK_TO_EYE } from './render/drawing.js';
+import { surfacePatch, NO_SURFACE } from './render/toon-light.js';
 
 let gradient = null;
 export function toonGradient() {
@@ -31,7 +32,10 @@ export const rimUniforms = {
 // surface colour so it reads as light catching the edge, not a white halo.
 // Up-facing surfaces are left out: at grazing angles a deck or a ledge would
 // otherwise light up as a whole band rather than an edge. So are double-sided
-// sheets (sails, flags): seen edge-on, the whole sheet would light up.
+// sheets (sails, flags): seen edge-on, the whole sheet would light up. And so
+// are flat faces, a wall or a plank: a rim is where a thing curves away from
+// you, and a wall seen edge-on at sunset lit up from end to end. `bend` is how
+// much it curves, one over the radius in metres: from about 25 m across, less.
 const RIM_FRAG = /* glsl */ `
 uniform vec3 uRimColor;
 uniform float uRimStrength;
@@ -45,7 +49,8 @@ void main() {
     // sun-side edges, plus every silhouette when the sun is behind the subject
     float lit = max(smoothstep(0.0, 0.35, dot(n, uRimDir)), smoothstep(0.2, 0.8, -uRimDir.z) * 0.8);
     float up = inverseTransformDirection(n, viewMatrix).y;
-    float rim = smoothstep(0.6, 0.66, fres) * lit * (1.0 - smoothstep(0.45, 0.8, up));
+    float bend = length(fwidth(vNormal)) / max(length(fwidth(vViewPosition)), 1e-5);
+    float rim = smoothstep(0.6, 0.66, fres) * lit * (1.0 - smoothstep(0.45, 0.8, up)) * smoothstep(0.02, 0.08, bend);
     vec3 tint = diffuse;
     #if defined(USE_COLOR) || defined(USE_COLOR_ALPHA)
       tint *= vColor.rgb;
@@ -68,10 +73,10 @@ const RIM_PATCH = {
  */
 export function toonMaterial(params = {}, patch = {}) {
   const base = new THREE.MeshToonMaterial(params);
-  if (patch.onBeforeCompile) base.onBeforeCompile = patch.onBeforeCompile;
-  if (patch.cacheKey) base.customProgramCacheKey = () => patch.cacheKey;
-  if (patch.rim === false) return base;
-  return new CustomShaderMaterial({ baseMaterial: base, fragmentShader: RIM_FRAG, uniforms: rimUniforms, patchMap: RIM_PATCH });
+  surfacePatch(base, patch); // (what it is made of: render/toon-light.js)
+  const m = patch.rim === false ? base : new CustomShaderMaterial({ baseMaterial: base, fragmentShader: RIM_FRAG, uniforms: rimUniforms, patchMap: RIM_PATCH });
+  m.defaultAttributeValues = NO_SURFACE;
+  return m;
 }
 
 export function toon(color, opts = {}) {
