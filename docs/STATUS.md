@@ -5084,7 +5084,7 @@ user's call, and nobody has done it by hand. Phase 24 is built but for 24.8, whi
 puts it together and can go ahead: its words are approved
 ([far-sea-text.md](far-sea-text.md), 2026-12-23). Waiting to be played in it:
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
-the town on foot) and 24.7 (Warmwell and Lionhead, sailed to and walked). 24.6a,
+the town on foot). 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
 phases (some of the plans' own moves) can be picked up any time.
@@ -5894,8 +5894,8 @@ phases (some of the plans' own moves) can be picked up any time.
       browser by script: both walked from the pier to the bench and aboard
       again, the keepsakes, the springs, everybody at Warmwell who has a line
       of their own, a reload after each, both at an emulated phone size.
-    - **Nobody has played it by hand**, held the stick on the pagoda's stairs,
-      or measured the frame rate on a phone.
+    - **Played by the user, 2026-12-26.** The frame rate on a phone has not been
+      measured.
   - [ ] 24.8 together, and a voyage made by a person.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
