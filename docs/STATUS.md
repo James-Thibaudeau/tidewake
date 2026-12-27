@@ -5611,7 +5611,7 @@ phases (some of the plans' own moves) can be picked up any time.
     is more than one step in 255 out. The `foam` check holds the shader's bounds (`FOAM_MOST`) to its own sums. Numbers, and what was
     left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
     Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
-  - [ ] 25.8 the sea reflects (PRLINK): **built, waiting to be played**. On High and Ultra the water mirrors the
+  - [ ] 25.8 the sea reflects ([#236](https://github.com/James-Thibaudeau/tidewake/pull/236)): **built, waiting to be played**. On High and Ultra the water mirrors the
     sky, and the hull, cliffs, houses and lit windows on screen, in hard-edged strokes that break up as the sea gets rough;
     still water ashore is nearest a mirror. Medium mirrors the sky alone. Low is as it was, pixel for pixel, in four seas.
     It costs High about 0.2 to 0.4 ms a frame on the development Mac, **worked out from readings on a busy card** (0.34 to 0.67 as read): time it
