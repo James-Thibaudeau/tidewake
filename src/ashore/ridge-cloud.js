@@ -26,6 +26,8 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, smoothstep, lerp, TAU } from '../util.js';
 import { CLOUD_DECK } from './ridge-layout.js';
 import { NOISE_GLSL } from '../waves.js';
+import { airUniform, hasAir } from '../render/air.js';
+import { AIR_GLSL } from '../render/air-rules.js';
 
 const SPAN = 1500;                       // the rolling sea is this far across, centred on the ridge
 const FAR = 9000;                        // …and the flat cloud beyond it this far
@@ -66,6 +68,9 @@ const FRAG = `
 uniform float uTime, uNear, uReach, uEdge;
 uniform vec4 uYou;
 uniform vec3 uHaze, uLit, uMid, uLow, uLight, uTint;
+#ifdef AIR
+${AIR_GLSL}
+#endif
 varying vec3 vWorld;
 varying float vClear;
 ${SHAPE}
@@ -89,7 +94,15 @@ void main() {
   }
   c *= uTint;
   if (!gl_FrontFacing) c = uLow * 0.86;                       // its underside, from the beach: a grey ceiling
-  c = mix(c, uHaze, smoothstep(uNear, uReach, length(vWorld - cameraPosition)));   // (the scene's fog, which this material doesn't get by itself)
+  float thick = smoothstep(uNear, uReach, length(vWorld - cameraPosition));   // (the scene's fog, which this material doesn't get by itself…)
+#ifdef AIR
+  // (…and the air the peaks round it stand in: render/air-rules.js)
+  vec2 air = airAlong(vWorld - cameraPosition);
+  thick = airThick(thick, air.x);
+  c = mix(c, airColor(uHaze, thick, air.y), thick);
+#else
+  c = mix(c, uHaze, thick);
+#endif
   float a = smoothstep(0.0, 1.6, vClear) * (1.0 - uEdge * smoothstep(uEdge * 600.0, uEdge * 740.0, far));
   if (a < 0.03) discard;                                      // (where there is none it hides nothing, and leaves no line)
   // thin where it stands between the eye and you, so you can see yourself in it: a soft cone from the eye to your
@@ -113,10 +126,10 @@ export function buildRidgeCloud(L, quality) {
   const P = geo.attributes.position, clear = new Float32Array(P.count);
   for (let i = 0; i < P.count; i++) clear[i] = CLOUD_DECK - L.groundH(P.getX(i), P.getZ(i));   // (how far over the ground: nothing where the mountain is)
   geo.setAttribute('aClear', new THREE.BufferAttribute(clear, 1));
-  const shared = { uTime: { value: 0 }, uYou: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear: { value: 300 }, uReach: { value: 2400 }, uHaze: { value: new THREE.Color(0xd4dde3) },
+  const shared = { uAir: airUniform, uTime: { value: 0 }, uYou: { value: new THREE.Vector4(0, 0, 0, 0) }, uNear: { value: 300 }, uReach: { value: 2400 }, uHaze: { value: new THREE.Color(0xd4dde3) },
     uLit: { value: new THREE.Color(0xffffff) }, uMid: { value: new THREE.Color(0xe9eef6) }, uLow: { value: new THREE.Color(0xc6cee3) }, uLight: { value: new THREE.Vector3(0.48, 0.57, 0.66) }, uTint: { value: new THREE.Color(1, 1, 1) } };
   // (it writes depth: what is under the cloud is hidden, its ink too. `uEdge`: the rolling part fades out at its rim, over the flat part)
-  const seaMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide, uniforms: { ...shared, uEdge: { value: 1 } } });
+  const seaMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide, defines: hasAir() ? { AIR: 1 } : {}, uniforms: { ...shared, uEdge: { value: 1 } } });
   const sea = new THREE.Mesh(geo, seaMat);
   sea.name = 'ridge:cloud-sea';
   sea.renderOrder = 3;
@@ -124,7 +137,7 @@ export function buildRidgeCloud(L, quality) {
   // …and beyond it the same cloud lying flat, out past where the haze takes it, so it has no edge and no sea shows beyond it
   const flatGeo = new THREE.PlaneGeometry(FAR, FAR, 1, 1).rotateX(-Math.PI / 2).translate(0, CLOUD_DECK - HEAP * 0.5, 20);
   flatGeo.setAttribute('aClear', new THREE.BufferAttribute(new Float32Array(4).fill(99), 1));
-  const flatMat = new THREE.ShaderMaterial({ vertexShader: VERT.replace('w.y += cloudTop(w.xz, uTime, 0.0);', ''), fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide, uniforms: { ...shared, uEdge: { value: 0 } } });
+  const flatMat = new THREE.ShaderMaterial({ vertexShader: VERT.replace('w.y += cloudTop(w.xz, uTime, 0.0);', ''), fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide, defines: hasAir() ? { AIR: 1 } : {}, uniforms: { ...shared, uEdge: { value: 0 } } });
   const flat = new THREE.Mesh(flatGeo, flatMat);
   flat.renderOrder = 2.5;
   flat.frustumCulled = false;
@@ -216,6 +229,7 @@ export function buildRidgeCloud(L, quality) {
       // (by ratios, not metres: halfway in, the sight is a few hundred metres, not half the sky's, so the cloud's top
       // fading out above shows mist through it and not the sea far below)
       mine.far = theirs.far * (lerp(SIGHT.top, SIGHT.deep, smoothstep(1, 4, depth)) / theirs.far) ** inside;
+      mine.air = theirs.air; mine.airK = 1 - inside;   // (render/air.js: in the cloud it is thick every way you look, as it always was)
       wrote.color.copy(mine.color); wrote.near = mine.near; wrote.far = mine.far;
       shell.visible = inside > 0.01;
       shellMat.opacity = inside;
