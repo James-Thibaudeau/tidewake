@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-26.
+Updated 2026-12-27.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -5597,6 +5597,13 @@ phases (some of the plans' own moves) can be picked up any time.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
     - Seen on the way, not fixed: the gallery's sheet `cold-places` asks for `at=pond` on islands that have none, and
       `show=level&name=Tern Crag` throws.
+  - [x] The sea, cheaper again, looking the same (not a numbered piece; it makes room for 25.8). Foam, storm swells, gusts,
+    rain, glitter and the bend in far waves are worked out only where they can show. The sea costs 16 to 30% less on
+    High on the development Mac (0.88 ms in clear deep water, was 1.26; 1.28 in a storm, was 1.55), and about as much less on the
+    other settings. It is 29 to 42% of a frame at sea now. Old and new were compared pixel by pixel in 15 seas: at most 0.004% of a picture
+    is more than one step in 255 out. The `foam` check holds the shader's bounds (`FOAM_MOST`) to its own sums. Numbers, and what was
+    left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
+    Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

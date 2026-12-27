@@ -223,6 +223,8 @@ float vnoise(vec2 p) {
 // stripes), and loses most of its contrast with distance, short waves first.
 // The boat and the water's shape still use the full waveHeight. `k` is the sea zones'
 // factor for the pixel, as for waveHeightK.
+// (lodSum writes out the sum over the waves, or over the storm swells, which are left out where there are none.)
+const lodSum = (swell) => WAVES.map((w, i) => (w.swell !== swell ? '' : `  th = dot(p, vec2(${f(w.dx * w.k)}, ${f(w.dz * w.k)})) + uWavePhase[${i}]; s = sin(th) * 0.5 + 0.5; a = ${f(w.a)} * gWaveK[${i}]; ${swell ? 'hs' : 'h'} += a * (2.0 * s * s - 0.75); ${swell ? 'gs' : 'g'} += vec2(${f(w.dx * w.k)}, ${f(w.dz * w.k)}) * (2.0 * a * s * cos(th));`)).filter(Boolean).join('\n');
 export const WAVE_LOD_GLSL = /* glsl */ `
 float gWaveK[${WAVES.length}];
 float waveLodK(float len, float px, float dist) {
@@ -232,9 +234,12 @@ void setWaveLod(float px, float dist) {
 ${WAVES.map((w, i) => `  gWaveK[${i}] = waveLodK(${f(TAU / w.k)}, px, dist);`).join('\n')}
 }
 float waveLod(vec2 p, vec3 k, out vec2 slope) {
-  float h = 0.0; float hs = 0.0; vec2 g = vec2(0.0); vec2 gs = vec2(0.0); float th; float s; float a;
-${WAVES.map((w, i) => `  th = dot(p, vec2(${f(w.dx * w.k)}, ${f(w.dz * w.k)})) + uWavePhase[${i}]; s = sin(th) * 0.5 + 0.5; a = ${f(w.a)} * gWaveK[${i}]; ${w.swell ? 'hs' : 'h'} += a * (2.0 * s * s - 0.75); ${w.swell ? 'gs' : 'g'} += vec2(${f(w.dx * w.k)}, ${f(w.dz * w.k)}) * (2.0 * a * s * cos(th));`).join('\n')}
-  slope = g * (uWaveScale * k.x) + gs * swellAt(k);
-  return h * uWaveScale * k.x + hs * swellAt(k);
+  float h = 0.0; float hs = 0.0; vec2 g = vec2(0.0); vec2 gs = vec2(0.0); float th; float s; float a; float swell = swellAt(k);
+${lodSum(false)}
+  if (swell > 0.0) { // (most of the time there is none)
+${lodSum(true)}
+  }
+  slope = g * (uWaveScale * k.x) + gs * swell;
+  return h * uWaveScale * k.x + hs * swell;
 }
 `;

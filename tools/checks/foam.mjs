@@ -162,6 +162,18 @@ export default async function foam() {
     if (!(F.foamBreak(1, 1) > F.foamBreak(1, 0))) errors.push('home waters break as much along their crests as the open sea');
     if (!(B.ago > 0 && B.ago < 2 && B.line > 0 && B.trail > B.line)) errors.push('SEA_FOAM.breaker: the line is where the sea has fallen by up to `line` in `ago` s (under 2), its lace out to `trail`, which is more');
   }
+  // ---- what is left out (FOAM_MOST) could have come to nothing: the bounds against the strengths of the noise as the shader has them
+  {
+    const G = F.FOAM_GLSL, M = F.FOAM_MOST, num = (re, what) => { const m = G.match(re); if (!m) errors.push(`FOAM_GLSL: ${what} isn't written as this check reads it (is FOAM_MOST still true?)`); return m ? m.slice(1).map(Number) : null; };
+    const cap = num(/float ragged = \(rag - 0\.5\) \* mix\(([\d.]+), ([\d.]+), thin\) \+ \(vnoise\([^;]*?\) - 0\.5\) \* ([\d.]+);\s*float e = length\(at\) \+ ragged \+ thin \* ([\d.]+);/, "a cap's ragged edge");
+    if (cap) for (let thin = 0; thin <= 1.0001; thin += 0.1) { const far = 1 + (cap[0] + (cap[1] - cap[0]) * thin) / 2 + cap[2] / 2 - cap[3] * thin; if (far > M.cap) { errors.push(`FOAM_MOST.cap: a cap's white can reach ${far.toFixed(2)} times its size, and is cut off at ${M.cap}`); break; } }
+    const fell = num(/float fell = fall \+ \(\(rag - 0\.5\) \* ([\d.]+) \+ lump \* ([\d.]+)\) \* ([\d.]+);/, 'how far a crest has fallen');
+    if (fell && (fell[0] + fell[1]) * fell[2] / 2 > M.fell + 1e-6) errors.push(`FOAM_MOST.fell: the noise moves a crest's line by up to ${((fell[0] + fell[1]) * fell[2] / 2).toFixed(4)}, not ${M.fell.toFixed(4)}`);
+    const high = num(/float high = hn \+ \(rag - 0\.5\) \* ([\d.]+) \+ lump \* ([\d.]+);/, 'how high a crest stands');
+    if (high && (high[0] + high[1]) / 2 > M.high + 1e-6) errors.push(`FOAM_MOST.high: the noise lifts a crest by up to ${((high[0] + high[1]) / 2).toFixed(3)}, not ${M.high.toFixed(3)}`);
+    const wide = num(/float wide = ([\d.]+) \* mix\([\d.]+, ([\d.]+), /, "a crest's width");
+    if (wide && wide[0] * wide[1] > M.wide + 1e-6) errors.push(`FOAM_MOST.wide: a crest's line is up to ${(wide[0] * wide[1]).toFixed(4)} wide, not ${M.wide.toFixed(4)}`);
+  }
   // ---- the shader's rules are these: each function of FOAM_RULES_GLSL is run as written and compared
   const glslFn = (name) => {
     const m = F.FOAM_RULES_GLSL.match(new RegExp(`float ${name}\\(([^)]*)\\) \\{([\\s\\S]*?)\\n\\}`));
