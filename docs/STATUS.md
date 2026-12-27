@@ -4523,7 +4523,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       gone down and up with the keys. Turning round on its floor (4.6 m from
       ladder to ladder) the camera is close for about a third of a second
       before it swings behind you on the second ladder.
-  - [x] 18.5e ([PRNUM](PRURL)) a boulder bridge between two hilltops: built, not yet played
+  - [x] 18.5e ([#231](https://github.com/James-Thibaudeau/tidewake/pull/231)) a boulder bridge between two hilltops: built, not yet played
     by hand. On Twin peaks about boulders you push a boulder along the first
     hilltop and off its edge; it comes to rest in the gap for good and you
     hop over on it.
@@ -4544,7 +4544,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - Those ten are at level 10 (`RELEVELED`, `FAR_RELEVELED`; 11 is the next
       free). Every other ordinary island in both seas was laid out from four
       landings before and after, and is the same. Over 24 landings on each,
-      218 of 240 have the bridge; a landing on the neck itself has no room
+      218 of 240 have the bridge; a landing on or by the neck may have no room
       for the tor and is laid out as before. Whale Key straight from Port
       Haven's side is one of those.
     - The `hilltops` check: all of them from four landings and 12 made-up
