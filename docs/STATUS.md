@@ -5085,7 +5085,7 @@ are approved ([dive-text.md](dive-text.md) and
 the half of 24.7 on foot (walking the two villages) can go ahead. 23.7,
 the drowned court and the lip of the Deep, is built and waits to be played.
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill,
-and the town on foot, whose new lines, 134 to 144, wait to be read) and the
+and the town on foot) and the
 half of 24.7 you sail (Warmwell and Lionhead) are built and wait to be played. 24.6a, the
 eastern town kit, and its near kit are built and wait to be looked at in the
 gallery. 23.6, the dive sites at
@@ -5517,6 +5517,18 @@ picked up any time.
     Looked at on twelve gallery sheets, and tried from the console at sea, on an island,
     in town, under water and in the wardrobe. **Nobody has played it by hand**, nor
     looked at it on a phone, in Safari or on an M1.
+  - [x] 25.4 the air ([#226](https://github.com/James-Thibaudeau/tidewake/pull/226)). On Medium, High and Ultra the haze lies on the water: by day a
+    peak stands clear of it and an island's foot fades, and what is far off turns a
+    little warm towards the sun and cool away from it. **How far you can see is as it
+    was**: from 90% thick on the air is the old fog to the last digit, and a fog bank,
+    ashfall and the crossing's haze are the old fog all the way up (check `air`). Low is
+    as it was, pixel for pixel, in 15 views of the running game. The port windows, the
+    wake and the ridge's cloud stand in the same air now; the beams, lights, fireworks
+    and rain were left out of it, each with its reason in `tools/render-kinds.json`. What
+    was built and what looks different: *As built: 25.4* in [rendering-plan.md](rendering-plan.md).
+    Tried from the console in every weather, at sea and ashore. **Nobody has played it by
+    hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
+    without it, to compare.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
@@ -5793,8 +5805,8 @@ picked up any time.
       hold it to what they hold the home ports to, the walk and the bench at every
       share of the house; `far`, `honours` and `ridge` hold the record, the
       honours and the secret keepsake.
-    - **Eleven new lines (134 to 144) are drafts nobody has read**: section 8 of
-      [far-sea-text.md](far-sea-text.md).
+    - Its eleven new lines (134 to 144, section 8 of
+      [far-sea-text.md](far-sea-text.md)) were approved as drafted, 2026-12-26.
     - Looked at in the gallery on High and Low, by day, sunset and night, the
       bench's view as a wide screen and an upright phone frame it, and the headband on
       every hair. Tested in the browser by script: every place and its

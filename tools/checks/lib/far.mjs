@@ -87,7 +87,7 @@ export async function farHarbour(far, home, errors) {
   // a save tied up there, from before it could be walked: docked there still, with nothing walked
   const tied = migrate({ v: 2, banked: 5, savePort: 0, discovered: [0], towns: { 'Port Haven': { walked: 2, top: true, met: ['salt'] } }, far: { open: true, trips: 1, stores: 3, names: named, seen: ['far:0'], harbour: true, last: 'far:0' }, sea: 'far', voyage: null });
   expect(tied.sea === 'far' && tied.far.last === 'far:0' && !tied.towns['far:0'] && tied.towns['Port Haven'].walked === 2, 'a save docked at the far harbour from before it could be walked should load as it was');
-  // its words on foot are drafts till they are read: each as docs/far-sea-text.md has it
+  // its words on foot, approved: each as docs/far-sea-text.md has it
   const X = await load('town-text.js'), doc = readFileSync(join(ROOT, 'docs', 'far-sea-text.md'), 'utf8').replace(/\*\*/g, '').replace(/\s+/g, ' ');
   for (const w of [X.FIRST_WORD[I.name], X.KEEPSAKES[I.name]?.line, ...Object.values(X.KEEPERS[I.name] || {}).flat(), ...Object.values(X.FOLK[I.name] || {}).map((F) => F.line)]) expect(w && doc.includes(w), `${I.name} on foot: "${w}" is not in docs/far-sea-text.md`);
 

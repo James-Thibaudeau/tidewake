@@ -15,6 +15,7 @@ import { CAST_GLSL, takeCast } from './sea-shadow.js';
 import { ringUniforms } from './world.js';
 import { merge, part, propMaterial, thinOutline } from './props.js';
 import { TAU } from './util.js';
+import { fogUniforms } from './render/air.js';
 
 const VIEW = 1100;      // m: further off than this a site isn't drawn
 export const PATCH = 26; // m: how far out the pale water runs (its edge wanders a little)
@@ -101,7 +102,7 @@ const mats = new Map();
 function patchMaterial(kind) {
   if (!mats.has(kind)) {
     mats.set(kind, followSea(takeCast(new THREE.ShaderMaterial({
-      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...waveUniforms, ...ringUniforms, uKind: { value: KIND[kind] ?? 2 } },
+      uniforms: { ...fogUniforms(), ...waveUniforms, ...ringUniforms, uKind: { value: KIND[kind] ?? 2 } },
       vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, fog: true,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     }))));
