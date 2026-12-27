@@ -22,21 +22,22 @@
 // }
 // Once earned, kept: nothing here takes an honour back. Ids are for good (tools/honours-ids.json).
 
-import { HONOURS, UPGRADES, REFITS, ERUPTION, ASHORE_BIOMES, SECRET_ISLANDS, DIVE } from './config.js';
+import { HONOURS, UPGRADES, REFITS, ERUPTION, ASHORE_BIOMES, SECRET_ISLANDS, DIVE, FAR } from './config.js';
 import { seen, journal, walk, noted } from './home-news.js';
 import { LOG, SECRETS, UNDER, HIDDEN } from './sightings.js';
 import { dived, blankSite } from './dive-rules.js';
 import { CREW_IDS } from './crew-rules.js';
 import { REFUGEE_QUESTS } from './eruption-rules.js';
 import { LAUNCHED } from './restore-rules.js';
+import { VILLAGE_KEYS } from './far-rules.js';
 import { MET } from './pen-pal-rules.js';
 import { paintInfo, PAINTS, keyOf } from './paints.js';
 import { STYLES } from './cosmetics.js';
 import { JOURNALS, REPORTS } from './story-text.js';
 
-export const GROUPS = ['sea', 'story', 'sable', 'ashore', 'dive', 'life', 'port'];
+export const GROUPS = ['sea', 'story', 'sable', 'ashore', 'dive', 'life', 'port', 'far'];
 // one stamp for each group, not one for each honour (drawn by ui/icons.js HONOUR_ART, 21.3)
-export const STAMPS = { sea: 'anchor', story: 'book', sable: 'sail', ashore: 'boot', dive: 'helmet', life: 'tail', port: 'lantern' };
+export const STAMPS = { sea: 'anchor', story: 'book', sable: 'sail', ashore: 'boot', dive: 'helmet', life: 'tail', port: 'lantern', far: 'compass' };
 // the five landmarks' walks: the chest at the top of each, and what was in it
 export const SUMMIT_HATS = ['hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:furHood'];
 
@@ -215,6 +216,26 @@ const PORT = [
     proof: (d, W) => { for (const id of W.ports) obj(d, 'towns', W.towns[id]).top = true; } },
 ];
 
+// past the edge of the chart (Phase 24.8): read from state.far alone, whose islands have the home sea's numbers and keys of their own (far-rules.js)
+/** How many islands past the edge are yours to name: all but the harbour, the two villages and the one he named (the check counts them in the real far sea). */
+export const FAR_TO_NAME = FAR.islands - 4;
+const farNames = (d) => Object.keys(d.far?.names || {}).length;
+const VILLAGES = Object.values(VILLAGE_KEYS);
+const farPorts = (d) => (d.far?.harbour ? 1 : 0) + VILLAGES.filter((k) => ids(d.far?.ports).includes(k)).length;
+const nameFar = (d, n) => { const N = obj(d, 'far', 'names'); for (let i = 1; Object.keys(N).length < n; i++) if (!VILLAGES.includes(`far:${i}`)) N[`far:${i}`] ??= `Isle ${String.fromCharCode(64 + i % 26 + 1)}${i > 25 ? 'a' : ''}`; };
+const PAST = [
+  { id: 'far:crossed', when: (d) => n0(d.far?.trips) > 0, proof: (d) => { const F = obj(d, 'far'); F.open = true; atLeast(F, 'trips', 1); } },
+  { id: 'far:cairn', hidden: true, when: (d) => !!d.far?.cairn, proof: (d) => { obj(d, 'far').cairn = true; } },
+  { id: 'far:named', when: (d) => farNames(d) > 0, proof: (d) => nameFar(d, 1) },
+  // (the day it was finished is kept: far-rules.js finishMap)
+  { id: 'far:map', when: (d) => n0(d.far?.finished) > 0, count: (d) => between(n0(d.far?.finished) > 0 ? FAR_TO_NAME : farNames(d), FAR_TO_NAME),
+    proof: (d) => { nameFar(d, FAR_TO_NAME); atLeast(obj(d, 'far'), 'finished', 1); } },
+  { id: 'far:harbour', hidden: true, when: (d) => !!d.far?.harbour, proof: (d) => { obj(d, 'far').harbour = true; } },
+  { id: 'far:ports', when: (d) => farPorts(d) === 1 + VILLAGES.length, count: (d) => between(farPorts(d), 1 + VILLAGES.length),
+    proof: (d) => { const F = obj(d, 'far'); F.harbour = true; F.ports = [...VILLAGES]; } },
+  { id: 'far:house', hidden: true, when: (d) => n0(d.far?.house) >= FAR.house.shares, proof: (d) => atLeast(obj(d, 'far'), 'house', FAR.house.shares) },
+];
+
 // Waiting for their phase (20.5): written now, shown, counted and checked nowhere. The phase that builds it drops
 // `waits` and adds the ids to tools/honours-ids.json (19.5 did so for the avalanche's two, now in ASHORE above).
 const WAITING = [
@@ -227,7 +248,7 @@ const grouped = (group, list) => list.map((h) => ({ group, ...h }));
 export const HONOUR_LIST = [
   ...grouped('sea', SEA), ...grouped('story', STORY), ...grouped('sable', SABLE), ...grouped('ashore', ASHORE),
   ...grouped('dive', DIVES),
-  ...grouped('life', LIFE), ...grouped('port', PORT), ...WAITING,
+  ...grouped('life', LIFE), ...grouped('port', PORT), ...grouped('far', PAST), ...WAITING,
 ];
 export const HONOUR_IDS = HONOUR_LIST.map((h) => h.id);
 const BY_ID = new Map(HONOUR_LIST.map((h) => [h.id, h]));

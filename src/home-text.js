@@ -3,7 +3,8 @@
 // holds the same lines with numbers to mark changes against (her voice was
 // approved there). Rules: she is warm and dry, she teases, she is proud of you,
 // and she never tells you off for being away. Four short sentences at most
-// (180 characters). The grandparents and his ship are never named. {captain} is your name.
+// (180 characters). The grandparents and his ship are never named. {captain} is your name; the far sea's
+// news has a few blanks more (home.js newsVars).
 // Plain ASCII apostrophes throughout.
 
 // How Grandma looks, from the same wardrobe as everyone (cosmetics.js), like Sable's SABLE_PROFILE:
@@ -198,6 +199,52 @@ export const NEWS_LINES = {
     did: 'You tell her all six of his old crew have stood on his deck.',
     says: "Look at that. He'd have cried. He cried at everything.",
   },
+  // past the edge of the chart (docs/far-sea-text.md, section 10; approved 2026-12-23 and 2026-12-25). {n} is how many
+  // islands have your names on them, in words; each five of them has the one line (home-news.js NAME_FIVES)
+  'far:crossed': {
+    did: 'You tell her you sailed his ship off the edge of the chart.',
+    says: "Off the edge! I've sat here two days pretending to knit. Look. One row. Now tell me what's out there.",
+  },
+  'far:cairn': {
+    did: 'You tell her about his cairn on the far side, and the page under the stone.',
+    says: "He came home a fortnight late once, and wouldn't say where he'd been. Only that he'd thought of me the whole way back. So that's where.",
+  },
+  'far:named': {
+    did: 'You tell her you named an island {island}.',
+    says: "You called it what? Well. He named one after his lunch, so you're already ahead.",
+  },
+  'far:names5': {
+    did: 'You tell her {n} islands past the edge have your names on them now.',
+    says: "{n}! He'd be green. Sit down and tell me every one, slowly, and spell them.",
+  },
+  'far:stores': {
+    did: 'You tell her the stores ran out, and the crew brought you home.',
+    says: 'Came home hungry? So did he, every time. The crew used to say they could smell my kitchen from the edge of the chart.',
+  },
+  'far:harbor': {
+    did: "You tell her about {harbor}, and Sable's pier.",
+    says: "Third pier along? I'd have got it wrong too. Did they cry? You don't have to say. They did.",
+  },
+  'far:russet': {
+    did: 'You give her a sprig of {flower} from the russet isles, for the book.',
+    says: "Red leaves in my book. It'll be the best page we have. Don't tell the moonflower.",
+  },
+  'far:house': {
+    did: 'You tell her you bought back the house on the hill for Sable.',
+    says: "With your own gold? Come here. No, closer. That's the best thing anyone in this family ever spent money on, and he once bought me a piano.",
+  },
+  'far:map': {
+    did: 'You show her the far page, with every island named in your hand.',
+    says: "Every one. Your writing's neater than his. Pin it up by his, and don't tell him I said so.",
+  },
+  'far:north': {
+    did: 'You tell her about Warmwell, and the springs in the snow.',
+    says: "Hot water out of the ground, and nobody charging for it? He'd have moved there, and I'd have had to go and fetch him.",
+  },
+  'far:south': {
+    did: 'You tell her about Lionhead, and the light five roofs high.',
+    says: 'Five flights to light a lamp. I light mine from the armchair. Did the cat like you? Cats always know.',
+  },
   // the Yeti on Whaler's Fell (docs/yeti-text.md, line 36; approved 2026-12-07)
   'yeti:freed': {
     did: 'You tell her about the Yeti on Whaler\'s Fell, and the knots, and the snowball he dropped on your head.',
@@ -242,6 +289,12 @@ export const NEWS_LINES = {
     says: "Let me see. Oh, that's very good. That's better than any chart he ever drew.",
   },
 };
+// (every five islands named has the same line, with how many in it)
+for (const n of [10, 15, 20, 25]) NEWS_LINES[`far:names${n}`] = NEWS_LINES['far:names5'];
+
+const TEENS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+/** A count in words, as she would say it (0 to 39: the far sea has twenty-six islands to name). */
+export const countWord = (n) => TEENS[n] || (n < 40 ? `${n < 30 ? 'twenty' : 'thirty'}${n % 10 ? `-${TEENS[n % 10]}` : ''}` : String(n));
 
 // Her gifts (home-news.js GIFTS): what she says as she hands it over, and the card under it.
 export const GIFT_LINES = {

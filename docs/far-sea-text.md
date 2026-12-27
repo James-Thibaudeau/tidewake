@@ -1,19 +1,17 @@
 # Past the edge of the chart: the words
 
 Every line Phase 24 (the far sea) needs, in the order a player meets them.
-**Approved by the user, 2026-12-23**, with the five decisions below. In the
-game so far (24.5): fitting out, the edge, the crossing, the chart and
-naming, the cairn and the book's far page, in `src/far-text.js`. The rest
-(Wren's calls beyond the first, the crew's lines, the far harbor, the house,
-Sable's and Grandma's news) is built in 24.6b to 24.8. A change to a line is
-made in the code and here together; the `far` check holds the cairn's.
+**Approved by the user, 2026-12-23**, with the five decisions below. All of it
+is in the game since 24.8. A change to a line is made in the code and here
+together; the `far` and `voyage` checks hold most of them to this file.
 The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
 and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
-drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
+drafted, with the recommended choices; built in 24.7 and 24.8.
 Lines 134 to 144, what Rowanmouth says on foot (24.6b, at the end of section 8),
 were **approved by the user, 2026-12-26**, as drafted, and so were the two
-keepsakes' hints at the end of section 12. **Waiting to be read:** only
-the two short labels marked *new* in section 8.
+keepsakes' hints at the end of section 12. **Waiting to be read:**
+the two short labels marked *new* in section 8, and lines 145 to 160 in
+[section 13](#13-together-248-working-lines-waiting-to-be-read).
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
 crossing, Wren's calls, the chart and naming, the cairn, the crew out there,
@@ -476,3 +474,41 @@ Written while building the villages on foot, as Rowanmouth's headband has, and
 | The quilted jacket's hint, in the Tailor's wardrobe | At the top of Warmwell, on foot |
 | The lion-dog's, at the paint yard | At the top of Lionhead, on foot |
 
+---
+
+## 13. Together (24.8): working lines, waiting to be read
+
+Nothing here has been read by the user yet. The plan names the honours; their
+lines, and all of the pen pal's, were written as they were built.
+
+**The pen pal** (`PEN_PAL.topics` in `src/pen-pal-text.js`): what you can write to
+Ollie about once Grandma could hear of it, your line, and Ollie's answer.
+
+| # | News | Tell them about | Your letter | Ollie's answer |
+|---|---|---|---|---|
+| 145 | `far:crossed` | the edge of the chart | I sailed right off the edge of the chart. There is more sea there, and more islands. | I went to the edge of our garden. There is a fence. I looked over it. |
+| 146 | `far:cairn` | grandfather's cairn | I found a pile of stones my grandfather left, further out than any chart goes, with a page under it. | I made a pile of stones too. I put a biscuit under it. The biscuit is gone. |
+| 147 | `far:named`, each five, `far:map` | the islands I named | There are islands out there with no names, so I have been giving them some. | Can one be called Ollie? If that is taken, Gerald. |
+| 148 | `far:russet` | the red islands | There are islands where every tree is red and gold, as if somebody had lit them. | I have a red crayon and a gold one. I know what I am doing tomorrow. |
+| 149 | `far:stores` | running out of food | We ran out of food past the edge of the chart, and the crew turned the ship for home. | Next time take jam. Jam lasts for ever. I have checked. |
+| 150 | `far:north` | the hot springs | There is a village in the snow with hot pools you can sit in. Only your head gets cold. | Mum says that is called a bath. |
+| 151 | `far:south` | the tall light | There is a light at Lionhead five roofs high, with a lamp under every roof, and a cat. | What is the cat called? Please find out. |
+| 152 | `far:harbor` | Sable's harbor | Past the edge of the chart there is a town where Sable grew up. The whole town came out to look at us. | Was Sable small once? How small? Smaller than me? |
+| 153 | `far:house` | the house on the hill | I bought back a house for a friend. It was their grandmother's, and there is a lamp in the window again. | I would like to buy my friend a house. How many coins is a house? |
+
+**Honours** (`src/honours-text.js`), a group of their own on the page, *Past the edge*.
+*Hidden* ones are a blank stamp until earned.
+
+| # | Id | Name | Its line |
+|---|---|---|---|
+| 154 | `far:crossed` | Off the paper | Sail off the edge of the chart |
+| 155 | `far:cairn` (hidden) | As far as he got | Read the page under his last cairn |
+| 156 | `far:named` | Names for everything | Name an island past the edge |
+| 157 | `far:map` | A finished map | Name every island past the edge |
+| 158 | `far:harbour` (hidden) | The third pier | Tie up at Rowanmouth |
+| 159 | `far:ports` | Every port in the east | Tie up at all three ports past the edge |
+| 160 | `far:house` (hidden) | A light on the hill | Buy back the house on the hill |
+
+**One line dropped:** as you docked after running out of stores, Grandma's line 90
+was a toast. It is told on her porch now, so the toast is gone (she would have
+said it twice).

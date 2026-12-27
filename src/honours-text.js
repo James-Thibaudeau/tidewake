@@ -10,6 +10,7 @@ export const GROUP_NAMES = {
   dive: 'Under the keel',
   life: 'The living sea',
   port: 'In port',
+  far: 'Past the edge',
 };
 
 export const HONOUR_TEXT = {
@@ -83,6 +84,14 @@ export const HONOUR_TEXT = {
   'port:shore': { name: 'Shore leave', line: 'Step ashore in a town' },
   'port:streets': { name: 'Knows every street', line: 'Walk all nine towns' },
   'port:seats': { name: 'The best seat in town', line: 'Sit on the bench at the top of every town' },
+  // past the edge of the chart (docs/far-sea-text.md, section 13)
+  'far:crossed': { name: 'Off the paper', line: 'Sail off the edge of the chart' },
+  'far:cairn': { name: 'As far as he got', line: 'Read the page under his last cairn' },
+  'far:named': { name: 'Names for everything', line: 'Name an island past the edge' },
+  'far:map': { name: 'A finished map', line: 'Name every island past the edge' },
+  'far:harbour': { name: 'The third pier', line: 'Tie up at Rowanmouth' },
+  'far:ports': { name: 'Every port in the east', line: 'Tie up at all three ports past the edge' },
+  'far:house': { name: 'A light on the hill', line: 'Buy back the house on the hill' },
   // waiting for Phases 19 and 20 (not shown until their phase is in)
   'frost:avalanche': { name: 'Out between the horns', line: 'Outrun the avalanche' },
   'frost:all': { name: 'Powder and gold', line: 'Every coin in one run' },

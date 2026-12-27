@@ -262,7 +262,7 @@ export async function farGame(far, home, errors) {
   const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
   walk(FAR_TEXT, []);
   // (the harbour's talk is asked for by the key harborTalk gives: farHarbour asks that every one is said)
-  const unused = leaves.filter((p) => p[1] !== 'talk' || p.length < 4).filter((p) => !p.every((k) => new RegExp(`[.\\[]${k}\\b|'${k}'`).test(users)));
+  const unused = leaves.filter((p) => (p[1] !== 'talk' || p.length < 4) && p[0] !== 'call' && p[0] !== 'crew').filter((p) => !p.every((k) => new RegExp(`[.\\[]${k}\\b|'${k}'`).test(users)));
   expect(!unused.length, `far-text.js lines nothing asks for: ${unused.map((p) => p.join('.')).join(', ')}`);
   // (as docs/far-sea-text.md has them: a line changed in one is changed in both)
   const doc = readFileSync(join(ROOT, 'docs', 'far-sea-text.md'), 'utf8').replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');

@@ -23,6 +23,9 @@ export const SPARE = ['gulls', 'stars', 'rain'];
 // Grandma's news keys that are about the letters themselves, and so never a letter's topic
 const OWN = (key) => key.startsWith('penpal:');
 
+// past the edge of the chart: what each piece of that news is to a pen pal (each five names, and the finished map: the names)
+const FAR_TOPICS = { crossed: 'edge', cairn: 'hisCairn', russet: 'russet', stores: 'stores', north: 'springs', south: 'lamps', harbor: 'farHarbor', house: 'hillHouse' };
+
 /** The topic a piece of Grandma's news is (several news keys can be one topic), or null. */
 export function topicOf(key) {
   if (OWN(key)) return null;
@@ -36,6 +39,7 @@ export function topicOf(key) {
   if (kind === 'crew') return 'crew';
   if (kind === 'flowers') return 'flowers';
   if (kind === 'yeti') return 'yeti';
+  if (kind === 'far') return FAR_TOPICS[what] || 'names';
   if (kind === 'dive') return what === 'deep' ? 'deep' : 'dive';
   if (key === 'first:wreck') return 'wreck';
   if (key === 'first:rogue') return 'rogue';

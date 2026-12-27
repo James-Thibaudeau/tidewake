@@ -264,7 +264,10 @@ sea). Set `tidewake.setPaused = () => {}` first: the crossing is a minute of ste
 - **Reload out there:** `tidewake.saveVoyage()`, navigate to the page again, `tidewake.continueGame()`: `far().live` is
   `far`, the boat where it was. Mid-crossing, the save says the sea it left and the edge it left from.
 - **Running out:** `far('low')` and step: the low warning, then *"The last of the stores is gone…"* and the
-  crossing home (`why: 'stores'`), and Grandma's line once docked.
+  crossing home (`why: 'stores'`), and it is news on Grandma's porch (`state.home.noted['far:stores']`).
+- **His crew out there (24.8):** put them aboard first (`tidewake.crew.C[id] = 'done'` for the six): `far('cross')` has their lines and
+  Wren's landfall; `far(n)` then step 1 is Wren's call for island `n` (once each); `far.setName(I, 'Tea Rock')` and step 11 at the helm
+  has one of them talk about it. `state.far.said` is who has spoken. `ui.hush()` between goes: a hail waits for the one before.
 - **A wreck out there:** `tidewake.damage(1000, 'rock')`, step, `await` the fade: *"Wash ashore at Port Haven"*,
   and the save already home; `await tidewake.respawn()` docks there with `seen` and `open` kept.
 - **The far page (24.3):** out there `toggleMap()` opens it (`ui.map.page === 'far'`); `#mapPage` turns to the
