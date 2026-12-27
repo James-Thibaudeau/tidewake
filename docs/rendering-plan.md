@@ -644,7 +644,7 @@ the 0.5 set for the two together.
   7.3 with this and 5.6 without), and a single `passes()` then put the pass at 0.67.
 - **What looks different:** boots, barrels, posts and walls sit on the ground; sills, signs, eaves and hat brims throw a
   clean shade; shadows on foot reach the feet that throw them. From a ship's distance hardly anything changes. **A wide-brimmed
-  hat shades the whole face at noon**, where the old shadow missed it (`footBias` undoes it).
+  hat shades the whole face at noon**, where the old shadow missed it. Kept on purpose (`footBias` sets it).
 - **Flicker**, over the same walk with and without: no more in the grove, on the pier or in a street on High. On Medium, which has no
   TAA, about 5% more on the pier and none in the grove.
 - **Still weak:** what is off the picture or behind something throws no contact shade, as it only knows what is in the picture.

@@ -5612,7 +5612,7 @@ phases (some of the plans' own moves) can be picked up any time.
     Looked at on fourteen gallery sheets (five of them again after the last change to the shader), and tried from the console at sea, in town, on an island and in the creator on every
     setting. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1. `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,surfaces,bumps`
     is High without the dark lines, to compare.
-    - To judge: at noon a wide-brimmed hat now shades the whole face.
+    - Decided: at noon a wide-brimmed hat shades the whole face, and stays that way.
   - [x] The sea, cheaper again, looking the same ([#233](https://github.com/James-Thibaudeau/tidewake/pull/233); not a numbered piece, it makes room for 25.8). Foam, storm swells, gusts,
     rain, glitter and the bend in far waves are worked out only where they can show. The sea costs 16 to 30% less on
     High on the development Mac (0.88 ms in clear deep water, was 1.26; 1.28 in a storm, was 1.55), and about as much less on the
