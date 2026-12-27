@@ -32,8 +32,8 @@ import { streetPeople } from './sheets.js';
 import { Crowd } from '../ashore/town-crowd.js';
 import { TownFolk } from '../ashore/town-folk-art.js';
 
-/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the view from the bench and whoever sits there, the paving underfoot, the foot of the way up, its top, a frozen pond. */
-export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'seat', 'paving', 'foot', 'top', 'pond', 'springs', 'spur', 'door', 'storey0', 'storey1', 'storey2', 'storey3', 'storey4', 'gallery'];
+/** Where `at` can stand: the pier, the quay, each place, the main street, the square, a lane, the view from the bench and whoever sits there, the paving underfoot, the foot of the way up, its top, a frozen pond, the bull ring (up the path to it, before its gate, coming out onto its sand, on the sand). */
+export const STREET_PLACES = ['pier', 'quay', 'shipwright', 'paint', 'chandler', 'board', 'tailor', 'grandma', 'main', 'square', 'lane', 'bench', 'seat', 'paving', 'foot', 'top', 'pond', 'springs', 'spur', 'path', 'gate', 'ring', 'sand', 'door', 'storey0', 'storey1', 'storey2', 'storey3', 'storey4', 'gallery'];
 const NEAR_PORTS = Object.keys(PORTS).filter((k) => PORTS[k].ready && NEAR_KITS[PORTS[k].style]);
 export const STREET_PARAMS = ['port', 'at', 'low', 'who', 'folk', 'meet', 'turn', 'ship', 'tall', 'took'];
 export const streetControls = (port) => [['port', NEAR_PORTS], ['at', STREET_PLACES], ['meet', streetPeople(port)], ['low', ['1']], ['who', ['0']], ['folk', ['0']], ['ship', Array.from({ length: MAX_TIER + 1 }, (_, i) => String(i))], ['tall', ['1']], ['took', ['1']]];
@@ -149,12 +149,22 @@ export function streetView(q, stage, worldOf) {
       const D = T.at(0, 0), dx = D.x - T.at(0, 10).x, dz = D.z - T.at(0, 10).z, l = Math.hypot(dx, dz), y = L.groundAt(T.pond.x, T.pond.z);
       PLACES.pond = { ...frame({ x: T.pond.x + (dx / l) * 8, y: y + 3.6, z: T.pond.z + (dz / l) * 8 }, { x: T.pond.x, y: y + 0.3, z: T.pond.z }), me: null };
     }
+    // as the game's own camera frames somebody standing at `me`
+    const seen = (me) => { const C = new FollowCamera(new THREE.PerspectiveCamera(60, q.tall === '1' ? 0.46 : 1.6, 0.22, 500), L), ctl = new CharacterController(L, ASHORE); ctl.teleport(me.x, me.y + 0.05, me.z, me.yaw); C.snap(ctl, me.yaw); for (let i = 0; i < 90; i++) { ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); C.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false); } const p = C.camera.position, v = C.camera.getWorldDirection(new THREE.Vector3()); return { ...frame(p, { x: p.x + v.x * 10, y: p.y + v.y * 10, z: p.z + v.z * 10 }), exact: true, me }; };
+    // the bull ring: coming up the path to its two stairs, before its open gate, coming out of the passage onto the sand, and in the middle of it looking back at the gate
+    if (L.way.ring) {
+      const R = L.way.ring, c = Math.cos(R.yaw), sn = Math.sin(R.yaw), put = (lx, lz, yaw) => { const x = R.x + lx * c + lz * sn, z = R.z - lx * sn + lz * c; return { x, y: surfaceAt(L, x, z, R.y + 0.3), z, yaw: R.yaw + yaw }; };
+      const path = T.paving.find((P) => P.kind === 'path' && !P.steps).pts, p = path[Math.floor(path.length * 0.4)], e = path[path.length - 1];
+      PLACES.path = () => seen({ x: p.x, y: L.groundAt(p.x, p.z), z: p.z, yaw: Math.atan2(e.x - p.x, e.z - p.z) });
+      PLACES.gate = () => seen({ ...R.gate, yaw: R.yaw + Math.PI });
+      PLACES.ring = () => seen(put(0, R.r - 0.6, Math.PI));
+      PLACES.sand = () => seen(put(0, -R.r + 1.6, 0));
+    }
     // the way in at the foot of a building you go up inside, and each of its floors as the game's own camera frames it (`storey0` to `storey4`, `gallery`)
     if (L.inside) {
       const F = L.inside.frame, [x, z] = [F.x + Math.sin(F.yaw) * 9, F.z + Math.cos(F.yaw) * 9];
       PLACES.door = { ...frame({ x, y: F.floor + 3.4, z }, { x: F.x, y: F.floor + 2, z: F.z }), me: null };
       const put = (lx, lz, y, yaw) => ({ x: F.x + lx * Math.cos(F.yaw) + lz * Math.sin(F.yaw), y: F.floor + y, z: F.z - lx * Math.sin(F.yaw) + lz * Math.cos(F.yaw), yaw: F.yaw + yaw });
-      const seen = (me) => { const C = new FollowCamera(new THREE.PerspectiveCamera(60, q.tall === '1' ? 0.46 : 1.6, 0.22, 500), L), ctl = new CharacterController(L, ASHORE); ctl.teleport(me.x, me.y + 0.05, me.z, me.yaw); C.snap(ctl, me.yaw); for (let i = 0; i < 90; i++) { ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); C.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false); } const p = C.camera.position, v = C.camera.getWorldDirection(new THREE.Vector3()); return { ...frame(p, { x: p.x + v.x * 10, y: p.y + v.y * 10, z: p.z + v.z * 10 }), exact: true, me }; };
       L.inside.storeys.forEach((K, i) => { PLACES[`storey${i}`] = () => seen(put(K.in - 0.5, 0.9, K.y, -Math.PI / 2)); });
       PLACES.gallery = () => seen({ x: B.x, y: B.y, z: B.z, yaw: B.yaw });
     }

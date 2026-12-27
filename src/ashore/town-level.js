@@ -18,7 +18,7 @@ import { layoutTown, lotPoint, lotsOverlap, pondTop, thingParts, QUAY, STILTS } 
 import { stairOf } from '../town-stair.js';
 import { piersOf, sableStand } from '../far-harbour.js';
 import { FEATURE_SITES } from '../town-styles.js';
-import { hullHalf, hullTop } from '../town-bits.js';
+import { arenaOf, hullHalf, hullTop } from '../town-bits.js';
 import { obox, cyl } from './shapes.js';
 import { TOWN_WALK, inPlan, spanOf, wayFor } from './town-ways.js';
 
@@ -73,6 +73,28 @@ function paveGrid(paving, extra = []) {
 // how high the air kept over a pitched roof reaches: past any hop from beside it, a terrace's included
 const ROOF_AIR = 8;
 
+/**
+ * A chord of arena A (arenaOf's, stood at M; `at`: its space to the island's): side i of it from r0 out to r1 and from y0 up to y1,
+ * `spare` longer than the side is; cut into `n` by its depth where its corners would stand out into the way in beside it.
+ */
+function chords(A, M, at, i, r0, r1, y0, y1, tag, { n = 1, spare = 0 } = {}) {
+  const step = Math.PI / A.sides, a = (2 * i + 1) * step;
+  return Array.from({ length: n }, (_, k) => {
+    const s0 = r0 + ((r1 - r0) * k) / n, s1 = r0 + ((r1 - r0) * (k + 1)) / n, r = (s0 + s1) / 2, [cx, cz] = at(A.x + Math.cos(a) * r, A.z - Math.sin(a) * r);
+    return obox(cx, M.y + A.y + (y0 + y1) / 2, cz, (s1 - s0) / 2, (y1 - y0) / 2, s1 * Math.tan(step) + spare, M.yaw + a, tag);
+  });
+}
+
+/** What keeps the camera a little off an arena's stands, tier by tier (level.screens: in its way and not in yours): right against one, it would look in behind the seats. */
+function standScreens(T) {
+  const L = T.feature, p = L && T.spec.kit.templates[L.kind].parts.find((q) => q[0] === 'arena');
+  if (!p) return [];
+  const A = arenaOf(p), M = { y: L.floor, yaw: L.yaw }, at = (lx, lz) => lotPoint(L, lx, lz), out = [];
+  for (let i = 0; i < A.sides; i++) if (i !== A.gate) for (const { r0, r1, y0 } of A.tiers) out.push(...chords(A, M, at, i, r1 - OFF_STANDS, r0, 0, y0 + OFF_STANDS, 'stone'));
+  return out;
+}
+const OFF_STANDS = 0.28;
+
 function partColliders(M, parts, out, tag = 'stone', below = Infinity) {
   const k = M.k || 1, mx = M.mirror ? -1 : 1, c = Math.cos(M.yaw), s = Math.sin(M.yaw);
   const at = (lx, lz) => [M.x + lx * mx * k * c + lz * k * s, M.z - lx * mx * k * s + lz * k * c];
@@ -106,14 +128,20 @@ function partColliders(M, parts, out, tag = 'stone', below = Infinity) {
         }
       }
     } else if (kind === 'arena') {
-      // an arena: its ring wall, from the gallery's roof to the outside, in chords; the stands and the sand inside it
-      const [, , ro, , h, x, y, z, sides = 18] = p, rr = ro - 2.2, R = (ro + rr) / 2;
+      // an arena: its ring wall, from the gallery's roof to the outside, in chords; the stands and the barrier as they are
+      // drawn (town-shapes.js), the air over them kept (nobody climbs in among the seats); the sand; and its way in
+      const A = arenaOf(p), { ro, ri, h, x, y, z, sides, gate, gateH, rr, shelf, top, low, tiers } = A, chord = (...a) => out.push(...chords(A, M, at, ...a));
       for (let i = 0; i < sides; i++) {
-        const a = ((i + 0.5) / sides) * Math.PI * 2, [cx, cz] = at(x + Math.cos(a) * R, z - Math.sin(a) * R);
-        out.push(obox(cx, M.y + y + h / 2, cz, (ro - rr) / 2, h / 2, ro * Math.tan(Math.PI / sides) + 0.05, M.yaw + a, tag));
+        const by = gate >= 0 && (i === (gate + 1) % sides || (i + 1) % sides === gate);
+        if (i === gate) { chord(i, rr, ro, gateH, h, tag, { spare: 0.05 }); continue; }   // (over the way in, the rim goes on)
+        chord(i, rr, ro, 0, h, tag, by ? { n: 4 } : { spare: 0.05 });
+        if (gate < 0) continue;                                    // (nobody gets into one with no way in)
+        for (const { r0, r1, y0 } of tiers) chord(i, r1, r0, 0, y0, tag);
+        chord(i, ri, shelf, 0, low, tag, { n: by ? 2 : 1 });
+        chord(i, ri, rr, low, top, 'air', { n: by ? 4 : 1 });
       }
       const [cx, cz] = at(x, z);
-      out.push(cyl(cx, cz, rr, M.y + y - 1, M.y + y + 0.05, 'sand'));
+      out.push(cyl(cx, cz, gate < 0 ? rr : ro, M.y + y - 1, M.y + y + 0.05, 'sand'));
     }
   }
 }
@@ -241,8 +269,9 @@ export function placesFor(T, out0 = null) {
  *   places      [{ id, tab, lot, x, y, z, yaw }]: where to stand to open each pane
  *   way         { feature, pieces, foot, top, bench: { x, y, z, yaw }, keepsake: { x, y, z } }: the way up
  *               (its pieces as town-ways.js lays them), the bench at its top, where you stand to sit
- *               and which way you look, and the keepsake beside it
+ *               and which way you look, and the keepsake beside it (and at Brightwater `ring`, the bull ring's floor and its gate: town-ways.js ringOf)
  *   aboard      { x, y, z, r }: walk into this on the pier to go back aboard
+ *   screens     what is in the camera's way and not in yours (the near kit adds what hangs over the street: town-near.js)
  *   streets     true: houses close on both sides, for the camera (camera.js)
  *   edge        { x, z, r }: the town's edge, which keeps you in it
  *   inside      a way up inside a building, where it has one: which storey you are in, at(x, y, z), and what is laid there (ashore/town-inside.js)
@@ -331,7 +360,7 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   const pts = [[sx, sz], ...piers.map((P) => along(P.endR, P.o)), ...T.lots.flatMap((L) => [[L.x, L.z, Math.hypot(L.hw, L.hd)]]), ...T.paving.flatMap((P) => P.pts.map((p) => [p.x, p.z, P.w / 2])), ...way.colliders.map((c) => (c.type === 'obox' ? [c.c[0], c.c[2]] : [c.x ?? c.min[0], c.z ?? c.min[2]]))];
   const cx = T.centre.x, cz = T.centre.z, r = Math.max(...pts.map(([x, z, e = 0]) => Math.hypot(x - cx, z - cz) + e)) + W.fence;
   return {
-    ...level, bounds: { r: I.r * 1.3 }, edge: { x: cx, z: cz, r },
+    ...level, screens: standScreens(T), bounds: { r: I.r * 1.3 }, edge: { x: cx, z: cz, r },
     spawn, exit: { x: ax, y: W.pier.top, z: az, r: 1.4 }, aboard: { x: ax, y: W.pier.top, z: az, r: 1.4 }, fallBack: spawn,
     checkpoints: [], coins: [], caches: [], chests: [], vault: null, streets: true,
     summit: { x: way.bench.x, y: way.bench.y, z: way.bench.z },

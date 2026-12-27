@@ -6056,7 +6056,17 @@ From Phase 22 (Port Haven on foot):
   twelve winds on six days. A race asked for at sea, deep in home waters
   (Sable's first, *Crossed bows*), still says to sail out first.
 - [ ] Chase one of the townsfolk into a corner and you can stand inside them:
-  nobody has a collider, so that nobody can block you.
+  nobody has a collider, so that nobody can block you (but the matador and the
+  bull, in Brightwater's ring, who never move).
+- [x] ([#237](https://github.com/James-Thibaudeau/tidewake/pull/237)) Brightwater's bull ring had no way in: the path ended under its terrace, below two door steps in
+  the air and a painted door, and the stair to the rim began round the side in the grass. The path now goes
+  to the foot of two stairs: one along the terrace to the gate, which stands open, and one up the side to the
+  rim and the bench. You can walk in onto the sand, where a matador and a bull are at home day and night, and
+  talk to both (two lines waiting to be approved: section 8 of [town-text.md](town-text.md)). The matador
+  stands in for the dancer's silent partner, so that the town keeps to 19 people. The checks `townwalk`
+  (in from the pier and out, up to each of them, nobody onto the stands), `townplay` (the camera in the ring)
+  and the gallery's sheet `town-ring` cover it. Walked in the running game from the console, by day, at night
+  and on a phone's shape. **Nobody has played it by hand.**
 - [x] With a wall right behind you the camera came close, and your back hid
   much of the view (22.6): it looks past your shoulder now. It is still
   1.1 to 1.5 m from you there, so you are large at one side of the picture.

@@ -22,6 +22,16 @@ export function hullHalf(t, u) {
 /** How high an upturned hull's keel is at `t` along it, as a share of its height amidships: it falls away to the ends. */
 export const hullTop = (t) => 1 - 0.42 * t * t;
 
+/**
+ * An 'arena' part's measures (town-features.js), for whoever draws it and whoever walks in it: its walls and floor, `rr`
+ * where the gallery ends and the stands begin, `tiers` of them down and in from there (from r0 in to r1, its seats y0
+ * high, the next one's y1), to a shelf from `shelf` in to `ri` behind the barrier, `low` high. `gate`: the side with the way in (-1: none).
+ */
+export function arenaOf([, , ro, ri, h, x, y, z, sides = 18, gate = -1, gateH = 0]) {
+  const rr = ro - 2.2, shelf = ri + 0.8, top = h - 1.4, low = 1.4, n = 5, r = (j) => rr + ((shelf - rr) * j) / n, up = (j) => top + ((low - top) * j) / n;
+  return { ro, ri, h, x, y, z, sides, gate, gateH, rr, shelf, top, low, tiers: Array.from({ length: n }, (_, j) => ({ r0: r(j), r1: r(j + 1), y0: up(j), y1: up(j + 1) })) };
+}
+
 /** The small things that stand round a town (the same notation; `s` scales the whole thing). */
 export const THINGS = {
   barrel: [['cyl', '#9a6b3f', 0.42, 0.95, 0.42, 0, 0, 0, 7], ['cyl', IRON, 0.44, 0.1, 0.44, 0, 0.62, 0, 7]],

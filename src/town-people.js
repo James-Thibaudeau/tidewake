@@ -7,11 +7,13 @@
 //   guestsAt(F)               who else is there today, by rule: his crew and the castaways at home, Sable, Grandma
 //   placePeople(level, port, guests)   everybody stood on the ground of the level as it is walked: each a
 //                             person { id, kind, look, x, y, z, yaw, route?, … } (below)
+//   bodiesOf(people)          what of them you can walk into, as colliders (only those who don't step aside)
 //   lookOfProfile(profile)    a look from a wardrobe profile (cosmetics.js), for those who have one already
 //   peopleCost(n, low)        what they cost to draw, by count, against town-near.js's NEAR_BUDGET
 // A keeper stands beside their door, never in it; a walk is found over the paving, clear of the houses, the
 // furniture, the water, the places' spots and whoever is standing about.
 import { overlaps } from './ashore/collide.js';
+import { cyl } from './ashore/shapes.js';
 import { surfaceAt } from './ashore/town-level.js';
 import { lotPoint } from './town-layout.js';
 import { headingOf, wrapAngle } from './util.js';
@@ -22,8 +24,8 @@ import { SABLE_PROFILE } from './rival-text.js';
 import { GRANDMA_PROFILE } from './home-text.js';
 import { whoAt, ROSTER, FISHER_HOMES } from './castaways.js';
 
-/** How much room somebody takes: their radius and height, how far they keep from a place's spot and from each other, and the goat's radius (she is longer than she is wide). */
-export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8, goat: 0.6 };
+/** How much room somebody takes: their radius and height, how far they keep from a place's spot and from each other, and the goat's radius (she is longer than she is wide) and the bull's. */
+export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8, goat: 0.6, bull: 1.0 };
 
 /**
  * What a figure is drawn with, in triangles, at most (ashore/town-folk-art.js says so if one goes over): `fine`
@@ -40,10 +42,11 @@ export function peopleCost(n, low = false) {
 
 // ------------------------------------------------------------------ the towns
 // A look: skin, hairCol, coat, legs, hatCol (colours); hair: short | long | bun | curls | tail | none; hat: none |
-// brim | cap | straw | scarf | tricorn; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
-// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | rake | shovel | spyglass | oilcan | knitting | lionDog). `goat`: the rescued goat, and nothing else.
+// brim | cap | straw | scarf | tricorn | montera; dress, apron (a colour), beard, shawl (a colour), neck (a colour), pack;
+// size; hold: what is in the right hand (hammer | brush | rope | stick | tape | basket | fish | net | rake | shovel | spyglass | oilcan | knitting | lionDog | cape), `braid` (gold on the shoulders and down the front). `goat`: the rescued goat, `bull`: Brightwater's bull, and nothing else.
 // A place: `at: [s, d]` to stand there, facing `face` (sea | hill | a [s, d] to look at); or `perch: [x, z, y]` to stand on
-// something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor; `fixed`: exactly there); or `walk: [[s, d], …]`
+// something that isn't the ground (a wall's top, a deck, a stair), in the feature lot's own space (y from its floor; `fixed`: exactly there; `turn`: facing that
+// far round from its front, rad; `body`: what you walk into, as nobody there steps out of your way: [how far before their middle, how wide] each; `still`: they turn only their head to you); or `walk: [[s, d], …]`
 // there and back again at `pace` m/s with a rest of `rest` s at each end. `night`: still out after dark, with a lantern.
 // `says`: a key of town-text.js's FOLK, or 'talk' for what the harbor is saying (ui/port.js's harborTalk).
 // `spots`: where somebody come home stands in this town, by id ({ at, face }), in place of the next of GUEST_SPOTS.
@@ -153,8 +156,9 @@ export const PEOPLE = {
       { id: 'cart', at: [13.5, 6.4], face: [4, 4], says: 'cart', look: { skin: '#c98e64', hair: 'short', hairCol: '#2a1d16', hat: 'straw', hatCol: '#d8c48a', coat: '#e0a62a', legs: '#7a5a3a', size: 0.7, hold: 'rope' } },
       { id: 'gossip', at: [25, 8], face: [26.2, 7.2], night: true, says: 'talk', look: { skin: '#8d5a3a', hair: 'short', hairCol: '#1d1d24', hat: 'cap', hatCol: '#a8432f', coat: '#d9b36a', legs: '#5a4636', size: 1.04 } },
       { id: 'friend', at: [26.2, 7.2], face: [25, 8], look: { skin: '#d9a47a', hair: 'long', hairCol: '#3f2416', hat: 'none', coat: '#e07a4a', legs: '#454545', dress: true, size: 0.96 } },
-      { id: 'partner', at: [6.4, 52], face: [5, 53], night: true, look: { skin: '#6f4329', hair: 'short', hairCol: '#1d1d24', hat: 'brim', hatCol: '#2a2420', coat: '#fbf3e2', legs: '#2f2a3a', neck: '#c8322f', size: 1.04 } },
-      { id: 'siesta', at: [-6, 50], face: 'sea', says: 'talk', look: { skin: '#b97f55', hair: 'short', hairCol: '#e6e2da', hat: 'straw', hatCol: '#e0cb8a', coat: '#8fa86a', legs: '#6f6352', size: 0.96, stoop: 0.08, hold: 'stick' } },
+      // (in the ring, on its sand, day and night)
+      { id: 'matador', perch: [-1.55, -1.2, 0], turn: 1.2, body: [[0, 0.32]], night: true, says: 'matador', look: { skin: '#a86b3f', hair: 'short', hairCol: '#4a2f22', hat: 'montera', hatCol: '#2a2228', coat: '#2f5f9a', legs: '#2f5f9a', neck: '#c8322f', braid: true, size: 1.04, hold: 'cape' } },
+      { id: 'bull', perch: [1.6, -1.5, 0], turn: -1.45, body: [[0.62, 0.42], [-0.05, 0.5], [-0.62, 0.42]], still: true, night: true, says: 'bull', look: { bull: true, size: 1 } },
       { id: 'porter', walk: [[-4, 7], [0, 14], [0, 35], [-30, 36.2]], pace: 1.1, rest: 5, look: { skin: '#c98e64', hair: 'short', hairCol: '#5a3a22', hat: 'none', coat: '#c47a3a', legs: '#4a4640', pack: true, size: 1.05 } },
       { id: 'watch', walk: [[-6, 5.6], [-30, 5.6]], pace: 1.0, rest: 6, night: true, look: { skin: '#a86b3f', hair: 'short', hairCol: '#3f2416', hat: 'cap', hatCol: '#5a2f24', coat: '#7a3b2a', legs: '#3d3a46', size: 1.04 } },
     ],
@@ -524,7 +528,7 @@ export function placePeople(L, port, guests = []) {
   for (const F of D.folk.filter((X) => X.perch)) {
     if (full()) break;
     const [lx, lz, ly] = F.perch, [x, z] = lotPoint(T.feature, lx, lz);
-    add({ night: false, ...F, kind: 'folk', x, z, y: F.fixed ? T.feature.floor + ly : surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: face(F.face, { x, z }) });
+    add({ night: false, ...F, kind: 'folk', x, z, y: F.fixed ? T.feature.floor + ly : surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: F.turn != null ? wrapAngle(T.feature.yaw + F.turn) : face(F.face, { x, z }) });
   }
   for (const F of D.folk.filter((X) => X.at)) {
     if (full()) break;
@@ -546,6 +550,12 @@ export function placePeople(L, port, guests = []) {
   }
   return { people, errors };
 }
+/**
+ * What you walk into of those who don't step out of your way (their `body`: the matador and his bull), as colliders for
+ * level.movers. Kept well over their heads as well: nobody is to be stood on.
+ */
+export const bodiesOf = (people) => people.flatMap((P) => (P.body || []).map(([on, r]) => cyl(P.x + Math.sin(P.yaw) * on, P.z + Math.cos(P.yaw) * on, r, P.y - 0.1, P.y + 8, 'body')));
+
 /** Grandma's step beside the door, and her window, along her cottage's front (town-styles.js's cottage). */
 const PORCH = { x: 0.42, z: 0.32, window: 1.45 };
 /** Where whoever has come home stands, in turn: along the quay and by the square ([s, d]). */
@@ -564,7 +574,7 @@ export function validatePeople(L, port, people) {
     if (P.fixed) continue;   // (in a pool or up on a roof, where nobody walks: tools/checks/townfolk.mjs looks at what is drawn there)
     if (P.perch) {
       if (Math.abs(P.y - L.town.feature.floor - P.perch[2]) > 0.6) bad(P, `has nothing to stand on at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
-      if (overlaps(L, { x: P.x, y: P.y + 0.3, z: P.z }, BODY.r, BODY.h - 0.3)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+      if (overlaps(L, { x: P.x, y: P.y + 0.3, z: P.z }, P.look.bull ? BODY.bull : BODY.r, BODY.h - 0.3)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
       continue;
     }
     if (Math.abs(P.y - L.groundAt(P.x, P.z)) > 0.01) bad(P, 'is off the ground');
