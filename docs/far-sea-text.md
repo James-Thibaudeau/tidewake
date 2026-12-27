@@ -11,7 +11,8 @@ The two fishing villages (24.7, [section 12](#12-the-two-fishing-villages-247)),
 and Grandma's lines 132 and 133, were **approved by the user, 2026-12-25**, as
 drafted, with the recommended choices; they are built in 24.7 (Grandma's in 24.8).
 Lines 134 to 144, what Rowanmouth says on foot (24.6b, at the end of section 8),
-were **approved by the user, 2026-12-26**, as drafted. **Waiting to be read:** only
+were **approved by the user, 2026-12-26**, as drafted, and so were the two
+keepsakes' hints at the end of section 12. **Waiting to be read:** only
 the two short labels marked *new* in section 8.
 
 The lines will live in `src/far-text.js` (the Stores' shelf, the edge, the
@@ -465,10 +466,10 @@ the paint yard, as Lanternfall's lantern is a part of the ship):
 4. **Lionhead's keepsake** (line 131) is a lion-dog figurehead, at the paint yard.
 5. **The springs keep their toast** (line 113).
 
-### Working lines, to be read
+### The keepsakes' hints
 
-Not approved: written while building the villages on foot, as Rowanmouth's
-headband has. Each shows only once the thing is yours.
+Written while building the villages on foot, as Rowanmouth's headband has, and
+**approved by the user, 2026-12-26**. Each shows only once the thing is yours.
 
 | Where | Line |
 |---|---|
