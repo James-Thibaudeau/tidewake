@@ -90,7 +90,7 @@ varying vec2 vUv;
 void main() {
   float side = 1.0 - abs(vUv.x - 0.5) * 2.0;
   float dash = 0.5 + 0.5 * sin(vUv.y * 30.0 - uTime * 2.2 + sin(vUv.x * 9.0 + uTime) * 1.5);
-  float a = min(1.0, pow(1.0 - vUv.y, 1.2) * smoothstep(0.0, 0.4, side) * mix(0.5, 1.0, dash) * uStreak);
+  float a = min(1.0, pow(max(1.0 - vUv.y, 0.0), 1.2) * smoothstep(0.0, 0.4, side) * mix(0.5, 1.0, dash) * uStreak);
   gl_FragColor = vec4(uColor, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
