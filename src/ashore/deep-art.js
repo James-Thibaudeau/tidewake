@@ -1,48 +1,28 @@
-// How the lip of the Deep looks (Phase 23.7; laid out by deep-layout.js): the
-// sand out to a ragged edge, turning to bare rock as it nears it, and the cliff
-// going down from there in ledges, as far as your lamp finds it, into a dark that
-// deepens the further down you look (lipFloor, buildAbyss); the tall rocks
-// either side of the way (stackParts); and what is down there, which turns over
-// and looks up once (buildWatcher: dive-life-art.js makes it for the eye's card
+// How the lip of the Deep looks (Phase 23.7; laid out by deep-layout.js): past
+// the sand's ragged edge (dive-floor.js), the cliff going down from there in
+// ledges, as far as your lamp finds it, into a dark that deepens the further
+// down you look (buildAbyss); the tall rocks either side of the way
+// (stackParts); and what is down there, which turns over and looks up once (buildWatcher: dive-life-art.js makes it for the eye's card
 // and dive-creatures.js says what it is doing).
 import * as THREE from 'three';
 import { merge, part, jitter } from '../props.js';
-import { noise2, smoothstep, clamp, TAU } from '../util.js';
-import { solid } from './dive-kit.js';
+import { noise2, clamp, TAU } from '../util.js';
+import { solid, lump } from './dive-kit.js';
+import { gridIndex, lipColumns } from './dive-floor.js';
 import { KIND } from './dive-water.js';
 
-const HALF = 126;
-const ROCK = new THREE.Color('#5d6874');
-
-/** Where the columns of the floor's grid stand: close together at the tongue, 3 m apart further off. */
-function columns() {
-  const xs = [];
-  for (let x = -HALF; x <= HALF + 1e-6; x += Math.abs(x + 1e-6) < 15 ? 0.75 : 3) xs.push(x);
-  return xs;
-}
+/** The bare rock the sand turns to by the edge. */
+export const ROCK = new THREE.Color('#5d6874');
 
 function grid(cols, rows, at) {
-  const pos = [], col = [], idx = [], c = new THREE.Color();
+  const pos = [], col = [], c = new THREE.Color();
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const [x, y, z] = at(i, j, c); pos.push(x, y, z); col.push(c.r, c.g, c.b); }
-  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) { const a = j * cols + i, b = a + 1, d = a + cols, e = d + 1; idx.push(a, d, b, b, d, e); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
+  g.setIndex(gridIndex(cols, rows));
   g.computeVertexNormals();
   return g;
-}
-
-/** The sand as far as the edge: `ground(x, z)` gives a height even over a crack (its walls are cut in the shader). */
-export function lipFloor(L, color, ground) {
-  const xs = columns(), sand = new THREE.Color(color), lip = L.deep.lipAt, zs = [];
-  for (let z = -HALF; z < 36; z += 3) zs.push(z);
-  const flat = zs.length, more = 14;
-  return grid(xs.length, flat + more + 1, (i, j, c) => {
-    const x = xs[i], end = lip(x) - 0.01, z = j < flat ? Math.min(zs[j], end) : 36 + (end - 36) * ((j - flat) / more);
-    c.copy(sand).lerp(ROCK, smoothstep(5.5, 1.2, end - z + noise2(x * 0.4, z * 0.4, 5) * 1.4) * 0.9);
-    return [x, ground(x, z) - (end - z < 0.4 ? 0.06 : 0), z];
-  });
 }
 
 // the water below the lip: its own colour level with you, and next to nothing straight down
@@ -55,7 +35,7 @@ const LEDGES = [[0, 0], [0.4, 0.12], [0.9, 0.7], [1.9, 1.0], [2.5, 1.9], [4.0, 2
 
 /** The cliff, from the edge down past where any light goes. */
 function cliffGeometry(L) {
-  const xs = columns(), lip = L.deep.lipAt;
+  const xs = lipColumns(), lip = L.deep.lipAt;
   return grid(xs.length, LEDGES.length, (i, j, c) => {
     const x = xs[i], [d, out] = LEDGES[j], e = lip(x) - 0.01, y0 = L.groundAt(x, e - 0.05);
     const rough = j ? (noise2(x * 0.35, d * 0.8, 17) - 0.2) * Math.min(1.1, d * 0.4) : 0;
@@ -110,13 +90,13 @@ void main() {
 }
 
 /** A tall rock on its collider: beds of stone, narrowing, with boulders at its foot. */
-export function stackParts(k, rng) {
+export function stackParts(k, rng, low = false) {
   const P = [], n = Math.max(3, Math.round(k.h / 1.7)), top = k.y + k.h;
   for (let i = 0; i < n; i++) {
     const y0 = k.y - 0.6 + ((k.h + 0.6) * i) / n, h = (k.h + 0.6) / n + 0.12, r = k.r * (1.04 - 0.3 * (i / n) ** 1.5) * (i % 2 ? 0.93 : 1);
     P.push(solid(jitter(new THREE.CylinderGeometry(r * 0.9, r, h, 9, 1), 0.12, i + Math.round(k.x * 3)), i % 2 ? '#54606b' : '#616e78', { x: k.x + (rng() - 0.5) * 0.2, y: Math.min(y0 + h / 2, top - h / 2), z: k.z + (rng() - 0.5) * 0.2, ry: rng() * TAU }, KIND.rock));
   }
-  for (let i = 0; i < 5; i++) { const a = rng() * TAU, r = 0.35 + rng() * 0.5; P.push(solid(jitter(new THREE.IcosahedronGeometry(r, 1), r * 0.16, i), '#4e5963', { x: k.x + Math.cos(a) * k.r, y: k.y + r * 0.2, z: k.z + Math.sin(a) * k.r, sy: 0.7 }, KIND.rock)); }
+  for (let i = 0; i < 5; i++) { const a = rng() * TAU, r = 0.35 + rng() * 0.5; P.push(solid(lump(r, i, low), '#4e5963', { x: k.x + Math.cos(a) * k.r, y: k.y + r * 0.2, z: k.z + Math.sin(a) * k.r, sy: 0.7 }, KIND.rock)); }
   return P;
 }
 
