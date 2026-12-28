@@ -68,6 +68,16 @@ function rows(named, colKey, cols, fixed) {
     cells: Object.entries(named).flatMap(([name, r]) => cols.map((c) => ({ label: `${name} · ${c}`, q: { ...carry(base, fixed), severity: null, ...r, [colKey]: c } }))),
   });
 }
+// A made-up cold island with a frozen pond at each distance (easy, medium, hard), found by laying out seeds until one had one:
+// only the Climb plan lays one, and a made-up island comes to Climb only when its own plan finds no room.
+const POND_SEEDS = { 2500: '4', 5000: '468', 7500: '1100' };
+/** `make`, with the cells that `seedOf` names a seed for laid out from that seed. */
+function seeded(make, seedOf) {
+  return (base) => {
+    const out = make(base);
+    return { ...out, cells: out.cells.map((c) => { const seed = seedOf(c.q); return seed ? { label: `${c.label} · seed ${seed}`, q: { ...c.q, seed } } : c; }) };
+  };
+}
 // The sea's places, plain to rough; the three rough zones by name, from inside and from outside.
 const ZONES = { coastal: { zone: 'coastal' }, shallows: { zone: 'shallows' }, bank: { zone: 'bank' }, open: { zone: 'open' },
   'outer swell': { zone: 'rough', severity: '1' }, 'cinder rip': { zone: 'rough', severity: '2' }, 'frostspire reach': { zone: 'rough', severity: '3' } };
@@ -227,7 +237,7 @@ export const SHEETS = {
   } },
   'plans-round': { about: 'The plans for round islands (18.3) close up, 2.5 km out: what each is (the battlements, the terraces, the ravine, the hole, the falls), the first of the way up, the last of it, and the top', tile: LANDSCAPE, make: (base) => grid('plan', ['tower', 'terraces', 'gorge', 'sinkhole', 'falls'], 'at', ['feature', 'cliff', 'mesa', 'top'], { show: 'level', view: 'spot', dist: '2500', biome: base.show === 'level' && base.biome ? base.biome : 'temperate' })(base) },
   'temple': { about: 'The Sunken Temple from the sea: its portico, colonnade, steps, the sunken face and the hall, at noon, sunset and night', tile: LANDSCAPE, make: grid('at', ['portico', 'colonnade', 'steps', 'face', 'hall'], 'light', ['noon', 'sunset', 'night'], { show: 'temple', view: 'spot' }) },
-  'cold-places': { about: "A cold island's own places, 2.5 km (easy), 5 km (medium) and 7.5 km (hard) out: its frozen pond, and its first gust of wind in the lull, as it stirs and as it blows (near home the gust is across a walk, further out across the hop after a rest)", tile: LANDSCAPE, make: rows({ pond: { at: 'pond' }, 'gust, in the lull': { at: 'gust', gust: 'calm' }, 'gust, stirring': { at: 'gust', gust: 'warn' }, 'gust, blowing': { at: 'gust', gust: 'blow' } }, 'dist', ['2500', '5000', '7500'], { show: 'level', biome: 'cold', view: 'spot' }) },
+  'cold-places': { about: "A cold island's own places, 2.5 km (easy), 5 km (medium) and 7.5 km (hard) out: its frozen pond (no island in the world has one, so each distance has a made-up one that does), and its first gust of wind in the lull, as it stirs and as it blows (near home the gust is across a walk, further out across the hop after a rest)", tile: LANDSCAPE, make: seeded(rows({ pond: { at: 'pond' }, 'gust, in the lull': { at: 'gust', gust: 'calm' }, 'gust, stirring': { at: 'gust', gust: 'warn' }, 'gust, blowing': { at: 'gust', gust: 'blow' } }, 'dist', ['2500', '5000', '7500'], { show: 'level', biome: 'cold', view: 'spot' }), (q) => q.at === 'pond' && POND_SEEDS[q.dist]) },
   'critters': { about: "Every biome's crab and gull on an island 5 km out: a crab walking its line, with its claws up at someone near, just after it has bumped them, and sulking; a gull circling its patch, hanging before a dive, and diving", tile: LANDSCAPE, make: rows({ 'crab': { at: 'crab' }, 'crab, claws up': { at: 'crab', critter: 'alert' }, 'crab, a bump': { at: 'crab', critter: 'snap' }, 'crab, sulking': { at: 'crab', critter: 'sulk' }, 'gull': { at: 'gull' }, 'gull, hanging': { at: 'gull', critter: 'hang' }, 'gull, diving': { at: 'gull', critter: 'dive' } }, 'biome', [...ASHORE_BIOMES], { show: 'level', dist: '5000', view: 'spot' }) },
   'temple-places': { about: "The Sunken Temple's walkable level, place by place: the whole of it, the beach, the causeway, the colonnade, the portico, the hall, the treasury, the gable, the shrine and the breach", tile: LANDSCAPE, make: strip('at', ['overview', 'sea', 'beach', 'causeway', 'colonnade', 'portico', 'hall', 'treasury', 'gable', 'shrine', 'breach', 'lantern'], { show: 'ruins', view: 'spot' }, 3) },
   'temple-night': { about: "The Sunken Temple's walkable level at night: the glowing water, the hall, the treasury", tile: LANDSCAPE, make: strip('at', ['overview', 'causeway', 'colonnade', 'hall', 'treasury', 'lantern'], { show: 'ruins', view: 'spot', light: 'night' }, 3) },
