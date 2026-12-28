@@ -5154,7 +5154,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
-foot) is designed and is the next thing to build; its words wait to be approved.
+foot) is being built: the camp is a level on paper (26.1), nothing of it is in the game
+yet, and its words wait to be approved.
 Phases 22 and 23 are built and wait to be played: whether the slow walk under
 water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
@@ -6127,7 +6128,12 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     jump and no unsafe fall.
   - [ ] The words, drafted in [new-saltmarsh-text.md](new-saltmarsh-text.md)
     (43 lines): waiting to be approved.
-  - [ ] 26.1 The camp as a level on paper, and its check (needs no words).
+  - [x] 26.1 The camp as a level on paper at its four looks (`ashore/camp-level.js`):
+    trodden paths, the five places, the scaffolding's stair, and a check that
+    walks it (`campwalk`). Nothing in the game has changed. Only checked in Node:
+    nobody has walked it in the game. What came out different from the design is
+    under *26.1 as built* in the plan
+    ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
   - [ ] 26.2 The look, and 26.3 *Step ashore*: at the same time, after 26.1.
   - [ ] 26.4 Its people, the keepsake and the honour.
 
