@@ -6,6 +6,7 @@
 //   sky-light   the sky in a small cube: the light in the shade, and what smooth things mirror
 //   toon-light  what things are made of, in the toon material
 //   contact     the dark line where things touch: occlusion, and the last half metre of the sun's shadows
+//   sea-mirror  what the sea mirrors: the sky, and the ship and the land, from a small picture of them (sea-picture)
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
@@ -23,6 +24,8 @@ import { buildShadows, tightenShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
 import { installAir, setAir } from './render/air.js';
 import { SkyLight } from './render/sky-light.js';
+import { installMirror, setMirror } from './render/sea-mirror.js';
+import { SeaPicture } from './render/sea-picture.js';
 import { fromHemi, lightOn } from './render/sky-rules.js';
 import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
@@ -39,6 +42,7 @@ export function fxFlags(quality) {
   const f = Object.fromEntries(EFFECTS.map((k) => [k, on.includes(k)]));
   f.post = POST.some((k) => f[k]);
   f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
+  f.mirrored = f.mirror ? T.mirrored || 0 : 0;
   f.touch = T.touch || 1;
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
@@ -68,6 +72,8 @@ export class FX {
     if (f.skylight) this.skyLight = new SkyLight(renderer);
     this.seen = null; // what the light from the sky has to know of the next picture (update, lightFrom)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
+    if (f.mirror) installMirror(!!f.mirrored);
+    if (f.mirrored) this.seaPicture = new SeaPicture(renderer, f.mirrored);
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
   }
 
@@ -107,6 +113,7 @@ export class FX {
     glowBoost.value = on && this.flags.bloom ? 2.4 : 1;
     if (!on) rimUniforms.uRimStrength.value = 0;
     surfaceUniforms.uSurfOn.value = on ? 1 : 0;
+    setMirror(on);
     if (!on && this.seen) this.skyLight?.rest(this.seen.env);
     if (this.csm) {
       this.rig.visible = on;
@@ -207,6 +214,7 @@ export class FX {
   render(view, dt) {
     setAir(view.scene.fog, this.enabled, !this.pipeline);
     this.lightFrom(view, dt);
+    if (this.enabled) this.seaPicture?.draw(view);
     if (this.pipeline && this.enabled) this.pipeline.render(view, dt);
     else this.renderer.render(view.scene, view.camera);
   }
@@ -225,6 +233,7 @@ export class FX {
     if (!this.pipeline?.taa || !this.enabled) { this.lightFrom(view, dt, true); this.render(view, dt); return; }
     setAir(view.scene.fog);
     this.lightFrom(view, dt, true);
+    this.seaPicture?.draw(view);
     this.pipeline.settle(view, dt);
   }
 }

@@ -177,6 +177,7 @@ export function buildSeaSpire({ ground, peak = 300, glowMap = null }) {
   const puffMat = toonMaterial({ vertexColors: true, gradientMap: toonGradient() });
   const puffs = new THREE.InstancedMesh(puffGeo, puffMat, BANNER + SPRAY + COLLAR);
   puffs.frustumCulled = false;
+  puffs.userData.unmirrored = true; // (a ring of cloud with nothing under it is only a smear on the water)
   group.add(puffs);
   own.push(puffGeo, puffMat);
   const collar = Array.from({ length: COLLAR }, (_, i) => ({ a: (i / COLLAR) * TAU + rng() * 0.5, R: 125 + rng() * 50, y: peak - 95 + rng() * 40, s: 15 + rng() * 9, w: (0.006 + rng() * 0.005) * (i % 3 ? 1 : -1), k: rng() * TAU }));

@@ -1,6 +1,6 @@
 // Stylised ocean: deep navy water with teal wave faces, foam where the water breaks (the
 // lace by a shore and the open sea's whitecaps are sea-foam.js; this file keeps their drift),
-// a little sky reflection and a low-sun glitter path. One centre-weighted grid follows the camera.
+// what the water mirrors (render/sea-mirror.js; on Low a little of the sky's colour) and a low-sun glitter path. One centre-weighted grid follows the camera.
 // Three things larger than a wave give the eye something to read: paler water over the
 // shallows round a shore (shoreMap), darker gust bands running downwind, and the shadows of
 // the clouds. All three only colour the water; its shape, and how a boat rides it, is waves.js.
@@ -19,6 +19,7 @@ import { SEA_CAST, CAST_GLSL, takeCast } from './sea-shadow.js';
 import { drawing, quick, TRUST_ALL } from './render/drawing.js';
 import { NOISE, NOISE_TABLE_GLSL, noiseTable } from './sea-noise.js';
 import { fogUniforms } from './render/air.js';
+import { MIRROR_GLSL, takeMirror } from './render/sea-mirror.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, FOAM_GLSL, foamUniforms, freshFoam, stepFoam, moveFoam, showFoam } from './sea-foam.js';
 
 // A firework's light on the sea (fireworks/sky.js writes it; every Ocean reads it, as the
@@ -220,6 +221,7 @@ ${FOAM_GLSL}
 ${SHALLOWS_GLSL}
 ${CALM_GLSL}
 ${CAST_GLSL}
+${MIRROR_GLSL}
 void main() {
   vec2 p = vWorld.xz;
   // the weather's wave scale and swell as the sea zones leave them here (half in home
@@ -345,9 +347,14 @@ void main() {
   float burst = (step(distance(vWorld.xz, uBurst.xy), uBurst.z * 0.5) * 0.55 + step(distance(vWorld.xz, uBurst.xy), uBurst.z) * 0.45) * uBurst.w;
   light += uBurstCol * burst;
   vec3 lit = col * light + uBurstCol * burst * 0.07; // (and a little of it straight off the surface: red light is lost on blue water)
-  // sky reflection toward grazing angles: hazy grey-teal near the horizon
+  // what it mirrors, more toward grazing angles: the sky and what stands over the water (render/sea-mirror.js);
+  // on Low only the horizon's colour, a hazy grey-teal
   float F = 0.02 + 0.98 * pow(1.0 - max(dot(n, v), 0.0), 5.0);
+#ifdef SEA_MIRROR
+  lit = seaMirror(lit, vWorld, n, v, clamp(F, 0.0, 1.0), uSkyColor, 1.0 - calm, amp, dist, px);
+#else
   lit = mix(lit, uSkyColor * 0.9, clamp(F, 0.0, 1.0) * 0.24);
+#endif
   // off-white, slightly sea-tinted foam that doesn't glare
   vec3 foamCol = vec3(0.9, 0.95, 0.97) * min(light, vec3(1.05));
   lit = mix(lit, foamCol, max(foam, farFoam) * 0.94);
@@ -450,10 +457,10 @@ export class Ocean {
       uFine: drawing.fine,
     };
     if (quality !== 'low') this.uniforms.uNoise = { value: noiseTexture() };
-    this.material = followSea(takeCast(new THREE.ShaderMaterial({
+    this.material = followSea(takeMirror(takeCast(new THREE.ShaderMaterial({
       uniforms: this.uniforms, vertexShader, fragmentShader, fog: true,
       defines: quality === 'low' ? { LOW_Q: 1 } : {},
-    }))); // (drawn with the live sea's zones: waves.js, setWaveSea; and the shadows on it: sea-shadow.js)
+    })))); // (drawn with the live sea's zones: waves.js, setWaveSea; the shadows on it: sea-shadow.js; and what it mirrors)
     this.mesh = new THREE.Mesh(oceanGeometry(4200, segs), this.material);
     this.mesh.name = 'ocean';
     this.mesh.frustumCulled = false;

@@ -14,17 +14,18 @@
 //
 // No three.js here: tools/check.mjs reads it in Node (the `render` check).
 
-/** Every effect there is (fx.js), in the order they are listed in `?fx=`. `copy` is for the sea's reflections (25.8): no setting has it yet.
+/** Every effect there is (fx.js), in the order they are listed in `?fx=`. `copy` (the solid scene as it is before the sea) no setting has: nothing wants it yet.
  * `skylight` is the light in the shade taken from the sky, `surfaces` what things are made of, and `bumps` how their highlights break up (25.5).
- * `occlusion` and `contact` are the dark line where things touch (25.7): corners, and the last half metre of the sun's shadows. */
-export const EFFECTS = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'bumps', 'occlusion', 'contact'];
-const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'occlusion'];
+ * `occlusion` and `contact` are the dark line where things touch (25.7): corners, and the last half metre of the sun's shadows.
+ * `mirror` (25.8): the sea mirrors the sky, and what stands over the water too where a setting says how many pixels across that is drawn (`mirrored`). */
+export const EFFECTS = ['edges', 'bloom', 'grade', 'smaa', 'taa', 'copy', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'bumps', 'occlusion', 'contact', 'mirror'];
+const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim', 'air', 'skylight', 'surfaces', 'occlusion', 'mirror'];
 
 export const TIERS = {
   low: { name: 'Low', offered: true, effects: [], pixels: { desktop: 1, touch: 1 }, draw: 1 },
   medium: { name: 'Medium', offered: true, effects: [...ALWAYS, 'smaa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, touch: 1 },
-  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, touch: 1 },
-  ultra: { name: 'Ultra', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 1, touch: 2 },
+  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, touch: 1, mirrored: 384 },
+  ultra: { name: 'Ultra', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa'], pixels: { desktop: 2, touch: 1.5 }, draw: 1, touch: 2, mirrored: 768 },
 };
 
 /** The setting called `quality`; a name nobody knows (a newer save's, a typo) is High, as it always was. */

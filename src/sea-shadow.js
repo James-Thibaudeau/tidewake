@@ -62,6 +62,9 @@ function cutFor(material) {
   if (n) { material.defines = { ...material.defines, SEA_CAST: n }; material.needsUpdate = true; }
 }
 
+/** Show what lies on the water, or leave it out (the sea's own mirror picture: render/sea-picture.js). */
+export function showCast(on) { for (const m of takers) m.visible = on; }
+
 /** Each frame: how dark, and the maps themselves (three makes them the first time it draws one). `csm` null: no shadows now. */
 export function stepCast(csm, env) {
   castUniforms.uCast.value[0] = csm ? castStrength(env.lightDir.y, env.night, env.overcast) : 0;

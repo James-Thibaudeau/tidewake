@@ -5620,6 +5620,16 @@ phases (some of the plans' own moves) can be picked up any time.
     is more than one step in 255 out. The `foam` check holds the shader's bounds (`FOAM_MOST`) to its own sums. Numbers, and what was
     left out because it changed the look: *The sea, cheaper again* in [rendering-plan.md](rendering-plan.md).
     Not tried on a phone, in Safari, on an M1 or on another make of graphics card.
+  - [x] 25.8 the sea reflects ([#236](https://github.com/James-Thibaudeau/tidewake/pull/236)). On High and Ultra the water takes up
+    the ship, cliffs, houses and lit windows in thin painted slices that move with what they mirror, with a thin band of sky far off; the rest is the old sea.
+    (The first try was a truer mirror, and cost the sea some of its cartoon style. The second was painted, and flickered as the camera turned.)
+    Medium has the sky alone. Low is as it was, pixel for pixel, in three seas. It costs High about 0.5 ms a frame on the development Mac,
+    0.7 in the worst of five views at sea: a little over what it was allowed. From the usual camera behind the ship her own reflection is short, and
+    clouds aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
+    gallery's sheet `sea-mirror`, and frame by frame from the console, turning, tilting and in a storm.
+    Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
+  - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
+    [rendering-plan.md](rendering-plan.md).
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

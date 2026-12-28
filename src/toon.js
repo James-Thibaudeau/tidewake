@@ -102,7 +102,17 @@ export function outlineMaterial(width = 0.06, color = 0x1b2233) {
   m.userData.outline = true;
   m.userData.width = width; // (render/motion.js draws it again where it was)
   m.onBeforeRender = (renderer, scene, camera, geo, object) => { object.geometry = outlineGeometry(geo); };
+  inks.push(new WeakRef(m));
   return m;
+}
+const inks = []; // every outline material there is, for as long as something else holds on to it
+
+/** Outlines left out of a picture too small to show them (render/sea-picture.js), and back. */
+export function showInk(on) {
+  for (let i = inks.length - 1; i >= 0; i--) {
+    const m = inks[i].deref();
+    if (m) m.visible = on; else inks.splice(i, 1);
+  }
 }
 
 // Outline normals. Pushed out along a mesh's own normals, the hull splits at
