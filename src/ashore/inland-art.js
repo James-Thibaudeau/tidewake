@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { toonGradient, toonMaterial } from '../toon.js';
+import { madeOf } from '../render/surface-geo.js';
 import { TAU } from '../util.js';
 
 const WATER = { temperate: '#5fbfd0', rocky: '#5aa6b8', tropical: '#5fd3cf', volcanic: '#62aeb0', cold: '#cfe9f4' };
@@ -37,18 +38,18 @@ export function buildInlandArt(L, quality = 'high') {
     const g = new THREE.BoxGeometry(m.hx * 2, m.hy * 2, m.hz * 2);
     g.rotateY(m.rot);
     g.translate(m.x, m.y + m.hy, m.z);
-    stone.push(colour(g, STONE[L.biome] || STONE.temperate, 0.05, m.x * 3 + m.z));
+    stone.push(madeOf(colour(g, STONE[L.biome] || STONE.temperate, 0.05, m.x * 3 + m.z), 'masonry', 2)); // (its courses level: land-surfaces.js)
   }
   for (const P of I.pools) {
     if (P.sea) continue;
-    if (P.deep) stone.push(bed(L.T, P, BED[L.biome] || BED.temperate));
+    if (P.deep) stone.push(madeOf(bed(L.T, P, BED[L.biome] || BED.temperate), L.biome === 'tropical' ? 'sand' : 'stone', 0));
     const n = Math.max(7, Math.round((TAU * P.r) / 0.55));
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU, s = 0.22 + 0.06 * Math.sin(i * 2.7 + P.x);
       const g = new THREE.DodecahedronGeometry(s, 0);
       g.scale(1, 0.6, 1);
       g.translate(P.x + Math.cos(a) * (P.r + 0.1), P.y + s * 0.25, P.z + Math.sin(a) * (P.r + 0.1));
-      stone.push(colour(g, STONE[L.biome] || STONE.temperate, 0.08, i + P.z));
+      stone.push(madeOf(colour(g, STONE[L.biome] || STONE.temperate, 0.08, i + P.z), 'stone', 0));
     }
   }
   add(stone, toonMaterial({ vertexColors: true, gradientMap: toonGradient() }));

@@ -2,7 +2,8 @@
 
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
-built and waits for a yes on its look before 25.6 takes it everywhere. 25.8 (the sea
+built, and on 2026-12-27 its look got its yes: everything gets it. 25.6 (surfaces everywhere)
+is under way in four parts; 25.6b, the islands and the shared props, is built. 25.8 (the sea
 reflects) is built and played; a little flicker is left for 25.8b.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
@@ -336,9 +337,9 @@ and compared.
 | 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
 | 25.3 | **Finish. Built.** Exposure, tone curve, a mood for each hour and weather, bloom for lights alone, dither (see *As built: 25.3*) | 25.1 |
 | 25.4 | **Air. Built.** The new fog chunk; every weather's range held (see *As built: 25.4*) | 25.1 |
-| 25.5 | **Sky light and one slice. Built, waiting for the verdict.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
-| — | **You look at it and say yes, or what to change** | 25.5 |
-| 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
+| 25.5 | **Sky light and one slice. Built.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
+| — | **You look at it and say yes, or what to change. Yes, everywhere (2026-12-27)** | 25.5 |
+| 25.6 | **Surfaces everywhere**, in four parts at once: (a) people, creatures, other ships and the dive sites; (b) every generated island and the shared props, **built** (see *As built: 25.6b*); (c) the towns; (d) the hand-built levels and their landmarks at sea | the yes; (b) first, as the others use its props |
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
@@ -348,7 +349,8 @@ and compared.
 - **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
   chunk and the frame's bones are different code. All three touch `fx.js`,
   so 25.2 should land its split first.
-- **25.6's four parts can run at once.** They touch different files.
+- **25.6's four parts can run at once.** They touch different files. (b) has the shared props, so it
+  merges before (d), which then merges `main` into its own and checks again. (a) and (c) went in first.
 - **The slice comes before the sweep on purpose.** Whether it still looks
   like Tidewake can only be judged by looking, and it is cheap to change on
   one ship and dear across 38 files.
@@ -531,8 +533,8 @@ the 0.5 set for the two together.
 
 ### As built: 25.5
 
-- **The slice** is the player's ship and the beach at **Thorn Cove** (`DRESSED` in
-  `ashore/beach-surfaces.js`: sand, rocks, crates, barrels, the palms, the rowboat). `Boat` is
+- **The slice** is the player's ship and the beach at **Thorn Cove** (sand, rocks, crates, barrels, the palms,
+  the rowboat; it was in `ashore/beach-surfaces.js`, now `land-surfaces.js`: *As built: 25.6b*). `Boat` is
   one class, so the Redwing and grandfather's ship have it too. Everything else is `plain`.
   What does reach everywhere is the light in the shade.
 - **The cube** (`render/sky-light.js`): the dome's own shader looked at from the middle of a
@@ -628,6 +630,33 @@ colour, collider or triangle.
 - **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
 - **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
 - **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.
+
+### As built: 25.6b
+
+- **Every generated island and every shared prop says what it is made of**, at sea and on foot: tropical, temperate, cold, volcanic, rocky and the
+  far sea's russet, their set pieces, ladders, vines, boulders, flowers, the rowboat and his last cairn. The towns and the hand-built levels use the same props, so
+  their crates, palms and rocks are dressed too; the rest of them is 25.6c and d.
+- **By its paint.** `src/land-surfaces.js` (pure; it takes over from `ashore/beach-surfaces.js`) is a table from a colour to a surface. `landPart` in `props.js` is `part` with
+  the table behind it; `part` itself still says nothing, so nobody's things are dressed for them. The ground goes by what each point is painted as (`groundKinds`, and `seaGroundKinds`
+  for the same island from the deck).
+- **Two new surfaces.** `cliff`, for big faces of rock: `stone`'s cracks came round every 2.6 m in a row on anything bigger than a boulder. `ash`, for black ground: rain pools and
+  the wet edge by the sea mirror the sky, and on black that was pale lakes in a storm and bright blue at noon, so ash takes neither. Clumps of leaves are `grass`, because `leaf`'s shine
+  made balloons of them; single leaves and fronds are `leaf`.
+- **Two faults of 25.5's, found on the way** (`toon-light.js`; no change of look). Things that mirror the sky, seen from far off, could come out as no number at all on some pixels, and the bloom
+  spread that into black blocks. And how a surface takes rain went triangle by triangle, so snow beside grass had saw-teeth in a storm; it blends now, as the paint does.
+- **Black blocks in the sea's reflection, looked for** in the small picture it is painted from: nothing dressed here puts a bad pixel in it, in 540 views (all 101 islands that aren't ports, from the deck and
+  off the beach, at noon and in a storm; ports, still water ashore, the kraken, ships). With the first of those two faults put back, 29 of 98 views had some. What was left came from the glow over a landing
+  beacon (`beaconMat` in `world.js`), off 76 of the 101 islands: older than this step, and mended on its own in [#251](https://github.com/James-Thibaudeau/tidewake/pull/251).
+- **What stays plain, and why:** the gulls and leaping fish of `sea-ambient.js`, too small, quick and far off for a mark to show, and whatever glows: lava, embers, lamps, the hot spring's water, the moonflowers.
+- **Cost:** 0.1 to 0.2 ms a frame off an island on High, 0.15 to 0.55 on foot, the dearest on a tropical island in a storm; 0.6 was allowed. Measured on the development Mac at
+  2048×1536 against High without surfaces, both versions as two frames of one page, timed turn and turn about, the quiet end of 20 to 24 readings, three runs of seven views. In two separate tabs the
+  tab in front came out about 1 ms dearer at sea whichever version it held. (That was before 25.9 was merged.) The middle run was on a busier machine, and two of its seven views came out at 0.7 and 0.8.
+- **Low is as it was, pixel for pixel**, in 28 of 29 pictures. The other is the ship, which differs by 3 steps in 255 at most, no more than the old game differs from itself.
+- **Looked at:** 27 gallery sheets, before and after, every cell: each biome at noon, sunset, night and in a storm, from the deck and on foot, the set pieces, the plans, the cairn.
+  A new sheet, `surfaces-islands`, has a row for each biome. In the running game: an island of each biome, every hand-built level and every town opened once, looking for black pixels and errors,
+  and a short tour on each of the four settings.
+- **Still weak:** past about 55 m the marks have faded out, so from the deck an island shows little of it but its colours and its wet sand. Volcanic ground in a storm is very dark, as it was.
+- **Not tried:** a phone, Safari, an M1. Nobody has played it by hand.
 
 ### As built: 25.6c
 
@@ -855,6 +884,7 @@ In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion
 `lens-rules.js` (pure), `motion-blur.js`, `light-shafts.js`, `soft-focus.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
+What the islands and the props are made of is `src/land-surfaces.js` (pure).
 
 ---
 

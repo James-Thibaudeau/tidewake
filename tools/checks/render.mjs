@@ -81,7 +81,7 @@ async function skyLight(errors) {
 }
 
 /** What things are made of (render/surfaces.js, surface-paint.js, toon-light.js). */
-async function surfaces(errors, islands) {
+async function surfaces(errors) {
   const { SURFACES, SURFACE_NAMES, SHINE, STEPS, MOST, FADE, AXIS, surfOf, surfaceAt } = await load('render/surfaces.js'), { SIZE, paintTile } = await load('render/surface-paint.js'), { BLOOM } = await load('render/look.js');
   const say = (t) => errors.push(`render/surfaces.js: ${t}`);
   if (SURFACE_NAMES[0] !== 'plain' || SURFACE_NAMES.length >= AXIS) say('plain comes first, and there is room for 63 more');
@@ -108,10 +108,25 @@ async function surfaces(errors, islands) {
   if (!direct.includes('dot( geometryNormal, directLight.direction )') || direct.includes('surfN')) errors.push('render/toon-light.js: the light must be worked out from the plain shape (geometryNormal), never the bumped one');
   if (/\bnormal\s*=[^=]/.test(text.replace(/surfN = normal;|vSurfNor = normal;/g, ''))) errors.push('render/toon-light.js: something changes `normal`, which the light and its shade are worked out from');
   if (!/if \(f\.surfaces\) installSurfaces/.test(source[join(SRC, 'fx.js')])) errors.push('fx.js: surfaces are compiled in only where the setting has them (Low: never)');
-  // the ship: every colour a part is given says what it is made of; and the beach is there
+  // the ship: every colour a part is given says what it is made of
   const made = source[join(SRC, 'boat', 'made-of.js')], known = new Set([...made.matchAll(/'(#[0-9a-f]{6})'/g)].map((m) => m[1]));
   for (const f of files) if (f.startsWith(join(SRC, 'boat')) && /from '\.\/made-of\.js'/.test(source[f])) source[f].split('\n').forEach((line, i) => { if (/\bpart\(/.test(line)) for (const [, c] of line.matchAll(/'(#[0-9a-f]{6})'/g)) if (!known.has(c)) errors.push(`${rel(f)}:${i + 1}: ${c} is in no list in boat/made-of.js: say what it is made of (or plain)`); });
-  for (const [, name] of (source[join(SRC, 'ashore', 'beach-surfaces.js')].match(/DRESSED = \[(.*)\]/)?.[1] || '').matchAll(/'([^']+)'/g)) if (!islands.some((I) => I.name === name)) errors.push(`ashore/beach-surfaces.js: no island is called "${name}"`);
+  // the land: the same of the shared props and the islands' pieces, each colour in one list of a surface there is; and every paint of the ground
+  const { LAND, groundKinds, seaGroundKinds } = await load('land-surfaces.js'), listed = new Map(), land = (t) => errors.push(`land-surfaces.js: ${t}`);
+  for (const [name, list] of Object.entries(LAND)) {
+    if (!SURFACES[name]) land(`there is no surface called "${name}"`);
+    for (const c of list) { if (listed.has(c)) land(`${c} is both ${listed.get(c)} and ${name}: keep it in one list, and pass \`surf\` where it is the other`); listed.set(c, name); }
+  }
+  const drawn = /\bnew THREE\.(Color|Mesh\w+Material)\(|toonMaterial\(|addColorStop|fillStyle|strokeStyle/; // (a picture's colours, or a material's: no shape is painted in them)
+  for (const f of files) if (/import \{[^}]*\blandPart\b[^}]*\} from/.test(source[f])) source[f].split('\n').forEach((line, i) => {
+    if (drawn.test(line) || (f === join(SRC, 'world.js') && !line.includes('landPart('))) return;
+    for (const [, c] of line.matchAll(/'(#[0-9a-f]{6})'/g)) if (!listed.has(c)) errors.push(`${rel(f)}:${i + 1}: ${c} is in no list in land-surfaces.js: say what it is made of (or plain)`);
+  });
+  for (const look of ['temperate', 'rocky', 'tropical', 'volcanic', 'cold', 'russet']) {
+    const kinds = groundKinds(look);
+    for (const f of ['levelgen.js', 'coast-art.js']) for (const [, , a, b] of source[join(SRC, 'ashore', f)].matchAll(/\bpaint\((.*?)('\w+')(?:(?: : |, )('\w+'))?\)/g)) for (const q of [a, b]) if (q && !(kinds[q.slice(1, -1)] > 0)) errors.push(`ashore/${f}: the ground's paint ${q} is not in land-surfaces.js`);
+  }
+  if ([{}, { volcanic: true }, { volcanic: true, ashen: true }].some((I) => seaGroundKinds(I).length !== 5 || seaGroundKinds(I).some((k, i) => (i < 4 ? !(k > 0) : k !== 0)))) land('the ground at sea is five kinds, and only the last (lava, which glows) is plain');
   return `${SURFACE_NAMES.length} surfaces`;
 }
 
@@ -230,7 +245,7 @@ export default async function render() {
     if (/colorWrite: false/.test(text) && !/\bunseen\(/.test(text)) errors.push(`${rel(f)}: a material with colorWrite: false opens alpha for what is drawn after it, and TAA reads alpha: wrap its mesh in unseen() (render/drawing.js)`);
     const own = (text.match(/new THREE\.ShaderMaterial\b/g) || []).length;
     if (own) shaders[name] = { makes: own, sharedAir: text.includes('#include <fog_fragment>') };
-    if (text.includes("setAttribute('color'") && !/madeOf\(|'aSurf'|townGeometry\(/.test(text)) painted.push(name); // (one that says what its shapes are made of is done)
+    if (text.includes("setAttribute('color'") && !/madeOf\(|'aSurf'|townGeometry\(|\blandPart\b/.test(text)) painted.push(name); // (one that says what its shapes are made of is done)
   }
   for (const k of Object.keys(K.materials)) if (!made.has(k)) errors.push(`${file}: nothing makes a ${k} any more: take it out`);
   for (const f of new Set([...Object.keys(shaders), ...Object.keys(K.shaders)])) {
@@ -247,7 +262,7 @@ export default async function render() {
   await skyLight(errors);
   await touching(errors, TIERS);
   await lens(errors, TIERS);
-  const made25 = await surfaces(errors, world.islands);
+  const made25 = await surfaces(errors);
   for (const p of new Set(places)) if (!world.islands.some((I) => I.name === p)) errors.push(`debug-render.js: a fixed view is of "${p}", and no island is called that`);
   return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); ${painted.length} files still to say what things are made of; ${made25}; ${look}` };
 }

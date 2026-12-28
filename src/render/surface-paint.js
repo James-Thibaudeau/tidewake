@@ -138,6 +138,8 @@ const PAINT = {
   boards(T) { T.boards(4, 2.6); for (let i = 0; i < 4; i++) T.grain(3, 1.7, 0.42, { from: (i + 0.2) / 4, to: (i + 0.8) / 4, sway: 0.008 }); },
   brick(T) { courses(T, 8, 4, 2.6); },
   drawn() {},
+  cliff(T) { cracks(T, 5, 2.4); T.flecks(14, 1.8, 0.04); T.blotch(4); },
+  ash(T) { T.ripples(4, 1.7, { swing: 0.03, long: 0.3, gap: 0.6 }); T.flecks(26, 2.2, 0.022); T.blotch(4); },
 };
 
 /** One surface's tile: SIZE × SIZE pixels of four bytes. */
