@@ -29,11 +29,12 @@ import { buildRidgeCloud } from './ridge-cloud.js';
 import { ridgeGroundMaterial } from './ridge-ground.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildRidgeLayout, WALK } from './ridge-layout.js';
-import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, nightParts, pillarParts, hutParts, signParts, waymarkParts } from './ridge-art.js';
+import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner, mouthLamps, stationParts, nightParts, pillarParts, hutParts, signParts, waymarkParts, MADE } from './ridge-art.js';
+import { dress } from '../dress.js';
 import { LINES } from '../story-text.js';
 
-function merged(parts) {
-  const g = mergeGeometries(parts);
+function merged(parts, made = MADE) {
+  const g = mergeGeometries(made ? dress(parts, made) : parts);
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -63,6 +64,7 @@ function terrainMesh(L, mat) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], 'drawn', 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   const mesh = new THREE.Mesh(g, mat);
@@ -163,13 +165,13 @@ export function buildRidgeLevel(I, opts = {}) {
   own.push(terrain.geometry, groundMat);
 
   // the paving; the railings; the rock and everything built
-  const paving = merged([...L.treads.flatMap(treadParts), ...L.pieces.flatMap(pieceArt)]);
+  const paving = merged([...L.treads.flatMap(treadParts), ...L.pieces.flatMap(pieceArt)], 'stone');
   const rails = merged(L.runs.flatMap(railRunParts));
   const lamps = mouthLamps(L), liners = L.tunnels.map((t, k) => tunnelLiner(L, k));
   const things = merged([...liners.flatMap((l) => l.stones), ...lamps.iron, ...stationParts(L.station), ...L.pillars.flatMap(pillarParts), ...hutParts(L.hut), ...signParts(L.sign), ...waymarkParts(L), ...rowboatStakeParts(L.rowboat)]);
   own.push(paving, rails, things);
   // the tunnels' liners: the mountain over each tunnel and the arch through it, in the ground's colours, seen from both sides
-  const linerGeo = merged(liners.map((l) => l.rock)), linerMat = ridgeGroundMaterial({ side: THREE.DoubleSide });
+  const linerGeo = merged(liners.map((l) => l.rock), 'drawn'), linerMat = ridgeGroundMaterial({ side: THREE.DoubleSide });
   const liner = new THREE.Mesh(linerGeo, linerMat);
   liner.name = 'ridge:tunnels';
   group.add(liner);
@@ -180,14 +182,14 @@ export function buildRidgeLevel(I, opts = {}) {
     group.add(mesh);
     if (inked) group.add(new THREE.Mesh(geo, thinOutline));
   }
-  const glowGeo = merged(lamps.glow), glowMat = new THREE.MeshBasicMaterial({ color: C.lamp });
+  const glowGeo = merged(lamps.glow, null), glowMat = new THREE.MeshBasicMaterial({ color: C.lamp });
   own.push(glowGeo, glowMat);
   group.add(new THREE.Mesh(glowGeo, glowMat));
   const face = signFace(L.sign);
   group.add(face.mesh);
   // after dark: the red light on the radar mast (it blinks), and the lit windows of the station's building and the hut
   const lit = nightParts(L.station, L.hut), redMat = new THREE.MeshBasicMaterial({ color: C.red }), RED = new THREE.Color(C.red);
-  const paneGeo = merged(lit.panes), paneMat = new THREE.MeshBasicMaterial({ color: C.lamp, transparent: true, opacity: 0, depthWrite: false });
+  const paneGeo = merged(lit.panes, null), paneMat = new THREE.MeshBasicMaterial({ color: C.lamp, transparent: true, opacity: 0, depthWrite: false });
   const red = new THREE.Mesh(lit.red, redMat), panes = new THREE.Mesh(paneGeo, paneMat);
   red.name = 'ridge:mast-light'; panes.name = 'ridge:windows';
   group.add(red, panes);

@@ -73,8 +73,6 @@
     "ashore/inland-art.js",
     "ashore/levelgen.js",
     "ashore/moves.js",
-    "ashore/ridge-art.js",
-    "ashore/ridge.js",
     "ashore/town-art.js",
     "ashore/town-inside.js",
     "ashore/volcanic-life.js",
@@ -82,7 +80,6 @@
     "ghost-model.js",
     "outfit-kit.js",
     "props.js",
-    "sea-ridge.js",
     "sea-town.js",
     "sea-wonders.js",
     "world.js"

@@ -14,6 +14,8 @@ import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { noise2, lerp, smoothstep } from '../util.js';
 import { WALK } from './ridge-layout.js';
+import { paints } from '../dress.js';
+import { madeOf } from '../render/surface-geo.js';
 
 export const C = {
   heather: '#6f9150', broom: '#8fa650', moss: '#587a46',
@@ -24,6 +26,11 @@ export const C = {
   white: '#f3f1ea', whiteShade: '#d5d6d2', wood: '#8a643c', woodDark: '#6a4a2b', roof: '#7a4a3a', door: '#4a3526',
   yellow: '#f2c230', red: '#c8322c', lamp: '#ffd98a', iron: '#3b3f45', grey: '#8d949b', panel: '#dfe3e6', glass: '#33414d', brass: '#b8923a',
 };
+/** What each paint is, on what is built here (dress.js); the paving and the rock are all stone, and the ground and the liners `drawn` (ridge-ground.js). The radar ball, the waymarks' stripes and lamps are only their colour. */
+export const MADE = paints({
+  stone: [C.paving, C.paving2, C.step, C.kerb, C.stone, C.stoneDark], plaster: [C.white, C.whiteShade], iron: [C.rail, C.railDark, C.iron, C.grey], wood: [C.wood, C.woodDark, C.door],
+  tile: [C.roof], glass: [C.glass], brass: [C.brass], plain: [C.yellow, C.red, C.lamp, C.panel],
+});
 const HEATHER = new THREE.Color(C.heather), BROOM = new THREE.Color(C.broom), MOSS = new THREE.Color(C.moss), ASH = new THREE.Color(C.ash), ASH2 = new THREE.Color(C.ash2), BAND = new THREE.Color(C.band), BASALT = new THREE.Color(C.basalt);
 const DRY = new THREE.Color('#9a9461'), ROCK = new THREE.Color();
 const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
@@ -239,7 +246,7 @@ export function stationParts(S) {
   ball.deleteAttribute('uv');
   ball.computeVertexNormals();
   ball.translate(S.x, y + T.high + S.r * 0.82, S.z);
-  P.push(ball);
+  P.push(madeOf(ball, 'plain'));
   // the door, on the side the summit's paving is, and its steps
   const dx = Math.cos(-0.5), dz = Math.sin(-0.5);
   at(box(0.1, 1.5, 0.75), C.door, { x: dx * (T.r + 0.02), y: 0.72 + 0.75, z: dz * (T.r + 0.02), ry: 0.5 });
@@ -297,7 +304,7 @@ export function hutParts(h) {
   roof.translate(0, -roof.boundingBox.min.y, 0);
   const ridge = roof.boundingBox.max.y - roof.boundingBox.min.y;
   return [
-    placed(box(2 * h.hx, h.high + 0.6, 2 * h.hz), C.stone, p, { y: h.y + h.high / 2 - 0.3 }, { c2: C.stoneDark, split: 0.3, soft: 0.3 }),
+    madeOf(placed(box(2 * h.hx, h.high + 0.6, 2 * h.hz), C.stone, p, { y: h.y + h.high / 2 - 0.3 }, { c2: C.stoneDark, split: 0.3, soft: 0.3 }), 'masonry', 2),
     placed(roof, C.roof, p, { y: h.y + h.high - 0.06 }),
     placed(box(2 * h.hx + 0.08, 0.5, 2 * h.hz + 0.08), C.stoneDark, p, { y: h.y + 0.05 }),
     placed(box(0.5, 1.0, 0.5), C.stoneDark, p, { x: h.hx - 0.5, y: h.y + h.high + ridge - 0.2 }),
