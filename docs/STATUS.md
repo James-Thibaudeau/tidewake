@@ -5629,7 +5629,7 @@ phases (some of the plans' own moves) can be picked up any time.
     clouds aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
     gallery's sheet `sea-mirror`, and frame by frame from the console, turning, tilting and in a storm.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
-  - [x] 25.8b, the sea's reflections hold still (PRLINK), waiting to be played. They flickered for three reasons, each measured: the rows of slices raced through the ship's
+  - [x] 25.8b, the sea's reflections hold still ([#249](https://github.com/James-Thibaudeau/tidewake/pull/249)), waiting to be played. They flickered for three reasons, each measured: the rows of slices raced through the ship's
     reflection as the camera went round her (they go round with her now), the waves threw far slices up and down (they lean them less, and hardly at all far off), and the small picture was blurred on a grid (a true blur now).
     At a real turn's speed 2 to 30 times fewer pixels flicker, by day and at night. Low and Medium are as they were, and it costs the same within 0.05 ms.
     **Look at this one:** a port seen from far off and low down is mirrored in tidier slices, where it was thin broken streaks. One number brings the streaks back, and their flicker.
