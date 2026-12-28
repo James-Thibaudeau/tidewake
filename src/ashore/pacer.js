@@ -62,7 +62,7 @@ function relicArt() {
     uniforms: { uTime: waveUniforms.uTime },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uTime; varying vec2 vUv;
-      void main(){ float a = pow(1.0 - vUv.y, 1.6) * (0.55 + 0.2 * sin(uTime * 3.0 + vUv.x * 12.566));
+      void main(){ float a = pow(max(1.0 - vUv.y, 0.0), 1.6) * (0.55 + 0.2 * sin(uTime * 3.0 + vUv.x * 12.566));
         // sRGB colour, decoded so it matches with or without the linear post pipeline
         gl_FragColor = vec4(sRGBTransferEOTF(vec4(1.0, 0.82, 0.35, 1.0)).rgb, a);
         #include <colorspace_fragment>

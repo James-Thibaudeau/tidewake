@@ -17,6 +17,7 @@ gallery.set({ light: 'sunset' })           // change some parameters, keep the r
 gallery.show({ show: 'ship', tier: 4, view: 'sail' })   // the game's own lens and distance
 gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea without its large features
 gallery.set({ view: 'sun', day: 0.735 })                // into the sun at any hour (0.5 = noon); the `sun` sheet has dawn to sunset
+gallery.set({ view: 'against', day: 0.735 })            // the same with the subject before the sun: light shafts, on Ultra (`quality=ultra`; sheet `shafts`)
 gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
 gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
 gallery.show({ show: 'ship', view: 'over', weather: 'breezy' })   // the sea from over the masthead: whitecaps and lace
@@ -46,7 +47,7 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `show=island&piece=<kind>&at=piece` (the island the world gives it; `pick=1` the next). Ashore:
   `show=level&piece=<kind>&at=piece&view=spot`. Sheets `pieces`, `pieces-round`, `pieces-new` (the last six), `pieces-ashore`, `pieces-sea`.
 - `surface`: what things are made of (Phase 25.5): `show=surface&view=spot`, `kind=<one of them>` or all, each on a ball and a block.
-  Sheets `surfaces`, `surfaces-ship`, `surfaces-beach` (Thorn Cove, the one dressed beach: `show=level&name=Thorn Cove&at=beach|sand&view=spot`).
+  Sheets `surfaces`, `surfaces-ship`, `surfaces-beach` (Thorn Cove: `show=level&name=Thorn Cove&at=beach|sand&view=spot`), `surfaces-islands` (an island of every biome, on foot, at sea and in a storm).
 - `cairn`: his last cairn (Phase 24.5): alone, `show=cairn&view=spot`, with `lift=0..1` (the top stone) and `explorer=1`;
   on the far island that has it, `at=stand|page|beach` ashore and `at=sea|sail|island` at sea (`from=<degrees>` turns the landing).
   Sheets `cairn`, `cairn-places`.

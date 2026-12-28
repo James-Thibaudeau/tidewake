@@ -19,15 +19,19 @@
 // buildWreckSite draws what is left on the rock once she is raised: a buoy where she lay,
 // and a plaque on the rock her bow was jammed on.
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from './props.js';
+import { part as plainPart, merge, propMaterial, thinOutline } from './props.js';
+import { made, making } from './made.js';
 import { SHIP, HULL_Y, WAYS, LAUNCH_RULES, slipwayFrame } from './restore-rules.js';
 import { smoothstep } from './util.js';
 
+const part = making(plainPart);
 const C = {
-  wood: '#6a4527', dark: '#3b2614', inner: '#553620', deck: '#9a7046', deck2: '#8a6238', rib: '#7a5333',
-  oak: '#c4945c', keel: '#cfa36a', sail: '#efe3c4', red: '#c8322b', brass: '#c9a44a', gold: '#d9a93a',
-  house: '#8a623c', trim: '#e3d6b4', rope: '#d9c08a', way: '#7a5333', way2: '#5a3b22', barrel: '#8a5a32',
-  band: '#4a3423', pole: '#9a7a50', plank: '#a8834f', block: '#6e4a2a',
+  dark: made('planed', '#3b2614'), inner: made('wood', '#553620'), wood: made('planed', '#6a4527'), deck: made('wood', '#9a7046'), deck2: made('wood', '#8a6238'),
+  oak: made('planed', '#c4945c'), oak2: made('wood', '#c9a46e'), oak3: made('wood', '#bb9560'), keel: made('planed', '#cfa36a'), rib: made('spar', '#7a5333'),
+  mast: made('spar', '#3b2614'), stay: made('rope', '#3b2614'), snapped: made('wood', '#d9c7a0'), sail: made('sailcloth', '#efe3c4'), red: '#c8322b', white: '#e3d6b4',
+  brass: made('brass', '#c9a44a'), gold: made('brass', '#d9a93a'), house: made('planed', '#8a623c'), trim: made('planed', '#e3d6b4'),
+  way: made('wood', '#7a5333'), way2: made('wood', '#5a3b22'), barrel: made('wood', '#8a5a32'), band: made('iron', '#4a3423'), pole: made('spar', '#9a7a50'),
+  plank: made('wood', '#a8834f'), block: made('wood', '#6e4a2a'),
 };
 const R = SHIP.r, R_IN = SHIP.r - 0.18, HALF = SHIP.half;
 const DECK = SHIP.deck, DW = Math.sqrt(R * R - (HULL_Y - DECK) ** 2) - 0.12;   // the deck, and its half-width
@@ -141,16 +145,16 @@ function paneParts() {
 function rig(P, stage) {
   for (const M of MASTS) {
     const top = HULL_Y + M.h;
-    P.push(part(new THREE.CylinderGeometry(0.22, 0.34, top - DECK + 0.4, 9), C.dark, { y: (DECK + top) / 2 - 0.2, z: M.z }));
+    P.push(part(new THREE.CylinderGeometry(0.22, 0.34, top - DECK + 0.4, 9), C.mast, { y: (DECK + top) / 2 - 0.2, z: M.z }));
     P.push(part(new THREE.CylinderGeometry(0.5, 0.5, 0.18, 9), C.dark, { y: HULL_Y + M.yards[0] - 0.6, z: M.z }));   // the top
     M.yards.forEach((y, i) => {
-      P.push(part(new THREE.CylinderGeometry(0.12, 0.12, M.w[i], 6), C.dark, { y: HULL_Y + y, z: M.z + 0.3, rz: Math.PI / 2 }));
+      P.push(part(new THREE.CylinderGeometry(0.12, 0.12, M.w[i], 6), C.mast, { y: HULL_Y + y, z: M.z + 0.3, rz: Math.PI / 2 }));
       if (stage >= 5) P.push(part(new THREE.CylinderGeometry(0.32, 0.32, M.w[i] * 0.92, 8), C.sail, { y: HULL_Y + y - 0.3, z: M.z + 0.42, rz: Math.PI / 2, sz: 0.8 }));
     });
   }
   // the bowsprit, and her figurehead under it: a gilded carving leaning out over the water
   const root = [0, HULL_Y + 0.25, HALF + SHIP.bow - 0.8], tip = [0, HULL_Y + 1.7, HALF + SHIP.bow + SHIP.sprit];
-  P.push(rod(root, tip, 0.2, C.dark, 7));
+  P.push(rod(root, tip, 0.2, C.mast, 7));
   const fz = HALF + SHIP.bow - 0.1, fy = HULL_Y - 0.3;
   P.push(part(new THREE.ConeGeometry(0.42, 1.5, 8), C.gold, { y: fy, z: fz + 0.3, rx: 1.0 }));
   P.push(part(new THREE.SphereGeometry(0.32, 8, 6), C.gold, { y: fy + 0.75, z: fz + 0.75 }));
@@ -159,13 +163,13 @@ function rig(P, stage) {
   // shrouds to both rails, the stays between the masts and out to the bowsprit, a red pennant and her flag
   for (const M of MASTS) {
     const top = HULL_Y + M.yards[0] - 0.5;
-    for (const s of [-1, 1]) for (const dz of [-1.2, 0, 1.2]) P.push(rod([s * 0.3, top, M.z], [s * (R - 0.05), HULL_Y + 0.1, M.z + dz - 0.6], 0.03, C.dark, 3));
+    for (const s of [-1, 1]) for (const dz of [-1.2, 0, 1.2]) P.push(rod([s * 0.3, top, M.z], [s * (R - 0.05), HULL_Y + 0.1, M.z + dz - 0.6], 0.03, C.stay, 3));
   }
-  P.push(rod([0, HULL_Y + MASTS[0].h, MASTS[0].z], [0, HULL_Y + MASTS[1].yards[0], MASTS[1].z], 0.035, C.dark, 3));
-  P.push(rod([0, HULL_Y + MASTS[1].h, MASTS[1].z], tip, 0.035, C.dark, 3));
+  P.push(rod([0, HULL_Y + MASTS[0].h, MASTS[0].z], [0, HULL_Y + MASTS[1].yards[0], MASTS[1].z], 0.035, C.stay, 3));
+  P.push(rod([0, HULL_Y + MASTS[1].h, MASTS[1].z], tip, 0.035, C.stay, 3));
   P.push(part(box(0.05, 0.35, 2.6), C.red, { y: HULL_Y + MASTS[0].h - 0.3, z: MASTS[0].z - 1.4, ry: 0.06 }));
-  P.push(part(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 5), C.dark, { x: 1.7, y: HULL_Y + 1.6, z: -HALF + 0.4 }));
-  P.push(part(box(0.05, 0.9, 1.4), C.red, { x: 1.7, y: HULL_Y + 2.7, z: -HALF - 0.3 }), part(box(0.06, 0.26, 1.4), C.trim, { x: 1.7, y: HULL_Y + 2.7, z: -HALF - 0.3 }));
+  P.push(part(new THREE.CylinderGeometry(0.05, 0.06, 3.2, 5), C.mast, { x: 1.7, y: HULL_Y + 1.6, z: -HALF + 0.4 }));
+  P.push(part(box(0.05, 0.9, 1.4), C.red, { x: 1.7, y: HULL_Y + 2.7, z: -HALF - 0.3 }), part(box(0.06, 0.26, 1.4), C.white, { x: 1.7, y: HULL_Y + 2.7, z: -HALF - 0.3 }));
 }
 
 /** Her parts at a stage, in ship space: { hull (rolled while she lists), stern (stage 1: its own section), still (what doesn't list) }. */
@@ -181,14 +185,14 @@ function shipParts(stage) {
     if (stage === 2) {
       // new oak over her broken back, pale against the old planking, and new deck planks there too
       hull.push(onHull(new THREE.CylinderGeometry(R + 0.03, R + 0.03, 3.6, 18, 1, true, -1.25, 2.5), C.oak, { rx: Math.PI / 2, z: (BRK.fore + BRK.aft) / 2 }));
-      deck(hull, BRK.aft - 1, BRK.fore + 1, '#c9a46e', '#bb9560');
+      deck(hull, BRK.aft - 1, BRK.fore + 1, C.oak2, C.oak3);
     }
   }
   bow(hull);
   if (stage < 4) {
     // his old mast stump, snapped
-    hull.push(part(new THREE.CylinderGeometry(0.36, 0.42, 3.2, 9), C.dark, { y: DECK + 1.6, z: MASTS[0].z }));
-    hull.push(part(new THREE.ConeGeometry(0.44, 0.6, 7), '#d9c7a0', { y: DECK + 3.4, z: MASTS[0].z, rx: 0.5 }));
+    hull.push(part(new THREE.CylinderGeometry(0.36, 0.42, 3.2, 9), C.mast, { y: DECK + 1.6, z: MASTS[0].z }));
+    hull.push(part(new THREE.ConeGeometry(0.44, 0.6, 7), C.snapped, { y: DECK + 3.4, z: MASTS[0].z, rx: 0.5 }));
   } else rig(hull, stage);
   if (stage >= 3) hull.push(part(box(0.45, SHIP.keel, HALF * 2 + SHIP.bow * 0.6), C.keel, { y: SHIP.keel / 2, z: SHIP.bow * 0.3 }));
   // her cradle: blocks under the keel, a wider bed of planks over the rails, and shores to her sides
@@ -221,7 +225,7 @@ function wayParts(F) {
   // cross sleepers under the rails
   for (let z = zSea + 0.6; z < zLand; z += 1.6) P.push(part(box(BED_W * 2, 0.2, 0.5), C.way2, { y: BED - 0.1, z }));
   // a capstan at the top, to haul her up (and, one day, to let her go)
-  P.push(part(new THREE.CylinderGeometry(0.5, 0.6, 1.2, 10), C.dark, { y: -WAYS.cradle + 0.3, z: zLand + 1.4 }));
+  P.push(part(new THREE.CylinderGeometry(0.5, 0.6, 1.2, 10), C.mast, { y: -WAYS.cradle + 0.3, z: zLand + 1.4 }));
   for (const a of [0, Math.PI / 2]) P.push(part(box(2.6, 0.12, 0.12), C.deck2, { y: -WAYS.cradle + 0.75, z: zLand + 1.4, ry: a }));
   return P;
 }
@@ -345,9 +349,9 @@ export function buildWreckSite() {
   const group = new THREE.Group();
   group.name = 'wreck-site';
   const geo = merge([
-    part(new THREE.CylinderGeometry(0.55, 0.7, 0.8, 10), '#d8342c', { y: 0.2 }),
-    part(new THREE.CylinderGeometry(0.42, 0.55, 0.5, 10), '#f4efe4', { y: 0.85 }),
-    part(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 5), '#3b2614', { y: 1.7 }),
+    part(new THREE.CylinderGeometry(0.55, 0.7, 0.8, 10), made('planed', '#d8342c'), { y: 0.2 }),
+    part(new THREE.CylinderGeometry(0.42, 0.55, 0.5, 10), made('planed', '#f4efe4'), { y: 0.85 }),
+    part(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 5), C.mast, { y: 1.7 }),
     part(new THREE.SphereGeometry(0.2, 8, 6), '#d8342c', { y: 2.45 }),
   ]);
   const buoy = new THREE.Group();
@@ -355,10 +359,10 @@ export function buildWreckSite() {
   buoy.position.set(0.5, 0, 2);
   // the plaque: on the rock the bow leaned on (ashore/wreck.js SHELF), facing the way in from astern
   const pg = merge([
-    part(new THREE.CylinderGeometry(0.12, 0.14, 1.4, 6), '#3b2614', { y: 0.7 }),
+    part(new THREE.CylinderGeometry(0.12, 0.14, 1.4, 6), C.mast, { y: 0.7 }),
     part(box(1.1, 0.75, 0.1), C.brass, { y: 1.45, rx: -0.35 }),
-    part(box(0.9, 0.06, 0.02), '#7a5a24', { y: 1.55, z: 0.06, rx: -0.35 }),
-    part(box(0.7, 0.06, 0.02), '#7a5a24', { y: 1.38, z: 0.04, rx: -0.35 }),
+    part(box(0.9, 0.06, 0.02), made('brass', '#7a5a24'), { y: 1.55, z: 0.06, rx: -0.35 }),
+    part(box(0.7, 0.06, 0.02), made('brass', '#7a5a24'), { y: 1.38, z: 0.04, rx: -0.35 }),
   ]);
   const plaque = new THREE.Group();
   plaque.add(new THREE.Mesh(pg, propMaterial), new THREE.Mesh(pg, thinOutline));

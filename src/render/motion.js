@@ -1,5 +1,5 @@
 // The motion buffer: how far each thing that moves has moved on the picture since the last frame. TAA reads it to
-// find where a pixel was (taa.js, by way of ink.js), and motion blur will.
+// find where a pixel was (taa.js, by way of ink.js), and motion blur which way to smear it (motion-blur.js).
 //
 // What stands still isn't in it (`STILL`): its motion is the camera's, which the depth says well enough. Movers are
 // found, not listed: anything solid drawn this frame whose place has changed since the last, with nothing to tag and
@@ -7,6 +7,9 @@
 // where each point is and where it was: by the thing's own place, its bones (people, creatures), its instance's
 // (the kraken's arms) or its points, where the page itself moves them (sails, flags, clothes). What a shader of its own
 // moves (the sea) counts as standing still; TAA's own care takes up what is left.
+//
+// `yours`: you and your ship, which motion blur leaves sharp. While it wants them (null otherwise) everything under those is drawn here, moved or
+// not, and says so in the third channel.
 import * as THREE from 'three';
 import { drawing, INK_WIDTH_GLSL, INK_TO_EYE } from './drawing.js';
 
@@ -65,13 +68,15 @@ ${INK_TO_EYE}
   gl_Position = projectionMatrix * modelViewMatrix * vec4(now.xyz, 1.0);
 }`;
 const FRAG = /* glsl */ `
+uniform float uYours;
 varying vec4 vNow;
 varying vec4 vWas;
 void main() {
   if (vWas.w <= 1e-4) discard;
-  gl_FragColor = vec4((vNow.xy / vNow.w - vWas.xy / vWas.w) * 0.5, 0.0, 1.0);
+  gl_FragColor = vec4((vNow.xy / vNow.w - vWas.xy / vWas.w) * 0.5, uYours, 1.0);
 }`;
 
+const under = (o, roots) => { for (let p = o; p; p = p.parent) if (roots.includes(p)) return true; return false; };
 const same = (a, b) => { for (let i = 0; i < 16; i++) if (Math.abs(a[i] - b[i]) > 1e-7) return false; return true; };
 
 /** A copy of a list of matrices as a texture, four texels to each. */
@@ -89,7 +94,8 @@ export class Motion {
     this.parts = new WeakMap(); // its skeleton, or its instances' matrices → the same for them
     this.points = new WeakMap(); // a shape whose points the page moves → where they were
     this.kinds = new Map();     // the shader for each kind of thing
-    this.movers = [];           // this frame's: { o, geometry, m (its material), now, was, parts, own (its points moved too) }
+    this.movers = [];           // this frame's: { o, geometry, m (its material), now, was, parts, own (its points moved too), yours }
+    this.yours = null;          // the things motion blur leaves sharp, with all they hold (fx.js), or null
     this.frame = 0;
     // three only draws inside a render: one thing that draws the rest when its turn comes
     const all = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial());
@@ -151,13 +157,13 @@ export class Motion {
       const at = o.matrixWorld.elements, P = this.partsOf(o), own = this.pointsMoved(geometry);
       let R = this.was.get(o);
       if (!R) { this.was.set(o, { at: Float64Array.from(at), frame: this.frame }); continue; }
-      const moved = !same(R.at, at);
-      if (!cut && R.frame === this.frame - 1 && (moved || own || P?.moved) && P !== false) {
+      const moved = !same(R.at, at), yours = !!this.yours && under(o, this.yours);
+      if (!cut && R.frame === this.frame - 1 && (moved || own || P?.moved || yours) && P !== false) {
         R.now ||= new THREE.Matrix4(); R.before ||= new THREE.Matrix4();
         R.now.multiplyMatrices(now, o.matrixWorld);
         R.before.multiplyMatrices(was, _m.fromArray(R.at));
         if (P) P.tex ||= partsTexture(P.last);
-        this.movers.push({ o, geometry, m, now: R.now, was: R.before, parts: P, own });
+        this.movers.push({ o, geometry, m, now: R.now, was: R.before, parts: P, own, yours });
       }
       if (moved) R.at.set(at);
       R.frame = this.frame;
@@ -169,7 +175,7 @@ export class Motion {
     const ink = m.userData.width !== undefined, key = `${o.isSkinnedMesh ? 'bones' : o.isInstancedMesh ? 'crowd' : 'thing'}${ink ? ' ink' : ''}${own ? ' cloth' : ''}${m.side}`;
     let K = this.kinds.get(key);
     if (!K) {
-      const uniforms = { uNow: { value: null }, uWas: { value: null } };
+      const uniforms = { uNow: { value: null }, uWas: { value: null }, uYours: { value: 0 } };
       if (ink) { uniforms.uOutline = { value: 0 }; uniforms.uInkPixel = drawing.ink; }
       if (o.isSkinnedMesh || o.isInstancedMesh) uniforms.uParts = { value: null };
       // (drawn at the depth it already has: a hair nearer, so rounding can't lose it)
@@ -183,7 +189,7 @@ export class Motion {
   drawAll(renderer, scene, camera) {
     for (const M of this.movers) {
       const K = this.materialFor(M), U = K.uniforms;
-      U.uNow.value = M.now; U.uWas.value = M.was;
+      U.uNow.value = M.now; U.uWas.value = M.was; U.uYours.value = M.yours ? 1 : 0;
       if (U.uOutline) U.uOutline.value = M.m.userData.width;
       if (U.uParts) U.uParts.value = M.parts.tex;
       K.uniformsNeedUpdate = true;

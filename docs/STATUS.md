@@ -5121,7 +5121,7 @@ and 16 working lines to be read (section 13 of
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
-Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
+Phase 25 is in 25.6 (surfaces everywhere, in four parts). Left over from shipped
 phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
@@ -5592,8 +5592,8 @@ phases (some of the plans' own moves) can be picked up any time.
     Tried from the console in every weather, at sea and ashore. **Nobody has played it by
     hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
     without it, to compare.
-  - [ ] 25.5 light from the sky, and one slice of what things are made of ([#232](https://github.com/James-Thibaudeau/tidewake/pull/232)): **built, waiting for a
-    yes on the look** before 25.6 takes it to everything. On Medium, High and Ultra the shade takes the colour
+  - [x] 25.5 light from the sky, and one slice of what things are made of ([#232](https://github.com/James-Thibaudeau/tidewake/pull/232)). Its look got its
+    yes on 2026-12-27, for everything: that is 25.6. On Medium, High and Ultra the shade takes the colour
     of the sky it faces, everywhere, as bright as before. The ship (the Redwing and grandfather's too)
     and one beach, Thorn Cove, say what they are made of: planks, staves, rope, ripples in sand and
     a wet edge to it, brass that mirrors the sky in three steps, wood and sand that darken in rain. Low is as it was.
@@ -5605,11 +5605,32 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6d what things are made of, on the hand-built levels and their landmarks at sea ([#248](https://github.com/James-Thibaudeau/tidewake/pull/248)): **built, waiting for a look**.
-    All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
-    stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.1 to 0.35 ms a frame on High.
-    What was learnt and what is weak: *As built: 25.6d* in [rendering-plan.md](rendering-plan.md). Each level was opened in the running game with no errors.
-    **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+  - [ ] 25.6 surfaces everywhere, in four parts. (a), (b) and (c) are in; (d) is left, and uses (b)'s props.
+    - [x] (a) surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
+      buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
+      Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
+      What stayed plain and why: *As built: 25.6a* in [rendering-plan.md](rendering-plan.md). Looked at before and after on 22 gallery sheets, and tried from the console
+      in a town, the wardrobe, a storm, a dive and by a whale, dolphins, turtles, an iceberg, a bottle and a castaway. Looked at by hand: it looks right. Not tried on Medium, Ultra, a phone or an M1.
+      `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without any surfaces, to compare.
+    - [x] (b) every generated island and the shared props ([#250](https://github.com/James-Thibaudeau/tidewake/pull/250)): **built, and merged on the user's word (2026-12-27)**. On Medium, High and Ultra rock has cracks,
+      sand has ripples and a wet edge, crates and jetties have planks, trunks have bark, and ground darkens in rain, in every biome, from the deck and on foot.
+      Two new surfaces: `cliff` for big faces of rock, `ash` for black ground. Low is as it was. It costs 0.1 to 0.2 ms a frame at sea and up to about 0.55 on foot on the development Mac.
+      Two faults of 25.5's went with it: black blocks far off on things that mirror the sky, and saw-teeth where snow meets grass in a storm.
+      Numbers, what stays plain and what is weak: *As built: 25.6b* in [rendering-plan.md](rendering-plan.md). Every biome, set piece and plan looked at before and after
+      in four lights, and every level and town opened once in the game. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+      `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror,blur,soft` is High without surfaces, to compare.
+    - [x] (c) what the port towns are made of ([#246](https://github.com/James-Thibaudeau/tidewake/pull/246)): **built, and its look agreed (2026-12-27)**. On Medium, High and Ultra every town, from the
+      sea and on foot, says what it is: courses in stone and brick, tiles, thatch, weatherboards, planks, plaster, rope, cloth, iron,
+      and streets that take the rain. The pagoda inside and New Saltmarsh too. Windows, lamps and paper screens glow as they did. Low is as it was, pixel for pixel.
+      It costs 0.24 to 0.42 ms a frame in a street on the development Mac. What was built, five new surfaces and what is weak: *As built: 25.6c* in [rendering-plan.md](rendering-plan.md).
+      Every port looked at on gallery sheets at noon, sunset, night and in a storm. Walked from the console, pier to every door to the bench, at Port Haven, Coralgate, Brightwater, Rowanmouth,
+      Warmwell and Lionhead (up the pagoda), in rain at each (the last few steps at Brightwater by the test walker alone). **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+      - Seen on the way, not fixed: on top of Coralgate's gate two floors lie at the same height and flicker through each other (as before).
+    - [ ] (d) what things are made of, on the hand-built levels and their landmarks at sea ([#248](https://github.com/James-Thibaudeau/tidewake/pull/248)): **built, waiting for a look**.
+      All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
+      stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.1 to 0.35 ms a frame on High.
+      What was learnt and what is weak: *As built: 25.6d* in [rendering-plan.md](rendering-plan.md). Each level was opened in the running game with no errors.
+      **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
     or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre
     to what throws them. On foot the shadows round you are finer, with clean edges. Not on the sky, the sea or anything that glows. Low is
@@ -5634,8 +5655,24 @@ phases (some of the plans' own moves) can be picked up any time.
     clouds aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
     gallery's sheet `sea-mirror`, and frame by frame from the console, turning, tilting and in a storm.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
-  - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
-    [rendering-plan.md](rendering-plan.md).
+  - [x] 25.8b, the sea's reflections hold still ([#249](https://github.com/James-Thibaudeau/tidewake/pull/249)). Played by hand, and it looks fine. They flickered for three reasons, each measured: the rows of slices raced through the ship's
+    reflection as the camera went round her (they go round with her now), the waves threw far slices up and down (they lean them less, and hardly at all far off), and the small picture was blurred on a grid (a true blur now).
+    A few pixels that are no number (from the beams over treasure islands) left black ticks on the water; they are left out now.
+    At a real turn's speed less than half as many pixels flicker in every view tried, and round the ship by day a tenth or fewer. Low and Medium are as they were, and it costs the same within 0.05 ms.
+    A port seen from far off and low down is mirrored in tidier slices, where it was thin broken streaks. One number brings the streaks back, with a little under half of the old flicker there.
+    Left: at night her lamplit sails still jump a little in the water as you turn, and near a lit town the larger waves still move the bright slices. Numbers: *As built: 25.8b* in [rendering-plan.md](rendering-plan.md).
+    Not tried on a phone, in Safari or on an M1.
+  - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
+    at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
+    switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the
+    view from a town's bench has a soft background; the creator has one on High too. Low and Medium are as they were, pixel for pixel, in five moments.
+    The blur costs up to 0.27 ms on High on the development Mac, a little over the 0.2 it was allowed. High's worst view wasn't timed again: the machine was too busy.
+    Numbers, what is weak and the dials: *As built: 25.9* in [rendering-plan.md](rendering-plan.md). Looked at in the running game from the console: a hard turn, both runs,
+    a walk, the creator, a bench by day, dusk and night, a low sun, and every cut. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+  - [x] Fix: black blocks from two more bad pixels ([#251](https://github.com/James-Thibaudeau/tidewake/pull/251)). The beam glows (an island's treasure, a quest's
+    spot, a race's buoys, a town's lamps on the water, a relic) took a power of a number that can fall just below zero at a shape's edge, which is no number at all;
+    in the sea's picture one such pixel spreads. They stop at zero now. A far port's lamp had no brightness until the islands' first update; it starts as by day.
+    Nothing looks different. The last such pixels in the sea's picture come from the ship's brass (`toon-light.js`), mended in 25.6b.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

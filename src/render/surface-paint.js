@@ -123,8 +123,23 @@ const PAINT = {
   tile(T) { courses(T, 4, 4, 3.4); },
   brass(T) { T.flecks(9, 1.5, 0.07, { lie: 0.2, spread: 0.5, deep: 0.8 }); },
   iron(T) { T.flecks(24, 3.4, 0.03, { deep: 1.1 }); T.blotch(6); },
-  glass() {}, skin() {}, drawn() {},
+  glass() {}, skin() {},
   cloth(T) { for (let i = 0; i < 4; i++) T.stroke([[0, i / 4], [1, i / 4]], 1.2, { taper: 0, deep: 0.3 }); },
+  leather(T) { T.flecks(16, 2, 0.09, { lie: Math.PI / 2, spread: 0.9, deep: 0.8 }); },
+  hide(T) { T.grain(7, 1.8, 0.34, { sway: 0.02, deep: 0.6 }); T.flecks(5, 1.6, 0.05, { lie: 0.5, spread: 0.6 }); },
+  shell(T) { for (let i = 0; i < 5; i++) { const v = (i + 0.5) / 5, a = 0.02 + T.rng() * 0.02; T.stroke([0, 1, 2, 3, 4, 5, 6].map((k) => [k / 6, v + a * Math.sin((k / 6) * TAU + i)]), 2.2, { taper: 0, deep: 0.9 }); } T.blotch(4); },
+  // straws down the slope, and the ragged foot of each layer across them
+  thatch(T) {
+    T.grain(46, 1.9, 0.2, { sway: 0.012 });
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { const v = (i + T.rng() * 0.5) / 9, u = k / 2 + 0.2 + (T.rng() - 0.5) * 0.05; T.stroke([[u, v], [u + 0.025, v + 0.05], [u - 0.01, v + 0.1]], 3); }
+    T.blotch(4);
+  },
+  roof(T) { courses(T, 4, 4, 3.4); },
+  boards(T) { T.boards(4, 2.6); for (let i = 0; i < 4; i++) T.grain(3, 1.7, 0.42, { from: (i + 0.2) / 4, to: (i + 0.8) / 4, sway: 0.008 }); },
+  brick(T) { courses(T, 8, 4, 2.6); },
+  drawn() {},
+  cliff(T) { cracks(T, 5, 2.4); T.flecks(14, 1.8, 0.04); T.blotch(4); },
+  ash(T) { T.ripples(4, 1.7, { swing: 0.03, long: 0.3, gap: 0.6 }); T.flecks(26, 2.2, 0.022); T.blotch(4); },
 };
 
 /** One surface's tile: SIZE × SIZE pixels of four bytes. */

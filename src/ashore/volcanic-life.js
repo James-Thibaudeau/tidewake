@@ -9,8 +9,7 @@
 // The lava's texture, the vents' steam and the crumbling pieces are exported
 // for Mount Cinderhorn's hand-built level (cinderhorn-life.js).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { propMaterial, thinOutline, part, merge, jitter } from '../props.js';
+import { propMaterial, thinOutline, landPart as part, merge, jitter } from '../props.js';
 import { toonMaterial } from '../toon.js';
 import { mulberry32, TAU, clamp } from '../util.js';
 import { pieceParts } from './pieces.js';
@@ -371,7 +370,7 @@ export function crumblingPieces(crumbles, bodyOf, { dark = false } = {}) {
   const emberHot = new THREE.MeshBasicMaterial({ vertexColors: true, color: dark ? '#8f7c68' : '#ffffff' });
   own.push(emberDim, emberHot);
   const pieces = crumbles.map((p) => {
-    const body = mergeGeometries(bodyOf(p)), cracks = mergeGeometries(emberParts(p));
+    const body = merge(bodyOf(p)), cracks = merge(emberParts(p));
     for (const g of [body, cracks]) { g.translate(-p.cx, -p.top, -p.cz); g.computeBoundingSphere(); }
     const holder = new THREE.Group();
     const glow = new THREE.Mesh(cracks, emberDim);

@@ -3,7 +3,7 @@
 // lines, planks bent round a hull and a pitched roof. Each returns a part in the
 // props style (props.js), ready to be merged into its kit.
 import * as THREE from 'three';
-import { part, jitter } from '../props.js';
+import { landPart as part, jitter } from '../props.js';
 import { FOOTING } from './set-pieces.js';
 
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -43,7 +43,7 @@ export function beam(a, b, w, color, r2 = 0, t = {}) {
   const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), len = D.length();
   const g = r2 ? cylG(r2, w, len, t.n || 7) : box(w, len, w);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, D.normalize()));
-  return part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color, { c2: t.c2, split: t.split });
+  return part(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color, { c2: t.c2, split: t.split, surf: t.surf, along: t.along });
 }
 
 /** A rowboat's lines: a round shape of radius 1 drawn out to a bow and a stern (along x), its ends swept up. */

@@ -168,7 +168,6 @@ src/
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the twelve flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
                   + flower-art.js (a flower ashore, glowing after dark) + flower-play.js (picking it),
-                  beach-surfaces.js (the one beach that says what it is made of, so far),
                   critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
                   they do) + critter-art.js (how they look, by biome), anchor-drag.js (the anchor in a storm while
@@ -270,6 +269,7 @@ src/
   moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
   dress.js        tells a place's painted shapes what they are made of, by its colours or a rule: the hand-built levels and the landmarks at sea
+  land-surfaces.js what the islands and the props are made of: a surface for each colour they are painted in (pure)
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
@@ -293,6 +293,8 @@ src/
   town-layout.js  where a port's town stands: the quay, streets, square, lots and their footings (ground, shore, piles), the feature's site, the slipway's lot, salt pans, from the island's own heights (pure)
   town-stair.js   Lanternfall's lantern stair step by step: what is drawn, walked on and hung with lanterns (pure)
   town-shapes.js  a town as triangles, a few batches however many houses; what it costs to draw, by count (pure)
+  town-made.js    what a town is made of: every colour of every kit and palette, which surface it is and which way its grain runs (pure)
+  town-material.js  the towns' material and shapes with those surfaces on them, turned with each house; on Low, the props' own
   town-near.js    a town up close: the near kit by style (door frames, sills, window boxes, signs, what each keeper sells, benches, a pump, nets, kerbs, washing), where it goes in a town level, its triangles and the budget on foot (pure)
   town-near-north.js the northern towns' near kit, as its differences from the home one: stone, coral and snow (pure)
   town-near-south.js  the southern near kit (Lanternfall, Brightwater, Windrest): what differs from the home one, and each palette's look (pure)
@@ -329,6 +331,7 @@ src/
   explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
   outfits.js      geometry for the clothes: tops, bottoms, boots, neckwear, bags, and the surface they lie on
   outfit-kit.js   the helpers every wearable is built with, and the head's size and place
+  made.js         colours that say what a thing is made of (brass, leather, hide), for people, creatures and what they carry
   outfit-head.js  the head: its shapes, the nose and ears, where the face goes
   outfit-face.js  the face texture: eyes, brows, mouth, cheeks
   outfit-hair.js  the hair styles, in locks from a scalp with a hairline
@@ -384,6 +387,10 @@ src/
   render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge, finer round you on foot
   render/contact.js the dark line where things touch: corners, and the last half metre of the sun's shadows
   render/contact-rules.js its reach and its two tones, taken from the light there is (pure)
+  render/lens-rules.js what the lens does to a finished frame, as numbers: how far things smear and when, when a low sun throws shafts, what goes soft (pure)
+  render/motion-blur.js motion blur at the helm, on a slide and on a run; you and your ship stay sharp
+  render/light-shafts.js shafts of light past what stands before a low sun (Ultra)
+  render/soft-focus.js a soft background, in the creator and at a town's bench
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
@@ -391,7 +398,7 @@ src/
   render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
   render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
-  render/surfaces.js what things are made of, as data: 23 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surfaces.js what things are made of, as data: 32 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
   render/surface-maps.js those marks as one texture array
   render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge

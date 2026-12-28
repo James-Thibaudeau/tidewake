@@ -608,6 +608,7 @@ export class Game {
     if (k === 'music') this.audio.setMusic(v);
     if (k === 'musicVol') this.audio.setMusicVolume(v);
     if (k === 'effects') this.fx?.setEnabled(v);
+    if (k === 'blur' && this.fx) this.fx.blurOn = v;
   }
 
   resetSave() { clearSave(); location.reload(); }

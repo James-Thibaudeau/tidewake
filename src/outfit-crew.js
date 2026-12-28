@@ -6,6 +6,7 @@
 // shape), so the pieces are built exactly as every other piece is. Each
 // function pushes its parts or returns one geometry, as its caller expects.
 import * as THREE from 'three';
+import { made } from './outfit-kit.js';
 
 const PI = Math.PI, TAU = Math.PI * 2;
 const cyl = (rt, rb, h, seg = 12, open = false, ts = 0, tl = TAU) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, ts, tl);
@@ -14,7 +15,7 @@ const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
 const tor = (r, t, rs = 5, ts = 12) => new THREE.TorusGeometry(r, t, rs, ts);
 const cone = (r, h, seg = 5) => new THREE.ConeGeometry(r, h, seg);
 
-const BRASS = '#d9a441', BRASS2 = '#a87a26', SILVER = '#d4d9de', SILVER2 = '#98a0a8', CREAM = '#f4ecdc';
+const [BRASS, BRASS2, SILVER, SILVER2] = ['#d9a441', '#a87a26', '#d4d9de', '#98a0a8'].map((hex) => made('brass', hex)), CREAM = '#f4ecdc';
 
 // ------------------------------------------------------------------- hats
 /** The hats, for outfit-hats.js: the cap's parts (it seats them), and the pencil in head space (`HC` is the head's centre). */
@@ -40,7 +41,7 @@ export const CREW_HATS = {
     const { part, group } = K, PAINT = '#f2c230', WOOD = '#ecc99a', LEAD = '#3a3530';
     const parts = [
       part(cyl(0.022, 0.022, 0.2, 6), PAINT, {}),
-      part(cyl(0.023, 0.023, 0.03, 6), '#c9a24a', { y: -0.1 }),
+      part(cyl(0.023, 0.023, 0.03, 6), made('brass', '#c9a24a'), { y: -0.1 }),
       part(cone(0.022, 0.05, 6), WOOD, { y: 0.125 }),
       part(cone(0.008, 0.018, 6), LEAD, { y: 0.154 }),
     ];

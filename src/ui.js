@@ -56,7 +56,7 @@ export class UI {
       'sailGauge', 'speedText', 'prompt', 'banner', 'bannerArt', 'bannerSub', 'bannerTitle', 'btnAction', 'btnActionLabel', 'btnSpy',
       'vignette', 'damageFlash', 'fade', 'loading', 'loadingText', 'title', 'btnContinue', 'btnNew', 'titleHint',
       'portScreen', 'portName', 'portGold', 'portHull', 'btnRepair', 'upgradeGrid', 'btnSetSail', 'btnStepAshore', 'btnTownBack', 'mapScreen', 'mapCanvas',
-      'mapStats', 'pauseScreen', 'setSound', 'setMusic', 'setMusicVol', 'setQuality', 'setEffects', 'controlsHelp', 'wreckScreen', 'wreckText',
+      'mapStats', 'pauseScreen', 'setSound', 'setMusic', 'setMusicVol', 'setQuality', 'setEffects', 'setBlur', 'blurNote', 'controlsHelp', 'wreckScreen', 'wreckText',
       'btnRespawn', 'confirm', 'confirmText', 'confirmYes', 'confirmNo', 'portTabs', 'paneShipwright', 'paneTailor',
       'tailorGrid', 'btnWardrobe', 'creatorScreen', 'questTracker', 'qtTitle', 'qtArrow', 'qtLabel', 'qtDist', 'compassQuest',
       'btnJournal', 'paneQuests', 'questCount', 'questOffers', 'questBadge', 'journalScreen', 'journalBody', 'journalClose',
@@ -154,6 +154,7 @@ export class UI {
     this.on('setMusic', () => { g.setSetting?.('music', !g.settings?.music); this.refreshSettings(); });
     this.el.setMusicVol?.addEventListener('input', (e) => g.setSetting?.('musicVol', Number(e.target.value)));
     this.on('setEffects', () => { if (g.settings?.quality === 'low') return; g.setSetting?.('effects', g.settings?.effects === false); this.refreshSettings(); });
+    this.on('setBlur', () => { if (!this.canBlur) return; g.setSetting?.('blur', g.settings?.blur === false); this.refreshSettings(); });
     this.on('setQuality', () => { g.setSetting?.('quality', nextQuality(g.settings?.quality)); this.refreshSettings(); });
     this.on('btnReset', async () => {
       const ok = await this.confirmBox('Erase your save and start a new voyage? This cannot be undone.', 'Erase & restart');
@@ -585,6 +586,17 @@ export class UI {
     const fxOn = s.quality !== 'low' && s.effects !== false;
     set(this.el.setEffects, fxOn, `Effects: ${fxOn ? 'On' : 'Off'}`);
     if (this.el.setEffects) this.el.setEffects.disabled = s.quality === 'low';
+    // (the system's own wish for less motion comes before the switch)
+    const calm = !!this.game.fx?.calm, blurOn = this.canBlur && s.blur !== false;
+    set(this.el.setBlur, blurOn, `Motion blur: ${blurOn ? 'On' : 'Off'}`);
+    if (this.el.setBlur) this.el.setBlur.disabled = !this.canBlur;
+    if (this.el.blurNote) this.el.blurNote.textContent = calm ? 'Motion blur stays off, as your device asks for less motion.' : 'Motion blur needs High or Ultra.';
+  }
+
+  /** Is the motion blur switch any use: a quality that has it, effects on, and a system that doesn't ask for less motion? */
+  get canBlur() {
+    const s = this.game.settings || {};
+    return s.effects !== false && !this.game.fx?.calm && tierOf(s.quality).effects.includes('blur');
   }
 
   // ------------------------------------------------------------ wreck

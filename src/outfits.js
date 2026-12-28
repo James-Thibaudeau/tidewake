@@ -7,12 +7,12 @@
 // coordinates below) lives in explorer.js; the numbers here are shared with it.
 import * as THREE from 'three';
 import { SKIN_TONES, HAIR_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
-import { part, mergeParts, inward, group, flat, cyl, sph, box, tor, cone, mix, PI, TAU, HC, HEAD_SCALE, GOLD } from './outfit-kit.js';
+import { part, mergeParts, inward, group, flat, cyl, sph, box, tor, cone, mix, made, PI, TAU, HC, HEAD_SCALE, GOLD } from './outfit-kit.js';
 import { buildHead } from './outfit-head.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
 import { HARBOR, harborTail, watchCloak, furCollar, SMOCK, smock, QUILTED, quilted, coralBrooch, redSash } from './outfit-town.js';
 
-export { part, mergeParts, HC, HEAD_SCALE };
+export { part, mergeParts, made, HC, HEAD_SCALE };
 
 // --------------------------------------------------------------- skeleton
 // Joint positions (root space unless noted) and the head centre, shared with
@@ -26,7 +26,8 @@ export const ARM_L1 = 0.28, ARM_L2 = 0.27;      // upper arm, forearm to the mid
 export const BONES = ['hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR', 'torso', 'shL', 'shR', 'elL', 'elR', 'head', 'tail1', 'tail2', 'hem'];
 
 // Fixed trim colours
-const BELT = '#5b3a1f', BUCKLE = '#ffd24a', GLOVE = '#8a5a32', SOCK = '#ffffff';
+const leather = (hex) => made('leather', hex);
+const BELT = leather('#5b3a1f'), BUCKLE = made('brass', '#ffd24a'), GLOVE = leather('#8a5a32'), SOCK = '#ffffff';
 
 function resolve(p) {
   const skin = color(SKIN_TONES, p.skin);
@@ -317,7 +318,7 @@ const tube = (r0, r1, y0, y1, col, seg = 10, t = {}) => part(cyl(r0, r1, y0 - y1
 const hoop = (r, th, y, col, t = {}) => part(tor(r, th, 5, 12), col, { y, rx: PI / 2, ...t });
 
 function buildLegs(B, p, c) {
-  const bst = p.bottom.style, bcol = c.bottom, boots = p.boots.style, kcol = c.boots;
+  const bst = p.bottom.style, bcol = c.bottom, boots = p.boots.style, kcol = c.boots, hide = leather(kcol.base), hide2 = leather(kcol.dark);
   const TH = HIP_Y - KNEE_Y, SH = KNEE_Y - ANKLE_Y;
   const long = bst === 'trousers' || bst === 'cargo';
   for (const s of [1, -1]) {
@@ -374,18 +375,18 @@ function buildLegs(B, p, c) {
         part(sph(0.052, 10, 6), c.skin, { y: -0.026, z: 0.05, sy: 0.62, sz: 2.0 }),
         part(sph(0.04, 8, 6), c.skin, { y: 0.0, z: -0.008 }),
         part(box(0.112, 0.022, 0.25), kcol.dark, { y: -0.059, z: 0.05 }),
-        hoop(0.043, 0.01, 0.022, kcol.base),
-        part(box(0.108, 0.018, 0.03), kcol.base, { y: -0.012, z: 0.105, rx: -0.3 }),
-        part(box(0.108, 0.018, 0.03), kcol.base, { y: -0.002, z: 0.04 }),
+        hoop(0.043, 0.01, 0.022, hide),
+        part(box(0.108, 0.018, 0.03), hide, { y: -0.012, z: 0.105, rx: -0.3 }),
+        part(box(0.108, 0.018, 0.03), hide, { y: -0.002, z: 0.04 }),
       );
     } else if (boots === 'tall') {
       K.push(
-        tube(0.071, 0.06, -0.09, -SH - 0.012, kcol.base, 14),
-        hoop(0.069, 0.014, -0.09, kcol.dark),
-        hoop(0.064, 0.009, -0.24, kcol.dark),
+        tube(0.071, 0.06, -0.09, -SH - 0.012, hide, 14),
+        hoop(0.069, 0.014, -0.09, hide2),
+        hoop(0.064, 0.009, -0.24, hide2),
         part(box(0.024, 0.03, 0.026), BUCKLE, { x: s * 0.066, y: -0.24 }),
       );
-      shoe(kcol.base, kcol.dark);
+      shoe(hide, kcol.dark);
     } else if (boots === 'woolSocks') {
       // Grandma's wool socks: pulled up the shin with the top rolled over, in plain old boots
       K.push(
@@ -394,14 +395,14 @@ function buildLegs(B, p, c) {
         flat(hoop(0.059, 0.006, -0.16, kcol.dark)),
         flat(hoop(0.057, 0.006, -0.2, kcol.dark)),
       );
-      shoe('#6e4224', '#35200f');
+      shoe(leather('#6e4224'), '#35200f');
     } else { // chunky
       if (!long) K.push(tube(0.053, 0.049, -0.19, -0.26, SOCK));
       K.push(
-        tube(0.062, 0.06, -0.245, -SH - 0.012, kcol.base, 12),
-        hoop(0.061, 0.014, -0.245, kcol.dark),
+        tube(0.062, 0.06, -0.245, -SH - 0.012, hide, 12),
+        hoop(0.061, 0.014, -0.245, hide2),
       );
-      shoe(kcol.base, kcol.dark);
+      shoe(hide, kcol.dark);
     }
   }
 }
@@ -412,7 +413,7 @@ const shirtR = (y) => (y <= 0.5 ? 0.235 - ((y - 0.13) / 0.38) * 0.03 : 0.205 * M
 // The fur parka (Frostspire's keepsake): thick and quilted, from the shoulders to below the hips, in the fur hood's
 // hide with the hood's fur at the collar, the cuffs and the hem, so that the two together look like one coat with
 // its hood up. Its own colours: the hood's are fixed, and so are these.
-const PARKA = { top: 0.5, hem: -0.15, r0: 0.248, r1: 0.292, quilt: [-0.05, 0.05, 0.15, 0.25, 0.35, 0.44], hide: '#8a6a4a', seam: '#6c5036', fur: '#f1e9da', bone: '#e4d8bd' };
+const PARKA = { top: 0.5, hem: -0.15, r0: 0.248, r1: 0.292, quilt: [-0.05, 0.05, 0.15, 0.25, 0.35, 0.44], hide: '#8a6a4a', seam: '#6c5036', fur: '#f1e9da', bone: made('shell', '#e4d8bd') };
 const parkaR = (y) => PARKA.r0 + (PARKA.r1 - PARKA.r0) * (PARKA.top - y) / (PARKA.top - PARKA.hem);
 // Shoulders for a garment worn over the shirt: [where its body ends, radius
 // there, how high it domes]. `open` is half the gap left down the front.
@@ -758,7 +759,7 @@ function buildNeck(B, p, c, tail, R) {
     const cols = ['#ffb3c1', '#fff4e6', '#f7d9a8', '#ffb3c1', '#fff4e6', '#f7d9a8', '#ffb3c1'];
     for (let i = 0; i < 7; i++) {
       const a = (i - 3) * 0.235, k = Math.abs(a) / 1.45, y = PENDANT_Y + (0.562 - PENDANT_Y) * k * k * (3 - 2 * k) - 0.012;
-      T.push(part(sph(i === 3 ? 0.029 : 0.024, 8, 6), cols[i], { ...onBody(R, a, y, 0.014), sy: 0.8, sz: 0.7 }));
+      T.push(part(sph(i === 3 ? 0.029 : 0.024, 8, 6), made('shell', cols[i]), { ...onBody(R, a, y, 0.014), sy: 0.8, sz: 0.7 }));
     }
   } else if (st === 'whaleTail') {
     // A whale's tail carved from driftwood, hanging on a dark cord: the same
@@ -774,7 +775,7 @@ function buildNeck(B, p, c, tail, R) {
     T.push(group(tailParts, { ...onBody(R, 0, PENDANT_Y, 0.016), s: 1.3 }));
   } else if (st === 'idol') {
     // Tumbledown Key's idol on a plaited cord: a squat little figure of green stone, all head, with gold eyes
-    const CORD = '#7a5426', JADE = '#5fae8c', JADE2 = '#3f8a6c', GOLD = '#f2c94c';
+    const CORD = '#7a5426', JADE = '#5fae8c', JADE2 = '#3f8a6c', GOLD = made('brass', '#f2c94c');
     T.push(cord(CORD, R, PENDANT_Y, 0.007));
     const idol = [
       part(sph(0.011, 6, 4), CORD, { y: -0.002 }),
@@ -806,14 +807,14 @@ function buildNeck(B, p, c, tail, R) {
 // Straps stand this proud of the clothes, enough to lie over pocket flaps, lapels and collars
 const STRAP = 0.021;
 function buildExtra(B, p, c, R) {
-  const T = B.torso, st = p.extra.style, ec = c.extra;
+  const T = B.torso, st = p.extra.style, ec = c.extra, hide = leather(ec.dark);
   const top = p.top.style;
   if (st === 'satchel') {
     // One strap from the bag, up across the chest, over the right shoulder
     // and down the back to the bag again. The bag hangs behind the left hip,
     // clear of the arm.
     const bagA = 2.2, bagY = 0.1;
-    T.push(band(ec.dark, R, [
+    T.push(band(hide, R, [
       [bagA, bagY + 0.03], [1.45, 0.16], [0.5, 0.27], [-0.4, 0.44], [-0.85, 0.552],
       [-PI / 2, 0.572],
       [-PI + 0.85, 0.552], [-PI + 0.4, 0.447], [-PI - 0.05, 0.341], [-PI - 0.5, 0.236], [bagA - TAU, bagY + 0.03],
@@ -821,16 +822,16 @@ function buildExtra(B, p, c, R) {
     // the bag is a solid thing: placed on the shaped hip, not reshaped with the cloth
     const r = R(bagY) + 0.006, x = r * Math.sin(bagA) * bodyWidth(bagY), z = r * Math.cos(bagA) * bodyDepth(bagY);
     T.push(rigid(group([
-      part(box(0.07, 0.15, 0.18), ec.base, { x: 0.035, y: -0.045 }),
-      part(box(0.078, 0.065, 0.19), ec.dark, { x: 0.037, y: 0.01 }),
+      part(box(0.07, 0.15, 0.18), leather(ec.base), { x: 0.035, y: -0.045 }),
+      part(box(0.078, 0.065, 0.19), hide, { x: 0.037, y: 0.01 }),
       part(box(0.02, 0.032, 0.032), BUCKLE, { x: 0.08, y: -0.02 }),
     ], { x, y: bagY, z, ry: Math.atan2(x, z) - PI / 2 + 0.25 })));
   } else if (st === 'backpack') {
     const z = -((CHEST_R[top] ?? 0.232) + 0.07);
     T.push(
-      part(box(0.3, 0.3, 0.14), ec.base, { y: 0.3, z }),
-      part(box(0.31, 0.11, 0.152), ec.dark, { y: 0.41, z }),
-      part(box(0.2, 0.1, 0.04), ec.dark, { y: 0.22, z: z - 0.08 }),
+      part(box(0.3, 0.3, 0.14), made('cloth', ec.base), { y: 0.3, z }),
+      part(box(0.31, 0.11, 0.152), hide, { y: 0.41, z }),
+      part(box(0.2, 0.1, 0.04), hide, { y: 0.22, z: z - 0.08 }),
       part(box(0.03, 0.035, 0.02), BUCKLE, { y: 0.37, z: z - 0.08 }),
       part(cyl(0.055, 0.055, 0.34, 10), '#e8dcc0', { y: 0.5, z, rz: PI / 2 }), // bedroll
     );
@@ -845,7 +846,7 @@ function buildExtra(B, p, c, R) {
         front.push([s * a, y]);
         if (y > 0.3) rear.unshift([s * (PI - a), y]);
       }
-      T.push(band(ec.dark, R, [...front, ...rear], 0.04, STRAP, 2));
+      T.push(band(hide, R, [...front, ...rear], 0.04, STRAP, 2));
     }
   } else if (st === 'apron') {
     apron(T, B.hem, c, crewKit(R));   // Hattie's (the old crew: outfit-crew.js)

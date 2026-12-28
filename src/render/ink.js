@@ -7,6 +7,7 @@
 //   flow    for TAA, a second picture (`textures[1]`): how far what is at each pixel has moved since the last frame, in
 //           shares of the picture (x, y); how far to trust the new frame there (z: drawing.js); and 1 in w if it was
 //           nowhere to be seen. Movers say so themselves (motion.js); the rest stood still, and only the camera moved.
+//           (-1 in w is you or your ship, which motion blur leaves sharp; TAA takes it as it takes a 0.)
 import * as THREE from 'three';
 import { Quad, QUAD_VERT } from './quad.js';
 import { TRUST_ALL } from './drawing.js';
@@ -75,14 +76,15 @@ void main() {
   if (dl < n) { n = dl; at = vUv - vec2(o.x, 0.0); }
   if (du < n) { n = du; at = vUv + vec2(0.0, o.y); }
   if (dd < n) { n = dd; at = vUv - vec2(0.0, o.y); }
-  vec2 m = texture(uMotion, at).xy;
+  vec3 moved = texture(uMotion, at).xyz;
+  vec2 m = moved.xy;
   float lost = 0.0;
   if (m.x > ${(STILL / 2).toFixed(1)}) {
     vec2 now = at - uShift;
     vec4 was = uBack * vec4(now * 2.0 - 1.0, n * 2.0 - 1.0, 1.0);
     if (was.w > 1e-5) m = now - (was.xy / was.w * 0.5 + 0.5); else lost = 1.0;
   }
-  outFlow = vec4(lost > 0.5 ? vec2(0.0) : m, clamp(c.a / ${TRUST_ALL}, 0.0, 1.0), lost);
+  outFlow = vec4(lost > 0.5 ? vec2(0.0) : m, clamp(c.a / ${TRUST_ALL}, 0.0, 1.0), moved.z > 0.5 ? -1.0 : lost);
 #endif
 }`;
 

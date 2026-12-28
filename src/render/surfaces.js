@@ -40,7 +40,17 @@ export const SURFACES = {
   glass: { rough: 0.06, metal: 0, mirror: 0.6, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   skin: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   cloth: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 0.5, mark: 0.08, wash: 0, wet: 0.12, drift: 0 },
-  drawn: { rough: 0.95, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0.26, drift: 0 },           // ground and stone whose own shader draws its detail (ashore/tumbledown-ground.js, ridge-ground.js): no marks over it, only rain
+  leather: { rough: 0.5, metal: 0, mirror: 0, bump: 0.2, grain: 0.34, mark: 0.14, wash: 0, wet: 0.14, drift: 0 },      // boots, belts, straps and bags
+  hide: { rough: 0.34, metal: 0, mirror: 0, bump: 0.1, grain: 5, mark: 0.08, wash: 0, wet: 0, drift: 0 },            // wet skin: a whale's, a seal's, the kraken's
+  shell: { rough: 0.4, metal: 0, mirror: 0, bump: 0.3, grain: 0.5, mark: 0.16, wash: 0.05, wet: 0.1, drift: 0 },       // a crab's, a turtle's, a clam's; horn, beak and hoof
+  // (walls and roofs are flat and big: with a shine the whole of one would flash at once, and rain runs off them)
+  thatch: { rough: 0.96, metal: 0, mirror: 0, bump: 0.4, grain: 1.7, mark: 0.24, wash: 0.08, wet: 0, drift: 0 },      // straw laid down a roof, in layers
+  roof: { rough: 0.8, metal: 0, mirror: 0, bump: 0.4, grain: 1.2, mark: 0.3, wash: 0.1, wet: 0, drift: 0 },           // tiles and slates on a roof: as `tile`, but dull
+  boards: { rough: 0.8, metal: 0, mirror: 0, bump: 0.5, grain: 1.1, mark: 0.32, wash: 0.09, wet: 0, drift: 0 },       // a wall of boards, and the timbers in one, painted, tarred or bare: as `wood`, but dull
+  brick: { rough: 0.86, metal: 0, mirror: 0, bump: 0.4, grain: 1.0, mark: 0.24, wash: 0.09, wet: 0.28, drift: 0 },    // small courses: a chimney, setts in a street
+  drawn: { rough: 0.9, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0.3, drift: 0 },               // ground and stone whose own shader draws the marks (ashore/town-ground.js, tumbledown-ground.js, ridge-ground.js): only the rain shows
+  cliff: { rough: 0.8, metal: 0, mirror: 0, bump: 0.6, grain: 3.4, mark: 0.26, wash: 0.07, wet: 0.34, drift: 1 },     // stone on a big face: its cracks come in patches, so the tile doesn't show
+  ash: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 2.8, mark: 0.2, wash: 0.08, wet: 0, drift: 1 },               // black sand and cinders: they drink the rain (a pool on black ground reads as ice)
 };
 export const SURFACE_NAMES = Object.keys(SURFACES);
 

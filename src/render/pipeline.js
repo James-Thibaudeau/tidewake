@@ -7,7 +7,9 @@
 //   motion   where the things that move were a frame ago (motion.js)
 //   inked    the scene with its ink, and how everything has moved (ink.js)
 //   full     the frames so far, blended into one steady picture at the canvas's size (taa.js)
-//   screen   bloom, exposure, tone and mood (finish.js), then SMAA for a setting without TAA
+//    ├ soft     …with what is far off out of focus, in the creator and from a town's bench (soft-focus.js)
+//    └ smeared  …and smeared along the way things move, in a hard turn, a slide or a run (motion-blur.js)
+//   screen   bloom, a low sun's shafts of light (light-shafts.js), exposure, tone and mood (finish.js), then SMAA for a setting without TAA
 //
 // fx.js builds one for a setting that has any effect on a picture and calls render() each frame; settle() is for a
 // picture drawn once (the gallery, debug.frame()). After a cut (another scene or camera, a jump, a resize) nothing of the frames before
@@ -20,6 +22,9 @@ import { Motion } from './motion.js';
 import { Taa, jitter, JITTERS } from './taa.js';
 import { buildFinish, buildSmaa } from './finish.js';
 import { Contact } from './contact.js';
+import { MotionBlur } from './motion-blur.js';
+import { SoftFocus } from './soft-focus.js';
+import { LightShafts } from './light-shafts.js';
 
 // A camera that has gone further than this in one frame (m, or the cosine of how far it has turned) has been moved, not steered.
 const JUMP = { metres: 12, turn: Math.cos((35 * Math.PI) / 180), fov: 12 };
@@ -56,13 +61,16 @@ export class Pipeline {
     if (f.taa) {
       this.taa = new Taa();
       this.mover = new Motion();
-      // (the scene's own depth, to draw the movers inside)
-      this.motion = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RGFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: this.scene.depthTexture });
+      // (the scene's own depth, to draw the movers inside; a third channel for what motion blur leaves sharp)
+      this.motion = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: f.blur ? THREE.RGBAFormat : THREE.RGFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: this.scene.depthTexture });
       this.before = inked(); // (the last frame's: they take turns)
       for (const t of [this.inked, this.before]) t.textures[1].minFilter = t.textures[1].magFilter = THREE.NearestFilter;
     }
     const F = buildFinish(renderer, camera, f);
     this.finish = F.pass; this.grade = F.grade;
+    this.blur = f.blur ? new MotionBlur() : null;
+    this.soft = f.soft ? new SoftFocus(f.softAt) : null;
+    this.shafts = f.shafts ? new LightShafts(F.grade) : null;
     if (f.smaa) {
       this.smaa = buildSmaa(renderer, camera, f.draw === 1);
       this.toned = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
@@ -86,6 +94,9 @@ export class Pipeline {
     for (const t of [this.scene, this.behind, this.motion, this.inked, this.before, this.toned, this.edged]) t?.setSize(sw, sh);
     this.contact?.setSize(sw, sh);
     this.taa?.setSize(w, h);
+    this.blur?.setSize(w, h);
+    this.soft?.setSize(w, h);
+    this.shafts?.setSize(sw, sh);
     // (with TAA the picture is finished at the canvas's size; without, at the size it was drawn, so SMAA sees its own pixels)
     const [fw, fh] = this.smaa ? [sw, sh] : [w, h];
     this.finish?.setSize(fw, fh); this.smaa?.setSize(fw, fh);
@@ -176,8 +187,15 @@ export class Pipeline {
       this.ink.draw(R, this.scene, this.inked, cam);
       picture = this.inked;
     }
-    if (taa) picture = this.taa.draw(R, this.inked, this.before, this.shift, cut);
-    if (!quiet) this.show(picture, cam, dt);
+    // (asked before the frames are blended: TAA then says how far each pixel has moved, in alpha)
+    const smears = !!this.blur && !quiet && taa && !this.out.has('blur') && this.blur.ready(dt, cut);
+    if (taa) picture = this.taa.draw(R, this.inked, this.before, this.shift, cut, smears);
+    if (!quiet) {
+      this.shafts?.draw(R, picture, this.scene, cam);
+      if (this.soft) picture = this.soft.draw(R, picture, view, cam, this.scene);
+      if (smears) picture = this.blur.draw(R, picture, this.inked.textures[1], dt);
+      this.show(picture, cam, dt);
+    }
     this.frame++;
     R.autoClear = clears;
   }
@@ -215,8 +233,13 @@ export class Pipeline {
 
   /** The parts that can be left out, for what each one costs (debug-render.js): by name, what leaves it out and hands back what puts it back. (The colours are wrong without TAA: the picture is still as the ink pass hands it over. It is for the clock, not the eye.) */
   parts() {
-    const C = this.contact, short = C?.lookShort && { 'contact shadows': () => { C.short = true; return () => { C.short = false; }; } };
+    const C = this.contact;
+    let short = C?.lookShort && { 'contact shadows': () => { C.short = true; return () => { C.short = false; }; } };
     const names = { 'where things touch': C && 'contact', 'motion buffer': this.taa && 'motion', taa: this.taa && 'taa', ink: !this.taa && 'ink', 'bloom + grade + tone': this.finish && 'finish', smaa: this.smaa && 'smaa' };
+    const lens = (P) => () => { P.out = true; return () => { P.out = false; }; };
+    if (this.blur?.want) names['motion blur'] = 'blur';
+    if (this.soft) short = { ...short, 'soft background': lens(this.soft) };
+    if (this.shafts) short = { ...short, 'light shafts': lens(this.shafts) };
     return { ...Object.fromEntries(Object.entries(names).filter(([, k]) => k).map(([name, k]) => [name, () => { this.out.add(k); return () => { this.out.delete(k); }; }])), ...short };
   }
 }

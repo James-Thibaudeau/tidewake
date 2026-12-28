@@ -9,14 +9,16 @@
 // and the bloom lights the water through it:
 //   ctx.glow(x, z, r, k)          a patch of glowing sea (the ocean shader's uBloom)
 import * as THREE from 'three';
-import { part, merge, propMaterial, propOutline, thinOutline } from './props.js';
+import { part as plainPart, merge, propMaterial, propOutline, thinOutline } from './props.js';
+import { made, making } from './made.js';
+import { madeOf } from './render/surface-geo.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { glowTexture } from './world.js';
 import { waveHeight } from './waves.js';
 import { SIGHTINGS } from './story-text.js';
 import { clamp, damp, lerp, smoothstep, mulberry32, TAU } from './util.js';
 
-const PI = Math.PI;
+const PI = Math.PI, part = making(plainPart);
 
 // --------------------------------------------------------------- waterspout
 const SPOUT = { light: '#e3ecf3', mid: '#a9bac9', dark: '#6f7c8b', cloud: '#5a6472', cloud2: '#454e5b' };
@@ -180,7 +182,7 @@ function shard(sides, r, h, { at = [0, 0], lean = [0, 0], slant = 0, tip = 0.3, 
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.computeVertexNormals();
-  return g;
+  return madeOf(g, 'ice');
 }
 
 let chunkGeo = null;
@@ -406,7 +408,7 @@ export class Bloom {
 let bottleGeo = null;
 function bottleGeometry() {
   if (bottleGeo) return bottleGeo;
-  const glass = '#3f9a6a', glass2 = '#2c7a52';
+  const glass = made('glass', '#3f9a6a'), glass2 = made('glass', '#2c7a52');
   const parts = [
     part(new THREE.CylinderGeometry(0.11, 0.11, 0.34, 10), glass, { y: 0.17, c2: glass2, split: 0.35 }),
     part(new THREE.SphereGeometry(0.11, 10, 6), glass2, { sy: 0.4 }),
