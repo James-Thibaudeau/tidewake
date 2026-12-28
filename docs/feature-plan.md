@@ -806,7 +806,7 @@ town at its last look with everything still to be found.
 | 26.0 | `feature/saltmarsh-walk` | **Shipped** ([#258](https://github.com/James-Thibaudeau/tidewake/pull/258)). This design and the draft words | — | Opus 5.6, high |
 | 26.1 | `feature/camp-level` | **Shipped** ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)), on paper: see *26.1 as built*. The camp as a level at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
 | 26.2 | `feature/camp-near` | **Built** (PRNUM): see *26.2 as built*. The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery, the `campnear` check | 26.1 | Opus 5.6, high |
-| 26.3 | `feature/camp-ashore` | *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
+| 26.3 | `feature/camp-ashore` | **Shipped** ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)), the button off until 26.4: see *26.3 as built*. *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
 | 26.4 | `feature/camp-folk` | Its people and their lines, the talk by look, the spoon pin, the honour, the docs | 26.2, 26.3; the words approved | Fable 5.2, high |
 
 - 26.1 needs no words, so it can start before they are approved.
@@ -854,7 +854,8 @@ across it to show why you can't go in.
 #### 26.2 as built
 
 `buildCampNear({ level, sea, low, parcel })` in `ashore/camp-art.js`, called as a
-town's is. It has been seen only in the gallery: nobody has walked it in the game.
+town's is. Seen in the gallery, and in the game from the console at look 2 for the
+most part; nobody has walked it by hand.
 
 What came out different:
 - **The sea draws from the level.** `sea-camp.js` builds `buildCampLevel` itself (4 ms)
@@ -876,6 +877,24 @@ What came out different:
 - **The paths are plain trodden earth**, not a town's hill path: that one's
   grass came up in patches on the sand.
 - The bench and the plank on two stones are the near kit's: from the sea there is none.
+- 26.3 landed first, so this PR joined the two (`ashore/town.js`).
+
+#### 26.3 as built
+
+- **The button is off.** `CAMP_BUTTON` in `towns.js` is `false`: 26.4 turns it on
+  in the same PR as its people, and `townplay` fails if one comes without the
+  other. `towns.canWalk` lets the camp in; `towns.offers` is what the port
+  screen asks.
+- **The bench's view is here, not in 26.4**: `TOPS['New Saltmarsh']`, Port
+  Haven's clock tower's view, clear at every look. Its `from: 3` is the look its
+  keepsake waits from. 26.4 adds `piece` and `wrap` there, and the line in
+  `KEEPSAKES`. Until something waits (`topWaits`), sitting down writes no record.
+- **At look 0 the score has no top**: the plank is 5 m from the board and there is
+  nothing to climb, so the last layer never plays (`climbOf`).
+- **Nobody is there, so nothing is said**, and no visit is counted
+  (`state.towns` has no New Saltmarsh yet). When the Redwing lies at the pier,
+  Sable stays aboard; once the camp has people they come ashore, as in a town.
+- **The bench's banner is the towns' own**: *"The best seat in New Saltmarsh"*.
 
 **Later, maybe:** building something with your own hands (carrying a beam up
 the scaffolding); a sixth look, years on, with the scaffolding down.

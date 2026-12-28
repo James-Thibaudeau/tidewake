@@ -79,6 +79,9 @@ export default async function honours() {
   expect(!W.chests.includes(world.islands.find((I) => I.name === SECRET_ISLANDS.ridge)?.id), 'the ridge walk\'s chest is counted: nothing may point to it');
   world.applyEruption(true, NAMES);
   expect(JSON.stringify(honourFacts(world, sites)) === JSON.stringify(W), "honourFacts changes when the mountain wakes: the ports and chests should be the world's as first laid out");
+  // (New Saltmarsh is not a tenth town: walked and sat in, it counts for neither of the two that count the nine)
+  const { townsWalked, benchesSat } = R, camped = { towns: { 'New Saltmarsh': { walked: 4, top: true, met: [] } } };
+  expect(!townsWalked(camped, W).length && !benchesSat(camped, W).length, "New Saltmarsh counts as one of the nine towns' streets or benches");
   world.applyEruption(false);
   // every chest counted is a chest on that island's level, and no other island but Saffron Reach and the ridge walk has one
   const layouts = { grove: 'buildGroveLayout', arch: 'buildArchwayLayout', ruins: 'buildTempleLayout', volcano: 'buildCinderhornLayout', frost: 'buildFrostspireLayout' };

@@ -5166,8 +5166,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
-foot) is being built: the camp is a level on paper (26.1) and has its look, from the sea and up close
-(26.2). Its words wait to be approved.
+foot) is being built: the camp has its look (26.2) and can be walked from the console at each of
+its four looks (26.3), players don't have the button yet, and its words wait to be approved.
 Phases 22 and 23 are built and wait to be played: whether the slow walk under
 water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
@@ -6151,9 +6151,24 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     close (`camp-near.js`, `ashore/camp-art.js`): tents with doors and guy ropes, logs and pots at
     the fires, washing, tools at the frames, each keeper's sign, the board, the
     bench. The check is `campnear`; the gallery has it at `show=street&port=New Saltmarsh&grown=0-3`
-    and the sheet `new-saltmarsh-street`. Seen only in the gallery, by day, at night and as
-    Low builds it: nobody has walked it in the game, and it hasn't been on a phone (PRNUM).
-  - [ ] 26.3 *Step ashore*. Whichever of 26.2 and 26.3 lands second puts `buildCampNear` in `ashore/town.js`.
+    and the sheet `new-saltmarsh-street`. Seen in the gallery by day, at night and on Low;
+    joined to 26.3's walk and tried in the game from the console (all four looks built and walked by
+    the test walker; on the stair, on the bench, a pane, away and back, at look 2). Nobody has walked it
+    by hand, and it hasn't been on a phone (PRNUM).
+  - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
+    walked in the game at each look, with the five places opening their panes,
+    the bench and its view, and the way back aboard. **The port screen doesn't
+    offer it yet**: the switch is `CAMP_BUTTON` in `src/towns.js`, `false` until
+    26.4 brings its people (`townplay` fails if one comes without the other).
+    Until then it is walked from the console, `n` being the look, 0 to 3:
+    `await tidewake.debug.town('New Saltmarsh', 'pier', n)`.
+    - Sitting on its bench keeps nothing, so walking it early uses up nothing of
+      26.4's. A keepsake will wait there only once the bell hangs (`from` in `TOPS`).
+    - Tried in the browser, before 26.2 was joined to it, at all four looks, wide and at phone size, by a script
+      on the game's own stick and keys: pier to each place, each pane opened and
+      closed, up to the bench, sat and got up, back aboard. Saves with 0 to 5
+      quests done, reloaded (3 to 5 on Low). Falling in, the Tailor's mirror, the
+      Redwing at the pier, a reload mid-walk. Not tried: a real phone, or by hand.
   - [ ] 26.4 Its people, the keepsake and the honour.
 
 ## Known issues
@@ -6321,8 +6336,13 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
   over at 60 frames a second, seven at 120). The dive now sets the arms whole: out to the sides, the
   same at any frame rate, never nearer than 0.56 m to the middle of a 0.32 m helmet in a jump. The gallery
   hid it, because the ship overhead posed the diver as well; it doesn't now, and has `at=fall`.
-- [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
-  most of them).
+- [x] ([#262](https://github.com/James-Thibaudeau/tidewake/pull/262)) Low saved only a fifth of a site's triangles (7 to 38% by kind). A site on Low is now
+  44 to 56% of High's: a reef 31,086 (it was 52,214), the drowned court 50,159 (62,071), the lip of the Deep 28,607 (47,231).
+  The sea floor on Low is 3,448 triangles, not 14,112 (4,176 at the lip, not 15,504), and no further from the ground you
+  walk on than High's is, because its squares are the noise's own (`dive-floor.js`). It was not most of
+  a site, as this said: lumps of coral and stone, with their ink, were more on a reef, so those have 32 triangles on
+  Low in place of 80. The rest of the settings are as they were. The `dive` check holds the floor's
+  triangles, its gaps and its seams; the lumps it can't count (three.js draws them): the gallery's note does. Not yet tried on a phone.
 - [ ] The lines written since the words were approved (section 8 of
   [dive-text.md](dive-text.md)) are still to be read.
 

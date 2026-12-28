@@ -228,7 +228,7 @@ src/
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
                   makes it fair, and the test walker) + town.js (a town's level in the game: the
                   near kit and the way up drawn, the sea's islands and boat lent to it) + camp-level.js (New
-                  Saltmarsh as a level at each of its four looks, from camp-layout.js, pure; on paper so far) + town-play.js (the
+                  Saltmarsh as a level at each of its four looks, from camp-layout.js, pure) + town-play.js (the
                   places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
                   walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
                   draws in all) + town-people-play.js (the game's side: who says what as you walk up) +
@@ -240,7 +240,8 @@ src/
                   court) + deep-layout.js (the lip of the Deep; both by hand) + dive-air.js (the dial, air bells, the hose's reach) +
                   dive-pilot.js (the test diver; all pure) + dive-tank-layout.js (the test tank:
                   one of everything, pure) + dive.js (a dive's level built: the art, the water, your ship
-                  moored overhead, bubbles) + dive-art.js (a site's layout drawn by its kind) + dive-kit.js
+                  moored overhead, bubbles) + dive-art.js (a site's layout drawn by its kind) + dive-floor.js
+                  (the sea floor's triangles, fewer on Low; pure) + dive-kit.js
                   (the parts: coral, rock, wreck, ice, bells, weed) + court-art.js (the court's walls, columns,
                   statues and carved fish) + deep-art.js (the edge, the cliff, and what is below) + dive-water.js (the water's colour, the
                   net of light, the sea's top from below, shafts, motes) + dive-play.js (a dive's game side: the
@@ -451,7 +452,7 @@ src/
   config.js       tuning constants and upgrade catalogue
   util.js         math and noise helpers
   debug.js        console helpers for testing (tidewake.debug)
-  debug-town.js   tidewake.debug.town(port?, at?): dock, step ashore and stand at a place
+  debug-town.js   tidewake.debug.town(port?, at?, look?): dock, step ashore and stand at a place
   debug-pilot.js  the test pilot behind tidewake.debug.cross(): one crossing of a rough zone, and what it cost the hull
   debug-income.js the test captain behind tidewake.debug.income(): late-game gold an hour, by source, from the real quest boards
   gallery/        the look-dev gallery: main.js (the page: scene, cameras, lighting, window.gallery),
