@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { noise2 } from '../util.js';
 import { SALT, saltGround, inTown } from './saltmarsh-layout.js';
+import { dress, paints } from '../dress.js';
 
 export const C = {
   ash: '#9a918b', ash2: '#877e78', ashDark: '#6b625d', wet: '#4a4340', strand: '#5f5652', rock: '#4a3d3a', rockDark: '#342a28', scorch: '#2a2120',
@@ -20,6 +21,11 @@ export const C = {
   bronze: '#b08a3c', bronzeDark: '#7a5e28', cloth: '#a8554a', cloth2: '#c9c0ae', paper: '#e6dcc0', iron: '#4b535d', dead: '#8a8566',
   ember: '#ff7a2a', hot: '#ffd25a', dark: '#17110f',
 };
+/** What each paint is, in the town and on what lies about it (dress.js; the ground has a rule: groundMade). The roofs' tiles are sooty and have no shine left (`tile` has); doorways, paper and embers are only their colour. */
+export const MADE = paints({
+  stone: [C.stone, C.stoneDark, C.cope, C.flag, C.flag2, C.rock, C.rockDark, C.scorch], ash: [C.ash, C.ash2], plaster: [C.wall, C.soot], wood: [C.timber, C.timberDark, C.char],
+  roof: [C.tile, C.tile2, C.tileDark], brass: [C.bronze, C.bronzeDark], iron: [C.iron], cloth: [C.cloth, C.cloth2], grass: [C.dead], plain: [C.paper, C.dark, C.ember, C.hot],
+});
 const SCORCH = new THREE.Color(C.scorch), EMBER = new THREE.Color(C.ember);
 
 const box = (w, h, d, sx = 1, sy = 1, sz = 1) => new THREE.BoxGeometry(w, h, d, sx, sy, sz);
@@ -53,16 +59,20 @@ function tint(c, x, z, h, slope) {
   if (top < 6 || by < 1) c.lerp(EMBER, 0.35 * Math.max(smooth(1 - top / 6), smooth(1 - by)));
   return c;
 }
+/** …and what it is made of there (dress.js): cinders, which take no rain and no wet edge (on ground so dark either one mirrors the sky, and glares), and rock where it is steep. */
+const groundMade = (slope) => (slope > 1.1 ? 'cliff' : 'ash');
 /** The island's ground: a grid, coloured by what it is. */
 export function groundGeometry() {
   const E = 112, S = 2, n = Math.round((2 * E) / S) + 1, hs = new Float32Array(n * n);
-  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), c = new THREE.Color();
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), c = new THREE.Color(), made = [];
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) hs[j * n + i] = drawnGround(-E + i * S, -E + j * S);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = -E + i * S, z = -E + j * S, h = hs[k];
     pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
     const hx = hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)], hz = hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i];
-    tint(c, x, z, h, Math.hypot(hx, hz) / (2 * S));
+    const slope = Math.hypot(hx, hz) / (2 * S);
+    tint(c, x, z, h, slope);
+    made.push(groundMade(slope));
     const v = 1 + noise2(x * 0.45, z * 0.45, 9) * 0.04;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
   }
@@ -77,6 +87,7 @@ export function groundGeometry() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
@@ -120,7 +131,7 @@ function terraceParts(b, n) {
 function cliffParts(b, n) {
   const w = b.x1 - b.x0, d = b.z1 - b.z0, lo = Math.max(b.y0, 0.5), H = b.top - lo;
   const g = jitter(box(w, H, d, Math.max(1, Math.round(w / 3)), Math.max(2, Math.round(H / 2.5)), Math.max(1, Math.round(d / 3))), 0.22, 40 + n);
-  return [part(g, C.rock, { x: b.cx, y: lo + H / 2, z: b.cz, c2: C.rockDark, split: 0.5, soft: 0.45 }), part(box(w + 0.2, 0.12, d + 0.2), C.ash2, { x: b.cx, y: b.top + 0.03, z: b.cz })];
+  return [...dress([part(g, C.rock, { x: b.cx, y: lo + H / 2, z: b.cz, c2: C.rockDark, split: 0.5, soft: 0.45 })], 'cliff'), part(box(w + 0.2, 0.12, d + 0.2), C.ash2, { x: b.cx, y: b.top + 0.03, z: b.cz })];
 }
 /** A stretch of the old dock: planks across two stringers, on piles. */
 function dockParts(b, n) {
@@ -328,9 +339,9 @@ function smallParts(L) {
 /** Everything that is neither masonry nor a house's walls. */
 export const thingParts = (L) => [...bellParts(L.bell), ...yardParts(L), ...smallParts(L)];
 
-/** The thin spires the crumbling caps sit on, in the lava. */
+/** The thin spires the crumbling caps sit on, in the lava: rock, glowing where they stand in it. */
 export function spireParts(L) {
-  return L.spires.map((s, k) => part(jitter(new THREE.CylinderGeometry(s.r * 0.8, s.r * 1.3, s.y1 - s.y0, 6, 3), 0.05, 70 + k), C.rock, { x: s.x, y: (s.y0 + s.y1) / 2, z: s.z, c2: C.ember, split: 0.12, soft: 0.1 }));
+  return dress(L.spires.map((s, k) => part(jitter(new THREE.CylinderGeometry(s.r * 0.8, s.r * 1.3, s.y1 - s.y0, 6, 3), 0.05, 70 + k), C.rock, { x: s.x, y: (s.y0 + s.y1) / 2, z: s.z, c2: C.ember, split: 0.12, soft: 0.1 })), 'stone');
 }
 
 // --------------------------------------------------------------------- lava

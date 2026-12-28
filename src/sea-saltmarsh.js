@@ -16,6 +16,8 @@ import { puffGeometry } from './sea-volcano.js';
 import { rideWaves } from './waves.js';
 import { MOORED } from './config.js';
 import { smoothstep, lerp, TAU } from './util.js';
+import { dress, paints } from './dress.js';
+import { madeOf } from './render/surface-geo.js';
 
 const CAP = 5, THREAD = 4;
 
@@ -57,11 +59,13 @@ export function buildSummitWisp() {
 }
 
 const WOOD = '#8a6238', DARK = '#5e4226', ROPE = '#d9c79a';
+// what the jetty's things are made of (dress.js); a hull is painted planks whatever its colour, and floats are only their colour
+const MADE = paints({ wood: [WOOD, '#b98a56'], spar: [DARK], sailcloth: ['#efe6d2'], rope: [ROPE, '#c9a36a'], cloth: ['#a9cfc4', '#8fbcb0'], plain: ['#e8413a', '#e8b23a', '#9fb7c2'] });
 /** One fishing boat (a geometry): the bow towards +z, the waterline at y = 0. Port towns moor them along their quays too (sea-town.js). */
 export function fishingBoat(paint) {
   const hull = new THREE.SphereGeometry(1, 10, 5, 0, TAU, Math.PI / 2, Math.PI / 2);
-  return merge([
-    part(hull, paint, { sx: 1.15, sy: 1.1, sz: 2.9, y: 0.7, c2: DARK, split: 0.55, soft: 0.05 }),
+  return merge(dress([
+    madeOf(part(hull, paint, { sx: 1.15, sy: 1.1, sz: 2.9, y: 0.7, c2: DARK, split: 0.55, soft: 0.05 }), 'planed'),
     part(new THREE.BoxGeometry(1.9, 0.08, 4.6), '#b98a56', { y: 0.5 }),                                  // the bottom boards
     part(new THREE.BoxGeometry(2.1, 0.12, 0.34), WOOD, { y: 0.56, z: -1.0 }),                             // thwarts
     part(new THREE.BoxGeometry(2.0, 0.12, 0.34), WOOD, { y: 0.56, z: 0.9 }),
@@ -70,13 +74,13 @@ export function fishingBoat(paint) {
     part(new THREE.CylinderGeometry(0.05, 0.05, 3.0, 5), DARK, { y: 1.22, z: -0.45, rx: Math.PI / 2 - 0.12 }),
     part(new THREE.BoxGeometry(0.75, 0.42, 0.62), '#c9a36a', { x: 0.3, y: 0.62, z: -1.75 }),             // a fish basket
     part(new THREE.SphereGeometry(0.2, 6, 5), '#e8413a', { x: -0.55, y: 0.5, z: 1.9 }),                   // a float
-  ]);
+  ], MADE));
 }
 
 // a net drying over a rail between two posts, the rail along x
 function netRack() {
   const net = new THREE.BoxGeometry(4.4, 1.9, 0.06);
-  return merge([
+  return merge(dress([
     part(new THREE.CylinderGeometry(0.11, 0.13, 2.5, 6), DARK, { x: -2.3, y: 1.25 }),
     part(new THREE.CylinderGeometry(0.11, 0.13, 2.5, 6), DARK, { x: 2.3, y: 1.25 }),
     part(new THREE.CylinderGeometry(0.07, 0.07, 4.9, 5), WOOD, { y: 2.4, rz: Math.PI / 2 }),
@@ -85,7 +89,7 @@ function netRack() {
     part(new THREE.SphereGeometry(0.17, 6, 5), '#e8b23a', { x: -1.4, y: 0.62, z: 0.56 }),
     part(new THREE.SphereGeometry(0.17, 6, 5), '#e8413a', { x: 0.2, y: 0.62, z: 0.56 }),
     part(new THREE.SphereGeometry(0.17, 6, 5), '#e8b23a', { x: 1.6, y: 0.62, z: 0.56 }),
-  ]);
+  ], MADE));
 }
 
 /**
@@ -125,13 +129,13 @@ export function buildFishingJetty({ len, ground, at = [0, 0], yaw = 0, glowMap =
     return { pair, ry, k: i * 1.7 };
   });
   // ashore: two racks of nets either side of where the pier meets the land, and baskets
-  const rack = netRack(), basket = merge([part(new THREE.CylinderGeometry(0.55, 0.42, 0.7, 8), '#c9a36a', { y: 0.35 }), part(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 8), '#9fb7c2', { y: 0.72 })]);
+  const rack = netRack(), basket = merge(dress([part(new THREE.CylinderGeometry(0.55, 0.42, 0.7, 8), '#c9a36a', { y: 0.35 }), part(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 8), '#9fb7c2', { y: 0.72 })], MADE));
   own.push(rack, basket);
   const stand = (geo, x, z, ry) => { const h = ground(...island(x, z)); if (h > 0.6) add(geo, x, h - 0.1, z, ry); };
   stand(rack, -8, -3, 0.5); stand(rack, 8.5, -5, -0.4); stand(rack, -13, -9, 1.2);
   stand(basket, -4.5, -1.5, 0); stand(basket, -5.6, -2.4, 1); stand(basket, 4.6, -2.5, 2);
   // the lamp at the pier's end: a post, and a light that shows after dark
-  const post = merge([part(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 6), DARK, { y: 1.6 }), part(new THREE.BoxGeometry(0.9, 0.08, 0.08), DARK, { x: 0.4, y: 3.1 }), part(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4), ROPE, { x: 0.8, y: 2.9 })]);
+  const post = merge(dress([part(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 6), DARK, { y: 1.6 }), part(new THREE.BoxGeometry(0.9, 0.08, 0.08), DARK, { x: 0.4, y: 3.1 }), part(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4), ROPE, { x: 0.8, y: 2.9 })], MADE));
   own.push(post);
   add(post, 2.0, 1.6, len - 0.6);
   const lampGeo = new THREE.SphereGeometry(0.24, 8, 6), lampMat = new THREE.MeshBasicMaterial({ color: 0x6b5a3a });

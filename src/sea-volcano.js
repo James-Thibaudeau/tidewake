@@ -25,6 +25,7 @@ import { toonGradient, toonMaterial, outlineMaterial, glowBoost } from './toon.j
 import { lavaTexture } from './ashore/volcanic-life.js';
 import { mulberry32, noise2, hash2, smoothstep, lerp, clamp, TAU } from './util.js';
 import { quick } from './render/drawing.js';
+import { dress } from './dress.js';
 
 /** The shape the world's placement, the gallery and the chart agree on. */
 export const VOLCANO_SEA = {
@@ -257,7 +258,7 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null, horn = tru
   const mid = branch[Math.floor(branch.length / 2)], split = river.find((p) => p.d === mid.d);
   const ox = (mid.x + split.x) / 2, oy = crownY(ground, lake, ox, mid.z);
   rock.push(part(jitter(new THREE.DodecahedronGeometry(11, 1), 2.2, 91), C.rock, { x: ox, y: oy + 3, z: mid.z, sy: 0.9, c2: C.dark, split: 0.4 }));
-  const rockGeo = merge(rock);
+  const rockGeo = merge(dress(rock, 'cliff')); // (sulphur, ash and all)
   for (const g of rock) g.dispose();
   // ---- fields of cold black lava either side of the river (their edges run down into the ground),
   // and the lava: the lake, and the river down to the sea (unlit, so it glows after dark).
@@ -280,7 +281,7 @@ export function buildSeaVolcano({ ground, lake = 190, glowMap = null, horn = tru
       g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       return g;
     });
-    const coldGeo = merge(cold);
+    const coldGeo = merge(dress(cold, 'ash', 0));
     for (const g of cold) g.dispose();
     const flow = merge([river, branch].map((path) => ribbon(path, 3, (p) => p.w, (x, z, u, p) => (inCrater && p.d < V.rimR - 5 ? lake + 0.5 : Math.max(-1, lay(x, z, 1.5))), 34)));
     own.push(coldGeo, flow);

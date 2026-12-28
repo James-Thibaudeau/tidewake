@@ -17,13 +17,17 @@ import * as THREE from 'three';
 import { part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { toonMaterial } from '../toon.js';
 import { runAt, runWhere } from './run.js';
-import { iceChunks, buriedChunks } from './ice-kit.js';
+import { iceChunks, buriedChunks, ICE_MADE } from './ice-kit.js';
 import { buildAvalanche } from './avalanche-art.js';
+import { dress, paints } from '../dress.js';
 
 const LOOK = {
   trunk: ['#7a5230', '#a9825a'], column: ['#b9b3a2', '#d6d0bf'], lintel: ['#a39c8a', '#c4bda9'], roots: ['#6e4a2a', '#4f7a3a'],
   rock: ['#8f8a80', '#aaa598'], pillar: ['#9a937f', '#bdb6a0'], gate: ['#a39c8a', '#cfc8b2'], plinth: ['#b9b3a2', '#d6d0bf'],
 };
+// what each is (dress.js): a trunk is bark with sawn ends; the idol and the coins are only their gold
+const STONES = ['column', 'lintel', 'rock', 'pillar', 'gate', 'plinth'].flatMap((k) => LOOK[k]);
+const MADE = paints({ bark: [LOOK.trunk[0], LOOK.roots[0]], wood: [LOOK.trunk[1]], grass: [LOOK.roots[1]], stone: STONES });
 
 /** The boulder: a ball of rock with paler and darker patches, so you can see it turn. Its middle at the origin. */
 function boulderGeometry(r) {
@@ -36,7 +40,7 @@ function boulderGeometry(r) {
     g.lookAt(new THREE.Vector3(Math.cos(a) * q, y, Math.sin(a) * q));
     P.push(part(g, i % 3 ? '#a39d8f' : '#6f6a60', { x: Math.cos(a) * q * r * 0.93, y: y * r * 0.93, z: Math.sin(a) * q * r * 0.93 }));
   }
-  const geo = merge(P);
+  const geo = merge(dress(P, 'stone'));
   for (const g of P) g.dispose();
   return geo;
 }
@@ -94,7 +98,7 @@ export function buildRun(run, paid = [], { ground = null } = {}) {
   const R = run.R, group = new THREE.Group(), own = [], mats = [], snow = R.chaser === 'avalanche';
   group.name = 'run';
   const mesh = (parts, name, ink = true) => {
-    const geo = merge(parts);
+    const geo = merge(dress(parts, snow ? ICE_MADE : MADE));
     for (const g of parts) g.dispose();
     own.push(geo);
     const m = new THREE.Group();

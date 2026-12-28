@@ -14,6 +14,7 @@ import { noise2, lerp, TAU } from '../util.js';
 import { FROST, spireR, groundH } from './frostspire-layout.js';
 import { frostLedgeParts, iceShelfParts } from './cold-art.js';
 import { slideAt } from './slide.js';
+import { paints } from '../dress.js';
 
 export const C = {
   shingle: '#cfd2d2', shingle2: '#b9bfc2', wet: '#a7afb4', seabed: '#8a9aa6',
@@ -23,10 +24,16 @@ export const C = {
   canvas: '#d9cba6', canvas2: '#bfae86', plank: '#b98a52', plank2: '#8f6a3e', rope: '#a8875a', iron: '#3b3f45', iron2: '#565c64',
   blanket: '#8a4a3a', paper: '#efe3c4', leather: '#7a4a24', ink: '#2b2430', tin: '#9aa3ad',
 };
-const SNOW2 = new THREE.Color(C.snow2), SHADE = new THREE.Color(C.snowShade), GLACIER = new THREE.Color(C.glacier), ICE = new THREE.Color(C.iceEdge);
-
 // a tower's rock from its foot to its top
 const TONES = ['#56637a', '#6f7f96', '#8ea6bf', '#a9cbe0', '#c4e9f6'];
+/** What each paint is, on what you stand on and what people left (dress.js; the ground has a rule: groundMade). The towers are rock at the foot and all ice at the top. */
+export const MADE = paints({
+  snow: [C.snow, C.snow2, C.snowShade, C.snowBlue], ice: [C.ice, C.iceDeep, C.iceLight, C.iceEdge, C.glacier, TONES[3], TONES[4]],
+  stone: [C.rock, C.rockDark, C.rockTop, TONES[0], TONES[1], TONES[2]], wood: [C.plank, C.plank2], cloth: [C.canvas, C.canvas2, C.blanket, C.leather],
+  rope: [C.rope, '#d9c08a'], iron: [C.iron, C.iron2, C.tin], plain: [C.paper, C.ink],
+});
+const SNOW2 = new THREE.Color(C.snow2), SHADE = new THREE.Color(C.snowShade), GLACIER = new THREE.Color(C.glacier), ICE = new THREE.Color(C.iceEdge);
+
 const box = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.BoxGeometry(x, y, z, sx, sy, sz);
 const mound = (r, sy = 0.45) => new THREE.SphereGeometry(r, 8, 4, 0, TAU, 0, Math.PI / 2).scale(1, sy, 1);
 
@@ -46,6 +53,8 @@ export function groundColour(c, x, z, h, slope, tag) {
   }
   return c;
 }
+/** What the ground is made of there (dress.js): shingle on the beach, snow everywhere else. (The glacier too, its ice only a blue in the snow: mirrored, the bands across it came out as the saw-teeth of the ground's triangles.) */
+export const groundMade = (h, tag) => (h < -0.4 || tag === 'sand' ? 'sand' : 'snow');
 
 // ------------------------------------------------------------------ pieces
 /** A local part turned by the piece's rot and moved to its centre (as in cold-art.js). */

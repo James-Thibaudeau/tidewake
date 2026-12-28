@@ -24,17 +24,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
-import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildTempleLayout, templeGrid, groundH } from './temple-layout.js';
-import { pieceArt, fallenColumn, gableParts, headParts, hallParts, porticoParts, goldParts, seatedStatueParts, desk, journalParts, campParts, hammockPalms, shrineParts, trailParts, groundColour } from './temple-art.js';
+import { pieceArt, fallenColumn, gableParts, headParts, hallParts, porticoParts, goldParts, seatedStatueParts, desk, journalParts, campParts, hammockPalms, shrineParts, trailParts, groundColour, groundMade, MADE } from './temple-art.js';
+import { dress } from '../dress.js';
 import { buildTempleLife } from './temple-life.js';
 import { LINES } from '../story-text.js';
 
-function merged(parts) {
-  const g = mergeGeometries(evenSurfaces(parts));
+function merged(parts, made = MADE) {
+  const g = mergeGeometries(made ? dress(parts, made) : parts);
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -65,6 +65,7 @@ function terrainMesh() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i, x, y) => groundMade(y), 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
@@ -169,7 +170,7 @@ function shallowGeometry(L) {
     g.translate(p.cx, 0.04, p.cz);
     quads.push(g);
   }
-  return merged(quads);
+  return merged(quads, null);
 }
 
 // ------------------------------------------------------------------- level
@@ -228,7 +229,7 @@ export function buildTempleLevel(I, opts = {}) {
   // the light falling through the crack in the roof onto the gold: a few crossed
   // planes, bright down the middle and fading at the ends (edge-on from above)
   const shaftMap = shaftTexture(), R = L.roof;
-  const shaftGeo = merged([0, 1, 2].map((k) => new THREE.PlaneGeometry(R.gap * 2.2, R.y - L.dais.top).rotateY((k * Math.PI) / 3)));
+  const shaftGeo = merged([0, 1, 2].map((k) => new THREE.PlaneGeometry(R.gap * 2.2, R.y - L.dais.top).rotateY((k * Math.PI) / 3)), null);
   const shaftMat = new THREE.MeshBasicMaterial({ color: 0xfff0b8, map: shaftMap, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const shafts = [-0.8, 0.8].map((dz) => {
     const m = new THREE.Mesh(shaftGeo, shaftMat);

@@ -5121,8 +5121,8 @@ and 16 working lines to be read (section 13 of
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
-Phase 25 is in 25.6 (surfaces everywhere, in four parts). Left over from shipped
-phases (some of the plans' own moves) can be picked up any time.
+Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
+25.10 (together) is left. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5605,7 +5605,7 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6 surfaces everywhere, in four parts. (a), (b) and (c) are in; (d) is left, and uses (b)'s props.
+  - [x] 25.6 surfaces everywhere, in four parts, all in.
     - [x] (a) surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
       buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
       Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
@@ -5626,7 +5626,12 @@ phases (some of the plans' own moves) can be picked up any time.
       Every port looked at on gallery sheets at noon, sunset, night and in a storm. Walked from the console, pier to every door to the bench, at Port Haven, Coralgate, Brightwater, Rowanmouth,
       Warmwell and Lionhead (up the pagoda), in rain at each (the last few steps at Brightwater by the test walker alone). **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
       - Seen on the way, not fixed: on top of Coralgate's gate two floors lie at the same height and flicker through each other (as before).
-    - [ ] (d) the hand-built levels and their landmarks at sea.
+    - [x] (d) what things are made of, on the hand-built levels and their landmarks at sea ([#248](https://github.com/James-Thibaudeau/tidewake/pull/248)): **built, and merged on the user's word (2026-12-27)**.
+      All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
+      stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.03 to 0.15 ms a frame on High.
+      25.6a, b, c and 25.9 are merged into its branch, and it was looked at and opened in the game again after that.
+      What was learnt and what is weak: *As built: 25.6d* in [rendering-plan.md](rendering-plan.md). Each level was opened in the running game with no errors.
+      **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
     or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre
     to what throws them. On foot the shadows round you are finer, with clean edges. Not on the sky, the sea or anything that glows. Low is

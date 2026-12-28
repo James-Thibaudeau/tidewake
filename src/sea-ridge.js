@@ -11,7 +11,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, propMaterial, thinOutline } from './props.js';
-import { C } from './ashore/ridge-art.js';
+import { C, MADE } from './ashore/ridge-art.js';
+import { dress } from './dress.js';
+import { madeOf } from './render/surface-geo.js';
 import { TAU } from './util.js';
 
 /** The ball and its tower (m): the level's station, half as large again. */
@@ -38,8 +40,8 @@ export function buildRidgeDome(x, z, ground) {
   ball.deleteAttribute('uv');
   ball.computeVertexNormals();
   ball.translate(0, S.high + S.ball * 0.82, 0);
-  parts.push(ball);
-  const geo = mergeGeometries(parts);
+  parts.push(madeOf(ball, 'plain'));
+  const geo = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   geo.computeBoundingSphere();
   const group = new THREE.Group();

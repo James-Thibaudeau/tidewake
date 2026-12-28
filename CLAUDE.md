@@ -218,7 +218,9 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `land-surfaces.js` (pure) is the table, a colour to a surface, and `landPart(geo, color, t)` in `props.js` is `part()` with it behind (`dress` for a shape painted already; `t.surf` and `t.along` where the paint says the wrong thing).
   `part()` itself says nothing. A new colour in a file that uses `landPart` goes in the table, and a ground's new paint in `groundKinds` (`seaGroundKinds` for the same island at sea, so that both are made of the same): the `render` check asks.
   Big faces of rock are `cliff` and black ground `ash`, not `stone` and `earth`; a clump of foliage is `grass`, not `leaf`, whose shine makes a balloon of it. What glows is `plain`. What says nothing yet is `noSurface` in `tools/render-kinds.json`.
-  **The towns** (25.6c) say by the slots of their palettes, in `town-made.js`: *Port towns* below. Still to say: the hand-built levels and their landmarks (25.6d).
+  **The towns** (25.6c) say by the slots of their palettes, in `town-made.js`: *Port towns* below.
+  **The hand-built levels and the landmarks at sea** (25.6d) say it through `dress.js`: `dress(parts, MADE)` just before the merge, in place of `evenSurfaces`, where `MADE` is the place's table by its own colours
+  (`paints({ stone: [C.rock], … })`, beside `C`: a new colour there goes in it), one name, or a rule for a ground (`groundMade`). A ground painted by a shader of its own is `drawn`. Big round foliage is `grass`, not `leaf`.
   People, creatures, the castaway, the slipway and dives (25.6a) say it by colour: `made('brass', '#c9973a')` (`made.js`) goes to `part` wherever a colour does (`making(part)` for a `part` that
   doesn't take them yet; `t.along` is the grain), and a plain colour says nothing: skin, hair, fur and most cloth. Under water, what `dive-water.js` paints itself (wood, rock, coral, masonry, sand) and ice stay plain.
   **Where things touch** (25.7): `render/contact.js` darkens corners and carries the sun's shadows their last half metre, in the middle of the scene's draw: after what is solid and toon, before

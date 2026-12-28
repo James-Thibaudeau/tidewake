@@ -14,8 +14,11 @@
 // long serac is a chunk every few metres, so that it follows a bend.
 import * as THREE from 'three';
 import { part, jitter } from '../props.js';
+import { paints } from '../dress.js';
 
 const SNOW = '#f6f9ff', SHADE = '#c9d8ec', ICE = '#a4d6ec', PALE = '#cdeef8', DEEP = '#74b0d2', ROCK = '#646b7a', ROCK2 = '#868d9b';
+/** What the kit's paints are (dress.js), for whoever merges its chunks (snow half in the shade is still snow). */
+export const ICE_MADE = paints({ snow: [SNOW, SHADE, '#dfe8f5'], ice: [ICE, PALE, DEEP], stone: [ROCK, ROCK2] });
 
 /** A soft heap of snow: an ellipsoid `rx` by `ry` by `rz`, white on top and blue-grey under, its middle at (x, y, z). */
 function heap(x, y, z, rx, ry, rz, seed = 1) {

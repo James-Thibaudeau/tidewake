@@ -38,6 +38,7 @@ import { buildSnow } from './yeti-snow.js';
 import { cyl } from './shapes.js';
 import { YETI } from '../config.js';
 import { ARENA } from '../yeti-text.js';
+import { dress, paints } from '../dress.js';
 
 const COL = {
   snow: '#f4f8ff', snow2: '#e6edf7', shade: '#cfdcec', rock: '#6f7b8a', rockDark: '#4f5b6b', rockTop: '#8d97a3',
@@ -45,13 +46,17 @@ const COL = {
   hull: '#5a4330', hull2: '#3f2f22', deck: '#9a7a52', mast: '#7a5a3a', rope: '#a8875a', net: '#7d6a4c', crate: '#b98a52', bell: '#b08a3a',
   stake: '#6e4a2b',
 };
+// what each paint is (dress.js): of the cold kit's pieces and the plateau, and of the wreck. The ground has a rule of its own (groundMesh)
+const SNOWY = [COL.snow, COL.snow2, COL.shade, '#b9cbe2'], ROCKY = [COL.rock, COL.rockDark, COL.rockTop, '#687482', '#a4adb8'];
+const COLD = paints({ snow: SNOWY, stone: ROCKY, ice: [COL.ice, '#78b9d8', '#ecfaff', '#9ad1ea'], spar: [COL.stake, '#4e3420'], iron: ['#4a5058'] });
+const WRECK = paints({ wood: [COL.hull, COL.hull2, COL.deck, COL.crate], spar: [COL.mast], rope: [COL.rope, COL.net], brass: [COL.bell], stone: ROCKY });
 const SHADE = new THREE.Color(COL.shade), SNOW2 = new THREE.Color(COL.snow2), ROCK = new THREE.Color(COL.rock);
 
 // ------------------------------------------------------------------ ground
 /** The ground you walk on (yeti-layout.js, groundAt), as a mesh: snow, rock on the cliffs, ice, the beach. */
 function groundMesh(L, quality) {
   const S = quality === 'low' ? 0.8 : 0.5, x0 = -48, z0 = -48, nx = Math.round(96 / S) + 1, nz = Math.round(150 / S) + 1;
-  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), hs = new Float32Array(nx * nz), c = new THREE.Color();
+  const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), hs = new Float32Array(nx * nz), c = new THREE.Color(), made = [];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) hs[j * nx + i] = Math.max(CLIMB.bed - 1, L.groundAt(x0 + i * S, z0 + j * S));
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, x = x0 + i * S, z = z0 + j * S, h = hs[k];
@@ -67,6 +72,8 @@ function groundMesh(L, quality) {
       if (slope > 0.25) c.lerp(SHADE, Math.min(1, (slope - 0.25) * 2.4));
       if (slope > 1.2) c.lerp(ROCK, Math.min(1, (slope - 1.2) * 0.8));
     }
+    // (its ice is only blue in the snow: mirrored, a patch of it on this grid has saw-teeth for an edge)
+    made.push(h < -0.4 || tag === 'sand' ? 'sand' : slope > 1.9 ? 'cliff' : 'snow');
     const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.02;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
   }
@@ -80,6 +87,7 @@ function groundMesh(L, quality) {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   const mat = toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
@@ -106,7 +114,7 @@ function rockParts(L) {
   return P;
 }
 
-/** The whaler's wreck on its side in the shallows, its mast down on the sand; and what came loose on the way up. Plain for now. */
+/** The whaler's wreck on its side in the shallows, its mast down on the sand; and what came loose on the way up. */
 function wreckParts(L) {
   const W = L.wreck, P = [], s = Math.sin(W.rot), c = Math.cos(W.rot);
   const at = (u, y, v, geo, colour, t = {}) => P.push(part(geo, colour, { ...t, x: W.x + u * c + v * s, y: W.y + y, z: W.z - u * s + v * c, ry: W.rot + (t.ry || 0) }));
@@ -157,9 +165,9 @@ export function buildYetiLevel(I, opts = {}) {
     mesh.castShadow = true; mesh.receiveShadow = true;
     group.add(mesh, new THREE.Mesh(geo, thinOutline));
   };
-  solid(rockParts(L), 'yeti:rock');
-  solid(wreckParts(L), 'yeti:wreck');
-  solid(plateauParts(T), 'yeti:plateau');
+  solid(dress(rockParts(L), COLD), 'yeti:rock');
+  solid(dress(wreckParts(L), WRECK), 'yeti:wreck');
+  solid(dress(plateauParts(T), COLD), 'yeti:plateau');
 
   // him, the ropes from his shoulders to the knots, and what he throws
   const him = buildYeti(), ropes = buildRopes(T, L.groundAt), snow = buildSnow(T, L.groundAt);

@@ -23,6 +23,7 @@ import { part, merge, propMaterial, jitter } from './props.js';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { waveHeight } from './waves.js';
 import { mulberry32, noise2, hash2, smoothstep, lerp, clamp, TAU } from './util.js';
+import { dress, paints } from './dress.js';
 
 /** The shape the island's collision rocks and the level agree on. */
 export const ARCH = { legX: 17.5, rise: 25, base: -6, crown: 19, depth: 8, scale: 1.35 };
@@ -35,6 +36,11 @@ const C = {
   gull: '#f4f4f0', gull2: '#9aa3ad', gullTip: '#2b3038', beak: '#e8b23a',
   squall: '#7d8693', squall2: '#535b67',
 };
+// what the arch and the lantern on it are made of (dress.js); the birds, the crabs and the squall are as plain as they were
+const MADE = paints({
+  cliff: [C.rock, C.band, C.dark, C.wet, C.foot, C.guano], grass: [C.turf, C.turf2, C.pine, C.pine2], bark: [C.bark],
+  iron: ['#3b3f45'], brass: ['#b8893a'],
+});
 
 // ------------------------------------------------------------------ the span
 // The centre line is half an ellipse from one leg's foot to the other's.
@@ -275,8 +281,8 @@ function geometries() {
   const flyer = [];
   gullParts(flyer, { flying: true });
   cache = {
-    rock: merge([spanGeometry(), ...rubbleAndTop(rng)]),
-    fine: merge([...ledgeGulls(rng), ...stormLantern()]),
+    rock: merge(dress([spanGeometry(), ...rubbleAndTop(rng)], MADE)),
+    fine: merge([...ledgeGulls(rng), ...dress(stormLantern(), MADE)]),
     crabs: crabColony(rng),
     gull: merge(flyer),
     squall: squallGeometry(),

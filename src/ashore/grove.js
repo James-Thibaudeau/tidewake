@@ -24,16 +24,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, propMaterial, thinOutline, PROPS } from '../props.js';
-import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, lerp, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildGroveLayout, groveGround, streamZ, GROVE } from './grove-layout.js';
 import { buildGroveLife } from './grove-life.js';
-import { C, box, placed, rod, trunkParts, trunkLifeParts, archParts, pieceArt } from './grove-art.js';
+import { C, box, placed, rod, trunkParts, trunkLifeParts, archParts, pieceArt, MADE } from './grove-art.js';
+import { dress } from '../dress.js';
+import { madeOf } from '../render/surface-geo.js';
 
 function merged(parts) {
-  const g = mergeGeometries(evenSurfaces(parts));
+  const g = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -43,7 +44,7 @@ function merged(parts) {
 let terrainMat = null;
 function terrainMesh() {
   const E = GROVE.R + 9, S = 1.25, n = Math.round((2 * E) / S) + 1;
-  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), hs = new Float32Array(n * n);
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), hs = new Float32Array(n * n), made = [];
   const cs = Object.fromEntries(Object.entries(C).map(([k, v]) => [k, new THREE.Color(v)]));
   const tmp = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -52,6 +53,7 @@ function terrainMesh() {
     hs[k] = h;
     pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
     const nz = noise2(x * 0.21, z * 0.21, 6), r = Math.hypot(x, z);
+    const path = z > 16 && Math.abs(x) < 2.2 + nz * 0.5; // the worn path up from the beach
     const inStream = Math.abs(z - streamZ(x)) < 4.6 && r < 84;
     if (h < -0.4) tmp.copy(cs.bed);
     else if (inStream && h < 1.4) tmp.copy(cs.wet).lerp(cs.bed, 0.4 + 0.3 * nz);
@@ -59,8 +61,9 @@ function terrainMesh() {
     else {
       tmp.copy(nz > 0 ? cs.grass : cs.grass2);
       if (r < 24) tmp.lerp(cs.shade, 0.75 * (1 - r / 24) + 0.2);        // deep shade under the tree
-      if (z > 16 && Math.abs(x) < 2.2 + nz * 0.5) tmp.lerp(cs.path, 0.8); // the worn path up from the beach
+      if (path) tmp.lerp(cs.path, 0.8);
     }
+    made[k] = h < -0.4 ? 'sand' : inStream && h < 1.4 ? 'earth' : tag === 'sand' ? 'sand' : path ? 'earth' : 'grass';
     col[k * 3] = tmp.r; col[k * 3 + 1] = tmp.g; col[k * 3 + 2] = tmp.b;
   }
   const idx = [];
@@ -73,6 +76,7 @@ function terrainMesh() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
@@ -128,7 +132,8 @@ function treeParts(L, low) {
       const a = b.a + off, da = Math.atan2(Math.sin(a - L.diving.a), Math.cos(a - L.diving.a));
       if (Math.abs(da) < 0.3) continue; // keep the dive clear
       const r = Math.max(b.r1 + 9, 29) + rng() * 5, y = Math.min(37, b.top + 3 + k * 2.2 + rng() * 2), s = 3.6 + rng() * 1.5;
-      P.push(part(new THREE.IcosahedronGeometry(1, 1), [C.leafM, C.leafL, C.leafD][k % 3], { x: Math.cos(a) * r, y, z: Math.sin(a) * r, sx: s * 1.3, sy: s * 0.72, sz: s * 1.3, ry: a }));
+      // (a clump is a thousand leaves: `leaf` is one, and put a single hard shine on all of it)
+      P.push(madeOf(part(new THREE.IcosahedronGeometry(1, 1), [C.leafM, C.leafL, C.leafD][k % 3], { x: Math.cos(a) * r, y, z: Math.sin(a) * r, sx: s * 1.3, sy: s * 0.72, sz: s * 1.3, ry: a }), 'grass'));
       P.push(rod(tip, [Math.cos(a) * (r - 1.5), y - 0.8, Math.sin(a) * (r - 1.5)], 0.5, 0.2, C.bark2));
     }
   }

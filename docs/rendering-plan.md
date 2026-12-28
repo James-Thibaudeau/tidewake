@@ -3,7 +3,7 @@
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
 built, and on 2026-12-27 its look got its yes: everything gets it. 25.6 (surfaces everywhere)
-is under way in four parts; 25.6b, the islands and the shared props, is built. 25.8 (the sea
+is built, in four parts. 25.8 (the sea
 reflects) and 25.8b, which steadies it, are built and played.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
@@ -339,7 +339,7 @@ and compared.
 | 25.4 | **Air. Built.** The new fog chunk; every weather's range held (see *As built: 25.4*) | 25.1 |
 | 25.5 | **Sky light and one slice. Built.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
 | — | **You look at it and say yes, or what to change. Yes, everywhere (2026-12-27)** | 25.5 |
-| 25.6 | **Surfaces everywhere**, in four parts at once: (a) people, creatures, other ships and the dive sites; (b) every generated island and the shared props, **built** (see *As built: 25.6b*); (c) the towns; (d) the hand-built levels and their landmarks at sea | the yes; (b) first, as the others use its props |
+| 25.6 | **Surfaces everywhere. Built**, in four parts at once: (a) people, creatures, other ships and the dive sites; (b) every generated island and the shared props; (c) the towns; (d) the hand-built levels and their landmarks at sea (see *As built: 25.6a* to *25.6d*) | the yes; (b) first, as the others use its props |
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections. Built and played** (see *As built: 25.8b*) | 25.8 |
@@ -693,6 +693,32 @@ features, the pagoda inside and out, and New Saltmarsh.
 - **Still weak:** in rain the pools in a street have straight edges where they mirror the sky's steps;
   marks are gone by 55 m, so from the pier's end the far side of a town is as it was. In a street the picture
   shimmers a little more as the camera slides (at worst Driftwood Landing: 5.4 steps of 255 a pixel against 4.7), all of it small: jumps over 24 steps are as many as before. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+
+### As built: 25.6d
+
+![Eight places before and after: bark, cracked stone, rope with its lay, tiles, planks, rock, and a painted beach that keeps its drawing in the rain](images/surfaces-landmarks.jpg)
+
+- **What says what it is made of now:** Archway Isle, Mount Cinderhorn, Frostspire and the avalanche, the Elder Grove, the Sunken
+  Temple, Tumbledown Key, Old Saltmarsh with its mountain and the fishing jetty, the Yeti's plateau, the ridge walk, grandfather's
+  wreck, both boulder-run gullies and the test level; on foot, and as they are seen from the sea. Moon Island's flowers too.
+- **How** (`src/dress.js`): a place has a table of its own colours by surface, next to its palette, and `dress(parts, table)` goes over
+  the parts just before they are merged. Every point goes by its nearest colour. A ground, whose colours don't say, has a rule by
+  height and slope. A part that says already what it is made of is left as it is, so shapes shared with 25.6b's files can say their own.
+- **No surface of its own.** The grounds and stone painted by shaders of their own (`tumbledown-ground.js`, `ridge-ground.js`) are 25.6c's `drawn`: they keep their drawing and take the rain.
+  After `main` was merged in, the arch, Frostspire's towers, the Horn and every cut face went from `stone` to 25.6b's `cliff`, black ground (Cinderhorn, Old Saltmarsh, the wreck's reef) from `earth` and `stone`
+  to its `ash`, and Old Saltmarsh's burnt roofs to 25.6c's `roof`.
+- **Only the number was added.** Every shape in 26 gallery subjects has the positions, normals, colours and order it had on main, by hash.
+  **Low** draws the same picture with the numbers and without them: 0 pixels differ in ten levels and off Frostspire at sea.
+- **Learnt on the way:**
+  - `leaf` has a shine, and on a round clump over half a metre it lands as one hard pale disc, like a balloon. Clumps and pines are `grass`; `leaf` is for single fronds.
+  - Ice next to snow on a ground's grid has saw-teeth for an edge, because only one of them mirrors. A glacier's ground is all snow; ice is for what stands on it.
+  - Dark ground must not hold water: as `sand`, `earth` or `cliff` it had a bright blue edge by the sea at noon and pale lakes in a storm. `ash` has neither.
+  - The wreck's low cove is `earth`: it never rises far enough to dry, and as `sand` all of it would mirror the sky.
+- **Plain on purpose:** lava, embers, lamps, lit panes, glowing flowers and fungus, smoke and steam, paper, the radar ball, gulls, and the temple's turtles and fish.
+- **Cost on High:** 0.03 to 0.15 ms a frame at 2048 × 1536, in ten levels and off Frostspire at sea; the budget is 0.6. Drawn at 4096 × 3072 with surfaces on and off in turn, 30 times each, the middle of
+  the differences over four, on a quiet Mac (busier, before the merge, it read up to 0.35).
+- **Black patches** in the sea's reflection of Frostspire's ice slide, from far off, went with 25.6b's line in `toon-light.js`: none in 26 views of ten places, at noon and in a storm, each at five distances.
+- **Still weak:** marks fade from 15 m and are gone by 55 m, so from the deck the landmarks look nearly as they did. Rock in a storm mirrors in broad pale sides, as 25.5's does. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
 
 ### As built: 25.7
 

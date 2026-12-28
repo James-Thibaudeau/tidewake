@@ -21,17 +21,18 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
-import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildArchwayLayout, archwayGrid, groundH, ARCHWAY } from './archway-layout.js';
-import { C, bandFaces, pieceArt, archBody, stackBody, campParts, cairnParts, handlineParts, caveParts, noteParts, keystoneParts, pouchParts, stormLanternParts, markTexture, markGeometry } from './archway-art.js';
+import { C, MADE, bandFaces, pieceArt, archBody, stackBody, campParts, cairnParts, handlineParts, caveParts, noteParts, keystoneParts, pouchParts, stormLanternParts, markTexture, markGeometry } from './archway-art.js';
+import { dress, onCliffs } from '../dress.js';
 import { buildArchwayLife } from './archway-life.js';
 import { LINES } from '../story-text.js';
 
+const FACES = onCliffs(MADE); // (the arch, the stack and the island's own cliffs)
 function merged(parts) {
-  const g = mergeGeometries(evenSurfaces(parts));
+  const g = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -77,6 +78,7 @@ function terrainMesh() {
   // smooth shading, but the cliffs coloured a face at a time so their bands stay crisp
   const g = bandFaces(ix.toNonIndexed(), { flat: 0.5, keepFlat: true, fluted: true });
   ix.dispose();
+  dress([g], FACES, 0);
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
   const m = new THREE.Mesh(g, terrainMat);
@@ -175,7 +177,7 @@ export function buildArchwayLevel(I, opts = {}) {
   group.add(terrain);
   own.push(terrain.geometry);
 
-  const rock = merged([...archBody(L, A), ...stackBody(A.stack), ...caveParts(L.cave, L.vault.y)]);
+  const rock = merged([...dress([...archBody(L, A), ...stackBody(A.stack)], FACES), ...caveParts(L.cave, L.vault.y)]);
   const parts = [];
   for (const [i, p] of L.pieces.entries()) parts.push(...pieceArt(p, i));
   parts.push(...rowboatStakeParts(L.rowboat), ...campParts(L.camp), ...trailParts(L));

@@ -70,30 +70,8 @@
     "world.js": "a light, or a glow that only adds light: the air would add the haze's own colour in a square round it, and how far it carries is as it was"
   },
   "noSurface": [
-    "ashore/archway-art.js",
-    "ashore/archway.js",
-    "ashore/avalanche-art.js",
-    "ashore/cinderhorn-life.js",
-    "ashore/cinderhorn.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
-    "ashore/frostspire-art.js",
-    "ashore/frostspire.js",
-    "ashore/grove.js",
-    "ashore/gully.js",
-    "ashore/moves.js",
-    "ashore/ridge-art.js",
-    "ashore/ridge.js",
-    "ashore/saltmarsh-art.js",
-    "ashore/temple.js",
-    "ashore/tumbledown-art.js",
-    "ashore/wreck.js",
-    "ashore/yeti.js",
-    "elder-tree.js",
-    "ghost-model.js",
-    "sea-arch.js",
-    "sea-ridge.js",
-    "sea-spire.js",
-    "sea-volcano.js"
+    "ghost-model.js"
   ]
 }

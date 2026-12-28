@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { mulberry32, noise2, smoothstep, lerp, TAU } from '../util.js';
 import { TEMPLE, groundH } from './temple-layout.js';
+import { paints } from '../dress.js';
 
 export const C = {
   stone: '#dccca4', stone2: '#cdb98e', stone3: '#bca77c', shade: '#a99368', dark: '#8a7552', wet: '#7f8a5e', wet2: '#62704c',
@@ -18,6 +19,15 @@ export const C = {
   plank: '#b98a52', plank2: '#8f6a3e', canvas: '#e2d3ad', canvas2: '#c9b78c', rope: '#d9c08a', paper: '#efe3c4', ink: '#2b2430',
   shell: '#f6e4d4', shell2: '#e9b9a4', leather: '#7a4a24', iron: '#3b3f45',
 };
+/** What each paint is, on the old stone and on what he left there (dress.js; the ground has a rule: groundMade). Moss on the stone is `grass`, the gold is metal, shells and paper only their colour. */
+export const MADE = paints({
+  stone: [C.stone, C.stone2, C.stone3, C.shade, C.dark, C.wet, C.wet2], grass: [C.moss, C.moss2, '#99a962', C.weed, C.weed2, C.vine],
+  brass: [C.gold, C.gold2, C.gold3], cloth: [C.red, C.red2, C.canvas, C.canvas2, C.leather], wood: [C.plank, C.plank2, '#7a5233'], rope: [C.rope], iron: [C.iron],
+  plain: [C.paper, '#e4d6b2', C.ink, C.shell, C.shell2],
+});
+// weathered stone is stone and moss and nothing else, however pale (userData.made); the hall's walls are built in courses
+const STONES = [C.stone, C.stone2, C.stone3, C.shade, C.dark, C.wet, C.wet2], MOSSY = [C.moss, '#99a962'];
+const STONE = paints({ stone: STONES, grass: MOSSY }), WALL = paints({ masonry: STONES, grass: MOSSY });
 
 const box = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.BoxGeometry(x, y, z, sx, sy, sz);
 const ICO = (r, d = 0) => new THREE.IcosahedronGeometry(r, d);
@@ -48,7 +58,7 @@ export function weather(g, seed = 0, { moss = 0.3 } = {}) {
   });
 }
 /** A stone part: placed, then weathered where it stands. */
-function stone(geo, color, t, seed, o) { return weather(part(geo, color, t), seed, o); }
+function stone(geo, color, t, seed, o) { const g = weather(part(geo, color, t), seed, o); g.userData.made = STONE; return g; }
 
 /** A fluted column shaft from y0 to y1 at (x, z). `broken`: a jagged top. */
 export function shaft(x, z, r, y0, y1, seed = 0, broken = false) {
@@ -282,7 +292,9 @@ export function hallParts(L) {
   const H = TEMPLE.hall, P = [], wo = H.half + H.wall, B = L.breach, rng = mulberry32(3900);
   const wallBox = (x0, x1, z0, z1, y0, y1, seed, color = C.stone2) => {
     const g = jitter(box(x1 - x0, y1 - y0, z1 - z0, Math.max(1, Math.round((x1 - x0) / 3)), Math.max(1, Math.round((y1 - y0) / 3)), Math.max(1, Math.round((z1 - z0) / 3))), 0.04, seed);
-    P.push(stone(g, color, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 }, seed, { moss: 0.35 }));
+    const w = stone(g, color, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2 }, seed, { moss: 0.35 });
+    w.userData.made = WALL;
+    P.push(w);
   };
   const top = H.top;
   wallBox(-wo, -2, 10, H.z0, -4, top + 1, 3901);
@@ -492,3 +504,5 @@ export function groundColour(c, x, z, h, slope) {
   if (slope > 0.7) c.lerp(DARK, 0.2);
   return c;
 }
+/** And what it is made of there (dress.js). */
+export const groundMade = (h) => (h < 1.65 ? 'sand' : 'grass');

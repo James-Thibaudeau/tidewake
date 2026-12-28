@@ -268,6 +268,7 @@ src/
   island-forms.js an island's coast and heights: plain round islands, and the shaped ones (thirteen forms, spread so neighbours differ); coasts traced for the chart (pure)
   moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
+  dress.js        tells a place's painted shapes what they are made of, by its colours or a rule: the hand-built levels and the landmarks at sea
   land-surfaces.js what the islands and the props are made of: a surface for each colour they are painted in (pure)
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea

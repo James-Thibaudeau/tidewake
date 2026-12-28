@@ -26,17 +26,17 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
-import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, clamp, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildCinderhornLayout, cinderGrid, groundH, rimAt, CINDER } from './cinderhorn-layout.js';
-import { pieceArt, hornParts, spireParts, campParts, forgeParts, forgeGlowParts, trailParts, knollCampParts, journalParts, groundColour } from './cinderhorn-art.js';
+import { pieceArt, hornParts, spireParts, campParts, forgeParts, forgeGlowParts, trailParts, knollCampParts, journalParts, groundColour, groundMade, MADE } from './cinderhorn-art.js';
+import { dress, onCliffs } from '../dress.js';
 import { buildCinderhornLife } from './cinderhorn-life.js';
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
-  const g = mergeGeometries(evenSurfaces(parts));
+  const g = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -48,13 +48,15 @@ let terrainMat = null;
 function terrainMeshes(heatMat) {
   // the same grid you walk on (cinderhorn-layout.js, groundH)
   const { E, S, n, hs, tags } = cinderGrid();
-  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), hot = new Float32Array(n * n * 3), c = new THREE.Color();
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), hot = new Float32Array(n * n * 3), made = [], c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = -E + i * S, z = -E + j * S, h = hs[k];
     pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
     const hx = hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)];
     const hz = hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i];
-    groundColour(c, x, z, h, Math.hypot(hx, hz) / (2 * S), tags[k]);
+    const slope = Math.hypot(hx, hz) / (2 * S);
+    groundColour(c, x, z, h, slope, tags[k]);
+    made[k] = groundMade(x, z, h, slope, tags[k]);
     const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.035;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
     // how hot: only inside the crater, strongest at the lava, gone a dozen metres up the wall
@@ -74,6 +76,7 @@ function terrainMeshes(heatMat) {
   g.setAttribute('position', position);
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
@@ -148,7 +151,7 @@ export function buildCinderhornLevel(I, opts = {}) {
   // the rock: every piece that holds (the ones that crumble are drawn on their own, so they can fall), the Horn, the spires
   const rockParts = [];
   for (const p of L.pieces) if (!p.crumble) rockParts.push(...pieceArt(p));
-  rockParts.push(...hornParts(L), ...spireParts(L));
+  rockParts.push(...dress(hornParts(L), onCliffs(MADE)), ...spireParts(L));
   const rock = merged(rockParts);
   const things = merged([...rowboatStakeParts(L.rowboat), ...campParts(L), ...forgeParts(L), ...trailParts(L), ...knollCampParts(L)]);
   own.push(rock, things);

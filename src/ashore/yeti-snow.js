@@ -17,6 +17,7 @@ import { toonMaterial, toonGradient } from '../toon.js';
 import { YETI } from '../config.js';
 import { mulberry32, clamp, TAU } from '../util.js';
 import { HELD } from './yeti-art.js';
+import { dress } from '../dress.js';
 
 const SNOW = '#ffffff', SHADE = '#c9d6e8';
 const GRAV = 14;
@@ -48,7 +49,7 @@ function splatGeo(seed) {
     const a = (i / 7) * TAU + rnd() * 0.5, d = 0.4 + rnd() * 0.25, r = 0.08 + rnd() * 0.1;
     P.push(part(new THREE.IcosahedronGeometry(1, 0), SNOW, { x: Math.sin(a) * d, z: Math.cos(a) * d, sx: r * 1.4, sy: 0.05, sz: r, ry: a, c2: SHADE, split: 0.4 }));
   }
-  return merge(P);
+  return merge(dress(P, 'snow'));
 }
 
 // the snow on the screen: blobs of it slapped on the glass that slide down and off. Drawn in clip space, opaque, and
@@ -152,7 +153,7 @@ export function buildSnow(T, groundAt) {
   const pool = (n, make) => Array.from({ length: n }, make);
 
   // ---- snowballs, and their rings on the snow
-  const ballGeo = merge([part(jitter(new THREE.IcosahedronGeometry(0.22, 1), 0.035, 7), SNOW, { c2: SHADE, split: 0.35 })]);
+  const ballGeo = merge(dress([part(jitter(new THREE.IcosahedronGeometry(0.22, 1), 0.035, 7), SNOW, { c2: SHADE, split: 0.35 })], 'snow'));
   const ringTex = ringTexture(), ringGeo = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
   const ringMat = new THREE.MeshBasicMaterial({ color: '#25304a', map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   own.push(ballGeo, ringTex, ringGeo, ringMat);
@@ -161,13 +162,13 @@ export function buildSnow(T, groundAt) {
   const from = new WeakMap(), hand = new THREE.Vector3();
 
   // ---- the great snowball: rolled, or being patted together in front of him
-  const bigGeo = merge([part(jitter(new THREE.IcosahedronGeometry(1, 2), 0.07, 13), SNOW, { c2: SHADE, split: 0.3 }), part(jitter(new THREE.IcosahedronGeometry(0.35, 1), 0.05, 14), SNOW, { x: 0.75, y: 0.3, z: 0.2, c2: SHADE, split: 0.3 })]);
+  const bigGeo = merge(dress([part(jitter(new THREE.IcosahedronGeometry(1, 2), 0.07, 13), SNOW, { c2: SHADE, split: 0.3 }), part(jitter(new THREE.IcosahedronGeometry(0.35, 1), 0.05, 14), SNOW, { x: 0.75, y: 0.3, z: 0.2, c2: SHADE, split: 0.3 })], 'snow'));
   own.push(bigGeo);
   const bigs = pool(3, () => inked(bigGeo)), forming = inked(bigGeo);
   const rolling = new Map(), axis = new THREE.Vector3(), spin = new THREE.Quaternion();
 
   // ---- splashes: lumps flying out, a puff, and a splat left lying
-  const lumpGeo = new THREE.IcosahedronGeometry(1, 0), lumpMat = toonMaterial({ color: SNOW, gradientMap: toonGradient() });
+  const [lumpGeo] = dress([new THREE.IcosahedronGeometry(1, 0)], 'snow'), lumpMat = toonMaterial({ color: SNOW, gradientMap: toonGradient() });
   const lumps = new THREE.InstancedMesh(lumpGeo, lumpMat, 96);
   lumps.count = 0; lumps.frustumCulled = false; lumps.castShadow = true;
   group.add(lumps);

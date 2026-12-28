@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { mulberry32, noise2, clamp, lerp, TAU } from '../util.js';
 import { CINDER, rimAt } from './cinderhorn-layout.js';
+import { paints } from '../dress.js';
 import { basaltParts, basaltDiscParts, basaltStepParts, cinderParts, ventParts, shelfParts } from './volcanic-art.js';
 
 export const C = {
@@ -22,6 +23,12 @@ export const C = {
   plank: '#b98a52', plank2: '#8f6a3e', canvas: '#e2d3ad', canvas2: '#c9b78c', blanket: '#8a4a3a', paper: '#efe3c4', leather: '#7a4a24', ink: '#2b2430',
   iron: '#3b3f45', iron2: '#565c64', brass: '#c9973a', stone: '#6f6668', stone2: '#5e5557', quench: '#2f4a52',
 };
+/** What each paint is, on what you stand on and on what is left lying about (dress.js; the ground's are too alike to tell apart: groundMade). Sulphur, chalk and embers are only their colour. */
+export const MADE = paints({
+  stone: [C.scree, C.rust, C.ember, C.ash, C.basalt, C.basaltDark, C.basaltTop, C.basaltTop2, C.cinder, C.cinderDark, C.cinderTop, C.stone, C.stone2, '#9a918b', '#837a74'],
+  wood: [C.plank, C.plank2], cloth: [C.canvas, C.canvas2, C.blanket, C.leather], iron: [C.iron, C.iron2], glass: [C.quench], rope: ['#d9c08a'],
+  plain: [C.sulphur, C.chalk, C.paper, C.ink, '#b9a038', '#1d1718'],
+});
 const RUST = new THREE.Color(C.rust), EMBER = new THREE.Color(C.ember), HOT = new THREE.Color(C.hot), ASH = new THREE.Color(C.ash), SULPHUR = new THREE.Color(C.sulphur);
 
 const box = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.BoxGeometry(x, y, z, sx, sy, sz);
@@ -53,6 +60,12 @@ export function groundColour(c, x, z, h, slope, tag) {
   if (tag === 'sand') return c.set(n > 0.1 ? C.sand2 : C.sand);
   if (h < 0.35) return c.set(C.wet);
   return c.set(n < -0.15 ? C.scree : n > 0.68 ? C.patch : n > 0.1 ? C.ground2 : C.ground);
+}
+/** What the ground is made of there (dress.js): `cliff` where the mountain and the old flow are steep, black sand, cinders and cold lava (`ash`: it drinks the rain, where a pool on black would glare) where you tread, and a patch of moss. */
+export function groundMade(x, z, h, slope, tag) {
+  const rock = tag === 'flow' || Math.hypot(x, z) < CINDER.foot + 0.5;
+  if (rock) return slope < 0.3 || h < -0.4 ? 'ash' : 'cliff';
+  return tag !== 'sand' && h > 0.65 && noise2(x * 0.11, z * 0.11, 5) > 0.68 ? 'grass' : 'ash';
 }
 
 // ------------------------------------------------------------------ pieces

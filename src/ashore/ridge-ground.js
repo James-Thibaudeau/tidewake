@@ -12,7 +12,8 @@
 //   sand     the beach under the cloud: ripples and speckles
 // Which is which comes from the ground itself (how steep it is, and the beach
 // by where it lies), so the liners need nothing extra. The detail fades with
-// distance before it can shimmer.
+// distance before it can shimmer. To the renderer all of it is of the surface
+// `drawn` (render/surfaces.js): rough, wetted by the rain, no marks of its own.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
 
