@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mulberry32, smoothstep, TAU } from './util.js';
 import { propMaterial, part, merge } from './props.js';
+import { dress, paints } from './dress.js';
 
 /**
  * Clumps of flowers just above the beach, all along the bowl's shore. `ground(x, z)`:
@@ -32,6 +33,9 @@ export function moonflowerSpots(I, ground) {
   return spots;
 }
 
+// leaves and stalks (dress.js); the buds, and the blooms that light up, are only their colour
+const MADE = paints({ grass: ['#3f8f58', '#4fa568', '#4a8a52'], plain: ['#dfe9d2'] });
+
 function clumpGeometry() {
   const parts = [];
   for (let i = 0; i < 4; i++) {
@@ -40,7 +44,7 @@ function clumpGeometry() {
   }
   parts.push(part(new THREE.CylinderGeometry(0.035, 0.05, 0.9, 5), '#4a8a52', { y: 0.55 }));
   parts.push(part(new THREE.ConeGeometry(0.12, 0.34, 6), '#dfe9d2', { y: 1.1 }));   // the bud
-  return merge(parts);
+  return merge(dress(parts, MADE));
 }
 function bloomGeometry() {
   const parts = [];

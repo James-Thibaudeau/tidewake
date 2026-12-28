@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { part, merge, propMaterial } from './props.js';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { mulberry32, noise2, hash2, smoothstep, lerp, TAU } from './util.js';
+import { dress, paints } from './dress.js';
 
 const C = {
   bark: '#6e4c30', bark2: '#5d3f27', furrow: '#38241a', lit: '#8a6643', root: '#654429',
@@ -23,6 +24,9 @@ const C = {
   leafD: '#2b6634', leafM: '#45973f', leafL: '#73c052', goldM: '#7fa23a', goldL: '#b9c556',
   hollow: '#1c120a', owl: '#8c6c48', owl2: '#6e5236', owlFace: '#e4d2a8', eye: '#f2c14a', pupil: '#1b1410',
 };
+// what the tree is made of (dress.js); the owl, the birds and the clouds are as plain as they were. (Its clumps of foliage are
+// `grass`: `leaf` is one leaf, and gave each clump a single hard shine, like a balloon.)
+const MADE = paints({ bark: [C.bark, C.bark2, C.furrow, C.lit, C.root], grass: [C.moss, C.moss2, C.hang, C.hang2], plain: [C.hollow, C.owl, C.owl2, C.owlFace, C.eye, C.pupil] });
 
 // ------------------------------------------------------------------ shapes
 /** Icosphere with spherical normals: a soft round clump. */
@@ -257,7 +261,7 @@ function geometries(ground) {
   const fliesGeo = new THREE.BufferGeometry();
   fliesGeo.setAttribute('position', new THREE.BufferAttribute(flies, 3));
   cache = {
-    wood: merge(wood), leaves: merge(leaves), fine: merge([...strands, ...detailParts()]),
+    wood: merge(dress(wood, MADE)), leaves: merge(dress(leaves, 'grass')), fine: merge(dress([...strands, ...detailParts()], MADE)),
     mist: puffGeometry(), bird: birdGeometry(), flies: fliesGeo,
   };
   return cache;

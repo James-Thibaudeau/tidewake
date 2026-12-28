@@ -15,6 +15,7 @@ import { part } from '../props.js';
 import { mulberry32, noise2, clamp, smoothstep, TAU } from '../util.js';
 import { pieceParts } from './pieces.js';
 import { supportAt, GROVE } from './grove-layout.js';
+import { paints } from '../dress.js';
 
 export const C = {
   bark: '#6e4c30', bark2: '#553a25', furrow: '#38241a', root: '#654429', heart: '#b08a5a',
@@ -29,6 +30,14 @@ export const C = {
   bed: '#7d7559', wet: '#5d6a4a',
   blaze: '#a37c54', cut: '#d9b98a', paper: '#efe3c4', leather: '#5b3a26',
 };
+/** What each paint is, on the tree and on what you climb (dress.js; the ground has a rule: groundMade in grove.js). Fungus, petals, sawn ends and the dark of the hollow are only their colour. */
+export const MADE = paints({
+  bark: [C.bark, C.bark2, C.furrow, C.root, C.ridge, C.blaze, C.cut], grass: [C.moss, C.moss2, C.moss3, C.lichen, C.hang, C.vine], leaf: [C.leafD, C.leafM, C.leafL, C.fern],
+  wood: [C.plank, C.plank2, '#7a5233'], stone: [C.stone, '#6f685f'], iron: [C.iron], cloth: [C.leather], rope: ['#d9c08a'],
+  plain: [C.fungus, C.fungus2, C.fungus3, C.cap, C.stem, C.petal, C.pollen, C.hollow, C.paper, C.heart, C.ring],
+});
+// the trunk, the limbs and the arches are shaded plate by plate, all bark and moss (dress.js, userData.made)
+const ON_BARK = paints({ bark: [C.bark, C.bark2, C.furrow, C.root, C.ridge], grass: [C.moss, C.moss2, C.lichen] });
 export const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 /** Turn a geometry by a piece's `rot` and move it to the piece's place. */
@@ -105,6 +114,7 @@ const cell = (F, turn, along) => clamp(Math.round(along * F.rows), 0, F.rows) * 
  * streak; flat ones keep bark crisp, in the cel-shaded style.
  */
 function flatQuads(g, count = Infinity) {
+  g.userData.made = ON_BARK;
   const col = g.attributes.color;
   for (let i = 0; i + 5 < Math.min(col.count, count * 6); i += 6) {
     let r = 0, gg = 0, b = 0;
