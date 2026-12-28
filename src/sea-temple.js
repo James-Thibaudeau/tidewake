@@ -24,6 +24,7 @@ import { part, merge, propMaterial, jitter } from './props.js';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { waveHeight } from './waves.js';
 import { mulberry32, noise2, smoothstep, lerp, clamp, TAU } from './util.js';
+import { dress, paints } from './dress.js';
 
 /** The shape the world's collision rocks and the chart agree on. */
 export const TEMPLE_SEA = {
@@ -41,6 +42,10 @@ const C = {
   shell: '#6f7a3e', shell2: '#55602e', skin: '#9fae7a', bird: '#2a2a30', bird2: '#4a4a52',
 };
 const box = (x, y, z, sx = 1, sy = 1, sz = 1) => new THREE.BoxGeometry(x, y, z, sx, sy, sz);
+// what the temple and its palms are made of (dress.js); the water in the hall, the turtles, the birds and the light are as plain as they were
+const MADE = paints({
+  stone: [C.stone, C.stone2, C.stone3, C.shade, C.course, C.wet, C.wet2], grass: [C.moss, C.weed, C.weed2, C.vine, C.palm, C.palm2], bark: [C.trunk], plain: [C.dark, C.pool],
+});
 const WET = new THREE.Color(C.wet), WET2 = new THREE.Color(C.wet2), MOSS = new THREE.Color(C.moss);
 
 /** Old stone by the sea: dark and green at the waterline, stained up to the old high water, moss on the tops. */
@@ -207,7 +212,7 @@ export function buildSeaTemple({ deck = 14, world = (x, z) => [x, z], glowMap = 
   const group = new THREE.Group();
   group.name = 'seaTemple';
   const outlines = [], detail = [];
-  const sg = mergeAll(stoneParts(deck)), pg = mergeAll(palmParts(deck));
+  const sg = mergeAll(dress(stoneParts(deck), MADE)), pg = mergeAll(dress(palmParts(deck), MADE));
   for (const [geo, ol] of [[sg, stoneOutline], [pg, fineOutline]]) {
     const o = new THREE.Mesh(geo, ol);
     group.add(new THREE.Mesh(geo, propMaterial), o);
