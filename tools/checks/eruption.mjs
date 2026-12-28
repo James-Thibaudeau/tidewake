@@ -369,7 +369,7 @@ export default async function eruption() {
     for (const L of looks) for (const P of [...L.tents, ...L.fires, ...L.stacks, ...L.lots, ...L.beds, L.tower, ...(L.crane ? [L.crane] : [])]) {
       expect(Math.hypot(B.x + P.x - B.dock.x, B.z + P.z - B.dock.z) > 20, `New Saltmarsh, stage ${L.stage}: something stands within 20 m of where the boat lies at the pier`);
     }
-    expect(/layoutCamp\(/.test(source[join(SRC, 'sea-camp.js')]) && /stage: I\.grown/.test(source[join(SRC, 'world.js')]) && /growTown\(/.test(source[join(SRC, 'eruption-quests.js')]) && !/rng\(/.test(bare(source[join(SRC, 'camp-layout.js')])), 'sea-camp.js should draw what camp-layout.js lays out, at the stage the world has (world.growTown, from eruption-quests.js), with no draw from the world\'s rng()');
+    expect(/buildCampLevel\(I, \{ stage, ground \}\)/.test(source[join(SRC, 'sea-camp.js')]) && /layoutCamp\(I, stage\)/.test(source[join(SRC, 'ashore', 'camp-level.js')]) && /stage: I\.grown/.test(source[join(SRC, 'world.js')]) && /growTown\(/.test(source[join(SRC, 'eruption-quests.js')]) && !/rng\(/.test(bare(source[join(SRC, 'camp-layout.js')])), 'sea-camp.js should draw what camp-layout.js lays out, by way of the level you walk (ashore/camp-level.js), at the stage the world has (world.growTown, from eruption-quests.js), with no draw from the world\'s rng()');
     world.applyEruption(false, NAMES);
     townNote = `; the refugees' 5 quests, their crates ${crates.map((C) => Math.round(Math.hypot(C.x - A.dock.x, C.z - A.dock.z))).join(', ')} m from the old dock; New Saltmarsh ${looks.map((L) => `${L.tents.length} tents ${L.lots.filter((P) => P.state === 'frame').length} frames ${L.lots.filter((P) => P.state === 'house').length} houses`).join(' / ')}`;
   }
