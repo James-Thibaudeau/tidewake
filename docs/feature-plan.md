@@ -12,9 +12,11 @@ Designs for work that **hasn't shipped yet**:
   design is a file of its own, [rendering-plan.md](rendering-plan.md).
   25.1 to 25.10 are all built; left are 25.7, 25.9 and 25.10 to be played, and a phone
   and an older laptop to be measured, and then its move to [shipped-plans.md](shipped-plans.md);
+- Phase 26: New Saltmarsh on foot (the refugees' town as a level at each of
+  its four looks, its people, the way up its scaffolding). Designed; its words
+  wait to be approved ([new-saltmarsh-text.md](new-saltmarsh-text.md));
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
-- an idea not decided: weather with a place;
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -43,10 +45,10 @@ scheduled; the gaps they leave are under *Known issues* in
   Fable); Grandma saying something about the page; Sable having a tally of
   their own to tease you with. Every new phase brings its own honours
   (`CLAUDE.md`, *Honours*).
-- **Phase 22, later, maybe:** New Saltmarsh on foot, growing as its quests
-  are done; one inside (the longhall, with Ingrid by the fire); a festival
-  night in each town; handing a parcel to a person instead of a pier; a goat
-  and a cart for Brightwater's boy (nothing is left to spend on them on Low).
+- **Phase 22, later, maybe** (New Saltmarsh on foot is Phase 26 now): one
+  inside (the longhall, with Ingrid by the fire); a festival night in each
+  town; handing a parcel to a person instead of a pier; a goat and a cart for
+  Brightwater's boy (nothing is left to spend on them on Low).
 - **Phase 23, later, maybe:** a dive off the stern of grandfather's wreck;
   pearls as a second thing to find, and somewhere to sell them; a site that
   is only there at night, lit by the glowing sea; hauling an island's
@@ -631,32 +633,198 @@ exactly as they were; and a person has made a voyage out and home.
 
 ---
 
-## Not decided: weather with a place
+## Phase 26: New Saltmarsh on foot
 
-An idea, set aside on 2026-12-07 to be decided later. Nothing here is
-scheduled, and no phase above depends on it.
+The mountain woke, and you and Sable carried a town across the channel in
+three trips. The people you carried have been on that beach ever since: five
+quests, four looks, a bell. You see all of it from the deck and talk to none
+of them. New Saltmarsh is the only port at home that opens a menu and no
+gangplank, and it is the one whose people you know best.
 
-Today there is one weather for the whole world (`weather.js`), weighted by
-where the boat is. The idea is weather that is somewhere: a storm, a
-squall line or a bank of fog with a place, a size and a heading, seen
-coming on the horizon, sailed round or through, and forecast on a port's
-board. It is the bigger change the *One weather for the world* risk below
-points at.
+This phase lets you step ashore there, at whichever look it has got to, and
+come back to find it further on.
 
-What has to be answered before it is worth a design:
-- **Does a storm you can sail round make the game easier?** Only if going
-  round is free. It would have to cost time (fronts wide, and faster than
-  a boat beating upwind), sit where it matters (between a full hold and
-  the port), and be harder inside than a storm is today, since going in
-  would be a choice.
-- **Does it turn a thrill into a detour?** If most players simply go
-  round, storms become a longer sail, which is worse than now.
-- **Does the chart replace the sea?** If the way to play is to watch
-  weather on the chart, the horizon has lost.
+It was left out of Phase 22 because the camp is not a Phase 14 town: it has
+no quay, no streets and no square, and `layoutTown` knows nothing of it. It
+has a layout of its own (`camp-layout.js`), drawn by its own code
+(`sea-camp.js`).
 
-The cheap way to find out: one storm cell with a place, driven from
-`tidewake.debug`, sailed by hand for an evening. Build that before
-writing any more of this.
+Decisions (open to change):
+- **The town you sailed up to is the town you walk in**, as in Phase 22: the
+  same tents, frames, houses, beds and tower, from the same `layoutCamp(I,
+  stage)`. Nothing is laid out a second time.
+- **A level builder of its own, the same level.** `ashore/camp-level.js`
+  (pure) lays the camp out as a level with everything `buildTownLevel` gives
+  (places, the way up, the way aboard, the paths). The places' signs, the
+  people, the bench, the camera and the test walker go by the level, so they
+  work as they are.
+- **It never changes under your feet.** A refugees' quest is handed in as you
+  *dock*, so the town has already grown when the port screen opens. You step
+  ashore into the new look. No town is laid again while you walk it.
+- **The same people.** The shipwright, the painter, the chandler, the old
+  salt, the Tailor, the salt-panner, the bell-ringer's boy, the old fisher
+  and whoever was painting the boat are Saltmarsh Harbor's own, in the same
+  clothes. The quartermaster, the gardener and the harbormaster, who are only
+  names on the board so far, are there to be met.
+- **What they say moves on as the town does.** A line holds from so many
+  quests done until the next one takes over. This is the reason to come back.
+- **The way up is the bell tower's scaffolding**, and it goes as high as the
+  tower does.
+- **The keepsake waits for the bell.** The bench is there from the first day
+  with its view; what is left beside it is only there once the bell hangs.
+- **No new gold, no new quests**, and nothing else moves out of the menu.
+- **Saltmarsh Harbor keeps its own record**: its hat (or the scorched one in
+  the ash), its bench and its share of *Knows every street* and *The best
+  seat in town*. New Saltmarsh is not a tenth town to those two.
+
+### Tried on the real ground
+
+Before writing this, the camp was laid as rough boxes on Saffron Reach, in
+the game's own world after the eruption, and given to Phase 22's test walker
+and `validateTown`. A rough level is not the built one, but the ground is
+the real one:
+
+| Look | Quests done | On foot from the ship | The bench | Pier to bench and back |
+| --- | --- | --- | --- | --- |
+| 0 | 0 to 1 | ten tents, three fires, the four posts | beside the posts, 5.8 m up | 98 m |
+| 1 | 2 | the beds, four frames, the tower's first stage | on the first staging, 15.4 m, one flight | 138 m |
+| 2 | 3 to 4 | three houses, the crane, an empty belfry | the gallery under the belfry, 22.9 m, four flights | 193 m |
+| 3 | 5 | five houses, the bell | the same, with the bell over your head | 193 m |
+
+- **At every look** the tower, each fire, each house's front and each garden
+  bed is walked to from the ship without a jump, the furthest in half a
+  minute. There is no fall that isn't safe, and nowhere to be stuck.
+- **The hill closes the town at the back.** Behind the second row it is
+  steeper than you can walk (40 to 54°), so no wall is needed there.
+- **From the bench you look out over your ship at Old Saltmarsh**, 742 m
+  away and 12° off the middle of the picture, on a wide screen and an
+  upright phone. Nobody planned that; it is where the tower was put.
+- **It is cheap.** The camp is 5 draws and at most 3,400 triangles, where a
+  town on foot may be 18 and 72,000 (Low 14 and 40,000). Nineteen people cost
+  17,400 (Low 10,800). For once there is room.
+
+### Places
+
+All five panes have worked from the camp's first day, so each has a spot at
+every look. The board and the yard stay where they are; the other three start
+in tents and move into houses, once, and stay there.
+
+| Place | Looks 0 and 1 | Looks 2 and 3 |
+| --- | --- | --- |
+| The board | by the four posts, then by the tower that goes up in them | the same |
+| The shipwright | the stack of timber nearest the pier | the same, beside the crane |
+| The chandler | the tent nearest the pier | the first finished house |
+| The Tailor | the next tent | the second |
+| The painter | the tent on the other side of the pier | the third |
+
+*First* is by how near the pier a house is among the three finished at look
+2. The two that are finished later are somebody's home, so no shop moves
+twice.
+
+### The way up
+
+- **Look 0:** nothing to climb. A plank on two stones by the posts, looking out.
+- **Look 1:** from the hill behind the tower one flight up the scaffolding, to
+  a staging along its front, level with the last course of stone. The top of
+  the stone is fenced off: it was the one bare edge in the trial.
+- **Looks 2 and 3:** four flights round the tower to a gallery on three sides,
+  as Port Haven's clock tower has.
+- It is `towerWay`'s stair with other numbers, so the part that goes round a
+  shaft comes out of it as a helper both use. The two clock towers' stairs
+  must come out exactly as they are (the check compares them).
+- **The scaffolding is drawn where you walk.** Its poles stand 1.25 m off the
+  stone today, which is in the middle of the stair: they move out to about
+  2.5 m, and the stair replaces the loose planks and the ladder, from the sea
+  too. It is the one thing that looks different from the deck.
+
+### People
+
+- Everybody was carried across, so there are as many people at look 0 as at
+  look 3: about sixteen, inside `FIGURE.most`. Only where they are changes:
+  round the fires first, then at the frames and the beds, then at doors.
+- **Walks need paths.** Townsfolk only walk on paving, so `camp-layout.js`
+  gets trodden ones: from the pier to the tower, along the beach past the
+  fires, up to each row of houses and on to the beds. They are the same at
+  every look, and are drawn from the sea as well.
+- **At night** the fires are where people are: more of them stay out than in a
+  town, sitting down.
+- **Harbor talk** is said here as anywhere. It needs a fix first: New
+  Saltmarsh's three lines come round by the day whatever has been built, so
+  the board still says *"Nobody builds anything inside them"* of the four
+  posts when the tower has a bell in it. Each line gets the looks it is true at, and
+  there are three more for the later ones.
+- **The words** are in [new-saltmarsh-text.md](new-saltmarsh-text.md), 43
+  lines, **waiting to be approved**.
+
+### The keepsake and the honour
+
+- **A spoon pin** (`extra:spoonPin`): one of the crate of spoons you fished
+  out of the channel in the first quest, bent into a pin. In the wardrobe's
+  `'town'` pieces, `secret` until it is yours, so that nothing names New
+  Saltmarsh before the mountain has woken.
+- **One honour**, *Under the new bell* (`port:newbell`, hidden): sit on New
+  Saltmarsh's bench once the bell is hung.
+
+### Saves
+
+Nothing new is kept. The town's record is `state.towns['New Saltmarsh']` by
+the rule every home port goes by (`townKey`): how often you walked it, who
+has said what they say once, and `top`. `top` is set by sitting down *with
+the bell hung*, not before. An old save with all five quests done finds the
+town at its last look with everything still to be found.
+
+### Modules
+
+| File | What changes |
+| --- | --- |
+| `ashore/camp-level.js` (new, pure) | `buildCampLevel(I, { stage, ground })`: the level, with what `buildTownLevel` gives |
+| `camp-layout.js` | the paths, where each place is, and the scaffolding's stair as a layout |
+| `ashore/town-ways.js` | the stair round a shaft as a helper; the bench by the posts |
+| `sea-camp.js` | the paths, the stair in the scaffolding |
+| `camp-near.js` (new, pure), `ashore/camp-art.js` (new) | what only shows up close: guy ropes and pegs, crates, pots by the fires, washing between tents, tools at the frames, signs, the bench and its parcel |
+| `towns.js`, `ashore/town.js` | `canWalk` lets the camp in; lending it; which builder |
+| `town-people.js`, `town-lines.js`, `town-text.js` | who is where at each look; a line that holds from so many quests |
+| `eruption.js`, `eruption-text.js` | the talk by look |
+| `town-tops.js`, `cosmetics.js`, `outfit-town.js`, `honours-rules.js`, `honours-text.js` | the view, the pin, the honour |
+
+### Checks
+
+- A new group, `campwalk`: the four looks held to what `townwalk` asks of a
+  town (every place and the bench walked to and back without a jump, no
+  unsafe fall, nowhere to be stuck), each place kept from look 2 to look 3,
+  no path under a tent or a frame, and the clock towers' stairs unmoved.
+- `townplay`, `townfolk` and `benches` take New Saltmarsh up at all four
+  looks. `townplay` says today that the camp can *not* be walked: that turns round.
+- Every line is true when it is said: a line about the bell only with the bell
+  hung, the talk by look, nobody at a door that isn't built yet.
+- An old save from each count of quests loads and walks.
+
+### Phase 26 in smaller PRs
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 26.0 | `feature/saltmarsh-walk` | This design and the draft words | — | Opus 5.6, high |
+| 26.1 | `feature/camp-level` | The camp as a level on paper at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
+| 26.2 | `feature/camp-near` | The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery | 26.1 | Fable 5.2, high |
+| 26.3 | `feature/camp-ashore` | *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
+| 26.4 | `feature/camp-folk` | Its people and their lines, the talk by look, the spoon pin, the honour, the docs | 26.2, 26.3; the words approved | Fable 5.2, high |
+
+- 26.1 needs no words, so it can start before they are approved.
+- 26.2 and 26.3 can run at once: 26.2 has `sea-camp.js`, `camp-near.js`,
+  `ashore/camp-art.js` and the gallery; 26.3 has `towns.js`,
+  `ashore/town.js` and the debug.
+- If usage is short, 26.1 and 26.3 are the town to walk, without its people.
+  That is not worth shipping alone: the people are the point.
+
+**Later, maybe:** building something with your own hands (carrying a beam up
+the scaffolding); a sixth look, years on, with the scaffolding down.
+
+**Done when:** New Saltmarsh has *Step ashore* from the day it is a port, at
+every look; its people are Saltmarsh's, and say something new each time
+the town has grown; the scaffolding is climbed to a bench that looks at the
+old island; the pin is there once the bell is; nothing said is untrue at any
+look; Saltmarsh Harbor's record, the other towns and old saves are as they
+were; and a person has walked it at the first look and the last.
 
 ---
 
@@ -718,9 +886,9 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   means a long sail back from port. If playtests find it frustrating, lower
   the rogue waves' damage first, and keep the look and the swell.
 - **One weather for the world:** a storm that starts while you're far out
-  is still blowing when you sail home, until home waters break it up. If
-  that reads as odd, the next step is a storm front with a position, which
-  is a much bigger change.
+  is still blowing when you sail home, until home waters break it up. That
+  is how it stays: weather with a place of its own was considered, and
+  dropped (2026-12-28).
 - **Restoration pricing:** the late-game income is a guess today. If the
   restoration takes too long, players stop before the launch, which is the
   best part. Measure income first, and keep the total within an evening or
