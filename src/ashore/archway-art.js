@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { part, jitter } from '../props.js';
 import { mulberry32, noise2, lerp, TAU } from '../util.js';
+import { paints } from '../dress.js';
 import { groundH } from './archway-layout.js';
 
 export const C = {
@@ -16,6 +17,12 @@ export const C = {
   cave: '#1f1a17', guano: '#e9e5da',
   slate: '#5f5a57', paper: '#efe3c4', leather: '#7a4a24', oilskin: '#5d6b3a',
 };
+/** What each paint is (dress.js). The cave's dark, a crab and what is chalked or written are nothing but their colour. */
+export const MADE = paints({
+  stone: [C.rock, C.rock2, C.band, C.wet, C.top, C.scree, C.slate, C.guano], grass: [C.turf, C.turf2, C.grass, C.grass2], sand: [C.shingle, C.shingle2, C.seabed],
+  wood: [C.plank, C.plank2], rope: [C.rope], iron: [C.iron], brass: ['#b8893a'], cloth: [C.leather, C.oilskin],
+  plain: [C.cave, C.chalk, C.paper, C.ash, C.ember, '#e0553a', '#b33a26'],
+});
 
 /** A part placed in a piece's frame: local transform, then the piece's turn, then its centre. */
 export function placed(geo, color, p, t = {}) {

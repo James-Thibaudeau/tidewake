@@ -66,8 +66,6 @@
     "world.js": "a light, or a glow that only adds light: the air would add the haze's own colour in a square round it, and how far it carries is as it was"
   },
   "noSurface": [
-    "ashore/archway-art.js",
-    "ashore/archway.js",
     "ashore/avalanche-art.js",
     "ashore/cinderhorn-life.js",
     "ashore/cinderhorn.js",
@@ -96,7 +94,6 @@
     "ghost-model.js",
     "outfit-kit.js",
     "props.js",
-    "sea-arch.js",
     "sea-ridge.js",
     "sea-spire.js",
     "sea-town.js",

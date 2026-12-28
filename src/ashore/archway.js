@@ -25,12 +25,13 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildArchwayLayout, archwayGrid, groundH, ARCHWAY } from './archway-layout.js';
-import { C, bandFaces, pieceArt, archBody, stackBody, campParts, cairnParts, handlineParts, caveParts, noteParts, keystoneParts, pouchParts, stormLanternParts, markTexture, markGeometry } from './archway-art.js';
+import { C, MADE, bandFaces, pieceArt, archBody, stackBody, campParts, cairnParts, handlineParts, caveParts, noteParts, keystoneParts, pouchParts, stormLanternParts, markTexture, markGeometry } from './archway-art.js';
+import { dress } from '../dress.js';
 import { buildArchwayLife } from './archway-life.js';
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -76,6 +77,7 @@ function terrainMesh() {
   // smooth shading, but the cliffs coloured a face at a time so their bands stay crisp
   const g = bandFaces(ix.toNonIndexed(), { flat: 0.5, keepFlat: true, fluted: true });
   ix.dispose();
+  dress([g], MADE, 0);
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
   const m = new THREE.Mesh(g, terrainMat);
