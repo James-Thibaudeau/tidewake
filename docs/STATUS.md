@@ -612,7 +612,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     phone; Random stuck out to the panel's edge. They tighten by the width of
     the row. On a small phone held sideways (667 by 375) they were off the
     bottom of the panel altogether, Done with them: a short screen now has the
-    upright phone's short head and one line of tabs.
+    upright phone's short head and one line of tabs. Both fixes are
+    [#259](https://github.com/James-Thibaudeau/tidewake/pull/259).
 - [x] **Phase 4, ashore content and fetch quests:**
   - [x] The Elder Tree at sea: a giant, detailed landmark tree with roots,
     an owl hollow, drifting clouds, birds and fireflies
