@@ -227,7 +227,8 @@ src/
                   from the lots, the places at their doors, the bench at the top) + town-ways.js (each
                   port's way up, and how what is walked on is laid and railed) + town-walk.js (what
                   makes it fair, and the test walker) + town.js (a town's level in the game: the
-                  near kit and the way up drawn, the sea's islands and boat lent to it) + town-play.js (the
+                  near kit and the way up drawn, the sea's islands and boat lent to it) + camp-level.js (New
+                  Saltmarsh as a level at each of its four looks, from camp-layout.js, pure; on paper so far) + town-play.js (the
                   places' rings, signs and prompts) + town-crowd.js (how a town's people move: their
                   walks, round you, in at dusk, pure) + town-folk-art.js (the look of them, three
                   draws in all) + town-people-play.js (the game's side: who says what as you walk up) +
@@ -276,7 +277,7 @@ src/
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
   sea-eruption.js  Saltmarsh's mountain on fire (Cinderhorn's top, smaller): the ash column, the town's edge alight, Old Saltmarsh's roofs
-  camp-layout.js  New Saltmarsh on Saffron Reach, as a layout: its four looks by refugees' quests done (tents, fires, timber, gardens, house frames and houses, the tower, the crane), placed from the coast, and what ground each takes (pure)
+  camp-layout.js  New Saltmarsh on Saffron Reach, as a layout: its four looks by refugees' quests done (tents, fires, timber, gardens, house frames and houses, the tower, the crane), placed from the coast, what ground each takes, the trodden paths and where the port's places are (pure)
   sea-camp.js     New Saltmarsh as drawn from that layout: the camp, the houses going up, the scaffolded tower and its bell, the crane; windows, lanterns and fires after dark
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
   sea-saltmarsh.js  the wisp of cloud on Saltmarsh's mountain, and Saffron Reach's fishing jetty: its boats, nets and lamp

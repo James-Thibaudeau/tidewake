@@ -17,6 +17,7 @@ import { rideWaves } from './waves.js';
 import { MOORED } from './config.js';
 import { smoothstep, lerp, TAU } from './util.js';
 import { dress, paints } from './dress.js';
+import { JETTY } from './camp-layout.js';
 import { madeOf } from './render/surface-geo.js';
 
 const CAP = 5, THREAD = 4;
@@ -131,9 +132,10 @@ export function buildFishingJetty({ len, ground, at = [0, 0], yaw = 0, glowMap =
   // ashore: two racks of nets either side of where the pier meets the land, and baskets
   const rack = netRack(), basket = merge(dress([part(new THREE.CylinderGeometry(0.55, 0.42, 0.7, 8), '#c9a36a', { y: 0.35 }), part(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 8), '#9fb7c2', { y: 0.72 })], MADE));
   own.push(rack, basket);
-  const stand = (geo, x, z, ry) => { const h = ground(...island(x, z)); if (h > 0.6) add(geo, x, h - 0.1, z, ry); };
-  stand(rack, -8, -3, 0.5); stand(rack, 8.5, -5, -0.4); stand(rack, -13, -9, 1.2);
-  stand(basket, -4.5, -1.5, 0); stand(basket, -5.6, -2.4, 1); stand(basket, 4.6, -2.5, 2);
+  // (where: camp-layout.js's JETTY, for whoever walks there)
+  const stand = (geo, x, z, ry) => { const h = ground(...island(x, z)); if (h > JETTY.least) add(geo, x, h - 0.1, z, ry); };
+  for (const at of JETTY.racks) stand(rack, ...at);
+  for (const at of JETTY.baskets) stand(basket, ...at);
   // the lamp at the pier's end: a post, and a light that shows after dark
   const post = merge(dress([part(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 6), DARK, { y: 1.6 }), part(new THREE.BoxGeometry(0.9, 0.08, 0.08), DARK, { x: 0.4, y: 3.1 }), part(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4), ROPE, { x: 0.8, y: 2.9 })], MADE));
   own.push(post);

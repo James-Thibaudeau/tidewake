@@ -37,7 +37,7 @@ const BESIDE_STAIR = 5.2;
  * The paving as a grid: which ribbon covers each cell (the highest in KINDS where two cross), so the
  * ground can be asked in a moment. A ribbon covers the quads town-shapes.js draws between its points.
  */
-function paveGrid(paving, extra = []) {
+export function paveGrid(paving, extra = []) {
   const all = [...paving, ...extra];
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const P of all) for (const p of P.pts) { x0 = Math.min(x0, p.x - P.w); z0 = Math.min(z0, p.z - P.w); x1 = Math.max(x1, p.x + P.w); z1 = Math.max(z1, p.z + P.w); }
@@ -260,6 +260,16 @@ export function placesFor(T, out0 = null) {
 }
 
 // ------------------------------------------------------------------ the level
+/** A pier, as world.js builds it: planks on piles from just inside the coast (`P.coastR`) out to deep water (`P.endR`) the way `angle` runs, `P.o` across from the dock's line; a wider deck at its end, a barrel and a crate on it. */
+export function layPier(angle, P, colliders) {
+  const W = TOWN_WALK, dir = [Math.cos(angle), Math.sin(angle)], perp = [-dir[1], dir[0]], yaw = Math.atan2(dir[0], dir[1]), along = (r, u = 0) => [dir[0] * r + perp[0] * u, dir[1] * r + perp[1] * u];
+  const start = P.coastR * 0.9, len = P.endR - start;
+  { const [x, z] = along(start + len / 2, P.o); colliders.push(obox(x, W.pier.top - 0.125, z, W.pier.half, 0.125, len / 2, yaw, 'wood')); }
+  { const [x, z] = along(start + len - 1.5, P.o), E = W.pier.end; colliders.push(obox(x, E.top - 0.15, z, E.hw, 0.15, E.hd, yaw, 'wood')); }
+  { const [x, z] = along(start + len - 2, P.o - 1.4); colliders.push(cyl(x, z, 0.45, W.pier.top, W.pier.top + 1.0, 'wood')); }
+  { const [x, z] = along(start + len - 2, P.o + 1.2); colliders.push(obox(x, W.pier.top + 0.45, z, 0.5, 0.45, 0.5, yaw + 0.4, 'wood')); }
+}
+
 /**
  * Island I's town as a level (null where the port has no town). `ground(x, z)` is the island's height
  * in its own space (default: islandHeight; the game passes the ground as it is drawn), and `paved(x, z)`
@@ -288,17 +298,10 @@ export function buildTownLevel(I, { ground = (x, z) => islandHeight(I, I.x + x, 
   thingColliders(T, ground, colliders);
   faceColliders(T, ground, colliders);
 
-  // the pier, as world.js builds it: planks on piles from just inside the coast out to deep water, a wider deck at its end
-  // (the far harbour has two more, either side of it: far-harbour.js)
-  const yaw = Math.atan2(dir[0], dir[1]), along = (r, u = 0) => [dir[0] * r + perp[0] * u, dir[1] * r + perp[1] * u];
+  // the pier (the far harbour has two more, either side of it: far-harbour.js)
+  const along = (r, u = 0) => [dir[0] * r + perp[0] * u, dir[1] * r + perp[1] * u];
   const harbour = T.spec.feature === 'greatGate', piers = harbour ? piersOf(I) : [{ o: 0, coastR: D.coastR, endR: D.endR }];
-  for (const P of piers) {
-    const start = P.coastR * 0.9, len = P.endR - start;
-    { const [x, z] = along(start + len / 2, P.o); colliders.push(obox(x, W.pier.top - 0.125, z, W.pier.half, 0.125, len / 2, yaw, 'wood')); }
-    { const [x, z] = along(start + len - 1.5, P.o), E = W.pier.end; colliders.push(obox(x, E.top - 0.15, z, E.hw, 0.15, E.hd, yaw, 'wood')); }
-    { const [x, z] = along(start + len - 2, P.o - 1.4); colliders.push(cyl(x, z, 0.45, W.pier.top, W.pier.top + 1.0, 'wood')); }
-    { const [x, z] = along(start + len - 2, P.o + 1.2); colliders.push(obox(x, W.pier.top + 0.45, z, 0.5, 0.45, 0.5, yaw + 0.4, 'wood')); }
-  }
+  for (const P of piers) layPier(D.angle, P, colliders);
   // world.js's own lighthouse, where the town doesn't draw one; ground held back (the slipway: its works, fenced off)
   if (T.lighthouse && !T.light) { const g = ground(T.lighthouse.x, T.lighthouse.z); colliders.push(cyl(T.lighthouse.x, T.lighthouse.z, 2.2, g - 1, g + 12, 'stone')); }
   for (const R of T.reserved) colliders.push(obox(R.x, 0.5, R.z, R.hw, 3.5, R.hd, R.yaw, 'wood'));

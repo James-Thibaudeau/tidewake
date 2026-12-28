@@ -778,8 +778,8 @@ town at its last look with everything still to be found.
 | File | What changes |
 | --- | --- |
 | `ashore/camp-level.js` (new, pure) | `buildCampLevel(I, { stage, ground })`: the level, with what `buildTownLevel` gives |
-| `camp-layout.js` | the paths, where each place is, and the scaffolding's stair as a layout |
-| `ashore/town-ways.js` | the stair round a shaft as a helper; the bench by the posts |
+| `camp-layout.js` | the paths, where each place is, the steps up to a finished house's door, and the scaffolding's measures |
+| `ashore/town-ways.js` | the stair round a shaft as a helper (`roundShaft`), and `layWay` for a way up that isn't a town's |
 | `sea-camp.js` | the paths, the stair in the scaffolding |
 | `camp-near.js` (new, pure), `ashore/camp-art.js` (new) | what only shows up close: guy ropes and pegs, crates, pots by the fires, washing between tents, tools at the frames, signs, the bench and its parcel |
 | `towns.js`, `ashore/town.js` | `canWalk` lets the camp in; lending it; which builder |
@@ -804,7 +804,7 @@ town at its last look with everything still to be found.
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 26.0 | `feature/saltmarsh-walk` | **Shipped** ([#258](https://github.com/James-Thibaudeau/tidewake/pull/258)). This design and the draft words | — | Opus 5.6, high |
-| 26.1 | `feature/camp-level` | The camp as a level on paper at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
+| 26.1 | `feature/camp-level` | **Built**, on paper: see *26.1 as built*. The camp as a level at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
 | 26.2 | `feature/camp-near` | The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery | 26.1 | Fable 5.2, high |
 | 26.3 | `feature/camp-ashore` | *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
 | 26.4 | `feature/camp-folk` | Its people and their lines, the talk by look, the spoon pin, the honour, the docs | 26.2, 26.3; the words approved | Fable 5.2, high |
@@ -815,6 +815,41 @@ town at its last look with everything still to be found.
   `ashore/town.js` and the debug.
 - If usage is short, 26.1 and 26.3 are the town to walk, without its people.
   That is not worth shipping alone: the people are the point.
+
+#### 26.1 as built
+
+`buildCampLevel(I, { stage, ground })` in `ashore/camp-level.js`, over
+`layoutCamp`, which now also gives `paths` and `places`. On the ground as it is
+drawn, the real controller walks every look: pier to bench and back is 98, 139,
+193 and 193 m. The view from the bench is clear on a wide screen and an upright
+phone at every look, looking out as Port Haven's clock tower does (`SHAFT` in
+`town-tops.js`); the plain view is inside the belfry from look 2 on, so 26.4 has
+to give the camp a line there. Only Node has walked it.
+
+What the real ground changed:
+- **A finished house needs steps.** Its floor is 1.4 to 2.5 m above the ground
+  before its door, where the sea draws a doorstep in the air. Each has a landing
+  and a flight along its front (`doorSteps`; `level.steps`). 26.2 draws them.
+- **Two ways round the chandler's.** Townsfolk keep 1.3 m off the spot you stand
+  on at a place, and the chandler's (the tent, then the house) fills a path. So
+  one path goes before it and one behind.
+- **The far end is two halves for the townsfolk.** Past the second fire a tent
+  stands about a metre from the wet sand. You can squeeze by; they can't, and no
+  other way is clear at all four looks. Whoever lives by the third fire and the
+  beds stays there, and nobody's walk may cross at `s` 72 to 79.
+- **The path behind the tower is too steep for them** (`foot`), so it is yours
+  alone. They have the rest.
+- **The top of the stone is fenced at every look**, not only at look 1, or you
+  could get in under the bell.
+- **The paths weren't laid round the island's trees**: a bush or two and a palm
+  stand near them. They have no colliders in any town. `exclusions` is as it was.
+- The pier's racks and baskets are places in `camp-layout.js` now (`JETTY`), so
+  the sea and the level have them from one list. They stand where they stood.
+
+Left for 26.2: `sea-camp.js` still has numbers of its own for the walls, floors
+and poles. They should come from `CAMP.house`, `lotFloor`, `towerFoot` and
+`CAMP.scaffold`. A frame is kept clear by air alone, so it needs something
+across it to show why you can't go in.
 
 **Later, maybe:** building something with your own hands (carrying a beam up
 the scaffolding); a sixth look, years on, with the scaffolding down.
