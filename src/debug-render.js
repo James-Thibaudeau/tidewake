@@ -66,7 +66,7 @@ function partsOf(g) {
   return out;
 }
 
-const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+export const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 
 /**
  * What each part of the view you are in costs, in ms a frame: the frame with it less the frame without it
@@ -75,16 +75,18 @@ const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
  */
 export function passes(g, api, { frames = 10, rounds = 5 } = {}) {
   if (g.fx.csm) g.fx.scan(g.view.scene);
+  const back = g.fx.atWhole(); // (or each bench would make its pictures anew)
   const parts = partsOf(g), canvas = g.renderer.domElement, size = [canvas.width, canvas.height], out = {}, all = [];
   for (const [name, leaveOut] of Object.entries(parts)) {
     const diffs = [];
     for (let k = 0; k < rounds; k++) {
-      const whole = api.bench(frames).ms, back = leaveOut();
-      try { diffs.push(whole - api.bench(frames).ms); } finally { back(); }
+      const whole = api.bench(frames).ms, putBack = leaveOut();
+      try { diffs.push(whole - api.bench(frames).ms); } finally { putBack(); }
       all.push(whole);
     }
     out[name] = round(middle(diffs));
   }
+  back();
   return { ms: round(middle(all)), parts: out, size: size.join('×') };
 }
 
@@ -115,6 +117,33 @@ async function toSea(g) {
   clearCards(g);
 }
 
+/** Go to one of the fixed views and stand there, nothing open over it. (A test voyage must have begun.) */
+export async function goTo(g, api, name) {
+  await toSea(g);
+  await VIEWS[name](api, g);
+  clearCards(g);
+}
+
+/**
+ * Pretend that frames take `ms` (a number, or a function of the seconds gone and of the size drawn at) for `seconds`, drawing every nth (`every`), and say when and how the drawn size changed
+ * (render/pace.js): the game goes on meanwhile, or stands still with `step: false`. `each(n, t)`: called after every frame drawn, for a test that looks at the pictures.
+ */
+export function pace(g, { ms = 30, seconds = 12, step = true, every = 1, each = null } = {}) {
+  const fx = g.fx, log = [];
+  if (!fx.pace) return `Only High follows the frame rate, and only without ?draw= (this is ${g.settings.quality}).`;
+  let t = 0, n = 0, was = fx.flags.draw;
+  for (; t < seconds; n++) {
+    const dt = (typeof ms === 'function' ? ms(t, fx.flags.draw) : ms) / 1000;
+    t += dt;
+    fx.keepPace(dt, g.view);
+    if (step) g.update(Math.min(dt, 0.05));
+    if (n % every === 0) { fx.update(g, g.view); fx.render(g.view, Math.min(dt, 0.05)); each?.(n, t); }
+    if (fx.flags.draw !== was) log.push({ at: round(t, 1), size: was = fx.flags.draw });
+  }
+  const S = fx.pipeline.scene;
+  return { changes: log, size: fx.flags.draw, drawn: `${S.width}×${S.height}`, frames: n, wait: fx.pace.wait, taken: round(fx.pace.taken * 1000, 1) };
+}
+
 /**
  * The ten fixed views, each drawn and timed: { ms (bench: a frame in all, the middle of three runs), js (what
  * of it is the page's own work), parts (passes), calls, triangles }. opts: { only: [names], size: [w, h],
@@ -127,7 +156,7 @@ export async function views(g, api, { only = VIEW_NAMES, size = SIZE, frames = 4
   if (g.mode !== 'title') await toSea(g);
   api.start();
   api.give({ upgrades: 'max' });
-  const out = {}, at = drawAt(g, size);
+  const out = {}, at = drawAt(g, size), back = g.fx.atWhole();
   try {
     for (const name of only) {
       await toSea(g);
@@ -144,7 +173,7 @@ export async function views(g, api, { only = VIEW_NAMES, size = SIZE, frames = 4
         out[name] = { ms: round(ms), js: round(js), ...(parts ? { parts: passes(g, api).parts } : {}), calls: P.calls, triangles: P.triangles };
       } finally { at.off(); }
     }
-  } finally { await toSea(g); }
+  } finally { back(); await toSea(g); }
   const C = g.settings;
   return { size: size.join('×'), quality: C.quality, effects: g.fx.enabled !== false, views: out };
 }

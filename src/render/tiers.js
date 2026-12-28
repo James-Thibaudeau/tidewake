@@ -2,11 +2,12 @@
 //
 //   low      what phones run, and the fallback if anything goes wrong: no effects. It stays as it is.
 //   medium   good phones and old laptops: SMAA, on a frame drawn at 75% and grown
-//   high     the default on a desktop: TAA, which rebuilds the full size from 75%
+//   high     the default on a desktop: TAA, which rebuilds the full size from 75%, or from less while frames run slow
 //   ultra    strong graphics cards: TAA on a frame drawn whole
 //
 // `effects` are fx.js's names. `pixels` is the most the canvas draws for each CSS pixel, on a desktop and on
-// touch, and `draw` the share of the canvas's width and height the scene itself is drawn at. `touch`: how
+// touch, and `draw` the share of the canvas's width and height the scene itself is drawn at (`least`: as small as that may get
+// while frames run slow; pace.js has the rule, and a setting without one always draws at its `draw`). `touch`: how
 // finely the lines where things touch are looked for (FINE in contact-rules.js), and `softAt` the views whose
 // background goes soft (SOFT in lens-rules.js). `offered`: on the pause
 // menu; a setting goes there once it looks different from its neighbours.
@@ -26,7 +27,7 @@ const ALWAYS = ['edges', 'bloom', 'grade', 'shadows', 'rim', 'air', 'skylight', 
 export const TIERS = {
   low: { name: 'Low', offered: true, effects: [], pixels: { desktop: 1, touch: 1 }, draw: 1 },
   medium: { name: 'Medium', offered: true, effects: [...ALWAYS, 'smaa'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, touch: 1 },
-  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa', 'blur', 'soft'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, touch: 1, mirrored: 384, softAt: ['creator'] },
+  high: { name: 'High', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa', 'blur', 'soft'], pixels: { desktop: 2, touch: 1.5 }, draw: 0.75, least: 0.6, touch: 1, mirrored: 384, softAt: ['creator'] },
   ultra: { name: 'Ultra', offered: true, effects: [...ALWAYS, 'bumps', 'contact', 'taa', 'blur', 'shafts', 'soft'], pixels: { desktop: 2, touch: 1.5 }, draw: 1, touch: 2, mirrored: 768, softAt: ['creator', 'bench'] },
 };
 
