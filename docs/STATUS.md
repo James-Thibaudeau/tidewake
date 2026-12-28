@@ -5651,6 +5651,10 @@ phases (some of the plans' own moves) can be picked up any time.
     The blur costs up to 0.27 ms on High on the development Mac, a little over the 0.2 it was allowed. High's worst view wasn't timed again: the machine was too busy.
     Numbers, what is weak and the dials: *As built: 25.9* in [rendering-plan.md](rendering-plan.md). Looked at in the running game from the console: a hard turn, both runs,
     a walk, the creator, a bench by day, dusk and night, a low sun, and every cut. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+  - [x] Fix: black blocks from two more bad pixels ([#251](https://github.com/James-Thibaudeau/tidewake/pull/251)). The beam glows (an island's treasure, a quest's
+    spot, a race's buoys, a town's lamps on the water, a relic) took a power of a number that can fall just below zero at a shape's edge, which is no number at all;
+    in the sea's picture one such pixel spreads. They stop at zero now. A far port's lamp had no brightness until the islands' first update; it starts as by day.
+    Nothing looks different. The last such pixels in the sea's picture come from the ship's brass (`toon-light.js`), mended in 25.6b.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
