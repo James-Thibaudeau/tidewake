@@ -53,8 +53,9 @@ export function avalancheView(q, stage, profileFrom) {
   if (CORNICE.includes(at) && !frost) { warnings.push(`at=${at} is Frostspire's: add level=frostspire`); at = 'near'; }
   const level = frost ? buildFrostspireLevel({ name: 'Frostspire' }, { quality: 'high' }) : buildGullyLevel({ kind: 'ice', name: 'The ice gully' });
   level.syncStory?.({ journal: false });
+  level.snowIn?.(0, 'open');   // (as it lies once you are on the summit)
   stage.add(level.group);
-  const run = new BoulderRun(level, ASHORE), R = run.R, V = run.Q.speed, art = buildRun(run, [], { ground: level.groundAt });
+  const run = new BoulderRun(level, ASHORE), R = run.R, V = run.Q.speed, art = buildRun(run, [], { ground: R.ground || level.groundAt });
   level.group.add(art.group);
   const ex = new Explorer(profileFrom(q, warnings));
   ex.setPose('ground');

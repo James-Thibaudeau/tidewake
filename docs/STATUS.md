@@ -4838,6 +4838,18 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - **Not checked:** an honour's banner in the game (Node checks only), and
       the star on the chart in the browser. The run's art on a phone's frame
       time.
+  - Fix ([#261](https://github.com/James-Thibaudeau/tidewake/pull/261)): landing on Frostspire you looked straight up the run's way out, and
+    could walk into it between the horns, among 56 coins that can only be
+    picked up on the run. Now it is snowed in until you have stood on the
+    summit (`runSnow`, `troughSnow`): plain snow to look at and to walk on, the
+    coins, the ice and the horns under it, and *coins left* counts the climb's
+    51 alone. On the summit the snow clears in 1.4 s and the count takes in the
+    run's; it closes again when you climb down without sliding, and behind the
+    horns once a run is over (the coins you missed used to stay on show). The
+    run itself, its record and saved coins are as they were. Checked: the climb
+    to the digit over the snow, nothing you need under it, a walk across it
+    everywhere (`frostspire`), and played through with the test runner. Not
+    yet played by a person.
 - [x] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
   board of a wailing on the ice and a Yeti on a hill. On a cold island near
   Frostharbor, after a short climb, a Yeti sits on a plateau tangled in a

@@ -13,6 +13,8 @@
 // the boulder's place, and what it has gone over is not gone but buried (a
 // heap of snow against it). The horns it ends between have no lintel, and
 // nobody sees stars: caught, a mitten comes up out of the snow (explorer-run.js).
+// While such a run is snowed in (runSnow in run.js) none of it shows: it goes
+// down into the snow as the snow comes over it, and up out of it again.
 import * as THREE from 'three';
 import { part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { toonMaterial } from '../toon.js';
@@ -88,11 +90,14 @@ function obstacleParts(k) {
   return P;
 }
 
+// a run that isn't snowed in; and how far down into the snow what stands in one goes (m): out of sight, whatever it is
+const OPEN = { lies: 'open', k: 0 }, DEEP = { gate: 6, rest: 3.4 };
+
 /**
  * A level's run, drawn: { group, update(dt, t, ctl), dispose() }.
  * `run`: the level's BoulderRun (run.js), whose state it follows; `paid`: the
  * ids of its coins that have paid already (they show pale); `ground(x, z)`:
- * the level's ground (the snow an avalanche leaves lies on it).
+ * the level's ground (the snow an avalanche leaves lies on it), with no snow over it if the run is ever snowed in.
  */
 export function buildRun(run, paid = [], { ground = null } = {}) {
   const R = run.R, group = new THREE.Group(), own = [], mats = [], snow = R.chaser === 'avalanche';
@@ -137,16 +142,18 @@ export function buildRun(run, paid = [], { ground = null } = {}) {
   }
   // the gaps: water in a stream, the dark in a crack (the level cuts the hole)
   const gapMats = { stream: new THREE.MeshBasicMaterial({ color: snow ? '#7fd3ee' : '#5fb6d6' }), crack: new THREE.MeshBasicMaterial({ color: snow ? '#173a5c' : '#1d1a22' }) };
+  const holes = [];
   mats.push(gapMats.stream, gapMats.crack);
   for (const k of run.list) {
     if (k.kind !== 'gap') continue;
-    if (snow) baked(iceChunks(k, R.half), 'run:lips');
+    if (snow) holes.push(baked(iceChunks(k, R.half), 'run:lips'));
     const stream = k.o.look !== 'crack', g = new THREE.PlaneGeometry(k.u1 - k.u0 + 0.5, k.s1 - k.s0 + 0.2);
     g.rotateX(-Math.PI / 2);
     own.push(g);
     const m = new THREE.Mesh(g, stream ? gapMats.stream : gapMats.crack);
     m.name = 'run:gap';
     group.add(stand(m, (k.s0 + k.s1) / 2, (k.u0 + k.u1) / 2, stream ? 0.45 : 0.95));
+    holes.push(m);
   }
 
   // ---- the plinth and the idol, and the posts across the gully
@@ -221,16 +228,21 @@ export function buildRun(run, paid = [], { ground = null } = {}) {
   let sunk = 0, flatT = 0;
   return {
     group,
-    /** Once a frame. `ctl`: the controller (its place, for the stars). */
-    update(dt, t, ctl) {
+    /** Once a frame. `ctl`: the controller (its place, for the stars). `over`: how it lies, if it is snowed in ({ lies, k }: run-play.js). */
+    update(dt, t, ctl, over = OPEN) {
       const st = run.state, idle = st === 'idle';
       // what the boulder has rolled over is gone; what the snow has gone over is under a heap of it
+      for (const h of holes) h.visible = over.k < 1;
       for (const o of things) {
         if (!snow) { o.m.visible = !o.k.gone; continue; }
+        // (under the snow with the rest; but once the run is over, what it ends between stands)
+        const under = o.k.gate && over.lies === 'over' ? 0 : over.k;
+        o.m.visible = under < 1;
+        o.m.position.y = -under * (o.k.gate ? DEEP.gate : DEEP.rest);
         if (!o.under) continue;
         o.up += ((o.k.gone ? 1 : 0) - o.up) * (o.k.gone ? 1 - Math.exp(-7 * dt) : 1);
-        o.under.visible = o.up > 0.01;
-        o.under.position.y = -(1 - o.up) * 2.2;
+        o.under.visible = o.up > 0.01 && under < 1;
+        o.under.position.y = -(1 - o.up) * 2.2 - under * DEEP.rest;
       }
       slide?.update(dt, t, ctl);
       run.boulder(b);
@@ -264,7 +276,7 @@ export function buildRun(run, paid = [], { ground = null } = {}) {
       for (const K of coins) {
         let n = 0;
         for (const c of K.list) {
-          if (c.c.taken) continue;
+          if (c.c.taken || over.lies !== 'open') continue;
           q.setFromAxisAngle(up, t * 2.4 + c.at.x);
           v.set(c.at.x, c.at.y + 0.55 + Math.sin(t * 2 + c.at.z) * 0.08, c.at.z);
           K.m.setMatrixAt(n++, m4.compose(v, q, one));

@@ -180,8 +180,19 @@ has.
   so it never has to be a wall you could walk through. Under its low end
   is a heap of fallen ice; its toe, knee high and less, is low blocks you
   can step over, so crossing the pool beside it is safe.
-- **The trough on foot.** What stands in it is solid. The way up crosses
-  it once, on the pool, where nothing is cut, and never comes within 5.6 m
+- **Snowed in until the summit.** You land facing the horns, so until you
+  have stood on the summit there is nothing of the run to see: the trough is
+  full of snow from bank to bank, a plain walk across, with its coins, its ice
+  and the horns under it, and the count of coins left on the island leaves the
+  run's out. Step up onto the summit and the snow clears below you in a second
+  and a half; come down again past the shoulder without sliding and it closes.
+  Once a run is over the trough fills behind the horns, which stay, with the
+  heap against them. (Before, you could walk up it from the beach among coins
+  that couldn't be picked up.) The rule is `runSnow` in `run.js`, the ground
+  `troughSnow` in `frostspire-run.js`.
+- **The trough on foot.** Nobody is in it on foot now, but it is still laid
+  so that they could be: what stands in it is solid while it shows. The way up
+  crosses it once, on the pool, where nothing is cut, and never comes within 5.6 m
   of anything of the run; the crevasses shelve up to the floor at each
   side and can be walked out of.
 - **Why one fall and not a spiral.** A chute hugging the wall sits exactly

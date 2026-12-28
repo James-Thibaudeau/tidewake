@@ -66,7 +66,7 @@ vents' throws, and the climber from the beach down into the crater, out by
 the chimney and up the Horn, `cinderhorn`), Frostspire (its limits, the
 rules for ice and gusts, the climber from the beach to the summit and
 over the bridge of ice up the Tooth, the ice cave's walls, and a ride down
-the ice slide to the fall's foot; the avalanche: off the tongue is the run and lower down a plain ride, the runner out
+the ice slide to the fall's foot; the avalanche: snowed in until the summit, with nothing you need under it and the climb the same over it; off the tongue is the run and lower down a plain ride, the runner out
 between the horns, the `avalanche` cue from the tongue to the horns and nowhere else, the parka and its words, `frostspire`), ladders (every ladder on every level that has one
 within its limits, climbed, slid down, hung on, jumped off, caught from a hop beside it and never taken hold of
 by walking past, and the test climber through the test level; a Spine's notches, on every island that has one and on made-up ones: the climber down
@@ -439,7 +439,10 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `rearm` (climb back above it and the run is ready again), and `keepsake` (the parka, as Tumbledown's `idol`). Its
   `slide` has no mouth and ends at the fall's foot (`slide.end`): going off the top is the run (`runOffTop` in
   `run.js`, asked by `slide.js` through `running.offTop`), touching the fall lower down a plain ride. The cornice on
-  the rim (`frostspire-art.js`) goes by the run's state (`chase` in `level.update`). The camera eases from the
+  the rim (`frostspire-art.js`) goes by the run's state (`chase` in `level.update`).
+  Until you stand on the summit the run is snowed in (`run.shut`; `runSnow` in `run.js` says how it lies: `shut`, `open` or `over`;
+  `Running.settle` moves the snow by the level's `snowIn(k, lies)`): the ground you see and walk on is `level.groundAt`, which changes,
+  and the trough with no snow in it `run.ground`; what stands in it is in `level.colliders` only while it shows. The coins count only while it is open. The camera eases from the
   slide's into the run's over `HAND_OVER` after a plunge (`ashore/camera.js`). `runMusic` is the run's moment
   for the score.
 - **Tumbledown Key** (17.5): the island the world's dice called Shell Islet (`TUMBLEDOWN.was`; `world.js`
