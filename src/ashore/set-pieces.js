@@ -228,7 +228,7 @@ export function floorOf(L) {
  * drop, nor in anything standing. `reach(x, z)` is the way there, [[x, z], …]
  * from a point of the walks to (x, z) (pulled straight where it can be), or null.
  */
-function walkable(L, plans, pools) {
+export function walkable(L, plans, pools) {
   const T = L.T, half = (T.Rt || 120) * 1.05, n = Math.ceil((2 * half) / CELL) + 1, x0 = -half, z0 = -half;
   const at = (i, j) => [x0 + i * CELL, z0 + j * CELL];
   const H = new Float32Array(n * n), ok = new Uint8Array(n * n);

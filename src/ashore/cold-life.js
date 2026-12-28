@@ -1,5 +1,5 @@
 // The moving parts of a cold island: the ice on a frozen moat (all the way
-// round) and on the meadow's pond, the pennants that show what the wind is
+// round) and on its pond (Climb's on the meadow, any other plan's by frozen-pond.js), the pennants that show what the wind is
 // doing (one by each gust, hanging in the lull, stirring as a warning and
 // streaming while it blows; one on the summit's cairn), the streaks of snow a
 // gust carries through its box, and the snow drifting down round you.
@@ -15,6 +15,7 @@ import { mulberry32, TAU, clamp } from '../util.js';
 import { ASHORE } from '../config.js';
 import { gustNow } from './hazards.js';
 import { toWorld } from './stairs.js';
+import { BED } from './plans/coast-ground.js';
 import { poleParts, cairnParts } from './cold-art.js';
 import { quick } from '../render/drawing.js';
 import { madeOf } from '../render/surface-geo.js';
@@ -92,7 +93,7 @@ function pondIce(P, rim) {
     uv.push((P.x + c * P.r) / TILE, (P.z + s * P.r) / TILE);
     if (j) idx.push(0, j + 1, j);
     const base = rim.pos.length / 3;
-    rim.pos.push(P.x + c * P.r * wob * 0.97, P.y + 0.045, P.z + s * P.r * wob * 0.97, P.x + c * (P.r * wob + 0.4), P.y + 0.07, P.z + s * (P.r * wob + 0.4));
+    rim.pos.push(P.x + c * P.r * wob * 0.97, P.y + 0.045, P.z + s * P.r * wob * 0.97, P.x + c * (P.r * wob + BED.rim), P.y + 0.07, P.z + s * (P.r * wob + BED.rim));
     if (j) rim.idx.push(base - 2, base, base - 1, base - 1, base, base + 1);
   }
   return flat(pos, uv, idx);

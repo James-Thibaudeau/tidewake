@@ -5115,8 +5115,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
 and wait to be played: whether the slow walk under water is fun is still the
 user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
-sea put together) included; what is left of it is a voyage made by a person,
-and 16 working lines to be read (section 13 of
+sea put together) included; so is 24.9 (its sea life), and what is
+left of it is a voyage made by a person, and 19 working lines to be read (sections 13 and 14 of
 [far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
@@ -5689,7 +5689,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
   [feature-plan.md](feature-plan.md); 24.1 to 24.8 built, waiting for a
-  voyage made by a person.
+  voyage made by a person; so is 24.9, its sea life.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -6054,6 +6054,24 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
       ports, a reload out there, and a save as 24.7 wrote it. Nobody has played it
       by hand, and the frame rate on a phone has not been measured.
     - Left as it was: how many coins the far sea pays.
+  - [x] 24.9 (PR #252) **sea life out there.** Whales, dolphins, turtles, the
+    glowing sea, icebergs, waterspouts, the northern lights, gulls, reef birds and
+    jumping fish past the edge, by the far sea's own water, size and islands. The
+    castaway, the ghost ship and the bottle stay at home for now. What it does and
+    why: [feature-plan.md](feature-plan.md), *Sea life past the edge*.
+    - **Its news keeps** until you are home, and is told at Port Haven; its days
+      are counted from then. The log says where by an island you have named, or
+      by where you came in.
+    - **Mended:** the northern lights could begin on a far island, name a home
+      place in the log, and never go out once you sailed.
+    - **The home sea is as it was:** `far` holds 6,000 rolls over it to the number
+      they gave before, and 600 through the director in the game were the same.
+      `sea` puts every kind in the real far sea.
+    - **Tried in the browser:** each kind off Warmwell and Lionhead, docking,
+      landing and a wreck with one live, the lights ashore and back, an hour's
+      sailing, Sable coming up, a reload out there, the crossing home and the news
+      told, old saves. Not tried: a phone, or by hand.
+    - Three working lines (161 to 163 in [far-sea-text.md](far-sea-text.md)).
   - [ ] A voyage made by a person, and the working lines read.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
@@ -6062,20 +6080,23 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
 ## Known issues
 
 From Phase 18 (cold islands):
-- [ ] No cold island has its frozen pond any more. Only the Climb plan lays
-  one, and since 18.2 and 18.3 none of the 22 ordinary cold islands (16 at
-  home, 6 in the far sea) is on Climb: Terraces, Tower and the coast plans lay
-  none. Climb's own placing is fine (made-up cold islands forced onto it: a
-  pond on 81% of easy ones, 96% of medium, 98% of hard). The frozen moat and
-  the gusts across a hop are Climb's too, so the 22 have neither; their gusts
-  are across walks only.
-- [ ] What giving them a pond would take: a new step after the layout, like the
-  set pieces (no dice), putting ice on ground that is already flat, off the
-  path. A rough search found room 1.8 m from middle to edge on 21 of the 22
-  from all four landings tried, and on the last from some. With no coins on it, or coins added after the island's own,
-  no piece or coin moves and no `lv` changes (to be held by a check). It would
-  add slippery ground beside the way, and needs drawing, the climbers and a
-  look in the gallery.
+- [x] No cold island had its frozen pond any more: only the Climb plan lays one, and
+  none of the 22 ordinary cold islands (16 at home, 6 in the far sea) is on Climb.
+  Now each has one again (`ashore/frozen-pond.js`), put in after everything else with
+  no dice, so no piece, coin, crab, flower or set piece moved and no `lv` changed. It
+  is 1.8 to 4 m from middle to edge, off the way up, on ground levelled for it, with
+  plain ground all round. It has no coins on it, as Climb's have: an island you had
+  finished would have had more to find.
+  - Where there is no fair room the island goes without, and that depends on where you
+    land. Landed on from four sides each, 81 of the 88 have one. Without: Crab Cay from
+    two sides, Juniper Key and Squall Island from one, far island 9 from two (the way
+    in is one of them) and far island 26 from one. No island is without from every side.
+  - Held by a new check, `ponds`. Looked at on the gallery's new sheets `ponds` (all 22)
+    and `ponds-lights`, and slid over in the game by script on Brine Key and far island 11.
+- [ ] Nobody has played the ponds by hand, and how long placing one takes on a phone
+  has not been measured (5 to 75 ms as you step ashore, in Node on the development Mac).
+- [ ] The frozen moat and the gusts across a hop are Climb's too, so the 22 have
+  neither; their gusts are across walks only.
 
 From Phase 18.4 (set pieces):
 - [ ] Nobody has played the twelve newer kits by hand (the watchtower, the

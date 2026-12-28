@@ -14,7 +14,7 @@
 //   penpal: { read, stage, topic, due, told }, letters to and from Lanternfall (pen-pal-rules.js)
 // }
 import { WORLD_HALF, AURORA, CASTAWAY } from './config.js';
-import { TAU, clamp } from './util.js';
+import { TAU, clamp, dirWord } from './util.js';
 import { auroraWeight } from './sea-aurora.js';
 import { bottleBoost } from './pen-pal-rules.js';
 
@@ -22,18 +22,20 @@ import { bottleBoost } from './pen-pal-rules.js';
 // `place` changes where one appears (see placeEvent); `near` is how close
 // counts as seeing it, where that isn't NEAR. A `sky` kind has no place on the
 // sea at all: it is overhead, and seen once it is bright. A `rescue` kind's news is a
-// quest of its own (rescue.js), not a report.
+// quest of its own (rescue.js), not a report. A `home` kind is the home sea's alone (24.9): the
+// castaway's homes, the ghost ship's chain and what a bottle holds are all home islands and ports. The rest
+// turn up past the edge of the chart as well, by the same rules of water, hour and weather.
 export const EVENTS = {
   whale: { place: { min: 180, max: 320, clear: 80 } },            // she is 30 m long and needs sea room
   dolphins: {},
   turtles: {},
-  bottle: { place: { min: 90, max: 170, clear: 30 } },           // small: it has to be close to be noticed at all
+  bottle: { place: { min: 90, max: 170, clear: 30 }, home: true }, // small: it has to be close to be noticed at all
   bloom: { place: { min: 150, max: 210, clear: 40 }, near: 150 }, // a patch 170 m across the middle: you sail into it
   iceberg: { place: { min: 170, max: 300, clear: 90 } },
   waterspout: { place: { min: 190, max: 320, clear: 70 } },
-  ghostShip: { rare: true },
+  ghostShip: { rare: true, home: true },
   aurora: { sky: true },
-  castaway: { place: { min: 170, max: 300, clear: 60 }, rescue: true }, // further off than the bottle: the waving is what you notice first
+  castaway: { place: { min: 170, max: 300, clear: 60 }, rescue: true, home: true }, // further off than the bottle: the waving is what you notice first
 };
 // The Sightings tab's cards, in order (the crabs are seen at Archway Isle, the ridge walked on Spindle Highlands: reports.js;
 // the Yeti freed on Whaler's Fell: yeti.js;
@@ -74,22 +76,26 @@ export const SPY_HOLD = 2;
 const PITY = 0.15, PITY_RARE = 0.5; // weight gained per missed roll
 const SURE = 8;                     // a rare kind missed this often is picked outright
 
-/** The sea's regions by latitude, the way world.js picks biomes: cold in the north, tropical in the south. */
-export function regionAt(z) {
-  const lat = -z / WORLD_HALF;
+/** Does this kind turn up in this sea? (`out`: past the edge of the chart, in the far sea) */
+export const turnsUp = (kind, out) => !!EVENTS[kind] && !(out && EVENTS[kind].home);
+
+/** A sea's regions by latitude, the way world.js picks biomes: cold in the north, tropical in the south. `half`: the sea's size (a World's `half`). */
+export function regionAt(z, half = WORLD_HALF) {
+  const lat = -z / half;
   return lat > 0.55 ? 'cold' : lat < -0.45 ? 'tropical' : 'temperate';
 }
 
 /**
  * How likely each kind is here and now (0 = can't happen).
  * ctx: { z, night (0-1), weather ('clear' | 'breezy' | 'cloudy' | 'rain' | 'storm' | 'fog'), chapter (the main story's),
- *   sea (optional: the sea zones' reading here, from seaAt in sea-zones.js: { shallow, rough }) }
+ *   sea (optional: the sea zones' reading here, from seaAt in sea-zones.js: { shallow, rough }),
+ *   half (optional: the sea's size, the home sea's if left out), out (past the edge: the `home` kinds stay at home) }
  */
 export function eventWeights(ctx) {
-  const region = regionAt(ctx.z), w = ctx.weather, night = ctx.night > 0.6, day = ctx.night < 0.3;
-  // the clear shallows of home waters, and how far into rough water this is (0-1 each)
+  const region = regionAt(ctx.z, ctx.half), w = ctx.weather, night = ctx.night > 0.6, day = ctx.night < 0.3;
+  // the clear shallows of home waters (and the far harbour's calm), and how far into rough water this is (0-1 each)
   const home = (ctx.sea?.shallow || 0) > 0.5, rough = ctx.sea?.rough || 0;
-  return {
+  const weights = {
     // whales keep to cool water, and stay down in a storm
     whale: w === 'storm' ? 0 : { cold: 1.4, temperate: 1, tropical: 0 }[region],
     // dolphins like warm water and fine weather
@@ -112,6 +118,8 @@ export function eventWeights(ctx) {
     // water, not before the first journal, and not while you have somebody aboard already
     castaway: region !== 'cold' && day && !rough && (ctx.chapter || 0) >= 2 && !ctx.carrying && ['clear', 'breezy', 'cloudy'].includes(w) ? CASTAWAY.weight : 0,
   };
+  if (ctx.out) for (const k of Object.keys(weights)) if (!turnsUp(k, true)) weights[k] = 0;
+  return weights;
 }
 
 /**
@@ -167,10 +175,10 @@ export const nextRoll = (rng) => 180 + rng() * 180;
 
 /**
  * Is there open, deep water for `clear` metres round (x, z)?
- * sea: { heightAt(x, z), rockHit(x, z, r), islands? } (the World)
+ * sea: { heightAt(x, z), rockHit(x, z, r), islands?, half? } (the World)
  */
 export function openWater(sea, x, z, clear = 60) {
-  const lim = WORLD_HALF - 350;
+  const lim = (sea.half ?? WORLD_HALF) - 350;
   if (Math.abs(x) > lim || Math.abs(z) > lim) return false;
   if (sea.heightAt(x, z) > -8 || sea.rockHit(x, z, clear)) return false;
   for (let k = 0; k < 8; k++) {
@@ -231,4 +239,29 @@ export function recordSighting(seen, kind, info = {}) {
   s.n = clamp((s.n || 0) + 1, 1, 9999);
   const M = MILESTONES[kind];
   return { n: s.n, first, milestone: M && s.n === M.n ? M : null };
+}
+
+/** "north of Port Haven", "off Windrest": (x, z) by the nearest of `places` ([{ name, x, z, r? }]; one with no `r` is never "off", only a way from). */
+export function whereWords(places, x, z) {
+  let best = places[0], bd = Infinity;
+  for (const P of places) {
+    const d = Math.hypot(P.x - x, P.z - z);
+    if (d < bd) { bd = d; best = P; }
+  }
+  return best.r != null && bd < best.r + 120 ? `off ${best.name}` : `${dirWord(x - best.x, z - best.z)} of ${best.name}`;
+}
+
+// How long the news of a sighting keeps (reports.js: `r` is its record, { state, port, day }, `stale` how many days that
+// kind's keeps, none for ever). News from past the edge has `day` null for as long as you are out there: nobody at home
+// can hear it any sooner, so its days are counted from the day you are home (newsHome).
+
+/** Days left before a report's news is too old to tell, or null: it keeps. */
+export const newsLeft = (r, stale, day) => (!r || !stale || r.day == null ? null : stale - (day - r.day));
+
+/** Is a new sighting worth a report? The first of its kind; and past the edge, one in place of news from home that would be stale by the time you are back. */
+export const newsWanted = (r, stale, out) => !r || (!!out && r.state === 'active' && !!stale && r.day != null);
+
+/** Home again: the days of news from past the edge are counted from `day`. `reports` (state.quests.reports) is changed in place. */
+export function newsHome(reports, day) {
+  for (const r of Object.values(reports)) if (r.state === 'active' && r.day === null) r.day = day;
 }

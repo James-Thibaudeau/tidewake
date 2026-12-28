@@ -27,7 +27,7 @@ import { Boat, pointOfSail } from '../boat.js';
 import { MAX_TIER } from '../boat/parts.js';
 import { LIVERY_PARTS, paintsOf, paintInfo, liveryFor } from '../paints.js';
 import { PAINT_PARAMS } from './sheets.js';
-import { UPGRADES, ASHORE, ASHORE_BIOMES, FIREWORKS, ERUPTION, WORLD_SEED, upgradeValue } from '../config.js';
+import { UPGRADES, ASHORE, ASHORE_BIOMES, FAR, FIREWORKS, ERUPTION, WORLD_SEED, upgradeValue } from '../config.js';
 import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
@@ -41,7 +41,7 @@ import { campFrame } from '../camp-layout.js';
 import { layoutTown, QUAY } from '../town-layout.js';
 import { PORTS, townSpec } from '../town-styles.js';
 import { kit, KIT_PORTS } from './town-kit.js';
-import { findPort, portNames } from './ports.js';
+import { farSea, findPort, portNames } from './ports.js';
 import { eastPlaces, EAST_PLACES } from './east-places.js';
 import { nearView, nearControls, NEAR_PARAMS } from './near-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
@@ -1270,8 +1270,11 @@ function level(q, stage) {
   const russet = q.biome === 'russet';
   const real = q.name ? (galleryWorld ||= new World(WORLD_SEED)).islands.find((J) => J.name === q.name && ordinaryIsland(J)) : null;
   if (q.name && !real) warnings.push(`name=${q.name} is not an ordinary island`);
-  const I = real || { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: russet ? 'temperate' : q.biome || 'temperate', russet, landmark: null };
-  const opts = { quality: 'high', landingAngle: real ? Math.atan2(-I.z, -I.x) + (num(q.from, 0) * Math.PI) / 180 : Math.PI / 2 };
+  // (far=<number>: an ordinary island of the far sea, landed on from the way in or `from` round from there)
+  const away = q.far != null ? farSea().islands.find((J) => J.id === int(q.far, -1) && ordinaryIsland(J)) : null;
+  if (q.far != null && !away) warnings.push(`far=${q.far} is not an ordinary island of the far sea`);
+  const I = real || away || { id: 1, name: 'gallery', seed: int(q.seed, 4401), x: dist, z: 0, r: num(q.r, 120), biome: russet ? 'temperate' : q.biome || 'temperate', russet, landmark: null };
+  const opts = { quality: 'high', landingAngle: real || away ? Math.atan2((away ? FAR.wayIn.z : 0) - I.z, (away ? FAR.wayIn.x : 0) - I.x) + (num(q.from, 0) * Math.PI) / 180 : Math.PI / 2 };
   // (plan=ring|twin|islets|spine|horn|cove|tower|terraces|gorge|sinkhole|falls: laid out by that plan)
   if (q.plan && !PLANS[q.plan]) warnings.push(`plan=${q.plan} is not one of ${Object.keys(PLANS).join(', ')}`);
   else if (q.plan) opts.plan = q.plan;
@@ -1462,7 +1465,7 @@ const PARAMS = {
   ridge: ['at', 'data', 'deck', 'low'],
   tumbledown: ['at', 'fallen'],
   oldsaltmarsh: ['at'],
-  level: ['name', 'from', 'biome', 'seed', 'r', 'dist', 'plan', 'move', 'sunk', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
+  level: ['name', 'far', 'from', 'biome', 'seed', 'r', 'dist', 'plan', 'move', 'sunk', 'piece', 'kind', 'n', 'at', 'gust', 'critter'],
   sealife: ['kind', 'who', 'fire'],
   fireworks: ['kind', 'seed', 'color', 'age', 'low', 'ship'],
   aurora: ['at', 'k', 'low', 'ship'],

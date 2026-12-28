@@ -59,6 +59,9 @@ export const bearingDeg = (h) => {
   d %= 360; if (d < 0) d += 360;
   return d;
 };
+const POINT_NAMES = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+/** The way (dx, dz) points, in words: one of the eight points. */
+export const dirWord = (dx, dz) => POINT_NAMES[Math.round(bearingDeg(headingOf(dx, dz)) / 45) % 8];
 
 /**
  * Copy the methods and getters of each part class onto `target`. The big

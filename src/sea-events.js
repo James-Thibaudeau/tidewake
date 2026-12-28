@@ -22,17 +22,23 @@
 // `sighting` ({ kind, x, z, day }), and the log is written from that event, so
 // the crabs under the arch (reports.js) go in the same book.
 //
+// Past the edge of the chart (Phase 24.9) the same director runs in the far sea: it places things in, and steers them
+// by, the sea the boat is in (`world`), and takes its size and its water from it. The kinds whose story is the home
+// sea's (EVENTS `home`: the castaway, the ghost ship, the bottle) stay there, so what belongs to them below reads
+// game.world, the home sea, as does a board's search circle, which counts for nothing out there. It leaves the far sea
+// to Sable's race in to Rowanmouth (far-sable.js), and is cleared whenever the live sea changes (far.js useSea).
+//
 // The director has a random stream of its own: it never draws from the
 // world's. Nothing about a live event is saved; state.sightings (the log, the
 // pity counts and the ghost ship's chain) is.
 import * as THREE from 'three';
-import { WORLD_SEED, AURORA, SEARCH } from './config.js';
+import { WORLD_SEED, AURORA, SEARCH, FAR } from './config.js';
 import { mulberry32, wrapAngle, damp } from './util.js';
 import { waveHeight } from './waves.js';
 import { propMesh } from './props.js';
 import { STYLES } from './cosmetics.js';
-import { siteBeam, dirWord } from './quests.js';
-import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, applyPenPal, pickKind, placeEvent, nextRoll, recordSighting, regionAt } from './sightings.js';
+import { siteBeam } from './quests.js';
+import { EVENTS, NEAR, SPY_RANGE, SPY_HOLD, eventWeights, applyBounties, applyPenPal, pickKind, placeEvent, nextRoll, recordSighting, regionAt, turnsUp, whereWords } from './sightings.js';
 import { Puffs, Whale, DolphinPod, Turtles } from './sea-life.js';
 import { Waterspout, Iceberg, Bloom, Bottle } from './sea-wonders.js';
 import { Aurora, auroraWeight, AURORA_WAKE } from './sea-aurora.js';
@@ -42,6 +48,7 @@ import { paintInfo } from './paints.js';
 import { GhostChain } from './ghost-chain.js';
 import { SeaAmbient } from './sea-ambient.js';
 import { SIGHTINGS, BOTTLES, GHOST_LOG } from './story-text.js';
+import { FAR_TEXT } from './far-text.js';
 
 const CACHE_LIFE = 240; // seconds the ghost ship's find waits for you
 const HEAR = 320;       // sounds from an event carry this far
@@ -70,7 +77,7 @@ export class SeaEvents {
     const ev = game.events;
     ev.on('sighting', (e) => this.record(e));
     // nothing follows you into port, onto an island or through a wreck
-    for (const name of ['dock', 'wreck', 'respawn']) ev.on(name, () => this.clear());
+    for (const name of ['dock', 'farDock', 'wreck', 'respawn']) ev.on(name, () => this.clear());
     // …but the sky does: the northern lights stay up over an island
     ev.on('ashore:enter', () => this.clear(true));
   }
@@ -83,6 +90,13 @@ export class SeaEvents {
     if (s.chain === undefined) s.chain = null;
     return s;
   }
+  /** Past the edge of the chart, in the far sea? */
+  get out() { return !!this.game.far?.out; }
+  /** The sea the boat is in: where things are placed, what they steer round, and whose land the birds come from. */
+  get world() { return this.game.seaWorld; }
+  /** The water at the boat: cold, temperate or tropical, by the size of the sea it is in. */
+  get region() { return regionAt(this.game.boat.pos.z, this.world.half); }
+
   /** The player's sail drive: a little more while dolphins ride the bow wave. */
   get drive() { return this.live?.actor.boost ?? 1; }
 
@@ -100,11 +114,12 @@ export class SeaEvents {
   /** Where and when, for the weights. */
   conditions() {
     const g = this.game;
-    return { z: g.boat.pos.z, night: g.env.night, weather: g.weather.type, chapter: g.story?.chapter ?? g.state.story?.chapter ?? 0, sea: g.sea, carrying: !!g.rescue?.aboard };
+    return { z: g.boat.pos.z, night: g.env.night, weather: g.weather.type, chapter: g.story?.chapter ?? g.state.story?.chapter ?? 0, sea: g.sea, carrying: !!g.rescue?.aboard, half: this.world.half, out: this.out };
   }
 
-  /** Sightings a quest board has asked for, still to be made: [{ kind, x, z, r }]. */
+  /** Sightings a quest board has asked for, still to be made: [{ kind, x, z, r }]. (Places in the home sea: past the edge there are none.) */
   bounties() {
+    if (this.out) return [];
     return (this.game.quests?.active || []).filter((q) => q.type === 'sighting' && q.state === 'active').map((q) => ({ kind: q.kind, ...q.area }));
   }
 
@@ -132,7 +147,7 @@ export class SeaEvents {
   }
 
   // ------------------------------------------------------------------ update
-  /** Every frame at sea (not ashore, not on the title). */
+  /** Every frame at sea, in either (not ashore, not on the title, not in the crossing between them). */
   update(dt, elapsed) {
     const g = this.game;
     if (this.syncedState !== g.state) this.reset(g.state);
@@ -140,7 +155,7 @@ export class SeaEvents {
     this.puffs?.update(dt);
     this.updateCache(dt, elapsed);
     this.hitCd -= dt;
-    (this.ambient ||= new SeaAmbient(g.scene, this.sprays())).update(dt, { boat: ctx.boat, world: g.world, night: g.env.night, storm: g.weather.p.storm, wave: g.weather.p.wave, play: ctx.play });
+    (this.ambient ||= new SeaAmbient(g.scene, this.sprays())).update(dt, { boat: ctx.boat, world: this.world, night: g.env.night, storm: g.weather.p.storm, wave: g.weather.p.wave, play: ctx.play });
     this.meetSable();
     const ev = this.live;
     this.wakeGlow = damp(this.wakeGlow, ev?.actor.wake || 0, 2, dt);
@@ -175,7 +190,7 @@ export class SeaEvents {
    * lights are out on most northern night crossings.
    */
   lookUp() {
-    const g = this.game, fine = auroraWeight(regionAt(g.boat.pos.z), g.env.night, g.weather.type) > 0;
+    const g = this.game, fine = auroraWeight(this.region, g.env.night, g.weather.type) > 0;
     if (fine && !this.fineNight) { this.timer = Math.min(this.timer, 20 + this.rng() * 30); this.dusk = true; }
     this.fineNight = fine;
   }
@@ -206,9 +221,11 @@ export class SeaEvents {
    * Captain Sable is delivered by the director: with nothing of theirs live,
    * rival.js is asked whether the Redwing should appear. A meeting at sea
    * waits for the sea to be clear, so whatever is out there is sent on its way.
+   * Past the edge they come by themself (far-sable.js), and the same goes for it then.
    */
   meetSable() {
     const g = this.game, rv = g.rival;
+    if (this.out) { if (this.blocked) this.live?.actor.leave(); return; }
     if (!rv || rv.act || rv.cool > 0 || g.mode !== 'sailing') return;
     if (rv.spawn(g.boat.pos, !this.live) === 'wait') this.live?.actor.leave();
   }
@@ -218,7 +235,7 @@ export class SeaEvents {
     const g = this.game, b = g.boat;
     return {
       boat: { x: b.pos.x, z: b.pos.z, heading: b.heading, speed: g.mode === 'sailing' ? b.speed : 0 },
-      sea: g.world, night: g.env.night, weather: g.weather.type, region: regionAt(b.pos.z), dayT: g.state.dayT,
+      sea: this.world, night: g.env.night, weather: g.weather.type, region: this.region, dayT: g.state.dayT,
       lights: (k) => { g.env.aurora = k; }, // the northern lights: the sky's curtains, and the green they put on the water
       play: (name, x, z) => this.play(name, x, z),
       say: (text) => g.ui.toast(text, 'info'),
@@ -295,18 +312,18 @@ export class SeaEvents {
     if (!kind || !this.spawn(kind)) this.timer = 45 + this.rng() * 45;
   }
 
-  /** Bring an event on now. Returns false if there's no open water to put it in. */
+  /** Bring an event on now. Returns false if there's no open water to put it in, or it isn't one of this sea's. */
   spawn(kind, { say = true } = {}) {
     const g = this.game, b = g.boat;
-    if (!EVENTS[kind]) return false;
+    if (!turnsUp(kind, this.out)) return false;
     if (this.live) this.end();
     const boat = { x: b.pos.x, z: b.pos.z, heading: b.heading, speed: b.speed };
     // (the sky needs no room on the sea)
-    const at = EVENTS[kind].sky ? { x: boat.x, z: boat.z, side: 0, dist: 0 } : placeEvent(this.rng, g.world, boat, EVENTS[kind].place);
+    const at = EVENTS[kind].sky ? { x: boat.x, z: boat.z, side: 0, dist: 0 } : placeEvent(this.rng, this.world, boat, EVENTS[kind].place);
     if (!at) return false;
     const actor = this.actor(kind);
     // with the chain begun, the ghost ship has somewhere to take you
-    actor.start({ at, boat, rng: this.rng, sea: g.world, cove: kind === 'ghostShip' ? this.chain.cove(at) : null });
+    actor.start({ at, boat, rng: this.rng, sea: this.world, cove: kind === 'ghostShip' ? this.chain.cove(at) : null });
     this.live = { kind, actor, seen: false, spyT: 0 };
     if (say) g.ui.toast(fill(SIGHTINGS[kind].cue, { side: at.side > 0 ? 'right' : 'left' }), kind === 'waterspout' ? 'warn' : 'info');
     if (kind === 'ghostShip') this.play('ghost', at.x, at.z);
@@ -373,16 +390,15 @@ export class SeaEvents {
     g.events.emit('sighting', { kind: ev.kind, x: p.x, z: p.z, day: g.state.day || 1 });
   }
 
-  /** "north of Port Haven": the nearest place on your chart. */
+  /**
+   * "north of Port Haven": the nearest place on your chart. Past the edge, the nearest island you have seen that has
+   * a name (yours, his, or a port's), or the way in, whichever is nearer.
+   */
   whereWords(x, z) {
-    const g = this.game;
-    let best = g.world.home, bd = Infinity;
-    for (const I of g.world.islands) {
-      if (!g.state.discovered.has(I.id)) continue;
-      const d = Math.hypot(I.x - x, I.z - z);
-      if (d < bd) { bd = d; best = I; }
-    }
-    return bd < best.r + 120 ? `off ${best.name}` : `${dirWord(x - best.x, z - best.z)} of ${best.name}`;
+    const g = this.game, F = g.far;
+    if (!this.out) return whereWords([g.world.home, ...g.world.islands.filter((I) => g.state.discovered.has(I.id))], x, z);
+    const named = this.world.islands.filter((I) => F.seen(I) && F.called(I)).map((I) => ({ name: F.label(I), x: I.x, z: I.z, r: I.r }));
+    return whereWords([{ name: FAR_TEXT.sea.wayIn, x: FAR.wayIn.x, z: FAR.wayIn.z }, ...named], x, z);
   }
 
   /** Any sighting goes in the log; the living sea's own also get a banner and a report to make. */

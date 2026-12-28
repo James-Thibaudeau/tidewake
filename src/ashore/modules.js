@@ -2,8 +2,8 @@
 // out (ashore/plans/), the layout is held to its limits here (validateLayout)
 // and a rare failure re-rolled, and its crabs and gulls go in last, then its
 // flower for the pressed-flower book (flowers.js), and its set piece
-// (set-pieces.js). Also the
-// route's numbers (routeStats) and what counts as a walk (walkableEdge), for
+// (set-pieces.js), and on a cold island its frozen pond (frozen-pond.js).
+// Also the route's numbers (routeStats) and what counts as a walk (walkableEdge), for
 // any plan. Pure data (no three.js) so it can be generated and checked in
 // Node; the geometry is built from it in levelgen.js. Follows the contract in
 // shapes.js. What plans share is in kit.js.
@@ -21,6 +21,7 @@ import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor, madeUpMoves, BUILT } from './plans.js';
 import { placePiece, pieceOf } from './set-pieces.js';
 import { placeCairn } from './far-cairn.js';
+import { placePond } from './frozen-pond.js';
 
 const D = ASHORE.design;
 const HEADROOM = ASHORE.height + 0.2;
@@ -31,7 +32,7 @@ export const MODULE_TYPES = [...new Set(Object.values(PLANS).flatMap((p) => p.mo
 /**
  * Build the whole level layout for an island, by its plan (planFor, or
  * opts.plan by name). Deterministic from I.seed.
- * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan, moves }
+ * opts: { landingAngle (atan2(z, x) towards where the ship is anchored), tier, plan, moves, pond (false: none, for the `ponds` check) }
  * `moves`: the island's (planFor, island-moves.js) unless given, its own first.
  * A layout that lays none of the island's own move, one its plan can lay, is
  * rolled again like one that fails its checks.
@@ -68,6 +69,9 @@ export function layoutLevel(I, opts = {}) {
   L.piece = placePiece(L, opts.piece || pieceOf(I, name));
   // (and on the one far island that has it, his last cairn, the same way: far-cairn.js)
   if (I.hisCairn) L.hisCairn = placeCairn(L);
+  // …and a cold island's frozen pond after all of it, with no dice, clear of everything above (frozen-pond.js; Climb has laid its own)
+  const pond = opts.pond === false ? null : placePond(L);
+  if (pond) { L.ponds = [pond]; L.T.setPond(pond); }
   return L;
 }
 

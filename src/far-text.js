@@ -81,6 +81,11 @@ export const FAR_TEXT = {
     out: 'The last of the stores is gone. The crew turn her for home. Your gold is safe in the hold.',
     turnHome: 'Turn for home',
     edge: 'The far edge: the current turns you back',
+    // (24.9: something seen out there, and somebody at Port Haven who will want to hear of it. `news` is a toast, the first
+    // time on a voyage; `keeps` follows the report's own line in the journal; `wayIn` is a place in the Sightings log: "east of …")
+    news: 'News from out here keeps until you are home.',
+    keeps: 'it keeps until you are home',
+    wayIn: 'where you came in, past the edge',
   },
   // the chart's far page (24.3: ui/far-chart.js), drawn as you go; the page-turn button names the other page
   chart: {

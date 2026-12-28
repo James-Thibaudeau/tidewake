@@ -23,6 +23,19 @@ import { obox } from '../shapes.js';
 // a hill's foot keeps from the shore, so a staircase fits round it.
 export const GROUND = { step: 2, cell: 1, beach: 5, beachTop: 1.2, plainLo: 1.5, plainHi: 2.0, face: 0.8, shore: 2.2, room: 6.5, rays: 96 };
 
+// The ground a frozen pond lies in (../frozen-pond.js says where; { x, y, z, r }). rim: how wide the snow round the ice
+// is (cold-life.js draws it so). flat: how far past the ice it is dead level: the rim, a little for the wobble of the
+// ice's edge, and a square of the drawn ground's grid corner to corner, so no triangle that reaches in under either has a
+// corner off the level. ease: how far past that the level runs out into the ground as it was.
+export const BED = { rim: 0.4, flat: 2.1, ease: 1.5 };
+/** How far from the middle of a pond `r` wide the ground is not as it was. */
+export const pondReach = (r) => r + BED.flat + BED.ease;
+/** The ground's height at (x, z), `h` before pond P was there: level with the ice, eased out to `h`. */
+export function bedLevel(P, x, z, h) {
+  const q = Math.hypot(x - P.x, z - P.z), reach = pondReach(P.r);
+  return q >= reach ? h : lerp(h, P.y, smoothstep(reach, P.r + BED.flat, q));
+}
+
 /**
  * Island I if its shape is one of `kinds` ('round': a plain island, with no
  * form); otherwise a stand-in of the same size, seed and place with a shape
@@ -258,12 +271,18 @@ export function coastGround(I, k, opts = {}) {
     }
     return dd;
   };
-  const heightAt = (x, z) => heightUnder(x, z, hills.length) - (dips.length ? dipAt(x, z) : 0);
+  // ---- a frozen pond ({ x, y, z, r, on }, `on` the hill it is on or -1), laid once everything else is: BED
+  let pond = null;
+  const setPond = (P) => { pond = P; };
+  /** The ground's height `h` at (x, z) as it is with the pond there: what is stood on, and (coast-art.js) what is drawn. */
+  const levelled = (x, z, h, on = pond?.on) => (pond && on === pond.on ? bedLevel(pond, x, z, h) : h);
+  const heightAt = (x, z) => levelled(x, z, heightUnder(x, z, hills.length) - (dips.length ? dipAt(x, z) : 0));
   const groundAt = (x, z) => { const h = heightAt(x, z); return h < -0.55 ? -Infinity : h; };
   /** The pool whose water stands over (x, z), or null. */
   const poolAt = (x, z) => (dips.length ? dips.find((P) => Math.hypot(x - P.x, z - P.z) < P.r && heightAt(x, z) < P.water - 0.02) || null : null);
   const groundTag = (x, z) => {
     if (dips.length && poolAt(x, z)) return 'water';
+    if (pond && Math.hypot(x - pond.x, z - pond.z) < pond.r) return 'ice';
     for (let i = hills.length - 1; i >= 0; i--) {
       const w = within(hills[i], x, z);
       if (hills[i].low && w > -W - 0.1 && hills.some((K) => !K.low && within(K, x, z) > -W - 0.1)) continue; // (under the hill it runs into)
@@ -411,6 +430,6 @@ export function coastGround(I, k, opts = {}) {
 
   const T = { coast: true, cuts: opts.cuts || [], k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
     at: (r, a) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r }), d, inland, base, heightUnder, heightAt, groundAt, groundTag, sandy: !!opts.sandy,
-    dips, poolAt, within, levelAt, byFace, addHill, addSaddle, hillWalls, walkable, path, geodesic, lands };
+    dips, poolAt, setPond, levelled, within, levelAt, byFace, addHill, addSaddle, hillWalls, walkable, path, geodesic, lands };
   return T;
 }

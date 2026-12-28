@@ -21,8 +21,8 @@ import { CUES } from './music/themes.js';
 import { cueFor } from './music-cues.js';
 import { PAINTS, keyOf } from './paints.js';
 import { KINDS, SPECIALS } from './fireworks/shells.js';
-import { FIREWORKS, WORLD_HALF } from './config.js';
-import { revealed, regionAt, openWater } from './sightings.js';
+import { FIREWORKS } from './config.js';
+import { revealed, openWater } from './sightings.js';
 import { ASHORE, YETI } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
@@ -454,13 +454,14 @@ export function installDebug(game) {
       if (kind === 'aurora') {
         // the lights need the cold north and a clear sky, or they go out at once
         api.weather('clear');
-        if (regionAt(g.boat.pos.z) !== 'cold') {
-          const spot = [0, 1, -1, 2, -2, 3, -3].flatMap((i) => [0.62, 0.7, 0.8].map((k) => ({ x: g.boat.pos.x * 0.5 + i * 500, z: -WORLD_HALF * k }))).find((p) => openWater(g.world, p.x, p.z, 150));
+        const W = g.seaWorld;
+        if (se.region !== 'cold') {
+          const spot = [0, 1, -1, 2, -2, 3, -3].flatMap((i) => [0.62, 0.7, 0.8].map((k) => ({ x: g.boat.pos.x * 0.5 + i * 500, z: -W.half * k }))).find((p) => openWater(W, p.x, p.z, 150));
           if (!spot) throw new Error('No open water found in the cold north: debug.teleport() to a northern island first.');
           api.teleport(spot, 0);
         }
       }
-      if (!se.spawn(kind, { say: false })) throw new Error(`No "${kind}" here: unknown kind, or no open water off the bow.`);
+      if (!se.spawn(kind, { say: false })) throw new Error(`No "${kind}" here: unknown kind, one the far sea hasn't got, or no open water off the bow.`);
       if (at) {
         const b = g.boat, a = se.live.actor, f = at.ahead ?? 120, r = at.side ?? 0;
         const dx = b.pos.x + Math.sin(b.heading) * f - Math.cos(b.heading) * r - a.pos.x, dz = b.pos.z + Math.cos(b.heading) * f + Math.sin(b.heading) * r - a.pos.z;
