@@ -5604,8 +5604,7 @@ phases (some of the plans' own moves) can be picked up any time.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
-      islands now show. Seen then, not fixed: frozen ponds are very rare (none on the 16 cold ones at home, each laid
-      out from the home side), probably because most cold meadows are a little too narrow for one.
+      islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
   - [ ] 25.6d what things are made of, on the hand-built levels and their landmarks at sea (PRLINK): **built, waiting for a look**.
     All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
     stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.1 to 0.35 ms a frame on High.
@@ -6016,6 +6015,22 @@ phases (some of the plans' own moves) can be picked up any time.
   [feature-plan.md](feature-plan.md).
 
 ## Known issues
+
+From Phase 18 (cold islands):
+- [ ] No cold island has its frozen pond any more. Only the Climb plan lays
+  one, and since 18.2 and 18.3 none of the 22 ordinary cold islands (16 at
+  home, 6 in the far sea) is on Climb: Terraces, Tower and the coast plans lay
+  none. Climb's own placing is fine (made-up cold islands forced onto it: a
+  pond on 81% of easy ones, 96% of medium, 98% of hard). The frozen moat and
+  the gusts across a hop are Climb's too, so the 22 have neither; their gusts
+  are across walks only.
+- [ ] What giving them a pond would take: a new step after the layout, like the
+  set pieces (no dice), putting ice on ground that is already flat, off the
+  path. A rough search found room 1.8 m from middle to edge on 21 of the 22
+  from all four landings tried, and on the last from some. With no coins on it, or coins added after the island's own,
+  no piece or coin moves and no `lv` changes (to be held by a check). It would
+  add slippery ground beside the way, and needs drawing, the climbers and a
+  look in the gallery.
 
 From Phase 18.4 (set pieces):
 - [ ] Nobody has played the twelve newer kits by hand (the watchtower, the
