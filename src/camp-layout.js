@@ -43,8 +43,9 @@ export const CAMP = {
   // how far its stair is off the stone, its poles (outside the stair and the gallery), and the stair's first landing off the hill
   posts: { at: 3, half: 0.225, h: 4 }, scaffold: { clear: 0.4, poles: 2.5, start: 0.1 },
   // a house or a frame above its floor: its walls, the rise of its roof, how far the roof stands out past the walls (along the front, and before it);
-  // its footing past its walls; and its door (as a share of `hw`), the landing before a finished one's and the steps down along the front from it
-  house: { wall: 3, rise: 2, eave: [0.4, 0.45], footing: 0.2, door: -0.1, landing: { hw: 0.75, deep: 0.9 }, tread: 0.32, step: 0.3 },
+  // its footing past its walls; its door (as a share of `hw`; `doorway` its width and height), the landing before a finished one's and the
+  // steps down along the front from it; and its windows: along the front (shares of `hw`; one more in the gable end), their middle over the floor, their size
+  house: { wall: 3, rise: 2, eave: [0.4, 0.45], footing: 0.2, door: -0.1, doorway: [1, 2], landing: { hw: 0.75, deep: 0.9 }, tread: 0.32, step: 0.3, windows: [-0.62, 0.55], sash: { y: 1.75, w: 0.85, h: 0.95 } },
   stack: { hw: 1.1, hd: 2.7 },   // a stack of timber, lying along its own z
   // where you stand at a place: this far out from what is before you (a tent's front, a landing, a stack's side), and at the board from the tower's middle
   stand: 0.9, board: 5.7,

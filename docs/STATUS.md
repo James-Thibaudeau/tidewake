@@ -5166,8 +5166,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
-foot) is being built: the camp can be walked from the console at each of its looks (26.3),
-players don't have the button yet, and its words wait to be approved.
+foot) is being built: the camp has its look (26.2) and can be walked from the console at each of
+its four looks (26.3), players don't have the button yet, and its words wait to be approved.
 Phases 22 and 23 are built and wait to be played: whether the slow walk under
 water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
@@ -6146,7 +6146,15 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     nobody has walked it in the game. What came out different from the design is
     under *26.1 as built* in the plan
     ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
-  - [ ] 26.2 The look.
+  - [x] 26.2 The look. From the sea: the trodden paths, a real stair and rails in the bell
+    tower's scaffolding, steps up to the finished houses' doors, the frames railed off. Up
+    close (`camp-near.js`, `ashore/camp-art.js`): tents with doors and guy ropes, logs and pots at
+    the fires, washing, tools at the frames, each keeper's sign, the board, the
+    bench. The check is `campnear`; the gallery has it at `show=street&port=New Saltmarsh&grown=0-3`
+    and the sheet `new-saltmarsh-street`. Seen in the gallery by day, at night and on Low;
+    joined to 26.3's walk and tried in the game from the console (all four looks built and walked by
+    the test walker; on the stair, on the bench, a pane, away and back, at look 2). Nobody has walked it
+    by hand, and it hasn't been on a phone ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)).
   - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
     walked in the game at each look, with the five places opening their panes,
     the bench and its view, and the way back aboard. **The port screen doesn't
@@ -6156,9 +6164,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     `await tidewake.debug.town('New Saltmarsh', 'pier', n)`.
     - Sitting on its bench keeps nothing, so walking it early uses up nothing of
       26.4's. A keepsake will wait there only once the bell hangs (`from` in `TOPS`).
-    - Without 26.2 the scaffolding's stair, its rails and the bench can't be seen:
-      you walk up on air. `campNear` in `ashore/town.js` is where 26.2 plugs in.
-    - Tried in the browser at all four looks, wide and at phone size, by a script
+    - Tried in the browser, before 26.2 was joined to it, at all four looks, wide and at phone size, by a script
       on the game's own stick and keys: pier to each place, each pane opened and
       closed, up to the bench, sat and got up, back aboard. Saves with 0 to 5
       quests done, reloaded (3 to 5 on Low). Falling in, the Tailor's mirror, the

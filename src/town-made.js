@@ -126,6 +126,8 @@ const HEXES = {
   ...list('stone', '#e8dccb #e0604e #ea7a66 #7d766a'),                        // coral
   ...list('plain', '#c9d4d8 #b9c7cc #f7f6f0 #eeece4 #efe2c4 #f8ecd0 #f4ecd8 #ead9b4 #3a322b #4a2f22 #2c3a40 #3b2a20 #e88ac0 #e88a86 #f08a2a #8fbf4a #e6d2a4 #7fb24a #d9843a #f1ead6'),   // fish, salt, notices, holes, fruit and flowers
   ...list(FLOWER, '#e8b23a #e8413a #f4d35e #f2c14e #d8402f #e2762e #e8683a #f2a03a #6fc0c9 #e86a8a'),
+  // New Saltmarsh's own (camp-things.js): sawn boards and old ones, the tents' cloths, dressed stone and rough
+  ...list('wood', '#c79b62 #a17a4e #d2b07a'), ...list('spar', '#5a4636'), ...list('sailcloth', '#ebe4d2 #d9cba9 #cdb68e #e3d6b8 #bca582'), ...list('masonry', '#b7ae9f #a89f8f'), ...list('stone', '#7c7670'), ...list('planed', '#8a5a3e'),
   // paint: pots of it, what is on a sign, rockets, a bench
   ...list({ box: 'cloth', else: 'planed' }, '#c93a28 #8a3a30 #2f8f9a'),         // the felt on a bench, and paint
   ...list('planed', '#efe8d8 #c9453a #3d6a8a #4f7a4a #f1ece0 #f4e9d2 #d9d6cf #f2efe6 #8a8f94 #b23a34 #7fa8c4 #8a2f2a #2f5f7a #c48a3a #3f6a3a #2f4a78 #3f7048 #5a6f8a #e2a33a'),

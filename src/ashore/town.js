@@ -9,20 +9,15 @@
 //                   With it the way up, which the sea never had to draw (town-near-way.js): the stair, its rails, the bench,
 //                   and the keepsake beside it until it is yours (town-bench.js)
 // New Saltmarsh, the refugees' camp (Phase 26.3), is walked the same way on a level of its own (ashore/camp-level.js), at the look the
-// sea has drawn. It has no paving to take the heights of: you walk on the island. Its near kit is campNear, below.
+// sea has drawn. It has no paving to take the heights of: you walk on the island. Its near kit is ashore/camp-art.js's.
 import * as THREE from 'three';
 import { drawnHeight } from '../island-forms.js';
 import { laidTop } from '../town-shapes.js';
 import { buildTownLevel } from './town-level.js';
 import { buildCampLevel } from './camp-level.js';
 import { buildTownNear } from './town-art.js';
+import { buildCampNear } from './camp-art.js';
 import { TOWN_TEXT } from '../town-text.js';
-
-/**
- * What of the camp only shows up close (Phase 26.2): `buildCampNear` of ashore/camp-art.js, called as buildTownNear is, `sea` being
- * sea-camp.js's buildCamp. Until that is there, none: the camp is walked as the sea draws it, with no stair to be seen on the scaffolding.
- */
-const campNear = null;
 
 /**
  * Island I's town as a level to walk (null where it has none). `lent` is what towns.js lends it from the
@@ -39,7 +34,7 @@ export function buildTownWalk(I, { lent, parcel = null, low = false }) {
   const group = new THREE.Group();
   group.name = 'town-walk';
   group.add(lent.holder);
-  const near = I.camp ? campNear?.({ level: L, sea, low, parcel }) ?? null : buildTownNear({ level: L, sea, parcel });
+  const near = I.camp ? buildCampNear({ level: L, sea, low, parcel }) : buildTownNear({ level: L, sea, parcel });
   if (near) { group.add(near.group); near.show(true); }
   return {
     ...(near?.level || L), group, port: I, near,
