@@ -755,7 +755,19 @@ check says so. At the bench it fades with the light, as it put out the stars.
   of values at sea, and 14 in 0.1% at the bench (two runs of the old one differ there by 1).
 - **`?fx=`** takes `blur`, `shafts` and `soft`. `debug.passes()` has *motion blur*, *light shafts* and *soft background*. Gallery: sheet `shafts`, view `against` (on Ultra: `quality=ultra`).
 - **The checks:** `render` holds who has what, the lengths at any frame rate and size, where the blur may be, when there may be shafts, and who may ask for a soft background; `save` holds old settings.
-@@COST@@
+- **Cost**, 2048×1536, development Mac, 2026-12-27, each pass drawn many times over and divided, in ms:
+
+  | | Setting | Cost |
+  | --- | --- | --- |
+  | Motion blur, the whole picture smearing (a hard turn) | High | **0.25 to 0.27** |
+  | Motion blur, sailing nearly straight | High | 0.07 |
+  | Motion blur, nothing moving | High | 0.08 to 0.09 |
+  | Light shafts, all three small passes | Ultra | 0.06 |
+  | Soft background, creator and bench alike (not in play) | High, Ultra | 0.5 to 0.6 |
+
+  **At its worst the blur is a little over the 0.2 allowed**, and under it otherwise. Fewer looks along a smear would mend that and show as copies.
+  **High's worst view was not timed again with this in.** 25.8 left it at 4.90 (open sea, sunset), so with the blur at its worst it should come to about 5.2, against 5.7
+  allowed. That is a sum, not a reading: other sessions kept the graphics card at 97% all evening, and the same view read three times what it had that afternoon. Run `tidewake.debug.views()` when the machine is quiet.
 - **Still weak:**
   - Something behind you that moves fast is cut off sharp at your outline, as nothing is known of what you hide.
   - Shafts know only the sky in the picture: a sun more than a quarter of the picture's height outside it throws none.
