@@ -5678,8 +5678,8 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     scene smaller, a step at a time from 75% to 60%, and comes back slowly without going to and fro; Low, Medium and Ultra never change size. A wreck's posts, mast and planks
     under water say what they are made of, and with them the check's list of files that don't is empty. A diver's clothes no longer dry slowly after rain.
     Open the game with `?measure` on the address to time every setting on any device: a table to copy at the end, nothing saved or sent (`python3 tools/serve.py --lan` for a phone
-    before it is online). Low is as it was, pixel for pixel, in eight moments. **The budget is still to be timed on a quiet Mac**, on High and Medium: another
-    program kept the graphics card busy all evening.
+    before it is online). Low is as it was, pixel for pixel, in eight moments. High's worst view is 4.1 ms on the development Mac (5.7 allowed)
+    and Medium's 2.9 to 3.4 (5.0 allowed), timed when it was quiet.
     What was built, what was left as it is and why: *As built: 25.10* in [rendering-plan.md](rendering-plan.md). Tried from the console with frames made to seem slow,
     at sea, on foot and through cuts. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at

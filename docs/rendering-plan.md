@@ -980,9 +980,24 @@ check says so. At the bench it fades with the light, as it put out the stars.
 - **Old against new, pixel for pixel**, eight seeded moments (two ports, a storm, sunset, the Elder Grove, a town, two dives): **Low 0 pixels differ in all eight.** Medium, High and Ultra 0 in seven; the eighth is the wreck, whose timber changed
   (498 to 583 pixels of 480,000, by 12 of 255 at most).
 - Gallery sheets `render`, `dive`, `dive-tank` and `dive-lip` before and after, every cell.
-- **The budget is not settled.** The ten views were timed eight times on High and twice on Medium (2026-12-27, late evening) with the graphics card mostly at 78 to 100% from another program: nearly every reading was two to four times
-  what a quiet Mac gives, so none of it is a result. Old and new, one after the other on the same busy card, read the same within the noise, as they should: at 75% a frame does what it did.
-  High's last trustworthy worst view is still 25.8's 4.90 ms (about 5.2 with the blur at its worst, a sum), against 5.7. **Medium's worst view, 5.0 at most, has not been held to its limit.** Run `tidewake.debug.views()` on both when nothing else is drawing.
+- **The budget holds.** `views()` at 2048×1536 on the development Mac, just after midnight on 2026-12-28, each run started when the graphics card had been under 25% busy for three seconds. In ms:
+
+  | View | High | High again | Medium | Medium again |
+  | --- | --- | --- | --- | --- |
+  | Port Haven from the sea, day | 4.05 | 4.00 | 2.71 | 3.35 |
+  | Lanternfall from the sea, night | 4.06 | 4.05 | 2.68 | 3.22 |
+  | Off Frostspire, day | 3.57 | 3.61 | 2.32 | 2.32 |
+  | Off Frostspire, storm | 3.96 | 3.91 | 2.71 | 2.91 |
+  | Open sea, sunset | 4.11 | 4.10 | 2.89 | 3.11 |
+  | The Elder Grove on foot, day | 3.25 | 3.17 | 2.10 | 2.36 |
+  | Sunken Temple Isle on foot, night | 3.21 | 3.11 | 2.08 | 2.10 |
+  | The ridge walk, day | 3.54 | 3.50 | 2.50 | 2.49 |
+  | Under water, a reef | 2.93 | 2.90 | 2.21 | 2.26 |
+  | Port Haven on foot, day | 3.50 | 3.54 | 2.31 | 2.31 |
+
+  **High's worst view is 4.1, against 5.7 allowed. Medium's is 2.9 to 3.4, against 5.0.** The two High runs agree within 0.1; the second Medium run was disturbed a little in the two ports.
+  These are still views: in a hard turn the motion blur adds about 0.2 to High.
+  Earlier that evening another program held the card at 78 to 100% and the same views read two to four times as much; those readings were thrown away. `passes()` was only got on the busy card, so what each part costs isn't given.
 - **Not tried:** by hand, on a phone, in Safari, on an M1, on another make of graphics card, or on a machine that is really too slow for High: the slow frames were pretended.
 
 ### Files
