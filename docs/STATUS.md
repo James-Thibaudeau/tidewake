@@ -6147,7 +6147,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     under *26.1 as built* in the plan
     ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
   - [ ] 26.2 The look.
-  - [x] 26.3 *Step ashore* (PRNUM): the camp
+  - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
     walked in the game at each look, with the five places opening their panes,
     the bench and its view, and the way back aboard. **The port screen doesn't
     offer it yet**: the switch is `CAMP_BUTTON` in `src/towns.js`, `false` until
