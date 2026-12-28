@@ -608,8 +608,8 @@ colour, collider or triangle.
   Yeti has a wet nose and a net of rope. **At sea:** the iceberg is ice, the bottle glass, the castaway's sandbar sand,
   bark and stone, the slipway and the wreck's buoy timber, rope and iron.
 - **Under water** nothing takes the rain (`dive-water.js` holds `uWet` at 0 for all it draws). Brass and copper, iron, hide
-  and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader paints their marks, and two sets
-  fought. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
+  and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader already paints
+  their marks. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
 - **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
   `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
   its own).
@@ -617,10 +617,11 @@ colour, collider or triangle.
   picture and came out as black blocks in her reflection. 25.6b mends that in `toon-light.js`; `hide` looks right without one, so it has none.
 - **Looks different, beyond the shine:** the low sand of the castaway's bar turns wet along a wandering line, as Thorn Cove's
   does, and the kraken carries a row of small highlights, one a segment.
-- **Cost:** within the noise, −0.2 to 0.2 ms a frame on High in four views (Port Haven's Tailor on foot, a dive, a whale and an iceberg close by):
-  the scene drawn at 4096×3072, surfaces on and off in turn, the quiet end of about 50 readings each, brought back to High's size. The
-  graphics card was busy with other sessions, so finer than that can't be said. (High built without surfaces at all read about 1 ms less than
-  High with them in some whole-frame runs and more in others, on a machine that swung by 5 ms.)
+- **Cost:** nothing that could be measured, against 0.6 ms allowed. The scene alone was drawn at 4096×3072 and the times brought back
+  to High's size. Surfaces switched on and off in turn (about 50 readings each, the quiet end): −0.2 to 0.2 ms in Port Haven on foot, a dive, and by a
+  whale and an iceberg. High built with and without surfaces, two loads each in one tab, the lowest reading: 0.70 and 0.75 ms in the town, 1.06 and 1.48
+  in the dive, 1.39 and 1.89 by the whale. The graphics card was busy with other sessions and whole frames swung by 5 ms
+  (some of those runs read 1 to 3 ms more with surfaces in, others less), so `views()` is worth running again on a quiet machine.
 - **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
 - **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
 - **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.

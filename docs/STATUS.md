@@ -5606,7 +5606,7 @@ phases (some of the plans' own moves) can be picked up any time.
       `show=level&name=Tern Crag` throws.
   - [ ] 25.6a surfaces on people, creatures, the other ships and the dive sites (PR_LINK): **built, waiting to be looked at**. Boots, belts,
     buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
-    Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured (within 0.2 ms) on High on the development Mac.
+    Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
     What stayed plain and why: *As built: 25.6a* in [rendering-plan.md](rendering-plan.md). Looked at before and after on 22 gallery sheets, and tried from the console
     in a town, the wardrobe, a storm, a dive and by a whale, dolphins, turtles, an iceberg, a bottle and a castaway. **Nobody has played it by hand**, nor on a phone or an M1.
     `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without any surfaces, to compare.
