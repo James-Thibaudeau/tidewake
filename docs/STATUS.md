@@ -5144,9 +5144,10 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 ## Next up
 
-What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
-and wait to be played: whether the slow walk under water is fun is still the
-user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
+What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
+foot) is designed and is the next thing to build; its words wait to be approved.
+Phases 22 and 23 are built and wait to be played: whether the slow walk under
+water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
 left of it is a voyage made by a person, and 19 working lines to be read (sections 13 and 14 of
 [far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
@@ -6106,11 +6107,28 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
       told, old saves. Not tried: a phone, or by hand.
     - Three working lines (161 to 163 in [far-sea-text.md](far-sea-text.md)).
   - [ ] A voyage made by a person, and the working lines read.
-- **Not decided:** weather with a place (storms and fog with a position).
-  Set aside on 2026-12-07; the questions to answer first are in
-  [feature-plan.md](feature-plan.md).
+
+- [ ] **Phase 26, New Saltmarsh on foot:** *"Step ashore"* at the refugees'
+  town on Saffron Reach, at whichever of its four looks it has got to: the
+  same people as Saltmarsh Harbor's, with lines that move on as its quests are
+  done, and the bell tower's scaffolding climbed to a bench that looks back at
+  the old island. Its design is Phase 26 in [feature-plan.md](feature-plan.md).
+  - [x] The design, tried as rough boxes on the real island with the test
+    walker: every look can be walked, the bench reached and the view clear, no
+    jump and no unsafe fall.
+  - [ ] The words, drafted in [new-saltmarsh-text.md](new-saltmarsh-text.md)
+    (43 lines): waiting to be approved.
+  - [ ] 26.1 The camp as a level on paper, and its check (needs no words).
+  - [ ] 26.2 The look, and 26.3 *Step ashore*: at the same time, after 26.1.
+  - [ ] 26.4 Its people, the keepsake and the honour.
 
 ## Known issues
+
+From Phase 13 (New Saltmarsh):
+- [ ] The harbor talk on New Saltmarsh's board comes round by the day whatever
+  has been built (`portNote` in `eruption.js`): it still says four empty posts
+  stand where the tower will go when the tower has its bell. Phase 26 fixes it
+  (26.4), with lines for the later looks.
 
 From Phase 20 (the Yeti's island):
 - [x] Two walls of snow, up to 15 m high and 4 m apart, ran from the foot of the plateau's
