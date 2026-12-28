@@ -23,8 +23,11 @@
 // tongue on the summit) and is chased by the `avalanche`. Its obstacles and
 // coins are placed by the second of a clean run (T(t): `t` s after the
 // plunge's foot). What stands in the trough is solid on foot as well
-// (`solids`: seracs, arches, drifts, the horns), but is kept out of the level's
-// colliders until the run is drawn (19.5): today the game has none of it.
+// (`solids`: seracs, arches, drifts, the horns) while the run is there to see.
+//
+// Until you stand on the summit it isn't: the trough lies snowed in, level from
+// bank to bank (troughSnow), with nothing of the run in sight from the beach.
+// `runSnow` in run.js says when, and frostspire.js does it.
 import { slidePath } from './slide.js';
 import { runAt, runRows } from './run.js';
 import { obox, cyl } from './shapes.js';
@@ -127,6 +130,21 @@ export function troughGround(W, x, z, g0) {
     h -= T.trench * smooth(Math.min(w.u - c.u0, c.u1 - w.u) / T.ramp);
   }
   return g0 + (h - g0) * k;
+}
+
+/**
+ * The snow at (x, z) while the trough is snowed in: level from the top of one bank to the top of the other, a
+ * little proud in the middle. `h` is the ground there with the trough cut into it, `ground(x, z)` the same
+ * anywhere. Off the trough, and past the horns, it is `h`.
+ */
+const _l = {}, _r = {};
+export function troughSnow(W, x, z, h, ground) {
+  const T = TROUGH, r = Math.hypot(x, z), edge = T.half + T.rise;
+  if (r < 18 || r > 56) return h;
+  const w = W.near(x, z, _w), k = strength(W, w.s), u = w.u / edge;
+  if (k <= 0 || Math.abs(u) >= 1) return h;
+  const a = runAt(W, w.s, -edge, 0, _l), b = runAt(W, w.s, edge, 0, _r), ha = ground(a.x, a.z), hb = ground(b.x, b.z);
+  return Math.max(h, ha + (hb - ha) * (u + 1) / 2 + 0.15 * k * (1 - u * u));
 }
 
 /**

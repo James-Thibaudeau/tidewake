@@ -115,6 +115,9 @@ real time: `await` between steps to see one go and the next come.
 
 `await tidewake.debug.frostspire('summit')`, then what to check:
 
+- **Snowed in:** as you land (`frostspire()`) nothing of the run shows and *coins left* is the climb's alone
+  (`tidewake.ashore.running.snow`: `{ lies: 'shut', k: 1 }`); on the summit it is `open` with `k` 0 after 1.4 s and the
+  count goes up; "Climb down to the beach" shuts it at once; after a run it is `over`, the horns and the heap still there.
 - **Off the top:** the prompt is *"Slide down"*; E (or walking off the tongue's end) starts the plunge
   (`tidewake.ashore.running.run.state === 'plunge'`), the cornice tips off the rim, and the camera comes
   round behind you at the fall's foot without a jump (read `tidewake.camera.position` frame by frame).

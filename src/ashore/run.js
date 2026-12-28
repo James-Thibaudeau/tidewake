@@ -37,6 +37,10 @@
 //            `lag` s behind you all the way down, and is that far behind at `to`
 //   chaser   what chases you, for the art: 'boulder' (the default) or
 //            'avalanche'. The rules move one point down the path either way
+//   shut     a height (m), for a run whose `rearm` is its top: until you stand
+//            up there it is snowed in, with nothing of it to see, to walk into
+//            or to count, and it is again once you come down past `shut`, or
+//            when it is over (runSnow; the level's `snowIn` does it)
 //   cue      the score's cue while it is on, if not the boulder's 'run' (a name
 //            in music/themes.js), for music-cues.js: 'avalanche'
 //
@@ -159,6 +163,17 @@ export function runMusic(B, H) {
  * the run not waiting, it is the slide's.
  */
 export function runOffTop(B, s) { return !!B?.ride && B.state === 'idle' && s >= 0 && s <= B.from + 2.5; }
+
+/**
+ * How a run that is snowed in until you are at its top (`shut`) lies, with you at height `y`; `was`: how it lay a
+ * moment ago. 'open': there to see and to ride (as any other run always is); 'shut': under the snow, all of it;
+ * 'over': the snow has been down it, and only what it ends between stands out.
+ */
+export function runSnow(B, y, was = 'shut') {
+  if (B?.R?.shut == null || B.active) return 'open';
+  if (B.state === 'done') return 'over';
+  return y > B.R.rearm || (was === 'open' && y > B.R.shut) ? 'open' : 'shut';
+}
 
 export class BoulderRun {
   /**

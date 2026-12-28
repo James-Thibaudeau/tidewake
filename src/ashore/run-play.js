@@ -14,10 +14,12 @@
 // the ice (offTop, from slide.js's Sliding.watch); one with `rearm` is put back
 // by itself once you climb that high again (the cornice back on the rim). Out
 // between the horns ahead of an avalanche you come out white with powder, and
-// shake it off (`powder`, `shake`: explorer-run.js). A level's `idol` or
+// shake it off (`powder`, `shake`: explorer-run.js). One that is `shut` lies
+// snowed in until you are at its top (runSnow; `settle`): its coins aren't
+// shown, nor counted in what is left on the island, till then. A level's `idol` or
 // `keepsake` names what the first run out gives you, and its card.
 import { ASHORE } from '../config.js';
-import { BoulderRun, runAt, runMusic, runOffTop } from './run.js';
+import { BoulderRun, runAt, runMusic, runOffTop, runSnow } from './run.js';
 import { buildRun } from './run-art.js';
 import { runLean, dustWith } from '../explorer-run.js';
 import { STYLES } from '../cosmetics.js';
@@ -26,6 +28,9 @@ import { LINES } from '../story-text.js';
 const damp = (a, b, rate, dt) => b + (a - b) * Math.exp(-rate * dt);
 // shaking the snow off out between the horns: how long, and how many puffs a second come off you
 const SHAKE = { time: 1.3, puffs: 7 };
+// a run that is snowed in: how long the snow takes to clear as you reach the top, to close as you come down again, and to
+// lie level once the run is over (s); and how far below `shut` nobody is still on their way down, and it closes at once (m)
+const SNOW = { open: 1.4, shut: 0.8, over: 2.2, low: 15 };
 
 // What a run sounds like, by what is behind you (run.chaser). Each is a list of [name, opts] for
 // audio.play: setting off, the sound kept coming while it chases (louder the nearer it is), a
@@ -68,6 +73,7 @@ export class Running {
     this.pilot = null;     // a test runner playing in the player's place (debug.js: runPilot)
     this.powder = 0;       // how white with snow you are, out between the horns (1: all over)
     this.shakeT = -1;      // seconds into shaking it off (-1: not)
+    this.snow = { lies: 'open', k: 0 };   // how the run lies (runSnow), and how much of the way the snow is over it (0-1)
     this._at = {};
   }
 
@@ -90,8 +96,11 @@ export class Running {
     if (!level.run) return;
     this.run = new BoulderRun(level, ASHORE);
     this.record();
-    this.art = buildRun(this.run, A.progress(A.island).coins, { ground: level.groundAt });
+    // (its art lies on the ground with no snow over it)
+    this.art = buildRun(this.run, A.progress(A.island).coins, { ground: level.run.ground || level.groundAt });
     A.scene.add(this.art.group);
+    this.snow = { lies: 'open', k: 0 };
+    this.settle(0, A.ctl);
   }
 
   leave() {
@@ -114,8 +123,31 @@ export class Running {
     if (this.shadeEl) this.shadeEl.style.opacity = v.toFixed(3);
   }
 
-  /** Coins of the run that have yet to pay (the island's count of what is left). */
-  unpaid() {
+  /** Snowed in: how the run lies with you where you are, and the snow on its way over it or off it. */
+  settle(dt, ctl) {
+    const A = this.ashore, B = this.run, S = this.snow, y = ctl.pos.y, lies = runSnow(B, y, S.lies);
+    if (B.R.shut == null) return;
+    const turned = lies !== S.lies, want = lies === 'open' ? 0 : 1, by = dt / SNOW[lies];
+    S.lies = lies;
+    // (at once as you land, once you are well down, and for whoever is on it already)
+    if (dt === 0 || (lies === 'shut' && y < B.R.shut - SNOW.low) || B.state === 'run') S.k = want;
+    else S.k = want > S.k ? Math.min(1, S.k + by) : Math.max(0, S.k - by);
+    A.level.snowIn(S.k * S.k * (3 - 2 * S.k), lies);
+    if (turned && A.active) A.game.ui.setAshore(A.nameOf(A.island), A.trip, A.remaining());
+  }
+
+  /** While something else carries you (a plain ride down the fall): only the snow over the run, and its art, go on. */
+  aside(dt, t, ctl) {
+    if (!this.run) return;
+    this.settle(dt, ctl);
+    this.art.update(dt, t, ctl, this.snow);
+  }
+
+  /** Coins of the run that have yet to pay, while they are there to be had (the island's count of what is left). */
+  unpaid() { return this.snow.lies === 'open' ? this.owed() : 0; }
+
+  /** …and all of them, under the snow or not. */
+  owed() {
     if (!this.run) return 0;
     const paid = this.ashore.progress(this.ashore.island).coins;
     return this.run.coins.filter((c) => !paid.includes(c.c.id)).length;
@@ -212,11 +244,12 @@ export class Running {
     }
     const ev = this.busy ? null : B.update(dt, ctl, this.pilot && B.active ? this.pilot(dt) : input);
     const H = ctl.run;
+    this.settle(dt, ctl);
     // the pose: lying back down a plunge (as on an ice slide: slide.js) or in a slide, pitched forward in a stumble, flat on your face under the boulder
     // (a slide ahead of an avalanche is posed whole by explorer-run.js: the figure is turned only for its plunge)
     const [want, rate] = runLean(H);
     this.lean = damp(this.lean, want, rate, dt);
-    this.art.update(dt, t, ctl);
+    this.art.update(dt, t, ctl, this.snow);
     this.loom(H, t);
     if (!ev) return null;
     A.lastGroundY = ctl.pos.y;

@@ -498,7 +498,7 @@ export class Ashore {
   }
 
   remaining() {
-    return { none: !!this.level?.bare, coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), chest: (this.chests || []).some((c) => !c.opened), flower: this.picking.left };
+    return { none: !!this.level?.bare, coins: (this.coins || []).filter((c) => !c.taken).length + this.running.unpaid(), hid: this.running.owed() > this.running.unpaid(), chest: (this.chests || []).some((c) => !c.opened), flower: this.picking.left };
   }
 
   /**
@@ -542,6 +542,7 @@ export class Ashore {
     if (!riding) this.diving.update(dt, ctl, input);
     // (on a boulder run the run carries you, and the controller rests: run.js, run-play.js)
     const chase = riding ? null : this.running.update(dt, t, ctl, { stickX: input.stickX, stickY: input.stickY, jumpPressed: input.jumpPressed, duck: !hold && g.input.duck, touch: input.touch });
+    if (riding) this.running.aside(dt, t, ctl);
     // (a boulder you lean into rolls ahead of you, and the stick is held to its groove: boulders.js)
     const rolls = this.boulders.update(dt, ctl, input, !riding && !chase);
     // (on the Yeti's plateau the fight comes first: kneeling at a knot holds you still; yeti.js, yeti-rules.js)

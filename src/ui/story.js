@@ -26,7 +26,8 @@ export class StoryUI {
     this.el.apGold.textContent = fmt(gold);
     const bits = [];
     // (`none`: a place with nothing to take, the lip of the Deep)
-    if (!left.none) bits.push(left.coins ? `${left.coins} coin${left.coins === 1 ? '' : 's'} left` : 'All coins found');
+    // (`hid`: some are under the snow for now, on Frostspire's run: then they aren't all found)
+    if (!left.none && (left.coins || !left.hid)) bits.push(left.coins ? `${left.coins} coin${left.coins === 1 ? '' : 's'} left` : 'All coins found');
     if (left.chest) bits.push('a chest is hidden here');
     if (left.flower) bits.push(left.flower);   // (a flower for the book grows here: ashore/flower-play.js)
     this.el.apLeft.textContent = bits.join(' · ');
