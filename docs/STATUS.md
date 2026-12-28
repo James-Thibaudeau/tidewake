@@ -5602,8 +5602,10 @@ phases (some of the plans' own moves) can be picked up any time.
     Looked at on eight gallery sheets, and tried from the console on foot, in a storm, under water, in the
     paint yard and the creator. **Nobody has played it by hand**, nor on a phone or an M1.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
-    - Seen on the way, not fixed: the gallery's sheet `cold-places` asks for `at=pond` on islands that have none, and
-      `show=level&name=Tern Crag` throws.
+    - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
+      has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
+      islands now show. Seen then, not fixed: frozen ponds are very rare (none on the 16 cold ones at home, each laid
+      out from the home side), probably because most cold meadows are a little too narrow for one.
   - [ ] 25.6a surfaces on people, creatures, the other ships and the dive sites (PR_LINK): **built, waiting to be looked at**. Boots, belts,
     buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
     Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
