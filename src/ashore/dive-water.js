@@ -180,7 +180,16 @@ function patched(U, key, params, pars, call, sway = false) {
         float dvPh = position.x * 0.35 + position.z * 0.27;
         transformed.x += aSway * (sin(uDvTime * 1.1 + dvPh) + 0.4 * sin(uDvTime * 2.3 + dvPh * 1.7));
         transformed.z += aSway * cos(uDvTime * 0.9 + dvPh * 1.3) * 0.7;` : ''))
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvDvKind = vec2(aKind, aTurn);\nvDvPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvDvNrm = normalize(mat3(modelMatrix) * objectNormal);');
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vDvKind = vec2(aKind, aTurn);
+        vec4 dvAt = vec4(transformed, 1.0);
+        vec3 dvTo = objectNormal;
+        #ifdef USE_INSTANCING
+          // (one of many, a shoal's fish: the light's net falls where it is, not where the shoal is drawn from)
+          dvAt = instanceMatrix * dvAt; dvTo = mat3(instanceMatrix) * dvTo;
+        #endif
+        vDvPos = (modelMatrix * dvAt).xyz;
+        vDvNrm = normalize(mat3(modelMatrix) * dvTo);`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vDvKind;\nvarying vec3 vDvPos;\nvarying vec3 vDvNrm;\n' + NOISE + pars)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + call)

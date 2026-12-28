@@ -28,6 +28,32 @@ const ball = (r, w = 8, h = 6) => new THREE.SphereGeometry(r, w, h);
 const JELLY = { reef: ['#f7a8cf', '#ffd9ec'], kelp: ['#c9a8f0', '#e6d6ff'], wreck: ['#f3c58a', '#ffe9c8'], ice: ['#a8dff5', '#e6f8ff'] };
 const ROCK = '#7d8288', OCTO = '#e0603f';
 
+/** A flat fin through `pts` ([y, z] each, in the fish's own middle plane), seen from both sides. */
+function fin(pts) {
+  const g = new THREE.BufferGeometry(), v = [];
+  for (let i = 1; i + 1 < pts.length; i++) for (const tri of [[pts[0], pts[i], pts[i + 1]], [pts[0], pts[i + 1], pts[i]]]) for (const [y, z] of tri) v.push(0, y, z);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** One silver fish 0.34 m long, its nose to +z: deep and narrow, dark along the back, tapering to a forked tail, an eye each side. */
+function fishParts(low) {
+  const body = new THREE.SphereGeometry(1, low ? 6 : 8, low ? 4 : 5).rotateX(Math.PI / 2), p = body.attributes.position;
+  for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = 1 - 0.5 * Math.max(0, -z) - 0.12 * Math.max(0, z); p.setXY(i, p.getX(i) * k, p.getY(i) * k); }
+  body.computeVertexNormals();
+  // (silver throws back the light from above: its sides are lit as if they leaned up to it)
+  const n = body.attributes.normal, v = new THREE.Vector3();
+  for (let i = 0; i < n.count; i++) { v.fromBufferAttribute(n, i); v.y += 0.75; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
+  const back = '#5b8ba8', silver = '#ffffff', web = '#b4cddb';
+  return [
+    solid(body, back, { sx: 0.034, sy: 0.066, sz: 0.135, c2: silver, split: 0.78, soft: 0.1 }),
+    solid(fin([[0, -0.11], [0.082, -0.205], [0.012, -0.165]]), web), solid(fin([[0, -0.11], [-0.012, -0.165], [-0.082, -0.205]]), web), solid(fin([[0, -0.11], [0.012, -0.165], [-0.012, -0.165]]), web),
+    solid(fin([[0.055, 0.045], [0.1, -0.03], [0.045, -0.055]]), back), solid(fin([[-0.05, -0.005], [-0.085, -0.055], [-0.036, -0.07]]), web),
+    ...[1, -1].map((s) => solid(new THREE.CircleGeometry(0.013, 6), '#10161f', { x: s * 0.0285, y: 0.012, z: 0.078, ry: s * (Math.PI / 2 - 0.22) })),
+  ];
+}
+
 /**
  * Site L's creatures (L.life), drawn in `water`'s materials. opts: { low }.
  * Returns { group, update(dt, t, life, ctx), life, counts, dispose() }: `life`
@@ -57,8 +83,8 @@ export function buildDiveLife(L, water, opts = {}) {
   for (const c of life.list) {
     const K = (cards[c.kind] = { c });
     if (c.kind === 'shoal') {
-      const n = low ? 34 : 70, g = keep(new THREE.ConeGeometry(0.05, 0.24, 4).rotateX(Math.PI / 2).scale(0.6, 1.5, 1));
-      K.mesh = put(new THREE.InstancedMesh(g, mat(new THREE.MeshBasicMaterial({ color: '#dfeaf3' })), n));
+      const n = low ? 34 : 70;
+      K.mesh = put(new THREE.InstancedMesh(geo(fishParts(low)), solidMat, n));
       K.mesh.frustumCulled = false;
       K.mesh.userData.noCast = true;
       K.fish = Array.from({ length: n }, (_, i) => ({ a: rng() * TAU, r: 0.25 + Math.sqrt(rng()) * 0.75, h: (rng() - 0.5) * 1.5, w: (0.5 + rng() * 0.5) * (i % 5 ? 1 : -1), ph: rng() * TAU }));
@@ -245,7 +271,8 @@ export function buildDiveLife(L, water, opts = {}) {
               const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1e-3, out = 1.15;
               if (d < out && Math.abs(y - p.y - 1) < 1.6) { const k = ((out - d) / d) * c.k; x += dx * k; z += dz * k; }
             }
-            e3.set(Math.sin(t * 2 + f.ph) * 0.1, Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * 0.8 * f.w), 0);
+            // nose along its round and up or down as it rises and sinks, the whole of it wagging with the tail
+            e3.set(-0.25 * Math.cos(t * 1.3 + f.ph), Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * 0.8 * f.w) + Math.sin(t * 9 + f.ph) * 0.13, 0, 'YXZ');
             m4.compose(v3.set(x, y, z), q4.setFromEuler(e3), s3.setScalar(0.8 + (i % 4) * 0.12));
             K.mesh.setMatrixAt(i, m4);
           });
