@@ -4,7 +4,8 @@
 //                  a drag looks round a little; the stick, a jump or the action button gets you up again. On Ultra what is beyond
 //                  your ship goes a little out of focus as it lifts (render/soft-focus.js)
 //   the first time the town's record says so (state.towns[key].top), and what was left by the bench is yours, with a card:
-//                  a wardrobe piece, or a thing at the paint yard
+//                  a wardrobe piece, or a thing at the paint yard. Where nothing waits (town-tops.js topWaits: New Saltmarsh, till its
+//                  bell hangs) there is the view, and no record of it
 //   Old Saltmarsh  if the mountain woke before you had climbed Saltmarsh's bell tower, what waited there lies in the ash instead
 //                  (level.leftBehind: saltmarsh-layout.js): walk up to it and it is yours, and that town's record with it
 // The parcel by the bench is the last thing in the town's own batch (town-near.js meshNear's `parcel`); Old Saltmarsh's is drawn here.
@@ -16,7 +17,7 @@ import { TOWN_TEXT, KEEPSAKES } from '../town-text.js';
 import { townKey } from '../town-record.js';
 import { batch, emit, hexColor } from '../town-shapes.js';
 import { parcelParts } from '../town-near-way.js';
-import { topOf, viewOf, benchOf, takeTop, hasTop } from '../town-tops.js';
+import { topOf, topWaits, viewOf, benchOf, takeTop, hasTop } from '../town-tops.js';
 import { TOWN_WALK } from './town-ways.js';
 import { fillVars } from '../ui/shared.js';
 import { wrapAngle, smoothstep } from '../util.js';
@@ -137,6 +138,7 @@ export class TownBench {
   found(port, key, ash = false) {
     const g = this.game;
     if (!ash) g.ui.banner(fillVars(TOWN_TEXT.view[0], { port }), TOWN_TEXT.view[1]);
+    if (!ash && !topWaits(port, this.level?.town.stage)) return;
     if (!takeTop(g.state, key)) return;
     const T = topOf(port), style = STYLES.find((s) => s.id === T.piece), paint = T.paint && paintInfo(...T.paint.split(':'));
     // (kept at once, whatever happens to the card; at the paint yard it is there from now on, and not told of twice)

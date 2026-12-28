@@ -16,17 +16,26 @@
 //   update(dt)      while you walk: your ship riding the swell at the pier, the town's lamps, clock and boats
 // While you walk you are still in port (game.inPort): what you buy is banked, the save is a port's, and a
 // reload puts you at the pier docked. WALKABLE says which towns can be walked: all nine at home (Saltmarsh's until the mountain
-// wakes: `I.camp`), and all three in the far sea (Rowanmouth, Warmwell and Lionhead). The town is always one of the sea the boat is in (game.seaWorld), and nothing
+// wakes: then its island is no port), and all three in the far sea (Rowanmouth, Warmwell and Lionhead). The town is always one of the sea the boat is in (game.seaWorld), and nothing
 // here goes by a port's bare number: a far port's is some home port's too (its record: town-record.js townKey; Sable: sableIn).
+// New Saltmarsh, the refugees' camp (`I.camp`), is no Phase 14 town and in no list of them, but is walked by the same rules, at
+// whichever of its looks it has got to (Phase 26.3). Its button on the port screen waits for its people: CAMP_BUTTON.
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
-import { hasTop, topOf } from './town-tops.js';
+import { hasTop, topOf, topWaits } from './town-tops.js';
 import { townKey } from './town-record.js';
+import { PEOPLE } from './town-people.js';
 import { headingOf } from './util.js';
 
 /** The towns that can be walked so far, by name. */
 export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor', 'Rowanmouth', 'Warmwell', 'Lionhead']);
+
+/**
+ * Does the port screen show "Step ashore" at New Saltmarsh? Not until its people are there to meet (Phase 26.4 turns this on).
+ * Nothing else about walking it waits for this: tidewake.debug.town('New Saltmarsh') does.
+ */
+export const CAMP_BUTTON = false;
 
 /** How the camera shows you something over the roofs: how far over your feet and behind you it is (m), and for how long (s). */
 const SHOW = { up: 8, back: 3, hold: 4.5 };
@@ -38,11 +47,14 @@ export class Towns {
     this.shown = 0;      // s the camera still looks over the roofs at something (show)
   }
 
-  /** Can island I's town be walked: a port of the sea the boat is in, with a town that is ready for it? */
+  /** Can island I's town be walked: a port of the sea the boat is in, with a town that is ready for it, or the camp? */
   canWalk(I) {
     const g = this.game;
-    return !!I && !!I.port && !I.camp && WALKABLE.has(I.name) && !!townSpec(I.name) && g.seaWorld.ports.includes(I);
+    return !!I && !!I.port && (!!I.camp || (WALKABLE.has(I.name) && !!townSpec(I.name))) && g.seaWorld.ports.includes(I);
   }
+
+  /** Does the port screen offer "Step ashore" at port I (ui/port.js)? */
+  offers(I) { return this.canWalk(I) && (!I.camp || CAMP_BUTTON); }
 
   /** Are you walking a town (from the level being laid until you are back aboard)? */
   get walking() { return !!this.game.ashore?.level?.port; }
@@ -62,7 +74,10 @@ export class Towns {
   enter(I, at = null) {
     const g = this.game;
     if (!g.streamer.built.has(I)) g.streamer.buildAll(g.boat.pos.x, g.boat.pos.z);
-    return g.ashore.enter(I, { town: true, at, build: (J) => buildTownWalk(J, { lent: this.lend(J), parcel: hasTop(g.state, townKey(J)) ? null : topOf(J.name).wrap }) });
+    return g.ashore.enter(I, { town: true, at, build: (J) => {
+      const lent = this.lend(J), waits = topWaits(J.name, lent.layout?.stage) && !hasTop(g.state, townKey(J));
+      return buildTownWalk(J, { lent, parcel: waits ? topOf(J.name).wrap : null, low: g.streamer.quality === 'low' });
+    } });
   }
 
   /**
@@ -153,7 +168,7 @@ export class Towns {
   /**
    * Lend island I's level what the sea has built: a group holding the sea's islands and your ship, set so
    * that I's middle is the level's, and the shallows' map lined up the same way; and I's town as the sea drew it
-   * (`town`, with what it was built from) and its `layout`. giveBack() puts it all back.
+   * (`town`, with what it was built from; a camp: sea-camp.js's) and its `layout`. giveBack() puts it all back.
    */
   lend(I) {
     const g = this.game, holder = new THREE.Group(), lent = [];
@@ -162,13 +177,14 @@ export class Towns {
     const lend = (o) => { if (o?.parent) { lent.push([o, o.parent]); holder.add(o); } };
     for (const rec of g.streamer.built.values()) lend(rec.group);
     lend(g.boat.group);
-    // (the Redwing, when she lies at the pier: her captain is ashore, so not at her helm: town-people.js)
-    const wing = this.sableIn(I) ? g.rival.redwing : null;
-    if (wing) { lend(wing.group); wing.setCharacterVisible(false); }
+    // (the Redwing, when she lies at the pier: her captain is ashore, so not at her helm: town-people.js. Where nobody is, they stay aboard)
+    const wing = this.sableIn(I) ? g.rival.redwing : null, off = !!wing && !!PEOPLE[I.name];
+    if (wing) lend(wing.group);
+    if (off) wing.setCharacterVisible(false);
     const at = g.ocean.uniforms.uShoreAt.value, was = at.clone();
     at.set(was.x + I.x, was.y + I.z);
     const T = g.streamer.anims.find((A) => A.owner === I && A.town);
-    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { wing?.setCharacterVisible(true); for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
+    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { if (off) wing.setCharacterVisible(true); for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
   }
 
   /** Each frame you walk (not while a pane is open): your ship at the pier and the life of the islands. */

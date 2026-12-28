@@ -2,8 +2,9 @@
 // else has; every port towns.js lets you walk (WALKABLE, read from its source: it draws) has a town whose
 // level gives you a way aboard on the pier, beside where you step ashore; and laid as the game lays it, on
 // the ground, the paving and the kerbs as they are drawn, your feet and the furniture are on them, and the
-// camera keeps out of the houses at every door. Once the mountain has woken, Saltmarsh's can't be walked; and a town
-// is only ever walked in the sea the boat is in.
+// camera keeps out of the houses at every door. Once the mountain has woken New Saltmarsh, the refugees' camp, is walked in
+// Saltmarsh's place, at whichever look a save has brought it to, and the port screen doesn't offer it before its people are
+// there (CAMP_BUTTON); and a town is only ever walked in the sea the boat is in.
 import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
@@ -28,6 +29,34 @@ export default async function townplay() {
       if (u >= 0 && v >= 0 && u + v <= 1) top = Math.max(top, P[t + 1] + u * (P[t + 4] - P[t + 1]) + v * (P[t + 7] - P[t + 1]));
     }
     return top;
+  };
+  /** The camera of level `walk`, walked round (every wrong thing goes in `errors`). */
+  const watch = (name, walk) => {
+    // ---- the camera at every place's door, whichever way you turn, and standing before the bench at the top: what it shows
+    // starts clear of the houses (nothing nearer than its near edge is drawn), it never sits on top of you, and with a wall close
+    // behind it looks past your shoulder (on a phone held upright there is no room at the side: there it rises). It holds still there
+    const boxes = walk.colliders.filter((c) => c.type === 'obox' && c.tag !== 'air' && c.tag !== 'rail' && Math.max(c.h[0], c.h[2]) > 0.6);
+    const looks = [...walk.places.flatMap((Q) => Array.from({ length: 8 }, (_, k) => [Q, k])), [{ id: 'bench', ...walk.way.bench }, 0]];
+    // (and in the bull ring: on the sand by its gate, in its middle and with the barrier at your back, all round)
+    const RG = walk.way.ring, sand = (a, r) => ({ x: RG.x + Math.sin(RG.yaw + a) * r, z: RG.z + Math.cos(RG.yaw + a) * r });
+    if (RG) for (const [id, a, r] of [['gate of the ring', 0, RG.r + 1.6], ['ring', 0, 0], ...[0.6, 1.6, 2.6, 3.7, 4.7, 5.7].map((a) => ['edge of the ring', a, RG.r - 0.5])]) for (let k = 0; k < 8; k++) looks.push([{ id, ...sand(a, r), y: RG.y, yaw: RG.yaw + a + Math.PI, slow: true }, k]);
+    for (const aspect of [1.5, 0.46]) for (const [Q, k] of looks) {
+      const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect, fov: 60, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
+      ctl.teleport(Q.x, Q.y + 0.05, Q.z, yaw);
+      cam.snap(ctl, yaw);
+      let turns = 0, was = 0, from = cam.cur;
+      for (let f = 0; f < (Q.slow ? 180 : 60); f++) {
+        ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false);
+        if (f < (Q.slow ? 60 : 20)) { from = cam.cur; continue; }   // (it settles first: in the ring's gateway, as narrow as it is, that takes it two seconds; then it is watched for four)
+        const go = Math.abs(cam.cur - from) > 0.02 ? Math.sign(cam.cur - from) : 0;
+        if (go) { if (was && go !== was) turns++; was = go; from = cam.cur; }
+      }
+      const P = cam.past, T = cam.target, d = [T.x + P.x - eye.x, T.y + P.y - eye.y, T.z + P.z - eye.z], far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
+      const at = `at the ${Q.id}, turned ${k * 45}° from ${Q.id === 'bench' ? 'it' : Q.id.endsWith('ring') ? 'its middle' : 'the door'}${aspect < 1 ? ', on a phone' : ''}`;
+      expect(far > 1.5 || (far > 1 && (Math.abs(P.s) > 0.28 || (aspect < 1 && P.y > 0.35))), `${name}: the camera is ${far.toFixed(2)} m from you ${at}, and looks into your back`);
+      expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something ${at}`);
+      expect(turns < 2, `${name}: the camera won't hold still ${at}: in and out ${turns} times in a second`);
+    }
   };
   for (const id of Object.keys(PLACE_TABS)) expect(PLACE_TEXT[id]?.sign && PLACE_TEXT[id]?.prompt, `town-text.js: the ${id} has no sign or prompt in PLACE_TEXT`);
   for (const id of Object.keys(PLACE_TEXT)) expect(id in PLACE_TABS, `town-text.js: PLACE_TEXT's ${id} is no place of town-level.js`);
@@ -111,31 +140,7 @@ export default async function townplay() {
       }
       expect(!got, `${name}: you can get up onto ${at}, ${got}`);
     }
-    // ---- the camera at every place's door, whichever way you turn, and standing before the bench at the top: what it shows
-    // starts clear of the houses (nothing nearer than its near edge is drawn), it never sits on top of you, and with a wall close
-    // behind it looks past your shoulder (on a phone held upright there is no room at the side: there it rises). It holds still there
-    const boxes = walk.colliders.filter((c) => c.type === 'obox' && c.tag !== 'air' && c.tag !== 'rail' && Math.max(c.h[0], c.h[2]) > 0.6);
-    const looks = [...walk.places.flatMap((Q) => Array.from({ length: 8 }, (_, k) => [Q, k])), [{ id: 'bench', ...walk.way.bench }, 0]];
-    // (and in the bull ring: on the sand by its gate, in its middle and with the barrier at your back, all round)
-    const RG = walk.way.ring, sand = (a, r) => ({ x: RG.x + Math.sin(RG.yaw + a) * r, z: RG.z + Math.cos(RG.yaw + a) * r });
-    if (RG) for (const [id, a, r] of [['gate of the ring', 0, RG.r + 1.6], ['ring', 0, 0], ...[0.6, 1.6, 2.6, 3.7, 4.7, 5.7].map((a) => ['edge of the ring', a, RG.r - 0.5])]) for (let k = 0; k < 8; k++) looks.push([{ id, ...sand(a, r), y: RG.y, yaw: RG.yaw + a + Math.PI, slow: true }, k]);
-    for (const aspect of [1.5, 0.46]) for (const [Q, k] of looks) {
-      const eye = { set(x, y, z) { Object.assign(this, { x, y, z }); } }, cam = new FollowCamera({ aspect, fov: 60, position: eye, lookAt() {} }, walk), ctl = new CharacterController(walk, ASHORE), yaw = Q.yaw + (k * Math.PI) / 4;
-      ctl.teleport(Q.x, Q.y + 0.05, Q.z, yaw);
-      cam.snap(ctl, yaw);
-      let turns = 0, was = 0, from = cam.cur;
-      for (let f = 0; f < (Q.slow ? 180 : 60); f++) {
-        ctl.update(1 / 30, { wishX: 0, wishZ: 0, run: false }); cam.update(1 / 30, ctl, { dx: 0, dy: 0, zoom: 0 }, false);
-        if (f < (Q.slow ? 60 : 20)) { from = cam.cur; continue; }   // (it settles first: in the ring's gateway, as narrow as it is, that takes it two seconds; then it is watched for four)
-        const go = Math.abs(cam.cur - from) > 0.02 ? Math.sign(cam.cur - from) : 0;
-        if (go) { if (was && go !== was) turns++; was = go; from = cam.cur; }
-      }
-      const P = cam.past, T = cam.target, d = [T.x + P.x - eye.x, T.y + P.y - eye.y, T.z + P.z - eye.z], far = Math.hypot(...d), [x, y, z] = ['x', 'y', 'z'].map((e, i) => eye[e] + (d[i] / far) * 0.5);
-      const at = `at the ${Q.id}, turned ${k * 45}° from ${Q.id === 'bench' ? 'it' : Q.id.endsWith('ring') ? 'its middle' : 'the door'}${aspect < 1 ? ', on a phone' : ''}`;
-      expect(far > 1.5 || (far > 1 && (Math.abs(P.s) > 0.28 || (aspect < 1 && P.y > 0.35))), `${name}: the camera is ${far.toFixed(2)} m from you ${at}, and looks into your back`);
-      expect(!boxes.some((c) => inPlan(c, x, z, -0.02) && spanOf(c)[0] < y && spanOf(c)[1] > y), `${name}: the camera looks out from inside something ${at}`);
-      expect(turns < 2, `${name}: the camera won't hold still ${at}: in and out ${turns} times in a second`);
-    }
+    watch(name, walk);
     // ---- up inside a building and down again: the view stays out in front of it, cut open, with no lurch (what hangs on its storeys is out of the way with them)
     if (walk.inside) {
       const MW = walkMap(walk), B = walk.way.bench, up = walks(MW, MW.spawn).path(MW.node(B.x, B.z, B.y));
@@ -156,17 +161,47 @@ export default async function townplay() {
       expect(up, `${name}: no way up to the bench with the furniture in`);
     }
   }
-  // ---- once the mountain has woken, neither of the two islands it moved can be walked: the port there is a camp
-  const can = source[join(SRC, 'towns.js')].match(/^    return (!!I && .*WALKABLE\.has\(I\.name\) && !!townSpec\(I\.name\)).*;$/m)?.[1], { NAMES } = await load('eruption-text.js');
-  expect(can, "towns.js: canWalk isn't the line this check reads");
-  const canWalk = can ? new Function('WALKABLE', 'townSpec', `return (I) => ${can};`)(new Set(names), S.townSpec) : () => false, open = (W = world) => W.islands.filter(canWalk).map((I) => I.name).sort();
-  const past = names.filter((n) => far.ports.some((I) => I.name === n)).sort(), home = names.filter((n) => !past.includes(n)).sort();
-  expect(/&& !!townSpec\(I\.name\) && g\.seaWorld\.ports\.includes\(I\);$/m.test(source[join(SRC, 'towns.js')]), "towns.js: canWalk should ask for a port of the sea the boat is in (g.seaWorld), or a far port's number is a home port's");
-  expect(open(far).join() === past.join(), `towns.js: the far towns that can be walked are ${open(far).join(', ')}, not ${past.join(', ')}`);
-  expect(open().join() === home.join(), `towns.js: the towns that can be walked are ${open().join(', ')}, not WALKABLE's`);
+  // ---- which can be walked (towns.js canWalk, read from its source): the towns in WALKABLE, each in its own sea; once the mountain
+  // has woken New Saltmarsh, the camp, in place of Saltmarsh Harbor; and the port screen offers each of them, but the camp only when CAMP_BUTTON is on
+  const src = source[join(SRC, 'towns.js')], can = src.match(/^    return (!!I && .*WALKABLE\.has\(I\.name\) && !!townSpec\(I\.name\)\)\)) && g\.seaWorld\.ports\.includes\(I\);$/m)?.[1], { NAMES } = await load('eruption-text.js');
+  expect(can, "towns.js: canWalk isn't the line this check reads: a port with a town or the camp, and of the sea the boat is in (g.seaWorld), or a far port's number is a home port's");
+  const button = src.match(/^export const CAMP_BUTTON = (true|false);$/m)?.[1], offers = src.match(/^  offers\(I\) \{ return this\.canWalk\(I\) && (.*); \}$/m)?.[1];
+  expect(button && offers, "towns.js: CAMP_BUTTON or offers isn't the line this check reads");
+  expect(/btnStepAshore\?\.classList\.toggle\('hidden', town \|\| !T\?\.offers\(this\.portIsland\)\)/.test(source[join(SRC, 'ui/port.js')]), 'ui/port.js: the "Step ashore" button should go by towns.offers');
+  const canWalk = can ? new Function('WALKABLE', 'townSpec', `return (I) => ${can};`)(new Set(names), S.townSpec) : () => false, offered = offers ? new Function('CAMP_BUTTON', `return (I) => ${offers};`)(button === 'true') : () => false;
+  const list = (W, ok) => W.islands.filter(ok).map((I) => I.name).sort().join(), open = (W = world) => list(W, canWalk), shown = (W = world) => list(W, (I) => canWalk(I) && offered(I));
+  const past = names.filter((n) => far.ports.some((I) => I.name === n)).sort().join(), home = names.filter((n) => !past.split(',').includes(n)).sort(), { PEOPLE } = await load('town-people.js');
+  expect(open(far) === past && shown(far) === past, `towns.js: the far towns that can be walked are ${open(far)}, not ${past}`);
+  expect(open() === home.join() && shown() === open(), `towns.js: the towns that can be walked are ${open()}, not WALKABLE's`);
+  expect(!names.includes(NAMES.new), `towns.js: ${NAMES.new} is no town of WALKABLE's: it is walked as the camp`);
+  // (it isn't worth stepping into without them: Phase 26.4 brings the people and turns the button on, both at once)
+  expect((button === 'true') === !!PEOPLE[NAMES.new], button === 'true' ? `towns.js: "Step ashore" is on at ${NAMES.new}, and nobody is there to meet` : `towns.js: ${NAMES.new} has its people, and CAMP_BUTTON is still off`);
   world.applyEruption(true, NAMES);
-  expect(open().join() === home.filter((n) => n !== 'Saltmarsh Harbor').join() && world.ports.some((I) => I.camp), `after the eruption the towns that can be walked are ${open().join(', ')}`);
+  const left = home.filter((n) => n !== 'Saltmarsh Harbor'), camp = world.ports.find((I) => I.camp);
+  expect(open() === [...left, NAMES.new].sort().join(), `after the eruption the towns that can be walked are ${open()}`);
+  expect(shown() === (button === 'true' ? open() : left.join()), `after the eruption the port screen offers "Step ashore" at ${shown()}`);
+  // ---- New Saltmarsh as the game lays it (ashore/town.js), from a save with each count of the refugees' quests done: the look the
+  // sea draws, a way aboard on the pier beside where you step ashore, the five places' signs, your feet on the island as it is drawn,
+  // the whole tour walked, the camera out of the houses; and the towns' records in that save as they were
+  const { buildCampLevel } = await load('ashore/camp-level.js'), { layoutCamp, CAMP } = await load('camp-layout.js'), { migrate } = await load('save.js'), { townStage, REFUGEE_QUESTS } = await load('eruption-rules.js'), seen = new Set();
+  for (let n = 0; n <= REFUGEE_QUESTS.length; n++) {
+    const towns = { 'Saltmarsh Harbor': { walked: 3, top: true, met: ['salt'] }, Northwatch: { walked: 1, top: false, met: [] } }, d = migrate({ v: 9, eruption: { stage: 'done', trip: 3, you: 30, sable: 30, quests: n }, towns: structuredClone(towns) });
+    const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
+    expect(d.eruption.quests === n && Object.keys(d.towns).length === 2 && Object.keys(towns).every((k) => same(d.towns[k], towns[k])), `a save with ${n} of the refugees' quests done doesn't keep them, or its towns' records`);
+    world.growTown(townStage(d.eruption.quests));
+    const stage = layoutCamp(camp, camp.grown | 0).stage;
+    expect(stage === townStage(n), `${NAMES.new}, ${n} quests done: drawn at look ${stage}, not ${townStage(n)}`);
+    if (seen.has(stage)) continue;
+    seen.add(stage);
+    const drawn = drawnHeight(camp), L = buildCampLevel(camp, { stage, ground: drawn }), at = `${NAMES.new}, look ${stage}`, A = L.aboard;
+    expect(Math.hypot(A.x - L.spawn.x, A.z - L.spawn.z) < A.r + 1 && Math.abs(A.y - L.spawn.y) < 0.2, `${at}: the way aboard isn't on the pier beside where you step ashore`);
+    for (const Q of L.places) expect(PLACE_TEXT[Q.id] && PLACE_TABS[Q.id] === Q.tab && Math.abs(L.groundAt(Q.x, Q.z) - drawn(Q.x, Q.z)) < 1e-6, `${at}: the ${Q.id} has no sign, or no pane, or is off the ground as it is drawn`);
+    errors.push(...validateTown(L).errors.map((e) => `look ${stage}: ${e} (as the game lays it)`));
+    watch(at, L);
+  }
+  expect(seen.size === CAMP.stages, `${NAMES.new}: only ${seen.size} of its ${CAMP.stages} looks were walked`);
+  world.growTown(0);
   world.applyEruption(false);
-  expect(open().includes('Saltmarsh Harbor') === names.includes('Saltmarsh Harbor'), 'Saltmarsh Harbor is not itself again once the eruption is undone');
-  return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; nobody onto any of ${stalls} stalls (${hops} jumps at them); ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')})` };
+  expect(open() === home.join(), 'Saltmarsh Harbor is not itself again once the eruption is undone');
+  return { errors, note: `${Object.keys(PLACE_TEXT).length} places with a sign and a prompt; nobody onto any of ${stalls} stalls (${hops} jumps at them); ${names.length} town${names.length === 1 ? '' : 's'} walked in the game (${names.join(', ')}); New Saltmarsh at ${seen.size} looks, its button ${button === 'true' ? 'on' : 'off'}` };
 }

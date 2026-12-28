@@ -1225,7 +1225,7 @@ export class IslandStreamer {
     const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture(), stage: I.grown | 0 });
     for (const o of M.outlines) o.userData.lod = 'outline';
     group.add(M.group);
-    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M, layout: M.layout });
     exclusions.push(...M.exclusions);
   }
 

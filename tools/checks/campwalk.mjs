@@ -26,7 +26,7 @@ export default async function campwalk() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
   const { world } = await realWorld(), { ERUPTION, ASHORE } = await load('config.js'), { drawnHeight } = await load('island-forms.js'), { validateCamp, groundUnder, lotFloor, doorSteps, CAMP } = await load('camp-layout.js'), { lotPoint } = await load('town-layout.js');
   const { buildCampLevel, overPaths } = await load('ashore/camp-level.js'), { buildTownLevel, surfaceAt, PLACE_TABS } = await load('ashore/town-level.js'), { validateTown, walkMap, walks, walkPath } = await load('ashore/town-walk.js');
-  const { TOPS, sitOut } = await load('town-tops.js'), P = await load('town-people.js');
+  const { sitOut } = await load('town-tops.js'), P = await load('town-people.js');
 
   // ---- the clock towers at home, before anything moves
   let town = null;
@@ -38,7 +38,7 @@ export default async function campwalk() {
 
   world.applyEruption(true);
   const I = world.islands[ERUPTION.to], ground = drawnHeight(I), ship = { x: I.dock.x - I.x, z: I.dock.z - I.z }, looks = [], notes = [];
-  const spotsOf = (L) => JSON.stringify(L.places.map((Q) => [Q.id, Q.x, Q.y, Q.z, Q.yaw])), view = TOPS[I.name] ? I.name : 'Port Haven';   // (a tower to look out from, until the camp has a view of its own)
+  const spotsOf = (L) => JSON.stringify(L.places.map((Q) => [Q.id, Q.x, Q.y, Q.z, Q.yaw]));
   for (let stage = 0; stage < CAMP.stages; stage++) {
     const L = buildCampLevel(I, { stage, ground }), C = L.town.layout, at = `New Saltmarsh, look ${stage}`, say = (m) => errors.push(`${at}: ${m}`);
     looks.push(L);
@@ -97,7 +97,7 @@ export default async function campwalk() {
     }
     for (const Q of L.places) if (!P.keeperSpot(L, Q)) say(`nowhere for whoever keeps the ${Q.id} to stand`);
     // ---- the bench: up to it, and what it shows
-    for (const tall of [false, true]) errors.push(...sitOut(L, view, { ship, tall }).map((e) => `look ${stage}: ${e}`));
+    for (const tall of [false, true]) errors.push(...sitOut(L, I.name, { ship, tall }).map((e) => `look ${stage}: ${e}`));
     const B = L.way.bench, stands = surfaceAt(L, B.x, B.z, B.y + 0.3);
     if (Math.abs(stands - B.y) > 0.02) say(`the bench's spot is ${(B.y - stands).toFixed(2)} m off what is under it`);
     if (stage && B.y < (stage > 1 ? looks[1].way.bench.y + 5 : looks[0].way.bench.y + 5)) say('the bench is no higher than it was a look ago');

@@ -38,7 +38,7 @@ export class PortUI {
     // walking its town, a place opens its own pane over it: no tabs, and the way out is back to the town (towns.js)
     const T = this.game.towns, town = !!T?.walking;
     this.el.portScreen?.classList.toggle('town', town);
-    this.el.btnStepAshore?.classList.toggle('hidden', town || !T?.canWalk(this.portIsland));
+    this.el.btnStepAshore?.classList.toggle('hidden', town || !T?.offers(this.portIsland));
     this.el.portScreen?.classList.remove('hidden');
     this.refreshPort();
   }
