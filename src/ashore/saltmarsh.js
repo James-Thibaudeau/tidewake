@@ -23,8 +23,9 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildSaltmarshLayout, saltGround, inland, SALT } from './saltmarsh-layout.js';
-import { groundGeometry, blockParts, houseParts, thingParts, spireParts, lavaGeometry, glowParts, hillStream } from './saltmarsh-art.js';
-import { pieceArt } from './cinderhorn-art.js';
+import { groundGeometry, blockParts, houseParts, thingParts, spireParts, lavaGeometry, glowParts, hillStream, MADE } from './saltmarsh-art.js';
+import { pieceArt, MADE as BASALT } from './cinderhorn-art.js';
+import { dress } from '../dress.js';
 import { lavaTexture, ventSteam, crumblingPieces } from './volcanic-life.js';
 
 /** Burnt trees and dark rocks on the hill, pebbles on the strand: clear of the town, the stream and the top. Returns its meshes. */
@@ -99,15 +100,15 @@ export function buildSaltmarshLevel(I, opts = {}) {
   // the town under its ash; what is left of the houses; the things lying about
   const town = [];
   L.blocks.forEach((b, n) => town.push(...blockParts(b, n)));
-  solid(town, 'saltmarsh:town');
+  solid(dress(town, MADE), 'saltmarsh:town');
   const walls = [];
   L.houses.forEach((H, n) => walls.push(...houseParts(H, n)));
-  solid(walls, 'saltmarsh:houses');
-  solid([...thingParts(L), ...rowboatStakeParts(L.rowboat)], 'saltmarsh:things');
+  solid(dress(walls, MADE), 'saltmarsh:houses');
+  solid([...dress(thingParts(L), MADE), ...dress(rowboatStakeParts(L.rowboat), 'wood')], 'saltmarsh:things');
   // the new basalt: every piece that holds (the ones that crumble are drawn on their own, so they can fall)
   const rock = [...spireParts(L)];
   for (const p of L.pieces) if (!p.crumble && p.kind !== 'block') rock.push(...pieceArt(p));
-  solid(rock, 'saltmarsh:basalt');
+  solid(dress(rock, BASALT), 'saltmarsh:basalt');
 
   // the lava: lying in its bed, and pouring from one terrace to the next and down the hill
   const tex = lavaTexture(0x5a17), fallTex = lavaTexture(0x5a18);
@@ -126,7 +127,7 @@ export function buildSaltmarshLevel(I, opts = {}) {
   // steam: the vent that throws you, and where the stream meets the sea; and the pieces that crumble
   const LV = SALT.lava, sea = SALT.hz + 0.6;
   const steam = ventSteam([...L.vents, ...[0.2, 0.5, 0.8].map((k) => ({ x: LV.x0 + (LV.x1 - LV.x0) * k, y: 0.1, z: sea + (k === 0.5 ? 0.7 : 0), lift: 1 }))]);
-  const fallers = crumblingPieces(L.pieces.filter((p) => p.crumble), pieceArt);
+  const fallers = crumblingPieces(L.pieces.filter((p) => p.crumble), (p) => dress(pieceArt(p), BASALT));
   group.add(steam.group, fallers.group);
   // smoke over the top, still rising
   const puffGeo = new THREE.IcosahedronGeometry(1, 1), puffs = [], P = SALT.peak, topY = saltGround(P.x, P.z);

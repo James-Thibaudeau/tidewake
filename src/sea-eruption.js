@@ -18,6 +18,7 @@ import { part, merge, propMaterial, thinOutline } from './props.js';
 import { layoutTown } from './town-layout.js';
 import { townSpec } from './town-styles.js';
 import { smoothstep, lerp, hash2 } from './util.js';
+import { dress } from './dress.js';
 
 const S = 0.45;          // the size of Cinderhorn's top it is built at
 const PLUME = 26, FIRES = 7, FLAMES = 3;
@@ -92,7 +93,7 @@ export function buildSaltmarshFire({ I, ground, glowMap = null, level = 1, roofs
       parts.push(part(g, i % 3 ? '#5b4f49' : '#7a5a44', { x: L.x, y: ground(L.x, L.z) + 1.2 + (i % 2) * 0.8, z: L.z, ry: L.yaw, rx: (hash2(i, 3, 1) - 0.5) * 0.3, rz: (hash2(i, 4, 1) - 0.5) * 0.3, sx: L.hw > L.hd ? 1 : 0.8, sz: L.hd >= L.hw ? 1 : 0.8 }));
     }
     if (parts.length) {
-      const g = merge(parts), mesh = new THREE.Mesh(g, propMaterial), ink = new THREE.Mesh(g, thinOutline);
+      const g = merge(dress(parts, 'masonry')), mesh = new THREE.Mesh(g, propMaterial), ink = new THREE.Mesh(g, thinOutline);
       group.add(mesh, ink);
       outlines.push(ink);
       own.push(g);
