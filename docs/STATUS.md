@@ -5606,7 +5606,7 @@ phases (some of the plans' own moves) can be picked up any time.
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: frozen ponds are very rare (none on the 16 cold ones at home, each laid
       out from the home side), probably because most cold meadows are a little too narrow for one.
-  - [ ] 25.6a surfaces on people, creatures, the other ships and the dive sites (PR_LINK): **built, waiting to be looked at**. Boots, belts,
+  - [ ] 25.6a surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)): **built, waiting to be looked at**. Boots, belts,
     buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
     Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
     What stayed plain and why: *As built: 25.6a* in [rendering-plan.md](rendering-plan.md). Looked at before and after on 22 gallery sheets, and tried from the console
