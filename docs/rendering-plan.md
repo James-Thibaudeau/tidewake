@@ -3,7 +3,7 @@
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
 built and waits for a yes on its look before 25.6 takes it everywhere. 25.8 (the sea
-reflects) is built and waits to be played.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
+reflects) is built and played; a little flicker is left for 25.8b.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -340,7 +340,8 @@ and compared.
 | — | **You look at it and say yes, or what to change** | 25.5 |
 | 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
-| 25.8 | **The sea reflects. Built, waiting to be played** (see *As built: 25.8*) | 25.2, 25.5 |
+| 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
+| 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
 | 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
 
@@ -704,7 +705,22 @@ the 0.5 set for the two together.
   - From the usual camera behind the ship you look down on her, and her own reflection is short.
   - Clouds and what is see-through straight in the scene (rain, sparks, wind lines) aren't mirrored.
   - The pale ring round a shore and the surf cover what is mirrored there.
-- **Not tried:** a phone, Safari, an M1, another make of graphics card. Nobody has played this one by hand.
+- **Played by hand on 2026-12-27:** much better than the second try, but it still flickers a little by day and more at night. Merged as it is; the rest is 25.8b.
+- **Not tried:** a phone, Safari, an M1, another make of graphics card.
+
+### To do: 25.8b
+
+The sea's reflections still flicker a little by day and more at night. The count above agrees about the night: tilting the camera over Lanternfall adds
+0.51%, no better than the second try. Where to look first (guesses, none tried):
+
+- **Small bright lights.** Windows and lamps are a pixel or less in a picture 384 across, and far brighter than what is round them, so they may come and go as
+  they cross its pixels. Hold them to `MIRROR.most` as the picture is drawn, before it is blurred (now it is done after), or blur bright things more.
+- **The last frame.** The sea is `quick`, so TAA doesn't steady it, and the mirror's picture has no memory of its own. Easing it into the last one, moved to
+  where it lies now, might settle it.
+- **The rows.** They stay put by angle, and what is mirrored slides through them as you tilt. `level`, `slide`, `gaps` and `row` in `MIRROR` say how much each shows.
+
+Count it as before (*Flicker, measured*): the camera creeping by less than a pixel a frame, mirror on and off, and the pixels that jump. That count missed
+what was seen by day, so judge it at a real turn's speed too, on a recording or by hand. It has to stay near 0.5 ms on High, which it already spends.
 
 ### Files
 

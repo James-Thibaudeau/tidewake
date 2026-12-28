@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5 waits for a yes on its look, 25.7 and 25.8 to be played).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5 waits for a yes on its look, 25.7 to be played, 25.8b is a touch-up to 25.8).
 
 ## Check your work
 
