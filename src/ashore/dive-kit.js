@@ -55,7 +55,8 @@ export function placed(parts, x, y, z, rot = 0) {
 }
 
 const pick = (rng, list) => list[Math.floor(rng() * list.length)];
-const lump = (r, seed) => jitter(new THREE.IcosahedronGeometry(r, 1), r * 0.16, seed);
+/** A lump `r` m across its middle, of coral or stone: 80 triangles, or 32 on Low. */
+export const lump = (r, seed, low = false) => jitter(low ? new THREE.OctahedronGeometry(r, 1) : new THREE.IcosahedronGeometry(r, 1), r * 0.16, seed);
 
 // coral, as [side, top, growth]
 export const CORALS = [
@@ -124,12 +125,12 @@ function footStones(x, z, edge, ground, rng, n, rot = 0) {
 }
 
 /** A round collider, drawn: a head of coral, rock or ice, a cask, a vent's rim. `ground`: the sand's height there. */
-export function headParts(c, style, rng, ground = c.y0) {
+export function headParts(c, style, rng, ground = c.y0, low = false) {
   const P = [], h = c.y1 - c.y0, at = (y) => ({ x: c.x, y, z: c.z });
   if (style === 'vent') {
     P.push(solid(new THREE.CylinderGeometry(c.r * 0.9, c.r * 1.12, h, 10), '#474d55', at(c.y0 + h / 2), KIND.rock, 0, true));
     P.push(solid(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 10), '#12181f', at(c.y1 + 0.005)));
-    for (let i = 0; i < 5; i++) { const a = rng() * TAU, r = 0.16 + rng() * 0.16; P.push(solid(lump(r, i + 3), '#565d66', { x: c.x + Math.cos(a) * (c.r + 0.15), y: ground + r * 0.3, z: c.z + Math.sin(a) * (c.r + 0.15), sy: 0.7 }, KIND.rock)); }
+    for (let i = 0; i < 5; i++) { const a = rng() * TAU, r = 0.16 + rng() * 0.16; P.push(solid(lump(r, i + 3, low), '#565d66', { x: c.x + Math.cos(a) * (c.r + 0.15), y: ground + r * 0.3, z: c.z + Math.sin(a) * (c.r + 0.15), sy: 0.7 }, KIND.rock)); }
     return P;
   }
   if (style === 'crate') {
@@ -156,7 +157,7 @@ export function headParts(c, style, rng, ground = c.y0) {
   // lumps round its shoulder, never above its top
   for (let i = 0; i < S.lumps; i++) {
     const a = (i + rng() * 0.6) / S.lumps * TAU, r = c.r * (0.3 + rng() * 0.16), y = c.y1 - 0.1 - r * 0.8 - rng() * Math.max(0, c.y1 - ground - r * 2) * 0.5;
-    P.push(solid(lump(r, i + 11), i % 2 ? S.grow : S.side, { x: c.x + Math.cos(a) * c.r * 0.8, y, z: c.z + Math.sin(a) * c.r * 0.8, sy: 0.8 }, S.kind));
+    P.push(solid(lump(r, i + 11, low), i % 2 ? S.grow : S.side, { x: c.x + Math.cos(a) * c.r * 0.8, y, z: c.z + Math.sin(a) * c.r * 0.8, sy: 0.8 }, S.kind));
   }
   return P;
 }
@@ -179,7 +180,7 @@ const SLABS = {
 };
 
 /** A square collider, drawn: planking, a crate, a terrace of reef, a table of rock, a block of ice. */
-export function slabParts(c, style, rng, ground = -Infinity) {
+export function slabParts(c, style, rng, ground = -Infinity, low = false) {
   const B = boxOf(c), P = [];
   if (style === 'rock') {
     // round the box, a point every metre or so, its corners standing out both ways
@@ -212,7 +213,7 @@ export function slabParts(c, style, rng, ground = -Infinity) {
       const side = i % 4, u = (rng() * 2 - 1) * 0.9, r = 0.35 + rng() * 0.4, high = S.grow && rng() < 0.5;
       const lx = side < 2 ? u * B.hx : (side === 2 ? 1 : -1) * B.hx, lz = side < 2 ? (side ? 1 : -1) * B.hz : u * B.hz;
       const y = high ? ground + (B.cy + B.hy - ground) * (0.35 + rng() * 0.5) : ground + r * 0.3;
-      P.push(solid(lump(r, i + 21), high ? (i % 2 ? S.grow : S.lumps) : S.lumps, { ...at(lx, y, lz), sy: 0.75, sx: 1, sz: 1 }, high ? KIND.coral : S.kind));
+      P.push(solid(lump(r, i + 21, low), high ? (i % 2 ? S.grow : S.lumps) : S.lumps, { ...at(lx, y, lz), sy: 0.75, sx: 1, sz: 1 }, high ? KIND.coral : S.kind));
     }
   }
   return P;
@@ -318,10 +319,10 @@ function blade(len, wid) {
 }
 
 /** A kelp stalk `tall` m, rooted at (x, y, z): a stem that sways, blades off it all the way up. */
-export function kelpParts(x, y, z, tall, rng) {
+export function kelpParts(x, y, z, tall, rng, low = false) {
   const P = [], W = { foot: y, tall, amp: 0.25 + tall * 0.035 };
   P.push(soft(new THREE.CylinderGeometry(0.025, 0.07, tall, 5, 6), '#57732e', { x, y: y + tall / 2, z }, W));
-  P.push(soft(lump(0.16, 3), '#4c5f2c', { x, y: y + 0.05, z, sy: 0.5 }, { foot: y, tall, amp: 0 }));
+  P.push(soft(lump(0.16, 3, low), '#4c5f2c', { x, y: y + 0.05, z, sy: 0.5 }, { foot: y, tall, amp: 0 }));
   for (let h = 0.7 + rng() * 0.5; h < tall; h += 0.75 + rng() * 0.3) {
     const len = 0.8 + rng() * 0.9, a = rng() * TAU;
     P.push(soft(blade(len, 0.24 + rng() * 0.1), pick(rng, ['#6e9e3e', '#7fae45', '#5f8f3a', '#8a9a3c']), { x, y: y + h, z, ry: a, rz: 0.35 + rng() * 0.5 }, W));
@@ -349,10 +350,10 @@ export function fanParts(x, y, z, r, a, color) {
 }
 
 /** A cluster of small coral on the sand: tubes, a knob or branching fingers. Solid parts, but nothing to stand on. */
-export function coralBits(x, y, z, rng) {
+export function coralBits(x, y, z, rng, low = false) {
   const P = [], C = pick(rng, CORALS), kind = Math.floor(rng() * 3);
   if (kind === 0) for (let i = 0; i < 4; i++) { const h = 0.25 + rng() * 0.4, a = rng() * TAU; P.push(solid(new THREE.CylinderGeometry(0.09, 0.06, h, 6), i % 2 ? C[0] : C[2], { x: x + Math.cos(a) * 0.14, y: y + h / 2, z: z + Math.sin(a) * 0.14, rx: (rng() - 0.5) * 0.3, rz: (rng() - 0.5) * 0.3 }, KIND.coral)); }
-  else if (kind === 1) P.push(solid(lump(0.28 + rng() * 0.2, 7), C[0], { x, y: y + 0.1, z, sy: 0.7 }, KIND.coral));
+  else if (kind === 1) P.push(solid(lump(0.28 + rng() * 0.2, 7, low), C[0], { x, y: y + 0.1, z, sy: 0.7 }, KIND.coral));
   else for (let i = 0; i < 5; i++) { const h = 0.3 + rng() * 0.35, a = rng() * TAU; P.push(solid(new THREE.ConeGeometry(0.06, h, 5), C[1], { x: x + Math.cos(a) * 0.1, y: y + h / 2, z: z + Math.sin(a) * 0.1, rx: Math.sin(a) * 0.45, rz: -Math.cos(a) * 0.45 }, KIND.coral)); }
   return P;
 }
@@ -365,8 +366,8 @@ export function anemoneParts(x, y, z, rng) {
 }
 
 /** A small stone or lump of ice on the sand. */
-export function stoneParts(x, y, z, r, rng, ice = false) {
-  return [solid(lump(r, Math.round(x * 13 + z * 7)), ice ? '#b4dcee' : pick(rng, ['#66737a', '#59646b', '#74807f']), { x, y: y + r * 0.25, z, sy: 0.65, ry: rng() * TAU }, ice ? KIND.ice : KIND.rock)];
+export function stoneParts(x, y, z, r, rng, ice = false, low = false) {
+  return [solid(lump(r, Math.round(x * 13 + z * 7), low), ice ? '#b4dcee' : pick(rng, ['#66737a', '#59646b', '#74807f']), { x, y: y + r * 0.25, z, sy: 0.65, ry: rng() * TAU }, ice ? KIND.ice : KIND.rock)];
 }
 
 /** An old anchor lying at (x, y, z), its shank along `ry`. */
