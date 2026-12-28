@@ -10,6 +10,8 @@
 // It has to be steady as well as small: as you look round, its pixels pass over what is in it, and nothing the sea shows may tell. So a pixel is looked
 // at in SAMPLES places, and it is softened by a true blur, along and then across. (Its smaller sizes, mipmaps, were the blur once. Their pixels stand on
 // a grid, so a light was strong in the middle of one and weak between four, and flickered: docs/rendering-plan.md, 25.8b.)
+// A pixel that is no number (a shader's sum gone wrong at the edge of a face) would be spread by any blur into a patch that comes and goes, so it is left out
+// and its place filled from its neighbours. Whatever draws into the picture, nothing past the blur has one.
 import * as THREE from 'three';
 import { drawing } from './drawing.js';
 import { Quad, QUAD_VERT } from './quad.js';
@@ -30,18 +32,20 @@ const blurry = (way, soft, ends, from) => {
   let sum = '';
   for (let i = -reach; i <= reach; i++) {
     const c = C[Math.abs(i)], e = E[Math.abs(i)];
-    sum += from === 'uSoft' ? `  k = texelFetch(uSoft, ${at(i)}, 0); soft += k * ${f(c)}; ends += k.a * ${f(e)};\n`
+    sum += from === 'uSoft' ? `  k = texelFetch(uSoft, ${at(i)}, 0); if (sound(k)) { soft += k * ${f(c)}; ends += k.a * ${f(e)}; } else lost += vec2(${f(c)}, ${f(e)});\n`
       : `${c ? `  soft += texelFetch(uSoft, ${at(i)}, 0) * ${f(c)};` : ' '} ends += texelFetch(uEnds, ${at(i)}, 0).r * ${f(e)};\n`;
   }
   return new Quad(new THREE.ShaderMaterial({ name: 'sea-picture', glslVersion: THREE.GLSL3, uniforms: { uSoft: { value: null }, uEnds: { value: null } }, vertexShader: QUAD_VERT, fragmentShader: /* glsl */ `
 uniform sampler2D uSoft, uEnds;
 layout(location = 0) out highp vec4 outSoft;
 layout(location = 1) out highp vec4 outEnds;
+bool sound(vec4 k) { return all(lessThan(floatBitsToUint(k) & 0x7fffffffu, uvec4(0x7f800000u))); } // (by its bits: a compiler may take isnan for never)
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy), last = textureSize(uSoft, 0) - 1;
   vec4 soft = vec4(0.0), k;
   float ends = 0.0;
-${sum}  outSoft = soft; outEnds = vec4(ends);
+  vec2 lost = vec2(0.0);
+${sum}  outSoft = soft / max(1.0 - lost.x, 0.01); outEnds = vec4(ends / max(1.0 - lost.y, 0.01));
 }` }));
 };
 
