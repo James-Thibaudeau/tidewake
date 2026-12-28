@@ -6132,7 +6132,8 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     trodden paths, the five places, the scaffolding's stair, and a check that
     walks it (`campwalk`). Nothing in the game has changed. Only checked in Node:
     nobody has walked it in the game. What came out different from the design is
-    under *26.1 as built* in the plan.
+    under *26.1 as built* in the plan
+    ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
   - [ ] 26.2 The look, and 26.3 *Step ashore*: at the same time, after 26.1.
   - [ ] 26.4 Its people, the keepsake and the honour.
 
