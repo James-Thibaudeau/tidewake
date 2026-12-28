@@ -6314,7 +6314,7 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
   over at 60 frames a second, seven at 120). The dive now sets the arms whole: out to the sides, the
   same at any frame rate, never nearer than 0.56 m to the middle of a 0.32 m helmet in a jump. The gallery
   hid it, because the ship overhead posed the diver as well; it doesn't now, and has `at=fall`.
-- [x] (PRLINK) Low saved only a fifth of a site's triangles (7 to 38% by kind). A site on Low is now
+- [x] ([#262](https://github.com/James-Thibaudeau/tidewake/pull/262)) Low saved only a fifth of a site's triangles (7 to 38% by kind). A site on Low is now
   44 to 56% of High's: a reef 31,086 (it was 52,214), the drowned court 50,159 (62,071), the lip of the Deep 28,607 (47,231).
   The sea floor on Low is 3,448 triangles, not 14,112 (4,176 at the lip, not 15,504), and no further from the ground you
   walk on than High's is, because its squares are the noise's own (`dive-floor.js`). It was not most of
