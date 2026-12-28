@@ -42,7 +42,7 @@ export function buildCoastTerrain(T, pal, seed, kinds) {
   // ---- the low ground: seabed, beach and plain
   const n = Math.round((2 * E) / 1) + 1, hs = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = -E + i, z = -E + j, h = Math.max(T.base(x, z), -7);
+    const x = -E + i, z = -E + j, h = Math.max(T.levelled(x, z, T.base(x, z), -1), -7);
     hs[j * n + i] = h;
     if (h < -0.4) paint('seabed');
     else if (h < 0.35) paint('wet');
@@ -70,11 +70,11 @@ export function buildCoastTerrain(T, pal, seed, kinds) {
       const h = i === last ? under - 0.5 : r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : under + (H.top - under) * smooth((R - r) / W);
       if (r >= R - W - 1e-4) { const k = noise2(x * 0.11, z * 0.11, seed + 5); paint('rock').lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); } // strata
       else grass(x, z, true);
-      push(x, h, z);
+      push(x, r <= R - W ? T.levelled(x, z, h, hi) : h, z);
     }
     const mid = pos.length / 3;
     grass(H.x, H.z, true);
-    push(H.x, H.top + H.crown, H.z);
+    push(H.x, T.levelled(H.x, H.z, H.top + H.crown, hi), H.z);
     for (let j = 0; j < SEG; j++) idx.push(mid, base0 + j + 1, base0 + j);
     strip(base0, last);
   });

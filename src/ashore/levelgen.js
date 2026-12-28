@@ -7,7 +7,7 @@
 // has its crabs and gulls (critters.js; drawn by critter-art.js), and nothing
 // grows where a crab walks, nor on the book's flower or the way to it (flowers.js).
 // Every ordinary island has its set piece (set-pieces.js; drawn by set-piece-art.js), and one
-// far island his last cairn on its beach (far-cairn.js; far-cairn-art.js).
+// far island his last cairn on its beach (far-cairn.js; far-cairn-art.js). A cold one has its frozen pond (frozen-pond.js).
 import * as THREE from 'three';
 import { PROPS, merge, propMaterial, propOutline, thinOutline } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
@@ -27,6 +27,7 @@ import { buildSetPiece } from './set-piece-art.js';
 import { buildFarCairn } from './far-cairn-art.js';
 import { CAIRN } from './far-cairn.js';
 import { stillWater } from './still-water.js';
+import { BED } from './plans/coast-ground.js';
 import { groundKinds } from '../land-surfaces.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
@@ -201,7 +202,8 @@ function buildDecor(L, group, colliders, quality, seed) {
   const byFlower = (x, z, pad) => !!F && toSegment(x, z, way[0], way[1]) < pad;
   // (nor on the set piece, nor across the way to it: set-pieces.js. The same again)
   // (nor on his last cairn, the one far island that has it: far-cairn.js)
-  const stands = [L.piece, L.hisCairn].filter(Boolean);
+  // (nor on the frozen pond, nor across the way to it: frozen-pond.js. The same; Climb keeps its own clear itself)
+  const stands = [L.piece, L.hisCairn, ...L.ponds.filter((P) => P.way).map((P) => ({ x: P.x, z: P.z, keep: P.r + BED.rim + 0.4, way: P.way }))].filter(Boolean);
   const byPiece = (x, z, pad) => stands.some((S) => Math.hypot(S.x - x, S.z - z) < S.keep + pad || S.way.some((p, i) => i && toSegment(x, z, S.way[i - 1], p) < 0.8 + pad));
   const put = (type, x, z, s, rotX = 0) => {
     const h = T.groundAt(x, z);
