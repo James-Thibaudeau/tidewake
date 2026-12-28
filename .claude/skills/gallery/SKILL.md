@@ -139,13 +139,13 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   with `gust=calm|warn|blow`.
 
 - `outfit` has close views of its own: `brow`, `face`, `profile`, `nape`, `crown` on the head,
-  `chest`, `shoulder`, `behind` on the clothes.
+  `chest`, `shoulder`, `behind` on the clothes, `throat` and `pendant` (from the side) on what is worn round the neck.
 
 ## Contact sheets
 
 **After changing how something looks, take the contact sheet that covers it**
 and read every cell, not only the one you were fixing: `tops-back`, `scarves`,
-`running`, `hats`, `hats-back`, `hats-round`, `hair`, `heads`, `faces`, `collars`, `straps`, `hems`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
+`running`, `hats`, `hats-back`, `hats-round`, `hair`, `heads`, `faces`, `collars`, `pendants`, `cloaks`, `straps`, `hems`, `ships`, `anchors`, `paints`, `paint-parts`, `cloths`,
 `emblems`, `flags`, `figureheads`, `his-ship`, `his-ship-lights`,
 `his-ship-tiers`, `his-ship-paints`, `his-ship-marks`, `fireworks`, `fireworks-low`,
 `fireworks-ages`, `aurora`, `aurora-swell`, `sealife`, `pieces`, `pieces-round`, `pieces-new`, `pieces-ashore`, `pieces-sea`, `cairn`, `cairn-places`, `kraken`, `pacer`, `sea`, `sea-shadows`, `sea-mirror` (what the sea reflects: a ship, cliffs, a port and still water, in four lights), `foam`, `shallows`, `rough`, `rogue`, `forms`,

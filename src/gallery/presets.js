@@ -57,6 +57,7 @@ export function seaPlace(zone, severity) {
 //          or the sea itself from low and from high (`horizon`, `aloft`, `high`)
 //   face   a close-up of the explorer's head (outfits only): `face`, `brow`, `profile`, `nape`, `crown`
 //   chest  a close-up of the explorer's clothes: `chest`, `shoulder`, `behind`
+//   throat closer still on what hangs at the neck: `throat`, `pendant`
 //   helm   a close-up of the explorer at the helm (ships only)
 //   bow    a close-up of the anchor at the bow (ships only)
 //   spot   a close-up of one place in a big subject, chosen with `at` (levels, the sea arch)
@@ -84,6 +85,8 @@ export const VIEWS = {
   chest: { kind: 'chest', yaw: 0.25, pitch: 0.12 },       // close on the explorer's clothes: the chest,
   shoulder: { kind: 'chest', yaw: Math.PI / 2 - 0.25, pitch: 0.12 }, // the side,
   behind: { kind: 'chest', yaw: Math.PI - 0.35, pitch: 0.15 },  // and the back
+  throat: { kind: 'throat', yaw: 0.35, pitch: 0.1 },      // closer still: what hangs at the neck, from a quarter
+  pendant: { kind: 'throat', yaw: Math.PI / 2 - 0.2, pitch: 0.05 }, // and from the side, where it stands off the clothes or sinks in
   helm: { kind: 'helm', yaw: 0.65, pitch: 0.16 },
   bow: { kind: 'bow', yaw: 0.95, pitch: 0.22 },
   stem: { kind: 'stem', yaw: -0.85, pitch: 0.12 },       // the ship: close on the figurehead, from the port bow

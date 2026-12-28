@@ -17,7 +17,7 @@ import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { normalizeProfile, DEFAULT_PROFILE } from './cosmetics.js';
 import {
-  part, mergeParts, made, buildOutfit, backRadius, BONES,
+  part, mergeParts, inkShape, made, buildOutfit, backRadius, BONES,
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
 import { faceGeometry } from './outfit-head.js';
@@ -287,8 +287,7 @@ export class Explorer {
       const g = this.looks[k];
       clearLook(g);
       if (parts[k].length) {
-        const thick = parts[k].filter((pt) => !pt.userData.flat);
-        const geo = mergeParts(parts[k]), line = thick.length < parts[k].length || k === 'hem' ? mergeParts(thick) : geo;
+        const geo = mergeParts(parts[k]), line = inkShape(parts[k], geo);
         for (const pt of parts[k]) pt.dispose();
         if (k === 'hem') this.cloth = new HemCloth(geo, line);
         const m = inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline, k === 'hem' ? this.cloth.outline : line);

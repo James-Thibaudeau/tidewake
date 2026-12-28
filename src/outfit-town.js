@@ -2,9 +2,11 @@
 // Port Haven's harbor scarf, Saltmarsh's salt-panner's hat, Driftwood Landing's net-mender's smock, Northwatch's
 // watchman's cloak, Coralgate's coral brooch, Frostharbor's fur collar, Brightwater's red sash, Windrest's
 // miller's cap, Rowanmouth's racing headband and Warmwell's quilted jacket. (Lanternfall's is a paper lantern for the mast:
-// boat/mast-lantern.js; Lionhead's a lion-dog for the bow: boat/figureheads.js.) As outfit-crew.js: outfits.js
-// and outfit-hats.js call in here and hand over their own helpers (`K`), so these are built as every other piece is.
-import { part, flat, inward, cyl, sph, box, tor, mix, made, PI, TAU } from './outfit-kit.js';
+// boat/mast-lantern.js; Lionhead's a lion-dog for the bow: boat/figureheads.js.) outfits.js, outfit-worn.js and
+// outfit-hats.js call in here; what is worn on the body is laid on the clothes' surface (`W`: outfit-cloth.js).
+import * as THREE from 'three';
+import { part, flat, thin, inward, peak, cyl, sph, box, tor, mix, made, PI, TAU } from './outfit-kit.js';
+import { Cloth, SHAPE, HEM_Y, NECK_TOP, cordY, looseBody, rigid, sstep } from './outfit-cloth.js';
 
 // ------------------------------------------------------------------- hats
 /** The hats' parts, for outfit-hats.js to seat. */
@@ -32,7 +34,7 @@ export const TOWN_HATS = {
     const parts = [
       part(sph(0.42, 24, 12), h.base, { y: 0.215, z: 0.015, sy: 0.44, sz: 1.06 }),
       part(cyl(0.368, 0.37, 0.07, 22, true), h.dark, { y: 0.115, sz: 1.04 }),
-      part(cyl(0.44, 0.44, 0.026, 18, false, -0.95, 1.9), h.dark, { y: 0.13, z: 0.03, rx: 0.2 }),
+      part(peak(0.33, 0.46, 0.026), h.dark, { y: 0.13, z: 0.03, rx: 0.2 }),
       part(sph(0.032, 8, 6), h.dark, { y: 0.402, z: 0.015, sy: 0.6 }),
     ];
     // flour, wherever a hand has been
@@ -60,141 +62,157 @@ export const HARBOR = { base: '#3f6fae', dark: '#2d5287', cream: '#f6efdd', red:
 
 /** Its tail, striped down to a fringe: the two pieces outfits.js hangs from the knot. Their own bones' space. */
 export function harborTail(tail1, tail2) {
-  const H = HARBOR, stripe = (T, z, col, w) => T.push(part(box(w + 0.004, 0.033, 0.026), col, { z }));
+  const H = HARBOR, stripe = (T, z, col, w) => T.push(flat(part(box(w + 0.003, 0.032, 0.026), col, { z })));
   tail1.push(part(box(0.115, 0.029, 0.27), H.base, { z: 0.135 }));
   stripe(tail1, 0.09, H.cream, 0.115); stripe(tail1, 0.19, H.red, 0.115);
   tail2.push(part(box(0.11, 0.028, 0.23), H.base, { z: 0.115 }));
   stripe(tail2, 0.04, H.cream, 0.11); stripe(tail2, 0.13, H.red, 0.11); stripe(tail2, 0.175, H.cream, 0.11);
-  for (let i = -2; i <= 2; i++) tail2.push(part(box(0.012, 0.014, 0.05), i % 2 ? H.cream : H.red, { x: i * 0.022, z: 0.25 }));
+  for (let i = -2; i <= 2; i++) tail2.push(thin(part(box(0.012, 0.014, 0.05), i % 2 ? H.cream : H.red, { x: i * 0.022, z: 0.25 }), 0.5));
 }
 
-/** The watchman's cloak: grey wool over the shoulders, closed with an iron clasp, and down the back to the knee. Torso space. */
-export function watchCloak(T, hem, K, chest) {
-  const { R, yoke } = K, WOOL = '#7f858e', DARK = '#565c66', IRON = made('iron', '#3b3f46'), r = chest + 0.045;
+/**
+ * The watchman's cloak: grey wool over the shoulders and the tops of the arms, closed with an iron clasp, and down
+ * the back to the knee in folds. Gives back the surface with it on. `mantle` and `capeSleeves` are outfit-worn.js's.
+ */
+export function watchCloak(B, p, W, { mantle, capeSleeves, FOLDS }) {
+  const WOOL = '#7f858e', DARK = '#565c66', IRON = made('iron', '#3b3f46'), M = mantle(W, 0.034), T = B.torso;
+  const OPEN = 0.34, SIDE = PI - 0.95, HEM = 0.3, FOOT = -0.36;   // its front edges; where its back begins; how low it comes over the chest and behind
+  const inside = { off: 0, th: 0.009, lining: DARK, rim: 0.7 };
+  // over the shoulders, cut off level at the chest: each side, and between them the back, which goes on down
+  for (const [a0, a1, edges] of [[OPEN, SIDE, 'lb'], [TAU - SIDE, TAU - OPEN, 'rb']]) {
+    T.push(
+      M.shell(WOOL, { y0: NECK_TOP, y1: HEM, a0, a1, rows: 9, seg: 12, edges, ...inside }),
+      M.shell(DARK, { y0: HEM + 0.026, y1: HEM + 0.002, a0, a1, seg: 12, off: 0.003, ink: 0 }),
+    );
+  }
+  const wide = (y) => 0.95 - 0.12 * sstep(HEM, 0.12, y) + 0.2 * sstep(0.1, FOOT, y);
+  const fall = (y0, y1) => (u, v) => { const y = y0 + (y1 - y0) * v; return [PI + (u * 2 - 1) * wide(y), y]; };
   T.push(
-    yoke(WOOL, [0.4, r, 0.245], 0.34),
-    part(cyl(r, r + 0.012, 0.11, 24, true, 0.34, TAU - 0.68), WOOL, { y: 0.345 }),
-    flat(part(cyl(r + 0.012, r + 0.016, 0.024, 24, true, 0.34, TAU - 0.68), DARK, { y: 0.302 })),
-    part(tor(0.12, 0.034, 6, 18), DARK, { y: 0.582, rx: PI / 2 }),                    // its collar, turned up
+    M.shell(WOOL, { y0: NECK_TOP, y1: HEM, a0: SIDE, a1: TAU - SIDE, rows: 9, seg: 24, ...inside, edges: '' }),
+    M.sheet(WOOL, fall(HEM, HEM_Y), { nu: 24, nv: 7, edges: 'lr', ...inside }),
   );
+  B.hem.push(
+    M.sheet(WOOL, fall(HEM_Y, FOOT), { nu: 24, nv: 9, edges: 'lrb', ...inside }),
+    M.sheet(DARK, fall(FOOT + 0.036, FOOT + 0.002), { nu: 24, nv: 1, off: 0.003, ink: 0 }),
+  );
+  // a crease down each of its folds
+  for (const k of [-3, -1, 1, 3]) {
+    const a = PI + k * PI / FOLDS, CREASE = mix(WOOL, DARK, 0.6);
+    T.push(M.band(CREASE, [[a, 0.2 - 0.02 * Math.abs(k)], [a, HEM_Y]], 0.008, 0.002, { ink: 0 }));
+    B.hem.push(M.band(CREASE, [[a, HEM_Y], [a, FOOT + 0.036]], 0.011, 0.002, { ink: 0 }));
+  }
+  capeSleeves(B, p, WOOL, DARK, DARK);
+  T.push(part(tor(0.12, 0.034, 8, 24), DARK, { y: 0.59, rx: PI / 2 }));   // its collar, turned up
   // the clasp: two iron studs and the chain between them
-  for (const s of [-1, 1]) T.push(part(sph(0.022, 8, 6), IRON, { ...K.onBody((y) => r * Math.sqrt(Math.max(0, 1 - ((y - 0.4) / 0.245) ** 2)), s * 0.4, 0.51, 0.012), sz: 0.6 }));
-  T.push(K.band(IRON, (y) => r * Math.sqrt(Math.max(0, 1 - ((y - 0.4) / 0.245) ** 2)), [[-0.4, 0.51], [0, 0.488], [0.4, 0.51]], 0.014, 0.014, 4));
-  // the back of it, hanging clear of whatever is worn below the belt, wider as it goes
-  const out = [];
-  for (let i = 0, m = 0; i <= 80; i++) { m = Math.max(m, R(0.4 - i * 0.01, PI) + 0.03); out.push(Math.max(m, r + 0.02 + i * 0.0013)); }
-  const fall = (y) => { const f = Math.min(79.99, Math.max(0, (0.4 - y) / 0.01)), i = Math.floor(f); return out[i] + (out[i + 1] - out[i]) * (f - i); };
-  const sheet = (col, y0, y1, th) => {
-    const g = cyl(1, 1, y0 - y1, 14, true, PI - 0.9, 1.8).translate(0, (y0 + y1) / 2, 0), P = g.attributes.position;
-    for (let i = 0; i < P.count; i++) { const f = fall(P.getY(i)) + th; P.setX(i, P.getX(i) * f); P.setZ(i, P.getZ(i) * f); }
-    return part(g, col);
-  };
-  T.push(sheet(WOOL, 0.36, 0.0, 0.014), inward(sheet(DARK, 0.36, 0.0, 0.004)));
-  hem.push(sheet(WOOL, 0.0, -0.36, 0.014), inward(sheet(DARK, 0.0, -0.36, 0.004)), flat(sheet(DARK, -0.325, -0.361, 0.018)));
+  const chain = [];
+  for (let i = 0; i <= 10; i++) { const a = -0.42 + 0.084 * i; chain.push(M.point(a, 0.5 - 0.03 * Math.cos((a / 0.42) * PI / 2), 0.006)); }
+  T.push(rigid(thin(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(chain), 20, 0.0065, 6), IRON), 0.4)));
+  for (const s of [-1, 1]) T.push(M.stud(IRON, s * 0.44, 0.5, 0.022, { off: 0.004, ink: 0.5 }));
+  return new Cloth((y, a = PI) => {
+    const d = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))), r = W.R(y, a);
+    const k = y > HEM - 0.02 ? sstep(OPEN - 0.14, OPEN - 0.02, d) : sstep(PI - wide(y) - 0.14, PI - wide(y) - 0.02, d);
+    return Math.max(r, r + (M.R(y, a) - r) * k);
+  });
 }
 
 /** The fur collar: a thick brown ruff lying on the shoulders, tied in front with a leather thong. Torso space. */
-export function furCollar(T, K) {
-  const FUR = '#7d5b41', TIP = '#a98662', THONG = made('leather', '#4a3020');
-  T.push(K.cord(FUR, K.R, 0.5, 0.062, 0.585), part(tor(0.105, 0.04, 6, 18), FUR, { y: 0.61, rx: PI / 2 }));
-  // tufts, lighter at the tips, all the way round
-  for (let i = 0; i < 18; i++) {
-    const a = ((i + 0.5) / 18) * TAU - PI, k = Math.min(1, Math.abs(a) / 1.45), y = 0.5 + 0.085 * k * k * (3 - 2 * k);
-    if (Math.abs(a) > 0.2) T.push(part(sph(0.044, 7, 5), i % 2 ? TIP : FUR, { ...K.onBody(K.R, a, y + (i % 3 - 1) * 0.026, 0.068), sy: 1.3 }));
+export function furCollar(T, W) {
+  const FUR = '#7d5b41', TIP = '#a98662', DEEP = '#6a4b34', THONG = made('leather', '#4a3020'), th = 0.05, off = 0.032, low = 0.505, high = 0.58;
+  T.push(W.cord(FUR, low, th, { high, off, sides: 9 }), part(tor(0.105, 0.04, 8, 22), DEEP, { y: 0.605, rx: PI / 2 }));
+  // tufts lying over one another all the way round it, three rows, combed outward and down
+  const n = 22;
+  for (let row = 0; row < 3; row++) for (let i = 0; i < n; i++) {
+    const a = ((i + (row % 2) * 0.5) / n) * TAU - PI, f = [-0.75, 0.1, 0.9][row], y = cordY(a, low, high);
+    const N = W.normal(a, y), D = new THREE.Vector3(0, -1, 0).addScaledVector(N, N.y).normalize(), out = N.clone().multiplyScalar(Math.cos(f)).addScaledVector(D, Math.sin(f));
+    const q = W.point(a, y, off).addScaledVector(out, th * 0.86), g = part(sph(0.03, 7, 5), [TIP, FUR, DEEP, FUR][(i + row * 2) % 4], { sx: 0.95, sy: 1.35, sz: 0.62 });
+    // (its length down the ruff, its flat side to it)
+    const down = D.multiplyScalar(Math.cos(f)).addScaledVector(N, -Math.sin(f)).normalize(), across = new THREE.Vector3().crossVectors(down, out);
+    g.applyMatrix4(new THREE.Matrix4().makeBasis(across.negate(), down.negate(), out).setPosition(q));
+    T.push(rigid(thin(g, 0.45)));
   }
-  T.push(part(sph(0.024, 8, 6), THONG, { ...K.onBody(K.R, 0, 0.475, 0.09), sx: 1.3 }));
-  for (const s of [-1, 1]) T.push(part(cyl(0.007, 0.006, 0.13, 5), THONG, { ...K.onBody(K.R, s * 0.09, 0.405, 0.05), rz: s * 0.2 }));
+  // the thong: a knot, and its two ends hanging
+  const ends = [thin(part(sph(0.021, 10, 8), THONG, { z: 0.006, sx: 1.3 }), 0.6)];
+  for (const s of [-1, 1]) ends.push(thin(part(cyl(0.0075, 0.006, 0.12, 6), THONG, { x: s * 0.02, y: -0.06, z: 0.006, rz: s * 0.2 }), 0.5));
+  T.push(W.hang(ends, 0.482, { half: 0.03, drop: 0.12, off: 0.086 }));
 }
 
 // ------------------------------------------------------------------- tops
-/** How the net-mender's smock hangs: loose, from the shoulders to over the hips. */
-export const SMOCK = { top: 0.5, hem: -0.09, r0: 0.236, r1: 0.294 };
-const smockR = (y) => SMOCK.r0 + (SMOCK.r1 - SMOCK.r0) * (SMOCK.top - y) / (SMOCK.top - SMOCK.hem);
-
-/** The smock's body (its sleeves are the jumper's, in outfits.js): canvas in your colour, laced at the neck, patched with six wrecks' sailcloth. Torso space. */
-export function smock(T, hem, tc, K) {
-  const { R, patch, drape } = K, S = SMOCK, STITCH = '#3a3430';
+/** The net-mender's smock's body (its sleeves are the jumper's, in outfits.js): canvas in your colour, laced at the neck, patched with six wrecks' sailcloth. Torso space. */
+export function smock(T, hem, tc, open) {
+  const S = SHAPE.smock, STITCH = '#3a3430', LACE = '#efe7d6', G = looseBody(T, hem, S, tc.base, tc.dark);
+  if (open) T.push(G.collar(tc.dark, 0.609, 0.016));
   T.push(
-    part(cyl(S.r0, smockR(0.02), S.top - 0.02, 26), tc.base, { y: (S.top + 0.02) / 2 }),
-    part(sph(S.r0, 26, 8, 0, TAU, 0, PI / 2), tc.base, { y: S.top, sy: 0.5 }),
-    part(tor(0.092, 0.02, 5, 16), tc.dark, { y: 0.575, rx: PI / 2 }),
     // the slit at the neck, and its lacing
-    flat(K.band(tc.dark, R, [[0, 0.57], [0, 0.42]], 0.036, 0.004, 5)),
+    G.band(tc.dark, [[0, 0.6], [0, 0.42]], 0.024, 0.003, { ink: 0 }),
   );
-  for (const y of [0.445, 0.485, 0.525]) T.push(flat(K.band('#efe7d6', R, [[-0.13, y - 0.012], [0.13, y + 0.012]], 0.012, 0.011, 2)), flat(K.band('#efe7d6', R, [[-0.13, y + 0.012], [0.13, y - 0.012]], 0.012, 0.012, 2)));
-  hem.push(
-    drape(smockR(0.025), S.r1, 0.025, S.hem, tc.base),
-    inward(drape(smockR(0.025) - 0.006, S.r1 - 0.006, 0.025, S.hem, tc.dark)),
-    flat(drape(smockR(S.hem + 0.03) + 0.004, S.r1 + 0.004, S.hem + 0.03, S.hem - 0.001, tc.dark, { rows: 1 })),
-  );
+  for (const y of [0.445, 0.485, 0.525]) for (const s of [-1, 1]) T.push(G.band(LACE, [[-0.13, y - s * 0.012], [0.13, y + s * 0.012]], 0.009, 0.006 + s * 0.001, { ink: 0 }));
+  hem.push(G.shell(tc.dark, { y0: S.hem + 0.03, y1: S.hem + 0.002, off: 0.003, ink: 0 }));
   // the patches: [colour, round the body, middle height, half width (rad), half height, tilt]
   for (const [col, a, y, w, h, t] of [['#b9533f', 0.62, 0.21, 0.27, 0.062, 0.12], ['#e9dfc4', -0.58, 0.33, 0.23, 0.055, -0.1], ['#4d7396', -0.72, 0.14, 0.25, 0.05, 0.14], ['#c9a24a', 2.55, 0.33, 0.29, 0.065, -0.12], ['#6f8f6a', -2.65, 0.19, 0.31, 0.06, 0.1], ['#8a6a92', PI, 0.42, 0.24, 0.04, 0.05]]) {
-    const at = (u, v, k = 1.2) => [a + u * w * k + (v - 0.5) * t, y + h * k - v * 2 * h * k + u * t * 0.16];
-    T.push(flat(patch(STITCH, R, (u, v) => at(u, 0.5 + (v - 0.5) * 1.18, 1.32), 0.006, 6, 4)), flat(patch(col, R, at, 0.011, 6, 4)));
+    const at = (u, v, k = 1) => { const du = (u * 2 - 1) * k, dv = (v * 2 - 1) * k; return [a + du * w + dv * t * 0.5, y - dv * h + du * t * 0.1]; };
+    T.push(G.sheet(STITCH, (u, v) => at(u, v, 1.1), { nu: 5, nv: 4, off: 0.004, ink: 0 }), G.sheet(col, at, { nu: 5, nv: 4, off: 0.007, ink: 0 }));
   }
 }
 
-/** How the fisher's quilted jacket hangs: snug and thick, to the hips. */
-export const QUILTED = { top: 0.5, hem: -0.1, r0: 0.244, r1: 0.292 };
-const quiltR = (y) => QUILTED.r0 + (QUILTED.r1 - QUILTED.r0) * (QUILTED.top - y) / (QUILTED.top - QUILTED.hem);
+// The quilted jacket's left edge, from the neck down across the front: [angle, height]
+const QUILT_EDGE = [[0.5, 0.592], [0.4, 0.54], [0.1, 0.36], [-0.32, 0.2], [-0.62, HEM_Y], [-0.76, SHAPE.quilted.hem + 0.004]];
+/** Where round the body that edge is at height `y`. */
+export function quiltEdge(y) {
+  let i = 1;
+  while (i < QUILT_EDGE.length - 1 && y < QUILT_EDGE[i][1]) i++;
+  const [a, h] = QUILT_EDGE[i - 1], [b, l] = QUILT_EDGE[i];
+  return a + (b - a) * Math.min(1, Math.max(0, (h - y) / (h - l)));
+}
 
-/** The quilted jacket's body (its sleeves are the jumper's, in outfits.js): your colour stitched in diamonds, crossed over at the front with a broad pale edge, and tied at the side. Torso space. */
-export function quilted(T, hem, tc, sc, K) {
-  const { R, drape, band } = K, S = QUILTED, LOW = S.hem + 0.012, n = 14, step = TAU / n, up = S.top - 0.03, k = (up - 0.03) / step / 0.62;
-  T.push(
-    part(cyl(S.r0, quiltR(0.02), S.top - 0.02, 26), tc.base, { y: (S.top + 0.02) / 2 }),
-    part(sph(S.r0, 26, 8, 0, TAU, 0, PI / 2), tc.base, { y: S.top, sy: 0.5 }),
-  );
-  hem.push(
-    drape(quiltR(0.025), S.r1, 0.025, S.hem, tc.base),
-    inward(drape(quiltR(0.025) - 0.006, S.r1 - 0.006, 0.025, S.hem, tc.dark)),
-    flat(drape(quiltR(S.hem + 0.035) + 0.005, S.r1 + 0.005, S.hem + 0.035, S.hem - 0.002, sc.base, { rows: 1 })),
-  );
+/** The fisher's quilted jacket's body (its sleeves are the jumper's, in outfits.js): your colour stitched in diamonds, crossed over at the front with a broad pale edge, and tied at the side. Torso space. */
+export function quilted(T, hem, tc, sc, tied, open) {
+  const S = SHAPE.quilted, EDGE = mix(sc.base, sc.dark, 0.3), LOW = S.hem + 0.035, G = looseBody(T, hem, S, tc.base, tc.dark), n = 14, step = TAU / n, up = S.top - 0.02, k = (up - HEM_Y) / step / 0.62;
+  hem.push(G.shell(EDGE, { y0: LOW, y1: S.hem + 0.002, off: 0.004, ink: 0 }));
   // the stitching: slantwise both ways, from the shoulders to the hem
-  const lean = (up - 0.03) / k;
+  const lean = (up - HEM_Y) / k;
   for (let i = 0; i < n; i++) for (const s of [1, -1]) {
-    const a = (i + 0.5) * step;
-    T.push(flat(band(tc.dark, R, [[a, up], [a + s * lean, 0.03]], 0.009, 0.004, 7)));
-    hem.push(flat(band(tc.dark, R, [[a + s * lean, 0.03], [a + s * lean * (1 + (0.03 - LOW) / (up - 0.03)), LOW]], 0.009, 0.004, 3)));
+    const a = (i + 0.5) * step, low = a + s * lean;
+    T.push(G.band(tc.dark, [[a, up], [low, HEM_Y]], 0.007, 0.0025, { ink: 0 }));
+    hem.push(G.band(tc.dark, [[low, HEM_Y], [low + s * lean * (HEM_Y - LOW) / (up - HEM_Y), LOW]], 0.007, 0.0025, { ink: 0 }));
   }
   // the edge: round the neck and down across the front, the left side over the right
+  if (open) T.push(G.collar(EDGE, 0.604, 0.021, { ink: 0.6 }));
   T.push(
-    part(tor(0.098, 0.03, 6, 18), sc.base, { y: 0.568, rx: PI / 2 }),
-    flat(band(sc.base, R, [[-0.42, 0.545], [-0.2, 0.44], [0.1, 0.36]], 0.062, 0.009, 8)),
-    flat(band(sc.base, R, [[0.42, 0.545], [0.1, 0.36], [-0.32, 0.2], [-0.62, 0.03]], 0.066, 0.013, 14)),
+    G.band(EDGE, [[-0.5, 0.592], [-0.4, 0.54], [-0.2, 0.44], [0.08, 0.36]], 0.054, 0.007, { ink: 0 }),
+    G.band(EDGE, QUILT_EDGE.slice(0, 5), 0.056, 0.0105, { curve: true, edges: 'lr', ink: 0.35 }),
   );
-  hem.push(flat(band(sc.base, R, [[-0.62, 0.03], [-0.74, LOW]], 0.066, 0.013, 3)));
-  // tied at the side: a knot and its two ends
-  const at = K.onBody(R, -0.72, 0.13, 0.012);
-  T.push(part(sph(0.021, 8, 6), sc.dark, at));
-  for (const s of [-1, 1]) T.push(flat(band(sc.dark, R, [[-0.72, 0.128], [-0.72 + s * 0.09, 0.04]], 0.018, 0.016, 3)));
+  hem.push(G.band(EDGE, QUILT_EDGE.slice(4), 0.056, 0.0105, { edges: 'lr', ink: 0.35 }));
+  // tied at the side: a knot and its two ends (under an apron or a sash it doesn't show)
+  if (tied) return;
+  for (const s of [-1, 1]) T.push(G.band(sc.dark, [[-0.66, 0.13], [-0.66 + s * 0.1, 0.05]], 0.016, 0.013, { ink: 0.3 }));
+  T.push(G.stud(sc.dark, -0.66, 0.132, 0.02, { off: 0.014, sz: 0.8, ink: 0.4 }));
 }
 
 // ----------------------------------------------------------------- extras
-/** The coral brooch: a pink branch on a gold pin, high on the left of the chest. A solid thing, facing out from the clothes. Torso space. */
-export function coralBrooch(T, K) {
-  const { R, bodyWidth, bodyDepth } = K, PINK = made('shell', '#f0857f'), PALE = made('shell', '#f8b3a6'), GOLD = made('brass', '#e9bd4a'), a = 0.6, y = 0.42;
-  const r = R(y) + 0.006, x = r * Math.sin(a) * bodyWidth(y), z = r * Math.cos(a) * bodyDepth(y);
+/** The coral brooch: a pink branch on a gold pin, high on the left of the chest. `W` is what it is pinned to. Torso space. */
+export function coralBrooch(T, W) {
+  const PINK = made('shell', '#f0857f'), PALE = made('shell', '#f8b3a6'), GOLD = made('brass', '#e9bd4a');
   // a stem, and its branches: [x, y, length, lean]
-  const parts = [part(cyl(0.006, 0.006, 0.09, 6), GOLD, { y: -0.03, z: 0.004, rz: PI / 2 - 0.3 }), part(sph(0.01, 6, 5), GOLD, { x: 0.043, y: -0.017, z: 0.004 })];
+  const parts = [thin(part(cyl(0.006, 0.006, 0.09, 6), GOLD, { y: -0.03, z: 0.007, rz: PI / 2 - 0.3 }), 0.35), thin(part(sph(0.01, 8, 6), GOLD, { x: 0.043, y: -0.017, z: 0.008 }), 0.35)];
   for (const [bx, by, l, t, w] of [[0, 0, 0.1, 0.05, 0.012], [-0.018, 0.02, 0.055, 0.75, 0.009], [0.02, 0.012, 0.06, -0.7, 0.009], [-0.036, 0.05, 0.03, 0.15, 0.007], [0.04, 0.045, 0.034, -0.1, 0.007], [0.012, 0.05, 0.036, -0.5, 0.007]]) {
-    parts.push(part(cyl(w * 0.7, w, l, 6), PINK, { x: bx, y: by, z: 0.014, rz: t }), part(sph(w * 0.95, 6, 5), PALE, { x: bx - Math.sin(t) * l * 0.5, y: by + Math.cos(t) * l * 0.5, z: 0.014 }));
+    parts.push(thin(part(cyl(w * 0.7, w, l, 7), PINK, { x: bx, y: by, z: 0.014, rz: t }), 0.4), thin(part(sph(w * 0.95, 7, 5), PALE, { x: bx - Math.sin(t) * l * 0.5, y: by + Math.cos(t) * l * 0.5, z: 0.014 }), 0.4));
   }
-  T.push(K.rigid(K.group(parts, { x, y, z, ry: Math.atan2(x, z), rx: -0.1, s: 1.25, order: 'YXZ' })));
+  T.push(W.pin(parts, 0.56, 0.41, { s: 1.15 }));
 }
 
 /** The red sash: wound twice round the waist over whatever is worn, knotted at the left hip, its two ends hanging. Torso space. */
-export function redSash(T, hem, K) {
-  const { patch, band } = K, RED = '#cf3a2f', DARK = '#a32a24', KNOT = 1.15;
-  // (wherever nothing is worn below the belt there is still the hip under it)
-  const over = (y, a) => Math.max(K.R(y, a), y < 0.14 ? 0.246 : 0) + 0.004;
-  const round = (y0, dip) => Array.from({ length: 13 }, (_, i) => { const a = KNOT + (i / 12) * TAU; return [a, y0 + dip * Math.cos(a - KNOT)]; });
-  T.push(band(RED, over, round(0.135, -0.012), 0.07, 0.02, 3), band(DARK, over, round(0.092, 0.006), 0.045, 0.026, 3));
-  T.push(part(sph(0.036, 10, 8), RED, { ...K.onBody(over, KNOT, 0.115, 0.03), sy: 1.2, sz: 0.8 }));
-  const low = (y, a) => Math.max(over(y, a), 0.262);
-  for (const [a, y1, col, th] of [[KNOT - 0.13, -0.2, RED, 0.022], [KNOT + 0.16, -0.14, DARK, 0.016]]) {
-    const end = (y0, yy, c, t) => patch(c, low, (u, v) => [a + u * (0.09 + 0.05 * (y0 === 0.02 ? v : 0)), y0 + (yy - y0) * v], t, 4, 6);
-    T.push(end(0.1, 0.01, col, th));
-    hem.push(end(0.02, y1, col, th), inward(end(0.02, y1, DARK, th - 0.012)), flat(end(y1 + 0.03, y1, '#f0c14b', th + 0.004)));
+export function redSash(T, hem, W) {
+  const RED = '#cf3a2f', DARK = '#a32a24', KNOT = 1.05;
+  // (level over the belt and the hems near it: it is wound round all of them)
+  const G = new Cloth((y, a) => Math.max(W.R(y, a), y < 0.16 ? Math.max(W.R(0.11, a), W.R(0.14, a)) : 0));
+  const round = (y0, dip) => Array.from({ length: 41 }, (_, i) => { const a = KNOT + (i / 40) * TAU; return [a, y0 + dip * Math.cos(a - KNOT)]; });
+  T.push(G.band(RED, round(0.138, -0.012), 0.062, 0.01, { edges: 'lr', ink: 0.7 }), G.band(DARK, round(0.096, 0.006), 0.042, 0.015, { edges: 'lr', ink: 0.7 }));
+  // its ends hang from the knot, clear of whatever is under them, and swing with the leg
+  const low = new Cloth((y, a) => { let r = 0; for (let h = y; h <= 0.12; h += 0.02) r = Math.max(r, W.R(h, a)); return Math.max(r, W.R(0.11, a), 0.255); });
+  for (const [a, y1, col, off] of [[KNOT - 0.13, -0.2, RED, 0.018], [KNOT + 0.14, -0.14, DARK, 0.011]]) {
+    const end = (y0, yy) => (u, v) => { const y = y0 + (yy - y0) * v; return [a + (u - 0.5) * (0.17 + 0.09 * sstep(0.1, y1, y)), y]; };
+    T.push(low.sheet(col, end(0.105, HEM_Y), { nu: 3, nv: 3, off, th: 0.006, edges: 'lr', lining: DARK, ink: 0.7 }));
+    hem.push(low.sheet(col, end(HEM_Y, y1), { nu: 3, nv: 6, off, th: 0.006, edges: 'lrb', lining: DARK, ink: 0.7 }), low.sheet('#f0c14b', end(y1 + 0.028, y1 + 0.002), { nu: 3, nv: 1, off: off + 0.003, ink: 0 }));
   }
+  T.push(G.stud(RED, KNOT, 0.118, 0.034, { off: 0.018, sy: 1.15, sz: 0.8, ink: 0.7 }));
 }
