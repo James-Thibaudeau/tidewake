@@ -5605,14 +5605,14 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6 surfaces everywhere, in four parts. (a) and (c) are in; (b) merges before (d), which uses its props.
+  - [ ] 25.6 surfaces everywhere, in four parts. (a), (b) and (c) are in; (d) is left, and uses (b)'s props.
     - [x] (a) surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
       buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
       Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
       What stayed plain and why: *As built: 25.6a* in [rendering-plan.md](rendering-plan.md). Looked at before and after on 22 gallery sheets, and tried from the console
       in a town, the wardrobe, a storm, a dive and by a whale, dolphins, turtles, an iceberg, a bottle and a castaway. Looked at by hand: it looks right. Not tried on Medium, Ultra, a phone or an M1.
       `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without any surfaces, to compare.
-    - [ ] (b) every generated island and the shared props ([#250](https://github.com/James-Thibaudeau/tidewake/pull/250)): **built, waiting to be looked at**. On Medium, High and Ultra rock has cracks,
+    - [x] (b) every generated island and the shared props ([#250](https://github.com/James-Thibaudeau/tidewake/pull/250)): **built, and merged on the user's word (2026-12-27)**. On Medium, High and Ultra rock has cracks,
       sand has ripples and a wet edge, crates and jetties have planks, trunks have bark, and ground darkens in rain, in every biome, from the deck and on foot.
       Two new surfaces: `cliff` for big faces of rock, `ash` for black ground. Low is as it was. It costs 0.1 to 0.2 ms a frame at sea and up to about 0.55 on foot on the development Mac.
       Two faults of 25.5's went with it: black blocks far off on things that mirror the sky, and saw-teeth where snow meets grass in a storm.
