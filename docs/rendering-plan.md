@@ -593,6 +593,33 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.6d
+
+![Eight places before and after: bark, cracked stone, rope with its lay, tiles, planks, rock, and a painted beach that keeps its drawing in the rain](images/surfaces-landmarks.jpg)
+
+- **What says what it is made of now:** Archway Isle, Mount Cinderhorn, Frostspire and the avalanche, the Elder Grove, the Sunken
+  Temple, Tumbledown Key, Old Saltmarsh with its mountain and the fishing jetty, the Yeti's plateau, the ridge walk, grandfather's
+  wreck, both boulder-run gullies and the test level; on foot, and as they are seen from the sea. Moon Island's flowers too.
+- **How** (`src/dress.js`): a place has a table of its own colours by surface, next to its palette, and `dress(parts, table)` goes over
+  the parts just before they are merged. Every point goes by its nearest colour. A ground, whose colours don't say, has a rule by
+  height and slope. A part that says already what it is made of is left as it is, so shapes shared with 25.6b's files can say their own.
+- **One new surface, `drawn`:** rough, wetted by rain, with no marks of its own. It is for the grounds and stone painted by
+  shaders of their own (`tumbledown-ground.js`, `ridge-ground.js`), which keep their drawing.
+- **Only the number was added.** Every shape in 26 gallery subjects has the positions, normals, colours and order it had on main, by hash.
+  **Low** draws the same picture with the numbers and without them: 0 pixels differ in ten levels and off Frostspire at sea.
+- **Learnt on the way:**
+  - `leaf` has a shine, and on a round clump over half a metre it lands as one hard pale disc, like a balloon. Clumps and pines are `grass`; `leaf` is for single fronds.
+  - Ice next to snow on a ground's grid has saw-teeth for an edge, because only one of them mirrors. A glacier's ground is all snow; ice is for what stands on it.
+  - `sand` is wet by the sea and mirrors the sky. On black sand and ash that is a blue border, and a low cove would be wet all over. Those shores are `earth`.
+  - Burnt roofs are `masonry`, not `tile`: soot has no shine.
+- **Plain on purpose:** lava, embers, lamps, lit panes, glowing flowers and fungus, smoke and steam, paper, the radar ball, gulls, and the temple's turtles and fish.
+- **Cost on High:** 0.1 to 0.35 ms a frame at 2048 × 1536 in ten levels and off Frostspire at sea; the budget is 0.6. Drawn at 4096 × 3072 with surfaces on and off in turn, 30 times each, the middle of the
+  differences over four, on a Mac that other work was using: one reading swings by up to 1 ms either way, so take it to a few tenths.
+  Five views were taken again once it was quieter (they had read from -0.8 to 0.8).
+- **Needs 25.6b's line in `toon-light.js`** (`sqrt( max( own, 0.0 ) )`): without it the sea's reflection of Frostspire's ice slide has black patches from far off. Tried here with that one line: gone.
+- **Still weak:** marks fade from 15 m and are gone by 55 m, so from the deck the landmarks look nearly as they did. The bushes, trees and rocks strewn over these levels, their
+  ladders, vines and boulders, are 25.6b's and stay plain until it is in. Rock in a storm mirrors in broad pale sides, as 25.5's does. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+
 ### As built: 25.7
 
 - **Where it happens** (`render/contact.js`): in the middle of the scene's draw, not after it. While a

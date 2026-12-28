@@ -269,6 +269,7 @@ src/
   island-forms.js an island's coast and heights: plain round islands, and the shaped ones (thirteen forms, spread so neighbours differ); coasts traced for the chart (pure)
   moonflowers.js  the flowers on the shore of Moon Island's bowl, which open and glow after dusk
   props.js        low-poly prop library (trees, huts, lighthouse, rocks, chests…)
+  dress.js        tells a place's painted shapes what they are made of, by its colours or a rule: the hand-built levels and the landmarks at sea
   elder-tree.js   the Elder Tree landmark, as seen from the sea
   sea-arch.js     the great arch of Archway Isle, as seen from the sea
   sea-volcano.js  Mount Cinderhorn's crater, Horn, river of lava, smoke and sparks, as seen from the sea
@@ -390,7 +391,7 @@ src/
   render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
   render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
-  render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surfaces.js what things are made of, as data: 23 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
   render/surface-maps.js those marks as one texture array
   render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge
