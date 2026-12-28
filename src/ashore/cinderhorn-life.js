@@ -8,7 +8,8 @@
 import * as THREE from 'three';
 import { mulberry32, TAU } from '../util.js';
 import { CINDER } from './cinderhorn-layout.js';
-import { pieceArt } from './cinderhorn-art.js';
+import { pieceArt, MADE } from './cinderhorn-art.js';
+import { dress } from '../dress.js';
 import { lavaTexture, ventSteam, crumblingPieces } from './volcanic-life.js';
 import { quick } from '../render/drawing.js';
 
@@ -93,7 +94,7 @@ export function buildCinderhornLife(L, { quality } = {}) {
   own.push(sparkGeo, sparkMat, dot);
   // ---- steam: the vents that throw you, and wisps from the kettle and the forge's hearth
   const steam = ventSteam([...L.vents, { x: L.kettle.x + 0.28, y: L.kettle.y + 0.55, z: L.kettle.z, lift: 1 }, { x: L.forge.x + 0.9, y: L.forge.y + 1.1, z: L.forge.z + 0.8, lift: 1 }]);
-  const fallers = crumblingPieces(L.pieces.filter((p) => p.crumble), pieceArt);
+  const fallers = crumblingPieces(L.pieces.filter((p) => p.crumble), (p) => dress(pieceArt(p), MADE));
   group.add(steam.group, fallers.group);
 
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();

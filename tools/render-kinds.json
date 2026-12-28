@@ -67,8 +67,6 @@
   },
   "noSurface": [
     "ashore/avalanche-art.js",
-    "ashore/cinderhorn-life.js",
-    "ashore/cinderhorn.js",
     "ashore/coast-art.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
@@ -97,7 +95,6 @@
     "sea-ridge.js",
     "sea-spire.js",
     "sea-town.js",
-    "sea-volcano.js",
     "sea-wonders.js",
     "world.js"
   ]
