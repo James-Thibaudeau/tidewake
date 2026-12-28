@@ -12,7 +12,12 @@ import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { TAU } from '../util.js';
+import { dress, paints } from '../dress.js';
 import { buildMovesLayout, movesGround, MOVES, CHANNELS } from './moves-layout.js';
+
+// what each paint is (dress.js): the blocks and the timber, the earth down in a channel, the island's ground
+const MADE = paints({ wood: ['#8a5a2b', '#a87238', '#6e4622'], snow: ['#b9d3df', '#f2f8fb'], stone: ['#3f3c44', '#57535c', '#9c988e', '#bdb9ab', '#4a4038', '#2c2a30'], earth: ['#8d7f63'], sand: ['#b9a67c'] });
+const LAND = paints({ grass: ['#86b85c'], sand: ['#cbb98a', '#e8d6a6'] });
 
 /** The island's ground: a disc of grass with the channels cut out of it, and rings of beach round it. */
 function groundGeometry() {
@@ -49,6 +54,7 @@ function groundGeometry() {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], LAND, 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
@@ -88,7 +94,7 @@ export function buildMovesLevel(I) {
   for (const b of L.timbers) parts.push(part(new THREE.BoxGeometry(b.x1 - b.x0, b.y1 - b.y0, b.z1 - b.z0), b.y1 - b.y0 > 1 ? '#6e4622' : '#8a5a2b', { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, z: (b.z0 + b.z1) / 2 }));
   const p = L.post;
   parts.push(part(new THREE.CylinderGeometry(p.r, p.r, p.y1 - p.y0, 8), '#6e4622', { x: p.x, y: (p.y0 + p.y1) / 2, z: p.z }));
-  const blocks = merge(parts);
+  const blocks = merge(dress(parts, MADE));
   for (const g of parts) g.dispose();
   const mesh = new THREE.Mesh(blocks, propMaterial);
   mesh.name = 'moves:blocks';

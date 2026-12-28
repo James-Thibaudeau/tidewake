@@ -28,6 +28,8 @@ import { noise2, smoothstep, clamp } from '../util.js';
 import { obox, cyl } from './shapes.js';
 import { pieceParts } from './pieces.js';
 import { rowboatStakeParts } from './rowboat-art.js';
+import { dress, paints } from '../dress.js';
+import { madeOf } from '../render/surface-geo.js';
 
 const C = {
   wood: '#6a4527', dark: '#3b2614', inner: '#553620', deck: '#9a7046', deck2: '#8a6238', rib: '#7a5333',
@@ -37,6 +39,14 @@ const C = {
   shingle: '#a89d86', shingle2: '#968b76', wet: '#4a453f', weedRock: '#4b5536',
   rock: '#6f675e', rock2: '#5b544d', reef: '#4e4741', reef2: '#3f3934', seabed: '#7d7559',
 };
+
+/** What each paint is (dress.js): old timber, for the most part. The rocks are stone, the hull's own planks are laid along her (hullParts), and paper, ink, gulls and the lantern's light are only their colour. */
+const MADE = paints({
+  wood: [C.wood, C.dark, C.inner, C.deck, C.deck2, C.rib, C.torn, C.crate, C.barrel, C.house, '#5a3b22', '#4e321c', '#7a5030', '#d9c7a0'], planed: [C.paint, C.trim],
+  rope: [C.rope], sailcloth: [C.sail, '#ddcfae'], cloth: [C.red, C.blanket, C.pillow, C.rug, '#7a2e2a', '#2e4a6a', '#5a6a2e', '#7a5a2a', '#4a2e5a', '#5b3a26'],
+  brass: [C.brass], iron: [C.band], glass: [C.glass], grass: [C.weed], stone: ['#cfc8b4', '#8d9a6a'],
+  plain: [C.paper, '#2a2430', '#f4f1ea', '#f2c14a', '#9aa3ad', '#3a3f46', '#f2a04a', '#f4e2a8'],
+});
 
 // ------------------------------------------------------------- the break
 // The fore section keeps everything from BRK_F forward; the stern section is
@@ -133,20 +143,23 @@ const onHull = (th, lift = 0.02) => ({ x: (R_OUT + lift) * Math.sin(th), y: -(R_
 /** A repeatable 0..1 from a number. */
 const hash = (n) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
 
+/** Planking that runs from stern to bow, however short a length of it is. */
+const along = (g) => madeOf(g, 'wood', 2);
+
 function hullParts() {
   const P = [];
   const shell = (z0, z1, th0 = -Math.PI / 2, th1 = Math.PI / 2) => {
     const L = z1 - z0, zc = (z0 + z1) / 2, segs = Math.max(4, Math.round(18 * (th1 - th0) / Math.PI));
-    P.push(hullPart(new THREE.CylinderGeometry(R_OUT, R_OUT, L, segs, 1, true, th0, th1 - th0), C.wood, { rx: Math.PI / 2, z: zc }));
-    P.push(hullPart(flipped(new THREE.CylinderGeometry(R_IN, R_IN, L, segs, 1, true, th0, th1 - th0)), C.inner, { rx: Math.PI / 2, z: zc }));
+    P.push(along(hullPart(new THREE.CylinderGeometry(R_OUT, R_OUT, L, segs, 1, true, th0, th1 - th0), C.wood, { rx: Math.PI / 2, z: zc })));
+    P.push(along(hullPart(flipped(new THREE.CylinderGeometry(R_IN, R_IN, L, segs, 1, true, th0, th1 - th0)), C.inner, { rx: Math.PI / 2, z: zc })));
   };
   // the port rail is broken away at the bow: drop the top of that side
   for (const [a, b] of cut(-HALF, NOTCH[0])) shell(a, b);
   shell(NOTCH[0], NOTCH[1], -Math.PI / 2 + 0.42);
   shell(NOTCH[1], HALF);
   // bow cone and transom
-  P.push(hullPart(new THREE.ConeGeometry(R_OUT, 4.4, 18, 1, true, -Math.PI / 2, Math.PI), C.wood, { rx: Math.PI / 2, z: HALF + 2.2 }));
-  P.push(hullPart(flipped(new THREE.ConeGeometry(R_IN, 4.2, 18, 1, true, -Math.PI / 2, Math.PI)), C.inner, { rx: Math.PI / 2, z: HALF + 2.1 }));
+  P.push(along(hullPart(new THREE.ConeGeometry(R_OUT, 4.4, 18, 1, true, -Math.PI / 2, Math.PI), C.wood, { rx: Math.PI / 2, z: HALF + 2.2 })));
+  P.push(along(hullPart(flipped(new THREE.ConeGeometry(R_IN, 4.2, 18, 1, true, -Math.PI / 2, Math.PI)), C.inner, { rx: Math.PI / 2, z: HALF + 2.1 })));
   P.push(hullPart(new THREE.CircleGeometry(R_OUT, 18, Math.PI, Math.PI), C.dark, { ry: Math.PI, z: -HALF - 0.02 }));
   P.push(hullPart(new THREE.CircleGeometry(R_IN, 18, Math.PI, Math.PI), C.inner, { z: -HALF + 0.02 }));
   // gunwale caps along the rim (broken off at the notch), a dark strake low on each side, the keel
@@ -319,7 +332,7 @@ function rockParts() {
     P.push(part(jagged(new THREE.DodecahedronGeometry(1, 0), 0.25, 90 + i), hash(i) > 0.5 ? C.reef : C.reef2, { x, y, z, s: sc, sy: sc * sy, ry: hash(i + 1) * 6, rz: (hash(i + 2) - 0.5) * 0.6 }));
     if (y < 0.4) P.push(part(new THREE.CylinderGeometry(sc * 0.95, sc * 1.05, 0.12, 7), C.weedRock, { x, y: 0.02, z, ry: hash(i + 3) * 6 }));
   }
-  return P;
+  return dress(P, 'stone');
 }
 const SHELF = { cx: -4.7, cz: (NOTCH[0] + NOTCH[1]) / 2, hx: 1.5, hz: (NOTCH[1] - NOTCH[0]) / 2, top: 3.6 };
 // rough boulders heaped round the bow rock: [x, y, z, size]
@@ -360,7 +373,7 @@ function terrainMesh() {
   const nx = Math.round((X1 - X0) / S) + 1, nz = Math.round((Z1 - Z0) / S) + 1;
   const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), hs = new Float32Array(nx * nz);
   const cs = Object.fromEntries(['shingle', 'shingle2', 'wet', 'weedRock', 'reef', 'reef2', 'seabed'].map((k) => [k, new THREE.Color(C[k])]));
-  const tmp = new THREE.Color();
+  const tmp = new THREE.Color(), made = [];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = X0 + i * S, z = Z0 + j * S, k = j * nx + i;
     const { h, tag } = ground(x, z);
@@ -371,6 +384,7 @@ function terrainMesh() {
     else if (h < 0.3) tmp.copy(cs.wet).lerp(cs.weedRock, 0.5 + 0.5 * n);   // wet, weedy tideline
     else if (tag === 'stone') tmp.copy(cs.reef).lerp(cs.reef2, 0.5 + 0.5 * Math.sin(h * 3.1 + n * 3));
     else tmp.copy(n > 0.1 ? cs.shingle2 : cs.shingle);
+    made.push(tag === 'stone' && h > -0.4 ? 'stone' : 'earth');   // (the cove is pebbles, and lower than a beach: as `sand` all of it would be wet and mirror the sky)
     col[k * 3] = tmp.r; col[k * 3 + 1] = tmp.g; col[k * 3 + 2] = tmp.b;
   }
   const idx = [];
@@ -383,6 +397,7 @@ function terrainMesh() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
@@ -583,7 +598,7 @@ export function buildWreckModel(opts = {}) {
     g.rotateY(b.rot).translate(b.x, 0, b.z);
     fore.push(g);
   }
-  const foreGeo = merge2(fore), aftGeo = merge2(aft);
+  const foreGeo = merge2(dress(fore, MADE)), aftGeo = merge2(dress(aft, MADE));
   const ship = new THREE.Mesh(foreGeo, propMaterial), outline = new THREE.Mesh(foreGeo, thinOutline);
   ship.name = 'wreck:ship';
   const sternShip = new THREE.Mesh(aftGeo, propMaterial), sternOutline = new THREE.Mesh(aftGeo, thinOutline);
@@ -702,7 +717,7 @@ export function buildWreckLevel(W, opts = {}) {
   let rz = -20;
   while (rz > -30 && ground(REEF.ax, rz).h > 0.25) rz -= 0.25;
   const rowboat = { x: REEF.ax, y: Math.max(0, ground(REEF.ax, rz + 0.6).h), z: rz + 0.6, rot: Math.PI / 2 };
-  const stakeGeo = merge2(rowboatStakeParts(rowboat));
+  const stakeGeo = merge2(dress(rowboatStakeParts(rowboat), 'wood'));
   own.push(stakeGeo);
   group.add(new THREE.Mesh(stakeGeo, propMaterial), new THREE.Mesh(stakeGeo, thinOutline));
 
@@ -717,11 +732,11 @@ export function buildWreckLevel(W, opts = {}) {
 
   // what's still waiting in the cabin: his journal and spyglass, and the chest
   const T = SPOTS.table, K = SPOTS.chest;
-  const findGeo = merge2([
+  const findGeo = merge2(dress([
     part(box(0.42, 0.06, 0.3), '#5b3a26', { x: T.x - 0.15, y: 3.53, z: T.z + 0.1, ry: -0.2 }),
     part(box(0.36, 0.02, 0.26), C.paper, { x: T.x - 0.15, y: 3.57, z: T.z + 0.1, ry: -0.2 }),
     part(new THREE.CylinderGeometry(0.045, 0.06, 0.55, 8), C.brass, { x: T.x + 0.35, y: 3.56, z: T.z + 0.15, rz: Math.PI / 2, ry: 0.5 }),
-  ]);
+  ], MADE));
   own.push(findGeo);
   const finds = new THREE.Group();
   finds.add(new THREE.Mesh(findGeo, propMaterial), new THREE.Mesh(findGeo, thinOutline));
