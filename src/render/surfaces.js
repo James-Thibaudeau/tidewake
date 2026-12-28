@@ -40,6 +40,7 @@ export const SURFACES = {
   glass: { rough: 0.06, metal: 0, mirror: 0.6, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   skin: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   cloth: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 0.5, mark: 0.08, wash: 0, wet: 0.12, drift: 0 },
+  drawn: { rough: 0.95, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0.26, drift: 0 },           // ground and stone whose own shader draws its detail (ashore/tumbledown-ground.js, ridge-ground.js): no marks over it, only rain
 };
 export const SURFACE_NAMES = Object.keys(SURFACES);
 

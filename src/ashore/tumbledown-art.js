@@ -15,12 +15,22 @@ import { part, jitter } from '../props.js';
 import { noise2, TAU } from '../util.js';
 import { TUMBLE, GORGE, tumbleGround, inland } from './tumbledown-layout.js';
 import { KIND } from './tumbledown-ground.js';
+import { dress, paints } from '../dress.js';
 
 export const C = {
   sand: '#e6ce92', sand2: '#d3b97c', wet: '#cbb98a', earth: '#8d7f63', floor: '#b5a98c', jungle: '#4f9d45', jungle2: '#3f8a3c', bank: '#7f8f5a',
   stone: '#a39c8a', stone2: '#8f8876', pale: '#cbc4b0', cap: '#bdb6a0', course: '#7f7868', moss: '#6aa84f', moss2: '#4f8f45',
   dark: '#1d1a22', bark: '#6b4a2c', bark2: '#523820', leaf: '#3f9a45', leaf2: '#58b84f', water: '#bfe6f2', foam: '#eaf8fc', gold: '#f2c94c',
 };
+
+/** What each paint is (dress.js). The ruin's own stone and all the ground are `drawn`: their detail is in tumbledown-ground.js. Shells, starfish and dark doorways are only their colour. */
+const STONES = [C.stone, C.stone2, C.pale, C.cap, C.course], DRIFTWOOD = ['#c9bda2', '#a89c84', '#b8ac92'];
+export const RUIN = paints({ drawn: STONES, grass: [C.moss, C.moss2], brass: [C.gold], plain: [C.dark] });
+/** The same ruin with no masonry drawn on it, as it is from the sea. */
+export const SEA_RUIN = paints({ masonry: STONES, grass: [C.moss, C.moss2], plain: [C.dark] });
+/** The small things lying about, and the fig (its crown is clumps of a thousand leaves: `leaf` is one). */
+export const BITS = paints({ stone: STONES, leaf: [C.leaf, C.leaf2], grass: ['#9fb565', '#b7c77a'], bark: DRIFTWOOD, plain: ['#fff6e8', '#f3b3a6', '#e8743a'] });
+export const FIG = paints({ bark: [C.bark, C.bark2], grass: [C.leaf, C.leaf2] });
 
 const RIBBON = 12;   // how far each side of the gully's line the fine ground reaches (m)
 const ACROSS = [-12, -9.5, -7.5, -6.2, -5.5, -4.9, -4.3, -3.8, -3.4, -3.02, -2.98, -1.5, 0, 1.5, 2.98, 3.02, 3.4, 3.8, 4.3, 4.9, 5.5, 6.2, 7.5, 9.5, 12];
@@ -35,6 +45,7 @@ function geometry(pos, col, idx, kind) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   if (kind) g.setAttribute('aKind', new THREE.Float32BufferAttribute(kind, 1));
   g.setIndex(idx);
+  dress([g], 'drawn', 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;

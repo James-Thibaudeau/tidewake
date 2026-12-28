@@ -20,7 +20,8 @@ import { merge, propMaterial, thinOutline, PROPS } from '../props.js';
 import { mulberry32, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildTumbledownLayout, tumbleGround, inland, TUMBLE, IDOL } from './tumbledown-layout.js';
-import { ribbonGeometry, hillGeometry, blockParts, doorParts, treeParts, fallGeometry, gateStoneParts, detailParts } from './tumbledown-art.js';
+import { ribbonGeometry, hillGeometry, blockParts, doorParts, treeParts, fallGeometry, gateStoneParts, detailParts, RUIN, BITS, FIG } from './tumbledown-art.js';
+import { dress } from '../dress.js';
 import { tumbleGroundMaterial, tumbleStoneMaterial, tumbleWaterMaterial } from './tumbledown-ground.js';
 
 /** The jungle: palms, fruit trees and bushes on the hilltop, clear of the ruin and the gully. Returns its meshes. */
@@ -89,13 +90,13 @@ export function buildTumbledownLevel(I, opts = {}) {
   // the ruin, the fig, the rowboat's stake
   const stone = [];
   L.blocks.forEach((b, n) => stone.push(...blockParts(b, n)));
-  solid(stone, 'tumbledown:ruin', group, stoneMat);
-  solid(detailParts(L), 'tumbledown:bits');
-  solid([...treeParts(L.tree), ...rowboatStakeParts(L.rowboat)], 'tumbledown:fig');
+  solid(dress(stone, RUIN), 'tumbledown:ruin', group, stoneMat);
+  solid(dress(detailParts(L), BITS), 'tumbledown:bits');
+  solid([...dress(treeParts(L.tree), FIG), ...dress(rowboatStakeParts(L.rowboat), 'wood')], 'tumbledown:fig');
   // the door at the head of the court
   const D = L.gully.door, door = new THREE.Group();
   door.name = 'tumbledown:door';
-  solid(doorParts(), 'tumbledown:doorway', door, stoneMat);
+  solid(dress(doorParts(), RUIN), 'tumbledown:doorway', door, stoneMat);
   door.position.set(D.x, D.y, D.z);
   door.rotation.y = D.yaw;
   group.add(door);
@@ -120,7 +121,7 @@ export function buildTumbledownLevel(I, opts = {}) {
   // the stone in the gate: it stands until a run begins, then tips out onto the sand
   const S = L.gateStone, slab = new THREE.Group();
   slab.name = 'tumbledown:gate-stone';
-  solid(gateStoneParts(S), 'tumbledown:slab', slab, stoneMat);
+  solid(dress(gateStoneParts(S), RUIN), 'tumbledown:slab', slab, stoneMat);
   slab.position.set(S.x, S.y, S.z);
   slab.rotation.order = 'YXZ';
   slab.rotation.y = S.yaw;

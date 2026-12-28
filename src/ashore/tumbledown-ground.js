@@ -12,7 +12,8 @@
 //                the moss, gold and dark parts merged with it stay plain
 //   the water    the river's fall, unlit and moving: streaks of foam running
 //                down it, ragged sides, rings of foam spreading on the pool
-// The detail fades with distance before it can shimmer.
+// The detail fades with distance before it can shimmer. To the renderer both the ground and the stone are of the surface
+// `drawn` (render/surfaces.js): rough, wetted by the rain, and with no marks of its own over what is drawn here.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { fogUniforms } from '../render/air.js';

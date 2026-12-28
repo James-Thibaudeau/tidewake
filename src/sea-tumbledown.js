@@ -10,7 +10,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, jitter, propMaterial, thinOutline } from './props.js';
-import { C } from './ashore/tumbledown-art.js';
+import { C, SEA_RUIN } from './ashore/tumbledown-art.js';
+import { dress } from './dress.js';
 import { TUMBLEDOWN } from './config.js';
 import { TAU } from './util.js';
 
@@ -20,7 +21,7 @@ const S = TUMBLE_SEA;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 
 function solid(parts, name) {
-  const geo = mergeGeometries(parts);
+  const geo = mergeGeometries(dress(parts, SEA_RUIN));
   for (const p of parts) p.dispose();
   geo.computeBoundingSphere();
   const group = new THREE.Group();
@@ -33,7 +34,7 @@ function solid(parts, name) {
 
 /** The great stone: a lumpy ball of radius r, resting on y = 0. */
 function stoneParts(r) {
-  return [part(jitter(new THREE.IcosahedronGeometry(r, 1), r * 0.06, 17), C.stone2, { y: r * 0.94, c2: C.course, split: 0.3, soft: 0.4 })];
+  return dress([part(jitter(new THREE.IcosahedronGeometry(r, 1), r * 0.06, 17), C.stone2, { y: r * 0.94, c2: C.course, split: 0.3, soft: 0.4 })], 'stone');
 }
 
 /**

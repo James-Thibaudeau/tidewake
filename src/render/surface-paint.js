@@ -123,7 +123,7 @@ const PAINT = {
   tile(T) { courses(T, 4, 4, 3.4); },
   brass(T) { T.flecks(9, 1.5, 0.07, { lie: 0.2, spread: 0.5, deep: 0.8 }); },
   iron(T) { T.flecks(24, 3.4, 0.03, { deep: 1.1 }); T.blotch(6); },
-  glass() {}, skin() {},
+  glass() {}, skin() {}, drawn() {},
   cloth(T) { for (let i = 0; i < 4; i++) T.stroke([[0, i / 4], [1, i / 4]], 1.2, { taper: 0, deep: 0.3 }); },
 };
 
