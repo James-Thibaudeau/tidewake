@@ -1364,6 +1364,8 @@ function levelPlaces(L) {
     if (F) out.feature = { x: F.x + Math.cos(F.a) * 1.5, y: (F.top + Math.max(F.bottom, 0)) / 2, z: F.z + Math.sin(F.a) * 1.5, span: F.top - Math.max(F.bottom, 0) + 7, yaw: Math.atan2(Math.cos(F.a), Math.sin(F.a)), pitch: 0.3 };
     else if (M?.length) { const mx = M.reduce((t, m) => t + m.x, 0) / M.length, mz = M.reduce((t, m) => t + m.z, 0) / M.length; out.feature = { x: mx, y: M[0].y + 0.5, z: mz, span: 14, yaw: look(mx, mz), pitch: 0.45 }; }
     else if (X && !X.pts) out.feature = { x: X.x, y: 2, z: X.z, span: X.hole * 2 + 6, yaw: look(L.spawn.x, L.spawn.z), pitch: 0.7 };
+    // (a Horn's break in its arm, cut from sea to sea: down the channel, a little to one side)
+    else if (X?.t) out.feature = { x: X.q.x, y: 2, z: X.q.z, span: 30, yaw: Math.atan2(-X.t.z, X.t.x) + 0.45, pitch: 0.55 };
     else if (X?.pts) { const [px, pz] = X.pts[2]; out.feature = { x: px, y: 3, z: pz, span: 34, yaw: Math.atan2(X.pts[3][0] - X.pts[1][0], X.pts[3][1] - X.pts[1][1]), pitch: 0.4 }; }
     else if (L.inland && L.T.hills.length) { const H = L.T.hills[0]; out.feature = { x: H.x, y: H.top, z: H.z, span: H.Rmax * 2, yaw: look(L.spawn.x - H.x, L.spawn.z - H.z), pitch: 0.45 }; }
     // (its first boulder, side-on from outside the island: its groove and what it serves)
