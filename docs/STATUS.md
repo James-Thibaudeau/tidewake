@@ -5605,7 +5605,7 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6d what things are made of, on the hand-built levels and their landmarks at sea (PRLINK): **built, waiting for a look**.
+  - [ ] 25.6d what things are made of, on the hand-built levels and their landmarks at sea ([#248](https://github.com/James-Thibaudeau/tidewake/pull/248)): **built, waiting for a look**.
     All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
     stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.1 to 0.35 ms a frame on High.
     What was learnt and what is weak: *As built: 25.6d* in [rendering-plan.md](rendering-plan.md). Each level was opened in the running game with no errors.
