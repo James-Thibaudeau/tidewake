@@ -1,7 +1,7 @@
 // How a dive site looks (Phase 23.3): a laid-out site (dive-layout.js) drawn
 // from the kit's shapes (dive-kit.js) in the water's materials (dive-water.js).
 //   the sea floor   sand over the whole reach of the longest hose, following the
-//                   ground you walk on; cracks are cut out of it in the shader
+//                   ground you walk on (dive-floor.js); cracks are cut out of it in the shader
 //   what is solid   every collider, in the look of its piece: coral heads and
 //                   reef terraces, rock stacks and tables, a wreck's planking,
 //                   crates and casks, blocks of ice; what gives way on its own,
@@ -20,7 +20,8 @@
 //                   (seeBells), so you see yourself with your helmet in the air
 // Dressing is laid with dice of its own (the site's seed), clear of the way, of
 // what is solid, of cracks and of bells, so nothing that only dresses a site
-// stands where you walk. `low` lays about half of it.
+// stands where you walk. `low` lays about half of it, and makes every lump of
+// coral and stone of fewer triangles (lump, dive-kit.js).
 import * as THREE from 'three';
 import { merge, thinOutline } from '../props.js';
 import { mulberry32, TAU } from '../util.js';
@@ -29,10 +30,10 @@ import { solid, placed, styleOf, headParts, slabParts, boxOf, bergParts, floePar
 import { KIND } from './dive-water.js';
 import { made } from '../made.js';
 import { courtParts } from './court-art.js';
-import { lipFloor, stackParts } from './deep-art.js';
+import { ROCK, stackParts } from './deep-art.js';
+import { floorMesh } from './dive-floor.js';
 
 const SAND = { reef: '#f3e3b0', kelp: '#cfc391', wreck: '#dccd9c', ice: '#dfe7ea', court: '#e3d6a4', deep: '#8f9aa0' };
-const FLOOR = { half: 126, step: 3 };
 // how much dressing: [high, low]
 const DRESS = {
   reef: { coral: [70, 30], fan: [40, 16], anemone: [22, 10], grass: [60, 22], stone: [16, 6] },
@@ -43,26 +44,14 @@ const DRESS = {
   deep: { stone: [40, 16], fan: [7, 3] },
 };
 
-/** The sand: a grid over the floor at the ground's height (in a crack, the height beside it). */
-function floorGeometry(L, color) {
-  const { half, step } = FLOOR, n = Math.round(2 * half / step), pos = [], col = [], idx = [], c = new THREE.Color(color);
-  const ground = (x, z) => {
-    let y = L.groundAt(x, z);
-    if (Number.isFinite(y)) return y;
-    for (const k of L.cracks) for (const s of [-1, 1]) { const d = (x - k.x) * k.dx + (z - k.z) * k.dz, q = L.groundAt(x + k.dx * (s * (k.half + 0.05) - d), z + k.dz * (s * (k.half + 0.05) - d)); if (Number.isFinite(q)) y = Number.isFinite(y) ? (y + q) / 2 : q; }
-    return Number.isFinite(y) ? y : L.T.y0 + 0.15;
-  };
-  if (L.deep) return lipFloor(L, color, ground);
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-    const x = -half + i * step, z = -half + j * step;
-    pos.push(x, ground(x, z), z);
-    col.push(c.r, c.g, c.b);
-  }
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, d = a + n + 1, e = d + 1; idx.push(a, d, b, b, d, e); }
+/** The sand (dive-floor.js), in its colour; at the lip of the Deep it turns to rock by the edge. */
+function floorGeometry(L, color, low) {
+  const F = floorMesh(L, low), n = F.pos.length / 3, col = new Float32Array(3 * n), sand = new THREE.Color(color), c = new THREE.Color();
+  for (let i = 0; i < n; i++) { c.copy(sand); if (F.rock) c.lerp(ROCK, F.rock[i]); c.toArray(col, 3 * i); }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(F.pos, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(F.idx);
   g.computeVertexNormals();
   return g;
 }
@@ -95,7 +84,7 @@ function wreckFrame(L) {
 }
 
 /** What makes two boxes a ship: { solid, soft }. u runs aft along each half from its middle, v to starboard. */
-function wreckDress(L, rng) {
+function wreckDress(L, rng, low) {
   const F = wreckFrame(L), hard = [], sway = [];
   if (!F) return { solid: hard, soft: sway };
   const WOOD = '#8a6238', PALE = '#a27847', DARK = '#5a4028';
@@ -115,7 +104,7 @@ function wreckDress(L, rng) {
   for (const [at, H] of [[b, B], [s, S]]) for (const side of [-1, 1]) {
     for (const y of [0.34, 0.72]) hard.push(solid(new THREE.BoxGeometry(2 * H.len + 0.1, 0.16, 0.1), DARK, at(0, H.floor + tall * y, side * (H.bh + 0.3)), KIND.wood, H.rot));
     for (let u = -H.len + 1 + rng() * 1.5; u < H.len - 1; u += 2.4 + rng() * 2) hard.push(solid(new THREE.BoxGeometry(0.5 + rng() * 0.5, 0.4 + rng() * 0.3, 0.04), '#10161c', at(u, H.floor + tall * (0.42 + rng() * 0.16), side * (H.bh + 0.26))));
-    for (let u = -H.len + 0.6; u < H.len; u += 1.7) { const r = 0.7 + rng() * 0.5; hard.push(solid(new THREE.IcosahedronGeometry(1, 1), SAND[L.kind] || SAND.reef, at(u + rng(), H.floor + 0.02, side * (H.bh + 0.35), { sx: r * 1.5, sy: 0.3 + rng() * 0.25, sz: r }))); }
+    for (let u = -H.len + 0.6; u < H.len; u += 1.7) { const r = 0.7 + rng() * 0.5; hard.push(solid(low ? new THREE.OctahedronGeometry(1, 1) : new THREE.IcosahedronGeometry(1, 1), SAND[L.kind] || SAND.reef, at(u + rng(), H.floor + 0.02, side * (H.bh + 0.35), { sx: r * 1.5, sy: 0.3 + rng() * 0.25, sz: r }))); }
   }
   // a rail down her port side and round her stern; her starboard bow is where you come aboard
   const rail = (at, H, u0, u1, v) => {
@@ -161,7 +150,7 @@ export function buildDiveArt(L, water, opts = {}) {
   const keep = (g) => { own.push(g); return g; };
   const sandMat = water.sand(), solidMat = water.solid(), softMat = water.soft();
 
-  const floor = new THREE.Mesh(keep(floorGeometry(L, SAND[L.kind] || SAND.reef)), sandMat);
+  const floor = new THREE.Mesh(keep(floorGeometry(L, SAND[L.kind] || SAND.reef, low)), sandMat);
   floor.name = 'dive:floor';
   floor.receiveShadow = true;
   floor.userData.noCast = true;
@@ -174,17 +163,17 @@ export function buildDiveArt(L, water, opts = {}) {
     if (c === L.berg) { hard.push(...bergParts(c, rng)); continue; }
     const piece = byId[c.piece] || (c.crumble && byId[c.crumble]), style = styleOf(c, piece);
     if (c.made || style === 'column' || style === 'capital') continue; // (drawn by its place's own art, below)
-    const list = c.type === 'cyl' ? headParts(c, style, rng, groundBy(c.x, c.z)) : slabParts(c, style, rng, piece?.kind === 'shelf' ? groundBy(boxOf(c).cx, boxOf(c).cz) : -Infinity);
+    const list = c.type === 'cyl' ? headParts(c, style, rng, groundBy(c.x, c.z), low) : slabParts(c, style, rng, piece?.kind === 'shelf' ? groundBy(boxOf(c).cx, boxOf(c).cz) : -Infinity, low);
     if (c.crumble) (crumbly[c.crumble] ||= []).push(...list); else hard.push(...list);
   }
   for (const k of L.cracks) hard.push(...crackParts(k, L.T.y0 + 0.2));
   const bells = L.bells.map((b) => bellParts(b, -0.4));
   for (const b of bells) hard.push(...b.solid);
   for (const l of L.ladders) { const C = climbParts(l, rng); hard.push(...placed(C.solid, l.x, l.y0, l.z, l.rot)); sway.push(...placed(C.soft, l.x, l.y0, l.z, l.rot)); }
-  if (L.kind === 'wreck' || L.hull?.length) { const W = wreckDress(L, rng); hard.push(...W.solid); sway.push(...W.soft); }
+  if (L.kind === 'wreck' || L.hull?.length) { const W = wreckDress(L, rng, low); hard.push(...W.solid); sway.push(...W.soft); }
 
   if (L.court) { const K = courtParts(L, rng, low); hard.push(...K.solid); sway.push(...K.soft); }
-  if (L.deep) for (const k of L.deep.stacks) hard.push(...stackParts(k, rng));
+  if (L.deep) for (const k of L.deep.stacks) hard.push(...stackParts(k, rng, low));
 
   // ---- dressing, clear of the way and of what is solid
   let mx = 0, mz = 0, far = 0;
@@ -202,14 +191,14 @@ export function buildDiveArt(L, water, opts = {}) {
     }
   };
   const D = DRESS[L.kind] || {}, count = (k) => (D[k] ? D[k][low ? 1 : 0] : 0);
-  scatter(count('coral'), 1.3, 0.5, (x, y, z) => hard.push(...coralBits(x, y, z, rng)));
+  scatter(count('coral'), 1.3, 0.5, (x, y, z) => hard.push(...coralBits(x, y, z, rng, low)));
   scatter(count('fan'), 1.5, 0.3, (x, y, z) => sway.push(...fanParts(x, y, z, 0.4 + rng() * 0.45, rng() * TAU, CORALS[Math.floor(rng() * CORALS.length)][Math.floor(rng() * 2)])));
   scatter(count('anemone'), 1.2, 0.4, (x, y, z) => { const A = anemoneParts(x, y, z, rng); hard.push(...A.solid); sway.push(...A.soft); });
   scatter(count('grass'), 1.0, 0.3, (x, y, z) => sway.push(...grassParts(x, y, z, 0.35 + rng() * 0.5, rng, L.kind === 'kelp' ? '#4d8a4a' : L.kind === 'ice' ? '#7fa9a0' : '#63a85e')));
-  scatter(count('stone'), 1.3, 0.5, (x, y, z) => hard.push(...stoneParts(x, y, z, 0.18 + rng() * 0.3, rng)));
-  scatter(count('ice'), 1.4, 0.6, (x, y, z) => hard.push(...stoneParts(x, y, z, 0.2 + rng() * 0.35, rng, true)));
+  scatter(count('stone'), 1.3, 0.5, (x, y, z) => hard.push(...stoneParts(x, y, z, 0.18 + rng() * 0.3, rng, false, low)));
+  scatter(count('ice'), 1.4, 0.6, (x, y, z) => hard.push(...stoneParts(x, y, z, 0.2 + rng() * 0.35, rng, true, low)));
   // (kelp stands well back from the way: a stalk between the camera and you would hide you)
-  scatter(count('kelp'), 2.6, 1.2, (x, y, z) => sway.push(...kelpParts(x, y, z, Math.min(L.depth - 1.2, 5 + rng() * 7), rng)));
+  scatter(count('kelp'), 2.6, 1.2, (x, y, z) => sway.push(...kelpParts(x, y, z, Math.min(L.depth - 1.2, 5 + rng() * 7), rng, low)));
   scatter(count('plank'), 1.4, 0.7, (x, y, z) => hard.push(solid(new THREE.BoxGeometry(1.2 + rng() * 1.4, 0.07, 0.3), made('wood', '#6d4c30'), { x, y: y + 0.05, z, ry: rng() * TAU, rz: (rng() - 0.5) * 0.12 }, KIND.plain)));
   // floes overhead: the layout's own, and more of them all round, with water between for the light
   const floes = [...(L.floes || [])];
