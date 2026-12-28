@@ -135,7 +135,7 @@ function buildSite(s, attempt) {
       colliders: B.colliders, pieces: B.pieces, route: B.route, branches: B.branches, coins: B.coins, chests: B.chests,
       chest: { id: 'treasure', ...B.chestAt, yaw: Math.atan2(-end.x, -end.z) }, bells: C.bells, checkpoints: C.bells,
       ladders: C.ladders, vents: C.vents, gusts: C.gusts, crumbles: C.crumbles || [], cracks: T.cracks, floes: C.floes, hull: C.hull, berg: C.berg,
-      modules: B.modules, keepOut: B.keepOut, ...landing(T, C.a0),
+      modules: B.modules, keepOut: B.keepOut, ...landing(T, C.face),
       vault: vaultBy(C), hose: { reach: G.reach, depth: G.depth }, bounds: { r: G.reach },
     });
   } catch (e) {
@@ -149,10 +149,11 @@ function buildSite(s, attempt) {
 /**
  * Turn for the next leg, `len` m long and `w` m either side: a turn of the
  * rolled size either way, then smaller ones, then straight on, the first that
- * keeps the leg inside the hose's reach and clear of the way so far.
+ * keeps the leg inside the hose's reach and clear of the way so far. The first
+ * leg is the way you face as you come down (`C.face`: a facing, so sin and cos
+ * the other way about from the plan's angles).
  */
 function aim(C, len, w) {
-  if (C.a0 == null) C.a0 = C.a;
   const t = rr(C.rng, [0.45, 1.1]) * (C.rng() < 0.5 ? -1 : 1);
   const turns = [t, -t, t * 0.5, -t * 0.5, 0, t * 1.4, -t * 1.4, t * 2, -t * 2];
   for (const d of turns) {
@@ -160,6 +161,7 @@ function aim(C, len, w) {
     if (Math.hypot(bx, bz) > C.room - w) continue;
     if (C.segs.slice(0, -1).some((g) => segDist(C.x, C.z, bx, bz, g.ax, g.az, g.bx, g.bz) < apart(g.w, w))) continue;
     C.a = a;
+    C.face ??= Math.atan2(Math.cos(a), Math.sin(a));
     C.segs.push({ ax: C.x, az: C.z, bx, bz, w });
     return { dx: Math.cos(a), dz: Math.sin(a) };
   }
