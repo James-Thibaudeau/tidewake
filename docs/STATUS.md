@@ -163,7 +163,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
       now, curving along the whole of it (`TailCloth` in
       `explorer-cloth.js`), its stripes in the cloth instead of laid on it.
       New sheet `tails`. Looked at in the gallery, and in the game at the
-      helm, on a ladder and on a vine.
+      helm, on a ladder and on a vine
+      ([#257](https://github.com/James-Thibaudeau/tidewake/pull/257)).
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed
