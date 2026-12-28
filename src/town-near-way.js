@@ -42,7 +42,7 @@ function hidden(c, among, groundAt, most = 9) {
  * (`drawn`: Lanternfall's lantern stair) is left out.
  */
 export function wayItems(level, kit, { low = false } = {}) {
-  const colors = level.town.spec.colors, timber = colors.timber || WOOD, walls = kit.rail === 'wall', out = [], posts = [];
+  const colors = level.town.spec.colors, timber = colors.timber ? 'timber' : WOOD, walls = kit.rail === 'wall', out = [], posts = [];
   const boxes = level.way.colliders.filter((c) => c.type === 'obox' && !c.drawn && c.tag !== 'inside'), solid = boxes.filter((c) => c.tag !== 'rail');
   const put = (c, y, parts) => out.push({ kind: 'way', M: { x: c.c[0], y, z: c.c[2], yaw: c.rot }, parts, seed: 0, solid: false, reach: 0 });
   const endOf = (c, along, e) => { const l = e * (along ? c.h[0] : c.h[2]); return [c.c[0] + (along ? Math.cos(c.rot) : Math.sin(c.rot)) * l, c.c[1] - c.h[1], c.c[2] + (along ? -Math.sin(c.rot) : Math.cos(c.rot)) * l]; };

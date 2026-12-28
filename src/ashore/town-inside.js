@@ -8,19 +8,16 @@
 //   group.add(inside.mesh); inside.update(pos, grounded, night); … inside.dispose();
 import * as THREE from 'three';
 import { meshInside } from '../town-near-inside.js';
+import { lamplit, townGeometry } from '../town-material.js';
 
 const DAY = new THREE.Color(1, 1, 1), NIGHT = new THREE.Color(0.86, 0.8, 0.72);
 
 export function buildInside({ level, sea, low = false, things = null, cuts = null }) {
   const M = sea?.mesh;
   if (!level.inside || !M?.cuts) return null;
-  const A = meshInside(level, { low }), g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(A.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(A.normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(A.color, 3));
-  g.computeBoundingSphere();
-  // (lamplit, its light in its colours: the sun and the moon are outside)
-  const mat = new THREE.MeshBasicMaterial({ vertexColors: true }), mesh = new THREE.Mesh(g, mat);
+  const A = meshInside(level, { low }), g = townGeometry(A);
+  // (lamplit, its light in its colours: the sun and the moon are outside. Its boards and plaster show their marks)
+  const mat = lamplit(new THREE.MeshBasicMaterial({ vertexColors: true })), mesh = new THREE.Mesh(g, mat);
   mesh.visible = false;
   // the batches the building is in, and the glow of its lanterns: each storey's goes with it
   const of = (B) => sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === B.position)?.geometry;

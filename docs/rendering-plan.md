@@ -593,6 +593,42 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.6c
+
+The port towns: all four styles, the eastern in its three looks, from the sea and on foot, with their
+features, the pagoda inside and out, and New Saltmarsh.
+
+- **Who says it** (`town-made.js`, pure): a table for every style and palette, from each slot of a
+  palette (`roof`, `wall`, `door`) and each colour a part names outright to a surface and the way its
+  grain runs. A town's triangles are laid by code of its own, not joined from three.js shapes, so
+  `town-shapes.js` and the near kit put the number on each corner as they lay it. No shape, colour,
+  collider or count of triangles changed (every batch compared, corner by corner).
+- **How it is drawn** (`town-material.js`): marks are laid by a shape's own position, and a town is one
+  shape with its houses turned every way. So each corner also carries how far its house is turned
+  (`aTurn`), and the towns' material turns the marks back, so courses run along a wall and not across it.
+- **Five new surfaces**, at the end of `surfaces.js`: `thatch`, `roof`, `boards`, `brick`, and `drawn`,
+  for ground whose own shader paints it: it takes the rain and nothing else.
+- **Learnt on the way:**
+  - **A big flat side must be dull.** Tiles and planed boards have a highlight, which on a ship's rail is
+    a streak. A whole roof or wall faces one way, so all of it flashed pale at once at some hours.
+    `roof` and `boards` are `tile` and `wood` without it, and hold no pools: rain on a slope turned red roofs purple.
+  - **On Low a second material isn't free.** three.js draws in the order of its materials, and where two
+    pieces touch, the order decides a pixel on the edge. So with no surfaces a town is drawn with the
+    props' own material, as it was.
+- **Plain on purpose:** panes, lamps, paper lanterns and screens, which glow; smoke and steam; fish, fruit, flowers and
+  notices, too small for a mark. Window glass by day is a pane too, so it mirrors nothing.
+- **Low** is as it was: 0 pixels differ in all twelve ports from four places, up the pagoda, in the camp,
+  and in a street in a storm. High without `surfaces` likewise.
+- **From 400 m** a town looks as it did (at most 0.7% of a picture's pixels differ at all) and flickers no more as the camera slides.
+- **The checks** `towns` and `townnear` fail on a colour nobody has said is made of something, on
+  anything that glows and isn't plain, and on a wall or roof with a shine.
+- **Cost on High**, 2048×1536, development Mac: **0.24 to 0.42 ms** a frame on a street in the quietest readings, against 0.6
+  allowed for every surface there is (Port Haven at noon 2.61 to 3.02 without and 3.02 to 3.26 with; Brightwater in a
+  storm 2.93 to 3.27 and 3.19 to 3.59). Other sessions were using the graphics card, and single readings wandered by several ms.
+- **Still weak:** in rain the pools in a street have straight edges where they mirror the sky's steps;
+  marks are gone by 55 m, so from the pier's end the far side of a town is as it was. In a street the picture
+  shimmers a little more as the camera slides (at worst Driftwood Landing: 5.4 steps of 255 a pixel against 4.7), all of it small: jumps over 24 steps are as many as before. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+
 ### As built: 25.7
 
 - **Where it happens** (`render/contact.js`): in the middle of the scene's draw, not after it. While a

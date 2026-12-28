@@ -14,7 +14,9 @@
 //   walk on near.level                            // the level with the furniture to walk round and the kerbs underfoot
 //   … near.dispose();                             // back aboard: the sea town's flat ground shows again
 import * as THREE from 'three';
-import { propMaterial, thinOutline } from '../props.js';
+import { thinOutline } from '../props.js';
+import { townGeometry, townMaterial } from '../town-material.js';
+import { underfoot } from '../town-made.js';
 import { meshNear, nearCost, walkNear } from '../town-near.js';
 import { GROUND_TAGS } from '../town-shapes.js';
 import { buildInside } from './town-inside.js';
@@ -23,10 +25,10 @@ import { townGroundMaterial, GROUND_LOOKS } from './town-ground.js';
 let groundMat = null;
 const PAVED = new Set(['quay', 'main', 'square', 'lane', 'path', 'boardwalk']);
 
-/** The town's ground as drawn on foot: the sea town's ground and the kerbs in one geometry, with `aKind` and `aDir`. */
+/** The town's ground as drawn on foot: the sea town's ground and the kerbs in one geometry, with `aKind` and `aDir` (and, for the rain on it, `aSurf`). */
 function groundGeometry(parts, looks) {
   const n = parts.reduce((s, A) => s + A.position.length / 3, 0);
-  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), kind = new Float32Array(n), dir = new Float32Array(n * 2);
+  const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), kind = new Float32Array(n), dir = new Float32Array(n * 2), surf = new Float32Array(n), made = GROUND_TAGS.map(underfoot);
   const look = GROUND_TAGS.map((t) => Math.max(0, GROUND_LOOKS.indexOf(looks[t] || 'masonry')));
   // (from the sea each stretch of paving is its own shade, so the streets don't look flat; underfoot those shades
   // would show as patches with straight edges, so each kind of paving is its own colour, and the stones vary instead)
@@ -37,7 +39,7 @@ function groundGeometry(parts, looks) {
     pos.set(A.position, o * 3); nrm.set(A.normal, o * 3); col.set(A.color, o * 3);
     for (let i = 0; i < A.position.length / 3; i++) {
       const tag = A.tags[i * 3], t = sum[tag];
-      kind[o + i] = look[tag]; dir[(o + i) * 2] = A.tags[i * 3 + 1]; dir[(o + i) * 2 + 1] = A.tags[i * 3 + 2];
+      kind[o + i] = look[tag]; surf[o + i] = made[tag]; dir[(o + i) * 2] = A.tags[i * 3 + 1]; dir[(o + i) * 2 + 1] = A.tags[i * 3 + 2];
       if (PAVED.has(GROUND_TAGS[tag])) col.set([t[0] / t[3], t[1] / t[3], t[2] / t[3]], (o + i) * 3);
     }
     o += A.position.length / 3;
@@ -48,6 +50,7 @@ function groundGeometry(parts, looks) {
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setAttribute('aKind', new THREE.BufferAttribute(kind, 1));
   g.setAttribute('aDir', new THREE.BufferAttribute(dir, 2));
+  g.setAttribute('aSurf', new THREE.BufferAttribute(surf, 1));
   g.computeBoundingSphere();
   return g;
 }
@@ -70,12 +73,7 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false, parce
   const ground = new THREE.Mesh(groundGeometry([M.ground, N.ground], N.near.kit.ground), groundMat);
   ground.receiveShadow = true;
   group.add(ground);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(N.things.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(N.things.normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(N.things.color, 3));
-  g.computeBoundingSphere();
-  const things = new THREE.Mesh(g, propMaterial);
+  const g = townGeometry(N.things), things = new THREE.Mesh(g, townMaterial());
   things.castShadow = true;
   group.add(things);
   const ink = low ? null : new THREE.Mesh(g, thinOutline);

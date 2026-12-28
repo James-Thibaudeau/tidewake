@@ -3,8 +3,10 @@
 // `set=goods` what each keeper has out along their front, `set=street` what stands on the quay, on the square
 // and by the doors. `port` is a port; `low=1` is Low.
 import * as THREE from 'three';
-import { propMaterial, thinOutline, initProps } from '../props.js';
+import { thinOutline, initProps } from '../props.js';
 import { townSpec } from '../town-styles.js';
+import { townGeometry, townMaterial } from '../town-material.js';
+import { makings } from '../town-made.js';
 import { batch, emit, stood } from '../town-shapes.js';
 import { nearKit, nearPaint, seenOnLow } from '../town-near.js';
 import { KIT_PORTS } from './town-kit.js';
@@ -20,7 +22,7 @@ export function nearView(q, stage) {
   if (!name) { warnings.push(`port=${q.port} has no near kit (${KIT_PORTS.join(', ')})`); name = 'Port Haven'; }
   if (!SETS.includes(set)) { warnings.push(`set=${set} is not one of ${SETS.join(', ')}`); set = 'signs'; }
   const spec = townSpec(name), K = nearKit({ style: spec.style, spec }), B = batch();
-  const put = (parts, x, z = 0, yaw = 0) => emit(B, { x, y: 0, z, yaw }, parts.map(stood).filter((p) => !low || seenOnLow(p)), nearPaint(K, spec.colors, 7));
+  const put = (parts, x, z = 0, yaw = 0) => emit(B, { x, y: 0, z, yaw }, parts.map(stood).filter((p) => !low || seenOnLow(p)), nearPaint(K, spec.colors, 7, 0, makings(spec)));
   let width;
   if (set === 'signs') {
     const ids = Object.keys(K.signs), gap = 1.6;
@@ -34,11 +36,7 @@ export function nearView(q, stage) {
     width = per * gap;
     kinds.forEach((k, i) => put(K.things[k], ((i % per) - (per - 1) / 2) * gap, i < per ? -1.6 : 1.2));
   }
-  const A = B.done(), g = new THREE.BufferGeometry(), root = new THREE.Group();
-  g.setAttribute('position', new THREE.BufferAttribute(A.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(A.normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(A.color, 3));
-  const mesh = new THREE.Mesh(g, propMaterial);
+  const A = B.done(), g = townGeometry(A), root = new THREE.Group(), mesh = new THREE.Mesh(g, townMaterial());
   mesh.castShadow = true; mesh.receiveShadow = true;
   root.add(mesh);
   if (!low) root.add(new THREE.Mesh(g, thinOutline));

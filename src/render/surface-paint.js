@@ -125,6 +125,16 @@ const PAINT = {
   iron(T) { T.flecks(24, 3.4, 0.03, { deep: 1.1 }); T.blotch(6); },
   glass() {}, skin() {},
   cloth(T) { for (let i = 0; i < 4; i++) T.stroke([[0, i / 4], [1, i / 4]], 1.2, { taper: 0, deep: 0.3 }); },
+  // straws down the slope, and the ragged foot of each layer across them
+  thatch(T) {
+    T.grain(46, 1.9, 0.2, { sway: 0.012 });
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) { const v = (i + T.rng() * 0.5) / 9, u = k / 2 + 0.2 + (T.rng() - 0.5) * 0.05; T.stroke([[u, v], [u + 0.025, v + 0.05], [u - 0.01, v + 0.1]], 3); }
+    T.blotch(4);
+  },
+  roof(T) { courses(T, 4, 4, 3.4); },
+  boards(T) { T.boards(4, 2.6); for (let i = 0; i < 4; i++) T.grain(3, 1.7, 0.42, { from: (i + 0.2) / 4, to: (i + 0.8) / 4, sway: 0.008 }); },
+  brick(T) { courses(T, 8, 4, 2.6); },
+  drawn() {},
 };
 
 /** One surface's tile: SIZE × SIZE pixels of four bytes. */

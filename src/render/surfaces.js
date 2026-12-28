@@ -40,6 +40,12 @@ export const SURFACES = {
   glass: { rough: 0.06, metal: 0, mirror: 0.6, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   skin: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   cloth: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 0.5, mark: 0.08, wash: 0, wet: 0.12, drift: 0 },
+  // (walls and roofs are flat and big: with a shine the whole of one would flash at once, and rain runs off them)
+  thatch: { rough: 0.96, metal: 0, mirror: 0, bump: 0.4, grain: 1.7, mark: 0.24, wash: 0.08, wet: 0, drift: 0 },      // straw laid down a roof, in layers
+  roof: { rough: 0.8, metal: 0, mirror: 0, bump: 0.4, grain: 1.2, mark: 0.3, wash: 0.1, wet: 0, drift: 0 },           // tiles and slates on a roof: as `tile`, but dull
+  boards: { rough: 0.8, metal: 0, mirror: 0, bump: 0.5, grain: 1.1, mark: 0.32, wash: 0.09, wet: 0, drift: 0 },       // a wall of boards, and the timbers in one, painted, tarred or bare: as `wood`, but dull
+  brick: { rough: 0.86, metal: 0, mirror: 0, bump: 0.4, grain: 1.0, mark: 0.24, wash: 0.09, wet: 0.28, drift: 0 },    // small courses: a chimney, setts in a street
+  drawn: { rough: 0.9, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0.3, drift: 0 },               // ground whose own shader draws its marks (ashore/town-ground.js): only the rain shows
 };
 export const SURFACE_NAMES = Object.keys(SURFACES);
 
