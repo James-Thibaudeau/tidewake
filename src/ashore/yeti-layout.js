@@ -133,9 +133,11 @@ export function plateauGround(T, Y = YETI, end = Infinity) {
     }
     if (L.along <= 0) return gone ? -50 : rim;
     // the path, down out of the gap
-    const path = y0 - P.pathDrop * smooth((L.along - R) / P.pathLen) - (L.along > end ? 3 * (L.along - end) : 0);
+    const path = y0 - P.pathDrop * smooth((L.along - R) / P.pathLen);
     const k = smooth((Math.abs(L.across) - T.gap) / 0.6);
-    return L.r <= R ? y0 : gone && k >= 1 ? -50 : path * (1 - k) + rim * k;
+    // (its sides go down the face with it: left at the foot of the fall they stood on as two walls, all the way to the sea)
+    const face = L.along > end ? 3 * (L.along - end) : 0;
+    return L.r <= R ? y0 : gone && k >= 1 ? -50 : path * (1 - k) + rim * k - face;
   };
 }
 
@@ -348,6 +350,7 @@ function yetiTag(x, z, groundAt) {
 /**
  * Hold the level to its limits (ASHORE.design): its ladder (ladders.js); every
  * lantern, the beach, the vault and the flower on ground you can stand on;
+ * nothing of the plateau's ground standing on the island below it;
  * each hop on the way up within a jump; the gust across no more hops than a
  * gust may be, over no ice and no lantern; and nowhere up a cliff, onto the
  * path or onto the plateau but the way that is meant (running and jumping at
@@ -361,6 +364,14 @@ export function validateYeti(L, P = ASHORE) {
     const y = stand(c.x, c.y, c.z);
     if (Math.abs(y - c.y) > 0.15) errors.push(`${what}: not on ground you can stand on (${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}: ${Number.isFinite(y) ? y.toFixed(2) : 'nothing'})`);
   }
+  // past the foot of the path's end the plateau has nothing standing: a wall too thin to feel is walked through, by the test climber too
+  let stray = 0, worst = null;
+  for (let z = -100; z <= 100; z += 0.5) for (let x = -100; x <= 100; x += 0.1) {
+    if (Math.hypot(x, z) < C.end + (C.shelfB + 2 - C.shelfA) / 3 + 0.5) continue;
+    const up = L.groundAt(x, z) - yetiGround(x, z);
+    if (up > stray) { stray = up; worst = [x, z]; }
+  }
+  if (stray > 0.05) errors.push(`the plateau's ground stands ${stray.toFixed(1)} m over the island at (${worst.map((v) => v.toFixed(1)).join(', ')}), past the foot of the path`);
   // the hops: up no more than a jump, across no more than a walking one
   let hops = 0, up = 0, gap = 0;
   for (let i = 1; i < L.route.length; i++) {

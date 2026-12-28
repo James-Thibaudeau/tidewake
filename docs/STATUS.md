@@ -6080,6 +6080,17 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
 
 ## Known issues
 
+From Phase 20 (the Yeti's island):
+- [x] Two walls of snow, up to 15 m high and 4 m apart, ran from the foot of the plateau's
+  path down the first cliff, across its ledges and the beach and into the sea. They were
+  drawn about a metre wide and only 10 to 20 cm thick underfoot, so you clipped through them
+  or got stuck. They were the path's sides: past its end the path went down and they
+  didn't (`plateauGround` in `ashore/yeti-layout.js`). Now they go down with it, and
+  nothing else moved. The test climber had slipped through them as well, so
+  `validateYeti` now has a rule that nothing of the plateau's ground stands on the
+  island below it (the old ground fails it). Climbed in the game from the beach to
+  the top of the ladder, and out of every gap between the ledges.
+
 From Phase 18 (cold islands):
 - [x] No cold island had its frozen pond any more: only the Climb plan lays one, and
   none of the 22 ordinary cold islands (16 at home, 6 in the far sea) is on Climb.
