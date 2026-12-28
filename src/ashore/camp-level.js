@@ -106,9 +106,9 @@ function towerWay(L, ground, out) {
     put(0, 0, h + 0.3, h + 0.3, top + 3.55, top + 3.9);
     put(0, 0, h + 0.55, h + 0.55, top + 3.9, top + 7);
   }
-  // the scaffolding's poles, outside the stair and the gallery
+  // the scaffolding's poles, outside the stair and the gallery (the one before the bench ends at the staging: it would stand in the middle of its view)
   const o = h + S.poles, poles = [];
-  for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) if (u || v) { const [x, z] = lotPoint(T, u * o, v * o), c = cyl(x, z, 0.1, ground(x, z) - 0.3, foot + top + (whole ? 1.2 : 1.6), 'wood'); poles.push(c); out.push(c); }
+  for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) if (u || v) { const [x, z] = lotPoint(T, u * o, v * o), c = cyl(x, z, 0.1, ground(x, z) - 0.3, foot + top + (u === 0 && v === 1 ? 0 : whole ? 1.2 : 1.6), 'wood'); poles.push(c); out.push(c); }
   // the stair: from the back corner where the hill is higher, a step up off the hill (as high as its first landing needs, back to front)
   const a = h + S.clear, c = a + W.stair / 2, at = (lx, lz) => ground(...lotPoint(T, lx, lz)) - foot, m = at(c, -c) > at(-c, -c) ? -1 : 1;
   const base = Math.max(at(-m * c, -c), at(-m * c, -c - W.stair / 2)) + S.start, flights = whole ? 4 : 1;

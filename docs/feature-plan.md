@@ -805,7 +805,7 @@ town at its last look with everything still to be found.
 | --- | --- | --- | --- | --- |
 | 26.0 | `feature/saltmarsh-walk` | **Shipped** ([#258](https://github.com/James-Thibaudeau/tidewake/pull/258)). This design and the draft words | — | Opus 5.6, high |
 | 26.1 | `feature/camp-level` | **Shipped** ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)), on paper: see *26.1 as built*. The camp as a level at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
-| 26.2 | `feature/camp-near` | The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery | 26.1 | Fable 5.2, high |
+| 26.2 | `feature/camp-near` | **Built** (PRNUM): see *26.2 as built*. The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery, the `campnear` check | 26.1 | Opus 5.6, high |
 | 26.3 | `feature/camp-ashore` | *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
 | 26.4 | `feature/camp-folk` | Its people and their lines, the talk by look, the spoon pin, the honour, the docs | 26.2, 26.3; the words approved | Fable 5.2, high |
 
@@ -850,6 +850,32 @@ Left for 26.2: `sea-camp.js` still has numbers of its own for the walls, floors
 and poles. They should come from `CAMP.house`, `lotFloor`, `towerFoot` and
 `CAMP.scaffold`. A frame is kept clear by air alone, so it needs something
 across it to show why you can't go in.
+
+#### 26.2 as built
+
+`buildCampNear({ level, sea, low, parcel })` in `ashore/camp-art.js`, called as a
+town's is. It has been seen only in the gallery: nobody has walked it in the game.
+
+What came out different:
+- **The sea draws from the level.** `sea-camp.js` builds `buildCampLevel` itself (4 ms)
+  and takes the paths, steps, poles, stair and rails from it, so there are no
+  second numbers to keep in step. The planks, the ladder and the doorstep in
+  the air are gone.
+- **It costs more from the sea than the design's 3,400 triangles**: the stair,
+  its rails and the frames bring it to 23,800 at most with its ink (22,400 on Low).
+  That is inside a port town's `TOWN_BUDGET` (30,000 and 24,000).
+  On foot it is 10 draws and at most 38,000 triangles after dark (Low 9 and 27,900). With
+  19 people that leaves about 16,600, and on Low about 1,400: 26.4 has to
+  stay at 19.
+- **The frames are railed off**: two rails all round and a brace across the front. Their
+  tools lie on their own new floor, which is flat.
+- **The pole before the bench stops at the staging** (`camp-level.js`). It stood in
+  the middle of the view.
+- **The tower's glow is out while you walk** (`sea.onFoot`). It is one great disc,
+  made for the sea, and cut through the scaffolding. The lanterns have cages up close.
+- **The paths are plain trodden earth**, not a town's hill path: that one's
+  grass came up in patches on the sand.
+- The bench and the plank on two stones are the near kit's: from the sea there is none.
 
 **Later, maybe:** building something with your own hands (carrying a beam up
 the scaffolding); a sixth look, years on, with the scaffolding down.

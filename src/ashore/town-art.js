@@ -26,7 +26,7 @@ let groundMat = null;
 const PAVED = new Set(['quay', 'main', 'square', 'lane', 'path', 'boardwalk']);
 
 /** The town's ground as drawn on foot: the sea town's ground and the kerbs in one geometry, with `aKind` and `aDir` (and, for the rain on it, `aSurf`). */
-function groundGeometry(parts, looks) {
+export function groundGeometry(parts, looks) {
   const n = parts.reduce((s, A) => s + A.position.length / 3, 0);
   const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), kind = new Float32Array(n), dir = new Float32Array(n * 2), surf = new Float32Array(n), made = GROUND_TAGS.map(underfoot);
   const look = GROUND_TAGS.map((t) => Math.max(0, GROUND_LOOKS.indexOf(looks[t] || 'masonry')));
@@ -55,6 +55,9 @@ function groundGeometry(parts, looks) {
   return g;
 }
 
+/** What it is drawn with, the one for every town. */
+export const groundMaterial = () => (groundMat ||= townGroundMaterial());
+
 /**
  * Build a town's near kit, in its island's own space. `level`: ashore/town-level.js's level;
  * `sea`: the sea town drawn for the same island (sea-town.js's buildSeaTown, with its `mesh`);
@@ -69,8 +72,7 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false, parce
   if (!N || !sea?.mesh) return null;
   const M = sea.mesh, group = new THREE.Group();
   group.name = 'town-near';
-  groundMat ||= townGroundMaterial();
-  const ground = new THREE.Mesh(groundGeometry([M.ground, N.ground], N.near.kit.ground), groundMat);
+  const ground = new THREE.Mesh(groundGeometry([M.ground, N.ground], N.near.kit.ground), groundMaterial());
   ground.receiveShadow = true;
   group.add(ground);
   const g = townGeometry(N.things), things = new THREE.Mesh(g, townMaterial());

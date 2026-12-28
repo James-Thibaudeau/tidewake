@@ -5166,8 +5166,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
-foot) is being built: the camp is a level on paper (26.1), nothing of it is in the game
-yet, and its words wait to be approved.
+foot) is being built: the camp is a level on paper (26.1) and has its look, from the sea and up close
+(26.2). Its words wait to be approved.
 Phases 22 and 23 are built and wait to be played: whether the slow walk under
 water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
@@ -6146,7 +6146,14 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     nobody has walked it in the game. What came out different from the design is
     under *26.1 as built* in the plan
     ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
-  - [ ] 26.2 The look, and 26.3 *Step ashore*: at the same time, after 26.1.
+  - [x] 26.2 The look. From the sea: the trodden paths, a real stair and rails in the bell
+    tower's scaffolding, steps up to the finished houses' doors, the frames railed off. Up
+    close (`camp-near.js`, `ashore/camp-art.js`): tents with doors and guy ropes, logs and pots at
+    the fires, washing, tools at the frames, each keeper's sign, the board, the
+    bench. The check is `campnear`; the gallery has it at `show=street&port=New Saltmarsh&grown=0-3`
+    and the sheet `new-saltmarsh-street`. Seen only in the gallery, by day, at night and as
+    Low builds it: nobody has walked it in the game, and it hasn't been on a phone (PRNUM).
+  - [ ] 26.3 *Step ashore*. Whichever of 26.2 and 26.3 lands second puts `buildCampNear` in `ashore/town.js`.
   - [ ] 26.4 Its people, the keepsake and the honour.
 
 ## Known issues
