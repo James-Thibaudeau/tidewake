@@ -4,7 +4,7 @@
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
 built, and on 2026-12-27 its look got its yes: everything gets it. 25.6 (surfaces everywhere)
 is under way in four parts; 25.6b, the islands and the shared props, is built. 25.8 (the sea
-reflects) is built and played; a little flicker is left for 25.8b.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
+reflects) and 25.8b, which steadies it, are built and played.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -342,7 +342,7 @@ and compared.
 | 25.6 | **Surfaces everywhere**, in four parts at once: (a) people, creatures, other ships and the dive sites; (b) every generated island and the shared props, **built** (see *As built: 25.6b*); (c) the towns; (d) the hand-built levels and their landmarks at sea | the yes; (b) first, as the others use its props |
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
-| 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
+| 25.8b | **Touch-up: steadier reflections. Built and played** (see *As built: 25.8b*) | 25.8 |
 | 25.9 | **Movement. Built, waiting to be played.** Motion blur, light shafts, the soft background (see *As built: 25.9*) | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
 
@@ -809,19 +809,53 @@ features, the pagoda inside and out, and New Saltmarsh.
 - **Played by hand on 2026-12-27:** much better than the second try, but it still flickers a little by day and more at night. Merged as it is; the rest is 25.8b.
 - **Not tried:** a phone, Safari, an M1, another make of graphics card.
 
-### To do: 25.8b
+### As built: 25.8b
 
-The sea's reflections still flicker a little by day and more at night. The count above agrees about the night: tilting the camera over Lanternfall adds
-0.51%, no better than the second try. Where to look first (guesses, none tried):
+![25.8 beside 25.8b: a ship and Frostspire at noon, Lanternfall from a deck 400 m off at noon and at night](images/sea-mirror-steady.jpg)
 
-- **Small bright lights.** Windows and lamps are a pixel or less in a picture 384 across, and far brighter than what is round them, so they may come and go as
-  they cross its pixels. Hold them to `MIRROR.most` as the picture is drawn, before it is blurred (now it is done after), or blur bright things more.
-- **The last frame.** The sea is `quick`, so TAA doesn't steady it, and the mirror's picture has no memory of its own. Easing it into the last one, moved to
-  where it lies now, might settle it.
-- **The rows.** They stay put by angle, and what is mirrored slides through them as you tilt. `level`, `slide`, `gaps` and `row` in `MIRROR` say how much each shows.
+The sea's reflections flickered a little by day and more at night. Of the three guesses written down here, one was right, one was half right and one was wrong,
+and there was a fourth cause nobody had guessed. Each was measured on its own:
 
-Count it as before (*Flicker, measured*): the camera creeping by less than a pixel a frame, mirror on and off, and the pixels that jump. That count missed
-what was seen by day, so judge it at a real turn's speed too, on a recording or by hand. It has to stay near 0.5 ms on High, which it already spends.
+- **The rows (right, but it was the ship's).** Rows keep their places in the world, and the camera goes round the ship, so as you turned they raced
+  through her reflection. This was by far the most of it: 1 to 6% of the pixels there jumped. Her rows are now laid round her (`HERS` in `sea-mirror.js`); the land behind and beside her keeps the world's.
+- **The waves (not guessed).** A passing wave throws the rows up and down by its slope. Far off a row is much thicker than a wave, and as you looked up or down the
+  slices over land were thrown about. The waves now lean them less (`lean`: 0.08, was 0.13) and less still with distance: half as much 60 m off from the usual camera, next to nothing at 200.
+- **Small bright lights (half right).** They did swell and sink, but not for being bright: holding them to 1 before the blur changed little. The blur was the picture's smaller
+  sizes (mipmaps), whose pixels stand on a grid, so a window was strong in the middle of one and weak between four. `sea-picture.js` blurs it properly now, along and then across, and looks at
+  each pixel in 8 places instead of 4.
+- **The last frame (wrong).** Easing the picture into the last one halved its own flicker, which the blur does better, and with the blur in it put a tilt at night back to where 25.8 had it. Left out.
+
+- **Pixels that are no number (not guessed; 25.6a met some on the kraken and said to look).** The beams of light over treasure islands put a few into the picture: `pow(1.0 - vUv.y, 1.6)` in `world.js`,
+  where a pixel looked at in several places read a hair past the beam's top. 25.8's mipmaps made small black ticks of them now and then, and the first go at the blur made black blotches (22 of 384 views round the ship). Now the blur
+  leaves such a pixel out and fills its place from its neighbours, whatever drew it: they were in about a quarter of the views, and past the blur in none (High, Ultra and a storm). A picture without any comes out as before, to within
+  rounding. Neither ship makes any (0 in 2,160 views with the beams hidden). The beams and the other glows are mended at the source as well now ([#251](https://github.com/James-Thibaudeau/tidewake/pull/251)); the blur still leaves out whatever comes next.
+
+- **Flicker, measured.** At the speed of a real turn or tilt, 60 frames a second, with the mirror and without: the pixels where what it adds goes up and down again from one
+  frame to the next (outside what the frames before and after it have), in %. Nothing is carried over from frame to frame by TAA, and the land is followed as it lies in the world, the ship as she stands on the screen, in open water. The mean
+  of five runs, as it depends on the waves of the moment; the worst run now is better than the best before in every row but the tilt off Frostspire, where they are the same:
+
+  | | Turning: 25.8 | 25.8b | Tilting: 25.8 | 25.8b |
+  | --- | --- | --- | --- | --- |
+  | Land: Lanternfall, night | 0.09 | 0.01 | 0.15 | 0.01 |
+  | Land: Port Haven, day | 0.06 | 0.01 | 0.18 | 0.03 |
+  | Land: off Frostspire, day | 0.29 | 0.10 | 0.63 | 0.26 |
+  | The ship: night | 4.92 | 1.64 | 5.97 | 0.54 |
+  | The ship: day | 1.81 | 0.14 | 3.22 | 0.11 |
+  | The ship: sunset | 0.83 | 0.09 | 1.40 | 0.02 |
+
+  In a turn twice as fast her reflection goes from 6.6% to 2.6% at night, from 3.8 to 0.2 by day and from 1.8 to 0.2 at sunset.
+- **The old count** (*Flicker, measured* in 25.8: a camera that creeps) hardly sees any of this, as it was feared. The mean of three runs, before and after: tilting over Lanternfall at night 0.26 and 0.17,
+  tilting at Port Haven -0.01 and -0.22, the other four within 0.1 of nothing both times. (The table in 25.8 has 0.51 for that night. The same version read 0.15 to 0.54 here.)
+- **What looks different: land seen from far off and low down.** Its reflection was thin broken streaks and is now the same painted slices as everywhere else, tidier than it was (the lower two rows of the picture above; from the
+  usual camera it shows less). The streaks *were* the waves' lean, so they can't be had without some of its flicker. In a tilt over Lanternfall at night (the mean of three runs) 25.8 had 0.14%, this has
+  0.01, and the reaches that kept some of the streaks 0.04 to 0.08. Keeping the lean and letting go of the rows instead came to 0.05, and the slices melted into a wash. To have them back, raise the second number of `MIRROR.lean` (400) to 6400: 0.06, a little under half of 25.8's. The ship, cliffs near to and still water ashore look as they did.
+- **Low and Medium** are as they were: Low compiles none of it, and on the sheet `sea-mirror` Medium has 0 pixels different in the 20 cells of islands, ports and still water (in the 12 with the ship, no more than between
+  two goes of the old version: her crew move). `foam`, `seashadow`, `still` and `rogue` pass unedited. Nothing mirrored passes 1.1.
+- **Cost: as 25.8, within 0.05 ms.** Its two parts were timed apart, old and new in turn within one page, many times over (High, 2048×1536, development Mac, the quiet end of 30 readings, five views at sea): the picture 0.32 ms, was 0.34; the sea's
+  shader 0.04 more. Whole frames couldn't settle it, as other work kept the machine at about twice its usual time: there the new one read from 0.05 less to 0.3 more.
+- **Still weak:** the ship at night, in a turn: her sails, lit by her lamp, are mirrored large and bright, and their edges still jump a little as they swing past. At Lanternfall the larger waves still move the bright slices a little near to.
+- **Played by hand on 2026-12-27:** the far port's tidier slices and the ship at night both look fine.
+- **Not tried:** a phone, Safari, an M1, another make of graphics card.
 
 ### As built: 25.9
 

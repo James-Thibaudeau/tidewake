@@ -5651,8 +5651,13 @@ phases (some of the plans' own moves) can be picked up any time.
     clouds aren't mirrored. Numbers and what is weak: *As built: 25.8* in [rendering-plan.md](rendering-plan.md). Looked at on the
     gallery's sheet `sea-mirror`, and frame by frame from the console, turning, tilting and in a storm.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
-  - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
-    [rendering-plan.md](rendering-plan.md).
+  - [x] 25.8b, the sea's reflections hold still ([#249](https://github.com/James-Thibaudeau/tidewake/pull/249)). Played by hand, and it looks fine. They flickered for three reasons, each measured: the rows of slices raced through the ship's
+    reflection as the camera went round her (they go round with her now), the waves threw far slices up and down (they lean them less, and hardly at all far off), and the small picture was blurred on a grid (a true blur now).
+    A few pixels that are no number (from the beams over treasure islands) left black ticks on the water; they are left out now.
+    At a real turn's speed less than half as many pixels flicker in every view tried, and round the ship by day a tenth or fewer. Low and Medium are as they were, and it costs the same within 0.05 ms.
+    A port seen from far off and low down is mirrored in tidier slices, where it was thin broken streaks. One number brings the streaks back, with a little under half of the old flicker there.
+    Left: at night her lamplit sails still jump a little in the water as you turn, and near a lit town the larger waves still move the bright slices. Numbers: *As built: 25.8b* in [rendering-plan.md](rendering-plan.md).
+    Not tried on a phone, in Safari or on an M1.
   - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
     at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
     switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the

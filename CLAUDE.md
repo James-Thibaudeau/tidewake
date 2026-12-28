@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5's look has its yes, 25.6 takes it everywhere in four parts and 25.6b (islands, props) is built, 25.7 and 25.9 to be played, 25.8b is a touch-up to 25.8).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5's look has its yes, 25.6 takes it everywhere in four parts and 25.6b (islands, props) is built, 25.7 and 25.9 to be played).
 
 ## Check your work
 
@@ -226,7 +226,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   On foot `tightenShadows` (`cel-shadows.js`) draws the near shadow cascade close round you. Its cost: 0.5 ms at most on High.
   **The sea reflects** (25.8): `render/sea-mirror.js` (`MIRROR`, `MIRROR_GLSL`) is laid into `ocean.js` by `takeMirror`: the sky on Medium (the effect `mirror`), and on High and Ultra
   the ship and the land too, painted in thin flat slices from a small picture of the scene as seen from under the water, which `render/sea-picture.js` draws before each frame (`mirrored` pixels across). Never by what is on screen, and
-  nothing in it may be picked for a whole slice at once: it blinked as you looked round. What shouldn't be mirrored says `userData.unmirrored` (a direct child of a part of an island); see-through things straight in the scene, outlines and a ship's small parts never are. Nothing it mirrors passes 1.1.
+  nothing in it may be picked for a whole slice at once: it blinked as you looked round. Three more things keep it still (25.8b): the ship's slices are laid round her and not in the world (`HERS`), the waves lean slices less the further off they are (`MIRROR.lean`), and the picture is softened by a true blur, never by mipmaps (it leaves out pixels that are no number: any blur spreads them into black blotches). What shouldn't be mirrored says `userData.unmirrored` (a direct child of a part of an island); see-through things straight in the scene, outlines and a ship's small parts never are. Nothing it mirrors passes 1.1.
   **The lens** (25.9), after TAA and before the finish: `render/lens-rules.js` (pure) says how much and when, `fx.js` `lens()` asks it each frame. **Motion blur** (`motion-blur.js`: High and Ultra,
   a switch in the pause menu, `settings.blur`; off where the system asks for less motion, `fx.calm`) is only at the helm, on a slide and on a run (`blurFor`: a new fast ride has to be named there); you and your ship stay
   sharp (`mover.yours`). On a frame that will smear, the alpha of TAA's picture is how far each pixel moved, so never put that picture on the screen as it is. **Shafts** (`light-shafts.js`, Ultra)

@@ -28,6 +28,7 @@
     "render/motion-blur.js": {"makes": 1, "sharedAir": false},
     "render/motion.js": {"makes": 1, "sharedAir": false},
     "render/pipeline.js": {"makes": 1, "sharedAir": false},
+    "render/sea-picture.js": {"makes": 1, "sharedAir": false},
     "render/sky-light.js": {"makes": 1, "sharedAir": false},
     "render/soft-focus.js": {"makes": 1, "sharedAir": false},
     "render/taa.js": {"makes": 1, "sharedAir": false},
