@@ -5121,7 +5121,7 @@ and 16 working lines to be read (section 13 of
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
-Phase 25 goes on with 25.3 (the finish), then 25.5. Left over from shipped
+Phase 25 is in 25.6 (surfaces everywhere, in four parts). Left over from shipped
 phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
@@ -5592,8 +5592,8 @@ phases (some of the plans' own moves) can be picked up any time.
     Tried from the console in every weather, at sea and ashore. **Nobody has played it by
     hand**, nor on a phone or an M1. `?fx=edges,bloom,grade,taa,shadows,rim` is High
     without it, to compare.
-  - [ ] 25.5 light from the sky, and one slice of what things are made of ([#232](https://github.com/James-Thibaudeau/tidewake/pull/232)): **built, waiting for a
-    yes on the look** before 25.6 takes it to everything. On Medium, High and Ultra the shade takes the colour
+  - [x] 25.5 light from the sky, and one slice of what things are made of ([#232](https://github.com/James-Thibaudeau/tidewake/pull/232)). Its look got its
+    yes on 2026-12-27, for everything: that is 25.6. On Medium, High and Ultra the shade takes the colour
     of the sky it faces, everywhere, as bright as before. The ship (the Redwing and grandfather's too)
     and one beach, Thorn Cove, say what they are made of: planks, staves, rope, ripples in sand and
     a wet edge to it, brass that mirrors the sky in three steps, wood and sand that darken in rain. Low is as it was.
@@ -5606,6 +5606,17 @@ phases (some of the plans' own moves) can be picked up any time.
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: frozen ponds are very rare (none on the 16 cold ones at home, each laid
       out from the home side), probably because most cold meadows are a little too narrow for one.
+  - [ ] 25.6 surfaces everywhere, in four parts. (b) merges first, because the others use its props.
+    - [ ] (a) people, creatures, other ships and the dive sites.
+    - [ ] (b) every generated island and the shared props (@@PR@@): **built, waiting to be looked at**. On Medium, High and Ultra rock has cracks,
+      sand has ripples and a wet edge, crates and jetties have planks, trunks have bark, and ground darkens in rain, in every biome, from the deck and on foot.
+      Two new surfaces: `cliff` for big faces of rock, `ash` for black ground. Low is as it was. It costs 0.1 to 0.2 ms a frame at sea and up to about 0.55 on foot on the development Mac.
+      Two faults of 25.5's went with it: black blocks far off on things that mirror the sky, and saw-teeth where snow meets grass in a storm.
+      Numbers, what stays plain and what is weak: *As built: 25.6b* in [rendering-plan.md](rendering-plan.md). Every biome, set piece and plan looked at before and after
+      in four lights, and every level and town opened once in the game. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+      `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without surfaces, to compare.
+    - [ ] (c) the towns.
+    - [ ] (d) the hand-built levels and their landmarks at sea.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
     or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre
     to what throws them. On foot the shadows round you are finer, with clean edges. Not on the sky, the sea or anything that glows. Low is
