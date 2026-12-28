@@ -17,6 +17,7 @@ gallery.set({ light: 'sunset' })           // change some parameters, keep the r
 gallery.show({ show: 'ship', tier: 4, view: 'sail' })   // the game's own lens and distance
 gallery.set({ weather: 'storm', sea: '0' })             // any weather; the sea without its large features
 gallery.set({ view: 'sun', day: 0.735 })                // into the sun at any hour (0.5 = noon); the `sun` sheet has dawn to sunset
+gallery.set({ view: 'against', day: 0.735 })            // the same with the subject before the sun: light shafts, on Ultra (`quality=ultra`; sheet `shafts`)
 gallery.set({ zone: 'shallows' })                       // the clear home waters (default 'coastal': plain sea; 'bank': their edge)
 gallery.set({ zone: 'rough', rogue: 2 })                // rough water, with a rogue wave 2 s from the ship
 gallery.show({ show: 'ship', view: 'over', weather: 'breezy' })   // the sea from over the masthead: whitecaps and lace

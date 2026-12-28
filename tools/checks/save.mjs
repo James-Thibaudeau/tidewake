@@ -1,9 +1,9 @@
-// Saves of any age migrate to the current shape, and migrating twice changes nothing.
+// Saves of any age migrate to the current shape, and migrating twice changes nothing. Settings from before a switch was added get it as it starts.
 import { load } from './lib/source.mjs';
 
 export default async function save() {
   const errors = [];
-  const { migrate } = await load('save.js');
+  const { migrate, loadSettings } = await load('save.js');
   const { SAVE_VERSION } = await load('config.js');
   const v1 = { v: 1, banked: 240, cargo: 0, health: 80, upgrades: { sail: 1 }, discovered: [0, 3], savePort: 0 };
   const cases = { empty: {}, v1, garbage: { quests: 7, story: 'x', rival: null, hold: {}, wardrobe: 'hat', ashore: null } };
@@ -72,5 +72,15 @@ export default async function save() {
     if (bad.stage !== 'none' || bad.best !== null) errors.push(`a broken record came back as ${JSON.stringify(bad)}`);
     if (migrate({ yeti: { stage: 'heard', best: 2 } }).yeti.best !== null) errors.push('a best before he is freed should not be kept');
   }
-  return { errors, note: `${Object.keys(cases).length} saves; the Yeti's record` };
+  // the settings (kept apart from the save): what the player chose stays, and a switch they have never seen is as it starts
+  {
+    const stored = (raw) => { Object.defineProperty(globalThis, 'localStorage', { value: { getItem: () => raw }, configurable: true }); return loadSettings(); };
+    const old = stored(JSON.stringify({ quality: 'ultra', sound: false, music: true, musicVol: 0.5, effects: true }));
+    if (old.quality !== 'ultra' || old.sound !== false || old.musicVol !== 0.5) errors.push(`settings from before motion blur lost what was chosen: ${JSON.stringify(old)}`);
+    if (old.blur !== true) errors.push(`settings from before motion blur have it ${old.blur}: it starts on`);
+    if (stored(JSON.stringify({ blur: false })).blur !== false) errors.push('motion blur switched off comes back on');
+    for (const raw of [null, '{oops']) if (stored(raw).blur !== true || !stored(raw).quality) errors.push(`settings stored as ${raw} don't load as they start`);
+    delete globalThis.localStorage;
+  }
+  return { errors, note: `${Object.keys(cases).length} saves; the Yeti's record; the settings` };
 }

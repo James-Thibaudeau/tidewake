@@ -5604,8 +5604,7 @@ phases (some of the plans' own moves) can be picked up any time.
     `?fx=edges,bloom,grade,taa,shadows,rim,air` is High without it, to compare.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
-      islands now show. Seen then, not fixed: frozen ponds are very rare (none on the 16 cold ones at home, each laid
-      out from the home side), probably because most cold meadows are a little too narrow for one.
+      islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
   - [ ] 25.6 surfaces everywhere, in four parts. (b) merges first, because the others use its props.
     - [ ] (a) people, creatures, other ships and the dive sites.
     - [ ] (b) every generated island and the shared props (@@PR@@): **built, waiting to be looked at**. On Medium, High and Ultra rock has cracks,
@@ -5614,7 +5613,7 @@ phases (some of the plans' own moves) can be picked up any time.
       Two faults of 25.5's went with it: black blocks far off on things that mirror the sky, and saw-teeth where snow meets grass in a storm.
       Numbers, what stays plain and what is weak: *As built: 25.6b* in [rendering-plan.md](rendering-plan.md). Every biome, set piece and plan looked at before and after
       in four lights, and every level and town opened once in the game. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
-      `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without surfaces, to compare.
+      `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror,blur,soft` is High without surfaces, to compare.
     - [ ] (c) the towns.
     - [ ] (d) the hand-built levels and their landmarks at sea.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
@@ -5643,6 +5642,13 @@ phases (some of the plans' own moves) can be picked up any time.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
   - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
     [rendering-plan.md](rendering-plan.md).
+  - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
+    at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
+    switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the
+    view from a town's bench has a soft background; the creator has one on High too. Low and Medium are as they were, pixel for pixel, in five moments.
+    The blur costs up to 0.27 ms on High on the development Mac, a little over the 0.2 it was allowed. High's worst view wasn't timed again: the machine was too busy.
+    Numbers, what is weak and the dials: *As built: 25.9* in [rendering-plan.md](rendering-plan.md). Looked at in the running game from the console: a hard turn, both runs,
+    a walk, the creator, a bench by day, dusk and night, a low sun, and every cut. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is
@@ -6022,6 +6028,22 @@ phases (some of the plans' own moves) can be picked up any time.
   [feature-plan.md](feature-plan.md).
 
 ## Known issues
+
+From Phase 18 (cold islands):
+- [ ] No cold island has its frozen pond any more. Only the Climb plan lays
+  one, and since 18.2 and 18.3 none of the 22 ordinary cold islands (16 at
+  home, 6 in the far sea) is on Climb: Terraces, Tower and the coast plans lay
+  none. Climb's own placing is fine (made-up cold islands forced onto it: a
+  pond on 81% of easy ones, 96% of medium, 98% of hard). The frozen moat and
+  the gusts across a hop are Climb's too, so the 22 have neither; their gusts
+  are across walks only.
+- [ ] What giving them a pond would take: a new step after the layout, like the
+  set pieces (no dice), putting ice on ground that is already flat, off the
+  path. A rough search found room 1.8 m from middle to edge on 21 of the 22
+  from all four landings tried, and on the last from some. With no coins on it, or coins added after the island's own,
+  no piece or coin moves and no `lv` changes (to be held by a check). It would
+  add slippery ground beside the way, and needs drawing, the climbers and a
+  look in the gallery.
 
 From Phase 18.4 (set pieces):
 - [ ] Nobody has played the twelve newer kits by hand (the watchtower, the
