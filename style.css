@@ -632,7 +632,8 @@ body.creator-open #hud, body.creator-open #spyOverlay, body.creator-open #vignet
 }
 .nameField input:focus { outline: none; border-color: var(--gold); }
 #creatorTabs { margin: 12px 0 6px; }
-#creatorBody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-right: 4px; min-height: 120px; }
+/* it scrolls, so it cuts off whatever sticks out: the room at the sides is for the ring round a row's first and last swatch */
+#creatorBody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; margin: 0 -2px 0 -6px; padding: 0 6px; min-height: 60px; }
 .cSection { margin: 10px 0 14px; }
 .cSection h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); font-weight: 600; }
 .swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
@@ -679,21 +680,30 @@ body.touch .slotStep { width: 44px; height: 44px; }
 body.touch .slotName { min-height: 44px; }
 #creatorMsg { font-size: 13px; background: rgba(255, 213, 74, 0.16); border: 1px solid rgba(255, 213, 74, 0.5); border-radius: 10px; padding: 5px 10px; margin-bottom: 4px; }
 .cHint { font-size: 12px; opacity: 0.7; margin: 6px 0 0; }
-.creatorFoot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding-top: 10px; border-top: 1px solid rgba(244, 213, 141, 0.25); margin-top: 6px; }
+.creatorFoot { container-type: inline-size; display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding-top: 10px; border-top: 1px solid rgba(244, 213, 141, 0.25); margin-top: 6px; }
 .creatorFoot #creatorRandom { margin-right: auto; }
 .creatorFoot .btn.big { padding: 10px 22px; }
+/* the Tailor has three buttons here: they tighten by the width of the row, which is narrow on a phone either way up */
+@container (max-width: 340px) { .creatorFoot .btn, .creatorFoot .btn.big { padding-left: 12px; padding-right: 12px; } }
+@container (max-width: 296px) {
+  .creatorFoot .btn, .creatorFoot .btn.big { padding-left: 10px; padding-right: 10px; }
+  .creatorFoot .btn .ico { display: none; }
+}
 
+/* phones, either way up: a shorter head and the tabs in one line that slides, so the buttons at the foot stay on the panel */
+@media (max-aspect-ratio: 1/1), (max-height: 520px) {
+  .creatorHead h2 { font-size: 22px; }
+  #creatorEyebrow { display: none; }
+  .nameField { margin-top: 2px; }
+  .nameField input { font-size: 16px; padding: 5px 9px; }
+  #creatorTabs { flex: none; flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 4px; scrollbar-width: none; }
+  #creatorTabs .tab { flex: 0 0 auto; font-size: 14px; padding: 6px 11px; }
+}
 /* tall screens (phones): character on top, panel below */
 @media (max-aspect-ratio: 1/1) {
   #creatorScreen { flex-direction: column; }
   .creatorStage { flex: 0 0 40%; }
   #creatorPanel { width: 100%; max-width: none; flex: 1; min-height: 0; padding: 12px 14px 10px; }
-  .creatorHead h2 { font-size: 22px; }
-  #creatorEyebrow { display: none; }
-  .nameField { margin-top: 2px; }
-  .nameField input { font-size: 16px; padding: 5px 9px; }
-  #creatorTabs { flex-wrap: nowrap; overflow-x: auto; margin: 8px 0 4px; scrollbar-width: none; }
-  #creatorTabs .tab { flex: 0 0 auto; font-size: 14px; padding: 6px 11px; }
   .slotRow { gap: 4px; padding: 4px 4px 4px 9px; }
   .slotLabel { flex-basis: 54px; font-size: 11px; letter-spacing: 0.06em; }
   .slotName { gap: 5px; padding: 4px 8px; font-size: 14px; line-height: 1.15; }
@@ -701,8 +711,7 @@ body.touch .slotName { min-height: 44px; }
   .slotDot { width: 12px; height: 12px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  #creatorPanel { width: 380px; padding: 10px 14px; }
-  .creatorHead h2 { font-size: 22px; }
+  #creatorPanel { width: 380px; max-width: 52vw; padding: 10px 14px; }
   .swatch { width: 28px; height: 28px; }
 }
 

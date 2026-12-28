@@ -605,6 +605,14 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
   a time, so the model stays in view while you try things on; buying works
   from the open list as before. On an upright phone the row tightens and a
   long name wraps to two lines. The Body tab keeps its chips.
+  - Fix: the ring round a row's first colour (skin, eyes, hair) was cut off on
+    its left when it was the one picked. The panel's list scrolls, so it cuts
+    whatever sticks out, and now has room at both sides for the ring.
+  - Fix: the Tailor's three buttons (Random, Cancel, Done) fit their row on a
+    phone; Random stuck out to the panel's edge. They tighten by the width of
+    the row. On a small phone held sideways (667 by 375) they were off the
+    bottom of the panel altogether, Done with them: a short screen now has the
+    upright phone's short head and one line of tabs.
 - [x] **Phase 4, ashore content and fetch quests:**
   - [x] The Elder Tree at sea: a giant, detailed landmark tree with roots,
     an owl hollow, drifting clouds, birds and fireflies
