@@ -5631,6 +5631,13 @@ phases (some of the plans' own moves) can be picked up any time.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
   - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
     [rendering-plan.md](rendering-plan.md).
+  - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
+    at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
+    switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the
+    view from a town's bench has a soft background; the creator has one on High too. Low and Medium are as they were, pixel for pixel, in five moments.
+    The blur costs up to 0.27 ms on High on the development Mac, a little over the 0.2 it was allowed. High's worst view wasn't timed again: the machine was too busy.
+    Numbers, what is weak and the dials: *As built: 25.9* in [rendering-plan.md](rendering-plan.md). Looked at in the running game from the console: a hard turn, both runs,
+    a walk, the creator, a bench by day, dusk and night, a low sun, and every cut. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

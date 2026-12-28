@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { toon, outlineMaterial } from './toon.js';
 import { propMesh } from './props.js';
 import { clamp, damp, wrapAngle } from './util.js';
+import { SOFT } from './render/lens-rules.js';
 import {
   SKIN_TONES, HAIR_COLORS, EYE_COLORS, EYE_SHAPES, HEAD_SHAPES, CLOTH_COLORS, FIXED_COLOR,
   stylesFor, styleInfo, owns, listed, lockText, normalizeProfile, randomProfile, color,
@@ -92,7 +93,8 @@ export class Creator {
     scene.add(this.pivot);
     this.scene = scene;
     this.camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
-    this.view = { scene, camera: this.camera };
+    // (`soft`: what stands behind the turntable is out of focus, on High and Ultra: render/soft-focus.js)
+    this.view = { scene, camera: this.camera, soft: { at: 'creator', from: 0, whole: 1, k: 1 } };
   }
 
   // ---------------------------------------------------------------- open/close
@@ -400,6 +402,7 @@ export class Creator {
     const cam = this.camera;
     cam.position.set(0, this.cam.y + 0.15 + this.cam.dist * 0.08, this.cam.dist);
     cam.lookAt(0, this.cam.y, 0);
+    this.view.soft.from = this.cam.dist + SOFT.creator[0]; this.view.soft.whole = this.cam.dist + SOFT.creator[1];
     cam.aspect = W / H;
     if (ox || oy) cam.setViewOffset(W, H, ox, oy, W, H); else cam.clearViewOffset();
     cam.updateProjectionMatrix();

@@ -383,6 +383,10 @@ src/
   render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge, finer round you on foot
   render/contact.js the dark line where things touch: corners, and the last half metre of the sun's shadows
   render/contact-rules.js its reach and its two tones, taken from the light there is (pure)
+  render/lens-rules.js what the lens does to a finished frame, as numbers: how far things smear and when, when a low sun throws shafts, what goes soft (pure)
+  render/motion-blur.js motion blur at the helm, on a slide and on a run; you and your ship stay sharp
+  render/light-shafts.js shafts of light past what stands before a low sun (Ultra)
+  render/soft-focus.js a soft background, in the creator and at a town's bench
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
