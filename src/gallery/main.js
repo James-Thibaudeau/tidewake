@@ -92,14 +92,14 @@ function boot() {
     if (ocean.mesh.visible) camera.position.y = Math.max(camera.position.y, waveHeight(camera.position.x, camera.position.z) + 1.8);
     camera.lookAt(T);
     if (orbit.name === 'sun') lookSunward();
+    if (orbit.name === 'against') lookSunward(0);
     if (camera.fov !== orbit.fov) { camera.fov = orbit.fov; camera.updateProjectionMatrix(); }
   }
 
   /** `view=sun`: from astern of the subject on the sun's bearing, looking most of the way up to the disc. */
   const _sun = new THREE.Vector3();
-  function lookSunward() {
+  function lookSunward(off = 0.16) { // (a little off the bearing, so the mast is not across the disc)
     const S = env.sunAt(dayT, _sun), T = orbit.target, h = Math.hypot(S.x, S.z) || 1, up = Math.max(0, Math.asin(clamp(S.y, -1, 1))) * 0.75;
-    const off = 0.16; // a little off the bearing, so the mast is not across the disc
     camera.position.set(T.x - ((S.x * Math.cos(off) - S.z * Math.sin(off)) / h) * orbit.dist, camera.position.y, T.z - ((S.z * Math.cos(off) + S.x * Math.sin(off)) / h) * orbit.dist);
     if (ocean.mesh.visible) camera.position.y = Math.max(camera.position.y, waveHeight(camera.position.x, camera.position.z) + 1.8);
     camera.lookAt(camera.position.x + (S.x / h) * Math.cos(up), camera.position.y + Math.sin(up), camera.position.z + (S.z / h) * Math.cos(up));

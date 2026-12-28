@@ -15,6 +15,7 @@
 //                hose, arms up, when it hauls you out.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from './toon.js';
+import { madeOf } from './render/surface-geo.js';
 import { TAU, clamp, damp, lerp } from './util.js';
 import { NECK_Y } from './outfits.js';
 
@@ -32,7 +33,8 @@ export function diveGear(explorer, scene, tier = 1) {
   const mat = (color) => { const m = toonMaterial({ color, gradientMap: toonGradient() }); mats.push(m); return m; };
   const basic = (p) => { const m = new THREE.MeshBasicMaterial(p); mats.push(m); return m; };
   const copper = mat(COPPER), brass = mat(BRASS), lead = mat(LEAD), glass = basic({ color: '#12303f' }), glint = basic({ color: '#bfeaf5' });
-  const add = (to, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(keep(geo), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); to.add(o); return o; };
+  const OF = new Map([[copper, 'brass'], [brass, 'brass'], [lead, 'iron']]); // what each is made of (render/surfaces.js)
+  const add = (to, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(keep(OF.has(m) ? madeOf(geo, OF.get(m)) : geo), m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); to.add(o); return o; };
 
   // ---- the helmet, on the head
   const helmet = new THREE.Group();
@@ -81,7 +83,7 @@ export function diveGear(explorer, scene, tier = 1) {
 
   // ---- the hose: short pieces from the helmet up to the ship, in a curve that straightens as it goes taut
   const hoseMat = mat('#ffffff');
-  const hose = new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(0.045, 0.045, 1, 6).translate(0, 0.5, 0)), hoseMat, HOSE);
+  const hose = new THREE.InstancedMesh(keep(madeOf(new THREE.CylinderGeometry(0.045, 0.045, 1, 6).translate(0, 0.5, 0), 'leather', 1)), hoseMat, HOSE);
   hose.name = 'dive:hose';
   hose.frustumCulled = false;
   const rubber = new THREE.Color(tier >= 2 ? '#7a3328' : '#2f2a26'), coupling = new THREE.Color(BRASS);

@@ -5605,7 +5605,13 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6c what the port towns are made of ([#246](https://github.com/James-Thibaudeau/tidewake/pull/246)): **built, and its look agreed (2026-12-27)**; it goes in after 25.6b. On Medium, High and Ultra every town, from the
+  - [x] 25.6a surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
+    buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
+    Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
+    What stayed plain and why: *As built: 25.6a* in [rendering-plan.md](rendering-plan.md). Looked at before and after on 22 gallery sheets, and tried from the console
+    in a town, the wardrobe, a storm, a dive and by a whale, dolphins, turtles, an iceberg, a bottle and a castaway. Looked at by hand: it looks right. Not tried on Medium, Ultra, a phone or an M1.
+    `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror` is High without any surfaces, to compare.
+  - [ ] 25.6c what the port towns are made of ([#246](https://github.com/James-Thibaudeau/tidewake/pull/246)): **built, and its look agreed (2026-12-27)**. On Medium, High and Ultra every town, from the
     sea and on foot, says what it is: courses in stone and brick, tiles, thatch, weatherboards, planks, plaster, rope, cloth, iron,
     and streets that take the rain. The pagoda inside and New Saltmarsh too. Windows, lamps and paper screens glow as they did. Low is as it was, pixel for pixel.
     It costs 0.24 to 0.42 ms a frame in a street on the development Mac. What was built, five new surfaces and what is weak: *As built: 25.6c* in [rendering-plan.md](rendering-plan.md).
@@ -5638,6 +5644,13 @@ phases (some of the plans' own moves) can be picked up any time.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
   - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
     [rendering-plan.md](rendering-plan.md).
+  - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
+    at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
+    switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the
+    view from a town's bench has a soft background; the creator has one on High too. Low and Medium are as they were, pixel for pixel, in five moments.
+    The blur costs up to 0.27 ms on High on the development Mac, a little over the 0.2 it was allowed. High's worst view wasn't timed again: the machine was too busy.
+    Numbers, what is weak and the dials: *As built: 25.9* in [rendering-plan.md](rendering-plan.md). Looked at in the running game from the console: a hard turn, both runs,
+    a walk, the creator, a bench by day, dusk and night, a low sun, and every cut. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

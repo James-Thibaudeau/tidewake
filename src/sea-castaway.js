@@ -7,17 +7,18 @@
 // CastawayEvent in castaways.js; this file only draws them. The passenger on
 // your deck is rescue.js.
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline, propOutline } from './props.js';
+import { part as plainPart, merge, propMaterial, thinOutline, propOutline } from './props.js';
+import { made, making } from './made.js';
 import { glowTexture } from './world.js';
 import { waveHeight } from './waves.js';
 import { Explorer } from './explorer.js';
 import { CastawayEvent } from './castaways.js';
 import { headingOf, lerp, smoothstep, TAU } from './util.js';
 
-const PI = Math.PI;
+const PI = Math.PI, part = making(plainPart);
 export const SAND_TOP = 0.9;   // the crest of the sand above the still sea, in metres
 const SAND_DEEP = 1.4;         // how far down the mound's body goes below the crest
-const SAND = { dry: '#ecd9a4', wet: '#c9ae78', wood: '#9b8466', grey: '#7d7366', ember: '#ff9a3a', flame: '#ffd36a' };
+const SAND = { dry: made('sand', '#ecd9a4'), wet: made('wetSand', '#c9ae78'), wood: made('bark', '#9b8466'), grey: made('stone', '#7d7366'), ember: '#ff9a3a', flame: '#ffd36a' };
 
 // ------------------------------------------------------------------ the sand
 /** The sandbar, `len` metres long along z: { group, flame, smoke, shirt, foam, spots } (spots: where people stand, the post, the fire). */
@@ -29,8 +30,8 @@ export function buildSandbar(len = 12) {
     part(new THREE.SphereGeometry(1, 28, 12), SAND.dry, { y: SAND_TOP - SAND_DEEP, sx: 2.6, sy: SAND_DEEP, sz: half }),
     part(new THREE.SphereGeometry(1, 28, 10), SAND.wet, { y: SAND_TOP - SAND_DEEP - 0.25, sx: 3.1, sy: SAND_DEEP, sz: half + 0.6 }),
     // a few shells and a starfish on the crest
-    part(new THREE.ConeGeometry(0.12, 0.08, 5), '#f6e8dc', { x: 0.9, y: SAND_TOP - 0.05, z: 1.6 }),
-    part(new THREE.ConeGeometry(0.1, 0.06, 5), '#f0c9b8', { x: -1.0, y: SAND_TOP - 0.12, z: -2.2 }),
+    part(new THREE.ConeGeometry(0.12, 0.08, 5), made('shell', '#f6e8dc'), { x: 0.9, y: SAND_TOP - 0.05, z: 1.6 }),
+    part(new THREE.ConeGeometry(0.1, 0.06, 5), made('shell', '#f0c9b8'), { x: -1.0, y: SAND_TOP - 0.12, z: -2.2 }),
     part(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 5), '#e8784c', { x: -0.7, y: SAND_TOP - 0.06, z: 2.6, sz: 0.4 }),
   ]);
   group.add(new THREE.Mesh(sand, propMaterial));
@@ -45,7 +46,7 @@ export function buildSandbar(len = 12) {
   const post = merge([
     part(new THREE.CylinderGeometry(0.09, 0.13, 2.6, 6), SAND.wood, { x: 0.9, y: SAND_TOP + 0.9, z: postZ, rz: 0.08 }),
     part(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 5), SAND.wood, { x: 0.95, y: SAND_TOP + 2.0, z: postZ, rz: PI / 2 }),
-    part(new THREE.TorusGeometry(0.1, 0.025, 4, 8), '#d8c79c', { x: 0.95, y: SAND_TOP + 2.0, z: postZ, ry: PI / 2 }),
+    part(new THREE.TorusGeometry(0.1, 0.025, 4, 8), made('rope', '#d8c79c'), { x: 0.95, y: SAND_TOP + 2.0, z: postZ, ry: PI / 2 }),
   ]);
   group.add(new THREE.Mesh(post, propMaterial), new THREE.Mesh(post, thinOutline));
   const shirt = new THREE.Group();
@@ -65,7 +66,7 @@ export function buildSandbar(len = 12) {
   fire.position.set(0.6, SAND_TOP - 0.08, fireZ);
   const stones = [];
   for (let k = 0; k < 7; k++) { const a = (k / 7) * TAU; stones.push(part(new THREE.DodecahedronGeometry(0.13, 0), SAND.grey, { x: Math.cos(a) * 0.36, y: 0.04, z: Math.sin(a) * 0.36, sy: 0.7 })); }
-  stones.push(part(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5), '#5a4330', { y: 0.1, rz: 1.2 }), part(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5), '#5a4330', { y: 0.12, rz: -1.2, ry: 1.1 }));
+  stones.push(part(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5), made('bark', '#5a4330'), { y: 0.1, rz: 1.2 }), part(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 5), made('bark', '#5a4330'), { y: 0.12, rz: -1.2, ry: 1.1 }));
   fire.add(new THREE.Mesh(merge(stones), propMaterial));
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.5, 6), new THREE.MeshBasicMaterial({ color: SAND.flame }));
   flame.position.y = 0.32;
@@ -87,7 +88,7 @@ export function buildSandbar(len = 12) {
 // ------------------------------------------------------------------ the goat
 /** A white goat, about 1.1 m nose to tail, facing +z: { group, head }. */
 export function buildGoat() {
-  const white = '#f3efe6', shade = '#d9d2c4', horn = '#8d7a62', hoof = '#3b3430';
+  const white = '#f3efe6', shade = '#d9d2c4', horn = made('shell', '#8d7a62'), hoof = made('shell', '#3b3430');
   const body = [
     part(new THREE.SphereGeometry(0.3, 12, 8), white, { y: 0.62, sx: 0.85, sz: 1.5 }),
     part(new THREE.ConeGeometry(0.05, 0.16, 5), white, { y: 0.74, z: -0.44, rx: -1.1 }), // the tail, up
@@ -120,7 +121,7 @@ export function buildGoat() {
 // ------------------------------------------------------------ the fishing boat
 /** A small fishing boat, about 7 m long, bow to +z, with a wheelhouse, a stubby mast and nets: { group, skipper (an anchor point on deck) }. */
 export function buildFishingBoat() {
-  const hull = '#2f6c8c', trim = '#f2ece0', red = '#b9452f', deck = '#a77d52', glass = '#9fd0e6';
+  const [hull, trim, red] = ['#2f6c8c', '#f2ece0', '#b9452f'].map((hex) => made('planed', hex)), deck = made('wood', '#a77d52'), glass = made('glass', '#9fd0e6');
   const parts = [
     // the hull: a long half-cylinder, pinched at the bow and cut square at the stern
     part(new THREE.CylinderGeometry(1.25, 1.25, 7, 12, 1, false, -PI / 2, PI), hull, { y: 0.9, rx: PI / 2, sz: 0.85 }),
@@ -136,8 +137,8 @@ export function buildFishingBoat() {
     part(new THREE.BoxGeometry(1.7, 0.12, 1.9), red, { y: 2.26, z: -1.2 }),
     part(new THREE.BoxGeometry(1.2, 0.4, 0.05), glass, { y: 1.8, z: -0.38 }),
     // the mast and a furled tan sail, and a lamp
-    part(new THREE.CylinderGeometry(0.06, 0.08, 4, 6), deck, { y: 2.9, z: 1.2 }),
-    part(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 8), '#c9a46a', { y: 2.2, z: 0.1, rx: PI / 2 + 0.12 }), // the sail, furled on its boom
+    part(new THREE.CylinderGeometry(0.06, 0.08, 4, 6), made('spar', '#a77d52'), { y: 2.9, z: 1.2 }),
+    part(new THREE.CylinderGeometry(0.16, 0.16, 2.2, 8), made('sailcloth', '#c9a46a'), { y: 2.2, z: 0.1, rx: PI / 2 + 0.12 }), // the sail, furled on its boom
     part(new THREE.SphereGeometry(0.1, 6, 5), '#ffe08a', { y: 4.9, z: 1.2 }),
     // a heap of net and floats at the stern
     part(new THREE.SphereGeometry(0.6, 8, 6), '#6f8a6a', { y: 1.0, z: -2.7, sy: 0.4, sx: 1.2 }),

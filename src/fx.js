@@ -8,6 +8,7 @@
 //   contact     the dark line where things touch: occlusion, and the last half metre of the sun's shadows
 //   sea-mirror  what the sea mirrors: the sky, and the ship and the land, from a small picture of them (sea-picture)
 //   cel-shadows three's cascaded shadow maps (CSM addon), folded into the 2-tone cel band
+//   motion-blur, light-shafts, soft-focus   what the lens does to a finished frame (lens-rules: how much of each, and when)
 //   drawing     what a thing in the scene may ask for, or be asked, while a frame is drawn
 // The rim light is the toon material's (toon.js). This file turns them on and has them follow the sky's
 // sun or moon, the weather and the view.
@@ -27,6 +28,7 @@ import { SkyLight } from './render/sky-light.js';
 import { installMirror, setMirror } from './render/sea-mirror.js';
 import { SeaPicture } from './render/sea-picture.js';
 import { fromHemi, lightOn } from './render/sky-rules.js';
+import { blurFor, shaftsFor } from './render/lens-rules.js';
 import { installSurfaces, surfaceUniforms, stepWet } from './render/toon-light.js';
 import { clamp, lerp } from './util.js';
 
@@ -44,6 +46,9 @@ export function fxFlags(quality) {
   f.tone = TONES.includes(Q.get('tone')) ? Q.get('tone') : TONES[0];
   f.mirrored = f.mirror ? T.mirrored || 0 : 0;
   f.touch = T.touch || 1;
+  // (the lens works on TAA's picture and what TAA knows of how things move; the finish adds the shafts)
+  f.blur &&= f.taa; f.soft &&= f.taa; f.shafts &&= f.taa && f.grade;
+  f.softAt = f.soft ? T.softAt || [] : [];
   f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
   return f;
 }
@@ -52,6 +57,7 @@ export function fxFlags(quality) {
 const _v = new THREE.Vector3();
 const _c = new THREE.Color();
 const _nine = new Float64Array(27);
+const CALM = '(prefers-reduced-motion: reduce)';
 const _sky = { fixed: null, golden: 0, night: 0, overcast: 0, storm: 0, ash: 0 };
 
 export class FX {
@@ -63,6 +69,8 @@ export class FX {
     this.camState = '';
     this.setupMats = new WeakSet();
     this.enabled = true; // master switch for A/B: tidewake.fx.setEnabled(false)
+    this.blurOn = true;  // the player's switch for motion blur (the pause menu)
+    this.asksCalm = typeof matchMedia === 'undefined' ? null : matchMedia(CALM);
 
     rimUniforms.uRimStrength.value = 0;
     glowBoost.value = f.bloom ? 2.4 : 1;
@@ -102,6 +110,26 @@ export class FX {
       o.receiveShadow = true;
       this.setupMaterial(m);
     });
+  }
+
+  /** Does the player's system ask for less motion? Then there is no motion blur, whatever the switch says. */
+  get calm() { return !!this.asksCalm?.matches; }
+
+  /** What the lens does in this moment (render/lens-rules.js). */
+  lens(game, view, fixed) {
+    const P = this.pipeline, env = game.env, w = game.weather?.p, B = P?.blur;
+    if (B) {
+      const on = this.blurOn && !this.calm, ctl = game.ashore?.ctl;
+      B.want = on && fixed !== 'studio' ? blurFor({ mode: game.mode, spyglass: !!game.spyOn, ride: ctl?.ride, run: ctl?.run }) : 0;
+      if (!on) B.k = 0;
+      // (you and your ship stay sharp)
+      P.mover.yours = B.want || B.k > 0 ? [game.boat?.group, game.boat?.explorer?.root].filter(Boolean) : null;
+    }
+    if (P?.shafts) {
+      P.shafts.k = shaftsFor({ up: env.sunDir.y, overcast: env.overcast, storm: w?.storm, ash: w?.ash, fog: w?.fog, fixed }) * (view.scene.fog?.airK ?? 1);
+      P.shafts.dir.copy(env.sunDir);
+      P.shafts.color.copy(env.uniforms.uSunCol.value);
+    }
   }
 
   /** The canvas has a new size (the renderer's own, set already). */
@@ -171,6 +199,8 @@ export class FX {
       _sky.golden = env.golden; _sky.night = env.night; _sky.overcast = env.overcast; _sky.storm = w?.storm ?? 0; _sky.ash = w?.ash ?? 0;
       this.pipeline.grade.aim(_sky);
     }
+
+    this.lens(game, view, fixed);
 
     if (f.edges) {
       const u = this.pipeline.ink.uniforms;

@@ -342,7 +342,7 @@ and compared.
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
-| 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
+| 25.9 | **Movement. Built, waiting to be played.** Motion blur, light shafts, the soft background (see *As built: 25.9*) | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
 
 - **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
@@ -593,6 +593,42 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.6a
+
+People, creatures, the other ships and the dive sites say what they are made of. Only surfaces changed: no shape,
+colour, collider or triangle.
+
+- **How a thing says it** (`src/made.js`): a colour that carries a surface, `made('brass', '#c9973a')`, given to `part`
+  wherever a colour goes (`outfit-kit.js`'s and `dive-kit.js`'s take them; `making(part)` makes any other do so). A plain
+  colour says nothing, so what isn't named stays as it was: skin, hair, fur, feathers and nearly all cloth.
+- **Three new surfaces**, last in the list: `leather` (boots, belts, straps, gloves, bags: a small soft highlight and
+  flecks), `hide` (wet skin: whales, dolphins, seals, the ray, the moray, the kraken: one hard highlight, faint streaks) and
+  `shell` (crabs, turtles, the clam, horn and hoof: growth lines).
+- **People:** what shows is leather, buckles, buttons, goggles, tools and shell beads. **Creatures:** hide and shell; the
+  Yeti has a wet nose and a net of rope. **At sea:** the iceberg is ice, the bottle glass, the castaway's sandbar sand,
+  bark and stone, the slipway and the wreck's buoy timber, rope and iron.
+- **Under water** nothing takes the rain (`dive-water.js` holds `uWet` at 0 for all it draws). Brass and copper, iron, hide
+  and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader already paints
+  their marks. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
+- **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
+  `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
+  its own).
+- **A bug met on the way, mended in 25.6b:** `sqrt( own )` in `toon-light.js` gives no number at all where a multisampled edge pushes a
+  blended colour just under 0, for anything that mirrors the sky. In rain that is whatever faces up and takes the wet. It came out as black
+  blocks in the kraken's reflection, and a pixel or so on Thorn Cove's beach in a storm. 25.6b has `sqrt( max( own, 0.0 ) )`: with it those views count no bad
+  pixels, and the ship and Thorn Cove are the same to the pixel in 28 views.
+- **Wet hide has no mirror,** by its look and not to dodge that: with one, faint bands of sky broke up the whale's two flat tones.
+- **Looks different, beyond the shine:** the low sand of the castaway's bar turns wet along a wandering line, as Thorn Cove's
+  does, and the kraken carries a row of small highlights, one a segment.
+- **Cost:** nothing that could be measured, against 0.6 ms allowed. The scene alone was drawn at 4096×3072 and the times brought back
+  to High's size. Surfaces switched on and off in turn (about 50 readings each, the quiet end): −0.2 to 0.2 ms in Port Haven on foot, a dive, and by a
+  whale and an iceberg. High built with and without surfaces, two loads each in one tab, the lowest reading: 0.70 and 0.75 ms in the town, 1.06 and 1.48
+  in the dive, 1.39 and 1.89 by the whale. The graphics card was busy with other sessions and whole frames swung by 5 ms
+  (some of those runs read 1 to 3 ms more with surfaces in, others less), so `views()` is worth running again on a quiet machine.
+- **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
+- **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
+- **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.
+
 ### As built: 25.6c
 
 The port towns: all four styles, the eastern in its three looks, from the sea and on foot, with their
@@ -758,12 +794,65 @@ The sea's reflections still flicker a little by day and more at night. The count
 Count it as before (*Flicker, measured*): the camera creeping by less than a pixel a frame, mirror on and off, and the pixels that jump. That count missed
 what was seen by day, so judge it at a real turn's speed too, on a recording or by hand. It has to stay near 0.5 ms on High, which it already spends.
 
+### As built: 25.9
+
+- **The order in a frame:** … ink → TAA → shafts worked out → soft background → motion blur → bloom, the shafts added, exposure, tone. All
+  three work on TAA's finished picture, and TAA never sees what they made of it, so nothing smeared is smeared again. How much of each and
+  when is `render/lens-rules.js` (pure).
+
+**Motion blur** (`render/motion-blur.js`; High and Ultra)
+
+- **Length:** what a thing moves in a quarter of a sixtieth of a second, by the clock and not by the frame, so it is as long at 30 frames a second as at
+  144. The first pixel a frame doesn't count, and it is never over 12 pixels (in a picture 1536 high; in step with the size).
+- **Only at the helm, on a slide and on a run** (`blurFor`). The plan wanted none on a walk, and no length could tell the two apart: walking sideways
+  swings the camera faster than a hard turn at sea does. So on foot it is off, and eases in as a slide or a run starts. Off through the spyglass.
+- **You and your ship are sharp**, and nothing is smeared across you: the motion buffer marks both (`mover.yours`), and TAA hands on how far
+  each pixel moved in its picture's alpha, so the blur reads each spot once. A pixel mixes only with those that move as it does.
+- **Cuts:** a frame after a cut has no smear. Looked at frame by frame: docking, casting off, the wardrobe, landing, stepping ashore and back, a teleport: none.
+  In a wreck the sea's last movement eases out in the first moments, then none.
+- **The switch** is *Motion blur* in the pause menu; it works at once. It is off and can't be pressed on Low and Medium, with effects off, and where the system asks for reduced motion (the note says why).
+  It is kept with the settings (`blur`), not in the save; settings from before it have it on.
+
+**Light shafts** (`render/light-shafts.js`; Ultra)
+
+- The bright sky close round the sun is drawn small, and each pixel looks along its own way to the sun: what stands before it throws a dark ray, a gap a bright one.
+- **A bare sun throws none.** The first two tries put a warm veil over the ship whenever the sun was low. Now they show only when a sail, ropes, a roof, a hill or a
+  cloud is before it. They are gone once the sun's sine is 0.2: higher, the open sky beside it is too dim to be told from a hidden one, and the veil was back.
+- None in a storm, fog, ash, under cloud, under water or at night.
+
+**The soft background** (`render/soft-focus.js`): in the creator on High and Ultra, at a town's bench on Ultra. A view asks for it (`view.soft`), and only those two may; the
+check says so. At the bench it fades with the light, as it put out the stars.
+
+- **Low and Medium** draw what they drew: 0 pixels differ from before in the same five seeded moments (sea, hard turn, sunset, bench, creator). High with the switch off is at most 2 steps of 255 out in 0.3%
+  of values at sea, and 14 in 0.1% at the bench (two runs of the old one differ there by 1).
+- **`?fx=`** takes `blur`, `shafts` and `soft`. `debug.passes()` has *motion blur*, *light shafts* and *soft background*. Gallery: sheet `shafts`, view `against` (on Ultra: `quality=ultra`).
+- **The checks:** `render` holds who has what, the lengths at any frame rate and size, where the blur may be, when there may be shafts, and who may ask for a soft background; `save` holds old settings.
+- **Cost**, 2048×1536, development Mac, 2026-12-27, each pass drawn many times over and divided, in ms:
+
+  | | Setting | Cost |
+  | --- | --- | --- |
+  | Motion blur, the whole picture smearing (a hard turn) | High | **0.25 to 0.27** |
+  | Motion blur, sailing nearly straight | High | 0.07 |
+  | Motion blur, nothing moving | High | 0.08 to 0.09 |
+  | Light shafts, all three small passes | Ultra | 0.06 |
+  | Soft background, creator and bench alike (not in play) | High, Ultra | 0.5 to 0.6 |
+
+  **At its worst the blur is a little over the 0.2 allowed**, and under it otherwise. Fewer looks along a smear would mend that and show as copies.
+  **High's worst view was not timed again with this in.** 25.8 left it at 4.90 (open sea, sunset), so with the blur at its worst it should come to about 5.2, against 5.7
+  allowed. That is a sum, not a reading: other sessions kept the graphics card at 97% all evening, and the same view read three times what it had that afternoon. Run `tidewake.debug.views()` when the machine is quiet.
+- **Still weak:**
+  - Something behind you that moves fast is cut off sharp at your outline, as nothing is known of what you hide.
+  - Shafts know only the sky in the picture: a sun more than a quarter of the picture's height outside it throws none.
+  - They are faint, on purpose. `SHAFTS.strength` and `BLUR.shutter` are the dials.
+- **Not tried:** by hand, on a phone, in Safari, on an M1, or on another make of graphics card.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
-`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`. `fx.js` stays as the
+`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`,
+`lens-rules.js` (pure), `motion-blur.js`, `light-shafts.js`, `soft-focus.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 

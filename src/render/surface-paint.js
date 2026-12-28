@@ -125,6 +125,9 @@ const PAINT = {
   iron(T) { T.flecks(24, 3.4, 0.03, { deep: 1.1 }); T.blotch(6); },
   glass() {}, skin() {},
   cloth(T) { for (let i = 0; i < 4; i++) T.stroke([[0, i / 4], [1, i / 4]], 1.2, { taper: 0, deep: 0.3 }); },
+  leather(T) { T.flecks(16, 2, 0.09, { lie: Math.PI / 2, spread: 0.9, deep: 0.8 }); },
+  hide(T) { T.grain(7, 1.8, 0.34, { sway: 0.02, deep: 0.6 }); T.flecks(5, 1.6, 0.05, { lie: 0.5, spread: 0.6 }); },
+  shell(T) { for (let i = 0; i < 5; i++) { const v = (i + 0.5) / 5, a = 0.02 + T.rng() * 0.02; T.stroke([0, 1, 2, 3, 4, 5, 6].map((k) => [k / 6, v + a * Math.sin((k / 6) * TAU + i)]), 2.2, { taper: 0, deep: 0.9 }); } T.blotch(4); },
   // straws down the slope, and the ragged foot of each layer across them
   thatch(T) {
     T.grain(46, 1.9, 0.2, { sway: 0.012 });

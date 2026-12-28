@@ -330,6 +330,7 @@ src/
   explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
   outfits.js      geometry for the clothes: tops, bottoms, boots, neckwear, bags, and the surface they lie on
   outfit-kit.js   the helpers every wearable is built with, and the head's size and place
+  made.js         colours that say what a thing is made of (brass, leather, hide), for people, creatures and what they carry
   outfit-head.js  the head: its shapes, the nose and ears, where the face goes
   outfit-face.js  the face texture: eyes, brows, mouth, cheeks
   outfit-hair.js  the hair styles, in locks from a scalp with a hairline
@@ -385,6 +386,10 @@ src/
   render/cel-shadows.js the sun's shadow maps in cascades, with a hard cel edge, finer round you on foot
   render/contact.js the dark line where things touch: corners, and the last half metre of the sun's shadows
   render/contact-rules.js its reach and its two tones, taken from the light there is (pure)
+  render/lens-rules.js what the lens does to a finished frame, as numbers: how far things smear and when, when a low sun throws shafts, what goes soft (pure)
+  render/motion-blur.js motion blur at the helm, on a slide and on a run; you and your ship stay sharp
+  render/light-shafts.js shafts of light past what stands before a low sun (Ultra)
+  render/soft-focus.js a soft background, in the creator and at a town's bench
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air
@@ -392,7 +397,7 @@ src/
   render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
   render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
-  render/surfaces.js what things are made of, as data: 27 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surfaces.js what things are made of, as data: 30 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
   render/surface-maps.js those marks as one texture array
   render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge

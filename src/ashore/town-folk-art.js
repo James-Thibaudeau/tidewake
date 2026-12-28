@@ -13,7 +13,7 @@
 //   art.update(eye, t, ground)    each frame, after the crowd's: eye is the camera's place
 //   art.cost                      what it comes to, by count (as peopleCost says it may)
 import * as THREE from 'three';
-import { part, mergeParts } from '../outfits.js';
+import { part, mergeParts, made } from '../outfits.js';
 import { toonMaterial, toonGradient, outlineMaterial, outlineNormals } from '../toon.js';
 import { pieces, HIP, HIP_X, SHOULDER, SHOULDER_X } from '../eruption-folk-art.js';
 import { FIGURE } from '../town-people.js';
@@ -24,10 +24,12 @@ const Q = { fine: 0.72, plain: 0.4 };      // how round: pieces(q)
 const BODY = 0, HEAD = 1, ARM_L = 2, ARM_R = 3, LEG_L = 4, LEG_R = 5, HEM = 6, LAMP = 7, BONES = 8;
 const NECK = 1.47, HAND = -0.6;
 const GLASS = '#ffd98a';
+// what the things they hold are made of (render/surfaces.js); the lantern's glass is a light, and stays plain
+const spar = (hex) => made('spar', hex), iron = (hex) => made('iron', hex), brass = (hex) => made('brass', hex);
 // the goat's colours (sea-castaway.js's), and where her neck and her legs are jointed: [y, z]
-const GOAT = { white: '#f3efe6', shade: '#d9d2c4', horn: '#8d7a62', hoof: '#3b3430', neck: [0.76, 0.38], hip: [0.52, 0.27], wide: 0.13, tail: [0.76, -0.41] };
+const GOAT = { white: '#f3efe6', shade: '#d9d2c4', horn: made('shell', '#8d7a62'), hoof: made('shell', '#3b3430'), neck: [0.76, 0.38], hip: [0.52, 0.27], wide: 0.13, tail: [0.76, -0.41] };
 // …and the bull's
-const BULL = { coat: '#5a3a30', dark: '#3a2622', muzzle: '#c79a84', horn: '#efe3c8', hoof: '#2a2220', neck: [1.14, 0.62], hip: [0.74, 0.5], wide: 0.25, tail: [1.2, -0.86] };
+const BULL = { coat: '#5a3a30', dark: '#3a2622', muzzle: '#c79a84', horn: made('shell', '#efe3c8'), hoof: made('shell', '#2a2220'), neck: [1.14, 0.62], hip: [0.74, 0.5], wide: 0.25, tail: [1.2, -0.86] };
 const BEASTS = { goat: GOAT, bull: BULL }, beastOf = (L) => (L.goat ? 'goat' : L.bull ? 'bull' : null);
 const CAPE = 0.95;                         // how far forward the arm that holds the cape is raised (CARRY's): the cape hangs straight from it
 
@@ -57,15 +59,15 @@ function extras(q) {
     shawl: [part(cyl(0.13, 0.345, 0.28, 12), W, { y: 1.35, sz: 0.82 }), ...(fine ? [part(new THREE.ConeGeometry(0.14, 0.24, 4), W, { y: 1.14, z: 0.2, rx: Math.PI, sz: 0.25 })] : [])],
     neck: [part(cyl(0.12, 0.15, 0.075, 10), W, { y: 1.465, sz: 0.9 }), ...(fine ? [part(box(0.07, 0.13, 0.03), W, { x: 0.04, y: 1.39, z: 0.165, rz: 0.2, rx: -0.15 })] : [])],
     // held, or worn for the trade
-    hammer: [part(cyl(0.017, 0.017, 0.34, 6), '#a07040', { y: HAND, z: 0.1, rx: Math.PI / 2 }), part(box(0.07, 0.15, 0.07), '#6d737b', { y: HAND, z: 0.27 })],
-    brush: [part(cyl(0.014, 0.014, 0.26, 6), '#c9a46a', { y: HAND, z: 0.1, rx: Math.PI / 2 }), part(box(0.075, 0.03, 0.05), '#8a8f96', { y: HAND, z: 0.235 }), part(box(0.075, 0.028, 0.08), '#e8413a', { y: HAND, z: 0.295 })],
-    rope: [part(new THREE.TorusGeometry(0.15, 0.036, 4, 12), '#cdb481', { y: HAND - 0.13, ry: 0.25, sz: 1.5 })],
-    stick: [part(cyl(0.019, 0.015, 0.8, 6), '#7a4e2c', { y: HAND - 0.38, z: 0.1, rx: 0.22 }), part(box(0.035, 0.04, 0.12), '#7a4e2c', { y: HAND + 0.02, z: 0.02 })],
+    hammer: [part(cyl(0.017, 0.017, 0.34, 6), spar('#a07040'), { y: HAND, z: 0.1, rx: Math.PI / 2 }), part(box(0.07, 0.15, 0.07), iron('#6d737b'), { y: HAND, z: 0.27 })],
+    brush: [part(cyl(0.014, 0.014, 0.26, 6), spar('#c9a46a'), { y: HAND, z: 0.1, rx: Math.PI / 2 }), part(box(0.075, 0.03, 0.05), iron('#8a8f96'), { y: HAND, z: 0.235 }), part(box(0.075, 0.028, 0.08), '#e8413a', { y: HAND, z: 0.295 })],
+    rope: [part(new THREE.TorusGeometry(0.15, 0.036, 4, 12), made('rope', '#cdb481'), { y: HAND - 0.13, ry: 0.25, sz: 1.5 })],
+    stick: [part(cyl(0.019, 0.015, 0.8, 6), spar('#7a4e2c'), { y: HAND - 0.38, z: 0.1, rx: 0.22 }), part(box(0.035, 0.04, 0.12), spar('#7a4e2c'), { y: HAND + 0.02, z: 0.02 })],
     tape: [1, -1].map((s) => part(box(0.035, 0.46, 0.012), '#f2d25a', { x: s * 0.085, y: 1.23, z: 0.185, rx: -0.09 })),
-    basket: [part(cyl(0.19, 0.13, 0.17, 10), '#b98a4e', { y: HAND - 0.26, z: 0.03, sx: 1.2, rx: 0.3 }), ...(fine ? [part(new THREE.TorusGeometry(0.17, 0.014, 3, 5, Math.PI), '#8a6234', { y: HAND - 0.18, z: 0.03, sy: 1.1 }), ...[['#d9a55a', -0.08, 0.0], ['#c8553a', 0.07, 0.05], ['#6f9a4a', 0.04, -0.07]].map(([c, x, z]) => part(ball(0.075, 5, 4), c, { x, y: HAND - 0.17, z: z + 0.03 }))] : [])],
-    fish: [part(ball(0.07, 8, 5), '#8fb0c4', { y: HAND - 0.17, sy: 2.6, sz: 0.55 }), part(new THREE.ConeGeometry(0.075, 0.12, 4), '#6d92a8', { y: HAND + 0.03, rx: Math.PI, sz: 0.4 })],
-    net: [part(new THREE.ConeGeometry(0.19, 0.62, n(9, 5), 1, true), '#6f8f7a', { y: HAND - 0.28, sz: 0.6 }), part(cyl(0.19, 0.19, 0.03, 9), '#c9b48a', { y: HAND - 0.58, sz: 0.6 })],
-    rake: [part(cyl(0.017, 0.017, 1.9, 6), '#a07040', { y: HAND + 0.28, z: 0.16, rx: 0.38 }), part(box(0.46, 0.14, 0.03), '#c9a46a', { y: HAND + 1.16, z: 0.51, rx: 0.38 })],
+    basket: [part(cyl(0.19, 0.13, 0.17, 10), made('rope', '#b98a4e'), { y: HAND - 0.26, z: 0.03, sx: 1.2, rx: 0.3 }), ...(fine ? [part(new THREE.TorusGeometry(0.17, 0.014, 3, 5, Math.PI), made('rope', '#8a6234'), { y: HAND - 0.18, z: 0.03, sy: 1.1 }), ...[['#d9a55a', -0.08, 0.0], ['#c8553a', 0.07, 0.05], ['#6f9a4a', 0.04, -0.07]].map(([c, x, z]) => part(ball(0.075, 5, 4), c, { x, y: HAND - 0.17, z: z + 0.03 }))] : [])],
+    fish: [part(ball(0.07, 8, 5), made('hide', '#8fb0c4'), { y: HAND - 0.17, sy: 2.6, sz: 0.55 }), part(new THREE.ConeGeometry(0.075, 0.12, 4), made('hide', '#6d92a8'), { y: HAND + 0.03, rx: Math.PI, sz: 0.4 })],
+    net: [part(new THREE.ConeGeometry(0.19, 0.62, n(9, 5), 1, true), '#6f8f7a', { y: HAND - 0.28, sz: 0.6 }), part(cyl(0.19, 0.19, 0.03, 9), spar('#c9b48a'), { y: HAND - 0.58, sz: 0.6 })],
+    rake: [part(cyl(0.017, 0.017, 1.9, 6), spar('#a07040'), { y: HAND + 0.28, z: 0.16, rx: 0.38 }), part(box(0.46, 0.14, 0.03), made('wood', '#c9a46a'), { y: HAND + 1.16, z: 0.51, rx: 0.38 })],
     // the goat, standing where a figure does and facing the same way; her legs hang from their joints at 0
     goat: [part(ball(0.3, 13, 9), GOAT.white, { y: 0.64, sx: 0.8, sy: 0.92, sz: 1.5 }), part(ball(0.2, 9, 6), GOAT.white, { y: 0.71, z: 0.3, sx: 0.85, sz: 0.95 })],
     goatHead: [
@@ -96,31 +98,31 @@ function extras(q) {
     ],
     bullFace: fine ? [
       ...[1, -1].flatMap((s) => [part(ball(0.045, 7, 5), '#f7f1e6', { x: s * 0.158, y: 1.2, z: 1.215 }), part(ball(0.029, 6, 4), '#1a1420', { x: s * 0.176, y: 1.197, z: 1.243 }), part(ball(0.024, 6, 4), '#5a2f2a', { x: s * 0.06, y: 1.01, z: 1.492 })]),
-      part(new THREE.TorusGeometry(0.052, 0.012, 4, 9), '#e8b23a', { y: 0.93, z: 1.49 }),
+      part(new THREE.TorusGeometry(0.052, 0.012, 4, 9), brass('#e8b23a'), { y: 0.93, z: 1.49 }),
     ] : [],
     bullLeg: [part(cyl(0.13, 0.08, 0.64, 7), BULL.coat, { y: -0.3 }), ...(fine ? [part(cyl(0.085, 0.1, 0.13, 7), BULL.hoof, { y: -0.675 })] : [])],
     bullTail: [part(cyl(0.028, 0.02, 0.56, 5), BULL.coat, { y: -0.26, z: -0.07, rx: 0.12 }), ...(fine ? [part(ball(0.06, 7, 4), BULL.dark, { y: -0.58, z: -0.11, sy: 1.8 })] : [])],
     // the matador's: a black hat with a bump each side, gold on the shoulders and down the front, and the cape: a red sheet spread on
     // a stick, held out ahead (turned back by as much as the arm is raised, so it hangs straight down)
     montera: [part(cap(0.168), W, { y: 1.7, z: -0.015, sy: 0.72, rx: -0.12 }), ...(fine ? [1, -1].map((s) => part(ball(0.066, 6, 4), W, { x: s * 0.15, y: 1.74, z: -0.015, sy: 0.85 })) : [])],
-    braid: fine ? [1, -1].flatMap((s) => [part(ball(0.085, 6, 4), '#eab83c', { x: s * SHOULDER_X, y: SHOULDER + 0.035, sy: 0.6 }), part(box(0.045, 0.36, 0.012), '#eab83c', { x: s * 0.075, y: 1.22, z: 0.19, rx: -0.09 })]) : [],
+    braid: fine ? [1, -1].flatMap((s) => [part(ball(0.085, 6, 4), brass('#eab83c'), { x: s * SHOULDER_X, y: SHOULDER + 0.035, sy: 0.6 }), part(box(0.045, 0.36, 0.012), brass('#eab83c'), { x: s * 0.075, y: 1.22, z: 0.19, rx: -0.09 })]) : [],
     cape: [
-      ...(fine ? [part(cyl(0.013, 0.013, 0.78, 5, true), '#a07040', { ...hung(0, 0.34), rx: CAPE + Math.PI / 2 })] : []),
+      ...(fine ? [part(cyl(0.013, 0.013, 0.78, 5, true), spar('#a07040'), { ...hung(0, 0.34), rx: CAPE + Math.PI / 2 })] : []),
       part(cyl(0.5, 0.6, 0.8, 4, !fine, Math.PI / 4), '#d8302a', { ...hung(-0.4, 0.36), rx: CAPE, sx: 0.05 }),
       ...(fine ? [[-0.17, 0.05], [0.17, -0.05]].map(([z, x]) => part(cyl(0.03, 0.085, 0.78, 5, true), '#c02824', { x: x * 0.5, ...hung(-0.41, 0.36 + z), rx: CAPE - z * 0.12 })) : []),
     ],
-    shovel: [part(cyl(0.017, 0.017, 1.3, 6), '#a07040', { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), '#8a6a4a', { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
-    spyglass: [part(cyl(0.034, 0.03, 0.18, 7), '#c9a44a', { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), '#6b4a32', { y: HAND, z: 0.25, rx: Math.PI / 2 })],
-    oilcan: [part(cyl(0.1, 0.13, 0.24, 8), '#b08a3a', { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), '#b08a3a', { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), '#8a6a2a', { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
+    shovel: [part(cyl(0.017, 0.017, 1.3, 6), spar('#a07040'), { y: HAND - 0.02, z: 0.1, rx: 0.2 }), part(box(0.3, 0.36, 0.03), made('wood', '#8a6a4a'), { y: HAND - 0.78, z: -0.05, rx: 0.2 })],
+    spyglass: [part(cyl(0.034, 0.03, 0.18, 7), brass('#c9a44a'), { y: HAND, z: 0.08, rx: Math.PI / 2 }), part(cyl(0.044, 0.038, 0.17, 7), made('leather', '#6b4a32'), { y: HAND, z: 0.25, rx: Math.PI / 2 })],
+    oilcan: [part(cyl(0.1, 0.13, 0.24, 8), brass('#b08a3a'), { y: HAND - 0.24, z: 0.02 }), part(new THREE.ConeGeometry(0.1, 0.1, n(8, 4)), brass('#b08a3a'), { y: HAND - 0.07, z: 0.02 }), part(cyl(0.016, 0.022, 0.24, 5), brass('#8a6a2a'), { y: HAND - 0.12, z: 0.17, rx: 0.7 })],
     lionDog: [part(ball(0.1, 8, 6), '#c9603a', { y: HAND - 0.02, z: 0.06, sy: 1.1 }), part(ball(0.085, 8, 6), '#c9603a', { y: HAND + 0.13, z: 0.1 }), part(ball(0.05, 6, 4), '#9c4428', { y: HAND + 0.11, z: 0.18, sx: 1.2, sy: 0.7 }), ...(fine ? [part(ball(0.05, 6, 4), '#9c4428', { y: HAND + 0.18, z: 0.03, sx: 1.5 }), part(new THREE.ConeGeometry(0.04, 0.12, 5), '#9c4428', { y: HAND + 0.1, z: -0.06 })] : [])],
     knitting: [part(box(0.2, 0.26, 0.03), '#a8483e', { y: 1.06, z: 0.24, rx: -0.12 }), ...[1, -1].map((s) => part(cyl(0.008, 0.008, 0.3, 4), '#e6d2a4', { x: s * 0.07, y: 1.2, z: 0.26, rz: s * 0.8 }))],
     // the lantern, hung from its ring at 0
-    lamp: [part(box(0.13, 0.025, 0.13), '#7a5426', { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), '#7a5426', { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), '#c9a44a', { y: -0.04 })] : [])],
+    lamp: [part(box(0.13, 0.025, 0.13), brass('#7a5426'), { y: -0.28 }), part(box(0.095, 0.14, 0.095), GLASS, { y: -0.2 }), part(new THREE.ConeGeometry(0.105, 0.07, 4), brass('#7a5426'), { y: -0.095, ry: Math.PI / 4 }), ...(fine ? [part(new THREE.TorusGeometry(0.045, 0.01, 3, 6), brass('#c9a44a'), { y: -0.04 })] : [])],
   };
 }
 
 const SMALL = ['hammer', 'brush', 'rope', 'stick', 'tape', 'fish', 'rake', 'spyglass', 'knitting'];   // not drawn from across a street
-const shapes = new Map();   // q -> { name: { position, normal, color, ink, count } }
+const shapes = new Map();   // q -> { name: { position, normal, color, surf (none: all of it plain), ink, count } }
 /** Every piece at `q`, once: its points, and which way its ink is pushed. */
 function shapesAt(q) {
   if (shapes.has(q)) return shapes.get(q);
@@ -128,7 +130,7 @@ function shapesAt(q) {
   for (const [name, parts] of Object.entries({ ...pieces(q), ...extras(q) })) {
     if (!parts.length) continue;
     const g = mergeParts(parts), A = g.attributes;
-    out[name] = { position: A.position.array, normal: A.normal.array, color: A.color.array, ink: outlineNormals(g), count: A.position.count };
+    out[name] = { position: A.position.array, normal: A.normal.array, color: A.color.array, surf: A.aSurf?.array, ink: outlineNormals(g), count: A.position.count };
     // (what is drawn on a face or a coat, not standing out from it, gets next to no ink of its own)
     const S = out[name], own = name === 'skin' || name === 'body', flat = name === 'brows' || name === 'splashes' || name.endsWith('Face');
     for (let i = 0; i < S.ink.length; i += 3) if (flat || (own && S.color[i] + S.color[i + 1] + S.color[i + 2] < 2.99)) for (let k = 0; k < 3; k++) S.ink[i + k] *= 0.01;
@@ -222,10 +224,10 @@ export class TownFolk {
       }
       return span;
     });
-    const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), ink = new Float32Array(n * 3), idx = new Uint16Array(n * 4), wgt = new Float32Array(n * 4), c = new THREE.Color();
+    const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), col = new Float32Array(n * 3), ink = new Float32Array(n * 3), surf = new Float32Array(n), idx = new Uint16Array(n * 4), wgt = new Float32Array(n * 4), c = new THREE.Color();
     let o = 0;
     for (const [S, bone, tint] of lists) {
-      pos.set(S.position, o * 3); nrm.set(S.normal, o * 3); ink.set(S.ink, o * 3); col.set(S.color, o * 3);
+      pos.set(S.position, o * 3); nrm.set(S.normal, o * 3); ink.set(S.ink, o * 3); col.set(S.color, o * 3); if (S.surf) surf.set(S.surf, o);
       c.set(tint);
       // (what is white takes the look's colour; a buckle or a button keeps its own; the lantern's glass is far brighter than white, since it is only out in the dark: it blooms)
       for (let i = o * 3; i < (o + S.count) * 3; i += 3) if (col[i] > 0.999 && col[i + 1] > 0.999 && col[i + 2] > 0.999) { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
@@ -234,9 +236,9 @@ export class TownFolk {
     }
     c.set(GLASS);
     for (let i = 0; i < col.length; i += 3) if (Math.abs(col[i] - c.r) + Math.abs(col[i + 1] - c.g) + Math.abs(col[i + 2] - c.b) < 1e-4) { col[i] *= 16; col[i + 1] *= 14; col[i + 2] *= 10; }
-    const attr = { position: [pos, 3], normal: [nrm, 3], color: [col, 3], skinIndex: [idx, 4], skinWeight: [wgt, 4] };
+    const attr = { position: [pos, 3], normal: [nrm, 3], color: [col, 3], aSurf: [surf, 1], skinIndex: [idx, 4], skinWeight: [wgt, 4] };
     const geo = new THREE.BufferGeometry(), inkGeo = new THREE.BufferGeometry();
-    for (const [k, [a, size]] of Object.entries(attr)) { const A = new THREE.BufferAttribute(a, size); geo.setAttribute(k, A); if (k !== 'color') inkGeo.setAttribute(k, A); }
+    for (const [k, [a, size]] of Object.entries(attr)) { const A = new THREE.BufferAttribute(a, size); geo.setAttribute(k, A); if (k !== 'color' && k !== 'aSurf') inkGeo.setAttribute(k, A); }
     inkGeo.setAttribute('outlineNormal', new THREE.BufferAttribute(ink, 3));
     for (const g of [geo, inkGeo]) { g.setIndex(new THREE.BufferAttribute(new Uint32Array(Math.max(3, n)), 1).setUsage(THREE.DynamicDrawUsage)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); }
     this.bones = Array.from({ length: P.length * BONES }, () => { const b = new THREE.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
