@@ -1,6 +1,6 @@
 // The gallery's look at what things are made of (Phase 25.5: render/surfaces.js): every surface on a ball and on a
 // block, in a row or alone. `kind` is which (`all`: the lot); under any light and weather, as anything else.
-// The sheets are `surfaces`, `surfaces-ship` and `surfaces-beach`.
+// The sheets are `surfaces`, `surfaces-ship`, `surfaces-beach` and `surfaces-islands`.
 import * as THREE from 'three';
 import { SURFACE_NAMES } from '../render/surfaces.js';
 import { madeOf } from '../render/surface-geo.js';
@@ -8,7 +8,7 @@ import { toon } from '../toon.js';
 
 export const SURFACE_CHOICES = [...SURFACE_NAMES, 'all'];
 // a colour each, about what the game paints such a thing
-const PAINT = { plain: '#c9c2b4', wood: '#9a6a3c', planed: '#b8322a', spar: '#7a4a24', sailcloth: '#f2ead6', rope: '#b08d57', stone: '#8d8f94', masonry: '#a9a295', sand: '#ecd9a0', wetSand: '#b89f70', earth: '#8a6242', grass: '#5fae3c', leaf: '#3f8f3a', bark: '#6d4a2c', snow: '#f3f8ff', ice: '#a9d8ee', plaster: '#efe4cc', tile: '#c2502e', brass: '#e2ab35', iron: '#4a5260', glass: '#7fb8d8', skin: '#e8b48c', cloth: '#3f6fb0', leather: '#5a3820', hide: '#4a6f8c', shell: '#d9643c', thatch: '#c9a55a', brick: '#b0705a', roof: '#4f6272', boards: '#7a3a34', drawn: '#cfc3a8' };
+const PAINT = { plain: '#c9c2b4', wood: '#9a6a3c', planed: '#b8322a', spar: '#7a4a24', sailcloth: '#f2ead6', rope: '#b08d57', stone: '#8d8f94', masonry: '#a9a295', sand: '#ecd9a0', wetSand: '#b89f70', earth: '#8a6242', grass: '#5fae3c', leaf: '#3f8f3a', bark: '#6d4a2c', snow: '#f3f8ff', ice: '#a9d8ee', plaster: '#efe4cc', tile: '#c2502e', brass: '#e2ab35', iron: '#4a5260', glass: '#7fb8d8', skin: '#e8b48c', cloth: '#3f6fb0', cliff: '#8f8478', ash: '#3b3638', leather: '#5a3820', hide: '#4a6f8c', shell: '#d9643c', thatch: '#c9a55a', brick: '#b0705a', roof: '#4f6272', boards: '#7a3a34', drawn: '#cfc3a8' };
 const ROW = 6, GAP = 2.6;
 
 export function surfaceView(q, stage) {

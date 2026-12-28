@@ -20,30 +20,33 @@ const SEG = 96;    // columns round a hill
 const COURSE = 0.55; // m, a course of a tower's masonry or a terrace's wall
 const FURROW = 1.1;  // m, a row of a terrace's field
 
-/** The terrain of coast ground T, in palette `pal`: one mesh. */
-export function buildCoastTerrain(T, pal, seed) {
+/** The terrain of coast ground T, in palette `pal`: one mesh. `kinds`: what each of its paints is made of (land-surfaces.js). */
+export function buildCoastTerrain(T, pal, seed, kinds) {
   const W = GROUND.face, E = T.E, C = Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, new THREE.Color(v)]));
-  const pos = [], col = [], idx = [], tmp = new THREE.Color();
+  const pos = [], col = [], surf = [], idx = [], tmp = new THREE.Color();
+  let made = 0; // what the point is made of, by the paint it is given (`as` where it stands for something else: a wall)
+  const paint = (name, as = name) => { made = kinds[as]; return tmp.copy(C[name]); };
   const push = (x, h, z) => {
     pos.push(x, h, z);
     const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.035;
     col.push(tmp.r * v, tmp.g * v, tmp.b * v);
+    surf.push(made);
   };
   const grass = (x, z, top) => {
     const n = noise2(x * 0.11, z * 0.11, seed + 5);
-    if (top && C.snow) tmp.copy(n < -0.25 ? C.snowShade : n > 0.15 ? C.snow2 : C.snow);
-    else if (C.scree && n < -0.12) tmp.copy(C.scree);
-    else if (C.patch && n > 0.7) tmp.copy(C.patch);
-    else tmp.copy(n > 0.1 ? C.grass2 : C.grass);
+    if (top && C.snow) paint(n < -0.25 ? 'snowShade' : n > 0.15 ? 'snow2' : 'snow');
+    else if (C.scree && n < -0.12) paint('scree');
+    else if (C.patch && n > 0.7) paint('patch');
+    else paint(n > 0.1 ? 'grass2' : 'grass');
   };
   // ---- the low ground: seabed, beach and plain
   const n = Math.round((2 * E) / 1) + 1, hs = new Float32Array(n * n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = -E + i, z = -E + j, h = Math.max(T.base(x, z), -7);
     hs[j * n + i] = h;
-    if (h < -0.4) tmp.copy(C.seabed);
-    else if (h < 0.35) tmp.copy(C.wet);
-    else if (T.sandy || T.d(x, z) < GROUND.beach + 1) tmp.copy(C.sand);
+    if (h < -0.4) paint('seabed');
+    else if (h < 0.35) paint('wet');
+    else if (T.sandy || T.d(x, z) < GROUND.beach + 1) paint('sand');
     else grass(x, z, false);
     push(x, h, z);
   }
@@ -65,7 +68,7 @@ export function buildCoastTerrain(T, pal, seed) {
       // (a saddle's ends run in under the hills it joins)
       const under = H.low ? T.base(x, z) : T.heightUnder(x, z, hi);
       const h = i === last ? under - 0.5 : r <= R - W ? H.top + H.crown * (1 - r / (R - W)) : under + (H.top - under) * smooth((R - r) / W);
-      if (r >= R - W - 1e-4) { const k = noise2(x * 0.11, z * 0.11, seed + 5); tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); } // strata
+      if (r >= R - W - 1e-4) { const k = noise2(x * 0.11, z * 0.11, seed + 5); paint('rock').lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); } // strata
       else grass(x, z, true);
       push(x, h, z);
     }
@@ -106,14 +109,14 @@ export function buildCoastTerrain(T, pal, seed) {
       else if (r <= R - W) h = H.top + H.crown * (1 - r / (R - W));
       else { h = under + (H.top - under) * smooth((R - r) / W); rock = true; }
       if (rock || (H.Rh && r < Rh + W + 1e-4) || r >= R - W - 1e-4) wallColour(H, x, h, z, j);
-      else if (H.look === 'masonry') { const k = noise2(x * 0.7, z * 0.7, seed + 8); tmp.copy(C.flag || C.rock).lerp(C.rock2, 0.25 + 0.2 * k); }
-      else if (H.look === 'terrace' && !C.snow) { grass(x, z, true); if (Math.floor((R - W - r) / FURROW) % 2) tmp.lerp(C.field || C.grass2, 0.55); }
+      else if (H.look === 'masonry') { const k = noise2(x * 0.7, z * 0.7, seed + 8); paint('rock', 'wall').lerp(C.rock2, 0.25 + 0.2 * k); }
+      else if (H.look === 'terrace' && !C.snow) { grass(x, z, true); if (Math.floor((R - W - r) / FURROW) % 2) tmp.lerp(C.grass2, 0.55); }
       else grass(x, z, true);
       push(x, h, z);
     }
     if (!H.Rh) {
       const mid = pos.length / 3;
-      if (H.look === 'masonry') tmp.copy(C.flag || C.rock); else grass(H.x, H.z, true);
+      if (H.look === 'masonry') paint('rock', 'wall'); else grass(H.x, H.z, true);
       push(H.x, H.top + H.crown, H.z);
       for (let j = 0; j < SEG; j++) idx.push(mid, base0 + j + 1, base0 + j);
     }
@@ -122,10 +125,10 @@ export function buildCoastTerrain(T, pal, seed) {
   /** The colour of a face at height h: strata, or courses of stone (a tower's darker, a terrace wall's warmer). */
   function wallColour(H, x, h, z, j) {
     const k = noise2(x * 0.11, z * 0.11, seed + 5);
-    if (!H.look) { tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); return; }
+    if (!H.look) { paint('rock').lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + k * 2)); return; }
     const course = Math.floor((h - (H.foot ?? 0)) / COURSE), block = Math.floor(j / 3 + (course % 2) * 0.5);
     const v = 0.5 + 0.5 * Math.sin(course * 2.3 + block * 1.7 + k * 3);
-    tmp.copy(H.look === 'masonry' ? C.rock : C.rock2).lerp(H.look === 'masonry' ? C.rock2 : C.rock, 0.2 + 0.5 * v);
+    paint(H.look === 'masonry' ? 'rock' : 'rock2', 'wall').lerp(H.look === 'masonry' ? C.rock2 : C.rock, 0.2 + 0.5 * v);
     if (H.look === 'terrace') tmp.lerp(C.sand, 0.18);
   }
   function strip(base0, last) {
@@ -136,10 +139,11 @@ export function buildCoastTerrain(T, pal, seed) {
     }
   }
   // (the pools cut out first: that adds vertices)
-  const tris = T.dips?.length ? cutDips(pos, col, idx, T.dips) : idx;
+  const tris = T.dips?.length ? cutDips(pos, col, surf, idx, T.dips) : idx;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aSurf', new THREE.Float32BufferAttribute(surf, 1));
   g.setIndex(tris);
   g.computeVertexNormals();
   g.computeBoundingSphere();
@@ -151,23 +155,23 @@ export function buildCoastTerrain(T, pal, seed) {
 function smooth(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
 
 /**
- * The triangles `idx` (over `pos` and `col`, which it adds to) with a round hole
+ * The triangles `idx` (over `pos`, `col` and `surf`, which it adds to) with a round hole
  * where each pool in `dips` is sunk into the ground ({ x, z, r, y }: only the
  * ground near its height, so no face of rock is cut): a triangle across a
  * pool's edge is split in four, and again, and what is left of it inside is
  * drawn in onto the edge. Returns the new list.
  */
-function cutDips(pos, col, idx, dips) {
+function cutDips(pos, col, surf, idx, dips) {
   const out = [], mids = new Map(), onEdge = new Map(), DEPTH = 4;
   const P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
-  const add = (x, y, z, c) => { pos.push(x, y, z); col.push(...c); return pos.length / 3 - 1; };
+  const add = (x, y, z, c, s) => { pos.push(x, y, z); col.push(...c); surf.push(s); return pos.length / 3 - 1; };
   const colour = (i) => [col[i * 3], col[i * 3 + 1], col[i * 3 + 2]];
   const mid = (a, b) => {
     const key = a < b ? a + ',' + b : b + ',' + a;
     let m = mids.get(key);
     if (m === undefined) {
       const A = P(a), B = P(b), ca = colour(a), cb = colour(b);
-      mids.set(key, (m = add((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, ca.map((v, k) => (v + cb[k]) / 2))));
+      mids.set(key, (m = add((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2, ca.map((v, k) => (v + cb[k]) / 2), surf[a])));
     }
     return m;
   };
@@ -177,7 +181,7 @@ function cutDips(pos, col, idx, dips) {
     if (q >= D.r) return i;
     const key = i + ':' + dips.indexOf(D);
     let j = onEdge.get(key);
-    if (j === undefined) { const k = D.r / Math.max(q, 1e-4); onEdge.set(key, (j = add(D.x + (x - D.x) * k, y, D.z + (z - D.z) * k, colour(i)))); }
+    if (j === undefined) { const k = D.r / Math.max(q, 1e-4); onEdge.set(key, (j = add(D.x + (x - D.x) * k, y, D.z + (z - D.z) * k, colour(i), surf[i]))); }
     return j;
   };
   /** How triangle a, b, c meets pool D: 'out' (clear of it), 'in' (inside it) or 'edge'. */

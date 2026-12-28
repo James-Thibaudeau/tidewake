@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { part, propMaterial, thinOutline, PROPS } from '../props.js';
+import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, lerp, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
@@ -32,7 +33,7 @@ import { buildGroveLife } from './grove-life.js';
 import { C, box, placed, rod, trunkParts, trunkLifeParts, archParts, pieceArt } from './grove-art.js';
 
 function merged(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;

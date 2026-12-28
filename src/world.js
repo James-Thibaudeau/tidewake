@@ -12,7 +12,8 @@ import { assignPieces, seaSpot, SEA_SCALE, SET_PIECES } from './ashore/set-piece
 import { farLook, cairnIsland, farPorts } from './far-rules.js';
 import { gateRocks, piersOf } from './far-harbour.js';
 import { FAR_TEXT } from './far-text.js';
-import { PROPS, propMaterial, propOutline, thinOutline, part, merge, propMesh } from './props.js';
+import { PROPS, propMaterial, propOutline, thinOutline, landPart, merge, propMesh } from './props.js';
+import { seaGroundKinds } from './land-surfaces.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
 import { WAVE_AGO_GLSL, FOAM_RULES_GLSL, foamUniforms } from './sea-foam.js';
@@ -913,7 +914,7 @@ const beaconMat = new THREE.ShaderMaterial({
   uniforms: { uTime: waveUniforms.uTime },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `uniform float uTime; varying vec2 vUv;
-    void main(){ float a = pow(1.0 - vUv.y, 1.6) * (0.5 + 0.22 * sin(uTime * 3.0 + vUv.y * 14.0 + vUv.x * 12.566));
+    void main(){ float a = pow(max(1.0 - vUv.y, 0.0), 1.6) * (0.5 + 0.22 * sin(uTime * 3.0 + vUv.y * 14.0 + vUv.x * 12.566));
       // colours are sRGB: decode, so they match with or without the linear post pipeline
       gl_FragColor = vec4(sRGBTransferEOTF(vec4(1.0, 0.82, 0.3, 1.0)).rgb, a);
       #include <colorspace_fragment>
@@ -1112,7 +1113,7 @@ export class IslandStreamer {
     const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
     const snowed = (I.port && townSpec(I.name)?.snowed) || Infinity;   // (a snowbound port: snow lies from this height, over the grass)
     const tmp = new THREE.Color();
-    const mat = new Float32Array(N * N); // 0 sand, 1 grass, 2 rock, 3 snow, 4 lava
+    const mat = new Float32Array(N * N), surf = new Float32Array(N * N), kinds = seaGroundKinds({ volcanic: I.biome === 'volcanic', ashen: I.ashen }); // 0 sand, 1 grass, 2 rock, 3 snow, 4 lava
     for (let k = 0; k < N * N; k++) {
       const h = hs[k];
       const x = pos[k * 3] + I.x, z = pos[k * 3 + 2] + I.z;
@@ -1127,12 +1128,13 @@ export class IslandStreamer {
         if ((h > snowLine + n * 6 || h > snowed + n * 0.8) && ny > 0.55) { tmp.copy(cs.snow); id = 3; }
         if (I.crater && h < I.peak * 0.78 && Math.hypot(x - I.x, z - I.z) < I.r * 0.15) { tmp.copy(cs.lava); id = 4; }
       }
-      mat[k] = id;
+      mat[k] = id; surf[k] = kinds[id];
       const v = 1 + noise2(x * 0.3, z * 0.3, 9) * 0.04;
       col[k * 3] = tmp.r * v; col[k * 3 + 1] = tmp.g * v; col[k * 3 + 2] = tmp.b * v;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('aMat', new THREE.BufferAttribute(mat, 1));
+    g.setAttribute('aSurf', new THREE.BufferAttribute(surf, 1));
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g, terrainMaterial);
     m.userData.own = true;
@@ -1185,12 +1187,12 @@ export class IslandStreamer {
     const parts = [];
     const pierYaw = headingOf(dir.x, dir.y);
     for (let s = 0; s < len; s += 1.2) {
-      parts.push(part(new THREE.BoxGeometry(4.2, 0.25, 1.05), s % 2.4 < 1.2 ? '#b98a56' : '#a87a48', { z: s + 0.6, y: 1.5 }));
+      parts.push(landPart(new THREE.BoxGeometry(4.2, 0.25, 1.05), s % 2.4 < 1.2 ? '#b98a56' : '#a87a48', { z: s + 0.6, y: 1.5 }));
     }
     for (let s = 0; s < len; s += 6) {
-      for (const sx of [-2, 2]) parts.push(part(new THREE.CylinderGeometry(0.28, 0.28, 6, 6), '#6e4f33', { x: sx, z: s, y: -1.4 }));
+      for (const sx of [-2, 2]) parts.push(landPart(new THREE.CylinderGeometry(0.28, 0.28, 6, 6), '#6e4f33', { x: sx, z: s, y: -1.4 }));
     }
-    parts.push(part(new THREE.BoxGeometry(5, 0.3, 4), '#a87a48', { z: len - 1.5, y: 1.55 }));
+    parts.push(landPart(new THREE.BoxGeometry(5, 0.3, 4), '#a87a48', { z: len - 1.5, y: 1.55 }));
     const pier = new THREE.Mesh(merge(parts), propMaterial);
     pier.userData.own = true;
     pier.position.set(ox + dir.x * start, 0, oz + dir.y * start);
@@ -1255,6 +1257,7 @@ export class IslandStreamer {
       beam.add(b1, b2);
       // (out in the far sea the way up goes right by it: from inside its glow you would see nothing else, so it fades as you come up to it)
       if (this.world.sea === 'far') glow.onBeforeRender = (_r, _s, cam) => { glow.material.opacity = (0.25 + glow.userData.night * 0.75) * smoothstep(12, 34, Math.hypot(cam.matrixWorld.elements[12] - glow.matrixWorld.elements[12], cam.matrixWorld.elements[13] - glow.matrixWorld.elements[13], cam.matrixWorld.elements[14] - glow.matrixWorld.elements[14])); };
+      glow.userData.night = 0; // (until animate() says: with no number here a far port's lamp would be drawn as a black square)
       glow.name = beam.name = 'lamp';   // (put out while you stand up there with it: ashore/town-inside.js)
       group.add(glow, beam);
       this.lamps.push({ owner: I, glow, beam });

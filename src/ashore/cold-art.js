@@ -7,7 +7,7 @@
 // The frozen moat, the pond, the pennants and the snow in the air are
 // cold-life.js.
 import * as THREE from 'three';
-import { part, jitter, skirtCone } from '../props.js';
+import { part, landPart, jitter, skirtCone, dress } from '../props.js';
 
 const C = {
   snow: '#f4f8ff', snowShade: '#cfdcec', snowBlue: '#b9cbe2',
@@ -22,7 +22,7 @@ function placed(geo, color, p, t = {}, extra = {}) {
   const g = part(geo, color, { ...t, ...extra });
   g.rotateY(p.rot || 0);
   g.translate(p.cx, 0, p.cz);
-  return g;
+  return dress(g, color, { ...t, ...extra });
 }
 
 const seedOf = (p) => Math.floor(Math.abs(p.cx * 13.1 + p.cz * 7.3)) % 997;
@@ -119,8 +119,8 @@ export function iceShelfParts(p) {
 
 /** A tier of needles hanging round a trunk at (x, z): a scalloped cone, its skirt at y. */
 function needleTier(x, y, z, r, h, turn, snow) {
-  const P = [part(skirtCone(r, h, 10), C.needle, { x, y: y + h / 2, z, ry: turn, c2: C.needleDark, split: 0.3 })];
-  if (snow) P.push(part(skirtCone(r * 0.64, h * 0.45, 10), C.snow, { x, y: y + h * 0.78, z, ry: turn + 0.3 }));
+  const P = [landPart(skirtCone(r, h, 10), C.needle, { x, y: y + h / 2, z, ry: turn, c2: C.needleDark, split: 0.3 })];
+  if (snow) P.push(landPart(skirtCone(r * 0.64, h * 0.45, 10), C.snow, { x, y: y + h * 0.78, z, ry: turn + 0.3 }));
   return P;
 }
 
@@ -163,7 +163,7 @@ export function pineDiscParts(p) {
  */
 export function lookoutPineParts(tree, discs) {
   const P = [], y0 = tree.base - 0.5, H = tree.top - y0;
-  const at = (g, color, t, extra = {}) => { const q = part(g, color, { ...t, ...extra }); q.translate(tree.x, 0, tree.z); return q; };
+  const at = (g, color, t, extra = {}) => landPart(g, color, { ...t, ...extra }).translate(tree.x, 0, tree.z);
   P.push(at(new THREE.CylinderGeometry(0.62, 0.95, H, 10), C.trunk, { y: y0 + H / 2 }, { c2: C.trunkDark, split: 0.3 }));
   for (const d of discs) {
     const dx = d.cx - tree.x, dz = d.cz - tree.z, L = Math.hypot(dx, dz);
@@ -183,7 +183,7 @@ export function lookoutPineParts(tree, discs) {
 /** The summit's cairn: a stack of flat stones under snow (its pennant is cold-life.js). c: { x, y, z }. */
 export function cairnParts(c) {
   const P = [];
-  const at = (g, color, t, extra = {}) => { const q = part(g, color, { ...t, ...extra }); q.translate(c.x, c.y, c.z); return q; };
+  const at = (g, color, t, extra = {}) => landPart(g, color, { ...t, ...extra }).translate(c.x, c.y, c.z);
   [[0.46, 0.26], [0.38, 0.22], [0.3, 0.2], [0.22, 0.18]].reduce((y, [r, h], i) => {
     P.push(at(jitter(new THREE.CylinderGeometry(r * 0.9, r, h, 6), 0.04, 20 + i), i % 2 ? C.rock : C.rockDark, { y: y + h / 2, ry: i * 0.9 }, { c2: C.rockDark, split: 0.4 }));
     return y + h - 0.02;
@@ -199,7 +199,7 @@ export function cairnParts(c) {
  * itself moves (cold-life.js).
  */
 export function poleParts(x, y, z, h = 2.7) {
-  const at = (g, color, t) => { const q = part(g, color, t); q.translate(x, y, z); return q; };
+  const at = (g, color, t) => landPart(g, color, t).translate(x, y, z);
   return [
     at(new THREE.CylinderGeometry(0.035, 0.05, h + 0.3, 5), C.pole, { y: h / 2 - 0.15 }),
     at(new THREE.SphereGeometry(0.06, 6, 4), C.poleDark, { y: h + 0.02 }),

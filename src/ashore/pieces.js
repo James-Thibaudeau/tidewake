@@ -4,7 +4,7 @@
 // Tropical islands' pieces are drawn in tropical-art.js, volcanic islands'
 // in volcanic-art.js, cold islands' in cold-art.js.
 import * as THREE from 'three';
-import { part, jitter } from '../props.js';
+import { part, landPart, jitter, dress } from '../props.js';
 import { palmTopParts, tidePoolParts, ropeDeckParts, poolRimParts, ropeBridgeParts, lookoutPalmParts, palmDiscParts } from './tropical-art.js';
 import { basaltParts, basaltDiscParts, basaltStepParts, cinderParts, ventParts, shelfParts, causewayParts, lookoutBasaltParts } from './volcanic-art.js';
 import { floeParts, snowBlockParts, frostLedgeParts, iceShelfParts, pineTopParts, pineDiscParts, lookoutPineParts } from './cold-art.js';
@@ -27,7 +27,7 @@ function placed(geo, color, p, t = {}, extra = {}) {
   const g = part(geo, color, { ...t, ...extra });
   g.rotateY(p.rot || 0);
   g.translate(p.cx, 0, p.cz);
-  return g;
+  return dress(g, color, { ...t, ...extra }); // (once it lies as it will: its grain runs the way it is long in the level)
 }
 
 /** A wooden handrail along one long edge (side -1 = outer, +1 = inner), posts about every metre. */
@@ -253,7 +253,7 @@ export function lookoutTreeParts(tree, discs) {
   if (tree.palm) return lookoutPalmParts(tree, discs);
   if (tree.basalt) return lookoutBasaltParts(tree, discs);
   if (tree.pine) return lookoutPineParts(tree, discs);
-  const at = (g, color, t, extra = {}) => { const q = part(g, color, { ...t, ...extra }); q.translate(tree.x, 0, tree.z); return q; };
+  const at = (g, color, t, extra = {}) => landPart(g, color, { ...t, ...extra }).translate(tree.x, 0, tree.z);
   if (tree.spire) {
     // drums that narrow as they rise, each a little off true
     const n = Math.max(3, Math.round(H / 2.2)), h = H / n;

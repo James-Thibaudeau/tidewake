@@ -49,6 +49,8 @@ export const SURFACES = {
   boards: { rough: 0.8, metal: 0, mirror: 0, bump: 0.5, grain: 1.1, mark: 0.32, wash: 0.09, wet: 0, drift: 0 },       // a wall of boards, and the timbers in one, painted, tarred or bare: as `wood`, but dull
   brick: { rough: 0.86, metal: 0, mirror: 0, bump: 0.4, grain: 1.0, mark: 0.24, wash: 0.09, wet: 0.28, drift: 0 },    // small courses: a chimney, setts in a street
   drawn: { rough: 0.9, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0.3, drift: 0 },               // ground whose own shader draws its marks (ashore/town-ground.js): only the rain shows
+  cliff: { rough: 0.8, metal: 0, mirror: 0, bump: 0.6, grain: 3.4, mark: 0.26, wash: 0.07, wet: 0.34, drift: 1 },     // stone on a big face: its cracks come in patches, so the tile doesn't show
+  ash: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 2.8, mark: 0.2, wash: 0.08, wet: 0, drift: 1 },               // black sand and cinders: they drink the rain (a pool on black ground reads as ice)
 };
 export const SURFACE_NAMES = Object.keys(SURFACES);
 

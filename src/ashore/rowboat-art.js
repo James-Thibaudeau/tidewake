@@ -8,7 +8,7 @@
 // transom, rails along the gunwale, oarlocks, two oars and a coil of rope,
 // with the painter run up the beach to a stake.
 import * as THREE from 'three';
-import { part } from '../props.js';
+import { landPart as part } from '../props.js';
 
 const RB = {
   bottom: '#b4553a', boot: '#f2e7c9', side: '#3f8ea8', side2: '#387f9a', strake: '#f2e7c9',

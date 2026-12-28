@@ -4,7 +4,7 @@
 // and the giant palm that holds the chest. Built like pieces.js: vertex-
 // coloured parts in level space, merged into the level's one platform mesh.
 import * as THREE from 'three';
-import { part, jitter, frond } from '../props.js';
+import { part, landPart, jitter, frond, FROND, dress } from '../props.js';
 
 const C = {
   trunk: '#9b7650', trunk2: '#87653f', husk: '#5a3f26', nut: '#7d5a32',
@@ -22,7 +22,7 @@ function placed(geo, color, p, t = {}, extra = {}) {
   const g = part(geo, color, { ...t, ...extra });
   g.rotateY(p.rot || 0);
   g.translate(p.cx, 0, p.cz);
-  return g;
+  return dress(g, color, { ...t, ...extra });
 }
 
 /** A palm frond (already coloured) pointing out along angle `a`, its base at (x, y, z) in level space. */
@@ -30,7 +30,7 @@ function frondAt(len, droop, lift, x, y, z, a, s = 1, tilt = 0) {
   const g = frond(len, droop, lift);
   _e.set(0, -a, tilt); _q.setFromEuler(_e);
   g.applyMatrix4(_m.compose(_v.set(x, y, z), _q, _s.set(s, s, s)));
-  return g;
+  return dress(g, null, FROND);
 }
 
 /** A thin rope (or pole) from a to b, each [x, y, z] in the piece's local space. */
@@ -244,7 +244,7 @@ export function ropeBridgeParts(p) {
  */
 export function lookoutPalmParts(tree, discs) {
   const P = [];
-  const at = (g, color, t, extra = {}) => { const q = part(g, color, { ...t, ...extra }); q.translate(tree.x, 0, tree.z); return q; };
+  const at = (g, color, t, extra = {}) => landPart(g, color, { ...t, ...extra }).translate(tree.x, 0, tree.z);
   const H = tree.top - tree.base + 0.5, segs = Math.max(5, Math.round(H / 0.9)), y0 = tree.base - 0.5;
   for (let i = 0; i < segs; i++) {
     const t = i / segs, r0 = 0.95 - 0.32 * t, r1 = 0.95 - 0.32 * ((i + 1) / segs);

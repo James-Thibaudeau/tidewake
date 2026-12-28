@@ -17,6 +17,7 @@ import { SEA_ZONES, ASHFALL, zoneDistance } from './sea-zones.js';
 import { rogueGap, bearingKey, launchRogue, stepRogue, rogueToll, growlersNear, growlerAt } from './rogue.js';
 import { chunkGeometry } from './sea-wonders.js';
 import { propMaterial, thinOutline } from './props.js';
+import { madeOf } from './render/surface-geo.js';
 import { SEAS } from './story-text.js';
 
 const MAX_ICE = 96;   // growlers drawn at once (about 45 are in sight in the thick of it)
@@ -148,7 +149,7 @@ export class RoughWater {
 
   // ------------------------------------------------------------ ice growlers
   buildIce() {
-    const geo = chunkGeometry();
+    const geo = madeOf(chunkGeometry().clone(), 'ice');
     this.ice = new THREE.InstancedMesh(geo, propMaterial, MAX_ICE);
     this.ink = new THREE.InstancedMesh(geo, thinOutline, MAX_ICE);
     for (const m of [this.ice, this.ink]) { m.count = 0; m.frustumCulled = false; m.name = 'growlers'; this.game.scene.add(m); }

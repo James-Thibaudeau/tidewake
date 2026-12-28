@@ -6,7 +6,8 @@
 // buildFlower(kind) → { group, update(time, night), pluck(k), dispose() };
 // pluck(k): 0 growing … 1 picked (the bloom lifts out of the ground and is gone).
 import * as THREE from 'three';
-import { part, merge, propMaterial } from '../props.js';
+import { landPart as part, merge, propMaterial } from '../props.js';
+import { madeOf } from '../render/surface-geo.js';
 import { outlineMaterial } from '../toon.js';
 import { glowTexture } from '../world.js';
 import { FLOWERS } from './flowers.js';
@@ -211,6 +212,7 @@ const cache = {};
 function geometryOf(kind) {
   if (cache[kind]) return cache[kind];
   const F = FLOWERS[kind], [P, B] = LOOKS[F.look](F);
+  for (const g of P) if (!g.attributes.aSurf) madeOf(g, 'leaf', 1); // (its wood says so itself; the blooms are lit by themselves)
   const plant = merge(P), bloom = merge(B);
   bloom.computeBoundingBox();
   return (cache[kind] = { plant, bloom, top: bloom.boundingBox.max.y });

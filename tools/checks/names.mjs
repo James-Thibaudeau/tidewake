@@ -8,7 +8,7 @@ export default function names() {
   const known = new Set(files.flatMap((f) => [...own(f)]));
   let count = 0;
   for (const f of files) {
-    const code = bare(source[f]);
+    const code = bare(source[f]).replace(/^import .*$/gm, ''); // (`import { x as y }` is not a use of x)
     const mine = own(f);
     // (a name the regular expressions below could find is a whole word in the file: names that aren't are passed over)
     const words = new Set(code.match(/[A-Za-z_$][\w$]*/g));

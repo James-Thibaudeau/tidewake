@@ -9,7 +9,7 @@
 // one. A boulder rocks a little as it is pushed. One with `art: false` is
 // drawn by its level.
 import * as THREE from 'three';
-import { part, merge, jitter, propMaterial, thinOutline } from '../props.js';
+import { landPart as part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { grooveAt, pushEnd } from './boulders.js';
 
 const LOOK = {

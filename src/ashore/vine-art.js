@@ -6,7 +6,7 @@
 // look). A vine with `art: false` is drawn by its level. Also the frames a
 // generated level hangs its vines from (`timberParts`): rough, lashed timber.
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from '../props.js';
+import { landPart as part, merge, propMaterial, thinOutline } from '../props.js';
 import { hash2 } from '../util.js';
 
 const STEM = '#4f7d3a', DARK = '#3d6330', LEAF = '#6fa64a', PALE = '#8fbf5c', KNOT = '#7a6a3a';

@@ -6,7 +6,7 @@
 // level; each rope ladder is its own, so it can sway. A ladder with
 // `art: false` is drawn by its level.
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from '../props.js';
+import { landPart as part, merge, propMaterial, thinOutline } from '../props.js';
 import { ASHORE } from '../config.js';
 import { LADDER_STAND } from './ladders.js';
 

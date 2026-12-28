@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS, initProps } from '../props.js';
+import { evenSurfaces } from '../render/surface-geo.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { buildRidgeCloud } from './ridge-cloud.js';
 import { ridgeGroundMaterial } from './ridge-ground.js';
@@ -33,7 +34,7 @@ import { C, SIGN, groundColour, treadParts, pieceArt, railRunParts, tunnelLiner,
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;

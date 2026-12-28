@@ -31,6 +31,7 @@ import { UPGRADES, ASHORE, ASHORE_BIOMES, FIREWORKS, ERUPTION, WORLD_SEED, upgra
 import { FireworkSky } from '../fireworks/sky.js';
 import { KINDS, SPECIALS, COLORS, makeShell, makeRocket } from '../fireworks/shells.js';
 import { PROPS, initProps, propMesh, propMaterial, thinOutline } from '../props.js';
+import { evenSurfaces } from '../render/surface-geo.js';
 import { buildElderTree } from '../elder-tree.js';
 import { glowTexture, World, IslandStreamer } from '../world.js';
 import { ordinaryIsland } from '../ashore/island-moves.js';
@@ -256,7 +257,7 @@ function ship(q, stage) {
 // --------------------------------------------------------------- still life
 /** One mesh and its ink outline from a list of parts, the way levels are built. */
 function inkedParts(parts) {
-  const geo = mergeGeometries(parts);
+  const geo = mergeGeometries(evenSurfaces(parts));
   for (const p of parts) p.dispose();
   const g = new THREE.Group();
   g.add(new THREE.Mesh(geo, propMaterial), new THREE.Mesh(geo, thinOutline));

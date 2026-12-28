@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { propMaterial, thinOutline, PROPS } from '../props.js';
+import { evenSurfaces } from '../render/surface-geo.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
@@ -33,7 +34,7 @@ import { buildTempleLife } from './temple-life.js';
 import { LINES } from '../story-text.js';
 
 function merged(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(evenSurfaces(parts));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
