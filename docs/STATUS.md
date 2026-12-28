@@ -5632,7 +5632,7 @@ phases (some of the plans' own moves) can be picked up any time.
     Played by hand: much better, with a little flicker left. Not tried on a phone, in Safari or on an M1.
   - [ ] 25.8b, a touch-up for later: the sea's reflections still flicker a little by day and more at night. Where to look first: *To do: 25.8b* in
     [rendering-plan.md](rendering-plan.md).
-  - [ ] 25.9 movement (PRLINK): **built, waiting to be played**. On High and Ultra what moves fast smears a little
+  - [ ] 25.9 movement ([#244](https://github.com/James-Thibaudeau/tidewake/pull/244)): **built, waiting to be played**. On High and Ultra what moves fast smears a little
     at the helm, on a slide and on a boulder or avalanche run; you and your ship stay sharp, and a walk has none. *Motion blur* in the pause menu
     switches it off, and it stays off where the device asks for less motion. On Ultra a low sun throws faint shafts of light past sails, roofs, hills and clouds, and the
     view from a town's bench has a soft background; the creator has one on High too. Low and Medium are as they were, pixel for pixel, in five moments.
