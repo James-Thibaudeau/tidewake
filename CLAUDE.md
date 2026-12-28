@@ -50,7 +50,7 @@ every ordinary island in the game's own world is laid out by its plan and climbe
 follows their coast from four landings and no two neighbours on the same one, every island's move one its plan can lay
 there, no move on more than a third of a biome's islands as its own nor half in all, an island's own move laid from every landing and met first, up to three moves away from home, and old
 saves keep visited and their chests when an island's level changes, `plans`), the pressed-flower book (one flower on every island it grows on, in the game's own world and on generated islands by every plan, and the test climber to each of them and to every landmark's; none on a port, the ridge walk or Tumbledown; every kind named and drawn; the rewards real; old saves, `flowers`), the living sea's rules (what turns up where, bounties, 3,000
-placements in a toy sea), castaways (every one has a real home port and words, the sandbar run
+placements in a toy sea, and every kind that goes past the edge placed in the real far sea), castaways (every one has a real home port and words, the sandbar run
 on paper every way it can end with nobody left on it, someone aboard through a wreck and a reload,
 the fifth rescue's lifebuoy, `castaway`), the pen pal (every topic has words, the six letters in order on their days,
 the meeting only at night, old saves' notes, every Sightings card with its picture, `penpal`), the northern lights (only on a clear night in the cold north, a
@@ -187,6 +187,9 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   its answer is the director's next bottle once due (`applyPenPal` makes bottles likelier),
   `pen-pal-rules.js` the rules, `pen-pal.js` the card, the letter over the side and the meeting. The director also
   gives Sable their cue (`rival.spawn()`), so only one thing is out there.
+  Past the edge (24.9) the same director runs in the far sea: it reads `this.world` (`game.seaWorld`), its `half` for the water's bands
+  (`regionAt(z, half)`) and `this.out`. A kind whose story is the home sea's is `home` in `EVENTS` and stays there; a home board's circles count for
+  nothing out there; news from out there is Port Haven's and has `day: null` until you are home (`newsHome` in `sightings.js`, for `reports.js`).
   The grandparents are never named.
 - **The sea's foam**: `sea-foam.js` (pure) holds the rules (`foamState`, `foamLace`, `foamCover`, `foamBreak`: how much
   by the wind and by distance from a shore, and when a crest breaks along its length) and the same rules as GLSL (`FOAM_RULES_GLSL`, `FOAM_GLSL`),
@@ -542,7 +545,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   (`BIOMES.russet` in `world.js`, `PALETTE`/`DECOR.russet` in `levelgen.js` by `L.look`) and a flower (`ember`); the book's far
   page is `farPages` in `ashore/flowers.js`, drawn after the home pages by `ui/book.js`. The chart's far page and the naming card are `ui/far-chart.js`: the chart opens at the sea
   you are in (`map.page`), and once the edge is crossed a button turns to the other page. Out there (`far.away`) the home sea's systems that live by its
-  islands keep still and its spots (ports, Sable, salvage) are not offered; anything new that runs at sea and reads
+  islands keep still and its spots (ports, Sable, salvage) are not offered (the living sea does run: `sea-events.js`); anything new that runs at sea and reads
   `game.world`'s islands by place must do the same or ask `game.seaWorld`. A material that draws the waves follows the sea with
   `followSea(material)`. Its words are `far-text.js`, as `docs/far-sea-text.md` (approved) has them: a line is changed in both.
   Rowanmouth (24.6b) is the far sea's port, `far.world.harbour`, and **its island is number 0, as Port Haven's is**: nothing there may go by a

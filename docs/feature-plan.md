@@ -4,7 +4,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 24: past the edge of the chart (his ship, provisioned, into a
   second sea with a blank chart: you name the islands; its ports, two
   fishing villages and Sable's own harbour on the far side, are built in a
-  Japanese style, the far sea's look). 24.1 to 24.8 are built;
+  Japanese style, the far sea's look). 24.1 to 24.9 are built;
   left is a voyage made by a person, and then its move to
   [shipped-plans.md](shipped-plans.md);
 - Phase 25: the light on the water (the renderer: light from the sky,
@@ -218,7 +218,7 @@ Settled in 24.1 (`world.js` `generateFar`, `far-rules.js`):
   cold north, one in the warm south (*The eastern ports*, below).
 
 The living sea goes on out there by its own rules (whales in cool water,
-the glowing sea at night). The far sea has bands of its own: no home
+the glowing sea at night). (24.9, *Sea life past the edge*, below.) The far sea has bands of its own: no home
 waters, a calm pocket round the harbour, rough water at both edges.
 No landmark of the home sea is repeated. (24.1, `FAR_SEA` in
 `sea-zones.js`: the calm pocket is home waters' size, 900 m and a 400 m
@@ -509,6 +509,49 @@ the russet palette; the town subject takes the three eastern ports, with
 the harbour from the gate and each at dusk with its paper screens lit; the far
 chart drawn from made-up records (blank, half drawn, finished).
 
+### Sea life past the edge (24.9, built, waiting to be played)
+
+*What is out there* says the living sea goes on in the far sea. Until 24.9 it
+didn't: `game.js` ran the director (`seaEvents.update`) only at home, so there
+was not a whale, a dolphin or so much as a gull between those islands.
+
+**What turns up** (built as proposed; each is the user's to change):
+- **Out there:** whales, dolphins, turtles, the glowing sea, icebergs,
+  waterspouts and the northern lights, by the same rules of water, hour and
+  weather as at home; and the everyday life (`sea-ambient.js`: gulls near
+  land, birds over the reefs, fish jumping). The calm round Rowanmouth counts
+  as home's shallows do: turtles by day, the glow at night.
+- **Kept to the home sea for now** (`home` in `EVENTS`): the castaway (their
+  homes are home ports), the ghost ship (her chain leads to a home island) and
+  the bottle (its letter is for a home port, its scrap of chart shows a home
+  island, and the pen pal's answers come in it). Each can follow by itself.
+- No new kinds and no new cards: a whale out there is the same whale in the
+  log. A creature only the far sea has would be a piece of its own.
+
+**How it works** (`sea-events.js`, `sightings.js`, `reports.js`):
+- **The sea it asks** is the one the boat is in (`game.seaWorld`), for placing,
+  steering round and the birds, and its size (`world.half`) for where cold and
+  warm water begin (2,750 m north, 2,250 m south) and how near the edge a thing
+  may be put.
+- **Where it was seen:** by the nearest island seen that has a name (yours, his
+  or a port's), or as a way from where you came in, whichever is nearer. Never
+  "Unnamed island".
+- **Search circles** on home boards count for nothing out there, neither for
+  what turns up nor for what is seen.
+- **Reports** are heard at Port Haven, where every voyage ends, and their days
+  are counted from the day you are home (the report's `day` is null until then).
+  A sighting out there takes the place of news of the same kind from home that
+  hasn't been told, which would be stale by the time you were back.
+- **Docking** at a far port clears the sea, as does changing seas. When Sable
+  comes to race you in, whatever is out there leaves, and nothing turns up.
+- **The northern lights ashore:** tried first, and it was so. On far island 11
+  they began, the log said *northwest of Port Haven*, the report was for
+  Frostharbor, and once at sea again they never went out: by day, in a storm,
+  over warm water. Now they go as they do at home.
+
+**How often:** a roll every 3 to 6 minutes of sailing, as at home. An hour's
+sailing by a test captain brought eight. Leave it until somebody has sailed it.
+
 ### Phase 24 in smaller PRs
 
 Nine PRs. The first is the second sea on paper and is the one that could
@@ -530,6 +573,7 @@ it together.
 | 24.7, sailing | `claude/far-villages-dbb277` | **Built, waiting to be played** ([#219](https://github.com/James-Thibaudeau/tidewake/pull/219)). Warmwell and Lionhead as ports you sail to: `farPorts`, their towns in the kit's snow and red-tile palettes, the hot springs and the pagoda, docking, provisions, a wreck coming to the last far port, 26 islands to name, the far baseline | 24.6b, sailing | Opus 5.6 |
 | 24.7, on foot | `claude/far-villages-walk-7c56ef` | **Built and played** ([#228](https://github.com/James-Thibaudeau/tidewake/pull/228)). *Step ashore* at both: their people and lines, the path past the springs and the pagoda's stair, the benches, the two keepsakes, the springs' toast | 24.6b on foot | Fable 5.2, high |
 | 24.8 | `claude/far-sea-together-2332a5` | **Built, waiting to be played** ([#230](https://github.com/James-Thibaudeau/tidewake/pull/230)). Together: the crew's lines and Wren's calls, Grandma's news, the `far` cue and the russet colour of it, honours, a phone, the docs | all of them | Fable 5.2, high |
+| 24.9 | `claude/far-sea-life-bcf2e0` | **Built, waiting to be played** (PR #252). Sea life out there: whales, dolphins, turtles, the glowing sea, icebergs, waterspouts, the northern lights, gulls and fish, by the far sea's own water; their reports kept until you are home. See *Sea life past the edge* above | 24.8 | Opus 5.6 |
 
 **Before any of it: the words** (`docs/far-sea-text.md`, approved
 2026-12-23). This phase adds to the story, so the words come before the code:
@@ -643,7 +687,7 @@ One feature branch and PR per phase, matching how the repo already works
 
 | PR | Branch | Depends on |
 | --- | --- | --- |
-| P24 | 24.1 to 24.8 built, a person's voyage to come: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
+| P24 | 24.1 to 24.9 built, a person's voyage to come: see *Phase 24 in smaller PRs* | his ship (10.4, done) and the plans (Phase 18, done); the harbour on foot needs Phase 22 (done); its honours need 21.1 (done) |
 
 The words of Phase 24 are approved (`docs/far-sea-text.md`).
 

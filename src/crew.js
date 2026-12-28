@@ -12,8 +12,7 @@
 // The rules and the save's record are crew-rules.js; the words crew-text.js.
 // Nothing here changes a stat or gates the story.
 import { Explorer } from './explorer.js';
-import { headingOf } from './util.js';
-import { dirWord } from './quests.js';
+import { headingOf, dirWord } from './util.js';
 import { CREW, crewById, crewOpen, dealt, found, mendCrew, homePort, favourPlace, handIn, afterText, QUEST, DECK_Y } from './crew-rules.js';
 import { CREW_TEXT, CREW_LINES, CREW_PROFILES } from './crew-text.js';
 import { SHIP } from './restore-rules.js';

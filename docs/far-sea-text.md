@@ -512,3 +512,17 @@ Ollie about once Grandma could hear of it, your line, and Ollie's answer.
 **One line dropped:** as you docked after running out of stores, Grandma's line 90
 was a toast. It is told on her porch now, so the toast is gone (she would have
 said it twice).
+
+---
+
+## 14. Sea life past the edge (24.9): working lines, waiting to be read
+
+Nothing here has been read by the user yet. The whales, dolphins and the rest
+say what they say at home (`src/story-text.js`); these three are the only new
+lines, in `FAR_TEXT.sea`.
+
+| # | Where | Line |
+|---|---|---|
+| 161 | `sea.news`: a toast, the first time on a voyage that something you saw is worth telling somebody at Port Haven | News from out here keeps until you are home. |
+| 162 | `sea.keeps`: after the report's own line in the journal, until you are home | Tell the cartographer at Port Haven · it keeps until you are home |
+| 163 | `sea.wayIn`: a place in the Sightings log, when no island with a name is nearer | First seen on day 12, east of where you came in, past the edge. |

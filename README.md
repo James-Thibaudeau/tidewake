@@ -113,7 +113,7 @@ src/
   story.js        main story: chapters, grandfather's camps, searches, rewards
   refits.js       grandfather's anchor refits: which biomes you can land on, the refit quest
   reports.js      report quests: something seen at sea, told to somebody at the nearest port who cares
-  sea-events.js   the living sea's event director: rolls for something to turn up, the Sightings log, bottles, Sable's cue
+  sea-events.js   the living sea's event director, in both seas: rolls for something to turn up, the Sightings log, bottles, Sable's cue
   sightings.js    its rules (what turns up where, picking, placing, milestones); no three.js
   sea-life.js     the whale, the dolphin pod and the sea turtles, and the spray they throw up
   sea-wonders.js  the waterspout, the iceberg that calves, the glowing bloom and the bottle

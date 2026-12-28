@@ -91,6 +91,7 @@ export class Far {
     setWaveSea(W.zones);
     g.clearFlotsam?.();
     g.rough?.clear();
+    g.seaEvents?.clear(); // (whatever was out there was in the other sea, and so are its birds)
     g.sea = W.zones.seaAt(g.boat.pos.x, g.boat.pos.z, g.sea);
   }
 

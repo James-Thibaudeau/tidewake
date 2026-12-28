@@ -257,7 +257,7 @@ export async function farGame(far, home, errors) {
   expect(/this\.far \? null : this\.game\.rival\?\.landEncounter\(I\)/.test(ashoreSrc) && /!this\.far \? quests\.itemsOn|quests && !this\.far \?/.test(ashoreSrc), 'no race and no quest item should wait on a far island (their ids are the far sea\'s own)');
 
   // ---- the lines (far-text.js, the approved words): every one asked for, by its key, somewhere
-  const users =['far.js', 'far-port.js', 'far-sable.js', 'world.js', 'ui/port.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js', 'ui/book.js', 'ashore/cairn-play.js'].map(src).join('\n');
+  const users =['far.js', 'far-port.js', 'far-sable.js', 'world.js', 'ui/port.js', 'far-crossing.js', 'ui/stores.js', 'ui.js', 'game.js', 'ui/far-chart.js', 'ui/book.js', 'ashore/cairn-play.js', 'sea-events.js', 'reports.js'].map(src).join('\n');
   const leaves = [];
   const walk = (o, path) => { for (const [k, v] of Object.entries(o)) { if (Array.isArray(v) || typeof v === 'string') leaves.push([...path, k]); else walk(v, [...path, k]); } };
   walk(FAR_TEXT, []);
@@ -267,6 +267,7 @@ export async function farGame(far, home, errors) {
   // (as docs/far-sea-text.md has them: a line changed in one is changed in both)
   const doc = readFileSync(join(ROOT, 'docs', 'far-sea-text.md'), 'utf8').replace(/\n> ?/g, ' ').replace(/\s+/g, ' ');
   for (const k of ['name', 'banner', 'prompt', 'eyebrow', 'title', 'page', 'sign', 'after']) expect(doc.includes(FAR_TEXT.cairn[k]), `his cairn's ${k} is not as docs/far-sea-text.md has it: "${FAR_TEXT.cairn[k]}"`);
+  for (const k of ['news', 'keeps', 'wayIn']) expect(doc.includes(FAR_TEXT.sea[k]), `the living sea's line "${FAR_TEXT.sea[k]}" is not in docs/far-sea-text.md`);
   expect(!/^\W*placeholder/im.test(src('far-text.js')), 'far-text.js holds the approved words: no line should be a placeholder');
 
   return `the waves on the live sea (${farH.toFixed(2)} m at the far harbour out there, ${homeH.toFixed(2)} m with the home sea's zones), the edges, the crossing, provisions (${FAR.stores.lockers} days last ${FAR.stores.lockers * DAY_LENGTH} s), saves old, out there and mid-crossing, ${leaves.length} lines all used`;
