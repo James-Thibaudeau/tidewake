@@ -646,7 +646,7 @@ colour, collider or triangle.
   spread that into black blocks. And how a surface takes rain went triangle by triangle, so snow beside grass had saw-teeth in a storm; it blends now, as the paint does.
 - **Black blocks in the sea's reflection, looked for** in the small picture it is painted from: nothing dressed here puts a bad pixel in it, in 540 views (all 101 islands that aren't ports, from the deck and
   off the beach, at noon and in a storm; ports, still water ashore, the kraken, ships). With the first of those two faults put back, 29 of 98 views had some. What was left came from the glow over a landing
-  beacon (`beaconMat` in `world.js`), off 76 of the 101 islands: older than this step, and mended on its own in `fix/glow-black-blocks`.
+  beacon (`beaconMat` in `world.js`), off 76 of the 101 islands: older than this step, and mended on its own in [#251](https://github.com/James-Thibaudeau/tidewake/pull/251).
 - **What stays plain, and why:** the gulls and leaping fish of `sea-ambient.js`, too small, quick and far off for a mark to show, and whatever glows: lava, embers, lamps, the hot spring's water, the moonflowers.
 - **Cost:** 0.1 to 0.2 ms a frame off an island on High, 0.15 to 0.55 on foot, the dearest on a tropical island in a storm; 0.6 was allowed. Measured on the development Mac at
   2048×1536 against High without surfaces, both versions as two frames of one page, timed turn and turn about, the quiet end of 20 to 24 readings, three runs of seven views. In two separate tabs the
