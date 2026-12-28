@@ -17,6 +17,7 @@ import { part, jitter, thinOutline } from '../props.js';
 import { toonMaterial, toonGradient } from '../toon.js';
 import { YETI } from '../config.js';
 import { clamp } from '../util.js';
+import { dress } from '../dress.js';
 
 const C = { rope: '#b08d5c', rope2: '#8a6b42', stake: '#6e4a2b', stake2: '#4e3420', iron: '#4a5058', snow: '#f4f8ff', shade: '#cfdcec' };
 const N = 22, RAD = 6;          // points along a rope, and round it
@@ -39,7 +40,7 @@ export function stakeParts(T) {
 
 /** A rope as a tube through N points, its vertices rewritten whenever its points move. */
 class Tube {
-  constructor(mat, r) {
+  constructor(mat, r, axis) {
     this.r = r;
     this.pts = Array.from({ length: N }, () => new THREE.Vector3());
     const g = new THREE.BufferGeometry(), idx = [];
@@ -50,6 +51,7 @@ class Tube {
       idx.push(a, b, c, b, d, c);
     }
     g.setIndex(idx);
+    dress([g], 'rope', axis);
     this.geo = g;
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.castShadow = true;
@@ -91,10 +93,10 @@ export function buildRopes(T, groundAt) {
   // the lashing round a stake's foot, and the knot itself: a lump with a loop and a tail
   const lashGeo = new THREE.TorusGeometry(YETI.stakes.r + 0.05, 0.045, 5, 12).rotateX(Math.PI / 2);
   const lumpGeo = jitter(new THREE.IcosahedronGeometry(0.11, 1), 0.03, 91), loopGeo = new THREE.TorusGeometry(0.1, 0.035, 5, 10), tailGeo = new THREE.CylinderGeometry(0.035, 0.02, 0.3, 5);
-  own.push(lashGeo, lumpGeo, loopGeo, tailGeo);
+  own.push(...dress([lashGeo, lumpGeo, loopGeo, tailGeo], 'rope'));
   const ropes = T.ropes.map((r, i) => {
     const s = Math.sin(T.turn + r.a), c = Math.cos(T.turn + r.a), stake = T.stakes[i];
-    const tube = new Tube(mat, YETI.stakes.thick / 2 + 0.012);
+    const tube = new Tube(mat, YETI.stakes.thick / 2 + 0.012, Math.abs(s) > Math.abs(c) ? 0 : 2);
     const knot = new THREE.Group(), lump = new THREE.Mesh(lumpGeo, dark), loop = new THREE.Mesh(loopGeo, mat), tail = new THREE.Mesh(tailGeo, mat), lash = new THREE.Mesh(lashGeo, mat);
     // (the knot sits on the inner side of the stake, where the rope comes in)
     knot.position.set(r.to.x, r.to.y, r.to.z);
