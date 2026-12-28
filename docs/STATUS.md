@@ -5607,7 +5607,7 @@ phases (some of the plans' own moves) can be picked up any time.
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
   - [ ] 25.6 surfaces everywhere, in four parts. (b) merges first, because the others use its props.
     - [ ] (a) people, creatures, other ships and the dive sites.
-    - [ ] (b) every generated island and the shared props (@@PR@@): **built, waiting to be looked at**. On Medium, High and Ultra rock has cracks,
+    - [ ] (b) every generated island and the shared props ([#250](https://github.com/James-Thibaudeau/tidewake/pull/250)): **built, waiting to be looked at**. On Medium, High and Ultra rock has cracks,
       sand has ripples and a wet edge, crates and jetties have planks, trunks have bark, and ground darkens in rain, in every biome, from the deck and on foot.
       Two new surfaces: `cliff` for big faces of rock, `ash` for black ground. Low is as it was. It costs 0.1 to 0.2 ms a frame at sea and up to about 0.55 on foot on the development Mac.
       Two faults of 25.5's went with it: black blocks far off on things that mirror the sky, and saw-teeth where snow meets grass in a storm.
