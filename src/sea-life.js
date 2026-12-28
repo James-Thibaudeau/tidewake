@@ -14,14 +14,15 @@
 // Models face +z, like the boats, and are built once and kept. The ghost ship
 // is ghost-ship.js. The rules for where and when are sightings.js.
 import * as THREE from 'three';
-import { part, merge, propMaterial, propOutline, thinOutline } from './props.js';
+import { part as plainPart, merge, propMaterial, propOutline, thinOutline } from './props.js';
+import { made, making } from './made.js';
 import { toon } from './toon.js';
 import { waveHeight } from './waves.js';
 import { openWater } from './sightings.js';
 import { SIGHTINGS } from './story-text.js';
 import { clamp, damp, dampAngle, lerp, smoothstep, TAU } from './util.js';
 
-const PI = Math.PI;
+const PI = Math.PI, part = making(plainPart);
 const sph = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
 const cone = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, seg);
 const cyl = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, seg);
@@ -89,7 +90,7 @@ export class Puffs {
 }
 
 // ------------------------------------------------------------------ whale
-const WHALE = { back: '#46668a', belly: '#d9e6ec', fin: '#34506e', eye: '#141c28' };
+const WHALE = { back: made('hide', '#46668a'), belly: '#d9e6ec', fin: made('hide', '#34506e'), eye: '#141c28' };
 const WHALE_SIZE = 2;                  // the model is built at half size: she is 30 m, four boat lengths
 const WHALE_DEEP = -3.4 * WHALE_SIZE;  // swimming depth of the body's centre (the back is under water)
 const WHALE_UP = -0.12 * WHALE_SIZE;   // …and when it comes up to blow (the back shows)
@@ -265,7 +266,7 @@ export class Whale {
 }
 
 // ---------------------------------------------------------------- dolphins
-const DOLPHIN = { back: '#6d8ea8', belly: '#e8f0f3', fin: '#5a7a94', eye: '#141c28' };
+const DOLPHIN = { back: made('hide', '#6d8ea8'), belly: '#e8f0f3', fin: made('hide', '#5a7a94'), eye: '#141c28' };
 const POD_MAX = 8;
 const RIDE_AT = 10;    // m/s (12 knots on the HUD): this fast, close by, and they come over to ride
 const RIDE_KEEP = 8;   // …and they stay while you keep above this
@@ -430,7 +431,7 @@ export class DolphinPod {
 }
 
 // ------------------------------------------------------------------ turtles
-const TURTLE = { shell: '#5d7a4a', plate: '#4a6339', skin: '#d9cf9a', skin2: '#b9ad74', eye: '#141c28' };
+const TURTLE = { shell: made('shell', '#5d7a4a'), plate: made('shell', '#4a6339'), skin: made('hide', '#d9cf9a'), skin2: '#b9ad74', eye: '#141c28' };
 const LINE_MAX = 7;
 
 let turtleGeo = null;

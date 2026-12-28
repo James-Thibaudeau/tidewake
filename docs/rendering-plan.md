@@ -593,6 +593,38 @@ the 0.5 set for the two together.
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
 
+### As built: 25.6a
+
+People, creatures, the other ships and the dive sites say what they are made of. Only surfaces changed: no shape,
+colour, collider or triangle.
+
+- **How a thing says it** (`src/made.js`): a colour that carries a surface, `made('brass', '#c9973a')`, given to `part`
+  wherever a colour goes (`outfit-kit.js`'s and `dive-kit.js`'s take them; `making(part)` makes any other do so). A plain
+  colour says nothing, so what isn't named stays as it was: skin, hair, fur, feathers and nearly all cloth.
+- **Three new surfaces**, last in the list: `leather` (boots, belts, straps, gloves, bags: a small soft highlight and
+  flecks), `hide` (wet skin: whales, dolphins, seals, the ray, the moray, the kraken: one hard highlight, faint streaks) and
+  `shell` (crabs, turtles, the clam, horn and hoof: growth lines).
+- **People:** what shows is leather, buckles, buttons, goggles, tools and shell beads. **Creatures:** hide and shell; the
+  Yeti has a wet nose and a net of rope. **At sea:** the iceberg is ice, the bottle glass, the castaway's sandbar sand,
+  bark and stone, the slipway and the wreck's buoy timber, rope and iron.
+- **Under water** nothing takes the rain (`dive-water.js` holds `uWet` at 0 for all it draws). Brass and copper, iron, hide
+  and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader paints their marks, and two sets
+  fought. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
+- **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
+  `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
+  its own).
+- **Learnt:** `hide` had a mirror at first. On the kraken's blended colours that gave no number at all in the sea's small
+  picture and came out as black blocks in her reflection. 25.6b mends that in `toon-light.js`; `hide` looks right without one, so it has none.
+- **Looks different, beyond the shine:** the low sand of the castaway's bar turns wet along a wandering line, as Thorn Cove's
+  does, and the kraken carries a row of small highlights, one a segment.
+- **Cost:** within the noise, −0.2 to 0.2 ms a frame on High in four views (Port Haven's Tailor on foot, a dive, a whale and an iceberg close by):
+  the scene drawn at 4096×3072, surfaces on and off in turn, the quiet end of about 50 readings each, brought back to High's size. The
+  graphics card was busy with other sessions, so finer than that can't be said. (High built without surfaces at all read about 1 ms less than
+  High with them in some whole-frame runs and more in others, on a machine that swung by 5 ms.)
+- **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
+- **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
+- **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.
+
 ### As built: 25.7
 
 - **Where it happens** (`render/contact.js`): in the middle of the scene's draw, not after it. While a

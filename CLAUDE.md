@@ -215,6 +215,8 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   **What things are made of**: a number a point, `aSurf`, set by `madeOf(geo, name, axis)` in `render/surface-geo.js`; none is `plain`, as things always looked. Before any merge: `evenSurfaces(parts)`.
   The table is `render/surfaces.js` (pure; a new surface goes at the end, and is painted in `surface-paint.js`), the shader `toon-light.js`, on every material `toonMaterial` makes. The light and its shade never see
   the bumps. So far only the ship (`boat/made-of.js`: a new colour given to `part()` there says what it is) and Thorn Cove's beach (`ashore/beach-surfaces.js`) say; the rest is 25.6.
+  People, creatures, the castaway, the slipway and dives (25.6a) say it by colour: `made('brass', '#c9973a')` (`made.js`) goes to `part` wherever a colour does (`making(part)` for a `part` that
+  doesn't take them yet; `t.along` is the grain), and a plain colour says nothing: skin, hair, fur and most cloth. Under water, what `dive-water.js` paints itself (wood, rock, coral, masonry, sand) and ice stay plain.
   **Where things touch** (25.7): `render/contact.js` darkens corners and carries the sun's shadows their last half metre, in the middle of the scene's draw: after what is solid and toon, before
   ink hulls, lights, the sea and what is see-through (so a new material that glows has only to not be a toon one). `render/contact-rules.js` (pure) is its reach, its two tones (made from the light there is, never a colour) and how fine each setting looks.
   On foot `tightenShadows` (`cel-shadows.js`) draws the near shadow cascade close round you. Its cost: 0.5 ms at most on High.
