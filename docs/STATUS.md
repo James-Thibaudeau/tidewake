@@ -155,7 +155,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - New sheets `pendants` and `cloaks`, new views `throat` and `pendant`.
       Looked at in the gallery on every top, three outfits in every pose, and in the game
       at the helm, in Port Haven, on a ladder and on a vine; nobody has
-      played it by hand.
+      played it by hand
+      ([#256](https://github.com/James-Thibaudeau/tidewake/pull/256)).
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed
