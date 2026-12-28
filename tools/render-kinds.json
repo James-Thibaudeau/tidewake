@@ -77,7 +77,6 @@
     "ashore/coast-art.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
-    "ashore/dive-kit.js",
     "ashore/frostspire-art.js",
     "ashore/frostspire.js",
     "ashore/grove.js",
@@ -97,14 +96,12 @@
     "ashore/yeti.js",
     "elder-tree.js",
     "ghost-model.js",
-    "outfit-kit.js",
     "props.js",
     "sea-arch.js",
     "sea-ridge.js",
     "sea-spire.js",
     "sea-town.js",
     "sea-volcano.js",
-    "sea-wonders.js",
     "world.js"
   ]
 }

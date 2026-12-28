@@ -328,6 +328,7 @@ src/
   explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
   outfits.js      geometry for the clothes: tops, bottoms, boots, neckwear, bags, and the surface they lie on
   outfit-kit.js   the helpers every wearable is built with, and the head's size and place
+  made.js         colours that say what a thing is made of (brass, leather, hide), for people, creatures and what they carry
   outfit-head.js  the head: its shapes, the nose and ears, where the face goes
   outfit-face.js  the face texture: eyes, brows, mouth, cheeks
   outfit-hair.js  the hair styles, in locks from a scalp with a hairline
@@ -394,7 +395,7 @@ src/
   render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
   render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
-  render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surfaces.js what things are made of, as data: 25 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
   render/surface-maps.js those marks as one texture array
   render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge

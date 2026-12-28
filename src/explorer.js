@@ -17,7 +17,7 @@ import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { clamp, damp, wrapAngle } from './util.js';
 import { normalizeProfile, DEFAULT_PROFILE } from './cosmetics.js';
 import {
-  part, mergeParts, buildOutfit, backRadius, BONES,
+  part, mergeParts, made, buildOutfit, backRadius, BONES,
   HIP_Y, KNEE_Y, ANKLE_Y, HIP_X, TORSO_Y, SHOULDER_X, SHOULDER_Y, NECK_Y, ARM_L1, ARM_L2, HC, HEAD_SCALE,
 } from './outfits.js';
 import { faceGeometry } from './outfit-head.js';
@@ -207,9 +207,9 @@ export class Explorer {
 
     // brass spyglass on the belt (shown once the spyglass is upgraded)
     const sg = mergeParts([
-      part(new THREE.CylinderGeometry(0.03, 0.04, 0.32, 10), '#e0a943'),
-      part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10), '#8a5a1e', { y: 0.12 }),
-      part(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), '#8a5a1e', { y: -0.06 }),
+      part(new THREE.CylinderGeometry(0.03, 0.04, 0.32, 10), made('brass', '#e0a943')),
+      part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10), made('brass', '#8a5a1e'), { y: 0.12 }),
+      part(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), made('brass', '#8a5a1e'), { y: -0.06 }),
     ]);
     this.spyglass = new THREE.Group();
     inked(sg, this.spyglass);

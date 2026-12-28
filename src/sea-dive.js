@@ -13,7 +13,8 @@ import * as THREE from 'three';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms, waveHeight, followSea } from './waves.js';
 import { CAST_GLSL, takeCast } from './sea-shadow.js';
 import { ringUniforms } from './world.js';
-import { merge, part, propMaterial, thinOutline } from './props.js';
+import { merge, part as plainPart, propMaterial, thinOutline } from './props.js';
+import { made, making } from './made.js';
 import { TAU } from './util.js';
 import { fogUniforms } from './render/air.js';
 
@@ -119,11 +120,12 @@ function discGeometry() {
 }
 function buoyGeometry() {
   if (buoyGeo) return buoyGeo;
+  const part = making(plainPart);
   buoyGeo = merge([
-    part(new THREE.CylinderGeometry(0.6, 0.78, 0.7, 12), '#f4efe4', { y: 0.15 }),
-    part(new THREE.CylinderGeometry(0.5, 0.6, 0.45, 12), '#d8342c', { y: 0.72 }),
-    part(new THREE.CylinderGeometry(0.2, 0.5, 0.3, 12), '#f4efe4', { y: 1.08 }),
-    part(new THREE.CylinderGeometry(0.06, 0.07, 2.4, 6), '#3b2614', { y: 2.3 }),
+    part(new THREE.CylinderGeometry(0.6, 0.78, 0.7, 12), made('planed', '#f4efe4'), { y: 0.15 }),
+    part(new THREE.CylinderGeometry(0.5, 0.6, 0.45, 12), made('planed', '#d8342c'), { y: 0.72 }),
+    part(new THREE.CylinderGeometry(0.2, 0.5, 0.3, 12), made('planed', '#f4efe4'), { y: 1.08 }),
+    part(new THREE.CylinderGeometry(0.06, 0.07, 2.4, 6), made('spar', '#3b2614'), { y: 2.3 }),
     // the flag: a diver's down there, red with a white bar
     part(new THREE.BoxGeometry(0.05, 0.75, 1.15), '#d8342c', { y: 3.05, z: 0.6 }),
     part(new THREE.BoxGeometry(0.07, 0.2, 1.3), '#ffffff', { y: 3.05, z: 0.6, rx: 0.55 }),
