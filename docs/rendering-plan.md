@@ -705,7 +705,7 @@ features, the pagoda inside and out, and New Saltmarsh.
   the parts just before they are merged. Every point goes by its nearest colour. A ground, whose colours don't say, has a rule by
   height and slope. A part that says already what it is made of is left as it is, so shapes shared with 25.6b's files can say their own.
 - **No surface of its own.** The grounds and stone painted by shaders of their own (`tumbledown-ground.js`, `ridge-ground.js`) are 25.6c's `drawn`: they keep their drawing and take the rain.
-  After `main` was merged in, the arch, Frostspire's towers, the Horn and every cut face went from `stone` to 25.6b's `cliff`, black ground (Cinderhorn, Old Saltmarsh, the wreck's reef) from `earth`
+  After `main` was merged in, the arch, Frostspire's towers, the Horn and every cut face went from `stone` to 25.6b's `cliff`, black ground (Cinderhorn, Old Saltmarsh, the wreck's reef) from `earth` and `stone`
   to its `ash`, and Old Saltmarsh's burnt roofs to 25.6c's `roof`.
 - **Only the number was added.** Every shape in 26 gallery subjects has the positions, normals, colours and order it had on main, by hash.
   **Low** draws the same picture with the numbers and without them: 0 pixels differ in ten levels and off Frostspire at sea.
@@ -717,7 +717,7 @@ features, the pagoda inside and out, and New Saltmarsh.
 - **Plain on purpose:** lava, embers, lamps, lit panes, glowing flowers and fungus, smoke and steam, paper, the radar ball, gulls, and the temple's turtles and fish.
 - **Cost on High:** 0.03 to 0.15 ms a frame at 2048 × 1536, in ten levels and off Frostspire at sea; the budget is 0.6. Drawn at 4096 × 3072 with surfaces on and off in turn, 30 times each, the middle of
   the differences over four, on a quiet Mac (busier, before the merge, it read up to 0.35).
-- **Black patches** in the sea's reflection of Frostspire's ice slide, from far off, went with 25.6b's line in `toon-light.js`: none in 29 views of eleven places, each at four to six distances.
+- **Black patches** in the sea's reflection of Frostspire's ice slide, from far off, went with 25.6b's line in `toon-light.js`: none in 26 views of ten places, at noon and in a storm, each at five distances.
 - **Still weak:** marks fade from 15 m and are gone by 55 m, so from the deck the landmarks look nearly as they did. Rock in a storm mirrors in broad pale sides, as 25.5's does. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
 
 ### As built: 25.7
