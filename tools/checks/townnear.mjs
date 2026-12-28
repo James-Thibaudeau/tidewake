@@ -15,6 +15,7 @@ export default async function townnear() {
   const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
   const { meshInside } = await load('town-near-inside.js');
   const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
+  const { makings } = await load('town-made.js'), { parcelItem, wayItems } = await load('town-near-way.js');
   const notes = [], spare = [];
   let kits = 0;
   const names = walkableNames() || [];
@@ -60,6 +61,16 @@ export default async function townnear() {
     // ---- the same town twice is the same kit
     const again = N.nearTown(L);
     expect(JSON.stringify(again.items.map((T) => [T.kind, T.M])) === JSON.stringify(hi.near.items.map((T) => [T.kind, T.M])), `${name}: its near kit is not the same twice`);
+    // ---- every colour of it is made of something (25.6c, town-made.js): what the kit has, what lies in the streets, the way up and the parcel by its bench
+    const of = makings(L.town.spec), K = hi.near.kit, pal = L.town.spec.colors, unsaid = new Set();
+    const drawn = [...[K.things, K.signs, K.features || {}].flatMap((t) => Object.values(t).flat()), ...K.board, ...hi.near.items.flatMap((T) => T.parts), ...wayItems(L, K).flatMap((T) => T.parts), ...(L.way?.keepsake ? parcelItem(L, '#c9453a').parts : [])];
+    for (const p of drawn) for (const slot of p[0] === 'gable' && p[9] ? [p[1], p[9]] : [p[1]]) {
+      let c = slot[0] === '#' ? slot : K.colors[slot] ?? pal[slot] ?? pal[slot.replace(/\d$/, '')], as = slot;
+      if (typeof c === 'string' && c[0] !== '#') { as = c; c = pal[c]; }
+      for (const hex of [c].flat()) if (of(as, hex, p[0]) === undefined) unsaid.add(`"${slot}" (${hex}, a ${p[0]})`);
+    }
+    expect(drawn.length > 100 && !unsaid.size, `${name}: nobody has said what is made of what in its near kit (town-made.js): ${[...unsaid].slice(0, 6).join(', ')}`);
+    expect([hi.things, hi.ground].every((M) => M.surf?.length === M.position.length / 3 && M.turn?.length === M.surf.length), `${name}: its near kit has corners that don't say what they are made of`);
     // ---- what you'd walk into: out of the places, the way up's foot and the pier, standing on the ground
     const solid = hi.near.items.filter((T) => T.solid), feet = N.walkNear(L, hi).groundAt;   // (a kerb's top is ground too)
     for (const T of solid) {

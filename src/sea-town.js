@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { propMaterial, thinOutline } from './props.js';
 import { glowBoost, toonGradient, toonMaterial } from './toon.js';
+import { townGeometry, townMaterial, turned } from './town-material.js';
 import { fishingBoat } from './sea-saltmarsh.js';
 import { WAVE_GLSL, waveUniforms, rideWaves } from './waves.js';
 import { MOORED } from './config.js';
@@ -41,7 +42,7 @@ gl_FragColor.rgb = mix( gl_FragColor.rgb, paneClear, 0.55 * vOn );`;
 let made = null;
 function materials(glowMap) {
   if (made) return made;
-  const ground = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, { rim: false });
+  const ground = turned(toonMaterial({ vertexColors: true, gradientMap: toonGradient(), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, { rim: false }));
   // a pane shows its day colour until `night` passes its own mark (aLit.x), and goes dark again when the late hours pass aLit.y
   const panes = new THREE.MeshBasicMaterial({ vertexColors: true });
   panes.onBeforeCompile = (sh) => {
@@ -103,16 +104,6 @@ void main() {
   return (made = { ground, panes, lamps, streaks, smoke, hands });
 }
 
-const geometry = (A, panes = false) => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(A.position, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(A.normal, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(A.color, 3));
-  if (panes) { g.setAttribute('aWarm', new THREE.BufferAttribute(A.warm, 3)); g.setAttribute('aLit', new THREE.BufferAttribute(A.lit, 2)); }
-  g.computeBoundingSphere();
-  return g;
-};
-
 const BOAT_PAINT = ['#f1ece0', '#bfe0e6', '#f3c9c2', '#f5dc9a', '#cfe6c4', '#e9e2d0'];
 const SMOKE_DAY = new THREE.Color('#d9d6d0'), SMOKE_NIGHT = new THREE.Color('#5d6274'), STEAM_DAY = new THREE.Color('#ffffff'), STEAM_NIGHT = new THREE.Color(1.9, 1.9, 1.9);   // (over white: it catches what light there is)
 
@@ -135,14 +126,14 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
   const outlines = [], detail = [], far = [], own = [];
   const add = (mesh, list) => { mesh.userData.own = true; group.add(mesh); if (list) list.push(mesh); return mesh; };
 
-  add(new THREE.Mesh(geometry(M.ground), mat.ground));
-  const bGeo = geometry(M.buildings), sGeo = geometry(M.small);
-  add(new THREE.Mesh(bGeo, propMaterial), outlines);
+  add(new THREE.Mesh(townGeometry(M.ground), mat.ground));
+  const bGeo = townGeometry(M.buildings), sGeo = townGeometry(M.small);
+  add(new THREE.Mesh(bGeo, townMaterial()), outlines);
   add(new THREE.Mesh(bGeo, thinOutline), detail);
-  add(new THREE.Mesh(geometry(M.blocks), propMaterial), far);
-  add(new THREE.Mesh(sGeo, propMaterial), detail);
+  add(new THREE.Mesh(townGeometry(M.blocks), townMaterial()), far);
+  add(new THREE.Mesh(sGeo, townMaterial()), detail);
   if (!low) add(new THREE.Mesh(sGeo, thinOutline), detail);
-  const panes = add(new THREE.Mesh(geometry(M.panes, true), mat.panes));
+  const panes = add(new THREE.Mesh(townGeometry(M.panes), mat.panes));
   panes.renderOrder = 1;
 
   // ---- the lamps' glow, and their streaks on the water
@@ -235,8 +226,8 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
   // ---- the windmills' sails: one set a mill, turned with the wind (standing still from far off, in the mill's block)
   let sails = null, sailInk = null, sailTurn = 0, sailAt = null;
   if (M.mills.length) {
-    const g = geometry(M.sails);
-    sails = add(new THREE.InstancedMesh(g, propMaterial, M.mills.length), outlines);
+    const g = townGeometry(M.sails);
+    sails = add(new THREE.InstancedMesh(g, townMaterial(), M.mills.length), outlines);
     sailInk = add(new THREE.InstancedMesh(g, thinOutline, M.mills.length), detail);
     sailInk.instanceMatrix = sails.instanceMatrix;
     sails.frustumCulled = sailInk.frustumCulled = false;

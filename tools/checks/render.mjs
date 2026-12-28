@@ -230,7 +230,7 @@ export default async function render() {
     if (/colorWrite: false/.test(text) && !/\bunseen\(/.test(text)) errors.push(`${rel(f)}: a material with colorWrite: false opens alpha for what is drawn after it, and TAA reads alpha: wrap its mesh in unseen() (render/drawing.js)`);
     const own = (text.match(/new THREE\.ShaderMaterial\b/g) || []).length;
     if (own) shaders[name] = { makes: own, sharedAir: text.includes('#include <fog_fragment>') };
-    if (text.includes("setAttribute('color'") && !text.includes('madeOf(')) painted.push(name); // (one that says what its shapes are made of is done)
+    if (text.includes("setAttribute('color'") && !/madeOf\(|'aSurf'|townGeometry\(/.test(text)) painted.push(name); // (one that says what its shapes are made of is done)
   }
   for (const k of Object.keys(K.materials)) if (!made.has(k)) errors.push(`${file}: nothing makes a ${k} any more: take it out`);
   for (const f of new Set([...Object.keys(shaders), ...Object.keys(K.shaders)])) {

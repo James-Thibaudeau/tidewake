@@ -88,8 +88,6 @@
     "ashore/ridge.js",
     "ashore/saltmarsh-art.js",
     "ashore/temple.js",
-    "ashore/town-art.js",
-    "ashore/town-inside.js",
     "ashore/tumbledown-art.js",
     "ashore/volcanic-life.js",
     "ashore/wreck.js",
@@ -100,7 +98,6 @@
     "sea-arch.js",
     "sea-ridge.js",
     "sea-spire.js",
-    "sea-town.js",
     "sea-volcano.js",
     "world.js"
   ]
