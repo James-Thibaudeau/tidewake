@@ -6129,6 +6129,14 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
 - [x] ([#241](https://github.com/James-Thibaudeau/tidewake/pull/241)) You came down at a dive site facing any way at all: up to 172° off the way at the
   fourteen laid out by rule (92° at Kelp Rest's). You face its first leg now, with your anchor
   to one side as before; nothing else at any site has moved. Held by the `dive` check.
+- [x] ([#242](https://github.com/James-Thibaudeau/tidewake/pull/242)) A silver shoal's fish were bare four-sided cones. They have a body, a forked tail, fins and
+  an eye now (`fishParts` in `dive-life-art.js`, 86 triangles each; on Low 34 fish of 58), are drawn in the
+  water's own material, so they dim at night instead of glowing, and wag as they swim.
+- [x] ([#242](https://github.com/James-Thibaudeau/tidewake/pull/242)) Jumping or falling under water, the diver's arms went inside the helmet. `poseDive` added its
+  pose to arms that the pose on foot eases on from, so it was added again every frame (four times
+  over at 60 frames a second, seven at 120). The dive now sets the arms whole: out to the sides, the
+  same at any frame rate, never nearer than 0.56 m to the middle of a 0.32 m helmet in a jump. The gallery
+  hid it, because the ship overhead posed the diver as well; it doesn't now, and has `at=fall`.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of

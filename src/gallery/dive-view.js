@@ -18,7 +18,7 @@
 //                                    the drowned court's places (kind=court)
 //          rocks | lip | down | cliff | turn | gone
 //                                    the lip of the Deep's (kind=deep; at=eye is it looking up)
-//          diver | helmet | back | walk | float | duck | haul   the diver's poses
+//          diver | helmet | back | walk | float | fall | duck | haul   the diver's poses
 //          shoal | ray | ray-fly | octopus | octopus-red | octopus-jet | seahorses |
 //          clam | clam-shut | turtleAsleep | seal | eye | jelly | jelly-bump |
 //          moray | moray-rear | moray-snap | whale | dolphins | turtles
@@ -29,7 +29,7 @@
 import * as THREE from 'three';
 import { FollowCamera } from '../ashore/camera.js';
 import { CharacterController } from '../ashore/controller.js';
-import { propMesh } from '../props.js';
+import { initProps, propMesh } from '../props.js';
 import { buildDiveLevel } from '../ashore/dive.js';
 import { TANK, madeSite, spotsOf } from '../ashore/dive-tank-layout.js';
 import { diveGear } from '../explorer-dive.js';
@@ -40,7 +40,7 @@ import { DiveLife } from '../ashore/dive-creatures.js';
 
 const SPOTS = ['bell', 'column', 'stalk', 'chain', 'current', 'crack', 'chest', 'edge'];
 const DRESS = ['heads', 'shelf', 'wreck', 'deck', 'stern', 'berg', 'floes', 'weed'];
-const POSES = ['diver', 'helmet', 'back', 'walk', 'float', 'duck', 'haul'];
+const POSES = ['diver', 'helmet', 'back', 'walk', 'float', 'fall', 'duck', 'haul'];
 const LIFE = ['shoal', 'ray', 'ray-fly', 'octopus', 'octopus-red', 'octopus-jet', 'seahorses', 'clam', 'clam-shut', 'turtleAsleep', 'seal', 'eye', 'jelly', 'jelly-bump', 'moray', 'moray-rear', 'moray-snap', 'whale', 'dolphins', 'turtles'];
 const PASSING = ['whale', 'dolphins', 'turtles'];
 // the two made by hand, place by place: where the diver stands (x, z, facing yaw; y the sand's unless given) and the camera's subject, span, yaw, pitch
@@ -59,6 +59,8 @@ const HAND = {
 };
 const PLACED = [...new Set(Object.values(HAND).flatMap((o) => Object.keys(o)))].filter((k) => k !== 'eye');
 export const DIVE_PLACES = ['line', 'up', 'hull', 'wide', 'inbell', 'bell2', ...SPOTS, ...DRESS, ...POSES, ...LIFE, ...PLACED];
+// what the ship overhead poses at her helm while the diver is down: nobody (as towns.js has it)
+const HELD = { update() {} };
 export const DIVE_KINDS = ['tank', ...KINDS];
 export const DIVE_BANDS = ['easy', 'medium', 'hard'];
 
@@ -97,6 +99,7 @@ export function diveView(q, stage, shipFor) {
   };
   let spot = null;
   // (the chests are the game's, ashore.js: one stood where each is)
+  initProps(); // (nothing else has made them when the page opens on a dive)
   for (const c of [level.chest, ...level.chests].filter((c, i, l) => c && l.findIndex((k) => k && k.id === c.id) === i)) { const m = propMesh('chest'); m.position.set(c.x, c.y, c.z); m.rotation.y = c.yaw || 0; m.scale.setScalar(0.55); level.group.add(m); }
   if (at === 'inbell' || at === 'bell2') {
     const b = level.bells[at === 'bell2' ? level.bells.length - 1 : 0];
@@ -127,6 +130,7 @@ export function diveView(q, stage, shipFor) {
     if (S.edge) me = { ...S.edge, yaw: S.edge.yaw + Math.PI };
     if (at === 'walk') pose.footSpeed = 2.4;
     if (at === 'float') { pose = { footSpeed: 1.5, grounded: false, vy: 1.5 }; lift = 1.4; }
+    if (at === 'fall') { pose = { footSpeed: 0, grounded: false, vy: -3 }; lift = 1.4; }
     if (at === 'duck') { const b = level.bells.find((q) => R[q.at]?.type === 'ground') || level.bells[0]; if (b) me = { x: b.x, y: b.y, z: b.z, yaw: P0.yaw }; dive.bell = true; }
     if (at === 'haul') { dive.haul = true; pose = { footSpeed: 0, grounded: false, vy: 2 }; lift = 3; }
     const y = me.y + lift;
@@ -211,7 +215,8 @@ export function diveView(q, stage, shipFor) {
     under: level.dive,
     note: `a dive: ${site.id} (${level.kind}, ${level.depth} m, gear ${tier}); ${C.tris.toLocaleString('en')} triangles in ${C.draws} draws${q.low === '1' ? ' on Low' : ''}, without the ship and the diver`,
     update(dt, t, env) {
-      ship.animate(dt, t, env);
+      ship.boat.explorer = HELD;
+      try { ship.animate(dt, t, env); } finally { ship.boat.explorer = ex; }
       if (live) { live.update(dt, who, { overhead }); hold(); }
       level.update(dt, t, { eye: env.eye, night: env.night, sun: env.sun, weather: env.weather, height: env.height, life: live, pos: live || level.lipAt ? here : null });
       ex.update(dt, t, { ...pose, turn: 0, windRel: Math.PI, windStrength: 0.2, dive });
