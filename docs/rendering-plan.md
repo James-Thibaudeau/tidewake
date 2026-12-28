@@ -613,8 +613,11 @@ colour, collider or triangle.
 - **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
   `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
   its own).
-- **Learnt:** `hide` had a mirror at first. On the kraken's blended colours that gave no number at all in the sea's small
-  picture and came out as black blocks in her reflection. 25.6b mends that in `toon-light.js`; `hide` looks right without one, so it has none.
+- **A bug met on the way, mended in 25.6b:** `sqrt( own )` in `toon-light.js` gives no number at all where a multisampled edge pushes a
+  blended colour just under 0, for anything that mirrors the sky. In rain that is whatever faces up and takes the wet. It came out as black
+  blocks in the kraken's reflection, and a pixel or so on Thorn Cove's beach in a storm. 25.6b has `sqrt( max( own, 0.0 ) )`: with it those views count no bad
+  pixels, and the ship and Thorn Cove are the same to the pixel in 28 views.
+- **Wet hide has no mirror,** by its look and not to dodge that: with one, faint bands of sky broke up the whale's two flat tones.
 - **Looks different, beyond the shine:** the low sand of the castaway's bar turns wet along a wandering line, as Thorn Cove's
   does, and the kraken carries a row of small highlights, one a segment.
 - **Cost:** nothing that could be measured, against 0.6 ms allowed. The scene alone was drawn at 4096×3072 and the times brought back
