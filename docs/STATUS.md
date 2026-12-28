@@ -6073,20 +6073,23 @@ Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
 ## Known issues
 
 From Phase 18 (cold islands):
-- [ ] No cold island has its frozen pond any more. Only the Climb plan lays
-  one, and since 18.2 and 18.3 none of the 22 ordinary cold islands (16 at
-  home, 6 in the far sea) is on Climb: Terraces, Tower and the coast plans lay
-  none. Climb's own placing is fine (made-up cold islands forced onto it: a
-  pond on 81% of easy ones, 96% of medium, 98% of hard). The frozen moat and
-  the gusts across a hop are Climb's too, so the 22 have neither; their gusts
-  are across walks only.
-- [ ] What giving them a pond would take: a new step after the layout, like the
-  set pieces (no dice), putting ice on ground that is already flat, off the
-  path. A rough search found room 1.8 m from middle to edge on 21 of the 22
-  from all four landings tried, and on the last from some. With no coins on it, or coins added after the island's own,
-  no piece or coin moves and no `lv` changes (to be held by a check). It would
-  add slippery ground beside the way, and needs drawing, the climbers and a
-  look in the gallery.
+- [x] No cold island had its frozen pond any more: only the Climb plan lays one, and
+  none of the 22 ordinary cold islands (16 at home, 6 in the far sea) is on Climb.
+  Now each has one again (`ashore/frozen-pond.js`), put in after everything else with
+  no dice, so no piece, coin, crab, flower or set piece moved and no `lv` changed. It
+  is 1.8 to 4 m from middle to edge, off the way up, on ground levelled for it, with
+  plain ground all round. It has no coins on it, as Climb's have: an island you had
+  finished would have had more to find.
+  - Where there is no fair room the island goes without, and that depends on where you
+    land. Landed on from four sides each, 81 of the 88 have one. Without: Crab Cay from
+    two sides, Juniper Key and Squall Island from one, far island 9 from two (the way
+    in is one of them) and far island 26 from one. No island is without from every side.
+  - Held by a new check, `ponds`. Looked at on the gallery's new sheets `ponds` (all 22)
+    and `ponds-lights`, and slid over in the game by script on Brine Key and far island 11.
+- [ ] Nobody has played the ponds by hand, and how long placing one takes on a phone
+  has not been measured (5 to 75 ms as you step ashore, in Node on the development Mac).
+- [ ] The frozen moat and the gusts across a hop are Climb's too, so the 22 have
+  neither; their gusts are across walks only.
 
 From Phase 18.4 (set pieces):
 - [ ] Nobody has played the twelve newer kits by hand (the watchtower, the
