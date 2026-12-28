@@ -38,7 +38,7 @@ const C = {
 };
 // what the arch and the lantern on it are made of (dress.js); the birds, the crabs and the squall are as plain as they were
 const MADE = paints({
-  stone: [C.rock, C.band, C.dark, C.wet, C.foot, C.guano], grass: [C.turf, C.turf2, C.pine, C.pine2], bark: [C.bark],
+  cliff: [C.rock, C.band, C.dark, C.wet, C.foot, C.guano], grass: [C.turf, C.turf2, C.pine, C.pine2], bark: [C.bark],
   iron: ['#3b3f45'], brass: ['#b8893a'],
 });
 

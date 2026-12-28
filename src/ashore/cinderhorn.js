@@ -31,7 +31,7 @@ import { mulberry32, noise2, clamp, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildCinderhornLayout, cinderGrid, groundH, rimAt, CINDER } from './cinderhorn-layout.js';
 import { pieceArt, hornParts, spireParts, campParts, forgeParts, forgeGlowParts, trailParts, knollCampParts, journalParts, groundColour, groundMade, MADE } from './cinderhorn-art.js';
-import { dress } from '../dress.js';
+import { dress, onCliffs } from '../dress.js';
 import { buildCinderhornLife } from './cinderhorn-life.js';
 import { LINES } from '../story-text.js';
 
@@ -151,7 +151,7 @@ export function buildCinderhornLevel(I, opts = {}) {
   // the rock: every piece that holds (the ones that crumble are drawn on their own, so they can fall), the Horn, the spires
   const rockParts = [];
   for (const p of L.pieces) if (!p.crumble) rockParts.push(...pieceArt(p));
-  rockParts.push(...hornParts(L), ...spireParts(L));
+  rockParts.push(...dress(hornParts(L), onCliffs(MADE)), ...spireParts(L));
   const rock = merged(rockParts);
   const things = merged([...rowboatStakeParts(L.rowboat), ...campParts(L), ...forgeParts(L), ...trailParts(L), ...knollCampParts(L)]);
   own.push(rock, things);

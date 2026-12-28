@@ -73,7 +73,7 @@ function groundMesh(L, quality) {
       if (slope > 1.2) c.lerp(ROCK, Math.min(1, (slope - 1.2) * 0.8));
     }
     // (its ice is only blue in the snow: mirrored, a patch of it on this grid has saw-teeth for an edge)
-    made.push(h < -0.4 || tag === 'sand' ? 'sand' : slope > 1.9 ? 'stone' : 'snow');
+    made.push(h < -0.4 || tag === 'sand' ? 'sand' : slope > 1.9 ? 'cliff' : 'snow');
     const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.02;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
   }

@@ -35,7 +35,7 @@ const C = {
   glacier: '#bfe3f2', crevasse: '#6aa9cc', cloud: '#eef1f4', spray: '#ffffff',
 };
 // what the spire and the glacier are made of (dress.js); the cloud, the blown snow and the spray are as plain as they were
-const MADE = paints({ stone: [C.rock, C.rockDark], ice: [C.ice, C.iceBlue, C.deep, C.glacier, C.crevasse], snow: [C.snow, C.snowShade] });
+const MADE = paints({ cliff: [C.rock, C.rockDark], ice: [C.ice, C.iceBlue, C.deep, C.glacier, C.crevasse], snow: [C.snow, C.snowShade] });
 const ROCK = new THREE.Color(C.rock), ROCKD = new THREE.Color(C.rockDark), ICE = new THREE.Color(C.ice), BLUE = new THREE.Color(C.iceBlue), DEEP = new THREE.Color(C.deep), SNOW = new THREE.Color(C.snow);
 
 /** Colour a geometry a face at a time (so the facets stay crisp): rock low down, ice above it, snow on whatever faces the sky. */

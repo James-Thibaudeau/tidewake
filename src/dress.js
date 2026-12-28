@@ -13,9 +13,11 @@ import { longest, nearestPaint, paintTable } from './render/surface-geo.js';
 
 /** A place's table: { surface: [its colours] }. */
 export const paints = (rows) => ({ rows: paintTable(rows), known: new Map() });
+/** The same table for the big faces of a place's rock: `cliff` where it says `stone`, whose cracks come round every few metres in a row. */
+export const onCliffs = ({ rows }) => ({ rows: rows.map(([name, colors]) => [name === 'stone' ? 'cliff' : name, colors]), known: new Map() });
 
 // courses of stones and rows of tiles lie level, and leaves hang, however the shape stands
-const LEVEL = { masonry: 2, tile: 2, leaf: 1 };
+const LEVEL = { masonry: 2, tile: 2, roof: 2, leaf: 1 };
 const byte = (v) => Math.round(Math.sqrt(Math.max(0, Math.min(1, v))) * 255);
 /** The surface whose paint is nearest to point i's, remembered by colour. */
 function byPaint({ rows, known }, c, i) {

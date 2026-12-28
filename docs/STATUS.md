@@ -5605,7 +5605,7 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6 surfaces everywhere, in four parts. (a), (b) and (c) are in; (d) is left, and uses (b)'s props.
+  - [ ] 25.6 surfaces everywhere, in four parts. (a), (b) and (c) are in; (d) is built and waits for a look.
     - [x] (a) surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
       buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
       Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
@@ -5628,7 +5628,8 @@ phases (some of the plans' own moves) can be picked up any time.
       - Seen on the way, not fixed: on top of Coralgate's gate two floors lie at the same height and flicker through each other (as before).
     - [ ] (d) what things are made of, on the hand-built levels and their landmarks at sea ([#248](https://github.com/James-Thibaudeau/tidewake/pull/248)): **built, waiting for a look**.
       All ten places, from Archway Isle to grandfather's wreck and the ridge walk, on foot and from the sea: bark, cracked rock, courses of
-      stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.1 to 0.35 ms a frame on High.
+      stone, planks, rope, snow and ice, gold that mirrors. No shape or colour changed, and Low is as it was, pixel for pixel. 0.03 to 0.15 ms a frame on High.
+      25.6a, b, c and 25.9 are merged into its branch, and it was looked at and opened in the game again after that.
       What was learnt and what is weak: *As built: 25.6d* in [rendering-plan.md](rendering-plan.md). Each level was opened in the running game with no errors.
       **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot

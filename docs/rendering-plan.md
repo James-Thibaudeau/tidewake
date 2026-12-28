@@ -704,22 +704,21 @@ features, the pagoda inside and out, and New Saltmarsh.
 - **How** (`src/dress.js`): a place has a table of its own colours by surface, next to its palette, and `dress(parts, table)` goes over
   the parts just before they are merged. Every point goes by its nearest colour. A ground, whose colours don't say, has a rule by
   height and slope. A part that says already what it is made of is left as it is, so shapes shared with 25.6b's files can say their own.
-- **One new surface, `drawn`:** rough, wetted by rain, with no marks of its own. It is for the grounds and stone painted by
-  shaders of their own (`tumbledown-ground.js`, `ridge-ground.js`), which keep their drawing.
+- **No surface of its own.** The grounds and stone painted by shaders of their own (`tumbledown-ground.js`, `ridge-ground.js`) are 25.6c's `drawn`: they keep their drawing and take the rain.
+  After `main` was merged in, the arch, Frostspire's towers, the Horn and every cut face went from `stone` to 25.6b's `cliff`, black ground (Cinderhorn, Old Saltmarsh, the wreck's reef) from `earth`
+  to its `ash`, and Old Saltmarsh's burnt roofs to 25.6c's `roof`.
 - **Only the number was added.** Every shape in 26 gallery subjects has the positions, normals, colours and order it had on main, by hash.
   **Low** draws the same picture with the numbers and without them: 0 pixels differ in ten levels and off Frostspire at sea.
 - **Learnt on the way:**
   - `leaf` has a shine, and on a round clump over half a metre it lands as one hard pale disc, like a balloon. Clumps and pines are `grass`; `leaf` is for single fronds.
   - Ice next to snow on a ground's grid has saw-teeth for an edge, because only one of them mirrors. A glacier's ground is all snow; ice is for what stands on it.
-  - `sand` is wet by the sea and mirrors the sky. On black sand and ash that is a blue border, and a low cove would be wet all over. Those shores are `earth`.
-  - Burnt roofs are `masonry`, not `tile`: soot has no shine.
+  - Dark ground must not hold water: as `sand`, `earth` or `cliff` it had a bright blue edge by the sea at noon and pale lakes in a storm. `ash` has neither.
+  - The wreck's low cove is `earth`: it never rises far enough to dry, and as `sand` all of it would mirror the sky.
 - **Plain on purpose:** lava, embers, lamps, lit panes, glowing flowers and fungus, smoke and steam, paper, the radar ball, gulls, and the temple's turtles and fish.
-- **Cost on High:** 0.1 to 0.35 ms a frame at 2048 × 1536 in ten levels and off Frostspire at sea; the budget is 0.6. Drawn at 4096 × 3072 with surfaces on and off in turn, 30 times each, the middle of the
-  differences over four, on a Mac that other work was using: one reading swings by up to 1 ms either way, so take it to a few tenths.
-  Five views were taken again once it was quieter (they had read from -0.8 to 0.8).
-- **Needs 25.6b's line in `toon-light.js`** (`sqrt( max( own, 0.0 ) )`): without it the sea's reflection of Frostspire's ice slide has black patches from far off. Tried here with that one line: gone.
-- **Still weak:** marks fade from 15 m and are gone by 55 m, so from the deck the landmarks look nearly as they did. The bushes, trees and rocks strewn over these levels, their
-  ladders, vines and boulders, are 25.6b's and stay plain until it is in. Rock in a storm mirrors in broad pale sides, as 25.5's does. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
+- **Cost on High:** 0.03 to 0.15 ms a frame at 2048 × 1536, in ten levels and off Frostspire at sea; the budget is 0.6. Drawn at 4096 × 3072 with surfaces on and off in turn, 30 times each, the middle of
+  the differences over four, on a quiet Mac (busier, before the merge, it read up to 0.35).
+- **Black patches** in the sea's reflection of Frostspire's ice slide, from far off, went with 25.6b's line in `toon-light.js`: none in 29 views of eleven places, each at four to six distances.
+- **Still weak:** marks fade from 15 m and are gone by 55 m, so from the deck the landmarks look nearly as they did. Rock in a storm mirrors in broad pale sides, as 25.5's does. Nobody has played it by hand, nor on a phone, in Safari or on an M1.
 
 ### As built: 25.7
 

@@ -40,7 +40,7 @@ import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
 import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour, groundMade, corniceParts, crackParts, CORNICE, MADE } from './frostspire-art.js';
-import { dress } from '../dress.js';
+import { dress, onCliffs } from '../dress.js';
 import { buildColdLife } from './cold-life.js';
 import { LINES } from '../story-text.js';
 import { slideBetween } from './slide.js';
@@ -153,7 +153,7 @@ export function buildFrostspireLevel(I, opts = {}) {
   own.push(terrain.geometry);
 
   // the rock and the ice: the two towers and every piece; and the things people left
-  const rockParts = [...spireParts(), ...toothParts(L)];
+  const rockParts = dress([...spireParts(), ...toothParts(L)], onCliffs(MADE));
   for (const p of L.pieces) rockParts.push(...pieceArt(p));
   const rock = merged(rockParts);
   const fall = slideParts(L);

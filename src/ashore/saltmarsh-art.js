@@ -21,10 +21,10 @@ export const C = {
   bronze: '#b08a3c', bronzeDark: '#7a5e28', cloth: '#a8554a', cloth2: '#c9c0ae', paper: '#e6dcc0', iron: '#4b535d', dead: '#8a8566',
   ember: '#ff7a2a', hot: '#ffd25a', dark: '#17110f',
 };
-/** What each paint is, in the town and on what lies about it (dress.js; the ground has a rule: groundMade). Ash lies like sand; the roofs' tiles are sooty and have no shine left (`tile` has); doorways, paper and embers are only their colour. */
+/** What each paint is, in the town and on what lies about it (dress.js; the ground has a rule: groundMade). The roofs' tiles are sooty and have no shine left (`tile` has); doorways, paper and embers are only their colour. */
 export const MADE = paints({
-  stone: [C.stone, C.stoneDark, C.cope, C.flag, C.flag2, C.rock, C.rockDark, C.scorch], sand: [C.ash, C.ash2], plaster: [C.wall, C.soot], wood: [C.timber, C.timberDark, C.char],
-  masonry: [C.tile, C.tile2, C.tileDark], brass: [C.bronze, C.bronzeDark], iron: [C.iron], cloth: [C.cloth, C.cloth2], grass: [C.dead], plain: [C.paper, C.dark, C.ember, C.hot],
+  stone: [C.stone, C.stoneDark, C.cope, C.flag, C.flag2, C.rock, C.rockDark, C.scorch], ash: [C.ash, C.ash2], plaster: [C.wall, C.soot], wood: [C.timber, C.timberDark, C.char],
+  roof: [C.tile, C.tile2, C.tileDark], brass: [C.bronze, C.bronzeDark], iron: [C.iron], cloth: [C.cloth, C.cloth2], grass: [C.dead], plain: [C.paper, C.dark, C.ember, C.hot],
 });
 const SCORCH = new THREE.Color(C.scorch), EMBER = new THREE.Color(C.ember);
 
@@ -59,8 +59,8 @@ function tint(c, x, z, h, slope) {
   if (top < 6 || by < 1) c.lerp(EMBER, 0.35 * Math.max(smooth(1 - top / 6), smooth(1 - by)));
   return c;
 }
-/** …and what it is made of there (dress.js). The strand is mud and cinders: `sand` is wet where the sea has been, and so dark a one mirrored the sky as a blue border. */
-const groundMade = (h, slope) => (slope > 1.1 ? 'stone' : h < 1.4 ? 'earth' : 'sand');
+/** …and what it is made of there (dress.js): cinders, which take no rain and no wet edge (on ground so dark either one mirrors the sky, and glares), and rock where it is steep. */
+const groundMade = (slope) => (slope > 1.1 ? 'cliff' : 'ash');
 /** The island's ground: a grid, coloured by what it is. */
 export function groundGeometry() {
   const E = 112, S = 2, n = Math.round((2 * E) / S) + 1, hs = new Float32Array(n * n);
@@ -72,7 +72,7 @@ export function groundGeometry() {
     const hx = hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)], hz = hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i];
     const slope = Math.hypot(hx, hz) / (2 * S);
     tint(c, x, z, h, slope);
-    made.push(groundMade(h, slope));
+    made.push(groundMade(slope));
     const v = 1 + noise2(x * 0.45, z * 0.45, 9) * 0.04;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
   }
@@ -131,7 +131,7 @@ function terraceParts(b, n) {
 function cliffParts(b, n) {
   const w = b.x1 - b.x0, d = b.z1 - b.z0, lo = Math.max(b.y0, 0.5), H = b.top - lo;
   const g = jitter(box(w, H, d, Math.max(1, Math.round(w / 3)), Math.max(2, Math.round(H / 2.5)), Math.max(1, Math.round(d / 3))), 0.22, 40 + n);
-  return [...dress([part(g, C.rock, { x: b.cx, y: lo + H / 2, z: b.cz, c2: C.rockDark, split: 0.5, soft: 0.45 })], 'stone'), part(box(w + 0.2, 0.12, d + 0.2), C.ash2, { x: b.cx, y: b.top + 0.03, z: b.cz })];
+  return [...dress([part(g, C.rock, { x: b.cx, y: lo + H / 2, z: b.cz, c2: C.rockDark, split: 0.5, soft: 0.45 })], 'cliff'), part(box(w + 0.2, 0.12, d + 0.2), C.ash2, { x: b.cx, y: b.top + 0.03, z: b.cz })];
 }
 /** A stretch of the old dock: planks across two stringers, on piles. */
 function dockParts(b, n) {

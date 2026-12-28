@@ -61,14 +61,11 @@ export function groundColour(c, x, z, h, slope, tag) {
   if (h < 0.35) return c.set(C.wet);
   return c.set(n < -0.15 ? C.scree : n > 0.68 ? C.patch : n > 0.1 ? C.ground2 : C.ground);
 }
-/** What the ground is made of there (dress.js): the beach is black sand, the flow, the face and the crater are rock, and what you tread on between them is ash, with a patch of moss. (By the water it is mud: `sand` is wet there, and so dark a one mirrored the sky in blue patches.) */
+/** What the ground is made of there (dress.js): `cliff` where the mountain and the old flow are steep, black sand, cinders and cold lava (`ash`: it drinks the rain, where a pool on black would glare) where you tread, and a patch of moss. */
 export function groundMade(x, z, h, slope, tag) {
-  const r = Math.hypot(x, z), n = noise2(x * 0.11, z * 0.11, 5), R = rimAt(Math.atan2(z, x));
-  if (h < -0.4) return 'earth';
-  if (tag === 'flow' || r < R.ri) return 'stone';
-  if (r < CINDER.foot + 0.5) return slope < 0.3 && r < R.ro ? 'earth' : 'stone';
-  if (h < 0.65) return 'earth';
-  return tag === 'sand' ? 'sand' : n < -0.15 ? 'stone' : n > 0.68 ? 'grass' : 'earth';
+  const rock = tag === 'flow' || Math.hypot(x, z) < CINDER.foot + 0.5;
+  if (rock) return slope < 0.3 || h < -0.4 ? 'ash' : 'cliff';
+  return tag !== 'sand' && h > 0.65 && noise2(x * 0.11, z * 0.11, 5) > 0.68 ? 'grass' : 'ash';
 }
 
 // ------------------------------------------------------------------ pieces

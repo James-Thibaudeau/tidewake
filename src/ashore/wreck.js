@@ -385,7 +385,7 @@ function terrainMesh() {
     else if (h < 0.3) tmp.copy(cs.wet).lerp(cs.weedRock, 0.5 + 0.5 * n);   // wet, weedy tideline
     else if (tag === 'stone') tmp.copy(cs.reef).lerp(cs.reef2, 0.5 + 0.5 * Math.sin(h * 3.1 + n * 3));
     else tmp.copy(n > 0.1 ? cs.shingle2 : cs.shingle);
-    made.push(tag === 'stone' && h > -0.4 ? 'stone' : 'earth');   // (the cove is pebbles, and lower than a beach: as `sand` all of it would be wet and mirror the sky)
+    made.push(tag === 'stone' && h > -0.4 ? 'ash' : 'earth');   // (the reef is so dark that a pool on it would glare, and `ash` holds none; the cove is pebbles, and lower than a beach: as `sand` all of it would be wet and mirror the sky)
     col[k * 3] = tmp.r; col[k * 3 + 1] = tmp.g; col[k * 3 + 2] = tmp.b;
   }
   const idx = [];

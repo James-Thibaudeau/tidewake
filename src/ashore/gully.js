@@ -21,7 +21,7 @@ const ACROSS = [-12, -9.5, -7.5, -6.2, -5.5, -4.9, -4.3, -3.8, -3.4, -3.02, -2.9
 const TINT = { stone: ['#b5a98c', '#8d7f63', '#86b85c'], ice: ['#bfe0f0', '#dfe9f1', '#f1f5f9'] };
 // and what each is made of, the beaches at their feet and the ruin with them (dress.js)
 const MADE = {
-  stone: paints({ stone: [TINT.stone[0]], earth: [TINT.stone[1]], grass: [TINT.stone[2]], sand: ['#cbb98a', '#e8d6a6'] }),
+  stone: paints({ cliff: [TINT.stone[0]], earth: [TINT.stone[1]], grass: [TINT.stone[2]], sand: ['#cbb98a', '#e8d6a6'] }),
   ice: paints({ ice: [TINT.ice[0]], snow: [TINT.ice[1], TINT.ice[2], '#cfdcec'] }),
   ruin: paints({ stone: ['#a39c8a', '#b9b3a2', '#d6d0bf'], plain: ['#1d1a22'] }),
 };
