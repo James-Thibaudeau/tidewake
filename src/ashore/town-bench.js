@@ -1,7 +1,8 @@
 // The bench at the top of a town's way up, and the keepsake beside it (Phase 22.6): the game's side of town-tops.js
 // (which bench looks where, and what waits there). Run by ashore/town-play.js.
 //   sitting        "Sit" before the bench: you turn and sit (explorer-sit.js), and the camera lifts to the view (camera.js sit());
-//                  a drag looks round a little; the stick, a jump or the action button gets you up again
+//                  a drag looks round a little; the stick, a jump or the action button gets you up again. On Ultra what is beyond
+//                  your ship goes a little out of focus as it lifts (render/soft-focus.js)
 //   the first time the town's record says so (state.towns[key].top), and what was left by the bench is yours, with a card:
 //                  a wardrobe piece, or a thing at the paint yard
 //   Old Saltmarsh  if the mountain woke before you had climbed Saltmarsh's bell tower, what waited there lies in the ash instead
@@ -18,7 +19,8 @@ import { parcelParts } from '../town-near-way.js';
 import { topOf, viewOf, benchOf, takeTop, hasTop } from '../town-tops.js';
 import { TOWN_WALK } from './town-ways.js';
 import { fillVars } from '../ui/shared.js';
-import { wrapAngle } from '../util.js';
+import { wrapAngle, smoothstep } from '../util.js';
+import { SOFT } from '../render/lens-rules.js';
 
 // how near the spot before the bench you must stand; how long sitting down takes, and getting up (s); how long you sit before
 // a button gets you up again; when the banner shows, and how long after it what was left there is given
@@ -93,7 +95,16 @@ export class TownBench {
   look() {
     const g = this.game, L = this.level, I = L.port, tall = g.camera.aspect < 1, B = benchOf(L);
     this.tall = tall;
-    this.ashore.cam.sit(viewOf(L, this.port, { ship: { x: g.boat.pos.x - I.x, z: g.boat.pos.z - I.z }, tall }), { x: Math.sin(B.yaw), z: Math.cos(B.yaw) });
+    const ship = { x: g.boat.pos.x - I.x, z: g.boat.pos.z - I.z }, V = viewOf(L, this.port, { ship, tall });
+    this.off = Math.hypot(ship.x - V.x, ship.z - V.z);
+    this.ashore.cam.sit(V, { x: Math.sin(B.yaw), z: Math.cos(B.yaw) });
+  }
+
+  /** What is far beyond your ship goes out of focus as the view lifts to the bench's, and comes back as you get up. (Not at night: there would be no stars.) */
+  soften() {
+    const V = this.game.view, k = smoothstep(0, 1, this.view) * (1 - this.game.env.night);
+    if (V.scene !== this.ashore.scene) return;   // (the Tailor's: creator.js)
+    V.soft = k > 0 ? { at: 'bench', from: this.off + SOFT.bench[0], whole: this.off + SOFT.bench[1], k } : null;
   }
 
   stand() {
@@ -107,6 +118,7 @@ export class TownBench {
     const A = this.ashore, ctl = A.ctl;
     if (this.left && ctl && Math.hypot(this.left.x - ctl.pos.x, this.left.z - ctl.pos.z) < 1.2 && Math.abs(this.left.y - ctl.pos.y) < 1.5) this.found(this.left.port, this.left.port, true);
     if (this.gift && (this.gift.t -= dt) <= 0) this.give();
+    if (this.level) this.soften();
     if (!this.busy || !ctl) return;
     this.t += dt;
     this.k = Math.max(0, Math.min(1, this.k + (this.on ? dt / DOWN : -dt / UP)));

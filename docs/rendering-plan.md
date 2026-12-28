@@ -342,7 +342,7 @@ and compared.
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
-| 25.9 | **Movement:** motion blur, light shafts, the soft background | 25.2 |
+| 25.9 | **Movement. Built, waiting to be played.** Motion blur, light shafts, the soft background (see *As built: 25.9*) | 25.2 |
 | 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
 
 - **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
@@ -722,12 +722,53 @@ The sea's reflections still flicker a little by day and more at night. The count
 Count it as before (*Flicker, measured*): the camera creeping by less than a pixel a frame, mirror on and off, and the pixels that jump. That count missed
 what was seen by day, so judge it at a real turn's speed too, on a recording or by hand. It has to stay near 0.5 ms on High, which it already spends.
 
+### As built: 25.9
+
+- **The order in a frame:** … ink → TAA → shafts worked out → soft background → motion blur → bloom, the shafts added, exposure, tone. All
+  three work on TAA's finished picture, and TAA never sees what they made of it, so nothing smeared is smeared again. How much of each and
+  when is `render/lens-rules.js` (pure).
+
+**Motion blur** (`render/motion-blur.js`; High and Ultra)
+
+- **Length:** what a thing moves in a quarter of a sixtieth of a second, by the clock and not by the frame, so it is as long at 30 frames a second as at
+  144. The first pixel a frame doesn't count, and it is never over 12 pixels (in a picture 1536 high; in step with the size).
+- **Only at the helm, on a slide and on a run** (`blurFor`). The plan wanted none on a walk, and no length could tell the two apart: walking sideways
+  swings the camera faster than a hard turn at sea does. So on foot it is off, and eases in as a slide or a run starts. Off through the spyglass.
+- **You and your ship are sharp**, and nothing is smeared across you: the motion buffer marks both (`mover.yours`), and TAA hands on how far
+  each pixel moved in its picture's alpha, so the blur reads each spot once. A pixel mixes only with those that move as it does.
+- **Cuts:** a frame after a cut has no smear. Looked at frame by frame: docking, casting off, the wardrobe, landing, stepping ashore and back, a teleport: none.
+  In a wreck the sea's last movement eases out in the first moments, then none.
+- **The switch** is *Motion blur* in the pause menu; it works at once. It is off and can't be pressed on Low and Medium, with effects off, and where the system asks for reduced motion (the note says why).
+  It is kept with the settings (`blur`), not in the save; settings from before it have it on.
+
+**Light shafts** (`render/light-shafts.js`; Ultra)
+
+- The bright sky close round the sun is drawn small, and each pixel looks along its own way to the sun: what stands before it throws a dark ray, a gap a bright one.
+- **A bare sun throws none.** The first two tries put a warm veil over the ship whenever the sun was low. Now they show only when a sail, ropes, a roof, a hill or a
+  cloud is before it. They are gone once the sun's sine is 0.2: higher, the open sky beside it is too dim to be told from a hidden one, and the veil was back.
+- None in a storm, fog, ash, under cloud, under water or at night.
+
+**The soft background** (`render/soft-focus.js`): in the creator on High and Ultra, at a town's bench on Ultra. A view asks for it (`view.soft`), and only those two may; the
+check says so. At the bench it fades with the light, as it put out the stars.
+
+- **Low and Medium** draw what they drew: 0 pixels differ from before in the same five seeded moments (sea, hard turn, sunset, bench, creator). High with the switch off is at most 2 steps of 255 out in 0.3%
+  of values at sea, and 14 in 0.1% at the bench (two runs of the old one differ there by 1).
+- **`?fx=`** takes `blur`, `shafts` and `soft`. `debug.passes()` has *motion blur*, *light shafts* and *soft background*. Gallery: sheet `shafts`, view `against` (on Ultra: `quality=ultra`).
+- **The checks:** `render` holds who has what, the lengths at any frame rate and size, where the blur may be, when there may be shafts, and who may ask for a soft background; `save` holds old settings.
+@@COST@@
+- **Still weak:**
+  - Something behind you that moves fast is cut off sharp at your outline, as nothing is known of what you hide.
+  - Shafts know only the sky in the picture: a sun more than a quarter of the picture's height outside it throws none.
+  - They are faint, on purpose. `SHAFTS.strength` and `BLUR.shutter` are the dials.
+- **Not tried:** by hand, on a phone, in Safari, on an M1, or on another make of graphics card.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
-`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`. `fx.js` stays as the
+`surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`,
+`lens-rules.js` (pure), `motion-blur.js`, `light-shafts.js`, `soft-focus.js`. `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
 
