@@ -368,7 +368,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   their surface, a `Cloth` (`outfit-cloth.js`: `sheet`, `shell`, `band`, `cord`, `collar`, `stud`, `pin`, `hang`), never by a number. `wornRadius` in `outfits.js`
   is the outside of the clothes: something thick laid on a garment's front goes in it too, or what is worn over that sinks in. `taut(W)` is the surface for what is pulled
   tight, `mantle(W)` (`outfit-worn.js`, with the neckwear and bags) for what hangs from the shoulders, with `capeSleeves` over the arms. A detail thinner than the ink line is `flat`, a small thing `thin`; what
-  hangs below the hips (under `HEM_Y`) goes on the `hem` bone, and `explorer-cloth.js` bends it with the thighs. After a change: sheets `collars`, `pendants`, `cloaks`, `straps`, `hems`.
+  hangs below the hips (under `HEM_Y`) goes on the `hem` bone, and `explorer-cloth.js` bends it with the thighs. A scarf's tail is one piece on the `tail` bone, straight along +z (`tailStrip`), which `TailCloth` there curves: no joint in it. After a change: sheets `collars`, `pendants`, `cloaks`, `tails`, `straps`, `hems`.
 - **`UI`, `Boat` and `SoundSystem` are each one class split over several
   files.** The core is `src/ui.js` / `src/boat.js` / `src/audio.js`; the rest
   is mixed in from `src/ui/`, `src/boat/` and `src/audio/` (see the header of

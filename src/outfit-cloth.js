@@ -73,6 +73,45 @@ export function radiusOf(S, y) {
   return S.r0 + (S.r1 - S.r0) * (S.top - y) / (S.top - S.hem);
 }
 
+// ----------------------------------------------------------------- a tail
+/**
+ * A scarf's tail, `len` long and all one piece: straight along +z from the knot, `w0` wide there and `w1` at its end.
+ * `bands`, [from, to, colour] in order, are knitted into it rather than laid on it. It has rows enough to curve
+ * (TailCloth in explorer-cloth.js), and its two faces are a little rounded, so that light goes over it as over cloth.
+ */
+export function tailStrip(len, w0, w1, th, base, bands) {
+  const runs = [], parts = [];
+  let z = 0;
+  for (const [a, b, col] of bands) { if (a > z) runs.push([z, a, base]); runs.push([a, b, col]); z = b; }
+  if (z < len) runs.push([z, len, base]);
+  const ACROSS = 4, ring = [];   // round it: [across -1 to 1, thickness -1 to 1, normal x, normal y]
+  for (const f of [1, -1]) {
+    const face = [];
+    for (let i = 0; i <= ACROSS; i++) { const u = (1 - 2 * i / ACROSS) * f, l = Math.hypot(0.42 * u, 1); face.push([u, f * (1 - 0.3 * u * u), 0.42 * u / l, f / l]); }
+    ring.push(face, [[-f, f * 0.7, -f, 0], [-f, -f * 0.7, -f, 0]]);
+  }
+  for (const [from, to, col] of runs) {
+    const pos = [], nor = [], idx = [], n = Math.max(1, Math.ceil((to - from) / 0.022));
+    const add = ([u, v, nx, ny], at, nz) => { pos.push(u * (w0 + (w1 - w0) * at / len) / 2, v * th / 2, at); nor.push(nz ? 0 : nx, nz ? 0 : ny, nz); return pos.length / 3 - 1; };
+    for (const side of ring) {
+      const k = pos.length / 3, m = side.length;
+      for (let r = 0; r <= n; r++) for (const q of side) add(q, from + (to - from) * r / n, 0);
+      for (let r = 0; r < n; r++) for (let i = 0; i < m - 1; i++) { const a = k + r * m + i, b = a + m; idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    }
+    for (const [at, nz] of [[0, -1], [len, 1]]) {
+      if (at < from || at > to) continue;
+      const rim = [...ring[0], ...ring[2]].map((q) => add(q, at, nz));
+      for (let i = 1; i < rim.length - 1; i++) idx.push(rim[0], rim[nz > 0 ? i : i + 1], rim[nz > 0 ? i + 1 : i]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    g.setIndex(idx);
+    parts.push(part(g, col));
+  }
+  return parts;
+}
+
 // ------------------------------------------------------------- the surface
 /** The highest most surfaces are asked about, where the clothes meet the neck: above it the domes close. */
 export const NECK_TOP = 0.606;

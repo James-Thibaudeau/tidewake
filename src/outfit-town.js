@@ -6,7 +6,7 @@
 // outfit-hats.js call in here; what is worn on the body is laid on the clothes' surface (`W`: outfit-cloth.js).
 import * as THREE from 'three';
 import { part, flat, thin, inward, peak, cyl, sph, box, tor, mix, made, PI, TAU } from './outfit-kit.js';
-import { Cloth, SHAPE, HEM_Y, NECK_TOP, cordY, looseBody, rigid, sstep } from './outfit-cloth.js';
+import { Cloth, SHAPE, HEM_Y, NECK_TOP, cordY, looseBody, rigid, sstep, tailStrip } from './outfit-cloth.js';
 
 // ------------------------------------------------------------------- hats
 /** The hats' parts, for outfit-hats.js to seat. */
@@ -60,14 +60,12 @@ export const TOWN_HATS = {
 /** The harbor scarf's colours: the blue of Port Haven's shutters, its white walls and its red roofs. */
 export const HARBOR = { base: '#3f6fae', dark: '#2d5287', cream: '#f6efdd', red: '#d2553c' };
 
-/** Its tail, striped down to a fringe: the two pieces outfits.js hangs from the knot. Their own bones' space. */
-export function harborTail(tail1, tail2) {
-  const H = HARBOR, stripe = (T, z, col, w) => T.push(flat(part(box(w + 0.003, 0.032, 0.026), col, { z })));
-  tail1.push(part(box(0.115, 0.029, 0.27), H.base, { z: 0.135 }));
-  stripe(tail1, 0.09, H.cream, 0.115); stripe(tail1, 0.19, H.red, 0.115);
-  tail2.push(part(box(0.11, 0.028, 0.23), H.base, { z: 0.115 }));
-  stripe(tail2, 0.04, H.cream, 0.11); stripe(tail2, 0.13, H.red, 0.11); stripe(tail2, 0.175, H.cream, 0.11);
-  for (let i = -2; i <= 2; i++) tail2.push(thin(part(box(0.012, 0.014, 0.05), i % 2 ? H.cream : H.red, { x: i * 0.022, z: 0.25 }), 0.5));
+/** Its tail, `len` long, striped down to a fringe. */
+export function harborTail(len) {
+  const H = HARBOR, bands = [[0.09, H.cream], [0.19, H.red], [0.3, H.cream], [0.39, H.red], [0.435, H.cream]].map(([z, col]) => [z - 0.013, z + 0.013, col]);
+  const parts = tailStrip(len, 0.115, 0.11, 0.029, H.base, bands);
+  for (let i = -2; i <= 2; i++) parts.push(thin(part(box(0.012, 0.014, 0.05), i % 2 ? H.cream : H.red, { x: i * 0.022, z: len + 0.02 }), 0.5));
+  return parts;
 }
 
 /**

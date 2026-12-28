@@ -3,7 +3,7 @@
 // every piece is laid on it. The old crew's keepsakes are in outfit-crew.js and the
 // towns' in outfit-town.js, built the same way.
 import { part, group, flat, thin, inward, cyl, sph, box, tor, cone, made, PI, TAU } from './outfit-kit.js';
-import { Cloth, NECK_TOP, cordY, rigid, smooth, sstep, taut, bodyDepth } from './outfit-cloth.js';
+import { Cloth, NECK_TOP, cordY, rigid, smooth, sstep, tailStrip, taut, bodyDepth } from './outfit-cloth.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
 import { HARBOR, harborTail, watchCloak, furCollar, coralBrooch, redSash } from './outfit-town.js';
 
@@ -152,33 +152,21 @@ function scarf(B, p, c, W, tail, back) {
     }));
   }
   if (grand) {
-    // a longer, sun-faded scarf with a cream stripe and frayed end
-    tail.seg2Z = 0.29;
-    tail.len2 = 0.29;
-    B.tail1.push(part(box(0.12, 0.03, 0.3), base, { z: 0.15 }));
-    B.tail2.push(
-      part(box(0.11, 0.028, 0.28), base, { z: 0.14 }),
-      flat(part(box(0.113, 0.031, 0.03), '#e8c98a', { z: 0.18 })),
-      flat(part(box(0.113, 0.031, 0.03), '#e8c98a', { z: 0.23 })),
-      flat(part(box(0.113, 0.031, 0.03), dark, { z: 0.267 })),
-    );
+    // a longer, sun-faded scarf with two cream stripes and a dark end
+    const CREAM = '#e8c98a';
+    tail.len = 0.57;
+    B.tail.push(...tailStrip(tail.len, 0.12, 0.11, 0.03, base, [[0.455, 0.485, CREAM], [0.505, 0.535, CREAM], [0.545, 0.57, dark]]));
   } else if (knit) {
-    tail.seg2Z = 0.26;
-    tail.len2 = 0.27;
+    tail.len = 0.49;
     // stripes knitted round the roll
     for (const a of [-0.45, 0.95, -1.3]) {
       const S = taut(W), q = S.point(a, cordY(a, 0.548, 0.585), off), n = S.normal(a, 0.55);
       T.push(rigid(flat(part(tor(0.047, 0.0085, 6, 18), a > 0 ? HARBOR.red : HARBOR.cream, { x: q.x, y: q.y, z: q.z, ry: Math.atan2(n.x, n.z) + PI / 2, sz: 1.6 }))));
     }
-    harborTail(B.tail1, B.tail2);
+    B.tail.push(...harborTail(tail.len));
   } else {
-    tail.seg2Z = 0.21;
-    tail.len2 = 0.205;
-    B.tail1.push(part(box(0.11, 0.028, 0.22), base, { z: 0.11 }));
-    B.tail2.push(
-      part(box(0.1, 0.026, 0.2), base, { z: 0.1 }),
-      flat(part(box(0.103, 0.029, 0.03), dark, { z: 0.187 })),
-    );
+    tail.len = 0.41;
+    B.tail.push(...tailStrip(tail.len, 0.11, 0.1, 0.028, base, [[0.382, 0.41, dark]]));
   }
 }
 
