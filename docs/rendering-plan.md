@@ -350,7 +350,7 @@ and compared.
   chunk and the frame's bones are different code. All three touch `fx.js`,
   so 25.2 should land its split first.
 - **25.6's four parts can run at once.** They touch different files. (b) has the shared props, so it
-  merges first; the others then merge `main` into theirs and check again.
+  merges before (c) and (d), which then merge `main` into theirs and check again. (a) went in first.
 - **The slice comes before the sweep on purpose.** Whether it still looks
   like Tidewake can only be judged by looking, and it is cheap to change on
   one ship and dear across 38 files.
@@ -594,6 +594,42 @@ the 0.5 set for the two together.
   55 m, and small well before that); the decks and sails keep their own painted pictures and
   take no highlight or rain; the highlights on dark hulls are faint; sunset sand is a shade
   pinker than it was. Nobody has played it by hand, nor on a phone or an M1.
+
+### As built: 25.6a
+
+People, creatures, the other ships and the dive sites say what they are made of. Only surfaces changed: no shape,
+colour, collider or triangle.
+
+- **How a thing says it** (`src/made.js`): a colour that carries a surface, `made('brass', '#c9973a')`, given to `part`
+  wherever a colour goes (`outfit-kit.js`'s and `dive-kit.js`'s take them; `making(part)` makes any other do so). A plain
+  colour says nothing, so what isn't named stays as it was: skin, hair, fur, feathers and nearly all cloth.
+- **Three new surfaces**, last in the list: `leather` (boots, belts, straps, gloves, bags: a small soft highlight and
+  flecks), `hide` (wet skin: whales, dolphins, seals, the ray, the moray, the kraken: one hard highlight, faint streaks) and
+  `shell` (crabs, turtles, the clam, horn and hoof: growth lines).
+- **People:** what shows is leather, buckles, buttons, goggles, tools and shell beads. **Creatures:** hide and shell; the
+  Yeti has a wet nose and a net of rope. **At sea:** the iceberg is ice, the bottle glass, the castaway's sandbar sand,
+  bark and stone, the slipway and the wreck's buoy timber, rope and iron.
+- **Under water** nothing takes the rain (`dive-water.js` holds `uWet` at 0 for all it draws). Brass and copper, iron, hide
+  and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader already paints
+  their marks. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
+- **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
+  `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
+  its own).
+- **A bug met on the way, mended in 25.6b:** `sqrt( own )` in `toon-light.js` gives no number at all where a multisampled edge pushes a
+  blended colour just under 0, for anything that mirrors the sky. In rain that is whatever faces up and takes the wet. It came out as black
+  blocks in the kraken's reflection, and a pixel or so on Thorn Cove's beach in a storm. 25.6b has `sqrt( max( own, 0.0 ) )`: with it those views count no bad
+  pixels, and the ship and Thorn Cove are the same to the pixel in 28 views.
+- **Wet hide has no mirror,** by its look and not to dodge that: with one, faint bands of sky broke up the whale's two flat tones.
+- **Looks different, beyond the shine:** the low sand of the castaway's bar turns wet along a wandering line, as Thorn Cove's
+  does, and the kraken carries a row of small highlights, one a segment.
+- **Cost:** nothing that could be measured, against 0.6 ms allowed. The scene alone was drawn at 4096×3072 and the times brought back
+  to High's size. Surfaces switched on and off in turn (about 50 readings each, the quiet end): −0.2 to 0.2 ms in Port Haven on foot, a dive, and by a
+  whale and an iceberg. High built with and without surfaces, two loads each in one tab, the lowest reading: 0.70 and 0.75 ms in the town, 1.06 and 1.48
+  in the dive, 1.39 and 1.89 by the whale. The graphics card was busy with other sessions and whole frames swung by 5 ms
+  (some of those runs read 1 to 3 ms more with surfaces in, others less), so `views()` is worth running again on a quiet machine.
+- **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
+- **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
+- **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.
 
 ### As built: 25.6b
 

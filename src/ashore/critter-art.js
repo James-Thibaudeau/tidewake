@@ -7,9 +7,12 @@
 // with none, as in the gallery, they keep their own company). The gull's
 // shape is the one Archway Isle's gulls use too (archway-life.js).
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from '../props.js';
+import { part as plainPart, merge, propMaterial, thinOutline } from '../props.js';
+import { made, making } from '../made.js';
 import { ASHORE } from '../config.js';
 import { Critters } from './critters.js';
+
+const part = making(plainPart);
 
 const CRABS = {
   temperate: { shell: '#c8553d', belly: '#f0c9a0', claw: '#e0704c', leg: '#a8442f' },
@@ -79,7 +82,8 @@ export function makeGull(geo) {
  * shell with its eyes on stalks, the three legs of each side, and one claw
  * (from its shoulder, reaching forward).
  */
-function crabGeometry(K) {
+function crabGeometry(colors) {
+  const K = Object.fromEntries(Object.entries(colors).map(([k, hex]) => [k, made('shell', hex)]));
   const eyes = [-1, 1].flatMap((s) => [
     part(new THREE.CylinderGeometry(0.018, 0.024, 0.14, 5), K.shell, { x: s * 0.1, y: 0.38, z: 0.13 }),
     part(new THREE.SphereGeometry(0.045, 7, 5), '#f6f2e6', { x: s * 0.1, y: 0.47, z: 0.13 }),

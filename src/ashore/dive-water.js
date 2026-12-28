@@ -171,8 +171,11 @@ function makeUniforms(look, cracks = []) {
   };
 }
 
+// Rain wets nothing down here. (On deck a thing dries over most of a minute: it would come down with you, in pools.)
+const DRY = { value: 0 };
+
 function patched(U, key, params, pars, call, sway = false) {
-  return toonMaterial({ vertexColors: true, gradientMap: toonGradient(), ...params }, { rim: false, cacheKey: key, onBeforeCompile: (shader) => {
+  const m = toonMaterial({ vertexColors: true, gradientMap: toonGradient(), ...params }, { rim: false, cacheKey: key, onBeforeCompile: (shader) => {
     Object.assign(shader.uniforms, U);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aKind;\nattribute float aTurn;\nattribute float aSway;\nuniform float uDvTime;\nvarying vec2 vDvKind;\nvarying vec3 vDvPos;\nvarying vec3 vDvNrm;')
@@ -196,6 +199,9 @@ function patched(U, key, params, pars, call, sway = false) {
       // (under water the light comes from all round: what the sun doesn't reach is filled, not black)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)) * vec3(0.5, 0.7, 1.0), uDvNight) * uDvDusk;\ntotalEmissiveRadiance += diffuseColor.rgb * uDvFill;');
   } });
+  const compile = m.onBeforeCompile;
+  m.onBeforeCompile = (shader, renderer) => { compile.call(m, shader, renderer); shader.uniforms.uWet = DRY; };
+  return m;
 }
 
 /**

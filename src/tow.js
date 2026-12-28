@@ -6,6 +6,7 @@
 // touches the lead boat: slowing the tug down is the caller's business.
 import * as THREE from 'three';
 import { toonMaterial, toonGradient } from './toon.js';
+import { madeOf } from './render/surface-geo.js';
 import { waveHeight } from './waves.js';
 import { damp, dampAngle } from './util.js';
 
@@ -25,7 +26,7 @@ export class TowLine {
     this.towed = towed;
     this.length = length;
     this.taut = false;
-    this.geo = new THREE.CylinderGeometry(ROPE_R, ROPE_R, 1, 5).translate(0, 0.5, 0);
+    this.geo = madeOf(new THREE.CylinderGeometry(ROPE_R, ROPE_R, 1, 5).translate(0, 0.5, 0), 'rope', 1);
     this.mat = toonMaterial({ color: '#5a4632', gradientMap: toonGradient() });
     this.group = new THREE.Group();
     this.segs = [];
