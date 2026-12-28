@@ -13,7 +13,8 @@
 // anything new start fresh and settle in a few frames.
 //
 // Two pictures come out: the finished one, and the past as the next frame reads it, still squashed. (It is looked up between
-// its pixels wherever things move, and averaging ink with sky as light would thin the ink a little every frame.)
+// its pixels wherever things move, and averaging ink with sky as light would thin the ink a little every frame.) On a frame
+// that motion blur is about to smear (`speeds`), the finished one's alpha is how far each pixel has moved, and under 0 what it is to leave sharp.
 import * as THREE from 'three';
 import { Quad, QUAD_VERT } from './quad.js';
 import { SQUASH_GLSL } from './ink.js';
@@ -24,6 +25,9 @@ export const JITTERS = 16;
 const halton = (i, b) => { let f = 1, r = 0; for (; i > 0; i = Math.floor(i / b)) { f /= b; r += f * (i % b); } return r; };
 /** Where frame `k` is drawn, in pixels off centre (-0.5 to 0.5 each way): evenly spread, and the same every time. */
 export const jitter = (k, out = [0, 0]) => { const i = (k % JITTERS) + 1; out[0] = halton(i, 2) - 0.5; out[1] = halton(i, 3) - 0.5; return out; };
+
+/** Alpha, for motion blur: what is to be left sharp (so far under 0 that a look which only touches it is under 0 as well). */
+export const YOURS = -4096;
 
 export const TAA = {
   past: [5, 9],     // the most a pixel remembers, in samples' weights: what moves, and what stands still (about 20 frames)
@@ -48,6 +52,7 @@ uniform vec2 uJitter;     // this frame's, in its own pixels
 uniform vec2 uJitterWas;
 uniform float uSharp;
 uniform float uCut;       // 1: there is no past
+uniform float uSpeeds;    // 1: alpha is for motion blur (below)
 in vec2 vUv;
 layout(location = 0) out highp vec4 outColor;
 layout(location = 1) out highp vec4 outPast;
@@ -99,7 +104,7 @@ void main() {
   vec3 was = mid + (P.rgb - mid) / out_;
   past /= 1.0 + (out_ - 1.0) * 0.25; // (a past that had to be pulled a long way was some other thing's)
   vec3 col = mix(was, now, near / (near + past));
-  outColor = vec4(unsquash(clamp(fromY(col), 0.0, 0.995)), 1.0);
+  outColor = vec4(unsquash(clamp(fromY(col), 0.0, 0.995)), uSpeeds > 0.5 ? (flow.w < -0.5 ? ${YOURS.toFixed(1)} : far) : 1.0);
   outPast = vec4(col, near + past);
 }`;
 
@@ -108,7 +113,7 @@ export class Taa {
     this.uniforms = {
       uNow: { value: null }, uFlow: { value: null }, uFlowWas: { value: null }, uPast: { value: null },
       uSmall: { value: new THREE.Vector2(1, 1) }, uFull: { value: new THREE.Vector2(1, 1) }, uJitter: { value: new THREE.Vector2() }, uJitterWas: { value: new THREE.Vector2() },
-      uSharp: { value: TAA.sharp }, uCut: { value: 1 },
+      uSharp: { value: TAA.sharp }, uCut: { value: 1 }, uSpeeds: { value: 0 },
     };
     this.quad = new Quad(new THREE.ShaderMaterial({ name: 'taa', glslVersion: THREE.GLSL3, uniforms: this.uniforms, vertexShader: QUAD_VERT, fragmentShader: FRAG }));
     const make = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false, count: 2 });
@@ -117,8 +122,8 @@ export class Taa {
 
   setSize(w, h) { this.now.setSize(w, h); this.past.setSize(w, h); }
 
-  /** Blend this frame (`inked`: its picture and its flow; `before`: the last one's) into the full picture, and return that. */
-  draw(renderer, inked, before, shift, cut) {
+  /** Blend this frame (`inked`: its picture and its flow; `before`: the last one's) into the full picture, and return that. `speeds`: motion blur is next. */
+  draw(renderer, inked, before, shift, cut, speeds = false) {
     [this.now, this.past] = [this.past, this.now];
     const U = this.uniforms;
     U.uNow.value = inked.textures[0]; U.uFlow.value = inked.textures[1]; U.uFlowWas.value = before.textures[1]; U.uPast.value = this.past.textures[1];
@@ -126,6 +131,7 @@ export class Taa {
     U.uJitterWas.value.copy(U.uJitter.value); U.uJitter.value.set(shift[0], shift[1]);
     U.uSharp.value = TAA.sharp * (this.now.width / inked.width) ** 2;
     U.uCut.value = cut ? 1 : 0;
+    U.uSpeeds.value = speeds ? 1 : 0;
     this.quad.draw(renderer, this.now);
     return this.now;
   }
