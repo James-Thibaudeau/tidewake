@@ -1,8 +1,10 @@
-// What hangs below the explorer's hips (a skirt, a coat's tails, an apron, a
-// parka's hem) and how it moves: the cloth in front of a thigh rides up with it and
-// the cloth behind is pushed back by it, so a leg never swings through a hem. It
-// is bent by the thighs' own angles each frame, on the CPU: a few hundred points,
-// and only when a leg has moved. The shapes are the `hem` parts of outfits.js.
+// The explorer's clothes that bend on their own, on the CPU: a few hundred points
+// each, and only when what bends them has moved.
+// `HemCloth` is what hangs below the hips (a skirt, a coat's tails, an apron, a
+// parka's hem): the cloth in front of a thigh rides up with it and the cloth behind
+// is pushed back by it, so a leg never swings through a hem. The shapes are the
+// `hem` parts of outfits.js.
+// `TailCloth` is a scarf's tail: one length of cloth in a curve, with no joint in it.
 import * as THREE from 'three';
 import { ownOutline } from './toon.js';
 
@@ -65,5 +67,73 @@ export class HemCloth {
     }
     pos.needsUpdate = true;
     dir.needsUpdate = true;
+  }
+}
+
+export class TailCloth {
+  /** `geo` is the tail as drawn and `ink` the shape its outline is drawn from, both lying straight along +z from the knot; `len` is how much of it curves (a fringe past that goes straight on). */
+  constructor(geo, ink, len) {
+    this.outline = ownOutline(ink);
+    this.len = len;
+    this.x = this.y = 0;             // how far its end is turned from its start, about x and about y (radians)
+    this.drawn = [0, 0];             // ...as the points stand now
+    this.sets = [this.keep(geo, geo.attributes.normal), this.keep(this.outline, this.outline.attributes.outlineNormal)];
+  }
+
+  // Its points come in rows, so what a row needs is worked out once: `row` is which one a point is in.
+  keep(geo, dir) {
+    const pos = geo.attributes.position, zs = new Map(), row = new Uint16Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      const z = pos.getZ(i);
+      if (!zs.has(z)) zs.set(z, zs.size);
+      row[i] = zs.get(z);
+    }
+    return { pos, dir, row, zs: [...zs.keys()], at: new Float32Array(zs.size * 4), rest: pos.array.slice(), turned: dir.array.slice() };
+  }
+
+  /** Turn its end by `x` and `y` from its start, the turn spread evenly along it. */
+  turn(x, y) { this.x = x; this.y = y; }
+
+  /** How the curve stands `z` along it: how far on, how far to the side it turns to, and the cosine and sine of its turn there. */
+  curve(z, out, i) {
+    const k = Math.hypot(this.x, this.y), on = Math.min(z, this.len), past = z - on, a = k * on / this.len, c = Math.cos(a), s = Math.sin(a), r = this.len / k;
+    out[i] = (k > 1e-4 ? r * s : on) + past * c;
+    out[i + 1] = (k > 1e-4 ? r * (1 - c) : 0) + past * s;
+    out[i + 2] = c;
+    out[i + 3] = s;
+  }
+
+  /** The middle of the cloth `u` (0-1) of the way along it. */
+  point(u, out) {
+    const k = Math.hypot(this.x, this.y) || 1, q = this.now ||= new Float32Array(4);
+    this.curve(u * this.len, q, 0);
+    return out.set(this.y / k * q[1], -this.x / k * q[1], q[0]);
+  }
+
+  /** Move the points to the curve as it is now. */
+  bend() {
+    const { x, y, drawn } = this;
+    if (Math.abs(x - drawn[0]) < 0.002 && Math.abs(y - drawn[1]) < 0.002) return;
+    drawn[0] = x; drawn[1] = y;
+    // It turns about the axis (ax, ay) across it, towards the side (ay, -ax).
+    const k = Math.hypot(x, y), ax = k > 1e-4 ? x / k : 1, ay = k > 1e-4 ? y / k : 0;
+    for (const { pos, dir, row, zs, at, rest, turned } of this.sets) {
+      const P = pos.array, N = dir.array;
+      for (let r = 0; r < zs.length; r++) this.curve(zs[r], at, r * 4);
+      for (let i = 0, j = 0; j < P.length; i++, j += 3) {
+        const q = row[i] * 4, on = at[q], off = at[q + 1], c = at[q + 2], s = at[q + 3];
+        const px = rest[j], py = rest[j + 1], nx = turned[j], ny = turned[j + 1], nz = turned[j + 2];
+        const pa = px * ax + py * ay, ps = px * ay - py * ax, na = nx * ax + ny * ay, ns = nx * ay - ny * ax;
+        const side = ps * c + off, face = ns * c + nz * s;
+        P[j] = ax * pa + ay * side;
+        P[j + 1] = ay * pa - ax * side;
+        P[j + 2] = on - ps * s;
+        N[j] = ax * na + ay * face;
+        N[j + 1] = ay * na - ax * face;
+        N[j + 2] = nz * c - ns * s;
+      }
+      pos.needsUpdate = true;
+      dir.needsUpdate = true;
+    }
   }
 }

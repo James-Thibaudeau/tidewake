@@ -24,7 +24,7 @@ export const TORSO_Y = 0.85;                    // the torso's origin (it pivots
 export const SHOULDER_X = 0.2, SHOULDER_Y = 0.47; // torso space
 export const NECK_Y = 0.65;                     // the head's pivot, torso space
 export const ARM_L1 = 0.28, ARM_L2 = 0.27;      // upper arm, forearm to the middle of the hand
-export const BONES = ['hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR', 'torso', 'shL', 'shR', 'elL', 'elR', 'head', 'tail1', 'tail2', 'hem'];
+export const BONES = ['hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR', 'torso', 'shL', 'shR', 'elL', 'elR', 'head', 'tail', 'hem'];
 
 // Fixed trim colours
 const leather = (hex) => made('leather', hex);
@@ -114,13 +114,13 @@ export function backRadius(back, y) {
 /**
  * profile must already be normalized (see cosmetics.normalizeProfile).
  * Returns { parts: { bone: BufferGeometry[] }, tail, armOut }, where tail is
- * { visible, seg2Z, len2, anchor: { y, z }, back } for the scarf tail and
+ * { visible, len, anchor: { y, z }, back } for the scarf tail and
  * armOut is how much wider (radians) the arms should hang to clear the clothes.
  */
 export function buildOutfit(p) {
   const c = resolve(p);
   const B = Object.fromEntries(BONES.map((k) => [k, []]));
-  const tail = { visible: false, seg2Z: 0.21, len2: 0.2, anchor: { y: 0.52, z: -0.1 }, back: null };
+  const tail = { visible: false, len: 0.41, anchor: { y: 0.52, z: -0.1 }, back: null };
   const worn = wornRadius(p), W = new Cloth(worn);
   buildLegs(B, p, c);
   buildTorso(B, p, c, W);

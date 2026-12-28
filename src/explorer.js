@@ -22,7 +22,7 @@ import {
 } from './outfits.js';
 import { faceGeometry } from './outfit-head.js';
 import { faceParams, acquireFace, releaseFace } from './outfit-face.js';
-import { HemCloth } from './explorer-cloth.js';
+import { HemCloth, TailCloth } from './explorer-cloth.js';
 import { poseLadder } from './explorer-ladder.js';
 import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
@@ -162,7 +162,7 @@ export class Explorer {
     this._v = new THREE.Vector3(); this._v2 = new THREE.Vector3(); this._v3 = new THREE.Vector3();
     this._m = new THREE.Matrix4(); this._qa = new THREE.Quaternion(); this._qb = new THREE.Quaternion();
     this._qc = new THREE.Quaternion(); this._e = new THREE.Euler();
-    this._tm = new THREE.Matrix4(); this._tp = new THREE.Vector3();
+    this._tp = new THREE.Vector3();
     this._foot = { z: 0, y: 0, pitch: 0 };
     this._air = [0, 0, 0];
     this.tailYaw = Math.PI;
@@ -219,15 +219,11 @@ export class Explorer {
     this.spyglass.visible = false;
     torso.add(this.spyglass);
 
-    // ---- scarf tail: two segments that flutter (hidden for tail-less neckwear;
+    // ---- scarf tail: a length of cloth that flutters (hidden for tail-less neckwear;
     // where it hangs from comes from the outfit, see setAppearance)
     this.scarfTail = new THREE.Group();
     torso.add(this.scarfTail);
-    this.scarfTail2 = new THREE.Group();
-    this.scarfTail2.position.z = 0.21;
-    this.scarfTail.add(this.scarfTail2);
-    look.tail1 = lookGroup(this.scarfTail);
-    look.tail2 = lookGroup(this.scarfTail2);
+    look.tail = lookGroup(this.scarfTail);
 
     // ---- arms (shoulder → elbow): IK at the helm, swung freely on foot
     this.arms = {};
@@ -282,16 +278,16 @@ export class Explorer {
     this.profile = p;
     const { parts, tail, armOut } = buildOutfit(p);
     this.armOut = armOut;
-    this.cloth = null;
+    this.cloth = this.tail = null;
     for (const k of BONES) {
       const g = this.looks[k];
       clearLook(g);
       if (parts[k].length) {
         const geo = mergeParts(parts[k]), line = inkShape(parts[k], geo);
         for (const pt of parts[k]) pt.dispose();
-        if (k === 'hem') this.cloth = new HemCloth(geo, line);
-        const m = inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline, k === 'hem' ? this.cloth.outline : line);
-        if (k === 'hem') for (const o of [m, m.parent.children[1]]) o.frustumCulled = false; // (it moves out of the bounds it was made with)
+        const bends = k === 'hem' ? this.cloth = new HemCloth(geo, line) : k === 'tail' ? this.tail = new TailCloth(geo, line, tail.len) : null;
+        const m = inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline, bends ? bends.outline : line);
+        if (bends) for (const o of [m, m.parent.children[1]]) o.frustumCulled = false; // (it moves out of the bounds it was made with)
       }
     }
     if (p.head !== this.faceShape) {
@@ -301,8 +297,6 @@ export class Explorer {
     }
     this.scarfTail.visible = tail.visible;
     this.scarfTail.position.set(0.02, tail.anchor.y, tail.anchor.z);
-    this.scarfTail2.position.z = tail.seg2Z;
-    this.tailLen2 = tail.len2;
     this.tailBack = tail.back;
     // face: shared, cached textures
     const fp = faceParams(p);
@@ -413,13 +407,15 @@ export class Explorer {
    * ride over the clothes (outfits.js backProfile) rather than through them.
    */
   aimTail(dt, t, str, yaw) {
-    const A = this.scarfTail, B = this.scarfTail2;
+    const T = this.tail;
     const target = Math.PI + clamp(wrapAngle(yaw - Math.PI), -TAIL_SWING, TAIL_SWING);
     this.tailYaw = damp(this.tailYaw, target, 5, dt);
     const rx = clamp(1.55 - str * 0.8, 0.15, 1.55) + Math.sin(t * 9) * 0.08 * str; // hangs when calm
     const ry = this.tailYaw + Math.sin(t * 7.3) * 0.15 * str;
-    B.rotation.set(Math.sin(t * 11 + 1) * 0.35 * str - 0.1, Math.sin(t * 8.7) * 0.3 * str, 0);
-    if (!A.visible || this.tailClears(rx, ry)) return;
+    if (!T || !this.scarfTail.visible) return;
+    T.turn(Math.sin(t * 11 + 1) * 0.35 * str - 0.1, Math.sin(t * 8.7) * 0.3 * str);
+    T.bend();
+    if (this.tailClears(rx, ry)) return;
     // bisect for the steepest hang that still clears
     let lo = -0.3, hi = rx;
     for (let i = 0; i < 7; i++) {
@@ -429,16 +425,13 @@ export class Explorer {
     this.tailClears(lo, ry);
   }
 
-  /** Pose the tail's first segment; does the whole tail clear the clothes? */
+  /** Turn the tail where it leaves the knot; does the whole of it clear the clothes? */
   tailClears(rx, ry) {
-    const A = this.scarfTail, B = this.scarfTail2, p = this._tp;
+    const A = this.scarfTail, p = this._tp;
     A.rotation.set(rx, ry, 0, 'YXZ');
     A.updateMatrix();
-    B.updateMatrix();
-    const m2 = this._tm.multiplyMatrices(A.matrix, B.matrix);
     for (let i = 1; i <= 7; i++) {
-      if (i <= 4) p.set(0, 0, B.position.z * i / 4).applyMatrix4(A.matrix);
-      else p.set(0, 0, this.tailLen2 * (i - 4) / 3).applyMatrix4(m2);
+      this.tail.point(i / 7, p).applyMatrix4(A.matrix);
       if (Math.hypot(p.x, p.z) < backRadius(this.tailBack, p.y) + TAIL_CLEAR) return false;
     }
     return true;

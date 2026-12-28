@@ -37,7 +37,7 @@ const HELP = `gallery
   state()          what is showing, with any parameters that were not understood
   list()           every subject, view, light and sheet, and the current subject's parameters
 Other parameters: sun=<degrees> turns the light round the subject, ink=studio draws the thinner
-lines of the character creator, phase=<0-1> holds a walk or run at one point of the stride,
+lines of the character creator, phase=<0-1> holds a walk or run at one point of the stride (flutter=<s>: of a scarf in the wind),
 play=0 stops the animation, weather=<${WEATHERS.join('|')}> swaps the light's weather,
 waves=<0-1> calms the sea, sea=0 (or sea=${SEA_FEATURES.join(',')}) picks the sea's large features,
 zone=<${Object.keys(SEA_PLACES).join('|')}> is where on the map the sea is (shallows: the clear home waters;

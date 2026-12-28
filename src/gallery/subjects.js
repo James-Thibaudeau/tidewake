@@ -180,7 +180,7 @@ function outfit(q, stage) {
     chest: { y: 1.16, span: 1.05 },
     throat: { y: 1.29, span: 0.5 },
     update(dt, t) { ex.root.position.y = air; ex.update(dt, t, ctx); },
-    freeze(phase) { ex.gait = phase; ex.update(1e-4, 0, ctx); },
+    freeze(phase) { ex.gait = phase; ex.update(1e-4, num(q.flutter, 0), ctx); },
     dispose() { ex.dispose(); dust?.dispose(); },
   };
 }
@@ -1443,7 +1443,7 @@ SUBJECTS.street = (q, stage) => streetView(q, stage, () => (galleryWorld ||= new
 // Every parameter a subject reads, so a misspelt one is reported instead of ignored.
 const DRESS = [...SLOTS, ...SLOTS.map((s) => s + 'Color'), 'shirt', 'skin', 'head', 'eyeColor', 'eyeShape', 'blush', 'freckles', 'profile'];
 const PARAMS = {
-  outfit: [...DRESS, 'pose', 'phase', 'wind', 'windRel', 'dust', 'surface', 'age'],
+  outfit: [...DRESS, 'pose', 'phase', 'flutter', 'wind', 'windRel', 'dust', 'surface', 'age'],
   ship: [...DRESS, ...UPGRADES.map((U) => U.key), 'tier', 'canvas', 'anchor', 'livery', 'crew', 'aboard', 'wind', 'windRel', ...Object.keys(PAINT_PARAMS)],
   prop: ['id'],
   surface: ['kind'],
