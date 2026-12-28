@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-27.
+Updated 2026-12-28.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -133,6 +133,29 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     `faces`, `collars`, `hems`, `straps`. Looked at in the gallery, the
     creator, on a ladder and on a vine; nobody has played it by hand
     ([#198](https://github.com/James-Thibaudeau/tidewake/pull/198)).
+  - Third pass, on clipping and ragged edges in everything worn. The clothes
+    are one surface now (`outfit-cloth.js`): garments, straps, cords and
+    pendants are all laid on it, and one function says where its outside is
+    (`wornRadius` in `outfits.js`), lapels and thick edges included.
+    - Pendants hang from their cord just clear of the chest, whatever is
+      worn, and stand off a bag's strap instead of sinking in it or tipping
+      up over it.
+    - The watchman's cloak and Grandma's shawl hang from the shoulders over
+      all the clothes, with folds, a lining and a part over each arm that
+      goes with the arm.
+    - A neckerchief is tied at the neck, over an apron's bib, with the
+      collar tucked away under it. Collars and ruffs sit on the shoulders
+      (the poncho's, the jumper's and the parka's were buried in them). No
+      buckle or knot comes through an apron or a sash.
+    - The ink line can be thin on small things (`thin`, `aInk`), so beads,
+      buttons, ribs and buckles aren't drowned by it. Cap peaks are closed
+      shapes, and a bandana's dots lie flat.
+    - A captain is 23,400 triangles on average, from 18,900, and takes 17 ms
+      to dress on the development Mac, from 10 (only when the clothes change).
+    - New sheets `pendants` and `cloaks`, new views `throat` and `pendant`.
+      Looked at in the gallery on every top, three outfits in every pose, and in the game
+      at the helm, in Port Haven, on a ladder and on a vine; nobody has
+      played it by hand.
 - [x] **Look-dev gallery** (tooling, not a game feature): `gallery.html`
   shows one piece of the art at a time (an outfit, a ship tier, a prop, a
   landmark, a level or one of its pieces) from fixed cameras under fixed

@@ -331,7 +331,9 @@ src/
   explorer-yeti.js    the explorer on the Yeti's plateau: kneeling at a knot, a snowball in the face, dazed
                       with stars, a heap of snow on the hat
   explorer-cloth.js   what hangs below the hips (skirt, coat tails, apron, parka hem) bending with the thighs
-  outfits.js      geometry for the clothes: tops, bottoms, boots, neckwear, bags, and the surface they lie on
+  outfits.js      geometry for the clothes: tops, bottoms, boots, and how far out they come (what everything worn over them lies on)
+  outfit-cloth.js the surface the clothes make, and cloth, straps, cords and pendants that lie on it
+  outfit-worn.js  what is worn over the clothes: neckwear, bags, pins, and what hangs from the shoulders
   outfit-kit.js   the helpers every wearable is built with, and the head's size and place
   made.js         colours that say what a thing is made of (brass, leather, hide), for people, creatures and what they carry
   outfit-head.js  the head: its shapes, the nose and ears, where the face goes

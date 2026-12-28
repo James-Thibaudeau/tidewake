@@ -228,7 +228,7 @@ export function outlineNormals(geo) {
     _a.normalize();
     dir[g * 3] = _a.x; dir[g * 3 + 1] = _a.y; dir[g * 3 + 2] = _a.z;
   }
-  const out = new Float32Array(count * 3);
+  const out = new Float32Array(count * 3), wide = geo.attributes.aInk;
   for (let i = 0; i < count; i++) {
     const g = group[i];
     if (own[g]) {
@@ -238,6 +238,8 @@ export function outlineNormals(geo) {
     } else {
       out[i * 3] = dir[g * 3]; out[i * 3 + 1] = dir[g * 3 + 1]; out[i * 3 + 2] = dir[g * 3 + 2];
     }
+    // (a shape may ask for a thinner line in places: outfit-kit.js. Never none at all, which the shader takes for not worked out yet)
+    if (wide) for (let k = 0, w = Math.max(0.002, wide.getX(i)); k < 3; k++) out[i * 3 + k] *= w;
   }
   return out;
 }

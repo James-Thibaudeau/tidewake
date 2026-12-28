@@ -5,7 +5,7 @@
 // the hair swells out again. Things worn round the head (a circlet, goggles, a
 // crown of flowers) press a groove where they lie and leave the rest alone.
 import * as THREE from 'three';
-import { part, group, inward, cyl, sph, box, tor, cone, mix, made, PI, TAU, HC, GOLD } from './outfit-kit.js';
+import { part, group, flat, thin, inward, peak, cyl, sph, box, tor, cone, mix, made, PI, TAU, HC, GOLD } from './outfit-kit.js';
 import { CREW_HATS } from './outfit-crew.js';
 import { TOWN_HATS } from './outfit-town.js';
 
@@ -208,12 +208,12 @@ export const HATS = {
     const parts = [
       part(sph(0.374, 20, 10, 0, TAU, 0, 1.42), h.base, { sx: 1.03, sz: 1.04 }),
       part(cyl(0.392, 0.396, 0.12, 22, true), h.dark, { y: 0.1, sz: 1.04 }),
-      part(tor(0.396, 0.014, 4, 22), h.base, { y: 0.1, rx: PI / 2, sy: 1.04 }),
+      thin(part(tor(0.396, 0.014, 5, 24), h.base, { y: 0.1, rx: PI / 2, sy: 1.04 }), 0.4),
       part(sph(0.118, 12, 10), '#f4ecdc', { y: 0.43 }),
     ];
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * TAU;
-      parts.push(part(box(0.016, 0.11, 0.012), h.base, { x: Math.sin(a) * 0.399, y: 0.1, z: Math.cos(a) * 0.399 * 1.04, ry: a }));
+      parts.push(flat(part(box(0.016, 0.11, 0.012), h.base, { x: Math.sin(a) * 0.394, y: 0.1, z: Math.cos(a) * 0.394 * 1.04, ry: a })));
     }
     return seat(parts, 'bobble');
   },
@@ -223,11 +223,11 @@ export const HATS = {
     const parts = [
       part(sph(0.382, 20, 10, 0, TAU, 0, 1.36), h.base, { sx: 1.03, sz: 1.04 }),
       part(cyl(0.398, 0.402, 0.15, 22, true), h.base, { y: 0.12, sz: 1.04 }),
-      part(tor(0.402, 0.016, 4, 22), h.dark, { y: 0.195, rx: PI / 2, sy: 1.04 }),
+      thin(part(tor(0.402, 0.016, 5, 24), h.dark, { y: 0.195, rx: PI / 2, sy: 1.04 }), 0.5),
     ];
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * TAU;
-      parts.push(part(box(0.012, 0.13, 0.012), h.dark, { x: Math.sin(a) * 0.404, y: 0.12, z: Math.cos(a) * 0.404 * 1.04, ry: a }));
+      parts.push(flat(part(box(0.012, 0.13, 0.012), h.dark, { x: Math.sin(a) * 0.399, y: 0.12, z: Math.cos(a) * 0.399 * 1.04, ry: a })));
     }
     return seat(parts, 'fisher');
   },
@@ -240,9 +240,9 @@ export const HATS = {
       part(cone(0.05, 0.18, 4), h.base, { x: 0.055, y: -0.075, z: -0.445, rx: PI + 0.3, rz: -0.4 }),
       part(cone(0.05, 0.16, 4), h.base, { x: -0.055, y: -0.065, z: -0.445, rx: PI + 0.25, rz: 0.4 }),
     ];
-    // polka dots
+    // polka dots, printed on it
     for (const [a, t] of [[0.6, 0.5], [2.2, 0.7], [3.6, 0.45], [5.0, 0.75], [1.4, 0.95], [4.3, 1.0]]) {
-      parts.push(part(sph(0.03, 6, 4), '#fff8e7', { x: Math.sin(a) * Math.sin(t) * 0.376, y: Math.cos(t) * 0.376, z: Math.cos(a) * Math.sin(t) * 0.376, sy: 0.5 }));
+      parts.push(flat(part(sph(0.038, 12, 6), '#fff8e7', { x: Math.sin(a) * Math.sin(t) * 0.375 * 1.02, y: Math.cos(t) * 0.375, z: Math.cos(a) * Math.sin(t) * 0.375 * 1.03, ry: a, rx: t, order: 'YXZ', sy: 0.12 })));
     }
     return seat(parts, 'bandana');
   },
@@ -251,8 +251,8 @@ export const HATS = {
     return seat([
       part(cyl(0.285, 0.322, 0.19, 22), straw, { y: 0.275 }),
       part(cyl(0.56, 0.58, 0.025, 28), straw, { y: 0.17 }),
-      part(tor(0.57, 0.013, 4, 28), weave, { y: 0.17, rx: PI / 2 }),
-      part(tor(0.42, 0.006, 3, 28), weave, { y: 0.185, rx: PI / 2 }),
+      thin(part(tor(0.57, 0.015, 5, 28), weave, { y: 0.17, rx: PI / 2 }), 0.7),
+      flat(part(tor(0.42, 0.006, 4, 28), weave, { y: 0.183, rx: PI / 2 })),
       part(cyl(0.32, 0.326, 0.055, 22, true), c.hat.base, { y: 0.212 }),
     ], 'straw');
   },
@@ -286,12 +286,11 @@ export const HATS = {
   captain(c) {
     const h = c.hat;
     return seat([
-      part(cyl(0.345, 0.31, 0.15, 20), h.base, { y: 0.255 }),
-      part(cyl(0.37, 0.35, 0.05, 20), h.base, { y: 0.34 }),
-      part(cyl(0.316, 0.316, 0.06, 20, true), made('leather', '#1f1e24'), { y: 0.2 }),
-      part(cyl(0.42, 0.42, 0.022, 18, false, -1.0, 2.0), made('leather', '#1f1e24'), { y: 0.185, rx: 0.22 }),
-      part(tor(0.32, 0.01, 4, 20), GOLD, { y: 0.235, rx: PI / 2 }),
-      part(sph(0.04, 8, 6), GOLD, { y: 0.26, z: 0.32, sz: 0.5 }),
+      part(new THREE.LatheGeometry([[0, 0.366], [0.35, 0.365], [0.372, 0.35], [0.352, 0.315], [0.328, 0.226]].map(([x, y]) => new THREE.Vector2(x, y)).reverse(), 26), h.base),   // the crown, wider at the top
+      part(cyl(0.324, 0.32, 0.07, 26, true), made('leather', '#1f1e24'), { y: 0.2 }),
+      part(peak(0.29, 0.43, 0.022), made('leather', '#1f1e24'), { y: 0.185, rx: 0.22 }),
+      flat(part(tor(0.328, 0.012, 6, 26), GOLD, { y: 0.236, rx: PI / 2 })),
+      thin(part(sph(0.04, 12, 8), GOLD, { y: 0.275, z: 0.334, sz: 0.5 }), 0.5),
     ], 'captain');
   },
   lantern() {
@@ -303,7 +302,7 @@ export const HATS = {
     return seat([
       part(sph(0.358, 20, 10, 0, TAU, 0, PI / 2), cloth, { y: 0.15, sy: 0.74, sz: 1.06 }),
       part(cyl(0.364, 0.368, 0.085, 20, true), band, { y: 0.195, sz: 1.06 }),
-      part(cyl(0.43, 0.43, 0.022, 18, false, -1.0, 2.0), band, { y: 0.172, rx: 0.2 }),
+      part(peak(0.33, 0.45, 0.022), band, { y: 0.172, rx: 0.2 }),
       part(sph(0.035, 8, 6), band, { y: 0.415, sy: 0.6 }),
       // its bracket on the band, a carrying ring, a lid, green glass, a foot
       part(box(0.035, 0.02, 0.07), iron, { y: ly - 0.045, z: lz - 0.03 }),
@@ -382,8 +381,8 @@ export const HATS = {
       inward(part(sheet(true), dark, { y: 0.185 })),
       part(tor(0.36, 0.016, 4, 22), dark, { y: 0.172, rx: PI / 2, sy: 1.06 }),
       // seams over the crown, front to back and side to side, and a button where they cross
-      part(new THREE.TorusGeometry(0.36, 0.008, 3, 16, PI), seam, { y: 0.15, ry: PI / 2, sy: 0.9, sx: 1.06 }),
-      part(new THREE.TorusGeometry(0.36, 0.008, 3, 16, PI), seam, { y: 0.15, sy: 0.9 }),
+      flat(part(new THREE.TorusGeometry(0.36, 0.008, 4, 20, PI), seam, { y: 0.15, ry: PI / 2, sy: 0.9, sx: 1.06 })),
+      flat(part(new THREE.TorusGeometry(0.36, 0.008, 4, 20, PI), seam, { y: 0.15, sy: 0.9 })),
       part(sph(0.03, 8, 6), dark, { y: 0.476, sy: 0.6 }),
     ], 'souwester');
   },

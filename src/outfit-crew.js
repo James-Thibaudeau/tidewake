@@ -1,19 +1,11 @@
 // The old crew's keepsakes (Phase 15.3), as wardrobe geometry: Hattie's cook's
 // apron, Bram's bosun's whistle, Wren's lookout's cap, Chips's pencil behind
-// the ear, Ingrid's brass dividers and Pip's spotted neckerchief. outfits.js
-// calls in here from its hats, neckwear and extras, and hands over its own
-// helpers (`K`: part, group, rigid, band, the clothes' surface R and the body's
-// shape), so the pieces are built exactly as every other piece is. Each
-// function pushes its parts or returns one geometry, as its caller expects.
+// the ear, Ingrid's brass dividers and Pip's spotted neckerchief. outfit-worn.js
+// and outfit-hats.js call in here; what is worn on the body is laid on the
+// clothes' surface (`W`, a Cloth: outfit-cloth.js), as every other piece is.
 import * as THREE from 'three';
-import { made } from './outfit-kit.js';
-
-const PI = Math.PI, TAU = Math.PI * 2;
-const cyl = (rt, rb, h, seg = 12, open = false, ts = 0, tl = TAU) => new THREE.CylinderGeometry(rt, rb, h, seg, 1, open, ts, tl);
-const sph = (r, w = 12, h = 8) => new THREE.SphereGeometry(r, w, h);
-const box = (x, y, z) => new THREE.BoxGeometry(x, y, z);
-const tor = (r, t, rs = 5, ts = 12) => new THREE.TorusGeometry(r, t, rs, ts);
-const cone = (r, h, seg = 5) => new THREE.ConeGeometry(r, h, seg);
+import { part, group, flat, thin, cyl, sph, box, tor, cone, made, PI, TAU } from './outfit-kit.js';
+import { Cloth, HEM_Y, rigid } from './outfit-cloth.js';
 
 const [BRASS, BRASS2, SILVER, SILVER2] = ['#d9a441', '#a87a26', '#d4d9de', '#98a0a8'].map((hex) => made('brass', hex)), CREAM = '#f4ecdc';
 
@@ -26,7 +18,7 @@ export const CREW_HATS = {
     const parts = [
       part(new THREE.SphereGeometry(0.385, 20, 10, 0, TAU, 0, 1.4), h.base, { sx: 1.03, sz: 1.04 }),
       part(cyl(0.4, 0.404, 0.13, 22, true), h.dark, { y: 0.11, sz: 1.04 }),
-      part(tor(0.402, 0.016, 4, 22), h.base, { y: 0.175, rx: PI / 2, sy: 1.04 }),
+      thin(part(tor(0.402, 0.016, 5, 24), h.base, { y: 0.175, rx: PI / 2, sy: 1.04 }), 0.5),
       // the stocking: a tall soft cone off the crown, leaning back, with a cream stripe and a bobble
       group([
         part(cone(0.29, 0.52, 16), h.base, { y: 0.26 }),
@@ -51,70 +43,71 @@ export const CREW_HATS = {
 };
 
 // ------------------------------------------------------------------- neck
-/** Bram's bosun's whistle: a silver bosun's call on a white lanyard, hanging on the chest. Torso space. */
-export function whistle(T, K, low) {
-  const { part, group, onBody, R } = K;
-  T.push(K.cord('#efe7d6', R, low, 0.007));
-  const call = [
-    part(tor(0.012, 0.004, 4, 8), SILVER2, { y: -0.004 }),                              // the shackle it hangs from
-    part(cyl(0.011, 0.007, 0.11, 8), SILVER, { x: -0.01, y: -0.03, rz: PI / 2 - 0.35 }), // the gun (the pipe)
-    part(sph(0.024, 10, 8), SILVER, { x: 0.045, y: -0.05 }),                            // the buoy
-    part(box(0.07, 0.022, 0.006), SILVER2, { x: 0.01, y: -0.058, rz: -0.35 }),          // the keel under them
-  ];
-  T.push(group(call, { ...onBody(R, 0, low, 0.016), s: 1.2 }));
+/** Bram's bosun's whistle: a silver bosun's call on a white lanyard, hanging on the chest. `hung(colour, parts, size)` hangs a pendant on its cord (outfit-worn.js). */
+export function whistle(hung) {
+  const small = (g) => thin(g, 0.45);
+  hung('#efe7d6', [
+    small(part(tor(0.011, 0.0035, 5, 12), SILVER2, { y: -0.006, z: 0.012 })),                       // the shackle it hangs from
+    small(part(box(0.07, 0.02, 0.006), SILVER2, { x: 0.01, y: -0.048, z: 0.01, rz: -0.35 })),       // the keel under it
+    small(part(cyl(0.011, 0.007, 0.11, 10), SILVER, { x: -0.01, y: -0.028, z: 0.013, rz: PI / 2 - 0.35 })),   // the gun (the pipe)
+    small(part(sph(0.021, 12, 9), SILVER, { x: 0.045, y: -0.046, z: 0.019, sz: 0.85 })),            // the buoy
+  ], { half: 0.066, drop: 0.068, s: 1.2 });
 }
 
-/** Pip's neckerchief: the plain one's knot and front point, with white spots. Torso space, over the neckerchief outfits.js draws. */
-export function spots(T, K) {
-  const { part, flat, onBody, R } = K, dot = (a, y, off, r) => T.push(flat(part(sph(r, 8, 6), '#fff8e7', { ...onBody(R, a, y, off), sz: 0.4 })));
-  for (const [a, y] of [[-0.3, 0.475], [0.3, 0.475], [-0.13, 0.455], [0.13, 0.455], [-0.17, 0.415], [0.17, 0.415], [0, 0.425], [0, 0.38]]) dot(a, y, 0.016, 0.011);
+/** Pip's neckerchief: white spots on the plain one that outfit-worn.js lays. Torso space. */
+export function spots(T, W, off) {
+  for (const [a, y] of [[-0.32, 0.472], [0.32, 0.472], [-0.13, 0.452], [0.13, 0.452], [-0.2, 0.428], [0.2, 0.428], [0, 0.42], [-0.07, 0.388], [0.07, 0.388]]) T.push(W.stud('#fff8e7', a, y, 0.0095, { off, sz: 0.25 }));
 }
 
 // ----------------------------------------------------------------- extras
 /** Hattie's cook's apron: a bib and a skirt across the front, tied at the waist and round the neck. Torso space. */
-export function apron(T, hem, c, K) {
-  const { part, flat, drape, inward, R } = K, ec = c.extra, base = ec.base, dark = ec.dark;
-  const bibTop = 0.43, waist = 0.12, wrap = 0.98, at = (y) => 0.262 + (0.315 - 0.262) * (waist - y) / 0.36;
-  const front = (r0, r1, y0, y1, col, w, rows) => drape(r0, r1, y0, y1, col, { seg: 18, rows, ts: -w, tl: w * 2 });
+export function apron(T, hem, c, W) {
+  const { base, dark } = c.extra, WAIST = 0.12, BIB = 0.43, FOOT = -0.24, WRAP = 0.98, WIDE = 0.52;
+  // its skirt stands off the belt and hangs from there, over any skirt under it
+  const S = new Cloth((y, a) => Math.max(W.R(y, a), 0.25 + 0.056 * (WAIST - y) / 0.36));
+  const front = (y0, y1, w = WRAP) => (u, v) => [(u * 2 - 1) * w, y0 + (y1 - y0) * v], open = { nu: 18, off: 0.012, th: 0.008, lining: dark, rim: 0.7 };
   T.push(
     // the bib, over the chest
-    front(R(bibTop) + 0.014, R(waist + 0.02) + 0.016, bibTop, waist, base, 0.52, 4),
-    flat(front(R(bibTop) + 0.016, R(bibTop) + 0.017, bibTop, bibTop - 0.022, dark, 0.52, 1)),
+    W.sheet(base, front(BIB, WAIST - 0.01, WIDE), { nu: 10, nv: 9, off: 0.01, edges: 'lrt', ink: 0.7 }),
+    W.sheet(dark, front(BIB - 0.001, BIB - 0.02, WIDE - 0.01), { nu: 10, nv: 1, off: 0.0125, ink: 0 }),
     // the skirt starts at the waist; the tie round it and its bow at the back
-    front(at(waist), at(0.02), waist, 0.02, base, wrap, 2),
-    part(cyl(0.266, 0.266, 0.03, 26, true), dark, { y: waist + 0.005 }),
-    part(sph(0.035, 8, 6), dark, { x: 0.035, y: waist, z: -0.266, sx: 1.4, sz: 0.5 }),
-    part(sph(0.035, 8, 6), dark, { x: -0.035, y: waist, z: -0.266, sx: 1.4, sz: 0.5 }),
-    part(box(0.02, 0.09, 0.012), dark, { x: 0.02, y: waist - 0.06, z: -0.27, rz: 0.2 }),
-    part(box(0.02, 0.09, 0.012), dark, { x: -0.02, y: waist - 0.06, z: -0.27, rz: -0.2 }),
+    S.sheet(base, front(WAIST, HEM_Y), { ...open, nv: 3, edges: 'lr' }),
+    S.shell(dark, { y0: WAIST + 0.018, y1: WAIST - 0.012, off: 0.016, th: 0.02, edges: 'tb', ink: 0.6 }),
+    S.pin([
+      ...[-1, 1].flatMap((s) => [
+        thin(part(sph(0.03, 10, 7), dark, { x: s * 0.03, z: 0.008, sx: 1.25, sy: 0.75, sz: 0.45, rz: s * 0.25 }), 0.6),
+        thin(part(box(0.018, 0.085, 0.006), dark, { x: s * 0.018, y: -0.045, z: 0.004, rz: s * 0.22 }), 0.6),
+      ]),
+      thin(part(sph(0.013, 8, 6), dark, { z: 0.013 }), 0.5),
+    ], PI, WAIST, { off: 0.016 }),
   );
-  // the rest of it hangs to the middle of the thigh, over any skirt under it, and moves with the legs
+  // the rest of it hangs to the middle of the thigh and moves with the legs
   hem.push(
-    front(at(0.022), at(-0.24), 0.022, -0.24, base, wrap, 6),
-    inward(front(at(0.022) - 0.006, at(-0.24) - 0.006, 0.022, -0.24, dark, wrap, 6)),   // (its back, seen when a knee lifts it)
-    flat(front(at(-0.21) + 0.004, at(-0.24) + 0.004, -0.21, -0.241, dark, wrap, 1)),
-    flat(front(at(0.0) + 0.004, at(-0.08) + 0.005, 0.0, -0.08, dark, 0.36, 2)),   // a pocket across the front
+    S.sheet(base, front(HEM_Y, FOOT), { ...open, nv: 8, edges: 'lrb' }),
+    S.sheet(dark, front(FOOT + 0.03, FOOT + 0.002, WRAP - 0.005), { nu: 18, nv: 1, off: 0.015, ink: 0 }),
+    S.sheet(dark, front(0.0, -0.08, 0.34), { nu: 6, nv: 2, off: 0.0155, ink: 0 }),   // a pocket across the front
   );
-  for (const s of [-1, 1]) T.push(K.band(dark, R, [[s * 0.47, bibTop - 0.005], [s * 0.5, 0.5], [s * 0.75, 0.56], [s * 1.6, 0.575], [s * 3.14, 0.572]], 0.024, 0.018, 5));
+  for (const s of [-1, 1]) T.push(W.band(dark, [[s * 0.45, BIB - 0.01], [s * 0.5, 0.5], [s * 0.75, 0.56], [s * 1.6, 0.578], [s * PI, 0.576]], 0.02, 0.012, { curve: true, edges: 'lr', ink: 0.5 }));
 }
 
 /** Ingrid's brass dividers, hung from the belt on a cord at her right hip. Torso space, a solid thing. */
-export function dividers(T, K) {
-  const { part, group, rigid, R, bodyWidth, bodyDepth } = K, CORD = '#5b3a1f';
+export function dividers(T, W) {
+  const CORD = '#5b3a1f', a = -2.0, y = 0.1;
   // (hung clear of whatever is worn below the belt too: a long coat's skirts flare out under it)
-  const a = -2.0, y = 0.1, r = Math.max(R(y), R(y - 0.15), R(y - 0.28)) + 0.02;
-  const x = r * Math.sin(a) * bodyWidth(y), z = r * Math.cos(a) * bodyDepth(y);
+  let r = 0;
+  for (let h = y; h > -0.26; h -= 0.03) { const q = W.point(a, h); r = Math.max(r, Math.hypot(q.x, q.z)); }
+  const n = W.normal(a, y), x = Math.sin(Math.atan2(n.x, n.z)), z = Math.cos(Math.atan2(n.x, n.z)), q = W.point(a, y), k = (r + 0.004) / Math.hypot(q.x, q.z), small = (g) => thin(g, 0.5);
   const parts = [
-    part(cyl(0.005, 0.005, 0.07, 5), CORD, { y: -0.035 }),
-    part(sph(0.02, 10, 8), BRASS, { y: -0.075 }),
-    part(cyl(0.007, 0.007, 0.03, 6), BRASS2, { y: -0.075, rz: PI / 2 }),
+    small(part(cyl(0.005, 0.005, 0.07, 6), CORD, { y: -0.035, z: 0.012 })),
+    small(part(sph(0.02, 12, 9), BRASS, { y: -0.075, z: 0.014, sz: 0.8 })),
+    flat(part(cyl(0.007, 0.007, 0.036, 8), BRASS2, { y: -0.075, z: 0.014, rx: PI / 2 })),
   ];
   // the two legs, open a little, each ending in a steel point
   for (const s of [-1, 1]) {
     parts.push(
-      part(box(0.014, 0.18, 0.008), BRASS, { x: s * 0.018, y: -0.165, rz: s * 0.2 }),
-      part(cone(0.007, 0.035, 5), SILVER, { x: s * 0.037, y: -0.264, rz: PI + s * 0.2 }),
+      small(part(box(0.014, 0.18, 0.008), BRASS, { x: s * 0.018, y: -0.165, z: 0.012, rz: s * 0.2 })),
+      small(part(cone(0.007, 0.035, 6), SILVER, { x: s * 0.037, y: -0.264, z: 0.012, rz: PI + s * 0.2 })),
     );
   }
-  T.push(rigid(group(parts, { x, y, z, ry: Math.atan2(x, z), s: 1.25 })));
+  T.push(rigid(group(parts, { x: q.x * k, y, z: q.z * k, ry: Math.atan2(x, z), s: 1.25 })));
 }

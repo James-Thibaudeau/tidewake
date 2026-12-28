@@ -18,6 +18,7 @@ import { PEOPLE, guestsAt, livesAt } from '../town-people.js';
 
 const HEAD_VIEWS = ['brow', 'face', 'profile', 'nape', 'crown'];   // close on the explorer's head, from all round
 const ids = (slot) => stylesFor(slot).map((s) => s.style);
+const PENDANTS = ['shells', 'whaleTail', 'idol', 'carvedfish', 'whistle'];   // what hangs from a cord (outfits.js HANGS)
 const TOWNS = Object.keys(PORTS).filter((k) => PORTS[k].ready);   // the ports whose towns are built
 const streetPort = (base) => (base.show === 'street' && PEOPLE[base.port] ? base.port : 'Port Haven');   // whose people a town-folk sheet meets
 /** Everybody `meet` can look at: a town's keepers, Grandma at home, Sable, whoever lives there, and its townsfolk (`night`: those still out). */
@@ -140,6 +141,11 @@ export const SHEETS = {
   'tops-side': { about: 'Every top with every bag, from the side', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'side' }) },
   'tops-front': { about: 'Every top with every neckwear, from the front', tile: PORTRAIT, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'front' }) },
   'collars': { about: 'Every top with every neckwear, close on the chest', tile: SQUARE, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'chest', hat: 'none' }) },
+  'pendants': { about: 'Everything that hangs from a cord, on every top, close: from a quarter, then from the side', tile: SQUARE, make: (base) => ({ cols: ids('top').length,
+    cells: PENDANTS.flatMap((neck) => ['throat', 'pendant'].flatMap((view) => ids('top').map((top) => ({ label: `${neck} · ${top}`, q: { ...carry(base, { show: 'outfit', hat: 'none', extra: 'none', view }), neck, top } })))) }) },
+  'cloaks': { about: "What lies over the shoulders (the watchman's cloak, Grandma's shawl, the fur collar) on every top, from all round and at a run", tile: PORTRAIT, make: (base) => ({ cols: ids('top').length,
+    cells: (base.neck ? [base.neck] : ['watchCloak', 'shawl', 'furCollar']).flatMap((neck) => [['front'], ['quarter'], ['side'], ['back'], ['rear', 'run']].flatMap(([view, pose]) => ids('top').map((top) => ({ label: `${neck} · ${top}${pose ? ' · ' + pose : ''}`,
+      q: { ...carry(base, { show: 'outfit', hat: 'none', extra: 'none' }), neck, top, view, ...(pose ? { pose, phase: '0.15' } : {}) } })))) }) },
   'straps': { about: 'Every top with every bag, close on the side and the back', tile: SQUARE, make: rows({ side: { view: 'shoulder' }, back: { view: 'behind' }, 'side, backpack': { view: 'shoulder', extra: 'backpack' }, 'back, backpack': { view: 'behind', extra: 'backpack' } }, 'top', ids('top'), { show: 'outfit', hat: 'none' }) },
   'pins': { about: 'Every top with every bag or pin, from the front', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'front' }) },
   'scarves': { about: 'Every top with every neckwear, from behind (the scarf tail)', tile: PORTRAIT, make: grid('top', ids('top'), 'neck', ids('neck'), { show: 'outfit', view: 'rear' }) },

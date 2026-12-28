@@ -364,9 +364,11 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   only from `applyUpgrades`. Each ship has its own livery (`paintYard.livery`). She is never named.
 - **Characters**: everybody (you, Sable, Grandma, the old crew) is an `Explorer` (`explorer.js`) dressed by `outfits.js`,
   with the head in `outfit-head.js`, `outfit-face.js`, `outfit-hair.js` and `outfit-hats.js`. What keeps things from clipping:
-  a new hat needs an entry in `FITS` (`pressHair` presses the hair inside it); what lies on the clothes is placed by the
-  surface `R(y, a)` (`onBody`, `band`, `cord`, `patch`), never by a number; a detail thinner than the ink line is `flat`; what
-  hangs below the hips goes on the `hem` bone, built with `drape`, and `explorer-cloth.js` bends it with the thighs.
+  a new hat needs an entry in `FITS` (`pressHair` presses the hair inside it), a peak is `peak`; what lies on the clothes is placed by
+  their surface, a `Cloth` (`outfit-cloth.js`: `sheet`, `shell`, `band`, `cord`, `collar`, `stud`, `pin`, `hang`), never by a number. `wornRadius` in `outfits.js`
+  is the outside of the clothes: something thick laid on a garment's front goes in it too, or what is worn over that sinks in. `taut(W)` is the surface for what is pulled
+  tight, `mantle(W)` (`outfit-worn.js`, with the neckwear and bags) for what hangs from the shoulders, with `capeSleeves` over the arms. A detail thinner than the ink line is `flat`, a small thing `thin`; what
+  hangs below the hips (under `HEM_Y`) goes on the `hem` bone, and `explorer-cloth.js` bends it with the thighs. After a change: sheets `collars`, `pendants`, `cloaks`, `straps`, `hems`.
 - **`UI`, `Boat` and `SoundSystem` are each one class split over several
   files.** The core is `src/ui.js` / `src/boat.js` / `src/audio.js`; the rest
   is mixed in from `src/ui/`, `src/boat/` and `src/audio/` (see the header of

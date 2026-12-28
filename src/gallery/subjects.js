@@ -178,6 +178,7 @@ function outfit(q, stage) {
     look: { y: 0.95 },
     face: { y: 1.64, span: 1.15 },
     chest: { y: 1.16, span: 1.05 },
+    throat: { y: 1.29, span: 0.5 },
     update(dt, t) { ex.root.position.y = air; ex.update(dt, t, ctx); },
     freeze(phase) { ex.gait = phase; ex.update(1e-4, 0, ctx); },
     dispose() { ex.dispose(); dust?.dispose(); },
