@@ -5605,7 +5605,7 @@ phases (some of the plans' own moves) can be picked up any time.
     - Two gallery faults seen on the way are fixed: `cold-places` takes each distance's frozen pond from a seed that
       has one, and `show=level` no longer throws on a Horn with a break in its arm (Tern Crag); all 93 ordinary home
       islands now show. Seen then, not fixed: no cold island in the world has a frozen pond (the reason is under *Known issues*).
-  - [ ] 25.6 surfaces everywhere, in four parts. (b) merges before (c) and (d), because they use its props.
+  - [ ] 25.6 surfaces everywhere, in four parts. (a) and (c) are in; (b) merges before (d), which uses its props.
     - [x] (a) surfaces on people, creatures, the other ships and the dive sites ([#247](https://github.com/James-Thibaudeau/tidewake/pull/247)). Boots, belts,
       buckles, tools, wet hide, shell, the diver's copper and brass, ice and glass have a highlight and marks of their own; skin, hair, fur and nearly all cloth stay as they were.
       Three new surfaces: `leather`, `hide`, `shell`. Low is as it was. It costs nothing that could be measured on High on the development Mac, which was busy at the time.
@@ -5619,7 +5619,13 @@ phases (some of the plans' own moves) can be picked up any time.
       Numbers, what stays plain and what is weak: *As built: 25.6b* in [rendering-plan.md](rendering-plan.md). Every biome, set piece and plan looked at before and after
       in four lights, and every level and town opened once in the game. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
       `?fx=edges,bloom,grade,taa,shadows,rim,air,skylight,occlusion,contact,mirror,blur,soft` is High without surfaces, to compare.
-    - [ ] (c) the towns.
+    - [x] (c) what the port towns are made of ([#246](https://github.com/James-Thibaudeau/tidewake/pull/246)): **built, and its look agreed (2026-12-27)**. On Medium, High and Ultra every town, from the
+      sea and on foot, says what it is: courses in stone and brick, tiles, thatch, weatherboards, planks, plaster, rope, cloth, iron,
+      and streets that take the rain. The pagoda inside and New Saltmarsh too. Windows, lamps and paper screens glow as they did. Low is as it was, pixel for pixel.
+      It costs 0.24 to 0.42 ms a frame in a street on the development Mac. What was built, five new surfaces and what is weak: *As built: 25.6c* in [rendering-plan.md](rendering-plan.md).
+      Every port looked at on gallery sheets at noon, sunset, night and in a storm. Walked from the console, pier to every door to the bench, at Port Haven, Coralgate, Brightwater, Rowanmouth,
+      Warmwell and Lionhead (up the pagoda), in rain at each (the last few steps at Brightwater by the test walker alone). **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
+      - Seen on the way, not fixed: on top of Coralgate's gate two floors lie at the same height and flicker through each other (as before).
     - [ ] (d) the hand-built levels and their landmarks at sea.
   - [ ] 25.7 where things touch ([#238](https://github.com/James-Thibaudeau/tidewake/pull/238)): **built, waiting to be played**. On Medium, High and Ultra there is a dark line where a barrel, a boot
     or a wall meets the ground, in two tones of the shade; High and Ultra also carry the sun's shadows the last half metre

@@ -10,6 +10,7 @@ export default async function towns() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
   const { world, islandHeight } = await realWorld();
   const S = await load('town-styles.js'), L = await load('town-layout.js'), M = await load('town-shapes.js'), { AGROUND } = await load('config.js');
+  const Made = await load('town-made.js'), { SURFACES, SHINE, surfaceAt } = await load('render/surfaces.js');
   const deg = (a) => Math.round((a * 180) / Math.PI);
   // ---- the table of ports: all nine, a style by latitude, a feature each and no two alike
   for (const P of world.ports) {
@@ -45,6 +46,27 @@ export default async function towns() {
     slots.delete('fire');   // (a fire basket's flame is drawn lit, in its own colour)
     for (const [name, pal] of Object.entries(K.palettes)) for (const s of slots) if (s[0] !== '#' && !pal[s] && !pal[s.replace(/\d$/, '')]) errors.push(`${style}: the ${name} palette has no "${s}"`);
   }
+  // ---- what a town is made of (25.6c, town-made.js): every colour a part can be drawn in is something, whatever glows is plain, and a wall or a
+  // roof, flat and big, is dull (with a shine the whole of one flashes at once), a roof with no puddles on it
+  const BIG = ['wall', 'white', 'roof', 'thatch', 'spire', 'timber', 'hall', 'store', 'gable', 'eave', 'tower'], LIT = ['glass', 'fire', 'paper'];
+  let said = 0;
+  for (const port of Object.keys(S.PORTS)) {
+    const spec = S.townSpec(port), K = spec?.kit;
+    if (!K) continue;
+    const of = Made.makings(spec), parts = [...Object.values(K.templates).flatMap((t) => [...t.parts, ...(t.timber || []), ...(t.block || [])]), ...[K.things, K.blocks || {}].flatMap((t) => Object.values(t).flat())];
+    for (const p of parts) for (const slot of p[0] === 'gable' && p[9] ? [p[1], p[9]] : [p[1]]) {
+      const base = slot.replace(/\d$/, '');
+      for (const hex of slot[0] === '#' ? [slot] : [spec.colors[slot] || spec.colors[base] || slot].flat()) {
+        const m = of(slot, hex, p[0]), Q = m && SURFACES[m.name];
+        said++;
+        if (m === undefined) errors.push(`${port}: nobody has said what "${slot}" (${hex}, a ${p[0]}) is made of (town-made.js)`);
+        else if (LIT.includes(slot)) expect(m === null, `${port}: "${slot}" glows, so it should be plain, not ${m?.name}`);
+        else if (Q && BIG.includes(base)) expect(Q.rough >= SHINE.none && !Q.mirror && (!['roof', 'thatch', 'spire', 'eave'].includes(base) || !Q.wet), `${port}: "${slot}" is ${m.name}, which shines or holds the rain: too big and flat for it`);
+      }
+    }
+    for (const tag of M.GROUND_TAGS) expect(!!Made.groundMade(spec, tag) && surfaceAt(Made.underfoot(tag)).name !== 'plain', `${port}: nobody has said what its ${tag} is made of (town-made.js)`);
+  }
+  expect(said > 1000, `only ${said} colours looked at for what they are made of`);
   // a gable's ends run right up to the underside of its roof: any narrower and there is a gap at the eaves with the inside of the house in it
   for (const ridge of ['x', 'z']) {
     const B = M.batch(), end = [1, 0, 0], u = ridge === 'x' ? 0 : 2;
