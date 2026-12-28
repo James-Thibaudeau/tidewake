@@ -13,6 +13,8 @@
 // one nearest to where the thing was seen. Each kind is reported once. News
 // of the living sea goes stale after a few days: the report is dropped, and
 // the next sighting of that kind starts a new one. The crabs never go stale.
+// What is seen past the edge of the chart (24.9) is told at Port Haven, where every voyage ends, and its days
+// are counted from the day you are home (newsHome in sightings.js; until then the report's `day` is null).
 // Nor does the ridge walk (ashore/ridge.js): standing on Pico Ruivo is news for
 // the cartographer, and until it's told nothing in the game points to the walk
 // (SECRETS in sightings.js); once it is, the trail is on the chart, the dome on
@@ -20,8 +22,9 @@
 // The words are REPORTS in story-text.js.
 import { REPORTS } from './story-text.js';
 import { giversFor } from './quests.js';
-import { HEARS, recordSighting } from './sightings.js';
+import { HEARS, recordSighting, newsLeft, newsWanted, newsHome } from './sightings.js';
 import { ARCH } from './sea-arch.js';
+import { FAR_TEXT } from './far-text.js';
 import { damp } from './util.js';
 
 // What each kind of sighting pays when it's reported, and how many days the
@@ -72,9 +75,11 @@ export class Reports {
   }
 
   // ------------------------------------------------------------- sightings
+  /** Every frame in the home sea (game.js). */
   update(dt) {
     const g = this.game;
     if (g.mode !== 'sailing') { this.side = 0; return; }
+    newsHome(this.R, g.state.day || 1);
     this.dropStale();
     if (this.lookT > 0) {
       // tip the view up at the underside for a moment, then let it settle
@@ -97,15 +102,18 @@ export class Reports {
 
   /**
    * News worth telling, seen at (x, z): it becomes a report to make, unless
-   * this kind is already on its way to a port or has been told before.
+   * this kind is already on its way to a port or has been told before. Seen past
+   * the edge, it is for Port Haven, and keeps until you are home.
    * Returns true if a report started.
    */
   start(kind, at) {
-    const g = this.game, T = REPORTS[kind];
-    if (!T || !KINDS[kind] || this.R[kind]) return false;
-    const port = this.portNear(at.x, at.z);
-    this.R[kind] = { state: 'active', port: port.id, day: g.state.day || 1 };
+    const g = this.game, T = REPORTS[kind], out = !!g.far?.out;
+    if (!T || !KINDS[kind] || !newsWanted(this.R[kind], KINDS[kind].stale, out)) return false;
+    const port = out ? this.world.home : this.portNear(at.x, at.z);
+    const more = Object.values(this.R).some((r) => r.state === 'active' && r.day === null); // (the first of a voyage says that it keeps)
+    this.R[kind] = { state: 'active', port: port.id, day: out ? null : g.state.day || 1 };
     g.quests.version++;
+    if (out && !more) setTimeout(() => g.ui.toast(FAR_TEXT.sea.news, 'info'), 5600);
     setTimeout(() => g.ui.toast(fill(T.added, { port: port.name }), 'info'), 2400);
     return true;
   }
@@ -136,18 +144,15 @@ export class Reports {
     g.saveVoyage();
   }
 
-  /** Days left before a report's news is too old to tell (null: it keeps). */
-  daysLeft(kind) {
-    const r = this.R[kind], K = KINDS[kind];
-    if (!r || !K?.stale) return null;
-    return K.stale - ((this.game.state.day || 1) - r.day);
-  }
+  /** Days left before a report's news is too old to tell (null: it keeps, or it is from past the edge and you aren't home yet). */
+  daysLeft(kind) { return newsLeft(this.R[kind], KINDS[kind]?.stale, this.game.state.day || 1); }
 
   /** Old news is dropped; the next sighting of that kind starts a fresh report. */
   dropStale() {
     const g = this.game;
     for (const [kind, r] of Object.entries(this.R)) {
-      if (r.state !== 'active' || !(this.daysLeft(kind) < 0)) continue;
+      const left = this.daysLeft(kind);
+      if (r.state !== 'active' || left == null || left >= 0) continue;
       delete this.R[kind];
       if (g.quests.Q.pinned === questId(kind)) g.quests.pin('story');
       g.quests.version++;
@@ -175,12 +180,13 @@ export class Reports {
     const r = this.R[q.kind], port = r && this.world.islands[r.port];
     if (!port) return null;
     const left = this.daysLeft(q.kind);
-    const fresh = left == null ? '' : left > 0 ? ` · ${left} day${left === 1 ? '' : 's'} before the news is stale` : ' · the news is stale tomorrow';
+    const fresh = r.day === null ? ` · ${FAR_TEXT.sea.keeps}` : left == null ? '' : left > 0 ? ` · ${left} day${left === 1 ? '' : 's'} before the news is stale` : ' · the news is stale tomorrow';
     return { x: port.dock.x, z: port.dock.z, label: fill(REPORTS[q.kind].status, { port: port.name }) + fresh };
   }
 
   // --------------------------------------------------------------- hand-in
   async onDock(port) {
+    newsHome(this.R, this.game.state.day || 1);
     for (const [kind, r] of Object.entries(this.R)) {
       if (r.state === 'active' && r.port === port.id && REPORTS[kind] && KINDS[kind]) await this.handIn(kind, port);
     }

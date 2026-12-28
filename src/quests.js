@@ -35,7 +35,7 @@
 import * as THREE from 'three';
 import { toonMaterial } from './toon.js';
 import { WORLD_HALF, WORLD_SEED } from './config.js';
-import { mulberry32, headingOf, bearingDeg, TAU, clamp } from './util.js';
+import { mulberry32, dirWord, TAU, clamp } from './util.js';
 import { waveHeight, waveUniforms } from './waves.js';
 import { propMesh } from './props.js';
 import { STYLES, owns } from './cosmetics.js';
@@ -64,9 +64,7 @@ const SALVAGE = ["Ship's bell", "Captain's strongbox", 'Carved figurehead', 'Bra
 const KEEPSAKES = ['pocket watch', 'sketchbook', 'brass telescope', 'fiddle', 'lucky hat', 'bird-watching notebook',
   'silver locket', 'tin whistle', 'walking stick', 'picnic basket'];
 export const MAP_FRAGMENT = 'Map fragment';
-const POINT_NAMES = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
 
-export const dirWord = (dx, dz) => POINT_NAMES[Math.round(bearingDeg(headingOf(dx, dz)) / 45) % 8];
 export const fmtDist = (d) => (d >= 1000 ? `${(d / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(d / 10) * 10)} m`);
 const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
@@ -386,8 +384,9 @@ export class QuestSystem {
     }
   }
 
-  /** A sea event was seen: was it one a board asked for, in the waters it asked about? */
+  /** A sea event was seen: was it one a board asked for, in the waters it asked about? (Those are the home sea's: nothing seen past the edge counts.) */
   onSighting(e) {
+    if (this.game.far?.out) return;
     const b = this.game.boat?.pos;
     for (const q of this.active) {
       if (q.type !== 'sighting' || q.state !== 'active' || q.kind !== e.kind) continue;

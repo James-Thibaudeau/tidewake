@@ -1,5 +1,8 @@
-// The living sea's rules (sea-events.js, sightings.js): what turns up where, the bounties, and `count` placements in a toy sea.
+// The living sea's rules (sea-events.js, sightings.js): what turns up where, the bounties, `count` placements in a toy sea,
+// and the real far sea's own (24.9: farPlaces).
 import { load } from './lib/source.mjs';
+import { farPlaces } from './lib/sea-life.mjs';
+import { realWorld } from './lib/world.mjs';
 
 export default async function sea(count = 3000) {
   const errors = [];
@@ -167,5 +170,7 @@ export default async function sea(count = 3000) {
     } else expect(STYLES.some((s) => s.id === M.cosmetic), `milestone ${k}: no cosmetic "${M.cosmetic}"`);
     expect(SIGHTINGS.rewards[k]?.title && SIGHTINGS.rewards[k]?.text, `SIGHTINGS.rewards.${k} needs a title and text`);
   }
-  return { errors, note: `${kinds.length} kinds; ${placed} of ${count} placements in open water; the ghost ship at most ${longest} rolls apart` };
+  const { World } = await realWorld(), { FAR } = await load('config.js');
+  const out = await farPlaces(new World(FAR.seed, 'far'), errors);
+  return { errors, note: `${kinds.length} kinds; ${placed} of ${count} placements in open water; the ghost ship at most ${longest} rolls apart; ${out}` };
 }

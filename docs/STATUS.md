@@ -5115,8 +5115,8 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
 and wait to be played: whether the slow walk under water is fun is still the
 user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
-sea put together) included; what is left of it is a voyage made by a person,
-and 16 working lines to be read (section 13 of
+sea put together) included; so is 24.9 (its sea life), and what is
+left of it is a voyage made by a person, and 19 working lines to be read (sections 13 and 14 of
 [far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
@@ -5682,7 +5682,7 @@ Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
   in three shares. The far sea is the east: its ports (the harbour and two
   fishing villages, decided 2026-12-10) are built in a Japanese style. Nothing is lost out there but gold. Design in
   [feature-plan.md](feature-plan.md); 24.1 to 24.8 built, waiting for a
-  voyage made by a person.
+  voyage made by a person; so is 24.9, its sea life.
   - [x] 24.1 ([#173](https://github.com/James-Thibaudeau/tidewake/pull/173)) a second sea on paper, and the `far` check. `World(seed, sea)`
     builds the far sea (`FAR` in `config.js`; `tools/far-baseline.json`):
     30 islands and 14 reefs, the harbour on the east side facing the way
@@ -6047,6 +6047,24 @@ Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
       ports, a reload out there, and a save as 24.7 wrote it. Nobody has played it
       by hand, and the frame rate on a phone has not been measured.
     - Left as it was: how many coins the far sea pays.
+  - [x] 24.9 (PR #252) **sea life out there.** Whales, dolphins, turtles, the
+    glowing sea, icebergs, waterspouts, the northern lights, gulls, reef birds and
+    jumping fish past the edge, by the far sea's own water, size and islands. The
+    castaway, the ghost ship and the bottle stay at home for now. What it does and
+    why: [feature-plan.md](feature-plan.md), *Sea life past the edge*.
+    - **Its news keeps** until you are home, and is told at Port Haven; its days
+      are counted from then. The log says where by an island you have named, or
+      by where you came in.
+    - **Mended:** the northern lights could begin on a far island, name a home
+      place in the log, and never go out once you sailed.
+    - **The home sea is as it was:** `far` holds 6,000 rolls over it to the number
+      they gave before, and 600 through the director in the game were the same.
+      `sea` puts every kind in the real far sea.
+    - **Tried in the browser:** each kind off Warmwell and Lionhead, docking,
+      landing and a wreck with one live, the lights ashore and back, an hour's
+      sailing, Sable coming up, a reload out there, the crossing home and the news
+      told, old saves. Not tried: a phone, or by hand.
+    - Three working lines (161 to 163 in [far-sea-text.md](far-sea-text.md)).
   - [ ] A voyage made by a person, and the working lines read.
 - **Not decided:** weather with a place (storms and fog with a position).
   Set aside on 2026-12-07; the questions to answer first are in
