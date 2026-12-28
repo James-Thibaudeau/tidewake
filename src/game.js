@@ -474,7 +474,7 @@ export class Game {
     this.mode = 'docked';
     this.dockedIsland = port;
     this.cam.yaw = this.boat.heading + Math.PI * 0.8;
-    if (far) this.far.port.tied(port);
+    if (far) { this.far.port.tied(port); this.seaEvents?.clear(); } // (as 'respawn' has it done at home)
     this.savePortState();
     if (!far) this.events.emit('respawn', port);
     await this.ui.fade(0, 1);
@@ -736,6 +736,7 @@ export class Game {
       // out there (or crossing), the home sea's systems that live by its islands and ports keep still (far.js)
       const home = this.mode !== 'title' && !this.far?.away;
       if (home) { this.quests?.update(dt, this.elapsed); this.story?.update(dt, this.elapsed); this.rival?.update(dt, this.elapsed, wind); this.reports?.update(dt); this.seaEvents?.update(dt, this.elapsed); this.eruption?.update(dt); this.yeti?.update(dt); this.launch?.update(dt, this.elapsed); this.home?.update(this.elapsed); }
+      else if (this.mode !== 'title' && !this.far.crossing) this.seaEvents?.update(dt, this.elapsed); // (the living sea goes on past the edge: sea-events.js)
       if (this.mode !== 'title') this.far?.sable.update(dt, this.elapsed, wind); // (Sable past the edge: rival.js keeps still out there)
       this.dive?.update(dt, this.elapsed, home); // (the home sea's dive sites: gone from sight anywhere else)
       if (this.mode !== 'title') this.crew?.update(dt, this.elapsed); // (his crew on his deck, out there too)

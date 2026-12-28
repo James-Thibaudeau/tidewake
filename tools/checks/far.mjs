@@ -5,12 +5,14 @@
 // names; the save's record; the house's shares. And the game's side (24.2: far.js, far-crossing.js): which sea is live
 // (the waves' zones on the CPU and in the shaders, the sea loop on the live world), the edge and the crossing, the save
 // wired in (old saves home with nothing open, a reload out there out there, a save mid-crossing at the edge it left),
-// provisions bought and used, and the lines (far-text.js) all used; his last cairn (24.5: farCairn).
+// provisions bought and used, and the lines (far-text.js) all used; his last cairn (24.5: farCairn); the living sea (24.9: the home sea's rolls
+// as they were, and a far sighting's words and news).
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync, existsSync } from '../check-runner.mjs';
 import { testClimber, generatedRoute } from './lib/climber.mjs';
 import { farHarbour, farVillages, farGame, farCairn, farChart } from './lib/far.mjs';
+import { homeUnmoved, farNews } from './lib/sea-life.mjs';
 import { ROOT, SRC, load, source } from './lib/source.mjs';
 import { realWorld, worldLayout, worldBaseline } from './lib/world.mjs';
 import { zonesAgree } from './lib/zones.mjs';
@@ -251,6 +253,8 @@ export default async function far(write) {
   expect(R.payShare({ ...blank, harbour: true }, FAR.house.share - 1, true).paid === null, 'a share was paid without the gold for it');
 
   const game = await farGame(far, before, errors);
+  await homeUnmoved(after, errors);
+  await farNews(far, before, errors);
   const chart = await farChart(far, before, errors);
   const cairn = await farCairn(far, before, climber, errors);
   const port = await farHarbour(far, before, errors);
