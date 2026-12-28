@@ -22,6 +22,7 @@ import { part, merge, jitter, propMaterial, propOutline, thinOutline } from '../
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32 } from '../util.js';
 import { runAt, runStart } from './run.js';
+import { dress } from '../dress.js';
 
 const SNOW = '#f6f9ff', SHADE = '#c3d4ea', ICE = '#a4d6ec', DEEP = '#6fabd0';
 const PUFFS = 130, BITS = 6;
@@ -41,7 +42,7 @@ function ball(r, detail, seed) {
 /** A billow: two balls in a clump, white with a blue-grey side, so that you can see it turn. */
 function billowGeometry() {
   const P = [[0.12, 0, 0.05, 1, 1], [-0.6, 0.1, -0.4, 0.74, 3]].map(([x, y, z, r, seed]) => part(ball(r, 1, seed), SNOW, { x, y, z, c2: SHADE, split: 0.3, soft: 0.3 }));
-  const g = merge(P);
+  const g = merge(dress(P, 'snow'));
   for (const q of P) q.dispose();
   return g;
 }
@@ -49,7 +50,7 @@ function billowGeometry() {
 /** A lump of ice: angular, pale on its upper faces and deep blue under. */
 function iceGeometry() {
   const P = [part(jitter(new THREE.DodecahedronGeometry(1, 0), 0.16, 4), ICE, { sx: 1.15, sy: 0.8, c2: DEEP, split: 0.4, soft: 0.25 })];
-  const g = merge(P);
+  const g = merge(dress(P, 'ice'));
   P[0].dispose();
   return g;
 }
@@ -135,6 +136,7 @@ export function buildAvalanche(run, { ground = null } = {}) {
   depGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   depGeo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   depGeo.setIndex(idx);
+  dress([depGeo], 'snow', 0);
   depGeo.computeVertexNormals();
   const deposit = new THREE.Mesh(depGeo, propMaterial);
   deposit.name = 'run:avalanche:deposit';

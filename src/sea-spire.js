@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import { part, merge, propMaterial, jitter } from './props.js';
 import { toonGradient, toonMaterial, outlineMaterial, glowBoost } from './toon.js';
 import { mulberry32, noise2, hash2, smoothstep, lerp, clamp, TAU } from './util.js';
+import { dress, paints } from './dress.js';
 
 /** The shape the world's placement, the gallery and the chart agree on. */
 export const SPIRE_SEA = {
@@ -33,6 +34,8 @@ const C = {
   rock: '#55627a', rockDark: '#3f4a5e', ice: '#cfeaf7', iceBlue: '#8fc4e2', deep: '#5d9cc4', snow: '#f6faff', snowShade: '#d5e2f0',
   glacier: '#bfe3f2', crevasse: '#6aa9cc', cloud: '#eef1f4', spray: '#ffffff',
 };
+// what the spire and the glacier are made of (dress.js); the cloud, the blown snow and the spray are as plain as they were
+const MADE = paints({ stone: [C.rock, C.rockDark], ice: [C.ice, C.iceBlue, C.deep, C.glacier, C.crevasse], snow: [C.snow, C.snowShade] });
 const ROCK = new THREE.Color(C.rock), ROCKD = new THREE.Color(C.rockDark), ICE = new THREE.Color(C.ice), BLUE = new THREE.Color(C.iceBlue), DEEP = new THREE.Color(C.deep), SNOW = new THREE.Color(C.snow);
 
 /** Colour a geometry a face at a time (so the facets stay crisp): rock low down, ice above it, snow on whatever faces the sky. */
@@ -164,9 +167,9 @@ export function buildSeaSpire({ ground, peak = 300, glowMap = null }) {
     const h = 11 + 6 * hash2(k, 1, 4), w = mouth.w / 3.2;
     rock.push(paint(jitter(new THREE.BoxGeometry(w * 1.25, h, 12 + 5 * hash2(k, 2, 4), 2, 2, 1), 1.4, 50 + k).translate(mouth.x + k * w * 0.62, h / 2 - 3, mouth.z + 3 - 3 * hash2(k, 3, 4)), -100, 40));
   }
-  const rockGeo = merge(rock);
+  const rockGeo = merge(dress(rock, MADE));
   for (const g of rock) g.dispose();
-  const iceGeo = glacierGeometry(ground, path);
+  const [iceGeo] = dress([glacierGeometry(ground, path)], MADE);
   own.push(rockGeo, iceGeo);
   const ink = new THREE.Mesh(rockGeo, iceOutline);
   group.add(new THREE.Mesh(rockGeo, propMaterial), ink, new THREE.Mesh(iceGeo, propMaterial));
@@ -182,7 +185,7 @@ export function buildSeaSpire({ ground, peak = 300, glowMap = null }) {
   own.push(puffGeo, puffMat);
   const collar = Array.from({ length: COLLAR }, (_, i) => ({ a: (i / COLLAR) * TAU + rng() * 0.5, R: 125 + rng() * 50, y: peak - 95 + rng() * 40, s: 15 + rng() * 9, w: (0.006 + rng() * 0.005) * (i % 3 ? 1 : -1), k: rng() * TAU }));
   // the piece of the cliff that falls
-  const bergGeo = jitter(new THREE.IcosahedronGeometry(5, 0), 1.2, 8);
+  const [bergGeo] = dress([jitter(new THREE.IcosahedronGeometry(5, 0), 1.2, 8)], 'ice');
   const bergMat = toonMaterial({ color: C.ice, gradientMap: toonGradient() });
   const berg = new THREE.Mesh(bergGeo, bergMat);
   group.add(berg);

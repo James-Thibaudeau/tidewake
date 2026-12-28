@@ -12,12 +12,19 @@ import * as THREE from 'three';
 import { part, merge, propMaterial, thinOutline } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { buildGullyLayout, GULLY } from './gully-layout.js';
+import { dress, paints } from '../dress.js';
 
 const RIBBON = 12;   // how far each side of the path the fine ground reaches (m)
 const ACROSS = [-12, -9.5, -7.5, -6.2, -5.5, -4.9, -4.3, -3.8, -3.4, -3.02, -2.98, -1.5, 0, 1.5, 2.98, 3.02, 3.4, 3.8, 4.3, 4.9, 5.5, 6.2, 7.5, 9.5, 12];
 
 // the floor, the banks and the ridge, by kind
 const TINT = { stone: ['#b5a98c', '#8d7f63', '#86b85c'], ice: ['#bfe0f0', '#dfe9f1', '#f1f5f9'] };
+// and what each is made of, the beaches at their feet and the ruin with them (dress.js)
+const MADE = {
+  stone: paints({ stone: [TINT.stone[0]], earth: [TINT.stone[1]], grass: [TINT.stone[2]], sand: ['#cbb98a', '#e8d6a6'] }),
+  ice: paints({ ice: [TINT.ice[0]], snow: [TINT.ice[1], TINT.ice[2], '#cfdcec'] }),
+  ruin: paints({ stone: ['#a39c8a', '#b9b3a2', '#d6d0bf'], plain: ['#1d1a22'] }),
+};
 
 /** A colour for the ground at height `y`, `e` m outside the gully's floor (`beach`: past the gate). */
 function tint(c, e, y, beach, kind = 'stone') {
@@ -29,11 +36,12 @@ function tint(c, e, y, beach, kind = 'stone') {
   return c.set(T[2]);
 }
 
-function geometry(pos, col, idx) {
+function geometry(pos, col, idx, kind = 'stone') {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], MADE[kind], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   return g;
@@ -64,7 +72,7 @@ function ribbonGeometry(L) {
     const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
     idx.push(a, b, d, b, e, d);
   }
-  return geometry(pos, col, idx);
+  return geometry(pos, col, idx, L.gully.kind);
 }
 
 /** The ridge under and round it: a coarse grid, sunk a little where the ribbon lies over it. */
@@ -83,7 +91,7 @@ function ridgeGeometry(L) {
     const a = j * nx + i, b = a + 1, d = a + nx, e = d + 1;
     idx.push(a, d, b, b, d, e);
   }
-  return geometry(pos, col, idx);
+  return geometry(pos, col, idx, L.gully.kind);
 }
 
 /** Build the test gully. `I` is whatever stands in for an island (debug.js; `kind`: 'stone' or 'ice'); opts as any level's. */
@@ -104,7 +112,7 @@ export function buildGullyLevel(I) {
     parts.push(part(new THREE.BoxGeometry(w + 5.6, 1.5, 2.4), '#b9b3a2', { y: h + 0.75, z: 2.6 }));
     parts.push(part(new THREE.BoxGeometry(w + 6.2, 0.22, 2.8), '#d6d0bf', { y: h + 1.6, z: 2.6 }));
     parts.push(part(new THREE.BoxGeometry(w + 0.4, h, 0.3), '#1d1a22', { y: h / 2, z: 0.4 }));
-    ruin = merge(parts);
+    ruin = merge(dress(parts, MADE.ruin));
     for (const g of parts) g.dispose();
     const door = new THREE.Group();
     door.name = 'gully:door';

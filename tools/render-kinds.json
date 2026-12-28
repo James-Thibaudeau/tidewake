@@ -66,15 +66,11 @@
     "world.js": "a light, or a glow that only adds light: the air would add the haze's own colour in a square round it, and how far it carries is as it was"
   },
   "noSurface": [
-    "ashore/avalanche-art.js",
     "ashore/coast-art.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
     "ashore/dive-kit.js",
-    "ashore/frostspire-art.js",
-    "ashore/frostspire.js",
     "ashore/grove.js",
-    "ashore/gully.js",
     "ashore/inland-art.js",
     "ashore/levelgen.js",
     "ashore/moves.js",
@@ -93,7 +89,6 @@
     "outfit-kit.js",
     "props.js",
     "sea-ridge.js",
-    "sea-spire.js",
     "sea-town.js",
     "sea-wonders.js",
     "world.js"

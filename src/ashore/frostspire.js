@@ -39,13 +39,14 @@ import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
 import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
-import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour, corniceParts, crackParts, CORNICE } from './frostspire-art.js';
+import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour, groundMade, corniceParts, crackParts, CORNICE, MADE } from './frostspire-art.js';
+import { dress } from '../dress.js';
 import { buildColdLife } from './cold-life.js';
 import { LINES } from '../story-text.js';
 import { slideBetween } from './slide.js';
 
 function merged(parts) {
-  const g = mergeGeometries(parts);
+  const g = mergeGeometries(dress(parts, MADE));
   for (const p of parts) p.dispose();
   g.computeBoundingSphere();
   return g;
@@ -56,13 +57,14 @@ let terrainMat = null;
 function terrainMesh() {
   // the same grid you walk on (frostspire-layout.js, groundH)
   const { E, S, n, hs, tags } = frostGrid();
-  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), c = new THREE.Color();
+  const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), made = [], c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = -E + i * S, z = -E + j * S, h = hs[k];
     pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z;
     const hx = hs[j * n + Math.min(n - 1, i + 1)] - hs[j * n + Math.max(0, i - 1)];
     const hz = hs[Math.min(n - 1, j + 1) * n + i] - hs[Math.max(0, j - 1) * n + i];
     groundColour(c, x, z, h, Math.hypot(hx, hz) / (2 * S), tags[k]);
+    made[k] = groundMade(h, tags[k]);
     const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.02;
     col[k * 3] = c.r * v; col[k * 3 + 1] = c.g * v; col[k * 3 + 2] = c.b * v;
   }
@@ -76,6 +78,7 @@ function terrainMesh() {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.setIndex(idx);
+  dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
