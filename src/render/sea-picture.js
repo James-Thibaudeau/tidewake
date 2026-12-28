@@ -5,11 +5,15 @@
 // behind the mast, would take its reflection with it. Here nothing depends on where you look.
 //
 // The colour is multiplied by the alpha, which says how much of a pixel has anything in it (0: only sky), so both can be blurred
-// alike: its smaller sizes (mipmaps) are the blur. What lies on the water or is only the sky is left out, and so is what is
-// under the water: the near side of the camera is laid along the sea.
+// alike. What lies on the water or is only the sky is left out, and so is what is under the water: the near side of the camera is laid along the sea.
+//
+// It has to be steady as well as small: as you look round, its pixels pass over what is in it, and nothing the sea shows may tell. So a pixel is looked
+// at in SAMPLES places, and it is softened by a true blur, along and then across. (Its smaller sizes, mipmaps, were the blur once. Their pixels stand on
+// a grid, so a light was strong in the middle of one and weak between four, and flickered: docs/rendering-plan.md, 25.8b.)
 import * as THREE from 'three';
 import { drawing } from './drawing.js';
-import { mirrorUniforms } from './sea-mirror.js';
+import { Quad, QUAD_VERT } from './quad.js';
+import { HERS, MIRROR, mirrorUniforms } from './sea-mirror.js';
 import { showCast } from '../sea-shadow.js';
 import { showInk } from '../toon.js';
 
@@ -17,19 +21,50 @@ const FAR = 1500;    // m: an island further off than this isn't drawn (what the
 const SMALL = 0.7;   // m: a part of a ship smaller than this across its middle isn't drawn: a pixel or less of it would show, and they are half of her
 const CLEAR = 0.06;  // m: what stands less than this out of the water is left out
 
+const SAMPLES = 8;   // places a pixel is looked at, where the card can (the renderer takes fewer where it can't)
+
+/** One way of the blur, `way` pixels at a time: `soft` deviations for the colour (rgb and alpha), `ends` for the alpha alone, which comes from `from`. */
+const blurry = (way, soft, ends, from) => {
+  const f = (v) => v.toFixed(6), reach = Math.ceil(ends * 2.5), bell = (s) => { const w = []; for (let i = 0; i <= reach; i++) w.push(i > Math.ceil(s * 2.5) ? 0 : Math.exp((-i * i) / (2 * s * s))); const all = w.reduce((n, v, i) => n + (i ? 2 * v : v), 0); return w.map((v) => v / all); };
+  const C = bell(soft), E = bell(ends), at = (i) => `clamp(p + ivec2(${way[0] * i}, ${way[1] * i}), ivec2(0), last)`;
+  let sum = '';
+  for (let i = -reach; i <= reach; i++) {
+    const c = C[Math.abs(i)], e = E[Math.abs(i)];
+    sum += from === 'uSoft' ? `  k = texelFetch(uSoft, ${at(i)}, 0); soft += k * ${f(c)}; ends += k.a * ${f(e)};\n`
+      : `${c ? `  soft += texelFetch(uSoft, ${at(i)}, 0) * ${f(c)};` : ' '} ends += texelFetch(uEnds, ${at(i)}, 0).r * ${f(e)};\n`;
+  }
+  return new Quad(new THREE.ShaderMaterial({ name: 'sea-picture', glslVersion: THREE.GLSL3, uniforms: { uSoft: { value: null }, uEnds: { value: null } }, vertexShader: QUAD_VERT, fragmentShader: /* glsl */ `
+uniform sampler2D uSoft, uEnds;
+layout(location = 0) out highp vec4 outSoft;
+layout(location = 1) out highp vec4 outEnds;
+void main() {
+  ivec2 p = ivec2(gl_FragCoord.xy), last = textureSize(uSoft, 0) - 1;
+  vec4 soft = vec4(0.0), k;
+  float ends = 0.0;
+${sum}  outSoft = soft; outEnds = vec4(ends);
+}` }));
+};
+
 export class SeaPicture {
   /** `width`: how many pixels across. A row of dashes is about two of them tall at 384. */
   constructor(renderer, width) {
     this.renderer = renderer;
     this.width = width;
     this.off = false; // (left out for now: debug-render.js)
-    this.target = new THREE.WebGLRenderTarget(width, width, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    this.target = new THREE.WebGLRenderTarget(width, width, { type: THREE.HalfFloatType, samples: SAMPLES });
     this.target.texture.name = 'render:mirrored';
+    const soft = () => { const t = new THREE.WebGLRenderTarget(width, width, { type: THREE.HalfFloatType, depthBuffer: false, count: 2 }), E = t.textures[1]; E.format = THREE.RedFormat; E.type = THREE.UnsignedByteType; return t; };
+    this.along = soft(); this.soft = soft(); // (blurred one way, and both)
+    const [row, across, ends] = MIRROR.blur;
+    this.blurs = [blurry([1, 0], row, ends, 'uSoft'), blurry([0, 1], across, ends, 'uEnds')];
     this.eye = new THREE.PerspectiveCamera();
     this.eye.matrixAutoUpdate = this.eye.matrixWorldAutoUpdate = false;
     this.hidden = [];
-    mirrorUniforms.uMirrored.value = this.target.texture;
+    this.show();
   }
+
+  /** The sea mirrors this one. */
+  show() { [mirrorUniforms.uMirrored.value, mirrorUniforms.uMirrorEnds.value] = this.soft.textures; }
 
   /** Before each picture of `view`: draw it, if there is a sea in it to mirror anything. */
   draw(view) {
@@ -38,13 +73,14 @@ export class SeaPicture {
     if (this.off || !sea?.visible) return;
     if (cam.parent) cam.updateWorldMatrix(true, false); else cam.updateMatrixWorld();
     // (the sea is mirrored in the level the ship floats at, so that a swell doesn't part her from her reflection)
-    const at = _at.setFromMatrixPosition(cam.matrixWorld), level = scene.children.find((o) => o.name === 'boat' && o.visible)?.position.y || 0;
+    const at = _at.setFromMatrixPosition(cam.matrixWorld), ship = scene.children.find((o) => o.name === 'boat' && o.visible), level = ship?.position.y || 0;
     if (at.y <= level + 0.1) return;
     this.aim(cam, level);
+    this.find(ship, level);
     this.leaveOut(scene, sea, at);
     const R = this.renderer, clears = R.autoClear, shadows = R.shadowMap.autoUpdate, back = scene.background, color = R.state.buffers.color;
     const height = Math.max(8, Math.round(this.width / cam.aspect));
-    if (this.target.height !== height) this.target.setSize(this.width, height);
+    if (this.target.height !== height) for (const t of [this.target, this.along, this.soft]) t.setSize(this.width, height);
     scene.background = null; R.autoClear = false; R.shadowMap.autoUpdate = false;
     drawing.drawn.value = this.width / R.getDrawingBufferSize(_size).x;
     showCast(false);
@@ -55,6 +91,7 @@ export class SeaPicture {
       color.setClear(0, 0, 0, 0);
       R.clear(true, true, false);
       R.render(scene, this.eye);
+      this.blur(R);
       mirrorUniforms.uMirrorSeen.value = 1;
     } finally {
       R.setRenderTarget(null);
@@ -65,6 +102,14 @@ export class SeaPicture {
       drawing.drawn.value = 1;
       scene.background = back; R.autoClear = clears; R.shadowMap.autoUpdate = shadows;
     }
+  }
+
+  blur(R) {
+    const [a, b] = this.blurs, U = b.material.uniforms;
+    a.material.uniforms.uSoft.value = this.target.texture;
+    a.draw(R, this.along);
+    [U.uSoft.value, U.uEnds.value] = this.along.textures;
+    b.draw(R, this.soft);
   }
 
   /** The eye under the water: `cam` turned over in the level of the sea. Its picture is upside down, which keeps every face the right way round. */
@@ -86,6 +131,14 @@ export class SeaPicture {
     c.multiplyScalar(2 / c.dot(_q));
     p[2] = c.x; p[6] = c.y; p[10] = c.z + 1; p[14] = c.w;
     eye.projectionMatrixInverse.copy(P).invert();
+  }
+
+  /** Where `ship` is, seen from there: the rows round her are hers (sea-mirror.js, HERS). */
+  find(ship, level) {
+    const E = mirrorUniforms.uMirrorEye.value, x = ship ? ship.position.x - E.x : 0, z = ship ? ship.position.z - E.z : 0, far = Math.hypot(x, z);
+    if (far < 2) { mirrorUniforms.uMirrorShip.value.set(0, 0, 1, -1e3); return; } // (none, or you are aboard her)
+    const w = ship.matrixWorld.elements, across = Math.abs(w[8] * z - w[10] * x) / (Math.hypot(w[8], w[10]) * far); // (0: end on; 1: broadside on)
+    mirrorUniforms.uMirrorShip.value.set(Math.atan2(x, z), (level - E.y) / far - HERS.rise, far, HERS.wide[0] + HERS.wide[1] * across);
   }
 
   /** What isn't mirrored: the sea, the sky and its clouds, rain and sparks, what lies on the water, outlines, land too far off, a ship's small parts, and what an island says isn't (`userData.unmirrored`). */

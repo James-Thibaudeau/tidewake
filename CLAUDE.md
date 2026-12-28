@@ -14,7 +14,7 @@ dependencies to install.** It deploys from `main` to GitHub Pages as-is.
   (built; reference only, about 8,700 lines, read one section), `docs/rival-captain.md`,
   `docs/elder-grove-level.md`, `docs/archway-isle-level.md`,
   `docs/sunken-temple-level.md`, `docs/mount-cinderhorn-level.md`,
-  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5 waits for a yes on its look, 25.7 to be played, 25.8b is a touch-up to 25.8).
+  `docs/frostspire-level.md`, `docs/rendering-plan.md` (Phase 25, the renderer; 25.1 to 25.4 are built, 25.5 waits for a yes on its look, 25.7 and 25.8b to be played).
 
 ## Check your work
 
@@ -220,7 +220,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   On foot `tightenShadows` (`cel-shadows.js`) draws the near shadow cascade close round you. Its cost: 0.5 ms at most on High.
   **The sea reflects** (25.8): `render/sea-mirror.js` (`MIRROR`, `MIRROR_GLSL`) is laid into `ocean.js` by `takeMirror`: the sky on Medium (the effect `mirror`), and on High and Ultra
   the ship and the land too, painted in thin flat slices from a small picture of the scene as seen from under the water, which `render/sea-picture.js` draws before each frame (`mirrored` pixels across). Never by what is on screen, and
-  nothing in it may be picked for a whole slice at once: it blinked as you looked round. What shouldn't be mirrored says `userData.unmirrored` (a direct child of a part of an island); see-through things straight in the scene, outlines and a ship's small parts never are. Nothing it mirrors passes 1.1.
+  nothing in it may be picked for a whole slice at once: it blinked as you looked round. Three more things keep it still (25.8b): the ship's slices are laid round her and not in the world (`HERS`), the waves lean slices less the further off they are (`MIRROR.lean`), and the picture is softened by a true blur, never by mipmaps. What shouldn't be mirrored says `userData.unmirrored` (a direct child of a part of an island); see-through things straight in the scene, outlines and a ship's small parts never are. Nothing it mirrors passes 1.1.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
