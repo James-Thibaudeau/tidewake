@@ -27,6 +27,7 @@ import { mulberry32, TAU } from '../util.js';
 import { DIVE } from '../config.js';
 import { solid, placed, styleOf, headParts, slabParts, boxOf, bergParts, floeParts, crackParts, bellParts, climbParts, kelpParts, grassParts, fanParts, coralBits, anemoneParts, stoneParts, CORALS } from './dive-kit.js';
 import { KIND } from './dive-water.js';
+import { made } from '../made.js';
 import { courtParts } from './court-art.js';
 import { lipFloor, stackParts } from './deep-art.js';
 
@@ -98,6 +99,8 @@ function wreckDress(L, rng) {
   const F = wreckFrame(L), hard = [], sway = [];
   if (!F) return { solid: hard, soft: sway };
   const WOOD = '#8a6238', PALE = '#a27847', DARK = '#5a4028';
+  // (what is of KIND.wood has its boards drawn by the water; what is too thin or too round for that says what it is itself)
+  const POST = made('spar', WOOD), SPAR = made('spar', PALE), TOP = made('wood', WOOD), LAMP = made('iron', '#8f8a5a');
   const on = (H) => { const cs = Math.cos(H.rot), sn = Math.sin(H.rot); return (u, y, v, t = {}) => ({ x: H.cx + u * cs + v * sn, y, z: H.cz - u * sn + v * cs, ry: H.rot, ...t }); };
   const B = F.bow, S = F.stern, b = on(B), s = on(S), tall = B.yd - B.floor;
   // her stem: a wedge before the bow's flat end, a little proud of the deck, and the stump of a bowsprit
@@ -117,7 +120,7 @@ function wreckDress(L, rng) {
   // a rail down her port side and round her stern; her starboard bow is where you come aboard
   const rail = (at, H, u0, u1, v) => {
     hard.push(solid(new THREE.BoxGeometry(u1 - u0, 0.09, 0.14), PALE, at((u0 + u1) / 2, H.yd + 0.52, v), KIND.wood, H.rot));
-    for (let u = u0 + 0.2; u <= u1 - 0.1; u += 1.45) hard.push(solid(new THREE.BoxGeometry(0.1, 0.5, 0.1), WOOD, at(u, H.yd + 0.25, v), KIND.plain, H.rot));
+    for (let u = u0 + 0.2; u <= u1 - 0.1; u += 1.45) hard.push(solid(new THREE.BoxGeometry(0.1, 0.5, 0.1), POST, at(u, H.yd + 0.25, v), KIND.plain, H.rot));
   };
   rail(b, B, -B.len, B.len - 1.4, -(B.bh + 0.12));
   rail(s, S, -S.len + 1.2, S.len, -(S.bh + 0.12));
@@ -127,11 +130,11 @@ function wreckDress(L, rng) {
   for (const v of [-1.25, 0, 1.25]) hard.push(solid(new THREE.BoxGeometry(0.06, 0.55, 0.62), '#141d24', s(S.len + 0.02, S.yd - 0.95, v)));
   hard.push(solid(new THREE.BoxGeometry(0.95, tall * 0.85, 0.14), DARK, s(S.len + 0.5, S.floor + tall * 0.4, 0), KIND.wood, S.rot));
   hard.push(solid(new THREE.BoxGeometry(0.08, 1.1, 0.08), '#3c434c', s(S.len - 0.1, S.yd + 0.55, 0), KIND.metal));
-  hard.push(solid(new THREE.BoxGeometry(0.26, 0.32, 0.26), '#8f8a5a', s(S.len - 0.1, S.yd + 1.2, 0)));
+  hard.push(solid(new THREE.BoxGeometry(0.26, 0.32, 0.26), LAMP, s(S.len - 0.1, S.yd + 1.2, 0)));
   // her mast, fallen along her port side, its top still on it
   const mast = Math.min(B.len * 1.7, 9);
-  hard.push(solid(new THREE.CylinderGeometry(0.17, 0.23, mast, 8), PALE, b(0, B.floor + 0.2, -(B.bh + 1.35), { rz: Math.PI / 2 }), KIND.plain));
-  hard.push(solid(new THREE.CylinderGeometry(0.5, 0.42, 0.4, 9, 1, true), WOOD, b(-mast / 2 + 0.9, B.floor + 0.22, -(B.bh + 1.35), { rz: Math.PI / 2 }), KIND.plain));
+  hard.push(solid(new THREE.CylinderGeometry(0.17, 0.23, mast, 8), SPAR, b(0, B.floor + 0.2, -(B.bh + 1.35), { rz: Math.PI / 2 }), KIND.plain));
+  hard.push(solid(new THREE.CylinderGeometry(0.5, 0.42, 0.4, 9, 1, true), TOP, b(-mast / 2 + 0.9, B.floor + 0.22, -(B.bh + 1.35), { rz: Math.PI / 2 }), KIND.plain));
   // a lip round the hatch, fore and aft
   const hatch = L.pieces.filter((p) => p.look === 'wreck' && p.kind === 'plank').slice(0, 2);
   for (const p of hatch) { const end = p === hatch[0] ? 1 : -1, cs = Math.cos(p.rot), sn = Math.sin(p.rot); hard.push(solid(new THREE.BoxGeometry(0.12, 0.12, 2 * p.hz - 0.3), DARK, { x: p.cx + end * (p.hx - 0.06) * cs, y: p.top + 0.06, z: p.cz - end * (p.hx - 0.06) * sn, ry: p.rot })); }
@@ -207,7 +210,7 @@ export function buildDiveArt(L, water, opts = {}) {
   scatter(count('ice'), 1.4, 0.6, (x, y, z) => hard.push(...stoneParts(x, y, z, 0.2 + rng() * 0.35, rng, true)));
   // (kelp stands well back from the way: a stalk between the camera and you would hide you)
   scatter(count('kelp'), 2.6, 1.2, (x, y, z) => sway.push(...kelpParts(x, y, z, Math.min(L.depth - 1.2, 5 + rng() * 7), rng)));
-  scatter(count('plank'), 1.4, 0.7, (x, y, z) => hard.push(solid(new THREE.BoxGeometry(1.2 + rng() * 1.4, 0.07, 0.3), '#6d4c30', { x, y: y + 0.05, z, ry: rng() * TAU, rz: (rng() - 0.5) * 0.12 }, KIND.plain)));
+  scatter(count('plank'), 1.4, 0.7, (x, y, z) => hard.push(solid(new THREE.BoxGeometry(1.2 + rng() * 1.4, 0.07, 0.3), made('wood', '#6d4c30'), { x, y: y + 0.05, z, ry: rng() * TAU, rz: (rng() - 0.5) * 0.12 }, KIND.plain)));
   // floes overhead: the layout's own, and more of them all round, with water between for the light
   const floes = [...(L.floes || [])];
   for (let i = 0; i < count('floe'); i++) { const a = rng() * TAU, d = 6 + Math.sqrt(rng()) * 58; floes.push({ x: mx + Math.cos(a) * d, z: mz + Math.sin(a) * d, r: 3 + rng() * 5 }); }

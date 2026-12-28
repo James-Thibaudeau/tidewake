@@ -105,11 +105,17 @@ function pastTalk(chapter, captain) {
   return log;
 }
 
+let keeps = true, over = null;
+/** From here on nothing is written, no save and no settings, and `settings` go over the player's own (a measuring run, measure.js). What is stored stays as it is. */
+export function keepNothing(settings) { keeps = false; over = settings; }
+
 export function writeSave(data) {
+  if (!keeps) return;
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch { /* ignore */ }
 }
 
 export function clearSave() {
+  if (!keeps) return;
   try { localStorage.removeItem(SAVE_KEY); } catch { /* ignore */ }
 }
 
@@ -132,10 +138,11 @@ export function loadSettings() {
   const def = { quality: isTouch ? 'low' : 'high', sound: true, music: true, musicVol: 1, effects: true, blur: true };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    return raw ? { ...def, ...JSON.parse(raw) } : def;
-  } catch { return def; }
+    return { ...def, ...(raw ? JSON.parse(raw) : null), ...over };
+  } catch { return { ...def, ...over }; }
 }
 
 export function saveSettings(s) {
+  if (!keeps) return;
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* ignore */ }
 }

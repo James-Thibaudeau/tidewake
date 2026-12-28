@@ -39,12 +39,14 @@ import { loadSettings } from './save.js';
 import { FX, fxFlags } from './fx.js';
 import { tierOf } from './render/tiers.js';
 import { installDebug } from './debug.js';
+import { measuring, measureQuietly, measure } from './measure.js';
 
 // Yield so the loading text can paint (setTimeout keeps working in background tabs).
 const nextFrame = () => new Promise((r) => setTimeout(r, 30));
 const loadingText = (t) => { const el = document.getElementById('loadingText'); if (el) el.textContent = t; };
 
 async function boot() {
+  if (measuring) measureQuietly(); // (?measure: how fast is it on this device?)
   const settings = loadSettings();
   const low = settings.quality === 'low';
   const canvas = document.getElementById('game');
@@ -139,7 +141,7 @@ async function boot() {
   });
   window.addEventListener('beforeunload', () => { if (game.mode === 'sailing' || game.mode === 'ashore' || game.mode === 'crossing') game.saveVoyage(); });
 
-  let lastW = -1, lastH = -1;
+  let lastW = -1, lastH = -1, lastNow = 0;
   const timer = new THREE.Timer();
   timer.connect(document);
   // Warm up shaders with one frame before revealing
@@ -157,12 +159,15 @@ async function boot() {
       lastW = window.innerWidth; lastH = window.innerHeight;
       resize();
     }
+    fx.keepPace((now - lastNow) / 1000, game.view); // (the real time between frames: dt is held under 0.05)
+    lastNow = now;
     game.update(dt);
     fx.update(game, game.view);
     fx.render(game.view, dt);
   });
   window.tidewake = game; // handy for debugging in the console
   installDebug(game);     // tidewake.debug.help()
+  if (measuring) measure(game);
 }
 
 boot().catch((e) => {

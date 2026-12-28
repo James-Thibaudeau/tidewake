@@ -1,5 +1,6 @@
 // Visual effects layered over the plain renderer: the door the game knocks on. What draws them is in render/:
 //   tiers       which quality setting runs what, and at what size
+//   pace        the size High is drawn at while frames run slow
 //   pipeline    the order of a frame: scene, motion, ink, TAA, bloom + exposure + tone + mood, SMAA
 //   look        the finished picture's exposure, tone curve and moods, as numbers
 //   air         the haze between you and a thing, in place of three's plain fog
@@ -20,6 +21,7 @@ import * as THREE from 'three';
 import { rimUniforms, glowBoost } from './toon.js';
 import { stepCast } from './sea-shadow.js';
 import { EFFECTS, tierOf } from './render/tiers.js';
+import { Pace } from './render/pace.js';
 import { TONES } from './render/look.js';
 import { buildShadows, tightenShadows } from './render/cel-shadows.js';
 import { Pipeline } from './render/pipeline.js';
@@ -49,7 +51,9 @@ export function fxFlags(quality) {
   // (the lens works on TAA's picture and what TAA knows of how things move; the finish adds the shafts)
   f.blur &&= f.taa; f.soft &&= f.taa; f.shafts &&= f.taa && f.grade;
   f.softAt = f.soft ? T.softAt || [] : [];
-  f.draw = f.post ? clamp(parseFloat(Q.get('draw')) || T.draw, 0.25, 1) : 1;
+  const asked = parseFloat(Q.get('draw'));
+  f.draw = f.post ? clamp(asked || T.draw, 0.25, 1) : 1;
+  f.least = f.post && f.taa && !asked && T.least ? T.least : f.draw; // (a size asked for is kept)
   return f;
 }
 
@@ -80,6 +84,9 @@ export class FX {
     if (f.skylight) this.skyLight = new SkyLight(renderer);
     this.seen = null; // what the light from the sky has to know of the next picture (update, lightFrom)
     if (f.post) this.pipeline = new Pipeline(renderer, camera, f);
+    this.whole = f.draw; // the setting's own size: f.draw goes under it while frames run slow (keepPace)
+    this.pace = this.pipeline && f.least < f.draw ? new Pace(f.draw, f.least) : null;
+    this.held = 0;
     if (f.mirror) installMirror(!!f.mirrored);
     if (f.mirrored) this.seaPicture = new SeaPicture(renderer, f.mirrored);
     if (f.shadows) Object.assign(this, buildShadows(renderer, scene, camera)); // (csm, rig)
@@ -133,7 +140,21 @@ export class FX {
   }
 
   /** The canvas has a new size (the renderer's own, set already). */
-  setSize() { this.pipeline?.setSize(); }
+  setSize() { this.pipeline?.setSize(); this.pace?.cut(); }
+
+  /** The running game's next frame comes `seconds` after its last (main.js, and nobody else: a frame drawn by hand is never slow). High draws a little smaller while they run slow (render/pace.js). */
+  keepPace(seconds, view) {
+    if (this.pace && this.enabled && !this.held) this.pipeline.drawAt(this.pace.frame(seconds, view.scene));
+  }
+
+  /** Draw at the setting's own size, however slow it is, until the function this hands back is called: for a picture, and for the clock. */
+  atWhole() {
+    if (!this.pace) return () => {};
+    this.held++;
+    this.pipeline.drawAt(this.whole);
+    let done = false;
+    return () => { if (done) return; done = true; if (!--this.held) { this.pipeline.drawAt(this.pace.draw); this.pace.cut(); } };
+  }
 
   /** Flip every effect off/on at runtime (for side-by-side comparisons). */
   setEnabled(on) {
@@ -222,7 +243,7 @@ export class FX {
     const S = this.seen;
     if (!S || !this.enabled) return;
     this.skyLight?.update(S.env, view.scene, { fixed: S.fixed, ashore: S.ashore, dt, whole });
-    stepWet(S.rain, dt, whole, S.fixed === null);
+    stepWet(S.rain, dt, whole || S.fixed === 'under', S.fixed === null); // (under water rain is nothing: your clothes don't dry there, they are as dry as they look)
     if (this.pipeline?.contact) this.touchLight(view, S);
   }
 
@@ -264,6 +285,7 @@ export class FX {
     setAir(view.scene.fog);
     this.lightFrom(view, dt, true);
     this.seaPicture?.draw(view);
-    this.pipeline.settle(view, dt);
+    const back = this.atWhole();
+    try { this.pipeline.settle(view, dt); } finally { back(); }
   }
 }

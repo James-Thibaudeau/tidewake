@@ -5121,8 +5121,8 @@ and 16 working lines to be read (section 13 of
 24.5, his last cairn, 24.6b (Rowanmouth: the race in, the house on the hill, and
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
-Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
-25.10 (together) is left. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
+older laptop to be measured (open the game with `?measure`). Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -5674,6 +5674,13 @@ Phase 25 has 25.6 (surfaces everywhere) in; 25.7 and 25.9 wait to be played, and
     spot, a race's buoys, a town's lamps on the water, a relic) took a power of a number that can fall just below zero at a shape's edge, which is no number at all;
     in the sea's picture one such pixel spreads. They stop at zero now. A far port's lamp had no brightness until the islands' first update; it starts as by day.
     Nothing looks different. The last such pixels in the sea's picture come from the ship's brass (`toon-light.js`), mended in 25.6b.
+  - [ ] 25.10 together (@@PR@@): **built, waiting to be played, and a phone and an older laptop to be measured**. When frames run slow, High draws the
+    scene smaller, a step at a time from 75% to 60%, and comes back slowly without going to and fro; Low, Medium and Ultra never change size. A wreck's posts, mast and planks
+    under water say what they are made of, and with them the check's list of files that don't is empty. A diver's clothes no longer dry slowly after rain.
+    Open the game with `?measure` on the address to time every setting on any device: a table to copy at the end, nothing saved or sent (`python3 tools/serve.py --lan` for a phone
+    before it is online). Low is as it was, pixel for pixel, in eight moments. @@BUDGET@@
+    What was built, what was left as it is and why: *As built: 25.10* in [rendering-plan.md](rendering-plan.md). Tried from the console with frames made to seem slow,
+    at sea, on foot and through cuts. **Nobody has played it by hand**, nor on a phone, in Safari or on an M1.
 - [ ] **Phase 24, past the edge of the chart:** his ship, provisioned at
   Port Haven, sails off the edge into a second sea of about thirty islands
   with a blank chart. You draw it and name every island; his last cairn is

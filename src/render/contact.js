@@ -241,7 +241,8 @@ export class Contact {
     this.last = new THREE.Matrix4(); // world to picture, as the last frame was drawn
   }
 
-  setSize(w, h) { for (const t of [this.far, this.field, this.even, this.past]) t.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); }
+  /** The scene is drawn at this size. `all`: and nothing of the last frame is any use (else it is kept until this one has read it: `run`). */
+  setSize(w, h, all) { for (const t of all ? [this.far, this.field, this.even, this.past] : [this.far, this.field]) t.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); }
 
   /** The light it is all a shade of (fx.js, each frame): the way to the sun and its light, the light in the shade from above and from below, and the view's own shadow maps (three's CSM) if it has any. */
   light(toSun, sun, above, below, csm) {
@@ -276,6 +277,7 @@ export class Contact {
     this.fars.draw(R, this.far);
     (this.short && this.lookShort ? this.lookShort : this.look).draw(R, this.field);
     [this.even, this.past] = [this.past, this.even]; // (they take turns)
+    if (this.even.width !== this.field.width || this.even.height !== this.field.height) this.even.setSize(this.field.width, this.field.height);
     const E = this.evens.material.uniforms;
     E.uPast.value = this.past.texture; E.uKeep.value = this.keep ? CONTACT.keep : 0;
     E.uBefore.value.multiplyMatrices(this.last, camera.matrixWorld);

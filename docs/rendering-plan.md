@@ -4,7 +4,8 @@
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
 built, and on 2026-12-27 its look got its yes: everything gets it. 25.6 (surfaces everywhere)
 is built, in four parts. 25.8 (the sea
-reflects) and 25.8b, which steadies it, are built and played.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
+reflects) and 25.8b, which steadies it, are built and played. 25.7 (where things touch), 25.9 (movement)
+and 25.10 (together) are built and wait to be played. Left: a phone and an older laptop to be measured.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
 
@@ -344,7 +345,7 @@ and compared.
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections. Built and played** (see *As built: 25.8b*) | 25.8 |
 | 25.9 | **Movement. Built, waiting to be played.** Motion blur, light shafts, the soft background (see *As built: 25.9*) | 25.2 |
-| 25.10 | **Together:** balance, a real phone, an older laptop, docs; what is left on the check's list is empty | all |
+| 25.10 | **Together. Built, waiting to be played, and a phone and an older laptop to be measured.** High's size follows the frame rate, the check's list is empty, `?measure` (see *As built: 25.10*) | all |
 
 - **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
   chunk and the frame's bones are different code. All three touch `fx.js`,
@@ -612,7 +613,7 @@ colour, collider or triangle.
 - **Under water** nothing takes the rain (`dive-water.js` holds `uWet` at 0 for all it draws). Brass and copper, iron, hide
   and shell say so. Wood, rock, coral, masonry and sand don't: the water's own shader already paints
   their marks. Ice doesn't either: it mirrored a night sky that can't be seen from down there, as bright panels.
-- **Plain on purpose, and still on the check's list:** `ghost-model.js` (see-through and glowing, no toon material),
+- **Plain on purpose** (25.10 took the last names off the check's list): `ghost-model.js` (see-through and glowing, no toon material),
   `ashore/dive-art.js` (what it draws itself is the sea floor, which the water paints) and `ashore/deep-art.js` (a shader of
   its own).
 - **A bug met on the way, mended in 25.6b:** `sqrt( own )` in `toon-light.js` gives no number at all where a multisampled edge pushes a
@@ -629,7 +630,7 @@ colour, collider or triangle.
   (some of those runs read 1 to 3 ms more with surfaces in, others less), so `views()` is worth running again on a quiet machine.
 - **Low** is as it was: 18 views before and after, the same but for a few dozen pixels of the Redwing's sail, whose weave is random at each load.
 - **Not tried:** Medium and Ultra, a phone, an M1, a town's people in full rain, the slipway from close up.
-- **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes still dry slowly under water after rain.
+- **Left:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. The diver's own clothes dried slowly under water after rain (mended in 25.10).
 
 ### As built: 25.6b
 
@@ -935,16 +936,63 @@ check says so. At the bench it fades with the light, as it put out the stars.
   - They are faint, on purpose. `SHAFTS.strength` and `BLUR.shutter` are the dials.
 - **Not tried:** by hand, on a phone, in Safari, on an M1, or on another make of graphics card.
 
+### As built: 25.10
+
+**High keeps up by drawing smaller** (`render/pace.js`, pure; `least` in `tiers.js`)
+
+- **The sizes:** 75%, 70%, 65%, 60% of the canvas's width and height. TAA builds the full size from each, so a step can't be told apart from the
+  frames round it: with the camera turning, the picture changes as much from frame to frame at a step as before and after it (6.9 steps of 255 a pixel; a cut is 10).
+- **It goes by the real time between frames,** the only thing a browser on a Mac will say. So it never knows how much room there is, only that there is too little.
+  - *Down:* two looks of a second and a half in which frames took over 1.12 times a sixtieth of a second (under 54 a second). Then a step for each slow look more. From 75% to 60% in about 9 s.
+  - *Up:* a try, a step after 20 s with no trouble. If it runs slow again within a minute it goes back and the next try waits twice as long, up to 320 s. That is what keeps it from hunting:
+    a machine that can only hold 65% tries six times in its first sixteen minutes, further apart each time.
+  - *No use:* a screen that shows 30 or 50 pictures a second, or a page busy with something other than drawing, is no quicker for a smaller picture. If 60% hasn't helped,
+    75% comes straight back and that pace is taken as it is for two minutes, then four, and so on.
+- **What isn't slow:** a hitch (one long frame among short ones), a hidden tab, a level being built, a cut, a change of the window's size. A 120 or 144 Hz screen is no reason to draw less: the goal is 60.
+- **A new place starts fresh:** stepping ashore or back forgets how long the last try had to wait, not the size.
+- **Single pictures and timings are at 75%:** `settle`, the gallery, `bench`, `passes` and `views` hold it (`fx.atWhole()`). `?draw=` keeps the size still.
+- **Low, Medium and Ultra never change size.**
+
+**What is left on the check's list: nothing.** `noSurface` is now `plain`, a file and why it is right to say nothing.
+
+- The wreck's rail posts, broken mast and scattered planks at dive sites (`ashore/dive-art.js`) say what they are made of. Its sand, rock and coral are the water's own paint.
+- `ashore/deep-art.js` is a shape in the dark under a shader of its own, and `ghost-model.js` is light, see-through.
+
+**Balance.** Every *Still weak* above was gone through.
+
+- **Mended:** a diver's clothes are dry at once under water after rain, as everything else down there is, in place of drying slowly down there.
+- **Left, because mending it is a change of look or costs time there may not be:** marks gone by 55 m; sails and decks taking no highlight; rock's broad pale sides in a storm; the straight edges of pools in a street;
+  volcanic ground dark in a storm; no contact shade from what is off the picture; teeth under a gable's eave and under grass on steps; her lamplit sails jumping a little in the water at night; the blur's sharp cut at your outline; shafts only from the sky in the picture.
+- **Left for another PR:** `sea-ambient.js` (leaping fish, the gulls in the wake) is plain. It was being worked on elsewhere.
+
+**Measuring a phone or a laptop** (`measure.js`)
+
+- Open the game with `?measure` on the address and press *Start*. Each setting is loaded in turn (Ultra not on a phone) and put before four of the fixed views: the sea at sunset, a port by night, a town on foot, the Elder Grove.
+  At the end there is a table to copy: frames a second as played, ms a frame in brackets, and where High ran slow, what it came to once its size had followed (*smaller*).
+- It saves nothing and sends nothing: a voyage and settings already on the device were the same after it as before.
+- Before a branch is online, `python3 tools/serve.py --lan` serves it to a phone on the same Wi-Fi and prints the address.
+
+**Checked**
+
+- `render` plays the rule against made-up machines and screens: 30 to 144 Hz, too slow for 75%, too slow for anything, hitches, gaps, cuts; and that only High has it.
+- In the running game from the console, frames made to seem slow (`debug.pace`): at sea and in the Elder Grove it steps down within seconds and is back at 75% within about a minute and a half, with no going to and fro; across stepping back aboard; through a change of
+  the window's size; not at all for a 400 ms hitch every 5 s. No errors in the console.
+- **Old against new, pixel for pixel**, eight seeded moments (two ports, a storm, sunset, the Elder Grove, a town, two dives): **Low 0 pixels differ in all eight.** Medium, High and Ultra 0 in seven; the eighth is the wreck, whose timber changed
+  (498 to 583 pixels of 480,000, by 12 of 255 at most).
+- Gallery sheets `render`, `dive`, `dive-tank` and `dive-lip` before and after, every cell.
+@@COST@@
+- **Not tried:** by hand, on a phone, in Safari, on an M1, on another make of graphics card, or on a machine that is really too slow for High: the slow frames were pretended.
+
 ### Files
 
 In `src/render/`, built: `tiers.js` (pure), `pipeline.js`, `drawing.js`, `motion.js`, `ink.js`,
 `taa.js`, `finish.js`, `look.js` (pure), `cel-shadows.js`, `quad.js`, `air.js`, `air-rules.js` (pure),
 `sky-light.js`, `sky-rules.js` (pure), `surfaces.js` (pure), `surface-paint.js` (pure), `surface-maps.js`,
 `surface-geo.js`, `toon-light.js`, `contact.js`, `contact-rules.js` (pure), `sea-mirror.js`, `sea-picture.js`,
-`lens-rules.js` (pure), `motion-blur.js`, `light-shafts.js`, `soft-focus.js`. `fx.js` stays as the
+`lens-rules.js` (pure), `motion-blur.js`, `light-shafts.js`, `soft-focus.js`, `pace.js` (pure). `fx.js` stays as the
 door the game knocks on. Changed most: `toon.js`, `ocean.js`, `sky.js`,
 `main.js`, `save.js` and `ui.js` (the settings), `props.js`, `outfit-kit.js`.
-What the islands and the props are made of is `src/land-surfaces.js` (pure).
+What the islands and the props are made of is `src/land-surfaces.js` (pure). `src/measure.js` is `?measure`.
 
 ---
 
@@ -977,12 +1025,12 @@ What the islands and the props are made of is `src/land-surfaces.js` (pure).
   work cleanly on every browser. 25.2 tries it first, in Safari too.
 - **Other work in flight.** 24.6b and 24.7 add towns, and 23.7 adds dive
   sites. After 25.5, new shapes should name their surface from the start.
-- **Nobody has tried High on a phone or an older laptop.**
+- **Nobody has tried High on a phone or an older laptop.** `?measure` (25.10) is there for it.
 
 ## Decided (2026-12-25)
 
 1. **An M1 laptop must hold 60 frames a second on High**, at 75% size.
-   Nobody has measured one yet: 25.10 does, or sooner if one turns up.
+   Nobody has measured one yet. `?measure` (25.10) does it for whoever has one.
 2. **The HDRI is the live sky**, not a photographed file (decision 2 above).
 3. **Motion blur starts on, faint, on High and Ultra**, with a switch of its
    own, and off for anyone whose system asks for reduced motion.

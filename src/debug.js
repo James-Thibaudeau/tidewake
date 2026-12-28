@@ -34,7 +34,7 @@ import { honoursTable } from './debug-honours.js';
 import { dive, diveSites } from './debug-dive.js';
 import { town } from './debug-town.js';
 import { farDebug, FAR_HELP } from './debug-far.js';
-import { passes, views } from './debug-render.js';
+import { passes, views, pace } from './debug-render.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -161,6 +161,7 @@ ${FAR_HELP}
                            maps, ink hulls, see-through things, the sea, each pass of the effects; and what 75% size saves
   views(opts?)             ten fixed views timed one after another at 2048×1536 (async, a minute, starts a test voyage of its
                            own): the renderer's budget (docs/rendering-plan.md). { only: ['port, day'], size: [w, h], parts: false }
+  pace({ ms, seconds })    pretend frames take that long (a number, or a function of the seconds gone and the size drawn at): when High's drawn size changed, and to what
   backupSave()             copy the real save aside (start() does this for you)
   restoreSave()            put it back and reload to the title; always finish with this`;
 
@@ -748,19 +749,21 @@ export function installDebug(game) {
      * same view, window size and quality, before and after a change.
      */
     bench(frames = 40) {
-      const gl = g.renderer.getContext(), px = new Uint8Array(4);
+      const gl = g.renderer.getContext(), px = new Uint8Array(4), back = g.fx.atWhole(); // (however slow the game has been)
       const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       api.draw(); wait(); // shaders compiled and buffers sent before the clock starts
       const t0 = performance.now();
       for (let i = 0; i < frames; i++) api.draw();
       wait();
-      const c = g.renderer.domElement;
-      return { ms: round((performance.now() - t0) / frames, 3), frames, size: `${c.width}×${c.height}`, quality: g.settings.quality, effects: g.fx.enabled !== false };
+      const c = g.renderer.domElement, ms = (performance.now() - t0) / frames;
+      back();
+      return { ms: round(ms, 3), frames, size: `${c.width}×${c.height}`, quality: g.settings.quality, effects: g.fx.enabled !== false };
     },
 
     /** What each part of a frame costs, and ten fixed views to hold a change to (debug-render.js; views is async). */
     passes(opts) { return passes(g, api, opts); },
     views(opts) { return views(g, api, opts); },
+    pace(opts) { return pace(g, opts); },
 
     /**
      * Where a frame goes. Draws one frame of the current view (the sea, or the

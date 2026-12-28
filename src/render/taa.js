@@ -49,7 +49,7 @@ uniform sampler2D uPast;  // the last full picture, squashed, and how much past 
 uniform vec2 uSmall;      // the two sizes, in pixels
 uniform vec2 uFull;
 uniform vec2 uJitter;     // this frame's, in its own pixels
-uniform vec2 uJitterWas;
+uniform vec2 uJitterWas;  // the last frame's, in this one's pixels (it may have been drawn at another size)
 uniform float uSharp;
 uniform float uCut;       // 1: there is no past
 uniform float uSpeeds;    // 1: alpha is for motion blur (below)
@@ -128,7 +128,7 @@ export class Taa {
     const U = this.uniforms;
     U.uNow.value = inked.textures[0]; U.uFlow.value = inked.textures[1]; U.uFlowWas.value = before.textures[1]; U.uPast.value = this.past.textures[1];
     U.uSmall.value.set(inked.width, inked.height); U.uFull.value.set(this.now.width, this.now.height);
-    U.uJitterWas.value.copy(U.uJitter.value); U.uJitter.value.set(shift[0], shift[1]);
+    U.uJitterWas.value.copy(U.uJitter.value).multiplyScalar(inked.width / before.width); U.uJitter.value.set(shift[0], shift[1]);
     U.uSharp.value = TAA.sharp * (this.now.width / inked.width) ** 2;
     U.uCut.value = cut ? 1 : 0;
     U.uSpeeds.value = speeds ? 1 : 0;

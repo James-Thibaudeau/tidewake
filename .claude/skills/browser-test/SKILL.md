@@ -43,6 +43,7 @@ tidewake.debug.profile()                  // what a frame draws: calls, triangle
 tidewake.debug.bench()                    // ms a frame, graphics card included (works hidden)
 tidewake.debug.passes()                   // what each part of the view costs (the sea, shadow maps, each effect), by leaving it out; a few seconds
 tidewake.debug.views()                    // ten fixed views timed at 2048×1536, a minute (async; its own test voyage: restoreSave() after). Don't await it in one console call: a tool that gives up after 45 s kills it half way. Start it with .then((r) => { window.out = r; }) and look later; { only: ['port, day'], parts: false } is quicker
+tidewake.debug.pace({ ms: (t, size) => (t < 30 ? 24 * (size / 0.75) ** 2 : 10), seconds: 90, every: 30 })  // High's drawn size: pretend frames take that long (a number, or a function of the seconds gone and the size) and see when it changed. A number no size helps (30) dips, then goes back to 75% and stays. every: draws one frame in 30, or it takes minutes
 tidewake.debug.restoreSave()              // when you're done: real save back, reload to the title
 ```
 
@@ -62,7 +63,7 @@ tidewake.debug.restoreSave()              // when you're done: real save back, r
 - A storm while you're ashore drags the anchor below refit 3:
   `debug.weather('storm')` then `debug.step(…)` runs its countdown.
 - Visual effects: `?fx=0` turns them all off, `?fx=edges,bloom` picks some, and
-  `?draw=1` draws the scene at full size (0.75 on Medium and High). `?tone=neutral|agx`
+  `?draw=1` draws the scene at full size (0.75 on Medium and High, and on High down to 0.6 while frames run slow: any `?draw=` keeps it still). `?tone=neutral|agx`
   swaps the tone curve for one of three.js's.
 - On High a picture settles over several frames. `frame()` draws 16 and is what a
   screenshot wants; `draw()` draws one, for timing or to see a frame in motion.

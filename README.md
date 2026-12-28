@@ -71,7 +71,9 @@ The groups run several at a time, and one whose inputs haven't changed since it 
 
 In the browser console, `tidewake.debug.help()` lists helpers for jumping around the game while testing, and for measuring it: `tidewake.debug.profile()` counts what a frame draws, `tidewake.debug.bench()` times it.
 
-The pause menu has four quality settings: Low (no effects), Medium, High and Ultra. To compare, add `?fx=0` to the URL to turn the effects off, or pick some with `?fx=edges,bloom,grade,taa,shadows,rim` (`smaa` in place of `taa` is Medium's way of smoothing edges), and `?draw=1` to draw the scene at full size. In the console, `tidewake.fx.setEnabled(false)` flips them at runtime. The sea's large features work the same way: `?sea=0` turns off the shallows, gusts and cloud shadows, `?sea=gusts,shade` picks some.
+The pause menu has four quality settings: Low (no effects), Medium, High and Ultra. To compare, add `?fx=0` to the URL to turn the effects off, or pick some with `?fx=edges,bloom,grade,taa,shadows,rim` (`smaa` in place of `taa` is Medium's way of smoothing edges), and `?draw=1` to draw the scene at full size. On High the scene is drawn a little smaller while frames run slow, and comes back by itself; a `?draw=` keeps it still. In the console, `tidewake.fx.setEnabled(false)` flips them at runtime. The sea's large features work the same way: `?sea=0` turns off the shallows, gusts and cloud shadows, `?sea=gusts,shade` picks some.
+
+**How fast is it on your device?** Open the game with `?measure` on its address and press *Start*. It tries each setting in turn for a few minutes and shows a table to copy. It saves nothing and sends nothing. To try a version that isn't online yet on a phone, run `python3 tools/serve.py --lan` and open the address it prints on a phone on the same Wi-Fi.
 
 ## Look at the art
 
@@ -349,6 +351,7 @@ src/
   dive-text.js    the words of diving: the gear, the prompts, under water, the board's jobs (docs/dive-text.md)
   explorer-dive.js the diver's gear by tier (helmet, hose, deep lamp) and the poses under water
   debug-render.js tidewake.debug.passes() and views(): what each part of a frame costs, and ten fixed views to hold a change to
+  measure.js      ?measure on the address: every setting timed on the device that opens it, and a table to copy; saves nothing
   debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial; divesites(): the boat beside a site at sea, the gear owned
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)
   far-rules.js    past the edge of the chart: the far sea's islands and cairn, who may cross, where an edge leads, provisions, the crossing's calendar, how a voyage ends, a voyage saved mid-crossing, names, its save record, the house (pure)
@@ -391,6 +394,7 @@ src/
   render/motion-blur.js motion blur at the helm, on a slide and on a run; you and your ship stay sharp
   render/light-shafts.js shafts of light past what stands before a low sun (Ultra)
   render/soft-focus.js a soft background, in the creator and at a town's bench
+  render/pace.js  how High keeps up when frames run slow: a smaller picture, a step at a time, and slowly back (pure)
   render/quad.js  a pass over the whole picture
   render/air-rules.js the air: how thick the haze is by distance and height, its colour towards the sun and away, the same in GLSL (pure)
   render/air.js   puts the air into three's fog chunk, and each frame's sky into the air

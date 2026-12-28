@@ -1,5 +1,5 @@
 {
-  "about": "What the renderer has to deal with, kept by the `render` check (tools/check.mjs; docs/rendering-plan.md). materials: every kind of three.js material the game makes. shaders: every file with shaders of its own, how many, and whether it uses three.js's fog chunk (the shared air) anywhere. outOfAir: every file that draws something the air doesn't reach, and why (the `air` check). noSurface: every file that colours shapes by hand and doesn't say yet what they are made of; Phase 25.6 empties it.",
+  "about": "What the renderer has to deal with, kept by the `render` check (tools/check.mjs; docs/rendering-plan.md). materials: every kind of three.js material the game makes. shaders: every file with shaders of its own, how many, and whether it uses three.js's fog chunk (the shared air) anywhere. outOfAir: every file that draws something the air doesn't reach, and why (the `air` check). plain: every file that colours shapes by hand and says of none of them what they are made of, and why that is right (render/surfaces.js; a file that says it of some isn't here).",
   "materials": {
     "MeshToonMaterial": "toon",
     "MeshBasicMaterial": "plain, or ink (toon.js outlineMaterial)",
@@ -69,9 +69,8 @@
     "weather.js": "rain and wind lines are round the camera; lightning is light",
     "world.js": "a light, or a glow that only adds light: the air would add the haze's own colour in a square round it, and how far it carries is as it was"
   },
-  "noSurface": [
-    "ashore/deep-art.js",
-    "ashore/dive-art.js",
-    "ghost-model.js"
-  ]
+  "plain": {
+    "ashore/deep-art.js": "the floor, the tall rocks and the cliff: the water paints rock and sand itself (dive-water.js) and the cliff has a shader of its own; what is down there is a shape in the dark, with lights",
+    "ghost-model.js": "she is light and see-through, with no toon material: there is nothing on her for a highlight to fall on"
+  }
 }
