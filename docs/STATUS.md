@@ -5674,7 +5674,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     spot, a race's buoys, a town's lamps on the water, a relic) took a power of a number that can fall just below zero at a shape's edge, which is no number at all;
     in the sea's picture one such pixel spreads. They stop at zero now. A far port's lamp had no brightness until the islands' first update; it starts as by day.
     Nothing looks different. The last such pixels in the sea's picture come from the ship's brass (`toon-light.js`), mended in 25.6b.
-  - [ ] 25.10 together (@@PR@@): **built, waiting to be played, and a phone and an older laptop to be measured**. When frames run slow, High draws the
+  - [ ] 25.10 together ([#254](https://github.com/James-Thibaudeau/tidewake/pull/254)): **built, waiting to be played, and a phone and an older laptop to be measured**. When frames run slow, High draws the
     scene smaller, a step at a time from 75% to 60%, and comes back slowly without going to and fro; Low, Medium and Ultra never change size. A wreck's posts, mast and planks
     under water say what they are made of, and with them the check's list of files that don't is empty. A diver's clothes no longer dry slowly after rain.
     Open the game with `?measure` on the address to time every setting on any device: a table to copy at the end, nothing saved or sent (`python3 tools/serve.py --lan` for a phone
