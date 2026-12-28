@@ -3,7 +3,10 @@
 // clothes, outfit-head.js the skull, outfit-hair.js, outfit-hats.js, outfit-face.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { evenSurfaces } from './render/surface-geo.js';
+import { evenSurfaces, madeOf } from './render/surface-geo.js';
+import { made } from './made.js';
+
+export { made };
 
 export const PI = Math.PI, TAU = Math.PI * 2;
 
@@ -19,17 +22,20 @@ function matrixOf(t) {
   return _m.compose(_p, _q, _s);
 }
 
-/** Bake a primitive into a vertex-coloured, non-indexed part. */
+/**
+ * Bake a primitive into a vertex-coloured, non-indexed part. `col`: a colour, or one that says what it is `made` of
+ * (made.js): metal, leather, glass, shell and wood do; skin, hair and cloth say nothing, and are drawn as they always were.
+ */
 export function part(geo, col, t = {}) {
   const g = geo.index ? geo.toNonIndexed() : geo;
   for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
   g.applyMatrix4(matrixOf(t));
-  const c = new THREE.Color(col);
+  const { hex = col, surf } = col, c = new THREE.Color(hex);
   const n = g.attributes.position.count;
   const arr = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-  return g;
+  return surf ? madeOf(g, surf, t.along) : g;
 }
 
 export function mergeParts(parts) {
@@ -74,4 +80,4 @@ export const mix = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b)
 // The head (skull, hair, hats, face) is modelled around a 0.32 sphere whose
 // centre is HC above the head pivot, then drawn at HEAD_SCALE.
 export const HC = 0.33, HEAD_SCALE = 0.66;
-export const GOLD = '#f2c84b';
+export const GOLD = made('brass', '#f2c84b');

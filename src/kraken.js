@@ -17,7 +17,8 @@
 //   phase 'done'      clear of the trench (opts.onRescue has been called)
 import * as THREE from 'three';
 import { waveHeight, waveUniforms, WAVE_GLSL } from './waves.js';
-import { part, merge, propMaterial, propOutline } from './props.js';
+import { part as plainPart, merge, propMaterial, propOutline } from './props.js';
+import { made, making } from './made.js';
 import { clamp, lerp, smoothstep, damp, TAU } from './util.js';
 import { TowLine } from './tow.js';
 import { quick } from './render/drawing.js';
@@ -44,7 +45,8 @@ const LANTERN_RANGE = 60, LANTERN_COOLDOWN = 10;
 const WAKE_MARGIN = 60;      // the creature stirs when you're within site.r + this
 const N_BUBBLES = 96;
 
-const PLUM = '#5b2a6e', PLUM_DK = '#43205a', BELLY = '#c9a0cc', SUCKER = '#f2dbe9';
+const part = making(plainPart);
+const PLUM = made('hide', '#5b2a6e'), PLUM_DK = '#43205a', BELLY = '#c9a0cc', SUCKER = made('hide', '#f2dbe9');
 
 // --------------------------------------------------------------- geometry
 // One body segment: a lump with a pale belly on +z and two suckers on it. The

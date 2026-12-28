@@ -5,7 +5,7 @@
 // the hair swells out again. Things worn round the head (a circlet, goggles, a
 // crown of flowers) press a groove where they lie and leave the rest alone.
 import * as THREE from 'three';
-import { part, group, inward, cyl, sph, box, tor, cone, mix, PI, TAU, HC, GOLD } from './outfit-kit.js';
+import { part, group, inward, cyl, sph, box, tor, cone, mix, made, PI, TAU, HC, GOLD } from './outfit-kit.js';
 import { CREW_HATS } from './outfit-crew.js';
 import { TOWN_HATS } from './outfit-town.js';
 
@@ -83,9 +83,9 @@ export function pressHair(geo, fit) {
   if (kept.length * 3 === pos.count) return geo;
   if (!kept.length) { geo.dispose(); return null; }
   for (const [name, a] of Object.entries(geo.attributes)) {
-    const out = new Float32Array(kept.length * 9);
-    kept.forEach((i, n) => out.set(a.array.subarray(i * 3, i * 3 + 9), n * 9));
-    geo.setAttribute(name, new THREE.BufferAttribute(out, 3));
+    const k = a.itemSize, out = new Float32Array(kept.length * 3 * k);
+    kept.forEach((i, n) => out.set(a.array.subarray(i * k, (i + 3) * k), n * 3 * k));
+    geo.setAttribute(name, new THREE.BufferAttribute(out, k));
   }
   return geo;
 }
@@ -157,7 +157,7 @@ export const HATS = {
     // stitched patch and a dent. Same pith shape underneath, but it reads as
     // his from any angle.
     const base = '#b59c66', shade = '#8f7a4c', red = '#b03a2e', redDk = '#86281f';
-    const BRASS = '#c9973a', GLASS = '#9fe0ec', STRAP = '#4a3020';
+    const BRASS = made('brass', '#c9973a'), GLASS = made('glass', '#9fe0ec'), STRAP = made('leather', '#4a3020');
     const dome = (dy) => 0.355 * Math.sqrt(1 - (dy / (0.355 * 0.82)) ** 2); // dome radius dy above its centre
     const parts = [
       part(sph(0.355, 20, 10, 0, TAU, 0, PI / 2), base, { y: 0.16, sy: 0.82, sz: 1.08 }),
@@ -195,7 +195,7 @@ export const HATS = {
       parts.push(
         part(cyl(0.06, 0.066, 0.04, 14), BRASS, { ...at(0.02), rx: PI / 2 - tilt }),
         part(cyl(0.046, 0.046, 0.012, 14), GLASS, { ...at(0.041), rx: PI / 2 - tilt }),
-        part(tor(0.052, 0.011, 4, 14), '#e0b860', { ...at(0.042), rx: -tilt }),
+        part(tor(0.052, 0.011, 4, 14), made('brass', '#e0b860'), { ...at(0.042), rx: -tilt }),
         part(sph(0.014, 5, 4), '#ffffff', { ...at(0.05), x: x - 0.018, y: gy + ny * 0.05 + 0.012 }),
       );
     }
@@ -288,8 +288,8 @@ export const HATS = {
     return seat([
       part(cyl(0.345, 0.31, 0.15, 20), h.base, { y: 0.255 }),
       part(cyl(0.37, 0.35, 0.05, 20), h.base, { y: 0.34 }),
-      part(cyl(0.316, 0.316, 0.06, 20, true), '#1f1e24', { y: 0.2 }),
-      part(cyl(0.42, 0.42, 0.022, 18, false, -1.0, 2.0), '#1f1e24', { y: 0.185, rx: 0.22 }),
+      part(cyl(0.316, 0.316, 0.06, 20, true), made('leather', '#1f1e24'), { y: 0.2 }),
+      part(cyl(0.42, 0.42, 0.022, 18, false, -1.0, 2.0), made('leather', '#1f1e24'), { y: 0.185, rx: 0.22 }),
       part(tor(0.32, 0.01, 4, 20), GOLD, { y: 0.235, rx: PI / 2 }),
       part(sph(0.04, 8, 6), GOLD, { y: 0.26, z: 0.32, sz: 0.5 }),
     ], 'captain');
@@ -298,7 +298,7 @@ export const HATS = {
     // The ghost ship's keepsake: a dark, salt-stained sailor's cap with a short
     // peak, and clipped to the front of it, like a miner's lamp, a little
     // lantern that burns green.
-    const cloth = '#2f4a4c', band = '#1c2e30', iron = '#3d434a', glass = '#8dffb9';
+    const cloth = '#2f4a4c', band = '#1c2e30', iron = made('iron', '#3d434a'), glass = '#8dffb9';
     const lz = 0.39, ly = 0.27; // against the front of the crown, just above the band
     return seat([
       part(sph(0.358, 20, 10, 0, TAU, 0, PI / 2), cloth, { y: 0.15, sy: 0.74, sz: 1.06 }),
@@ -359,7 +359,7 @@ export const HATS = {
   souwester() {
     // An oilskin storm hat: a round crown, a short brim turned up at the front
     // and a long one sloping down over the back of the neck, to shed the rain.
-    const oil = '#e9b82c', dark = '#c2921c', seam = '#a87c14';
+    const oil = made('leather', '#e9b82c'), dark = made('leather', '#c2921c'), seam = '#a87c14';
     // The brim is a sheet with an upper and an under side that meet at the
     // rim. It leaves the crown level and curves down, so the back clears hair
     // tied behind the head before it falls away.
@@ -404,7 +404,7 @@ export const HATS = {
   goggles() {
     // Mount Cinderhorn's find: brass goggles with smoked glass, pushed up on
     // the forehead, on a leather strap round the head.
-    const brass = '#c9973a', brass2 = '#9a6f24', leather = '#4a3526', glass = '#2b3138', shine = '#aeb9c4';
+    const brass = made('brass', '#c9973a'), brass2 = made('brass', '#9a6f24'), leather = made('leather', '#4a3526'), glass = made('glass', '#2b3138'), shine = '#aeb9c4';
     const parts = [part(tor(0.348, 0.02, 5, 32), leather, { rx: PI / 2, sz: 1.6 })];
     for (const s of [-1, 1]) {
       const x = s * 0.1, z = 0.335;
@@ -423,7 +423,7 @@ export const HATS = {
     return seat([
       part(tor(0.345, 0.016, 6, 32), GOLD, { rx: PI / 2 }),
       part(sph(0.03, 8, 6), GOLD, { z: 0.35 }),
-      part(new THREE.OctahedronGeometry(0.04), '#3ff0d8', { z: 0.37, sy: 1.4 }),
+      part(new THREE.OctahedronGeometry(0.04), made('glass', '#3ff0d8'), { z: 0.37, sy: 1.4 }),
     ], 'circlet');
   },
   // the old crew's (outfit-crew.js)

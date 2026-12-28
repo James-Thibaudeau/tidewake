@@ -13,13 +13,16 @@
 //   townCost(mesh, { low })             draw calls and triangles at each level of detail
 // Colours here are linear, as three.js keeps them. The ground batch also says what each
 // triangle is (GROUND_TAGS) and which way it runs, for the town on foot's textured ground
-// (town-near.js, ashore/town-art.js); the sea view draws it without.
+// (town-near.js, ashore/town-art.js); the sea view draws it without. And every corner says what it is
+// made of (town-made.js; `surf`), and which way the thing it belongs to is turned (`turn`), so that
+// its boards and courses run straight along it (town-material.js).
 import { hash2, TAU } from './util.js';
 import { lotPoint, pondLevel, thingParts, POND, QUAY, STILTS } from './town-layout.js';
 import { stairOf } from './town-stair.js';
 import { TOWN_NIGHT } from './town-styles.js';
 import { arenaOf, hullHalf, hullTop } from './town-bits.js';
 import { millSails } from './town-features.js';
+import { groundMade, made, madeColor, makings, shadeOf, surfFor } from './town-made.js';
 
 /** What a moored boat costs (sea-saltmarsh.js's fishing boat; sea-town.js says so if this stops being true). */
 export const BOAT_TRIANGLES = 360;
@@ -44,27 +47,29 @@ const paperLit = (c) => [Math.min(1, c[0] * 0.55 + 0.6), Math.min(1, c[1] * 0.55
 // … and one under an eave, close to its own colour: a red one glows red
 const roundLit = (c) => [Math.min(1, c[0] * 0.7 + 0.35), Math.min(1, c[1] * 0.8 + 0.1), Math.min(1, c[2] * 0.6 + 0.02)];
 
-// a growing batch of loose triangles: position, normal and colour a corner (and, for panes, what it shows when lit and when;
-// `tags`: what each corner is and which way it runs, as `mark` last said)
+// a growing batch of loose triangles: position, normal and colour a corner, what it is made of and how its thing is turned, as
+// `of` last said (panes: what it shows when lit and when, in place of those; `tags`: what each corner is and which way it runs, as `mark` last said)
 export function batch(panes = false, tags = false) {
-  let cap = 1536, n = 0, tag = 0, dx = 0, dz = 1;
+  let cap = 1536, n = 0, tag = 0, dx = 0, dz = 1, surf = 0, yaw = 0;
   let pos = new Float32Array(cap * 3), nrm = new Float32Array(cap * 3), col = new Float32Array(cap * 3);
   let warm = panes ? new Float32Array(cap * 3) : null, lit = panes ? new Float32Array(cap * 2) : null;
-  let tg = tags ? new Float32Array(cap * 3) : null;
+  let tg = tags ? new Float32Array(cap * 3) : null, sf = panes ? null : new Float32Array(cap), tn = panes ? null : new Float32Array(cap);
   const more = (a, k) => { const b = new Float32Array(cap * k); b.set(a); return b; };
   return {
     get triangles() { return n / 3; },
     /** What the corners put from now on are: a GROUND_TAGS index, and the way it runs (x, z). */
-    mark(k, x = 0, z = 1) { tag = k; dx = x; dz = z; },
+    mark(k, x = 0, z = 1) { tag = k; dx = x; dz = z; yaw = Math.atan2(x, z); },
+    /** …and what they are made of (surfFor's number), and how the thing they belong to is turned (the way it runs, if not told). */
+    of(s = 0, y = yaw) { surf = s; yaw = y; },
     put(x, y, z, nx, ny, nz, c, w, on, off) {
-      if (n === cap) { cap *= 2; pos = more(pos, 3); nrm = more(nrm, 3); col = more(col, 3); if (panes) { warm = more(warm, 3); lit = more(lit, 2); } if (tags) tg = more(tg, 3); }
+      if (n === cap) { cap *= 2; pos = more(pos, 3); nrm = more(nrm, 3); col = more(col, 3); if (panes) { warm = more(warm, 3); lit = more(lit, 2); } else { sf = more(sf, 1); tn = more(tn, 1); } if (tags) tg = more(tg, 3); }
       const i = n * 3;
       pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; nrm[i] = nx; nrm[i + 1] = ny; nrm[i + 2] = nz; col[i] = c[0]; col[i + 1] = c[1]; col[i + 2] = c[2];
-      if (panes) { warm[i] = w[0]; warm[i + 1] = w[1]; warm[i + 2] = w[2]; lit[n * 2] = on; lit[n * 2 + 1] = off; }
+      if (panes) { warm[i] = w[0]; warm[i + 1] = w[1]; warm[i + 2] = w[2]; lit[n * 2] = on; lit[n * 2 + 1] = off; } else { sf[n] = surf; tn[n] = yaw; }
       if (tags) { tg[i] = tag; tg[i + 1] = dx; tg[i + 2] = dz; }
       n++;
     },
-    done() { return { position: pos.slice(0, n * 3), normal: nrm.slice(0, n * 3), color: col.slice(0, n * 3), warm: panes ? warm.slice(0, n * 3) : null, lit: panes ? lit.slice(0, n * 2) : null, tags: tags ? tg.slice(0, n * 3) : null, triangles: n / 3 }; },
+    done() { return { position: pos.slice(0, n * 3), normal: nrm.slice(0, n * 3), color: col.slice(0, n * 3), warm: panes ? warm.slice(0, n * 3) : null, lit: panes ? lit.slice(0, n * 2) : null, tags: tags ? tg.slice(0, n * 3) : null, surf: sf && sf.slice(0, n), turn: tn && tn.slice(0, n), triangles: n / 3 }; },
   };
 }
 
@@ -122,7 +127,7 @@ export function ballArrays() {
  * Write a list of parts (town-styles.js's notation) into batch B, stood at M:
  * { x, y, z, yaw, k (size), mirror }. `paint(slot)` gives a slot's colour. Boxes
  * of 'glass' are lanterns, and of 'fire' a fire basket's flame: they go to
- * `lanterns` (their middles) instead.
+ * `lanterns` (their middles) instead. A colour that knows what it is made of (town-made.js) hands that on to its corners.
  */
 export function emit(B, M, parts, paint, lanterns = null) {
   const c = Math.cos(M.yaw), s = Math.sin(M.yaw), k = M.k || 1, mx = M.mirror ? -1 : 1;
@@ -133,6 +138,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
     B.put(M.x + ax * c + az * s, M.y + p[1] * k, M.z - ax * s + az * c, nx * c + n[2] * s, n[1], -nx * s + n[2] * c, col);
   };
   const flat = [0, 0, 0];
+  let long = 0, wide = 0;   // (the ways the part in hand is longest: for its grain)
   // a triangle, counter-clockwise seen from outside, flat unless it brings its own normals
   const tri = (a, b, d, col, na, nb, nd) => {
     if (!na) {
@@ -141,6 +147,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
       flat[0] = nx / l; flat[1] = ny / l; flat[2] = nz / l;
       na = nb = nd = flat;
     }
+    if (B.of) B.of(col.made ? surfFor(col.made, na[0] + nb[0] + nd[0], na[1] + nb[1] + nd[1], na[2] + nb[2] + nd[2], long, wide) : 0, M.yaw);
     corner(a, na, col);
     if (mx > 0) { corner(b, nb, col); corner(d, nd, col); } else { corner(d, nd, col); corner(b, nb, col); }
   };
@@ -149,7 +156,8 @@ export function emit(B, M, parts, paint, lanterns = null) {
     const kind = p[0], isPaper = typeof p[1] === 'string' && p[1].startsWith('paper'), lit = (p[1] === 'glass' || p[1] === 'fire' || isPaper) && kind === 'box';
     if (lit && lanterns) { const [, slot, w, h, d, x, y, z, round] = p; lanterns.push({ at: P(x, y + h / 2, z), box: [w, h, d], M, local: [x, y, z], fire: slot === 'fire', paper: isPaper ? paint(slot) : null, round: round === true }); continue; }
     if (p[1] === 'fire') continue;                    // (a fire is only ever drawn lit)
-    const col = paint(p[1]);
+    const col = paint(p[1], kind), [ex, ey, ez] = sizeOf(p);
+    wide = ex >= ez ? 0 : 2; long = ey > ex && ey > ez ? 1 : wide;
     if (kind === 'box') {
       // (its last entry, `bare`: the faces nobody sees, left out: 'f' its front, 'b' back, 'r' and 'l' its sides, 't' top, 'u' under; a paper lantern's is `true` when it is round)
       const [, , w, h, d, x, y, z, last] = p, bare = typeof last === 'string' ? last : '', x0 = x - w / 2, x1 = x + w / 2, y1 = y + h, z0 = z - d / 2, z1 = z + d / 2, show = (f) => !bare.includes(f);
@@ -160,7 +168,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
       if (show('t')) quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], col);
       if (show('u')) quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], col);
     } else if (kind === 'gable') {
-      const [, , w, h, d, x, y, z, ridge, cap, over = 0.3] = p, capCol = paint(cap || p[1]);
+      const [, , w, h, d, x, y, z, ridge, cap, over = 0.3] = p, capCol = paint(cap || p[1], kind);
       // u runs along the ridge, v across it
       const at = ridge === 'x' ? (u, hh, v) => [x + u, y + hh, z + v] : (u, hh, v) => [x - v, y + hh, z + u];
       const hu = (ridge === 'x' ? w : d) / 2, hv = (ridge === 'x' ? d : w) / 2;
@@ -185,10 +193,10 @@ export function emit(B, M, parts, paint, lanterns = null) {
         if (rt > 0) tri(t0, t1, [x, y + h, z], col);
       }
     } else if (kind === 'ball') {
-      const [, , rx, ry, rz, x, y, z] = p;
+      const [, , rx, ry, rz, x, y, z] = p, round = col.made?.name === 'masonry' ? madeColor(col, made('stone')) : col;   // (no courses on a boulder)
       for (const f of ICO.f) {
         const [a, b, d] = f.map((i) => ICO.v[i]);
-        tri([x + a[0] * rx, y + a[1] * ry, z + a[2] * rz], [x + b[0] * rx, y + b[1] * ry, z + b[2] * rz], [x + d[0] * rx, y + d[1] * ry, z + d[2] * rz], col, a, b, d);
+        tri([x + a[0] * rx, y + a[1] * ry, z + a[2] * rz], [x + b[0] * rx, y + b[1] * ry, z + b[2] * rz], [x + d[0] * rx, y + d[1] * ry, z + d[2] * rz], round, a, b, d);
       }
     } else if (kind === 'face') {
       const [, , a, b, d, e] = p;
@@ -200,7 +208,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
       // a round arena (town-features.js): its outer wall with two tiers of arches, a tiled rim, the stands stepping
       // down inside to a barrier, and a floor of sand. Faces are put the right way round by the way they should look.
       const { ro, ri, h, x, y, z, sides, gate, gateH, rr, shelf, top, low, tiers } = arenaOf(p), roof = paint('roof'), arch = paint('arch'), sand = paint('sand'), barrier = paint('barrier');
-      const seats = paint('seats'), seats2 = [seats[0] * 0.82, seats[1] * 0.82, seats[2] * 0.82];
+      const seats = paint('seats'), seats2 = shadeOf(seats, 0.82);
       const ring = (r, yy, a) => [x + Math.cos(a) * r, y + yy, z - Math.sin(a) * r];
       const ccw = (a, b, d, n) => {
         const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
@@ -248,7 +256,7 @@ export function emit(B, M, parts, paint, lanterns = null) {
     } else if (kind === 'hull') {
       // an upturned hull, keel along x: rings from the gunwale on the ground up to the keel, both sides, closed at the
       // ends; its keel line falls away to the stem and the stern, its strakes alternate a shade, the top one is the keel's
-      const [, , len, beam, h, x, y, z] = p, NT = 14, NU = 6, keel = paint('keel'), dark = [col[0] * 0.86, col[1] * 0.86, col[2] * 0.86];
+      const [, , len, beam, h, x, y, z] = p, NT = 14, NU = 6, keel = paint('keel'), dark = shadeOf(col, 0.86);
       const at = (i, j, side) => { const t = (i / NT) * 2 - 1, u = j / NU; return [x + (t * len) / 2, y + u * h * hullTop(t), z + (side * beam) / 2 * hullHalf(t, u)]; };
       for (let i = 0; i < NT; i++) for (let j = 0; j < NU; j++) {
         const c = j === NU - 1 ? keel : j % 2 ? dark : col;
@@ -257,6 +265,18 @@ export function emit(B, M, parts, paint, lanterns = null) {
       }
     }
   }
+}
+
+// how far a part reaches along x, y and z of its own space (round about: which way it is longest is all that is asked)
+function sizeOf(p) {
+  const [kind, , a, b, c] = p;
+  if (kind === 'cyl') { const r = Math.max(a, c) * 2; return [r, b, r]; }
+  if (kind === 'quad') return c === 'f' || c === 'b' ? [a, b, 0] : c === 'u' ? [a, 0, b] : [0, b, a];
+  if (kind === 'hull') return [a, c, b];
+  if (kind !== 'face') return [a, b, c];
+  const lo = [...p[2]], hi = [...p[2]];
+  for (let i = 3; i < p.length; i++) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[i][k]); hi[k] = Math.max(hi[k], p[i][k]); }
+  return hi.map((v, k) => v - lo[k]);
 }
 
 // the four corners of a flat panel on a wall, counter-clockwise from outside: the middle of its foot at (x, y, z);
@@ -294,12 +314,15 @@ export function meshTown(T, { ground, low = false } = {}) {
   let Bd = batch(), Pn = batch(true), cut = null;
   const lamps = [], smoke = [], steam = [], clock = [], mills = [], streaks = [], tally = { windows: 0, lit: 0, bed: 0, always: 0, paper: 0 };
   let cottageLamp = null;
-  const paintFor = (lotSeed) => (slot) => {
-    if (slot[0] === '#') return hexColor(slot);
+  const of = makings(T.spec), paintFor = (lotSeed) => (slot, kind) => {
+    if (slot[0] === '#') return madeColor(hexColor(slot), of(slot, slot, kind));
     const c = colors[slot] || colors[slot.replace(/\d$/, '')];   // wall2, wall3: another pick from the walls
     if (!c) throw new Error(`town-shapes.js: the palette has no "${slot}"`);
-    return hexColor(typeof c === 'string' ? c : c[Math.floor(hash2(lotSeed, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length]);
+    const hex = typeof c === 'string' ? c : c[Math.floor(hash2(lotSeed, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length];
+    return madeColor(hexColor(hex), of(slot, hex, kind));
   };
+  // (the ground: by its tag, and laid all one way, whichever way each stretch of it runs, so its courses don't break where a street bends)
+  const onGround = (tag, hex) => madeColor(hexColor(hex), groundMade(T.spec, tag)), lie = T.square?.yaw || 0;
   const W = K.windows, glass = hexColor(W.glass), frame = hexColor(W.frame), lampCol = hexColor(K.lamp.color), off = hexColor(colors.glass), fireCol = hexColor(FIRE);
   const N = TOWN_NIGHT;
 
@@ -403,7 +426,7 @@ export function meshTown(T, { ground, low = false } = {}) {
     if (L.footing !== 'stilts') emit(G, pm, [['box', '#000000', L.hw * 2 + 0.3, L.floor - L.base + 0.7, L.hd * 2 + 0.3, 0, L.base - 0.7, 0, 'u']], () => stone);
     else {
       // … or a deck on piles: a post from the sea bed at each corner and halfway along each long side, wherever the ground is below the deck
-      const deck = paint('board'), post = hexColor(PILE), parts = [['box', 'deck', L.hw * 2 + 0.3, 0.35, L.hd * 2 + 0.3, 0, L.floor - 0.35, 0]];
+      const deck = madeColor(paint('board'), groundMade(T.spec, 'deck')), post = onGround('pile', PILE), parts = [['box', 'deck', L.hw * 2 + 0.3, 0.35, L.hd * 2 + 0.3, 0, L.floor - 0.35, 0]];
       for (const fx of [-1, 0, 1]) for (const fz of [-1, 1]) {
         const lx = fx * (L.hw - 0.1), lz = fz * (L.hd - 0.1), g = ground(...lotPoint(L, lx, lz));
         if (g < L.floor - 0.5) parts.push(['box', 'post', 0.3, L.floor - 0.35 - g + 0.6, 0.3, lx, g - 0.6, lz]);
@@ -430,10 +453,10 @@ export function meshTown(T, { ground, low = false } = {}) {
 
   // ---- a stair, as town-stair.js lays it: each step's top, a riser before it, and its sides down into the ground
   function stair(Pv) {
-    const F = stairOf(Pv, ground), top = hexColor(colors.cobble), dark = top.map((c) => c * 0.78);
+    const F = stairOf(Pv, ground), top = onGround('stair', colors.cobble), dark = shadeOf(top, 0.78);
     const edge = (t, e, y) => { const p = F.point(t, e); return [p.x, y, p.z]; }, tread = () => G.mark(TAG.stair, F.ux, F.uz);
     // (one with a landing of its own stands out from what it climbs to: its sides are walls, of the terrace's own stone, and its end one more)
-    const wall = Pv.landing ? hexColor(colors.plinth) : dark, side = () => { if (Pv.landing) G.mark(TAG.plinth, F.ux, F.uz); };
+    const wall = Pv.landing ? onGround('plinth', colors.plinth) : dark, side = () => { if (Pv.landing) G.mark(TAG.plinth, F.ux, F.uz); };
     if (Pv.landing) {
       const t = F.length + F.landing, y = Pv.top - 0.02, foot = (e) => { const p = F.point(t, e); return ground(p.x, p.z) - 0.3; };
       side(); faceTo(G, edge(t, -1, foot(-1)), edge(t, 1, foot(1)), edge(t, 1, y), edge(t, -1, y), [F.ux, 0, F.uz], wall);
@@ -456,10 +479,10 @@ export function meshTown(T, { ground, low = false } = {}) {
   const tone = { quay: 'quay', main: 'cobble', square: 'cobble', lane: 'street', path: 'street' };
   for (const Pv of T.paving) {
     if (Pv.steps) { stair(Pv); continue; }
-    const walk = Pv.kind === 'boardwalk', base = hexColor(walk ? PLANK : colors[tone[Pv.kind]]), across = Math.max(1, Math.ceil(Pv.w / (walk ? 0.9 : 2.4))), quay = Pv.kind === 'quay';
+    const walk = Pv.kind === 'boardwalk', base = onGround(Pv.kind, walk ? PLANK : colors[tone[Pv.kind]]), across = Math.max(1, Math.ceil(Pv.w / (walk ? 0.9 : 2.4))), quay = Pv.kind === 'quay';
     if (walk) {
       // its piles: one each side every fourth point, from the sea bed up under the planks
-      const post = hexColor(PILE);
+      const post = onGround('pile', PILE);
       G.mark(TAG.pile);
       Pv.pts.forEach((p, n) => {
         if (n % 4 && n !== Pv.pts.length - 1) return;
@@ -475,6 +498,7 @@ export function meshTown(T, { ground, low = false } = {}) {
         row.push([x, walk ? STILTS.deck - 0.1 : quay ? Math.max(QUAY.top, g) : Pv.kind === 'main' ? Math.max(QUAY.top + 0.08, g) : g, z]);
       }
       G.mark(TAG[Pv.kind], p.pz, -p.px);   // (along the ribbon)
+      G.of(surfFor(base.made, 0, 1, 0, 2, 0), lie);
       if (prev) for (let j = 0; j < across; j++) {
         const v = walk ? 0.86 + 0.26 * hash2(j, 7, seed) : 0.94 + 0.12 * hash2(n, j, seed + Pv.kind.length), c = [base[0] * v, base[1] * v, base[2] * v];
         const a = prev[j], b = prev[j + 1], d = row[j + 1], e = row[j];
@@ -484,8 +508,9 @@ export function meshTown(T, { ground, low = false } = {}) {
       }
       // the quay's wall: down into the water along its seaward edge, and across both its ends
       if (quay) {
-        const wall = hexColor(colors.quayWall);
+        const wall = onGround('wall', colors.quayWall);
         G.mark(TAG.wall, p.pz, -p.px);
+        G.of(surfFor(wall.made, 1, 0, 0), lie);
         const face = (A, Bq, nx, nz) => { const a = [A[0], QUAY.foot, A[2]], b = [Bq[0], QUAY.foot, Bq[2]], d = [Bq[0], Bq[1], Bq[2]], e = [A[0], A[1], A[2]]; for (const v3 of [a, b, d, a, d, e, a, d, b, a, e, d]) G.put(...v3, nx, 0, nz, wall); };
         if (prev) face(prev[across], row[across], p.px, p.pz);
         if (n === 0 || n === Pv.pts.length - 1) face(row[0], row[across], n ? -p.pz : p.pz, n ? p.px : -p.px);
@@ -496,7 +521,7 @@ export function meshTown(T, { ground, low = false } = {}) {
 
   // ---- a frozen pond: the ice, level, and the snow swept off it banked round its edge
   if (T.pond) {
-    const P = T.pond, y = pondLevel(P, ground), n = 24, ice = hexColor(ICE), bank = hexColor(BANK), rim = [];
+    const P = T.pond, y = pondLevel(P, ground), n = 24, ice = onGround('ice', ICE), bank = onGround('bank', BANK), rim = [];
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU, u = Math.cos(a), v = Math.sin(a), l = Math.hypot(u * P.rx, v * P.rz), out = (o) => lotPoint(P, u * P.rx * (1 + o / l), v * P.rz * (1 + o / l));
       const [ix, iz] = out(0), [lx, lz] = out(POND.edge), [bx, bz] = out(POND.bank);
@@ -529,7 +554,10 @@ function cutUp(B, A, at) {
   at.forEach((_, i) => {
     from.push(B.triangles * 3);
     storey.forEach((k, t) => {
-      if (k === i) for (let n = t * 3; n < t * 3 + 3; n++) B.put(P[n * 3], P[n * 3 + 1], P[n * 3 + 2], A.normal[n * 3], A.normal[n * 3 + 1], A.normal[n * 3 + 2], A.color.subarray(n * 3, n * 3 + 3), A.warm?.subarray(n * 3, n * 3 + 3), A.lit?.[n * 2], A.lit?.[n * 2 + 1]);
+      if (k === i) for (let n = t * 3; n < t * 3 + 3; n++) {
+        if (A.surf) B.of(A.surf[n], A.turn[n]);
+        B.put(P[n * 3], P[n * 3 + 1], P[n * 3 + 2], A.normal[n * 3], A.normal[n * 3 + 1], A.normal[n * 3 + 2], A.color.subarray(n * 3, n * 3 + 3), A.warm?.subarray(n * 3, n * 3 + 3), A.lit?.[n * 2], A.lit?.[n * 2 + 1]);
+      }
     });
   });
   return from;
@@ -539,6 +567,7 @@ function cutUp(B, A, at) {
 function faceTo(B, a, b, d, e, n, col) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
   const order = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0 ? [a, b, d, a, d, e] : [a, d, b, a, e, d];
+  B.of(surfFor(col.made, n[0], n[1], n[2]));
   for (const v of order) B.put(v[0], v[1], v[2], n[0], n[1], n[2], col);
 }
 
@@ -549,6 +578,7 @@ function quadTo(B, M, corners, col, lit = null) {
   const [a, b, d, e] = corners.map(P), pts = mx > 0 ? [a, b, d, a, d, e] : [a, d, b, a, e, d], [p, q, r] = pts;
   const ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
   const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+  B.of(surfFor(col.made, 0, 0, 1, 1), M.yaw);
   for (const v of pts) B.put(...v, nx / l, ny / l, nz / l, col, lit, 9, 9);
 }
 const pointOf = (M, lx, ly, lz) => { const [x, z] = lotPoint(M, (M.mirror ? -1 : 1) * lx, lz); return [x, M.y + ly, z]; };

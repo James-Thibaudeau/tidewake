@@ -30,6 +30,7 @@ import { NORTH_NEAR, NORTH_LOOKS } from './town-near-north.js';
 import { SOUTH_NEAR } from './town-near-south.js';
 import { EAST_NEAR, EAST_LOOKS } from './town-near-east.js';
 import { wayItems, parcelItem } from './town-near-way.js';
+import { made, madeColor, makings, surfFor } from './town-made.js';
 
 /**
  * A town on foot, by count: the sea's town as drawn up close, its ground textured, and the near
@@ -406,13 +407,14 @@ function solidOf(I) {
 // ------------------------------------------------------------------ triangles
 const TAG = Object.fromEntries(GROUND_TAGS.map((k, i) => [k, i]));
 
-/** A slot's colour in near kit K over a palette's `colors`: one of a list by the piece's seed `s`. */
-export const nearPaint = (K, colors, s, seed = 0) => (slot) => {
-  if (slot[0] === '#') return hexColor(slot);
-  let c = K.colors[slot] ?? colors[slot] ?? colors[slot.replace(/\d$/, '')];
-  if (typeof c === 'string' && c[0] !== '#') c = colors[c];          // (a near colour that is one of the palette's)
+/** A slot's colour in near kit K over a palette's `colors`: one of a list by the piece's seed `s`. `of`: what the town is made of (town-made.js's makings). */
+export const nearPaint = (K, colors, s, seed = 0, of = () => null) => (slot, kind) => {
+  if (slot[0] === '#') return madeColor(hexColor(slot), of(slot, slot, kind));
+  let c = K.colors[slot] ?? colors[slot] ?? colors[slot.replace(/\d$/, '')], name = slot;
+  if (typeof c === 'string' && c[0] !== '#') { name = c; c = colors[c]; }          // (a near colour that is one of the palette's)
   if (!c) throw new Error(`town-near.js: neither the near kit nor the palette has "${slot}"`);
-  return hexColor(typeof c === 'string' ? c : c[Math.floor(hash2(s, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length]);
+  const hex = typeof c === 'string' ? c : c[Math.floor(hash2(s, slot.length * 7 + slot.charCodeAt(0), seed) * c.length) % c.length];
+  return madeColor(hexColor(hex), of(name, hex, kind));
 };
 /** Is part p drawn on Low? (What is too small to make out from where a phone's camera stands is left out: wires, knobs, a sign's fine print.) */
 export const seenOnLow = (p) => p[0] !== 'box' || (Math.max(p[2], p[3], p[4]) >= TINY.long && [p[2], p[3], p[4]].sort((a, b) => a - b)[1] >= TINY.wide);
@@ -426,7 +428,7 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   const N = nearTown(level, { low });
   if (!N) return null;
   const T = level.town, K = N.kit, colors = T.spec.colors, seed = 2203 + T.lots.length;
-  const paintFor = (s) => nearPaint(K, colors, s, seed);
+  const of = makings(T.spec), paintFor = (s) => nearPaint(K, colors, s, seed, of), cloth = (hex) => madeColor(hexColor(hex), made('cloth'));
   const B = batch(), G = batch(false, true);
   const seen = (p) => !low || seenOnLow(p);
   // (what is on a building you go up inside waits till after the rest, a storey at a time, so it can be left off with the walls it is on:
@@ -439,13 +441,13 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   for (const I of N.items) put(I, (I.solid ? I.parts.map(stood) : I.parts).filter(seen));
   for (const I of wayItems(level, K, { low })) put(I, I.parts);
   // the washing: a cord sagging between its two walls, and what hangs from it (both faces, so it shows from either side)
-  const rope = hexColor(ROPE);
+  const rope = madeColor(hexColor(ROPE), made('rope'));
   for (const C of N.cords) {
     const pt = (u) => [C.a[0] + (C.b[0] - C.a[0]) * u, C.a[1] + (C.b[1] - C.a[1]) * u - C.sag * 4 * u * (1 - u), C.a[2] + (C.b[2] - C.a[2]) * u];
     for (let j = 0; j < 8; j++) tube(B, pt(j / 8), pt((j + 1) / 8), 0.018, rope);
     const len = Math.hypot(C.b[0] - C.a[0], C.b[2] - C.a[2]), ux = (C.b[0] - C.a[0]) / len, uz = (C.b[2] - C.a[2]) / len;
     for (const W of C.cloths) {
-      const top = pt(W.u), half = (W.w * len) / 2, c = hexColor(K.colors.cloth[W.c]);
+      const top = pt(W.u), half = (W.w * len) / 2, c = cloth(K.colors.cloth[W.c]);
       const a = [top[0] - ux * half, top[1] - 0.02, top[2] - uz * half], b = [top[0] + ux * half, top[1] - 0.02, top[2] + uz * half];
       const lo = (p) => [p[0], p[1] - W.h, p[2]];
       sheet(B, a, b, lo(b), lo(a), c);
@@ -478,7 +480,7 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   const cuts = up ? storeys.map((S) => { const from = B.triangles * 3; for (const [I, p] of S) emit(B, I.M, [p], paintFor(I.seed)); return from; }) : null;
   // (last in the batch, so it can be left off the end once it's yours: ashore/town-art.js)
   const before = B.triangles;
-  if (parcel) { const I = parcelItem(level, parcel); emit(B, I.M, I.parts, paintFor(0)); }
+  if (parcel) { const I = parcelItem(level, parcel); emit(B, I.M, I.parts, cloth); }
   return { things: B.done(), ground: G.done(), near: N, solids: N.solids, before, cuts };
 }
 
@@ -486,6 +488,7 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
 function face(B, a, b, d, e, n, col) {
   const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
   const order = (uy * vz - uz * vy) * n[0] + (uz * vx - ux * vz) * n[1] + (ux * vy - uy * vx) * n[2] >= 0 ? [a, b, d, a, d, e] : [a, d, b, a, e, d];
+  B.of(surfFor(col.made, 0, 0, 1, 0), Math.atan2(n[0], n[2]));   // (its own way round: what is laid with it is a cloth or a cord)
   for (const v of order) B.put(v[0], v[1], v[2], n[0], n[1], n[2], col);
 }
 // a flat sheet seen from both sides

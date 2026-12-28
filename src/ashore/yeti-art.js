@@ -18,14 +18,16 @@
 // `hand` is the group of his right hand (a snowball leaves from it). yeti.js
 // says which pose the fight wants; the net is his, the ropes are yeti-ropes.js.
 import * as THREE from 'three';
-import { part, merge, jitter, propMaterial, thinOutline } from '../props.js';
+import { part as plainPart, merge, jitter, propMaterial, thinOutline } from '../props.js';
+import { made, making } from '../made.js';
 import { toonMaterial, toonGradient } from '../toon.js';
 import { mulberry32, clamp, TAU } from '../util.js';
 
+const part = making(plainPart);
 const C = {
   fur: '#f3f5f9', fur2: '#c5d3e6', face: '#93a8bf', face2: '#6f8399', palm: '#7f93aa', palm2: '#62758c',
-  eye: '#ffffff', pupil: '#1d2232', nose: '#3b4a5e', mouth: '#3a2840', tongue: '#ee8fa0', tooth: '#fffdf4',
-  net: '#8a7350', net2: '#5f4e36',
+  eye: '#ffffff', pupil: '#1d2232', nose: made('hide', '#3b4a5e'), mouth: '#3a2840', tongue: '#ee8fa0', tooth: '#fffdf4',
+  net: made('rope', '#8a7350'), net2: made('rope', '#5f4e36'),
 };
 // the skeleton (metres): sitting, his hips are SIT up; standing, STAND
 const SIT = 0.5, STAND = 1.2;

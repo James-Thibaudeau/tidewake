@@ -15,7 +15,9 @@
 // Two helpers make the parts: solid() (with `aKind` and `aTurn`, the detail
 // dive-water.js draws) and soft() (with `aSway`, how far a vertex sways).
 import * as THREE from 'three';
-import { part, jitter } from '../props.js';
+import { part as plainPart, jitter } from '../props.js';
+import { made, making } from '../made.js';
+import { madeOf } from '../render/surface-geo.js';
 import { TAU, mulberry32, clamp } from '../util.js';
 import { DIVE } from '../config.js';
 import { LADDER_STAND } from './ladders.js';
@@ -23,9 +25,15 @@ import { KIND } from './dive-water.js';
 
 const fill = (g, name, v) => g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(v), 1));
 
+// What a part is made of (render/surfaces.js): iron goes by its kind, and a colour says the rest (made.js: the bells'
+// bronze, a creature's wet hide). Wood, rock, coral, masonry, sand and ice say nothing: the water draws their boards, beds
+// and joints itself (dive-water.js), and a surface would draw them a second time over; and ice would mirror a sky it can't see.
+const part = making(plainPart);
+const OF = { [KIND.metal]: 'iron' };
+
 /** A solid part: part() with the detail's kind and which way the piece lies. `flat`: faceted. */
 export function solid(geo, color, t = {}, kind = KIND.plain, turn = 0, flat = false) {
-  const g = part(geo, color, t);
+  const g = part(geo, OF[kind] && !color.surf ? made(OF[kind], color) : color, t);
   if (flat) g.computeVertexNormals();
   fill(g, 'aKind', kind); fill(g, 'aTurn', turn); fill(g, 'aSway', 0);
   return g;
@@ -101,7 +109,7 @@ function rockForm(x, z, edge, y0, ground, y1, rot = 0) {
   g.computeVertexNormals();
   const r = solid(g, ROCK.side, { x, z, ry: rot }, KIND.rock, rot);
   r.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  return r;
+  return madeOf(r, 'plain'); // (its beds and splits are its shape, and the water's: OF)
 }
 
 /** Stones at a rock's foot, bedded in it: `n` of them round `edge`, none further out than your boots come. */
@@ -249,7 +257,7 @@ export function crackParts(k, top) {
 export function bellParts(b, chainTo = 0) {
   const P = [], r = (b.r ?? DIVE.bell.r) * 1.08, y0 = b.y + 1.35, at = (y) => ({ x: b.x, y, z: b.z });
   const prof = [[1.0, 0], [0.97, 0.14], [0.86, 0.5], [0.7, 0.84], [0.44, 1.06], [0.16, 1.14], [0.001, 1.15]].map(([x, y]) => new THREE.Vector2(x * r, y));
-  const shell = [solid(new THREE.LatheGeometry(prof, 14), '#c08a45', { ...at(y0), c2: '#5fa594', split: 0.3, soft: 0.2 })];
+  const shell = [solid(new THREE.LatheGeometry(prof, 14), made('brass', '#c08a45'), { ...at(y0), c2: '#5fa594', split: 0.3, soft: 0.2 })];
   // (the inside, seen from below as you come up into it)
   const lining = [solid(new THREE.LatheGeometry(prof.map((v) => new THREE.Vector2(v.x * 0.94, v.y * 0.96)).reverse(), 14), '#5b4226', at(y0 + 0.02))];
   P.push(solid(new THREE.TorusGeometry(r, 0.07, 6, 14), '#3c434c', { ...at(y0 + 0.03), rx: Math.PI / 2 }, KIND.metal));

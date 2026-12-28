@@ -4,12 +4,14 @@
 // so that all of it up to where you are can be drawn and nothing over your head (ashore/town-inside.js draws it, and
 // cuts the building itself open at the same floor). Its walls face in and its front has none: it is looked into from there.
 // It is lamplit whatever the hour: each corner is as light as the lamp by it makes it, and nothing else lights it.
-//   meshInside(level, { low })  { position, normal, color, triangles, ends: how many corners there are up to and with each storey }
+//   meshInside(level, { low })  { position, normal, color, surf, turn, triangles, ends: how many corners there are up to and with each storey }
 // Pure: no three.js, no DOM.
 import { batch, emit, hexColor } from './town-shapes.js';
 import { DOORWAY } from './town-east-villages.js';
+import { made, madeColor } from './town-made.js';
 
 const PLASTER = '#f3e6cc', BOARD = '#a8764a', TREAD = '#c08e5c', LACQUER = '#c23b2c', RAIL = '#8f3a2a', PAPER = '#fff0c4', CAP = '#4a3226', WELL = '#3b2a20';
+const MADE = { [PLASTER]: 'plaster', [BOARD]: 'wood', [TREAD]: 'wood', [LACQUER]: 'planed', [RAIL]: 'spar', [CAP]: 'spar' };   // (what they are made of: town-made.js; the lamps and the dark of the well are plain)
 const POST = 0.16, BAR = 0.08, HIGH = 0.95, THICK = 0.2;
 // how light it is: as its faces lie (up, to the front, aside, under), and by how near the lamp is
 const LIE = { up: 1, front: 0.86, side: 0.74, under: 0.42 }, FAR = 0.62, NEAR = 0.5, FALL = 2.4;
@@ -74,11 +76,11 @@ function bar(p, q, low) {
 }
 
 export function meshInside(level, { low = false } = {}) {
-  const W = level.inside, F = W.frame, B = batch(), ends = [], c = Math.cos(F.yaw), s = Math.sin(F.yaw), paint = (slot) => (slot === PAPER ? LAMP : hexColor(slot));
+  const W = level.inside, F = W.frame, B = batch(), ends = [], c = Math.cos(F.yaw), s = Math.sin(F.yaw), paint = (slot) => (slot === PAPER ? LAMP : MADE[slot] ? madeColor(hexColor(slot), made(MADE[slot])) : hexColor(slot));
   W.storeys.forEach((_, i) => {
     const { parts, lamp: L } = storeyParts(W, i, low);
     // (shaded in the building's own space, then stood where it is)
-    const put = { put: (x, y, z, nx, ny, nz, col) => B.put(F.x + x * c + z * s, F.floor + y, F.z - x * s + z * c, nx * c + nz * s, ny, -nx * s + nz * c, shade(col, [x, y, z], [nx, ny, nz], L)) };
+    const put = { put: (x, y, z, nx, ny, nz, col) => B.put(F.x + x * c + z * s, F.floor + y, F.z - x * s + z * c, nx * c + nz * s, ny, -nx * s + nz * c, shade(col, [x, y, z], [nx, ny, nz], L)), of: (surf) => B.of(surf, F.yaw) };
     emit(put, { x: 0, y: 0, z: 0, yaw: 0 }, parts, paint);
     ends.push(B.triangles * 3);
   });

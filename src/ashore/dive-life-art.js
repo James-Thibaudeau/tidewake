@@ -19,6 +19,7 @@ import { merge, thinOutline, jitter } from '../props.js';
 import { TAU, clamp, mulberry32 } from '../util.js';
 import { KIND } from './dive-water.js';
 import { solid, soft, kelpParts } from './dive-kit.js';
+import { made } from '../made.js';
 import { DiveLife } from './dive-creatures.js';
 import { buildWatcher } from './deep-art.js';
 
@@ -45,7 +46,7 @@ function fishParts(low) {
   // (silver throws back the light from above: its sides are lit as if they leaned up to it)
   const n = body.attributes.normal, v = new THREE.Vector3();
   for (let i = 0; i < n.count; i++) { v.fromBufferAttribute(n, i); v.y += 0.75; v.normalize(); n.setXYZ(i, v.x, v.y, v.z); }
-  const back = '#5b8ba8', silver = '#ffffff', web = '#b4cddb';
+  const back = made('hide', '#5b8ba8'), silver = '#ffffff', web = '#b4cddb';
   return [
     solid(body, back, { sx: 0.034, sy: 0.066, sz: 0.135, c2: silver, split: 0.78, soft: 0.1 }),
     solid(fin([[0, -0.11], [0.082, -0.205], [0.012, -0.165]]), web), solid(fin([[0, -0.11], [-0.012, -0.165], [-0.082, -0.205]]), web), solid(fin([[0, -0.11], [0.012, -0.165], [-0.012, -0.165]]), web),
@@ -89,7 +90,7 @@ export function buildDiveLife(L, water, opts = {}) {
       K.mesh.userData.noCast = true;
       K.fish = Array.from({ length: n }, (_, i) => ({ a: rng() * TAU, r: 0.25 + Math.sqrt(rng()) * 0.75, h: (rng() - 0.5) * 1.5, w: (0.5 + rng() * 0.5) * (i % 5 ? 1 : -1), ph: rng() * TAU }));
     } else if (c.kind === 'ray') {
-      const top = '#9a8763', under = '#e8dfc8';
+      const top = made('hide', '#9a8763'), under = '#e8dfc8';
       K.root = put(new THREE.Group());
       K.root.add(inked([
         solid(ball(0.5, 10, 6), top, { sx: 0.62, sy: 0.13, sz: 1, c2: under, split: 0.4 }),
@@ -126,7 +127,7 @@ export function buildDiveLife(L, water, opts = {}) {
         return { o, turn, y: c.gy + h, ph: i * 2.1 };
       });
     } else if (c.kind === 'clam') {
-      const shell = '#e9dcc0', lip = '#cdbd9c';
+      const shell = made('shell', '#e9dcc0'), lip = '#cdbd9c';
       const half = (flip) => [solid(new THREE.SphereGeometry(0.72, 12, 5, 0, TAU, flip > 0 ? Math.PI / 2 : 0, Math.PI / 2), shell, { sy: 0.62, c2: lip, split: 0.5 }, KIND.dead),
         ...Array.from({ length: 6 }, (_, i) => solid(new THREE.BoxGeometry(0.2, 0.09, 0.16), shell, { x: Math.cos((i - 2.5) * 0.5) * 0.66, y: -0.03 * flip, z: Math.sin((i - 2.5) * 0.5) * 0.66, ry: -(i - 2.5) * 0.5 }, KIND.dead))];
       K.root = put(new THREE.Group());
@@ -149,15 +150,15 @@ export function buildDiveLife(L, water, opts = {}) {
       K.root.position.set(c.x + fx * 0.05, c.gy + 0.04, c.z + fz * 0.05);
       K.root.rotation.y = c.yaw;
       K.shell = put(inked([
-        solid(ball(0.4, 10, 6), '#5d7a4a', { y: 0.2, sx: 0.95, sy: 0.5, sz: 1.15, c2: '#c9cf98', split: 0.3 }),
-        solid(ball(0.13, 8, 6), '#b9c48a', { y: 0.16, z: 0.5, sz: 1.2 }),
-        solid(ball(0.16, 6, 4), '#a9b47a', { x: 0.4, y: 0.08, z: 0.22, sy: 0.25, sx: 1.4, ry: -0.5 }), solid(ball(0.16, 6, 4), '#a9b47a', { x: -0.4, y: 0.08, z: 0.22, sy: 0.25, sx: 1.4, ry: 0.5 }),
+        solid(ball(0.4, 10, 6), made('shell', '#5d7a4a'), { y: 0.2, sx: 0.95, sy: 0.5, sz: 1.15, c2: '#c9cf98', split: 0.3 }),
+        solid(ball(0.13, 8, 6), made('hide', '#b9c48a'), { y: 0.16, z: 0.5, sz: 1.2 }),
+        solid(ball(0.16, 6, 4), made('hide', '#a9b47a'), { x: 0.4, y: 0.08, z: 0.22, sy: 0.25, sx: 1.4, ry: -0.5 }), solid(ball(0.16, 6, 4), made('hide', '#a9b47a'), { x: -0.4, y: 0.08, z: 0.22, sy: 0.25, sx: 1.4, ry: 0.5 }),
         solid(new THREE.BoxGeometry(0.02, 0.02, 0.5), '#4a6339', { y: 0.4, z: 0 }), solid(new THREE.BoxGeometry(0.5, 0.02, 0.02), '#4a6339', { y: 0.39, z: 0.05 }),
       ]), K.root);
       K.eye = put(new THREE.Mesh(keep(ball(0.03, 6, 4)), mat(new THREE.MeshBasicMaterial({ color: '#10161f' }))), K.root);
       K.eye.position.set(0.1, 0.2, 0.6);
     } else if (c.kind === 'seal') {
-      const fur = '#8f9aa6', belly = '#d7dde2', dark = '#6f7a86';
+      const fur = made('hide', '#8f9aa6'), belly = made('hide', '#d7dde2'), dark = made('hide', '#6f7a86');
       K.root = put(new THREE.Group());
       K.root.add(inked([
         solid(ball(0.34, 10, 8), fur, { sx: 0.9, sy: 0.85, sz: 2.3, c2: belly, split: 0.35 }),
@@ -208,7 +209,7 @@ export function buildDiveLife(L, water, opts = {}) {
     const yaw = Math.atan2(m.fx, m.fz);
     still.push(solid(lump(0.6, 21), '#69727a', { x: m.x, y: m.y + 0.12, z: m.z, sy: 0.85 }, KIND.rock),
       solid(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 10).rotateX(Math.PI / 2 - 0.25), '#0b1016', { x: m.x + m.fx * 0.47, y: m.y + 0.3, z: m.z + m.fz * 0.47, ry: yaw }));
-    const root = put(new THREE.Group()), skin = '#8a9a3c', dark = '#5d6b2a';
+    const root = put(new THREE.Group()), skin = made('hide', '#8a9a3c'), dark = made('hide', '#5d6b2a');
     root.position.set(m.x + m.fx * 0.44, m.y + 0.3, m.z + m.fz * 0.44);
     root.rotation.y = yaw;
     const neck = put(inked([
@@ -218,7 +219,7 @@ export function buildDiveLife(L, water, opts = {}) {
       solid(ball(0.03, 5, 4), '#fff8c8', { x: 0.08, y: 0.07, z: 0.15 }), solid(ball(0.03, 5, 4), '#fff8c8', { x: -0.08, y: 0.07, z: 0.15 }),
       solid(ball(0.014, 4, 3), '#10161f', { x: 0.095, y: 0.075, z: 0.17 }), solid(ball(0.014, 4, 3), '#10161f', { x: -0.095, y: 0.075, z: 0.17 }),
     ]), root);
-    const jaw = put(inked([solid(new THREE.BoxGeometry(0.2, 0.05, 0.3), '#d8d58a', { z: 0.15, y: -0.02 }), solid(new THREE.BoxGeometry(0.16, 0.03, 0.24), '#b0403a', { z: 0.15, y: 0.015 })]), neck);
+    const jaw = put(inked([solid(new THREE.BoxGeometry(0.2, 0.05, 0.3), made('hide', '#d8d58a'), { z: 0.15, y: -0.02 }), solid(new THREE.BoxGeometry(0.16, 0.03, 0.24), '#b0403a', { z: 0.15, y: 0.015 })]), neck);
     jaw.position.set(0, -0.07, 0.03);
     return { root, neck, jaw };
   });

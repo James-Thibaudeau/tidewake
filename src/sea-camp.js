@@ -17,7 +17,8 @@
 // Built in island space (the island's centre at the origin, sea level at y = 0);
 // `ground(x, z)` is the island's terrain as drawn. A dozen draws at the most.
 import * as THREE from 'three';
-import { part, merge, propMaterial, thinOutline } from './props.js';
+import { part as shape, merge, thinOutline } from './props.js';
+import { dressed, townMaterial } from './town-material.js';
 import { glowBoost } from './toon.js';
 import { layoutCamp, CAMP } from './camp-layout.js';
 import { hash2, smoothstep, TAU } from './util.js';
@@ -25,6 +26,14 @@ import { hash2, smoothstep, TAU } from './util.js';
 const CLOTH = ['#ebe4d2', '#d9cba9', '#cdb68e', '#e3d6b8', '#bca582'];
 const WOOD = '#a17a4e', NEW = '#c79b62', DARK = '#6e4f33', CHAR = '#3f3430', STONE = '#b7ae9f', FOOT = '#8f877a', ROPE = '#d9c79a';
 const PLASTER = ['#efe6d2', '#e6d4b0', '#dcc9a6'], TILE = ['#b5553c', '#a8493a', '#8d5a48'], SOIL = '#6b4a33', GREEN = '#6fae4a';
+// what each colour is made of, as town-made.js writes it (`turn`: a strut or a line, which is one timber and not boards)
+const MADE = {
+  ...Object.fromEntries(CLOTH.map((c) => [c, 'sailcloth'])), ...Object.fromEntries(PLASTER.map((c) => [c, 'plaster'])), ...Object.fromEntries(TILE.map((c) => [c, 'roof'])),
+  [WOOD]: 'wood', [NEW]: 'wood', [CHAR]: 'wood', '#b98a56': 'wood', [DARK]: 'spar', '#5e4226': 'spar', '#8a6238': 'spar', '#5a3f2a': 'planed:up', '#4a3a2c': 'planed:up',
+  [STONE]: 'masonry', [FOOT]: 'masonry', '#9a9184': 'brick', '#7c7670': 'stone', [ROPE]: 'cloth', '#b4563e': 'cloth', '#c9a55a': 'thatch', [SOIL]: 'earth', [GREEN]: 'grass',
+  '#2d2a28': 'iron', '#c9a24a': 'brass', '#6b5320': 'brass',
+};
+const part = (geo, col, t = {}) => dressed(shape(geo, col, t), t.turn === undefined ? MADE[col] ?? 'plain' : col === ROPE ? 'rope' : 'spar', t.turn ?? (t.ry || 0));
 const WALL = 3.0, RISE = 2.0;   // a house's walls and the rise of its roof
 const _z = new THREE.Vector3(0, 0, 1), _d = new THREE.Vector3(), _q = new THREE.Quaternion();
 
@@ -41,7 +50,7 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0 }) {
     _d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const len = _d.length();
     _q.setFromUnitVectors(_z, _d.normalize());
-    parts.push(part(new THREE.BoxGeometry(th, th, len).applyQuaternion(_q), col, { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2 }));
+    parts.push(part(new THREE.BoxGeometry(th, th, len).applyQuaternion(_q), col, { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, z: (a[2] + b[2]) / 2, turn: Math.atan2(_d.x, _d.z) }));
   };
   const ladder = (P, lx, y0, lz, y1, lean = 1.1) => {
     for (const u of [-0.3, 0.3]) strut(NEW, 0.09, W(P, lx + u, y0, lz + lean), W(P, lx + u, y1, lz));
@@ -207,7 +216,7 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0 }) {
 
   const outlines = [], own = [];
   if (parts.length) {
-    const g = merge(parts), mesh = new THREE.Mesh(g, propMaterial), ink = new THREE.Mesh(g, thinOutline);
+    const g = merge(parts), mesh = new THREE.Mesh(g, townMaterial()), ink = new THREE.Mesh(g, thinOutline);
     group.add(mesh, ink);
     outlines.push(ink);
     own.push(g);

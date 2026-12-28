@@ -1,22 +1,30 @@
 // The finish, in one pass over the full picture: bloom, the exposure, the tone curve and the mood of the hour and the
 // weather (look.js has the numbers); and SMAA after it, for the settings without TAA. (The passes are the postprocessing
-// library's.) Whatever pass is last on the way to the screen dithers: by half of the smallest step a screen can show, which ends the
+// library's.) On Ultra a low sun's shafts of light are added here too, after the bloom (light-shafts.js). Whatever pass is last on the way to the screen dithers: by half of the smallest step a screen can show, which ends the
 // bands in a night sky.
 import * as THREE from 'three';
 import { EffectPass, Effect, BlendFunction, BloomEffect, SMAAEffect, SMAAPreset } from 'postprocessing';
 import { isTouch } from '../config.js';
 import { damp } from '../util.js';
 import { BLOOM, EASE, LOOK_GLSL, freshMood, moodOf } from './look.js';
+import { SHAFTS_GLSL, shaftUniforms } from './light-shafts.js';
 
 const GRADE_FRAG = /* glsl */ `
 ${LOOK_GLSL}
 uniform float uVignette;
+#ifdef SHAFTS
+${SHAFTS_GLSL}
+#endif
 #ifdef TONE
 #include <tonemapping_pars_fragment>
 #endif
 void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
   vec2 d = uv - 0.5;
-  vec3 c = max(inputColor.rgb, 0.0) * uLight * (1.0 - dot(d, d) * uVignette);
+  vec3 c = max(inputColor.rgb, 0.0);
+#ifdef SHAFTS
+  c = withShafts(c, uv);
+#endif
+  c = c * uLight * (1.0 - dot(d, d) * uVignette);
 #ifdef TONE
   c = TONE(c);
 #else
@@ -28,11 +36,11 @@ const THREES = { neutral: 'NeutralToneMapping', agx: 'AgXToneMapping' }; // (to 
 
 /** Exposure, curve and mood. aim() says what the moment asks for, ease() goes there. */
 class GradeEffect extends Effect {
-  constructor(tone) {
-    const U = { uLight: new THREE.Vector3(1, 1, 1), uShade: new THREE.Vector3(1, 1, 1), uBright: new THREE.Vector3(1, 1, 1), uDeep: 0.022, uSat: 1, uPunch: 0, uVignette: 0.55 };
+  constructor(tone, shafts) {
+    const U = { ...(shafts ? shaftUniforms() : {}), uLight: new THREE.Vector3(1, 1, 1), uShade: new THREE.Vector3(1, 1, 1), uBright: new THREE.Vector3(1, 1, 1), uDeep: 0.022, uSat: 1, uPunch: 0, uVignette: 0.55 };
     super('GradeEffect', GRADE_FRAG, {
       uniforms: new Map(Object.entries(U).map(([k, v]) => [k, new THREE.Uniform(v)])),
-      defines: new Map(THREES[tone] ? [['TONE', THREES[tone]]] : []),
+      defines: new Map([...(THREES[tone] ? [['TONE', THREES[tone]]] : []), ...(shafts ? [['SHAFTS', '1']] : [])]),
     });
     this.mood = freshMood();
     this.exposure = 1;
@@ -70,8 +78,8 @@ function ready(renderer, pass) {
 }
 
 /** { pass, grade }: the pass that finishes a picture, null if there is nothing to do; `grade` (null without one) is told the hour and the weather. */
-export function buildFinish(renderer, camera, { bloom, grade, tone, smaa }) {
-  const effects = [], G = grade ? new GradeEffect(tone) : null;
+export function buildFinish(renderer, camera, { bloom, grade, tone, smaa, shafts }) {
+  const effects = [], G = grade ? new GradeEffect(tone, shafts) : null;
   if (bloom) {
     effects.push(lightsOnly(new BloomEffect({
       blendFunction: BlendFunction.ADD, mipmapBlur: true,

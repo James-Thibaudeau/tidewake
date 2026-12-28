@@ -4,7 +4,7 @@
 // miller's cap, Rowanmouth's racing headband and Warmwell's quilted jacket. (Lanternfall's is a paper lantern for the mast:
 // boat/mast-lantern.js; Lionhead's a lion-dog for the bow: boat/figureheads.js.) As outfit-crew.js: outfits.js
 // and outfit-hats.js call in here and hand over their own helpers (`K`), so these are built as every other piece is.
-import { part, flat, inward, cyl, sph, box, tor, mix, PI, TAU } from './outfit-kit.js';
+import { part, flat, inward, cyl, sph, box, tor, mix, made, PI, TAU } from './outfit-kit.js';
 
 // ------------------------------------------------------------------- hats
 /** The hats' parts, for outfit-hats.js to seat. */
@@ -17,7 +17,7 @@ export const TOWN_HATS = {
       part(cyl(0.36, 0.68, 0.075, 30, true), straw, { y: 0.142 }),
       inward(part(cyl(0.35, 0.676, 0.075, 30, true), weave, { y: 0.13 })),
       part(tor(0.68, 0.018, 5, 30), salt, { y: 0.102, rx: PI / 2 }),
-      part(cyl(0.356, 0.362, 0.04, 22, true), '#8a5a3a', { y: 0.185 }),
+      part(cyl(0.356, 0.362, 0.04, 22, true), made('leather', '#8a5a3a'), { y: 0.185 }),
       flat(part(tor(0.5, 0.007, 3, 30), weave, { y: 0.144, rx: PI / 2 })),
     ];
     // the salt, dried on in patches from the edge inward
@@ -70,7 +70,7 @@ export function harborTail(tail1, tail2) {
 
 /** The watchman's cloak: grey wool over the shoulders, closed with an iron clasp, and down the back to the knee. Torso space. */
 export function watchCloak(T, hem, K, chest) {
-  const { R, yoke } = K, WOOL = '#7f858e', DARK = '#565c66', IRON = '#3b3f46', r = chest + 0.045;
+  const { R, yoke } = K, WOOL = '#7f858e', DARK = '#565c66', IRON = made('iron', '#3b3f46'), r = chest + 0.045;
   T.push(
     yoke(WOOL, [0.4, r, 0.245], 0.34),
     part(cyl(r, r + 0.012, 0.11, 24, true, 0.34, TAU - 0.68), WOOL, { y: 0.345 }),
@@ -95,7 +95,7 @@ export function watchCloak(T, hem, K, chest) {
 
 /** The fur collar: a thick brown ruff lying on the shoulders, tied in front with a leather thong. Torso space. */
 export function furCollar(T, K) {
-  const FUR = '#7d5b41', TIP = '#a98662', THONG = '#4a3020';
+  const FUR = '#7d5b41', TIP = '#a98662', THONG = made('leather', '#4a3020');
   T.push(K.cord(FUR, K.R, 0.5, 0.062, 0.585), part(tor(0.105, 0.04, 6, 18), FUR, { y: 0.61, rx: PI / 2 }));
   // tufts, lighter at the tips, all the way round
   for (let i = 0; i < 18; i++) {
@@ -173,7 +173,7 @@ export function quilted(T, hem, tc, sc, K) {
 // ----------------------------------------------------------------- extras
 /** The coral brooch: a pink branch on a gold pin, high on the left of the chest. A solid thing, facing out from the clothes. Torso space. */
 export function coralBrooch(T, K) {
-  const { R, bodyWidth, bodyDepth } = K, PINK = '#f0857f', PALE = '#f8b3a6', GOLD = '#e9bd4a', a = 0.6, y = 0.42;
+  const { R, bodyWidth, bodyDepth } = K, PINK = made('shell', '#f0857f'), PALE = made('shell', '#f8b3a6'), GOLD = made('brass', '#e9bd4a'), a = 0.6, y = 0.42;
   const r = R(y) + 0.006, x = r * Math.sin(a) * bodyWidth(y), z = r * Math.cos(a) * bodyDepth(y);
   // a stem, and its branches: [x, y, length, lean]
   const parts = [part(cyl(0.006, 0.006, 0.09, 6), GOLD, { y: -0.03, z: 0.004, rz: PI / 2 - 0.3 }), part(sph(0.01, 6, 5), GOLD, { x: 0.043, y: -0.017, z: 0.004 })];
