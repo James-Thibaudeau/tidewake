@@ -6154,7 +6154,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
     and the sheet `new-saltmarsh-street`. Seen in the gallery by day, at night and on Low;
     joined to 26.3's walk and tried in the game from the console (all four looks built and walked by
     the test walker; on the stair, on the bench, a pane, away and back, at look 2). Nobody has walked it
-    by hand, and it hasn't been on a phone (PRNUM).
+    by hand, and it hasn't been on a phone ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)).
   - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
     walked in the game at each look, with the five places opening their panes,
     the bench and its view, and the way back aboard. **The port screen doesn't
