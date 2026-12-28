@@ -4838,7 +4838,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - **Not checked:** an honour's banner in the game (Node checks only), and
       the star on the chart in the browser. The run's art on a phone's frame
       time.
-  - Fix: landing on Frostspire you looked straight up the run's way out, and
+  - Fix ([#261](https://github.com/James-Thibaudeau/tidewake/pull/261)): landing on Frostspire you looked straight up the run's way out, and
     could walk into it between the horns, among 56 coins that can only be
     picked up on the run. Now it is snowed in until you have stood on the
     summit (`runSnow`, `troughSnow`): plain snow to look at and to walk on, the
