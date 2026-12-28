@@ -980,7 +980,9 @@ check says so. At the bench it fades with the light, as it put out the stars.
 - **Old against new, pixel for pixel**, eight seeded moments (two ports, a storm, sunset, the Elder Grove, a town, two dives): **Low 0 pixels differ in all eight.** Medium, High and Ultra 0 in seven; the eighth is the wreck, whose timber changed
   (498 to 583 pixels of 480,000, by 12 of 255 at most).
 - Gallery sheets `render`, `dive`, `dive-tank` and `dive-lip` before and after, every cell.
-@@COST@@
+- **The budget is not settled.** `views()` was run six times on High and twice on Medium (2026-12-27, late evening) with the graphics card at 78 to 100% from another program: every view read two to four times
+  what it reads on a quiet Mac, so none of it is a result. Old and new, one after the other on the same busy card, read the same within the noise, as they should: at 75% a frame does what it did.
+  High's last trustworthy worst view is still 25.8's 4.90 ms (about 5.2 with the blur at its worst, a sum), against 5.7. **Medium's worst view, 5.0 at most, has not been held to its limit.** Run `tidewake.debug.views()` on both when nothing else is drawing.
 - **Not tried:** by hand, on a phone, in Safari, on an M1, on another make of graphics card, or on a machine that is really too slow for High: the slow frames were pretended.
 
 ### Files
