@@ -4,7 +4,9 @@
 // light it stands in for, and the same to the last digit where there is no sky) and what things are made of (every
 // surface in bounds and painted, `plain` nothing at all, marks cut hard, the shade's edge blind to bumps, nothing glowing); and where things touch (which
 // setting has what, two tones of the shade's own colour in any light, alpha left alone, nothing that changes by the frame); and the lens (which
-// setting has what, a smear as long at any frame rate and never on a walk or a cut, shafts only from a low sun, nothing soft in play).
+// setting has what, a smear as long at any frame rate and never on a walk or a cut, shafts only from a low sun, nothing soft in play); and
+// the size High is drawn at while frames run slow, on made-up machines and screens (down in seconds, back up without going to and fro, and
+// a hitch, a hidden tab, a cut, a slow screen and a busy page no reason to lose sharpness).
 import { join, relative, sep } from 'node:path';
 import { readFileSync } from '../check-runner.mjs';
 import { ROOT, SRC, GALLERY, rel, load, files, source, lineOf } from './lib/source.mjs';
@@ -209,6 +211,74 @@ async function lens(errors, TIERS) {
   if (ask.join() !== 'ashore/town-bench.js,creator.js') errors.push(`a soft background is asked for by ${ask.join(', ')}: only the creator and a town's bench may, never play`);
 }
 
+/** High's drawn size while frames run slow (render/pace.js), played on made-up machines. */
+async function pacing(errors, TIERS) {
+  const { PACE, Pace, sizesOf, steady } = await load('render/pace.js'), places = Number(source[join(SRC, 'render', 'taa.js')].match(/JITTERS = (\d+)/)?.[1]);
+  const say = (t) => errors.push(`render/pace.js: ${t}`), H = TIERS.high;
+  for (const [q, T] of Object.entries(TIERS)) if ((T.least !== undefined) !== (q === 'high')) errors.push(`render/tiers.js: ${q} ${T.least ? 'has' : 'has no'} \`least\`: High follows the frame rate, and nothing else does`);
+  if (H.least < 0.6 || H.least >= H.draw || !(places >= 16)) errors.push(`render/tiers.js: High goes down to ${H.least}: TAA fills in from 0.6 and up`);
+  const sizes = sizesOf(H.draw, H.least);
+  if (sizes[0] !== H.draw || Math.abs(sizes[sizes.length - 1] - H.least) > 1e-6 || sizes.some((s, i) => i && !(sizes[i - 1] - s <= 0.0501 && sizes[i - 1] > s))) say(`High's sizes are ${sizes.join(', ')}: from ${H.draw} to ${H.least}, a twentieth at a time`);
+  // A machine: a frame takes \`page\` ms of the page's own work and \`px\` ms of drawing at the whole size (both may change with the time), and is shown at the screen's next beat.
+  const run = (P, { hz = 60, page = 2, px = 8, where = () => 'sea', odd = () => 0 }, seconds) => {
+    const at = (v, t) => (typeof v === 'function' ? v(t) : v) / 1000, beat = 1 / hz, log = [];
+    let t = 0, done = 0, shown = 0, size = P.draw;
+    while (t < seconds) {
+      const cost = Math.max(at(page, t), 1e-4) + at(px, t) * (size / H.draw) ** 2 + odd(t) / 1000;
+      done = Math.max(done, shown - beat) + cost; // (one picture may wait while the next is drawn)
+      const next = Math.max(shown + beat, Math.ceil(done / beat - 1e-6) * beat), dt = next - shown;
+      shown = t = next;
+      const was = size;
+      size = P.frame(dt, where(t));
+      if (size !== was) log.push({ t, size, up: size > was });
+    }
+    return { log, size, least: Math.min(H.draw, ...log.map((l) => l.size)) };
+  };
+  const fresh = () => new Pace(H.draw, H.least), turns = (log) => log.filter((l, i) => i && l.up !== log[i - 1].up).length;
+  // quick enough, on any screen: never touched
+  for (const hz of [60, 75, 90, 120, 144, 165]) for (const px of [3, 10, 13]) if (run(fresh(), { hz, px }, 120).log.length) say(`a machine that takes ${px + 2} ms a frame is slowed for on a screen of ${hz} Hz`);
+  // too slow at the whole size and quick enough smaller: down within ten seconds, and in ten minutes few tries, further and further apart
+  for (const hz of [60, 75, 120, 144]) for (const px of [17.5, 19, 21, 23]) {
+    const { log, size, least } = run(fresh(), { hz, px }, 600), ups = log.filter((l) => l.up);
+    if (!log.length || log[0].t > 10 || !(least < H.draw)) say(`${px + 2} ms a frame at ${hz} Hz: no smaller after ${log[0]?.t.toFixed(0) ?? 600} s`);
+    if (ups.length > 7) say(`${px + 2} ms a frame at ${hz} Hz: tried a larger size ${ups.length} times in ten minutes: that is hunting`);
+    const late = log.filter((l) => l.t > 300);
+    if (turns(late) > 4) say(`${px + 2} ms a frame at ${hz} Hz: still going up and down after five minutes (${late.length} changes)`);
+    if (log.length && size === H.draw && !late.length) say(`${px + 2} ms a frame at ${hz} Hz: left at the whole size, and slow`);
+  }
+  // nowhere near: down to the least, and there it stays
+  { const { log, size } = run(fresh(), { px: 45 }, 300); if (size !== H.least || log.some((l) => l.up) || log[log.length - 1].t > 15) say(`a machine that takes 47 ms a frame ends at ${size} after ${log.length} changes: the least, within 15 s, and no tries up`); }
+  // a slow stretch that ends: back at the whole size in a minute and a half or so, a step at a time, and once
+  { const { log, size } = run(fresh(), { px: (t) => (t < 40 ? 26 : 8) }, 200), last = log[log.length - 1];
+    if (size !== H.draw || turns(log) !== 1 || last.t > 40 + 100 || last.t < 40 + PACE.calm * (sizes.length - 1)) say(`after a slow stretch it is at ${size}, ${last?.t.toFixed(0)} s in, having turned ${turns(log)} times`); }
+  // another place is another matter: the long wait is forgotten
+  { const P = fresh(); run(P, { px: 23 }, 400); const waited = P.wait; P.frame(1 / 60, 'ashore'); if (!(waited > PACE.calm) || P.wait !== PACE.calm) say('a new scene should be tried as if nothing had been learnt'); }
+  // nothing to do with drawing: a slow screen, or a page busy with other work. A dip at most, then the whole size, seldom tried again
+  for (const [name, m] of [['a screen of 30 Hz', { hz: 30, px: 5 }], ['a screen of 50 Hz', { hz: 50, px: 5 }], ['a page that is busy for 30 ms a frame', { page: 30, px: 3 }]]) {
+    const { log, size } = run(fresh(), m, 900); let small = 0;
+    for (let i = 0; i < log.length; i++) if (log[i].size < H.draw) small += (log[i + 1]?.t ?? 900) - log[i].t;
+    if (size !== H.draw || small > 45) say(`${name}: ${small.toFixed(0)} s of fifteen minutes were spent at a smaller size, for nothing`);
+  }
+  // …and what is slow for the drawing of it is still seen after that
+  { const { size } = run(fresh(), { page: (t) => (t < 60 ? 30 : 2), px: (t) => (t < 60 ? 3 : t < 90 ? 8 : 22) }, 160); if (size === H.draw) say('after a page that was busy, a slow graphics card goes unnoticed'); }
+  // hitches, a hidden tab, a level being built, a cut
+  const still = (name, m, seconds = 120) => { const { log } = run(fresh(), m, seconds); if (log.length) say(`${name} counts as slow`); };
+  let k = 0;
+  still('a long frame every second or so', { odd: () => (++k % 55 === 0 ? 180 : 0) });
+  still('a stretch of long frames as an island is built', { odd: (t) => (t % 20 < 1.2 ? 70 : 0) });
+  still('a tab that comes back every few seconds', { odd: (t) => (t % 6 < 0.05 ? 900 : 0) });
+  still('a slow second after each cut', { where: (t) => Math.floor(t / 8), px: (t) => (t % 8 < 2.4 ? 26 : 8) });
+  { const P = fresh(); for (let i = 0; i < 400; i++) P.frame(i % 2 ? 1 : 0.7, 'sea'); if (P.draw !== H.draw) say('a hidden tab, with a frame a second, counts as slow'); }
+  if (Math.abs(steady([...Array(40).fill(1 / 60), 0.3]) - 1 / 60) > 1e-9 || !(steady([...Array(20).fill(1 / 60), ...Array(5).fill(1 / 30)]) > 1.15 / 60)) say('a hitch is to be left out of the mean, and every fifth frame a beat late is not a hitch');
+  // and only the running game is judged: nothing drawn by hand, no single picture, no timing
+  const main = source[join(SRC, 'main.js')], fx = source[join(SRC, 'fx.js')], bench = source[join(SRC, 'debug.js')] + source[join(SRC, 'debug-render.js')];
+  if ((main.match(/fx\.keepPace\(/g) || []).length !== 1) errors.push('main.js: the loop tells fx.js how long each frame took, once (fx.keepPace)');
+  for (const f of files) if (f !== join(SRC, 'main.js') && /\.keepPace\(/.test(source[f]) && !/debug/.test(f)) errors.push(`${rel(f)}: only the running game's own loop may say how long a frame took`);
+  if (!/const back = this\.atWhole\(\);\s+try \{ this\.pipeline\.settle/.test(fx)) errors.push("fx.js: a single picture is drawn at the setting's own size (settle, atWhole)");
+  if ((bench.match(/fx\.atWhole\(\)/g) || []).length < 3) errors.push("debug.js, debug-render.js: bench(), passes() and views() are timed at the setting's own size (fx.atWhole)");
+  return `High drawn at ${sizes.map((s) => `${Math.round(s * 100)}%`).join(', ')}`;
+}
+
 export default async function render() {
   const errors = [];
   const { TIERS, EFFECTS, tierOf, nextQuality } = await load('render/tiers.js');
@@ -245,15 +315,15 @@ export default async function render() {
     if (/colorWrite: false/.test(text) && !/\bunseen\(/.test(text)) errors.push(`${rel(f)}: a material with colorWrite: false opens alpha for what is drawn after it, and TAA reads alpha: wrap its mesh in unseen() (render/drawing.js)`);
     const own = (text.match(/new THREE\.ShaderMaterial\b/g) || []).length;
     if (own) shaders[name] = { makes: own, sharedAir: text.includes('#include <fog_fragment>') };
-    if (text.includes("setAttribute('color'") && !/\b(madeOf|dress|paints|townGeometry)\(|'aSurf'|\blandPart\b/.test(text)) painted.push(name); // (one that says what its shapes are made of is done)
+    if (text.includes("setAttribute('color'") && !/\b(made|madeOf|dress|paints|townGeometry)\(|'aSurf'|\blandPart\b/.test(text)) painted.push(name); // (one that says what its shapes are made of is done)
   }
   for (const k of Object.keys(K.materials)) if (!made.has(k)) errors.push(`${file}: nothing makes a ${k} any more: take it out`);
   for (const f of new Set([...Object.keys(shaders), ...Object.keys(K.shaders)])) {
     const is = JSON.stringify(shaders[f] || null), was = JSON.stringify(K.shaders[f] || null);
     if (is !== was) errors.push(`src/${f}: its own shaders are ${is}, and ${file} has ${was}: bring the list up to date, and see that the air reaches a new one`);
   }
-  for (const f of painted) if (!K.noSurface.includes(f)) errors.push(`src/${f}: colours shapes by hand and isn't in noSurface in ${file}: add it, so its surfaces aren't forgotten`);
-  for (const f of K.noSurface) if (!painted.includes(f)) errors.push(`${file}: src/${f} colours no shapes any more: take it out of noSurface`);
+  for (const f of painted) if (!(K.plain[f]?.length > 40)) errors.push(`src/${f}: colours shapes by hand and says of none of them what they are made of: say it (made.js, dress.js, land-surfaces.js), or say in \`plain\` in ${file} why plain is right`);
+  for (const f of Object.keys(K.plain)) if (!painted.includes(f)) errors.push(`${file}: src/${f} colours no shapes by hand any more, or says what they are made of: take it out of \`plain\``);
   const look = await finish(errors);
   // debug.views(): the islands its fixed views are of are in the world by those names
   const { world } = await realWorld(), views = source[join(SRC, 'debug-render.js')];
@@ -262,7 +332,7 @@ export default async function render() {
   await skyLight(errors);
   await touching(errors, TIERS);
   await lens(errors, TIERS);
-  const made25 = await surfaces(errors);
+  const made25 = await surfaces(errors), paced = await pacing(errors, TIERS);
   for (const p of new Set(places)) if (!world.islands.some((I) => I.name === p)) errors.push(`debug-render.js: a fixed view is of "${p}", and no island is called that`);
-  return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); ${painted.length} files still to say what things are made of; ${made25}; ${look}` };
+  return { errors, note: `${names.length} settings (${offered.join(' and ')} on the menu); ${made.size} kinds of material, ${Object.keys(shaders).length} files with shaders of their own (${Object.values(shaders).filter((x) => x.sharedAir).length} in the shared air); what everything is made of said, or why it is plain (${painted.length} files); ${made25}; ${paced}; ${look}` };
 }

@@ -10,7 +10,8 @@ Designs for work that **hasn't shipped yet**:
 - Phase 25: the light on the water (the renderer: light from the sky,
   surfaces, contact shade, air, reflections, TAA, still cel-shaded). Its
   design is a file of its own, [rendering-plan.md](rendering-plan.md).
-  25.1, the measuring, 25.2, the frame's bones (TAA, a cheaper sea), and 25.4, the air, are built;
+  25.1 to 25.10 are all built; left are 25.7, 25.9 and 25.10 to be played, and a phone
+  and an older laptop to be measured, and then its move to [shipped-plans.md](shipped-plans.md);
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - an idea not decided: weather with a place;

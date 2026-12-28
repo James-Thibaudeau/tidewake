@@ -47,7 +47,7 @@ function sceneTarget(name) {
 }
 
 export class Pipeline {
-  /** `f`: which parts to run (fx.js, fxFlags), and `f.draw`, the share of the canvas's width and height the scene is drawn at. */
+  /** `f`: which parts to run (fx.js, fxFlags), and `f.draw`, the share of the canvas's width and height the scene is drawn at (drawAt changes it). */
   constructor(renderer, camera, f) {
     this.renderer = renderer;
     this.f = f;
@@ -92,7 +92,7 @@ export class Pipeline {
     if (this.full?.x === w && this.full.y === h) return;
     this.full = { x: w, y: h };
     for (const t of [this.scene, this.behind, this.motion, this.inked, this.before, this.toned, this.edged]) t?.setSize(sw, sh);
-    this.contact?.setSize(sw, sh);
+    this.contact?.setSize(sw, sh, true);
     this.taa?.setSize(w, h);
     this.blur?.setSize(w, h);
     this.soft?.setSize(w, h);
@@ -101,6 +101,19 @@ export class Pipeline {
     const [fw, fh] = this.smaa ? [sw, sh] : [w, h];
     this.finish?.setSize(fw, fh); this.smaa?.setSize(fw, fh);
     this.cut();
+  }
+
+  /**
+   * Draw the scene at this share of the canvas from now on (fx.js: High, while frames run slow). It is no cut: the full picture so far is at the
+   * canvas's size and stays, and what the last frame left at the old size is kept until the next has read it (`fit`, in render and in contact.js).
+   */
+  drawAt(share) {
+    if (share === this.f.draw) return;
+    this.f.draw = share;
+    const sw = Math.max(1, Math.round(this.full.x * share)), sh = Math.max(1, Math.round(this.full.y * share));
+    for (const t of [this.scene, this.behind, this.motion]) t?.setSize(sw, sh);
+    this.contact?.setSize(sw, sh, false);
+    this.shafts?.setSize(sw, sh);
   }
 
   /** Forget the frames so far. */
@@ -184,6 +197,7 @@ export class Pipeline {
         U.uBack.value.multiplyMatrices(cut ? this.now : this.was, _inv.copy(this.now).invert());
         U.uShift.value.set(this.shift[0] / this.scene.width, this.shift[1] / this.scene.height);
       }
+      if (this.inked.width !== this.scene.width || this.inked.height !== this.scene.height) this.inked.setSize(this.scene.width, this.scene.height); // (drawAt)
       this.ink.draw(R, this.scene, this.inked, cam);
       picture = this.inked;
     }
