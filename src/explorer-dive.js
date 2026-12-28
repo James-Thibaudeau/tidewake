@@ -9,12 +9,13 @@
 //                and the breath's bubbles, which stop when the air does. The head,
 //                its hair and its hat are inside the helmet: hidden until you come up.
 //   poseDive()   over the pose on foot (Explorer.update, ctx.dive): leaning into
-//                the walk with the arms sculling, arms spread on a floating jump,
+//                the walk with the arms sculling, arms out to the sides, clear
+//                of the helmet, on a floating jump and the way down,
 //                the head tipped back up into an air bell, and hanging from the
 //                hose, arms up, when it hauls you out.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from './toon.js';
-import { clamp, damp } from './util.js';
+import { TAU, clamp, damp, lerp } from './util.js';
 import { NECK_Y } from './outfits.js';
 
 const BREATH = 18; // bubbles from the helmet at once
@@ -153,21 +154,35 @@ export function diveGear(explorer, scene, tier = 1) {
  */
 export function poseDive(ex, dt, t, ctx) {
   dt = Math.min(dt, 1 / 20);
-  const S = ctx.dive, D = (ex._dive ||= { bell: 0, haul: 0 });
+  const S = ctx.dive, D = (ex._dive ||= { bell: 0, haul: 0, on: 0, t: -1 });
   const bell = D.bell = damp(D.bell, S.bell ? 1 : 0, 5, dt), haul = D.haul = damp(D.haul, S.haul ? 1 : 0, 4, dt);
-  const move = ex.move, air = ex.air, slow = Math.sin(t * 1.7);
+  const move = ex.move, run = ex.stride, air = ex.air, slow = Math.sin(t * 1.7);
   // leaning into the water as you walk, more when you push; upright again in a bell
-  ex.torso.rotation.x += (0.16 * move + 0.1 * ex.stride) * (1 - bell) * (1 - air) - 0.12 * bell - 0.1 * haul;
+  ex.torso.rotation.x += (0.16 * move + 0.1 * run) * (1 - bell) * (1 - air) - 0.12 * bell - 0.1 * haul;
   // the helmet is heavy: the head rides steady, tips back up into the air of a bell
   ex.head.rotation.x += 0.1 * move * (1 - bell) - 0.42 * bell - 0.3 * haul;
+
+  // The arms are the dive's own, set whole and never added to the pose on foot:
+  // that eases on from wherever the arms were left, so whatever is added is added
+  // again every frame, and the hands end up inside the helmet.
+  // (eased in after a ladder, which has its own way of holding them)
+  if (Math.abs(t - D.t) > 0.25) D.on = 0;
+  D.t = t;
+  const on = D.on = damp(D.on, 1, 10, dt);
+  const up = Math.max(0, ex.rise), down = Math.max(0, -ex.rise), sink = Math.max(0, ex.crouch), reach = Math.cos(TAU * (ex.gait + 0.04)) * move;
   for (const A of Object.values(ex.arms)) {
-    const s = A.side, sh = A.shoulder.rotation, el = A.elbow.rotation;
-    // sculling: the arms held out from the sides, the hands sweeping slowly; spread wide on a floating jump
-    sh.z += s * (0.3 + 0.1 * slow + 0.55 * air) * (1 - haul) * (1 - bell * 0.6);
-    sh.x += 0.12 * Math.sin(t * 1.7 + s) * (1 - air) * (1 - haul);
-    el.x -= 0.25 * (1 - air) * (1 - haul);
-    // hauled up: both hands up on the hose
-    sh.x += (-2.7 - sh.x) * haul; sh.z += (s * 0.18 - sh.z) * haul; el.x += (-0.5 - el.x) * haul;
+    const s = A.side, fwd = -s * reach, paddle = Math.sin(t * 3.1 + s * 0.6);
+    // on the sand, sculling: held out from the sides, the hands sweeping slowly
+    let x = 0.4 * Math.sin(t * 1.7 + s) * (1 - 0.5 * move) - (0.3 + 0.3 * run) * fwd, z = 1.05 + 0.2 * slow + sink, e = -0.9 - 0.4 * run - 0.15 * fwd;
+    // floating: out to the sides, clear of the helmet, pushing down on the water going up and lifted by it coming down
+    x = lerp(x, -0.2 + 0.15 * paddle, air); z = lerp(z, 1.4 - 0.5 * up + 0.45 * down + 0.1 * paddle, air); e = lerp(e, -0.45 - 0.1 * paddle, air);
+    // in a bell: let down again
+    x = lerp(x, x * 0.6 - 0.1, bell); z = lerp(z, 0.45 + 0.06 * slow, bell); e = lerp(e, -0.6, bell);
+    // hauled up: both hands up for the hose, either side of the helmet
+    x = lerp(x, -2.7, haul); z = lerp(z, 0.4, haul); e = lerp(e, -0.5, haul);
+    const sh = A.shoulder.rotation, el = A.elbow.rotation;
+    sh.set(lerp(sh.x, x, on), 0, lerp(sh.z, s * z, on));
+    el.set(lerp(el.x, e, on), 0, lerp(el.z, 0, on));
   }
   // hanging from the hose the legs trail, turning slowly
   if (haul > 0.01) ex.root.rotation.z = Math.sin(t * 1.3) * 0.08 * haul;

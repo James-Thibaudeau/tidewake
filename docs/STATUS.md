@@ -6116,6 +6116,14 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
   back to the last bell: the `dive` check now walks home to the line from both chests at every site.
 - [x] The panel still said *"a chest is hidden here"* once the last chest was open, on dives and
   on islands alike, until you picked up something else.
+- [x] A silver shoal's fish were bare four-sided cones. They have a body, a forked tail, fins and
+  an eye now (`fishParts` in `dive-life-art.js`, 86 triangles each; on Low 34 fish of 58), are drawn in the
+  water's own material, so they dim at night instead of glowing, and wag as they swim.
+- [x] Jumping or falling under water, the diver's arms went inside the helmet. `poseDive` added its
+  pose to arms that the pose on foot eases on from, so it was added again every frame (four times
+  over at 60 frames a second, seven at 120). The dive now sets the arms whole: out to the sides, the
+  same at any frame rate, never nearer than 0.56 m to the middle of a 0.32 m helmet in a jump. The gallery
+  hid it, because the ship overhead posed the diver as well; it doesn't now, and has `at=fall`.
 - [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
   most of them).
 - [ ] The lines written since the words were approved (section 8 of
