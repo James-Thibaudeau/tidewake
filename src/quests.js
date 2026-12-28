@@ -89,7 +89,7 @@ const siteBeamMat = new THREE.ShaderMaterial({
   uniforms: { uTime: waveUniforms.uTime },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `uniform float uTime; varying vec2 vUv;
-    void main(){ float a = pow(1.0 - vUv.y, 1.5) * (0.5 + 0.22 * sin(uTime * 2.4 + vUv.y * 12.0 + vUv.x * 12.566));
+    void main(){ float a = pow(max(1.0 - vUv.y, 0.0), 1.5) * (0.5 + 0.22 * sin(uTime * 2.4 + vUv.y * 12.0 + vUv.x * 12.566));
       // colours are sRGB: decode, so they match with or without the linear post pipeline
       gl_FragColor = vec4(sRGBTransferEOTF(vec4(0.45, 0.95, 1.0, 1.0)).rgb, a);
       #include <colorspace_fragment>

@@ -914,7 +914,7 @@ const beaconMat = new THREE.ShaderMaterial({
   uniforms: { uTime: waveUniforms.uTime },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
   fragmentShader: `uniform float uTime; varying vec2 vUv;
-    void main(){ float a = pow(1.0 - vUv.y, 1.6) * (0.5 + 0.22 * sin(uTime * 3.0 + vUv.y * 14.0 + vUv.x * 12.566));
+    void main(){ float a = pow(max(1.0 - vUv.y, 0.0), 1.6) * (0.5 + 0.22 * sin(uTime * 3.0 + vUv.y * 14.0 + vUv.x * 12.566));
       // colours are sRGB: decode, so they match with or without the linear post pipeline
       gl_FragColor = vec4(sRGBTransferEOTF(vec4(1.0, 0.82, 0.3, 1.0)).rgb, a);
       #include <colorspace_fragment>
@@ -1257,6 +1257,7 @@ export class IslandStreamer {
       beam.add(b1, b2);
       // (out in the far sea the way up goes right by it: from inside its glow you would see nothing else, so it fades as you come up to it)
       if (this.world.sea === 'far') glow.onBeforeRender = (_r, _s, cam) => { glow.material.opacity = (0.25 + glow.userData.night * 0.75) * smoothstep(12, 34, Math.hypot(cam.matrixWorld.elements[12] - glow.matrixWorld.elements[12], cam.matrixWorld.elements[13] - glow.matrixWorld.elements[13], cam.matrixWorld.elements[14] - glow.matrixWorld.elements[14])); };
+      glow.userData.night = 0; // (until animate() says: with no number here a far port's lamp would be drawn as a black square)
       glow.name = beam.name = 'lamp';   // (put out while you stand up there with it: ashore/town-inside.js)
       group.add(glow, beam);
       this.lamps.push({ owner: I, glow, beam });

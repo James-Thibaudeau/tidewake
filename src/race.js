@@ -148,7 +148,7 @@ function buoyGeometry(finish) {
 
 const beamVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }';
 const beamFrag = `uniform float uTime; uniform vec3 uColor; uniform float uAlpha; varying vec2 vUv;
-  void main(){ float a = pow(1.0 - vUv.y, 1.4) * (0.55 + 0.2 * sin(uTime * 2.6 + vUv.y * 11.0 + vUv.x * 12.566)) * uAlpha;
+  void main(){ float a = pow(max(1.0 - vUv.y, 0.0), 1.4) * (0.55 + 0.2 * sin(uTime * 2.6 + vUv.y * 11.0 + vUv.x * 12.566)) * uAlpha;
     // colours are sRGB: decode, so they match with or without the linear post pipeline
     gl_FragColor = vec4(sRGBTransferEOTF(vec4(uColor, 1.0)).rgb, a);
     #include <colorspace_fragment>
