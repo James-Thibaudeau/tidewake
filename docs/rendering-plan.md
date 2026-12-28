@@ -2,7 +2,8 @@
 
 **Status: 25.1 (measuring), 25.2 (the bones), 25.3 (the finish) and 25.4 (the air) are
 built. 25.5 (light from the sky, and what things are made of, on the ship and one beach) is
-built and waits for a yes on its look before 25.6 takes it everywhere. 25.8 (the sea
+built, and on 2026-12-27 its look got its yes: everything gets it. 25.6 (surfaces everywhere)
+is under way in four parts; 25.6b, the islands and the shared props, is built. 25.8 (the sea
 reflects) is built and played; a little flicker is left for 25.8b.** A frame costs 40% less at sea than before 25.2, with steadier edges, and each
 hour and weather has an exposure and colours of its own. Written 2026-12-25
 against `a48168b`; the costs below are from before 25.2 (after it: *As built: 25.2*).
@@ -336,9 +337,9 @@ and compared.
 | 25.2 | **Bones. Built.** `fx.js` split into `src/render/`; a copy of the solid scene before the sea; the motion buffer; TAA; drawing at 75%; a cheaper sea that looks the same (see *As built: 25.2*) | 25.1 |
 | 25.3 | **Finish. Built.** Exposure, tone curve, a mood for each hour and weather, bloom for lights alone, dither (see *As built: 25.3*) | 25.1 |
 | 25.4 | **Air. Built.** The new fog chunk; every weather's range held (see *As built: 25.4*) | 25.1 |
-| 25.5 | **Sky light and one slice. Built, waiting for the verdict.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
-| — | **You look at it and say yes, or what to change** | 25.5 |
-| 25.6 | **Surfaces everywhere:** (a) ships, people, creatures; (b) islands and props; (c) towns; (d) the hand-built levels | the yes |
+| 25.5 | **Sky light and one slice. Built.** The cube, the ambient, the toon patch, surface maps, on **your ship and one beach only** (see *As built: 25.5*) | 25.2, 25.3 |
+| — | **You look at it and say yes, or what to change. Yes, everywhere (2026-12-27)** | 25.5 |
+| 25.6 | **Surfaces everywhere**, in four parts at once: (a) people, creatures, other ships and the dive sites; (b) every generated island and the shared props, **built** (see *As built: 25.6b*); (c) the towns; (d) the hand-built levels and their landmarks at sea | the yes; (b) first, as the others use its props |
 | 25.7 | **Where things touch. Built, waiting to be played.** Occlusion, contact shadows, the near cascade (see *As built: 25.7*) | 25.2, 25.5 |
 | 25.8 | **The sea reflects. Built** (see *As built: 25.8*) | 25.2, 25.5 |
 | 25.8b | **Touch-up: steadier reflections.** Played, they still flicker a little by day and more at night (see *To do: 25.8b*) | 25.8 |
@@ -348,7 +349,8 @@ and compared.
 - **25.3 and 25.4 can run beside 25.2** once 25.1 is in: the finish, the fog
   chunk and the frame's bones are different code. All three touch `fx.js`,
   so 25.2 should land its split first.
-- **25.6's four parts can run at once.** They touch different files.
+- **25.6's four parts can run at once.** They touch different files. (b) has the shared props, so it
+  merges first; the others then merge `main` into theirs and check again.
 - **The slice comes before the sweep on purpose.** Whether it still looks
   like Tidewake can only be judged by looking, and it is cheap to change on
   one ship and dear across 38 files.

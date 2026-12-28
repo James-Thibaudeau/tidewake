@@ -6,7 +6,7 @@
 // A crumbling piece is drawn on its own so it can shake and fall
 // (volcanic-life.js); the glow in its cracks comes from emberParts().
 import * as THREE from 'three';
-import { part, jitter } from '../props.js';
+import { part, landPart, jitter, dress } from '../props.js';
 
 const C = {
   basalt: '#5a5254', basaltDark: '#3d3537', basaltTop: '#7b7072', basaltTop2: '#6c6163',
@@ -20,7 +20,7 @@ function placed(geo, color, p, t = {}, extra = {}) {
   const g = part(geo, color, { ...t, ...extra });
   g.rotateY(p.rot || 0);
   g.translate(p.cx, 0, p.cz);
-  return g;
+  return dress(g, color, { ...t, ...extra });
 }
 
 const seedOf = (p) => Math.floor(Math.abs(p.cx * 13.1 + p.cz * 7.3)) % 997;
@@ -177,7 +177,7 @@ export function causewayParts(p) {
  */
 export function lookoutBasaltParts(tree, discs) {
   const P = [];
-  const at = (g, color, t, extra = {}) => { const q = part(g, color, { ...t, ...extra }); q.translate(tree.x, 0, tree.z); return q; };
+  const at = (g, color, t, extra = {}) => landPart(g, color, { ...t, ...extra }).translate(tree.x, 0, tree.z);
   const y0 = tree.base - 0.5, H = tree.top - y0;
   P.push(at(hex(1.12, 1.15, H), C.basalt, { y: y0 + H / 2 }, { c2: C.basaltDark, split: 0.2 }));
   P.push(at(hex(1.08, 1.12, 0.1), C.basaltTop, { y: tree.top }));

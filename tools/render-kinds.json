@@ -71,7 +71,6 @@
     "ashore/avalanche-art.js",
     "ashore/cinderhorn-life.js",
     "ashore/cinderhorn.js",
-    "ashore/coast-art.js",
     "ashore/deep-art.js",
     "ashore/dive-art.js",
     "ashore/dive-kit.js",
@@ -79,8 +78,6 @@
     "ashore/frostspire.js",
     "ashore/grove.js",
     "ashore/gully.js",
-    "ashore/inland-art.js",
-    "ashore/levelgen.js",
     "ashore/moves.js",
     "ashore/ridge-art.js",
     "ashore/ridge.js",
@@ -89,19 +86,16 @@
     "ashore/town-art.js",
     "ashore/town-inside.js",
     "ashore/tumbledown-art.js",
-    "ashore/volcanic-life.js",
     "ashore/wreck.js",
     "ashore/yeti.js",
     "elder-tree.js",
     "ghost-model.js",
     "outfit-kit.js",
-    "props.js",
     "sea-arch.js",
     "sea-ridge.js",
     "sea-spire.js",
     "sea-town.js",
     "sea-volcano.js",
-    "sea-wonders.js",
-    "world.js"
+    "sea-wonders.js"
   ]
 }

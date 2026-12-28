@@ -12,8 +12,7 @@
 // ashore at scale 1 (levelgen.js), at sea a small model on the island's high
 // ground (world.js, scaled up so it reads from the deck), and in the gallery.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { part, jitter, propMaterial, thinOutline } from '../props.js';
+import { landPart as part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { TAU } from '../util.js';
 import { C, box, cylG, lump, footing, beam, boatLines } from './set-piece-bits.js';
 import { MORE_KITS } from './set-piece-more.js';
@@ -47,7 +46,7 @@ const KITS = {
     const P = [];
     footing(1.75, P);
     P.push(part(cylG(1.32, 1.52, 2.6, 12), C.tower, { y: 0.1 + 1.3, c2: C.tower2, split: 0.2 }));
-    P.push(part(cylG(1.22, 1.32, 1.3, 12), C.band, { y: 2.7 + 0.65, c2: C.band2, split: 0.3 }));
+    P.push(part(cylG(1.22, 1.32, 1.3, 12), C.band, { y: 2.7 + 0.65, c2: C.band2, split: 0.3, surf: 'plaster' }));
     P.push(part(cylG(1.12, 1.22, 1.9, 12), C.tower, { y: 4.0 + 0.95, c2: C.tower2, split: 0.3 }));
     // the broken top: teeth of wall round the rim, ragged
     const teeth = [0.9, 0.35, 1.25, 0.6, 0.15, 1.5, 0.8, 0.4];
@@ -55,7 +54,7 @@ const KITS = {
       const a = (k / teeth.length) * TAU;
       P.push(part(box(0.78, h, 0.32), k % 3 ? C.tower : C.tower2, { x: Math.cos(a) * 1.0, z: Math.sin(a) * 1.0, y: 5.9 + h / 2, ry: -a + Math.PI / 2 }));
     });
-    P.push(part(box(0.72, 1.45, 0.16), C.glass, { y: 0.85, z: 1.47 }));
+    P.push(part(box(0.72, 1.45, 0.16), C.glass, { y: 0.85, z: 1.47, surf: 'plain' })); // (a doorway, and dark)
     for (const [y, a] of [[2.0, 0.9], [4.4, -0.6], [5.3, 2.4]]) P.push(part(box(0.24, 0.55, 0.1), C.glass, { y, x: Math.sin(a) * 1.2, z: Math.cos(a) * 1.2, ry: a }));
     // ivy up one side, and fallen stones at its foot
     for (let k = 0; k < 6; k++) P.push(part(lump(0.32 + (k % 3) * 0.08, 40 + k), C.ivy, { x: -1.15 - (k % 2) * 0.05, y: 0.6 + k * 0.62, z: -0.5 + Math.sin(k) * 0.3, sx: 0.5 }));
@@ -175,7 +174,7 @@ const KITS = {
     // the pennant on its pole
     P.push(beam([0, top + 2.8, 0], [0, top + 3.75, 0], 0.08, C.spar));
     const f = new THREE.ConeGeometry(0.3, 1.15, 3);
-    flag.push(part(f, C.band, { rz: -Math.PI / 2, x: 0.6, sz: 0.12, c2: C.band2, split: 0.3 }));
+    flag.push(part(f, C.band, { rz: -Math.PI / 2, x: 0.6, sz: 0.12, c2: C.band2, split: 0.3, surf: 'cloth' }));
     return { body: P, moving: [{ parts: flag, pivot: [0, top + 3.45, 0], wave: 0.35 }] };
   },
 
@@ -184,8 +183,8 @@ const KITS = {
     // the silk, still holding some air: eight gores from its mouth to its crown, lying over to the side
     const prof = [[0.26, 0], [0.42, 0.35], [0.98, 1.0], [1.36, 1.7], [1.42, 2.25], [1.16, 2.8], [0.62, 3.15], [0.001, 3.25]].map(([r, y]) => new THREE.Vector2(r, y));
     for (let k = 0; k < 8; k++) silk.push(part(new THREE.LatheGeometry(prof, 2, (k / 8) * TAU, TAU / 8), k % 2 ? C.silk2 : C.silk, { rz: lean }));
-    silk.push(part(cylG(0.32, 0.32, 0.2, 10), C.band2, { rz: lean }));
-    silk.push(part(cylG(0.4, 0.46, 0.1, 10), C.band2, { rz: lean, x: Math.sin(-lean) * 3.2, y: Math.cos(lean) * 3.2 }));
+    silk.push(part(cylG(0.32, 0.32, 0.2, 10), C.band2, { rz: lean, surf: 'cloth' }));
+    silk.push(part(cylG(0.4, 0.46, 0.1, 10), C.band2, { rz: lean, surf: 'cloth', x: Math.sin(-lean) * 3.2, y: Math.cos(lean) * 3.2 }));
     // the basket on its side, its ropes slack to the mouth, its sandbags spilt
     const B = [-1.75, 0.42, 0.1];
     P.push(part(cylG(0.46, 0.38, 0.72, 10), C.wicker, { x: B[0], y: B[1], z: B[2], rz: -1.25, c2: C.wicker2, split: 0.35 }));
@@ -305,9 +304,8 @@ const glowMaterial = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 /** The parts as one mesh and its ink line (none on what glows, or on falling water). */
 function meshOf(parts, own, { glow = false, inked = !glow } = {}) {
-  const geo = mergeGeometries(parts);
+  const geo = merge(parts);
   for (const p of parts) p.dispose();
-  geo.computeBoundingSphere();
   own.push(geo);
   const g = new THREE.Group(), mesh = new THREE.Mesh(geo, glow ? glowMaterial : propMaterial);
   g.add(mesh);

@@ -5,7 +5,7 @@
 // front, y = 0 its foot, to the same numbers as its solids, and each has one
 // thing that stands up out of the trees, so it can be told from the sea.
 import * as THREE from 'three';
-import { part, jitter } from '../props.js';
+import { landPart as part, jitter, dress } from '../props.js';
 import { TAU, clamp } from '../util.js';
 import { C, box, cylG, lump, beam, strake, pitched } from './set-piece-bits.js';
 import { FOOTING, SHRINE, POOL_RIM, CAVE, BOW, COTTAGE, BEACH, HULL } from './set-pieces.js';
@@ -106,7 +106,7 @@ export const MORE_KITS = {
     for (const s of [-1, 1]) for (let k = 0; k < 8; k++) {
       const u0 = [0.1, 0.0, 0.16, 0.05, 0.2, 0.02, 0.12, 0.06][(k + (s > 0 ? 3 : 0)) % 8];
       if (s > 0 && k === 5) { S.push(strake(at(s), 0.5, 1, k / 8, (k + 1) / 8, 5, 0.09, () => [0, 0, W.aft], C.wreck, { flip: true })); continue; } // (one stove in)
-      S.push(strake(at(s), u0, 1, k / 8 + 0.004, (k + 1) / 8, 7, 0.09, (u) => [0, 0, W.aft + (stemZ(0.5) - W.aft) * u * 0.8], k === 6 ? C.gown2 : k % 2 ? C.wreck : C.wreck2, { flip: s > 0 }));
+      S.push(strake(at(s), u0, 1, k / 8 + 0.004, (k + 1) / 8, 7, 0.09, (u) => [0, 0, W.aft + (stemZ(0.5) - W.aft) * u * 0.8], k === 6 ? C.gown2 : k % 2 ? C.wreck : C.wreck2, { flip: s > 0, surf: 'wood' }));
     }
     // her stem, her rail, the ribs showing where she broke
     S.push(...chain([0, 0.25, 0.5, 0.75, 1, 1.12].map((v) => [0, v * W.high + 0.3 * v, stemZ(v) + 0.04]), 0.2, C.wreck2));
@@ -125,7 +125,7 @@ export const MORE_KITS = {
     her.push(part(new THREE.SphereGeometry(0.2, 10, 8), C.skin, { y: 2.76, z: 1.72, sy: 1.12 }));
     her.push(part(lump(0.24, 451, 0.1), C.hair, { y: 2.85, z: 1.6, sy: 1.05 }), beam([0, 2.8, 1.52], [0, 2.1, 1.12], 0.2, C.hair, 0.1, { n: 7 }), part(new THREE.TorusGeometry(0.2, 0.035, 5, 10), C.gilt, { y: 2.95, z: 1.66, rx: 1.2 }));
     for (const s of [-1, 1]) her.push(part(new THREE.SphereGeometry(0.13, 8, 6), C.gown, { x: s * 0.27, y: 2.4, z: 1.52 }), part(box(0.075, 0.02, 0.03), C.socket, { x: s * 0.08, y: 2.775, z: 1.9, rz: s * 0.25 }));
-    her.push(part(new THREE.ConeGeometry(0.035, 0.1, 4), C.skin, { y: 2.74, z: 1.925 }), part(box(0.07, 0.022, 0.03), C.band, { y: 2.655, z: 1.89 }));
+    her.push(part(new THREE.ConeGeometry(0.035, 0.1, 4), C.skin, { y: 2.74, z: 1.925 }), part(box(0.07, 0.022, 0.03), C.band, { y: 2.655, z: 1.89, surf: 'plain' }));
     // (one arm back along the bow, the other bent across her to a gilt star at her breast)
     her.push(beam([-0.29, 2.38, 1.5], [-0.42, 1.85, 1.08], 0.08, C.skin, 0.06), beam([0.3, 2.38, 1.52], [0.4, 2.02, 1.6], 0.08, C.skin, 0.07), beam([0.4, 2.04, 1.6], [0.08, 2.16, 1.86], 0.07, C.skin, 0.055));
     for (const a of [0, 1, 2]) her.push(part(box(0.07, 0.3, 0.05), C.gilt, { y: 2.24, z: 1.84, rx: -0.4, rz: (a / 3) * Math.PI }));
@@ -226,8 +226,8 @@ export const MORE_KITS = {
     });
     // the post: driftwood, a carved turtle on its head, painted, and rags tied under it
     P.push(beam([Q.x, -FOOTING, Q.z], [Q.x + 0.06, Q.top - 0.4, Q.z], 0.17, C.drift, 0.12, { c2: C.drift2, split: 0.35, n: 7 }));
-    for (const [y, color] of [[1.1, C.flagRed], [1.32, C.gilt], [2.3, C.shrineRoof], [2.52, C.flagRed]]) P.push(part(cylG(0.17, 0.175, 0.15, 7), color, { x: Q.x + 0.03, z: Q.z, y }));
-    turtle(0.52, (g) => P.push(g.rotateX(-1.2).rotateY(Math.PI).translate(Q.x + 0.05, Q.top - 0.66, Q.z + 0.08)), 0, [C.shrineRoof, C.gilt, C.flagYellow]);
+    for (const [y, color] of [[1.1, C.flagRed], [1.32, C.gilt], [2.3, C.shrineRoof], [2.52, C.flagRed]]) P.push(part(cylG(0.17, 0.175, 0.15, 7), color, { x: Q.x + 0.03, z: Q.z, y, surf: 'spar', along: 1 }));
+    turtle(0.52, (g) => P.push(dress(g, null, { surf: 'planed' }).rotateX(-1.2).rotateY(Math.PI).translate(Q.x + 0.05, Q.top - 0.66, Q.z + 0.08)), 0, [C.shrineRoof, C.gilt, C.flagYellow]);
     const rags = [[C.flagRed, 0.6], [C.flagYellow, 0.45], [C.flagBlue, 0.52]].map(([color, l], k) => part(box(l, 0.13, 0.03), color, { x: l / 2 + 0.1, y: -0.17 * k, rz: -0.25 - k * 0.12 }));
     moving.push({ parts: rags, pivot: [Q.x + 0.04, Q.top - 0.95, Q.z], wave: 0.5 });
     // a rail of driftwood round the back, and tufts of beach grass

@@ -46,7 +46,7 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `show=island&piece=<kind>&at=piece` (the island the world gives it; `pick=1` the next). Ashore:
   `show=level&piece=<kind>&at=piece&view=spot`. Sheets `pieces`, `pieces-round`, `pieces-new` (the last six), `pieces-ashore`, `pieces-sea`.
 - `surface`: what things are made of (Phase 25.5): `show=surface&view=spot`, `kind=<one of them>` or all, each on a ball and a block.
-  Sheets `surfaces`, `surfaces-ship`, `surfaces-beach` (Thorn Cove, the one dressed beach: `show=level&name=Thorn Cove&at=beach|sand&view=spot`).
+  Sheets `surfaces`, `surfaces-ship`, `surfaces-beach` (Thorn Cove: `show=level&name=Thorn Cove&at=beach|sand&view=spot`), `surfaces-islands` (an island of every biome, on foot, at sea and in a storm).
 - `cairn`: his last cairn (Phase 24.5): alone, `show=cairn&view=spot`, with `lift=0..1` (the top stone) and `explorer=1`;
   on the far island that has it, `at=stand|page|beach` ashore and `at=sea|sail|island` at sea (`from=<degrees>` turns the landing).
   Sheets `cairn`, `cairn-places`.

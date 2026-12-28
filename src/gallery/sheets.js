@@ -103,6 +103,11 @@ const MIRROR_ROWS = {
   cliffs: { show: 'island', name: 'Frostspire', at: 'deck', view: 'spot' }, port: { show: 'town', port: 'Lanternfall', view: 'deck' }, quay: { show: 'town', port: 'Lanternfall', at: 'quay', view: 'spot' },
   'still water ashore': { show: 'level', biome: 'tropical', plan: 'climb', at: 'moat', view: 'spot', waves: '0.2' }, 'among islets': { show: 'level', biome: 'temperate', plan: 'islets', at: 'moat', view: 'spot', waves: '0.2' },
 };
+// (25.6b: a real island of each biome off its beach; the russet one is the cairn's, on the far sea)
+const ISLAND_ROWS = {
+  ...Object.fromEntries(Object.entries({ temperate: 'Moon Island', tropical: 'Juniper Spire', cold: 'Whisper Island', volcanic: 'Puffin Heights', rocky: 'Cobalt Isle' }).map(([biome, name]) => [biome, { show: 'island', name, at: 'surf', view: 'spot' }])),
+  russet: { show: 'cairn', at: 'sea', view: 'spot' },
+};
 const surfaceRows = (base, rows) => ({ cols: 4, cells: Object.entries(rows).flatMap(([name, q]) => SURFACE_LIGHTS.map(([light, weather]) => surfaceCell(base, name, q, light, weather))) });
 
 export const SHEETS = {
@@ -112,7 +117,11 @@ export const SHEETS = {
       ...['tank', 'reef', 'kelp', 'wreck', 'ice'].map((kind) => ({ label: `under water · ${kind}`, q: { ...(base.fx ? { fx: base.fx } : {}), show: 'dive', kind, view: 'spot' } }))] }) },
   'surfaces': { about: 'Every surface there is, on a ball and a block, in every light', tile: LANDSCAPE, make: (base) => ({ cols: 2, cells: SURFACE_LIGHTS.map(([light, weather]) => surfaceCell(base, 'all', { show: 'surface', view: 'spot' }, light, weather)) }) },
   'surfaces-ship': { about: "What the player's ship is made of, near and close, in every light", tile: LANDSCAPE, make: (base) => surfaceRows(base, { ship: { show: 'ship', tier: '3', view: 'quarter' }, bow: { show: 'ship', tier: '2', view: 'bow' }, helm: { show: 'ship', tier: '3', view: 'helm' }, figurehead: { show: 'ship', tier: '5', view: 'stem' }, 'his ship': { show: 'ship', tier: '4', hull: 'his', view: 'stern' } }) },
-  'surfaces-beach': { about: 'What the one dressed beach (Thorn Cove) is made of, in every light', tile: LANDSCAPE, make: (base) => surfaceRows(base, Object.fromEntries(['beach', 'sand'].map((at) => [at, { show: 'level', name: 'Thorn Cove', at, view: 'spot', waves: '0.2' }]))) },
+  'surfaces-beach': { about: 'What a beach is made of (Thorn Cove, the first that was dressed), in every light', tile: LANDSCAPE, make: (base) => surfaceRows(base, Object.fromEntries(['beach', 'sand'].map((at) => [at, { show: 'level', name: 'Thorn Cove', at, view: 'spot', waves: '0.2' }]))) },
+  'surfaces-islands': { about: 'What an island of every biome is made of (25.6b): the beach, the way up, a cliff and the same island at sea, by day; then its beach and the way up in a storm', tile: LANDSCAPE, make: (base) => ({ cols: 6, cells: Object.entries(ISLAND_ROWS).flatMap(([biome, atSea]) => {
+    const level = (plan, at) => ({ show: 'level', biome, plan, at, view: 'spot', waves: '0.2', dist: '2500' }), P = biome === 'volcanic' ? 'terraces' : 'spine';
+    return [['beach', level(P, 'sand')], ['way up', level(P, 'cliff')], ['cliff', level('climb', 'cliff')], ['at sea', atSea], ['beach', level(P, 'sand'), 'storm'], ['way up', level(P, 'cliff'), 'storm']].map(([name, q, weather]) => surfaceCell(base, `${biome}, ${name}`, q, 'noon', weather));
+  }) }) },
   'sea-mirror': { about: 'What the sea mirrors: a ship, cliffs, a port and its lights, and still water ashore, at noon, sunset, night and in a storm', tile: LANDSCAPE, make: (base) => surfaceRows(base, MIRROR_ROWS) },
   // ---- outfits: where clothes meet
   'tops-back': { about: 'Every top with every bag, from behind', tile: PORTRAIT, make: grid('top', ids('top'), 'extra', ids('extra'), { show: 'outfit', view: 'back' }) },

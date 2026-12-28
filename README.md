@@ -168,7 +168,6 @@ src/
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the twelve flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
                   + flower-art.js (a flower ashore, glowing after dark) + flower-play.js (picking it),
-                  beach-surfaces.js (the one beach that says what it is made of, so far),
                   critters.js (crabs that bump you
                   back and gulls that swoop, on generated islands: where they go and what
                   they do) + critter-art.js (how they look, by biome), anchor-drag.js (the anchor in a storm while
@@ -390,7 +389,7 @@ src/
   render/sea-mirror.js what the sea mirrors, in thin painted slices: the sky, and the ship, cliffs and towns
   render/sea-picture.js the small picture of them it paints from, as seen from under the water
   render/sky-rules.js its sums: a cube's nine numbers, how much of the sky and how bright (pure)
-  render/surfaces.js what things are made of, as data: 22 surfaces and plain, and the limits that keep them drawn (pure)
+  render/surfaces.js what things are made of, as data: 24 surfaces and plain, and the limits that keep them drawn (pure)
   render/surface-paint.js paints their marks: seams, cracks, ripples (pure)
   render/surface-maps.js those marks as one texture array
   render/surface-geo.js tells a shape what it is made of (aSurf), and evens parts up before a merge

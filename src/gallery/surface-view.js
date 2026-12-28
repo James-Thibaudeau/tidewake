@@ -1,6 +1,6 @@
 // The gallery's look at what things are made of (Phase 25.5: render/surfaces.js): every surface on a ball and on a
 // block, in a row or alone. `kind` is which (`all`: the lot); under any light and weather, as anything else.
-// The sheets are `surfaces`, `surfaces-ship` and `surfaces-beach`.
+// The sheets are `surfaces`, `surfaces-ship`, `surfaces-beach` and `surfaces-islands`.
 import * as THREE from 'three';
 import { SURFACE_NAMES } from '../render/surfaces.js';
 import { madeOf } from '../render/surface-geo.js';

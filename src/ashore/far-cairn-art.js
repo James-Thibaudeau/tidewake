@@ -7,8 +7,7 @@
 // stone, 0 where he left it … 1 held clear of the page, tipped back into the hands of whoever stands at the angle
 // `from` round it (0: in front; cairn-play.js).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { part, jitter, propMaterial, thinOutline } from '../props.js';
+import { landPart as part, merge, jitter, propMaterial, thinOutline } from '../props.js';
 import { C, box, footing, beam } from './set-piece-bits.js';
 import { STONES, PAGE_Y, POLE, LIFTED } from './far-cairn.js';
 import { TAU } from '../util.js';
@@ -35,9 +34,8 @@ export function buildFarCairn({ scale = 1 } = {}) {
   group.add(inner);
   /** Parts as one mesh and its ink line. */
   const add = (parts, to = inner) => {
-    const geo = mergeGeometries(parts);
+    const geo = merge(parts);
     for (const p of parts) p.dispose();
-    geo.computeBoundingSphere();
     own.push(geo);
     const ink = new THREE.Mesh(geo, thinOutline), g = new THREE.Group();
     ink.userData.lod = 'outline';

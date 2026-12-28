@@ -40,6 +40,8 @@ export const SURFACES = {
   glass: { rough: 0.06, metal: 0, mirror: 0.6, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   skin: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 1, mark: 0, wash: 0, wet: 0, drift: 0 },
   cloth: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 0.5, mark: 0.08, wash: 0, wet: 0.12, drift: 0 },
+  cliff: { rough: 0.8, metal: 0, mirror: 0, bump: 0.6, grain: 3.4, mark: 0.26, wash: 0.07, wet: 0.34, drift: 1 },     // stone on a big face: its cracks come in patches, so the tile doesn't show
+  ash: { rough: 1, metal: 0, mirror: 0, bump: 0, grain: 2.8, mark: 0.2, wash: 0.08, wet: 0, drift: 1 },               // black sand and cinders: they drink the rain (a pool on black ground reads as ice)
 };
 export const SURFACE_NAMES = Object.keys(SURFACES);
 

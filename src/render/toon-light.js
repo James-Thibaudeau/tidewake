@@ -11,7 +11,7 @@
 //   rain         what faces up goes darker, and lies in hard-edged pools that mirror the sky
 // None of it goes over surfaces.js's MOST, so nothing here blooms.
 import * as THREE from 'three';
-import { FADE, MOST, SHINE, STEPS, WET, AXIS, SURFACE_NAMES, SHORE, surfacesGlsl } from './surfaces.js';
+import { FADE, MOST, SHINE, STEPS, WET, AXIS, SURFACES, SURFACE_NAMES, SHORE, surfacesGlsl } from './surfaces.js';
 import { surfaceMaps } from './surface-maps.js';
 import { skyUniforms } from './sky-light.js';
 
@@ -40,8 +40,10 @@ const num = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 const VERT_HEAD = /* glsl */ `
 attribute float aSurf;
 flat varying float vSurf;
+varying float vSurfWet; // (how it takes the rain blends from point to point, as the paint does: where snow meets grass the wet has no teeth)
 varying vec3 vSurfPos;
 varying vec3 vSurfNor;
+const float SURF_WET[${SURFACE_NAMES.length}] = float[${SURFACE_NAMES.length}](${Object.values(SURFACES).map((S) => num(S.wet)).join(', ')});
 `;
 // (in metres, whatever the thing is scaled by: a mast is a short pole drawn out)
 const VERT = /* glsl */ `
@@ -52,6 +54,7 @@ const VERT = /* glsl */ `
 			surfTurn = surfTurn * mat3( instanceMatrix );
 		#endif
 		vSurf = aSurf;
+		vSurfWet = SURF_WET[ int( aSurf + 0.5 ) % ${AXIS} ];
 		vSurfPos = position * vec3( length( surfTurn[ 0 ] ), length( surfTurn[ 1 ] ), length( surfTurn[ 2 ] ) );
 		vSurfNor = normal;
 	}
@@ -67,6 +70,7 @@ uniform float uSurfBump;
 uniform float uWet;
 uniform float uShore;
 flat varying float vSurf;
+varying float vSurfWet;
 varying vec3 vSurfPos;
 varying vec3 vSurfNor;
 ${surfacesGlsl()}
@@ -93,11 +97,12 @@ const MARKS = /* glsl */ `
 		if ( surfNo > 0 && uSurfOn > 0.5 ) {
 			int id = surfNo % ${AXIS}, axis = surfNo / ${AXIS};
 			vec4 B = SURF_B[ id ];
+			float wets = vSurfWet;
 			if ( id == ${SAND} ) {
 				// sand the sea has just been over, along a line of its own (metres up, and wandering)
 				vec3 world = cameraPosition - vViewPosition * mat3( viewMatrix );
 				float edge = textureGrad( uSurfMaps, vec3( world.xz / 7.0, 0.0 ), surfPx.xz / 7.0, surfPy.xz / 7.0 ).a;
-				if ( world.y < uShore + edge * 0.5 ) { id = ${WET_SAND}; B = SURF_B[ id ]; diffuseColor.rgb *= vec3( 0.74, 0.69, 0.62 ); }
+				if ( world.y < uShore + edge * 0.5 ) { id = ${WET_SAND}; B = SURF_B[ id ]; wets = B.w; diffuseColor.rgb *= vec3( 0.74, 0.69, 0.62 ); }
 			}
 			surfA = SURF_A[ id ];
 			float near = 1.0 - smoothstep( ${num(FADE[0])}, ${num(FADE[1])}, length( vViewPosition ) );
@@ -122,12 +127,12 @@ const MARKS = /* glsl */ `
 				float far2 = max( dot( along, along ), dot( across, across ) );
 				surfN = normalize( normal + ( along * lean.x + across * lean.y ) * ( far2 > 0.0 ? inversesqrt( far2 ) : 0.0 ) );
 			}
-			if ( uWet > 0.0 && B.w > 0.0 ) {
+			if ( uWet > 0.0 && wets > 0.0 ) {
 				float up = smoothstep( 0.5, 0.6, inverseTransformDirection( normal, viewMatrix ).y );
 				if ( up > 0.0 ) {
 					float lie = textureGrad( uSurfMaps, vec3( vSurfPos.xz / ${num(WET.patch)}, 0.0 ), surfPx.xz / ${num(WET.patch)}, surfPy.xz / ${num(WET.patch)} ).a;
-					float pool = up * near * surfCut( lie + ( uWet - 1.0 ) * 0.4 - 0.05, 0.03 );
-					diffuseColor.rgb *= 1.0 - B.w * uWet * up;
+					float pool = up * near * surfCut( lie + ( uWet - 1.0 ) * 0.4 - 0.05, 0.03 ) * min( wets * 12.5, 1.0 );
+					diffuseColor.rgb *= 1.0 - wets * uWet * up;
 					surfA.x = mix( surfA.x, ${num(WET.rough)}, pool );
 					surfA.z = max( surfA.z, ${num(WET.mirror)} * pool );
 					surfN = normalize( mix( surfN, normal, pool * 0.7 ) );
@@ -151,8 +156,9 @@ const FINISH = /* glsl */ `
 			// metal: its own colour, lighter and darker as the sky it shows is; anything else: the sky laid over it, more at a glancing angle
 			float away = 1.0 - max( dot( surfN, toEye ), 0.0 ), glance = 0.25 + 0.25 * step( 0.45, away ) + 0.5 * step( 0.72, away );
 			// (…and where it shows something dark, deeper in its own colour: gold goes amber and not olive)
+			// (max: far off, some graphics cards make the bare root of a small number no number at all, and that spreads through the bloom as black blocks)
 			vec3 own = material.diffuseColor / max( max( material.diffuseColor.r, material.diffuseColor.g ), max( material.diffuseColor.b, 1e-3 ) );
-			vec3 metal = outgoingLight * mix( vec3( 1.0 ), mix( vec3( 1.0 ), hue, 0.1 ) * mix( sqrt( own ), vec3( 1.0 ), clamp( lit, 0.0, 1.0 ) ) * lit, surfA.z );
+			vec3 metal = outgoingLight * mix( vec3( 1.0 ), mix( vec3( 1.0 ), hue, 0.1 ) * mix( sqrt( max( own, 0.0 ) ), vec3( 1.0 ), clamp( lit, 0.0, 1.0 ) ) * lit, surfA.z );
 			vec3 other = mix( outgoingLight, hue * ( lit * uSkyMean ), surfA.z * glance );
 			outgoingLight = mix( other, metal, surfA.y );
 		}

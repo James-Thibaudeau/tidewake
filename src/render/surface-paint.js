@@ -125,6 +125,8 @@ const PAINT = {
   iron(T) { T.flecks(24, 3.4, 0.03, { deep: 1.1 }); T.blotch(6); },
   glass() {}, skin() {},
   cloth(T) { for (let i = 0; i < 4; i++) T.stroke([[0, i / 4], [1, i / 4]], 1.2, { taper: 0, deep: 0.3 }); },
+  cliff(T) { cracks(T, 5, 2.4); T.flecks(14, 1.8, 0.04); T.blotch(4); },
+  ash(T) { T.ripples(4, 1.7, { swing: 0.03, long: 0.3, gap: 0.6 }); T.flecks(26, 2.2, 0.022); T.blotch(4); },
 };
 
 /** One surface's tile: SIZE × SIZE pixels of four bytes. */

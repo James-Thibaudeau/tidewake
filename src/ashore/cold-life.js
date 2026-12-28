@@ -17,6 +17,7 @@ import { gustNow } from './hazards.js';
 import { toWorld } from './stairs.js';
 import { poleParts, cairnParts } from './cold-art.js';
 import { quick } from '../render/drawing.js';
+import { madeOf } from '../render/surface-geo.js';
 
 const TILE = 6;                 // metres of ice one repeat of its texture covers
 const POLE = 2.7, FLAG = 0.95;  // a pennant's pole and its length (m)
@@ -126,9 +127,9 @@ export function buildColdLife(L, quality) {
   if (L.frozen && sheet) ices.push(moatIce(T, sheet.top));
   const rim = { pos: [], idx: [] };
   for (const P of L.ponds || []) ices.push(pondIce(P, rim));
-  for (const g of ices) { const m = new THREE.Mesh(g, iceMat); m.name = 'ice'; group.add(m); own.push(g); }
+  for (const g of ices) { madeOf(g, 'ice', 0); const m = new THREE.Mesh(g, iceMat); m.name = 'ice'; group.add(m); own.push(g); }
   if (rim.pos.length) {
-    const g = flat(rim.pos, null, rim.idx), mat = toonMaterial({ color: '#f4f8ff', gradientMap: toonGradient() });
+    const g = madeOf(flat(rim.pos, null, rim.idx), 'snow', 0), mat = toonMaterial({ color: '#f4f8ff', gradientMap: toonGradient() });
     group.add(new THREE.Mesh(g, mat));
     own.push(g, mat);
   }
@@ -171,7 +172,7 @@ export function buildColdLife(L, quality) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array((SEGS + 1) * 6), 3));
     g.setIndex(idx);
-    f.mesh = new THREE.Mesh(g, flagMat);
+    f.mesh = new THREE.Mesh(madeOf(g, 'cloth', 0), flagMat);
     f.mesh.frustumCulled = false;
     f.mesh.name = 'pennant';
     group.add(f.mesh);

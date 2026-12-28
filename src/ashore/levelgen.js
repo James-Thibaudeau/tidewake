@@ -9,8 +9,7 @@
 // Every ordinary island has its set piece (set-pieces.js; drawn by set-piece-art.js), and one
 // far island his last cairn on its beach (far-cairn.js; far-cairn-art.js).
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { PROPS, propMaterial, propOutline, thinOutline } from '../props.js';
+import { PROPS, merge, propMaterial, propOutline, thinOutline } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU, clamp } from '../util.js';
 import { cyl } from './shapes.js';
@@ -28,7 +27,7 @@ import { buildSetPiece } from './set-piece-art.js';
 import { buildFarCairn } from './far-cairn-art.js';
 import { CAIRN } from './far-cairn.js';
 import { stillWater } from './still-water.js';
-import { DRESSED, dressPart, dressedProp, dressGround } from './beach-surfaces.js';
+import { groundKinds } from '../land-surfaces.js';
 
 export { validateLayout, LIMITS, MODULE_TYPES };
 
@@ -85,7 +84,7 @@ const EDGE = 0.04; // m between the last row of rock and the first of grass
  * A structured polar grid whose columns each follow that angle's own ring
  * radii, so cliff faces and moat banks get dense rows wherever they wobble to.
  */
-function buildTerrain(T, pal, seed) {
+function buildTerrain(T, pal, seed, kinds) {
   const { Rt, S1, S2, W1, W2, Sm, MW, BANK } = T;
   const nom = (len, step) => Math.max(2, Math.round(len / step));
   // [radius function, rows to the next knot]; a crater's wall and the outcrop
@@ -105,9 +104,11 @@ function buildTerrain(T, pal, seed) {
   const SEG = 168, cols = SEG + 1;
   const pos = new Float32Array((rowsPer * cols + 1) * 3);
   const col = new Float32Array((rowsPer * cols + 1) * 3);
-  const hs = new Float32Array(rowsPer * cols);
+  const hs = new Float32Array(rowsPer * cols), surf = new Float32Array(rowsPer * cols + 1);
   const C = Object.fromEntries(Object.entries(pal).map(([k, v]) => [k, new THREE.Color(v)]));
   const tmp = new THREE.Color();
+  let made = 0; // what the point is made of (land-surfaces.js), by the paint it is given
+  const paint = (name) => { made = kinds[name]; return tmp.copy(C[name]); };
   for (let j = 0; j < cols; j++) {
     const a = (j / SEG) * TAU;
     const R = knots.map(([f]) => f(a));
@@ -126,24 +127,25 @@ function buildTerrain(T, pal, seed) {
       pos[kk * 3] = x; pos[kk * 3 + 1] = h; pos[kk * 3 + 2] = z;
       const n = noise2(x * 0.11, z * 0.11, seed + 5);
       const cliff = (r <= r1 + 1e-4 && r >= r1 - W1 - 1e-4) || (r <= r2 + 1e-4 && r >= r2 - W2 - 1e-4);
-      if (h < -0.4) tmp.copy(C.seabed);
+      if (h < -0.4) paint('seabed');
       // inside a crater: banded rock, scorched hotter towards the lava
-      else if (T.Rc && r < T.Rc(a) + 0.05 && h < T.summit - 0.1) tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 2.3 + n * 2)).lerp(C.ember, clamp((T.summit - h) / T.crater.depth, 0, 1) * 0.8);
-      else if (cliff) tmp.copy(C.rock).lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + n * 2)); // strata
-      else if (h < 0.35) tmp.copy(C.ember && Math.abs(r - T.Rm(a)) < T.mw(a) + T.BANK ? C.ember : C.wet);
-      else if (T.groundTag(x, z) === 'sand') tmp.copy(C.sand);
+      else if (T.Rc && r < T.Rc(a) + 0.05 && h < T.summit - 0.1) paint('rock').lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 2.3 + n * 2)).lerp(C.ember, clamp((T.summit - h) / T.crater.depth, 0, 1) * 0.8);
+      else if (cliff) paint('rock').lerp(C.rock2, 0.5 + 0.5 * Math.sin(h * 1.7 + n * 2)); // strata
+      else if (h < 0.35) paint(C.ember && Math.abs(r - T.Rm(a)) < T.mw(a) + T.BANK ? 'ember' : 'wet');
+      else if (T.groundTag(x, z) === 'sand') paint('sand');
       // (snow above cliff 1: blue in the hollows, and under the mesa's wall)
-      else if (C.snow && r < r1) tmp.copy(n < -0.25 ? C.snowShade : n > 0.15 ? C.snow2 : C.snow);
-      else if (C.scree && n < -0.12) tmp.copy(C.scree);
-      else if (C.patch && n > 0.7) tmp.copy(C.patch);
-      else tmp.copy(n > 0.1 ? C.grass2 : C.grass);
+      else if (C.snow && r < r1) paint(n < -0.25 ? 'snowShade' : n > 0.15 ? 'snow2' : 'snow');
+      else if (C.scree && n < -0.12) paint('scree');
+      else if (C.patch && n > 0.7) paint('patch');
+      else paint(n > 0.1 ? 'grass2' : 'grass');
       const v = 1 + noise2(x * 0.4, z * 0.4, 9) * 0.035;
       col[kk * 3] = tmp.r * v; col[kk * 3 + 1] = tmp.g * v; col[kk * 3 + 2] = tmp.b * v;
+      surf[kk] = made;
     }
   }
   const c0 = rowsPer * cols;
   pos[c0 * 3 + 1] = T.hRA(0, 0, 0, 0);
-  tmp.copy(C.grass); col[c0 * 3] = tmp.r; col[c0 * 3 + 1] = tmp.g; col[c0 * 3 + 2] = tmp.b;
+  paint('grass'); surf[c0] = made; col[c0 * 3] = tmp.r; col[c0 * 3 + 1] = tmp.g; col[c0 * 3 + 2] = tmp.b;
   const idx = [];
   for (let j = 0; j < SEG; j++) idx.push(c0, j + 1, j);
   for (let i = 0; i < rowsPer - 1; i++) {
@@ -156,6 +158,7 @@ function buildTerrain(T, pal, seed) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSurf', new THREE.BufferAttribute(surf, 1));
   g.setIndex(idx);
   g.computeVertexNormals();
   g.computeBoundingSphere();
@@ -174,7 +177,7 @@ function toSegment(x, z, [x0, z0], [x1, z1]) {
 }
 const TALL = new Set(['roundTree', 'pine', 'birch', 'fruitTree', 'deadTree', 'palm', 'snowPine']);
 
-function buildDecor(L, group, colliders, quality, seed, prop = (type) => PROPS[type]) {
+function buildDecor(L, group, colliders, quality, seed) {
   const { T, keepOut, walks } = L, D = DECOR[L.look || L.biome] || DECOR.temperate;
   const rng = mulberry32(seed * 31 + 17);
   const low = quality === 'low';
@@ -318,7 +321,7 @@ function buildDecor(L, group, colliders, quality, seed, prop = (type) => PROPS[t
   const tint = new THREE.Color();
   const made = [];
   for (const [type, mats] of Object.entries(buckets)) {
-    const mesh = new THREE.InstancedMesh(prop(type), propMaterial, mats.length);
+    const mesh = new THREE.InstancedMesh(PROPS[type], propMaterial, mats.length);
     mats.forEach((mm, i) => {
       mesh.setMatrixAt(i, mm);
       const b = 0.9 + rng() * 0.18;
@@ -360,9 +363,7 @@ export function generateLevel(island, opts = {}) {
   group.name = `ashore:${island.name || island.id}`;
   const own = []; // geometries and materials this level created
 
-  const terrain = T.coast ? buildCoastTerrain(T, pal, island.seed | 0) : buildTerrain(T, pal, island.seed | 0);
-  const dressed = DRESSED.includes(island.name); // (what it is made of: one beach so far, 25.5)
-  if (dressed) dressGround(terrain.geometry, pal);
+  const terrain = (T.coast ? buildCoastTerrain : buildTerrain)(T, pal, island.seed | 0, groundKinds(L.look));
   group.add(terrain);
   own.push(terrain.geometry, terrain.material);
 
@@ -375,10 +376,8 @@ export function generateLevel(island, opts = {}) {
   parts.push(...rowboatStakeParts(L.rowboat));
   // the frames vines hang from (plans/coast-vines.js)
   parts.push(...timberParts(L.frames, L.vines));
-  if (dressed) parts.forEach(dressPart);
-  const merged = mergeGeometries(parts);
+  const merged = merge(parts);
   for (const g of parts) g.dispose();
-  merged.computeBoundingSphere();
   const platforms = new THREE.Mesh(merged, propMaterial);
   const outline = new THREE.Mesh(merged, thinOutline);
   platforms.name = 'platforms';
@@ -392,7 +391,7 @@ export function generateLevel(island, opts = {}) {
   const cairn = L.hisCairn ? buildFarCairn() : null;
   if (cairn) { cairn.group.position.set(L.hisCairn.x, L.hisCairn.y, L.hisCairn.z); cairn.group.rotation.y = L.hisCairn.rot; group.add(cairn.group); }
   const colliders = [...L.colliders, ...(L.piece?.colliders || []), ...(L.hisCairn?.colliders || [])];
-  const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0, dressed ? dressedProp : undefined);
+  const decor = buildDecor(L, group, colliders, opts.quality, island.seed | 0);
   const crumbly = L.pieces.filter((p) => p.crumble);
   const life = L.lava ? buildVolcanicLife(L, crumbly, opts.quality) : L.snow ? buildColdLife(L, opts.quality) : null;
   if (life) group.add(life.group);
@@ -415,7 +414,7 @@ export function generateLevel(island, opts = {}) {
     bounds: { r: T.Rt * 1.06 },
     spawn: L.spawn,
     exit: L.exit,
-    rowboat: dressed ? { ...L.rowboat, dress: dressPart } : L.rowboat, // the boat itself, which floats (rowboat.js)
+    rowboat: L.rowboat, // the boat itself, which floats (rowboat.js)
     checkpoints: L.checkpoints,
     coins: L.coins,
     caches: L.caches,

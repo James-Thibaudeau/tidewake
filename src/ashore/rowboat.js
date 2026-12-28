@@ -6,8 +6,7 @@
 // the rope meets the sand, goes with it; the rest of the rope and the stake are the level's.
 // ashore.js builds it from `level.rowboat` (in level space) and runs it every frame.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { part, propMaterial, thinOutline } from '../props.js';
+import { landPart, merge, propMaterial, thinOutline } from '../props.js';
 import { waveHeight } from '../waves.js';
 import { smoothstep } from '../util.js';
 import { rowboatBoatParts, PAINTER } from './rowboat-art.js';
@@ -42,10 +41,8 @@ export function rowboatLift(w, base, out = {}) {
  */
 export function buildRowboat(b, calm = null) {
   const parts = rowboatBoatParts();
-  if (b.dress) parts.forEach(b.dress); // (what it is made of: beach-surfaces.js)
-  const geo = mergeGeometries(parts);
+  const geo = merge(parts);
   for (const g of parts) g.dispose();
-  geo.computeBoundingSphere();
   const group = new THREE.Group(), boat = new THREE.Group();
   group.name = 'rowboat';
   group.position.set(b.x, b.y - 0.03, b.z);
@@ -54,8 +51,7 @@ export function buildRowboat(b, calm = null) {
   group.add(boat);
 
   // the painter from the stem head down to the sand: a unit rope, stretched between them each frame
-  const ropeGeo = part(new THREE.CylinderGeometry(PAINTER.r, PAINTER.r, 1, 6, 1, true).translate(0, 0.5, 0), PAINTER.color);
-  b.dress?.(ropeGeo);
+  const ropeGeo = landPart(new THREE.CylinderGeometry(PAINTER.r, PAINTER.r, 1, 6, 1, true).translate(0, 0.5, 0), PAINTER.color);
   const rope = new THREE.Group();
   rope.add(new THREE.Mesh(ropeGeo, propMaterial), new THREE.Mesh(ropeGeo, thinOutline));
   group.add(rope);
