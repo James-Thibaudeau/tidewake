@@ -166,10 +166,14 @@ export const BEACH = {
 // island before the tempered chain.
 export const AFTER = {
   eyebrow: 'Harbor talk',
+  // one a day, in turn, of those that are true: `from` and `until` count the refugees' quests done (eruption-rules.js talkNow)
   talk: [
-    { title: 'The camp', text: 'Everyone is sleeping under sailcloth for now. The children think it is the best thing that has ever happened.' },
+    { title: 'The camp', until: 2, text: 'Everyone is sleeping under sailcloth for now. The children think it is the best thing that has ever happened.' },
     { title: 'The old mountain', text: 'They call it Cinderhorn\'s little sister now. Nobody calls it "our mountain" any more.' },
-    { title: 'The bell posts', text: 'Four posts stand at the top of the beach, where the bell tower will go. Nobody builds anything inside them.' },
+    { title: 'The bell posts', until: 1, text: 'Four posts stand at the top of the beach, where the bell tower will go. Nobody builds anything inside them.' },
+    { title: 'The tower', from: 2, until: 4, text: 'The tower is going up inside the four posts. Everybody in town has carried a stone to it, and some of them say which one.' },
+    { title: 'Three roofs', from: 3, text: 'The first three houses have roofs. The doors stand open all day, so that everybody can have a turn at being indoors.' },
+    { title: 'The bell', from: 5, text: 'The bell rings at dusk. Boats with no business here have started coming in at dusk.' },
   ],
   tooHot: 'Still too hot to land. The shipwright may know a way.',
   bell: 'The bell of New Saltmarsh rings you in.',

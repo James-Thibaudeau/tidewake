@@ -93,7 +93,7 @@ Pictures settle before they are shown (16 frames, for TAA); with `play=1` they r
   `new-saltmarsh-places`, `new-saltmarsh-night`).
   On foot, with its near kit (26.2), it is a `street`: `show=street&port=New Saltmarsh&grown=0-3&view=spot` with
   `at=pier|shipwright|chandler|tailor|paint|board|beach|fire|washing|west|row|frame|house|beds|tower|foot|stair|top|bench|seat`; `low=1`, `who=0`, `tall=1`, `ship=<tier>`,
-  `took=1` as for a town. Sheet `new-saltmarsh-street` (keeps `light=night` or `low=1` from the page:
+  `took=1` and `meet=<id>` (camp-people.js) as for a town; the sheets `town-folk` and `town-folk-night` are its people with the port and `grown` on the page. Sheet `new-saltmarsh-street` (keeps `light=night` or `low=1` from the page:
   `gallery.show({ show: 'street', port: 'New Saltmarsh', light: 'night' })` first).
 - `ridge`: the ridge walk:
   `show=ridge&at=overview|beach|zigzag|corner|areeiro|dome|lookback|incloud|sign|ridge|nest|crest|stairway|foot|rija|hairpin|tunnel|mouth|boulder|torres|saddle|abrigo|ruivo|back&view=spot`;

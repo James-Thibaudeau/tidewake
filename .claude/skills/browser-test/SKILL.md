@@ -167,9 +167,10 @@ at `pier`, `top`, `sit` (on the bench already), a place (`board`, `grandma` …)
 `gossip`, `sable` …); its answer says the prompt, how far everybody is and what is being
 said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 
-- **New Saltmarsh** (26.3): `await tidewake.debug.town('New Saltmarsh', 'pier', 2)` wakes the mountain if it hadn't, brings the
+- **New Saltmarsh** (26.3, 26.4): `await tidewake.debug.town('New Saltmarsh', 'pier', 2)` wakes the mountain if it hadn't, brings the
   town to that look (0 the camp, 1 gardens and frames, 2 houses and the tower, 3 the bell; left out: as it is) and walks it.
-  The only way there for now: the port screen's button is off (`CAMP_BUTTON` in `src/towns.js`) until its people are in.
+  `at` may be one of its people (`camp-people.js`: `quartermaster`, `gardener`, `elder` …). Lines go by quests done: `ashore.leave()`, `refugees(n)`, then `town()`.
+  To read what is said, wrap `ui.hail(who, lines)`; `ashore.town.people.quiet = 0` before a step skips the pause between two of them.
 - **The northern towns** (22.5): the same with `'Northwatch'`, `'Coralgate'` or `'Frostharbor'`. The first
   docking may open a card (`ui.isFoundOpen`), which freezes the game: `ui.closeFound('later')` first.
   His crew are home once `game.crew.C[id]` is `'done'`; castaways by `state.sightings.rescue.next`.

@@ -5,7 +5,7 @@
 import { part, group, flat, thin, inward, cyl, sph, box, tor, cone, made, PI, TAU } from './outfit-kit.js';
 import { Cloth, NECK_TOP, cordY, rigid, smooth, sstep, tailStrip, taut, bodyDepth } from './outfit-cloth.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
-import { HARBOR, harborTail, watchCloak, furCollar, coralBrooch, redSash } from './outfit-town.js';
+import { HARBOR, harborTail, watchCloak, furCollar, coralBrooch, redSash, spoonPin } from './outfit-town.js';
 
 const leather = (hex) => made('leather', hex);
 const BUCKLE = made('brass', '#ffd24a');
@@ -263,6 +263,7 @@ export function buildExtra(B, p, c, W, over) {
   } else if (st === 'apron') apron(T, B.hem, c, W);   // Hattie's (the old crew: outfit-crew.js)
   else if (st === 'dividers') dividers(T, W);         // Ingrid's
   else if (st === 'coralBrooch') coralBrooch(T, over);   // Coralgate's, and Brightwater's sash (outfit-town.js)
+  else if (st === 'spoonPin') spoonPin(T, over);         // New Saltmarsh's
   else if (st === 'redSash') redSash(T, B.hem, W);
   else if (st === 'crabPin') {
     // A little enamel crab pinned on the chest, on a brass back: red shell,

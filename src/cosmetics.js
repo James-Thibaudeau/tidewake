@@ -189,6 +189,7 @@ export const STYLES = [
   S('extra', 'apron', "Cook's apron", 'crew', { hint: 'An old cook at Brightwater' }),
   S('extra', 'dividers', 'Brass dividers', 'crew', { hint: 'An old navigator at Frostharbor' }),
   S('extra', 'coralBrooch', 'Coral brooch', 'town', { hint: 'At the top of Coralgate, on foot' }),
+  S('extra', 'spoonPin', 'Spoon pin', 'town', { secret: true, hint: 'At the top of New Saltmarsh, on foot' }),   // (secret: a locked one would name a town that isn't there yet)
   S('extra', 'redSash', 'Red sash', 'town', { hint: 'At the top of Brightwater, on foot' }),
   S('extra', 'buttonhole', 'Buttonhole flower', 'flowers', { hint: 'Ten pages in your book of pressed flowers' }),
 ];
@@ -197,7 +198,7 @@ export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
   'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'neck:carvedfish', 'top:parka', 'extra:none', 'extra:crabPin',
-  'hat:pencil', 'hat:headband', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash']);
+  'hat:pencil', 'hat:headband', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash', 'extra:spoonPin']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }
