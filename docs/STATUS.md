@@ -5178,7 +5178,7 @@ the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
 older laptop to be measured (open the game with `?measure`). Phase 27 (room in the
 streets: a performance pass for the towns on foot) and Phase 28 (festival nights) are
-designed; the festivals' words are getting a second pass. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+designed; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -6191,9 +6191,11 @@ designed; the festivals' words are getting a second pass. Left over from shipped
   lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
   stalls for a small fee, and a lantern for your ship. After Phase 27. Its design
   is Phase 28 in [feature-plan.md](feature-plan.md). All thirteen walked towns have one, New
-  Saltmarsh and the three past the edge included. The words are drafted in
-  [festival-text.md](festival-text.md): the user is content with them, and wants a pass over
-  all of them, Warmwell's and Lionhead's added, before anything is built.
+  Saltmarsh and the three past the edge included. The words are in
+  [festival-text.md](festival-text.md), 102 lines: the user was content with the first draft,
+  and the second pass is done (every line gone over, Warmwell's and Lionhead's written, the
+  string of twelve, `far:lanterns`). The changed and new lines wait to be read by the user,
+  with five questions at the end of the file.
 
 ## Known issues
 

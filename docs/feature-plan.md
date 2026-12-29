@@ -1200,7 +1200,7 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 
 | Id | Name | For |
 | --- | --- | --- |
-| `port:festival` | Up past midnight | see a town's fireworks from its own streets |
+| `port:festival` | Up past bedtime | see a town's fireworks from its own streets |
 | `port:lanterns` | A light from every town | all nine home lanterns (counted) |
 | `port:stalls` | Beginner's luck | win at all three games |
 | `far:lanterns` (hidden) | Lit from both sides | the three lanterns from past the edge |
