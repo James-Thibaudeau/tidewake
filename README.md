@@ -281,6 +281,7 @@ src/
   sea-eruption.js  Saltmarsh's mountain on fire (Cinderhorn's top, smaller): the ash column, the town's edge alight, Old Saltmarsh's roofs
   camp-layout.js  New Saltmarsh on Saffron Reach, as a layout: its four looks by refugees' quests done (tents, fires, timber, gardens, house frames and houses, the tower, the crane), placed from the coast, what ground each takes, the trodden paths and where the port's places are (pure)
   sea-camp.js     New Saltmarsh as drawn from that layout: the camp, the houses going up, the scaffolded tower and its bell, the crane, the trodden paths, the stair in the scaffolding and the steps to the doors; windows, lanterns and fires after dark
+  camp-people.js  who is in New Saltmarsh and where, at each of its four looks and after dark (pure)
   camp-near.js    New Saltmarsh up close: what stands where at each of its four looks (guy ropes, signs, washing, the work at the frames, the bench), its triangles and what they may cost (pure)
   camp-things.js  those things, piece by piece: tents' doors, logs, trunks, sawhorses, tools, lanterns, the houses' doors and windows (pure)
   sea-spire.js    Frostspire's needle of ice, the Tooth, the glacier, blown snow and the aurora, as seen from the sea
@@ -460,7 +461,7 @@ src/
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), east-places.js (the places an eastern town shows close by), ports.js (every port of both seas, for the subjects that show one), near-view.js (a style's near kit side by side),
                   aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), surface-view.js (what things are made of, each on a ball and a block), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
                   avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
-                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it)
+                  by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it), street-folk.js (the people in it, and one of them looked in the face)
 tools/
   serve.py        static dev server, caching off
   check-runner.mjs  how check.mjs runs its groups: in processes of their own (the slowest in several parts), several at a time, skipping any whose inputs haven't changed since it passed

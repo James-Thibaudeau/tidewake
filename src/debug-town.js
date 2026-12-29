@@ -2,7 +2,7 @@
 // Docks at the port if you aren't there (the port screen opens as on any docking), steps ashore with the
 // port screen's own "Step ashore", and can stand you at the pier, before a place's door, on the bench, or
 // beside one of its people (22.4: 'fish', 'gossip', 'sable'…; Grandma and the keepers are at their places).
-// New Saltmarsh (26.3) is walked at any of its four looks, the mountain woken if it wasn't; so far this is the only way there (towns.js CAMP_BUTTON).
+// New Saltmarsh (26.3) is walked at any of its four looks, the mountain woken if it wasn't. Its people's ids are camp-people.js's (quartermaster, gardener, elder …).
 import { WALKABLE } from './towns.js';
 import { NAMES } from './eruption-text.js';
 import { REFUGEE_QUESTS, townStage } from './eruption-rules.js';
@@ -71,10 +71,11 @@ async function grown(g, look) {
   refugees(g, n);
 }
 
-/** A step and a half in front of person `id`, facing them. */
+/** A step and a half in front of person `id` (behind them where they sit), facing them. */
 function beside(crowd, id) {
   const N = crowd?.list.find((P) => P.id === id)?.now;
-  return N ? { x: N.x + Math.sin(N.yaw) * 1.5, y: N.y, z: N.z + Math.cos(N.yaw) * 1.5, yaw: N.yaw + Math.PI } : null;
+  const a = N ? N.yaw + (N.sit ? 2.2 : 0) : 0;   // (whoever sits by a fire has it before them: over their shoulder)
+  return N ? { x: N.x + Math.sin(a) * 1.5, y: N.y, z: N.z + Math.cos(a) * 1.5, yaw: a + Math.PI } : null;
 }
 
 /** Where you are in the town, the prompt, the pane if one is open, every place, how far each person is ('in': indoors), and what is being said. */

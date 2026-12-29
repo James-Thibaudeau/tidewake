@@ -16,9 +16,10 @@ export default async function benches() {
   const { buildTownLevel, surfaceAt } = await load('ashore/town-level.js'), { drawnHeight } = await load('island-forms.js'), { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js'), N = await load('town-near.js');
   const { spanOf, inPlan, TOWN_WALK } = await load('ashore/town-ways.js'), { FollowCamera } = await load('ashore/camera.js'), { CharacterController } = await load('ashore/controller.js');
   const towns = await walkedTowns(world, [0, 1, 2, 3]), names = [...new Set([...Object.keys(PORTS).filter((n) => PORTS[n].ready && !PORTS[n].sea), ...towns.map((X) => X.name)])], same = (a, b) => [...a].sort().join() === [...b].sort().join();
-  const { NAMES } = await load('eruption-text.js'), kept = Object.keys(T.TOPS).filter((n) => n !== NAMES.new || T.topWaits(n, 9));   // (New Saltmarsh's has only its view, till what waits there is written: Phase 26.4)
-  if (kept.includes(NAMES.new)) names.push(NAMES.new);
-  expect(same(kept, names) && same(Object.keys(KEEPSAKES), kept), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home and each far one that can be walked, by the name in PORTS");
+  const { NAMES } = await load('eruption-text.js'), kept = Object.keys(T.TOPS);
+  names.push(NAMES.new);
+  expect(same(kept, names) && same(Object.keys(KEEPSAKES), kept), "TOPS (town-tops.js) or KEEPSAKES (town-text.js) isn't a line for each town at home and each far one that can be walked, by the name in PORTS, and New Saltmarsh");
+  expect(TOWN_TEXT.views && Object.entries(TOWN_TEXT.views).every(([n, l]) => names.includes(n) && l), 'town-text.js: a second banner line for a bench that is no town\'s');
   expect(TOWN_TEXT.sit && TOWN_TEXT.found && TOWN_TEXT.view?.length === 2 && TOWN_TEXT.view[0].includes('{port}'), 'town-text.js: the bench has no prompt, banner or line for what was left there');
   // ---- the keepsakes: a wardrobe piece or a thing at the paint yard, each somebody's, and none without a town
   // (earned at the top, by the town's record: a far port's is kept by its island, never its name; and a far thing at the paint yard isn't on the shelf till then)
@@ -97,13 +98,20 @@ export default async function benches() {
   // ---- New Saltmarsh, the camp, at each of its looks (Phase 26.3): the view from the plank by the posts, from the scaffolding's first
   // staging and from under the belfry; nothing kept for sitting there until the bell hangs; and the score's top, once there is a tower to be up
   world.applyEruption(true, NAMES);
-  const { buildCampLevel } = await load('ashore/camp-level.js'), { CAMP } = await load('camp-layout.js'), I = world.ports.find((P) => P.camp), port = NAMES.new, ship = { x: I.dock.x - I.x, z: I.dock.z - I.z };
+  const { buildCampLevel } = await load('ashore/camp-level.js'), { CAMP } = await load('camp-layout.js'), { meshCampNear } = await load('camp-near.js'), I = world.ports.find((P) => P.camp), port = NAMES.new, ship = { x: I.dock.x - I.x, z: I.dock.z - I.z };
   expect(T.TOPS[port]?.from === CAMP.stages - 1, `${port}: what waits by its bench should wait for the bell (look ${CAMP.stages - 1})`);
   for (let stage = 0; stage < CAMP.stages; stage++) {
     const L = buildCampLevel(I, { stage, ground: drawnHeight(I) }), at = `${port}, look ${stage}`;
     for (const tall of [false, true]) errors.push(...T.sitOut(L, port, { ship, tall }).map((e) => `look ${stage}: ${e}`));
     sitting(L, port, at, ship);
-    if (stage < T.TOPS[port].from) expect(!T.topWaits(port, L.town.stage), `${at}: something waits by the bench before the bell hangs`);
+    expect(T.topWaits(port, L.town.stage) === (stage === T.TOPS[port].from), `${at}: ${stage < T.TOPS[port].from ? 'something waits by the bench before the bell hangs' : 'nothing waits by the bench under the bell'}`);
+    // (its parcel, under the bell: last in the near kit's batch, on the staging beside the bench)
+    if (stage === T.TOPS[port].from) {
+      const bare = meshCampNear(L, {}), P = meshCampNear(L, { parcel: T.topOf(port).wrap }).things.position, K = L.way.keepsake, B = L.way.bench, under = surfaceAt(L, K.x, K.z, K.y + 0.5), ys = [];
+      let far = 0;
+      for (let k = bare.things.position.length; k < P.length; k += 3) { ys.push(P[k + 1]); far = Math.max(far, Math.hypot(P[k] - B.x, P[k + 2] - B.z)); }
+      expect(ys.length && far < 3.6 && Math.abs(Math.min(...ys) - under) < 0.12 && Math.max(...ys) - Math.min(...ys) < 0.8, `${at}: no parcel by the bench, or it is ${far.toFixed(1)} m from the bench's spot, its foot ${(Math.min(...ys) - under).toFixed(2)} m off what it stands on`);
+    }
     expect(T.climbOf(L, L.way.bench) === (stage ? 1 : 0) && T.climbOf(L, L.spawn) === 0, `${at}: the score's top isn't the bench${stage ? '' : ", though there is nothing to climb"}`);
     for (const Q of L.places) expect(T.climbOf(L, Q) < MUSIC.townTop - 0.05, `${at}: at the ${Q.id} the score plays as at the top (${T.climbOf(L, Q).toFixed(2)})`);
     notes.push(at);

@@ -22,7 +22,7 @@ import { damp, smoothstep } from '../util.js';
 const W = '#ffffff';                       // tinted as the look says
 const Q = { fine: 0.72, plain: 0.4 };      // how round: pieces(q)
 const BODY = 0, HEAD = 1, ARM_L = 2, ARM_R = 3, LEG_L = 4, LEG_R = 5, HEM = 6, LAMP = 7, BONES = 8;
-const NECK = 1.47, HAND = -0.6;
+const NECK = 1.47, HAND = -0.6, SEAT = 0.1;   // (SEAT: how far over a log the hips of whoever sits on it are)
 const GLASS = '#ffd98a';
 // what the things they hold are made of (render/surfaces.js); the lantern's glass is a light, and stays plain
 const spar = (hex) => made('spar', hex), iron = (hex) => made('iron', hex), brass = (hex) => made('brass', hex);
@@ -287,6 +287,7 @@ export class TownFolk {
       this.soft.setMatrixAt(k, _m.compose(_v.set(x, y, z), _q, _s.setScalar(size)));
       this.softs.setXY(k++, kind, power);
     };
+    this.ground = ground;
     this.people.forEach((P, i) => {
       const N = P.now;
       if (!N.out) return;
@@ -337,15 +338,17 @@ export class TownFolk {
     if (beastOf(P.look)) return this.poseBeast(P, i, t);
     const N = P.now, L = P.look, s = L.size || 1, go = N.go, step = Math.sin(N.stride) * go, own = i * 1.7, B = this.bones, at = i * BONES, talk = P.held > 0 ? 1 : 0;
     const bob = Math.abs(Math.cos(N.stride)) * 0.045 * go * s, root = this._root ||= new THREE.Matrix4(), body = this._body ||= new THREE.Matrix4();
-    root.compose(_v.set(N.x, N.y + bob, N.z), _q.setFromEuler(_e.set(0, N.yaw, step * 0.03)), _s.setScalar(s));
+    // (sitting on a log: their hips over its top, their legs out ahead of them down to the ground)
+    const sit = N.sit || 0, rise = sit ? sit + SEAT - HIP * s : bob;
+    root.compose(_v.set(N.x, N.y + rise, N.z), _q.setFromEuler(_e.set(0, N.yaw, step * 0.03)), _s.setScalar(s));
     // (at her window she leans out over the sill, on her arms)
-    const lean = N.window ? 0.42 : (L.stoop || 0) + 0.03 * go, breath = Math.sin(t * 1.5 + own) * 0.012, joint = N.window ? 0.72 : HIP;
+    const lean = sit ? 0.1 : N.window ? 0.42 : (L.stoop || 0) + 0.03 * go, breath = Math.sin(t * 1.5 + own) * 0.012, joint = N.window ? 0.72 : HIP;
     body.multiplyMatrices(root, _r.makeRotationFromEuler(_e.set(lean + breath, 0, (1 - go) * Math.sin(t * 0.7 + own) * 0.018)).setPosition(0, joint, 0)).multiply(_b.makeTranslation(0, -joint, 0));
     B[at + BODY].matrixWorld.copy(body);
     const big = s < 0.75 ? 1.32 : 1.13, nod = talk * Math.sin(t * 6 + own) * 0.05;
     this.joint(i, HEAD, body, 0, NECK, 0, -lean * 0.8 + nod + Math.sin(t * 0.9 + own) * 0.02, N.head * 0.85, 0, NECK, big);
     // the arms: swinging with the walk; the right carrying something or waving, the left with the lantern after dark
-    const carry = L.hold && CARRY[L.hold], lamp = N.lamp > 0.05;
+    const carry = L.hold && CARRY[L.hold], lamp = N.lamp > 0.05 && !sit;   // (by a fire nobody needs one)
     let rx = carry ? carry[0] + Math.sin(t * 2.6 + own) * carry[2] * (1 - go) + step * 0.12 : step * 0.4, rz = -(carry ? carry[1] : 0.12);
     let lx = -step * 0.4 - talk * (0.55 + Math.sin(t * 5 + own) * 0.22), lz = 0.12 + talk * 0.12;
     if (lamp) { lx = -0.55 * N.lamp + step * 0.08; lz = 0.2; }
@@ -358,6 +361,13 @@ export class TownFolk {
     if (lamp && !N.window) B[at + LAMP].matrixWorld.compose(_v.set(hx, hy, hz), _q.setFromEuler(_e.set(Math.sin(t * 3 + own) * 0.08 * (0.3 + go), N.yaw, 0)), _s.setScalar(N.lamp * 0.9));
     else B[at + LAMP].matrixWorld.copy(NONE);
     if (N.window) { for (const b of [LEG_L, LEG_R, HEM]) B[at + b].matrixWorld.copy(NONE); return { x: hx, y: hy, z: hz }; }
+    if (sit) {
+      const reach = 0.72 * s, down = N.y + sit + SEAT - this.ground(N.x + Math.sin(N.yaw) * reach, N.z + Math.cos(N.yaw) * reach) - 0.07, out = -Math.acos(Math.max(0, Math.min(0.9, down / (HIP * s))));
+      this.joint(i, LEG_L, root, HIP_X, HIP, 0, out, 0, 0.07);
+      this.joint(i, LEG_R, root, -HIP_X, HIP, 0, out + 0.07, 0, -0.1);
+      this.joint(i, HEM, root, 0, HIP, 0, out * 0.85, 0, 0, HIP);
+      return null;
+    }
     const swing = L.dress ? 0.3 : 0.5;
     this.joint(i, LEG_L, root, HIP_X, HIP, 0, step * swing, 0, 0.03);
     this.joint(i, LEG_R, root, -HIP_X, HIP, 0, -step * swing, 0, -0.03);

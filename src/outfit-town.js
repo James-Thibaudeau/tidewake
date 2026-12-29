@@ -1,6 +1,6 @@
 // What waits by the benches at the top of the towns' ways up (Phase 22.6, town-tops.js), as wardrobe geometry:
 // Port Haven's harbor scarf, Saltmarsh's salt-panner's hat, Driftwood Landing's net-mender's smock, Northwatch's
-// watchman's cloak, Coralgate's coral brooch, Frostharbor's fur collar, Brightwater's red sash, Windrest's
+// watchman's cloak, Coralgate's coral brooch, New Saltmarsh's spoon pin, Frostharbor's fur collar, Brightwater's red sash, Windrest's
 // miller's cap, Rowanmouth's racing headband and Warmwell's quilted jacket. (Lanternfall's is a paper lantern for the mast:
 // boat/mast-lantern.js; Lionhead's a lion-dog for the bow: boat/figureheads.js.) outfits.js, outfit-worn.js and
 // outfit-hats.js call in here; what is worn on the body is laid on the clothes' surface (`W`: outfit-cloth.js).
@@ -196,6 +196,22 @@ export function coralBrooch(T, W) {
     parts.push(thin(part(cyl(w * 0.7, w, l, 7), PINK, { x: bx, y: by, z: 0.014, rz: t }), 0.4), thin(part(sph(w * 0.95, 7, 5), PALE, { x: bx - Math.sin(t) * l * 0.5, y: by + Math.cos(t) * l * 0.5, z: 0.014 }), 0.4));
   }
   T.push(W.pin(parts, 0.56, 0.41, { s: 1.15 }));
+}
+
+/** The spoon pin: one of the refugees' spoons, its bowl down and out, the handle bent round into a loop at the top and its end brought back over the stem. Torso space. */
+export function spoonPin(T, W) {
+  const TIN = made('iron', '#c3cad0'), DEEP = made('iron', '#8d969e'), GOLD = made('brass', '#e9bd4a');
+  const parts = [
+    // (the pin it is held by, showing at either side)
+    thin(part(cyl(0.006, 0.006, 0.12, 6), GOLD, { y: 0.03, z: 0.007, rz: PI / 2 }), 0.35), thin(part(sph(0.011, 8, 6), GOLD, { x: 0.06, y: 0.03, z: 0.008 }), 0.35),
+    // the bowl, hollow side out
+    thin(part(sph(0.036, 14, 9), TIN, { y: -0.062, z: 0.012, sy: 1.35, sz: 0.36 }), 0.5), flat(part(sph(0.026, 12, 7), DEEP, { y: -0.06, z: 0.022, sy: 1.35, sz: 0.2 })),
+    thin(part(cyl(0.0075, 0.011, 0.085, 7), TIN, { y: 0.024, z: 0.016 }), 0.45),
+    // the handle: up, round to the left and back across itself, flattened out at its end
+    thin(part(new THREE.TorusGeometry(0.026, 0.0075, 6, 16, PI * 1.45), TIN, { x: -0.026, y: 0.066, z: 0.017 }), 0.45),
+    thin(part(cyl(0.014, 0.0075, 0.052, 7), TIN, { x: 0.004, y: 0.032, z: 0.026, rz: -PI * 0.42, sz: 0.55 }), 0.45),
+  ];
+  T.push(W.pin(parts, 0.56, 0.41, { s: 1.15, rz: -0.5 }));
 }
 
 /** The red sash: wound twice round the waist over whatever is worn, knotted at the left hip, its two ends hanging. Torso space. */

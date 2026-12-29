@@ -84,6 +84,7 @@ export const HONOUR_TEXT = {
   'port:shore': { name: 'Shore leave', line: 'Step ashore in a town' },
   'port:streets': { name: 'Knows every street', line: 'Walk all nine towns' },
   'port:seats': { name: 'The best seat in town', line: 'Sit on the bench at the top of every town' },
+  'port:newbell': { name: 'Under the new bell', line: "Sit on New Saltmarsh's bench with the bell hung" },
   // past the edge of the chart (docs/far-sea-text.md, section 13)
   'far:crossed': { name: 'Off the paper', line: 'Sail off the edge of the chart' },
   'far:cairn': { name: 'As far as he got', line: 'Read the page under his last cairn' },

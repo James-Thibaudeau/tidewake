@@ -8,7 +8,8 @@
 //   crowd.beside(me)               the nearest person you could speak to, or null
 //   crowd.hold(P, s)              P stops and faces you for `s` seconds (they are talking)
 // Each person P (crowd.list) keeps its place in P.now: { x, y, z, yaw, head (turned toward you), stride (the
-// walk's phase), go (0 standing … 1 walking), wave, lamp (0 … 1), out, window }.
+// walk's phase), go (0 standing … 1 walking), wave, lamp (0 … 1), out, window, late (where they are after dark),
+// sit (how high what they sit on is; 0: on their feet) }. `turns` counts who has come, gone or changed places.
 // Nobody has a collider (but the two in the bull ring: town-people.js bodiesOf): they step round you, and a walk that has no room to is stood still until you move on.
 import { damp, dampAngle, headingOf, wrapAngle, clamp, smoothstep } from '../util.js';
 import { BODY, roomAt } from '../town-people.js';
@@ -18,7 +19,7 @@ import { BODY, roomAt } from '../town-people.js';
  * (`round`, from `ahead` before to past), how near is too near (`touch`), how far off you must be for anyone to come out or
  * go in (`change`; `far`: even while you look), the hour they do (`dusk`: how dark, on and off), and how fast a lamp comes up.
  */
-export const CROWD = { look: 5, talk: 2.3, hail: 3.6, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
+export const CROWD = { look: 5, talk: 2.3, hail: 3.6, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, arrive: 3, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
 const SHOULDER = 0.46; // a walker keeps this far from you, whatever happens
 const STRIDE = 7.2;   // the walk's phase a metre (a child's shorter legs go by their size)
 
@@ -35,7 +36,7 @@ export class Crowd {
         if (i % 2) Q.dir = -1;
         Q.wait = 0;
       }
-      Q.now = { x: P.x, y: P.y, z: P.z, yaw: P.yaw, head: 0, stride: i, go: 0, wave: 0, lamp: 0, out: true, window: false };
+      Q.now = { x: P.x, y: P.y, z: P.z, yaw: P.yaw, head: 0, stride: i, go: 0, wave: 0, lamp: 0, out: true, window: false, late: false, sit: P.sit || 0 };
       return Q;
     });
   }
@@ -45,22 +46,25 @@ export class Crowd {
     for (const P of this.list) { this.turn(P); P.now.lamp = this.dark ? 1 : 0; if (P.route) { this.walk(P, 0, me); P.now.yaw = P.want; } }
   }
 
-  /** P as this hour has them: out or in, and Grandma at her step or her window. */
+  /** P as this hour has them: out or in, Grandma at her step or her window, and whoever goes to a fire after dark (`eve`) there or where they are by day. */
   turn(P) {
     P.now.out = P.night || !this.dark;
-    if (!P.window) return;
-    const S = this.dark ? P.window : P;
-    P.now.window = this.dark;
+    this.turns = (this.turns || 0) + 1;
+    if (!P.window && !P.eve) return;
+    const S = this.dark ? P.window || P.eve : P;
+    P.now.window = this.dark && !!P.window;
     P.dx = P.dz = 0;
-    Object.assign(P.now, { x: S.x, y: S.y, z: S.z, yaw: S.yaw, head: 0 });
+    Object.assign(P.now, { x: S.x, y: S.y, z: S.z, yaw: S.yaw, head: 0, late: this.dark, sit: S.sit || 0 });
   }
 
   update(dt, me, night, sees = () => true) {
     this.t += dt;
+    // (nobody goes, or comes, while you would see it: not where they are, nor, for whoever sits by a fire after dark, where they turn up)
+    const unseen = (S, near) => { const r = Math.hypot(S.x - me.x, S.z - me.z); return r > CROWD.far || (r > near && !sees({ now: S })); };
     if (this.dark ? night < CROWD.dusk[0] : night > CROWD.dusk[1]) this.dark = !this.dark;
     for (const P of this.list) {
       const N = P.now, d = Math.hypot(N.x - me.x, N.z - me.z), level = Math.abs(N.y - me.y) < 2.5;
-      if ((N.out !== (P.night || !this.dark) || (P.window && N.window !== this.dark)) && (d > CROWD.far || (d > CROWD.change && !sees(P)))) this.turn(P);
+      if ((N.out !== (P.night || !this.dark) || ((P.window || P.eve) && N.late !== this.dark)) && unseen(N, CROWD.change) && (!P.eve || unseen(this.dark ? P.eve : P, CROWD.arrive))) this.turn(P);
       N.lamp = damp(N.lamp, this.dark ? 1 : 0, 1.2, dt);
       if (!N.out) continue;
       P.held = Math.max(0, P.held - dt);
@@ -74,14 +78,14 @@ export class Crowd {
 
   /** Somebody standing: a step back if you walk into them, where there is room, and round to you while they talk. */
   stand(P, dt, me, d) {
-    const N = P.now, S = P;
+    const N = P.now, S = N.late && P.eve ? P.eve : P;
     if (N.window) return;
     N.go = damp(N.go, 0, 8, dt);
     // (where they'd be if you weren't there, pushed out of your way)
     let wx = 0, wz = 0;
     const px = S.x - me.x, pz = S.z - me.z, pd = Math.hypot(px, pz);
-    if (pd < CROWD.touch && Math.abs(S.y - me.y) < 1.5 && P.kind !== 'grandma' && !P.perch) {   // (nobody steps back off a wall)
-      const a = pd > 0.05 ? headingOf(px, pz) : P.yaw;
+    if (pd < CROWD.touch && Math.abs(S.y - me.y) < 1.5 && P.kind !== 'grandma' && !P.perch && !N.sit) {   // (nobody steps back off a wall, or gets up from a log)
+      const a = pd > 0.05 ? headingOf(px, pz) : S.yaw;
       for (const t of [0, 0.7, -0.7, 1.4, -1.4]) {
         const x = me.x + Math.sin(a + t) * CROWD.touch, z = me.z + Math.cos(a + t) * CROWD.touch;
         if (P.kind !== 'sable' && !roomAt(this.level, x, z, BODY.r - 0.06)) continue;
@@ -96,8 +100,8 @@ export class Crowd {
     N.y = P.dx || P.dz ? (P.kind === 'sable' ? S.y : this.level.groundAt(N.x, N.z)) : S.y;
     const moved = Math.hypot(P.dx - was[0], P.dz - was[1]);
     if (moved > 1e-4) { N.stride += (moved * STRIDE) / (P.look.size || 1); N.go = Math.max(N.go, Math.min(0.7, moved / Math.max(dt, 1e-4))); }
-    const to = headingOf(me.x - N.x, me.z - N.z);
-    N.yaw = dampAngle(N.yaw, P.held > 0 && d < CROWD.look && !P.still ? P.yaw + clamp(wrapAngle(to - P.yaw), -1.2, 1.2) : P.yaw, 4, dt);
+    const to = headingOf(me.x - N.x, me.z - N.z), far = N.sit ? 0.3 : 1.2;
+    N.yaw = dampAngle(N.yaw, P.held > 0 && d < CROWD.look && !P.still ? S.yaw + clamp(wrapAngle(to - S.yaw), -far, far) : S.yaw, 4, dt);
   }
 
   /** Where P's walk is at `s` along it: the point, which way it runs, and the leg. */

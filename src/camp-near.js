@@ -12,7 +12,7 @@
 //   railRuns(way), stairRuns(way)   the scaffolding's rails and its flights of treads, each run as one straight line
 //   nearCamp(level, { low })     every piece: { items, cords, ropes, solids }
 //   meshCampNear(level, { low, parcel, lanterns })   its triangles: { things, near, solids, before (where the parcel begins) }
-//   walkCamp(level, N)           the level with the furniture in it, to walk
+//   walkCamp(level, N)           the level with the furniture in it, to walk, and the logs by the fires as `seats`
 //   CAMP_NEAR                    what it may cost
 // Nothing stands on a path or within a body's width of one, in a place's spot, by the bench or its foot, or where you come ashore.
 // Pure: no three.js, no DOM. The `campnear` check holds it to all of that; what each thing looks like is camp-things.js.
@@ -30,6 +30,7 @@ import { bar, benchParts, houseParts, ropesOf, signOnPost, tentParts, NOTICES, R
 export const CAMP_NEAR = { triangles: 14000, low: 11000 };
 
 const PATH = '#c0a070', LIFT = 0.04;   // (a path's colour, and how far it lies over the ground as it is drawn: nothing you would feel)
+const LOG = 0.4;   // (how high the top of a log to sit on is: camp-things.js seat)
 const LANTERN_LOW = 2;   // (on Low a lantern is its cap and its foot)
 const SPEC = { style: 'camp', palette: 'camp' };
 const COLORS = { sign: '#e6dabb', frame: '#8a6b45', cloth: ['#efe6d2', '#e8736a', '#7fb2d9', '#f4f1ea', '#e8c25a', '#9bc48f', '#8a9aa8'] };
@@ -233,6 +234,10 @@ export function nearCamp(level, { low = false } = {}) {
   // ---- the bench: its collider is the level's own (way.seat)
   const S = level.way.seat;
   items.push({ kind: 'seat', parts: benchParts(level.way.feature, S.h[0] * 2, S.h[1] * 2, S.h[2] * 2), M: { x: S.c[0], y: S.c[1] - S.h[1], z: S.c[2], yaw: S.rot }, seed: 0, solid: false, reach: 0 });
+  // ---- a boat out of the water, being painted (camp-people.js: somebody stands by it with a brush): grey, and blue from the third look on.
+  // Last, so that nothing else has to move for it
+  first('dinghy', [0, 1, -1, 2, -2, 3, -3].flatMap((a) => [0, -0.8, 0.8].map((b) => { const p = L.frame.at(-12.5 + a, 10.2 + b); return [p.x, p.z, L.frame.sea + 0.2]; })), { parts: THINGS_HERE[st < 2 ? 'dinghy' : 'dinghyBlue'] });
+
   const solids = items.filter((I) => I.solid).map(solidOf).filter(Boolean);
   return { items, cords, ropes, solids };
 }
@@ -254,8 +259,10 @@ export function meshCampNear(level, { low = false, parcel = null, lanterns = [] 
   return { things: B.done(), near: N, solids: N.solids, before };
 }
 
-/** The level with near kit `N` (meshCampNear's) in it: its furniture among the colliders, and the signs over your head in a camera's way but not in yours. `level` is left as it was. */
+/** The level with near kit `N` (meshCampNear's) in it: its furniture among the colliders, and the signs over your head in a camera's way but not in yours. `seats`: the logs round each
+ * fire, by fire ({ x, y, z, yaw, sit }: the ground there, facing the fire, and how high its top is), for whoever sits there (town-people.js). `level` is left as it was. */
 export function walkCamp(level, N) {
+  const seats = level.town.layout.fires.map((F) => N.near.items.filter((I) => I.kind === 'seat' && I.solid && Math.hypot(I.M.x - F.x, I.M.z - F.z) < 4).map(({ M }) => ({ x: M.x, y: level.groundAt(M.x, M.z), z: M.z, yaw: M.yaw, sit: M.y + LOG - level.groundAt(M.x, M.z) })));
   const signs = N.near.items.filter((I) => I.kind === 'sign' && !I.solid).map((I) => partBox(['box', '', 0.24, 0.9, 1.1, 0, 1.93, 0.53], I.M));
-  return { ...level, screens: [...(level.screens || []), ...signs], colliders: [...level.colliders, ...N.solids] };
+  return { ...level, seats, screens: [...(level.screens || []), ...signs], colliders: [...level.colliders, ...N.solids] };
 }

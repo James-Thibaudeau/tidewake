@@ -32,9 +32,9 @@ export const TOPS = {
   Windrest: { piece: 'hat:millerCap', wrap: '#efe6d2', view: { right: 1.6, up: 5.4, back: -3.4, turn: -0.12 } },
   Warmwell: { piece: 'top:quilted', wrap: '#5a7fa8', carry: 28, view: { right: 4, up: 7, back: -5, turn: -0.3, tip: 0.28 } },
   Lionhead: { paint: 'figurehead:lionDog', wrap: '#d2552f', view: { right: 0.4, up: 2, back: -0.2 } },
-  // (from the scaffolding round the bell tower, and at first a plank by its four posts. The view only: what is to wait there, once the
-  // bell hangs (`from`: the look it is there from), is Phase 26.4's, and till it is written sitting there keeps no record)
-  'New Saltmarsh': { from: 3, view: SHAFT },
+  // (from the scaffolding round the bell tower, and at first a plank by its four posts. Its keepsake is there once the bell
+  // hangs (`from`: the look it is there from): till then sitting there is only the view, and keeps no record)
+  'New Saltmarsh': { piece: 'extra:spoonPin', from: 3, wrap: '#8fa9a0', view: SHAFT },
   Rowanmouth: { piece: 'hat:headband', wrap: '#3f5488', view: { right: -5, up: 8, back: -5, tip: 0.15 } },
 };
 

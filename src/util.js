@@ -80,3 +80,6 @@ export function mixin(target, ...parts) {
     Object.defineProperties(target.prototype, props);
   }
 }
+
+/** What `table` ({ 0: …, 2: … }) says at `n`: the latest entry that has come, or undefined. */
+export const latest = (table, n = 0) => table && table[Math.max(...Object.keys(table).map(Number).filter((k) => k <= (n || 0)))];

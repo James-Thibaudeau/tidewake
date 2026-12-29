@@ -19,7 +19,7 @@
 // wakes: then its island is no port), and all three in the far sea (Rowanmouth, Warmwell and Lionhead). The town is always one of the sea the boat is in (game.seaWorld), and nothing
 // here goes by a port's bare number: a far port's is some home port's too (its record: town-record.js townKey; Sable: sableIn).
 // New Saltmarsh, the refugees' camp (`I.camp`), is no Phase 14 town and in no list of them, but is walked by the same rules, at
-// whichever of its looks it has got to (Phase 26.3). Its button on the port screen waits for its people: CAMP_BUTTON.
+// whichever of its looks it has got to (Phase 26.3, its people 26.4). CAMP_BUTTON takes it off the port screen.
 import * as THREE from 'three';
 import { townSpec } from './town-styles.js';
 import { buildTownWalk } from './ashore/town.js';
@@ -31,11 +31,8 @@ import { headingOf } from './util.js';
 /** The towns that can be walked so far, by name. */
 export const WALKABLE = new Set(['Port Haven', 'Saltmarsh Harbor', 'Lanternfall', 'Northwatch', 'Driftwood Landing', 'Coralgate', 'Brightwater', 'Windrest', 'Frostharbor', 'Rowanmouth', 'Warmwell', 'Lionhead']);
 
-/**
- * Does the port screen show "Step ashore" at New Saltmarsh? Not until its people are there to meet (Phase 26.4 turns this on).
- * Nothing else about walking it waits for this: tidewake.debug.town('New Saltmarsh') does.
- */
-export const CAMP_BUTTON = false;
+/** Does the port screen show "Step ashore" at New Saltmarsh? (On since its people came: Phase 26.4. tidewake.debug.town('New Saltmarsh') doesn't ask.) */
+export const CAMP_BUTTON = true;
 
 /** How the camera shows you something over the roofs: how far over your feet and behind you it is (m), and for how long (s). */
 const SHOW = { up: 8, back: 3, hold: 4.5 };

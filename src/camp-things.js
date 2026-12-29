@@ -37,6 +37,16 @@ export function log(len, r, [x, y, z], color, axis = 'x', cut = CUT, sides = 6) 
   for (const e of [-1, 1]) for (let k = 1; k < sides - 1; k++) out.push(face(cut, mid, at(e, 0), at(e, k), at(e, k + 1)));
   return out;
 }
+/** A small boat upturned on two blocks, its keel along x and its bow at +x, painted `color` but for the last of the bottom strake. */
+function dinghy(color) {
+  // (rings from the stern to the bow: [x, half its beam, how high the keel is over its gunwale]; each up one side, over the keel and down the other)
+  const Y = 0.16, ring = ([x, w, h]) => [[x, Y, w], [x, Y + h * 0.62, w * 0.82], [x, Y + h, 0], [x, Y + h * 0.62, -w * 0.82], [x, Y, -w]], R = [[-1.35, 0.4, 0.42], [-0.45, 0.6, 0.5], [0.55, 0.52, 0.48], [1.45, 0.04, 0.3]].map(ring), mid = [0, 0.3, 0], out = [];
+  for (let i = 0; i + 1 < R.length; i++) for (let k = 0; k < 4; k++) out.push(face(i === 2 && k === 0 ? OLD : color, mid, R[i][k], R[i + 1][k], R[i + 1][k + 1], R[i][k + 1]));
+  for (let k = 1; k < 4; k++) out.push(face(color, mid, R[0][0], R[0][k], R[0][k + 1]));   // (her transom)
+  out.push(...bar([-1.42, Y + 0.42, 0], [-0.45, Y + 0.51, 0], 0.07, WOOD), ...bar([-0.45, Y + 0.51, 0], [0.55, Y + 0.49, 0], 0.07, WOOD), ...bar([0.55, Y + 0.49, 0], [1.5, Y + 0.3, 0], 0.07, WOOD));
+  for (const x of [-0.8, 0.7]) out.push(['box', WOOD, 0.16, 0.16, 1.2, x, 0, 0]);
+  return out;
+}
 const basket = (x, z, fill) => [['cyl', STRAW, 0.27, 0.3, 0.2, x, 0, z, 8], ...fill.map(([c, dx, dz, r = 0.13]) => ['ball', c, r, r * 0.85, r, x + dx, 0.32, z + dz])];
 
 export const THINGS_HERE = {
@@ -45,7 +55,9 @@ export const THINGS_HERE = {
   seat: log(1.7, 0.21, [0, 0.19, 0], BARK),
   firewood: [...log(0.85, 0.12, [0, 0.11, -0.26], BARK, 'x', CUT, 5), ...log(0.8, 0.12, [0.05, 0.11, 0], BARK, 'x', CUT, 5), ...log(0.9, 0.12, [-0.03, 0.11, 0.26], BARK, 'x', CUT, 5), ...log(0.82, 0.12, [0.02, 0.32, -0.13], BARK, 'x', CUT, 5), ...log(0.86, 0.12, [-0.04, 0.32, 0.13], BARK, 'x', CUT, 5)],
   cooking: [['cyl', IRON, 0.24, 0.3, 0.2, -0.22, 0, 0, 8], ['cyl', IRON, 0.1, 0.05, 0.25, -0.22, 0.3, 0, 8], ...bar([-0.02, 0.16, 0], [0.12, 0.28, 0], 0.05, IRON), ['cyl', '#b8643e', 0.13, 0.08, 0.08, 0.26, 0, 0.12, 7], ['cyl', '#b8643e', 0.13, 0.08, 0.08, 0.26, 0.05, 0.12, 7], ['cyl', '#b8643e', 0.13, 0.08, 0.08, 0.24, 0.1, 0.12, 7], ['cyl', '#9a5836', 0.12, 0.34, 0.16, 0.2, 0, -0.26, 7]],
-  // ---- what they brought with them
+  // ---- what they brought with them (the boat is grey till there is blue to be had: camp-near.js)
+  dinghy: dinghy('#8a8f94'),
+  dinghyBlue: dinghy('#3d6a8a'),
   trunk: [['box', '#7a4a32', 0.9, 0.42, 0.5, 0, 0, 0], ['box', '#8a5a3e', 0.94, 0.14, 0.54, 0, 0.42, 0], ['box', IRON, 0.07, 0.58, 0.56, -0.28, 0, 0], ['box', IRON, 0.07, 0.58, 0.56, 0.28, 0, 0], ['box', '#c9a24a', 0.12, 0.13, 0.06, 0, 0.34, 0.26]],
   bundle: [['ball', '#c9b48a', 0.36, 0.28, 0.3, 0, 0.26, 0], ['ball', '#8a9aa8', 0.28, 0.22, 0.25, 0.42, 0.2, 0.12], ['box', ROPE, 0.09, 0.57, 0.62, 0, 0, 0], ['ball', '#c9b48a', 0.1, 0.09, 0.09, 0, 0.57, 0]],
   chair: [['box', WOOD, 0.46, 0.06, 0.44, 0, 0.42, 0], ...[[-0.2, 0.18], [0.2, 0.18]].map(([x, z]) => ['box', WOOD, 0.06, 0.42, 0.06, x, 0, z]), ...[-0.2, 0.2].map((x) => ['box', WOOD, 0.06, 1.0, 0.06, x, 0, -0.19]), ['box', WOOD, 0.4, 0.1, 0.04, 0, 0.84, -0.19], ['box', WOOD, 0.4, 0.08, 0.04, 0, 0.62, -0.19]],
@@ -68,7 +80,7 @@ export const THINGS_HERE = {
 };
 /** How far each reaches from its middle (m). */
 export const REACH_HERE = {
-  seat: 0.85, firewood: 0.55, cooking: 0.45, trunk: 0.55, bundle: 0.6, chair: 0.35, clothTable: 0.85, sawhorse: 1.1, toolbox: 0.4, boards: 1.15, mortar: 0.9, blocks: 0.95, spade: 0.35, watering: 0.45, greens: 0.6, barrow: 0.95,
+  seat: 0.85, firewood: 0.55, cooking: 0.45, trunk: 0.55, bundle: 0.6, chair: 0.35, dinghy: 1.35, clothTable: 0.85, sawhorse: 1.1, toolbox: 0.4, boards: 1.15, mortar: 0.9, blocks: 0.95, spade: 0.35, watering: 0.45, greens: 0.6, barrow: 0.95,
   crate: 0.6, barrel: 0.45, planks: 1.0, rope: 0.4, pots: 0.55, rockets: 0.7, sack: 0.6, flowerPot: 0.3, sign: 0.35, board: 1.05, post: 0.15,
 };
 
