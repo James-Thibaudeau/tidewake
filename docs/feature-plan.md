@@ -13,8 +13,9 @@ Designs for work that **hasn't shipped yet**:
   25.1 to 25.10 are all built; left are 25.7, 25.9 and 25.10 to be played, and a phone
   and an older laptop to be measured, and then its move to [shipped-plans.md](shipped-plans.md);
 - Phase 26: New Saltmarsh on foot (the refugees' town as a level at each of
-  its four looks, its people, the way up its scaffolding). Designed; its words
-  wait to be approved ([new-saltmarsh-text.md](new-saltmarsh-text.md));
+  its four looks, its people, the way up its scaffolding). 26.1 to 26.4 are all
+  built; left is for a person to walk it at the first look and the last, and then its
+  move to [shipped-plans.md](shipped-plans.md);
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - what is left of the gallery.
