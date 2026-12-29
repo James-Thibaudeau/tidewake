@@ -137,7 +137,7 @@ export class TownBench {
   /** The view is up: say whose it is, and the first time what was left there is yours (`port`: the town's name, `key`: its record's; `ash`: found in Old Saltmarsh instead). */
   found(port, key, ash = false) {
     const g = this.game;
-    if (!ash) g.ui.banner(fillVars(TOWN_TEXT.view[0], { port }), TOWN_TEXT.view[1]);
+    if (!ash) g.ui.banner(fillVars(TOWN_TEXT.view[0], { port }), TOWN_TEXT.views[port] || TOWN_TEXT.view[1]);
     if (!ash && !topWaits(port, this.level?.town.stage)) return;
     if (!takeTop(g.state, key)) return;
     const T = topOf(port), style = STYLES.find((s) => s.id === T.piece), paint = T.paint && paintInfo(...T.paint.split(':'));

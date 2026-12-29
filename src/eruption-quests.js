@@ -61,9 +61,9 @@ export class Refugees {
     };
   }
 
-  /** You say you'll do it: the quest is yours (docked at New Saltmarsh). */
+  /** You say you'll do it: the quest is yours (docked at New Saltmarsh, or walking it). */
   accept() {
-    const g = this.game, B = this.town, A = this.old, C = g.mode === 'docked' && g.dockedIsland === B ? this.card(B) : null;
+    const g = this.game, B = this.town, A = this.old, C = g.inPort && g.dockedIsland === B ? this.card(B) : null;
     if (!C || C.state !== 'offer') return false;
     const def = REFUGEE_QUESTS.find((Q) => Q.id === C.id), T = this.words(def.id), Qs = g.quests;
     const q = {

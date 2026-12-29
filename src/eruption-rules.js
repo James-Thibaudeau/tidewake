@@ -316,6 +316,8 @@ export const bellHung = (eruption) => reached(eruption, 'done') && (eruption.que
 
 /** How far the new town has got, by quests done: 0 the camp, 1 gardens and frames, 2 houses and the tower, 3 the bell (camp-layout.js). */
 export const townStage = (quests) => (quests >= 5 ? 3 : quests >= 3 ? 2 : quests >= 2 ? 1 : 0);
+/** What New Saltmarsh's harbor has to say with `quests` done: those of `talk` (eruption-text.js AFTER.talk) that are true by then. */
+export const talkNow = (talk, quests = 0) => talk.filter((T) => (quests || 0) >= (T.from ?? 0) && (quests || 0) <= (T.until ?? Infinity));
 
 /**
  * Where the crates float: `ERUPTION.quests.crates` places spread along the channel from

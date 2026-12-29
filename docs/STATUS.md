@@ -5166,8 +5166,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 ## Next up
 
 What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
-foot) is being built: the camp has its look (26.2) and can be walked from the console at each of
-its four looks (26.3), players don't have the button yet, and its words wait to be approved.
+foot) is built, people and all (26.4), and waits to be played: nobody has walked it by hand.
 Phases 22 and 23 are built and wait to be played: whether the slow walk under
 water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
@@ -6140,8 +6139,8 @@ designed; the festivals' words are getting a second pass. Left over from shipped
   - [x] The design, tried as rough boxes on the real island with the test
     walker: every look can be walked, the bench reached and the view clear, no
     jump and no unsafe fall.
-  - [ ] The words, drafted in [new-saltmarsh-text.md](new-saltmarsh-text.md)
-    (43 lines): waiting to be approved.
+  - [x] The words, in [new-saltmarsh-text.md](new-saltmarsh-text.md)
+    (43 lines): approved on 2026-12-29 as drafted, and in the game.
   - [x] 26.1 The camp as a level on paper at its four looks (`ashore/camp-level.js`):
     trodden paths, the five places, the scaffolding's stair, and a check that
     walks it (`campwalk`). Nothing in the game has changed. Only checked in Node:
@@ -6159,10 +6158,8 @@ designed; the festivals' words are getting a second pass. Left over from shipped
     by hand, and it hasn't been on a phone ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)).
   - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
     walked in the game at each look, with the five places opening their panes,
-    the bench and its view, and the way back aboard. **The port screen doesn't
-    offer it yet**: the switch is `CAMP_BUTTON` in `src/towns.js`, `false` until
-    26.4 brings its people (`townplay` fails if one comes without the other).
-    Until then it is walked from the console, `n` being the look, 0 to 3:
+    the bench and its view, and the way back aboard. The port screen's button came
+    with its people (26.4). From the console, `n` being the look, 0 to 3:
     `await tidewake.debug.town('New Saltmarsh', 'pier', n)`.
     - Sitting on its bench keeps nothing, so walking it early uses up nothing of
       26.4's. A keepsake will wait there only once the bell hangs (`from` in `TOPS`).
@@ -6171,7 +6168,19 @@ designed; the festivals' words are getting a second pass. Left over from shipped
       closed, up to the bench, sat and got up, back aboard. Saves with 0 to 5
       quests done, reloaded (3 to 5 on Low). Falling in, the Tailor's mirror, the
       Redwing at the pier, a reload mid-walk. Not tried: a real phone, or by hand.
-  - [ ] 26.4 Its people, the keepsake and the honour.
+  - [x] 26.4 Its people, the keepsake and the honour ([#266](https://github.com/James-Thibaudeau/tidewake/pull/266)): eighteen people (Sable makes nineteen), the same at
+    every look, in other places as the town grows, and round the fires after dark, sitting on the logs
+    (`camp-people.js`). Their lines move on with the refugees' quests, and the harbor talk says only what is
+    so. The spoon pin waits on the bench once the bell hangs, and sitting there is an honour (*Under the
+    new bell*, hidden). *Step ashore* is on the port screen. The check is `campfolk`.
+    - Two things came with it: a boat for whoever is painting one (there was none), and the refugees' quest can
+      be taken from the board on foot (its button did nothing there).
+    - Tried in the browser from the console: everybody walked up to at 0 to 5 quests done, twice each, and what
+      they said read; day, night and dusk while walking; the port screen's own button; a quest taken on foot; the
+      bench at each look, the pin's card, the honour; saves with 0 to 5 quests done and no record of the town, reloaded and
+      walked; at phone size. Everybody looked at in the gallery at the four looks by day and three after dark, one view on Low, and the pin.
+    - Not tried: a real phone, or by hand.
+  - [ ] Walked by a person, at the first look and the last.
 
 - [ ] **Phase 27, room in the streets:** a performance pass for the towns on
   foot, the picture unchanged. Measured for the design: the town is about a
@@ -6189,10 +6198,10 @@ designed; the festivals' words are getting a second pass. Left over from shipped
 ## Known issues
 
 From Phase 13 (New Saltmarsh):
-- [ ] The harbor talk on New Saltmarsh's board comes round by the day whatever
-  has been built (`portNote` in `eruption.js`): it still says four empty posts
-  stand where the tower will go when the tower has its bell. Phase 26 fixes it
-  (26.4), with lines for the later looks.
+- [x] The harbor talk on New Saltmarsh's board came round by the day whatever
+  had been built (`portNote` in `eruption.js`): it still said four empty posts
+  stood where the tower would go when the tower had its bell. Each line has the
+  counts it is true at now, and there are three for the later looks (26.4).
 
 From Phase 20 (the Yeti's island):
 - [x] Two walls of snow, up to 15 m high and 4 m apart, ran from the foot of the plateau's

@@ -16,13 +16,14 @@ import { overlaps } from './ashore/collide.js';
 import { cyl } from './ashore/shapes.js';
 import { surfaceAt } from './ashore/town-level.js';
 import { lotPoint } from './town-layout.js';
-import { headingOf, wrapAngle } from './util.js';
+import { headingOf, latest, wrapAngle } from './util.js';
 import { SKIN_TONES, HAIR_COLORS, CLOTH_COLORS, color } from './cosmetics.js';
 import { CREW, homePort } from './crew-rules.js';
 import { CREW_PROFILES } from './crew-text.js';
 import { SABLE_PROFILE } from './rival-text.js';
 import { GRANDMA_PROFILE } from './home-text.js';
 import { whoAt, ROSTER, FISHER_HOMES } from './castaways.js';
+import { campPeople } from './camp-people.js';
 
 /** How much room somebody takes: their radius and height, how far they keep from a place's spot and from each other, and the goat's radius (she is longer than she is wide) and the bull's. */
 export const BODY = { r: 0.34, h: 1.6, spot: 1.05, apart: 0.8, goat: 0.6, bull: 1.0 };
@@ -328,6 +329,8 @@ export function lookOfProfile(P, more = {}) {
   };
 }
 
+PEOPLE['New Saltmarsh'] = campPeople(PEOPLE['Saltmarsh Harbor']);
+
 // ------------------------------------------------------------------ who else is there
 /** Everybody who may one day be home at `port`, for the gallery: { crew, castaways }, as guestsAt takes them. */
 export const livesAt = (port) => ({ crew: CREW.filter((C) => C.port === port), castaways: castawaysHome(port, { next: ROSTER.length + FISHER_HOMES.length }) });
@@ -481,6 +484,7 @@ export function wayBetween(L, A, B, ok) {
  *   place            the place they keep (a keeper's, Grandma's)
  *   route, pace, rest   a walk: its points in order, there and back
  *   window           (Grandma) where she is after dark: at her lit window, over its sill
+ *   sit              how high what they sit on is over the ground (a camp's logs); eve: where they are after dark, { x, y, z, yaw, sit }
  * Whoever has no room to stand or walk is left out, and named in `errors`.
  */
 export function placePeople(L, port, guests = []) {
@@ -489,7 +493,7 @@ export function placePeople(L, port, guests = []) {
   const at = ([s, d]) => { const P = T.at(s, d); return { x: P.x, z: P.z }; };
   // (nobody at a place's own spot, at the foot of the way up, where you step ashore or beside whoever is there already)
   const keepOff = [...L.places, L.way?.foot, L.spawn].filter(Boolean);
-  const clear = (x, z) => keepOff.every((P) => Math.hypot(P.x - x, P.z - z) > BODY.spot + 0.25) && people.every((Q) => Math.hypot(Q.x - x, Q.z - z) > BODY.apart + 0.1);
+  const clear = (x, z) => keepOff.every((P) => Math.hypot(P.x - x, P.z - z) > BODY.spot + 0.25) && people.every((Q) => [Q, Q.eve].every((K) => !K || Math.hypot(K.x - x, K.z - z) > BODY.apart + 0.1));
   const add = (P) => { people.push({ night: true, ...P }); };
   const face = (F, p) => {
     if (F === 'hill' || F === 'sea' || !F) { const a = at([0, 0]), b = at([0, 10]), k = F === 'hill' ? 1 : -1; return headingOf((b.x - a.x) * k, (b.z - a.z) * k); }
@@ -530,11 +534,17 @@ export function placePeople(L, port, guests = []) {
     const [lx, lz, ly] = F.perch, [x, z] = lotPoint(T.feature, lx, lz);
     add({ night: false, ...F, kind: 'folk', x, z, y: F.fixed ? T.feature.floor + ly : surfaceAt(L, x, z, T.feature.floor + ly + 0.6), yaw: F.turn != null ? wrapAngle(T.feature.yaw + F.turn) : face(F.face, { x, z }) });
   }
-  for (const F of D.folk.filter((X) => X.at)) {
+  // (where somebody is by day, or after dark: on a log by a fire, or the nearest to a spot with room; and at which look: camp-people.js)
+  const spot = (F, W) => {
+    if (W.seat) { const S = L.seats?.[W.seat[0]]?.[W.seat[1]]; if (!S) errors.push(`${port}: no log for the ${F.id} to sit on`); return S && { ...S }; }
+    const want = at(W.at), S = roomNear(L, want.x, want.z, clear, 3);
+    if (!S) errors.push(`${port}: no room for the ${F.id} at (${want.x.toFixed(1)}, ${want.z.toFixed(1)})`);
+    return S && { ...S, y: L.groundAt(S.x, S.z), yaw: face(W.face, S) };
+  };
+  for (const F0 of D.folk.filter((X) => X.at || X.looks || X.seat)) {
     if (full()) break;
-    const want = at(F.at), S = roomNear(L, want.x, want.z, clear, 3);
-    if (S) add({ night: false, ...F, kind: 'folk', ...S, y: L.groundAt(S.x, S.z), yaw: face(F.face, S) });
-    else errors.push(`${port}: no room for the ${F.id} at (${want.x.toFixed(1)}, ${want.z.toFixed(1)})`);
+    const F = { ...F0, ...latest(F0.looks, T.stage) }, S = spot(F, F), eve = S && F.eve ? spot(F, F.eve) : null;
+    if (S) add({ night: false, ...F, kind: 'folk', ...S, eve });
   }
   for (const F of D.folk.filter((X) => X.walk)) {
     if (full()) break;
@@ -551,10 +561,11 @@ export function placePeople(L, port, guests = []) {
   return { people, errors };
 }
 /**
- * What you walk into of those who don't step out of your way (their `body`: the matador and his bull), as colliders for
- * level.movers. Kept well over their heads as well: nobody is to be stood on.
+ * What you walk into of those who don't step out of your way (their `body`: the matador and his bull; and whoever sits by a
+ * fire now, `people` being town-crowd.js's list), as colliders for level.movers. Kept well over their heads as well: nobody is to be stood on.
  */
-export const bodiesOf = (people) => people.flatMap((P) => (P.body || []).map(([on, r]) => cyl(P.x + Math.sin(P.yaw) * on, P.z + Math.cos(P.yaw) * on, r, P.y - 0.1, P.y + 8, 'body')));
+export const bodiesOf = (people) => people.flatMap((P) => [...(P.body || []).map(([on, r]) => cyl(P.x + Math.sin(P.yaw) * on, P.z + Math.cos(P.yaw) * on, r, P.y - 0.1, P.y + 8, 'body')),
+  ...(P.now?.sit && P.now.out ? [cyl(P.now.x, P.now.z, 0.3, P.now.y, P.now.y + 8, 'body')] : [])]);
 
 /** Grandma's step beside the door, and her window, along her cottage's front (town-styles.js's cottage). */
 const PORCH = { x: 0.42, z: 0.32, window: 1.45 };
@@ -568,7 +579,7 @@ const GUEST_SPOTS = [[10, 7.5], [-5, 6], [20, 7.5], [5, 52], [30, 7.5], [-6, 50]
 export function validatePeople(L, port, people) {
   const errors = [], bad = (P, what) => errors.push(`${port}: the ${P.id} ${what}`);
   for (const P of people) {
-    for (const Q of L.places) if (Q.id !== 'grandma' && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.spot) bad(P, `stands where you stand at the ${Q.id}`);
+    for (const Q of L.places) for (const S of [P, P.eve]) if (S && Q.id !== 'grandma' && Math.hypot(Q.x - S.x, Q.z - S.z) < BODY.spot) bad(P, `stands where you stand at the ${Q.id}`);
     for (const Q of people) if (Q !== P && !P.route && !Q.route && Math.hypot(Q.x - P.x, Q.z - P.z) < BODY.apart) bad(P, `stands in the ${Q.id}`);
     if (P.kind === 'grandma' || P.kind === 'sable') continue;   // (on her step, and on the pier: neither is the ground)
     if (P.fixed) continue;   // (in a pool or up on a roof, where nobody walks: tools/checks/townfolk.mjs looks at what is drawn there)
@@ -577,8 +588,13 @@ export function validatePeople(L, port, people) {
       if (overlaps(L, { x: P.x, y: P.y + 0.3, z: P.z }, P.look.bull ? BODY.bull : BODY.r, BODY.h - 0.3)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
       continue;
     }
-    if (Math.abs(P.y - L.groundAt(P.x, P.z)) > 0.01) bad(P, 'is off the ground');
-    if (!roomAt(L, P.x, P.z)) bad(P, `has no room at (${P.x.toFixed(1)}, ${P.z.toFixed(1)})`);
+    for (const S of [P, P.eve]) if (S) {
+      if (Math.abs(S.y - L.groundAt(S.x, S.z)) > 0.01) bad(P, 'is off the ground');
+      const what = `(${S.x.toFixed(1)}, ${S.z.toFixed(1)})${S === P ? '' : ' after dark'}`;
+      if (S.sit) { if (!L.seats?.flat().some((K) => Math.hypot(K.x - S.x, K.z - S.z) < 0.01 && Math.abs(K.sit - S.sit) < 0.01) || S.sit < 0.15 || S.sit > 0.6) bad(P, `has nothing to sit on at ${what}`); }
+      else if (!roomAt(L, S.x, S.z)) bad(P, `has no room at ${what}`);
+      if (S !== P) for (const Q of people) if (Q !== P && !Q.route && Math.hypot((Q.eve || Q).x - S.x, (Q.eve || Q).z - S.z) < BODY.apart) bad(P, `is in the ${Q.id} after dark`);
+    }
     for (let i = 1; i < (P.route?.length || 0); i++) if (!legClear(L, P.route[i - 1], P.route[i], (x, z) => walked(L, x, z), BODY.r)) bad(P, `walks into something between (${P.route[i - 1].x.toFixed(1)}, ${P.route[i - 1].z.toFixed(1)}) and (${P.route[i].x.toFixed(1)}, ${P.route[i].z.toFixed(1)})`);
   }
   return errors;

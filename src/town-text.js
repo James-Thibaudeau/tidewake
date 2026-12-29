@@ -2,7 +2,8 @@
 // The signs over the places and the prompts at their doors and at your ship are plain labels, the port
 // screen's own tab names. What people say is docs/town-text.md's, approved on 2026-12-22: a change to a line
 // is made there and here together. A town's come in with its people (town-people.js). The far sea's towns' lines are
-// docs/far-sea-text.md's instead (Rowanmouth's are 134 to 144, Warmwell's 103 to 114, Lionhead's 121 to 131, all approved).
+// docs/far-sea-text.md's instead (Rowanmouth's are 134 to 144, Warmwell's 103 to 114, Lionhead's 121 to 131, all approved), and
+// New Saltmarsh's docs/new-saltmarsh-text.md's (approved on 2026-12-29).
 // Grandma's lines are in home-text.js, the castaways' in castaway-text.js, his crew's in crew-text.js.
 // {captain} is your name.
 // Pure: no three.js, no DOM.
@@ -25,6 +26,8 @@ export const TOWN_TEXT = {
   splash: 'Splash! Back on the pier, and a lot wetter.',
   sit: 'Sit',
   view: ['The best seat in {port}', 'The harbor, your ship, and the sea you came in by'],
+  // (…and the second line where a town has one of its own)
+  views: { 'New Saltmarsh': 'The harbor, your ship, and the old town smoking across the water' },
   found: "Somebody left something by the bench. It's for you.",
 };
 
@@ -42,6 +45,7 @@ export const KEEPSAKES = {
   Rowanmouth: { line: "Red cotton, twisted and tied at the front, the way the crews in Rowanmouth wear it to race. Find it in the Tailor's wardrobe." },
   Warmwell: { line: "Quilted, the way the fishers wear them out to the nets. Still warm from the steam. Find it in the Tailor's wardrobe." },
   Lionhead: { line: 'A lion-dog carved for your bow, like the clay ones on every ridge, to keep the weather off. The lamp-keeper left it. Ask for it at the paint yard.' },
+  'New Saltmarsh': { line: "One of the spoons you fished out of the channel, bent into a pin by somebody with their own tools again. Find it in the Tailor's wardrobe." },
 };
 
 /** The old salt's first word in each town, said once, the first time you walk up to the board. */
@@ -58,6 +62,7 @@ export const FIRST_WORD = {
   Rowanmouth: "Follow the path up from the square. There's a bench just below the house on the hill, and you can count every mast from it.",
   Warmwell: "Boots off at the springs, and nowhere else. The path up starts behind the drying racks. There's a bench at the top where the steam can't find you.",
   Lionhead: "The light's open to anybody. Five flights, a lamp on every one. Mind your head on the fourth. Everybody hits it.",
+  'New Saltmarsh': "Mind the guy ropes. There's a town under all this somewhere, and most of it knows your name.",
 };
 
 /** Who each keeper is, over what they say. */
@@ -149,6 +154,31 @@ export const KEEPERS = {
     board: ["All five lamps lit means every boat's out. Top one dark means the keeper's asleep.", "Tide's out by noon. You can walk to the reef and back, if you're quick."],
     tailor: ["Light cotton, and loose. The sun here doesn't take no for an answer.", 'A wide hat, and something red. The lion-dogs like red.'],
   },
+  // (by how many of the refugees' five quests are done: each pair is said from then until the next)
+  'New Saltmarsh': {
+    shipwright: {
+      0: ["No yard, no slip, and somebody else's hammer. I can still tell you what's wrong with her.", "I measure everything twice here. Half this timber's been a house already."],
+      4: ["My own chisels. You've no idea.", "The scaffolding comes down when the tower's finished. I've been saying so for a while."],
+    },
+    paint: {
+      0: ["One pot of white, and there's sand in it. What can I do for you?", "I've painted a tent. Don't tell the Tailor."],
+      3: ["A wall! I'd forgotten what you can do with a wall.", 'Everything goes grey with ash in a week. I paint it anyway.'],
+    },
+    chandler: {
+      0: ['What you see is what floated.', 'The rockets are dry. I slept on them.'],
+      1: ['Rope, rockets, lamp oil. Spoons, if you need a spoon.', 'The rockets are dry. I slept on them.'],
+      3: ["There's a door now. Go out and come in again, if you like.", "I've a shelf for the spoons. That's how you know it's a shop."],
+    },
+    board: {
+      0: ['I said that mountain had been quiet all my life. Nobody lets me forget it.', 'This is the square. You have to take my word for it.'],
+      2: ["They've started on the tower. I've been asked not to help.", 'This is the square. You can nearly tell.'],
+      5: ["Same bell, new tower, same old salt. That'll do me.", 'Hear it? It rings the boats home every evening. Yours too.'],
+    },
+    tailor: {
+      0: ["Sailcloth. It's what there is, and you'd be surprised how well it hangs.", 'I saved the scissors. Everything else was only cloth.'],
+      3: ['Straight walls, and a mirror that stays up. Come in.', "First curtains in New Saltmarsh. Everybody's been by to look at them."],
+    },
+  },
 };
 
 /** The four in each town with a line of their own: who they are, and what they say as you walk up (`freed`: once the Yeti is). */
@@ -226,6 +256,47 @@ export const FOLK = {
     roofer: { who: 'A roofer with a clay lion-dog', line: "Every new roof gets one. This one's for my sister's. It looks like her." },
     reef: { who: 'A girl back from the reef', line: 'I found a shell as big as my head. I left it. Somebody was living in it.' },
     drying: { who: 'Somebody laying fish out on the wall', line: "Sun on one side, wind on the other. By tomorrow it'll keep a year." },
+  },
+  // (as its keepers': by the refugees' quests done)
+  'New Saltmarsh': {
+    quartermaster: { who: 'The quartermaster', line: {
+      0: 'I counted everybody off the boats, and I got the right number. After that the rest is only things.',
+      1: "Everybody has a spoon. Nobody has a bowl. We're getting there.",
+      3: 'The first three roofs went to the shops. Everybody voted. The Tailor voted twice.',
+      5: "I've stopped counting heads at night. Most nights.",
+    } },
+    gardener: { who: 'The gardener', line: {
+      0: "It's good soil, this. All it wants is something to put in it.",
+      2: "Beans there, onions there. That row's a surprise. The label washed off.",
+      5: "The surprise was turnips. I'd hoped for anything else.",
+    } },
+    harbormaster: { who: 'The harbormaster', line: {
+      0: "I wrote down every boat for thirty years. You're the first line in the new book.",
+      3: "Thirty years of soundings, and not one of them's for this beach. I've started again.",
+      5: 'I walk up, I ring it, I walk down. Nobody has to carry anybody.',
+    } },
+    panner: { who: 'A salt-panner', line: {
+      0: 'No flats and no pans. I raked the beach this morning, out of habit.',
+      2: "There's a hollow past the point that fills on a big tide. Give me one dry month.",
+      5: "Salt! Only a spoonful. But we've got the spoon.",
+    } },
+    ringer: { who: "A bell-ringer's boy", line: {
+      0: 'I still come out at bell time. Somebody should.',
+      3: "The tower's got a place for a bell and no bell. I go and look at it every day.",
+      5: "I'm only allowed on Sundays. I've told them it's Sunday every day this week.",
+    } },
+    fisher: { who: 'An old fisher', line: {
+      0: "Thirty years I never saw that mountain smoke. I'd have settled for thirty-one.",
+      2: "Different beach, same fish. I don't think they've noticed.",
+    } },
+    boat: { who: 'Somebody painting a boat', line: {
+      0: 'Grey this time. Saves waiting for the ash to do it.',
+      3: 'Blue! I know. I thought it was time.',
+    } },
+    child: { who: 'A child by a tent', line: {
+      0: "We sleep in a tent! Every night! I'm never living in a house again.",
+      5: "We've got a house now. I still sleep in the tent.",
+    } },
   },
 };
 
