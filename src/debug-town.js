@@ -2,7 +2,7 @@
 // Docks at the port if you aren't there (the port screen opens as on any docking), steps ashore with the
 // port screen's own "Step ashore", and can stand you at the pier, before a place's door, on the bench, or
 // beside one of its people (22.4: 'fish', 'gossip', 'sable'…; Grandma and the keepers are at their places).
-// New Saltmarsh (26.3) is walked at any of its four looks, the mountain woken if it wasn't; so far this is the only way there (towns.js CAMP_BUTTON).
+// New Saltmarsh (26.3) is walked at any of its four looks, the mountain woken if it wasn't. Its people's ids are camp-people.js's (quartermaster, gardener, elder …).
 import { WALKABLE } from './towns.js';
 import { NAMES } from './eruption-text.js';
 import { REFUGEE_QUESTS, townStage } from './eruption-rules.js';

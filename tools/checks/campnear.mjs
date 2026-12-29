@@ -1,6 +1,6 @@
 // New Saltmarsh up close (Phase 26.2, camp-near.js): what the refugees' camp has on foot, at each of its four looks in the game's
 // own world once the mountain has woken. Every piece is drawn (every colour it names is made of something), inside what it may
-// cost with the camp's people still to come; nothing on a path or beside one where the townsfolk go, in a place's spot, by the
+// cost with as many people in it as a town may hold; nothing on a path or beside one where the townsfolk go, in a place's spot, by the
 // bench or on the way to it, on the pier or off the ground; every tent and house with a door, every keeper with a sign, the
 // board up, washing over your head and across nobody's door, guy ropes clear of the paths; the paths drawn where you walk them;
 // every rail and tread of the scaffolding drawn, once; and the camp walked by the real controller with all of it in it, a
@@ -8,8 +8,6 @@
 import { load } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
 
-/** Who lives here once 26.4 brings them (the plan's count), for what the near kit must leave them. */
-const PEOPLE = 19;
 /** What the sea's camp comes to at most at any look, as sea-camp.js counts it (`cost`; the gallery's note has it, `show=street&port=New Saltmarsh`): Node can't draw it, so a camp that grows has its new number put here. */
 const SEA = { triangles: 23800, low: 22400 };
 
@@ -25,7 +23,7 @@ export default async function campnear() {
   for (const [kind, parts] of Object.entries(THINGS_HERE)) expect(parts.length && REACH_HERE[kind] > 0 || !(kind in REACH_HERE), `a ${kind} has no parts, or no reach`);
 
   for (let stage = 0; stage < CAMP.stages; stage++) {
-    const L = buildCampLevel(I, { stage, ground }), T = L.town.layout, say = (m) => errors.push(`New Saltmarsh up close, look ${stage}: ${m}`), was = JSON.stringify([L.colliders, L.places, L.way]);
+    const L = buildCampLevel(I, { stage, ground }), PEOPLE = P.FIGURE.most, T = L.town.layout, say = (m) => errors.push(`New Saltmarsh up close, look ${stage}: ${m}`), was = JSON.stringify([L.colliders, L.places, L.way]);
     // (a lantern or a dozen, as sea-camp.js hangs them, so that they are counted)
     const lanterns = Array.from({ length: 16 }, (_, i) => ({ x: i, y: 5, z: 0, ry: 0 })), hi = C.meshCampNear(L, { parcel: '#c9453a', lanterns }), lo = C.meshCampNear(L, { low: true, parcel: '#c9453a', lanterns }), N = hi.near;
     // ---- what it costs, on High and Low, and what that leaves

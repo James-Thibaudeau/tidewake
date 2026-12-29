@@ -14,7 +14,7 @@
 // is still there, and built by the island streamer for Old Saltmarsh afterwards.
 // state.eruption = { stage, trip, you, sable, quests, day } (see eruption-rules.js).
 import { ERUPTION } from './config.js';
-import { reached, canOpen, atTripStart, movePort, tallyKey, bellHung } from './eruption-rules.js';
+import { reached, canOpen, atTripStart, movePort, tallyKey, bellHung, talkNow } from './eruption-rules.js';
 import { OMENS, NAMES, CALL, BEACH, AFTER } from './eruption-text.js';
 import { EVACUATION } from './rival-text.js';
 import { FINAL_CHAPTER } from './rival.js';
@@ -313,7 +313,7 @@ export class Eruption {
   /**
    * What the Quest Board at `port` says about the mountain: { eyebrow, title, text,
    * button? }, or null. At Saltmarsh before the call, harbor talk; anywhere else once it
-   * has called, the call itself; at New Saltmarsh afterwards, the camp's talk.
+   * has called, the call itself; at New Saltmarsh afterwards, the camp's talk, as far on as it is.
    */
   portNote(port) {
     const E = this.E, day = (this.game.state.day || 1) - 1;
@@ -324,7 +324,7 @@ export class Eruption {
     }
     if (E.stage === 'called' && port.id !== ERUPTION.from) return { ...CALL.board };
     if (E.stage === 'done' && port.id === ERUPTION.to) {
-      const T = AFTER.talk[day % AFTER.talk.length];
+      const now = talkNow(AFTER.talk, E.quests), T = now[day % now.length];
       return { eyebrow: AFTER.eyebrow, title: T.title, text: T.text };
     }
     return null;
