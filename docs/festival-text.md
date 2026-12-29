@@ -7,7 +7,7 @@ over, Warmwell's and Lionhead's written, the ship's string made twelve and the f
 honour `far:lanterns`. There are now **102 lines**. The changed and new ones wait to be
 read by the user; the rest stand as they were read. None of it is in the game.
 
-- **Changed in the second pass:** 14, 17, 43, 46, 49, 53, 54, 55, 83, 89, 92, 93, 99, 102.
+- **Changed in the second pass:** 14, 17, 29, 43, 44, 46, 49, 53, 54, 55, 83, 89, 92, 93, 99, 102.
 - **New in the second pass:** 12, 13, 38, 39, 62 to 65, 74, 94.
 
 Each line has a number to mark changes against. They will live in
@@ -84,7 +84,7 @@ One line a town, said by whoever says the harbor talk by day.
 |---|---|---|
 | 27 | Port Haven | "We cheer when the clock says midnight, and again when it is. Best three minutes of the year." |
 | 28 | Saltmarsh Harbor | "Everything on the table's been salted. Try the cake last." |
-| 29 | New Saltmarsh | "Same people, same songs, different beach. You'd hardly know." |
+| 29 | New Saltmarsh | "The songs came ashore with us. Nobody thought to pack them, either." |
 | 30 | Northwatch | "Three guns, and no shot in any of them. You should hear the seagulls, though." |
 | 31 | Coralgate | "It moved last year. My cousin says it didn't, but my cousin wasn't pushing." |
 | 32 | Windrest | "Six kites up, and only two of them tangled. That's a record." |
@@ -107,7 +107,7 @@ of the screen, *Thanks* is what they say when it's done.
 | 41 | Port Haven, the woman with a basket | carry | "Your grandmother says she isn't hungry. Take her this, and don't say it's from me." | Take the plate to Grandma | "Ate it all, did she? I'll do another." |
 | 42 | Saltmarsh Harbor, the bell-ringer's boy | carry | "I can only ring it on Sundays. Go and ask the old fisher if it's Sunday." | Ask the old fisher what day it is | "He said it's Sunday if I like? I like!" |
 | 43 | Saltmarsh Harbor, the salt-panner | round | "A salt supper, and three people down the table with no salt. Take these round." | Take the salt round: {n} of 3 | "That's everybody. Now it's a supper." |
-| 44 | New Saltmarsh, the old fisher | round | "We've soup, we've bowls, and three people eating with their fingers. Here. Spoons." | Take the spoons round: {n} of 3 | "Whole crate of them, and I'd still lose mine." |
+| 44 | New Saltmarsh, the old fisher | round | "Three bowls, carved this week. Take them round, and don't let anybody tell you they're next." | Take the bowls round: {n} of 3 | "Three people with bowls. The rest of us are getting there." |
 | 45 | New Saltmarsh, the gardener | carry | "First thing out of the ground here, this. The chandler bet me a spoon it wouldn't grow. Go and show them." | Take the first turnip to the chandler | "Not a word? I'll have that spoon, then." |
 | 46 | Northwatch, the soldier on the wall | round | "I'm about to fire three guns, and there's three people out there with nothing in their ears. Run." | Take the wool round: {n} of 3 | "Everybody stuffed. Stand back, then. Something to report at last!" |
 | 47 | Northwatch, the woman knitting | carry | "Finished! One arm's longer than the other. The lamp-carrier won't mind. Take it over before I start fixing it." | Take the jumper to the lamp-carrier | "Wearing it already? Which arm did they say was right?" |
@@ -194,7 +194,7 @@ have the nine from home, so that the three from past the edge are a surprise.
 
 - **The nights' names** (1 to 13) matter most: they are on the chart and said in every port.
 - **41** and **66** put words in Grandma's mouth; the rest of hers are in [grandma-text.md](grandma-text.md).
-- **44** and **45** use New Saltmarsh's people as [new-saltmarsh-text.md](new-saltmarsh-text.md) drafts them, and its spoons. If they change there, they change here. 45 can only be asked once the beds are planted (two of the refugees' quests done); before that, 44 is the only favour there.
+- **3**, **29**, **44**, **45** and **68** are New Saltmarsh's people as [new-saltmarsh-text.md](new-saltmarsh-text.md) has them, approved and in the game (26.4): they must agree with it, and change only if it does. Everybody there has a spoon and nobody a bowl (its 15), so 44 takes round the first bowls, and its thanks answers that line. 45's turnip is the gardener's surprise row (its 19 and 20), and the chandler has spoons to bet (its 7). 29 is not its old fisher's *"Different beach, same fish"* (its 31) again. 45 can only be asked once the beds are planted (two of the refugees' quests done); before that, 44 is the only favour there.
 - **54** answers the lamplighter by day (*"One hundred and twelve lanterns, every night. Or thereabouts."*): 108 out and the four you find.
 - **62** is the lamp-keeper's own line by day (*"My knees have opinions."*), and the top lamp hangs over the top gallery, where the way up ends. **64** and **74** answer the boy's (*"I lost count at a hundred and twelve"*), **65** the old salt's (*"Boots off at the springs"*).
 - **64**, **65** and **74**: the old woman is up to her neck in a pool and whoever clears the thatch is on a roof (`fixed`). Both are spoken to from the edge, as by day (`CROWD.hail`, 3.6 m), so the eggs are handed over and the boots told of from there.
