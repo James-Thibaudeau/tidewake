@@ -6166,7 +6166,7 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
       closed, up to the bench, sat and got up, back aboard. Saves with 0 to 5
       quests done, reloaded (3 to 5 on Low). Falling in, the Tailor's mirror, the
       Redwing at the pier, a reload mid-walk. Not tried: a real phone, or by hand.
-  - [x] 26.4 Its people, the keepsake and the honour (PRLINK): eighteen people (Sable makes nineteen), the same at
+  - [x] 26.4 Its people, the keepsake and the honour ([#266](https://github.com/James-Thibaudeau/tidewake/pull/266)): eighteen people (Sable makes nineteen), the same at
     every look, in other places as the town grows, and round the fires after dark, sitting on the logs
     (`camp-people.js`). Their lines move on with the refugees' quests, and the harbor talk says only what is
     so. The spoon pin waits on the bench once the bell hangs, and sitting there is an honour (*Under the
