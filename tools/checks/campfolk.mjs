@@ -9,13 +9,14 @@ import { ROOT, load } from './lib/source.mjs';
 import { realWorld } from './lib/world.mjs';
 import { dayAndNight } from './lib/crowd.mjs';
 
+const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const NEAR_FIRE = 4.5;   // (how far from a fire's middle is round it)
 
 export default async function campfolk() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
   const { world } = await realWorld(), { ERUPTION } = await load('config.js'), { drawnHeight } = await load('island-forms.js'), { CAMP } = await load('camp-layout.js'), { buildCampLevel } = await load('ashore/camp-level.js');
   const C = await load('camp-near.js'), P = await load('town-people.js'), X = await load('town-text.js'), { lineOf } = await load('town-lines.js'), { blankTown, meet } = await load('town-record.js'), { migrate } = await load('save.js');
-  const { NAMES, AFTER } = await load('eruption-text.js'), { REFUGEE_QUESTS, townStage, talkNow, bellHung } = await load('eruption-rules.js'), { PLACE_TABS } = await load('ashore/town-level.js'), { THINGS_HERE: THINGS } = await load('camp-things.js'), { CROWD } = await load('ashore/town-crowd.js');
+  const { NAMES, AFTER } = await load('eruption-text.js'), { REFUGEE_QUESTS, townStage, talkNow, bellHung } = await load('eruption-rules.js'), { PLACE_TABS } = await load('ashore/town-level.js'), { THINGS_HERE: THINGS } = await load('camp-things.js'), { CROWD, Crowd } = await load('ashore/town-crowd.js');
   const name = NAMES.new, D = P.PEOPLE[name], K = X.KEEPERS[name], F = X.FOLK[name], MOST = REFUGEE_QUESTS.length, counts = [...Array(MOST + 1).keys()];
   if (!D || !K || !F) return { errors: [`${name} has no people, or no words`], note: '' };
   world.applyEruption(true, NAMES);
@@ -69,6 +70,11 @@ export default async function campfolk() {
   }
   expect(new Set(looks.map(({ people }) => people.map((Q) => Q.id).join())).size === 1, `${name}: not the same people at each look`);
   for (const [stage, { L, people }] of looks.entries()) errors.push(...await dayAndNight(`${name}, look ${stage}`, L, people));
+
+  // (nobody turns up on a log in front of you: at a fire as it gets dark, looking at it, nobody comes; look away from everything and they have)
+  { const { L, people } = looks[0], K = new Crowd(L, people), f = L.town.layout.fires[0], me = { x: f.x + 6, y: L.groundAt(f.x + 6, f.z), z: f.z }, byFire = () => K.list.filter((Q) => Q.now.sit && far2(Q.now, f) < NEAR_FIRE).length;
+    K.settle(0, me); const was = byFire(); for (let i = 0; i < 60; i++) K.update(1 / 30, me, 1, (Q) => far2(Q.now, f) < NEAR_FIRE); const seen = byFire();
+    for (let i = 0; i < 60; i++) K.update(1 / 30, me, 1, () => false); expect(seen === was && byFire() > was, `${name}: as it gets dark ${seen - was} turn up at the fire you are looking at, and ${byFire() - was} once you look away`); }
 
   // ---- a save with each count of the quests done: everybody's line, and every one of them true
   for (const n of counts) {

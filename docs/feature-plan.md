@@ -754,7 +754,7 @@ twice.
   posts when the tower has a bell in it. Each line gets the looks it is true at, and
   there are three more for the later ones.
 - **The words** are in [new-saltmarsh-text.md](new-saltmarsh-text.md), 43
-  lines, **waiting to be approved**.
+  lines, approved on 2026-12-29.
 
 ### The keepsake and the honour
 
@@ -807,7 +807,7 @@ town at its last look with everything still to be found.
 | 26.1 | `feature/camp-level` | **Shipped** ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)), on paper: see *26.1 as built*. The camp as a level at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
 | 26.2 | `feature/camp-near` | **Shipped** ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)): see *26.2 as built*. The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery, the `campnear` check | 26.1 | Opus 5.6, high |
 | 26.3 | `feature/camp-ashore` | **Shipped** ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)), the button off until 26.4: see *26.3 as built*. *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
-| 26.4 | `feature/camp-folk` | Its people and their lines, the talk by look, the spoon pin, the honour, the docs | 26.2, 26.3; the words approved | Fable 5.2, high |
+| 26.4 | `feature/camp-folk` | **Built** (PRLINK), to be played: see *26.4 as built*. Its people and their lines, the talk by look, the spoon pin, the honour, the docs; the button on | 26.2, 26.3; the words approved | Fable 5.2, high |
 
 - 26.1 needs no words, so it can start before they are approved.
 - 26.2 and 26.3 can run at once: 26.2 has `sea-camp.js`, `camp-near.js`,
@@ -895,6 +895,31 @@ What came out different:
   (`state.towns` has no New Saltmarsh yet). When the Redwing lies at the pier,
   Sable stays aboard; once the camp has people they come ashore, as in a town.
 - **The bench's banner is the towns' own**: *"The best seat in New Saltmarsh"*.
+
+#### 26.4 as built
+
+`camp-people.js` (pure) says who is where; everything else is what a town
+already had.
+
+- **Eighteen people, nineteen with Sable**: the five keepers and thirteen
+  townsfolk, the same ones at each look. `PEOPLE` learnt three things for it: a
+  place by look (`looks`), a log to sit on (`seat`), and a place after dark (`eve`).
+- **Lines go by quests done, places by look.** They change together where a
+  line leans on a thing: the shops' doors, the beds, the tower, the bell.
+- **After dark seven sit round the three fires**, and one stands by; by day it is
+  two. Somebody sitting is solid: whoever stands steps aside for you, and they can't. They only go to the fire, and leave it, while you can't see
+  either place, so nobody turns up on a log in front of you.
+- **There is a boat being painted.** Two of the approved lines come from
+  somebody painting one, and the camp had none: a dinghy keel up by the pier, grey
+  at looks 0 and 1, blue from look 2. About 100 triangles.
+- **It fits.** On foot 13 draws and 54,100 triangles at most, of 18 and 72,000; on Low 12 and
+  37,800, of 14 and 40,000.
+- **A fault from 26.3, put right:** the refugees' quest could not be taken from the board on
+  foot. The button did nothing, because `accept` asked for `docked`; it asks `game.inPort` now.
+- **`port:shore` doesn't count New Saltmarsh** (*Step ashore in a town*), nor do *Knows every
+  street* and *The best seat in town*: left as the design has them.
+- The check is `campfolk`; `benches`, `townplay`, `honours` and `ridge` (who may be a
+  secret piece) take New Saltmarsh in as well.
 
 **Later, maybe:** building something with your own hands (carrying a beam up
 the scaffolding); a sixth look, years on, with the scaffolding down.

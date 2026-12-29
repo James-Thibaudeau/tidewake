@@ -71,10 +71,11 @@ async function grown(g, look) {
   refugees(g, n);
 }
 
-/** A step and a half in front of person `id`, facing them. */
+/** A step and a half in front of person `id` (behind them where they sit), facing them. */
 function beside(crowd, id) {
   const N = crowd?.list.find((P) => P.id === id)?.now;
-  return N ? { x: N.x + Math.sin(N.yaw) * 1.5, y: N.y, z: N.z + Math.cos(N.yaw) * 1.5, yaw: N.yaw + Math.PI } : null;
+  const a = N ? N.yaw + (N.sit ? 2.2 : 0) : 0;   // (whoever sits by a fire has it before them: over their shoulder)
+  return N ? { x: N.x + Math.sin(a) * 1.5, y: N.y, z: N.z + Math.cos(a) * 1.5, yaw: a + Math.PI } : null;
 }
 
 /** Where you are in the town, the prompt, the pane if one is open, every place, how far each person is ('in': indoors), and what is being said. */

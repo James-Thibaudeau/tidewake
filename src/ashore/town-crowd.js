@@ -19,7 +19,7 @@ import { BODY, roomAt } from '../town-people.js';
  * (`round`, from `ahead` before to past), how near is too near (`touch`), how far off you must be for anyone to come out or
  * go in (`change`; `far`: even while you look), the hour they do (`dusk`: how dark, on and off), and how fast a lamp comes up.
  */
-export const CROWD = { look: 5, talk: 2.3, hail: 3.6, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
+export const CROWD = { look: 5, talk: 2.3, hail: 3.6, round: 0.78, ahead: 2.0, touch: 0.62, change: 16, arrive: 3, far: 45, dusk: [0.45, 0.55], right: 0.3, wave: 9 };
 const SHOULDER = 0.46; // a walker keeps this far from you, whatever happens
 const STRIDE = 7.2;   // the walk's phase a metre (a child's shorter legs go by their size)
 
@@ -59,10 +59,12 @@ export class Crowd {
 
   update(dt, me, night, sees = () => true) {
     this.t += dt;
+    // (nobody goes, or comes, while you would see it: not where they are, nor, for whoever sits by a fire after dark, where they turn up)
+    const unseen = (S, near) => { const r = Math.hypot(S.x - me.x, S.z - me.z); return r > CROWD.far || (r > near && !sees({ now: S })); };
     if (this.dark ? night < CROWD.dusk[0] : night > CROWD.dusk[1]) this.dark = !this.dark;
     for (const P of this.list) {
       const N = P.now, d = Math.hypot(N.x - me.x, N.z - me.z), level = Math.abs(N.y - me.y) < 2.5;
-      if ((N.out !== (P.night || !this.dark) || ((P.window || P.eve) && N.late !== this.dark)) && (d > CROWD.far || (d > CROWD.change && !sees(P)))) this.turn(P);
+      if ((N.out !== (P.night || !this.dark) || ((P.window || P.eve) && N.late !== this.dark)) && unseen(N, CROWD.change) && (!P.eve || unseen(this.dark ? P.eve : P, CROWD.arrive))) this.turn(P);
       N.lamp = damp(N.lamp, this.dark ? 1 : 0, 1.2, dt);
       if (!N.out) continue;
       P.held = Math.max(0, P.held - dt);

@@ -1,10 +1,11 @@
 # New Saltmarsh on foot: the words
 
 Every line Phase 26 needs ([feature-plan.md](feature-plan.md), *Phase 26: New
-Saltmarsh on foot*). **A draft: nothing here has been read or approved by the
-user yet**, and none of it is in the game.
+Saltmarsh on foot*). **All 43 were approved by the user on 2026-12-29, as
+drafted**, and they are in the game (26.4). The `campfolk` check holds the game
+to this file.
 
-Each line has a number to mark changes against. They will live where the other
+Each line has a number to mark changes against. They live where the other
 towns' do: `src/town-text.js` (`FIRST_WORD`, `KEEPERS`, `FOLK`, `KEEPSAKES`),
 the harbor talk in `src/eruption-text.js` (`AFTER.talk`), the honour in
 `src/honours-text.js`. A change to a line is made in the code and here together.
@@ -102,9 +103,9 @@ The same four who had a line at Saltmarsh Harbor, and a child.
 ## 5. Harbor talk
 
 On the board, and said by whoever is by the fire. Lines A, B and C are in the
-game already, approved, and come round by the day whatever has been built: so
-the board still talks of four empty posts when the tower has a bell in it.
-**The change:** each is only said while it is true, and 36 to 38 take over.
+game since Phase 13, and used to come round by the day whatever had been built: so
+the board still talked of four empty posts when the tower had a bell in it.
+Now each is only said while it is true, and 36 to 38 take over.
 
 | # | Title | While | Line |
 |---|---|---|---|
@@ -132,7 +133,10 @@ Hidden: a blank stamp until it is earned.
 |---|---|---|---|
 | 43 | `port:newbell` | Under the new bell | Sit on New Saltmarsh's bench with the bell hung |
 
-## Three choices to make
+## Three choices, made
+
+All three stay as drafted (2026-12-29): the painter keeps the ash, the keepsake
+is the spoon pin, and nobody mentions Sable. What was asked:
 
 1. **The painter and the ash** (5): Old Saltmarsh is 742 m off and still
    smoking, so the joke is that nothing has changed but the colour. If it is
