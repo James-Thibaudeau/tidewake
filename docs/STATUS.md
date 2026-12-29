@@ -5176,7 +5176,9 @@ left of it is a voyage made by a person, and 19 working lines to be read (sectio
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
-older laptop to be measured (open the game with `?measure`). Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+older laptop to be measured (open the game with `?measure`). Phase 27 (room in the
+streets: a performance pass for the towns on foot) and Phase 28 (festival nights) are
+designed; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -6179,6 +6181,21 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
       walked; at phone size. Everybody looked at in the gallery at the four looks by day and three after dark, one view on Low, and the pin.
     - Not tried: a real phone, or by hand.
   - [ ] Walked by a person, at the first look and the last.
+
+- [ ] **Phase 27, room in the streets:** a performance pass for the towns on
+  foot, the picture unchanged. Measured for the design: the town is about a
+  tenth of the frame's time on High and 8 to 17% of its triangles on Low; trees,
+  you and your ship cost more. It goes ahead by count: there is no phone to measure for
+  now, so a phone before and after stays open. Its design is Phase 27 in [feature-plan.md](feature-plan.md).
+- [ ] **Phase 28, festival nights:** every other night one town stays up:
+  lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
+  stalls for a small fee, and a lantern for your ship. After Phase 27. Its design
+  is Phase 28 in [feature-plan.md](feature-plan.md). All thirteen walked towns have one, New
+  Saltmarsh and the three past the edge included. The words are in
+  [festival-text.md](festival-text.md), 102 lines: the user was content with the first draft,
+  and the second pass is done (every line gone over, Warmwell's and Lionhead's written, the
+  string of twelve, `far:lanterns`). The changed and new lines wait to be read by the user,
+  with five questions at the end of the file.
 
 ## Known issues
 
