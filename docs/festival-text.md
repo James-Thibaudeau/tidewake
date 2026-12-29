@@ -1,8 +1,9 @@
 # Festival nights: the words
 
 Every line Phase 28 needs ([feature-plan.md](feature-plan.md), *Phase 28:
-Festival nights*). **A draft: nothing here has been read or approved by the
-user yet**, and none of it is in the game.
+Festival nights*). **A draft.** The user read lines 1 to 92 on 2026-12-29 and is content with them, and
+asked for one more pass over all of them before anything is built, with Warmwell's and
+Lionhead's written in the same pass: those two have no lines here yet. None of it is in the game.
 
 Each line has a number to mark changes against. They will live in
 `src/festival-text.js`, the honours' in `src/honours-text.js`. Once approved, a

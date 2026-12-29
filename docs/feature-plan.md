@@ -16,7 +16,7 @@ Designs for work that **hasn't shipped yet**:
   its four looks, its people, the way up its scaffolding). Designed; its words
   wait to be approved ([new-saltmarsh-text.md](new-saltmarsh-text.md));
 - Phase 27: room in the streets (a performance pass for the towns on foot, the
-  picture unchanged). Designed; a phone has to be measured first;
+  picture unchanged). Designed; it goes ahead by count, and a phone is measured when there is one;
 - Phase 28: festival nights (each town's own night, with favours for the
   townsfolk and games at the stalls). Designed, to follow Phase 27; its words
   wait to be approved ([festival-text.md](festival-text.md));
@@ -955,12 +955,15 @@ What that says:
   smoke: three balls of 20 triangles a chimney, 240 (Lionhead) to 3,960 (Frostharbor).
 
 **What this can't say:** a Mac with a fast graphics chip is not a phone. On a phone
-draws may matter more than triangles, or the number of pixels more than both. That has to be
-measured on one, and it decides which of the PRs below are worth doing.
+draws may matter more than triangles, or the number of pixels more than both. Only measuring
+one will say.
 
 Decisions (open to change):
-- **Measure on a phone first.** `?measure` (25.10) already times a town on foot
-  and saves nothing. It needs a person with a phone, ten minutes.
+- **It goes ahead without a phone** (settled 2026-12-29: there is none to measure
+  now). So nothing is skipped on a guess: draws and triangles both come
+  down, and the budget only goes up by less than was saved. Whatever a phone turns out to mind
+  most of the two, a festival's frame is lighter than today's. How much faster it is there stays unknown until
+  one is measured with `?measure` (25.10), which can be done at any time, on the old build too.
 - **The same picture.** Before and after are compared pixel by pixel in the
   same view. What differs has to be smaller than what TAA or a resize
   moves by itself; on Low, which has no TAA, it has to be the far trees and nothing else.
@@ -1004,10 +1007,10 @@ night today, and 2 draws. So the pass is done when:
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
-| 27.1 | `perf/foot-measure` | `debug.foot()`, every walked town's frame by part, a town by night in `?measure`; then a phone measured, and this list put in order | 27.0; **a person with a phone** | Opus 5.6, medium |
+| 27.1 | `perf/foot-measure` | `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
-| 27.3 | `perf/you-and-ship` | Fewer draws for you and for your ship at the pier. Only if 27.1 says draws matter | 27.1 | Opus 5.6, high |
-| 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2; after 26.4 | Opus 5.6, high |
+| 27.3 | `perf/you-and-ship` | Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
+| 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3; after 26.4 | Opus 5.6, high |
 
 - 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has
   `explorer.js`, the outfits and `src/boat/`.
@@ -1019,9 +1022,9 @@ could undo what keeps clothes from clipping, so 27.3 goes through the outfit she
 
 **Later, maybe:** the same for levels ashore, which have trees of their own.
 
-**Done when:** a phone has been measured before and after; the numbers above
-are met in every walked town; nobody can tell the pictures apart; and the
-budget has room for a festival.
+**Done when:** the numbers above are met in every walked town; nobody can tell
+the pictures apart; and the budget has room for a festival. Still open after that: a
+phone, before and after.
 
 ---
 
@@ -1042,16 +1045,16 @@ Decisions (open to change):
 - **By the calendar, and nothing kept.** Whose night it is comes from the day alone. No weather decides it, and rain doesn't stop it.
 - **Every other night**, one town at a time, in the order you would sail them.
 - **It happens on foot.** From the sea you see the fireworks; the rest is ashore.
-- **The clock goes at half pace while you walk a town on its night.** Night
+- **The clock goes at half pace while you walk a town on its night** (settled 2026-12-29). Night
   is 338 seconds, under six minutes. Two favours, a game or two and the fireworks need about that
   with no time to look round. Half pace gives you eleven.
 - **The people are the town's own.** By day 14 to 17 are about and after dark 3 to 5
   and the keepers. On its night everybody is out: no more people than by day, no new faces to draw.
 - **Two favours a town**, asked by townsfolk through *Talk*. They take no slot on
   the board, never leave the town, and end at dawn with nobody cross.
-- **Three games, not eleven**, for a small fee, and **no game ever pays gold**, so none can be worked for a living.
-- **Eleven towns:** the nine at home, New Saltmarsh in Saltmarsh's place once
-  the mountain has woken, and Rowanmouth. **Warmwell and Lionhead wait** (*Later, maybe*).
+- **Three games, not one a town**, for a small fee, and **no game ever pays gold**, so none can be worked for a living.
+- **Every town you can walk** (settled 2026-12-29): the nine at home, New Saltmarsh in
+  Saltmarsh's place once the mountain has woken, and all three past the edge: Rowanmouth, Lionhead and Warmwell.
 
 ### The calendar
 
@@ -1060,7 +1063,8 @@ Decisions (open to change):
   Haven, Saltmarsh, Northwatch, Coralgate, Windrest, Brightwater, Lanternfall,
   Driftwood Landing, Frostharbor. The longest sail between two is
   9.6 km (Coralgate to Windrest): 6½ minutes with the best sails, about 15 with the first, and there are 24 between nights.
-- **In the far sea** Rowanmouth has a night every sixth day, by the same calendar.
+- **In the far sea** the round is three nights, six days, on the same even days: Rowanmouth, Lionhead,
+  Warmwell. The longest sail between two is 7.2 km (Lionhead to Warmwell).
 - **While Saltmarsh can't be walked** (the eruption itself), its night is passed over.
 - **How you hear:** harbor talk in every port of that sea from two days before (`towns.harborTalk`, so the
   board and the townsfolk both say it); a small lantern on the chart by the town
@@ -1078,9 +1082,10 @@ seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people are
   edge to edge. The quays are level, and each has room for a ring of dancers
   2.6 m across the middle (4 places at Driftwood, 6 to 12 elsewhere) and for stalls
   (9 at Driftwood, 13 to 28 elsewhere). Those were counted one kind at a time: 28.1 places them together.
-- **The lanterns go where the washing hangs**: eight cords in each home town, six at Rowanmouth. The
+- **The lanterns go where the washing hangs**: eight cords in each home town, six at
+  Rowanmouth, five at Warmwell and only two at Lionhead, whose pagoda has a lamp on every flight already. The
   cords stay, so only the cloths' triangles (about 150) come back.
-- **It doesn't fit today.** With 19 people, eight strings of five lanterns, two
+- **It doesn't fit today.** With 19 people, five lanterns on every cord, two
   stalls and 200 triangles for the town's own thing:
 
 | Town | Low: left of 40,000 | High: left of 72,000 | Draws left, Low / High |
@@ -1095,6 +1100,8 @@ seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people are
 | Driftwood Landing | 990 | 1,546 | 1 / 2 |
 | Frostharbor | 34 | 4,154 | 1 / 2 |
 | Rowanmouth | 267 | 13,483 | 1 / 2 |
+| Warmwell | 1,045 | 15,594 | 1 / 2 |
+| Lionhead | 772 | 14,087 | **0** / 1 |
 
 A festival needs **2 draws**: one for what moves or is picked up (rings, cups, lost things),
 one for the fireworks. Strings, stalls and the town's own thing are laid in the near
@@ -1119,6 +1126,8 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 | Driftwood Landing | Swap Night | a table of things the sea brought |
 | Frostharbor | The Long Fire | a fire on the quay, and skaters on the pond |
 | Rowanmouth | Berry Night | red paper lanterns, and honey |
+| Warmwell | The Long Soak | everybody in the springs at once, with lanterns afloat between them |
+| Lionhead | Something Red | every clay lion-dog in reach gets a red ribbon, for the year's good weather |
 
 - **Fireworks** at 22:30: a free show over the water, from `fireworks.finale`, about a minute.
   Its sky is drawn in the sea's scene and stops when you step ashore, so 28.2 lends it to the town's.
@@ -1127,7 +1136,7 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 
 ### Favours
 
-Two a town, in four shapes, so that 22 favours are four pieces of code:
+Two a town, in four shapes, so that 26 favours are four pieces of code:
 
 | Shape | What you do |
 | --- | --- |
@@ -1160,8 +1169,8 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 ### The keepsake and the honours
 
 - **A string of lanterns for your ship**, masthead to bow, one from each town in its own shape and
-  color, lit after dark. Ten places: nine at home and Rowanmouth's. Saltmarsh and New
-  Saltmarsh share one. It can be taken down at the paint yard.
+  color, lit after dark. Twelve in all: nine at home and three from past the edge. Saltmarsh and New
+  Saltmarsh share one. Nothing says how many there are until you have the nine, so that the far three stay a surprise. It can be taken down at the paint yard.
 - **Honours**, in *In port* but for the last, which is the far sea's:
 
 | Id | Name | For |
@@ -1169,7 +1178,7 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 | `port:festival` | Up past midnight | see a town's fireworks from its own streets |
 | `port:lanterns` | A light from every town | all nine home lanterns (counted) |
 | `port:stalls` | Beginner's luck | win at all three games |
-| `far:berry` (hidden) | Honey on everything | Rowanmouth's lantern |
+| `far:lanterns` (hidden) | Lit from both sides | the three lanterns from past the edge |
 
 ### Saves
 
@@ -1216,7 +1225,7 @@ Until 28.6 only the towns that are finished have a night; the rest have an ordin
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
 | 28.5 | `feature/festival-score` | The cue and the sounds, to be listened to in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
-| 28.7 | `feature/festival-far` | Rowanmouth and New Saltmarsh, the ship's string, the honours, the docs | 28.6, 26.4 | Fable 5.2, high |
+| 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the ship's string, the honours, the docs | 28.6, 26.4 | Fable 5.2, high |
 
 - 28.1 can start before Phase 27 is done. 28.3, 28.4 and 28.5 can run at once.
 - If usage is short, stop after 28.4: two towns with everything is a fair test of whether the rest is worth building.
@@ -1224,11 +1233,10 @@ Until 28.6 only the towns that are finished have a night; the rest have an ordin
 **Risks:** a night missed that you sailed for (half pace, two days' notice, and it comes round again); a crowd in the way (people have
 no colliders and go round you); a game that is luck on a phone (try 28.4 on one before 28.6).
 
-**Later, maybe:** Warmwell and Lionhead, which have the room and the people and want only their own things and words;
-Sable at the dash; Grandma asking which one you liked; a line in the pen pal's letters.
+**Later, maybe:** Sable at the dash; Grandma asking which one you liked; a line in the pen pal's letters.
 
-**Done when:** each of the eleven has its night, reached by reading a board; both favours
-and both games can be done in one night without hurrying; the fireworks are seen from the quay; ten lanterns hang on the ship;
+**Done when:** each of the thirteen has its night, reached by reading a board; both favours
+and both games can be done in one night without hurrying; the fireworks are seen from the quay; twelve lanterns hang on the ship;
 no town is slower than before Phase 27; old saves are as they were; and a person has been to three of them.
 
 ---
