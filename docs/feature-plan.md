@@ -18,9 +18,9 @@ Designs for work that **hasn't shipped yet**:
   move to [shipped-plans.md](shipped-plans.md);
 - Phase 27: room in the streets (a performance pass for the towns on foot, the
   picture unchanged). Designed; it goes ahead by count, and a phone is measured when there is one;
-- Phase 28: festival nights (each town's own night, with favours for the
-  townsfolk and games at the stalls). Designed, to follow Phase 27; its words
-  are getting a second pass ([festival-text.md](festival-text.md));
+- Phase 28: festival nights (every seventh day, in every port at once, with favours for the
+  townsfolk and games at the stalls). Designed, to follow Phase 27; its changed
+  words wait to be read ([festival-text.md](festival-text.md));
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
 - what is left of the gallery.
@@ -1055,26 +1055,27 @@ phone, before and after.
 
 ## Phase 28: Festival nights
 
-Every other night, somewhere, a town stays up. The lanterns go across the
-lanes where the washing was, everybody comes down to the quay, and there is
-a dance, a stall or two and fireworks over the harbor. You hear of it on the boards two days
-before, and you have to be there: by morning the washing is back.
+Every seventh day there is a festival in every port at once. From morning there are
+stalls on the quay and people with something to ask of you; after dark the
+lanterns are lit, everybody comes down for the dance, and there are fireworks over the harbor. You know when it is, so you
+can plan the week round it and choose where to be.
 
-Each town has a night of its own with a name and a reason. People you know by
-sight ask you for something that only matters tonight. The stalls take a few coins for
+Each town has a festival of its own with a name and a reason. People you know by
+sight ask you for something that only matters today. The stalls take a few coins for
 a game. Help out, and the town gives you a lantern for your ship.
 
 It takes in one left-over from Phase 22: *handing a parcel to a person instead of a pier*.
 
 Decisions (open to change):
-- **By the calendar, and nothing kept.** Whose night it is comes from the day alone. No weather decides it, and rain doesn't stop it.
-- **Every other night**, one town at a time, in the order you would sail them.
+- **Every seventh day, in every port, in both seas** (settled 2026-12-29): day 7, 14, 21 and on. It comes from the day
+  alone, so nothing is kept. No weather decides it, and rain doesn't stop it.
+- **From morning, not from dusk** (settled 2026-12-29). A night is under six minutes at sea: time for one town, and the next festival is 84 minutes
+  away. A whole day is time for two.
 - **It happens on foot.** From the sea you see the fireworks; the rest is ashore.
-- **The clock goes at half pace while you walk a town on its night** (settled 2026-12-29). Night
-  is 338 seconds, under six minutes. Two favours, a game or two and the fireworks need about that
-  with no time to look round. Half pace gives you eleven.
-- **The people are the town's own.** By day 14 to 17 are about and after dark 3 to 5
-  and the keepers. On its night everybody is out: no more people than by day, no new faces to draw.
+- **The clock goes at half pace while you walk a town on its festival** (settled 2026-12-29), day and night. Two favours,
+  a game or two and a look round then cost half as much of the day; at sea it goes as ever.
+- **The people are the town's own.** By day 14 to 17 are about, as always. After dark, when 3 to 5
+  and the keepers would be, everybody is out: no more people than by day, no new faces to draw.
 - **Two favours a town**, asked by townsfolk through *Talk*. They take no slot on
   the board, never leave the town, and end at dawn with nobody cross.
 - **Three games, not one a town**, for a small fee, and **no game ever pays gold**, so none can be worked for a living.
@@ -1083,20 +1084,26 @@ Decisions (open to change):
 
 ### The calendar
 
-- A festival runs from dusk (18:15) to dawn (05:45), on even days from day 4.
-- **At home** the round is nine nights, 18 days, a little over 3½ hours of play: Port
-  Haven, Saltmarsh, Northwatch, Coralgate, Windrest, Brightwater, Lanternfall,
-  Driftwood Landing, Frostharbor. The longest sail between two is
-  9.6 km (Coralgate to Windrest): 6½ minutes with the best sails, about 15 with the first, and there are 24 between nights.
-- **In the far sea** the round is three nights, six days, on the same even days: Rowanmouth, Lionhead,
-  Warmwell. The longest sail between two is 7.2 km (Lionhead to Warmwell).
-- **While Saltmarsh can't be walked** (the eruption itself), its night is passed over.
-- **How you hear:** harbor talk in every port of that sea from two days before (`towns.harborTalk`, so the
-  board and the townsfolk both say it); a small lantern on the chart by the town
-  from that morning; and the port screen says it beside *Step ashore*. A town
-  you haven't found is only called *a town up north*, by where it lies.
-- **If you are walking the town at dusk**, the screen darkens for a moment and the
-  lanterns are up (`towns.relay`). At dawn the same, the other way round.
+- A festival runs from dawn (05:45) on every seventh day to the dawn after. It goes on past midnight, when the day's number
+  changes, so it is known by the day it began: day 8 at three in the morning is still day 7's.
+- **By day:** the strings are up and unlit, the stalls open, and favours asked. **From dusk (18:15):** the lanterns are
+  lit, everybody is out, the dance goes round, and the fireworks are at 22:30. A favour that needs the dark (Lanternfall's lanterns to pinch out) is asked from dusk.
+- **How many towns you can be at**, by script over the real distances, with five minutes ashore at each and one to dock:
+
+| Your sails | Towns a festival | Festivals for all nine | From the first to the last |
+| --- | --- | --- | --- |
+| The best, sailed without hurry | two | five | 28 days, about 6 hours |
+| The first ones | one | nine | 56 days, about 12 hours |
+
+  The nine are for late in the game, then, and a captain with their first sails has one town each time.
+- **In the far sea** it is the same day. Its three towns take two festivals with good sails. The crossing takes two days off the calendar, so it can
+  carry you past one: the chart's count of days is there to be read before you leave.
+- **A town that can't be walked has none** (Saltmarsh during the eruption itself). The other ports go on as ever.
+- **How you hear:** harbor talk in every port from two days before (`towns.harborTalk`, so the
+  board and the townsfolk both say it), and until your first festival a line that says it is every seventh day; the chart
+  counts the days to it, and on the day has a small lantern by every port you have found; and the port screen says it beside *Step ashore*.
+- **If you are walking the town at dawn**, the screen darkens for a moment and the
+  strings are up, or down again (`towns.relay`). At dusk they are lit one at a time, as the windows are.
 
 ### Tried on the real ground
 
@@ -1134,7 +1141,7 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 
 ### The night
 
-- **The dance** goes round on the quay: eight or so of the townsfolk in a ring, the rest
+- **The dance** goes round on the quay from dusk: eight or so of the townsfolk in a ring, the rest
   watching. *Join in* puts you in the ring; the stick takes you out.
 - **The town's own thing** is one small thing a town, mostly made from what it has:
 
@@ -1152,12 +1159,12 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 | Frostharbor | The Long Fire | a fire on the quay, and skaters on the pond |
 | Rowanmouth | Berry Night | red paper lanterns, and honey |
 | Warmwell | The Long Soak | everybody in the springs at once, with lanterns afloat between them |
-| Lionhead | Something Red | every clay lion-dog in reach gets a red ribbon, for the year's good weather |
+| Lionhead | Something Red | every clay lion-dog in reach gets a red ribbon, for good weather |
 
-- **Fireworks** at 22:30: a free show over the water, from `fireworks.finale`, about a minute.
+- **Fireworks** at 22:30 in every port: a free show over the water, from `fireworks.finale`, about a minute.
   Its sky is drawn in the sea's scene and stops when you step ashore, so 28.2 lends it to the town's.
 - **The score:** a cue of its own, `festival`: a quick dance for fiddle, squeezebox and hand drum over warm
-  strings, a layer more the nearer you are to the ring. One tune for every town.
+  strings, a layer more the nearer you are to the ring, and only its lightest by day. One tune for every town.
 
 ### Favours
 
@@ -1186,9 +1193,9 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 | **Lantern dash** | 10 gold | eight lanterns through the town's streets. Touch them all before the candle burns down. The streets make it a different race in each town |
 
 - One button and the stick, so they are the same on a phone.
-- **Prizes:** the first win a night is a rocket for your hold (20 gold's worth at the Stores). The first win ever at each game is something to
+- **Prizes:** the first win at a town's festival is a rocket for your hold (20 gold's worth at the Stores). The first win ever at each game is something to
   wear: a paper crown (ring toss), a festival mask (three cups), a flower garland (the dash). After that it is for fun, and your best time at each town's dash is kept.
-- With no more than 60 gold of favours a festival, a captain who never missed one would make about 150
+- With 60 gold of favours a town and two towns a festival, a captain who never missed one would make about 80
   gold an hour from them, against about 2,200 from a relaxed captain's ordinary work.
 
 ### The keepsake and the honours
@@ -1207,17 +1214,17 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 
 ### Saves
 
-- In each town's record: `state.towns[townKey(I)].fest = { night, did, won, light, dash }`: the last festival you
-  were at, the favours and wins of that night (so that a reload can't pay twice), whether you have the lantern, your best dash.
+- In each town's record: `state.towns[townKey(I)].fest = { night, did, won, light, dash }`: the day the last festival you
+  were at began, the favours and wins of it (so that a reload can't pay twice), whether you have the lantern, your best dash.
   `normalizeTowns` drops what it doesn't know, so it has to learn this.
 - `state.festival = { games }`: which games have ever been won. The prizes are in `state.wardrobe`.
-- An old save has none of it: no lantern, nothing won, and whatever night its own day gives.
+- An old save has none of it: no lantern, nothing won, and its next festival is the next seventh day.
 
 ### Modules
 
 | File | What it is |
 | --- | --- |
-| `festival-rules.js` (new, pure) | whose night it is, its hours, the order, the favours, fees and prizes, the record |
+| `festival-rules.js` (new, pure) | which days, its hours, the favours, fees and prizes, the record |
 | `festival-games.js` (new, pure) | the three games' rules, each with a test player |
 | `festival-lay.js` (new, pure) | the ring, the stalls, the strings, the lost things and the dash on a town's level, and what is wrong with a layout |
 | `festival-text.js` (new, pure) | the words, as [festival-text.md](festival-text.md) has them |
@@ -1229,39 +1236,41 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 ### Checks
 
 A new group, `festival`:
-- 400 days in both seas: one town a night, never two, none missed, the same answer
-  after a reload; Saltmarsh's night passing to New Saltmarsh.
+- 400 days in both seas: every seventh, dawn to dawn, in every town that can be walked; past midnight still the same festival,
+  so nothing is paid twice; the same answer after a reload; Saltmarsh's passing to New Saltmarsh; no favour that needs the dark asked by day.
 - In every town: the ring, stalls, strings and lost things placed on clear level ground, nothing on a place's
   spot, the way to the bench still walked, the camera clear.
 - Every favour finished by the test walker inside half a night; every person in it lives in that town and is out.
 - Each game won by a careful player and lost by one who does nothing, at 30, 60 and 144 frames a second; the dash with time to spare in every town.
-- Nothing in a festival pays more than its 60 gold and one rocket, however often it is done or reloaded. Budget on High and Low with everything out.
-- Words as approved, old saves, a reload at every point of the night.
+- No town's festival pays more than its 60 gold and one rocket, however often it is done or reloaded. Budget on High and Low with everything out.
+- Words as approved, old saves, a reload at every point of the day and night.
 
 ### Phase 28 in smaller PRs
 
-Until 28.6 only the towns that are finished have a night; the rest have an ordinary one.
+Until 28.7 only the towns that are finished have a festival, and the chart marks those alone. The harbor talk says *every
+port*, so it waits for 28.7, when that is true.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 28.1 | `feature/festival-rules` | The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
-| 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, how you hear of it | 28.1, 27.4; the words approved | Opus 5.6, high |
+| 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
 | 28.5 | `feature/festival-score` | The cue and the sounds, to be listened to in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
-| 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
+| 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
 
 - 28.1 can start before Phase 27 is done. 28.3, 28.4 and 28.5 can run at once.
 - If usage is short, stop after 28.4: two towns with everything is a fair test of whether the rest is worth building.
 
-**Risks:** a night missed that you sailed for (half pace, two days' notice, and it comes round again); a crowd in the way (people have
+**Risks:** a festival missed that you sailed for (it is on a day you can count to, and lasts until the next dawn); the same two favours
+at a town you go back to (they are short, and there are twelve other towns); a crowd in the way (people have
 no colliders and go round you); a game that is luck on a phone (try 28.4 on one before 28.6).
 
 **Later, maybe:** Sable at the dash; Grandma asking which one you liked; a line in the pen pal's letters.
 
-**Done when:** each of the thirteen has its night, reached by reading a board; both favours
-and both games can be done in one night without hurrying; the fireworks are seen from the quay; twelve lanterns hang on the ship;
+**Done when:** each of the thirteen has its festival, and a player can say when the next is; both favours
+and both games can be done in one evening without hurrying; the fireworks are seen from the quay; twelve lanterns hang on the ship;
 no town is slower than before Phase 27; old saves are as they were; and a person has been to three of them.
 
 ---
