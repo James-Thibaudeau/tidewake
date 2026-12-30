@@ -4,18 +4,19 @@ Every line Phase 28 needs ([feature-plan.md](feature-plan.md), *Phase 28:
 Festival nights*). **A draft.** The user read the first draft on 2026-12-29 and was
 content with it. The second pass, asked for then, is done (2026-12-29): every line gone
 over, Warmwell's and Lionhead's written, the ship's string made twelve and the far
-honour `far:lanterns`. There are now **102 lines**. The changed and new ones wait to be
+honour `far:lanterns`. There are now **104 lines**. The changed and new ones wait to be
 read by the user; the rest stand as they were read. None of it is in the game.
 
 - **Changed in the second pass:** 14, 17, 29, 43, 44, 46, 49, 53, 54, 55, 83, 89, 92, 93, 99, 102.
 - **New in the second pass:** 12, 13, 38, 39, 62 to 65, 74, 94.
+- **Changed again when the festival became every seventh day, in every port, from morning** (2026-12-29): 5, 7, 14 to 17, 19, 27, 31, 35, 48. **New:** 103, 104 (numbered last, so that no other number moves).
 
 Each line has a number to mark changes against. They will live in
 `src/festival-text.js`, the honours' in `src/honours-text.js`. Once approved, a
 change to a line is made in the code and here together.
 
 Blanks the game fills in: `{port}` the town, `{night}` its night's name,
-`{where}` a direction (*up north*), `{n}` a number, `{time}` minutes and seconds.
+`{n}` a number, `{time}` minutes and seconds.
 A night's name that starts with *The* is said *the* in the middle of a line
 (*It's the Long Soak at Warmwell*).
 
@@ -41,9 +42,9 @@ On the port screen, the chart, and the banner as you step ashore.
 | 2 | Saltmarsh Harbor | The Salt Supper | One table, and room for one more |
 | 3 | New Saltmarsh | Landing Night | Everybody ashore, and nobody carrying anything |
 | 4 | Northwatch | Little New Year | Mind your ears |
-| 5 | Coralgate | Shutting the Gate | This year, for certain |
+| 5 | Coralgate | Shutting the Gate | This time, for certain |
 | 6 | Windrest | Kite Night | Hold on to your hat, and to the string |
-| 7 | Brightwater | The Bull's Birthday | Nobody knows how old he is |
+| 7 | Brightwater | The Bull's Birthday | Nobody knows the date, so he has plenty |
 | 8 | Lanternfall | Lights Out | Every lantern on the stair, all at once |
 | 9 | Driftwood Landing | Swap Night | Bring something, take something |
 | 10 | Frostharbor | The Long Fire | Stand as close as you like |
@@ -53,28 +54,30 @@ On the port screen, the chart, and the banner as you step ashore.
 
 ## 2. Hearing of it
 
-Harbor talk, on every board and in every street of that sea.
+Harbor talk, on every board and in every street. `{night}` is the name of that town's own.
 
 | # | When | Line |
 |---|---|---|
-| 14 | two days before | "It's {night} at {port}, the night after next. They'll be getting the lanterns out by now." |
-| 15 | the day before | "{night} at {port} tomorrow. Go, if you've the wind for it." |
-| 16 | the day itself | "It's tonight at {port}. {night}. You'll hear it before you see it." |
-| 17 | a town you haven't found, any of the three days | "There's a town {where} that's staying up all night soon. That's all anybody knows." |
+| 14 | two days before | "Festival's the day after tomorrow, in every port there is. Here it's {night}. I'm only saying." |
+| 15 | the day before | "Festival tomorrow, and every port will tell you theirs is the one to see. Ours is." |
+| 16 | the day itself | "The stalls are open! The dancing's after dark. You'll hear it before you see it." |
+| 17 | any other day, until your first festival | "Every seventh day, every port stays up all night. You can't be at all of them. People have tried." |
+| 104 | the chart, always | Festival in {n} days / Festival tomorrow / Festival today |
 
 ## 3. Around the night
 
 | # | Where | Line |
 |---|---|---|
 | 18 | the port screen, beside *Step ashore* | Tonight: {night} |
-| 19 | the old salt, the first festival you ever walk into | "You've picked your night! If somebody wants a favour, you'll know them by the lantern. The rest of us only want a dance." |
-| 20 | you are in the town as it starts | The washing comes in, and the lanterns go up. |
+| 19 | the old salt, the first festival you ever walk into | "You've picked your day! If somebody wants a favour, you'll know them by the lantern. The rest of us only want a dance." |
+| 20 | you are in the town as it starts, at dawn | The washing comes in, and the lanterns go up. |
+| 103 | you are in the town at dusk | Somebody lights the first lantern, and then everybody does. |
 | 21 | a toast before the fireworks | Everybody is looking up. |
 | 22 | the ring of dancers, the prompt | Join in |
 | 23 | the first time you do | Left foot. Other left foot. |
-| 24 | dawn, still ashore | It's getting light. Somebody has started on the washing. |
-| 25 | dawn, with a favour not done | It'll keep till next time. |
-| 26 | rain, said once a night by somebody | "Rain? It's only the lanterns that mind, and they've been told." |
+| 24 | the dawn after, still ashore | It's getting light. Somebody has started on the washing. |
+| 25 | the dawn after, with a favour not done | It'll keep till next time. |
+| 26 | rain, said once a festival by somebody | "Rain? It's only the lanterns that mind, and they've been told." |
 
 ## 4. What the crowd says
 
@@ -82,15 +85,15 @@ One line a town, said by whoever says the harbor talk by day.
 
 | # | Town | Line |
 |---|---|---|
-| 27 | Port Haven | "We cheer when the clock says midnight, and again when it is. Best three minutes of the year." |
+| 27 | Port Haven | "We cheer when the clock says midnight, and again when it is. Best three minutes of the week." |
 | 28 | Saltmarsh Harbor | "Everything on the table's been salted. Try the cake last." |
 | 29 | New Saltmarsh | "The songs came ashore with us. Nobody thought to pack them, either." |
 | 30 | Northwatch | "Three guns, and no shot in any of them. You should hear the seagulls, though." |
-| 31 | Coralgate | "It moved last year. My cousin says it didn't, but my cousin wasn't pushing." |
+| 31 | Coralgate | "It moved last time. My cousin says it didn't, but my cousin wasn't pushing." |
 | 32 | Windrest | "Six kites up, and only two of them tangled. That's a record." |
 | 33 | Brightwater | "He gets a cake made of hay. Everybody has a slice, to be polite." |
 | 34 | Lanternfall | "Wait for the dark. It's only a minute, and you can hear everybody not talking." |
-| 35 | Driftwood Landing | "I swapped a boot for a kettle. Next year I'll look for the other boot." |
+| 35 | Driftwood Landing | "I swapped a boot for a kettle. Next time I'll look for the other boot." |
 | 36 | Frostharbor | "Turn round now and then, or you're only done on one side." |
 | 37 | Rowanmouth | "The berries are sour, the honey's sweet, and you can't stop. That's the whole festival." |
 | 38 | Lionhead | "Every lion-dog gets a ribbon, for the good weather. The one on the bakery gets two. It knows what it did." |
@@ -111,7 +114,7 @@ of the screen, *Thanks* is what they say when it's done.
 | 45 | New Saltmarsh, the gardener | carry | "First thing out of the ground here, this. The chandler bet me a spoon it wouldn't grow. Go and show them." | Take the first turnip to the chandler | "Not a word? I'll have that spoon, then." |
 | 46 | Northwatch, the soldier on the wall | round | "I'm about to fire three guns, and there's three people out there with nothing in their ears. Run." | Take the wool round: {n} of 3 | "Everybody stuffed. Stand back, then. Something to report at last!" |
 | 47 | Northwatch, the woman knitting | carry | "Finished! One arm's longer than the other. The lamp-carrier won't mind. Take it over before I start fixing it." | Take the jumper to the lamp-carrier | "Wearing it already? Which arm did they say was right?" |
-| 48 | Coralgate, the gatekeeper | round | "I need three more to push. Tell them it's this year. I said that last year, so say it nicely." | Ask people to push the gate: {n} of 3 | "Everybody ready? Push! No. Well. Next year." |
+| 48 | Coralgate, the gatekeeper | round | "I need three more to push. Tell them it's this time. I said that last time, so say it nicely." | Ask people to push the gate: {n} of 3 | "Everybody ready? Push! No. Well. Next time." |
 | 49 | Coralgate, the girl selling shells | find | "I had four special ones and I've dropped every one. They're small, and they're pink, and so is everything here." | Find the pink shells: {n} of 4 | "All four! Two coppers each, these. No, three. They're special." |
 | 50 | Windrest, the kite-flyer | go | "Take this end up to the mills, and let go when I shout. I'll shout. You won't hear me. Let go anyway." | Let the kite go, up by the mills | "It's up! It's over the mill! It's round the mill." |
 | 51 | Windrest, somebody chasing a hat | find | "It's stopped! The wind's dropped, and it's stopped somewhere, and I've gone past it four times." | Find the hat | "My hat! I don't know what I'll do with my evenings." |
@@ -164,7 +167,7 @@ What the people you take things to say:
 | 88 | your best yet here | "Quickest you've ever done it. {time}." |
 | 89 | a loss | "Burnt out! You had {n}. The streets don't get any shorter, I'm afraid." |
 | 90 | not enough gold | "Come back when your purse is heavier. We're here all night." |
-| 91 | won already tonight | "You've had your rocket. This one's for fun." |
+| 91 | won already at this festival | "You've had your rocket. This one's for fun." |
 
 ## 7. What you keep
 
@@ -195,7 +198,8 @@ have the nine from home, so that the three from past the edge are a surprise.
 - **The nights' names** (1 to 13) matter most: they are on the chart and said in every port.
 - **41** and **66** put words in Grandma's mouth; the rest of hers are in [grandma-text.md](grandma-text.md).
 - **3**, **29**, **44**, **45** and **68** are New Saltmarsh's people as [new-saltmarsh-text.md](new-saltmarsh-text.md) has them, approved and in the game (26.4): they must agree with it, and change only if it does. Everybody there has a spoon and nobody a bowl (its 15), so 44 takes round the first bowls, and its thanks answers that line. 45's turnip is the gardener's surprise row (its 19 and 20), and the chandler has spoons to bet (its 7). 29 is not its old fisher's *"Different beach, same fish"* (its 31) again. 45 can only be asked once the beds are planted (two of the refugees' quests done); before that, 44 is the only favour there.
-- **54** answers the lamplighter by day (*"One hundred and twelve lanterns, every night. Or thereabouts."*): 108 out and the four you find.
+- **54** answers the lamplighter by day (*"One hundred and twelve lanterns, every night. Or thereabouts."*): 108 out and the four you find. It is asked only from dusk: by day there is nothing lit.
+- **42** wants no change: a festival every seventh day is always on the same day of the week, so the boy may well be right.
 - **62** is the lamp-keeper's own line by day (*"My knees have opinions."*), and the top lamp hangs over the top gallery, where the way up ends. **64** and **74** answer the boy's (*"I lost count at a hundred and twelve"*), **65** the old salt's (*"Boots off at the springs"*).
 - **64**, **65** and **74**: the old woman is up to her neck in a pool and whoever clears the thatch is on a roof (`fixed`). Both are spoken to from the edge, as by day (`CROWD.hail`, 3.6 m), so the eggs are handed over and the boots told of from there.
 - **38** answers the harbor talk about the lion-dogs (the bakery's faces the wrong way, and is never rained on).
@@ -206,10 +210,8 @@ have the nine from home, so that the three from past the edge are a surprise.
 1. **Warmwell's lanterns afloat.** The design has lanterns floating between the
    soakers. Lanterns set on water read as a rite for the dead, so none of the words
    mention them. Could they hang on poles over the pools instead?
-2. **Every 18 days, or once a year?** Some lines treat a night as the town's yearly
-   one (5, 27, 31, 35, 48, *the year* in 38's custom). It comes round every 18 days
-   at home and every 6 in the far sea. Keep them as a yearly night the game lets you
-   go to often, or make those lines say *last time* and *next time*?
+2. **Every 18 days, or once a year?** Settled 2026-12-29: it is every seventh day, so those
+   lines say *last time* and *next time* (5, 27, 31, 35, 48).
 3. **`far:lanterns` and the save.** The far sea's honours read `state.far` alone,
    but a far town's lantern is kept in `state.towns['far:<id>'].fest.light`. Keep a
    copy in `state.far`, or let this one honour read `state.towns`?
