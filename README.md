@@ -449,14 +449,15 @@ src/
                   boom and crackle, a port's cheer), rival.js (the kraken, a race buoy's bell, Sable's distress
                   flare), yeti.js (the Yeti's wail, call, roar and laugh; a snowball's whoosh, splat and roll;
                   a rope whipping back), dive.js (under water: the world muffled, the bed of water, the helmet's
-                  bubbles, the hose, an air bell, running low, the haul up), instruments.js (the score's instruments and reverb),
+                  bubbles, the hose, an air bell, running low, the haul up), festival.js (a festival night: the crowd's cheer and
+                  clapping, rings, cups, lanterns, a win), instruments.js (the score's instruments and reverb),
                   music.js (the score's player: bars written onto the audio clock)
   music/          the score as data: notation.js (notes, chords, keys, the text format tunes are written in),
                   themes.js (the tunes and the cues that play them), island-themes.js (the biomes' and
                   landmarks' themes, their cues ashore and at sea, and the sea's colour near an island),
                   score.js (the sequencer: what the next bar holds, changes of cue on the bar, and the
                   colours laid over a cue: rain, night, the northern lights) (all pure);
-                  jukebox.js (the jukebox page, and the Yeti's sounds to try and measure)
+                  jukebox.js (the jukebox page, and the Yeti's, a dive's and a festival's sounds to try and measure)
   music-cues.js   the music's director: which cue the game wants and how much of it, where the boat is
                   among the islands, and the hold that stops it flipping at a zone's edge (pure)
   save.js         localStorage save/load and save-version migration

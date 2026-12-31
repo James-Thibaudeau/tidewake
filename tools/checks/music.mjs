@@ -9,7 +9,9 @@
 // flip more than once a crossing; the avalanche's cue is a dash that comes in over the
 // cold islands' with no break; and the Yeti's fight has a scamper of its own that grows a
 // layer with each of his tempers, comes in over the climb's cue with no break, and has its
-// two stings and his sounds. It can't hear any of it.
+// two stings and his sounds; and a festival's dance is one quick tune for every port, a layer more
+// the nearer the ring once it is dark, with no layer flicked on and off at a mark, and has its
+// sounds. It can't hear any of it.
 import { join } from 'node:path';
 import { SRC, load, source } from './lib/source.mjs';
 
@@ -444,6 +446,59 @@ export default async function music() {
     for (const n of names.filter((k) => k !== 'dive-breath')) expect(played.includes(n), `dive-play.js never plays "${n}" (the breath is the sound system's own)`);
     expect(/audio\.setDive\(null\)/.test(play) && /audio\.setDive\(\{ depth/.test(play) && /musicMoment\(\)/.test(play) && /dive: this\.diving\.musicMoment\(\)/.test(source[join(SRC, 'ashore/ashore.js')]), 'dive-play.js should say how the dive stands (audio.setDive, and null on leaving) and hand the director its depth (musicMoment, by ashore.js)');
     expect(/DIVE_SOUNDS/.test(source[join(SRC, 'music/jukebox.js')]), 'the jukebox should offer the dive\'s sounds');
+  }
+
+  // a festival (Phase 28.5): one tune for every town, its own and quicker than any port's, in the key of the walking cues so it
+  // comes in over them with no bar of bed; eager (the dancers never stop) and so long enough to wear well; warm strings, a
+  // squeezebox, a fiddle and a hand drum; a layer more within each of MUSIC.ringLevels of the ring after dark, on Low too, and only the
+  // first by day; a layer kept until MUSIC.ringSlack back past its mark. Its sounds: every one the jukebox offers is played by audio/festival.js
+  {
+    const { festivalLevel } = await load('music-cues.js');
+    const F = CUES.festival, C = F && compileCue('festival'), [two, three] = MUSIC.ringLevels || [], slack = MUSIC.ringSlack;
+    expect(F?.theme === 'quayside' && F.eager && F.urgent && F.plain, 'the festival cue should be its own theme (quayside), eager, urgent and plain (rain doesn\'t stop it, and the night would take its drums)');
+    expect(Object.values(CUES).filter((K) => K.theme === 'quayside').length === 1, 'the theme "quayside" should be the festival\'s alone');
+    expect(three > 0 && two > three && slack > 0 && slack < two - three && slack < three, `MUSIC.ringLevels (${MUSIC.ringLevels}) should be two distances, the second nearer, and ringSlack (${slack}) less than the gap between them`);
+    if (C) {
+      for (const low of [false, true]) {
+        const upTo = (n) => Object.entries(C.layers).filter(([id, L]) => L.from <= n && !(low && EXTRAS.includes(id))).length;
+        expect(upTo(0) === 1 && [1, 2, 3].every((n) => upTo(n - 1) < upTo(n)), `the festival cue should gain a layer the nearer you are${low ? ', on Low too' : ''} (${[0, 1, 2, 3].map(upTo).join(', ')} layers at 0 to 3)`);
+      }
+      const has = (voice, by) => Object.values(C.layers).some((L) => L.from <= by && (L.voice === voice || L.steps?.some((n) => DRUMS[n.what] === voice)));
+      expect(has('strings', 0) && has('squeezebox', 1) && has('fiddle', 2) && has('framedrum', 2) && has('clap', 3) && !has('framedrum', 1), 'the festival should be a squeezebox over warm strings, then a fiddle and a hand drum, and clapping at the ring');
+      expect(['haven', 'harbour', 'haven-walk', 'harbour-walk'].every((id) => F.tempo >= CUES[id].tempo * 1.25), `the festival's tempo is ${F.tempo}: a quick dance, well over any port's own cue`);
+      const secs = C.form.reduce((n, id) => n + C.phrases[id].tune.length, 0) * C.barSec;
+      expect(secs >= 70, `the festival's tune comes round every ${secs.toFixed(0)} s, and it never rests: too short for an evening of it`);
+      for (const id of ['haven-walk', 'harbour-walk']) for (const [a, b] of [[id, 'festival'], ['festival', id]]) {
+        const out = run(a, b, 2);
+        expect(out[0].cue === b, `${a} to ${b}: the new cue should start on the next bar, not "${out[0].cue}:${out[0].phase}"`);
+      }
+      const dance = run('haven-walk', 'festival', 1)[0];
+      expect(dance.phase === 'play' && dance.layers.includes('melody'), 'the festival should go straight into its tune');
+    }
+    const at = (fest, more = {}) => cueFor({ ...clear, docked: true, town: { climb: 0, fest }, ...more });
+    for (const homePort of [true, false]) for (const [ring, want] of [[0, 3], [three, 3], [three + 0.1, 2], [two, 2], [two + 0.1, 1], [80, 1], [undefined, 1], [null, 1]]) {
+      const got = at({ dark: true, ring, was: 0 }, { homePort });
+      expect(got.cue === 'festival' && got.intensity === want && got.urgent, `${ring} m from the ring after dark: cueFor gives ${got.cue} at ${got.intensity}, not festival at ${want}`);
+      const day = at({ dark: false, ring, was: 3 }, { homePort });
+      expect(day.cue === 'festival' && day.intensity === 1, `${ring} m from the ring by day: cueFor gives ${day.cue} at ${day.intensity}, not festival at 1`);
+    }
+    expect(at({ dark: true, ring: 80 }, { town: { climb: 1, fest: { dark: true, ring: 80 } } }).intensity === 1, 'the way up to the bench should make no difference on a festival: it is the ring that counts');
+    const L = (ring, was) => festivalLevel({ dark: true, ring, was });
+    expect(L(three + slack, 3) === 3 && L(three + slack + 0.1, 3) === 2 && L(two + slack, 2) === 2 && L(two + slack + 0.1, 2) === 1 && L(two + slack, 3) === 2 && L(80, 3) === 1 && L(0, 1) === 3,
+      'a layer of the festival should be kept until ringSlack past its mark, and no further');
+    for (const mark of [two, three]) {
+      let was = 0, last = 0, flips = 0;
+      for (let i = 0; i < 600; i++) { was = L(mark + slack * 0.45 + Math.sin(i * 0.37) * slack * 0.5, was); if (last && was !== last) flips++; last = was; }
+      expect(flips <= 1, `standing about ${mark} m from the ring changed the festival's layers ${flips} times`);
+    }
+    expect(at(null).cue === 'harbour-walk' && at(undefined, { homePort: true }).cue === 'haven-walk' && at(null, { town: null }).cue === 'harbour', 'with no festival on, a port should have its own cue');
+    expect(at({ dark: true, ring: 0 }, { storm: 1, rain: 1, fog: 0.18, night: 1 }).cue === 'festival' && at({ dark: true, ring: 0 }, { docked: false }).cue !== 'festival', 'the festival should play whatever the weather, and only in port');
+    expect(at({ dark: true, ring: 0 }, { title: true }).cue === 'title', 'the title\'s cue should still come before a festival');
+    const sounds = source[join(SRC, 'audio/festival.js')] || '', names = (sounds.match(/export const FESTIVAL_SOUNDS = \[([^\]]*)\]/)?.[1] || '').match(/[\w-]+/g) || [];
+    for (const n of ['fest-cheer', 'fest-clap', 'ring-throw', 'ring-on', 'ring-miss', 'cups-slide', 'cups-right', 'cups-wrong', 'dash-lantern', 'fest-win']) expect(names.includes(n), `a festival has no "${n}" sound (Phase 28.5)`);
+    for (const n of names) expect(sounds.includes(`case '${n}':`), `the festival's sound "${n}" is offered in the jukebox but audio/festival.js doesn't play it`);
+    for (const [, v] of sounds.matchAll(/note\('(\w+)'/g)) expect(VOICES[v], `audio/festival.js plays "${v}", which is no instrument`);
+    expect(/this\.playFestival\(name, opts, t, shift\)/.test(source[join(SRC, 'audio.js')]) && /\.\.\.FESTIVAL_SOUNDS\]/.test(source[join(SRC, 'music/jukebox.js')]), 'audio.js should ask audio/festival.js for a sound, and the jukebox offer them');
   }
 
   // The islands. Every biome that can be walked has a theme of its own ashore and

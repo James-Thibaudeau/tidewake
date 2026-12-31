@@ -795,6 +795,7 @@ export const MUSIC = {
   islandNear: 600, landmarkNear: 800, nearLevels: [0.35, 0.7], climbLevels: [0.2, 0.85],
   townTop: 0.6, // walking a town: this far up the way to its bench (0-1) everything plays
   aurora: 0.25, // the northern lights' layer plays once they are this bright (0-1)
+  ringLevels: [28, 9], ringSlack: 2, // a festival after dark (28.5): metres from the middle of the dance within which `festival` plays its second and third levels, and how far back past a mark before one goes
   depthLevels: [8, 16], depthSlack: 1.5, // under water: metres down from which `under` plays its second and third levels, and how far back up before one goes
 };
 
