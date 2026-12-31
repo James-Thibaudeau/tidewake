@@ -205,18 +205,13 @@ have the nine from home, so that the three from past the edge are a surprise.
 - **38** answers the harbor talk about the lion-dogs (the bakery's faces the wrong way, and is never rained on).
 - **76**, **80** and **85** in the far towns: a stall has no sign there. Its name is on the screen, and the stall shows what it is (rings, cups, a lantern).
 
-## Questions
+## Questions, all settled
 
-1. **Warmwell's lanterns afloat.** The design has lanterns floating between the
-   soakers. Lanterns set on water read as a rite for the dead, so none of the words
-   mention them. Could they hang on poles over the pools instead?
-2. **Every 18 days, or once a year?** Settled 2026-12-29: it is every seventh day, so those
+1. **Warmwell's lanterns** hang on poles over the pools, not afloat (2026-12-30): lanterns
+   set on water read as a rite for the dead. No line mentions them either way.
+2. **Every seventh day, not once a year** (2026-12-29), so those
    lines say *last time* and *next time* (5, 27, 31, 35, 48).
-3. **`far:lanterns` and the save.** The far sea's honours read `state.far` alone,
-   but a far town's lantern is kept in `state.towns['far:<id>'].fest.light`. Keep a
-   copy in `state.far`, or let this one honour read `state.towns`?
-4. **Do the far towns count for the home honours?** A walk at Rowanmouth counts for
-   no honour of the home towns'. Should fireworks or a win at a far town's stall count
-   for `port:festival` (99) and `port:stalls` (101)?
-5. **99's new name.** The fireworks are at 22:30, so *Up past midnight* wasn't true
-   when you earn it. *Up past bedtime* is drafted; the old name can stay if you like it.
+3. **`far:lanterns`** reads the towns' own records, with no copy in `state.far` (2026-12-30).
+4. **The far towns count** (2026-12-30): fireworks or a win at a stall there earns `port:festival` (99)
+   and `port:stalls` (101) as at home. `port:lanterns` (100) is still the nine at home, and `far:lanterns` (102) the other three.
+5. **99 is *Up past bedtime*** (2026-12-30).

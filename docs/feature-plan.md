@@ -1158,7 +1158,7 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 | Driftwood Landing | Swap Night | a table of things the sea brought |
 | Frostharbor | The Long Fire | a fire on the quay, and skaters on the pond |
 | Rowanmouth | Berry Night | red paper lanterns, and honey |
-| Warmwell | The Long Soak | everybody in the springs at once, with lanterns afloat between them |
+| Warmwell | The Long Soak | everybody in the springs at once, with lanterns on poles over the pools |
 | Lionhead | Something Red | every clay lion-dog in reach gets a red ribbon, for good weather |
 
 - **Fireworks** at 22:30 in every port: a free show over the water, from `fireworks.finale`, about a minute.
@@ -1207,9 +1207,9 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 
 | Id | Name | For |
 | --- | --- | --- |
-| `port:festival` | Up past bedtime | see a town's fireworks from its own streets |
+| `port:festival` | Up past bedtime | see a town's fireworks from its own streets, in either sea |
 | `port:lanterns` | A light from every town | all nine home lanterns (counted) |
-| `port:stalls` | Beginner's luck | win at all three games |
+| `port:stalls` | Beginner's luck | win at all three games, in either sea |
 | `far:lanterns` (hidden) | Lit from both sides | the three lanterns from past the edge |
 
 ### Saves
@@ -1217,7 +1217,11 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 - In each town's record: `state.towns[townKey(I)].fest = { night, did, won, light, dash }`: the day the last festival you
   were at began, the favours and wins of it (so that a reload can't pay twice), whether you have the lantern, your best dash.
   `normalizeTowns` drops what it doesn't know, so it has to learn this.
-- `state.festival = { games }`: which games have ever been won. The prizes are in `state.wardrobe`.
+- `state.festival = { games, fireworks }`: which games have ever been won, and whether you have watched the fireworks from a town, whichever
+  sea it was in. `port:stalls` and `port:festival` read this. The prizes are in `state.wardrobe`.
+- **`port:lanterns` and `far:lanterns` read each town's own `fest.light`**, with no copy kept in `state.far` (settled 2026-12-30): there is nothing to tell between
+  the two for speed, and one record can't disagree with itself. It makes `far:lanterns` the one far honour not read from `state.far`,
+  and `port:stalls` and `port:festival` the only home honours the far sea can earn. The `honours` check allows neither today, so 28.7 teaches it both.
 - An old save has none of it: no lantern, nothing won, and its next festival is the next seventh day.
 
 ### Modules
