@@ -23,6 +23,8 @@ const FAR = 1500;    // m: an island further off than this isn't drawn (what the
 const SMALL = 0.7;   // m: a part of a ship smaller than this across its middle isn't drawn: a pixel or less of it would show, and they are half of her
 const CLEAR = 0.06;  // m: what stands less than this out of the water is left out
 
+/** What the eye under the water is called: whatever draws less for it than for the picture on screen goes by this (plants.js). */
+export const MIRRORED = 'mirrored';
 const SAMPLES = 8;   // places a pixel is looked at, where the card can (the renderer takes fewer where it can't)
 
 /** One way of the blur, `way` pixels at a time: `soft` deviations for the colour (rgb and alpha), `ends` for the alpha alone, which comes from `from`. */
@@ -62,6 +64,7 @@ export class SeaPicture {
     const [row, across, ends] = MIRROR.blur;
     this.blurs = [blurry([1, 0], row, ends, 'uSoft'), blurry([0, 1], across, ends, 'uEnds')];
     this.eye = new THREE.PerspectiveCamera();
+    this.eye.name = MIRRORED;
     this.eye.matrixAutoUpdate = this.eye.matrixWorldAutoUpdate = false;
     this.hidden = [];
     this.show();
