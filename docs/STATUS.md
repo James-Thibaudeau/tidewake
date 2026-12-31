@@ -6196,7 +6196,7 @@ designed; the festivals' words have had their second pass, and the changed and n
   and the second pass is done (every line gone over, Warmwell's and Lionhead's written, the
   string of twelve, `far:lanterns`). Eleven more were changed and two added when it became every seventh day
   (it was one town every other night). The changed and new lines wait to be read by the user,
-  with four questions at the end of the file.
+  and its five questions are settled (2026-12-30).
 
 ## Known issues
 
