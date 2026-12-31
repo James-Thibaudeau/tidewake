@@ -6229,7 +6229,7 @@ designed; the festivals' words have had their second pass, and the changed and n
 - [ ] **Phase 27, room in the streets:** a performance pass for the towns on
   foot, the picture unchanged. It goes ahead by count: there is no phone to measure for
   now, so a phone before and after stays open. Its design is Phase 27 in [feature-plan.md](feature-plan.md).
-  - [x] 27.1, the measuring (`perf/foot-measure`): `tidewake.debug.foot()` counts a whole frame on foot in all thirteen walked towns, at the
+  - [x] 27.1, the measuring ([#271](https://github.com/James-Thibaudeau/tidewake/pull/271)): `tidewake.debug.foot()` counts a whole frame on foot in all thirteen walked towns, at the
     board and at the pier, by part (`src/debug-foot.js`), and `?measure` times a town by night too. The tables are in the plan, *What was measured*. On Low a
     frame is 71 to 175 draws and 179,000 to 724,000 triangles, the town itself 4 to 18% of them. Trees are the biggest part in ten towns, and
     Lionhead's maples are 502,000. The target (10 draws and 10,000 triangles fewer on Low in each) is still within reach, with
