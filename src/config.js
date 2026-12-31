@@ -932,3 +932,17 @@ export const FAR = {
   reefCall: 260,
   map: { cell: 100, ink: 320, every: 0.5 },
 };
+
+// ---- festivals (Phase 28: festival-rules.js says which days, festival-lay.js what stands where)
+//   every, dawn, dusk   each how many days; from which hour to the next day's same hour (dayT); when the lanterns are lit
+//   fireworks, news     the hour of the show; how many days before the harbor starts to talk of it
+//   pace                how fast the clock goes while you walk a town on its festival
+//   favours, pay        two a town, and what each pays (gold)
+//   fee                 what a go at each game costs (gold); the first win of a festival is a rocket (`rocket`: how many)
+//   needs               the most a festival may add to a town by night (docs/feature-plan.md, "What Phase 28 needs from it")
+export const FESTIVAL = {
+  every: 7, dawn: 5.75 / 24, dusk: 18.25 / 24, fireworks: 22.5 / 24, news: 2, pace: 0.5,
+  favours: 2, pay: 30,
+  fee: { toss: 5, cups: 5, dash: 10 }, rocket: 1,
+  needs: { calls: 2, triangles: 2000, low: { calls: 2, triangles: 1000 } },
+};

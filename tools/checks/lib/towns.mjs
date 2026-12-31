@@ -1,5 +1,5 @@
 // The towns that can be walked, in either sea, for the groups that hold them all to the same (townwalk,
-// townnear, townplay, townfolk, benches, far): `walkableNames()` is WALKABLE as towns.js has it (read from its
+// townnear, townplay, townfolk, benches, far, festival): `walkableNames()` is WALKABLE as towns.js has it (read from its
 // source: it draws), `walkedTowns(world)` each of them as { name, I, far, house, label }: a home port once, and the
 // far harbour as it is with nothing of its hill's house paid for and with all of it (`house`), its two outermost looks.
 import { join } from 'node:path';
@@ -11,6 +11,9 @@ export function walkableNames() {
   const m = source[join(SRC, 'towns.js')].match(/^export const WALKABLE = new Set\(\[([^\]]*)\]\);$/m);
   return m && [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
+
+/** What the sea's camp comes to at most at any look, as sea-camp.js counts it (`cost`; the gallery's note has it, `show=street&port=New Saltmarsh`): Node can't draw it, so a camp that grows has its new number put here. */
+export const CAMP_SEA = { triangles: 23800, low: 22400 };
 
 let sea = null;
 /** The far sea, as the game builds it. */
