@@ -1193,8 +1193,9 @@ kit's batch as the town is built for the walk, so they cost none. Phase 27 has t
 
 ### The night
 
-- **The dance** goes round on the quay from dusk: eight or so of the townsfolk in a ring, the rest
-  watching. *Join in* puts you in the ring; the stick takes you out.
+- **The dance** goes round on the quay from dusk: eight in a ring, townsfolk and the places' keepers
+  alike (settled 2026-12-31: without the keepers most towns haven't eight), the rest
+  watching. A place opens as ever while its keeper dances. *Join in* puts you in the ring; the stick takes you out.
 - **The town's own thing** is one small thing a town, mostly made from what it has:
 
 | Town | The night | What is its own |
@@ -1316,10 +1317,10 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 | Rowanmouth (house begun / finished) | 7 / 12 | 61 s | 24 s | 57,796 / 39,157, 58,351 / 39,547 |
 | Warmwell | 5 / 10 | 65 s | 20 s | 56,245 / 38,814 |
 | Lionhead | 6 / 11 | 54 s | 19 s | 57,607 / 39,062 |
-| New Saltmarsh, look 0 | 9 / 14 | 96 s | 25 s | 50,662 / 37,664 |
-| New Saltmarsh, look 1 | 9 / 14 | 96 s | 25 s | 52,622 / 38,572 |
-| New Saltmarsh, look 2 | 9 / 14 | 96 s | 28 s | 54,124 / 39,095 |
-| New Saltmarsh, look 3 | 9 / 14 | 103 s | 28 s | 54,462 / 39,176 |
+| New Saltmarsh, look 0 | 9 / 13 | 96 s | 25 s | 50,662 / 37,664 |
+| New Saltmarsh, look 1 | 9 / 13 | 96 s | 25 s | 52,622 / 38,572 |
+| New Saltmarsh, look 2 | 9 / 13 | 96 s | 28 s | 54,124 / 39,095 |
+| New Saltmarsh, look 3 | 9 / 13 | 103 s | 28 s | 54,462 / 39,176 |
 
 *Free to dance* leaves out whoever a favour is about, two to keep the stalls, and anybody up on a wall, a roof or in a pool.
 
@@ -1327,14 +1328,15 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 - **New Saltmarsh has no level ground.** The flattest clear round on its beach rises 0.6 m across the 4 m a ring takes (a quay's: 0.1 at the
   most), and its stalls need legs of two lengths. The ring is by the fire at every look, but it moves a few metres as the town grows, and so does a stall.
 - **Eight can't dance with the rest watching** if only townsfolk do: just Port Haven and New Saltmarsh have eight free. With the
-  places' keepers among them every town has nine or more, so eight dance and one to six watch.
+  places' keepers among them every town has nine or more, so eight dance and one to five watch. So the keepers
+  dance too (settled 2026-12-31), and the check holds every town to eight.
 - **There are no lanterns over the dance.** The washing hangs in the lanes, 15 to 24 m from the ring at its nearest (at New Saltmarsh's first three looks, 5 m).
   Lionhead has two strings in all, New Saltmarsh three, and two at its last look.
 - **Tight on ground:** Driftwood Landing (room for one more thing of a stall's size, its swap table's), Coralgate, and New Saltmarsh's first three looks (room for nothing more).
   The salt supper's long table (8 m) and Frostharbor's fire both fit beside the rest.
 - **Up a hill the upper end of a cord is low** (1.2 m over the street at Lanternfall, so a lantern there would hang at your knees): the five lanterns go on the part you can walk under.
 
-**For whoever builds 28.2:** somebody's walk goes through the ring (`ring.crossed`) at Port Haven, Driftwood Landing and New Saltmarsh's first two looks: while there is a dance, that one dances or stands still. A stall mended or a share
+**For whoever builds 28.2:** a keeper in the ring is not at their door: their place still opens from its own spot, but their lines and *Talk* go where they are. Somebody's walk goes through the ring (`ring.crossed`) at Port Haven, Driftwood Landing and New Saltmarsh's first two looks: while there is a dance, that one dances or stands still. A stall mended or a share
 paid at Rowanmouth moves nothing. The clock reads after midnight as the day before's festival everywhere (`festivalOn`): never ask `day % 7`.
 
 ### Checks

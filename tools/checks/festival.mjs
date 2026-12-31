@@ -34,8 +34,8 @@ export default async function festival(_, part) {
 }
 export function finish(tally) {
   const all = Object.assign({}, ...tally), of = (k) => Object.values(all).map((T) => T[k]).filter(Number.isFinite), most = (k) => Math.max(...of(k));
-  const dance = Object.entries(all).sort((a, b) => a[1].free - b[1].free)[0], long = Object.entries(all).sort((a, b) => b[1].longest - a[1].longest)[0];
-  return { errors: [], note: `400 days; ${of('cost').length} towns and looks laid: a festival is ${Math.min(...of('cost'))}-${most('cost')} triangles more (Low ${Math.min(...of('low'))}-${most('low')}), ${most('total')} on foot at most (Low ${most('totalLow')}); the longest favour ${Math.round(long[1].longest)} s of ${Math.round(long[1].half)} (${long[0]}), the dash ${Math.min(...of('dash')).toFixed(0)}-${most('dash').toFixed(0)} s at a run; fewest to dance ${dance[1].free} (${dance[0]})` };
+  const dance = Object.entries(all).sort((a, b) => a[1].all - b[1].all)[0], long = Object.entries(all).sort((a, b) => b[1].longest - a[1].longest)[0];
+  return { errors: [], note: `400 days; ${of('cost').length} towns and looks laid: a festival is ${Math.min(...of('cost'))}-${most('cost')} triangles more (Low ${Math.min(...of('low'))}-${most('low')}), ${most('total')} on foot at most (Low ${most('totalLow')}); the longest favour ${Math.round(long[1].longest)} s of ${Math.round(long[1].half)} (${long[0]}), the dash ${Math.min(...of('dash')).toFixed(0)}-${most('dash').toFixed(0)} s at a run; fewest to dance ${dance[1].all}, the keepers among them (${dance[0]})` };
 }
 
 // ------------------------------------------------------------------ the calendar and the record
@@ -162,8 +162,9 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
   for (const Q of alone.people) { const K = people.find((B) => B.id === Q.id); if (!Q.route && !(K && Math.hypot(K.x - Q.x, K.z - Q.z) < 0.01)) bad(`the ${Q.id} stands somewhere else at its festival`); }
   // (who is free to dance, with whoever a favour is about and two at the stalls left out, and nobody from a wall, a roof or a pool: of the
   // townsfolk alone, and with the places' keepers, who are out at every hour, among them)
-  const busy = new Set(R.FAVOURS[name].flatMap((K) => [K.who, K.to]).filter((id) => typeof id === 'string')), free = (kinds) => people.filter((Q) => kinds.includes(Q.kind) && !Q.perch && !busy.has(Q.id)).length - 2;
+  const busy = new Set(R.FAVOURS[name].flatMap((K) => [K.who, K.to?.keeper || K.to]).filter(Boolean)), free = (kinds) => people.filter((Q) => kinds.includes(Q.kind) && !Q.perch && !busy.has(Q.id)).length - 2;
   about.free = free(['folk']); about.all = free(['folk', 'keeper']);
+  expect(about.all >= F.LAY.ring.dance, `${label}: only ${about.all} to dance, its keepers among them, not ${F.LAY.ring.dance}`);
   for (const id of X.ring.crossed) expect(!busy.has(id), `${label}: the ${id}, who has a favour on, walks through the ring`);
 
   // ---- walked with it all in: the places, the bench, a way back from anywhere, nothing climbed

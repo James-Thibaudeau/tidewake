@@ -6251,8 +6251,10 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     - It all fits in the thirteen towns, New Saltmarsh at each of its four looks, for the triangles planned (at most 1,944 more, 864 on Low).
       The longest favour takes 103 s of the 345 there are.
     - Tight: New Saltmarsh (its beach is level nowhere, so the dance is on a slope of 0.6 m across), Driftwood Landing and Coralgate (room for little more).
-    - To decide before 28.2: whether the places' keepers dance too (without them most towns have four to seven free, not
-      eight), and whether to hang lanterns over the dance (they are all in the lanes). A town by town table is in the plan.
+    - Settled 2026-12-31: the places' keepers dance too (without them most towns have four to seven free, not eight; with them
+      nine or more, and the check holds every town to eight). A town by town table is in the plan.
+    - To decide before 28.2: whether to hang lanterns over the dance (they are all in the lanes), and whether New Saltmarsh
+      dances on its slope or on a floor of boards.
     - Not seen in the game or the gallery: there is nothing to see yet.
 
 ## Known issues
