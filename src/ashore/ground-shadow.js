@@ -68,8 +68,8 @@ export class GroundShadow {
     m.scale.setScalar(SIZE * (1 - 0.5 * k));
     this.material.opacity = DARK * (1 - k) * (1 - k);
     // on the island's slopes it lies along the ground; on platforms (flat tops) level
-    const g = level.groundAt(at.x, at.z);
-    const n = Math.abs(g - best.y) < 0.05 ? terrainNormal(level, at.x, at.z, this._n) : FLAT;
+    const g = level.groundAt(at.x, at.z, at.y);
+    const n = Math.abs(g - best.y) < 0.05 ? terrainNormal(level, at.x, at.z, this._n, at.y) : FLAT;
     m.quaternion.setFromUnitVectors(this._up, this._tilt.set(n.x, n.y, n.z));
   }
 

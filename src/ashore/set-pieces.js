@@ -209,9 +209,12 @@ const toLine = (w, x, z) => { let d = Infinity; for (let i = 1; i < w.length; i+
 
 /**
  * Where on the floor a Gorge's or a Sinkhole's set piece is wanted: the way's
- * lowest point after it has climbed (the ravine, the hole), or null.
+ * lowest point after it has climbed (the ravine), or where a cave comes out (the
+ * hole, walked into under its ring: caves.js), or null.
  */
 export function floorOf(L) {
+  const c = L.caves?.find((q) => !q.blind), e = c?.pts[c.pts.length - 1];
+  if (c) return { x: e.x + e.tx * 2, y: c.y, z: e.z + e.tz * 2 };
   let top = -Infinity, best = null, deep = 2;
   for (const n of L.route) {
     if (!Number.isFinite(n.y)) continue;
@@ -260,7 +263,7 @@ export function walkable(L, plans, pools) {
   }
   // flood from the walks
   const from = new Int32Array(n * n).fill(-1), seed = new Map(), queue = [];
-  for (const w of L.walks || []) for (let s = 1; s < w.length; s++) {
+  for (const w of L.walks || []) for (let s = 1; s < w.length && !w.y; s++) { // (not from a walk through a cave: caves.js)
     const len = Math.hypot(w[s][0] - w[s - 1][0], w[s][1] - w[s - 1][1]), m = Math.max(1, Math.ceil(len / (CELL * 0.5)));
     for (let t = 0; t <= m; t++) {
       const x = lerp(w[s - 1][0], w[s][0], t / m), z = lerp(w[s - 1][1], w[s][1], t / m), k = cellOf(x, z);
@@ -447,7 +450,9 @@ export function placeKit(L, kind, K) {
     if (sandy) return sandy;
   }
   const top = L.summit, low = LOW.includes(L.plan) ? floorOf(L) : null;
-  const got = (low && around(low, 'low', R + 1.5, R + 10)) || (top && around(top, 'top', R + 2.4, R + 16));
+  // (down on it, that is, and not up on the bank it runs under)
+  const down = L.caves?.length ? (x, z) => T.groundAt(x, z) < low.y + 1.5 : null;
+  const got = (low && around(low, 'low', R + 1.5, R + (down ? 20 : 10), down)) || (top && around(top, 'top', R + 2.4, R + 16));
   if (got) return got;
   // no room up there (a ridge's crown is narrow): the open ground beside the way nearest the top (or the floor)
   return beside(low || top || L.spawn, 'way', [R + 1.6, R + 2.6, R + 4]);

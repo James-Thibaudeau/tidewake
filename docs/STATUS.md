@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-28.
+Updated 2026-12-30.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -4598,6 +4598,50 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - A boulder left within about 0.6 m of the edge is a springboard: a
       running jump off its top reaches the far side without pushing it in.
       The bridges over water (18.5b) have always been the same.
+  - [x] 18.5f ([#270](https://github.com/James-Thibaudeau/tidewake/pull/270)) caves, and swimming up a
+    waterfall: built, not yet played by hand. The Sinkhole's and the Falls'
+    own moves from the design.
+    - **A Sinkhole's cave.** The way into the hole is now a cave through its
+      ring, from the beach side to the floor, 4 to 42 m long (the
+      Falls' hollows are the short ones), with bends, a chamber or two, a
+      lantern, glowing crystals and coins; nobody climbs over the ring to get
+      in. Out again is as before: a steam vent up onto the ring where there
+      is steam (medium and hard volcanoes), a ladder on an island about
+      ladders, or the crag from the hole's own floor. The set piece still
+      stands down in the hole.
+    - **Swimming up the Falls.** Away from home the first fall is the way up
+      the first tier. Walk into it pushing at it and you swim; let go and the
+      water sets you down again; Space leaps. Every few seconds a surge of
+      white water comes down it: met swimming it carries you back a little,
+      met in a leap it goes under you. Holding the stick up always gets
+      there (3 to 6 s), and nothing in it hurts. Not where the fall is ice,
+      nor where the way up is a steam vent, nor near home.
+    - **A cave behind a fall** further up the hill, with gold in it. Nothing
+      points to it but the light of its crystals through the water. There is
+      one behind the ice in the cold too.
+    - **How it is built.** `ashore/caves.js` and `ashore/swim.js` (pure) hold
+      the rules, `plans/coast-caves.js` and `plans/coast-swim.js` lay them. The
+      ground has two heights at a cave, so `groundAt(x, z, y)` asks how high
+      you are. In a cave the camera keeps out of the rock as it is drawn,
+      your lantern is lit by day, and no rain or snow falls. No new control:
+      the stick and Space, on a phone the same two.
+    - Every Sinkhole and Falls is laid out differently and is at level 11
+      (each plan's own `lv`; 12 is the next free): Star Cay, Thistle Point,
+      Sprat Islet, Puffin Heights, Drift Rock, Willow Rest, Heron Atoll,
+      Spindle Reach, Brine Key, and islands 8 and 12 of the far sea. An old
+      save keeps its visit; the chest and coins there start fresh. Every other
+      ordinary island in both seas was laid out from four landings before and
+      after, and is the same to the piece.
+    - Checks: `caves` (40 caves through a ring and 28 behind a fall: walked in
+      and out, run and jumped at, the ground over them whole, the camera never
+      in the rock nor with rock between it and you, the gold reached) and
+      `swim` (23 falls of 5 to 6.5 m: up them at 30, 60 and 144 frames a
+      second, surges, leaps, letting go, the climber to the summit).
+    - The gallery's sheets are `caves` and `swims`. In the game Heron Atoll's
+      fall was swum and leapt, the gold behind the next one taken, and Star
+      Cay's cave walked through in a storm, by a script working the keys.
+      Nobody has listened to the new sounds (`swimIn`, `swimStroke`,
+      `swimLeap`, `swimSurge`, `fallThrough`, `fallRush`).
 - [x] **Phase 19, the avalanche on Frostspire:** the ice slide off the
   summit becomes a run like Tumbledown Key's. You go down the frozen fall
   as now, the summit's snow breaks away behind you, and you slide once
@@ -6265,10 +6309,13 @@ From Phase 18.5 (every island's moves):
   only where it has no ladder.
 
 From Phase 18.3 (the plans for round islands):
-- [ ] Of their own moves from the design, a cave through to the sinkhole
-  and a vent out of it, swimming up the falls and caves behind them, and
-  boulders to dam a channel are not built. Crumbling floors on a tower and
-  vines or a boulder over the sinkhole's pool are (18.5c).
+- [ ] Of their own moves from the design, boulders to dam a channel are not
+  built, nor is a big island chaining two plans. Crumbling floors on a tower
+  and vines or a boulder over the sinkhole's pool (18.5c), a cave through to
+  the sinkhole, swimming up the falls and a cave behind one (18.5f) are.
+- [ ] A vent out of a Sinkhole's hole only where there is steam: medium and
+  hard volcanoes. Elsewhere the crag is climbed from the hole's floor.
+- [ ] Nobody has listened to the falls' and the swim's sounds (18.5f).
 - [ ] A Tower is a short level (about 15 s for the test climber).
 
 From Phase 18.2 (the plans that follow a coast):

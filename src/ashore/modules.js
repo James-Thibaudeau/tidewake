@@ -17,6 +17,8 @@ import { placeFlower } from './flowers.js';
 import { validateLadders } from './ladders.js';
 import { validateVines } from './vines.js';
 import { validateBoulders } from './boulders.js';
+import { validateCaves } from './caves.js';
+import { validateSwims } from './swim.js';
 import { LIMITS, insidePoly, nearPlan, lineGap, colliderPlan } from './kit.js';
 import { PLANS, planFor, madeUpMoves, BUILT } from './plans.js';
 import { placePiece, pieceOf } from './set-pieces.js';
@@ -76,6 +78,8 @@ export function layoutLevel(I, opts = {}) {
 }
 
 // --------------------------------------------------------------- route stats
+// Ways that carry you, and are no jump: each is checked by its own rules.
+const HELD = new Set(['ladder', 'vine', 'push', 'swim']);
 /** An edge you can just walk: tiny gap, at most a step up, a short step down. */
 export function walkableEdge(A, B) {
   if (B.edge === 'walk' && A.type === 'ground' && B.type === 'ground') return true;
@@ -91,7 +95,7 @@ export function routeStats(L) {
     const A = R[i - 1], B = R[i];
     length += Math.hypot(B.x - A.x, B.z - A.z);
     if (B.edge === 'launch') { launches++; run = 0; continue; }
-    if (B.edge === 'ladder' || B.edge === 'vine' || B.edge === 'push' || walkableEdge(A, B)) { run = 0; continue; }
+    if (HELD.has(B.edge) || walkableEdge(A, B)) { run = 0; continue; }
     jumps++; run++; maxRun = Math.max(maxRun, run);
     if (B.piece?.tag === 'ice') ice++;
     maxGap = Math.max(maxGap, lineGap(A, B));
@@ -123,6 +127,7 @@ export function validateLayout(L) {
       if (B.edge === 'walk' && A.type === 'ground' && B.type === 'ground') continue; // checked with the walk polylines
       if (B.edge === 'ladder') continue; // checked with the ladders (ladders.js)
       if (B.edge === 'vine') continue; // checked with the vines (vines.js)
+      if (B.edge === 'swim') continue; // checked with the falls you swim up (swim.js)
       if (B.boulder != null) continue; // pushing a boulder, and the hops onto it and off: checked with the boulders (boulders.js)
       const dy = B.y - A.y;
       const gap = lineGap(A, B);
@@ -165,7 +170,7 @@ export function validateLayout(L) {
   }
   // ice slides: wide, and never a long hop onto or off it; near home never a hop at all
   const icy = (n) => n.type === 'piece' && n.piece.tag === 'ice';
-  const hop = (i) => L.route[i].edge !== 'launch' && L.route[i].edge !== 'ladder' && L.route[i].edge !== 'vine' && L.route[i].edge !== 'push' && !walkableEdge(L.route[i - 1], L.route[i]);
+  const hop = (i) => L.route[i].edge !== 'launch' && !HELD.has(L.route[i].edge) && !walkableEdge(L.route[i - 1], L.route[i]);
   for (let i = 1; i < L.route.length; i++) {
     const A = L.route[i - 1], B = L.route[i];
     if (!hop(i) || (!icy(A) && !icy(B))) continue;
@@ -203,11 +208,18 @@ export function validateLayout(L) {
   if (L.vines?.length) errors.push(...validateVines({ colliders: L.colliders, vines: L.vines, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
   // boulders: within their limits and real puzzles, by the real controller (boulders.js)
   if (L.boulders?.length) errors.push(...validateBoulders({ colliders: L.colliders, boulders: L.boulders, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0, pools: L.pools }, ASHORE).errors);
+  // waterfalls to swim up: within their limits, and up them by the real controller (swim.js)
+  if (L.swims?.length) {
+    errors.push(...validateSwims({ colliders: L.colliders, swims: L.swims, groundAt: T.groundAt, groundTag: T.groundTag, waterY: 0 }, ASHORE).errors);
+    if (L.tier === 'easy') errors.push('a waterfall to swim up on an island near home');
+  }
+  // caves: room to walk through, and rock over them (caves.js)
+  if (L.caves?.length) errors.push(...validateCaves(L));
   // gentle islands: never more than a few jumps without a walkable rest
   if (mainLim.maxRun) {
     let run = 0;
     for (let i = 1; i < L.route.length; i++) {
-      if (L.route[i].edge === 'launch' || L.route[i].edge === 'ladder' || L.route[i].edge === 'vine' || L.route[i].edge === 'push' || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
+      if (L.route[i].edge === 'launch' || HELD.has(L.route[i].edge) || walkableEdge(L.route[i - 1], L.route[i])) run = 0;
       else if (++run > mainLim.maxRun) { errors.push(`main[${i}]: ${run} jumps in a row (max ${mainLim.maxRun})`); break; }
     }
   }
@@ -225,15 +237,15 @@ export function validateLayout(L) {
     }
   }
 
-  // walked ground: dry, gentle, unobstructed
+  // walked ground: dry, gentle, unobstructed (`line.y`: how high you are in a cave, whose floor has a hill over it)
   for (const [wi, line] of L.walks.entries()) {
     for (let i = 1; i < line.length; i++) {
       const [x0, z0] = line[i - 1], [x1, z1] = line[i];
       const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(len / 0.4));
-      let prev = T.groundAt(x0, z0);
+      let prev = T.groundAt(x0, z0, line.y);
       for (let k = 1; k <= n; k++) {
         const x = x0 + (x1 - x0) * (k / n), z = z0 + (z1 - z0) * (k / n);
-        const h = T.groundAt(x, z);
+        const h = T.groundAt(x, z, line.y);
         if (!Number.isFinite(h)) { errors.push(`walk ${wi}: water at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
         if (Math.abs(h - prev) > slopeTan * (len / n) + 0.05) { errors.push(`walk ${wi}: too steep at ${x.toFixed(1)},${z.toFixed(1)}`); break; }
         prev = h;

@@ -44,6 +44,8 @@ import { kit, KIT_PORTS } from './town-kit.js';
 import { farSea, findPort, portNames } from './ports.js';
 import { eastPlaces, EAST_PLACES } from './east-places.js';
 import { nearView, nearControls, NEAR_PARAMS } from './near-view.js';
+import { caveShot, CAVE_STOPS } from './cave-view.js';
+import { swimShot, SWIM_STOPS } from './swim-view.js';
 import { streetView, STREET_PARAMS, streetControls } from './street-view.js';
 import { islandHeight, drawnHeight, SHAPED, FORMS } from '../island-forms.js';
 import { buildWreckModel, wreckRocks } from '../ashore/wreck.js';
@@ -1320,6 +1322,18 @@ function level(q, stage) {
     lv.group.add(ex.root);
   }
   const PLACES = levelPlaces(lv.layout);
+  // (inside its cave, as the game's own camera shows it: cave-view.js; `n=1` its second)
+  // (or on its way up a waterfall: swim-view.js)
+  const shot = CAVE_STOPS.includes(q.at) ? caveShot(lv, q.at, int(q.n, 0), q.tall === '1') : SWIM_STOPS.includes(q.at) ? swimShot(lv, q.at, q.tall === '1') : null;
+  if (shot) {
+    PLACES[q.at] = shot.spot;
+    ex = new Explorer(DEFAULT_PROFILE);
+    ex.setPose('ground');
+    ex.root.position.set(shot.me.x, shot.me.y, shot.me.z);
+    ex.root.rotation.y = shot.me.yaw;
+    for (let k = 0; k < (shot.swim ? 40 : 1); k++) ex.update(shot.swim ? 1 / 60 : 1e-4, 0, { footSpeed: 0, grounded: true, vy: 0, turn: 0, lookRel: 0, windRel: Math.PI, windStrength: 0.1, swim: shot.swim });
+    lv.group.add(ex.root);
+  }
   let at = q.at || 'cliff';
   if (!PLACES[at]) { warnings.push(`at=${at} is not a place here (${Object.keys(PLACES).join(', ')})`); at = Object.keys(PLACES)[0]; }
   // (a crab or a gull held at a moment: close on it and whoever it is after)
@@ -1329,7 +1343,7 @@ function level(q, stage) {
   return { group: lv.group, ground: 'sea', warnings, shoal: shoalOf(lv), calm: lv.calm, spot: PLACES[at], note: `${lv.layout.biome}, ${lv.layout.tier}${q.at ? ', ' + at : ''}`,
     // (a volcanic island's lava flows and bubbles, and its vents steam; a cold one's pennants fly and its snow falls)
     // (and every island's crabs walk their lines and its gulls circle, unless held)
-    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); vArt?.dispose(); lArt?.dispose(); lv.dispose(); } };
+    update: lv.update ? (dt, t, env) => lv.update(dt, t, { night: env.night, hazards, critters: held?.critters, swims: shot?.swims, swim: shot?.swim, ...(shot && { pos: shot.me, eye: shot.eye }) }) : undefined, dispose() { ex?.dispose(); bArt?.dispose(); vArt?.dispose(); lArt?.dispose(); lv.dispose(); } };
 }
 
 /**
@@ -1379,6 +1393,15 @@ function levelPlaces(L) {
       const [s0, s1] = [b.track[0], b.track[b.track.length - 1]], V = b.serves, mx = (s0[0] + V.x) / 2, mz = (s0[1] + V.z) / 2;
       const ul = Math.hypot(V.x - s0[0], V.z - s0[1]) || 1, nx = -(V.z - s0[1]) / ul, nz = (V.x - s0[0]) / ul, sg = nx * mx + nz * mz < 0 ? -1 : 1;
       out.boulder = { x: mx, y: Math.max(b.y, V.y) + 0.5, z: mz, span: Math.max(ul, Math.hypot(s1[0] - s0[0], s1[1] - s0[1])) + 7, yaw: Math.atan2(nx * sg, nz * sg), pitch: 0.4 };
+    }
+    // (its first cave: its mouths from outside; inside it is cave-view.js's)
+    const cv = (L.caves || [])[0];
+    if (cv) {
+      const from = (p, way, o) => ({ x: p.x, y: cv.y + 1.4, z: p.z, span: 6, yaw: Math.atan2(-p.tx * way, -p.tz * way), pitch: 0.12, ...o }), P = cv.pts, last = P[P.length - 1];
+      out.cave = from(P[0], 1, { span: 9, pitch: 0.2 });
+      // (one behind a waterfall: from out over the ledge, a little to one side)
+      if (cv.blind) Object.assign(out.cave, { span: 7, yaw: out.cave.yaw + 0.35, pitch: 0.28 });
+      if (!cv.blind) out.caveout = from(last, -1, { span: 9, pitch: 0.2 });
     }
     const l = (L.ladders || [])[0];
     if (l) out.ladder = { x: l.x, y: (l.y0 + l.y1) / 2, z: l.z, span: (l.y1 - l.y0) + 5, yaw: l.rot, pitch: 0.15 };

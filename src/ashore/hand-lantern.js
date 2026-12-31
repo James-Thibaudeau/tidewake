@@ -1,5 +1,5 @@
 // The little brass lantern an explorer carries at the hip ashore: yours, and
-// Sable's in a foot race. Put away by day, lit at dusk. Its light stays in the
+// Sable's in a foot race. Put away by day, lit at dusk and in a cave. Its light stays in the
 // scene all day, dark: a light that comes and goes has every shader on the
 // island built again.
 import * as THREE from 'three';
@@ -36,7 +36,7 @@ export function hangLantern(ex) {
   return { group: g, body, light, flame };
 }
 
-/** Light it for the hour (`night` 0..1) and swing it with the walk (`speed`, m/s). `phase` keeps two from flickering as one. */
+/** Light it for the hour, or for the dark you are in (`night` 0..1) and swing it with the walk (`speed`, m/s). `phase` keeps two from flickering as one. */
 export function lightLantern(h, night, t, speed, phase = 0) {
   const u = t + phase;
   const flick = 1 + Math.sin(u * 9) * 0.04 + Math.sin(u * 23) * 0.03;

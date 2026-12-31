@@ -5820,8 +5820,9 @@ every one; old saves keep visited and their chests (`lv`, `RELEVELED`). Where it
   biome's islands in all. Built of the plans' own: floes, vines over water,
   boulder bridges and steps, a Horn's broken arm, the Sinkhole's pool, a
   Tower's crumbling floors, ladders down a Spine's notches, a boulder
-  bridge between Twin peaks' hilltops. Not built: a cave and a vent out of a
-  Sinkhole, swimming up the Falls, boulders to dam a channel.
+  bridge between Twin peaks' hilltops, a cave through a Sinkhole's ring,
+  swimming up the Falls and a cave behind one. Not built: boulders to dam a
+  channel, big islands chaining two plans.
 - **Ports** no longer stay menus for good: Phase 22 walks them.
 
 

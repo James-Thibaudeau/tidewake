@@ -317,13 +317,14 @@ export const VENT = { r: 0.85, mouth: 0.55, out: 1.0, clear: 1.0, rise: 0.15, co
  * to: the wall's top (`toRim`, when it is no higher than `launchUp`), or else
  * a wide basalt shelf on the face beside it, part way up, from which a
  * staircase carries on (a block of basalt columns, solid to the ground).
+ * `side` -1: the wall faces in (a hole's), and the vent stands inside its ring (`toRim` only).
  * The vent's `lift` is how high it throws you: the
  * target's height plus `over`, so there is time at the top to step across.
  * Returns { pieces: [vent, shelf?], aEnd, lastHalf, top, rim }.
  */
-export function ventClimb(T, { Rw, aStart, dir, yTo, toRim, groundAt, route, launchUp, over, wallTop = yTo }) {
+export function ventClimb(T, { Rw, aStart, dir, yTo, toRim, groundAt, route, launchUp, over, wallTop = yTo, side = 1 }) {
   // (out from the wall's furthest point nearby: the face bulges between the points it is measured at)
-  const R = (a) => Math.max(...[-1, -0.5, 0, 0.5, 1].map((k) => Rw(a + (k * 1.2) / Rw(a)))) + VENT.out;
+  const R = (a) => side * (Math.max(...[-1, -0.5, 0, 0.5, 1].map((k) => side * Rw(a + (k * 1.2) / Rw(a)))) + VENT.out);
   const vx = Math.cos(aStart) * R(aStart), vz = Math.sin(aStart) * R(aStart);
   const g = groundAt(vx, vz), vTop = g + VENT.rise;
   const vent = discPiece('vent', vx, vz, vTop, VENT.r, { tag: 'stone', base: g, route, style: 'vent', angle: aStart, wallTop });

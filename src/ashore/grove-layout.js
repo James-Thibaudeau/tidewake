@@ -116,7 +116,7 @@ export function footGap(A, B) {
 export const nodeFoot = (n) => (n.piece ? n.piece.foot : [[n.x, n.z]]);
 /** The highest thing to stand on under (x, z) that is no higher than `below`. */
 export function supportAt(L, x, z, below) {
-  let s = L.groundAt(x, z);
+  let s = L.groundAt(x, z, below);
   if (!(s <= below)) s = -Infinity;
   for (const p of L.pieces) if (p.top <= below && p.top > s && inside(p.foot, x, z)) s = p.top;
   return s;

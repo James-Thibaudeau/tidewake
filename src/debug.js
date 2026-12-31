@@ -26,6 +26,7 @@ import { revealed, openWater } from './sightings.js';
 import { ASHORE, YETI } from './config.js';
 import { buildMovesLevel } from './ashore/moves.js';
 import { ladderFrame, ladderGrip } from './ashore/ladders.js';
+import { swimFrame, swimAt } from './ashore/swim.js';
 import { vineBase } from './ashore/vines.js';
 import { buildGullyLevel } from './ashore/gully.js';
 import { runPilot } from './ashore/run-check.js';
@@ -113,6 +114,7 @@ const HELP = `tidewake.debug
                            where you stand; a ladder's id (l1 to l7) = stand at its foot, facing it;
                            a boulder's id (b1 to b4) = put it back and stand behind it;
                            a vine's id (v1 to v5) = stand where you jump to it (v3, v4: hang on it);
+                           on an island about them, a waterfall's (w0) = at its foot, a cave's (cave0) = before its mouth;
   tumbledown(at?)          Tumbledown Key (async): ashore on it; 'idol' = in the court beside the idol; a lantern's id
                            (t-l0 to t-l6) = beside it. There, moves() and run() work on its own ladders, boulder, vines and run
   frostspire(at?)          Frostspire (async): ashore on it; 'summit' = on the summit beside the tongue (E slides you off, and
@@ -524,14 +526,19 @@ export function installDebug(game) {
      */
     async moves(at) {
       const A = g.ashore;
-      if (!A.active || !(A.level?.moves || A.level?.ladders?.length || A.level?.vines?.length || A.level?.boulders?.length)) { // (on a level with moves of its own, Tumbledown Key or an island about them, it works there)
+      if (!A.active || !(A.level?.moves || A.level?.ladders?.length || A.level?.vines?.length || A.level?.boulders?.length || A.level?.swims?.length || A.level?.layout?.caves?.length)) { // (on a level with moves of its own, Tumbledown Key or an island about them, it works there)
         if (A.active) await A.leave();
         const b = g.boat;
         await A.enter({ id: 'moves', name: 'The proving ground', biome: 'temperate', seed: 1, x: b.pos.x + 80, z: b.pos.z }, { build: buildMovesLevel });
       }
       const L = A.level, ctl = A.ctl, l = at == null ? null : L.ladders.find((k) => k.id === at), st = at == null ? null : A.boulders.get(at);
       const vn = at == null ? null : A.vines.get(at);
-      if (at != null && !l && !st && !vn) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}, a boulder's, ${L.boulders.map((k) => k.id).join(', ')}, or a vine's, ${L.vines.map((k) => k.id).join(', ')}.`;
+      // (a waterfall to swim up: at its foot, facing it; a cave: before its first mouth, facing in)
+      const sw = at == null ? null : L.swims?.find((k) => k.id === at), cv = at == null ? null : L.layout?.caves?.find((k) => k.id === at);
+      if (sw) { const f = swimFrame(sw), p = swimAt(sw, sw.y0, 0, ASHORE); ctl.teleport(p.x + f.nx * 0.4, sw.y0 + 0.1, p.z + f.nz * 0.4, f.yaw); A.swims.rest = 0.6; }
+      if (cv) { const q = cv.pts[0]; ctl.teleport(q.x - q.tx * 1.6, L.groundAt(q.x - q.tx * 1.6, q.z - q.tz * 1.6, cv.y + 0.5) + 0.1, q.z - q.tz * 1.6, Math.atan2(q.tx, q.tz)); }
+      if (sw || cv) { A.cam.snap(ctl, ctl.yaw); A.lastGroundY = ctl.pos.y; }
+      if (at != null && !l && !st && !vn && !sw && !cv) return `moves(${JSON.stringify(at)}): try a ladder's id, ${L.ladders.map((k) => k.id).join(', ')}, a boulder's, ${L.boulders.map((k) => k.id).join(', ')}, or a vine's, ${L.vines.map((k) => k.id).join(', ')}.`;
       if (vn) {
         const v = vn.v, yaw = Math.atan2(v.dx, v.dz);
         A.vines.reset();
@@ -553,6 +560,8 @@ export function installDebug(game) {
       return {
         me: { x: round(p.x, 2), y: round(p.y, 2), z: round(p.z, 2), grounded: ctl.grounded, on: ctl.groundOn?.boulder || null },
         ladder: H ? { id: H.l.id, h: round(H.h, 2), v: round(H.v, 2), mode: H.mode, sliding: H.sliding } : null,
+        swim: ctl.swim ? { id: ctl.swim.l.id, y: round(ctl.swim.y, 2), u: round(ctl.swim.u, 2), v: round(ctl.swim.v, 2), mode: ctl.swim.mode } : null,
+        swims: (L.swims || []).map((k) => k.id), caves: (L.layout?.caves || []).map((k) => k.id),
         pushing: ctl.push?.b.id || null,
         vine: ctl.vine ? { id: ctl.vine.v.id, a: round(ctl.vine.a * 57.3, 1), w: round(ctl.vine.w, 2), dir: ctl.vine.dir } : null,
         vines: L.vines.map((k) => k.id),

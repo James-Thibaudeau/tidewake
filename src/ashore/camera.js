@@ -29,6 +29,8 @@
 // a little above, square to the wall, and stands back far enough to see the
 // ladder's head. A drag is kept as an offset until you let go of the ladder.
 //
+// Swimming up a waterfall (ctrl.swim, set by swim.js) it does the same.
+//
 // Pushing a boulder (ctrl.push, set by boulders.js) it stands back a little,
 // so you can see where the groove ends.
 //
@@ -152,9 +154,10 @@ export class FollowCamera {
       // posts are thin both ways; a wall that's thin one way still blocks the view
       if (c.type === 'box') return Math.max(c.max[0] - c.min[0], c.max[2] - c.min[2]) < 0.9 || c.max[1] - c.min[1] < 0.35;
       // (a town's cornice is thin, and as wide as its tower: you would look down from inside it)
+      if (c.cave) return false; // (a cave's roof, however little rock there is over it)
       return Math.max(c.h[0], c.h[2]) < 0.45 || (c.h[1] < 0.18 && !(L.streets && Math.min(c.h[0], c.h[2]) > 2));
     };
-    this.solid = { n: L.colliders.length, open, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || []).filter((c) => !(open && c.tag === 'shell'))], groundAt: (x, z) => L.groundAt(x, z), waterY: L.waterY };
+    this.solid = { n: L.colliders.length, open, colliders: [...L.colliders.filter((c) => !thin(c)), ...(L.screens || []).filter((c) => !(open && c.tag === 'shell'))], groundAt: (x, z, y) => L.groundAt(x, z, y), waterY: L.waterY };
     return this.solid;
   }
 
@@ -209,8 +212,8 @@ export class FollowCamera {
     this.lift = this.level.streets ? this.wantLift(this.dist) : 0;
     this.past.s = this.past.x = this.past.y = this.past.z = 0;
     // start already pulled in if something solid is in the way (no pop after a teleport)
-    const hit = this.level.streets ? this.pastShoulder(this.offsetDir(), this.dist + 0.3, Infinity) : raycast(this.solidView(), this.target, this.offsetDir(), this.dist + 0.3);
-    if (hit.hit) this.cur = Math.max(this.level.streets ? STREET.least : 1.4, hit.dist - (this.level.streets ? 0 : 0.4));
+    const hit = this.level.streets ? this.pastShoulder(this.offsetDir(), this.dist + 0.3, Infinity) : this.clear(this.offsetDir(), this.dist + 0.3);
+    if (hit.hit) this.cur = Math.max(this.level.streets || hit.lining ? STREET.least : 1.4, hit.dist - (this.level.streets ? 0 : 0.4));
     this.place();
   }
 
@@ -305,7 +308,7 @@ export class FollowCamera {
     const idle = this.time - this.lastLook;
     let pitchT = 0.32, extraT = 0;
     // height above the terrain below (high up = look down a little more, from further back)
-    const gy = this.level.groundAt(p.x, p.z);
+    const gy = this.level.groundAt(p.x, p.z, p.y);
     const high = p.y - (Number.isFinite(gy) ? gy : (this.level.waterY ?? 0));
     if (high > 2.2) { pitchT = 0.46; extraT += Math.min(2, (high - 2.2) * 0.35 + 0.8); }
 
@@ -321,7 +324,8 @@ export class FollowCamera {
     if (ride) hub = null;
     else { this.rideSide = 0; this.rideHead = null; }
     // on a ladder (ladders.js): from behind, square to the wall
-    const ladder = ctrl.ladder;
+    // (and swimming up a waterfall, the same: swim.js)
+    const ladder = ctrl.ladder || ctrl.swim;
     if (ladder) hub = null;
     // on a vine (vines.js), and in the air after it: side-on
     if (ctrl.vine) this.swing = ctrl.vine.v;
@@ -479,20 +483,33 @@ export class FollowCamera {
     if (this.pocketK > 0.001) full += (Math.min(full, this.bellRoom()) - full) * this.pocketK;
     // something solid overhead where the camera wants to be (a bough, the turn
     // above): come down under it rather than pull in against its underside
-    const up = raycast(this.solidView(), t, this.offsetDir(this.pitch), full + 0.3);
-    const over = up.hit && up.point.y > t.y + 1.2;
+    // (a cave's roof is lower than a bough)
+    const up = this.clear(this.offsetDir(this.pitch), full + 0.3);
+    const over = up.hit && up.point.y > t.y + (up.lining ? 0.45 : 1.2);
     this.duck = damp(this.duck, over ? 1 : 0, over ? 6 : 2, dt);
     // among houses: up over a wall close behind, rather than in on top of you
     const streets = !!this.level.streets;
     if (streets) { const l = this.wantLift(full); this.lift = damp(this.lift, l, l > this.lift ? STREET.up : STREET.down, dt); }
     const dir = this.offsetDir();
-    const hit = streets ? this.pastShoulder(dir, full + 0.3, dt) : raycast(this.solidView(), t, dir, full + 0.3);
-    const want = hit.hit ? Math.max(streets ? STREET.least : 1.4, hit.dist - (streets ? 0 : 0.4)) : full;
+    const hit = streets ? this.pastShoulder(dir, full + 0.3, dt) : this.clear(dir, full + 0.3);
+    const want = hit.hit ? Math.max(streets || hit.lining ? STREET.least : 1.4, hit.dist - (streets ? 0 : 0.4)) : full;
     this.cur = want < this.cur ? damp(this.cur, want, 10, dt) : damp(this.cur, want, 2.5, dt);
     // (easing in, it would be inside the wall for a moment: from there you see the back of everything)
-    if (streets) this.cur = Math.min(this.cur, want);
+    if (streets || hit.lining) this.cur = Math.min(this.cur, want);
     this.place();
     if (this.seen) this.seeSeat(dt);
+  }
+
+  /** What stops the view out along `dir` from the target within `far` m: raycast's { hit, dist, point }, or on a level with caves the rock as it is drawn round them (`lining`), whichever is nearer. */
+  clear(dir, far) {
+    const t = this.target, hit = raycast(this.solidView(), t, dir, far), rock = this.level.lining;
+    if (!rock) return hit;
+    for (let d = 0.8; d < Math.min(far, hit.dist); d += 0.1) {
+      const x = t.x + dir.x * d, y = t.y + dir.y * d, z = t.z + dir.z * d;
+      // (raycast's distance is shortened by 0.4 for its thin walls: this is where the picture itself is clear)
+      if (rock(x, y, z)) return { hit: true, dist: d + 0.3, point: { x, y, z }, lining: true };
+    }
+    return hit;
   }
 
   /**
@@ -579,7 +596,9 @@ export class FollowCamera {
   place() {
     const T = this.target, P = this.past, t = { x: T.x + P.x, y: T.y + P.y, z: T.z + P.z }, d = this.offsetDir(), cam = this.camera;
     let x = t.x + d.x * this.cur, y = t.y + d.y * this.cur, z = t.z + d.z * this.cur;
-    const g = this.level.groundAt(x, z);
+    let g = this.level.groundAt(x, z, y);
+    // (under the lip of a cave's mouth it is the cave's floor it stays above, and not the hill over it)
+    if (y < g && this.level.lining) g = this.level.groundAt(x, z, T.y - this.headHeight);
     const floor = Math.max(Number.isFinite(g) ? g : -Infinity, this.level.waterY ?? 0) + 0.3;
     if (y < floor) y = floor;
     // (under water it stays under the sea's top: level.ceiling, a dive's)

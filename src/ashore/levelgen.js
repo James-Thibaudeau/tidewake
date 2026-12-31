@@ -22,7 +22,10 @@ import { buildColdLife } from './cold-life.js';
 import { buildCritterLife } from './critter-art.js';
 import { onCrabLine, onGullPatch } from './critters.js';
 import { buildCoastTerrain, coastDecor } from './coast-art.js';
-import { buildInlandArt } from './inland-art.js';
+import { buildInlandArt, WATER } from './inland-art.js';
+import { buildSwims } from './swim-art.js';
+import { buildCaves } from './cave-art.js';
+import { inLining, underRoof } from './caves.js';
 import { buildSetPiece } from './set-piece-art.js';
 import { buildFarCairn } from './far-cairn-art.js';
 import { CAIRN } from './far-cairn.js';
@@ -406,6 +409,12 @@ export function generateLevel(island, opts = {}) {
   // the battlements, pools and falls of a plan for round islands (inland-art.js)
   const inland = L.inland ? buildInlandArt(L, opts.quality) : null;
   if (inland) group.add(inland.group);
+  // a waterfall you swim up (swim.js; swim-art.js)
+  const swims = L.swims?.length ? buildSwims(L, WATER[L.biome] || WATER.temperate, pal, groundKinds(L.look), opts.quality) : null;
+  if (swims) group.add(swims.group);
+  // the insides of its caves (caves.js; cave-art.js)
+  const caves = L.caves?.length ? buildCaves(L, pal, groundKinds(L.look), opts.quality) : null;
+  if (caves) group.add(caves.group);
 
   const level = {
     group,
@@ -435,6 +444,12 @@ export function generateLevel(island, opts = {}) {
     // ladders up a rock face (ladders.js) and vines over water (vines.js), on the plans that have them
     ladders: L.ladders || [],
     vines: L.vines || [],
+    // waterfalls you swim up (swim.js), on a Falls island away from home
+    swims: L.swims || [],
+    // the rock round its caves as it is drawn, for the camera to keep out of (caves.js)
+    lining: L.caves?.length ? (x, y, z) => inLining(T, L.caves, x, y, z) : null,
+    // and where it is dry in the rain: under a cave's roof
+    roof: L.caves?.length ? (x, y, z) => underRoof(T, L.caves, x, y, z) : null,
     // a boulder to push (boulders.js: a step up a face, or a bridge between quays), on an island about boulders
     boulders: L.boulders || [],
     // crabs and gulls (critters.js)
@@ -445,7 +460,7 @@ export function generateLevel(island, opts = {}) {
     piece: L.piece,
     // his last cairn: its layout and its art (far-cairn.js; its stone is lifted by cairn-play.js)
     hisCairn: cairn ? { ...L.hisCairn, art: cairn } : null,
-    update: life || loose || critters || inland || piece || cairn ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); loose?.update(dt, t, ctx.hazards); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t); piece?.update(dt, t); cairn?.update(dt, t); } : undefined,
+    update: life || loose || critters || inland || piece || cairn ? (dt, t, ctx) => { life?.update(dt, t, ctx.hazards, ctx); loose?.update(dt, t, ctx.hazards); critters?.update(dt, t, ctx.critters, ctx); inland?.update(dt, t, ctx); swims?.update(dt, t, ctx); piece?.update(dt, t); cairn?.update(dt, t); } : undefined,
     // extras (not in the contract, handy for debugging and hints)
     modules: L.modules,
     layout: L,
@@ -457,6 +472,8 @@ export function generateLevel(island, opts = {}) {
       loose?.dispose();
       critters?.dispose();
       inland?.dispose();
+      swims?.dispose();
+      caves?.dispose();
       piece?.dispose();
       cairn?.dispose();
     },

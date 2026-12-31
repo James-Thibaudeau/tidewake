@@ -326,6 +326,36 @@ export class AshoreSounds {
         this.noise(t + 0.08, 0.9, { type: 'highpass', freq: 3200, vol: 0.07 * v, attack: 0.08 });
         this.tone(96, t, 0.25, { type: 'sine', vol: 0.16 * v, attack: 0.005, glide: 52 });
         return true;
+      case 'swimIn':
+        // into a waterfall, and out over its lip (swim.js): a splash, and the water closing round you
+        this.noise(t, 0.4, { type: 'bandpass', freq: 1300, sweep: 520, q: 0.6, vol: 0.2 * v, attack: 0.008 });
+        this.noise(t + 0.05, 0.5, { type: 'highpass', freq: 3400, vol: 0.05 * v, attack: 0.05 });
+        return true;
+      case 'swimStroke':
+        // an arm going in and pulling: a slap and a swash
+        this.noise(t, 0.09, { type: 'bandpass', freq: rand(1500, 2000), q: 0.9, vol: 0.09 * v, attack: 0.004 });
+        this.noise(t + 0.06, 0.34, { type: 'bandpass', freq: rand(620, 820), sweep: 360, q: 0.8, vol: 0.1 * v, attack: 0.07 });
+        return true;
+      case 'swimLeap':
+        // a leap: the water torn open upwards
+        this.noise(t, 0.32, { type: 'bandpass', freq: 700, sweep: 2400, q: 0.7, vol: 0.18 * v, attack: 0.03 });
+        this.tone(190, t, 0.2, { type: 'sine', vol: 0.07 * v, attack: 0.01, glide: 330 });
+        return true;
+      case 'swimSurge':
+        // white water going over you: a heavy tumble
+        this.noise(t, 0.6, { type: 'lowpass', freq: 900, sweep: 260, vol: 0.24 * v, attack: 0.01, buf: this.brown });
+        this.noise(t, 0.45, { type: 'bandpass', freq: 1700, sweep: 700, q: 0.5, vol: 0.13 * v, attack: 0.01 });
+        return true;
+      case 'fallThrough':
+        // through the water in front of a cave (inland-art.js): it drums on you for a moment
+        for (let k = 0; k < 4; k++) this.noise(t + k * 0.055, 0.1, { type: 'bandpass', freq: rand(1400, 2600), q: 1.1, vol: 0.08 * v, attack: 0.004 });
+        this.noise(t, 0.45, { type: 'bandpass', freq: 1100, sweep: 600, q: 0.6, vol: 0.12 * v, attack: 0.02 });
+        return true;
+      case 'fallRush':
+        // a waterfall near by (inland-art.js keeps these coming, each running into the next)
+        this.noise(t, 2, { type: 'bandpass', freq: rand(820, 980), q: 0.5, vol: 0.045 * v, attack: 0.8 });
+        this.noise(t, 1.9, { type: 'lowpass', freq: 380, vol: 0.05 * v, attack: 0.8, buf: this.brown });
+        return true;
       case 'boulderHiss':
         // …or into lava: a long hiss as it settles
         this.noise(t, 1.6, { type: 'highpass', freq: 2200, sweep: 5600, vol: 0.13 * v, attack: 0.02 });

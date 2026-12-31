@@ -125,6 +125,7 @@ export class Weather {
 
   buildRain(n) {
     this.rainN = n;
+    this.roof = null; // (x, y, z) => is that under a roof? (ashore.js)
     const pos = new Float32Array(n * 6);
     this.drops = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -261,7 +262,8 @@ export class Weather {
         let rz = z - cz; rz = ((rz + 80) % 160 + 160) % 160 - 80;
         x = cx + rx; z = cz + rz;
         d[i * 3] = x; d[i * 3 + 1] = y; d[i * 3 + 2] = z;
-        const wy = y + cy - 50;
+        // (none under a roof: where that is, a level ashore says)
+        const wy = this.roof?.(x, y + cy - 49, z) ? -1e4 : y + cy - 50;
         pos[i * 6] = x; pos[i * 6 + 1] = wy; pos[i * 6 + 2] = z;
         pos[i * 6 + 3] = x - wx * 0.05; pos[i * 6 + 4] = wy + 2.2; pos[i * 6 + 5] = z - wz * 0.05;
       }

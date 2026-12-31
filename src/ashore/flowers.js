@@ -172,7 +172,7 @@ export function plainWalk(L, ax, az, bx, bz) {
  */
 export function placeFlower(L, seed) {
   const rng = mulberry32((((seed | 0) * 0x85ebca6b) ^ 0xf10e3) >>> 0);
-  const T = L.T, walks = (L.walks || []).filter((w) => w.length > 1);
+  const T = L.T, walks = (L.walks || []).filter((w) => w.length > 1 && !w.y); // (not one through a cave)
   const offWalks = (x, z) => walks.every((w) => toWalk(w, x, z) > OFF_PATH);
   const free = (x, z) => {
     const y = T.groundAt(x, z);
