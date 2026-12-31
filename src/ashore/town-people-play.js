@@ -52,13 +52,16 @@ export class TownPeople {
     this.key = JSON.stringify(guests);
     const { people, errors } = placePeople(L, I.name, guests);
     for (const e of errors) console.warn('town-people.js:', e);
-    L.movers = bodiesOf(people);
     this.crowd = new Crowd(L, people);
     this.crowd.settle(g.env.night, L.spawn);
+    this.bodies();
     this.art = new TownFolk(this.crowd.list, { low: !!L.near?.low });
     this.ashore.scene.add(this.art.group);
     this.art.update(g.camera.position, this.t, L.groundAt);
   }
+
+  /** Who can't be walked through (town-people.js bodiesOf), as they are now: whoever sits by a fire goes there at dusk. */
+  bodies() { this.turns = this.crowd.turns; this.level.movers = bodiesOf(this.crowd.list); }
 
   /** Where everybody out of doors is now. */
   get standing() { return (this.crowd?.list || []).filter((P) => P.now.out).map((P) => P.now); }
@@ -92,6 +95,7 @@ export class TownPeople {
     if (!K) return;
     this.t += dt;
     K.update(dt, pos, g.env.night, (P) => this.sees(P));
+    if (K.turns !== this.turns) this.bodies();
     this.art.update(g.camera.position, this.t, this.level.groundAt);
     this.quiet -= dt;
     if (this.quiet > 0) return;
@@ -104,7 +108,7 @@ export class TownPeople {
    * pair speaks for both. The harbor's talk is said once each: two people don't tell you the same thing) */
   repeats(P) { return P.kind === 'castaway' ? !!P.with || hasMet(this.R, P.id) : P.says === 'talk' && this.heard >= this.talk.length; }
 
-  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard, freed: !!this.game.yeti?.free, sable: P.kind === 'sable' ? this.sableLine : null }); }
+  lineFor(P) { return lineOf(P, { port: this.port, R: this.R, talk: P.says === 'talk' ? this.talk : [], night: P.now.window, k: this.heard, freed: !!this.game.yeti?.free, quests: this.game.state.eruption?.quests, sable: P.kind === 'sable' ? this.sableLine : null }); }
 
   /** What Sable has to say on the pier today: only in the far harbour (at home it is on the board, with the rematch). */
   get sableLine() { return this.game.far?.out ? this.game.far.port.sableLine() : null; }

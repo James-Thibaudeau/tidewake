@@ -79,6 +79,9 @@ export default async function honours() {
   expect(!W.chests.includes(world.islands.find((I) => I.name === SECRET_ISLANDS.ridge)?.id), 'the ridge walk\'s chest is counted: nothing may point to it');
   world.applyEruption(true, NAMES);
   expect(JSON.stringify(honourFacts(world, sites)) === JSON.stringify(W), "honourFacts changes when the mountain wakes: the ports and chests should be the world's as first laid out");
+  // (New Saltmarsh is not a tenth town: walked and sat in, it counts for neither of the two that count the nine)
+  const { townsWalked, benchesSat } = R, camped = { towns: { 'New Saltmarsh': { walked: 4, top: true, met: [] } } };
+  expect(!townsWalked(camped, W).length && !benchesSat(camped, W).length, "New Saltmarsh counts as one of the nine towns' streets or benches");
   world.applyEruption(false);
   // every chest counted is a chest on that island's level, and no other island but Saffron Reach and the ridge walk has one
   const layouts = { grove: 'buildGroveLayout', arch: 'buildArchwayLayout', ruins: 'buildTempleLayout', volcano: 'buildCinderhornLayout', frost: 'buildFrostspireLayout' };
@@ -138,7 +141,7 @@ export default async function honours() {
     sightings: { seen: Object.fromEntries([...logKinds, ...UNDER].map((k) => [k, { n: k === 'whale' ? HONOURS.whales : k === 'ghostShip' ? HONOURS.ghost : 1, day: 1, near: '' }])), rescue: { saved: HONOURS.rescue }, penpal: { stage: MET } },
     fireworks: { cheered: nowPorts },
     // (the mountain woke before Saltmarsh was walked: landing on what is left of it, and what lies in its ash, stand for it)
-    towns: Object.fromEntries(W.ports.map((id) => [W.towns[id], { walked: id === W.moved.from ? 0 : 1, top: true, met: [] }])),
+    towns: Object.fromEntries([...W.ports.map((id) => [W.towns[id], { walked: id === W.moved.from ? 0 : 1, top: true, met: [] }]), [NAMES.new, { walked: 1, top: true, met: [] }]]),
     home: { lastDay: 400, told: [], gifts: [], noted: { 'first:rogue': 3, 'first:finale': 9, 'flowers:all': 9 }, crew: Object.fromEntries(CREW_IDS.map((id) => [id, 'done'])), flowers: { picked: {}, pressed: Object.fromEntries(pressed.map((id) => [id, 9])) } },
     far: { open: true, trips: 3, names: Object.fromEntries(toName.map((I) => [recordKey('far', I), `Isle ${String.fromCharCode(65 + I.id % 26)}${I.id > 25 ? 'a' : ''}`])), seen: [], ports: Object.values(VILLAGE_KEYS), finished: 380, cairn: true, harbour: true, house: FAR.house.shares },
     honours: { got: {}, noted: { storm: 4, night: 5, ...Object.fromEntries(nowPorts.map((id) => [`port:${id}`, 2])) } },
@@ -165,6 +168,10 @@ export default async function honours() {
   }
   expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { [W.towns[W.home]]: { walked: 0, top: false, met: ['salt'] } }, ashore: { [W.moved.from]: { visited: true } } }, W)), 'a town honour is earned with no town walked');
   expect(!['port:shore', 'port:streets', 'port:seats'].some((id) => honour(id).when({ towns: { 'far:0': { walked: 9, top: true, met: ['salt'] } }, ashore: {} }, W)), "a home town's honour is earned by walking the far harbour, whose island has Port Haven's number");
+
+  // (New Saltmarsh's bench is an honour of its own, hidden: by its record alone, not by walking there or by every other bench)
+  const bell = honour('port:newbell'), bench = (r) => ({ towns: { [NAMES.new]: { walked: 3, top: false, met: ['salt'], ...r } }, ashore: {}, eruption: { stage: 'done', quests: REFUGEE_QUESTS.length } });
+  expect(bell.hidden && bell.when(bench({ top: true }), W) && !bell.when(bench({}), W) && !bell.when({ towns: Object.fromEntries(W.ports.map((id) => [W.towns[id], { walked: 1, top: true, met: [] }])) }, W), "Under the new bell should be hidden, and earned by New Saltmarsh's bench and nothing else");
 
   // ---- under the keel (23.8): every site's chest but the lip's, which has none; the seven that aren't hidden; the eye alone; all from state.dive and the log, never an island's record
   const lip = sites.filter((s) => DIVE.kinds[s.kind].bare).map((s) => s.id);

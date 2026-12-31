@@ -134,9 +134,10 @@ const HELP = `tidewake.debug
                            'stone' = back to the first; 'go' = take the idol (or go over the mouth) now; 'auto' = a test
                            runner plays it (step() to watch); 'coins' = one that goes for the coins; 'miss' = one that
                            gets every third obstacle wrong; 'reset' = everything put back
-  town(port?, at?)         a port's town on foot (async; Phase 22.2, drawn plainly): docks there if you aren't, then the port
+  town(port?, at?, look?)  a port's town on foot (async; Phase 22.2, drawn plainly): docks there if you aren't, then the port
                            screen's "Step ashore". at: 'pier' | 'top' (the bench's spot) | a place (shipwright | paint |
-                           chandler | board | tailor | grandma). Walking it, no argument: where you are, the prompt, the places
+                           chandler | board | tailor | grandma). Walking it, no argument: where you are, the prompt, the places.
+                           look: 0-3, for 'New Saltmarsh' (the mountain woken if it wasn't): the camp, the gardens, the houses, the bell
   dive(what?, opts?)       under the keel (async): no argument = the test tank, one of
                            everything (already down: how the dive stands); reef | kelp | wreck | ice = a made-up site of that
                            kind, { band: easy | medium | hard }; a real site's id (divesites() lists them) = that site;
@@ -406,7 +407,7 @@ export function installDebug(game) {
     /** The dive sites at sea (debug-dive.js): the boat beside one, the gear owned, how each stands. */
     divesites(where, opts) { return diveSites(g, where, opts); },
     /** On foot in a port's town (debug-town.js); `await` it. */
-    town(port, at) { return town(g, port, at); },
+    town(port, at, look) { return town(g, port, at, look); },
 
     /** The test pilot (debug-eruption.js): the whole run, and what each trip cost the hull. Async. */
     evacuate(opts = {}) { return evacuate(g, opts); },

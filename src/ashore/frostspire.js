@@ -25,7 +25,10 @@
 //   run                               the avalanche (run.js, run-play.js): off the tongue and down the fall, then
 //                                     round the mountain to the horns. `back`: where you are dug out (the summit's
 //                                     lantern); `rearm`: the run is put back (the cornice on the rim) once you are this
-//                                     high again
+//                                     high again; `shut`: until you have stood on the summit, and again once you are
+//                                     below this, the run is snowed in; `ground`: the ground with no snow over it
+//   snowIn(k, lies)                   the trough snowed in, `k` of the way (0-1): the ground you see and walk on. `lies`
+//                                     (run.js, runSnow): what stands in the trough is solid only while it shows
 //   keepsake                          the parka, the first time out between the horns (run-play.js)
 //   gusts                             what hazards.js runs on
 //   hubs                              where the camera orbits: the spire, and the Tooth
@@ -38,7 +41,7 @@ import { propMaterial, thinOutline, PROPS } from '../props.js';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { mulberry32, noise2, TAU } from '../util.js';
 import { rowboatStakeParts } from './rowboat-art.js';
-import { buildFrostspireLayout, frostGrid, groundH, FROST } from './frostspire-layout.js';
+import { buildFrostspireLayout, frostGrid, snowedGrid, groundH, groundOn, FROST } from './frostspire-layout.js';
 import { pieceArt, spireParts, toothParts, campParts, highCampParts, caveParts, ropeParts, blockParts, journalParts, hollowParts, slideParts, groundColour, groundMade, corniceParts, crackParts, CORNICE, MADE } from './frostspire-art.js';
 import { dress, onCliffs } from '../dress.js';
 import { buildColdLife } from './cold-life.js';
@@ -54,9 +57,9 @@ function merged(parts) {
 
 // ------------------------------------------------------------------ ground
 let terrainMat = null;
-function terrainMesh() {
-  // the same grid you walk on (frostspire-layout.js, groundH)
-  const { E, S, n, hs, tags } = frostGrid();
+/** The ground, by the grid you walk on (frostspire-layout.js, groundH): `hs` its heights. */
+function terrainGeometry(hs) {
+  const { E, S, n, tags } = frostGrid();
   const pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), made = [], c = new THREE.Color();
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const k = j * n + i, x = -E + i * S, z = -E + j * S, h = hs[k];
@@ -81,10 +84,37 @@ function terrainMesh() {
   dress([g], (i) => made[i], 0);
   g.computeVertexNormals();
   g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * The ground, drawn and walked on: { mesh, groundAt, snowIn(k) }. `snowIn`: the avalanche's trough under snow, `k` of
+ * the way (0: cut as the run has it, 1: level from bank to bank), for the eye and the feet alike.
+ */
+function terrain() {
+  const cut = frostGrid().hs, full = snowedGrid(), g = terrainGeometry(cut), over = terrainGeometry(full), live = cut.slice();
+  // (what the snow moves: its own points, and the shading of those beside them)
+  const both = ['position', 'normal', 'color'].map((name) => { const a = g.attributes[name]; return { a, from: a.array.slice(), to: over.attributes[name].array }; });
+  over.dispose();
+  const moved = [];
+  for (let i = 0; i < cut.length; i++) if (both.some(({ from, to }) => [0, 1, 2].some((j) => Math.abs(from[i * 3 + j] - to[i * 3 + j]) > 1e-6))) moved.push(i);
   terrainMat ||= toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, { rim: false });
   const mesh = new THREE.Mesh(g, terrainMat);
   mesh.name = 'frostspire:ground';
-  return mesh;
+  let was = 0;
+  return {
+    mesh,
+    groundAt: (x, z) => groundOn(x, z, live),
+    snowIn(k) {
+      if (k === was) return;
+      was = k;
+      for (const i of moved) {
+        live[i] = cut[i] + (full[i] - cut[i]) * k;
+        for (const { a, from, to } of both) for (let j = i * 3; j < i * 3 + 3; j++) a.array[j] = from[j] + (to[j] - from[j]) * k;
+      }
+      for (const { a } of both) a.needsUpdate = true;
+    },
+  };
 }
 
 // ------------------------------------------------------------------- decor
@@ -148,9 +178,9 @@ export function buildFrostspireLevel(I, opts = {}) {
   const group = new THREE.Group();
   group.name = `ashore:${I.name || 'frostspire'}`;
   const own = [];
-  const terrain = terrainMesh();
-  group.add(terrain);
-  own.push(terrain.geometry);
+  const land = terrain();
+  group.add(land.mesh);
+  own.push(land.mesh.geometry);
 
   // the rock and the ice: the two towers and every piece; and the things people left
   const rockParts = dress([...spireParts(), ...toothParts(L)], onCliffs(MADE));
@@ -201,9 +231,18 @@ export function buildFrostspireLevel(I, opts = {}) {
   group.add(cornice, crack);
   const fallT = { t: -1 };
 
-  // (what stands in the avalanche's trough is solid on foot: the run's art draws it)
-  const colliders = [...L.colliders, ...L.troughSolids];
+  const colliders = [...L.colliders];
   const decor = buildDecor(L, group, colliders, opts.quality);
+  // what stands in the avalanche's trough (the run's art draws it) is solid while it shows, and goes at the end of the
+  // list: whoever keeps the colliders sorted (collide.js, camera.js) sees by its length that they have changed
+  const firm = colliders.length, solid = { open: L.troughSolids, over: L.troughSolids.filter((c) => c.horn), shut: [] };
+  const snowIn = (k, lies) => {
+    land.snowIn(k);
+    if (colliders.length === firm + solid[lies].length) return;
+    colliders.length = firm;
+    colliders.push(...solid[lies]);
+  };
+  snowIn(1, 'shut');
   // the pool's ice, a pennant by each gust and on the cairn, the wind's streaks, the snow in the air:
   // cold-life.js, handed just what it reads of a generated island's layout
   const life = buildColdLife({ T: { Rt: 3.1, Sm: 0.7, groundAt: L.groundAt, summit: FROST.summit }, pieces: L.pieces, gusts: L.gusts, ponds: [L.pool], frozen: false, cairn: L.cairn }, opts.quality);
@@ -213,7 +252,7 @@ export function buildFrostspireLevel(I, opts = {}) {
   return {
     group,
     colliders,
-    groundAt: L.groundAt,
+    groundAt: land.groundAt,
     groundTag: L.groundTag,
     waterY: 0,
     bounds: L.bounds,
@@ -258,7 +297,9 @@ export function buildFrostspireLevel(I, opts = {}) {
     // the ice slide off the summit (slide.js rides it): no prompt of its own, since setting off from the top is the run's
     slide: { ...L.slide, mouth: null },
     // the avalanche (run.js): dug out at the summit's lantern; put back once you are on the summit again
-    run: { ...L.run, back: summitBack(L), rearm: FROST.summit - 0.5 },
+    // (and snowed in until then, and again below the shoulder: nothing of it shows from the beach)
+    run: { ...L.run, back: summitBack(L), rearm: FROST.summit - 0.5, shut: FROST.shoulder - 1, ground: L.groundAt },
+    snowIn,
     keepsake: { cosmetic: 'top:parka', title: 'Out between the horns', line: 'parka' },
     hubs: L.hubs,
     altitude: L.altitude,

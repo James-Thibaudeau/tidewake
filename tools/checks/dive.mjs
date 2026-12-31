@@ -50,6 +50,36 @@ function wayHome(L, { DIVE, CharacterController, DiveAir, kit }) {
   return { errors, time };
 }
 
+// what the drawn sea floor may cost on Low (triangles; High's is 14,112, and 15,504 at the lip of the Deep), and how far it may lie from the
+// ground you walk on, either way (m; at the lip's very edge it is sunk 6 cm on purpose, on every setting)
+const FLOOR = { low: { deep: 4400, rest: 3600 }, high: { deep: 15504, rest: 14112 }, gap: 0.025, edge: 0.07 };
+
+/**
+ * Site L's sea floor as it is drawn on Low and on the rest: its triangles within FLOOR, no further from the ground than FLOOR.gap
+ * wherever a diver can walk, every triangle facing up, and no crack or point left out along an edge where fine squares meet coarse.
+ * Returns { errors, tris, gap (Low's) }.
+ */
+function seaBed(L, { floorMesh, floorGap }) {
+  const errors = [], where = L.deep ? 'deep' : 'rest', out = {};
+  for (const low of [true, false]) {
+    const F = floorMesh(L, low), { pos, idx } = F, n = idx.length / 3, name = low ? 'Low' : 'High', seen = new Set();
+    if (low ? n > FLOOR.low[where] : n !== FLOOR.high[where]) errors.push(`the sea floor on ${name} is ${n} triangles, not ${low ? 'at most ' : ''}${FLOOR[low ? 'low' : 'high'][where]}`);
+    const g = floorGap(L, F);
+    if (Math.max(g.over, g.under) > FLOOR.gap || g.edge > FLOOR.edge) errors.push(`the sea floor on ${name} stands ${(g.over * 100).toFixed(1)} cm over the ground you walk on and ${(g.under * 100).toFixed(1)} under it (${(g.edge * 100).toFixed(1)} at the lip's edge)`);
+    let turned = 0, open = 0;
+    for (let t = 0; t < idx.length; t += 3) {
+      const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]], x = (q) => pos[q * 3], z = (q) => pos[q * 3 + 2];
+      if ((z(b) - z(a)) * (x(c) - x(a)) - (x(b) - x(a)) * (z(c) - z(a)) <= 0) turned++;
+      for (const e of [`${a}>${b}`, `${b}>${c}`, `${c}>${a}`]) { if (seen.has(e)) open++; seen.add(e); }
+    }
+    // (an edge only one triangle has is the floor's rim: far out, or the lip's)
+    for (const e of seen) { const [a, b] = e.split('>'), x = pos[a * 3], z = pos[a * 3 + 2]; if (!seen.has(`${b}>${a}`) && Math.hypot(x, z) < 118 && !(L.deep && z > L.deep.lipAt(x) - 0.05)) open++; }
+    if (turned || open) errors.push(`the sea floor on ${name}: ${turned} triangles face down, ${open} edges don't meet their neighbour's`);
+    if (low) { out.tris = n; out.gap = Math.max(g.over, g.under); }
+  }
+  return { errors, ...out };
+}
+
 export default async function dive(count = 150) {
   // Under the keel (23.1): the rules on paper; 23.2's test tank. The jellyfish's and the moray's bumps are 23.5's to hold to
   // clearGround; the save, the gear, the names and the jobs are `divesites`. The two made by hand (23.7), the drowned court and the lip
@@ -295,6 +325,17 @@ export default async function dive(count = 150) {
     if (s.tier !== Math.max(K[k].tier[0], Math.min(K[k].tier[1], tierFor(s.depth)))) errors.push(`debug.dive('${k}', '${band}'): tier ${s.tier} for ${s.depth} m`);
   }
 
+  // ---- the sea floor as it is drawn (ashore/dive-floor.js), at every site in the world and in the tank: what Low draws of it, and how true it
+  // is to the ground. (What stands on it is drawn with three.js and can't be counted here: the gallery's note has a whole site's triangles)
+  const floorOf = await load('ashore/dive-floor.js'), bed = { least: Infinity, most: 0, gap: 0 };
+  for (const L of [...sites.map((s) => layoutSite(s)), tank]) {
+    if (!L.validation?.ok) continue;
+    const r = seaBed(L, floorOf);
+    errors.push(...r.errors.map((e) => `${L.site.id}: ${e}`));
+    bed.least = Math.min(bed.least, r.tris); bed.most = Math.max(bed.most, r.tris); bed.gap = Math.max(bed.gap, r.gap);
+  }
+  if (!/floorMesh\(L, low\)/.test(source[join(SRC, 'ashore/dive-art.js')])) errors.push('dive-art.js should draw the sea floor by floorMesh(L, low)');
+
   const kinds = [...LAID.map((k) => `${S.count[k]} ${k}`), ...byHand.map((k) => `the ${k} made by hand`)].join(', ');
   // ---- the look (23.3: ashore/dive.js, dive-art.js, dive-kit.js, dive-water.js): everything a site lays has a look, and the rules know nothing of it
   const artSrc = ['ashore/dive-kit.js', 'ashore/dive-art.js', 'ashore/dive.js'].map((f) => source[join(SRC, f)] || '').join('\n'), looks = new Set();
@@ -304,7 +345,7 @@ export default async function dive(count = 150) {
   for (const s of sites.filter((q) => K[q.kind].hand)) { const L = layoutSite(s); if (L.validation?.ok) lookOver(L); }
   for (const k of looks) if (!new RegExp(`'${k}'|\\b${k}: \\{`).test(artSrc)) errors.push(`a site lays '${k}' and the dive's art (dive-kit.js, dive-art.js) has no look for it`);
   for (const k of KINDS) if (!new RegExp(`\\b${k}: \\{`).test(source[join(SRC, 'ashore/dive-water.js')] || '')) errors.push(`dive-water.js has no water for a ${k}`);
-  for (const f of ['dive-rules.js', 'ashore/dive-bits.js', 'ashore/court-layout.js', 'ashore/deep-layout.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js']) if (/(dive|court|deep)-(art|kit|water)\.js'|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
+  for (const f of ['dive-rules.js', 'ashore/dive-bits.js', 'ashore/court-layout.js', 'ashore/deep-layout.js', 'ashore/dive-layout.js', 'ashore/dive-validate.js', 'ashore/dive-air.js', 'ashore/dive-pilot.js', 'ashore/dive-tank-layout.js', 'ashore/dive-floor.js']) if (/(dive|court|deep)-(art|kit|water)\.js'|from 'three'/.test(source[join(SRC, f)] || '')) errors.push(`${f} reaches for the dive's look: the rules stay pure`);
   const madeNote = LAID.map((k) => `${k} ${made[k].bad ? made[k].bad + ' bad' : 'all'} (the clock's worst stretch ${Math.round(made[k].air * 100)}% of a fill less the reserve, the diver's least left ${Math.round(made[k].least * 100)}%)`).join(', ');
-  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; facing the way as you come down; home from both chests to the anchor line in ${homeTime.toFixed(0)} s at most, and up from anywhere round it; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}` };
+  return { errors, note: `${sites.length} sites in the world (${kinds}), none within ${gap.toFixed(0)} m of another, ${same.toFixed(0)} m between two of a kind; the first ${first?.id} ${(Math.hypot(first?.x, first?.z) / 1000).toFixed(1)} km out; every one walked at 30, 60 and 144 fps on its tier's air (${Math.round(worldLeast * 100)}% left at least, ${worldTime.toFixed(0)} s at most), out of air from ${outs} of ${spots} spots; facing the way as you come down; home from both chests to the anchor line in ${homeTime.toFixed(0)} s at most, and up from anywhere round it; at the two made by hand, ${round} walks out to the hose's edge and back and ${fell} off the cliff, each set back on your feet; the hose stops you at ${edge}${count} made-up sites of each kind: ${madeNote}; ${tankNote}; the sea floor on Low ${bed.least} to ${bed.most} triangles, never more than ${(bed.gap * 100).toFixed(1)} cm from the ground` };
 }

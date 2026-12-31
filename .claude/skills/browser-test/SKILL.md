@@ -115,6 +115,9 @@ real time: `await` between steps to see one go and the next come.
 
 `await tidewake.debug.frostspire('summit')`, then what to check:
 
+- **Snowed in:** as you land (`frostspire()`) nothing of the run shows and *coins left* is the climb's alone
+  (`tidewake.ashore.running.snow`: `{ lies: 'shut', k: 1 }`); on the summit it is `open` with `k` 0 after 1.4 s and the
+  count goes up; "Climb down to the beach" shuts it at once; after a run it is `over`, the horns and the heap still there.
 - **Off the top:** the prompt is *"Slide down"*; E (or walking off the tongue's end) starts the plunge
   (`tidewake.ashore.running.run.state === 'plunge'`), the cornice tips off the rim, and the camera comes
   round behind you at the fall's foot without a jump (read `tidewake.camera.position` frame by frame).
@@ -164,6 +167,10 @@ at `pier`, `top`, `sit` (on the bench already), a place (`board`, `grandma` …)
 `gossip`, `sable` …); its answer says the prompt, how far everybody is and what is being
 said. `ashore.update(0.016, { jump: 0, action: 1 })` presses the prompt.
 
+- **New Saltmarsh** (26.3, 26.4): `await tidewake.debug.town('New Saltmarsh', 'pier', 2)` wakes the mountain if it hadn't, brings the
+  town to that look (0 the camp, 1 gardens and frames, 2 houses and the tower, 3 the bell; left out: as it is) and walks it.
+  `at` may be one of its people (`camp-people.js`: `quartermaster`, `gardener`, `elder` …). Lines go by quests done: `ashore.leave()`, `refugees(n)`, then `town()`.
+  To read what is said, wrap `ui.hail(who, lines)`; `ashore.town.people.quiet = 0` before a step skips the pause between two of them.
 - **The northern towns** (22.5): the same with `'Northwatch'`, `'Coralgate'` or `'Frostharbor'`. The first
   docking may open a card (`ui.isFoundOpen`), which freezes the game: `ui.closeFound('later')` first.
   His crew are home once `game.crew.C[id]` is `'done'`; castaways by `state.sightings.rescue.next`.

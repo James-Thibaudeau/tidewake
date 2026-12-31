@@ -31,7 +31,7 @@ import { footGap, nodeFoot, supportAt } from './grove-layout.js';
 import { inGust } from './hazards.js';
 import { gustOver } from './stairs.js';
 import { slidePath, slideAt } from './slide.js';
-import { buildTrough, troughGround, layTrough, validateTrough, TROUGH } from './frostspire-run.js';
+import { buildTrough, troughSnow, troughGround, layTrough, validateTrough, TROUGH } from './frostspire-run.js';
 import { validateRun } from './run-check.js';
 
 const SOUTH = -Math.PI / 2;
@@ -128,15 +128,23 @@ export function frostGrid() {
   grid = { E, S, n, hs, tags };
   return grid;
 }
-/** The height of the ground as drawn (the mesh's triangles, split corner to corner as frostspire.js splits them). */
-export function groundH(x, z) {
-  const { E, S, n, hs } = frostGrid();
+let snowed = null;
+/** The same grid's heights while the trough is snowed in, as it is until you stand on the summit (cached). */
+export function snowedGrid() {
+  if (snowed) return snowed;
+  const { E, S, n, hs } = frostGrid(), W = frostTrough();
+  return (snowed = hs.map((h, k) => troughSnow(W, -E + (k % n) * S, -E + Math.floor(k / n) * S, h, groundH)));
+}
+/** The height of the ground as drawn (the mesh's triangles, split corner to corner as frostspire.js splits them), by the grid's own heights or others for it. */
+export function groundH(x, z, hs = frostGrid().hs) {
+  const { E, S, n } = frostGrid();
   const fx = (x + E) / S, fz = (z + E) / S, i = Math.floor(fx), j = Math.floor(fz);
   if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return -4;
   const u = fx - i, v = fz - j, a = hs[j * n + i], b = hs[j * n + i + 1], c = hs[(j + 1) * n + i], d = hs[(j + 1) * n + i + 1];
   return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
 }
-const groundAt = (x, z) => { const h = groundH(x, z); return h < -0.55 ? -Infinity : h; };
+export const groundOn = (x, z, hs) => { const h = groundH(x, z, hs); return h < -0.55 ? -Infinity : h; };
+const groundAt = (x, z) => groundOn(x, z);
 function groundTag(x, z) {
   if (Math.hypot(x - F.pool.x, z - F.pool.z) < F.pool.r) return 'ice';
   const { E, S, n, tags } = frostGrid();

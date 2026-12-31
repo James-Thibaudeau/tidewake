@@ -6551,7 +6551,9 @@ at 3.6 m from 21 m to 31 m out, the beach beyond 36 m, the sea at about
   bend and the two horns. The level stays the size it is (the terrain grid
   already reaches the sea). The apron, the spire, the Tooth, the way up
   and the ice cave are not touched.
-- **It is still ground.** When no avalanche is running you can walk the
+- **It is still ground.** (Changed since: until you stand on the summit it is
+  snowed in, *Snowed in until the summit* in
+  [frostspire-level.md](frostspire-level.md).) When no avalanche is running you can walk the
   trough. So: seracs and arches are solid and can be walked round; drifts
   are low enough to step or hop; crevasses are cut about a metre deep with
   a ramp out at each end, and none lies within 4 m of the way up the

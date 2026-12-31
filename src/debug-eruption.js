@@ -213,6 +213,19 @@ function steer(g, r, badly, visible, setDodge, getDodge, setWave, getWave) {
   b.sailLevel = sail;
 }
 
+/** The mountain woken and the port moved, at once and with nothing played, if it hadn't: aboard and at sea. */
+export async function wake(g) {
+  const er = g.eruption, E = er.E, A = g.ashore;
+  if (E.stage === 'done') return;
+  if (A.active) await A.leave();
+  if (g.paused) g.setPaused(false);
+  if (g.mode === 'title') g.beginSailing();
+  if (g.mode === 'docked') g.setSail();
+  Object.assign(E, { stage: 'done', trip: 0 });
+  er.load();
+  movePort(g.state);
+}
+
 /**
  * Old Saltmarsh, the level (ashore/saltmarsh.js): ashore on it, at its rowboat, with the mountain
  * already woken and the tempered chain fitted if they weren't. `at`: one of the refugees' quests'
@@ -220,16 +233,8 @@ function steer(g, r, badly, visible, setDodge, getDodge, setWave, getWave) {
  * `api`: debug.js's own helpers (refit, ashore). Says where you are, the spots and what waits at them.
  */
 export async function oldSaltmarsh(g, api, at) {
-  const er = g.eruption, E = er.E, A = g.ashore, I = er.from, round = (n) => Math.round(n * 10) / 10;
-  if (E.stage !== 'done') {
-    if (A.active) await A.leave();
-    if (g.paused) g.setPaused(false);
-    if (g.mode === 'title') g.beginSailing();
-    if (g.mode === 'docked') g.setSail();
-    Object.assign(E, { stage: 'done', trip: 0 });
-    er.load();
-    movePort(g.state);
-  }
+  const A = g.ashore, I = g.eruption.from, round = (n) => Math.round(n * 10) / 10;
+  await wake(g);
   if (!g.refits.holds(I)) api.refit(3);
   if (!A.active || A.island !== I) {
     if (A.active) await A.leave();

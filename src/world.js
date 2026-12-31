@@ -1222,10 +1222,10 @@ export class IslandStreamer {
 
   /** New Saltmarsh (sea-camp.js) round the fishing jetty, which builds the pier: the camp, and the town as far as it has got (growTown). */
   buildCamp(I, group, exclusions) {
-    const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture(), stage: I.grown | 0 });
+    const M = buildCamp({ I, ground: drawnHeight(I), glowMap: glowTexture(), stage: I.grown | 0, low: this.quality === 'low' });
     for (const o of M.outlines) o.userData.lod = 'outline';
     group.add(M.group);
-    this.anims.push({ owner: I, update: M.update, dispose: M.dispose });
+    this.anims.push({ owner: I, update: M.update, dispose: M.dispose, town: M, layout: M.layout });
     exclusions.push(...M.exclusions);
   }
 

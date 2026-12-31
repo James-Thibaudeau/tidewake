@@ -6,13 +6,14 @@ import { PORCH } from './home-text.js';
 import { CASTAWAY_TEXT } from './castaway-text.js';
 import { SPEAKER } from './rival-text.js';
 import { hasMet } from './town-record.js';
+import { latest } from './util.js';
 
-/** The line person P says as you walk up: { who, lines, once? } or null. `R`: the town's record; `talk`: the harbor's; `k`: how much of the harbor's has been said this visit; `freed`: the Yeti is; `sable`: Sable's line on the pier today, where they have one (the far harbour: far-port.js). */
-export function lineOf(P, { port, R, talk = [], night = false, k = 0, freed = false, sable = null }) {
+/** The line person P says as you walk up: { who, lines, once? } or null. `R`: the town's record; `talk`: the harbor's; `k`: how much of the harbor's has been said this visit; `freed`: the Yeti is; `sable`: Sable's line on the pier today, where they have one (the far harbour: far-port.js); `quests`: how many of the refugees' are done (New Saltmarsh's lines go by them). */
+export function lineOf(P, { port, R, talk = [], night = false, k = 0, freed = false, sable = null, quests = 0 }) {
   if (P.kind === 'keeper') {
     const first = P.place === 'board' && FIRST_WORD[port];
     if (first && !hasMet(R, 'salt')) return { who: KEEPER_NAMES.board, lines: [first], once: 'salt' };
-    const L = KEEPERS[port]?.[P.place];
+    const own = KEEPERS[port]?.[P.place], L = Array.isArray(own) ? own : latest(own, quests);
     return L ? { who: KEEPER_NAMES[P.place], lines: [L[Math.max(0, R.walked - 1) % L.length]] } : null;
   }
   if (P.kind === 'grandma') return !hasMet(R, 'grandma') ? { who: PORCH.tab, lines: [PORCH.walked], once: 'grandma' } : { who: PORCH.tab, lines: [night ? PORCH.window : PORCH.day] };
@@ -23,5 +24,5 @@ export function lineOf(P, { port, R, talk = [], night = false, k = 0, freed = fa
   if (P.kind === 'sable') return sable ? { who: SPEAKER, lines: [sable] } : null;
   if (P.says === 'talk') return talk.length ? { who: talk[k % talk.length].eyebrow, lines: [talk[k % talk.length].said || talk[k % talk.length].text] } : null;
   const F = P.says && FOLK[port]?.[P.says];
-  return F ? { who: F.who, lines: [(freed && F.freed) || F.line] } : null;
+  return F ? { who: F.who, lines: [(freed && F.freed) || (typeof F.line === 'string' ? F.line : latest(F.line, quests))] } : null;
 }

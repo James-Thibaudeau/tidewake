@@ -605,6 +605,15 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
   a time, so the model stays in view while you try things on; buying works
   from the open list as before. On an upright phone the row tightens and a
   long name wraps to two lines. The Body tab keeps its chips.
+  - Fix: the ring round a row's first colour (skin, eyes, hair) was cut off on
+    its left when it was the one picked. The panel's list scrolls, so it cuts
+    whatever sticks out, and now has room at both sides for the ring.
+  - Fix: the Tailor's three buttons (Random, Cancel, Done) fit their row on a
+    phone; Random stuck out to the panel's edge. They tighten by the width of
+    the row. On a small phone held sideways (667 by 375) they were off the
+    bottom of the panel altogether, Done with them: a short screen now has the
+    upright phone's short head and one line of tabs. Both fixes are
+    [#259](https://github.com/James-Thibaudeau/tidewake/pull/259).
 - [x] **Phase 4, ashore content and fetch quests:**
   - [x] The Elder Tree at sea: a giant, detailed landmark tree with roots,
     an owl hollow, drifting clouds, birds and fireflies
@@ -4873,6 +4882,18 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - **Not checked:** an honour's banner in the game (Node checks only), and
       the star on the chart in the browser. The run's art on a phone's frame
       time.
+  - Fix ([#261](https://github.com/James-Thibaudeau/tidewake/pull/261)): landing on Frostspire you looked straight up the run's way out, and
+    could walk into it between the horns, among 56 coins that can only be
+    picked up on the run. Now it is snowed in until you have stood on the
+    summit (`runSnow`, `troughSnow`): plain snow to look at and to walk on, the
+    coins, the ice and the horns under it, and *coins left* counts the climb's
+    51 alone. On the summit the snow clears in 1.4 s and the count takes in the
+    run's; it closes again when you climb down without sliding, and behind the
+    horns once a run is over (the coins you missed used to stay on show). The
+    run itself, its record and saved coins are as they were. Checked: the climb
+    to the digit over the snow, nothing you need under it, a walk across it
+    everywhere (`frostspire`), and played through with the test runner. Not
+    yet played by a person.
 - [x] **Phase 20, the wailing in the north:** a rumour on Frostharbor's
   board of a wailing on the ice and a Yeti on a hill. On a cold island near
   Frostharbor, after a short climb, a Yeti sits on a plateau tangled in a
@@ -5188,9 +5209,10 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 
 ## Next up
 
-What is left of [feature-plan.md](feature-plan.md). Phases 22 and 23 are built
-and wait to be played: whether the slow walk under water is fun is still the
-user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
+What is left of [feature-plan.md](feature-plan.md). Phase 26 (New Saltmarsh on
+foot) is built, people and all (26.4), and waits to be played: nobody has walked it by hand.
+Phases 22 and 23 are built and wait to be played: whether the slow walk under
+water is fun is still the user's call, and nobody has done it by hand. Phase 24 is built, 24.8 (the far
 sea put together) included; so is 24.9 (its sea life), and what is
 left of it is a voyage made by a person, and 19 working lines to be read (sections 13 and 14 of
 [far-sea-text.md](far-sea-text.md)). Waiting to be played in it:
@@ -5198,7 +5220,9 @@ left of it is a voyage made by a person, and 19 working lines to be read (sectio
 the town on foot), and 24.8. 24.7 (Warmwell and Lionhead) has been played. 24.6a,
 the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
-older laptop to be measured (open the game with `?measure`). Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+older laptop to be measured (open the game with `?measure`). Phase 27 (room in the
+streets: a performance pass for the towns on foot) and Phase 28 (festival nights) are
+designed; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -6150,11 +6174,81 @@ older laptop to be measured (open the game with `?measure`). Left over from ship
       told, old saves. Not tried: a phone, or by hand.
     - Three working lines (161 to 163 in [far-sea-text.md](far-sea-text.md)).
   - [ ] A voyage made by a person, and the working lines read.
-- **Not decided:** weather with a place (storms and fog with a position).
-  Set aside on 2026-12-07; the questions to answer first are in
-  [feature-plan.md](feature-plan.md).
+
+- [ ] **Phase 26, New Saltmarsh on foot:** *"Step ashore"* at the refugees'
+  town on Saffron Reach, at whichever of its four looks it has got to: the
+  same people as Saltmarsh Harbor's, with lines that move on as its quests are
+  done, and the bell tower's scaffolding climbed to a bench that looks back at
+  the old island. Its design is Phase 26 in [feature-plan.md](feature-plan.md).
+  - [x] The design, tried as rough boxes on the real island with the test
+    walker: every look can be walked, the bench reached and the view clear, no
+    jump and no unsafe fall.
+  - [x] The words, in [new-saltmarsh-text.md](new-saltmarsh-text.md)
+    (43 lines): approved on 2026-12-29 as drafted, and in the game.
+  - [x] 26.1 The camp as a level on paper at its four looks (`ashore/camp-level.js`):
+    trodden paths, the five places, the scaffolding's stair, and a check that
+    walks it (`campwalk`). Nothing in the game has changed. Only checked in Node:
+    nobody has walked it in the game. What came out different from the design is
+    under *26.1 as built* in the plan
+    ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)).
+  - [x] 26.2 The look. From the sea: the trodden paths, a real stair and rails in the bell
+    tower's scaffolding, steps up to the finished houses' doors, the frames railed off. Up
+    close (`camp-near.js`, `ashore/camp-art.js`): tents with doors and guy ropes, logs and pots at
+    the fires, washing, tools at the frames, each keeper's sign, the board, the
+    bench. The check is `campnear`; the gallery has it at `show=street&port=New Saltmarsh&grown=0-3`
+    and the sheet `new-saltmarsh-street`. Seen in the gallery by day, at night and on Low;
+    joined to 26.3's walk and tried in the game from the console (all four looks built and walked by
+    the test walker; on the stair, on the bench, a pane, away and back, at look 2). Nobody has walked it
+    by hand, and it hasn't been on a phone ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)).
+  - [x] 26.3 *Step ashore* ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)): the camp
+    walked in the game at each look, with the five places opening their panes,
+    the bench and its view, and the way back aboard. The port screen's button came
+    with its people (26.4). From the console, `n` being the look, 0 to 3:
+    `await tidewake.debug.town('New Saltmarsh', 'pier', n)`.
+    - Sitting on its bench keeps nothing, so walking it early uses up nothing of
+      26.4's. A keepsake will wait there only once the bell hangs (`from` in `TOPS`).
+    - Tried in the browser, before 26.2 was joined to it, at all four looks, wide and at phone size, by a script
+      on the game's own stick and keys: pier to each place, each pane opened and
+      closed, up to the bench, sat and got up, back aboard. Saves with 0 to 5
+      quests done, reloaded (3 to 5 on Low). Falling in, the Tailor's mirror, the
+      Redwing at the pier, a reload mid-walk. Not tried: a real phone, or by hand.
+  - [x] 26.4 Its people, the keepsake and the honour ([#266](https://github.com/James-Thibaudeau/tidewake/pull/266)): eighteen people (Sable makes nineteen), the same at
+    every look, in other places as the town grows, and round the fires after dark, sitting on the logs
+    (`camp-people.js`). Their lines move on with the refugees' quests, and the harbor talk says only what is
+    so. The spoon pin waits on the bench once the bell hangs, and sitting there is an honour (*Under the
+    new bell*, hidden). *Step ashore* is on the port screen. The check is `campfolk`.
+    - Two things came with it: a boat for whoever is painting one (there was none), and the refugees' quest can
+      be taken from the board on foot (its button did nothing there).
+    - Tried in the browser from the console: everybody walked up to at 0 to 5 quests done, twice each, and what
+      they said read; day, night and dusk while walking; the port screen's own button; a quest taken on foot; the
+      bench at each look, the pin's card, the honour; saves with 0 to 5 quests done and no record of the town, reloaded and
+      walked; at phone size. Everybody looked at in the gallery at the four looks by day and three after dark, one view on Low, and the pin.
+    - Not tried: a real phone, or by hand.
+  - [ ] Walked by a person, at the first look and the last.
+
+- [ ] **Phase 27, room in the streets:** a performance pass for the towns on
+  foot, the picture unchanged. Measured for the design: the town is about a
+  tenth of the frame's time on High and 8 to 17% of its triangles on Low; trees,
+  you and your ship cost more. It goes ahead by count: there is no phone to measure for
+  now, so a phone before and after stays open. Its design is Phase 27 in [feature-plan.md](feature-plan.md).
+- [ ] **Phase 28, festival nights:** every seventh day, in every port at once, from
+  morning to the next dawn: lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
+  stalls for a small fee, and a lantern for your ship. After Phase 27. Its design
+  is Phase 28 in [feature-plan.md](feature-plan.md). All thirteen walked towns have one, New
+  Saltmarsh and the three past the edge included. The words are in
+  [festival-text.md](festival-text.md), 104 lines: the user was content with the first draft,
+  and the second pass is done (every line gone over, Warmwell's and Lionhead's written, the
+  string of twelve, `far:lanterns`). Eleven more were changed and two added when it became every seventh day
+  (it was one town every other night). The changed and new lines wait to be read by the user,
+  and its five questions are settled (2026-12-30).
 
 ## Known issues
+
+From Phase 13 (New Saltmarsh):
+- [x] The harbor talk on New Saltmarsh's board came round by the day whatever
+  had been built (`portNote` in `eruption.js`): it still said four empty posts
+  stood where the tower would go when the tower had its bell. Each line has the
+  counts it is true at now, and there are three for the later looks (26.4).
 
 From Phase 20 (the Yeti's island):
 - [x] Two walls of snow, up to 15 m high and 4 m apart, ran from the foot of the plateau's
@@ -6316,8 +6410,13 @@ From Phase 23 (diving; the four ticked were fixed in [#234](https://github.com/J
   over at 60 frames a second, seven at 120). The dive now sets the arms whole: out to the sides, the
   same at any frame rate, never nearer than 0.56 m to the middle of a 0.32 m helmet in a jump. The gallery
   hid it, because the ship overhead posed the diver as well; it doesn't now, and has `at=fall`.
-- [ ] Low saves only a fifth of a site's triangles (the sea floor's grid is
-  most of them).
+- [x] ([#262](https://github.com/James-Thibaudeau/tidewake/pull/262)) Low saved only a fifth of a site's triangles (7 to 38% by kind). A site on Low is now
+  44 to 56% of High's: a reef 31,086 (it was 52,214), the drowned court 50,159 (62,071), the lip of the Deep 28,607 (47,231).
+  The sea floor on Low is 3,448 triangles, not 14,112 (4,176 at the lip, not 15,504), and no further from the ground you
+  walk on than High's is, because its squares are the noise's own (`dive-floor.js`). It was not most of
+  a site, as this said: lumps of coral and stone, with their ink, were more on a reef, so those have 32 triangles on
+  Low in place of 80. The rest of the settings are as they were. The `dive` check holds the floor's
+  triangles, its gaps and its seams; the lumps it can't count (three.js draws them): the gallery's note does. Not yet tried on a phone.
 - [ ] The lines written since the words were approved (section 8 of
   [dive-text.md](dive-text.md)) are still to be read.
 

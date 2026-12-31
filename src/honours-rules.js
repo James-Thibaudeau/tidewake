@@ -197,6 +197,7 @@ const LIFE = [
 
 // board jobs handed in: stats.quests, counted by quests.js complete() since the boards began (not the old crew's, nor the town's)
 const jobs = (d) => n0(d.stats?.quests);
+const NEW_TOWN = 'New Saltmarsh';   // (its record's key: town-record.js; eruption-text.js NAMES.new)
 const PORT = [
   { id: 'port:jobs10', when: (d) => jobs(d) >= H.jobs[0], count: (d) => between(jobs(d), H.jobs[0]), proof: (d) => atLeast(obj(d, 'stats'), 'quests', H.jobs[0]) },
   { id: 'port:jobs50', when: (d) => jobs(d) >= H.jobs[1], count: (d) => between(jobs(d), H.jobs[1], H.jobs[0]), proof: (d) => atLeast(obj(d, 'stats'), 'quests', H.jobs[1]) },
@@ -214,6 +215,8 @@ const PORT = [
     proof: (d, W) => { for (const id of W.ports) atLeast(obj(d, 'towns', W.towns[id]), 'walked', 1); } },
   { id: 'port:seats', when: (d, W) => benchesSat(d, W).length === W.ports.length, count: (d, W) => between(benchesSat(d, W).length, W.ports.length),
     proof: (d, W) => { for (const id of W.ports) obj(d, 'towns', W.towns[id]).top = true; } },
+  // (New Saltmarsh is no tenth town: walked and sat in it counts for none of the three above. Its bench is kept only once the bell hangs: town-tops.js `from`)
+  { id: 'port:newbell', hidden: true, when: (d) => !!d.towns?.[NEW_TOWN]?.top, proof: (d) => { obj(d, 'towns', NEW_TOWN).top = true; } },
 ];
 
 // past the edge of the chart (Phase 24.8): read from state.far alone, whose islands have the home sea's numbers and keys of their own (far-rules.js)

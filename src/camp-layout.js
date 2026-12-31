@@ -14,12 +14,16 @@
 //             rest frames, and a few tents still standing. It stays like this
 // (townStage in eruption-rules.js says which stage a save is at.) A later stage only
 // adds to an earlier one and takes tents away: nothing moves.
+// And what walking it needs (Phase 26, docs/feature-plan.md; ashore/camp-level.js makes a level of it): the trodden
+// paths (CAMP.paths), the same at every look and clear of whatever stands there at any of them; where each of the port
+// screen's places is (campPlaces); the steps up to a finished house's door (doorSteps); and how high things are drawn.
 // Pure: no three.js, and no draw from the world's rng() (its jitter is hash2 of the
 // island's seed), so nothing else in the world moves and tools/check.mjs can run it.
 // sea-camp.js draws what this lays out.
 import { AGROUND } from './config.js';
 import { islandHeight } from './island-forms.js';
 import { hash2, headingOf } from './util.js';
+import { trail } from './ashore/town-ways.js';
 
 export const CAMP = {
   stages: 4,
@@ -35,12 +39,51 @@ export const CAMP = {
   tower: { half: 2.3, from: 21, to: 44, ground: 7, heights: [0, 5.5, 13, 13] },   // (heights: the top of its stonework above its foot, by stage)
   bed: { hw: 3.4, rows: 5, gap: 1.05, at: [{ h: 10.4, s: [64, 73, 82, 91] }, { h: 6.3, s: [86, 95, 104] }] },
   crane: { s: -5.6, d: 4.6, half: 1.9, deck: 1.55 },
+  // the four posts' middles from the tower's, half of one, and how high they stand; and the scaffolding round the tower:
+  // how far its stair is off the stone, its poles (outside the stair and the gallery), and the stair's first landing off the hill
+  posts: { at: 3, half: 0.225, h: 4 }, scaffold: { clear: 0.4, poles: 2.5, start: 0.1 },
+  // a house or a frame above its floor: its walls, the rise of its roof, how far the roof stands out past the walls (along the front, and before it);
+  // its footing past its walls; its door (as a share of `hw`; `doorway` its width and height), the landing before a finished one's and the
+  // steps down along the front from it; and its windows: along the front (shares of `hw`; one more in the gable end), their middle over the floor, their size
+  house: { wall: 3, rise: 2, eave: [0.4, 0.45], footing: 0.2, door: -0.1, doorway: [1, 2], landing: { hw: 0.75, deep: 0.9 }, tread: 0.32, step: 0.3, windows: [-0.62, 0.55], sash: { y: 1.75, w: 0.85, h: 0.95 } },
+  stack: { hw: 1.1, hd: 2.7 },   // a stack of timber, lying along its own z
+  // where you stand at a place: this far out from what is before you (a tent's front, a landing, a stack's side), and at the board from the tower's middle
+  stand: 0.9, board: 5.7,
+  bench: { s: 5.2, d: 22 },      // the plank on two stones by the four posts, before there is anything to climb
+  // the trodden paths, by [s, d]: dry (`dry` above the sea at the least: townsfolk go no lower), and round everything that stands
+  // at any look. The `point` squeezes by between a tent and the water: room for you, none for the townsfolk. By the chandler's tent there are two ways, before it and behind it: whoever is at a place, one stays open
+  dry: 1.2,
+  paths: [
+    { id: 'up', w: 2.2, at: [[0, 7.4], [0, 13], [0, 18.6]] },
+    { id: 'foot', w: 1.4, at: [[0, 17.8], [-4.4, 18.9], [-6.5, 22], [-6.7, 26.5], [-6.3, 29.6], [-4.4, 31.4]] },
+    { id: 'beach', w: 1.4, at: [[0, 12.6], [6, 12.9], [11.3, 12.2], [16, 11.3], [20.4, 11.9], [23.6, 14.2], [27.4, 16.4], [31.4, 16.2], [36, 15.2], [40.4, 16.4], [42.6, 19.4], [47, 20.2], [51, 20.4], [54, 22.9], [56.6, 23.8], [59.4, 23.2], [61.4, 21.2], [64, 19.8], [67.4, 19.6]] },
+    { id: 'point', w: 1, at: [[67.4, 19.6], [70.4, 18.6], [73.4, 17.4], [76.2, 17.3], [78.6, 18.4], [81.2, 20.2], [85, 21.4], [90, 19.7], [94.4, 19.4], [98.6, 20.8]] },
+    { id: 'behind', w: 1.4, at: [[0, 17.8], [7.5, 18.2], [12.6, 19.2], [17.6, 20.6], [21.8, 19.4], [24.6, 16.8], [27.4, 16.4]] },
+    { id: 'west', w: 1.4, at: [[0, 12.6], [-5, 14], [-10, 14.9], [-14.6, 14.8], [-17.6, 16.8], [-23, 17.2], [-27.6, 16.9]] },
+    { id: 'hill', w: 1.2, at: [[31.4, 16.2], [31.6, 19.6], [33.4, 23], [34.1, 26], [34.2, 28.2]] },
+    { id: 'row', w: 1, at: [[42.6, 19.4], [43.3, 22], [43.35, 25], [43.5, 26.8], [43.9, 28.1], [44.5, 29.3], [45.7, 30], [47.6, 30.6], [49.2, 31], [51.6, 31.5]] },
+    { id: 'beds', w: 1.6, at: [[81.2, 20.2], [81.4, 24.4], [80.8, 29], [79.4, 32.4], [76.4, 33.8], [70, 33.6], [64, 33.5]] },
+    { id: 'lowBeds', w: 1.6, at: [[81.4, 24.4], [84.4, 26.4], [89, 26.8], [93.4, 28]] },
+  ],
   // what ground each kind of thing takes: at least `min` above the sea under all of it, and no more than `step` of fall across it
   ground: {
     tent: { min: 0.8, step: 3 }, fire: { min: 0.6, step: 1.2 }, stack: { min: 0.6, step: 2.2 },
     lot: { min: 1.5, step: 4.2 }, tower: { min: 3, step: 5 }, bed: { min: 2, step: 6 }, crane: { min: AGROUND, step: 3 },
   },
 };
+
+/**
+ * What stands ashore by the fishing jetty's pier (sea-saltmarsh.js draws it), in the pier's own space: x across it, z out
+ * along it from where its planks begin. Racks of nets [x, z, yaw] and baskets [x, z, yaw]; none stands under `least` above the sea.
+ */
+export const JETTY = { racks: [[-8, -3, 0.5], [8.5, -5, -0.4], [-13, -9, 1.2]], baskets: [[-4.5, -1.5, 0], [-5.6, -2.4, 1], [4.6, -2.5, 2]], least: 0.6 };
+
+/** The floor of a lot, and the foot of the tower's stonework, on the ground `G` ({ lo, hi }) under each: cut into the hill at the back. */
+export const lotFloor = (G) => Math.max(G.lo + 0.3, G.hi - CAMP.lot.sink);
+export const towerFoot = (G) => Math.max(G.lo + 0.3, G.hi - 1);
+
+/** A point of a piece's own space (x along its front, z out of its door) in the island's. */
+const within = (P, lx, lz) => ({ x: P.x + lx * Math.cos(P.yaw) + lz * Math.sin(P.yaw), z: P.z - lx * Math.sin(P.yaw) + lz * Math.cos(P.yaw) });
 
 /** The camp's own measures on an island with a dock: at(s, d) and back, the island's height, and the yaw that faces the sea. */
 export function campFrame(I) {
@@ -105,12 +148,13 @@ const apart = (A, B) => Math.hypot(A.x - B.x, A.z - B.z);
 /**
  * New Saltmarsh at `stage` (0-3) on island `I` (Saffron Reach, in its own space: x, z
  * from its middle). Returns
- *   { stage, frame, tents, fires, stacks, tower, lots, beds, crane, exclusions }
+ *   { stage, frame, tents, fires, stacks, tower, lots, beds, crane, exclusions, paths, places }
  * where every piece is { x, z, yaw, hw, hd, lo, hi } (the lowest and highest ground
  * under it) and, besides: a tent has `w`, `len` and `cloth`; a lot `state` ('frame' |
- * 'house'), `n` (the order it was built in) and `row`; the tower `height` (of its
+ * 'house'), `n` (the order it was built in), `row` and `hand`; the tower `height` (of its
  * stonework: 0 = only the four posts) and `bell`; a bed `rows`. `exclusions` are
- * [x, z, r], for the island's trees.
+ * [x, z, r], for the island's trees (not asked for the paths: they go round the trees there are). `paths` are ribbons
+ * as a town's paving is ({ id, kind: 'path', w, pts: [{ x, z, px, pz }] }), and `places` campPlaces'.
  */
 export function layoutCamp(I, stage = 0) {
   stage = Math.max(0, Math.min(CAMP.stages - 1, stage | 0));
@@ -141,7 +185,9 @@ export function layoutCamp(I, stage = 0) {
   }
   const along = found.map((P) => ({ P, s: F.sd(P.x, P.z).s })).sort((a, b) => a.s - b.s);
   const all = along.map((A, i) => ({ P: A.P, k: (i * 0.618) % 1 })).sort((a, b) => a.k - b.k).map((A) => A.P);
-  const lots = all.slice(0, CAMP.framed[stage]).map((P, n) => ({ ...P, n, state: n < CAMP.built[stage] ? 'house' : 'frame' }));
+  // (`hand`: which end of its front the steps up to its door come from, 1 its own +x: the one farther from any neighbour it will ever have)
+  const gapAt = (P, m) => { const e = within(P, m * P.hw, P.hd + 1); return Math.min(...all.filter((Q) => Q !== P).map((Q) => apart(e, Q))); };
+  const lots = all.slice(0, CAMP.framed[stage]).map((P, n) => ({ ...P, n, state: n < CAMP.built[stage] ? 'house' : 'frame', hand: gapAt(P, 1) >= gapAt(P, -1) ? 1 : -1 }));
 
   // ---- the gardens: beds of furrows along the slope behind the camp's far end
   const beds = [];
@@ -188,14 +234,56 @@ export function layoutCamp(I, stage = 0) {
     ...standing.map((P) => [P.x, P.z, P.len * 0.6 + 2]), ...fires.map((P) => [P.x, P.z, 4]), ...stacks.map((P) => [P.x, P.z, 4]),
     ...lots.map((P) => [P.x, P.z, 7]), ...beds.map((P) => [P.x, P.z, 6]), ...(tower ? [[tower.x, tower.z, 9]] : []),
   ];
-  return { stage, frame: F, tents: standing, fires, stacks, tower, lots, beds, crane, exclusions };
+  // ---- on foot: the paths, and the places (three of them in the first houses finished, once there are any)
+  const O = F.at(0, 0), sea = { ...O, yaw: F.sea };
+  const paths = CAMP.paths.map((P) => ({ id: P.id, ...trail(sea, P.at.map(([s, d]) => [-s, -d]), P.w) }));
+  const homes = CAMP.built[stage] ? lots.slice(0, CAMP.built.find((n) => n > 0)) : null;
+  const places = campPlaces({ frame: F, tents: standing, stacks, tower, homes });
+  return { stage, frame: F, tents: standing, fires, stacks, tower, lots, beds, crane, exclusions, paths, places };
+}
+
+/**
+ * Where each of the port screen's places is: [{ id, lot, x, z, yaw }], a spot on the ground facing what it is at, as a
+ * town's are (ashore/town-level.js placesFor).
+ *   board                    before the tower, and before the four posts it goes up in: the same spot at every look
+ *   shipwright               by the stack of timber nearest the pier, on its side toward it
+ *   chandler, tailor, paint  while there are only tents, the one nearest the pier, the next along the same side, and the
+ *                            nearest on the pier's other side; then the houses finished first (`homes`: the three of
+ *                            the look that has any, so that nobody moves again), the nearest the pier first
+ */
+export function campPlaces({ frame: F, tents, stacks, tower, homes = null }) {
+  const from = (P) => F.sd(P.x, P.z).s, near = (list) => [...list].sort((a, b) => Math.abs(from(a)) - Math.abs(from(b))), H = CAMP.house;
+  const front = (id, P, lx, out) => ({ id, lot: P, ...within(P, lx, P.hd + out), yaw: P.yaw + Math.PI });
+  const stack = near(stacks)[0], side = [1, -1].map((e) => within(stack, e * (CAMP.stack.hw + CAMP.stand), 0)), k = Math.abs(from(side[0])) < Math.abs(from(side[1])) ? 0 : 1;
+  const out = [
+    { id: 'board', lot: tower, ...within(tower, 0, CAMP.board), yaw: tower.yaw + Math.PI },
+    { id: 'shipwright', lot: { ...stack, ...CAMP.stack }, ...side[k], yaw: stack.yaw + (k ? 1 : -1) * Math.PI / 2 },
+  ];
+  const first = near(tents)[0], mine = (P) => Math.sign(from(P)) === Math.sign(from(first)), shops = homes ? near(homes) : [first, near(tents.filter(mine))[1], near(tents.filter((P) => !mine(P)))[0]];
+  for (const [i, id] of ['chandler', 'tailor', 'paint'].entries()) out.push(homes ? front(id, shops[i], H.door * shops[i].hw, H.footing + H.landing.deep + CAMP.stand) : front(id, shops[i], 0, CAMP.stand));
+  return out;
+}
+
+/**
+ * The steps up to the door of a finished house `P` (its floor stands as much as 2.5 m over the ground before it): a landing at the
+ * door and a flight down along the house's front, on the side `m` (1: its own +x). In the house's own space, over its floor:
+ * [{ lx, lz, hw, hd, top }], the landing first, each built up from the ground. `ground(x, z)`: the island's height.
+ */
+export function doorSteps(P, floor, ground, m = 1) {
+  const H = CAMP.house, L = H.landing, lx = H.door * P.hw, lz = P.hd + H.footing + L.deep / 2, out = [{ lx, lz, hw: L.hw, hd: L.deep / 2, top: 0 }];
+  for (let k = 0; k < 12; k++) {
+    const x = lx + m * (L.hw + H.tread * (k + 0.5)), top = -H.step * (k + 1), p = within(P, x, lz);
+    if (floor + top <= ground(p.x, p.z) + 0.05) break;
+    out.push({ lx: x, lz, hw: H.tread / 2, hd: L.deep / 2, top });
+  }
+  return out;
 }
 
 /**
  * What is wrong with a camp's layout at one stage, as a list of sentences (empty = it
  * stands): everything on ground that takes it (CAMP.ground), clear of the pier's root
- * and of the way up to the tower, nothing on top of anything else, and the counts the
- * stage asks for.
+ * and of the way up to the tower, nothing on top of anything else, the paths dry and under
+ * nothing, and the counts the stage asks for.
  */
 export function validateCamp(L) {
   const errors = [], F = L.frame, st = L.stage, say = (m) => errors.push(`stage ${st}: ${m}`);
@@ -217,6 +305,18 @@ export function validateCamp(L) {
   for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
     const A = solid[i], B = solid[j], gap = apart(A, B) - (A.r + B.r) * 0.72;
     if (gap < 0) say(`${A.what} and ${B.what} stand on each other at ${A.x.toFixed(0)}, ${A.z.toFixed(0)}`);
+  }
+  // (the paths: the middle and both edges, every step of the way)
+  const H = CAMP.house, over = [...L.tents.map((P) => ['a tent', P, 0]), ...L.lots.map((P) => [`a ${P.state}`, P, H.footing]), ...L.beds.map((P) => ['a garden bed', P, 0]), ...L.fires.map((P) => ['a fire', P, 0]),
+    ...L.stacks.map((P) => ['the timber', { ...P, ...CAMP.stack }, 0]), ...(L.tower ? [['the tower', L.tower, CAMP.scaffold.poles]] : []), ...(L.crane ? [['the crane', L.crane, 0]] : [])];
+  for (const R of L.paths) {
+    const bad = new Set();
+    for (const p of R.pts) for (const e of [-1, 0, 1]) {
+      const x = p.x + p.px * e * R.w / 2, z = p.z + p.pz * e * R.w / 2;
+      for (const [what, P, grow] of over) { const dx = x - P.x, dz = z - P.z, c = Math.cos(P.yaw), s = Math.sin(P.yaw); if (Math.abs(dx * c - dz * s) < P.hw + grow && Math.abs(dx * s + dz * c) < P.hd + grow) bad.add(`runs under ${what}`); }
+      if (!e && R.id !== 'up' && F.h(x, z) < CAMP.dry) bad.add('goes down where it is wet');
+    }
+    for (const b of bad) say(`the path '${R.id}' ${b}`);
   }
   const houses = L.lots.filter((P) => P.state === 'house').length;
   if (L.tents.length !== CAMP.tents[st]) say(`${L.tents.length} tents (${CAMP.tents[st]} wanted)`);

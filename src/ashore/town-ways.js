@@ -178,31 +178,43 @@ export function flightDown(F, ground, lx, lz, y, ux, uz, { w = TOWN_WALK.stair, 
 // Each returns { pieces, extra, bench: [lx, lz, y, yaw], keepsake: [lx, lz, y], foot: [lx, lz] } in the
 // feature lot's space; `extra` are pieces for rails only (laid: false), `paving` ribbons in the island's.
 
-/** A tower: a stair round its shaft (inner edge `a` from its middle), four flights to a gallery on three sides. */
-function towerWay(T, ground) {
-  const W = TOWN_WALK, L = T.feature, a = 1.95, w = W.stair, c = a + w / 2, G = W.gallery, gw = W.galleryWide, cg = a + gw / 2;
-  // the stair starts on the courses at the tower's foot that stand out past its shaft, and a flight comes up to it
-  const base = Math.max(0, ...T.spec.kit.templates[L.kind].parts.filter((q) => q[0] === 'box' && Math.max(q[2], q[4]) / 2 > a + 0.01 && q[6] < G).map((q) => q[6] + q[3]));
-  const dy = (G - base) / 4;
-  // start at the back corner where the hill is higher; mirror round the other way if that is the right one
-  const m = ground(...lotPoint(L, c, -c)) > ground(...lotPoint(L, -c, -c)) ? -1 : 1;
-  const P = [], n = Math.round(dy / W.rise), len = (2 * a) / (n - 1);
+/**
+ * A stair round a square shaft: `flights` of it (up to four), from the back corner on the side `m` picks (1: the left one
+ * as you look out of its door) round by the front, up from `base` to a gallery at `top` (over the frame's floor), each
+ * flight `n` risers. Its inner edge is `a` from the shaft's middle. The gallery goes along every side the stair has come
+ * past and the front: three sides of it over four flights, the front alone over one. `o` is what every piece is besides
+ * (a `tag`). Returns { pieces, foot (the middle of its first landing), c (the stair's middle from the shaft's) }: Port
+ * Haven's and Saltmarsh Harbor's clock towers', and the scaffolding of New Saltmarsh's (camp-level.js).
+ */
+export function roundShaft({ a, base, top: G, n, m = 1, flights = 4, o = {} }) {
+  const W = TOWN_WALK, w = W.stair, c = a + w / 2, gw = W.galleryWide, cg = a + gw / 2, dy = (G - base) / flights, len = (2 * a) / (n - 1), P = [];
   const corners = [[-c, -c], [-c, c], [c, c], [c, -c]].map(([x, z]) => [m * x, z]);
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < flights; k++) {
     const [x0, z0] = corners[k], [x1, z1] = corners[(k + 1) % 4], ux = Math.sign(x1 - x0), uz = Math.sign(z1 - z0);
-    P.push(piece(x0, z0, 0, 1, w / 2, w / 2, base + k * dy, { rail: 'all' }));
+    P.push(piece(x0, z0, 0, 1, w / 2, w / 2, base + k * dy, { rail: 'all', ...o }));
     for (let j = 0; j < n - 1; j++) {
       const s = -a + len * (j + 0.5);
-      P.push(piece(x0 + ux * (w / 2 + a + s), z0 + uz * (w / 2 + a + s), ux, uz, len / 2, w / 2, base + k * dy + (j + 1) * (dy / n)));
+      P.push(piece(x0 + ux * (w / 2 + a + s), z0 + uz * (w / 2 + a + s), ux, uz, len / 2, w / 2, base + k * dy + (j + 1) * (dy / n), o));
     }
   }
-  const up = flightDown(L, ground, corners[0][0], corners[0][1] - w / 2, base, 0, -1);
-  // the gallery: three sides at the top and the corners between (the back side is the last flight, and
+  // the gallery: its sides at the top and the corners between (over four flights the back side is the last flight, and
   // the corner it starts from is left open over it, and the end of the side before it held back, for headroom)
-  const gal = { rail: 'all', slab: 0.3 }, short = 0.6;
-  for (const [x, z] of corners.slice(0, 3)) P.push(piece(Math.sign(x) * cg, Math.sign(z) * cg, 0, 1, gw / 2, gw / 2, G, gal));
-  for (const [x, z, ax, az, cut] of [[-m * cg, 0, 0, 1, 0], [0, cg, 1, 0, 0], [m * cg, 0, 0, 1, short]]) P.push(piece(x, z + cut / 2, ax, az, a - cut / 2, gw / 2, G, gal));
-  const foot = up.length ? [up[up.length - 1].cx, up[up.length - 1].cz] : corners[0];
+  const gal = { rail: 'all', slab: 0.3, ...o }, short = 0.6, all = flights > 1;
+  for (const [x, z] of corners.slice(all ? 0 : 1, 3)) P.push(piece(Math.sign(x) * cg, Math.sign(z) * cg, 0, 1, gw / 2, gw / 2, G, gal));
+  for (const [x, z, ax, az, cut] of all ? [[-m * cg, 0, 0, 1, 0], [0, cg, 1, 0, 0], [m * cg, 0, 0, 1, short]] : [[0, cg, 1, 0, 0]]) P.push(piece(x, z + cut / 2, ax, az, a - cut / 2, gw / 2, G, gal));
+  return { pieces: P, foot: corners[0], c };
+}
+
+/** A tower: a stair round its shaft (inner edge `a` from its middle), four flights to a gallery on three sides. */
+function towerWay(T, ground) {
+  const W = TOWN_WALK, L = T.feature, a = 1.95, w = W.stair, c = a + w / 2, G = W.gallery;
+  // the stair starts on the courses at the tower's foot that stand out past its shaft, and a flight comes up to it
+  const base = Math.max(0, ...T.spec.kit.templates[L.kind].parts.filter((q) => q[0] === 'box' && Math.max(q[2], q[4]) / 2 > a + 0.01 && q[6] < G).map((q) => q[6] + q[3]));
+  // start at the back corner where the hill is higher; mirror round the other way if that is the right one
+  const m = ground(...lotPoint(L, c, -c)) > ground(...lotPoint(L, -c, -c)) ? -1 : 1;
+  const { pieces: P, foot: at } = roundShaft({ a, base, top: G, n: Math.round((G - base) / 4 / W.rise), m });
+  const up = flightDown(L, ground, at[0], at[1] - w / 2, base, 0, -1);
+  const foot = up.length ? [up[up.length - 1].cx, up[up.length - 1].cz] : at;
   return { pieces: [...up.reverse(), ...P], bench: [0, a + W.bench.hd + 0.02, G, 0], keepsake: [m * 1.3, c + 0.2, G], foot, door: c + w / 2 + 0.6 };
 }
 
@@ -319,7 +331,7 @@ function ridgeWay(T) {
 }
 
 /** Points along `route` ([x, z] each, in frame F's space) as a ribbon of paving, its corners rounded off. */
-function trail(F, route, w) {
+export function trail(F, route, w) {
   const P = route.map(([x, z]) => lotPoint(F, x, z)), at = (i) => P[Math.max(0, Math.min(P.length - 1, i))], pts = [];
   for (let i = 0; i < P.length - 1; i++) {
     const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], n = Math.max(1, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 1.4));
@@ -417,6 +429,14 @@ export function wayFor(T, ground, colliders) {
   const kind = T.spec.feature, make = WAYS[kind];
   if (!make) throw new Error(`town-ways.js: no way up for a ${kind}`);
   const L = T.feature, F = L ? { x: L.x, z: L.z, yaw: L.yaw, floor: L.floor } : ISLAND, W = make(T, ground);
+  return { ...layWay(kind, W, F, ground, colliders), ...(W.ring ? { ring: ringOf(L) } : {}) };
+}
+
+/**
+ * …and any other way up told as those above are (`W`: its pieces, extra, rails, bench, keepsake and foot, in frame F's
+ * space), laid the same: what wayFor returns. `rails` are ones given outright: [x0, x1, z0, z1, y0, y1, tag].
+ */
+export function layWay(kind, W, F, ground, colliders) {
   const B = W.frame || F, out = [];
   for (const P of W.pieces) if (P.laid !== false) out.push(P.drawn ? { ...laid(P.frame || F, P, ground), drawn: true } : laid(P.frame || F, P, ground));
   // a bench on the ground where the way's top is: at the height of the ground there
@@ -426,7 +446,7 @@ export function wayFor(T, ground, colliders) {
   const all = [...colliders, ...out];
   const rails = [];
   for (const P of [...W.pieces, ...(W.extra || [])]) rails.push(...railed(P.frame || F, [P], ground, all));
-  for (const [x0, x1, z0, z1, y0, y1] of W.rails || []) { const [x, z] = lotPoint(F, (x0 + x1) / 2, (z0 + z1) / 2); rails.push(obox(x, F.floor + (y0 + y1) / 2, z, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, F.yaw, 'inside')); }
+  for (const [x0, x1, z0, z1, y0, y1, tag = 'inside'] of W.rails || []) { const [x, z] = lotPoint(F, (x0 + x1) / 2, (z0 + z1) / 2); rails.push(obox(x, F.floor + (y0 + y1) / 2, z, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, F.yaw, tag)); }
   out.push(...rails);
   const at = (p, y) => { if (!p) return null; const [x, z] = lotPoint(B, p[0], p[1]); return { x, z, y: y ?? (p[2] != null ? B.floor + p[2] : undefined) }; };
   const footAt = W.footAt || (W.foot ? (() => { const [x, z] = lotPoint(F, W.foot[0], W.foot[1]); return { x, z }; })() : null);
@@ -434,6 +454,6 @@ export function wayFor(T, ground, colliders) {
     feature: kind, pieces: W.pieces.length, colliders: out, rails: rails.length, paving: W.paving || [],
     treads: W.pieces.map((P) => { const G = P.frame || F, [x, z] = lotPoint(G, P.cx, P.cz); return { x, z, y: G.floor + P.top }; }),
     foot: footAt, bench: b.sit, seat: b.collider, keepsake: at(W.keepsake), door: W.door ?? null,
-    ...(W.inside ? { inside: { ...W.inside, frame: F, rails: W.rails } } : {}), ...(W.faces ? { faces: W.faces } : {}), ...(W.ring ? { ring: ringOf(L) } : {}), ...(W.pools ? { pools: W.pools } : {}),
+    ...(W.inside ? { inside: { ...W.inside, frame: F, rails: W.rails } } : {}), ...(W.faces ? { faces: W.faces } : {}), ...(W.pools ? { pools: W.pools } : {}),
   };
 }

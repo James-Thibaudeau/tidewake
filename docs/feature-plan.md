@@ -12,9 +12,17 @@ Designs for work that **hasn't shipped yet**:
   design is a file of its own, [rendering-plan.md](rendering-plan.md).
   25.1 to 25.10 are all built; left are 25.7, 25.9 and 25.10 to be played, and a phone
   and an older laptop to be measured, and then its move to [shipped-plans.md](shipped-plans.md);
+- Phase 26: New Saltmarsh on foot (the refugees' town as a level at each of
+  its four looks, its people, the way up its scaffolding). 26.1 to 26.4 are all
+  built; left is for a person to walk it at the first look and the last, and then its
+  move to [shipped-plans.md](shipped-plans.md);
+- Phase 27: room in the streets (a performance pass for the towns on foot, the
+  picture unchanged). Designed; it goes ahead by count, and a phone is measured when there is one;
+- Phase 28: festival nights (every seventh day, in every port at once, with favours for the
+  townsfolk and games at the stalls). Designed, to follow Phase 27; its changed
+  words wait to be read ([festival-text.md](festival-text.md));
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
-- an idea not decided: weather with a place;
 - what is left of the gallery.
 
 What is done, what's next and known issues live in [STATUS.md](STATUS.md).
@@ -42,10 +50,10 @@ scheduled; the gaps they leave are under *Known issues* in
   Fable); Grandma saying something about the page; Sable having a tally of
   their own to tease you with. Every new phase brings its own honours
   (`CLAUDE.md`, *Honours*).
-- **Phase 22, later, maybe:** New Saltmarsh on foot, growing as its quests
-  are done; one inside (the longhall, with Ingrid by the fire); a festival
-  night in each town; handing a parcel to a person instead of a pier; a goat
-  and a cart for Brightwater's boy (nothing is left to spend on them on Low).
+- **Phase 22, later, maybe** (New Saltmarsh on foot is Phase 26 now, and a
+  festival night in each town, with parcels handed to people, Phase 28): one
+  inside (the longhall, with Ingrid by the fire); a goat and a cart for
+  Brightwater's boy (nothing is left to spend on them on Low).
 - **Phase 23, later, maybe:** a dive off the stern of grandfather's wreck;
   pearls as a second thing to find, and somewhere to sell them; a site that
   is only there at night, lit by the glowing sea; hauling an island's
@@ -630,32 +638,643 @@ exactly as they were; and a person has made a voyage out and home.
 
 ---
 
-## Not decided: weather with a place
+## Phase 26: New Saltmarsh on foot
 
-An idea, set aside on 2026-12-07 to be decided later. Nothing here is
-scheduled, and no phase above depends on it.
+The mountain woke, and you and Sable carried a town across the channel in
+three trips. The people you carried have been on that beach ever since: five
+quests, four looks, a bell. You see all of it from the deck and talk to none
+of them. New Saltmarsh is the only port at home that opens a menu and no
+gangplank, and it is the one whose people you know best.
 
-Today there is one weather for the whole world (`weather.js`), weighted by
-where the boat is. The idea is weather that is somewhere: a storm, a
-squall line or a bank of fog with a place, a size and a heading, seen
-coming on the horizon, sailed round or through, and forecast on a port's
-board. It is the bigger change the *One weather for the world* risk below
-points at.
+This phase lets you step ashore there, at whichever look it has got to, and
+come back to find it further on.
 
-What has to be answered before it is worth a design:
-- **Does a storm you can sail round make the game easier?** Only if going
-  round is free. It would have to cost time (fronts wide, and faster than
-  a boat beating upwind), sit where it matters (between a full hold and
-  the port), and be harder inside than a storm is today, since going in
-  would be a choice.
-- **Does it turn a thrill into a detour?** If most players simply go
-  round, storms become a longer sail, which is worse than now.
-- **Does the chart replace the sea?** If the way to play is to watch
-  weather on the chart, the horizon has lost.
+It was left out of Phase 22 because the camp is not a Phase 14 town: it has
+no quay, no streets and no square, and `layoutTown` knows nothing of it. It
+has a layout of its own (`camp-layout.js`), drawn by its own code
+(`sea-camp.js`).
 
-The cheap way to find out: one storm cell with a place, driven from
-`tidewake.debug`, sailed by hand for an evening. Build that before
-writing any more of this.
+Decisions (open to change):
+- **The town you sailed up to is the town you walk in**, as in Phase 22: the
+  same tents, frames, houses, beds and tower, from the same `layoutCamp(I,
+  stage)`. Nothing is laid out a second time.
+- **A level builder of its own, the same level.** `ashore/camp-level.js`
+  (pure) lays the camp out as a level with everything `buildTownLevel` gives
+  (places, the way up, the way aboard, the paths). The places' signs, the
+  people, the bench, the camera and the test walker go by the level, so they
+  work as they are.
+- **It never changes under your feet.** A refugees' quest is handed in as you
+  *dock*, so the town has already grown when the port screen opens. You step
+  ashore into the new look. No town is laid again while you walk it.
+- **The same people.** The shipwright, the painter, the chandler, the old
+  salt, the Tailor, the salt-panner, the bell-ringer's boy, the old fisher
+  and whoever was painting the boat are Saltmarsh Harbor's own, in the same
+  clothes. The quartermaster, the gardener and the harbormaster, who are only
+  names on the board so far, are there to be met.
+- **What they say moves on as the town does.** A line holds from so many
+  quests done until the next one takes over. This is the reason to come back.
+- **The way up is the bell tower's scaffolding**, and it goes as high as the
+  tower does.
+- **The keepsake waits for the bell.** The bench is there from the first day
+  with its view; what is left beside it is only there once the bell hangs.
+- **No new gold, no new quests**, and nothing else moves out of the menu.
+- **Saltmarsh Harbor keeps its own record**: its hat (or the scorched one in
+  the ash), its bench and its share of *Knows every street* and *The best
+  seat in town*. New Saltmarsh is not a tenth town to those two.
+
+### Tried on the real ground
+
+Before writing this, the camp was laid as rough boxes on Saffron Reach, in
+the game's own world after the eruption, and given to Phase 22's test walker
+and `validateTown`. A rough level is not the built one, but the ground is
+the real one:
+
+| Look | Quests done | On foot from the ship | The bench | Pier to bench and back |
+| --- | --- | --- | --- | --- |
+| 0 | 0 to 1 | ten tents, three fires, the four posts | beside the posts, 5.8 m up | 98 m |
+| 1 | 2 | the beds, four frames, the tower's first stage | on the first staging, 15.4 m, one flight | 138 m |
+| 2 | 3 to 4 | three houses, the crane, an empty belfry | the gallery under the belfry, 22.9 m, four flights | 193 m |
+| 3 | 5 | five houses, the bell | the same, with the bell over your head | 193 m |
+
+- **At every look** the tower, each fire, each house's front and each garden
+  bed is walked to from the ship without a jump, the furthest in half a
+  minute. There is no fall that isn't safe, and nowhere to be stuck.
+- **The hill closes the town at the back.** Behind the second row it is
+  steeper than you can walk (40 to 54°), so no wall is needed there.
+- **From the bench you look out over your ship at Old Saltmarsh**, 742 m
+  away and 12° off the middle of the picture, on a wide screen and an
+  upright phone. Nobody planned that; it is where the tower was put.
+- **It is cheap.** The camp is 5 draws and at most 3,400 triangles, where a
+  town on foot may be 18 and 72,000 (Low 14 and 40,000). Nineteen people cost
+  17,400 (Low 10,800). For once there is room.
+
+### Places
+
+All five panes have worked from the camp's first day, so each has a spot at
+every look. The board and the yard stay where they are; the other three start
+in tents and move into houses, once, and stay there.
+
+| Place | Looks 0 and 1 | Looks 2 and 3 |
+| --- | --- | --- |
+| The board | by the four posts, then by the tower that goes up in them | the same |
+| The shipwright | the stack of timber nearest the pier | the same, beside the crane |
+| The chandler | the tent nearest the pier | the first finished house |
+| The Tailor | the next tent | the second |
+| The painter | the tent on the other side of the pier | the third |
+
+*First* is by how near the pier a house is among the three finished at look
+2. The two that are finished later are somebody's home, so no shop moves
+twice.
+
+### The way up
+
+- **Look 0:** nothing to climb. A plank on two stones by the posts, looking out.
+- **Look 1:** from the hill behind the tower one flight up the scaffolding, to
+  a staging along its front, level with the last course of stone. The top of
+  the stone is fenced off: it was the one bare edge in the trial.
+- **Looks 2 and 3:** four flights round the tower to a gallery on three sides,
+  as Port Haven's clock tower has.
+- It is `towerWay`'s stair with other numbers, so the part that goes round a
+  shaft comes out of it as a helper both use. The two clock towers' stairs
+  must come out exactly as they are (the check compares them).
+- **The scaffolding is drawn where you walk.** Its poles stand 1.25 m off the
+  stone today, which is in the middle of the stair: they move out to about
+  2.5 m, and the stair replaces the loose planks and the ladder, from the sea
+  too. It is the one thing that looks different from the deck.
+
+### People
+
+- Everybody was carried across, so there are as many people at look 0 as at
+  look 3: about sixteen, inside `FIGURE.most`. Only where they are changes:
+  round the fires first, then at the frames and the beds, then at doors.
+- **Walks need paths.** Townsfolk only walk on paving, so `camp-layout.js`
+  gets trodden ones: from the pier to the tower, along the beach past the
+  fires, up to each row of houses and on to the beds. They are the same at
+  every look, and are drawn from the sea as well.
+- **At night** the fires are where people are: more of them stay out than in a
+  town, sitting down.
+- **Harbor talk** is said here as anywhere. It needs a fix first: New
+  Saltmarsh's three lines come round by the day whatever has been built, so
+  the board still says *"Nobody builds anything inside them"* of the four
+  posts when the tower has a bell in it. Each line gets the looks it is true at, and
+  there are three more for the later ones.
+- **The words** are in [new-saltmarsh-text.md](new-saltmarsh-text.md), 43
+  lines, approved on 2026-12-29.
+
+### The keepsake and the honour
+
+- **A spoon pin** (`extra:spoonPin`): one of the crate of spoons you fished
+  out of the channel in the first quest, bent into a pin. In the wardrobe's
+  `'town'` pieces, `secret` until it is yours, so that nothing names New
+  Saltmarsh before the mountain has woken.
+- **One honour**, *Under the new bell* (`port:newbell`, hidden): sit on New
+  Saltmarsh's bench once the bell is hung.
+
+### Saves
+
+Nothing new is kept. The town's record is `state.towns['New Saltmarsh']` by
+the rule every home port goes by (`townKey`): how often you walked it, who
+has said what they say once, and `top`. `top` is set by sitting down *with
+the bell hung*, not before. An old save with all five quests done finds the
+town at its last look with everything still to be found.
+
+### Modules
+
+| File | What changes |
+| --- | --- |
+| `ashore/camp-level.js` (new, pure) | `buildCampLevel(I, { stage, ground })`: the level, with what `buildTownLevel` gives |
+| `camp-layout.js` | the paths, where each place is, the steps up to a finished house's door, and the scaffolding's measures |
+| `ashore/town-ways.js` | the stair round a shaft as a helper (`roundShaft`), and `layWay` for a way up that isn't a town's |
+| `sea-camp.js` | the paths, the stair in the scaffolding |
+| `camp-near.js` (new, pure), `ashore/camp-art.js` (new) | what only shows up close: guy ropes and pegs, crates, pots by the fires, washing between tents, tools at the frames, signs, the bench and its parcel |
+| `towns.js`, `ashore/town.js` | `canWalk` lets the camp in; lending it; which builder |
+| `town-people.js`, `town-lines.js`, `town-text.js` | who is where at each look; a line that holds from so many quests |
+| `eruption.js`, `eruption-text.js` | the talk by look |
+| `town-tops.js`, `cosmetics.js`, `outfit-town.js`, `honours-rules.js`, `honours-text.js` | the view, the pin, the honour |
+
+### Checks
+
+- A new group, `campwalk`: the four looks held to what `townwalk` asks of a
+  town (every place and the bench walked to and back without a jump, no
+  unsafe fall, nowhere to be stuck), each place kept from look 2 to look 3,
+  no path under a tent or a frame, and the clock towers' stairs unmoved.
+- `townplay`, `townfolk` and `benches` take New Saltmarsh up at all four
+  looks. `townplay` says today that the camp can *not* be walked: that turns round.
+- Every line is true when it is said: a line about the bell only with the bell
+  hung, the talk by look, nobody at a door that isn't built yet.
+- An old save from each count of quests loads and walks.
+
+### Phase 26 in smaller PRs
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 26.0 | `feature/saltmarsh-walk` | **Shipped** ([#258](https://github.com/James-Thibaudeau/tidewake/pull/258)). This design and the draft words | — | Opus 5.6, high |
+| 26.1 | `feature/camp-level` | **Shipped** ([#260](https://github.com/James-Thibaudeau/tidewake/pull/260)), on paper: see *26.1 as built*. The camp as a level at all four looks: paths, places, the scaffolding's stair, the `campwalk` check. Nothing in the game changes | 26.0 | Opus 5.6, high |
+| 26.2 | `feature/camp-near` | **Shipped** ([#264](https://github.com/James-Thibaudeau/tidewake/pull/264)): see *26.2 as built*. The look: paths and stair from the sea, what shows up close, `show=street&port=New Saltmarsh&grown=0-3` in the gallery, the `campnear` check | 26.1 | Opus 5.6, high |
+| 26.3 | `feature/camp-ashore` | **Shipped** ([#263](https://github.com/James-Thibaudeau/tidewake/pull/263)), the button off until 26.4: see *26.3 as built*. *Step ashore* at New Saltmarsh: lending the camp, the places, the bench, the camera, `debug.town` | 26.1 | Opus 5.6, high |
+| 26.4 | `feature/camp-folk` | **Built** ([#266](https://github.com/James-Thibaudeau/tidewake/pull/266)), to be played: see *26.4 as built*. Its people and their lines, the talk by look, the spoon pin, the honour, the docs; the button on | 26.2, 26.3; the words approved | Fable 5.2, high |
+
+- 26.1 needs no words, so it can start before they are approved.
+- 26.2 and 26.3 can run at once: 26.2 has `sea-camp.js`, `camp-near.js`,
+  `ashore/camp-art.js` and the gallery; 26.3 has `towns.js`,
+  `ashore/town.js` and the debug.
+- If usage is short, 26.1 and 26.3 are the town to walk, without its people.
+  That is not worth shipping alone: the people are the point.
+
+#### 26.1 as built
+
+`buildCampLevel(I, { stage, ground })` in `ashore/camp-level.js`, over
+`layoutCamp`, which now also gives `paths` and `places`. On the ground as it is
+drawn, the real controller walks every look: pier to bench and back is 98, 139,
+193 and 193 m. The view from the bench is clear on a wide screen and an upright
+phone at every look, looking out as Port Haven's clock tower does (`SHAFT` in
+`town-tops.js`); the plain view is inside the belfry from look 2 on, so 26.4 has
+to give the camp a line there. Only Node has walked it.
+
+What the real ground changed:
+- **A finished house needs steps.** Its floor is 1.4 to 2.5 m above the ground
+  before its door, where the sea draws a doorstep in the air. Each has a landing
+  and a flight along its front (`doorSteps`; `level.steps`). 26.2 draws them.
+- **Two ways round the chandler's.** Townsfolk keep 1.3 m off the spot you stand
+  on at a place, and the chandler's (the tent, then the house) fills a path. So
+  one path goes before it and one behind.
+- **The far end is two halves for the townsfolk.** Past the second fire a tent
+  stands about a metre from the wet sand. You can squeeze by; they can't, and no
+  other way is clear at all four looks. Whoever lives by the third fire and the
+  beds stays there, and nobody's walk may cross at `s` 72 to 79.
+- **The path behind the tower is too steep for them** (`foot`), so it is yours
+  alone. They have the rest.
+- **The top of the stone is fenced at every look**, not only at look 1, or you
+  could get in under the bell.
+- **The paths weren't laid round the island's trees**: a bush or two and a palm
+  stand near them. They have no colliders in any town. `exclusions` is as it was.
+- The pier's racks and baskets are places in `camp-layout.js` now (`JETTY`), so
+  the sea and the level have them from one list. They stand where they stood.
+
+Left for 26.2: `sea-camp.js` still has numbers of its own for the walls, floors
+and poles. They should come from `CAMP.house`, `lotFloor`, `towerFoot` and
+`CAMP.scaffold`. A frame is kept clear by air alone, so it needs something
+across it to show why you can't go in.
+
+#### 26.2 as built
+
+`buildCampNear({ level, sea, low, parcel })` in `ashore/camp-art.js`, called as a
+town's is. Seen in the gallery, and in the game from the console at look 2 for the
+most part; nobody has walked it by hand.
+
+What came out different:
+- **The sea draws from the level.** `sea-camp.js` builds `buildCampLevel` itself (4 ms)
+  and takes the paths, steps, poles, stair and rails from it, so there are no
+  second numbers to keep in step. The planks, the ladder and the doorstep in
+  the air are gone.
+- **It costs more from the sea than the design's 3,400 triangles**: the stair,
+  its rails and the frames bring it to 23,800 at most with its ink (22,400 on Low).
+  That is inside a port town's `TOWN_BUDGET` (30,000 and 24,000).
+  On foot it is 10 draws and at most 38,000 triangles after dark (Low 9 and 27,900). With
+  19 people that leaves about 16,600, and on Low about 1,400: 26.4 has to
+  stay at 19.
+- **The frames are railed off**: two rails all round and a brace across the front. Their
+  tools lie on their own new floor, which is flat.
+- **The pole before the bench stops at the staging** (`camp-level.js`). It stood in
+  the middle of the view.
+- **The tower's glow is out while you walk** (`sea.onFoot`). It is one great disc,
+  made for the sea, and cut through the scaffolding. The lanterns have cages up close.
+- **The paths are plain trodden earth**, not a town's hill path: that one's
+  grass came up in patches on the sand.
+- The bench and the plank on two stones are the near kit's: from the sea there is none.
+- 26.3 landed first, so this PR joined the two (`ashore/town.js`).
+
+#### 26.3 as built
+
+- **The button is off.** `CAMP_BUTTON` in `towns.js` is `false`: 26.4 turns it on
+  in the same PR as its people, and `townplay` fails if one comes without the
+  other. `towns.canWalk` lets the camp in; `towns.offers` is what the port
+  screen asks.
+- **The bench's view is here, not in 26.4**: `TOPS['New Saltmarsh']`, Port
+  Haven's clock tower's view, clear at every look. Its `from: 3` is the look its
+  keepsake waits from. 26.4 adds `piece` and `wrap` there, and the line in
+  `KEEPSAKES`. Until something waits (`topWaits`), sitting down writes no record.
+- **At look 0 the score has no top**: the plank is 5 m from the board and there is
+  nothing to climb, so the last layer never plays (`climbOf`).
+- **Nobody is there, so nothing is said**, and no visit is counted
+  (`state.towns` has no New Saltmarsh yet). When the Redwing lies at the pier,
+  Sable stays aboard; once the camp has people they come ashore, as in a town.
+- **The bench's banner is the towns' own**: *"The best seat in New Saltmarsh"*.
+
+#### 26.4 as built
+
+`camp-people.js` (pure) says who is where; everything else is what a town
+already had.
+
+- **Eighteen people, nineteen with Sable**: the five keepers and thirteen
+  townsfolk, the same ones at each look. `PEOPLE` learnt three things for it: a
+  place by look (`looks`), a log to sit on (`seat`), and a place after dark (`eve`).
+- **Lines go by quests done, places by look.** They change together where a
+  line leans on a thing: the shops' doors, the beds, the tower, the bell.
+- **After dark seven sit round the three fires**, and one stands by; by day it is
+  two. Somebody sitting is solid: whoever stands steps aside for you, and they can't. They only go to the fire, and leave it, while you can't see
+  either place, so nobody turns up on a log in front of you.
+- **There is a boat being painted.** Two of the approved lines come from
+  somebody painting one, and the camp had none: a dinghy keel up by the pier, grey
+  at looks 0 and 1, blue from look 2. About 100 triangles.
+- **It fits.** On foot 13 draws and 54,100 triangles at most, of 18 and 72,000; on Low 12 and
+  37,800, of 14 and 40,000.
+- **A fault from 26.3, put right:** the refugees' quest could not be taken from the board on
+  foot. The button did nothing, because `accept` asked for `docked`; it asks `game.inPort` now.
+- **`port:shore` doesn't count New Saltmarsh** (*Step ashore in a town*), nor do *Knows every
+  street* and *The best seat in town*: left as the design has them.
+- The check is `campfolk`; `benches`, `townplay`, `honours` and `ridge` (who may be a
+  secret piece) take New Saltmarsh in as well.
+
+**Later, maybe:** building something with your own hands (carrying a beam up
+the scaffolding); a sixth look, years on, with the scaffolding down.
+
+**Done when:** New Saltmarsh has *Step ashore* from the day it is a port, at
+every look; its people are Saltmarsh's, and say something new each time
+the town has grown; the scaffolding is climbed to a bench that looks at the
+old island; the pin is there once the bell is; nothing said is untrue at any
+look; Saltmarsh Harbor's record, the other towns and old saves are as they
+were; and a person has walked it at the first look and the last.
+
+---
+
+## Phase 27: Room in the streets
+
+A performance pass for the towns on foot, before anything more is put in them.
+The picture stays as it is.
+
+The towns' budget (`NEAR_BUDGET` in `town-near.js`) is spent, and Phase 28
+wants lanterns, stalls and fireworks. That budget is a count we set
+ourselves in 22.3: so many draws and triangles for the town and its people. It leaves
+out everything else in the picture, and nobody has measured it against a phone.
+So the first question was what a town really costs.
+
+### What was measured
+
+At night, clear weather, on the development Mac, with 26.3's build. *The town* is what
+`NEAR_BUDGET` counts: streets, houses, near kit, people. On High its shadows and
+other passes are in it too.
+
+| View | Whole frame: draws | Triangles | Time | The town's share | Other islands' share |
+| --- | --- | --- | --- | --- | --- |
+| Port Haven, the board, High (2048×1536) | 453 | 1,219,000 | 3.6 ms | 45 draws, 205,000, 0.32 ms | 147 draws, 158,000, 0.27 ms |
+| Coralgate, the board, High | 398 | 780,000 | 3.1 ms | 40 draws, 192,000, 0.33 ms | not split |
+| Port Haven, the pier, Low (1170×1266) | 166 | 360,000 | 0.95 ms | 13 draws, 34,000 | 47 draws, 49,000 |
+| Coralgate, the pier, Low | 145 | 214,000 | 0.84 ms | 13 draws, 35,000 | 36 draws, 40,000 |
+| Frostharbor, the pier, Low | 126 | 199,000 | 0.83 ms | 13 draws, 34,000 | 15 draws, 4,000 |
+| Windrest, the pier, Low | 153 | 425,000 | 0.89 ms | 14 draws, 34,000 | 39 draws, 31,000 |
+
+What that says:
+- **The town is about a tenth of the time on High, and 8 to 17% of the triangles on Low.**
+  On Low its time couldn't be measured: the frame was no faster without
+  it, because the houses hide sea and hill behind them.
+- **The trees are the biggest thing on Low.** Windrest's own 143 palms are
+  708 triangles each and drawn twice (once for the ink): 202,000, nearly half
+  the frame. Port Haven's 92 round trees are 79,000. A tree behind you or over the
+  hill costs as much as the one beside you, because each kind is one draw for the whole island.
+- **You cost more than a town may.** The explorer is 22,000 triangles and 22,000
+  of ink, in 26 draws. Low's limit for a whole town is 40,000.
+- **Your ship at the pier is 47 draws**, about a third of all of them on Low.
+- **Nothing is hiding in the town itself.** Faces that lie on the ground, which nobody can
+  see, come to 11 to 125 triangles a town. The one real saving is chimney
+  smoke: three balls of 20 triangles a chimney, 240 (Lionhead) to 3,960 (Frostharbor).
+
+**What this can't say:** a Mac with a fast graphics chip is not a phone. On a phone
+draws may matter more than triangles, or the number of pixels more than both. Only measuring
+one will say.
+
+Decisions (open to change):
+- **It goes ahead without a phone** (settled 2026-12-29: there is none to measure
+  now). So nothing is skipped on a guess: draws and triangles both come
+  down, and the budget only goes up by less than was saved. Whatever a phone turns out to mind
+  most of the two, a festival's frame is lighter than today's. How much faster it is there stays unknown until
+  one is measured with `?measure` (25.10), which can be done at any time, on the old build too.
+- **The same picture.** Before and after are compared pixel by pixel in the
+  same view. What differs has to be smaller than what TAA or a resize
+  moves by itself; on Low, which has no TAA, it has to be the far trees and nothing else.
+- **Trees first**: most triangles, and it helps the sea and every island too.
+- **The budget becomes the whole picture's.** A town keeps a count of its
+  own, so that nobody fills a street by accident, but the number that must hold is the frame's.
+- **Nothing is taken out of a street** to make room. If the pass finds none, Phase 28 gets smaller, not the towns.
+
+### What to do about it
+
+Ideas, each tried and measured before it is kept. None has been tried yet.
+
+| What | How | What it might free |
+| --- | --- | --- |
+| Trees out of sight | each kind's list is cut to those in view as the camera turns. On High a tree that casts a shadow into view stays | on Low, over half the trees' triangles from most spots |
+| Trees far off | a lighter shape of each big tree (palm, round tree, fruit tree, maples), used where a tree is a few dozen pixels high | most of the rest, on far islands as well |
+| You | the parts of a look that share a material and a skeleton joined into one mesh | up to 20 draws |
+| Your ship at the pier | parts that don't move on their own joined while she is moored | up to 30 draws |
+| Smoke | flat puffs that face you, if they look the same | 200 to 3,600 triangles in a town |
+| The near kit | its things joined with the town's own small things | 1 draw, 2 on High |
+
+### What Phase 28 needs from it
+
+A festival is about 1,000 triangles more on Low and 2,000 on High than a
+night today, and 2 draws. So the pass is done when:
+- the whole frame on foot, in each of the walked towns, has **at least 10 fewer draws and
+  10,000 fewer triangles** than today on Low, and no town is slower on High;
+- `NEAR_BUDGET` is then raised by what a festival takes and no more: about **20 draws and
+  75,000 triangles, Low 16 and 42,000**. The frame is still lighter than before.
+
+### Checks
+
+- `townnear` and `townfolk` hold the new numbers.
+- A new group, `trees`: every light shape has the same height, spread and
+  paint as its full one, and a count of each walked town's trees on Low.
+- `tidewake.debug.foot()` lists what the whole frame costs in every walked town, for the table here.
+- `views()` before and after, on High and Low; the gallery's `render` sheet compared by pixels.
+
+### Phase 27 in smaller PRs
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
+| 27.1 | `perf/foot-measure` | `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
+| 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
+| 27.3 | `perf/you-and-ship` | Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
+| 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
+
+- 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has
+  `explorer.js`, the outfits and `src/boat/`.
+
+**Risks:** far trees that pop as you walk (change them by size on the screen, and not back at once); a
+shadow with no tree (High keeps what casts into view); joining the explorer's parts
+could undo what keeps clothes from clipping, so 27.3 goes through the outfit sheets.
+
+**Later, maybe:** the same for levels ashore, which have trees of their own.
+
+**Done when:** the numbers above are met in every walked town; nobody can tell
+the pictures apart; and the budget has room for a festival. Still open after that: a
+phone, before and after.
+
+---
+
+## Phase 28: Festival nights
+
+Every seventh day there is a festival in every port at once. From morning there are
+stalls on the quay and people with something to ask of you; after dark the
+lanterns are lit, everybody comes down for the dance, and there are fireworks over the harbor. You know when it is, so you
+can plan the week round it and choose where to be.
+
+Each town has a festival of its own with a name and a reason. People you know by
+sight ask you for something that only matters today. The stalls take a few coins for
+a game. Help out, and the town gives you a lantern for your ship.
+
+It takes in one left-over from Phase 22: *handing a parcel to a person instead of a pier*.
+
+Decisions (open to change):
+- **Every seventh day, in every port, in both seas** (settled 2026-12-29): day 7, 14, 21 and on. It comes from the day
+  alone, so nothing is kept. No weather decides it, and rain doesn't stop it.
+- **From morning, not from dusk** (settled 2026-12-29). A night is under six minutes at sea: time for one town, and the next festival is 84 minutes
+  away. A whole day is time for two.
+- **It happens on foot.** From the sea you see the fireworks; the rest is ashore.
+- **The clock goes at half pace while you walk a town on its festival** (settled 2026-12-29), day and night. Two favours,
+  a game or two and a look round then cost half as much of the day; at sea it goes as ever.
+- **The people are the town's own.** By day 14 to 17 are about, as always. After dark, when 3 to 5
+  and the keepers would be, everybody is out: no more people than by day, no new faces to draw.
+- **Two favours a town**, asked by townsfolk through *Talk*. They take no slot on
+  the board, never leave the town, and end at dawn with nobody cross.
+- **Three games, not one a town**, for a small fee, and **no game ever pays gold**, so none can be worked for a living.
+- **Every town you can walk** (settled 2026-12-29): the nine at home, New Saltmarsh in
+  Saltmarsh's place once the mountain has woken, and all three past the edge: Rowanmouth, Lionhead and Warmwell.
+
+### The calendar
+
+- A festival runs from dawn (05:45) on every seventh day to the dawn after. It goes on past midnight, when the day's number
+  changes, so it is known by the day it began: day 8 at three in the morning is still day 7's.
+- **By day:** the strings are up and unlit, the stalls open, and favours asked. **From dusk (18:15):** the lanterns are
+  lit, everybody is out, the dance goes round, and the fireworks are at 22:30. A favour that needs the dark (Lanternfall's lanterns to pinch out) is asked from dusk.
+- **How many towns you can be at**, by script over the real distances, with five minutes ashore at each and one to dock:
+
+| Your sails | Towns a festival | Festivals for all nine | From the first to the last |
+| --- | --- | --- | --- |
+| The best, sailed without hurry | two | five | 28 days, about 6 hours |
+| The first ones | one | nine | 56 days, about 12 hours |
+
+  The nine are for late in the game, then, and a captain with their first sails has one town each time.
+- **In the far sea** it is the same day. Its three towns take two festivals with good sails. The crossing takes two days off the calendar, so it can
+  carry you past one: the chart's count of days is there to be read before you leave.
+- **A town that can't be walked has none** (Saltmarsh during the eruption itself). The other ports go on as ever.
+- **How you hear:** harbor talk in every port from two days before (`towns.harborTalk`, so the
+  board and the townsfolk both say it), and until your first festival a line that says it is every seventh day; the chart
+  counts the days to it, and on the day has a small lantern by every port you have found; and the port screen says it beside *Step ashore*.
+- **If you are walking the town at dawn**, the screen darkens for a moment and the
+  strings are up, or down again (`towns.relay`). At dusk they are lit one at a time, as the windows are.
+
+### Tried on the real ground
+
+By script, on the towns as they are walked, people and furniture included; not
+seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people came later (26.4). 28.1 has to try it.
+
+- **The quay, not the square.** Squares slope: a clear round rises 1.4 to 2.3 m from
+  edge to edge. The quays are level, and each has room for a ring of dancers
+  2.6 m across the middle (4 places at Driftwood, 6 to 12 elsewhere) and for stalls
+  (9 at Driftwood, 13 to 28 elsewhere). Those were counted one kind at a time: 28.1 places them together.
+- **The lanterns go where the washing hangs**: eight cords in each home town, six at
+  Rowanmouth, five at Warmwell and only two at Lionhead, whose pagoda has a lamp on every flight already. The
+  cords stay, so only the cloths' triangles (about 150) come back.
+- **It doesn't fit today.** With 19 people, five lanterns on every cord, two
+  stalls and 200 triangles for the town's own thing:
+
+| Town | Low: left of 40,000 | High: left of 72,000 | Draws left, Low / High |
+| --- | --- | --- | --- |
+| Port Haven | 414 | **447 over** | **0** / 1 |
+| Saltmarsh Harbor | 1,067 | 1,876 | 1 / 2 |
+| Northwatch | 2,690 | 6,941 | 1 / 2 |
+| Coralgate | **612 over** | 408 | 1 / 2 |
+| Windrest | 735 | 2,711 | **0** / **0** |
+| Brightwater | **85 over** | 2,111 | 1 / 2 |
+| Lanternfall | 310 | 3,342 | 1 / 2 |
+| Driftwood Landing | 990 | 1,546 | 1 / 2 |
+| Frostharbor | 34 | 4,154 | 1 / 2 |
+| Rowanmouth | 267 | 13,483 | 1 / 2 |
+| Warmwell | 1,045 | 15,594 | 1 / 2 |
+| Lionhead | 772 | 14,087 | **0** / 1 |
+
+A festival needs **2 draws**: one for what moves or is picked up (rings, cups, lost things),
+one for the fireworks. Strings, stalls and the town's own thing are laid in the near
+kit's batch as the town is built for the walk, so they cost none. Phase 27 has to find the rest.
+
+### The night
+
+- **The dance** goes round on the quay from dusk: eight or so of the townsfolk in a ring, the rest
+  watching. *Join in* puts you in the ring; the stick takes you out.
+- **The town's own thing** is one small thing a town, mostly made from what it has:
+
+| Town | The night | What is its own |
+| --- | --- | --- |
+| Port Haven | The Early Midnight | the clock is three minutes fast, so midnight is cheered twice |
+| Saltmarsh Harbor | The Salt Supper | one long table down the quay |
+| New Saltmarsh | Landing Night | the fires, a kettle on each, and once it hangs, the bell |
+| Northwatch | Little New Year | the old guns are fired, as the town says they only are at New Year |
+| Coralgate | Shutting the Gate | everybody pushes the gate nobody has shut in forty years. It doesn't move |
+| Windrest | Kite Night | kites with lanterns on their tails, over the mills |
+| Brightwater | The Bull's Birthday | a garland on the bull, and the ring open |
+| Lanternfall | Lights Out | every lantern put out at once, then lit again from the quay up |
+| Driftwood Landing | Swap Night | a table of things the sea brought |
+| Frostharbor | The Long Fire | a fire on the quay, and skaters on the pond |
+| Rowanmouth | Berry Night | red paper lanterns, and honey |
+| Warmwell | The Long Soak | everybody in the springs at once, with lanterns on poles over the pools |
+| Lionhead | Something Red | every clay lion-dog in reach gets a red ribbon, for good weather |
+
+- **Fireworks** at 22:30 in every port: a free show over the water, from `fireworks.finale`, about a minute.
+  Its sky is drawn in the sea's scene and stops when you step ashore, so 28.2 lends it to the town's.
+- **The score:** a cue of its own, `festival`: a quick dance for fiddle, squeezebox and hand drum over warm
+  strings, a layer more the nearer you are to the ring, and only its lightest by day. One tune for every town.
+
+### Favours
+
+Two a town, in four shapes, so that 26 favours are four pieces of code:
+
+| Shape | What you do |
+| --- | --- |
+| `carry` | take something from one person to another |
+| `round` | take something to three people |
+| `find` | find three or four things lost in the streets |
+| `go` | do something at one spot |
+
+- Whoever has a favour to ask has a small lantern over their head, drawn on the screen and not in the town, so it costs no draw. *Talk* gives it, and what it is stays at the top of the screen.
+- Every spot is one the test walker reaches from the pier, and back.
+- Each pays 30 gold. Both done the first time: the town's lantern. (New Saltmarsh has only one until its beds are planted, so its lantern waits till then.) A town's next festival has the same two again.
+- An unfinished favour isn't saved: a reload or the dawn ends it, and you can be asked again.
+
+### The stalls
+
+Two games a town: the dash everywhere, and one of the other two at a stall.
+
+| Game | Fee | How it goes |
+| --- | --- | --- |
+| **Ring toss** | 5 gold | five rings, three posts. The aim swings from side to side; press to throw. Three on is a win |
+| **Three cups** | 5 gold | a shell under one of three cups. Watch them go round, then point. Three right running is a win, each faster |
+| **Lantern dash** | 10 gold | eight lanterns through the town's streets. Touch them all before the candle burns down. The streets make it a different race in each town |
+
+- One button and the stick, so they are the same on a phone.
+- **Prizes:** the first win at a town's festival is a rocket for your hold (20 gold's worth at the Stores). The first win ever at each game is something to
+  wear: a paper crown (ring toss), a festival mask (three cups), a flower garland (the dash). After that it is for fun, and your best time at each town's dash is kept.
+- With 60 gold of favours a town and two towns a festival, a captain who never missed one would make about 80
+  gold an hour from them, against about 2,200 from a relaxed captain's ordinary work.
+
+### The keepsake and the honours
+
+- **A string of lanterns for your ship**, masthead to bow, one from each town in its own shape and
+  color, lit after dark. Twelve in all: nine at home and three from past the edge. Saltmarsh and New
+  Saltmarsh share one. Nothing says how many there are until you have the nine, so that the far three stay a surprise. It can be taken down at the paint yard.
+- **Honours**, in *In port* but for the last, which is the far sea's:
+
+| Id | Name | For |
+| --- | --- | --- |
+| `port:festival` | Up past bedtime | see a town's fireworks from its own streets, in either sea |
+| `port:lanterns` | A light from every town | all nine home lanterns (counted) |
+| `port:stalls` | Beginner's luck | win at all three games, in either sea |
+| `far:lanterns` (hidden) | Lit from both sides | the three lanterns from past the edge |
+
+### Saves
+
+- In each town's record: `state.towns[townKey(I)].fest = { night, did, won, light, dash }`: the day the last festival you
+  were at began, the favours and wins of it (so that a reload can't pay twice), whether you have the lantern, your best dash.
+  `normalizeTowns` drops what it doesn't know, so it has to learn this.
+- `state.festival = { games, fireworks }`: which games have ever been won, and whether you have watched the fireworks from a town, whichever
+  sea it was in. `port:stalls` and `port:festival` read this. The prizes are in `state.wardrobe`.
+- **`port:lanterns` and `far:lanterns` read each town's own `fest.light`**, with no copy kept in `state.far` (settled 2026-12-30): there is nothing to tell between
+  the two for speed, and one record can't disagree with itself. It makes `far:lanterns` the one far honour not read from `state.far`,
+  and `port:stalls` and `port:festival` the only home honours the far sea can earn. The `honours` check allows neither today, so 28.7 teaches it both.
+- An old save has none of it: no lantern, nothing won, and its next festival is the next seventh day.
+
+### Modules
+
+| File | What it is |
+| --- | --- |
+| `festival-rules.js` (new, pure) | which days, its hours, the favours, fees and prizes, the record |
+| `festival-games.js` (new, pure) | the three games' rules, each with a test player |
+| `festival-lay.js` (new, pure) | the ring, the stalls, the strings, the lost things and the dash on a town's level, and what is wrong with a layout |
+| `festival-text.js` (new, pure) | the words, as [festival-text.md](festival-text.md) has them |
+| `ashore/festival-play.js`, `ashore/festival-art.js` (new) | the game's side, and the look |
+| `boat/lantern-string.js` (new) | the ship's string |
+| `towns.js`, `town-near.js`, `ashore/town-crowd.js`, `ashore/town-people-play.js`, `town-record.js` | dusk and dawn, strings for washing, everybody out and dancing, favours through *Talk*, the record |
+| `fireworks.js`, `music-cues.js`, `music/themes.js`, `cosmetics.js`, `honours-rules.js`, `honours-text.js`, `ui/map` | the show ashore, the cue, the prizes, the honours, the chart's mark |
+
+### Checks
+
+A new group, `festival`:
+- 400 days in both seas: every seventh, dawn to dawn, in every town that can be walked; past midnight still the same festival,
+  so nothing is paid twice; the same answer after a reload; Saltmarsh's passing to New Saltmarsh; no favour that needs the dark asked by day.
+- In every town: the ring, stalls, strings and lost things placed on clear level ground, nothing on a place's
+  spot, the way to the bench still walked, the camera clear.
+- Every favour finished by the test walker inside half a night; every person in it lives in that town and is out.
+- Each game won by a careful player and lost by one who does nothing, at 30, 60 and 144 frames a second; the dash with time to spare in every town.
+- No town's festival pays more than its 60 gold and one rocket, however often it is done or reloaded. Budget on High and Low with everything out.
+- Words as approved, old saves, a reload at every point of the day and night.
+
+### Phase 28 in smaller PRs
+
+Until 28.7 only the towns that are finished have a festival, and the chart marks those alone. The harbor talk says *every
+port*, so it waits for 28.7, when that is true.
+
+| PR | Branch | What it adds | Depends on | Model, effort |
+| --- | --- | --- | --- | --- |
+| 28.1 | `feature/festival-rules` | The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
+| 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
+| 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
+| 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
+| 28.5 | `feature/festival-score` | The cue and the sounds, to be listened to in the jukebox | 28.1 | Fable 5.2, high |
+| 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
+| 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
+
+- 28.1 can start before Phase 27 is done. 28.3, 28.4 and 28.5 can run at once.
+- If usage is short, stop after 28.4: two towns with everything is a fair test of whether the rest is worth building.
+
+**Risks:** a festival missed that you sailed for (it is on a day you can count to, and lasts until the next dawn); the same two favours
+at a town you go back to (they are short, and there are twelve other towns); a crowd in the way (people have
+no colliders and go round you); a game that is luck on a phone (try 28.4 on one before 28.6).
+
+**Later, maybe:** Sable at the dash; Grandma asking which one you liked; a line in the pen pal's letters.
+
+**Done when:** each of the thirteen has its festival, and a player can say when the next is; both favours
+and both games can be done in one evening without hurrying; the fireworks are seen from the quay; twelve lanterns hang on the ship;
+no town is slower than before Phase 27; old saves are as they were; and a person has been to three of them.
 
 ---
 
@@ -717,9 +1336,9 @@ Rows for the phases that have shipped are in [shipped-plans.md](shipped-plans.md
   means a long sail back from port. If playtests find it frustrating, lower
   the rogue waves' damage first, and keep the look and the swell.
 - **One weather for the world:** a storm that starts while you're far out
-  is still blowing when you sail home, until home waters break it up. If
-  that reads as odd, the next step is a storm front with a position, which
-  is a much bigger change.
+  is still blowing when you sail home, until home waters break it up. That
+  is how it stays: weather with a place of its own was considered, and
+  dropped (2026-12-28).
 - **Restoration pricing:** the late-game income is a guess today. If the
   restoration takes too long, players stop before the launch, which is the
   best part. Measure income first, and keep the total within an evening or

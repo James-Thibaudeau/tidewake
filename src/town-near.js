@@ -381,14 +381,14 @@ function nearSeg(x, z, a, b) {
   return Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
 }
 
-// one box of a piece's parts as a collider
-function partBox([, , w, h, d, x, y, z], M) {
+/** One box of a piece's parts as a collider. */
+export function partBox([, , w, h, d, x, y, z], M) {
   const [cx, cz] = lotPoint(M, M.mirror ? -x : x, z);
   return obox(cx, M.y + y + h / 2, cz, w / 2, h / 2, d / 2, M.yaw, 'wood');
 }
 
 /** A piece of furniture as a box collider round its parts (null if it is too low to walk into). */
-function solidOf(I) {
+export function solidOf(I) {
   let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const p of I.parts) {
     if (p[0] === 'quad' || (p[0] === 'ball' && p[6] - p[3] > 1.85) || ((p[0] === 'hip' || p[0] === 'cyl') && p[6] > 1.85)) continue;   // (a tree's crown is over your head, and a parasol)
@@ -440,19 +440,7 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   };
   for (const I of N.items) put(I, (I.solid ? I.parts.map(stood) : I.parts).filter(seen));
   for (const I of wayItems(level, K, { low })) put(I, I.parts);
-  // the washing: a cord sagging between its two walls, and what hangs from it (both faces, so it shows from either side)
-  const rope = madeColor(hexColor(ROPE), made('rope'));
-  for (const C of N.cords) {
-    const pt = (u) => [C.a[0] + (C.b[0] - C.a[0]) * u, C.a[1] + (C.b[1] - C.a[1]) * u - C.sag * 4 * u * (1 - u), C.a[2] + (C.b[2] - C.a[2]) * u];
-    for (let j = 0; j < 8; j++) tube(B, pt(j / 8), pt((j + 1) / 8), 0.018, rope);
-    const len = Math.hypot(C.b[0] - C.a[0], C.b[2] - C.a[2]), ux = (C.b[0] - C.a[0]) / len, uz = (C.b[2] - C.a[2]) / len;
-    for (const W of C.cloths) {
-      const top = pt(W.u), half = (W.w * len) / 2, c = cloth(K.colors.cloth[W.c]);
-      const a = [top[0] - ux * half, top[1] - 0.02, top[2] - uz * half], b = [top[0] + ux * half, top[1] - 0.02, top[2] + uz * half];
-      const lo = (p) => [p[0], p[1] - W.h, p[2]];
-      sheet(B, a, b, lo(b), lo(a), c);
-    }
-  }
+  hangWashing(B, N.cords, (k) => cloth(K.colors.cloth[k]));
   // the way up's own paving, which the sea never draws (Windrest's path along the ridge)
   for (const P of level.way?.paving || []) {
     const c = paintFor(0)('street');
@@ -482,6 +470,22 @@ export function meshNear(level, { low = false, parcel = null } = {}) {
   const before = B.triangles;
   if (parcel) { const I = parcelItem(level, parcel); emit(B, I.M, I.parts, cloth); }
   return { things: B.done(), ground: G.done(), near: N, solids: N.solids, before, cuts };
+}
+
+/** Washing into batch B: each a cord sagging between its two ends, and what hangs from it (both faces, so it shows from either side), `cloth(c)` the colour of a cloth's `c`. */
+export function hangWashing(B, cords, cloth) {
+  const rope = madeColor(hexColor(ROPE), made('rope'));
+  for (const C of cords) {
+    const pt = (u) => [C.a[0] + (C.b[0] - C.a[0]) * u, C.a[1] + (C.b[1] - C.a[1]) * u - C.sag * 4 * u * (1 - u), C.a[2] + (C.b[2] - C.a[2]) * u];
+    for (let j = 0; j < 8; j++) tube(B, pt(j / 8), pt((j + 1) / 8), 0.018, rope);
+    const len = Math.hypot(C.b[0] - C.a[0], C.b[2] - C.a[2]), ux = (C.b[0] - C.a[0]) / len, uz = (C.b[2] - C.a[2]) / len;
+    for (const W of C.cloths) {
+      const top = pt(W.u), half = (W.w * len) / 2, c = cloth(W.c);
+      const a = [top[0] - ux * half, top[1] - 0.02, top[2] - uz * half], b = [top[0] + ux * half, top[1] - 0.02, top[2] + uz * half];
+      const lo = (p) => [p[0], p[1] - W.h, p[2]];
+      sheet(B, a, b, lo(b), lo(a), c);
+    }
+  }
 }
 
 // four corners into a batch, turned to face `n`
