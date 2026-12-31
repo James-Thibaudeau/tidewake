@@ -6,7 +6,7 @@ work, and update it in the same pull request as the change.**
 - Designs for work that hasn't started: [feature-plan.md](feature-plan.md)
 - Original designs of what has shipped (reference only): [shipped-plans.md](shipped-plans.md)
 
-Updated 2026-12-28.
+Updated 2026-12-30.
 
 Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
 [Next up](#next-up) (the rest of Phases 22 to 25) ·
@@ -4598,7 +4598,7 @@ Sections: [Done](#done) (phases 0 to 21 and everything else built) ·
     - A boulder left within about 0.6 m of the edge is a springboard: a
       running jump off its top reaches the far side without pushing it in.
       The bridges over water (18.5b) have always been the same.
-  - [x] 18.5f (`feature/sinkhole-falls-moves`) caves, and swimming up a
+  - [x] 18.5f ([#270](https://github.com/James-Thibaudeau/tidewake/pull/270)) caves, and swimming up a
     waterfall: built, not yet played by hand. The Sinkhole's and the Falls'
     own moves from the design.
     - **A Sinkhole's cave.** The way into the hole is now a cave through its
