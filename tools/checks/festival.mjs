@@ -2,7 +2,7 @@
 // the far sea and home, every seventh day from dawn to dawn and no other hour, the same after a reload and past midnight; which towns
 // have one at every stage of the mountain; no favour that needs the dark asked by day; the record, for junk and for old saves; the
 // favours as docs/festival-text.md has them. And in every town that can be walked, at both ends of what Rowanmouth's house can be, and at
-// each look of New Saltmarsh: the ring, the string over it, the stalls, the strings, what is lost and the dash all placed and held to festival-lay.js's own
+// each look of New Saltmarsh: the ring (on boards in the camp, whose beach is level nowhere), the string over it, the stalls, the strings, what is lost and the dash all placed and held to festival-lay.js's own
 // limits, twice the same, the level left as it was; the townsfolk still stood and their walks still walked, whoever is visiting; every
 // place and the bench walked to and back by the real controller, nobody stuck, nothing climbed; the camera clear at both stalls and
 // round the ring; every favour done by the test walker from the pier and back at a walk, going the longest way about it, inside half a
@@ -149,6 +149,11 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
   // (a share of the house paid while a festival is on moves nothing of it)
   if (I.house !== undefined) { const O = await laid({ ...I, house: I.house ? 0 : 3 }); expect(JSON.stringify(F.layFestival(O.L, name, O.kit.near.cords)) === JSON.stringify(X), `${label}: its festival moves as the house is mended`); }
 
+  if (camp) {
+    const B = X.floor, wrong = { 'no boards': { floor: null }, 'the beach through the boards': { floor: { ...B, top: B.top - 0.3 } }, 'boards too high to step onto': { floor: { ...B, top: B.top + 0.4 } } };
+    for (const [what, W1] of Object.entries(wrong)) { const Y = { ...X, ...W1 }; Y.solids = [...Y.stalls.flatMap(F.stallSolids), ...F.poleSolids(Y.over), ...F.floorSolids(Y.floor)]; expect(F.validateFestival(L, Y, alone.people).length, `festival-lay.js: nothing is said of ${what}`); }
+  }
+
   // ---- the town with it in: everybody still has room and a way, whoever is visiting, and stands where they did
   const W = F.walkFestival(L, X), { ROSTER } = await load('castaways.js'), { CREW } = await load('crew-rules.js'), everyone = { next: 60, aboard: null, saved: 60 };
   const own = { crew: P.crewHome(world, I, Object.fromEntries(CREW.map((C) => [C.id, 'done']))), castaways: P.castawaysHome(name, everyone), grandma: I === world.home, sable: true };
@@ -218,6 +223,16 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
     const w = walkPath({ ...W, movers: P.bodiesOf(people) }, path, ASHORE);
     if (!w.ok) bad(`${when}: the test walker ${w.why} at (${w.at.x.toFixed(1)}, ${w.at.y.toFixed(1)}, ${w.at.z.toFixed(1)})`);
     else { about.longest = Math.max(about.longest, w.time); expect(w.time < half, `${label}: ${when} takes ${Math.round(w.time)} s at a walk, over half a night (${Math.round(half)} s)`); }
+  }
+
+  // ---- into the dance and out of it again, onto the boards where there are some, without a jump
+  const mid = M.node(X.ring.x, X.ring.z, X.ring.y);
+  if (mid < 0 || Math.abs(M.at(mid).y - X.ring.y) > 0.1 || from.cost[mid] === Infinity) bad('the middle of the dance can\'t be walked to');
+  else {
+    const legs = [M.spawn, foot, mid, foot, M.spawn], path = [M.at(M.spawn)];
+    for (let i = 1; i < legs.length; i++) path.push(...(walks(M, legs[i - 1]).path(legs[i]) || []).slice(1));
+    const w = walkPath({ ...W, movers: P.bodiesOf(people) }, path, ASHORE);
+    if (!w.ok) bad(`into the dance and back: the test walker ${w.why} at (${w.at.x.toFixed(1)}, ${w.at.y.toFixed(1)}, ${w.at.z.toFixed(1)})`);
   }
 
   // ---- the dash: every lantern reached, in order, at a run

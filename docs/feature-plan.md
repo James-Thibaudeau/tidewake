@@ -1297,7 +1297,7 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 - **Everything fits in all thirteen towns**, New Saltmarsh at each of its four looks: the ring, two stalls, five lanterns on every lit cord and over the dance,
   the lost things, the spots and doors, and the dash's eight lanterns, all placed together, with the townsfolk and visitors where they stand and walk.
 - **Every favour is far inside half a night** (345 s on foot): 103 s at the most, at a walk, taking the longest way about.
-- **It costs what was planned:** 1,472 to 1,984 triangles more on High and 708 to 884 on Low, 2 draws. With 19 people the
+- **It costs what was planned:** 1,472 to 1,984 triangles more on High and 708 to 928 on Low, 2 draws. With 19 people the
   fullest towns are Port Haven on High (72,391 of 75,000) and Coralgate on Low (40,476 of 42,000). The town's own thing is
   counted at 200 triangles, the rings and cups not at all.
 - The second game by town, which the plan left open: ring toss at Port Haven, Northwatch, Windrest, Driftwood Landing, Frostharbor and Lionhead;
@@ -1317,16 +1317,17 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 | Rowanmouth (house begun / finished) | 7 / 12 | 61 s | 24 s | 58,124 / 39,301, 58,679 / 39,691 |
 | Warmwell | 5 / 10 | 65 s | 20 s | 56,573 / 38,958 |
 | Lionhead | 6 / 11 | 54 s | 19 s | 57,935 / 39,206 |
-| New Saltmarsh, look 0 | 9 / 13 | 96 s | 25 s | 50,990 / 37,808 |
-| New Saltmarsh, look 1 | 9 / 13 | 96 s | 25 s | 52,950 / 38,716 |
-| New Saltmarsh, look 2 | 9 / 13 | 96 s | 28 s | 54,452 / 39,239 |
-| New Saltmarsh, look 3 | 9 / 13 | 103 s | 28 s | 54,790 / 39,320 |
+| New Saltmarsh, look 0 | 9 / 13 | 96 s | 25 s | 51,350 / 37,988 |
+| New Saltmarsh, look 1 | 9 / 13 | 96 s | 25 s | 53,310 / 38,896 |
+| New Saltmarsh, look 2 | 9 / 13 | 96 s | 28 s | 54,812 / 39,419 |
+| New Saltmarsh, look 3 | 9 / 13 | 103 s | 27 s | 55,150 / 39,500 |
 
 *Free to dance* leaves out whoever a favour is about, two to keep the stalls, and anybody up on a wall, a roof or in a pool.
 
 **What gives:**
-- **New Saltmarsh has no level ground.** The flattest clear round on its beach rises 0.6 m across the 4 m a ring takes (a quay's: 0.1 at the
-  most), and its stalls need legs of two lengths. The ring is by the fire at every look, but it moves a few metres as the town grows, and so does a stall.
+- **New Saltmarsh has no level ground**, so it dances on boards of salvaged timber (settled 2026-12-31): a round deck 3.4 m across, by the same fire at every look,
+  and within 5 m of the same spot. It is level with the beach on its upper side, where you walk straight on, and 0.6 to 0.7 m over it at its lower edge. It is about 180 triangles (`FESTIVAL_PARTS.floor`), in the count.
+  Its stalls need legs of two lengths, and move a little as the town grows.
 - **Eight can't dance with the rest watching** if only townsfolk do: just Port Haven and New Saltmarsh have eight free. With the
   places' keepers among them every town has nine or more, so eight dance and one to five watch. So the keepers
   dance too (settled 2026-12-31), and the check holds every town to eight.
@@ -1338,7 +1339,7 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
   The salt supper's long table (8 m) and Frostharbor's fire both fit beside the rest.
 - **Up a hill the upper end of a cord is low** (1.2 m over the street at Lanternfall, so a lantern there would hang at your knees): the five lanterns go on the part you can walk under.
 
-**For whoever builds 28.2:** a keeper in the ring is not at their door: their place still opens from its own spot, but their lines and *Talk* go where they are. Somebody's walk goes through the ring (`ring.crossed`) at Port Haven, Driftwood Landing and New Saltmarsh's first two looks: while there is a dance, that one dances or stands still. A stall mended or a share
+**For whoever builds 28.2:** a keeper in the ring is not at their door: their place still opens from its own spot, but their lines and *Talk* go where they are. Somebody's walk goes through the ring (`ring.crossed`) at Port Haven and Driftwood Landing: while there is a dance, that one dances or stands still. In the camp whoever dances stands on the boards (`floor.top`, and each of `ring.spots`), not on the ground, and the boards are down all day, as the stalls are. A stall mended or a share
 paid at Rowanmouth moves nothing. The clock reads after midnight as the day before's festival everywhere (`festivalOn`): never ask `day % 7`.
 
 ### Checks

@@ -6248,13 +6248,14 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
   - [x] 28.1 ([#272](https://github.com/James-Thibaudeau/tidewake/pull/272)) the festivals on paper: which days and hours, the 26 favours as data, fees,
     the save's record (`festival-rules.js`), and the ring, stalls, strings, lost things and the dash laid in every
     town (`festival-lay.js`), with the `festival` check. Nothing in the game changes, and nothing in it reads them yet.
-    - It all fits in the thirteen towns, New Saltmarsh at each of its four looks, for the triangles planned (at most 1,984 more, 884 on Low).
+    - It all fits in the thirteen towns, New Saltmarsh at each of its four looks, for the triangles planned (at most 1,984 more, 928 on Low).
       The longest favour takes 103 s of the 345 there are.
-    - Tight: New Saltmarsh (its beach is level nowhere, so the dance is on a slope of 0.6 m across), Driftwood Landing and Coralgate (room for little more).
+    - Tight: New Saltmarsh (its beach is level nowhere, so it dances on boards), Driftwood Landing and Coralgate (room for little more).
     - Settled 2026-12-31: the places' keepers dance too (without them most towns have four to seven free, not eight; with them
       nine or more, and the check holds every town to eight). A town by town table is in the plan.
     - Settled 2026-12-31: a string of lanterns over the dance, on two poles. A home town leaves its farthest lane dark for it.
-    - To decide before 28.2: whether New Saltmarsh dances on its slope or on a floor of boards.
+    - Settled 2026-12-31: New Saltmarsh dances on a deck of salvaged boards, walked onto from up the beach. Nothing is left to decide
+      for 28.2 but the words.
     - Not seen in the game or the gallery: there is nothing to see yet.
 
 ## Known issues
