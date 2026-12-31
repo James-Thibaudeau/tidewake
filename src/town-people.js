@@ -570,7 +570,7 @@ export const bodiesOf = (people) => people.flatMap((P) => [...(P.body || []).map
 /** Grandma's step beside the door, and her window, along her cottage's front (town-styles.js's cottage). */
 const PORCH = { x: 0.42, z: 0.32, window: 1.45 };
 /** Where whoever has come home stands, in turn: along the quay and by the square ([s, d]). */
-const GUEST_SPOTS = [[10, 7.5], [-5, 6], [20, 7.5], [5, 52], [30, 7.5], [-6, 50]];
+export const GUEST_SPOTS = [[10, 7.5], [-5, 6], [20, 7.5], [5, 52], [30, 7.5], [-6, 50]];
 
 /**
  * Hold a town's people to the level: everybody on the ground as it is drawn, with room; every walk with room all

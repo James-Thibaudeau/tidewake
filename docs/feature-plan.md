@@ -19,7 +19,7 @@ Designs for work that **hasn't shipped yet**:
 - Phase 27: room in the streets (a performance pass for the towns on foot, the
   picture unchanged). Designed; it goes ahead by count, and a phone is measured when there is one;
 - Phase 28: festival nights (every seventh day, in every port at once, with favours for the
-  townsfolk and games at the stalls). Designed, to follow Phase 27; its changed
+  townsfolk and games at the stalls). 28.1, its calendar and layouts on paper, is built; the rest follows Phase 27, and its changed
   words wait to be read ([festival-text.md](festival-text.md));
 - what is left over from shipped phases (a few of the plans' own moves,
   ideas for honours);
@@ -1107,12 +1107,12 @@ Decisions (open to change):
 ### Tried on the real ground
 
 By script, on the towns as they are walked, people and furniture included; not
-seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people came later (26.4). 28.1 has to try it.
+seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people came later (26.4). 28.1 did (*28.1 as built*).
 
 - **The quay, not the square.** Squares slope: a clear round rises 1.4 to 2.3 m from
   edge to edge. The quays are level, and each has room for a ring of dancers
   2.6 m across the middle (4 places at Driftwood, 6 to 12 elsewhere) and for stalls
-  (9 at Driftwood, 13 to 28 elsewhere). Those were counted one kind at a time: 28.1 places them together.
+  (9 at Driftwood, 13 to 28 elsewhere). Those were counted one kind at a time: 28.1 placed them together (*28.1 as built*).
 - **The lanterns go where the washing hangs**: eight cords in each home town, six at
   Rowanmouth, five at Warmwell and only two at Lionhead, whose pagoda has a lamp on every flight already. The
   cords stay, so only the cloths' triangles (about 150) come back.
@@ -1236,6 +1236,54 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 | `towns.js`, `town-near.js`, `ashore/town-crowd.js`, `ashore/town-people-play.js`, `town-record.js` | dusk and dawn, strings for washing, everybody out and dancing, favours through *Talk*, the record |
 | `fireworks.js`, `music-cues.js`, `music/themes.js`, `cosmetics.js`, `honours-rules.js`, `honours-text.js`, `ui/map` | the show ashore, the cue, the prizes, the honours, the chart's mark |
 
+### 28.1 as built
+
+On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. Nothing in the game reads them yet.
+
+- **Everything fits in all thirteen towns**, New Saltmarsh at each of its four looks: the ring, two stalls, five lanterns on every cord,
+  the lost things, the spots and doors, and the dash's eight lanterns, all placed together, with the townsfolk and visitors where they stand and walk.
+- **Every favour is far inside half a night** (345 s on foot): 103 s at the most, at a walk, taking the longest way about.
+- **It costs what was planned:** 1,144 to 1,944 triangles more on High and 564 to 864 on Low, 2 draws. With 19 people the
+  fullest towns are Port Haven on High (72,351 of 75,000) and Coralgate on Low (40,456 of 42,000). The town's own thing is
+  counted at 200 triangles, the rings and cups not at all.
+- The second game by town, which the plan left open: ring toss at Port Haven, Northwatch, Windrest, Driftwood Landing, Frostharbor and Lionhead;
+  three cups at the other seven.
+
+| Town | Free to dance: townsfolk / keepers too | Longest favour | Dash, at a run | High / Low, with 19 people |
+| --- | --- | --- | --- | --- |
+| Port Haven | 8 / 13 | 70 s | 30 s | 72,351 / 39,390 |
+| Saltmarsh Harbor | 7 / 12 | 96 s | 32 s | 70,028 / 38,737 |
+| Northwatch | **4** / 9 | 95 s | 26 s | 64,963 / 37,114 |
+| Coralgate | 5 / 10 | 76 s | 26 s | 71,536 / 40,456 |
+| Windrest | 6 / 11 | 81 s | 27 s | 69,203 / 39,079 |
+| Brightwater | **4** / 9 | 76 s | 30 s | 69,833 / 39,929 |
+| Lanternfall | 5 / 10 | 85 s | 27 s | 68,602 / 39,534 |
+| Driftwood Landing | 5 / 10 | 43 s | 26 s | 70,368 / 38,824 |
+| Frostharbor | **4** / 9 | 95 s | 32 s | 67,790 / 39,810 |
+| Rowanmouth (house begun / finished) | 7 / 12 | 61 s | 24 s | 57,796 / 39,157, 58,351 / 39,547 |
+| Warmwell | 5 / 10 | 65 s | 20 s | 56,245 / 38,814 |
+| Lionhead | 6 / 11 | 54 s | 19 s | 57,607 / 39,062 |
+| New Saltmarsh, look 0 | 9 / 14 | 96 s | 25 s | 50,662 / 37,664 |
+| New Saltmarsh, look 1 | 9 / 14 | 96 s | 25 s | 52,622 / 38,572 |
+| New Saltmarsh, look 2 | 9 / 14 | 96 s | 28 s | 54,124 / 39,095 |
+| New Saltmarsh, look 3 | 9 / 14 | 103 s | 28 s | 54,462 / 39,176 |
+
+*Free to dance* leaves out whoever a favour is about, two to keep the stalls, and anybody up on a wall, a roof or in a pool.
+
+**What gives:**
+- **New Saltmarsh has no level ground.** The flattest clear round on its beach rises 0.6 m across the 4 m a ring takes (a quay's: 0.1 at the
+  most), and its stalls need legs of two lengths. The ring is by the fire at every look, but it moves a few metres as the town grows, and so does a stall.
+- **Eight can't dance with the rest watching** if only townsfolk do: just Port Haven and New Saltmarsh have eight free. With the
+  places' keepers among them every town has nine or more, so eight dance and one to six watch.
+- **There are no lanterns over the dance.** The washing hangs in the lanes, 15 to 24 m from the ring at its nearest (at New Saltmarsh's first three looks, 5 m).
+  Lionhead has two strings in all, New Saltmarsh three, and two at its last look.
+- **Tight on ground:** Driftwood Landing (room for one more thing of a stall's size, its swap table's), Coralgate, and New Saltmarsh's first three looks (room for nothing more).
+  The salt supper's long table (8 m) and Frostharbor's fire both fit beside the rest.
+- **Up a hill the upper end of a cord is low** (0.6 m over the street at Lanternfall): the five lanterns go on the part you can walk under.
+
+**For whoever builds 28.2:** somebody's walk goes through the ring (`ring.crossed`) at Port Haven, Driftwood Landing and New Saltmarsh's first two looks: while there is a dance, that one dances or stands still. A stall mended or a share
+paid at Rowanmouth moves nothing. The clock reads after midnight as the day before's festival everywhere (`festivalOn`): never ask `day % 7`.
+
 ### Checks
 
 A new group, `festival`:
@@ -1255,7 +1303,7 @@ port*, so it waits for 28.7, when that is true.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 28.1 | `feature/festival-rules` | The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
+| 28.1 | `claude/festival-rules-f037fd` | **Built** ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)): see *28.1 as built*. The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |

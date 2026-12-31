@@ -6,10 +6,8 @@
 // every rail and tread of the scaffolding drawn, once; and the camp walked by the real controller with all of it in it, a
 // keeper's spot at every place and the townsfolk's way along the paths as they were.
 import { load } from './lib/source.mjs';
+import { CAMP_SEA as SEA } from './lib/towns.mjs';
 import { realWorld } from './lib/world.mjs';
-
-/** What the sea's camp comes to at most at any look, as sea-camp.js counts it (`cost`; the gallery's note has it, `show=street&port=New Saltmarsh`): Node can't draw it, so a camp that grows has its new number put here. */
-const SEA = { triangles: 23800, low: 22400 };
 
 export default async function campnear() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };

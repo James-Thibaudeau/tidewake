@@ -5222,7 +5222,7 @@ the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
 older laptop to be measured (open the game with `?measure`). Phase 27 (room in the
 streets: a performance pass for the towns on foot) and Phase 28 (festival nights) are
-designed; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+designed, and 28.1 (the festivals on paper) is built; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -6241,6 +6241,15 @@ designed; the festivals' words have had their second pass, and the changed and n
   string of twelve, `far:lanterns`). Eleven more were changed and two added when it became every seventh day
   (it was one town every other night). The changed and new lines wait to be read by the user,
   and its five questions are settled (2026-12-30).
+  - [x] 28.1 ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)) the festivals on paper: which days and hours, the 26 favours as data, fees,
+    the save's record (`festival-rules.js`), and the ring, stalls, strings, lost things and the dash laid in every
+    town (`festival-lay.js`), with the `festival` check. Nothing in the game changes, and nothing in it reads them yet.
+    - It all fits in the thirteen towns, New Saltmarsh at each of its four looks, for the triangles planned (at most 1,944 more, 864 on Low).
+      The longest favour takes 103 s of the 345 there are.
+    - Tight: New Saltmarsh (its beach is level nowhere, so the dance is on a slope of 0.6 m across), Driftwood Landing and Coralgate (room for little more).
+    - To decide before 28.2: whether the places' keepers dance too (without them most towns have four to seven free, not
+      eight), and whether to hang lanterns over the dance (they are all in the lanes). A town by town table is in the plan.
+    - Not seen in the game or the gallery: there is nothing to see yet.
 
 ## Known issues
 
