@@ -1166,7 +1166,7 @@ seen in the game. New Saltmarsh wasn't tried: it has no quay, and its people cam
   edge to edge. The quays are level, and each has room for a ring of dancers
   2.6 m across the middle (4 places at Driftwood, 6 to 12 elsewhere) and for stalls
   (9 at Driftwood, 13 to 28 elsewhere). Those were counted one kind at a time: 28.1 placed them together (*28.1 as built*).
-- **The lanterns go where the washing hangs**: eight cords in each home town, six at
+- **The lanterns go where the washing hangs** (and, since 2026-12-31, over the dance: *28.1 as built*): eight cords in each home town, six at
   Rowanmouth, five at Warmwell and only two at Lionhead, whose pagoda has a lamp on every flight already. The
   cords stay, so only the cloths' triangles (about 150) come back.
 - **It doesn't fit today.** With 19 people, five lanterns on every cord, two
@@ -1294,33 +1294,33 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 
 On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. Nothing in the game reads them yet.
 
-- **Everything fits in all thirteen towns**, New Saltmarsh at each of its four looks: the ring, two stalls, five lanterns on every cord,
+- **Everything fits in all thirteen towns**, New Saltmarsh at each of its four looks: the ring, two stalls, five lanterns on every lit cord and over the dance,
   the lost things, the spots and doors, and the dash's eight lanterns, all placed together, with the townsfolk and visitors where they stand and walk.
 - **Every favour is far inside half a night** (345 s on foot): 103 s at the most, at a walk, taking the longest way about.
-- **It costs what was planned:** 1,144 to 1,944 triangles more on High and 564 to 864 on Low, 2 draws. With 19 people the
-  fullest towns are Port Haven on High (72,351 of 75,000) and Coralgate on Low (40,456 of 42,000). The town's own thing is
+- **It costs what was planned:** 1,472 to 1,984 triangles more on High and 708 to 884 on Low, 2 draws. With 19 people the
+  fullest towns are Port Haven on High (72,391 of 75,000) and Coralgate on Low (40,476 of 42,000). The town's own thing is
   counted at 200 triangles, the rings and cups not at all.
 - The second game by town, which the plan left open: ring toss at Port Haven, Northwatch, Windrest, Driftwood Landing, Frostharbor and Lionhead;
   three cups at the other seven.
 
 | Town | Free to dance: townsfolk / keepers too | Longest favour | Dash, at a run | High / Low, with 19 people |
 | --- | --- | --- | --- | --- |
-| Port Haven | 8 / 13 | 70 s | 30 s | 72,351 / 39,390 |
-| Saltmarsh Harbor | 7 / 12 | 96 s | 32 s | 70,028 / 38,737 |
-| Northwatch | **4** / 9 | 95 s | 26 s | 64,963 / 37,114 |
-| Coralgate | 5 / 10 | 76 s | 26 s | 71,536 / 40,456 |
-| Windrest | 6 / 11 | 81 s | 27 s | 69,203 / 39,079 |
-| Brightwater | **4** / 9 | 76 s | 30 s | 69,833 / 39,929 |
-| Lanternfall | 5 / 10 | 85 s | 27 s | 68,602 / 39,534 |
-| Driftwood Landing | 5 / 10 | 43 s | 26 s | 70,368 / 38,824 |
-| Frostharbor | **4** / 9 | 95 s | 32 s | 67,790 / 39,810 |
-| Rowanmouth (house begun / finished) | 7 / 12 | 61 s | 24 s | 57,796 / 39,157, 58,351 / 39,547 |
-| Warmwell | 5 / 10 | 65 s | 20 s | 56,245 / 38,814 |
-| Lionhead | 6 / 11 | 54 s | 19 s | 57,607 / 39,062 |
-| New Saltmarsh, look 0 | 9 / 13 | 96 s | 25 s | 50,662 / 37,664 |
-| New Saltmarsh, look 1 | 9 / 13 | 96 s | 25 s | 52,622 / 38,572 |
-| New Saltmarsh, look 2 | 9 / 13 | 96 s | 28 s | 54,124 / 39,095 |
-| New Saltmarsh, look 3 | 9 / 13 | 103 s | 28 s | 54,462 / 39,176 |
+| Port Haven | 8 / 13 | 70 s | 30 s | 72,391 / 39,410 |
+| Saltmarsh Harbor | 7 / 12 | 96 s | 32 s | 70,068 / 38,757 |
+| Northwatch | **4** / 9 | 95 s | 26 s | 65,003 / 37,134 |
+| Coralgate | 5 / 10 | 76 s | 26 s | 71,576 / 40,476 |
+| Windrest | 6 / 11 | 81 s | 27 s | 69,243 / 39,099 |
+| Brightwater | **4** / 9 | 76 s | 30 s | 69,873 / 39,949 |
+| Lanternfall | 5 / 10 | 85 s | 27 s | 68,642 / 39,554 |
+| Driftwood Landing | 5 / 10 | 44 s | 26 s | 70,408 / 38,844 |
+| Frostharbor | **4** / 9 | 95 s | 32 s | 67,830 / 39,830 |
+| Rowanmouth (house begun / finished) | 7 / 12 | 61 s | 24 s | 58,124 / 39,301, 58,679 / 39,691 |
+| Warmwell | 5 / 10 | 65 s | 20 s | 56,573 / 38,958 |
+| Lionhead | 6 / 11 | 54 s | 19 s | 57,935 / 39,206 |
+| New Saltmarsh, look 0 | 9 / 13 | 96 s | 25 s | 50,990 / 37,808 |
+| New Saltmarsh, look 1 | 9 / 13 | 96 s | 25 s | 52,950 / 38,716 |
+| New Saltmarsh, look 2 | 9 / 13 | 96 s | 28 s | 54,452 / 39,239 |
+| New Saltmarsh, look 3 | 9 / 13 | 103 s | 28 s | 54,790 / 39,320 |
 
 *Free to dance* leaves out whoever a favour is about, two to keep the stalls, and anybody up on a wall, a roof or in a pool.
 
@@ -1330,7 +1330,9 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 - **Eight can't dance with the rest watching** if only townsfolk do: just Port Haven and New Saltmarsh have eight free. With the
   places' keepers among them every town has nine or more, so eight dance and one to five watch. So the keepers
   dance too (settled 2026-12-31), and the check holds every town to eight.
-- **There are no lanterns over the dance.** The washing hangs in the lanes, 15 to 24 m from the ring at its nearest (at New Saltmarsh's first three looks, 5 m).
+- **A string of its own hangs over the dance** (added 2026-12-31), on two poles outside the ring, because the washing hangs in the lanes, 15 to 24 m from the ring at its nearest
+  (at New Saltmarsh's first three looks, 5 m). For room in the count, each home town leaves its lane farthest from the dance dark, 49 to 73 m off: its cord is the one over the dance (`dark`).
+  The three towns past the edge and New Saltmarsh light every lane as well. Lanternfall has 16 triangles left of its 2,000.
   Lionhead has two strings in all, New Saltmarsh three, and two at its last look.
 - **Tight on ground:** Driftwood Landing (room for one more thing of a stall's size, its swap table's), Coralgate, and New Saltmarsh's first three looks (room for nothing more).
   The salt supper's long table (8 m) and Frostharbor's fire both fit beside the rest.

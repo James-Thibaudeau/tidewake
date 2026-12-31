@@ -2,7 +2,7 @@
 // the far sea and home, every seventh day from dawn to dawn and no other hour, the same after a reload and past midnight; which towns
 // have one at every stage of the mountain; no favour that needs the dark asked by day; the record, for junk and for old saves; the
 // favours as docs/festival-text.md has them. And in every town that can be walked, at both ends of what Rowanmouth's house can be, and at
-// each look of New Saltmarsh: the ring, the stalls, the strings, what is lost and the dash all placed and held to festival-lay.js's own
+// each look of New Saltmarsh: the ring, the string over it, the stalls, the strings, what is lost and the dash all placed and held to festival-lay.js's own
 // limits, twice the same, the level left as it was; the townsfolk still stood and their walks still walked, whoever is visiting; every
 // place and the bench walked to and back by the real controller, nobody stuck, nothing climbed; the camera clear at both stalls and
 // round the ring; every favour done by the test walker from the pier and back at a walk, going the longest way about it, inside half a
@@ -133,13 +133,18 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
   expect(JSON.stringify(F.layFestival(L, name, cords)) === JSON.stringify(X), `${label}: its festival is not laid the same twice`);
   expect(JSON.stringify([G.places, L.places, L.colliders.length, L.way.bench]) === was, `${label}: laying its festival changed the level`);
   errors.push(...F.validateFestival(L, X, alone.people).map((e) => `${label}: ${e.replace(`${name}: `, '')}`));
-  if (!X.ring || !X.dash) return about;
+  if (!X.ring || !X.dash || !X.over) return about;
+  const { batch } = await load('town-shapes.js'), rope = batch();
+  N.hangWashing(rope, [{ a: [0, 3, 0], b: [5, 3, 0], sag: 0.35, cloths: [] }], () => null);
+  expect(rope.triangles === F.CORD, `festival-lay.js: a cord is ${rope.triangles} triangles, not the ${F.CORD} counted`);
+  expect(X.strings.length + 1 === Math.min(cords.length + 1, F.LAY.string.most) && (X.dark !== null) === (cords.length >= F.LAY.string.most), `${label}: ${X.strings.length} of its ${cords.length} lanes are lit`);
   // (and the rules bite: each thing put where it shouldn't be is said)
   if (I === world.home) {
     const board = L.places.find((Q) => Q.id === 'board'), someone = alone.people.find((Q) => !Q.route && Q.kind === 'folk'), [A, B] = X.stalls, low = (p) => ({ ...p, y: p.y - 1.5 });
     const wrong = { 'a ring at the quest board': { ring: { ...X.ring, x: board.x, z: board.z } }, 'a ring on a slope': { ring: { ...X.ring, ...L.town.at(0, 50) } }, 'a stall on somebody': { stalls: [{ ...A, x: someone.x, z: someone.z }, B] }, 'two stalls in one': { stalls: [A, { ...A, game: B.game }] },
-      'the dash twice': { stalls: [A, { ...B, game: A.game }] }, 'a string at head height': { strings: [X.strings[0].map(low)] }, 'a lantern short': { dash: { ...X.dash, lanterns: X.dash.lanterns.slice(1) } }, 'a lantern in the ring': { dash: { ...X.dash, lanterns: [{ ...X.ring.spots[0] }, ...X.dash.lanterns.slice(1)] } }, 'a lantern off the ground': { dash: { ...X.dash, lanterns: X.dash.lanterns.map((p, i) => (i ? p : low(p))) } } };
-    for (const [what, W1] of Object.entries(wrong)) { const Y = { ...X, ...W1 }; Y.solids = Y.stalls.flatMap(F.stallSolids); expect(F.validateFestival(L, Y, alone.people).length, `festival-lay.js: nothing is said of ${what}`); }
+      'the dash twice': { stalls: [A, { ...B, game: A.game }] }, 'a string at head height': { strings: [X.strings[0].map(low)] }, 'a string beside the dance': { over: { ...X.over, lanterns: X.over.lanterns.map((p) => ({ ...p, x: p.x + 2, z: p.z + 2 })) } }, 'a pole in the ring': { over: { ...X.over, a: { ...X.over.a, x: X.ring.x, z: X.ring.z } } }, 'a pole on somebody': { over: { ...X.over, a: { ...X.over.a, x: someone.x, z: someone.z, y: someone.y } } }, 'nine strings': { strings: [...X.strings, X.strings[0]] },
+      'a lantern short': { dash: { ...X.dash, lanterns: X.dash.lanterns.slice(1) } }, 'a lantern in the ring': { dash: { ...X.dash, lanterns: [{ ...X.ring.spots[0] }, ...X.dash.lanterns.slice(1)] } }, 'a lantern off the ground': { dash: { ...X.dash, lanterns: X.dash.lanterns.map((p, i) => (i ? p : low(p))) } } };
+    for (const [what, W1] of Object.entries(wrong)) { const Y = { ...X, ...W1 }; Y.solids = [...Y.stalls.flatMap(F.stallSolids), ...F.poleSolids(Y.over)]; expect(F.validateFestival(L, Y, alone.people).length, `festival-lay.js: nothing is said of ${what}`); }
   }
   // (a share of the house paid while a festival is on moves nothing of it)
   if (I.house !== undefined) { const O = await laid({ ...I, house: I.house ? 0 : 3 }); expect(JSON.stringify(F.layFestival(O.L, name, O.kit.near.cords)) === JSON.stringify(X), `${label}: its festival moves as the house is mended`); }

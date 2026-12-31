@@ -5,11 +5,14 @@
 //       ring      { x, y, z, r, rise, spots, watch, crossed }: the dance, on the quay (in the camp, by a fire): eight to dance, where to
 //                 watch from, and whose walk goes through it (they have to be among the dancers, or stand still that night)
 //       stalls    [{ game, x, y, z, yaw, stand, keep }]: the town's two games: where you stand to play, and who keeps it
-//       strings   [[{ x, y, z }]]: the lanterns on each cord the washing hangs from (`cords`: the near kit's)
+//       over      { a, b, sag, lanterns }: the string over the dance, on two poles of its own (each { x, y, z, top })
+//       strings   [[{ x, y, z }]]: the lanterns on each cord the washing hangs from (`cords`: the near kit's), all but
+//                 the farthest from the dance where there would be more than `LAY.string.most` with the one over it
+//       dark      which cord that is (its place in `cords`; null: none): it is taken in for the festival, and hangs over the dance
 //       lost      { favour: [{ x, y, z }] }: what a `find` has you look for
 //       spots     { favour: [{ x, y, z }] }: where a `go` is done, and the doors of a round by doors
 //       dash      { from, lanterns }: the lantern dash, from its stall, in the order it is shortest in
-//       solids    what of it you walk into (the stalls); errors: what found no room
+//       solids    what of it you walk into (the stalls, the two poles); errors: what found no room
 //   walkFestival(L, F)            the level with it in it; L is left as it was
 //   validateFestival(L, F, people)   what is wrong with where things are
 //   festivalCost(F, cords, low)   what it adds to a town by night, in draws and triangles
@@ -17,7 +20,7 @@
 import { FESTIVAL } from './config.js';
 import { FAVOURS, gamesOf } from './festival-rules.js';
 import { overlaps } from './ashore/collide.js';
-import { obox } from './ashore/shapes.js';
+import { cyl, obox } from './ashore/shapes.js';
 import { surfaceAt } from './ashore/town-level.js';
 import { TOWN_WALK, inPlan, spanOf } from './ashore/town-ways.js';
 import { BODY, GUEST_SPOTS, placePeople, roomAt } from './town-people.js';
@@ -29,13 +32,14 @@ import { headingOf } from './util.js';
  * The room things take (m). `ring`: its radius to the dancers' middles, how many dance, the level ground it clears, how much
  * that may rise from edge to edge (`slope`: on the camp's beach, which is level nowhere), and how far out the rest watch from, with how much room round them (a wall at your back is in the camera's way). `stall`: half its width and depth (you walk into it),
  * where you stand before it and its keeper behind, and the level ground it clears (across, behind, before). `string`: lanterns
- * on a cord (`least` where there is no room for them all, `apart` at the nearest), one's size, how far it hangs under it and how high over the street; `apart`: how far things keep from a place's spot, from people, from a
+ * on a cord (`least` where there is no room for them all, `apart` at the nearest), one's size, how far it hangs under it, how high over the street, and how many strings a town may have (`most`: what it costs); `over`: the string over the dance, how far out its poles stand (`near` to `far`), their size, how high its cord is over the highest ground under it, its sag, and how far its lanterns are apart; `apart`: how far things keep from a place's spot, from people, from a
  * townsfolk's way and from each other (`dance`: how much a stall minds each metre from the ring); `lost`, `dash`: how far from who lost them and from each other things lie, and lanterns.
  */
 export const LAY = {
   ring: { r: 1.3, dance: 8, clear: 1.95, rise: 0.3, watch: 3.1, elbow: 1, slope: 0.8 },
   stall: { hw: 1.25, hd: 0.85, stand: 1.5, keep: 1.3, across: 1.5, behind: 1.7, before: 2.3, rise: 0.25, slope: 0.6 },
-  string: { each: 5, least: 3, apart: 0.55, size: 0.3, tall: 0.36, hang: 0.08, headroom: 2 },
+  string: { each: 5, least: 3, apart: 0.55, size: 0.3, tall: 0.36, hang: 0.08, headroom: 2, most: 8 },
+  over: { near: 2.4, far: 4.4, r: 0.07, high: 3, sag: 0.35, apart: 0.8 },
   apart: { place: 1.7, person: 0.75, way: 0.55, stalls: 5.5, dance: 0.2 },
   lost: { near: 7, far: 42, apart: 7, one: 18, room: 0.45 },
   dash: { lanterns: 8, near: 9, far: 46, apart: 9, reach: 1.2 },
@@ -183,6 +187,36 @@ function hang(L, C) {
   return Array.from({ length: n }, (_, i) => on(n > 1 ? u0 + inset + ((u1 - u0 - 2 * inset) * i) / (n - 1) : (u0 + u1) / 2));
 }
 
+/**
+ * The string over ring C: a cord from pole to pole straight over the middle of it, five lanterns on the middle of the cord. The
+ * poles stand outside the ring, clear of `keep`, the places, who stands about and everybody's way, and in front of nobody who
+ * watches if they can. Null where there is nowhere for them.
+ */
+function overDance(L, R, C, watch, stalls) {
+  const { over, string, apart } = LAY, feet = [];
+  const free = (p) => Number.isFinite(R.room(p.x, p.z)) && R.spots.every((P) => gap(P, p) > apart.place) && [...R.still, ...R.guests].every((P) => gap(P, p) > apart.person) && wayGap(R.people, p) > apart.way + over.r
+    && gap(L.spawn, p) > 3 && stalls.every((S) => gap(S, p) > 2.4 && gap(S.stand, p) > 1.1 && gap(S.keep, p) > 0.9) && !stalls.some((S) => segGap(p, S, S.stand) < 1);
+  for (let k = 0; k < 32; k++) for (let r = over.near; r <= over.far + 0.01; r += 0.4) {
+    const x = C.x + Math.cos((k / 32) * TAU) * r, z = C.z + Math.sin((k / 32) * TAU) * r, near = watch.reduce((m, P) => Math.min(m, gap(P, { x, z })), Infinity);
+    if (free({ x, z })) feet.push({ k, r, x, z, y: L.groundAt(x, z), cost: Math.abs(r - 2.8) + (near < BODY.r + over.r + 0.12 ? 2 : 0) });
+  }
+  let best = null;
+  for (const a of feet) if (a.k < 16) for (const b of feet) {
+    if (b.k !== a.k + 16 || (best && a.cost + b.cost >= best.cost)) continue;
+    const at = (u) => ({ x: a.x + (b.x - a.x) * u, z: a.z + (b.z - a.z) * u });
+    let ground = Math.max(a.y, b.y);
+    for (let u = 0; u <= 1; u += 0.1) { const p = at(u); ground = Math.max(ground, L.groundAt(p.x, p.z)); }
+    const top = ground + over.high, l = gap(a, b), mid = a.r / l, on = (u) => ({ ...at(u), y: top - over.sag * 4 * u * (1 - u) - string.hang });
+    const lanterns = Array.from({ length: string.each }, (_, i) => on(mid + ((i - (string.each - 1) / 2) * over.apart) / l));
+    if (!lanterns.every((p) => hangs(L, p)) || ![0.02, 0.1, 0.9, 0.98].every((u) => hangs(L, on(u)))) continue;
+    const pole = (P) => ({ x: P.x, y: P.y, z: P.z, top });
+    best = { cost: a.cost + b.cost, over: { a: pole(a), b: pole(b), sag: over.sag, lanterns } };
+  }
+  return best && best.over;
+}
+/** The two poles as you walk into them. */
+export const poleSolids = (O) => (O ? [O.a, O.b].map((P) => cyl(P.x, P.z, LAY.over.r, P.y - 0.3, P.top, 'wood')) : []);
+
 // ------------------------------------------------------------------ lost things, spots and the dash
 /** Spots along the streets, a little to each side of the middle, with room, clear of everybody and of `keep` ([{ x, z, r }]). */
 function streetSpots(L, R, keep, along = null) {
@@ -262,14 +296,19 @@ function doors(L, R, keep, n, home) {
 export function layFestival(L, port, cords = []) {
   const errors = [], R = roomOf(L, port), games = gamesOf(port), miss = (what) => { errors.push(`${port}: no room for ${what}`); return null; };
   const best = square(L, R), who = (id) => R.people.find((P) => P.id === id);
-  if (!best) return { port, ring: null, stalls: [], strings: [], lost: {}, spots: {}, dash: null, solids: [], errors: [`${port}: no room for the ring and two stalls`] };
+  if (!best) return { port, ring: null, stalls: [], over: null, strings: [], dark: null, lost: {}, spots: {}, dash: null, solids: [], errors: [`${port}: no room for the ring and two stalls`] };
   const { C } = best, ring = { x: C.x, y: C.y, z: C.z, r: LAY.ring.r, rise: C.rise, watch: C.watch, crossed: R.people.filter((P) => P.route && wayGap([P], C) < LAY.ring.r + BODY.r * 2 + 0.1).map((P) => P.id) };
   ring.spots = Array.from({ length: LAY.ring.dance }, (_, k) => { const a = (k / LAY.ring.dance) * TAU, x = C.x + Math.cos(a) * ring.r, z = C.z + Math.sin(a) * ring.r; return { x, y: L.groundAt(x, z), z, yaw: headingOf(C.x - x, C.z - z) }; });
   const stalls = best.stalls.map(({ x, y, z, yaw, stand, keep }, i) => ({ game: games[i], x, y, z, yaw, stand, keep })), solids = stalls.flatMap(stallSolids);
   ring.watch = ring.watch.filter((p) => roomAt(L, p.x, p.z) && stalls.every((S) => !stallSolids(S).some((c) => inPlan(c, p.x, p.z, BODY.r)) && gap(S.keep, p) > BODY.apart));
-  const strings = cords.map((C) => hang(L, C));
+  const over = overDance(L, R, C, ring.watch, stalls) || miss('a string over the dance');
+  solids.push(...poleSolids(over));
+  if (over) ring.watch = ring.watch.filter((p) => [over.a, over.b].every((P) => gap(P, p) > BODY.r + LAY.over.r));
+  const strings = cords.map((K) => hang(L, K)), from = (S) => (S.length ? gap(S[S.length >> 1], ring) : Infinity);
+  const dark = over && strings.length >= LAY.string.most ? strings.reduce((m, S, i) => (from(S) > from(strings[m]) ? i : m), 0) : null;
+  if (dark !== null) strings.splice(dark, 1);
   // ---- what is on the ground to be found, and stood at: off the ring, the stalls and each other
-  const keep = [{ ...ring, r: LAY.ring.watch + 0.4 }, ...stalls.flatMap((S) => [{ ...S, r: 2.4 }, { ...S.stand, r: 1.4 }]), { ...L.spawn, r: 3 }], lost = {}, spots = {};
+  const keep = [{ ...ring, r: LAY.ring.watch + 0.4 }, ...stalls.flatMap((S) => [{ ...S, r: 2.4 }, { ...S.stand, r: 1.4 }]), { ...L.spawn, r: 3 }, ...(over ? [over.a, over.b].map((P) => ({ ...P, r: 1.3 })) : [])], lost = {}, spots = {};
   for (const F of FAVOURS[port] || []) {
     const A = who(F.who);
     if (!A) { miss(`the ${F.who} who asks for ${F.id}`); continue; }
@@ -285,7 +324,7 @@ export function layFestival(L, port, cords = []) {
   }
   const D = LAY.dash, home = stalls[0].stand, tour = spread(streetSpots(L, R, keep), D.lanterns, home, D);
   if (!tour) miss('the dash\'s lanterns');
-  return { port, ring, stalls, strings, lost, spots, dash: tour && { from: home, lanterns: round(home, tour) }, solids, errors };
+  return { port, ring, stalls, over, strings, dark, lost, spots, dash: tour && { from: home, lanterns: round(home, tour) }, solids, errors };
 }
 
 /** Level L with festival F in it, to walk: the stalls among its colliders, and their awnings over your head, in a camera's way and not in yours. */
@@ -330,12 +369,25 @@ export function validateFestival(L, F, people) {
   }
   if (gap(...F.stalls) < apart.stalls - 0.01) bad('the two stalls are on top of each other');
   // ---- the strings: over your head, and clear of the houses
-  for (const S of F.strings) {
+  if (F.strings.length + 1 > string.most) bad(`has ${F.strings.length + 1} strings, over ${string.most}`);
+  for (const S of [...F.strings, ...(F.over ? [F.over.lanterns] : [])]) {
     if (S.length < string.least || S.length > string.each) bad(`a string has ${S.length} lanterns`);
     for (const p of S) {
       const foot = p.y - string.tall, high = foot - surfaceAt(L, p.x, p.z, foot);
       if (high < string.headroom) bad(`a lantern on a string at ${at(p)} hangs ${high.toFixed(2)} m over the street`);
       else if (!hangs(L, p)) bad(`a lantern on a string at ${at(p)} hangs inside something`);
+    }
+  }
+  // ---- the one over the dance: over the middle of it, its poles on clear ground outside it, off everybody's way
+  if (F.over) {
+    const { a, b, lanterns } = F.over;
+    if (gap(lanterns[lanterns.length >> 1], R) > 0.3) bad('the string over the dance is not over its middle');
+    for (const P of [a, b]) {
+      if (Math.abs(L.groundAt(P.x, P.z) - P.y) > 0.01 || !roomAt(L, P.x, P.z)) bad(`a pole of the dance's string at ${at(P)} has no room`);
+      off(P, 'a pole of the dance\'s string', apart.place - 0.01, apart.person - 0.01);
+      if (gap(P, R) < ring.clear + 0.3) bad(`a pole of the dance's string at ${at(P)} is in the ring`);
+      if (wayGap(people, P) < BODY.r + LAY.over.r) bad(`somebody walks into the pole at ${at(P)}`);
+      for (const S of F.stalls) if (gap(P, S) < 1.9 || gap(P, S.stand) < 0.9 || gap(P, S.keep) < 0.85) bad(`a pole of the dance's string at ${at(P)} is at a stall`);
     }
   }
   // ---- what is lost, stood at and raced for: as many as there should be, on the ground, off all the rest and each other
@@ -365,20 +417,23 @@ export const FESTIVAL_PARTS = {
   stall: [POST(-1.2, -0.8, 2.2), POST(1.2, -0.8, 2.2), POST(-1.2, 0.8, 1.9), POST(1.2, 0.8, 1.9), ['box', 'counter', 2.5, 0.1, 1.4, 0, 0.9, 0], ['box', 'awning', 2.9, 0.1, 2.2, 0, 2.1, 0],
     ['box', 'sign', 1.2, 0.34, 0.05, 0, 1.7, 1.12], ['hip', 'goods', 0.4, 0.3, 0.4, -0.7, 1, 0], ['hip', 'goods', 0.4, 0.3, 0.4, 0, 1, 0], ['hip', 'goods', 0.4, 0.3, 0.4, 0.7, 1, 0]],
   lantern: [['box', 'paper', 0.3, 0.36, 0.3, 0, -0.36, 0, 't'], ['hip', 'cap', 0.36, 0.08, 0.36, 0, 0, 0]],
+  pole: [POST(0, 0, 3.2)],
   lost: [['box', 'lost', 0.3, 0.2, 0.2, 0, 0, 0, 'u']],
   own: 200,
 };
 const PLAIN = [['box', 'paper', 0.3, 0.4, 0.3, 0, -0.36, 0]];   // (a lantern on Low: no cap)
+/** A cord, as town-near.js hangs one (the `festival` check counts it). */
+export const CORD = 64;
 const WHITE = hexColor('#ffffff'), SHEET = 4;   // (a cloth on a cord: two triangles, from both sides)
 const count = (parts) => { const B = batch(); emit(B, { x: 0, y: 0, z: 0, yaw: 0 }, parts, () => WHITE); return B.triangles; };
 
 /**
  * What festival F adds to its town, `cords` being the near kit's (their washing comes in for it): { calls, triangles }. The strings,
- * the stalls and the town's own thing are laid with the near kit and take no draw, but are inked as it is, on all but Low; what is
+ * the stalls and the town's own thing are laid with the near kit and take no draw, but are inked as it is, on all but Low; the cord over the dance is the dark lane's, where there is one; what is
  * picked up or moves is a draw of its own, and the fireworks another.
  */
 export function festivalCost(F, cords, low = false) {
-  const lantern = count(low ? PLAIN : FESTIVAL_PARTS.lantern), laid = F.strings.reduce((n, S) => n + S.length, 0) * lantern + F.stalls.length * count(FESTIVAL_PARTS.stall) + FESTIVAL_PARTS.own - cords.reduce((n, C) => n + C.cloths.length, 0) * SHEET;
+  const lantern = count(low ? PLAIN : FESTIVAL_PARTS.lantern), laid = F.strings.reduce((n, S) => n + S.length, 0) * lantern + F.stalls.length * count(FESTIVAL_PARTS.stall) + (F.over ? F.over.lanterns.length * lantern + 2 * count(FESTIVAL_PARTS.pole) + CORD : 0) - (F.dark === null ? 0 : CORD) + FESTIVAL_PARTS.own - cords.reduce((n, C) => n + C.cloths.length, 0) * SHEET;
   const loose = (F.dash?.lanterns.length || 0) * lantern + Object.values(F.lost).reduce((n, l) => n + (l?.length || 0), 0) * count(FESTIVAL_PARTS.lost);
   return { calls: FESTIVAL.needs.calls, triangles: laid * (low ? 1 : 2) + loose };
 }
