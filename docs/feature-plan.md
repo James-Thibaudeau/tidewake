@@ -1114,7 +1114,17 @@ How it was held to the same picture:
   pixel, and from the water up to 0.6% of the picture a little different, all of it far trees' edges and the sea's reflection of them.
 - On Low, the board and the pier in all thirteen towns, at noon: nothing but clouds, foam and a scarf, which differ between two runs of the old build too.
 - In the game on High, 40 ways round from five spots with a low sun, each drawn cut and uncut in the same moment: no tree and no shadow missing. The same for a pan and two walks, frame by frame.
+- The ten places of `views()`, on Low and High, each drawn both ways in the same moment (every plant whole, then cut): the five on foot are the same to the pixel (the ridge walk's was in
+  cloud, which proves little), the five at sea differ in up to 0.55% of the picture on High and 0.29% on Low.
 - Making the lists takes about 0.1 ms a frame while you turn (Port Haven, 19 islands). The far ones' meshes take 7 to 20 MB on High.
+
+Milliseconds on the development Mac, whose graphics card other things were using, so only two ways of drawing the same view turn and turn about can be trusted: on High
+0.3 to 1.3 ms a frame less in towns with many trees (Port Haven, Lanternfall, Northwatch, Brightwater, Windrest), and nothing that can be told from noise (±0.3) in Coralgate, Frostharbor and Driftwood Landing. On Low
+`foot()` reads the same before and after: this Mac isn't held up by triangles there. What a phone makes of it is still not known.
+
+![Port Haven from a deck on High, before and after](images/trees-far.jpg)
+
+![The same trees six times the size, before and after](images/trees-far-close.jpg)
 
 Not done: nobody has walked it by hand, and no phone has been measured. Levels ashore on ordinary islands draw their trees as before.
 
