@@ -29,7 +29,7 @@ export const RANGES = {
 };
 
 // The letters a rhythm pattern is written in.
-export const DRUMS = { d: 'framedrum', b: 'bodhran', s: 'shaker' };
+export const DRUMS = { d: 'framedrum', b: 'bodhran', s: 'shaker', c: 'clap' };
 
 // A theme: its key, how a bar divides (`steps` to the bar, `beats` of them
 // felt), and its phrases. A phrase is some bars of chords with a tune over
@@ -581,6 +581,72 @@ CUES.under = {
     deep: { voice: 'horn', vol: 0.5, from: 3, oct: 3, pattern: '1 - - - - - 5 -' },
     sparkle: { voice: 'celesta', vol: 0.4, from: 3, oct: 5, pattern: '. . 8 . . 5 . 3' },
     drums: { vol: 0.3, from: 3, pattern: 'd . . . d . . .' },
+  },
+};
+
+// Festival nights (Phase 28.5): the dance on the quay, one tune for every town. A reel in D
+// major, the key of a port's own tune, so it comes in as you step ashore with no bar
+// between. The first part runs up the chord, leans on the top of it and tumbles back; the
+// second climbs the same figure a step a bar to the top; the third swings through B
+// minor on long notes, three and three and two; and the last time round it is
+// grandfather's tune, at a dance. The parts end on three stamps.
+THEMES.quayside = {
+  key: 'D major', steps: 8, beats: 4,
+  phrases: {
+    reel: {
+      chords: 'D | G | D | A',
+      tune: 'A4 D5 F#5 A5 - F#5 D5 F#5 | G5 - B5 G5 D5 G5 B5 A5 | F#5 - A5 F#5 D5 E5 F#5 D5 | E5 - C#5 E5 A4 - - -',
+    },
+    reel2: {
+      chords: 'D | G | D A | D',
+      tune: 'A4 D5 F#5 A5 - F#5 D5 F#5 | G5 - B5 G5 D5 G5 B5 A5 | F#5 A5 F#5 D5 E5 D5 C#5 E5 | D5 - A4 - D5 - . .',
+    },
+    climb: {
+      chords: 'D | G | A | D',
+      tune: 'F#5 - A5 F#5 D5 F#5 A5 - | G5 - B5 G5 D5 G5 B5 - | A5 - C#6 A5 E5 A5 C#6 - | D6 - A5 F#5 D5 - A4 -',
+    },
+    climb2: {
+      chords: 'D | G | A | D',
+      tune: 'F#5 - A5 F#5 D5 F#5 A5 - | G5 - B5 G5 D5 G5 B5 - | A5 B5 A5 G5 F#5 E5 C#5 E5 | D5 - A4 - D5 - . .',
+    },
+    swing: {
+      chords: 'Bm | G | D | A',
+      tune: 'B4 - - D5 F#5 - - D5 | G5 - - F#5 D5 - B4 - | A4 - - D5 F#5 - - A5 | E5 - - F#5 E5 - C#5 -',
+    },
+    swing2: {
+      chords: 'Bm | G | Em | A',
+      tune: 'B4 - - D5 F#5 - - B5 | B5 - - G5 D5 - G5 - | G5 - - F#5 E5 - G5 - | A5 - - B5 C#6 - E5 -',
+    },
+    // his tune (`tidewake`, its last phrase), quick
+    home: {
+      chords: 'D | G | A | D',
+      tune: 'D5 D5 D5 E5 F#5 - A5 F#5 | B5 - A5 G5 F#5 - E5 G5 | F#5 - E5 - C#5 - E5 C#5 | D5 - A4 - D5 - . .',
+    },
+  },
+};
+
+// A town's festival, on foot: more of it the nearer you are to the dance, and only the first
+// level by day (festivalLevel in music-cues.js). By day, or streets away, a squeezebox by itself
+// over warm strings and a guitar; nearer, a fiddle takes the tune with it, with a hand drum and a
+// ukulele chopping between the beats; at the ring a whistle goes over the top, a second
+// drum comes in and everybody claps on two and four. The dancers never stop, so it is `eager` and
+// never rests: the form is long (48 bars, 80 seconds) so that it wears well. `plain`: rain
+// doesn't stop a festival, and the night's colour would take its drums away. The fiddle and
+// the clapping are layers that Low keeps. 144 beats a minute: a step a beat for whoever dances.
+CUES.festival = {
+  theme: 'quayside', tempo: 144, gain: 0.84, plain: true, urgent: true, eager: true,
+  form: ['reel', 'reel2', 'reel', 'reel2', 'climb', 'climb2', 'climb', 'climb2', 'swing', 'swing2', 'reel', 'home'], rest: [0, 0],
+  drift: 'D | G | D | A',
+  layers: {
+    bed: { voice: 'strings', vol: 0.4, oct: 3 },
+    bass: { voice: 'guitar', vol: 0.7, from: 1, oct: 2, pattern: '1 - 5 - 8 - 5 -' },
+    melody: { voice: 'squeezebox', vol: 1.35, from: 1 },
+    fiddle: { voice: 'fiddle', vol: 1.05, from: 2 },
+    counter: { voice: 'ukulele', vol: 0.42, from: 2, oct: 4, pattern: '. 3 . 5 . 3 . 5' },
+    rhythm: { vol: 0.42, from: 2, pattern: 'd . . d . . d .' },
+    drums: { vol: 0.3, from: 3, pattern: 'b s b s b s b b' },
+    claps: { vol: 0.8, from: 3, pattern: '. . c . . . c .' },
+    descant: { voice: 'whistle', vol: 0.32, from: 3, shift: 12 },
   },
 };
 

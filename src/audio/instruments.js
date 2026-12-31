@@ -19,6 +19,7 @@ import { hz } from '../music/notation.js';
 //           knock: a mallet's tap
 //   pipe    breath: how much air is in the note; attack: seconds; vibrato: cents
 //   brass   attack: seconds for the tone to open up; bright: how far above the note it opens
+//   clap    hands: how many people, never quite together
 //   drum    from, to: the skin's pitch as it falls, Hz; ring: seconds; slap: Hz of the hand's noise
 export const VOICES = {
   guitar: { kind: 'pluck', ring: 2.2, soft: 0.8, bright: 4, body: 190, level: 0.1 },
@@ -37,10 +38,11 @@ export const VOICES = {
   framedrum: { kind: 'drum', from: 96, to: 58, ring: 0.42, slap: 320, level: 0.1 },
   bodhran: { kind: 'drum', from: 142, to: 86, ring: 0.2, slap: 750, level: 0.1 },
   shaker: { kind: 'shake', level: 0.05 },
+  clap: { kind: 'clap', hands: 4, level: 0.1 },
 };
 for (const [name, V] of Object.entries(VOICES)) V.name = name;
 
-const KINDS = { pluck: 'playPluck', bell: 'playBell', reed: 'playReed', pipe: 'playPipe', bow: 'playBow', brass: 'playBrass', pad: 'playPad', drum: 'playDrum', shake: 'playShake' };
+const KINDS = { pluck: 'playPluck', bell: 'playBell', reed: 'playReed', pipe: 'playPipe', bow: 'playBow', brass: 'playBrass', pad: 'playPad', drum: 'playDrum', shake: 'playShake', clap: 'playClap' };
 
 export class Instruments {
   /**
@@ -262,5 +264,14 @@ export class Instruments {
     g.gain.exponentialRampToValueAtTime(0.0006, t + 0.09);
     s.connect(hp); hp.connect(g); g.connect(dest);
     s.start(t, (t * 7.3) % 1.5); s.stop(t + 0.12);
+  }
+
+  playClap(V, midi, t, dur, vol, dest) {
+    for (let i = 0; i < V.hands; i++) this.handClap(t + (i ? Math.random() * 0.028 : 0), vol * (i ? 0.45 + Math.random() * 0.3 : 0.8), dest);
+  }
+
+  /** One pair of hands, once: a short slap with a hollow in it (the score's claps and a festival's applause: audio/festival.js). */
+  handClap(t, vol, dest = this.sfx) {
+    this.slowNoise(t, 0.12, { type: 'bandpass', freq: 1150 + Math.random() * 850, q: 1.6, vol, attack: 0.001, fade: 0.018, dest });
   }
 }

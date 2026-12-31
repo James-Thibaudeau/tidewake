@@ -11,6 +11,7 @@ import { SoundSystem } from '../audio.js';
 import { VOICES } from '../audio/instruments.js';
 import { YETI_SOUNDS } from '../audio/yeti.js';
 import { DIVE_SOUNDS } from '../audio/dive.js';
+import { FESTIVAL_SOUNDS } from '../audio/festival.js';
 import { CUES, RANGES, DRUMS, STINGS } from './themes.js';
 import { noteMidi, noteName, parseKey } from './notation.js';
 
@@ -26,6 +27,8 @@ const HELP = `jukebox
   sound(name, opts?)      one of the Yeti's sounds (${YETI_SOUNDS.join(' | ')}): sound('yeti-wail', { near: 0 })
                           for the wail far off, 1 right there; opts.volume 0-1, as by distance.
                           Or one of a dive's (${DIVE_SOUNDS.join(' | ')}): sound('dive-breath', { low: true })
+                          Or a festival's (${FESTIVAL_SOUNDS.join(' | ')}): sound('dash-lantern', { n: 8 })
+                          for the last of eight, sound('ring-on', { n: 3 }), sound('cups-slide', { dur: 0.2 })
   under(on?)              the world as heard under water: the on-foot sounds dulled and the bed of water (the
                           score and a dive's own sounds are not muffled); under(false) comes back up
   measureSounds(list?)    each of those (or [name, opts] pairs), offline: loudness over the samples above -40 dB, peak,
@@ -90,8 +93,8 @@ function note(voice, name) {
   return `${voice} ${noteName(run[0])} to ${noteName(run[run.length - 1])}`;
 }
 
-// Every sound effect the page offers: the Yeti's (audio/yeti.js) and a dive's (audio/dive.js).
-const SOUNDS = [...YETI_SOUNDS, ...DIVE_SOUNDS];
+// Every sound effect the page offers: the Yeti's (audio/yeti.js), a dive's (audio/dive.js) and a festival's (audio/festival.js).
+const SOUNDS = [...YETI_SOUNDS, ...DIVE_SOUNDS, ...FESTIVAL_SOUNDS];
 
 /** One of those sound effects, as the game would play it. */
 function sound(name, opts = {}) {
@@ -113,7 +116,7 @@ function under(on = true) {
 }
 
 /** The sound effects, each alone through an offline context: loudness over the part that sounds (above -40 dB), peak, clipped. */
-async function measureSounds(list = [...SOUNDS.map((n) => [n, {}]), ['yeti-wail', { near: 0 }], ['snow-splat', { hit: true }], ['snow-splat', { big: true }], ['dive-breath', { low: true }]]) {
+async function measureSounds(list = [...SOUNDS.map((n) => [n, {}]), ['yeti-wail', { near: 0 }], ['snow-splat', { hit: true }], ['snow-splat', { big: true }], ['dive-breath', { low: true }], ['ring-on', { n: 3 }], ['cups-slide', { dur: 0.2 }], ['dash-lantern', { n: 8 }]]) {
   const rows = [];
   for (const [name, opts] of list) {
     const sr = 44100, ctx = new OfflineAudioContext(2, sr * 6, sr), S = new SoundSystem();
@@ -232,6 +235,12 @@ function build() {
   const underTick = el('input', { type: 'checkbox' });
   underTick.addEventListener('change', () => under(underTick.checked));
   dives.append(el('label', {}, underTick, 'Under water (the world muffled, the helmet breathing)'));
+  const fest = el('div', { className: 'row' });
+  for (const [label, name, opts] of [...FESTIVAL_SOUNDS.map((n) => [n, n, {}]), ['ring-on, the third', 'ring-on', { n: 3 }], ['cups-slide, quick', 'cups-slide', { dur: 0.2 }], ['dash-lantern, the eighth', 'dash-lantern', { n: 8 }]]) {
+    const b = el('button', { textContent: label });
+    b.addEventListener('click', () => sound(name, opts));
+    fest.append(b);
+  }
   const measureBtn = el('button', { textContent: 'Measure every cue' });
   measureBtn.addEventListener('click', async () => {
     report.textContent = 'Measuring…';
@@ -258,6 +267,8 @@ function build() {
     el('p', { className: 'small', textContent: 'The Yeti\'s, as the game plays them: his wail (far off, then near), his call when free and its answer, a roar, his laugh; a snowball thrown, landing, landing on you, the great roller, a rope whipping back.' }),
     dives,
     el('p', { className: 'small', textContent: 'A dive\'s: over the side, a breath of bubbles, the hose going taut, ducking into an air bell, the dial full, running low, the last bubbles, the haul up and out, set back at a bell. Tick the box to hear the cue "under" as on a dive, with the helmet breathing over it.' }),
+    fest,
+    el('p', { className: 'small', textContent: 'A festival night\'s: the crowd as the fireworks begin, applause; a ring thrown, on a post, missed; two cups changing places, the right one, an empty one; a lantern touched in the dash; a game won. The cue is "festival": 1 is by day or streets away, 2 near the dance, 3 at the ring.' }),
     el('h2', { textContent: 'Instruments' }), voices,
     el('p', { className: 'small', textContent: 'Each plays a run up its range, then one long note.' }),
     el('h2', { textContent: 'Levels' }), el('div', { className: 'row' }, measureBtn), report,

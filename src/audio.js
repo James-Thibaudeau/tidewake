@@ -14,6 +14,7 @@
 //                   a rope whipping back
 //   dive.js         under water: the world muffled, the bed of water, the helmet's bubbles, the hose,
 //                   an air bell, running low, the haul up
+//   festival.js     a festival night: the crowd's cheer and clapping, and the stalls' rings, cups, lanterns and win
 //   ashore.js       footsteps, jump and land, the coin chime, the chest
 //                   fanfare and an island's ambience
 //   instruments.js  the score's instruments (this.voice) and its reverb
@@ -26,6 +27,7 @@ import { EruptionSounds } from './audio/eruption.js';
 import { RivalSounds } from './audio/rival.js';
 import { YetiSounds } from './audio/yeti.js';
 import { DiveSounds } from './audio/dive.js';
+import { FestivalSounds } from './audio/festival.js';
 import { Instruments } from './audio/instruments.js';
 import { MusicPlayer } from './audio/music.js';
 
@@ -430,9 +432,9 @@ export class SoundSystem {
         this.noise(t + 0.12, 0.12, { type: 'bandpass', freq: 900, q: 2, vol: 0.12 });
         break;
       default:
-        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t) && !this.playYeti(name, opts, t) && !this.playDive(name, opts, t)) this.playAshore(name, opts, t, shift);
+        if (!this.playRival(name, opts, t, key) && !this.playEruption(name, opts, t) && !this.playFirework(name, opts, t) && !this.playYeti(name, opts, t) && !this.playDive(name, opts, t) && !this.playFestival(name, opts, t, shift)) this.playAshore(name, opts, t, shift);
         break;
     }
   }
 }
-mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, YetiSounds, DiveSounds, Instruments, MusicPlayer);
+mixin(SoundSystem, AshoreSounds, FireworkSounds, EruptionSounds, RivalSounds, YetiSounds, DiveSounds, FestivalSounds, Instruments, MusicPlayer);
