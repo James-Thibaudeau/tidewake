@@ -9,8 +9,8 @@
 // coast-links.js. The plans for round islands (Gorge, Tower, Falls, Sinkhole,
 // Terraces) are built on it too: a plain island is its own coast, a plan may
 // cut water of its own into the ground (`cuts`), go down a face as well as up
-// (descend, into a ring's hole too) and, on a volcano (`volcanic`), be thrown
-// up a face by a steam vent (ventUp). `finish` fits the coins and hands back the layout, in the
+// (descend), be thrown up one on a volcano by a steam vent (ventUp), go through
+// a hill by a cave (coast-caves.js) and up a waterfall swimming (coast-swim.js). `finish` fits the coins and hands back the layout, in the
 // shape plans/climb.js gives, so the validator, the test climber, the
 // crabs and gulls and Sable all work on it.
 //
@@ -84,7 +84,7 @@ export function startCoast(I0, opts, spec) {
   const paths = [];  // ways off the main one (to the chest, to the second gold): nothing grows on them
   const surfaces = []; // the surface each walk is on (-1: the low ground)
   const C = { I, I0, T, B, rng, tier, diff, size, cfg, lim, biome, pool, look, shape, k, dir, toLevel, attempt, pos: null, on: -1, hopStairs: 0, paths, a0: 0,
-    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], boulders: [], calm: null, vents: [], inland: null,
+    spawn: null, exit: null, rowboat: null, summitAt: null, vault: null, cairn: null, gusts: [], ladders: [], vines: [], frames: [], boulders: [], caves: [], swims: [], calm: null, vents: [], inland: null,
     moves: opts.moves || [], notch: opts.notch || null };
   /** Is this island about move `m` (island-moves.js: 'ladder', 'vine', 'boulder'), as its own move or one of its others? */
   C.about = (m) => C.moves.includes(m);
@@ -519,13 +519,13 @@ export function startCoast(I0, opts, spec) {
     const low = walks.filter((w, i) => surfaces[i] < 0), all = (low.length ? low : walks).flat();
     fitCoins(B, T, rng, (i) => { const [x, z] = all[(i * 7 + 3) % all.length], a = i * 2.4; return { x: x + Math.cos(a) * 2.1, z: z + Math.sin(a) * 2.1 }; });
     for (const c of B.coins) if (!Number.isFinite(c.y)) c.y = 0.4;
-    const main = walks.slice(0, -1).flat(), at = (f) => { const p = main[Math.round((main.length - 1) * f)]; return p ? { x: p[0], z: p[1] } : null; };
+    const main = walks.slice(0, -1).filter((w) => !w.y).flat(), at = (f) => { const p = main[Math.round((main.length - 1) * f)]; return p ? { x: p[0], z: p[1] } : null; };
     const off = paths[0]?.[paths[0].length >> 1];
     return { biome, tier, size, diff, dir, a0: C.a0, T, pieces, colliders, route, branches: B.branches, walks, modules, coins: B.coins, caches, chests: B.chests, checkpoints,
       keepOut, spawn: C.spawn, exit: C.exit, rowboat: C.rowboat, summit: C.summitAt, vault: C.vault, arches: [], vents: C.vents,
       // (what gives way under you, by piece: hazards.js)
       crumbles: pieces.filter((p) => p.crumble).map((p) => ({ id: p.id, x: p.cx, y: p.top, z: p.cz })), pools: [], lava: false, ...(C.inland && { inland: C.inland }),
-      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, boulders: C.boulders, paths, calm: C.calm, spots: spots(),
+      gusts: C.gusts, ponds: [], cairn: C.cairn, frozen: false, snow: !!look.snow, ladders: C.ladders, vines: C.vines, frames: C.frames, boulders: C.boulders, caves: C.caves, swims: C.swims, paths, calm: C.calm, spots: spots(),
       relics: [at(0.25), at(0.5), at(0.75), C.vault ? { x: C.vault.x, z: C.vault.z } : null, off ? { x: off[0], z: off[1] } : at(0.1)] };
   };
   return C;
@@ -556,7 +556,7 @@ export function coastPlan(spec, build) {
       B.route.length = 0; B.route.push({ type: 'ground', x: p.x, z: p.z, y: p.y, edge: 'walk' });
       return { biome: C.biome, tier: C.tier, size: C.size, diff: C.diff, dir: C.dir, a0: C.a0, T, pieces: [], colliders: [], route: B.route, branches: [], walks: [[[p.x, p.z], [p.x + 0.01, p.z]]], modules: [],
         coins: [], caches: [], chests: [], checkpoints: [], keepOut: [], spawn: p, exit: C.exit || { x: p.x, y: p.y, z: p.z, r: 2.8 }, rowboat: C.rowboat || { x: p.x, y: 0, z: p.z, rot: 0 }, summit: { x: p.x, y: p.y, z: p.z }, vault: null,
-        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], vines: [], frames: [], boulders: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
+        arches: [], vents: [], crumbles: [], pools: [], lava: false, gusts: [], ponds: [], cairn: null, frozen: false, snow: false, ladders: [], vines: [], frames: [], boulders: [], caves: [], swims: [], paths: [], calm: null, spots: { beach: [], meadow: [], terrace: [] }, relics: [], noRoom: e.message };
     }
   }, { spec });
 }

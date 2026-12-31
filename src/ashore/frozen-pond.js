@@ -43,7 +43,7 @@ function toLine(pts, x, z) {
 export function placePond(L) {
   const T = L.T;
   if (!L.snow || !T.coast || L.ponds.length) return null; // (Climb lays its own as it goes, or has no room for one)
-  const walks = L.walks.filter((w) => w.length > 1), F = L.flower;
+  const walks = L.walks.filter((w) => w.length > 1 && !w.y), F = L.flower;
   const ways = [...walks, ...(L.paths || []), ...(F?.from ? [[F.from, [F.x, F.z]]] : []), ...[L.piece, L.hisCairn].filter(Boolean).map((S) => S.way)];
   // what stands on the ground, which stays as it was under it: [x, z, how far it spreads]
   const things = [

@@ -4,7 +4,7 @@
 // tiller or wheel with two-bone IK; on foot the feet follow a stride and the
 // legs are solved from them, so the knees, hips and shoulders move the way a
 // body does rather than swinging on their own. On a ladder the hands and
-// feet go from rung to rung (explorer-ladder.js); pushing a boulder they lean
+// feet go from rung to rung (explorer-ladder.js); up a waterfall they swim (explorer-swim.js); pushing a boulder they lean
 // in with both hands on it (explorer-push.js); on a boulder run they slide,
 // stagger and are flattened (explorer-run.js); on the Yeti's plateau they kneel
 // at a knot, take a snowball in the face and sit dazed (explorer-yeti.js).
@@ -24,6 +24,7 @@ import { faceGeometry } from './outfit-head.js';
 import { faceParams, acquireFace, releaseFace } from './outfit-face.js';
 import { HemCloth, TailCloth } from './explorer-cloth.js';
 import { poseLadder } from './explorer-ladder.js';
+import { poseSwim } from './explorer-swim.js';
 import { poseVine } from './explorer-vine.js';
 import { posePush } from './explorer-push.js';
 import { poseRun, restRun } from './explorer-run.js';
@@ -445,6 +446,7 @@ export class Explorer {
   update(dt, t, ctx) {
     if (this.pose === 'helm') this.updateHelm(dt, t, ctx);
     else if (ctx?.ladder) poseLadder(this, dt, t, ctx); // (on a ladder: explorer-ladder.js)
+    else if (ctx?.swim) poseSwim(this, dt, t, ctx); // (swimming up a waterfall: explorer-swim.js)
     else if (ctx?.vine) poseVine(this, dt, t, ctx); // (on a vine: explorer-vine.js)
     else {
       this.updateGround(dt, t, ctx);

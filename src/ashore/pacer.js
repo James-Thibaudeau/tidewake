@@ -95,7 +95,8 @@ function waypoints(L, groundY) {
   };
   const ground = (x, z) => ({ type: 'ground', x, z, y: groundY(x, z), edge: 'walk' });
   let wi = 0;
-  const followWalk = () => { const w = L.walks[wi++]; if (w) for (const [x, z] of w) add(ground(x, z)); };
+  // (a walk through a cave says how high it is: caves.js)
+  const followWalk = () => { const w = L.walks[wi++]; if (w) for (const [x, z] of w) add(w.y ? { ...ground(x, z), y: L.T.groundAt(x, z, w.y) } : ground(x, z)); };
   const R = L.route;
   add(R[0]);
   for (let i = 1; i < R.length; i++) {

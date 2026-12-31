@@ -165,7 +165,7 @@ src/
                   stairs.js + pieces.js + tropical-art.js + volcanic-art.js + cold-art.js
                   (island levels), plans.js (which plan lays out each island, and its
                   level's version in the save) + kit.js (what plans share) + plans/climb.js +
-                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-notch.js (a Spine's notches, down one ladder and up another) + plans/coast-tor.js (a boulder bridge between Twin peaks' hilltops) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + island-moves.js (which move each island is about) + set-pieces.js (each island's set piece: the kits, who gets which, where it stands, its spot at sea; pure) + frozen-pond.js (where a cold island's pond goes; pure) + set-piece-art.js (how each kit looks) + set-piece-more.js (the last six) + set-piece-bits.js (the shapes and colours they share) + far-cairn.js (his last cairn: how big, and where it stands ashore and at sea; pure) + far-cairn-art.js (its look) + cairn-play.js (lifting the stone, and his page) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
+                  plans/climb-terrain.js (the Climb plan: the layer cake and its rings) + plans/ring.js, twin.js, islets.js, spine.js, horn.js, cove.js (the plans that follow a coast) over plans/coast-ground.js (their ground, from the coast) + plans/coast.js (their kit) + plans/coast-links.js (crossings, spans, ladders) + plans/coast-notch.js (a Spine's notches, down one ladder and up another) + plans/coast-tor.js (a boulder bridge between Twin peaks' hilltops) + plans/coast-vines.js (vines over water from jetties, on a timber frame) + plans/coast-caves.js (a cave through a Sinkhole's ring, and one behind a waterfall) + plans/coast-swim.js (a waterfall you swim up, the Falls' first) + island-moves.js (which move each island is about) + set-pieces.js (each island's set piece: the kits, who gets which, where it stands, its spot at sea; pure) + frozen-pond.js (where a cold island's pond goes; pure) + set-piece-art.js (how each kit looks) + set-piece-more.js (the last six) + set-piece-bits.js (the shapes and colours they share) + far-cairn.js (his last cairn: how big, and where it stands ashore and at sea; pure) + far-cairn-art.js (its look) + cairn-play.js (lifting the stone, and his page) + coast-art.js (how that ground is drawn) + plans/tower.js, terraces.js, gorge.js, sinkhole.js, falls.js (the plans for round islands) over plans/inland.js (what they share) + plans/coast-down.js (down a face, up one by a vent) + inland-art.js (their battlements, pools and falls), rowboat-art.js (the rowboat on every beach) + rowboat.js (floats it when the sea comes up the beach) + still-water.js (where the sea ashore lies still: a moat, a lagoon, along the stepping stones) + volcanic-life.js (lava, steam, crumbling basalt) +
                   cold-life.js (ice, pennants, falling snow), hazards.js (steam vents, crumbling
                   pieces and gusts of wind, on any level), flowers.js (the pressed-flower book: the twelve flowers,
                   which island grows which, where on its level, the book's counts and rewards; pure)
@@ -193,6 +193,10 @@ src/
                   + boulder-art.js (stone, basalt and ice, their grooves and seats),
                   vines.js (vines: a level's `vines`, caught in the air, swung on and let
                   go of; the rules, and what makes one fair) + vine-art.js,
+                  caves.js (caves: a way under a hill, its walls, roof and floor, and its limits; pure)
+                  + cave-art.js (its rock, crystals and mouths),
+                  swim.js (swimming up a waterfall: a level's `swims`; the rules, the surges, and what
+                  makes one fair; pure) + swim-art.js (its water),
                   run.js (the boulder run: a level's `run`, ridden on rails with the boulder
                   behind; the rules, and the kinds a run may be: its own numbers, a mouth, a
                   plunge, a chaser) + run-check.js (the test runner, and what makes a run
@@ -324,6 +328,7 @@ src/
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down
   explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   explorer-vine.js    the explorer on a vine: hanging by both hands, legs trailing the swing
+  explorer-swim.js    the explorer swimming up a waterfall: the crawl, a leap, thrown back by a surge
   explorer-run.js     the explorer on a boulder run: the slide, the stumble, flat under the boulder; and sliding
                       ahead of an avalanche: seated, flat, the pop, the tumble, the mitten
   explorer-pick.js    the explorer picking a flower: down on one knee, and up with it held to the chest
@@ -454,7 +459,7 @@ src/
                   subjects.js (what it can show), presets.js (poses, lights, views), sheets.js (contact sheets),
                   ridge-view.js (the ridge walk's baked data as a thing to look at), town-kit.js (a port's kit side by side), east-places.js (the places an eastern town shows close by), ports.js (every port of both seas, for the subjects that show one), near-view.js (a style's near kit side by side),
                   aurora-view.js (the northern lights over the cold sea), site-view.js (a dive site from the deck), flower-view.js (the pressed-flower book's flowers), piece-view.js (the set pieces, alone or all in a row), surface-view.js (what things are made of, each on a ball and a block), cairn-view.js (his last cairn, alone and on its island), rival-view.js (the kraken, and Sable on foot in a land race),
-                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), yeti-view.js (the Yeti's plateau, played
+                  avalanche-view.js (the avalanche in the ice gully or on Frostspire, held at one moment), dive-view.js (a dive: any kind of site, a place on it, the diver in each gear), cave-view.js (a cave as the game's camera shows it, walked to a spot), swim-view.js (a swim up a waterfall, held at one moment), yeti-view.js (the Yeti's plateau, played
                   by the game's own fight to one moment and held), street-view.js (a town on foot, place by place, with the near kit, the far sea's three too; its bench and the view from it)
 tools/
   serve.py        static dev server, caching off

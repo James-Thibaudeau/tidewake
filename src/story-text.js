@@ -194,6 +194,8 @@ export const LINES = {
   archNote: '"Glass dropping. Up to the arch for a look. If it\'s coming, I\'m going through first."',
   archNoteText: 'Pinned to his weather board, under a column of chalked readings, each lower than the last. Little cairns lead up the gully and round the cliff.',
   keystone: 'Scratched into the rock: two initials worn smooth, "SAILED THROUGH", and an arrow pointing out to sea.',
+  // the first time you swim up a waterfall (ashore/swim.js)
+  swim: 'Keep pushing to swim up. Jump to leap, and the white water goes under you.',
   vinePump: 'Too far for one swing. Push the way you are swinging to go higher, then jump.',
   idol: "Heavier than it looks, and it looks pleased with itself. On a cord, it will go round your neck. Try it on at any port's Tailor.",
   // a boulder run (ashore/run-play.js): caught, and out at the bottom; ahead of the avalanche on Frostspire, and its keepsake

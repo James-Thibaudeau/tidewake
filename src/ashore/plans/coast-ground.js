@@ -12,10 +12,13 @@
 // the ground from one place to another (path), how far everything is from
 // where you land on foot (geodesic), and the separate pieces of land (lands).
 // Pure data (no three.js); coast-art.js builds the mesh from it, coast.js lays
-// a level on it.
+// a level on it. A hill may have a cave under it (addCave, ../caves.js): then
+// the ground has two heights there, and groundAt and groundTag take a third
+// number, how high you are, to say which.
 import { noise2, clamp, lerp, smoothstep, TAU } from '../../util.js';
 import { formSdf, shapeIsland } from '../../island-forms.js';
 import { obox } from '../shapes.js';
+import { CAVE, caveDist, makeCave } from '../caves.js';
 
 // step: the grid the coast is sampled on (m). beach: how far inland the sand
 // climbs, to beachTop; the plain behind it rises to plainHi. face: how wide a
@@ -277,11 +280,24 @@ export function coastGround(I, k, opts = {}) {
   /** The ground's height `h` at (x, z) as it is with the pond there: what is stood on, and (coast-art.js) what is drawn. */
   const levelled = (x, z, h, on = pond?.on) => (pond && on === pond.on ? bedLevel(pond, x, z, h) : h);
   const heightAt = (x, z) => levelled(x, z, heightUnder(x, z, hills.length) - (dips.length ? dipAt(x, z) : 0));
-  const groundAt = (x, z) => { const h = heightAt(x, z); return h < -0.55 ? -Infinity : h; };
+  // ---- caves under the hills (../caves.js): two heights at one spot, the floor's for whoever is below the roof
+  const caves = [];
+  /** A cave under hill `hill` along `line` (makeCave), or null where nothing stands over it. Returns it. */
+  const addCave = (hill, line, o = {}) => { const c = makeCave(T, hill, line, { id: 'cave' + caves.length, ...o }); caves.push(c); return c; };
+  /** The cave somebody at (x, z), `y` high, is in, or undefined. */
+  const caveIn = (x, z, y) => caves.find((c) => y < c.mid && caveDist(c, x, z) < CAVE.skin);
+  /** The floor of cave c at (x, z): the ground its hill stands on (and the bed of a pool sunk into that). */
+  const floorOf = (c, x, z) => heightUnder(x, z, c.hill) - (dips.length && dips.some((P) => P.y < c.mid && Math.hypot(x - P.x, z - P.z) < P.r) ? dipAt(x, z) : 0);
+  // (`y`: how high whoever asks is; without it, the top of whatever stands there)
+  const groundAt = (x, z, y) => {
+    const c = caves.length && y !== undefined ? caveIn(x, z, y) : null, h = c ? floorOf(c, x, z) : heightAt(x, z);
+    return h < -0.55 ? -Infinity : h;
+  };
   /** The pool whose water stands over (x, z), or null. */
   const poolAt = (x, z) => (dips.length ? dips.find((P) => Math.hypot(x - P.x, z - P.z) < P.r && heightAt(x, z) < P.water - 0.02) || null : null);
-  const groundTag = (x, z) => {
+  const groundTag = (x, z, y) => {
     if (dips.length && poolAt(x, z)) return 'water';
+    if (caves.length && y !== undefined && caveIn(x, z, y)) return 'stone';
     if (pond && Math.hypot(x - pond.x, z - pond.z) < pond.r) return 'ice';
     for (let i = hills.length - 1; i >= 0; i--) {
       const w = within(hills[i], x, z);
@@ -430,6 +446,6 @@ export function coastGround(I, k, opts = {}) {
 
   const T = { coast: true, cuts: opts.cuts || [], k, E, Rt: reach + 6, Sm: reach * 0.74, meadowLo: G.plainLo, summit: G.plainHi, W, hills,
     at: (r, a) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r }), d, inland, base, heightUnder, heightAt, groundAt, groundTag, sandy: !!opts.sandy,
-    dips, poolAt, setPond, levelled, within, levelAt, byFace, addHill, addSaddle, hillWalls, walkable, path, geodesic, lands };
+    dips, poolAt, caves, addCave, caveIn, setPond, levelled, within, levelAt, byFace, addHill, addSaddle, hillWalls, walkable, path, geodesic, lands };
   return T;
 }

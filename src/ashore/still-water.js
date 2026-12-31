@@ -3,7 +3,8 @@
 // r 0 for none) and, on a level that follows a coast, `strips`: a strip of still
 // water along each row of stepping stones, planks or floes standing in the sea
 // (stillWater, read from the layout's pieces), so that a hop between islets or
-// out to a lagoon's stack is never made over the swell. Each fades to the open
+// out to a lagoon's stack is never made over the swell; and one at the foot of
+// a waterfall you swim up (`swims`), where you wade to it. Each fades to the open
 // sea over a few metres, with no edge to see.
 // The CPU (calmK: the rowboat) and the ocean's shaders (CALM_GLSL, built from
 // the same numbers) agree; `tools/check.mjs still` holds them to it.
@@ -60,7 +61,8 @@ export function stillWater(L) {
     else rows.push((row = [p]));
   }
   const c = L.calm || { x: 0, z: 0, r: 0 };
-  return { x: c.x, z: c.z, r: c.r, strips: rows.map(strip).slice(0, CALM.max), rows: rows.length };
+  const feet = (L.swims || []).map((l) => ({ ax: l.x, az: l.z, bx: l.x + Math.sin(l.rot) * 3, bz: l.z + Math.cos(l.rot) * 3, r: CALM.edge + 0.5 }));
+  return { x: c.x, z: c.z, r: c.r, strips: [...feet, ...rows.map(strip)].slice(0, CALM.max), rows: rows.length + feet.length };
 }
 
 /** How much of the swell is left at (x, z), 0 (still) to 1 (the open sea), under a level's calm (null: none). */

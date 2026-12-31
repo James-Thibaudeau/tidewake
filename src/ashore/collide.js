@@ -6,7 +6,8 @@
 //
 // Shapes come from shapes.js: box (AABB), obox (rotated about y, using the
 // three.js rotation.y convention), cyl (vertical cylinder), plus the terrain
-// heightfield level.groundAt(x, z) (-Infinity = no ground, open water).
+// heightfield level.groundAt(x, z, y) (-Infinity = no ground, open water; y:
+// how high whoever asks is, for a level with caves under its hills: caves.js).
 //
 // Resolution rules (what makes it feel solid but forgiving):
 //   - Walkable contacts (normal.y >= cos(slopeMax)) are resolved *vertically*
@@ -163,11 +164,11 @@ function cylContact(x, z, sy0, sy1, r, c, ct) {
  * there reaches onto the face, calls the ground steep, and pushes you back
  * onto the rim. On an even slope both sides agree and nothing changes.
  */
-export function terrainNormal(level, x, z, out = {}) {
-  const e = 0.25, g = level.groundAt(x, z);
+export function terrainNormal(level, x, z, out = {}, y = undefined) {
+  const e = 0.25, g = level.groundAt(x, z, y);
   const flatter = (a, b) => (Math.abs(a) < Math.abs(b) ? a : b);
-  const hx = flatter(level.groundAt(x + e, z) - g, g - level.groundAt(x - e, z));
-  const hz = flatter(level.groundAt(x, z + e) - g, g - level.groundAt(x, z - e));
+  const hx = flatter(level.groundAt(x + e, z, y) - g, g - level.groundAt(x - e, z, y));
+  const hz = flatter(level.groundAt(x, z + e, y) - g, g - level.groundAt(x, z - e, y));
   if (!Number.isFinite(hx) || !Number.isFinite(hz)) { out.x = 0; out.y = 1; out.z = 0; return out; }
   const nx = -hx / e, nz = -hz / e;
   const l = Math.hypot(nx, 1, nz);
@@ -204,12 +205,12 @@ export function resolve(level, p, r, h, cosSlope, res) {
       moved = true;
     }
     // terrain heightfield: the capsule's lowest point should rest on it
-    const g = level.groundAt(p.x, p.z);
+    const g = level.groundAt(p.x, p.z, p.y);
     if (Number.isFinite(g) && p.y < g) {
-      const n = terrainNormal(level, p.x, p.z, _tn);
+      const n = terrainNormal(level, p.x, p.z, _tn, p.y);
       if (n.y >= cosSlope) {
         p.y = g;
-        markGround(res, n.y, g, level.groundTag ? level.groundTag(p.x, p.z) : 'grass', null);
+        markGround(res, n.y, g, level.groundTag ? level.groundTag(p.x, p.z, p.y) : 'grass', null);
       } else {
         // too steep to stand on: push out along the slope normal (slides down)
         const depth = (g - p.y) * n.y;
@@ -291,7 +292,7 @@ export function overlaps(level, p, r, h) {
     else hit = cylContact(p.x, p.z, sy0, sy1, r - 0.01, c, _ct);
     if (hit && _ct.depth > 0.005) return true;
   }
-  const g = level.groundAt(p.x, p.z);
+  const g = level.groundAt(p.x, p.z, p.y);
   return Number.isFinite(g) && p.y < g - 0.02;
 }
 
@@ -323,11 +324,11 @@ export function raycast(level, o, dir, maxDist) {
   let prev = 0;
   for (let t = step; t <= best + step; t += step) {
     const tt = Math.min(t, best);
-    const g = level.groundAt(o.x + dx * tt, o.z + dz * tt);
+    const g = level.groundAt(o.x + dx * tt, o.z + dz * tt, o.y + dy * tt);
     if (Number.isFinite(g) && o.y + dy * tt < g) {
       let a = prev, b = tt;
       for (let k = 0; k < 8; k++) {
-        const m = (a + b) / 2, gm = level.groundAt(o.x + dx * m, o.z + dz * m);
+        const m = (a + b) / 2, gm = level.groundAt(o.x + dx * m, o.z + dz * m, o.y + dy * m);
         if (Number.isFinite(gm) && o.y + dy * m < gm) b = m; else a = m;
       }
       best = Math.min(best, a);

@@ -13,8 +13,9 @@
 // {
 //   group: THREE.Group,                 // everything to render, origin = island centre
 //   colliders: Collider[],              // solid shapes (stand on, bump into)
-//   groundAt(x, z): number,             // terrain top under (x, z); -Infinity over open water
-//   groundTag(x, z): string,            // 'sand' | 'grass' | 'stone' | 'snow' | 'ice'
+//   groundAt(x, z, y?): number,         // terrain top under (x, z); -Infinity over open water. Told how high you are (y), the
+//                                       // floor of a cave you are in, on a level that has one (caves.js)
+//   groundTag(x, z, y?): string,        // 'sand' | 'grass' | 'stone' | 'snow' | 'ice'
 //   waterY: 0,                          // falling below waterY - 0.6 = splash → respawn
 //   bounds: { r },                      // keep the player within r of the origin
 //   spawn: { x, y, z, yaw },            // on the beach beside the rowboat

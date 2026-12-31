@@ -7,13 +7,15 @@
 // masonry in courses (a tower) or as a dry-stone wall with fields on its top
 // (a terrace), with a row at every course so the joints are crisp. A pool
 // sunk into a hill's top (T.dips) is cut out of it, and inland-art.js draws
-// its bed.
+// its bed. A cave's mouth is cut out of the face it opens in, and
+// cave-art.js draws the inside.
 // levelgen.js builds the rest of the level round these, as it does round
 // Climb's rings.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial } from '../toon.js';
 import { noise2, TAU, clamp, lerp } from '../util.js';
 import { GROUND } from './plans/coast-ground.js';
+import { caveDist, hollowDist } from './caves.js';
 
 const EDGE = 0.04; // m between the last row of rock and the first of grass
 const SEG = 96;    // columns round a hill
@@ -53,10 +55,14 @@ export function buildCoastTerrain(T, pal, seed, kinds) {
   for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
     const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
     if (hs[a] < -5 && hs[b] < -5 && hs[c] < -5 && hs[d] < -5) continue;
+    // (nor under a cave's own floor: cave-art.js)
+    if (T.caves?.length && [a, b, c, d].every((k) => T.caves.some((q) => caveDist(q, pos[k * 3], pos[k * 3 + 2]) < 0 && T.within(T.hills[q.hill], pos[k * 3], pos[k * 3 + 2]) > 0.3 - W))) continue;
     idx.push(a, c, b, b, c, d);
   }
   // ---- every hill: its top, its rock face, and a skirt run in under the ground at its foot
+  const from = []; // (where each hill's triangles begin)
   T.hills.forEach((H, hi) => {
+    from.push(idx.length);
     if (H.look || H.Rh) { lookedHill(H, hi); return; }
     const rows = [];
     const inner = Math.max(2, Math.round((H.Rmax - W) / 1.2));
@@ -138,8 +144,18 @@ export function buildCoastTerrain(T, pal, seed, kinds) {
       idx.push(a, b, c, b, d, c);
     }
   }
-  // (the pools cut out first: that adds vertices)
-  const tris = T.dips?.length ? cutDips(pos, col, surf, idx, T.dips) : idx;
+  // (the pools and the caves' mouths cut out first: that adds vertices)
+  let whole = idx;
+  if (T.caves?.length) {
+    from.push(idx.length);
+    whole = idx.slice(0, from[0]);
+    T.hills.forEach((H, hi) => {
+      let part = idx.slice(from[hi], from[hi + 1]);
+      for (const c of T.caves) if (c.hill === hi) part = cutMouths(pos, col, surf, part, c);
+      for (const i of part) whole.push(i);
+    });
+  }
+  const tris = T.dips?.length ? cutDips(pos, col, surf, whole, T.dips) : whole;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
@@ -153,6 +169,54 @@ export function buildCoastTerrain(T, pal, seed, kinds) {
 }
 
 function smooth(t) { const u = clamp(t, 0, 1); return u * u * (3 - 2 * u); }
+
+/**
+ * The triangles `idx` of the hill cave c runs under (over `pos`, `col` and
+ * `surf`, which it adds to) with the cave's mouths cut out: those near one are
+ * split along their longest edge until they are small, and each that is left
+ * across its edge is cut along it. Returns the new list.
+ */
+function cutMouths(pos, col, surf, idx, c) {
+  const out = [], mids = new Map(), cuts = new Map(), dist = new Map(), SMALL = 0.35;
+  const f = (i) => { let v = dist.get(i); if (v === undefined) dist.set(i, (v = hollowDist(c, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]))); return v; };
+  /** The point a share t of the way from vertex a to b, as a new vertex. */
+  const between = (a, b, t) => {
+    for (let k = 0; k < 3; k++) { pos.push(lerp(pos[a * 3 + k], pos[b * 3 + k], t)); col.push(lerp(col[a * 3 + k], col[b * 3 + k], t)); }
+    surf.push(surf[a]);
+    return pos.length / 3 - 1;
+  };
+  const shared = (map, a, b, make) => { const key = a < b ? a + ',' + b : b + ',' + a; let m = map.get(key); if (m === undefined) map.set(key, (m = make(Math.min(a, b), Math.max(a, b)))); return m; };
+  const mid = (a, b) => shared(mids, a, b, (p, q) => between(p, q, 0.5));
+  /** Where the edge from a to b (one in the mouth, one not) crosses the mouth's edge. */
+  const cross = (a, b) => shared(cuts, a, b, (p, q) => {
+    const at = (t) => hollowDist(c, ...[0, 1, 2].map((k) => lerp(pos[p * 3 + k], pos[q * 3 + k], t))), sign = f(p) < 0;
+    let lo = 0, hi = 1;
+    for (let n = 0; n < 10; n++) { const m = (lo + hi) / 2; if (at(m) < 0 === sign) lo = m; else hi = m; }
+    return between(p, q, (lo + hi) / 2);
+  });
+  const long = (a, b) => Math.hypot(pos[a * 3] - pos[b * 3], pos[a * 3 + 1] - pos[b * 3 + 1], pos[a * 3 + 2] - pos[b * 3 + 2]);
+  const cut = (v) => {
+    const e = [long(v[0], v[1]), long(v[1], v[2]), long(v[2], v[0])], most = Math.max(...e), d = v.map(f);
+    if (Math.min(...d) > most * 1.7) { out.push(...v); return; }
+    if (most > SMALL) {
+      const k = e.indexOf(most), a = v[k], b = v[(k + 1) % 3], o = v[(k + 2) % 3], m = mid(a, b);
+      cut([a, m, o]); cut([m, b, o]);
+      return;
+    }
+    const inside = d.map((q) => q < 0), n = inside.filter(Boolean).length;
+    if (n === 0) out.push(...v);
+    else if (n < 3) {
+      // (the corner that is by itself, first)
+      const k = inside.indexOf(n === 1), a = v[k], b = v[(k + 1) % 3], o = v[(k + 2) % 3], ab = cross(a, b), ao = cross(a, o);
+      if (n === 1) out.push(ab, b, o, ab, o, ao); else out.push(a, ab, ao);
+    }
+  };
+  for (let t = 0; t < idx.length; t += 3) {
+    const v = [idx[t], idx[t + 1], idx[t + 2]], ys = v.map((i) => pos[i * 3 + 1]);
+    if (Math.min(...ys) > c.top + 0.2) out.push(...v); else cut(v);
+  }
+  return out;
+}
 
 /**
  * The triangles `idx` (over `pos`, `col` and `surf`, which it adds to) with a round hole

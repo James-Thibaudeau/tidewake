@@ -71,6 +71,7 @@ export class CharacterController {
     this.wind = { x: 0, z: 0 }; // the air's own speed here (m/s): a gust, set each frame by hazards.js
     this.reel = 0;            // seconds left off balance after a bump (knock): no steering, no jumping
     this.ride = null;         // on an ice slide: { heading, steep }, set by slide.js, which moves us then (the camera reads it)
+    this.swim = null;         // swimming up a waterfall: { l, y, u, v, mode, leap, yaw }, set by swim.js, the same way as
     this.ladder = null;       // on a ladder: { l, h, v, mode, sliding, yaw }, set by ladders.js, which moves us then (the camera and the pose read it)
     this.push = null;         // pushing a boulder: { b, dx, dz, yaw }, set by boulders.js (the camera and the pose read it)
     this.vine = null;         // on a vine: { st, v, a, w, dir, yaw }, set by vines.js, which moves us then (the camera and the pose read it)
@@ -92,7 +93,7 @@ export class CharacterController {
     this.grounded = false; this.coyote = 0; this.buffer = 0; this.jump = null; this.splashed = false;
     this.groundOn = null;
     this.reel = 0;
-    this.ladder = null;
+    this.ladder = null; this.swim = null;
     this.push = null;
     this.vine = null;
     this.run = null;

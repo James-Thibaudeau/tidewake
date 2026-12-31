@@ -14,6 +14,7 @@ import { toonMaterial, toonGradient } from '../toon.js';
 import { mulberry32, TAU, clamp } from '../util.js';
 import { ASHORE } from '../config.js';
 import { gustNow } from './hazards.js';
+import { underRoof } from './caves.js';
 import { toWorld } from './stairs.js';
 import { BED } from './plans/coast-ground.js';
 import { poleParts, cairnParts } from './cold-art.js';
@@ -243,7 +244,8 @@ export function buildColdLife(L, quality) {
     // ---- the snow in the air
     const c = ctx?.pos, cx = c ? c.x : 0, cy = c ? c.y + 3.5 : T.summit, cz = c ? c.z : 0, p = flakeGeo.attributes.position;
     flakes.forEach((f, i) => {
-      p.setXYZ(i, wrap(f.x + t * 0.5 + Math.sin(t * 0.6 + f.sway) * 0.4, cx, BOX.w), wrap(f.y - t * f.fall, cy, BOX.h), wrap(f.z + t * 0.25 + Math.cos(t * 0.5 + f.sway) * 0.4, cz, BOX.w));
+      const x = wrap(f.x + t * 0.5 + Math.sin(t * 0.6 + f.sway) * 0.4, cx, BOX.w), y = wrap(f.y - t * f.fall, cy, BOX.h), z = wrap(f.z + t * 0.25 + Math.cos(t * 0.5 + f.sway) * 0.4, cz, BOX.w);
+      p.setXYZ(i, x, L.caves?.length && underRoof(L.T, L.caves, x, y, z) ? -1e4 : y, z); // (none in a cave)
     });
     p.needsUpdate = true;
     flakeMat.opacity = 0.9 - 0.45 * (ctx?.night || 0);

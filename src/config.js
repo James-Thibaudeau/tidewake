@@ -497,6 +497,8 @@ export const ASHORE = {
   // cross, and the narrowest that ice may be; gustHops: the most hops one
   // gust may blow across; ladder and ladderMin: the tallest and the shortest
   // a ladder may be; ladderHead: how deep the flat place at its head must be;
+  // swim, swimMin: the tallest and the shortest waterfall to swim up; swimFor: the
+  // longest it may take with the stick held up (s);
   // ladderPair: two ladders side by side with no more than this between them
   // are a pair (a jump to one side reaches from one to the other);
   // stepWall: the lowest and the tallest wall a boulder may be the step up
@@ -511,7 +513,7 @@ export const ASHORE = {
   // from its far side for a plain swing, and leaning on the stick must get
   // you across within this many swings
   design: { jumpUp: 1.15, gapWalk: 1.9, gapRun: 3.4, safeDrop: 6, launchUp: 6, launchReach: 1.6, iceGap: 1.1, iceWidth: 1.5, gustHops: 2,
-    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2,
+    ladder: 8, ladderMin: 2, ladderHead: 1.2, ladderPair: 1.2, swim: 7, swimMin: 2.5, swimFor: 9,
     stepWall: [1.7, 2.2], boulderR: [0.6, 1], groove: 14, grooveBend: 1.5708,
     vine: [3, 9], vineChain: 3, vineWindow: 0.3, vineClear: 0.15, vinePump: 6 },
   // Steam vents (ashore/hazards.js): a vent throws you `over` m higher than
@@ -551,6 +553,17 @@ export const ASHORE = {
   // the head. Rungs are `rung` m apart.
   ladder: { up: 2.4, slide: 7, drop: 22, brake: 40, hold: 0.36, reach: 0.5, cone: 0.7071, catch: 0.5,
     kick: 4, hop: 5.2, side: 3.6, rest: 0.35, take: 0.12, over: 0.3, head: 1.3, mount: 0.6, rung: 0.3 },
+  // Swimming up a waterfall (ashore/swim.js): `up` m/s with the stick held, more and less by `beat` of it as each stroke
+  // of `stroke` s goes by; let go, the water carries you down at `sink` m/s; down on the stick dives at `dive`; across it at
+  // `side`. Your speed eases to those at `ease` (1/s). A leap (jump) sets off at `leap` m/s and is spent in `leapFor` s,
+  // and there isn't another for `tired` s after it. Your feet are `hold` m out from the rock, and never within `edge` m of
+  // the water's edge; you take to it from within `reach` m of that, the stick within the cone (`cone`: its cosine, 45°) of
+  // straight at it. It takes `take` s to get in, `over` s to get over the lip once you are `lip` m under it, and once set
+  // down at the foot you can't take to it again for `rest` s. A surge comes over the lip every `every` s, from `from` m
+  // above it, runs down at `speed` m/s and carries you back at `push` m/s for `for` s.
+  swim: { up: 2, beat: 0.45, stroke: 0.6, sink: 1.3, dive: 3.4, side: 1.3, ease: 9, leap: 5.2, leapFor: 0.42, tired: 0.75,
+    hold: 0.5, edge: 0.4, reach: 0.5, cone: 0.7071, take: 0.25, over: 0.5, lip: 0.35, rest: 0.4,
+    surge: { every: 3.4, from: 1.6, speed: 3.4, push: 2.4, for: 0.38 } },
   // Boulders (ashore/boulders.js): lean into one for `lean` s, within `reach` m
   // of it, standing behind it (`behind`: the cosine of how far off its line you
   // may stand) with the stick within the cone (`cone`: its cosine, 40°) of along

@@ -31,6 +31,7 @@ export async function testClimber() {
   const { Hazards, inGust } = await load('ashore/hazards.js');
   const { Critters } = await load('ashore/critters.js');
   const { Ladders, ladderFrame, ladderGrip } = await load('ashore/ladders.js');
+  const { Swims, swimFrame, swimAt } = await load('ashore/swim.js');
   const { Boulders } = await load('ashore/boulders.js');
   const { Vines, vineFlight, vineLands } = await load('ashore/vines.js');
   const { ASHORE } = await load('config.js');
@@ -128,10 +129,38 @@ export async function testClimber() {
     climb.stats.ladders++;
     return null;
   };
+  /**
+   * A waterfall to swim up: to node B by the one it names (`edge: 'swim'`, `swim: id`), wading to its foot along its
+   * way, then the stick at it until it sets you down over the lip. Returns what went wrong, or null; `clock.t` runs on.
+   */
+  const upstream = (L, ctl, sw, B, clock) => {
+    const l = (L.swims || []).find((k) => k.id === B.swim);
+    if (!l) return `no fall "${B.swim}" to swim up on this level`;
+    const f = swimFrame(l), way = [...(l.way || []), ...[swimAt(l, l.y0, 0, ASHORE)].map((p) => [p.x, p.z])];
+    let k = 0, held = false;
+    for (let n = 0; n < 60 * 40; n++) {
+      const p = ctl.pos;
+      let input = { wishX: -f.nx, wishZ: -f.nz, stickX: 0, stickY: 1 };
+      if (ctl.swim) held = true;
+      else if (held) { if (ctl.grounded) break; input = {}; }
+      else if (k < way.length) {
+        const dx = way[k][0] - p.x, dz = way[k][1] - p.z, d = Math.hypot(dx, dz);
+        if (d < 0.25) k++;
+        input = { wishX: dx / (d || 1), wishZ: dz / (d || 1) };
+      }
+      if (!sw.update(1 / 60, ctl, input) && ctl.update(1 / 60, input)?.splashed) return `the climber went under on the way to fall ${l.id}`;
+      clock.t += 1 / 60;
+    }
+    if (!held) return `the climber never took to the water at fall ${l.id}`;
+    if (ctl.swim || !ctl.grounded || Math.hypot(B.x - ctl.pos.x, B.z - ctl.pos.z) > 0.7 || Math.abs(ctl.pos.y - B.y) > 0.3) return `fall ${l.id} left the climber at ${ctl.pos.x.toFixed(1)}, ${ctl.pos.y.toFixed(1)}, ${ctl.pos.z.toFixed(1)}, not at ${B.x.toFixed(1)}, ${B.y.toFixed(1)}, ${B.z.toFixed(1)}`;
+    climb.stats.swims++;
+    return null;
+  };
   const climb = (L, nodes, label, errors, tries = 1) => {
     const ctl = new CharacterController(L, ASHORE);
     const hz = new Hazards(L, ASHORE);
     const lad = new Ladders(L, ASHORE);
+    const sw = new Swims(L, ASHORE);
     const bo = new Boulders(L, ASHORE);
     const vs = new Vines(L, ASHORE);
     const cr = L.critters ? new Critters(L, ASHORE) : null;
@@ -144,6 +173,13 @@ export async function testClimber() {
       // by a ladder, up or down (ladders.js)
       if (B.edge === 'ladder') {
         const clock = { t }, wrong = rungs(L, ctl, lad, B, clock);
+        t = clock.t;
+        if (wrong) { errors.push(`${what}: ${wrong}`); return t; }
+        continue;
+      }
+      // up a waterfall (swim.js)
+      if (B.edge === 'swim') {
+        const clock = { t }, wrong = upstream(L, ctl, sw, B, clock);
         t = clock.t;
         if (wrong) { errors.push(`${what}: ${wrong}`); return t; }
         continue;
@@ -212,7 +248,7 @@ export async function testClimber() {
     }
     return t;
   };
-  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0, ladders: 0, pushes: 0, vines: 0 };
+  climb.stats = { retries: 0, launches: 0, dodges: 0, ice: 0, gusts: 0, waited: 0, bumps: 0, swoops: 0, jumps: 0, ladders: 0, pushes: 0, vines: 0, swims: 0 };
   return climb;
 }
 
@@ -228,7 +264,7 @@ export function generatedRoute(L) {
     const prev = out[out.length - 1];
     if (prev && n.type === 'ground' && n.edge === 'walk' && prev.type === 'ground') {
       const w = L.walks.find((line) => same(line[line.length - 1], n.x, n.z));
-      if (w) for (const [x, z] of w.slice(1, -1)) out.push({ type: 'ground', x, z, y: L.T.groundAt(x, z) });
+      if (w) for (const [x, z] of w.slice(1, -1)) out.push({ type: 'ground', x, z, y: L.T.groundAt(x, z, w.y) }); // (w.y: a walk through a cave)
     }
     out.push(n);
   }

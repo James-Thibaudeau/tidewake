@@ -166,7 +166,7 @@ export default async function far(write) {
     expect(!I.moves.length || !BUILT.includes(I.moves[0]) || laid.has(I.moves[0]), `${what}: about ${I.moves[0]}s first, and lays none`);
     for (const m of BUILT) expect(!laid.has(m) || I.moves.includes(m), `${what}: a ${m}, on an island not about ${m}s`);
     const level = { ...L, groundAt: L.T.groundAt, groundTag: L.T.groundTag, waterY: 0 }, route = generatedRoute(L);
-    secs += climber(level, route, what, errors, 3);
+    secs += climber({ ...level, colliders: structuredClone(level.colliders) }, route, what, errors, 3); // (a copy: what crumbles under this climb is whole for the next)
     const k = flowerOf(I), F = L.flower;
     if (!k) { errors.push(`${what}: no flower grows on it`); continue; }
     if (!F) { errors.push(`${what}: the ${k} has no place on its level`); continue; }
