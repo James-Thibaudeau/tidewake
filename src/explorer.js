@@ -12,6 +12,8 @@
 // The skeleton (joint groups) is built once; the look (hair, clothes, face)
 // comes from an appearance profile and can be swapped at any time with
 // setAppearance(). Style geometry lives in outfits.js, the head's in outfit-head.js.
+// What doesn't bend is drawn as one shape, `body`, and its ink as another (joined.js): the
+// hem and a scarf's tail, whose points move, and the face stay meshes of their own.
 import * as THREE from 'three';
 import { toonGradient, toonMaterial, outlineMaterial } from './toon.js';
 import { clamp, damp, wrapAngle } from './util.js';
@@ -23,6 +25,7 @@ import {
 import { faceGeometry } from './outfit-head.js';
 import { faceParams, acquireFace, releaseFace } from './outfit-face.js';
 import { HemCloth, TailCloth } from './explorer-cloth.js';
+import { Joined, joinedInk, JOINS } from './joined.js';
 import { poseLadder } from './explorer-ladder.js';
 import { poseSwim } from './explorer-swim.js';
 import { poseVine } from './explorer-vine.js';
@@ -35,20 +38,14 @@ import { poseDive, restDive } from './explorer-dive.js';
 
 export { part, mergeParts };
 
-export const charMaterial = toonMaterial({ vertexColors: true, gradientMap: toonGradient() });
-// The head is drawn at HEAD_SCALE, so its line is authored wider to match the body's
-const inkOutline = outlineMaterial(0.016, 0x1a1420);
-const headOutline = outlineMaterial(0.016 / HEAD_SCALE, 0x1a1420);
+const charMaterial = toonMaterial({ vertexColors: true, gradientMap: toonGradient() }, JOINS);
+const INK = 0.016, clothInk = outlineMaterial(INK, 0x1a1420);
+// The head is drawn at HEAD_SCALE, so its line is authored wider to match the body's: the widest, and the rest a share of it
+const bodyInk = joinedInk(INK / HEAD_SCALE, 0x1a1420);
+// The parts of the body, from the top down: when only some of you is in a picture (a shadow map's, say), that is one run of them. (What may be hidden comes first or last, for the same reason.)
+const RIGID = ['head', 'shL', 'shR', 'elL', 'elR', 'torso', 'hipL', 'hipR', 'kneeL', 'kneeR', 'footL', 'footR', 'spyglass'], CLOTH = ['hem', 'tail'];
 
-/** `line` is the shape the ink is drawn from, when some of `geo` lies too flat to have any (outfit-kit.js `flat`). */
-function inked(geo, parent, mat = charMaterial, ink = inkOutline, line = geo) {
-  const m = new THREE.Mesh(geo, mat);
-  const o = new THREE.Mesh(line, ink);
-  parent.add(m, o);
-  return m;
-}
-
-/** An empty group under `bone` that holds that bone's swappable look meshes. */
+/** An empty group under `bone`: where that bone's part of the look hangs. */
 function lookGroup(bone) {
   const g = new THREE.Group();
   g.name = 'look';
@@ -212,8 +209,8 @@ export class Explorer {
       part(new THREE.CylinderGeometry(0.045, 0.045, 0.04, 10), made('brass', '#8a5a1e'), { y: 0.12 }),
       part(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), made('brass', '#8a5a1e'), { y: -0.06 }),
     ]);
-    this.spyglass = new THREE.Group();
-    inked(sg, this.spyglass);
+    this.spyglass = look.spyglass = new THREE.Group();
+    this.spyglassGeo = sg;
     this.spyglass.position.set(-0.185, 0.07, -0.03);
     this.spyglass.rotation.set(0.25, 0, 0.3);
     this.spyglass.scale.setScalar(0.8);
@@ -279,18 +276,27 @@ export class Explorer {
     this.profile = p;
     const { parts, tail, armOut } = buildOutfit(p);
     this.armOut = armOut;
-    this.cloth = this.tail = null;
-    for (const k of BONES) {
-      const g = this.looks[k];
-      clearLook(g);
-      if (parts[k].length) {
-        const geo = mergeParts(parts[k]), line = inkShape(parts[k], geo);
-        for (const pt of parts[k]) pt.dispose();
-        const bends = k === 'hem' ? this.cloth = new HemCloth(geo, line) : k === 'tail' ? this.tail = new TailCloth(geo, line, tail.len) : null;
-        const m = inked(geo, g, charMaterial, k === 'head' ? headOutline : inkOutline, bends ? bends.outline : line);
-        if (bends) for (const o of [m, m.parent.children[1]]) o.frustumCulled = false; // (it moves out of the bounds it was made with)
+    this.undress();
+    const body = [], lines = [];
+    for (const k of RIGID) {
+      const list = parts[k] || [], node = this.looks[k], wide = k === 'head' ? 1 : HEAD_SCALE;
+      if (!list.length && k !== 'spyglass') continue;
+      const geo = k === 'spyglass' ? this.spyglassGeo : mergeParts(list), line = k === 'spyglass' ? geo : inkShape(list, geo);
+      body.push({ node, geo });
+      lines.push({ node, geo: line, wide }); // (`line`: the shape the ink is drawn from, when some of `geo` lies too flat to have any: outfit-kit.js `flat`)
+    }
+    const look = new Joined(this.root, body, charMaterial);
+    this.body = [look, new Joined(this.root, lines, bodyInk, true, look.skeleton)];
+    for (const { geo } of [...body, ...lines]) if (geo !== this.spyglassGeo) geo.dispose();
+    for (const k of CLOTH) if (parts[k].length) {
+      const geo = mergeParts(parts[k]), line = inkShape(parts[k], geo);
+      const bends = k === 'hem' ? this.cloth = new HemCloth(geo, line) : this.tail = new TailCloth(geo, line, tail.len);
+      for (const m of [new THREE.Mesh(geo, charMaterial), new THREE.Mesh(bends.outline, clothInk)]) {
+        m.frustumCulled = false; // (it moves out of the bounds it was made with)
+        this.looks[k].add(m);
       }
     }
+    for (const k of BONES) for (const pt of parts[k]) pt.dispose();
     if (p.head !== this.faceShape) {
       this.faceMesh.geometry.dispose();
       this.faceMesh.geometry = faceGeometry(p.head);
@@ -312,10 +318,17 @@ export class Explorer {
     return p;
   }
 
+  /** Take off the look and free it. */
+  undress() {
+    for (const m of this.body || []) m.dispose();
+    for (const k of CLOTH) clearLook(this.looks[k]);
+    this.body = this.cloth = this.tail = null;
+  }
+
   /** Free what this explorer owns and take it out of the scene (shared materials and cached faces stay). */
   dispose() {
-    for (const k of BONES) clearLook(this.looks[k]);
-    this.spyglass.traverse((o) => o.geometry?.dispose());
+    this.undress();
+    this.spyglassGeo.dispose();
     this.faceMesh.geometry.dispose();
     if (this.faceKey) { releaseFace(this.faceKey); this.faceKey = null; }
     this.faceMat.map = null;

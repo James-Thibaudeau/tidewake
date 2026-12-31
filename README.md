@@ -330,9 +330,11 @@ src/
                   made-of.js (what each colour on the ship is made of),
                   parts.js (shared textures and helpers, each hull's look), marks.js (sail
                   emblems, flag cloths), figureheads.js (the figureheads and each hull's mount),
-                  his-ship.js (grandfather's ship: a hull style bigger and grander than any tier)
+                  his-ship.js (grandfather's ship: a hull style bigger and grander than any tier),
+                  moored.js (your ship at a pier you walk: her fittings joined, and apart again as she sails)
   wake.js         the wake ribbons behind a boat
   explorer.js     the anime explorer character: rig, poses (helm / on foot), animation
+  joined.js       many rigid parts drawn as one, each still moving by itself: the explorer's, a moored ship's
   explorer-ladder.js  the explorer on a ladder: hand over hand from rung to rung, and sliding down
   explorer-push.js    the explorer pushing a boulder: leaning in, both hands on it
   explorer-vine.js    the explorer on a vine: hanging by both hands, legs trailing the swing

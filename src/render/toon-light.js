@@ -52,6 +52,8 @@ const VERT = /* glsl */ `
 		mat3 surfTurn = mat3( modelMatrix );
 		#ifdef USE_INSTANCING
 			surfTurn = surfTurn * mat3( instanceMatrix );
+		#elif defined( ONE_BONE )
+			surfTurn = surfTurn * mat3( boneMatX ); // (joined.js)
 		#endif
 		vSurf = aSurf;
 		vSurfWet = SURF_WET[ int( aSurf + 0.5 ) % ${AXIS} ];

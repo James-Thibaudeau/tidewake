@@ -32,10 +32,16 @@ export const INK_FROM = 1500;
 export const INK_MOST = 3;
 export const INK_WIDTH_GLSL = /* glsl */ `
 uniform float uInkPixel;
+#ifdef ONE_BONE
+attribute float aWide; // (each part's share of the width: joined.js)
+#endif
 float inkWidth(float w, mat4 toEye, vec3 p) {
-#ifdef USE_SKINNING
+#if defined(USE_SKINNING) && !defined(ONE_BONE)
   return w; // (people and creatures: near enough, and only their bones know where they are)
 #else
+#ifdef ONE_BONE
+  w *= aWide;
+#endif
   return clamp(uInkPixel * -(toEye * vec4(p, 1.0)).z / length(toEye[0].xyz), w, w * ${INK_MOST.toFixed(1)});
 #endif
 }
@@ -44,6 +50,8 @@ float inkWidth(float w, mat4 toEye, vec3 p) {
 export const INK_TO_EYE = `
 #ifdef USE_INSTANCING
   mat4 inkToEye = modelViewMatrix * instanceMatrix;
+#elif defined(ONE_BONE)
+  mat4 inkToEye = modelViewMatrix * getBoneMatrix(skinIndex.x);
 #else
   mat4 inkToEye = modelViewMatrix;
 #endif
