@@ -951,33 +951,78 @@ So the first question was what a town really costs.
 
 ### What was measured
 
-At night, clear weather, on the development Mac, with 26.3's build. *The town* is what
-`NEAR_BUDGET` counts: streets, houses, near kit, people. On High its shadows and
-other passes are in it too.
+27.1's `tidewake.debug.foot()` (`src/debug-foot.js`): every walked town at midnight in clear weather, at the board and at the
+pier, on the development Mac, 2026-12-30. A new voyage with every upgrade, so in the far sea the ship is his. Each cell is draws · triangles
+in one frame, all its passes included. The parts are those of the pier, and they add up to the whole. *The town itself* is what `NEAR_BUDGET` counts:
+streets, houses, near kit, people. *Other islands* has their trees and towns in it. *The rest* is this island's ground, pier, rocks and bushes,
+the sea, the sky and the effects.
 
-| View | Whole frame: draws | Triangles | Time | The town's share | Other islands' share |
-| --- | --- | --- | --- | --- | --- |
-| Port Haven, the board, High (2048×1536) | 453 | 1,219,000 | 3.6 ms | 45 draws, 205,000, 0.32 ms | 147 draws, 158,000, 0.27 ms |
-| Coralgate, the board, High | 398 | 780,000 | 3.1 ms | 40 draws, 192,000, 0.33 ms | not split |
-| Port Haven, the pier, Low (1170×1266) | 166 | 360,000 | 0.95 ms | 13 draws, 34,000 | 47 draws, 49,000 |
-| Coralgate, the pier, Low | 145 | 214,000 | 0.84 ms | 13 draws, 35,000 | 36 draws, 40,000 |
-| Frostharbor, the pier, Low | 126 | 199,000 | 0.83 ms | 13 draws, 34,000 | 15 draws, 4,000 |
-| Windrest, the pier, Low | 153 | 425,000 | 0.89 ms | 14 draws, 34,000 | 39 draws, 31,000 |
+**Low, 1170×1266**
+
+| Town | The board | ms | The pier | ms | Town itself | Trees | You | Your ship | Other islands | The rest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 111 · 319,634 | 0.54 | 151 · 337,643 | 1.01 | 13 · 34k | 8 · 129k | 32 · 50k | 35 · 20k | 32 · 26k | 31 · 79k |
+| Saltmarsh Harbor | 133 · 380,008 | 0.56 | 175 · 399,581 | 0.97 | 13 · 33k | 8 · 156k | 32 · 50k | 35 · 20k | 52 · 52k | 35 · 90k |
+| Lanternfall | 110 · 413,869 | 0.63 | 149 · 434,398 | 0.92 | 13 · 34k | 4 · 191k | 32 · 50k | 35 · 20k | 39 · 62k | 26 · 78k |
+| Northwatch | 123 · 452,689 | 0.63 | 162 · 471,804 | 0.97 | 13 · 32k | 8 · 152k | 32 · 50k | 35 · 20k | 46 · 143k | 28 · 76k |
+| Driftwood Landing | 104 · 264,786 | 0.53 | 145 · 283,883 | 0.88 | 13 · 33k | 8 · 104k | 32 · 50k | 35 · 20k | 29 · 13k | 28 · 65k |
+| Coralgate | 106 · 195,269 | 0.56 | 146 · 214,394 | 0.87 | 13 · 35k | 4 · 11k | 32 · 50k | 35 · 20k | 36 · 40k | 26 · 58k |
+| Brightwater | 115 · 408,691 | 0.65 | 154 · 427,660 | 0.90 | 13 · 35k | 4 · 175k | 32 · 50k | 35 · 20k | 40 · 74k | 30 · 74k |
+| Windrest | 112 · 405,133 | 0.63 | 153 · 425,014 | 0.97 | 14 · 34k | 4 · 210k | 32 · 50k | 35 · 20k | 39 · 31k | 29 · 80k |
+| Frostharbor | 85 · 179,369 | 0.50 | 126 · 198,778 | 0.91 | 13 · 34k | 4 · 37k | 32 · 50k | 35 · 20k | 15 · 4k | 27 · 54k |
+| New Saltmarsh | 105 · 261,319 | 0.62 | 166 · 281,888 | 0.86 | 10 · 36k | 2 · 55k | 32 · 50k | 35 · 20k | 39 · 61k | 48 · 59k |
+| Rowanmouth | 84 · 353,087 | 0.60 | 137 · 380,075 | 0.93 | 13 · 34k | 6 · 165k | 32 · 50k | 44 · 26k | 11 · 22k | 31 · 82k |
+| Warmwell | 71 · 214,544 | 0.47 | 121 · 240,624 | 0.86 | 13 · 33k | 4 · 66k | 32 · 50k | 44 · 26k | 4 · 4k | 24 · 61k |
+| Lionhead | 77 · 698,005 | 0.63 | 125 · 723,777 | 0.96 | 13 · 33k | 4 · 502k | 32 · 50k | 44 · 26k | 6 · 4k | 26 · 109k |
+
+At the board the parts are the same but for your ship (7 · 5k: most of her is out of view), the town (2 draws and up to 2k fewer) and
+the rest (2k to 6k fewer).
+
+**High, 2048×1536**
+
+| Town | The board | ms | The pier | ms | Town itself | Trees | You | Your ship | Other islands | The rest |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 500 · 1,278,830 | 3.42 | 669 · 1,281,982 | 4.38 | 46 · 190k | 20 · 322k | 125 · 190k | 192 · 112k | 166 · 180k | 120 · 288k |
+| Saltmarsh Harbor | 506 · 1,481,574 | 3.37 | 683 · 1,588,706 | 4.33 | 49 · 206k | 23 · 459k | 125 · 190k | 192 · 112k | 173 · 282k | 121 · 341k |
+| Lanternfall | 516 · 2,190,238 | 4.10 | 673 · 2,179,860 | 4.86 | 49 · 202k | 10 · 477k | 125 · 190k | 192 · 112k | 194 · 924k | 103 · 276k |
+| Northwatch | 464 · 1,680,710 | 3.69 | 636 · 1,777,212 | 4.62 | 49 · 193k | 23 · 445k | 125 · 190k | 192 · 112k | 137 · 548k | 110 · 291k |
+| Driftwood Landing | 385 · 1,024,682 | 3.00 | 558 · 1,088,650 | 3.84 | 49 · 209k | 22 · 275k | 125 · 190k | 192 · 112k | 67 · 64k | 103 · 239k |
+| Coralgate | 444 · 840,782 | 3.11 | 615 · 907,238 | 3.96 | 46 · 190k | 10 · 28k | 125 · 190k | 192 · 112k | 141 · 179k | 101 · 209k |
+| Brightwater | 497 · 1,665,638 | 3.68 | 663 · 1,759,236 | 4.60 | 49 · 207k | 11 · 520k | 125 · 190k | 192 · 112k | 178 · 459k | 108 · 271k |
+| Windrest | 458 · 1,994,660 | 3.73 | 627 · 2,100,576 | 4.60 | 57 · 205k | 11 · 627k | 125 · 190k | 192 · 112k | 137 · 668k | 105 · 300k |
+| Frostharbor | 336 · 671,434 | 2.89 | 504 · 777,570 | 3.70 | 49 · 199k | 11 · 111k | 125 · 190k | 192 · 112k | 36 · 7k | 91 · 160k |
+| New Saltmarsh | 507 · 1,166,422 | 3.11 | 721 · 1,288,014 | 3.84 | 31 · 174k | 6 · 166k | 125 · 190k | 192 · 112k | 200 · 454k | 167 · 193k |
+| Rowanmouth | 353 · 1,340,539 | 3.26 | 565 · 1,425,054 | 4.18 | 48 · 162k | 17 · 465k | 125 · 190k | 224 · 130k | 31 · 169k | 120 · 310k |
+| Warmwell | 308 · 751,361 | 2.95 | 503 · 833,260 | 3.84 | 48 · 157k | 10 · 165k | 125 · 190k | 224 · 130k | 12 · 9k | 84 · 183k |
+| Lionhead | 328 · 2,281,153 | 3.69 | 526 · 2,394,386 | 4.48 | 49 · 165k | 12 · 1505k | 125 · 190k | 224 · 130k | 17 · 22k | 99 · 383k |
+
+At the board: you 109 · 163k, your ship 66 · 43k (70 · 45k in the far sea).
+
+**How far to trust it.** Draws and triangles are exact: run again, in the same page and after a reload, every part of every town came out the same.
+The times are the middle of three goes of 40 frames, back to back, in the app's browser pane with the page showing; between two runs on Low they moved by up to 0.07 ms.
+Low at the board takes 0.2 to 0.5 ms less than at the pier.
 
 What that says:
-- **The town is about a tenth of the time on High, and 8 to 17% of the triangles on Low.**
-  On Low its time couldn't be measured: the frame was no faster without
-  it, because the houses hide sea and hill behind them.
-- **The trees are the biggest thing on Low.** Windrest's own 143 palms are
-  708 triangles each and drawn twice (once for the ink): 202,000, nearly half
-  the frame. Port Haven's 92 round trees are 79,000. A tree behind you or over the
-  hill costs as much as the one beside you, because each kind is one draw for the whole island.
-- **You cost more than a town may.** The explorer is 22,000 triangles and 22,000
-  of ink, in 26 draws. Low's limit for a whole town is 40,000.
-- **Your ship at the pier is 47 draws**, about a third of all of them on Low.
-- **Nothing is hiding in the town itself.** Faces that lie on the ground, which nobody can
+- **The town itself is small:** 4 to 18% of the triangles on Low, 7 to 28% on High.
+- **The trees are the biggest part on Low in ten of the thirteen.** Lionhead's maples are 502,000 of its 724,000: by far the heaviest frame on Low, and
+  the design hadn't looked there. In Coralgate and Frostharbor you alone are more than the trees, and in New Saltmarsh the other islands are.
+  A tree behind you or over the hill costs as much as the one beside you, because each kind is one draw for the whole island. On Low between a quarter and
+  three fifths of an island's tree triangles were in view.
+- **You cost more than a town may:** 32 draws and 49,700 triangles on Low, everywhere. Low's limit for a whole town is 40,000.
+- **Your ship at the pier is 35 draws on Low, 44 for his** (of the 47 and 55 things she is made of), so 20 to 28% of all the draws at home and about a third past the edge. On High she is 192 and 224, with her shadows and
+  her reflection.
+- **On High the other islands can be the most of all:** 933,000 at Lanternfall, 668,000 at Windrest.
+- **Nothing is hiding in the town itself** (measured for the design). Faces that lie on the ground, which nobody can
   see, come to 11 to 125 triangles a town. The one real saving is chimney
   smoke: three balls of 20 triangles a chimney, 240 (Lionhead) to 3,960 (Frostharbor).
+
+**Against the design's numbers** (six views, with 26.3's build):
+- Coralgate, Frostharbor and Windrest on Low agree: within a draw and about 400 triangles.
+- Port Haven on Low is 15 draws and 22,000 triangles lower (151 · 338,000, not 166 · 360,000), all of it other islands. Most likely some were left over: islands built round the last place you were stay until you
+  are well away, and `foot()` builds them afresh round the pier. In play you may have a few more.
+- High is about 46 draws and 60,000 triangles higher (Port Haven's board 500 · 1,279,000, not 453 · 1,219,000). The design's single frame had no motion pass, which is left out
+  on the first frame after a jump. A frame in play has it.
+- You were 26 draws and 44,000: that is your look alone, without what you hold after dark. The ship was 47 draws: that is all of her, seen or not.
 
 **What this can't say:** a Mac with a fast graphics chip is not a phone. On a phone
 draws may matter more than triangles, or the number of pixels more than both. Only measuring
@@ -1019,12 +1064,20 @@ night today, and 2 draws. So the pass is done when:
 - `NEAR_BUDGET` is then raised by what a festival takes and no more: about **20 draws and
   75,000 triangles, Low 16 and 42,000**. The frame is still lighter than before.
 
+**Still within reach** (27.1), but it takes both 27.2 and 27.3:
+- **Draws:** they have to come from you. The trees' cut saves none, and at the board only 7 of the ship's are in view on Low. You are 32, so joining your
+  look's parts has to save 10 of them by itself.
+- **Triangles:** in twelve towns cutting this island's trees to those in view is enough, 20,000 (Frostharbor) to 257,000 (Lionhead) fewer on Low from these two spots.
+- **Coralgate is the tight one.** Its own trees are 11,152 triangles in all, and cutting them to what is in view frees 5,000 at the pier and 7,200 at the board. The rest has to come
+  from the lighter far trees, and on other islands as well as its own: 14,208 of theirs are in view from there. If 27.2 leaves other islands alone, Coralgate misses.
+- These are two spots that both look inland. From a spot with every tree before you the cut saves nothing, and only the lighter far trees help.
+
 ### Checks
 
 - `townnear` and `townfolk` hold the new numbers.
 - A new group, `trees`: every light shape has the same height, spread and
   paint as its full one, and a count of each walked town's trees on Low.
-- `tidewake.debug.foot()` lists what the whole frame costs in every walked town, for the table here.
+- `tidewake.debug.foot()` (built, 27.1) lists what the whole frame costs in every walked town, for the tables here. `foot({ frames: 0 })` only counts, and takes a few seconds.
 - `views()` before and after, on High and Low; the gallery's `render` sheet compared by pixels.
 
 ### Phase 27 in smaller PRs
@@ -1032,7 +1085,7 @@ night today, and 2 draws. So the pass is done when:
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
 | 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
-| 27.1 | `perf/foot-measure` | `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
+| 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
 | 27.3 | `perf/you-and-ship` | Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
 | 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |

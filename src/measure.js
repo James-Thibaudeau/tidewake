@@ -1,5 +1,5 @@
 // How fast the game runs on this device, for somebody with nothing but a browser (docs/rendering-plan.md, 25.10): open the game with
-// `?measure` on its address, press Start, and wait. Each quality setting in turn is loaded, put before four fixed views
+// `?measure` on its address, press Start, and wait. Each quality setting in turn is loaded, put before five fixed views
 // (debug-render.js has them) and timed two ways, and at the end there is a table to copy or to take a picture of.
 //
 //   frames a second   as the game is played: how often the screen really got a new picture. It can't pass the screen's own rate
@@ -15,7 +15,7 @@ import { goTo } from './debug-render.js';
 import { isTouch } from './config.js';
 
 const KEY = 'tidewake.measure';
-const VIEWS = { 'open sea, sunset': 'Sea', 'port, night': 'Port', 'town on foot, day': 'Town', 'grove on foot, day': 'Grove' };
+const VIEWS = { 'open sea, sunset': 'Sea', 'port, night': 'Port', 'town on foot, day': 'Town', 'town on foot, night': 'Night', 'grove on foot, day': 'Grove' };
 const SETTINGS = Object.keys(TIERS).filter((q) => q !== 'ultra' || !isTouch); // (no phone is meant for Ultra)
 const asked = new URLSearchParams(location.search).get('measure');
 
@@ -40,7 +40,7 @@ function card(title, text, table = '', buttons = []) {
   const add = (tag, value, css) => { const e = el.appendChild(document.createElement(tag)); e.textContent = value; e.style.cssText = css; return e; };
   add('div', title, 'font-weight:700;font-size:18px;margin-bottom:4px');
   add('div', text, '');
-  if (table) shown = add('pre', table, 'margin:10px 0 0;font:min(11px,2.7vw)/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text');
+  if (table) shown = add('pre', table, 'margin:10px 0 0;font:min(11px,2.3vw)/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;user-select:text;-webkit-user-select:text');
   for (const [label, press] of buttons) add('button', label, 'margin:12px 8px 0 0;padding:9px 18px;font:600 15px system-ui,sans-serif;border-radius:9px;border:0;background:#ffd54a;color:#0b1830').onclick = (e) => press(e.target);
   // small and out of the way while it is timed: a card over the picture is work too
   const small = !table && !buttons.length;
@@ -101,7 +101,7 @@ function device(g) {
   };
 }
 
-/** The table, as text that survives being pasted anywhere, and narrow enough for a phone held upright (48 letters). */
+/** The table, as text that survives being pasted anywhere, and narrow enough for a phone held upright (58 letters). */
 export function report(R) {
   const names = Object.values(VIEWS), D = R.device || {}, lines = [`Tidewake, frames a second and (ms a frame)`, ''];
   lines.push(['Setting'.padEnd(8), ...names.map((n) => n.padEnd(9))].join(' ').trimEnd());
@@ -133,7 +133,7 @@ export const measureQuietly = () => keepNothing({ quality: measuredQuality || 'l
 /** Called by main.js once the game stands ready at its title. */
 export async function measure(g) {
   const start = () => { write({ done: {} }); go(SETTINGS[0]); };
-  const mins = Math.ceil((SETTINGS.length * 50) / 60);
+  const mins = Math.ceil((SETTINGS.length * 60) / 60);
   if (!measuredQuality) {
     card('How fast does it run here?', `Each quality setting is tried in turn: about ${mins} to ${mins * 2} minutes. The page reloads between them. Charge the device, turn Low Power Mode off, keep this page open and don't touch it. Your voyage and your settings are not changed, and nothing is sent anywhere.`, '', [['Start', start]]);
     return;
