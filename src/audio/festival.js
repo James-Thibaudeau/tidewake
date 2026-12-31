@@ -4,7 +4,7 @@
 // win). Made from the same noise, oscillators and instruments as the rest; no samples. Each takes
 // opts.volume (0-1, by distance) and opts.delay in seconds. The ones with notes in them are written
 // in D and moved by `shift` into the key of the cue that is on, and they are sounds, not
-// phrases of the score, so they are heard with the music off. Nobody has listened to them yet.
+// phrases of the score, so they are heard with the music off.
 //   fest-cheer    as the fireworks begin (the `cheer` in audio/fireworks.js is a crowd far off, across the water)
 //   fest-clap     a round of applause, opts.dur seconds long (2.2)
 //   ring-throw    a ring leaving your hand

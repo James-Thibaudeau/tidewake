@@ -6261,7 +6261,7 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     over warm strings, a layer more within 28 m and 9 m of the dance after dark and its lightest by day; and ten sounds (`audio/festival.js`: the crowd, the
     rings, the cups, the dash, a win). In the jukebox only: nothing in the game asks for them until 28.2, and what that has to hand the cue is in the plan, *28.5 as built*.
     - Measured: -40.1 to -39.4 dB at full, beside -40.9 to -39.9 for the port, Yeti, home and open-sea cues; 2.5 dB softer by day. Nothing clips.
-    - [ ] Nobody has listened to it.
+    - [x] Listened to in the jukebox by the user, and liked as it is (2026-12-31).
 
 ## Known issues
 

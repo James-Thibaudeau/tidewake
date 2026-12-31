@@ -1344,7 +1344,7 @@ paid at Rowanmouth moves nothing. The clock reads after midnight as the day befo
 
 ### 28.5 as built
 
-The cue `festival` and ten sounds, to be tried in the jukebox. Nothing in the game asks for either yet, and nobody has listened to them.
+The cue `festival` and ten sounds, to be tried in the jukebox. Nothing in the game asks for either yet. The user has listened to them, and they stay as they are (2026-12-31).
 
 - **The tune** (`quayside` in `music/themes.js`): a reel in D, the key of the walking cues, so it comes in on the next bar as you step ashore. 144 beats a
   minute, four to a bar, 48 bars (80 s): a part that runs up the chord, one that climbs to the top, one that swings through B minor, and the last time round it is
@@ -1402,7 +1402,7 @@ port*, so it waits for 28.7, when that is true.
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
-| 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), to be listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
+| 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
 | 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
 
