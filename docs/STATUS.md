@@ -6245,7 +6245,7 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
   string of twelve, `far:lanterns`). Eleven more were changed and two added when it became every seventh day
   (it was one town every other night). The changed and new lines wait to be read by the user,
   and its five questions are settled (2026-12-30).
-  - [x] 28.1 ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)) the festivals on paper: which days and hours, the 26 favours as data, fees,
+  - [x] 28.1 ([#272](https://github.com/James-Thibaudeau/tidewake/pull/272)) the festivals on paper: which days and hours, the 26 favours as data, fees,
     the save's record (`festival-rules.js`), and the ring, stalls, strings, lost things and the dash laid in every
     town (`festival-lay.js`), with the `festival` check. Nothing in the game changes, and nothing in it reads them yet.
     - It all fits in the thirteen towns, New Saltmarsh at each of its four looks, for the triangles planned (at most 1,944 more, 864 on Low).

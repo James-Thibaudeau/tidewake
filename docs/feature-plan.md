@@ -1332,7 +1332,7 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
   Lionhead has two strings in all, New Saltmarsh three, and two at its last look.
 - **Tight on ground:** Driftwood Landing (room for one more thing of a stall's size, its swap table's), Coralgate, and New Saltmarsh's first three looks (room for nothing more).
   The salt supper's long table (8 m) and Frostharbor's fire both fit beside the rest.
-- **Up a hill the upper end of a cord is low** (0.6 m over the street at Lanternfall): the five lanterns go on the part you can walk under.
+- **Up a hill the upper end of a cord is low** (1.2 m over the street at Lanternfall, so a lantern there would hang at your knees): the five lanterns go on the part you can walk under.
 
 **For whoever builds 28.2:** somebody's walk goes through the ring (`ring.crossed`) at Port Haven, Driftwood Landing and New Saltmarsh's first two looks: while there is a dance, that one dances or stands still. A stall mended or a share
 paid at Rowanmouth moves nothing. The clock reads after midnight as the day before's festival everywhere (`festivalOn`): never ask `day % 7`.
@@ -1356,7 +1356,7 @@ port*, so it waits for 28.7, when that is true.
 
 | PR | Branch | What it adds | Depends on | Model, effort |
 | --- | --- | --- | --- | --- |
-| 28.1 | `claude/festival-rules-f037fd` | **Built** ([#PRNUM](https://github.com/James-Thibaudeau/tidewake/pull/PRNUM)): see *28.1 as built*. The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
+| 28.1 | `claude/festival-rules-f037fd` | **Built** ([#272](https://github.com/James-Thibaudeau/tidewake/pull/272)): see *28.1 as built*. The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
