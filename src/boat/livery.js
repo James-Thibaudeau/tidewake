@@ -73,5 +73,6 @@ export class BoatLivery {
   setLivery(livery) {
     this.livery = livery || null;
     this.applyColors();
+    this.remoor();   // (boat/moored.js)
   }
 }

@@ -26,7 +26,7 @@ No browser. Run it after every change. It checks syntax,
 that every import resolves to a real export and is used, that no helper was
 left behind when code moved between files, text keys (`LINES.x`), element
 ids, every prop a level or the sea asks for by name (`props`), save migration, Grandma's porch (her lines, what a save has to tell her, her gifts, an old save's
-record, `home`), his old crew (each at a real port before and after the eruption, every favour finishable in the
+record, `home`), things drawn as one (every part of you drawn once, whatever changes a ship's look joins her afresh, moored and unmoored, what is drawn the run of what shows, the bones sent before the picture and only when moved, `joined`), his old crew (each at a real port before and after the eruption, every favour finishable in the
 game's own world, their keepsakes, words and looks, old saves, `crew`), honours (every one a name, a line and a group with a stamp;
 none on a fresh save, each one's proof earns it, and a save with everything done in the game's own world earns every one in play, each
 chest counted a real chest on its level; bars never past their total and nothing taken back; an old save's quietly, with one count; the
@@ -248,6 +248,10 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); `foot()` counts a frame on foot in every walked town by part (`debug-foot.js`: the same numbers every time); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
   `tools/render-kinds.json`: a new kind of material, file with shaders of its own or file that colours shapes by hand goes in it.
+- **Things drawn as one** (27.3): `joined.js` makes one skinned mesh of many rigid parts (`new Joined(root, parts, material, ink?, skeleton?)`): one bone a part, points in their own part's space; the parts' own nodes go on moving as ever. An explorer's
+  body is two of them (`RIGID` in `explorer.js`; `hem` and `tail` bend and stay meshes). Your ship's fittings are three while a town borrows her (`boat.moor(true)` in `towns.lend`, `moor(false)` as it gives her back; `boat/moored.js`):
+  the parts themselves are then in no layer, so **whatever changes a ship's look ends in `this.remoor()`**. The order of parts matters: one run is drawn, from the first in sight to the last, so what is often hidden or out of sight goes at an end.
+  Materials must know of the bones: `toonMaterial(…, JOINS)`, `joinedInk`; in shaders it is `ONE_BONE` (`render/drawing.js`, `motion.js`, `toon-light.js`). Bones are sent before the picture is begun (`initTexture`): in the middle of it they cost more than the draws saved.
 - **Shadows on the sea**: `sea-shadow.js` (pure) reads the sun's shadow maps that `fx.js` draws for the land
   (`castFrom`, `stepCast`), and hands the water one hard-edged band: `castShade(world)` in `ocean.js`, joined to the
   clouds' shadows by `max`, so nothing is darkened twice, and `castTint(world)` for what lies on the water in a layer of

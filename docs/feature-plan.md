@@ -1072,9 +1072,49 @@ night today, and 2 draws. So the pass is done when:
   from the lighter far trees, and on other islands as well as its own: 14,208 of theirs are in view from there. If 27.2 leaves other islands alone, Coralgate misses.
 - These are two spots that both look inland. From a spot with every tree before you the cut saves nothing, and only the lighter far trees help.
 
+### 27.3 as built
+
+You and your moored ship are drawn as a few joined shapes, and the picture is the one there was. `src/joined.js` is the joining: one skinned mesh for many rigid
+parts, one bone a part, every point still in its own part's space, so ink, surfaces, light and movement come out as they did. A part out of sight or hidden isn't drawn: what is drawn is one run
+of the shape, from the first part that shows to the last, asked for every camera and shadow map. So the order of the parts is what keeps the triangles down.
+
+- **You** (`explorer.js`): twelve parts and the spyglass are two draws, the look and its ink. The hem and the scarf's tail bend, and stay apart. Everybody who is an `Explorer` gets it: Sable, Grandma, the crew, at sea and ashore too.
+- **Your ship** (`boat/moored.js`): some thirty fittings are three draws while you walk the town (`towns.js` moors her as it borrows her). Sails, flags, glass and lamps stay as
+  they are. She is taken apart as the town gives her back, so at sea nothing is different. Paint, a refit or a figurehead bought meanwhile joins her afresh.
+
+Draws of a whole frame, `foot({ frames: 0 })`, before → after. **Triangles are the same to the last one in every town, at both spots, on both settings.**
+
+| Town | Low, board | Low, pier | High, board | High, pier |
+| --- | --- | --- | --- | --- |
+| Port Haven | 111 → 85 (−26) | 151 → 105 (−46) | 500 → 386 (−114) | 669 → 450 (−219) |
+| Saltmarsh Harbor | 133 → 107 (−26) | 175 → 129 (−46) | 506 → 392 (−114) | 683 → 464 (−219) |
+| Lanternfall | 110 → 84 (−26) | 149 → 103 (−46) | 516 → 402 (−114) | 673 → 454 (−219) |
+| Northwatch | 123 → 97 (−26) | 162 → 116 (−46) | 464 → 350 (−114) | 636 → 417 (−219) |
+| Driftwood Landing | 104 → 78 (−26) | 145 → 99 (−46) | 385 → 271 (−114) | 558 → 339 (−219) |
+| Coralgate | 106 → 80 (−26) | 146 → 100 (−46) | 444 → 330 (−114) | 615 → 396 (−219) |
+| Brightwater | 115 → 89 (−26) | 154 → 108 (−46) | 497 → 383 (−114) | 663 → 444 (−219) |
+| Windrest | 112 → 86 (−26) | 153 → 107 (−46) | 458 → 344 (−114) | 627 → 408 (−219) |
+| Frostharbor | 85 → 59 (−26) | 126 → 80 (−46) | 336 → 222 (−114) | 504 → 285 (−219) |
+| New Saltmarsh | 105 → 79 (−26) | 166 → 120 (−46) | 507 → 393 (−114) | 721 → 502 (−219) |
+| Rowanmouth | 84 → 58 (−26) | 137 → 85 (−52) | 353 → 235 (−118) | 565 → 322 (−243) |
+| Warmwell | 71 → 45 (−26) | 121 → 69 (−52) | 308 → 190 (−118) | 503 → 260 (−243) |
+| Lionhead | 77 → 51 (−26) | 125 → 73 (−52) | 328 → 210 (−118) | 526 → 283 (−243) |
+
+On Low you went from 32 draws to 8, and your ship at the pier from 35 to 13 (grandfather's, 44 to 16). The target was 10 fewer; the least is 26. The 10,000 triangles are 27.2's.
+
+- **The picture**, by pixels, before against after. On Low you are the same to the last pixel in a town, at the helm and in motion, by day and by lantern, but for one view with two pixels' difference. On High (whose picture settles over
+  frames, and is never quite the same twice) up to 2,540 of 720,000 pixels differ by a shade round you, nearly all of it the sea behind you. The outfit sheets, both ships, every hull tier and a painted ship
+  were compared too. Two bugs came out of it: the hidden spyglass showed through an arm, and the ship cost up to 4,208 triangles more until her parts were put in a better order.
+- **Milliseconds: not settled.** This Mac was busy with other sessions, and two copies of the *same* version differed by up to 30%. On Low, Port Haven's board as played went from 0.61 to 0.55 ms and the piers came out level or a little faster,
+  but Brightwater's board came out slower every time by `bench()` (0.44 to 0.65). On High most towns were within 0.3 ms, some up and some down. It has to be measured on a phone, which is what it was for.
+- **One thing worth knowing for 27.4:** bones sent to the graphics card in the middle of a picture make it put the picture down and take it up again. `joined.js` sends its own before the picture begins (and only when something moved).
+  The townsfolk's mesh still sends its bones in the middle, every frame (`ashore/town-folk-art.js`), and would take the same few lines.
+- **Not joined:** the Redwing at the same pier (Sable's ship: one line in `towns.lend` would do it), and the ship in the gallery's `street`.
+
 ### Checks
 
 - `townnear` and `townfolk` hold the new numbers.
+- `joined` (built, 27.3): every part of you drawn once, whatever changes a ship's look joins her afresh, and `joined.js` run on a stand-in for three.
 - A new group, `trees`: every light shape has the same height, spread and
   paint as its full one, and a count of each walked town's trees on Low.
 - `tidewake.debug.foot()` (built, 27.1) lists what the whole frame costs in every walked town, for the tables here. `foot({ frames: 0 })` only counts, and takes a few seconds.
@@ -1087,7 +1127,7 @@ night today, and 2 draws. So the pass is done when:
 | 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
 | 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
-| 27.3 | `perf/you-and-ship` | Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
+| 27.3 | `perf/you-and-ship` | **Built** ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)), to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
 | 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
 
 - 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has

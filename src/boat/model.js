@@ -170,13 +170,16 @@ export class BoatModel {
     const hang = decoMesh(tier >= 3 ? chainParts(a, b, 5, TEMPERED) : [ropePart(a, b, 0.05, 0.025)]);
     this.anchorStowed.add(anchor, hang);
     this.anchorDown.add(decoMesh([ropePart(V3(0.62, 1.05, 3.35), V3(1.0, -1.8, 5.0), 0.25, tier >= 3 ? 0.045 : 0.035, tier >= 3 ? TEMPERED : '#4a525c')]));
+    this.remoor();   // (moored.js)
   }
 
   /** 'none' (no anchor yet) | 'stowed' (at the bow) | 'down' (dropped, chain in the water). */
   setAnchor(state) {
+    const same = state === this.anchorState;
     this.anchorState = state;
     this.anchorStowed.visible = state === 'stowed';
     this.anchorDown.visible = state === 'down';
+    if (!same) this.remoor();
   }
 
   buildHullTiers() {
