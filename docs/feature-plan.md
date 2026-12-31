@@ -1127,7 +1127,7 @@ On Low you went from 32 draws to 8, and your ship at the pier from 35 to 13 (gra
 | 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
 | 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
-| 27.3 | `perf/you-and-ship` | **Built**, to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
+| 27.3 | `perf/you-and-ship` | **Built** ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)), to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
 | 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
 
 - 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has
