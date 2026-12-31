@@ -38,6 +38,8 @@ const VIEWS = {
   'town on foot, day': onFoot((api) => api.town('Port Haven', 'board'), NOON),
 };
 export const VIEW_NAMES = Object.keys(VIEWS);
+// One more, for ?measure (measure.js) and for whoever asks by name: it isn't one of the ten, so that their tables can still be compared.
+VIEWS['town on foot, night'] = onFoot((api) => api.town('Port Haven', 'board'), NIGHT);
 
 /** Hide every material in the scene that `pick` wants; returns what shows them again. */
 function hide(scene, pick) {
@@ -91,7 +93,7 @@ export function passes(g, api, { frames = 10, rounds = 5 } = {}) {
 }
 
 /** Draw at `size` pixels whatever the window is; `off` puts back the size there was. */
-function drawAt(g, [w, h]) {
+export function drawAt(g, [w, h]) {
   const R = g.renderer, ratio = R.getPixelRatio(), c = R.domElement, was = [c.width / ratio, c.height / ratio];
   const set = (r, W, H) => {
     R.setPixelRatio(r); R.setSize(W, H, false); g.fx.setSize(W, H); // (the canvas keeps its size on the page)
@@ -101,7 +103,7 @@ function drawAt(g, [w, h]) {
 }
 
 /** Close whatever card or page is open: the game stands still under one, and a view would be drawn as the last one left it. */
-function clearCards(g) {
+export function clearCards(g) {
   const ui = g.ui;
   if (ui.isStoryOpen) ui.storyStep(Infinity);
   if (ui.isFoundOpen) ui.closeFound('later');
@@ -111,7 +113,7 @@ function clearCards(g) {
 }
 
 /** Back to the helm from wherever the last view left you. */
-async function toSea(g) {
+export async function toSea(g) {
   if (g.ashore.active) await g.ashore.leave();
   if (g.mode === 'docked') g.setSail();
   clearCards(g);
@@ -152,7 +154,7 @@ export function pace(g, { ms = 30, seconds = 12, step = true, every = 1, each = 
  */
 export async function views(g, api, { only = VIEW_NAMES, size = SIZE, frames = 40, parts = true } = {}) {
   const odd = only.filter((n) => !VIEWS[n]);
-  if (odd.length) return `views({ only: ${JSON.stringify(odd)} }): choose from ${VIEW_NAMES.join(' | ')}.`;
+  if (odd.length) return `views({ only: ${JSON.stringify(odd)} }): choose from ${Object.keys(VIEWS).join(' | ')}.`;
   if (g.mode !== 'title') await toSea(g);
   api.start();
   api.give({ upgrades: 'max' });

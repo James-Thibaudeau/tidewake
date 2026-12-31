@@ -967,7 +967,7 @@ check says so. At the bench it fades with the light, as it put out the stars.
 
 **Measuring a phone or a laptop** (`measure.js`)
 
-- Open the game with `?measure` on the address and press *Start*. Each setting is loaded in turn (Ultra not on a phone) and put before four of the fixed views: the sea at sunset, a port by night, a town on foot, the Elder Grove.
+- Open the game with `?measure` on the address and press *Start*. Each setting is loaded in turn (Ultra not on a phone) and put before five fixed views: the sea at sunset, a port by night, a town on foot by day and by night (27.1), the Elder Grove.
   At the end there is a table to copy: frames a second as played, ms a frame in brackets, and where High ran slow, what it came to once its size had followed (*smaller*).
 - It saves nothing and sends nothing: a voyage and settings already on the device were the same after it as before.
 - Before a branch is online, `python3 tools/serve.py --lan` serves it to a phone on the same Wi-Fi and prints the address.

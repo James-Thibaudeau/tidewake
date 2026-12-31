@@ -6227,10 +6227,14 @@ designed; the festivals' words have had their second pass, and the changed and n
   - [ ] Walked by a person, at the first look and the last.
 
 - [ ] **Phase 27, room in the streets:** a performance pass for the towns on
-  foot, the picture unchanged. Measured for the design: the town is about a
-  tenth of the frame's time on High and 8 to 17% of its triangles on Low; trees,
-  you and your ship cost more. It goes ahead by count: there is no phone to measure for
+  foot, the picture unchanged. It goes ahead by count: there is no phone to measure for
   now, so a phone before and after stays open. Its design is Phase 27 in [feature-plan.md](feature-plan.md).
+  - [x] 27.1, the measuring (`perf/foot-measure`): `tidewake.debug.foot()` counts a whole frame on foot in all thirteen walked towns, at the
+    board and at the pier, by part (`src/debug-foot.js`), and `?measure` times a town by night too. The tables are in the plan, *What was measured*. On Low a
+    frame is 71 to 175 draws and 179,000 to 724,000 triangles, the town itself 4 to 18% of them. Trees are the biggest part in ten towns, and
+    Lionhead's maples are 502,000. The target (10 draws and 10,000 triangles fewer on Low in each) is still within reach, with
+    Coralgate the tight one: it needs the lighter far trees on other islands too. Nothing is faster yet, and no phone has been measured.
+  - [ ] 27.2 the trees, 27.3 you and your ship, 27.4 the budget.
 - [ ] **Phase 28, festival nights:** every seventh day, in every port at once, from
   morning to the next dawn: lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
   stalls for a small fee, and a lantern for your ship. After Phase 27. Its design

@@ -246,7 +246,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `?measure` (`measure.js`) times every setting on whatever device opens it and saves nothing (`keepNothing` in `save.js`); `python3 tools/serve.py --lan` lets a phone on the same network open it.
   `render/tiers.js` (pure) is the four quality settings (`tierOf(quality)`: effects, pixels, size drawn, whether the
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
-  `views()` times ten fixed ones (`debug-render.js`); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
+  `views()` times ten fixed ones (`debug-render.js`); `foot()` counts a frame on foot in every walked town by part (`debug-foot.js`: the same numbers every time); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
   `tools/render-kinds.json`: a new kind of material, file with shaders of its own or file that colours shapes by hand goes in it.
 - **Shadows on the sea**: `sea-shadow.js` (pure) reads the sun's shadow maps that `fx.js` draws for the land
   (`castFrom`, `stepCast`), and hands the water one hard-edged band: `castShade(world)` in `ocean.js`, joined to the

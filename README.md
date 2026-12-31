@@ -365,6 +365,7 @@ src/
   dive-text.js    the words of diving: the gear, the prompts, under water, the board's jobs (docs/dive-text.md)
   explorer-dive.js the diver's gear by tier (helmet, hose, deep lamp) and the poses under water
   debug-render.js tidewake.debug.passes() and views(): what each part of a frame costs, and ten fixed views to hold a change to
+  debug-foot.js   tidewake.debug.foot(): what a whole frame on foot costs in every walked town, by part
   measure.js      ?measure on the address: every setting timed on the device that opens it, and a table to copy; saves nothing
   debug-dive.js   tidewake.debug.dive(): the test tank, a made-up site or a real one, a spot on it, the gear and the dial; divesites(): the boat beside a site at sea, the gear owned
   sea-zones.js    where the sea changes with place: home waters, rough water round the far landmarks and along the edge, the bands that weight the weather; a table per sea (pure)

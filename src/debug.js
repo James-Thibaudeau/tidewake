@@ -36,6 +36,7 @@ import { dive, diveSites } from './debug-dive.js';
 import { town } from './debug-town.js';
 import { farDebug, FAR_HELP } from './debug-far.js';
 import { passes, views, pace } from './debug-render.js';
+import { foot } from './debug-foot.js';
 
 const BACKUP_KEY = SAVE_KEY + '.debug-backup';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -164,6 +165,9 @@ ${FAR_HELP}
                            maps, ink hulls, see-through things, the sea, each pass of the effects; and what 75% size saves
   views(opts?)             ten fixed views timed one after another at 2048×1536 (async, a minute, starts a test voyage of its
                            own): the renderer's budget (docs/rendering-plan.md). { only: ['port, day'], size: [w, h], parts: false }
+  foot(opts?)              every town you can walk, a whole frame on foot at the board and at the pier, by night: draws and triangles by
+                           part (town, trees, you, ship, other islands, the rest) and ms (async, 20 s, a test voyage of its own).
+                           It counts the quality the page was loaded with. { only: ['Port Haven'], spots: ['pier'], frames: 0, detail: true }
   pace({ ms, seconds })    pretend frames take that long (a number, or a function of the seconds gone and the size drawn at): when High's drawn size changed, and to what
   backupSave()             copy the real save aside (start() does this for you)
   restoreSave()            put it back and reload to the title; always finish with this`;
@@ -774,6 +778,8 @@ export function installDebug(game) {
     /** What each part of a frame costs, and ten fixed views to hold a change to (debug-render.js; views is async). */
     passes(opts) { return passes(g, api, opts); },
     views(opts) { return views(g, api, opts); },
+    /** A whole frame on foot in every walked town, by part (debug-foot.js; async). */
+    foot(opts) { return foot(g, api, opts); },
     pace(opts) { return pace(g, opts); },
 
     /**
