@@ -60,7 +60,7 @@ note is in its instrument's range, changes of cue, the rain and night
 colours, which cue each situation gets at sea and ashore, a theme for every
 biome and landmark, more of it the higher you climb, no flip-flopping at a
 band's, an island's or a landmark's edge, a dive's cue a layer more the deeper and its sounds past the muffle,
-`music`), the Elder Grove (its limits, and the climber from the beach
+a festival's a layer more the nearer the dance, only its first by day, `music`), the Elder Grove (its limits, and the climber from the beach
 to the crown), Archway Isle (its limits, and the climber from the cove
 over the arch and up the stack), Mount Cinderhorn (its limits and its
 vents' throws, and the climber from the beach down into the crater, out by
@@ -354,10 +354,12 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `cosmetics.js`; a far town's is `secret` as well, so that a locked one doesn't name the port), and Lanternfall's lantern is a part of the ship, `masthead` (`boat/mast-lantern.js`). The way up is drawn by `town-near-way.js` in the near kit's
   batch, so `NEAR_BUDGET` counts it: the budget is spent, and anything new in a street needs a trim. With a wall close behind you the camera looks past your shoulder
   (`pastShoulder` in `camera.js`), or over your head on an upright phone. On foot the cues are `haven-walk` and `harbour-walk`, a layer more near the top (`climbOf`).
-- **Festivals** (Phase 28; only 28.1, on paper: nothing in the game reads these yet): `festival-rules.js` (pure) is when (`festivalOn(day, dayT)`: the day it *began* on, so after midnight it is still that one:
+- **Festivals** (Phase 28; only 28.1, on paper, and 28.5, its score: nothing in the game reads these yet): `festival-rules.js` (pure) is when (`festivalOn(day, dayT)`: the day it *began* on, so after midnight it is still that one:
   never ask `day % 7`; `festivalAt(port, …)`), who asks for what (`FAVOURS`, people by their ids in `PEOPLE`) and the record's shape (`blankFest`, `normalizeFest`; `town-record.js` doesn't keep it yet). `festival-lay.js` (pure) is where it all stands:
   `layFestival(L, port, cords)` on the level as walked, `cords` the near kit's, by the level alone and with no dice; `walkFestival` puts the stalls and the poles of the string over the dance (`over`) among its colliders; `dark` is the washing cord taken in for that string; `floor` the camp's boards (a level deck: whoever dances there stands at `floor.top`, not on the ground); the numbers are `LAY`, the look for counting `FESTIVAL_PARTS`.
   Somebody moved in `PEOPLE`, or a piece added to a near kit, may move a town's festival: the `festival` check says if it no longer fits. What each town showed is *28.1 as built* in `docs/feature-plan.md`.
+  Its score (28.5; nothing asks for it yet) is the cue `festival` (theme `quayside`), before the walking cues in `RULES`: the director's `s.town.fest = { dark, ring, was }`, a layer more within each of `MUSIC.ringLevels` metres of the dance after dark and
+  the first alone by day, by `festivalLevel` in `music-cues.js`. Its sounds are `audio/festival.js` (`FESTIVAL_SOUNDS`), tried in the jukebox; which is for what is *28.5 as built*. The score's drum letter `c` is hands clapping.
 - **Trees at sea** (27.2): what grows on an island (trees, bushes, flowers, stones) is one `Plants` (`plants.js`), which three.js has make its lists anew before each picture: what is in view, or throws a shadow into it, near ones
   as they are, the far ones of every kind in one mesh. Where it all stands is `plant-lay.js` (pure, the island's own dice: a draw put in or left out moves every tree in the world), which is drawn and in which shape `plant-rules.js` (pure: `PLANTS`, a row a kind; `TALL`, when a
   tree turns light and back). A tree's shape is a list of parts in `plant-shapes.js` (pure; `treeParts(kind, light)`): both shapes are written in the same lines, and the props are built from the full ones. A new plant needs a row in `PLANTS`; a big one a light shape.
