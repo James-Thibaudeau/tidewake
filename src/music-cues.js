@@ -57,6 +57,19 @@ export function diveLevel(depth, was = 0) {
   return lv;
 }
 
+/**
+ * How much of the `festival` cue plays, 1-3 (Phase 28.5): only its lightest layer by day; after `dark` a layer
+ * more within each of MUSIC.ringLevels of the middle of the dance (`ring`, metres). `was` is the level it had a moment
+ * ago: a layer is kept until you are MUSIC.ringSlack back past the mark it came in at, so standing on a mark
+ * doesn't flick it on and off.
+ */
+export function festivalLevel({ dark, ring, was = 0 }) {
+  if (!dark) return 1;
+  const [two, three] = MUSIC.ringLevels, d = ring ?? Infinity;
+  const within = (slack) => (d <= three + slack ? 3 : d <= two + slack ? 2 : 1);
+  return Math.max(within(0), Math.min(was, within(MUSIC.ringSlack)));
+}
+
 const RULES = [
   { cue: () => 'title', when: (s) => s.title, intensity: () => 2 },
   // The mountain wakes: above Sable's other business and any weather.
@@ -71,6 +84,8 @@ const RULES = [
   { cue: () => 'yeti', when: (s) => s.ashore && s.yeti, intensity: (s) => yetiLevel(s.yeti), urgent: true },
   // Ashore: the island's theme. Stepping ashore is no zone's edge, so it needn't wait for the hold.
   { cue: ashoreCue, when: (s) => s.ashore, intensity: ashoreLevel, urgent: true },
+  // Walking a port on its festival, whichever port it is: the dance, more of it the nearer the ring you are once it is dark.
+  { cue: () => 'festival', when: (s) => s.docked && s.town?.fest, intensity: (s) => festivalLevel(s.town.fest), urgent: true },
   // Walking a port (ashore/town-play.js): the port's tune in its walking arrangement, and everything near the top of the way up. Stepping ashore needn't wait.
   { cue: (s) => (s.homePort ? 'haven-walk' : 'harbour-walk'), when: (s) => s.docked && s.town, intensity: (s) => ((s.town.climb || 0) > MUSIC.townTop ? 3 : 2), urgent: true },
   // In port the weather is outside: Port Haven's own tune, or the harbour's.
@@ -122,7 +137,10 @@ export function seaPlace(x, z, islands) {
  *   biome, landmark, cue, wreck, climb, cave   ashore: the island's biome and landmark, the level's
  *               own cue if it names one, aboard the wreck or not, how far up the level the player is (0 the beach, 1 the
  *               summit), and whether they are in a storm cave
- *   town        on foot in a port, or null: { climb: how far up the way to the bench at its top, 0-1 }
+ *   town        on foot in a port, or null: { climb: how far up the way to the bench at its top, 0-1;
+ *               fest: that port's festival while one is on, or null: { dark: the lanterns are lit and the dance goes
+ *               round (phaseOf in festival-rules.js is 'dark'), ring: metres to the middle of the dance,
+ *               was: the level the cue had a moment ago (festivalLevel) } }
  *   region, russet, landmark, near   at sea: seaPlace() below
  *   far         in the far sea, past the edge of the chart
  *   sable       what Sable is up to, or null: { kind: meet | race | fog | pacer | tow | kraken,
@@ -145,7 +163,8 @@ export function seaPlace(x, z, islands) {
  * moment (a cue that has no such colour ignores them): the northern lights
  * lay a celesta and warm strings over whatever cue the night has. On plain sea, the
  * faster she sails the more plays; a storm and rough water go by how bad it
- * is, a landmark by how near, an island underfoot by how high, a dive by how deep.
+ * is, a landmark by how near, an island underfoot by how high, a dive by how deep,
+ * a festival by how near the dance.
  */
 export function cueFor(s) {
   const rule = RULES.find((r) => r.when(s));

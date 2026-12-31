@@ -1342,6 +1342,43 @@ On paper only: `festival-rules.js`, `festival-lay.js` and the `festival` check. 
 **For whoever builds 28.2:** a keeper in the ring is not at their door: their place still opens from its own spot, but their lines and *Talk* go where they are. Somebody's walk goes through the ring (`ring.crossed`) at Port Haven and Driftwood Landing: while there is a dance, that one dances or stands still. In the camp whoever dances stands on the boards (`floor.top`, and each of `ring.spots`), not on the ground, and the boards are down all day, as the stalls are. A stall mended or a share
 paid at Rowanmouth moves nothing. The clock reads after midnight as the day before's festival everywhere (`festivalOn`): never ask `day % 7`.
 
+### 28.5 as built
+
+The cue `festival` and ten sounds, to be tried in the jukebox. Nothing in the game asks for either yet. The user has listened to them, and they stay as they are (2026-12-31).
+
+- **The tune** (`quayside` in `music/themes.js`): a reel in D, the key of the walking cues, so it comes in on the next bar as you step ashore. 144 beats a
+  minute, four to a bar, 48 bars (80 s): a part that runs up the chord, one that climbs to the top, one that swings through B minor, and the last time round it is
+  grandfather's tune at a dance. The dancers never stop, so it never rests. Rain and night don't change it.
+- **What plays** (`festivalLevel` in `music-cues.js`; the marks are `MUSIC.ringLevels`):
+
+| Level | When | What |
+| --- | --- | --- |
+| 1 | all day; after dark, streets away | a squeezebox on the tune, a guitar, warm strings |
+| 2 | after dark, within 28 m of the middle of the ring | a fiddle on the tune as well, a hand drum, a ukulele between the beats |
+| 3 | after dark, within 9 m | a whistle over the top, a second drum, everybody clapping on two and four |
+
+  A layer is kept until you are 2 m back past its mark. Low keeps the fiddle and the clapping, so it grows there too.
+
+**What 28.2 hands it:** `fest` in what `ashore/town-play.js` `musicPlace()` returns, beside `climb`, and nothing else: `null` with no festival on, or
+`{ dark, ring, was }`. `dark` is `phaseOf(day, dayT) === 'dark'`; `ring` the metres from you to the middle of the dance (`layFestival`'s `ring`);
+`was` the level it had a moment ago, kept as `dive-play.js` `musicMoment()` keeps the dive's: `this.festLevel = festivalLevel({ dark, ring, was: this.festLevel })`.
+The rule then plays it in every port in place of the walking cues; the port screen, before you step ashore, keeps the harbour's own. If the dancers are to keep time, a beat is
+60 / 144 s and `audio.lastBar.at` is when the last bar written begins (on the audio's clock).
+
+**Which sound is for what** (`audio/festival.js`, by `audio.play(name, { volume, delay, … })`):
+
+| Sound | When | Also takes |
+| --- | --- | --- |
+| `fest-cheer` | the fireworks begin, with you on the quay (28.2; Port Haven's midnight, twice). `cheer` stays the crowd heard across the water | |
+| `fest-clap` | a round of applause: a favour done, the last shell | `dur`, seconds |
+| `ring-throw`, `ring-on`, `ring-miss` | ring toss (28.4) | `ring-on`: `n`, how many are on now (1 to 3), each higher |
+| `cups-slide` | each swap of the cups (28.4) | `dur`, how long the swap takes |
+| `cups-right`, `cups-wrong` | a cup lifted, with the shell or without | |
+| `dash-lantern` | a lantern touched (28.4) | `n`, how many now (1 to 8), a step up the scale each |
+| `fest-win` | any of the three games won | |
+
+**Left out:** a sound for losing (a miss, or an empty cup, has said it); the dash's candle burning down; and each town's own thing (Northwatch's guns, New Saltmarsh's bell), which come with their towns in 28.6 and 28.7.
+
 ### Checks
 
 A new group, `festival`:
@@ -1365,7 +1402,7 @@ port*, so it waits for 28.7, when that is true.
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
-| 28.5 | `feature/festival-score` | The cue and the sounds, to be listened to in the jukebox | 28.1 | Fable 5.2, high |
+| 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
 | 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
 

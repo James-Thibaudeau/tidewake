@@ -14,6 +14,7 @@ jukebox.help()
 jukebox.play('home', 3)                    // a cue at intensity 0-3; another play() changes on the next bar line
 jukebox.play('grove', 1)                   // an island's cue: 1 is the beach, 2 the way up, 3 the top (0: Archway's storm cave)
 jukebox.play('haven-walk', 2)              // a port's tune on foot (and harbour-walk): 2 in the streets, 3 near the bench at the top
+jukebox.play('festival', 3)                // a festival's dance: 1 by day or streets away, 2 near the ring, 3 at it
 jukebox.set({ rests: true, low: true })    // the long rests between statements, as in the game; the Low quality score
 jukebox.set({ rain: true, night: true })   // a cue's colours (a cue without one plays as it is)
 jukebox.set({ night: true, aurora: true }) // the northern lights' celesta and strings over the night's cue
@@ -21,6 +22,7 @@ jukebox.sting('whale')                     // a one-off phrase over whatever is 
 jukebox.note('fiddle', 'A4')               // one instrument; no note = a run up its range
 jukebox.sound('yeti-wail', { near: 0 })    // one of the Yeti's sound effects (audio/yeti.js), as the game plays it
 jukebox.sound('dive-haul')                 // or one of a dive's (audio/dive.js); jukebox.under() muffles the world as a dive does, under(false) comes up
+jukebox.sound('dash-lantern', { n: 8 })    // or one of a festival's (audio/festival.js)
 await jukebox.measureSounds()              // each of them offline: loudness, peak, clipped
 await jukebox.measure(30, ['storm', 'fog'])   // those cues (default: all, 60 s each), offline: loudness, peak, clipped
 ```
