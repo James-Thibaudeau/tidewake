@@ -6241,7 +6241,7 @@ designed, and 28.1 and 28.4a (the festivals and their games on paper) and 28.5 (
   - [x] 27.3, you and your ship ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)): your look is two draws in place of some two dozen, and most of your ship at the pier three (`src/joined.js`,
     `src/boat/moored.js`). On Low every walked town is 26 draws lighter at the board and 46 to 52 at the pier; on High 114 to 118 and 219 to 243. Not a triangle more or fewer anywhere, and the same picture.
     To be played. The time it saves isn't settled: too small to tell on a busy Mac, and Brightwater's board came out slower there. No phone has been measured.
-  - [x] 27.4, the budget (PRLINK): `NEAR_BUDGET` is 20 draws and 75,000 triangles, Low 16 and 42,000, and a festival fits in all thirteen towns (at most 18 and 72,391,
+  - [x] 27.4, the budget ([#278](https://github.com/James-Thibaudeau/tidewake/pull/278)): `NEAR_BUDGET` is 20 draws and 75,000 triangles, Low 16 and 42,000, and a festival fits in all thirteen towns (at most 18 and 72,391,
     Low 15 and 40,476). Against the tables from before 27.2 every town is at least 29 draws and 16,418 triangles lighter on Low: no town misses. The near kit is drawn with the town's small things, the Redwing is joined at the
     pier as your ship is, smoke and sails out of view aren't drawn. Flat smoke was tried and dropped: it looked different. The tables are in the plan, *27.4 as built*.
     - [ ] Walked by a person, and a phone measured.

@@ -1282,7 +1282,7 @@ Found on the way, and left alone:
 | 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `claude/perf-trees-f2c86b` | **Built** (*27.2 as built*). Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
 | 27.3 | `perf/you-and-ship` | **Built** ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)), to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
-| 27.4 | `claude/perf-town-budget-136890` | **Built** (PRLINK), to be played: see *27.4 as built*. The near kit joined, the Redwing at the pier, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
+| 27.4 | `claude/perf-town-budget-136890` | **Built** ([#278](https://github.com/James-Thibaudeau/tidewake/pull/278)), to be played: see *27.4 as built*. The near kit joined, the Redwing at the pier, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
 
 - 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has
   `explorer.js`, the outfits and `src/boat/`.
