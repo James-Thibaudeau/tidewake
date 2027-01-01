@@ -6267,7 +6267,7 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
   - [x] 28.4c ([#276](https://github.com/James-Thibaudeau/tidewake/pull/276)) the festival's three prizes to wear: a paper crown, a festival mask and a flower garland
     (`outfit-festival.js`), in the gallery only. Nothing gives them out or shows them until `PRIZES_OUT` in `cosmetics.js` is turned on with the stalls.
     - Every cell of their sheets read for clipping, on High and on Low; the six older sheets of clothes are the same to the pixel.
-    - [ ] To be chosen by the user: the mask's blue or red, the crown's yellow or white, the garland over a scarf or in its place.
+    - [x] Chosen by the user (2026-12-31): the mask blue, the crown yellow, the garland over a scarf or cloak, all as built.
     - [ ] Three hints to be read (in the plan, *28.4c as built*).
   - [x] 28.5 ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)) the festival's score and sounds: the cue `festival`, a reel in D at 144 for squeezebox, fiddle and hand drum
     over warm strings, a layer more within 28 m and 9 m of the dance after dark and its lightest by day; and ten sounds (`audio/festival.js`: the crowd, the

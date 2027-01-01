@@ -1507,7 +1507,7 @@ The three prizes to wear, seen in the gallery and given out by nothing yet (shee
 - **Two in one place:** the mask and the garland are both *extra*, as the satchel is, so you wear one of the three. That is what lets the mask go under every hat and the garland over every scarf and cloak.
 - There are no beards and no glasses in the wardrobe; the goggles are a hat, up on the brow, and clear the mask.
 - **New words, to be read:** the three hints, *At a festival, for a win at ring toss* (*three cups*, *the lantern dash*). The names are `docs/festival-text.md`'s.
-- **Looks still the user's to choose** (`docs/images/festival-prizes-choices.jpg`): the mask in blue or red, the crown in yellow or white paper, the garland over a scarf or in its place.
+- **Looks settled by the user, 2026-12-31** (both ways in `docs/images/festival-prizes-choices.jpg`): the mask blue and not red, the crown yellow paper and not white, the garland over a scarf or cloak and not in its place.
 
 ### Checks
 
