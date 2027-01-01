@@ -319,6 +319,7 @@ src/
   towns.js        walking a port's town (game.towns): Step ashore in either sea, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane, a town laid again as something is built in it
   festival-rules.js  festival nights on paper: which days and hours, which towns, who asks for what, the games' fees, what a save keeps (pure; nothing in the game reads it yet)
   festival-lay.js where a festival stands in each town: the dance and the string over it, the stalls, the strings of lanterns, what is lost, the lantern dash; what is wrong with a layout, and what it costs (pure; as above)
+  festival-games.js  a festival's three games by their rules: ring toss, three cups, the lantern dash and how long its candle burns; a test player for each (pure; as above)
   town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)
   town-people.js  who is in a town on foot and where: the keepers, the townsfolk and their walks, whoever has come home; what they cost to draw (pure)
   town-lines.js   which line each of them says as you walk up (pure)

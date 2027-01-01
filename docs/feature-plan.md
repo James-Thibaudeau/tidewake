@@ -1395,7 +1395,7 @@ Two games a town: the dash everywhere, and one of the other two at a stall.
 | File | What it is |
 | --- | --- |
 | `festival-rules.js` (new, pure) | which days, its hours, the favours, fees and prizes, the record |
-| `festival-games.js` (new, pure) | the three games' rules, each with a test player |
+| `festival-games.js` (new, pure) | the three games' rules, each with a test player (built: *28.4a as built*) |
 | `festival-lay.js` (new, pure) | the ring, the stalls, the strings, the lost things and the dash on a town's level, and what is wrong with a layout |
 | `festival-text.js` (new, pure) | the words, as [festival-text.md](festival-text.md) has them |
 | `ashore/festival-play.js`, `ashore/festival-art.js` (new) | the game's side, and the look |
@@ -1492,9 +1492,67 @@ The rule then plays it in every port in place of the walking cues; the port scre
 
 **Left out:** a sound for losing (a miss, or an empty cup, has said it); the dash's candle burning down; and each town's own thing (Northwatch's guns, New Saltmarsh's bell), which come with their towns in 28.6 and 28.7.
 
+### 28.4a as built
+
+The stalls' rules on paper: `festival-games.js` and the `games` check. Nothing in the game reads them yet, and **nobody has played them by hand**: there is nothing to play.
+Every number below is a test player's.
+
+**The games** (the numbers are `FESTIVAL.toss`, `cups`, `dash` and `ready` in `config.js`):
+- **Ring toss:** the aim goes over and back in 5.2 s, past three posts, and there is 0.17 s (the middle one) or 0.21 in which to let go over one. The swing never changes. **A post takes as many rings as you
+  can put on it**, so three on one post is a win too: the words say *three on*, and a ring turned away by a full post would need explaining. All five are thrown unless the third goes on sooner.
+- **Three cups:** 3 changes of 0.7 s, then 5 of 0.55, then 7 of 0.45; the next round goes on from where the shell was found. No change is put straight back, and the number is always odd, because then the shell is
+  exactly as likely in one place as another (after four it is back where it began half the time). The stick moves the finger a cup at a time, the button lifts it.
+- **Lantern dash:** the lanterns count in any order. The candle burns 1.25 times what a careful runner takes in that town, who runs the walk map's shortest way and stops 0.85 s at each lantern to look for the next.
+  It is a table (`FESTIVAL.dash.candle`, New Saltmarsh's a number a look) and not worked out as you play, because that takes half a second on a Mac. When a town's streets change, the check says what to put.
+- A stall waits 15 s for a ring and 12 s for a finger, then it is a loss.
+
+**How often each wins**, at 30, 60 and 144 frames a second:
+
+| Player | Ring toss | Three cups |
+| --- | --- | --- |
+| Careful: acts 0.35 s late, and the thumb is 0.02 s late, give or take 0.045 | 100% | 100% |
+| Presses at any old time, or points at any cup | 8 to 9% | 3 to 5% |
+| Presses at once, every time | never | 3 to 4% |
+| Presses on seeing the aim over a post; or sees only where the shell began | never | 3 to 4% |
+| Does nothing | never | never |
+
+**How much they forgive**, for whoever tries them on a phone: with the thumb 0.06 s late every time the careful player still wins 96% at ring toss, at 0.08 s 80 to 97% and at 0.1 s 50 to 86%. (A person gets used to a lag that
+is always the same; the test player never does.) At three cups, going round half as fast again leaves it 87 to 93%, and twice as fast about half.
+
+**The dash**, run by the real controller with the stalls, the poles and the boards in the way:
+
+| Town | Careful runner | Candle | Left | The nearest next, as the crow flies |
+| --- | --- | --- | --- | --- |
+| Port Haven | 36.9 s | 46 s | 20% | 39.8 s |
+| Saltmarsh Harbor | 38.7 s | 48 s | 19% | 38.5 s |
+| Northwatch | 32.6 s | 41 s | 20% | 37.2 s |
+| Coralgate | 32.5 s | 41 s | 21% | 32.4 s |
+| Windrest | 33.8 s | 42 s | 20% | 40.1 s |
+| Brightwater | 35.8 s | 45 s | 21% | 38.2 s |
+| Lanternfall | 33.3 s | 42 s | 21% | 39.4 s |
+| Driftwood Landing | 32.8 s | 41 s | 20% | 36.5 s |
+| Frostharbor | 38.4 s | 48 s | 20% | 39.6 s |
+| Rowanmouth (house begun or finished) | 31.1 s | 39 s | 20% | 34.9 s |
+| Warmwell | 26.3 s | 33 s | 20% | 27.7 s |
+| Lionhead | 25.2 s | 31 s | 19% | 25.0 s |
+| New Saltmarsh, look 0 / 1 / 2 / 3 | 31.1 / 31.2 / 35.5 / 33.6 s | 39 / 39 / 44 / 42 s | 19 to 20% | 35.0 / 35.3 / 37.8 / 35.0 s |
+
+Going for the nearest lantern next is always quick enough, by 2 to 10 s. Any old order wins 6% of the time; walking, standing still and running straight at them through the houses never do.
+Windrest and Lanternfall are the tightest for somebody who doesn't know the way.
+
+**What 28.4b does with them:**
+- Make the game when the fee is paid (`new RingToss()`, `new ThreeCups(Math.random)`, `new LanternDash(F.dash, candleIn(port, look))`), and each frame it isn't paused
+  `for (const c of G.update(dt, input)) audio.play(c.sound, c)`. The sounds of *28.5 as built* come out of that, each when it is due; `fest-clap` and the keeper's lines are the stall's own.
+- `input` is `{ press, stick }` (the action button as it goes down, and the stick across) at a stall, where you stand held, and your place, `{ x, y, z }`, at the dash. Hold the runner while `state` is `'ready'` (0.6 s).
+- When `G.over` is set (`{ won, n, time }`), do the rest: the rocket, the thing to wear, `fest.won`, `festival.games`, and at the dash the best time. The games know of none of it. To walk away is to let go of the game: the fee is spent.
+- **To draw:** ring toss: `aim` (where a ring would come down, on the line `posts` are on), `rings` (`u`, `post`, `k` how far through the air), `left`. Three cups: `cups` (`x` in places along the board, `z` out of the row, `up`), the shell only under `cups[shell]` while that is
+  up, and the finger at place `at`. A change is 0.45 of a place out of the row, 0.9 when two go round the third, so the board has to be that deep. The dash: `burn` (the candle, 1 to 0), `lit` (a flag a lantern) and `next`.
+- **The lanterns have to be found.** The test runner knows the streets and a person doesn't, so each needs to show from afar, over the roofs if need be, and `next` most of all.
+- Try ring toss on a phone before anything else, and change `on` (how near counts) or `swing` if it is luck there: the check says when either has gone too far.
+
 ### Checks
 
-A new group, `festival`:
+A new group, `festival` (and `games`, for the stalls' three):
 - 400 days in both seas: every seventh, dawn to dawn, in every town that can be walked; past midnight still the same festival,
   so nothing is paid twice; the same answer after a reload; Saltmarsh's passing to New Saltmarsh; no favour that needs the dark asked by day.
 - In every town: the ring, stalls, strings and lost things placed on clear level ground, nothing on a place's
@@ -1514,17 +1572,18 @@ port*, so it waits for 28.7, when that is true.
 | 28.1 | `claude/festival-rules-f037fd` | **Built** ([#272](https://github.com/James-Thibaudeau/tidewake/pull/272)): see *28.1 as built*. The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
-| 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
+| 28.4a | `claude/festival-games-3e90f7` | **Built**: see *28.4a as built*. The three games' rules, a test player for each, every town's candle, the `games` check. On paper: nothing in the game changes | 28.1 | Opus 5.6, high |
+| 28.4b | `feature/festival-stalls` | The stalls and the games to be seen and played, the fees and the prizes | 28.2, 28.4a | Opus 5.6, high |
 | 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
-| 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
+| 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4b | Fable 5.2, high |
 | 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
 
-- 28.1 can start before Phase 27 is done. 28.3, 28.4 and 28.5 can run at once.
-- If usage is short, stop after 28.4: two towns with everything is a fair test of whether the rest is worth building.
+- 28.1 can start before Phase 27 is done. 28.3, 28.4b and 28.5 can run at once (28.4 was split on 2026-12-31: its rules needed nothing of 28.2).
+- If usage is short, stop after 28.4b: two towns with everything is a fair test of whether the rest is worth building.
 
 **Risks:** a festival missed that you sailed for (it is on a day you can count to, and lasts until the next dawn); the same two favours
 at a town you go back to (they are short, and there are twelve other towns); a crowd in the way (people have
-no colliders and go round you); a game that is luck on a phone (try 28.4 on one before 28.6).
+no colliders and go round you); a game that is luck on a phone (try 28.4b on one before 28.6; *28.4a as built* says how much lag each forgives).
 
 **Later, maybe:** Sable at the dash; Grandma asking which one you liked; a line in the pen pal's letters.
 

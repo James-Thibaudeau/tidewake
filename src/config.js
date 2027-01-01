@@ -941,9 +941,30 @@ export const FAR = {
 //   favours, pay        two a town, and what each pays (gold)
 //   fee                 what a go at each game costs (gold); the first win of a festival is a rocket (`rocket`: how many)
 //   needs               the most a festival may add to a town by night (docs/feature-plan.md, "What Phase 28 needs from it")
+// and the stalls' games (festival-games.js):
+//   toss     `rings` to throw, `need` of them on for a win; the aim swings there and back in `swing` s, from -1 to 1, past `posts`, and a ring
+//            is on that is let go within `on` of one; `fly`: how long it is in the air; `patience`: how long the stall waits for you (s)
+//   cups     a row a round (`swaps`, and how long each takes, `dur`), always an odd number, which leaves the shell as likely in one place as another; `gap` between two; `show`, `lift`: how long the shell is shown at the
+//            start, and a cup held up (s); `pass`: how far out of the row two cups go round each other (in places along it)
+//   dash     `up`: how far over or under a lantern still touches it (m); `candle`: how long it burns in each town (s), a number a look in New Saltmarsh. Each is
+//            `spare` times what a careful runner takes there: the `games` check works it out, says what to put here, and holds it to that
+//   ready    how long after a game begins it listens (s): the press that paid for it throws nothing, and the dash has its *ready, steady*
+//   player   the test players: how late they act on what they see (`react`), how far off the moment they meant their thumb comes down
+//            (`late` on the whole, give or take `shake`), how often they look at the cups (`look`) and how well (`blur`, in places along the row), and how long they stop to look for the next lantern (`pause`)
 export const FESTIVAL = {
   every: 7, dawn: 5.75 / 24, dusk: 18.25 / 24, fireworks: 22.5 / 24, news: 2, pace: 0.5,
   favours: 2, pay: 30,
   fee: { toss: 5, cups: 5, dash: 10 }, rocket: 1,
   needs: { calls: 2, triangles: 2000, low: { calls: 2, triangles: 1000 } },
+  ready: 0.6,
+  toss: { rings: 5, need: 3, posts: [-0.6, 0, 0.6], on: 0.1, swing: 5.2, fly: 0.7, patience: 15 },
+  cups: { rounds: [{ swaps: 3, dur: 0.7 }, { swaps: 5, dur: 0.55 }, { swaps: 7, dur: 0.45 }], gap: 0.1, show: 1.4, lift: 1.1, pass: 0.45, patience: 12 },
+  dash: {
+    up: 1.6, spare: 1.25,
+    candle: {
+      'Port Haven': 46, 'Saltmarsh Harbor': 48, Northwatch: 41, Coralgate: 41, Windrest: 42, Brightwater: 45, Lanternfall: 42, 'Driftwood Landing': 41, Frostharbor: 48,
+      Rowanmouth: 39, Warmwell: 33, Lionhead: 31, 'New Saltmarsh': [39, 39, 44, 42],
+    },
+  },
+  player: { react: 0.35, late: 0.02, shake: 0.045, look: 0.1, blur: 0.04, pause: 0.5 },
 };
