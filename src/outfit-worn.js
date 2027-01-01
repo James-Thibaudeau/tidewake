@@ -6,6 +6,7 @@ import { part, group, flat, thin, inward, cyl, sph, box, tor, cone, made, PI, TA
 import { Cloth, NECK_TOP, cordY, rigid, smooth, sstep, tailStrip, taut, bodyDepth } from './outfit-cloth.js';
 import { whistle, spots, apron, dividers } from './outfit-crew.js';
 import { HARBOR, harborTail, watchCloak, furCollar, coralBrooch, redSash, spoonPin } from './outfit-town.js';
+import { flowerGarland } from './outfit-festival.js';
 
 const leather = (hex) => made('leather', hex);
 const BUCKLE = made('brass', '#ffd24a');
@@ -14,6 +15,8 @@ const BUCKLE = made('brass', '#ffd24a');
 const HANGS = new Set(['shells', 'whaleTail', 'idol', 'carvedfish', 'whistle']);
 /** Neckwear tied at the throat, over any collar. */
 export const KERCHIEFS = new Set(['neckerchief', 'ashKerchief', 'spotted']);
+/** What is rolled thick round the neck, or a parka's ruff: how far it stands out, and how low it comes in front (for a garland, which goes over it). */
+const ROLLS = { scarf: [0.075, 0.5], grandScarf: [0.08, 0.5], harborScarf: [0.075, 0.5], furCollar: [0.095, 0.47], neckerchief: [0.03, 0.49], ashKerchief: [0.03, 0.49], spotted: [0.03, 0.49], parka: [0.025, 0.53] };
 /** How low on the chest a pendant hangs. */
 const PENDANT_Y = 0.488;
 /** Straps stand this proud of the clothes, enough to lie over pocket flaps, lapels and collars. */
@@ -265,6 +268,7 @@ export function buildExtra(B, p, c, W, over) {
   else if (st === 'coralBrooch') coralBrooch(T, over);   // Coralgate's, and Brightwater's sash (outfit-town.js)
   else if (st === 'spoonPin') spoonPin(T, over);         // New Saltmarsh's
   else if (st === 'redSash') redSash(T, B.hem, W);
+  else if (st === 'garland') flowerGarland(T, strung(p, over), ROLLS[p.neck.style] || ROLLS[p.top.style]);   // won at a festival (outfit-festival.js)
   else if (st === 'crabPin') {
     // A little enamel crab pinned on the chest, on a brass back: red shell,
     // two raised claws, legs either side

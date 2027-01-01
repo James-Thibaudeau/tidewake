@@ -253,8 +253,8 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
   return about;
 }
 
-// (a town, or a look of the camp's, as the game lays it to be walked: { G, L (with the near kit in it), kit, cost(low) })
-async function laid(I, stage) {
+// (a town, or a look of the camp's, as the game lays it to be walked: { G, L (with the near kit in it), kit, cost(low) }; the `games` group lays its own)
+export async function laid(I, stage) {
   const { drawnHeight } = await load('island-forms.js'), drawn = drawnHeight(I);
   if (stage != null) {
     const { buildCampLevel } = await load('ashore/camp-level.js'), C = await load('camp-near.js'), G = buildCampLevel(I, { stage, ground: drawn }), kit = C.meshCampNear(G, {});

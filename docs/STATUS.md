@@ -5222,7 +5222,7 @@ the eastern town kit, and its near kit wait to be looked at in the gallery.
 Phase 25 is all built; 25.7, 25.9 and 25.10 wait to be played, and a phone and an
 older laptop to be measured (open the game with `?measure`). Phase 27 (room in the
 streets: a performance pass for the towns on foot) and Phase 28 (festival nights) are
-designed, and 28.1 (the festivals on paper) is built; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
+designed, and 28.1 and 28.4a (the festivals and their games on paper) and 28.5 (the score) are built; the festivals' words have had their second pass, and the changed and new lines wait to be read. Left over from shipped phases (some of the plans' own moves) can be picked up any time.
 
 - [ ] **Phase 22, a walk round the harbour:** *"Step ashore"* on the port
   screen, and the town you sailed up to is a level laid from the same
@@ -6268,6 +6268,15 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     - Settled 2026-12-31: New Saltmarsh dances on a deck of salvaged boards, walked onto from up the beach. Nothing is left to decide
       for 28.2 but the words.
     - Not seen in the game or the gallery: there is nothing to see yet.
+  - [x] 28.4a ([#277](https://github.com/James-Thibaudeau/tidewake/pull/277)) the stalls' three games on paper (`festival-games.js`, the `games` check): ring toss, three cups and the lantern dash, each with a test player, and how long the candle
+    burns in every town (31 to 48 s). Nothing in the game changes. 28.4 was split: the stalls, the look, the fees and the prizes are 28.4b, after 28.2.
+    - A careful player who acts as late as a person wins practically every time; guessing and mashing win 9% at most; the dash leaves a careful runner a fifth of the candle.
+    - [ ] Nobody has played them by hand: there is nothing to play until 28.4b. Ring toss on a phone is the one to try first. What each forgives is in the plan, *28.4a as built*.
+  - [x] 28.4c ([#276](https://github.com/James-Thibaudeau/tidewake/pull/276)) the festival's three prizes to wear: a paper crown, a festival mask and a flower garland
+    (`outfit-festival.js`), in the gallery only. Nothing gives them out or shows them until `PRIZES_OUT` in `cosmetics.js` is turned on with the stalls.
+    - Every cell of their sheets read for clipping, on High and on Low; the six older sheets of clothes are the same to the pixel.
+    - [x] Chosen by the user (2026-12-31): the mask blue, the crown yellow, the garland over a scarf or cloak, all as built.
+    - [ ] Three hints to be read (in the plan, *28.4c as built*).
   - [x] 28.5 ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)) the festival's score and sounds: the cue `festival`, a reel in D at 144 for squeezebox, fiddle and hand drum
     over warm strings, a layer more within 28 m and 9 m of the dance after dark and its lightest by day; and ten sounds (`audio/festival.js`: the crowd, the
     rings, the cups, the dash, a win). In the jukebox only: nothing in the game asks for them until 28.2, and what that has to hand the cue is in the plan, *28.5 as built*.

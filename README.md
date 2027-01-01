@@ -151,6 +151,7 @@ src/
   debug-far.js    tidewake.debug.far(): his ship in the far sea, the crossing, how it stands
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   outfit-town.js  what waits by the towns' benches as wardrobe geometry (scarf, two hats, smock, cloak, brooch, collar, sash)
+  outfit-festival.js  what a festival's games are won for, as wardrobe geometry (paper crown, mask, flower garland)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
   restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and
@@ -319,6 +320,7 @@ src/
   towns.js        walking a port's town (game.towns): Step ashore in either sea, which ports can be walked, lending the level the sea's islands and boat, a place opening its pane, a town laid again as something is built in it
   festival-rules.js  festival nights on paper: which days and hours, which towns, who asks for what, the games' fees, what a save keeps (pure; nothing in the game reads it yet)
   festival-lay.js where a festival stands in each town: the dance and the string over it, the stalls, the strings of lanterns, what is lost, the lantern dash; what is wrong with a layout, and what it costs (pure; as above)
+  festival-games.js  a festival's three games by their rules: ring toss, three cups, the lantern dash and how long its candle burns; a test player for each (pure; as above)
   town-text.js    the words of a town on foot: signs, prompts, the keepers' and the townsfolk's lines (pure)
   town-people.js  who is in a town on foot and where: the keepers, the townsfolk and their walks, whoever has come home; what they cost to draw (pure)
   town-lines.js   which line each of them says as you walk up (pure)
