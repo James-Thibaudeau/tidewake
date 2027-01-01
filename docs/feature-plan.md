@@ -1532,7 +1532,7 @@ port*, so it waits for 28.7, when that is true.
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
-| 28.4c | `claude/festival-prizes-84377e` | **Built** (PRNUM): see *28.4c as built*. The three prizes' looks, in the gallery; given out by nothing until `PRIZES_OUT` is turned on with the stalls | 28.1 | Opus 5.6, high |
+| 28.4c | `claude/festival-prizes-84377e` | **Built** ([#276](https://github.com/James-Thibaudeau/tidewake/pull/276)): see *28.4c as built*. The three prizes' looks, in the gallery; given out by nothing until `PRIZES_OUT` is turned on with the stalls | 28.1 | Opus 5.6, high |
 | 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
 | 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |

@@ -6264,7 +6264,7 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     - Settled 2026-12-31: New Saltmarsh dances on a deck of salvaged boards, walked onto from up the beach. Nothing is left to decide
       for 28.2 but the words.
     - Not seen in the game or the gallery: there is nothing to see yet.
-  - [x] 28.4c (PRNUM) the festival's three prizes to wear: a paper crown, a festival mask and a flower garland
+  - [x] 28.4c ([#276](https://github.com/James-Thibaudeau/tidewake/pull/276)) the festival's three prizes to wear: a paper crown, a festival mask and a flower garland
     (`outfit-festival.js`), in the gallery only. Nothing gives them out or shows them until `PRIZES_OUT` in `cosmetics.js` is turned on with the stalls.
     - Every cell of their sheets read for clipping, on High and on Low; the six older sheets of clothes are the same to the pixel.
     - [ ] To be chosen by the user: the mask's blue or red, the crown's yellow or white, the garland over a scarf or in its place.
