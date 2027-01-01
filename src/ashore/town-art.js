@@ -1,11 +1,13 @@
 // A town up close, drawn (Phase 22.3): the near kit (town-near.js) and the town's ground with
-// its texture (town-ground.js), on top of the same buildings the sea draws (sea-town.js). Three
-// draws on High, two on Low:
+// its texture (town-ground.js), on top of the same buildings the sea draws (sea-town.js). No more
+// draws than from the sea, because what it adds is drawn together with what was there:
 //   the ground   the sea town's own ground batch (quay, streets, square, plinths, piles, the
 //                quay's wall), every triangle drawn as what it is, with the kerbs and the
 //                quay's coping: it takes the place of the sea town's flat ground
-//   the things   the way up (its stair, rails and bench: town-near-way.js), doors' frames, sills, window boxes, signs, goods, benches, the pump, nets,
-//                pots, flower pots, washing and its posts, in one batch, and its ink (not on Low)
+//   the things   the sea town's small things (barrels, stalls, fences), the way up (its stair, rails and bench:
+//                town-near-way.js), doors' frames, sills, window boxes, signs, goods, benches, the pump, nets, pots,
+//                flower pots, washing and its posts, in one batch, and its ink (not on Low). The sea's own draw of
+//                its small things is left out meanwhile
 //   the inside   of a building you go up (town-inside.js: Lionhead's pagoda), one draw more while you are in it
 // The town on foot (ashore/town.js, and the gallery's street view) builds it from its level, laid on the
 // ground and the paving as they are drawn (drawnHeight in island-forms.js, laidTop in town-shapes.js):
@@ -18,7 +20,7 @@ import { thinOutline } from '../props.js';
 import { townGeometry, townMaterial } from '../town-material.js';
 import { underfoot } from '../town-made.js';
 import { meshNear, nearCost, walkNear } from '../town-near.js';
-import { GROUND_TAGS } from '../town-shapes.js';
+import { GROUND_TAGS, together } from '../town-shapes.js';
 import { buildInside } from './town-inside.js';
 import { townGroundMaterial, GROUND_LOOKS } from './town-ground.js';
 
@@ -55,6 +57,11 @@ export function groundGeometry(parts, looks) {
   return g;
 }
 
+/** What the sea's drawing of a town (or the camp) draws from these points: the thing, and its ink. */
+export const drawnFrom = (sea, points) => sea.group.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.attributes.position.array === points);
+/** Draw those no more, while what is in them is drawn with the near kit. (By their layer: whether they are `visible` goes by how near you are, and is the streamer's to say.) */
+export const leaveOut = (list, on) => { for (const o of list) if (on) o.layers.disableAll(); else o.layers.set(0); };
+
 /** What it is drawn with, the one for every town. */
 export const groundMaterial = () => (groundMat ||= townGroundMaterial());
 
@@ -75,24 +82,25 @@ export function buildTownNear({ level, sea, low = sea?.mesh?.low ?? false, parce
   const ground = new THREE.Mesh(groundGeometry([M.ground, N.ground], N.near.kit.ground), groundMaterial());
   ground.receiveShadow = true;
   group.add(ground);
-  const g = townGeometry(N.things), things = new THREE.Mesh(g, townMaterial());
+  // (the sea's small things first: what may be left off the end, the parcel and the upper storeys, is the near kit's)
+  const g = townGeometry(together([M.small, N.things])), from = M.small.triangles, things = new THREE.Mesh(g, townMaterial());
   things.castShadow = true;
   group.add(things);
   const ink = low ? null : new THREE.Mesh(g, thinOutline);
   if (ink) group.add(ink);
   // the inside of a building you go up (Lionhead's pagoda): only there while you are in it
-  const inside = buildInside({ level, sea, low, things: g, cuts: N.cuts });
+  const inside = buildInside({ level, sea, low, things: g, cuts: N.cuts?.map((n) => from * 3 + n) });
   if (inside) group.add(inside.mesh);
-  // the sea town's own flat ground: the same triangles, hidden while this one is shown
-  const flat = sea.group.children.find((o) => o.isMesh && o.geometry.attributes.position.array === M.ground.position) || null;
+  // the sea town's own flat ground and small things, with their ink: the same triangles, not drawn while these are shown
+  const flat = drawnFrom(sea, M.ground.position)[0] || null, small = drawnFrom(sea, M.small.position);
   // (on foot on Low the mills' sails go without their ink, a draw more than a phone has to spare: nearCost counts it so)
   const sails = low ? sea.sailInk : null, mills = sails?.count;
-  const show = (on) => { group.visible = on; if (flat) flat.visible = !on; if (sails) sails.count = on ? 0 : mills; };
+  const show = (on) => { group.visible = on; if (flat) flat.visible = !on; leaveOut(small, on); if (sails) sails.count = on ? 0 : mills; };
   return {
     group, ground, things, low, level: walkNear(level, N), solids: N.solids, near: N.near, cost: nearCost(N, M, { low, inside: inside?.triangles }),
     show, inside,
     // (it is the last of the batch; the ink's copy goes by the same range: toon.js)
-    takeParcel() { g.setDrawRange(0, N.before * 3); if (inside) inside.whole = N.before * 3; },
+    takeParcel() { const n = (from + N.before) * 3; g.setDrawRange(0, n); if (inside) inside.whole = n; },
     dispose() { inside?.dispose(); show(false); ground.geometry.dispose(); g.dispose(); ink?.geometry.dispose(); },   // (the ink has a copy of its own once drawn: toon.js)
   };
 }

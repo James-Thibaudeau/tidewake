@@ -248,6 +248,7 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0, low = false })
   }
 
   const outlines = [], own = [];
+  let built = null;
   // the trodden paths: flat on the ground, so with no ink and no shadow of their own
   const pathParts = meshPaths(L.paths, ground), pathGeo = townGeometry(pathParts), paths = new THREE.Mesh(pathGeo, pathMaterial());
   paths.name = 'camp-paths';
@@ -255,7 +256,7 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0, low = false })
   group.add(paths);
   own.push(pathGeo);
   if (parts.length) {
-    const g = merge(parts), mesh = new THREE.Mesh(g, townMaterial()), ink = new THREE.Mesh(g, thinOutline);
+    const g = built = merge(parts), mesh = new THREE.Mesh(g, townMaterial()), ink = new THREE.Mesh(g, thinOutline);
     group.add(mesh, ink);
     outlines.push(ink);
     own.push(g);
@@ -310,5 +311,5 @@ export function buildCamp({ I, ground, glowMap = null, stage = 0, low = false })
   update(0, 0);
   // (what stands and its ink, the paths, the flames, the windows and lanterns; and a glow for each fire and one for the tower)
   const tris = (g) => g.attributes.position.count / 3, cost = { calls: 5 + glows.length, triangles: own.filter((o) => o.isBufferGeometry && o !== flameGeo && o !== lightGeo).reduce((sum, g) => sum + tris(g) * (g === pathGeo ? 1 : 2), 0) + fires.length * 10 + lights.length * 12 + glows.length * 2 };
-  return { group, outlines, exclusions: L.exclusions, layout: L, low, paths, pathParts, lanterns: lights.filter((l) => !l.pane), cost, onFoot, update, dispose() { for (const o of own) o.dispose(); flames.dispose(); lit.dispose(); } };
+  return { group, outlines, exclusions: L.exclusions, layout: L, low, paths, pathParts, built, lanterns: lights.filter((l) => !l.pane), cost, onFoot, update, dispose() { for (const o of own) o.dispose(); flames.dispose(); lit.dispose(); } };
 }

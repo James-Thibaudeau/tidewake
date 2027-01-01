@@ -943,7 +943,7 @@ were; and a person has walked it at the first look and the last.
 A performance pass for the towns on foot, before anything more is put in them.
 The picture stays as it is.
 
-The towns' budget (`NEAR_BUDGET` in `town-near.js`) is spent, and Phase 28
+The towns' budget (`NEAR_BUDGET` in `town-near.js`) was spent, and Phase 28
 wants lanterns, stalls and fireworks. That budget is a count we set
 ourselves in 22.3: so many draws and triangles for the town and its people. It leaves
 out everything else in the picture, and nobody has measured it against a phone.
@@ -1044,7 +1044,7 @@ Decisions (open to change):
 
 ### What to do about it
 
-Ideas, each tried and measured before it is kept. None has been tried yet.
+Ideas, each tried and measured before it is kept. All have been tried: the trees in 27.2, you and your ship in 27.3, the last two in 27.4, where the flat puffs were dropped.
 
 | What | How | What it might free |
 | --- | --- | --- |
@@ -1184,9 +1184,90 @@ On Low you went from 32 draws to 8, and your ship at the pier from 35 to 13 (gra
   The townsfolk's mesh still sends its bones in the middle, every frame (`ashore/town-folk-art.js`), and would take the same few lines.
 - **Not joined:** the Redwing at the same pier (Sable's ship: one line in `towns.lend` would do it), and the ship in the gallery's `street`.
 
+### 27.4 as built
+
+**No town misses.** On Low every walked town is at least 29 draws and 16,418 triangles lighter than before the pass, at the board and at the pier alike (the target was 10 and 10,000).
+Coralgate is the tight one for triangles, as foreseen. The whole pass, draws · triangles in a frame, `foot({ frames: 0 })`:
+
+**Low, 1170×1266**
+
+| Town | The board, before 27.2 | Now | | The pier, before 27.2 | Now | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 111 · 319,634 | 80 · 217,554 | −31 · −102,080 | 151 · 337,643 | 100 · 213,819 | −51 · −123,824 |
+| Saltmarsh Harbor | 133 · 380,008 | 101 · 215,952 | −32 · −164,056 | 175 · 399,581 | 121 · 228,781 | −54 · −170,800 |
+| Lanternfall | 110 · 413,869 | 78 · 241,053 | −32 · −172,816 | 149 · 434,398 | 97 · 241,630 | −52 · −192,768 |
+| Northwatch | 123 · 452,689 | 86 · 281,399 | −37 · −171,290 | 162 · 471,804 | 103 · 272,918 | −59 · −198,886 |
+| Driftwood Landing | 104 · 264,786 | 73 · 186,174 | −31 · −78,612 | 145 · 283,883 | 94 · 201,215 | −51 · −82,668 |
+| Coralgate | 106 · 195,269 | 75 · 176,791 | −31 · −18,478 | 146 · 214,394 | 95 · 197,976 | −51 · −16,418 |
+| Brightwater | 115 · 408,691 | 80 · 245,067 | −35 · −163,624 | 154 · 427,660 | 101 · 274,004 | −53 · −153,656 |
+| Windrest | 112 · 405,133 | 82 · 263,537 | −30 · −141,596 | 153 · 425,014 | 102 · 277,562 | −51 · −147,452 |
+| Frostharbor | 85 · 179,369 | 56 · 155,277 | −29 · −24,092 | 126 · 198,778 | 77 · 173,618 | −49 · −25,160 |
+| New Saltmarsh | 105 · 261,319 | 76 · 216,175 | −29 · −45,144 | 166 · 281,888 | 117 · 245,240 | −49 · −36,648 |
+| Rowanmouth | 84 · 353,087 | 51 · 211,663 | −33 · −141,424 | 137 · 380,075 | 80 · 215,335 | −57 · −164,740 |
+| Warmwell | 71 · 214,544 | 42 · 176,708 | −29 · −37,836 | 121 · 240,624 | 66 · 201,136 | −55 · −39,488 |
+| Lionhead | 77 · 698,005 | 48 · 360,861 | −29 · −337,144 | 125 · 723,777 | 68 · 332,553 | −57 · −391,224 |
+
+**High, 2048×1536**
+
+| Town | The board, before 27.2 | Now | | The pier, before 27.2 | Now | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 500 · 1,278,830 | 331 · 921,594 | −169 · −357,236 | 669 · 1,281,982 | 395 · 985,588 | −274 · −296,394 |
+| Saltmarsh Harbor | 506 · 1,481,574 | 346 · 971,028 | −160 · −510,546 | 683 · 1,588,706 | 412 · 1,095,914 | −271 · −492,792 |
+| Lanternfall | 516 · 2,190,238 | 348 · 1,254,622 | −168 · −935,616 | 673 · 2,179,860 | 396 · 1,371,244 | −277 · −808,616 |
+| Northwatch | 464 · 1,680,710 | 309 · 1,022,030 | −155 · −658,680 | 636 · 1,777,212 | 364 · 1,098,378 | −272 · −678,834 |
+| Driftwood Landing | 385 · 1,024,682 | 242 · 709,426 | −143 · −315,256 | 558 · 1,088,650 | 304 · 847,482 | −254 · −241,168 |
+| Coralgate | 444 · 840,782 | 299 · 751,028 | −145 · −89,754 | 615 · 907,238 | 362 · 853,462 | −253 · −53,776 |
+| Brightwater | 497 · 1,665,638 | 331 · 1,052,638 | −166 · −613,000 | 663 · 1,759,236 | 392 · 1,256,090 | −271 · −503,146 |
+| Windrest | 458 · 1,994,660 | 312 · 1,189,804 | −146 · −804,856 | 627 · 2,100,576 | 362 · 1,373,344 | −265 · −727,232 |
+| Frostharbor | 336 · 671,434 | 199 · 587,842 | −137 · −83,592 | 504 · 777,570 | 264 · 700,112 | −240 · −77,458 |
+| New Saltmarsh | 507 · 1,166,422 | 344 · 948,128 | −163 · −218,294 | 721 · 1,288,014 | 455 · 1,094,516 | −266 · −193,498 |
+| Rowanmouth | 353 · 1,340,539 | 204 · 792,059 | −149 · −548,480 | 565 · 1,425,054 | 290 · 920,266 | −275 · −504,788 |
+| Warmwell | 308 · 751,361 | 177 · 634,345 | −131 · −117,016 | 503 · 833,260 | 244 · 774,776 | −259 · −58,484 |
+| Lionhead | 328 · 2,281,153 | 194 · 1,228,633 | −134 · −1,052,520 | 526 · 2,394,386 | 255 · 1,270,082 | −271 · −1,124,304 |
+
+27.4's own part of that is small at these two spots: 1 draw on Low everywhere, 5 to 8 on High. Triangles are the same, or up to 360 fewer; but at the pier on High two towns draw a few
+thousand **more** (Rowanmouth 6,162, Warmwell 5,692: see the near kit, below).
+
+**The budget.** `NEAR_BUDGET` is 20 draws and 75,000 triangles, Low 16 and 42,000 (it was 18 and 72,000, Low 14 and 40,000), which is what Phase 28 asked for and no more. `townnear`, `townfolk` and
+`campnear` hold each town to it as it is today, and `festival` with a festival in it: at most **18 draws and 72,391 triangles, on Low 15 and 40,476**, in all thirteen towns and at each of New Saltmarsh's four looks.
+New Saltmarsh's draws are held too now (`CAMP_SEA.calls`); they were let off before.
+
+**What was tried**
+
+| Idea | Kept? | What it does |
+| --- | --- | --- |
+| The Redwing joined while she lies at the pier you walk | **Yes** | The most of all, on a day Sable is in port, which `foot()` never counts. Port Haven, looking her way: on Low 30 draws fewer (126 → 96 at the board, 146 → 116 at the pier), on High 91 and 73 (472 → 381, 506 → 433). The same picture to the pixel. In one view 5,564 triangles more, as a joined ship is drawn from her first part in sight to her last |
+| The near kit joined with the town's own small things | **Yes** | 1 draw on Low, 2 and their shadows and reflection on High. The two used to be left out of view apart, so a view with one of them in it now draws both: on Low 8 of 156 views draw up to 4,733 triangles more, and all 156 together 102,000 fewer with the next row |
+| Smoke, windmills' sails and the lamps' streaks on the water left out when out of view | **Yes** | Not on the list: every town in range drew them wherever you looked. Up to 2 draws and 2,064 triangles on Low |
+| The townsfolk's bones sent before the picture begins | **Yes** | The picture is no longer put down for them twice a frame (8 such uploads to 6, on High). No time saved that can be told from noise: 3.56 ms and 3.65, and ±1 between goes of the same one |
+| Smoke as flat puffs | **No** | 432 (Lionhead) to 7,128 (Frostharbor) triangles a High frame, and no draw. But the puffs are lumpy balls with faces that catch the light, and flat ones are smooth pale discs: up to 21,647 of 3.1 million pixels differed, by as much as 119 of 255. Not the same picture |
+
+**How it is joined.** `together()` (`town-shapes.js`) lays the town's small things first and the near kit after, because what is taken off later (the parcel by the bench, the pagoda's storeys over your head)
+comes off the end. The sea's own drawing of the small things is left out by its *layer* while you walk: whether it is `visible` belongs to the streamer.
+
+**The picture**, old build against new:
+- The gallery, the same address in both builds, whose pictures are the same every time: 136 streets (all thirteen towns, High and Low, day and night, every storey of the pagoda, the four looks of New Saltmarsh, the parcel there and gone).
+  98 are identical and 36 differ in at most 213 of 3.1 million pixels, where two things lie in one place. The last two are on Low at the foot of Lionhead's pagoda (28,498 pixels): its step and the path's last
+  slab lie at one height and flicker in the old build too; another one of the two wins now.
+- The ports from a deck, the crow's nest and the quay, at dawn, sunset and night, and New Saltmarsh: 96 pictures, all identical. This is what caught the one real fault, now mended: see-through things are drawn in the order of the middles
+  of their bounding balls, and a new ball for the smoke had the lighthouse's beam and the puffs before it change places.
+- In the game, old and new way in the same frozen moment: thirteen towns from three spots, four ways round, on High (at most 80 pixels) and Low (at most 117, a flicker on Coralgate's tower that was there before), and the ten of `views()` on both (identical).
+
+**In the game**, from the console: Port Haven (ashore, the bench, its parcel, aboard, ashore again with Sable in), Lionhead up through the pagoda, Rowanmouth with a share of the house paid while walking, New Saltmarsh at
+its first look and its last. After each the sea has its own things back.
+
+**Milliseconds: nothing to report.** Other sessions were using this Mac, and the differences are smaller than that noise. So *no town is slower on High* is shown by count, not by the clock.
+
+Not done: **no phone has been measured, and nobody has walked the towns by hand.**
+
+Found on the way, and left alone:
+- At Rowanmouth, with Sable on the third pier, the Redwing isn't there while you walk: as you step ashore the game doesn't count as in port yet, so `far.sable.inPort` says no to `towns.lend`. She would be joined as at home once that is mended.
+- The two slabs at the foot of Lionhead's pagoda, above.
+- On High `render/motion.js` still sends bones in the middle of the picture, 6 times a frame.
+
 ### Checks
 
-- `townnear` and `townfolk` hold the new numbers.
+- `townnear`, `townfolk`, `campnear` and `festival` hold the new numbers (27.4), and `townnear` that the near kit and the small things come as one batch.
 - `joined` (built, 27.3): every part of you drawn once, whatever changes a ship's look joins her afresh, and `joined.js` run on a stand-in for three.
 - A new group, `trees`: every light shape has the same height, spread and
   paint as its full one, and a count of each walked town's trees on Low.
@@ -1201,7 +1282,7 @@ On Low you went from 32 draws to 8, and your ship at the pier from 35 to 13 (gra
 | 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
 | 27.2 | `claude/perf-trees-f2c86b` | **Built** (*27.2 as built*). Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
 | 27.3 | `perf/you-and-ship` | **Built** ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)), to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
-| 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
+| 27.4 | `claude/perf-town-budget-136890` | **Built** ([#278](https://github.com/James-Thibaudeau/tidewake/pull/278)), to be played: see *27.4 as built*. The near kit joined, the Redwing at the pier, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
 
 - 27.2 and 27.3 can run at once: 27.2 has `world.js` and `props.js`; 27.3 has
   `explorer.js`, the outfits and `src/boat/`.

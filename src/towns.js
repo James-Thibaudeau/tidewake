@@ -179,10 +179,11 @@ export class Towns {
     const wing = this.sableIn(I) ? g.rival.redwing : null, off = !!wing && !!PEOPLE[I.name];
     if (wing) lend(wing.group);
     if (off) wing.setCharacterVisible(false);
+    wing?.moor(true);
     const at = g.ocean.uniforms.uShoreAt.value, was = at.clone();
     at.set(was.x + I.x, was.y + I.z);
     const T = g.streamer.anims.find((A) => A.owner === I && A.town);
-    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { g.boat.moor(false); if (off) wing.setCharacterVisible(true); for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
+    return { holder, town: T?.town, layout: T?.layout, giveBack: () => { g.boat.moor(false); wing?.moor(false); if (off) wing.setCharacterVisible(true); for (const [o, parent] of lent) parent.add(o); at.copy(was); } };
   }
 
   /** Each frame you walk (not while a pane is open): your ship at the pier and the life of the islands. */

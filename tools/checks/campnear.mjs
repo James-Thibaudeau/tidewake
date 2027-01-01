@@ -28,6 +28,7 @@ export default async function campnear() {
     const paths = C.meshPaths(L.town.paving, ground), people = [P.peopleCost(PEOPLE), P.peopleCost(PEOPLE, true)];
     expect(hi.things.triangles <= C.CAMP_NEAR.triangles && lo.things.triangles <= C.CAMP_NEAR.low, `New Saltmarsh up close, look ${stage}: ${hi.things.triangles} triangles (${lo.things.triangles} on Low), over ${C.CAMP_NEAR.triangles} (${C.CAMP_NEAR.low})`);
     const all = [SEA.triangles + hi.things.triangles * 2 + people[0].triangles, SEA.low + lo.things.triangles + people[1].triangles];
+    for (const [low, B] of [[0, NEAR_BUDGET], [1, NEAR_BUDGET.low]]) if (SEA.calls + people[low].calls > B.calls) say(`${SEA.calls + people[low].calls} draws with its people${low ? ' on Low' : ''}: over ${B.calls}`);
     if (all[0] > NEAR_BUDGET.triangles || all[1] > NEAR_BUDGET.low.triangles) say(`with ${PEOPLE} people it comes to ${Math.round(all[0])} triangles, ${Math.round(all[1])} on Low: over the budget on foot`);
     if (!(hi.before < hi.things.triangles)) say('the parcel by the bench is not the last of it');
     // ---- the same twice, and the level left as it was

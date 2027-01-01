@@ -17,6 +17,7 @@ import { part, mergeParts, made } from '../outfits.js';
 import { toonMaterial, toonGradient, outlineMaterial, outlineNormals } from '../toon.js';
 import { pieces, HIP, HIP_X, SHOULDER, SHOULDER_X } from '../eruption-folk-art.js';
 import { FIGURE } from '../town-people.js';
+import { Bones, drawnBy } from '../joined.js';
 import { damp, smoothstep } from '../util.js';
 
 const W = '#ffffff';                       // tinted as the look says
@@ -242,13 +243,14 @@ export class TownFolk {
     inkGeo.setAttribute('outlineNormal', new THREE.BufferAttribute(ink, 3));
     for (const g of [geo, inkGeo]) { g.setIndex(new THREE.BufferAttribute(new Uint32Array(Math.max(3, n)), 1).setUsage(THREE.DynamicDrawUsage)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4); }
     this.bones = Array.from({ length: P.length * BONES }, () => { const b = new THREE.Bone(); b.matrixAutoUpdate = b.matrixWorldAutoUpdate = false; return b; });
-    this.skeleton = new THREE.Skeleton(this.bones, this.bones.map(() => new THREE.Matrix4()));
+    this.skeleton = new Bones(this.bones);   // (sent before the picture is begun: joined.js)
     const mat = toonMaterial({ vertexColors: true, gradientMap: toonGradient() }), inkMat = outlineMaterial(0.016, 0x1a1420);
     // (its shape has its ink's directions, and its bones, already: no copy is wanted)
     inkMat.onBeforeRender = () => {}; delete inkMat.userData.outline;
     this.mesh = new THREE.SkinnedMesh(geo, mat);
     this.ink = new THREE.SkinnedMesh(inkGeo, inkMat);
     for (const m of [this.mesh, this.ink]) { m.bind(this.skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.boundingSphere = geo.boundingSphere; this.group.add(m); }
+    this.mesh.onBeforeRender = drawnBy;
     this.mesh.castShadow = !this.low; this.mesh.receiveShadow = true;
   }
 

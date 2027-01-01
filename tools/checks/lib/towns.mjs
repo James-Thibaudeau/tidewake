@@ -12,8 +12,8 @@ export function walkableNames() {
   return m && [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
 
-/** What the sea's camp comes to at most at any look, as sea-camp.js counts it (`cost`; the gallery's note has it, `show=street&port=New Saltmarsh`): Node can't draw it, so a camp that grows has its new number put here. */
-export const CAMP_SEA = { triangles: 23800, low: 22400 };
+/** What the sea's camp comes to at most at any look on foot, its near kit's draws in it (they are one batch), as `cost` in sea-camp.js and camp-art.js counts it (the gallery's note has it, with 3 draws of people: `show=street&port=New Saltmarsh`): Node can't draw it, so a camp that grows has its new numbers put here. */
+export const CAMP_SEA = { calls: 8, triangles: 23800, low: 22400 };
 
 let sea = null;
 /** The far sea, as the game builds it. */

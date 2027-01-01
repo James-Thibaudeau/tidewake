@@ -250,10 +250,11 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   pause menu offers it); everything else in the game only asks `quality === 'low'`. `tidewake.debug.passes()` says what each part of the view costs and
   `views()` times ten fixed ones (`debug-render.js`); `foot()` counts a frame on foot in every walked town by part (`debug-foot.js`: the same numbers every time); the gallery's sheet `render` is one of everything in every light. The `render` check keeps
   `tools/render-kinds.json`: a new kind of material, file with shaders of its own or file that colours shapes by hand goes in it.
-- **Things drawn as one** (27.3): `joined.js` makes one skinned mesh of many rigid parts (`new Joined(root, parts, material, ink?, skeleton?)`): one bone a part, points in their own part's space; the parts' own nodes go on moving as ever. An explorer's
+- **Things drawn as one** (27.3, 27.4): `joined.js` makes one skinned mesh of many rigid parts (`new Joined(root, parts, material, ink?, skeleton?)`): one bone a part, points in their own part's space; the parts' own nodes go on moving as ever. An explorer's
   body is two of them (`RIGID` in `explorer.js`; `hem` and `tail` bend and stay meshes). Your ship's fittings are three while a town borrows her (`boat.moor(true)` in `towns.lend`, `moor(false)` as it gives her back; `boat/moored.js`):
   the parts themselves are then in no layer, so **whatever changes a ship's look ends in `this.remoor()`**. The order of parts matters: one run is drawn, from the first in sight to the last, so what is often hidden or out of sight goes at an end.
   Materials must know of the bones: `toonMaterial(…, JOINS)`, `joinedInk`; in shaders it is `ONE_BONE` (`render/drawing.js`, `motion.js`, `toon-light.js`). Bones are sent before the picture is begun (`initTexture`): in the middle of it they cost more than the draws saved.
+  A skeleton of your own takes that from `Bones`, its mesh's `onBeforeRender` being `drawnBy` (the townsfolk's). The Redwing is moored by `towns.lend` too. See-through things are drawn in the order of the middles of their bounding balls: a new ball may be wider, but keeps its middle (the smoke's, `sea-town.js`).
 - **Shadows on the sea**: `sea-shadow.js` (pure) reads the sun's shadow maps that `fx.js` draws for the land
   (`castFrom`, `stepCast`), and hands the water one hard-edged band: `castShade(world)` in `ocean.js`, joined to the
   clouds' shadows by `max`, so nothing is darkened twice, and `castTint(world)` for what lies on the water in a layer of
@@ -291,7 +292,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   that you could walk into has its collider in `standing` there: change both.
   Its look (26.2): `sea-camp.js` builds that level itself and draws from it (the paths, the steps, the scaffolding's stair and rails: `railRuns`, `stairRuns`), so what you see is what holds you. Up close `camp-near.js` (pure) says
   what stands where at each look (`nearCamp`; the things themselves are `camp-things.js`) and counts it (`CAMP_NEAR`), and `ashore/camp-art.js` draws it: `buildCampNear({ level, sea, low, parcel })`, as `buildTownNear`, `sea` being what `buildCamp` gave.
-  Anything new goes through `nearCamp`'s `free`; a camp that costs more from the sea has its new number put in `CAMP_SEA` (`tools/checks/lib/towns.mjs`).
+  Anything new goes through `nearCamp`'s `free`; a camp that costs more from the sea, in triangles or draws, has its new numbers put in `CAMP_SEA` (`tools/checks/lib/towns.mjs`).
   `world.js` keeps the layout half (everything above its `rendering` line) free of three.js at run time,
   because `tools/check.mjs` loads that half in Node to build the real world (`realWorld()`).
 - **Island shapes** (Phase 11): `island-forms.js` says where an island's coast runs and how high
@@ -326,7 +327,8 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   town level (`nearTown(level)`: door frames, sills, signs, goods, benches, kerbs, washing), its triangles
   (`meshNear`) and `NEAR_BUDGET`; `ashore/town-art.js` draws it with the town's ground textured
   (`buildTownNear({ level, sea, low })`, `ashore/town-ground.js`) and hands back the furniture's colliders
-  (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). Anything new standing in a street goes through `nearTown`'s `free`.
+  (`solids`), which the level hasn't, and the level to walk with them in it (`level`: `walkNear`). It is one batch with the town's own small things (27.4: `together`, them first, because the parcel and the pagoda's storeys are
+  cut off the end), and the sea's own draw of those is left out by its layer (`leaveOut`), never by `visible`, which is the streamer's. Anything new standing in a street goes through `nearTown`'s `free`.
   In a far town, with no feature to climb, the way up is a bench beside the town's own path (at Rowanmouth short of the house's terrace, whatever has been paid for it) (`pathWay` in `ashore/town-ways.js`).
   Rowanmouth is walked in the game; Warmwell and Lionhead so far only in the gallery (`show=street&port=Warmwell`) and by the `townnear` check.
 - **Walking a town** (Phase 22: all nine towns at home, Saltmarsh Harbor until its mountain wakes; 24.6b: Rowanmouth): *Step ashore* on the port screen
@@ -357,7 +359,7 @@ game.events    emitter: dock, setSail, farDock, discover, haul, wreck, respawn, 
   `ashore/town-bench.js` (`ashore.town.bench`) is the game's side (*Sit*, the record `state.towns[townKey(I)].top`, kept only where something waits, `topWaits`, the card; Old Saltmarsh's
   `level.leftBehind`), `explorer-sit.js` the pose (`ctx.sit`), `camera.js` `sit()` the lift to the view. The pieces are `outfit-town.js` (source `'town'` in
   `cosmetics.js`; a far town's is `secret` as well, so that a locked one doesn't name the port), and Lanternfall's lantern is a part of the ship, `masthead` (`boat/mast-lantern.js`). The way up is drawn by `town-near-way.js` in the near kit's
-  batch, so `NEAR_BUDGET` counts it: the budget is spent, and anything new in a street needs a trim. With a wall close behind you the camera looks past your shoulder
+  batch, so `NEAR_BUDGET` counts it: what 27.4 raised it by is a festival's (28), so anything else new in a street needs a trim. With a wall close behind you the camera looks past your shoulder
   (`pastShoulder` in `camera.js`), or over your head on an upright phone. On foot the cues are `haven-walk` and `harbour-walk`, a layer more near the top (`climbOf`).
 - **Festivals** (Phase 28; only 28.1 and 28.4a, on paper, and 28.5, its score: nothing in the game reads these yet): `festival-rules.js` (pure) is when (`festivalOn(day, dayT)`: the day it *began* on, so after midnight it is still that one:
   never ask `day % 7`; `festivalAt(port, …)`), who asks for what (`FAVOURS`, people by their ids in `PEOPLE`) and the record's shape (`blankFest`, `normalizeFest`; `town-record.js` doesn't keep it yet). `festival-lay.js` (pure) is where it all stands:
