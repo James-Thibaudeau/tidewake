@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { part, group, sph, HC } from './outfit-kit.js';
 import { HAIR } from './outfit-hair.js';
 import { HATS, fitOf, pressHair } from './outfit-hats.js';
+import { festivalMask, maskRibbon } from './outfit-festival.js';
 
 // ------------------------------------------------------------- head shape
 // The head starts as a sphere; a smooth field reshapes it. The same field is
@@ -132,6 +133,9 @@ export function buildHead(B, p, c) {
   for (const g of hair) shapeHeadGeometry(g, p.head, 'hair');
   const hat = p.hat.style === 'none' ? [] : [HATS[p.hat.style](c)];
   for (const g of skin) shapeHeadGeometry(g, p.head, 'skin');
-  for (const g of [...ears, ...hat]) shapeHeadGeometry(g, p.head);
-  B.head.push(...skin, ...ears, ...hair, ...hat);
+  // (a mask is on the face, whatever is on the head: outfit-festival.js)
+  const mask = [], tight = ['ponytail', 'buns'].includes(p.hair.style);
+  if (p.extra.style === 'mask') mask.push(...festivalMask(), ...maskRibbon({ tight, bow: p.hair.style === 'buzz' && !hat.length }).map((g) => (tight && fit && !fit.open ? pressHair(g, fit) : g)).filter(Boolean));
+  for (const g of [...ears, ...hat, ...mask]) shapeHeadGeometry(g, p.head);
+  B.head.push(...skin, ...ears, ...hair, ...hat, ...mask);
 }

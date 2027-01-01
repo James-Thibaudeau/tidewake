@@ -151,6 +151,7 @@ src/
   debug-far.js    tidewake.debug.far(): his ship in the far sea, the crossing, how it stands
   outfit-crew.js  the crew's keepsakes as wardrobe geometry (apron, whistle, cap, pencil, dividers, neckerchief)
   outfit-town.js  what waits by the towns' benches as wardrobe geometry (scarf, two hats, smock, cloak, brooch, collar, sash)
+  outfit-festival.js  what a festival's games are won for, as wardrobe geometry (paper crown, mask, flower garland)
   restore.js      restoring grandfather's ship, the game's side: the shipwright's offer, the six stages
                   paid for at Port Haven, each stage's piece from a landmark's vault, the plaque on the rock
   restore-rules.js  the stages, their prices and pieces, the save's record, where the slipway's ways and

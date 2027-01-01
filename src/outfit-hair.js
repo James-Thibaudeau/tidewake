@@ -176,7 +176,7 @@ export const HAIR = {
   },
   /** Drawn back and tied at the back of the head, the tail swinging clear of the neck. */
   ponytail(H, c, fit) {
-    const k = tones(c), low = !!fit && !fit.open;
+    const k = tones(c), low = !!fit && (!fit.open || fit.low);
     H.push(scalp(k.base, 0.34));
     const el = low ? -0.12 : 0.42, tie = sp(PI, el, 0.375);
     // drawn back over each ear to the tie

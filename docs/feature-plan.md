@@ -1492,6 +1492,23 @@ The rule then plays it in every port in place of the walking cues; the port scre
 
 **Left out:** a sound for losing (a miss, or an empty cup, has said it); the dash's candle burning down; and each town's own thing (Northwatch's guns, New Saltmarsh's bell), which come with their towns in 28.6 and 28.7.
 
+### 28.4c as built: the prizes
+
+The three prizes to wear, seen in the gallery and given out by nothing yet (sheets `prizes`, `prize-crown`, `prize-mask`, `prize-garland`, `prize-garland-poses`).
+
+| Prize | Id | What it is |
+| --- | --- | --- |
+| Paper crown (ring toss) | `hat:crown` | a strip of yellow paper cut in nine uneven points, creased, a red stripe and diamonds painted by hand, pasted where its ends meet at the back. Hair shows at the top; a ponytail is tied lower under it |
+| Festival mask (three cups) | `extra:mask` | a half mask in blue with a gold edge and white brush strokes, tied with a red ribbon. It goes with any hat. The smile under it shows |
+| Flower garland (the dash) | `extra:garland` | orange, white, pink, yellow and red flowers on a string, round the neck and low on the chest, over scarves, kerchiefs, cloaks, coats and a parka's ruff |
+
+- **The switch for the stalls' other half** is `PRIZES_OUT` in `cosmetics.js`, `false` now. While it is, the three are secret styles: not at the Tailor, not in the creator, in no count. Made `true`, a locked one is listed with its hint.
+  A stall then hands one over with `game.unlockCosmetic('hat:' + …, 'festival')`, by the id above (`GAMES[game].prize` is the style's name, the slot is the style's own). The `prizes` check holds both halves.
+- **Two in one place:** the mask and the garland are both *extra*, as the satchel is, so you wear one of the three. That is what lets the mask go under every hat and the garland over every scarf and cloak.
+- There are no beards and no glasses in the wardrobe; the goggles are a hat, up on the brow, and clear the mask.
+- **New words, to be read:** the three hints, *At a festival, for a win at ring toss* (*three cups*, *the lantern dash*). The names are `docs/festival-text.md`'s.
+- **Looks still the user's to choose** (`docs/images/festival-prizes-choices.jpg`): the mask in blue or red, the crown in yellow or white paper, the garland over a scarf or in its place.
+
 ### Checks
 
 A new group, `festival`:
@@ -1515,6 +1532,7 @@ port*, so it waits for 28.7, when that is true.
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
 | 28.4 | `feature/festival-stalls` | The three games, the fees and the prizes | 28.2 | Opus 5.6, high |
+| 28.4c | `claude/festival-prizes-84377e` | **Built** (PRNUM): see *28.4c as built*. The three prizes' looks, in the gallery; given out by nothing until `PRIZES_OUT` is turned on with the stalls | 28.1 | Opus 5.6, high |
 | 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4 | Fable 5.2, high |
 | 28.7 | `feature/festival-far` | Rowanmouth, Lionhead, Warmwell and New Saltmarsh, the harbor talk, the ship's string, the honours, the docs | 28.6 | Fable 5.2, high |
