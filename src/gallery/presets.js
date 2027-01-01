@@ -10,6 +10,7 @@ export const POSES = {
   jump: { footSpeed: 3, grounded: false, vy: 5 },
   fall: { footSpeed: 3, grounded: false, vy: -6 },
   pick: { footSpeed: 0, pick: { k: 0.42 } },   // (down on one knee, picking a flower: explorer-pick.js)
+  sit: { footSpeed: 0, sit: { k: 1, back: 0.35, high: 0.45 } },   // (on a bench: explorer-sit.js)
 };
 
 // Lighting: a time of day (0-1, as state.dayT) and a weather from weather.js.

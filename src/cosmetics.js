@@ -103,9 +103,18 @@ export function color(palette, id) {
 // 'found:<biome|landmark>' (island chests, Phase 3+), 'story' / 'quest:<id>' (rewards),
 // 'sighting:<kind>' (a Sightings milestone, sightings.js), 'grandma' (knitted by Grandma: home-news.js GIFTS),
 // 'crew' (a keepsake from one of his old crew: crew-rules.js CREW), 'flowers' (from Grandma, for the pressed-flower book's
-// pages: ashore/flowers.js BOOK_REWARDS), 'town' (left by the bench at the top of a port's way up: town-tops.js).
+// pages: ashore/flowers.js BOOK_REWARDS), 'town' (left by the bench at the top of a port's way up: town-tops.js),
+// 'festival' (the first win ever at a festival's game: festival-rules.js GAMES).
 // `hint` is shown on locked items. `secret`: not listed anywhere until you own it
 // (the ridge walk's hat: nothing may point to the walk before you find it).
+/**
+ * THE SWITCH for the festival's three prizes (28.4). While it is false nothing gives them out, and a secret style nobody
+ * owns shows nowhere. When there are stalls to win them at, make it true: a locked one is then on the Tailor's page with
+ * its hint, as any other. (What hands one over is `game.unlockCosmetic('hat:crown', …)`.)
+ */
+export const PRIZES_OUT = false;
+const PRIZE = (hint) => ({ secret: !PRIZES_OUT, hint });
+
 const S = (slot, style, name, source = 'starter', o = {}) => ({ id: `${slot}:${style}`, slot, style, name, source, ...o });
 
 export const STYLES = [
@@ -140,6 +149,7 @@ export const STYLES = [
   S('hat', 'saltPanner', "Salt-panner's hat", 'town', { hint: 'At the top of Saltmarsh Harbor, on foot' }),
   S('hat', 'millerCap', "Miller's cap", 'town', { hint: 'At the top of Windrest, on foot' }),
   S('hat', 'headband', 'Racing headband', 'town', { secret: true, hint: 'At the top of Rowanmouth, on foot' }),   // (secret: a locked one would name the far harbour)
+  S('hat', 'crown', 'Paper crown', 'festival', PRIZE('At a festival, for a win at ring toss')),
 
   // tops (`color` is the outer layer, `shirt` the undershirt / trim)
   S('top', 'vest', 'Explorer vest'),
@@ -191,6 +201,8 @@ export const STYLES = [
   S('extra', 'coralBrooch', 'Coral brooch', 'town', { hint: 'At the top of Coralgate, on foot' }),
   S('extra', 'spoonPin', 'Spoon pin', 'town', { secret: true, hint: 'At the top of New Saltmarsh, on foot' }),   // (secret: a locked one would name a town that isn't there yet)
   S('extra', 'redSash', 'Red sash', 'town', { hint: 'At the top of Brightwater, on foot' }),
+  S('extra', 'mask', 'Festival mask', 'festival', PRIZE('At a festival, for a win at three cups')),
+  S('extra', 'garland', 'Flower garland', 'festival', PRIZE('At a festival, for a win at the lantern dash')),
   S('extra', 'buttonhole', 'Buttonhole flower', 'flowers', { hint: 'Ten pages in your book of pressed flowers' }),
 ];
 
@@ -198,7 +210,7 @@ export const SLOTS = ['hair', 'hat', 'top', 'bottom', 'boots', 'neck', 'extra'];
 // Styles whose look is fixed (colour pickers are hidden for these)
 export const FIXED_COLOR = new Set(['hat:none', 'hat:furHood', 'hat:flowerCrown', 'hat:souwester', 'hat:circlet', 'hat:goggles', 'hat:grandPith', 'hat:rivalTricorn', 'hat:lantern',
   'neck:none', 'neck:shells', 'neck:grandScarf', 'neck:whaleTail', 'neck:ashKerchief', 'neck:shawl', 'neck:idol', 'neck:carvedfish', 'top:parka', 'extra:none', 'extra:crabPin',
-  'hat:pencil', 'hat:headband', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash', 'extra:spoonPin']);
+  'hat:pencil', 'hat:headband', 'neck:whistle', 'extra:dividers', 'extra:buttonhole', 'hat:saltPanner', 'neck:harborScarf', 'neck:watchCloak', 'neck:furCollar', 'extra:coralBrooch', 'extra:redSash', 'extra:spoonPin', 'hat:crown', 'extra:mask', 'extra:garland']);
 
 export function stylesFor(slot) { return STYLES.filter((s) => s.slot === slot); }
 export function styleInfo(slot, style) { return STYLES.find((s) => s.slot === slot && s.style === style) || null; }

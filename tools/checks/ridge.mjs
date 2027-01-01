@@ -204,7 +204,7 @@ export default async function ridge() {
   if (hat) expect(!listed([], hat) && !owns([], 'hat', 'barrete') && listed(['hat:barrete'], hat), 'the barrete should be listed only once you own it');
   // (a far town's keepsake is one too, and New Saltmarsh's: a locked one would name a harbour nobody has told you of, or a town that isn't there yet)
   const { TOPS } = await load('town-tops.js'), { PORTS } = await load('town-styles.js'), { NAMES: CAMP } = await load('eruption-text.js'), farTop = (x) => Object.entries(TOPS).some(([port, T]) => T.piece === x.id && (port === CAMP.new || PORTS[port].sea));
-  expect(STYLES.filter((x) => x.secret).every((x) => x.source.startsWith('found:') || farTop(x)) && STYLES.filter(farTop).every((x) => x.secret), "only a found style, or a far town's or New Saltmarsh's keepsake, can be a secret, and each of those should be");
+  expect(STYLES.filter((x) => x.secret).every((x) => x.source.startsWith('found:') || farTop(x) || x.source === 'festival') && STYLES.filter(farTop).every((x) => x.secret), "only a found style, a far town's or New Saltmarsh's keepsake, or a festival's prize (prizes.mjs) can be a secret, and each of those keepsakes should be");
   const none = logKinds({}), told = logKinds({ ridge: { state: 'done' } });
   expect(!none.includes('ridge') && !logKinds({ ridge: { state: 'active' } }).includes('ridge') && told.includes('ridge') && told.length === LOG.length, 'the log should show the ridge only once its report is handed in');
   expect(!revealed({}, 'ridge') && revealed({ ridge: { state: 'done' } }, 'ridge') && revealed({}, 'whale'), "the chart and the dome ask `revealed`: it should hold the ridge back until it's told, and nothing else");
