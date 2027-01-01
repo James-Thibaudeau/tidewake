@@ -15,8 +15,6 @@ import { eyes } from './lib/camera.mjs';
 import { CAMP_SEA, walkableNames, walkedTowns } from './lib/towns.mjs';
 
 export const parts = 4;
-/** What the budget on foot becomes with a festival in it (docs/feature-plan.md, "What Phase 28 needs from it"; NEAR_BUDGET itself is 27.4's to raise). */
-const PLANNED = { calls: 20, triangles: 75000, low: { calls: 16, triangles: 42000 } };
 const CAMP = 'New Saltmarsh';
 
 export default async function festival(_, part) {
@@ -35,7 +33,7 @@ export default async function festival(_, part) {
 export function finish(tally) {
   const all = Object.assign({}, ...tally), of = (k) => Object.values(all).map((T) => T[k]).filter(Number.isFinite), most = (k) => Math.max(...of(k));
   const dance = Object.entries(all).sort((a, b) => a[1].all - b[1].all)[0], long = Object.entries(all).sort((a, b) => b[1].longest - a[1].longest)[0];
-  return { errors: [], note: `400 days; ${of('cost').length} towns and looks laid: a festival is ${Math.min(...of('cost'))}-${most('cost')} triangles more (Low ${Math.min(...of('low'))}-${most('low')}), ${most('total')} on foot at most (Low ${most('totalLow')}); the longest favour ${Math.round(long[1].longest)} s of ${Math.round(long[1].half)} (${long[0]}), the dash ${Math.min(...of('dash')).toFixed(0)}-${most('dash').toFixed(0)} s at a run; fewest to dance ${dance[1].all}, the keepers among them (${dance[0]})` };
+  return { errors: [], note: `400 days; ${of('cost').length} towns and looks laid: a festival is ${Math.min(...of('cost'))}-${most('cost')} triangles more (Low ${Math.min(...of('low'))}-${most('low')}), ${most('draws')} draws and ${most('total')} on foot at most (Low ${most('drawsLow')} and ${most('totalLow')}); the longest favour ${Math.round(long[1].longest)} s of ${Math.round(long[1].half)} (${long[0]}), the dash ${Math.min(...of('dash')).toFixed(0)}-${most('dash').toFixed(0)} s at a run; fewest to dance ${dance[1].all}, the keepers among them (${dance[0]})` };
 }
 
 // ------------------------------------------------------------------ the calendar and the record
@@ -125,7 +123,7 @@ async function calendar(expect, world, R) {
 
 // ------------------------------------------------------------------ a town
 async function town({ name, label, I, far, stage }, { errors, expect, world, R, look }) {
-  const F = await load('festival-lay.js'), P = await load('town-people.js'), N = await load('town-near.js'), { FESTIVAL, DAY_LENGTH, ASHORE } = await load('config.js'), { CROWD } = await load('ashore/town-crowd.js'), { validateTown, walkMap, walks, walkPath } = await load('ashore/town-walk.js');
+  const F = await load('festival-lay.js'), P = await load('town-people.js'), N = await load('town-near.js'), { NEAR_BUDGET } = N, { FESTIVAL, DAY_LENGTH, ASHORE } = await load('config.js'), { CROWD } = await load('ashore/town-crowd.js'), { validateTown, walkMap, walks, walkPath } = await load('ashore/town-walk.js');
   const camp = stage != null, bad = (m) => errors.push(`${label}: ${m}`), { G, L, kit, cost } = await laid(I, stage), cords = kit.near.cords, about = {};
 
   // ---- laid twice, the same; the level and the people as they were
@@ -247,10 +245,10 @@ async function town({ name, label, I, far, stage }, { errors, expect, world, R, 
 
   // ---- what it costs
   for (const low of [false, true]) {
-    const C = F.festivalCost(X, cords, low), need = low ? FESTIVAL.needs.low : FESTIVAL.needs, B = low ? PLANNED.low : PLANNED, all = cost(low), q = P.peopleCost(P.FIGURE.most, low), tris = Math.round(all.triangles + q.triangles + C.triangles), on = low ? ' on Low' : '';
+    const C = F.festivalCost(X, cords, low), need = low ? FESTIVAL.needs.low : FESTIVAL.needs, B = low ? NEAR_BUDGET.low : NEAR_BUDGET, all = cost(low), q = P.peopleCost(P.FIGURE.most, low), tris = Math.round(all.triangles + q.triangles + C.triangles), on = low ? ' on Low' : '';
     expect(C.calls <= need.calls && C.triangles <= need.triangles, `${label}${on}: a festival is ${C.calls} draws and ${C.triangles} triangles, over ${need.calls} and ${need.triangles}`);
-    expect(tris <= B.triangles && (camp || all.calls + q.calls + C.calls <= B.calls), `${label}${on}: ${all.calls + q.calls + C.calls} draws and ${tris} triangles on foot at its festival, over ${B.calls} and ${B.triangles}`);
-    about[low ? 'low' : 'cost'] = C.triangles; about[low ? 'totalLow' : 'total'] = tris;
+    expect(tris <= B.triangles && all.calls + q.calls + C.calls <= B.calls, `${label}${on}: ${all.calls + q.calls + C.calls} draws and ${tris} triangles on foot at its festival, over ${B.calls} and ${B.triangles}`);
+    about[low ? 'drawsLow' : 'draws'] = all.calls + q.calls + C.calls; about[low ? 'low' : 'cost'] = C.triangles; about[low ? 'totalLow' : 'total'] = tris;
   }
   return about;
 }
@@ -260,7 +258,7 @@ async function laid(I, stage) {
   const { drawnHeight } = await load('island-forms.js'), drawn = drawnHeight(I);
   if (stage != null) {
     const { buildCampLevel } = await load('ashore/camp-level.js'), C = await load('camp-near.js'), G = buildCampLevel(I, { stage, ground: drawn }), kit = C.meshCampNear(G, {});
-    return { G, kit, L: C.walkCamp(G, kit), cost: (low) => ({ calls: 0, triangles: low ? CAMP_SEA.low + C.meshCampNear(G, { low }).things.triangles : CAMP_SEA.triangles + kit.things.triangles * 2 }) };
+    return { G, kit, L: C.walkCamp(G, kit), cost: (low) => ({ calls: CAMP_SEA.calls, triangles: low ? CAMP_SEA.low + C.meshCampNear(G, { low }).things.triangles : CAMP_SEA.triangles + kit.things.triangles * 2 }) };
   }
   const { layoutTown } = await load('town-layout.js'), { meshTown, laidTop } = await load('town-shapes.js'), { buildTownLevel } = await load('ashore/town-level.js'), N = await load('town-near.js'), { meshInside } = await load('town-near-inside.js');
   const T = layoutTown(I), M = meshTown(T, { ground: drawn }), G = buildTownLevel(I, { ground: drawn, paved: laidTop(M.ground), layout: T }), kit = N.meshNear(G);

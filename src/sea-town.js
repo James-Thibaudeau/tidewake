@@ -104,6 +104,13 @@ void main() {
   return (made = { ground, panes, lamps, streaks, smoke, hands });
 }
 
+/** A ball round all of these: [x, y, z, r], `r` how far what is there ever gets. So a town behind you is not drawn for its smoke. */
+function reachOf(list) {
+  const box = new THREE.Box3(), at = new THREE.Vector3(), ball = new THREE.Sphere();
+  for (const [x, y, z, r] of list) box.expandByPoint(at.set(x - r, y - r, z - r)).expandByPoint(at.set(x + r, y + r, z + r));
+  return box.getBoundingSphere(ball);
+}
+
 const BOAT_PAINT = ['#f1ece0', '#bfe0e6', '#f3c9c2', '#f5dc9a', '#cfe6c4', '#e9e2d0'];
 const SMOKE_DAY = new THREE.Color('#d9d6d0'), SMOKE_NIGHT = new THREE.Color('#5d6274'), STEAM_DAY = new THREE.Color('#ffffff'), STEAM_NIGHT = new THREE.Color(1.9, 1.9, 1.9);   // (over white: it catches what light there is)
 
@@ -160,7 +167,8 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     const streaks = new THREE.Mesh(g, mat.streaks);
-    streaks.frustumCulled = false; streaks.renderOrder = 3; streaks.userData.own = true;   // over the shallows and the surf
+    g.computeBoundingSphere(); g.boundingSphere.radius += 12;   // (they ride the waves)
+    streaks.renderOrder = 3; streaks.userData.own = true;   // over the shallows and the surf
     nightOnly.add(streaks);
     outlines.push(streaks);
   }
@@ -207,13 +215,14 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
 
   // ---- chimney smoke: three puffs a chimney, rising and leaning with the wind; and a hot spring's steam,
   // whiter, wider and slower, and thicker after dark (the same puffs, so no draw of its own)
-  let smoke = null;
+  let smoke = null, reach = null;
   const PUFFS = 3;
   if (M.smoke.length + M.steam.length) {
     const B = ballArrays(), g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(B.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(B.normal, 3));
     smoke = add(new THREE.InstancedMesh(g, mat.smoke, (M.smoke.length + M.steam.length) * PUFFS), outlines);
     smoke.frustumCulled = false;
+    reach = reachOf([...M.smoke, ...M.steam].map(([x, y, z, big = 1]) => [x, y + 2.3, z, 9 + big]));
     for (let i = 0; i < smoke.count; i++) smoke.setColorAt(i, SMOKE_DAY);
   }
 
@@ -230,7 +239,7 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
     sails = add(new THREE.InstancedMesh(g, townMaterial(), M.mills.length), outlines);
     sailInk = add(new THREE.InstancedMesh(g, thinOutline, M.mills.length), detail);
     sailInk.instanceMatrix = sails.instanceMatrix;
-    sails.frustumCulled = sailInk.frustumCulled = false;
+    sails.boundingSphere = sailInk.boundingSphere = reachOf(M.mills.map((S) => [S.x, S.y, S.z, g.boundingSphere.center.length() + g.boundingSphere.radius + 0.5]));
   }
   const Z = new THREE.Vector3(0, 0, 1), Y = new THREE.Vector3(0, 1, 0);
   const setClock = (hours) => {
@@ -300,6 +309,9 @@ export function buildSeaTown({ layout, ground, at = [0, 0], low = false, glowMap
           smoke.setColorAt(first + i * PUFFS + j, col);
         }
       });
+      // Left out when out of view, from the second picture on. Three.js measures its ball at the first, and only the ball's size is changed here: see-through
+      // things are drawn in the order of their middles, and with another one the lighthouse's beam and the smoke before it changed places
+      if (reach && smoke.boundingSphere) { smoke.boundingSphere.radius = reach.radius + smoke.boundingSphere.center.distanceTo(reach.center); smoke.frustumCulled = true; reach = null; }
       smoke.instanceMatrix.needsUpdate = true;
       smoke.instanceColor.needsUpdate = true;
     }

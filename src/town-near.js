@@ -34,12 +34,12 @@ import { made, madeColor, makings, surfFor } from './town-made.js';
 
 /**
  * A town on foot, by count: the sea's town as drawn up close, its ground textured, and the near
- * kit and its ink. Set from Port Haven, Saltmarsh Harbor and Driftwood Landing on foot
- * (2026-12-11; docs/STATUS.md, 22.3): 14 draws and 54k triangles at most on High, 11 and 29k
- * on Low, so about a third over the biggest, which leaves a town room for its people (22.4).
+ * kit and its ink, its people (22.4) and, on its night, its festival (Phase 28). Raised from 18 and 72,000 (Low 14 and
+ * 40,000) by what a festival takes and no more, once the whole frame had come down by more than that (Phase 27,
+ * docs/feature-plan.md, "27.4 as built"). So a street without its festival has to leave room for one: the `festival` check.
  * `low` is a phone's.
  */
-export const NEAR_BUDGET = { calls: 18, triangles: 72000, low: { calls: 14, triangles: 40000 } };
+export const NEAR_BUDGET = { calls: 20, triangles: 75000, low: { calls: 16, triangles: 42000 } };
 
 /** Washing: the cord's height over the lane at its lowest, how far it may span and sag, how many lines a town has,
  * how long what hangs from it, and the room it always leaves over the ground (nothing hangs in your face). */
@@ -529,10 +529,10 @@ export function walkNear(level, N) {
 
 /**
  * A town on foot by count: the sea's town up close (town-shapes.js's townCost, its ground drawn
- * textured in the same draw) and the near kit: its things and, not on Low, their ink; its kerbs
- * are in the ground's draw. (On Low the mills' sails go without their ink on foot: ashore/town-art.js.) `sea`: meshTown's arrays, `near`: meshNear's.
+ * textured in the same draw) and the near kit: its things, and not on Low their ink, in the same draws as the town's own
+ * small things; its kerbs are in the ground's draw. (On Low the mills' sails go without their ink on foot: ashore/town-art.js.) `sea`: meshTown's arrays, `near`: meshNear's.
  */
 export function nearCost(near, sea, { low = sea.low, inside = 0 } = {}) {
   const C = townCost(sea, { low }).near, sails = low && sea.sails ? { calls: 1, triangles: sea.mills.length * sea.sails.triangles } : { calls: 0, triangles: 0 };
-  return { calls: C.calls + (low ? 1 : 2) + (inside ? 1 : 0) - sails.calls, triangles: C.triangles - sails.triangles + inside + near.things.triangles * (low ? 1 : 2) + near.ground.triangles };
+  return { calls: C.calls + (inside ? 1 : 0) - sails.calls, triangles: C.triangles - sails.triangles + inside + near.things.triangles * (low ? 1 : 2) + near.ground.triangles };
 }

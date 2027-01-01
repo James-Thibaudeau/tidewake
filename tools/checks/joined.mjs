@@ -1,6 +1,7 @@
 // Things drawn as one (src/joined.js): you, and your ship while she lies at a pier.
 //   - every bone you can wear something on is drawn, once, and what is often hidden is at the end;
-//   - whatever changes your ship's look joins her afresh, she is joined as a town borrows her and taken apart as it gives her back;
+//   - whatever changes your ship's look joins her afresh, she and the Redwing are joined as a town borrows them and taken apart as it gives them back;
+//   - the townsfolk's bones are sent as the joined things' are;
 //   - every shader that turns points by three's bones knows of one bone a point, and what is joined is drawn with such a material;
 //   - and joined.js itself, run on a stand-in for three: what is drawn is the run of what shows, what is hidden folds up to nothing,
 //     and the matrices are sent only when something moved, and before the picture is begun.
@@ -58,6 +59,12 @@ export default async function joined() {
   const lend = method('towns.js', 'lend') || '', [before, back = ''] = lend.split('giveBack');
   say(/boat\.moor\(true\)/.test(before), 'towns.js: lend() no longer moors your ship (boat/moored.js)');
   say(/boat\.moor\(false\)/.test(back), 'towns.js: giveBack leaves your ship joined as she sails');
+
+  say(/wing\?\.moor\(true\)/.test(before) && /wing\?\.moor\(false\)/.test(back), 'towns.js: the Redwing at the pier is not joined as your ship is, or not taken apart again');
+
+  // ---- the townsfolk
+  const folk = text('ashore/town-folk-art.js');
+  say(/this\.skeleton = new Bones\(/.test(folk) && /this\.mesh\.onBeforeRender = drawnBy;/.test(folk), "ashore/town-folk-art.js: the townsfolk's bones are left for three to send in the middle of the picture (Bones, joined.js)");
 
   // ---- the materials
   const J = text('joined.js');

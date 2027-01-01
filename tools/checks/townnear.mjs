@@ -11,7 +11,7 @@ import { farSea, walkableNames } from './lib/towns.mjs';
 export default async function townnear() {
   const errors = [], expect = (ok, msg) => { if (!ok) errors.push(msg); };
   const { world } = await realWorld();
-  const S = await load('town-styles.js'), { layoutTown, lotsOverlap } = await load('town-layout.js'), { meshTown } = await load('town-shapes.js');
+  const S = await load('town-styles.js'), { layoutTown, lotsOverlap } = await load('town-layout.js'), { meshTown, together } = await load('town-shapes.js');
   const { buildTownLevel } = await load('ashore/town-level.js'), { validateTown } = await load('ashore/town-walk.js');
   const { meshInside } = await load('town-near-inside.js');
   const N = await load('town-near.js'), { inPlan, spanOf } = await load('ashore/town-ways.js');
@@ -45,6 +45,11 @@ export default async function townnear() {
       expect(C.calls <= B.calls && C.triangles <= B.triangles, `${name} on foot on ${q}: ${C.calls} draws and ${Math.round(C.triangles)} triangles, over the budget of ${B.calls} and ${B.triangles}`);
       if (far) spare.push(`${far} ${Math.round(B.triangles - C.triangles)} on ${q}`);
       cost.push(`${C.calls} draws, ${Math.round(C.triangles / 1000)}k triangles on ${q}`);
+    }
+    // ---- the town's small things and the near kit drawn as one (ashore/town-art.js): all of both, one after the other, the parcel last of all
+    for (const [M, low] of [[hi, false], [lo, true]]) {
+      const small = meshTown(L.town, { ground: L.groundAt, low }).small, J = together([small, M.things]), n = small.triangles * 3, size = { position: 3, normal: 3, color: 3, surf: 1, turn: 1 };
+      expect(J.triangles === small.triangles + M.things.triangles && Object.entries(size).every(([k, s]) => J[k]?.length === J.triangles * 3 * s && J[k][0] === small[k][0] && J[k][n * s] === M.things[k][0] && J[k].at(-1) === M.things[k].at(-1)), `${name}: its small things and its near kit don't come together as one batch`);
     }
     // ---- a building you go up inside: what is drawn of it on each floor is all of it up to there and nothing over your head, and its stair where you walk
     if (L.inside) for (const low of [false, true]) {

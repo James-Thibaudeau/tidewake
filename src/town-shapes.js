@@ -547,6 +547,19 @@ export function meshTown(T, { ground, low = false } = {}) {
   };
 }
 
+/** Batches one after the other, as one. */
+export function together(list) {
+  const out = { triangles: list.reduce((n, A) => n + A.triangles, 0) };
+  for (const key of ['position', 'normal', 'color', 'surf', 'turn']) {
+    if (!list.every((A) => A[key])) continue;
+    const all = new Float32Array(list.reduce((n, A) => n + A[key].length, 0));
+    let at = 0;
+    for (const A of list) { all.set(A[key], at); at += A[key].length; }
+    out[key] = all;
+  }
+  return out;
+}
+
 /** Put the triangles of `A` into batch B a storey at a time (`at`: the height of each floor), and return where each storey begins in it, in corners. */
 function cutUp(B, A, at) {
   const P = A.position, storey = [], from = [];

@@ -38,19 +38,18 @@ export function joinedInk(width, color) {
   return m;
 }
 
-/** The parts as bones: where each is now, seen from what they all hang under (in doubles: far out at sea the world's own numbers are too coarse). */
-class Parts extends THREE.Skeleton {
-  constructor(root, nodes) {
-    super(nodes, nodes.map(() => new THREE.Matrix4()));
-    this.root = root;
-  }
+/** Bones that are sent to the graphics card before the picture is begun, and only when one of them has moved (the townsfolk's too: ashore/town-folk-art.js). */
+export class Bones extends THREE.Skeleton {
+  constructor(nodes) { super(nodes, nodes.map(() => new THREE.Matrix4())); }
+
+  /** Where bone `i` is now. */
+  place(i) { return this.bones[i].matrixWorld; }
 
   update() {
-    _back.copy(this.root.matrixWorld).invert();
     const out = this.boneMatrices;
     let moved = false;
     for (let i = 0; i < this.bones.length; i++) {
-      const e = (shown(this.bones[i], this.root.parent) ? _m.multiplyMatrices(_back, this.bones[i].matrixWorld) : NOTHING).elements;
+      const e = this.place(i).elements;
       for (let k = 0; k < 16; k++) { const v = Math.fround(e[k]); if (out[i * 16 + k] !== v) { out[i * 16 + k] = v; moved = true; } }
     }
     if (!moved || !this.boneTexture) return;
@@ -60,10 +59,27 @@ class Parts extends THREE.Skeleton {
     _renderer?.initTexture(this.boneTexture);
   }
 }
+
+/** The parts as bones: where each is now, seen from what they all hang under (in doubles: far out at sea the world's own numbers are too coarse). */
+class Parts extends Bones {
+  constructor(root, nodes) {
+    super(nodes);
+    this.root = root;
+  }
+
+  place(i) { return shown(this.bones[i], this.root.parent) ? _m.multiplyMatrices(_back, this.bones[i].matrixWorld) : NOTHING; }
+
+  update() {
+    _back.copy(this.root.matrixWorld).invert();
+    super.update();
+  }
+}
 const NOTHING = new THREE.Matrix4().makeScale(0, 0, 0), _back = new THREE.Matrix4(), _m = new THREE.Matrix4(), _sphere = new THREE.Sphere(), _frustum = new THREE.Frustum(), _box = new THREE.Box3();
 
 /** What draws (there is one), known from the first shape drawn. */
 let _renderer = null;
+/** For the `onBeforeRender` of whatever else hangs on `Bones`. */
+export const drawnBy = (renderer) => { _renderer = renderer; };
 
 /** Is `node` shown, and all it hangs under up to `root`? */
 function shown(node, root) {
