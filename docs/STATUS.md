@@ -6264,7 +6264,7 @@ designed, and 28.1 and 28.4a (the festivals and their games on paper) and 28.5 (
     - Settled 2026-12-31: New Saltmarsh dances on a deck of salvaged boards, walked onto from up the beach. Nothing is left to decide
       for 28.2 but the words.
     - Not seen in the game or the gallery: there is nothing to see yet.
-  - [x] 28.4a the stalls' three games on paper (`festival-games.js`, the `games` check): ring toss, three cups and the lantern dash, each with a test player, and how long the candle
+  - [x] 28.4a ([#277](https://github.com/James-Thibaudeau/tidewake/pull/277)) the stalls' three games on paper (`festival-games.js`, the `games` check): ring toss, three cups and the lantern dash, each with a test player, and how long the candle
     burns in every town (31 to 48 s). Nothing in the game changes. 28.4 was split: the stalls, the look, the fees and the prizes are 28.4b, after 28.2.
     - A careful player who acts as late as a person wins practically every time; guessing and mashing win 9% at most; the dash leaves a careful runner a fifth of the candle.
     - [ ] Nobody has played them by hand: there is nothing to play until 28.4b. Ring toss on a phone is the one to try first. What each forgives is in the plan, *28.4a as built*.

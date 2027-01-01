@@ -1572,7 +1572,7 @@ port*, so it waits for 28.7, when that is true.
 | 28.1 | `claude/festival-rules-f037fd` | **Built** ([#272](https://github.com/James-Thibaudeau/tidewake/pull/272)): see *28.1 as built*. The calendar, the layout in every town, the `festival` check. On paper: nothing in the game changes | 27.0 | Opus 5.6, high |
 | 28.2 | `feature/festival-night` | The night at Port Haven and Lanternfall: strings, everybody out, the dance, fireworks ashore, the chart's count and mark | 28.1, 27.4; the words approved | Opus 5.6, high |
 | 28.3 | `feature/festival-favours` | The four shapes of favour, and those two towns' four | 28.2 | Opus 5.6, high |
-| 28.4a | `claude/festival-games-3e90f7` | **Built**: see *28.4a as built*. The three games' rules, a test player for each, every town's candle, the `games` check. On paper: nothing in the game changes | 28.1 | Opus 5.6, high |
+| 28.4a | `claude/festival-games-3e90f7` | **Built** ([#277](https://github.com/James-Thibaudeau/tidewake/pull/277)): see *28.4a as built*. The three games' rules, a test player for each, every town's candle, the `games` check. On paper: nothing in the game changes | 28.1 | Opus 5.6, high |
 | 28.4b | `feature/festival-stalls` | The stalls and the games to be seen and played, the fees and the prizes | 28.2, 28.4a | Opus 5.6, high |
 | 28.5 | `claude/festival-score-d7e420` | **Built** ([#273](https://github.com/James-Thibaudeau/tidewake/pull/273)), and listened to: see *28.5 as built*. The cue and the sounds, in the jukebox | 28.1 | Fable 5.2, high |
 | 28.6 | `feature/festival-towns` | The other seven home towns | 28.3, 28.4b | Fable 5.2, high |
