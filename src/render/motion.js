@@ -173,14 +173,14 @@ export class Motion {
   }
 
   materialFor({ o, m, own }) {
-    const ink = m.userData.width !== undefined, key = `${o.isSkinnedMesh ? 'bones' : o.isInstancedMesh ? 'crowd' : 'thing'}${ink ? ' ink' : ''}${own ? ' cloth' : ''}${m.side}`;
+    const ink = m.userData.width !== undefined, key = `${o.isSkinnedMesh ? 'bones' : o.isInstancedMesh ? 'crowd' : 'thing'}${ink ? ' ink' : ''}${m.userData.oneBone ? ' joined' : ''}${own ? ' cloth' : ''}${m.side}`;
     let K = this.kinds.get(key);
     if (!K) {
       const uniforms = { uNow: { value: null }, uWas: { value: null }, uYours: { value: 0 } };
       if (ink) { uniforms.uOutline = { value: 0 }; uniforms.uInkPixel = drawing.ink; }
       if (o.isSkinnedMesh || o.isInstancedMesh) uniforms.uParts = { value: null };
       // (drawn at the depth it already has: a hair nearer, so rounding can't lose it)
-      K = new THREE.ShaderMaterial({ name: 'motion', uniforms, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(ink ? { INK_HULL: 1 } : {}), ...(own ? { OWN_POINTS: 1 } : {}) }, side: m.side,
+      K = new THREE.ShaderMaterial({ name: 'motion', uniforms, vertexShader: VERT, fragmentShader: FRAG, defines: { ...(ink ? { INK_HULL: 1 } : {}), ...(m.userData.oneBone ? { ONE_BONE: 1 } : {}), ...(own ? { OWN_POINTS: 1 } : {}) }, side: m.side,
         depthWrite: false, blending: THREE.NoBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
       this.kinds.set(key, K);
     }

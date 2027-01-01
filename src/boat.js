@@ -15,6 +15,7 @@
 //   boat/figureheads.js  the figureheads and each hull's mount for one
 //   boat/mast-lantern.js  the paper lantern at the masthead (Lanternfall's keepsake)
 //   boat/his-ship.js  grandfather's ship: a hull style of its own (setShip('his'))
+//   boat/moored.js    drawn in fewer pieces while she lies at a pier you walk (moor)
 // Every method is called as this.method() whichever file it lives in; grep
 // for the method name to find it.
 import * as THREE from 'three';
@@ -27,6 +28,7 @@ import { BoatRig } from './boat/rig.js';
 import { BoatLivery } from './boat/livery.js';
 import { BoatHisShip } from './boat/his-ship.js';
 import { BoatMastLantern } from './boat/mast-lantern.js';
+import { BoatMoored } from './boat/moored.js';
 
 // Efficiency by angle between bow and where the wind comes from (0 = into wind).
 export function pointOfSail(a) {
@@ -97,6 +99,7 @@ export class Boat {
 
   /** Take the boat out of the scene and free what it owns (shared caches and materials stay). */
   dispose() {
+    this.moor(false);
     this.explorer.dispose();
     this.scene.remove(this.group);
     this.scene.remove(this.wake.mesh);
@@ -221,4 +224,4 @@ export class Boat {
   }
 }
 
-mixin(Boat, BoatModel, BoatFittings, BoatRig, BoatLivery, BoatHisShip, BoatMastLantern);
+mixin(Boat, BoatModel, BoatFittings, BoatRig, BoatLivery, BoatHisShip, BoatMastLantern, BoatMoored);

@@ -74,6 +74,7 @@ export class BoatRig {
 
     this.maxHealth = values.hull;
     this.lanternRange = values.lantern;
+    this.remoor();   // (boat/moored.js)
   }
 
   /** Which ship this is: 'own' (the hull tier's look) or 'his' (grandfather's: boat/his-ship.js). The stats don't change. */
@@ -92,7 +93,7 @@ export class BoatRig {
     if (on) { this.buildWreckage(); this.sailLevel = 0; }
     // un-breaking the mast is a full re-rig (applyUpgrades ends with applyDismast)
     if (!on && this._values) this.applyUpgrades(this.levels, this._values);
-    else this.applyDismast();
+    else { this.applyDismast(); this.remoor(); }
   }
 
   /** Show or hide what a dismasting takes away. Runs after every applyUpgrades, which re-shows parts by tier. */

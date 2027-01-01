@@ -6238,7 +6238,10 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     a few dozen pixels high, on every island. On Low a frame on foot is 16,000 (Coralgate) to 391,000 (Lionhead) triangles fewer, and 2 to 12 draws fewer; on High 54,000 to
     1,124,000 fewer. Old and new compared by pixels: only far trees differ. The check is `trees`. The tables are in the plan, *27.2 as built*.
     - [ ] Walked by a person, looking for a tree that pops or a shadow with none; and a phone.
-  - [ ] 27.3 you and your ship, 27.4 the budget.
+  - [x] 27.3, you and your ship ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)): your look is two draws in place of some two dozen, and most of your ship at the pier three (`src/joined.js`,
+    `src/boat/moored.js`). On Low every walked town is 26 draws lighter at the board and 46 to 52 at the pier; on High 114 to 118 and 219 to 243. Not a triangle more or fewer anywhere, and the same picture.
+    To be played. The time it saves isn't settled: too small to tell on a busy Mac, and Brightwater's board came out slower there. No phone has been measured.
+  - [ ] 27.4 the budget.
 - [ ] **Phase 28, festival nights:** every seventh day, in every port at once, from
   morning to the next dawn: lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
   stalls for a small fee, and a lantern for your ship. After Phase 27. Its design
