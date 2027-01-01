@@ -6,7 +6,8 @@
 // nothing to forget. They are drawn again here, inside the depth the scene left, with a shader that knows
 // where each point is and where it was: by the thing's own place, its bones (people, creatures), its instance's
 // (the kraken's arms) or its points, where the page itself moves them (sails, flags, clothes). What a shader of its own
-// moves (the sea) counts as standing still; TAA's own care takes up what is left.
+// moves (the sea) counts as standing still; TAA's own care takes up what is left. So does an instanced mesh that says `userData.still`: its
+// list is another one from frame to frame, and nothing in it moves (plants.js).
 //
 // `yours`: you and your ship, which motion blur leaves sharp. While it wants them (null otherwise) everything under those is drawn here, moved or
 // not, and says so in the third channel.
@@ -109,7 +110,7 @@ export class Motion {
   /** The parts a thing is made of: { tex (as they were on the last frame), moved }, null if it has none, false if there are too many to follow. */
   partsOf(o) {
     const key = o.isSkinnedMesh ? o.skeleton : o.isInstancedMesh ? o.instanceMatrix : null;
-    if (!key) return null;
+    if (!key || o.userData.still) return null;
     if (o.isInstancedMesh && key.count > MOST_PARTS) return false;
     const list = o.isSkinnedMesh ? key.boneMatrices : key.array;
     let P = this.parts.get(key);

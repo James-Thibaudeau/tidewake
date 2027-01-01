@@ -27,6 +27,7 @@ const PARTS = ['town', 'trees', 'you', 'ship', 'other islands', 'everything else
 const TREES = new Set(['palm', 'roundTree', 'pine', 'snowPine', 'deadTree', 'birch', 'fruitTree', 'maple', 'goldMaple', 'bigTree']);
 /** The far sea's, and what debug.far('dock', …) calls each. */
 const PAST = { Rowanmouth: undefined, Warmwell: 'north', Lionhead: 'south' };
+const POOL = 'far ones';
 const SEED = 27, CLOCK = 100, MIDNIGHT = 0, WIND = [90, 1];
 const LEAD = 12; // frames drawn before the one that is counted: with TAA the first after a jump leaves passes out, and the shadows find new things every 20
 
@@ -36,11 +37,16 @@ export const FOOT_TOWNS = [...[...WALKABLE].filter((n) => !(n in PAST)), NAMES.n
 const none = () => ({ draws: 0, triangles: 0 });
 const add = (to, draws, triangles) => { to.draws += draws; to.triangles += triangles; };
 
-/** What island plants and rocks are, by their instances' places (a thing and its ink share those): palm, bush, rock … */
+/** What rocks in the sea are, by their instances' places (a thing and its ink share those). What grows on an island says so itself (plants.js). */
 function growing(g) {
   const names = new Map(Object.entries(PROPS).map(([name, geo]) => [geo, name])), out = new Map();
-  for (const rec of g.streamer.built.values()) rec.group.traverse((o) => { if (o.isInstancedMesh && names.has(o.geometry)) out.set(o.instanceMatrix, names.get(o.geometry)); });
+  for (const rec of g.streamer.built.values()) rec.group.traverse((o) => { if (o.isInstancedMesh && !o.userData.plants && names.has(o.geometry)) out.set(o.instanceMatrix, names.get(o.geometry)); });
   return out;
+}
+/** What share of a pool's draw is trees (plants.js: an island's far plants of every kind are one draw), or null for anything else. */
+function treesIn(o, geometry) {
+  const L = o.userData.plants;
+  return L?.share ? L.share(geometry.drawRange.count, (type) => TREES.has(type)) : null;
 }
 
 /** Which part of the picture a thing drawn belongs to: (object) → [part, what it is]. */
@@ -48,15 +54,15 @@ function sorter(g) {
   const A = g.ashore, L = A.level, here = g.streamer.built.get(A.island)?.group, plants = growing(g), known = new Map();
   const near = L.near?.group, folk = A.town.people.art?.group, you = g.boat.explorer.root, ship = g.boat.group;
   const sort = (o) => {
-    const plant = plants.get(o.instanceMatrix);
+    const plant = o.userData.plants ? o.userData.plants.type || POOL : plants.get(o.instanceMatrix);
     let town = false, name = '';
     for (let p = o; p; p = p.parent) {
       if (p === you) return ['you', 'explorer'];
       if (p === ship) return ['ship', 'ship'];
       if (p === near) return ['town', 'near kit'];
       if (p === folk) return ['town', 'people'];
-      if (p === here) return town ? ['town', 'as from the sea'] : TREES.has(plant) ? ['trees', plant] : ['everything else', `this island: ${plant || name || 'ground and pier'}`];
-      if (p.name === 'island') return ['other islands', TREES.has(plant) ? 'their trees' : 'the rest of them'];
+      if (p === here) return town ? ['town', 'as from the sea'] : TREES.has(plant) || plant === POOL ? ['trees', plant] : ['everything else', `this island: ${plant || name || 'ground and pier'}`];
+      if (p.name === 'island') return ['other islands', TREES.has(plant) || plant === POOL ? 'their trees' : 'the rest of them'];
       if (p.name === 'town' || p.name === 'camp') town = true;
       name = p.name || name;
     }
@@ -76,11 +82,13 @@ export function footFrame(g, api, { detail = false } = {}) {
   R.renderBufferDirect = function (camera, scene, geometry, material, object, group) {
     const c = info.render.calls, t = info.render.triangles;
     direct.call(R, camera, scene, geometry, material, object, group);
-    const draws = info.render.calls - c, triangles = info.render.triangles - t, [part, what] = partOf(object);
-    add(parts[part], draws, triangles);
-    add(passes[passOf(g, camera, material)] ||= none(), draws, triangles);
-    add((made[part] ||= {})[what] ||= none(), draws, triangles);
-    if (what === 'their trees') add(theirs, draws, triangles);
+    const draws = info.render.calls - c, all = info.render.triangles - t, [part, what] = partOf(object), wood = treesIn(object, geometry);
+    add(passes[passOf(g, camera, material)] ||= none(), draws, all);
+    // (a pool is one draw of trees, bushes and stones: the draw is the trees', if there are any in it, and the triangles go to whose they are)
+    const put = (to, name, n, triangles) => { add(parts[to], n, triangles); add((made[to] ||= {})[name] ||= none(), n, triangles); if (name === 'their trees') add(theirs, n, triangles); };
+    if (wood === null) { put(part, what, draws, all); return; }
+    if (wood > 0) put(part, what, draws, all * wood);
+    if (wood < 1) put(...(part === 'trees' ? ['everything else', 'this island: far ones'] : [part, 'the rest of them']), wood > 0 ? 0 : draws, all * (1 - wood));
   };
   info.autoReset = false;
   info.reset();

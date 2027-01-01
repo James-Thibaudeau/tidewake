@@ -12,7 +12,7 @@ import { assignPieces, seaSpot, SEA_SCALE, SET_PIECES } from './ashore/set-piece
 import { farLook, cairnIsland, farPorts } from './far-rules.js';
 import { gateRocks, piersOf } from './far-harbour.js';
 import { FAR_TEXT } from './far-text.js';
-import { PROPS, propMaterial, propOutline, thinOutline, landPart, merge, propMesh } from './props.js';
+import { PROPS, propMaterial, thinOutline, landPart, merge, propMesh } from './props.js';
 import { seaGroundKinds } from './land-surfaces.js';
 import { toonGradient, toonMaterial } from './toon.js';
 import { WAVE_GLSL, NOISE_GLSL, waveUniforms, followSea } from './waves.js';
@@ -37,6 +37,8 @@ import { buildSeaTown } from './sea-town.js';
 import { buildSlipway, buildWreckSite } from './sea-slipway.js';
 import { layoutTown, lighthouseSpot } from './town-layout.js';
 import { townSpec } from './town-styles.js';
+import { Plants } from './plants.js';
+import { layPlants, pierKeep } from './plant-lay.js';
 import { buildMoonflowers, moonflowerSpots } from './moonflowers.js';
 import { fogUniforms } from './render/air.js';
 
@@ -1205,7 +1207,7 @@ export class IslandStreamer {
     const endX = ox + dir.x * (start + len - 2), endZ = oz + dir.y * (start + len - 2);
     const barrel = propMesh('barrel'); barrel.position.set(endX + dir.y * 1.4, 2.3, endZ - dir.x * 1.4); group.add(barrel);
     const crate = propMesh('crate'); crate.position.set(endX - dir.y * 1.2, 2.4, endZ + dir.x * 1.2); crate.rotation.y = 0.4; group.add(crate);
-    exclusions.push([ox + dir.x * D.coastR * 0.85, oz + dir.y * D.coastR * 0.85, D.o ? 8 : 30]);
+    exclusions.push(pierKeep(D));
     return dir;
   }
 
@@ -1450,102 +1452,19 @@ export class IslandStreamer {
       (buckets[type] ||= []).push(m.clone());
       placed++;
     }
-    for (const [type, mats] of Object.entries(buckets)) {
-      const mesh = new THREE.InstancedMesh(PROPS[type], propMaterial, mats.length);
-      mats.forEach((mm, i) => mesh.setMatrixAt(i, mm));
-      mesh.computeBoundingSphere();
-      const ol = new THREE.InstancedMesh(PROPS[type], propOutline, mats.length);
-      ol.instanceMatrix = mesh.instanceMatrix;
-      ol.boundingSphere = mesh.boundingSphere;
-      ol.userData.lod = 'outline';
-      group.add(mesh, ol);
-    }
+    group.add(new Plants(buckets));
   }
 
+  /** What grows on the island (plant-lay.js says where); which of it is drawn, and in which shape, goes by the picture (plants.js). */
   buildDecor(I, group, exclusions) {
-    const P = paletteOf(I);
-    const rng = mulberry32(I.seed * 31 + 7);
-    const count = Math.min(650, Math.floor((Math.PI * I.r * I.r / 240) * P.density));
-    const total = P.trees.reduce((s, t) => s + t[1], 0);
-    const buckets = {};
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
-    const snowLine = I.biome === 'cold' ? Math.max(14, I.peak * 0.42) : Infinity;
-    let placed = 0;
-    for (let n = 0; n < count * 2.5 && placed < count; n++) {
-      // (an island with an outline of its own can reach further out than a plain one's coast)
-      const a = rng() * TAU, rr = Math.sqrt(rng()) * I.r * (I.form?.prims ? 1.28 : 1.15);
-      const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
-      const h = islandHeight(I, I.x + lx, I.z + lz);
-      if (h < 2.2) continue;
-      const hx = islandHeight(I, I.x + lx + 1.5, I.z + lz) - h;
-      const hz = islandHeight(I, I.x + lx, I.z + lz + 1.5) - h;
-      const steep = hx * hx + hz * hz;
-      let roll = rng() * total, type = P.trees[0][0];
-      for (const [t, w] of P.trees) { roll -= w; if (roll <= 0) { type = t; break; } }
-      if (steep > 1.6 && type !== 'rock' && type !== 'darkRock' && type !== 'snowRock') continue;
-      if (steep > 4) continue;
-      if (h > snowLine) type = rng() < 0.6 ? 'snowRock' : 'snowPine';
-      if (I.crater && rr < I.r * 0.3) continue;
-      if (I.biome === 'volcanic' && h > I.peak * 0.5 && type !== 'darkRock') continue;
-      if (exclusions.some(([ex, ez, er]) => Math.hypot(ex - lx, ez - lz) < er)) continue;
-      const isRock = type.includes('ock');
-      const s = isRock ? 0.6 + rng() * 1.6 : 0.75 + rng() * 0.6;
-      e.set(isRock ? rng() * 0.5 : 0, rng() * TAU, 0);
-      q.setFromEuler(e);
-      v.set(lx, h - 0.15, lz);
-      sc.set(s, s * (isRock ? 0.7 + rng() * 0.5 : 0.85 + rng() * 0.35), s);
-      m.compose(v, q, sc);
-      (buckets[type] ||= []).push(m.clone());
-      placed++;
+    const P = paletteOf(I), L = layPlants(I, P, { exclusions, rich: this.quality !== 'low', snowed: I.port && townSpec(I.name)?.snowed });
+    const q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), grass = new THREE.Color(P.grass).multiplyScalar(1.05);
+    const buckets = {}, tints = {};
+    for (const [type, list] of Object.entries(L.plants)) {
+      buckets[type] = list.map((p) => new THREE.Matrix4().compose(v.set(p.x, p.y, p.z), q.setFromEuler(e.set(p.tip, p.turn, 0)), sc.set(p.s, p.sy, p.s)));
+      tints[type] = L.tints[type].map((c) => (typeof c === 'number' ? grass.clone().multiplyScalar(c) : new THREE.Color().setRGB(...c)));
     }
-    // Ground cover: grass tufts on meadows and pebbles on beaches (nearby detail, high quality only)
-    if (this.quality !== 'low' && I.biome !== 'volcanic') {
-      const tufts = Math.min(320, Math.floor(Math.PI * I.r * I.r / 110));
-      const pebbles = Math.min(70, Math.floor(I.r * 0.45));
-      let nt = 0, np = 0;
-      for (let n = 0; n < (tufts + pebbles) * 3 && (nt < tufts || np < pebbles); n++) {
-        const a = rng() * TAU, rr = Math.sqrt(rng()) * I.r * 1.1;
-        const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
-        const h = islandHeight(I, I.x + lx, I.z + lz);
-        if (exclusions.some(([ex, ez, er]) => Math.hypot(ex - lx, ez - lz) < er * 0.6)) continue;
-        let type = null;
-        if (h > 0.5 && h < 1.7 && np < pebbles) { type = 'pebble'; np++; }
-        else if (h > 2.3 && h < Math.min(snowLine - 2, I.peak * 0.8) && nt < tufts) {
-          const hx = islandHeight(I, I.x + lx + 1, I.z + lz) - h, hz = islandHeight(I, I.x + lx, I.z + lz + 1) - h;
-          if (hx * hx + hz * hz > 0.45) continue;
-          type = 'grassTuft'; nt++;
-        }
-        if (!type) continue;
-        const s = type === 'pebble' ? 0.6 + rng() * 1.2 : 0.8 + rng() * 0.9;
-        e.set(0, rng() * TAU, 0); q.setFromEuler(e);
-        v.set(lx, h - 0.05, lz); sc.set(s, s, s);
-        m.compose(v, q, sc);
-        (buckets[type] ||= []).push(m.clone());
-      }
-    }
-    if (I.port && townSpec(I.name)?.snowed) delete buckets.grassTuft;   // (under the snow)
-    const grassCol = new THREE.Color(P.grass).multiplyScalar(1.05);
-    const tint = new THREE.Color();
-    for (const [type, mats] of Object.entries(buckets)) {
-      const mesh = new THREE.InstancedMesh(PROPS[type], propMaterial, mats.length);
-      mats.forEach((mm, i) => {
-        mesh.setMatrixAt(i, mm);
-        // subtle per-instance colour variation (grass tufts take the island's grass colour)
-        const b = 0.9 + rng() * 0.18;
-        if (type === 'grassTuft') tint.copy(grassCol).multiplyScalar(0.92 + rng() * 0.16);
-        else tint.setRGB(b * (1 + (rng() - 0.5) * 0.08), b, b * (1 + (rng() - 0.5) * 0.08));
-        mesh.setColorAt(i, tint);
-      });
-      mesh.computeBoundingSphere();
-      if (type === 'grassTuft') { mesh.userData.lod = 'detail'; group.add(mesh); continue; }
-      const small = type === 'flower' || type === 'bush' || type === 'berryBush' || type === 'pebble';
-      if (type === 'flower' || type === 'pebble') mesh.userData.lod = 'detail';
-      const ol = new THREE.InstancedMesh(PROPS[type], small ? thinOutline : propOutline, mats.length);
-      ol.instanceMatrix = mesh.instanceMatrix;
-      ol.boundingSphere = mesh.boundingSphere;
-      ol.userData.lod = small ? 'detail' : 'outline';
-      group.add(mesh, ol);
-    }
+    group.add(new Plants(buckets, tints));
   }
 
   buildRocks(F, group) {

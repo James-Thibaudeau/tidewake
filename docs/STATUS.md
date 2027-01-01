@@ -6234,10 +6234,14 @@ designed, and 28.1 (the festivals on paper) is built; the festivals' words have 
     frame is 71 to 175 draws and 179,000 to 724,000 triangles, the town itself 4 to 18% of them. Trees are the biggest part in ten towns, and
     Lionhead's maples are 502,000. The target (10 draws and 10,000 triangles fewer on Low in each) is still within reach, with
     Coralgate the tight one: it needs the lighter far trees on other islands too. Nothing is faster yet, and no phone has been measured.
+  - [x] 27.2, the trees ([#274](https://github.com/James-Thibaudeau/tidewake/pull/274)): trees, bushes and stones cut to what is in view, and a light shape for each big tree where it is
+    a few dozen pixels high, on every island. On Low a frame on foot is 16,000 (Coralgate) to 391,000 (Lionhead) triangles fewer, and 2 to 12 draws fewer; on High 54,000 to
+    1,124,000 fewer. Old and new compared by pixels: only far trees differ. The check is `trees`. The tables are in the plan, *27.2 as built*.
+    - [ ] Walked by a person, looking for a tree that pops or a shadow with none; and a phone.
   - [x] 27.3, you and your ship ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)): your look is two draws in place of some two dozen, and most of your ship at the pier three (`src/joined.js`,
     `src/boat/moored.js`). On Low every walked town is 26 draws lighter at the board and 46 to 52 at the pier; on High 114 to 118 and 219 to 243. Not a triangle more or fewer anywhere, and the same picture.
     To be played. The time it saves isn't settled: too small to tell on a busy Mac, and Brightwater's board came out slower there. No phone has been measured.
-  - [ ] 27.2 the trees, 27.4 the budget.
+  - [ ] 27.4 the budget.
 - [ ] **Phase 28, festival nights:** every seventh day, in every port at once, from
   morning to the next dawn: lanterns, a dance, fireworks, two favours asked by townsfolk, games at the
   stalls for a small fee, and a lantern for your ship. After Phase 27. Its design

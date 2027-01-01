@@ -1055,6 +1055,79 @@ Ideas, each tried and measured before it is kept. None has been tried yet.
 | Smoke | flat puffs that face you, if they look the same | 200 to 3,600 triangles in a town |
 | The near kit | its things joined with the town's own small things | 1 draw, 2 on High |
 
+### 27.2 as built
+
+Trees, bushes, flowers and stones at sea are drawn by `src/plants.js`, one `Plants` an island. Before each picture it makes its lists anew: what is in view
+(and, where there are shadows, what throws one into view), and which of those trees are small enough on the picture for their light shape. Near ones are drawn
+as they always were; the far ones of every kind go into one mesh, because a second draw for each kind would have cost more draws than there were.
+
+**Low, 1170×1266** (draws · triangles; `foot({ frames: 0 })`, midnight, clear, as in *What was measured*)
+
+| Town | The board, before | after | | The pier, before | after | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 111 · 319,634 | 107 · 217,554 | −4 · −102,080 | 151 · 337,643 | 147 · 213,819 | −4 · −123,824 |
+| Saltmarsh Harbor | 133 · 380,008 | 128 · 215,952 | −5 · −164,056 | 175 · 399,581 | 168 · 228,781 | −7 · −170,800 |
+| Lanternfall | 110 · 413,869 | 105 · 241,053 | −5 · −172,816 | 149 · 434,398 | 144 · 241,630 | −5 · −192,768 |
+| Northwatch | 123 · 452,689 | 113 · 281,399 | −10 · −171,290 | 162 · 471,804 | 150 · 272,918 | −12 · −198,886 |
+| Driftwood Landing | 104 · 264,786 | 100 · 186,174 | −4 · −78,612 | 145 · 283,883 | 141 · 201,215 | −4 · −82,668 |
+| Coralgate | 106 · 195,269 | 102 · 176,791 | −4 · −18,478 | 146 · 214,394 | 142 · 197,976 | −4 · −16,418 |
+| Brightwater | 115 · 408,691 | 107 · 245,067 | −8 · −163,624 | 154 · 427,660 | 148 · 274,004 | −6 · −153,656 |
+| Windrest | 112 · 405,133 | 109 · 263,537 | −3 · −141,596 | 153 · 425,014 | 149 · 277,562 | −4 · −147,452 |
+| Frostharbor | 85 · 179,369 | 83 · 155,277 | −2 · −24,092 | 126 · 198,778 | 124 · 173,618 | −2 · −25,160 |
+| New Saltmarsh | 105 · 261,319 | 103 · 216,175 | −2 · −45,144 | 166 · 281,888 | 164 · 245,240 | −2 · −36,648 |
+| Rowanmouth | 84 · 353,087 | 78 · 211,663 | −6 · −141,424 | 137 · 380,075 | 133 · 215,335 | −4 · −164,740 |
+| Warmwell | 71 · 214,544 | 69 · 176,708 | −2 · −37,836 | 121 · 240,624 | 119 · 201,136 | −2 · −39,488 |
+| Lionhead | 77 · 698,005 | 75 · 360,861 | −2 · −337,144 | 125 · 723,777 | 121 · 332,553 | −4 · −391,224 |
+
+**High, 2048×1536**
+
+| Town | The board, before | after | | The pier, before | after | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Port Haven | 500 · 1,278,830 | 451 · 921,594 | −49 · −357,236 | 669 · 1,281,982 | 619 · 985,588 | −50 · −296,394 |
+| Saltmarsh Harbor | 506 · 1,481,574 | 466 · 971,028 | −40 · −510,546 | 683 · 1,588,706 | 637 · 1,095,914 | −46 · −492,792 |
+| Lanternfall | 516 · 2,190,238 | 468 · 1,254,622 | −48 · −935,616 | 673 · 2,179,860 | 621 · 1,371,244 | −52 · −808,616 |
+| Northwatch | 464 · 1,680,710 | 431 · 1,022,070 | −33 · −658,640 | 636 · 1,777,212 | 589 · 1,098,378 | −47 · −678,834 |
+| Driftwood Landing | 385 · 1,024,682 | 362 · 709,426 | −23 · −315,256 | 558 · 1,088,650 | 529 · 847,482 | −29 · −241,168 |
+| Coralgate | 444 · 840,782 | 421 · 751,068 | −23 · −89,714 | 615 · 907,238 | 586 · 853,462 | −29 · −53,776 |
+| Brightwater | 497 · 1,665,638 | 453 · 1,052,678 | −44 · −612,960 | 663 · 1,759,236 | 617 · 1,256,090 | −46 · −503,146 |
+| Windrest | 458 · 1,994,660 | 434 · 1,189,844 | −24 · −804,816 | 627 · 2,100,576 | 588 · 1,373,704 | −39 · −726,872 |
+| Frostharbor | 336 · 671,434 | 321 · 587,882 | −15 · −83,552 | 504 · 777,570 | 489 · 700,112 | −15 · −77,458 |
+| New Saltmarsh | 507 · 1,166,422 | 464 · 948,128 | −43 · −218,294 | 721 · 1,288,014 | 680 · 1,094,516 | −41 · −193,498 |
+| Rowanmouth | 353 · 1,340,539 | 330 · 792,091 | −23 · −548,448 | 565 · 1,425,054 | 538 · 914,104 | −27 · −510,950 |
+| Warmwell | 308 · 751,361 | 301 · 634,345 | −7 · −117,016 | 503 · 833,260 | 492 · 769,084 | −11 · −64,176 |
+| Lionhead | 328 · 2,281,153 | 320 · 1,228,665 | −8 · −1,052,488 | 526 · 2,394,386 | 504 · 1,270,082 | −22 · −1,124,304 |
+
+The target (10,000 triangles fewer on Low, at both spots in every town) is met everywhere; Coralgate, the tight one, by 16,418 at the pier. No view has more draws than before.
+
+What was found and decided on the way:
+- **Lionhead's trees are palms**, not maples as *What was measured* says: 335 of them, at 708 triangles each and as many again for their ink. The maples are Rowanmouth's.
+- **A tree turns light at 3.2% of the picture's height and back at 3.7%** (40 and 47 pixels on Low), and never within 60 m. The light shapes: palm 248 triangles of 676, round tree
+  and maples 140 of 416, fruit tree 196 of 556, birch 92 of 200, snowy pine 118 of 180, pine 78 of 100.
+- **Under 60 m nothing goes in the far ones' mesh on Medium and up**: the marks on bark and stone (25.5) are laid by a shape's own space, which a mesh of many trees hasn't. On Low there
+  are none, so there the stones, bushes and flowers are always in it, which is what brings the draws down.
+- **The sea's reflections** have lists of their own, with every tree light.
+- **Where everything stands** moved out of `world.js` into `src/plant-lay.js` (pure), so that the check can count it.
+
+How it was held to the same picture:
+- The full shapes are the old ones number for number, and every plant on every island of both seas stands where it stood in the same tint (58,092, both qualities).
+- 83 gallery pictures on High, old and new (the `render` sheet but its dives, all twelve ports from a deck, the crow's nest, the board and the bench, six islands): every street the same to the
+  pixel, and from the water up to 0.6% of the picture a little different, all of it far trees' edges and the sea's reflection of them.
+- On Low, the board and the pier in all thirteen towns, at noon: nothing but clouds, foam and a scarf, which differ between two runs of the old build too.
+- In the game on High, 40 ways round from five spots with a low sun, each drawn cut and uncut in the same moment: no tree and no shadow missing. The same for a pan and two walks, frame by frame.
+- The ten places of `views()`, on Low and High, each drawn both ways in the same moment (every plant whole, then cut): the five on foot are the same to the pixel (the ridge walk's was in
+  cloud, which proves little), the five at sea differ in up to 0.55% of the picture on High and 0.29% on Low.
+- Making the lists takes about 0.1 ms a frame while you turn (Port Haven, 19 islands). The far ones' meshes take 7 to 20 MB on High.
+
+Milliseconds on the development Mac, whose graphics card other things were using, so only two ways of drawing the same view turn and turn about can be trusted: on High
+0.3 to 1.3 ms a frame less in towns with many trees (Port Haven, Lanternfall, Northwatch, Brightwater, Windrest), and nothing that can be told from noise (±0.3) in Coralgate, Frostharbor and Driftwood Landing. On Low
+`foot()` reads the same before and after: this Mac isn't held up by triangles there. What a phone makes of it is still not known.
+
+![Port Haven from a deck on High, before and after](images/trees-far.jpg)
+
+![The same trees six times the size, before and after](images/trees-far-close.jpg)
+
+Not done: nobody has walked it by hand, and no phone has been measured. Levels ashore on ordinary islands draw their trees as before.
+
 ### What Phase 28 needs from it
 
 A festival is about 1,000 triangles more on Low and 2,000 on High than a
@@ -1126,7 +1199,7 @@ On Low you went from 32 draws to 8, and your ship at the pier from 35 to 13 (gra
 | --- | --- | --- | --- | --- |
 | 27.0 | `claude/festival-plan-2ecbc0` | This design, and Phase 28's | — | Opus 5.6, high |
 | 27.1 | `perf/foot-measure` | **Built.** `debug.foot()`, every walked town's frame by part, a town by night in `?measure` | 27.0 | Opus 5.6, medium |
-| 27.2 | `perf/trees` | Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
+| 27.2 | `claude/perf-trees-f2c86b` | **Built** (*27.2 as built*). Trees cut to what is in view, and the lighter far ones | 27.1 | Opus 5.6, high |
 | 27.3 | `perf/you-and-ship` | **Built** ([#275](https://github.com/James-Thibaudeau/tidewake/pull/275)), to be played: see *27.3 as built*. Fewer draws for you and for your ship at the pier | 27.1 | Opus 5.6, high |
 | 27.4 | `perf/town-budget` | The smoke, the near kit joined, the new budget and its checks | 27.2, 27.3 | Opus 5.6, high |
 
